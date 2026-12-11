@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Bookmark,
   CheckCircle2,
   Circle,
   Coins,
@@ -24,6 +25,7 @@ import {
   getTravelCost,
   loadJobsForEra,
 } from './engine/engine';
+import { FactionCrestSvg } from './components/FactionAndRankSvg';
 
 const h = React.createElement;
 
@@ -342,6 +344,7 @@ function buildEffectiveCatalog(baseCatalog, selectedEraId, extraJobs) {
  * @param {boolean} [props.jobsLoading]
  * @param {(jobId: string) => void} props.onApplyJob
  * @param {(planetId: string) => void} [props.onTravelPlanet]
+ * @param {(job: import('./engine/types').JobData) => void} [props.onTogglePinGoal]
  * @param {string} [props.initialEraId]
  */
 export function MobileJobBoardView({
@@ -350,6 +353,7 @@ export function MobileJobBoardView({
   jobsLoading = false,
   onApplyJob,
   onTravelPlanet,
+  onTogglePinGoal,
   initialEraId,
 }) {
   const defaultEraId =
@@ -825,6 +829,7 @@ export function MobileJobBoardView({
             .map((tid) => getJobById(effectiveCatalog, tid))
             .filter(Boolean);
           const isCurrent = state.currentJobId === job.id;
+          const isPinnedGoal = state.pinnedCareerGoal?.jobId === job.id;
           const riskInfo = RISK_LABEL[job.riskLevel?.level] ?? RISK_LABEL.low;
           const branchKey = getJobArchetype(job);
           const branchLabel = JOB_BRANCH_LABEL[branchKey] ?? 'Civilian';
@@ -842,7 +847,9 @@ export function MobileJobBoardView({
               className: `rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-colors ${
                 isCurrent
                   ? 'border-[#4EBA87]/70 bg-[#101C19]'
-                  : 'border-[#253142] bg-[#0D131B]'
+                  : isPinnedGoal
+                    ? 'border-[#E0A43E]/70 bg-[#15120C]'
+                    : 'border-[#253142] bg-[#0D131B]'
               }`,
             },
             // Top section: Title, Salary, Metadata, Description
@@ -856,9 +863,28 @@ export function MobileJobBoardView({
                   'div',
                   { className: 'flex items-start justify-between gap-2' },
                   h(
-                    'h4',
-                    { className: 'text-base font-semibold text-white leading-snug min-w-0' },
-                    job.title
+                    'div',
+                    { className: 'flex items-start gap-2.5 min-w-0' },
+                    h(FactionCrestSvg, {
+                      factionId: fac?.id ?? job.faction,
+                      factionName: fac?.name ?? job.faction,
+                      size: 30,
+                      className: 'shrink-0 mt-0.5',
+                    }),
+                    h(
+                      'div',
+                      { className: 'min-w-0' },
+                      h(
+                        'h4',
+                        { className: 'text-base font-semibold text-white leading-snug min-w-0' },
+                        job.title
+                      ),
+                      h(
+                        'div',
+                        { className: 'font-mono-tabular text-xs text-[#94A3B8] leading-relaxed mt-0.5' },
+                        `${fac?.shortName ?? job.faction} · ${job.rankLabel} · ${branchLabel} · ${trackShortLabel}`
+                      )
+                    )
                   ),
                   h(
                     'span',
@@ -870,11 +896,6 @@ export function MobileJobBoardView({
                     h(Coins, { className: 'w-3.5 h-3.5 shrink-0', 'aria-hidden': 'true' }),
                     salaryDisplay
                   )
-                ),
-                h(
-                  'div',
-                  { className: 'font-mono-tabular text-xs text-[#94A3B8] leading-relaxed' },
-                  `${fac?.shortName ?? job.faction} · ${job.rankLabel} · ${branchLabel} · ${trackShortLabel}`
                 )
               ),
               h(
@@ -963,6 +984,23 @@ export function MobileJobBoardView({
               h(
                 'div',
                 { className: 'flex flex-col sm:flex-row sm:items-center gap-2' },
+                !isCurrent &&
+                  onTogglePinGoal &&
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      'data-testid': `job-pin-goal-${job.id}`,
+                      onClick: () => onTogglePinGoal(job),
+                      className: `inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        isPinnedGoal
+                          ? 'border-[#E0A43E] bg-[#261D0E] text-[#F4D18C]'
+                          : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#E0A43E]/60 hover:text-white'
+                      }`,
+                    },
+                    h(Bookmark, { className: 'w-3.5 h-3.5 shrink-0', 'aria-hidden': 'true' }),
+                    isPinnedGoal ? 'Pinned Goal' : 'Pin Goal'
+                  ),
                 isViewingCurrentEra &&
                   !isOnRequiredPlanet &&
                   !isCurrent &&

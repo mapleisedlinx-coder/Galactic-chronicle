@@ -16,6 +16,8 @@ import type {
   MilitaryTheater,
 } from '../engine/types';
 import { CollapsibleSection } from './CollapsibleSection';
+import { SceneBackdropBanner } from './SceneBackdropBanner';
+import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 
 interface MilitaryOperationsDeskProps {
   state: CharacterState;
@@ -86,6 +88,18 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
       bgClass="bg-[#0B111A]"
     >
       <div className="p-4 space-y-3.5">
+        <SceneBackdropBanner
+          src={isSpace ? CINEMATIC_SCENES.activityMilitaryOps : CINEMATIC_SCENES.groundWarAssault}
+          alt={
+            isSpace
+              ? 'Capital starship tactical fleet operations command bridge'
+              : 'Planetary ground assault operations theater'
+          }
+          title={isSpace ? 'Naval Fleet Command CIC' : 'Planetary Ground Operations Theater'}
+          subtitle={`${scaleLabel} · ${remainingDeployments}/${MAX_MILITARY_DEPLOYMENTS_PER_YEAR} Deployments Available`}
+          accentHex={isSpace ? '#38BDF8' : '#4EBA87'}
+          heightClass="h-28 sm:h-32"
+        />
         {branch === 'combined' && (
           <div className="flex justify-end border-b border-[#1A2636] pb-3">
           <div

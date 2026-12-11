@@ -7,6 +7,7 @@ import {
   getGenderLabel,
   getUnlockedHeirlooms,
 } from '../engine/engine';
+import { FactionCrestSvg, MedalRibbonSvg } from './FactionAndRankSvg';
 
 interface HallOfFameModalProps {
   open: boolean;
@@ -142,10 +143,13 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-white truncate">{heirloom.name}</div>
-                      <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                        {heirloom.tagline}
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <MedalRibbonSvg idOrTitle={heirloom.id} size={34} />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-white truncate">{heirloom.name}</div>
+                        <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                          {heirloom.tagline}
+                        </div>
                       </div>
                     </div>
                     <span
@@ -313,30 +317,33 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                     data-testid={`hof-entry-${entry.id}`}
                     className="p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                   >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="font-mono-tabular text-xs font-bold text-[#E0A43E]">
-                          #{index + 1}
-                        </span>
-                        <span className="text-sm font-bold text-white">{entry.name}</span>
-                        {entry.generation && entry.generation > 1 && (
-                          <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
-                            Gen {entry.generation}
+                    <div className="flex items-start gap-3 min-w-0">
+                      <FactionCrestSvg factionName={entry.factionName} size={34} className="mt-0.5" />
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="font-mono-tabular text-xs font-bold text-[#E0A43E]">
+                            #{index + 1}
                           </span>
-                        )}
-                        <span className="font-mono-tabular text-xs text-[#7DD3FC]">
-                          {OUTCOME_LABEL[entry.outcome]}
-                        </span>
-                      </div>
-                      <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                        {entry.highestJobTitle} (Tier {entry.highestRankTier}) · {entry.factionName} · {entry.eraName}
-                      </div>
-                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
-                        {entry.speciesName}
-                        {entry.gender ? ` (${getGenderLabel(entry.gender)})` : ''} · Lived {entry.ageReached} yrs ({formatGalacticYear(entry.finalYear)}) · Peak{' '}
-                        {entry.peakCredits.toLocaleString()} cr · {entry.ribbonsCount} Ribbons
-                        {entry.completedArcsCount > 0 ? ` · ${entry.completedArcsCount} Story Arcs` : ''}
-                        {entry.divergenceCount > 0 ? ` · ${entry.divergenceCount} Divergence` : ''}
+                          <span className="text-sm font-bold text-white">{entry.name}</span>
+                          {entry.generation && entry.generation > 1 && (
+                            <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
+                              Gen {entry.generation}
+                            </span>
+                          )}
+                          <span className="font-mono-tabular text-xs text-[#7DD3FC]">
+                            {OUTCOME_LABEL[entry.outcome]}
+                          </span>
+                        </div>
+                        <div className="font-mono-tabular text-xs text-[#94A3B8]">
+                          {entry.highestJobTitle} (Tier {entry.highestRankTier}) · {entry.factionName} · {entry.eraName}
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                          {entry.speciesName}
+                          {entry.gender ? ` (${getGenderLabel(entry.gender)})` : ''} · Lived {entry.ageReached} yrs ({formatGalacticYear(entry.finalYear)}) · Peak{' '}
+                          {entry.peakCredits.toLocaleString()} cr · {entry.ribbonsCount} Ribbons
+                          {entry.completedArcsCount > 0 ? ` · ${entry.completedArcsCount} Story Arcs` : ''}
+                          {entry.divergenceCount > 0 ? ` · ${entry.divergenceCount} Divergence` : ''}
+                        </div>
                       </div>
                     </div>
 

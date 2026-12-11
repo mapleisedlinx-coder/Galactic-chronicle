@@ -44,6 +44,8 @@ import { ActivitiesRacingBountyExploreSections } from './GalacticSystems2To7Pane
 import { SubTabBar, type SubTabItem } from './SubTabBar';
 import type { GameActionId } from './ActionLauncherGrid';
 import { YouthHubCard } from './YouthHubCard';
+import { ActivitySceneThumb, SceneBackdropBanner } from './SceneBackdropBanner';
+import { CINEMATIC_SCENES, resolveActivitySceneVisual } from '../engine/visualAtmosphere';
 
 export type ActivitiesSubTabId = 'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions';
 
@@ -748,10 +750,57 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
               })}
             </div>
 
+            {/* Category Visual Spotlight Banner */}
+            {(() => {
+              const catMeta = CATEGORY_ORDER.find((c) => c.id === activeCategory) ?? CATEGORY_ORDER[0];
+              const spotlight =
+                activeCategory === 'social_status'
+                  ? {
+                      src: CINEMATIC_SCENES.activityOpera,
+                      alt: 'Galaxies Opera House evening gala on Coruscant',
+                      accentHex: '#E0A43E',
+                    }
+                  : activeCategory === 'cantina_gambling'
+                    ? {
+                        src: CINEMATIC_SCENES.cantinaBazaar,
+                        alt: 'Bustling spaceport cantina and Sabacc tables',
+                        accentHex: '#E0A43E',
+                      }
+                    : activeCategory === 'underworld_heat'
+                      ? {
+                          src: CINEMATIC_SCENES.eventUnderworld,
+                          alt: 'Undercity black market and shadow broker operations',
+                          accentHex: '#F07171',
+                        }
+                      : {
+                          src: CINEMATIC_SCENES.activityArchives,
+                          alt: 'Great Galactic HoloNet Archives and training sanctum',
+                          accentHex: '#38BDF8',
+                        };
+              return (
+                <div className="p-3 sm:px-3.5 border-b border-white/[0.07] bg-[#0C1118]">
+                  <SceneBackdropBanner
+                    src={spotlight.src}
+                    alt={spotlight.alt}
+                    title={catMeta.label}
+                    subtitle={catMeta.subtitle}
+                    accentHex={spotlight.accentHex}
+                    heightClass="h-28 sm:h-32"
+                  />
+                </div>
+              );
+            })()}
+
             {/* Clean Hairline Activity Rows */}
             <div className="divide-y divide-white/[0.07]">
               {(grouped[activeCategory] ?? []).map((act) => {
                 const check = checkGalacticActivityEligibility(state, act, catalog);
+                const actVisual = resolveActivitySceneVisual({
+                  id: act.id,
+                  name: act.name,
+                  category: act.category,
+                  description: act.description,
+                });
                 const serviceWorlds =
                   !check.serviceAvailable && check.missingService
                     ? getPlanetsWithService(catalog, check.missingService)
@@ -768,15 +817,22 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                       check.completedThisYear ? 'opacity-50' : ''
                     }`}
                   >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <h4
-                          className={`text-sm font-semibold ${
-                            check.completedThisYear ? 'text-[#8FA0B5] line-through' : 'text-[#ECEFF4]'
-                          }`}
-                        >
-                          {act.name}
-                        </h4>
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <ActivitySceneThumb
+                        src={actVisual.imageUrl}
+                        alt={actVisual.altText}
+                        accentHex={actVisual.accentHex}
+                        className="w-20 h-12 sm:w-24 sm:h-14 mt-0.5"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <h4
+                            className={`text-sm font-semibold ${
+                              check.completedThisYear ? 'text-[#8FA0B5] line-through' : 'text-[#ECEFF4]'
+                            }`}
+                          >
+                            {act.name}
+                          </h4>
                         <span className="font-mono-tabular text-xs font-medium text-[#D98A2B]">
                           {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
                         </span>
@@ -806,6 +862,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                           </span>
                         )}
                       </div>
+                    </div>
                     </div>
 
                     <button

@@ -50,6 +50,7 @@ import {
 } from '../engine/engine';
 import type { DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
+import { ShipModuleAndGearSvg, StarshipBlueprintSvg } from './StarshipBlueprintSvg';
 
 interface StarshipQuartersSectionProps {
   state: CharacterState;
@@ -289,6 +290,17 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   })}
                 </div>
               )}
+
+              {/* Interactive Holographic Starship Blueprint */}
+              <div data-testid="starship-holographic-blueprint" className="space-y-1.5">
+                <StarshipBlueprintSvg
+                  shipClass={activeShipObj?.class}
+                  shipName={activeShipObj?.name ?? frontier.flagshipName}
+                  weaponCount={activeShipBonuses.weaponModules.length}
+                  shieldRating={Math.min(100, 38 + activeShipBonuses.shieldCapacityBonus)}
+                  powerPreset={reactorFocus}
+                />
+              </div>
 
               {/* Ship Reactor Power Allocation Matrix */}
               <div
@@ -693,28 +705,39 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                             : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#D98A2B] disabled:opacity-45'
                       }`}
                     >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-xs font-bold text-white truncate">{mod.name}</span>
-                        <span
-                          className={`font-mono-tabular text-[11px] whitespace-nowrap shrink-0 ${
-                            mountedHere
-                              ? 'text-[#86EFAC] font-semibold'
-                              : owned
-                                ? 'text-[#7DD3FC] font-semibold'
-                                : 'text-[#D98A2B]'
-                          }`}
-                        >
-                          {statusText}
-                        </span>
-                      </div>
-                      <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5">
-                        {mod.manufacturer}
-                      </div>
-                      <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
-                        {mod.subtitle}
-                      </p>
-                      <div className="font-mono-tabular text-[10px] text-[#7DD3FC] mt-1">
-                        {mod.effectSummary}
+                      <div className="flex items-start gap-2.5">
+                        <ShipModuleAndGearSvg
+                          id={mod.id}
+                          name={mod.name}
+                          slot={moduleTab === 'weapon' ? 'weapon_bay' : 'shield_bay'}
+                          size={32}
+                          className="mt-0.5"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-xs font-bold text-white truncate">{mod.name}</span>
+                            <span
+                              className={`font-mono-tabular text-[11px] whitespace-nowrap shrink-0 ${
+                                mountedHere
+                                  ? 'text-[#86EFAC] font-semibold'
+                                  : owned
+                                    ? 'text-[#7DD3FC] font-semibold'
+                                    : 'text-[#D98A2B]'
+                              }`}
+                            >
+                              {statusText}
+                            </span>
+                          </div>
+                          <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5">
+                            {mod.manufacturer}
+                          </div>
+                          <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                            {mod.subtitle}
+                          </p>
+                          <div className="font-mono-tabular text-[10px] text-[#7DD3FC] mt-1">
+                            {mod.effectSummary}
+                          </div>
+                        </div>
                       </div>
                     </button>
                   );

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { FactionData, ForcePolicy } from '../engine/types';
 import type { ResolvedFactionDossier } from '../engine/factionDossiers';
+import { FactionCrestSvg, RankInsigniaPlaqueSvg } from './FactionAndRankSvg';
 
 export type FactionDossierTabId = 'leaders' | 'culture' | 'forces' | 'ranks';
 
@@ -325,13 +326,20 @@ const TabbedDossierContent: React.FC<{
           className="space-y-3 text-xs"
         >
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#96A3B3]">
-                Rank Ladder ({dossier.rankLadder.length} Tiers)
-              </span>
-              <span className="font-mono-tabular text-[10px] text-[#D98A2B]">
-                Tier {dossier.topLeadershipThreshold}+ assumes faction leadership
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#96A3B3]">
+                  Rank Ladder ({dossier.rankLadder.length} Tiers)
+                </div>
+                <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
+                  Tier {dossier.topLeadershipThreshold}+ assumes faction leadership
+                </div>
+              </div>
+              <RankInsigniaPlaqueSvg
+                rankTier={dossier.playerActiveRankTier ?? dossier.topLeadershipThreshold}
+                factionId={faction.id}
+                compact
+              />
             </div>
 
             <div className="divide-y divide-white/[0.06] border-t border-b border-white/[0.07]">
@@ -438,27 +446,23 @@ export const FactionDossierView: React.FC<FactionDossierViewProps> = ({
         className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-3 space-y-2.5"
       >
         {/* Header Identity */}
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: faction.accentColor }}
-              />
+        <div className="flex items-start gap-3">
+          <FactionCrestSvg factionId={faction.id} factionName={faction.name} size={42} />
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-sm font-bold text-[#ECEFF4] truncate">
                 {faction.name}
               </span>
+              <span className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                Capital: <strong className="text-[#ECEFF4]">{dossier.capitalWorld}</strong>
+              </span>
             </div>
-            <span className="font-mono-tabular text-[11px] text-[#96A3B3]">
-              Capital: <strong className="text-[#ECEFF4]">{dossier.capitalWorld}</strong>
-            </span>
-          </div>
-          <div className="text-[11px] text-[#96A3B3]">
-            {dossier.governmentType} · {forcePolicyText}
-          </div>
-          <div className="text-[11px] italic text-[#CBD5E1]">
-            “{dossier.motto}”
+            <div className="text-[11px] text-[#96A3B3]">
+              {dossier.governmentType} · {forcePolicyText}
+            </div>
+            <div className="text-[11px] italic text-[#CBD5E1]">
+              “{dossier.motto}”
+            </div>
           </div>
         </div>
 
@@ -559,12 +563,15 @@ export const FactionDossierView: React.FC<FactionDossierViewProps> = ({
       className="pt-2.5 border-t border-white/[0.08] space-y-3 text-xs"
     >
       {/* Motto + Government / Capital Summary */}
-      <div className="space-y-1">
-        <div className="text-[11px] italic text-[#CBD5E1]">“{dossier.motto}”</div>
-        <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-          {dossier.governmentType} · Capital:{' '}
-          <span className="text-[#ECEFF4]">{dossier.capitalWorld}</span> ·{' '}
-          {forcePolicyText}
+      <div className="flex items-start gap-3">
+        <FactionCrestSvg factionId={faction.id} factionName={faction.name} size={36} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="text-[11px] italic text-[#CBD5E1]">“{dossier.motto}”</div>
+          <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+            {dossier.governmentType} · Capital:{' '}
+            <span className="text-[#ECEFF4]">{dossier.capitalWorld}</span> ·{' '}
+            {forcePolicyText}
+          </div>
         </div>
       </div>
 

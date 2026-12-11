@@ -58,19 +58,22 @@ import {
 import { HoloNetNewsFeed } from './HoloNetNewsFeed';
 import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
 import { YouthHubCard } from './YouthHubCard';
-import { NetWorthSparklineCard } from './EconomySparklineAndLegacyModal';
+import { NetWorthSparklineCard } from './NetWorthSparklineCard';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
 import { SAGA_EXPANSION_CATALOG } from '../engine/sagaExpansionEngine';
-import { TutorialCoachStrip } from './HolocronGuideModal';
+import { TutorialCoachStrip } from './HolocronTutorialCoach';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import { composeLifeStory, type AuthoredLifeStory } from '../engine/narrativeEngine';
 import { buildLifeStoryFilename } from '../engine/fileDownload';
 import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
-import { StoryExportReaderModal } from './StoryExportReaderModal';
+import { AnnualRoutineStrip } from './AnnualRoutineStrip';
 
+const StoryExportReaderModal = lazy(() =>
+  import('./StoryExportReaderModal').then((m) => ({ default: m.StoryExportReaderModal }))
+);
 const LoreCodexSection = lazy(() =>
   import('./LoreCodexSection').then((m) => ({ default: m.LoreCodexSection }))
 );
@@ -103,6 +106,7 @@ interface ChroniclePanelProps {
   recentEventSignal?: EventImpactSignal | null;
   onTravelPlanet?: (planetId: string) => void;
   onStudyLore?: (loreId: string) => void;
+  onRunRoutineAndAdvance?: () => void;
 }
 
 type ChronicleFilter = 'all' | 'events' | 'career' | 'faction' | 'life' | 'warning';
@@ -163,6 +167,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     onOpenGuideModal,
     onTravelPlanet,
     onStudyLore,
+    onRunRoutineAndAdvance,
   }) => {
     const [localSubTab, setLocalSubTab] = useState<ChronicleSubTabId>('feed');
     const rawSubTab = controlledSubTab ?? localSubTab;
@@ -245,7 +250,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const activeFocusedLoreId = onOpenLoreInCodex ? focusedLoreId : localFocusedLoreId;
     const activeFocusSignal = onOpenLoreInCodex ? focusCodexSignal : localFocusSignal;
 
-    const era = getEraById(catalog, state.eraId);
+    const era = useMemo(() => getEraById(catalog, state.eraId), [catalog, state.eraId]);
     const eraClimate = useMemo(() => getEraClimateProfile(state.eraId), [state.eraId]);
     const currentRankTier = useMemo(() => getCharacterRankTier(state, catalog), [state, catalog]);
     const impactScope = useMemo(() => getDecisionImpactScope(currentRankTier), [currentRankTier]);
@@ -258,7 +263,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
       () => (state.decisionRipples ?? []).filter((r) => r.status === 'resolved').slice(0, 2),
       [state.decisionRipples]
     );
-    const planet = getCurrentPlanet(state, catalog);
+    const planet = useMemo(() => getCurrentPlanet(state, catalog), [state, catalog]);
     const eraLore = useMemo(() => getLoreForEra(state.eraId, catalog), [state.eraId, catalog]);
     const eraMainLore = useMemo(
       () => eraLore.find((entry) => entry.category === 'eras') ?? eraLore[0],
@@ -438,6 +443,23 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
+            {/* Configurable 1-Tap Annual Routine Bar */}
+            {state.alive && !state.prison && onRunRoutineAndAdvance && (
+              <AnnualRoutineStrip
+                state={state}
+                catalog={catalog}
+                disabled={
+                  !state.alive ||
+                  Boolean(state.prison) ||
+                  Boolean(state.pendingEventId) ||
+                  Boolean(state.pendingTransitionId) ||
+                  Boolean(state.pendingCareerMilestoneId)
+                }
+                onRunRoutineAndAdvance={onRunRoutineAndAdvance}
+                onCommitExpansionState={onCommitExpansionState}
+              />
+            )}
+
             {/* Compact Era Climate, Decision Scope & Pending Consequence Ripples */}
             {state.alive && (
               <CollapsibleSection
@@ -1643,14 +1665,18 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           </div>
         )}
 
-        <StoryExportReaderModal
-          open={storyReaderState.open}
-          story={storyReaderState.story}
-          filename={storyReaderState.filename}
-          characterName={state.name}
-          autoDownload
-          onClose={() => setStoryReaderState((prev) => ({ ...prev, open: false }))}
-        />
+        {storyReaderState.open && (
+          <Suspense fallback={null}>
+            <StoryExportReaderModal
+              open={storyReaderState.open}
+              story={storyReaderState.story}
+              filename={storyReaderState.filename}
+              characterName={state.name}
+              autoDownload
+              onClose={() => setStoryReaderState((prev) => ({ ...prev, open: false }))}
+            />
+          </Suspense>
+        )}
       </div>
     );
   }

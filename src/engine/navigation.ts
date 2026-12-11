@@ -9,6 +9,7 @@ import { ensureSagaExpansionState } from './sagaExpansionEngine';
 import { ensureLivingCompanionState } from './livingCompanions';
 import { getCanonFlashpointsForCharacter } from './canonDivergence';
 import { ensureYouthJourneyState, getYouthStageForAge } from './youthEngine';
+import { evaluateCareerGoalProgress } from './careerGoalPlanner';
 
 export type PrimaryTabId = 'chronicle' | 'self' | 'path' | 'galaxy';
 
@@ -278,6 +279,23 @@ export function computeNextTurnDirective(
       targetTab: 'path',
       targetSubTab: 'active',
     };
+  }
+
+  if (state.pinnedCareerGoal) {
+    const pinnedEval = evaluateCareerGoalProgress(state, catalog);
+    if (pinnedEval?.canApplyNow) {
+      return {
+        id: 'pinned_goal_ready',
+        kicker: 'PINNED GOAL UNLOCKED',
+        title: `Ready to Apply: ${pinnedEval.goal.title}`,
+        detail: `You meet 100% of requirements for ${pinnedEval.goal.title} (${pinnedEval.goal.salary.toLocaleString()} cr/yr).`,
+        ctaLabel: 'Claim Commission',
+        tone: 'sage',
+        actionKind: 'switch_tab',
+        targetTab: 'path',
+        targetSubTab: 'career',
+      };
+    }
   }
 
   // Childhood & Youth loop priority (Ages 0–16)

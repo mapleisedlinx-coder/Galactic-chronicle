@@ -13,6 +13,9 @@ import {
 import { playDatapadTone } from '../engine/sound';
 import { computeTopArbitrageRoutes } from '../engine/tacticalFeedback';
 import { computeExchangePercentQuantity } from '../engine/livingGalaxyOverhaul';
+import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
+import { CommodityGlyphSvg } from './CommodityAndCompanionSvg';
+import { SceneBackdropBanner } from './SceneBackdropBanner';
 
 interface GalacticExchangeViewProps {
   state: CharacterState;
@@ -36,6 +39,8 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
   breadcrumbBar,
 }) => {
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [filterMode, setFilterMode] = useState<'all' | 'legal' | 'illegal' | 'owned'>('all');
+  const [sortMode, setSortMode] = useState<'default' | 'margin' | 'surplus'>('default');
 
   const planet = useMemo(() => getCurrentPlanet(state, catalog), [state, catalog]);
   const biome = useMemo(
@@ -45,10 +50,40 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
   const portfolio = useMemo(() => ensureGalacticMarketPortfolio(state), [state]);
   const hold = useMemo(() => getCargoHoldCapacity(state), [state]);
   const quotes = useMemo(() => getGalacticMarketQuotes(state, catalog), [state, catalog]);
-  const topRoutes = useMemo(
-    () => computeTopArbitrageRoutes(state, catalog, 3),
+  const allRoutes = useMemo(
+    () => computeTopArbitrageRoutes(state, catalog, 16),
     [state, catalog]
   );
+  const topRoutes = useMemo(() => allRoutes.slice(0, 3), [allRoutes]);
+  const bestRouteByCommodity = useMemo(() => {
+    const map = new Map<string, (typeof allRoutes)[number]>();
+    for (const r of allRoutes) {
+      if (!map.has(r.commodityId)) {
+        map.set(r.commodityId, r);
+      }
+    }
+    return map;
+  }, [allRoutes]);
+
+  const displayedQuotes = useMemo(() => {
+    const filtered = quotes.filter((q) => {
+      if (filterMode === 'legal') return !q.def.illegal;
+      if (filterMode === 'illegal') return Boolean(q.def.illegal);
+      if (filterMode === 'owned') return q.ownedUnits > 0;
+      return true;
+    });
+    if (sortMode === 'margin') {
+      return [...filtered].sort((a, b) => {
+        const aMargin = bestRouteByCommodity.get(a.def.id)?.profitPerUnit ?? -9999;
+        const bMargin = bestRouteByCommodity.get(b.def.id)?.profitPerUnit ?? -9999;
+        return bMargin - aMargin;
+      });
+    }
+    if (sortMode === 'surplus') {
+      return [...filtered].sort((a, b) => a.deltaPct - b.deltaPct);
+    }
+    return filtered;
+  }, [quotes, filterMode, sortMode, bestRouteByCommodity]);
 
   const handleBuy = (commodityId: string, qty: number) => {
     const res = buyGalacticCommodity(state, catalog, commodityId, qty);
@@ -152,9 +187,23 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
             </div>
           )}
 
-          <p className="text-xs text-[#94A3B8]">
-            Buy commodities at local surplus ports and travel to Core, Industrial, or wartime siege worlds via the Galaxy Map to sell at high margins.
-          </p>
+          <SceneBackdropBanner
+            src={CINEMATIC_SCENES.cantinaBazaar}
+            alt={`${planet?.name ?? state.homeworld} starport trade bazaar and commodities floor`}
+            accentHex="#E0A43E"
+            heightClass="h-24 sm:h-28"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <div className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[#F4D18C]">
+                  {biome.toUpperCase()} Trade Port · Live Hyperlane Floor
+                </div>
+                <div className="text-xs sm:text-sm font-semibold text-white">
+                  Buy at local surplus ports and ship to Core or wartime siege worlds for peak margin.
+                </div>
+              </div>
+            </div>
+          </SceneBackdropBanner>
 
           {topRoutes.length > 0 && (
             <div
@@ -205,8 +254,66 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
             </div>
           )}
 
+          {/* Filter & Arbitrage Sort Toolbar */}
+          <div
+            data-testid="exchange-filter-bar"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E2C3E] bg-[#0D141F] p-2"
+          >
+            <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Filter commodities">
+              {(
+                [
+                  { id: 'all', label: 'All Goods' },
+                  { id: 'legal', label: 'Legal Only' },
+                  { id: 'illegal', label: 'Contraband' },
+                  { id: 'owned', label: `In Hold (${hold.used})` },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={filterMode === tab.id}
+                  data-testid={`exchange-filter-${tab.id}`}
+                  onClick={() => setFilterMode(tab.id)}
+                  className={`min-h-[38px] px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                    filterMode === tab.id
+                      ? 'bg-[#25374D] text-white'
+                      : 'text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1">
+              {(
+                [
+                  { id: 'default', label: 'Default' },
+                  { id: 'margin', label: 'Best Margin' },
+                  { id: 'surplus', label: 'Lowest Price' },
+                ] as const
+              ).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  data-testid={`exchange-sort-${s.id}`}
+                  onClick={() => setSortMode(s.id)}
+                  className={`min-h-[38px] px-2.5 rounded-lg border text-xs font-mono-tabular font-semibold transition-colors whitespace-nowrap ${
+                    sortMode === s.id
+                      ? 'border-[#E0A43E] bg-[#241B0E] text-[#F4D18C]'
+                      : 'border-[#1E2C3E] bg-[#0B111A] text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {quotes.map((q) => {
+            {displayedQuotes.map((q) => {
+              const bestRoute = bestRouteByCommodity.get(q.def.id);
               const freeSpace = hold.capacity - hold.used;
               const canBuy1 = freeSpace >= 1 && state.credits >= q.unitPrice && state.alive && !state.prison;
               const canBuy5 = freeSpace >= 5 && state.credits >= q.unitPrice * 5 && state.alive && !state.prison;
@@ -230,12 +337,15 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-[11px] text-[#94A3B8]">
-                          {q.def.category}
-                          {q.def.illegal ? ' · Contraband (+Heat)' : ''}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <CommodityGlyphSvg commodityId={q.def.id} name={q.def.name} size={40} />
+                        <div className="min-w-0">
+                          <div className="text-[11px] text-[#94A3B8]">
+                            {q.def.category}
+                            {q.def.illegal ? ' · Contraband (+Heat)' : ''}
+                          </div>
+                          <h3 className="text-sm font-bold text-white truncate">{q.def.name}</h3>
                         </div>
-                        <h3 className="text-sm font-bold text-white truncate">{q.def.name}</h3>
                       </div>
                       <div className="text-right shrink-0 font-mono-tabular">
                         <div className="text-sm font-bold text-[#E0A43E]">
@@ -255,6 +365,16 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                     </div>
 
                     <p className="text-xs text-[#94A3B8] leading-snug">{q.reason}</p>
+
+                    {bestRoute && bestRoute.profitPerUnit > 0 && (
+                      <div className="font-mono-tabular text-[11px] text-[#7DD3FC] pt-0.5">
+                        Best Route: Sell on <strong className="text-white">{bestRoute.sellPlanetName}</strong> ({bestRoute.sellPrice.toLocaleString()} cr ·{' '}
+                        <span className="text-[#6EE7B7] font-semibold">
+                          +{bestRoute.profitPerUnit.toLocaleString()} cr/crate
+                        </span>
+                        )
+                      </div>
+                    )}
 
                     {q.ownedUnits > 0 && (
                       <div className="font-mono-tabular text-xs text-[#E2E8F0] pt-0.5">

@@ -30,6 +30,8 @@ import {
   SwoopCanyonSprintModal,
 } from './FrontierPlayableModals';
 import { CollapsibleSection } from './CollapsibleSection';
+import { SceneBackdropBanner } from './SceneBackdropBanner';
+import { resolveActivitySceneVisual } from '../engine/visualAtmosphere';
 
 interface EverydayLifeHubSectionProps {
   state: CharacterState;
@@ -93,6 +95,24 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
       bgClass="bg-[#111720]"
     >
       <div className="p-4 sm:p-5 space-y-5">
+        {(() => {
+          const routineVisual = resolveActivitySceneVisual({
+            id: activeRoutine?.id ?? almanac.planetName,
+            name: `${activeRoutine?.name ?? ''} ${almanac.cantinaName} ${almanac.activeFestival?.name ?? ''} ${almanac.planetName === 'Coruscant' ? 'opera gala' : ''}`,
+            description: activeRoutine?.tagline ?? almanac.localCustoms,
+          });
+          return (
+            <SceneBackdropBanner
+              src={routineVisual.imageUrl}
+              alt={`${almanac.planetName} daily lifestyle atmosphere`}
+              title={almanac.activeFestival ? `${almanac.activeFestival.name} · ${almanac.planetName}` : `${almanac.cantinaName}`}
+              subtitle={`${lifeStage.label} · ${almanac.weather}`}
+              accentHex={routineVisual.accentHex}
+              heightClass="h-24 sm:h-28"
+            />
+          );
+        })()}
+
         {/* 1. Daily Routine Selector */}
         <div data-testid="daily-routine-selector" className="space-y-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

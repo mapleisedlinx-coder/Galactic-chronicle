@@ -48,6 +48,7 @@ import type { GameActionId } from './ActionLauncherGrid';
 import { CanonDivergenceView } from './CanonDivergenceModal';
 import { CollapsibleSection } from './CollapsibleSection';
 import { FactionDossierView } from './FactionDossierView';
+import { FactionCrestSvg } from './FactionAndRankSvg';
 
 export type GalaxyTileId =
   | 'holomap'
@@ -396,18 +397,24 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                       className="px-3.5 py-3 space-y-2.5"
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <div>
-                          <h3 className="text-sm font-bold text-[#ECEFF4]">
-                            Siege of {siege.planetName}
-                          </h3>
-                          <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                            <span style={{ color: atk?.accentColor ?? '#F5A3A3' }}>{atkName}</span>{' '}
-                            vs{' '}
-                            <span style={{ color: def?.accentColor ?? '#6BA8D9' }}>{defName}</span>{' '}
-                            · Intensity {siege.intensity}/5
-                            {siege.blockadeActive && (
-                              <span className="text-[#F5A3A3]"> · Blockade</span>
-                            )}
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <div className="flex items-center -space-x-2 shrink-0 pt-0.5">
+                            <FactionCrestSvg factionId={siege.attackerFactionId} factionName={atkName} size={26} />
+                            <FactionCrestSvg factionId={siege.defenderFactionId} factionName={defName} size={26} />
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-sm font-bold text-[#ECEFF4]">
+                              Siege of {siege.planetName}
+                            </h3>
+                            <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                              <span style={{ color: atk?.accentColor ?? '#F5A3A3' }}>{atkName}</span>{' '}
+                              vs{' '}
+                              <span style={{ color: def?.accentColor ?? '#6BA8D9' }}>{defName}</span>{' '}
+                              · Intensity {siege.intensity}/5
+                              {siege.blockadeActive && (
+                                <span className="text-[#F5A3A3]"> · Blockade</span>
+                              )}
+                            </div>
                           </div>
                         </div>
                         <span className="font-mono-tabular text-xs font-semibold text-[#D98A2B]">
@@ -510,20 +517,17 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                   <article key={fac.id} className="px-3.5 py-3 space-y-2">
                     {/* Scannable Primary Row */}
                     <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <span
-                            aria-hidden="true"
-                            className="inline-block w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: fac.accentColor }}
-                          />
-                          <h3 className="text-sm font-bold text-[#ECEFF4] truncate">{fac.name}</h3>
-                          {isAligned && (
-                            <span className="font-mono-tabular text-[10px] font-bold uppercase text-[#D98A2B]">
-                              Aligned
-                            </span>
-                          )}
-                        </div>
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <FactionCrestSvg factionId={fac.id} factionName={fac.name} size={40} className="mt-0.5" />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <h3 className="text-sm font-bold text-[#ECEFF4] truncate">{fac.name}</h3>
+                            {isAligned && (
+                              <span className="font-mono-tabular text-[10px] font-bold uppercase text-[#D98A2B]">
+                                Aligned
+                              </span>
+                            )}
+                          </div>
                         <div
                           className={`text-[11px] truncate flex items-center gap-1 ${
                             dossier.playerIsLeader
@@ -553,15 +557,16 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                             <span className={postureColor}>· {POSTURE_LABELS[posture]}</span>
                           )}
                         </div>
-                        <div className="relative h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
-                          <div
-                            className="absolute top-0 bottom-0 left-1/2 w-px bg-white/25"
-                            aria-hidden="true"
-                          />
-                          <div
-                            className="h-full rounded-full transition-[width] duration-200"
-                            style={{ width: `${barPercent}%`, backgroundColor: fac.accentColor }}
-                          />
+                          <div className="relative h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                            <div
+                              className="absolute top-0 bottom-0 left-1/2 w-px bg-white/25"
+                              aria-hidden="true"
+                            />
+                            <div
+                              className="h-full rounded-full transition-[width] duration-200"
+                              style={{ width: `${barPercent}%`, backgroundColor: fac.accentColor }}
+                            />
+                          </div>
                         </div>
                       </div>
 

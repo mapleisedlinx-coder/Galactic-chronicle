@@ -19,6 +19,7 @@ import {
   SAGA_EXPANSION_CATALOG,
 } from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
+import { CompanionPortraitSvg } from './CommodityAndCompanionSvg';
 
 interface CrewAndStrongholdModalProps {
   open: boolean;
@@ -228,10 +229,20 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                     className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-white">{member.name}</div>
-                        <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                          {member.role} · {member.species} · Outlook: {member.alignment}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <CompanionPortraitSvg
+                          id={member.id}
+                          name={member.name}
+                          role={member.role}
+                          species={member.species}
+                          size={48}
+                          className="shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-white truncate">{member.name}</div>
+                          <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                            {member.role} · {member.species} · Outlook: {member.alignment}
+                          </div>
                         </div>
                       </div>
                       <button
@@ -305,15 +316,27 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                     key={cand.id}
                     className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-4 flex flex-col justify-between gap-3"
                   >
-                    <div className="space-y-1.5">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-white">{cand.name}</h3>
-                        <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
-                          {cand.hireCost.toLocaleString()} cr
-                        </span>
-                      </div>
-                      <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                        {cand.role} · {cand.species} · {cand.alignment}
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-3">
+                        <CompanionPortraitSvg
+                          id={cand.id}
+                          name={cand.name}
+                          role={cand.role}
+                          species={cand.species}
+                          size={46}
+                          className="shrink-0 mt-0.5"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <h3 className="text-sm font-semibold text-white truncate">{cand.name}</h3>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] shrink-0">
+                              {cand.hireCost.toLocaleString()} cr
+                            </span>
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                            {cand.role} · {cand.species} · {cand.alignment}
+                          </div>
+                        </div>
                       </div>
                       <p className="text-xs text-[#CBD5E1] leading-relaxed">{cand.bio}</p>
                       <div className="font-mono-tabular text-[11px] text-[#86EFAC]">
@@ -441,14 +464,24 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                         }`}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                              {member.name} · {arc.arcTitle}
-                            </div>
-                            <div className="text-sm font-bold text-white">
-                              {prog.swornAlly
-                                ? 'SWORN ALLY — LOYALTY MAXED'
-                                : `Stage ${prog.stageCompleted + 1}/3: ${nextStage?.title ?? ''}`}
+                          <div className="flex items-center gap-3 min-w-0">
+                            <CompanionPortraitSvg
+                              id={member.id}
+                              name={member.name}
+                              role={member.role}
+                              species={member.species}
+                              size={42}
+                              className="shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                                {member.name} · {arc.arcTitle}
+                              </div>
+                              <div className="text-sm font-bold text-white">
+                                {prog.swornAlly
+                                  ? 'SWORN ALLY — LOYALTY MAXED'
+                                  : `Stage ${prog.stageCompleted + 1}/3: ${nextStage?.title ?? ''}`}
+                              </div>
                             </div>
                           </div>
                           <span className="font-mono-tabular text-xs font-bold text-[#E0A43E]">

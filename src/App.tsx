@@ -139,12 +139,8 @@ import {
   saveGraphicsPrefs,
   type GraphicsPreferences,
 } from './engine/graphicsPreferences';
-import { AtmosphereBackdrop } from './components/AtmosphereBackdrop';
-import { CharacterAvatar } from './components/CharacterAvatar';
-import { ChroniclePanel } from './components/ChroniclePanel';
 import { CollapsibleSection } from './components/CollapsibleSection';
 import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
-import { EventModal, GameOverModal, PauseModal } from './components/EventModal';
 import { EventSignalBanner } from './components/EventSignalBanner';
 import { OutcomeBurstOverlay } from './components/OutcomeBurstOverlay';
 import type { PromotionShowcaseData } from './components/PromotionCommendationModal';
@@ -153,7 +149,6 @@ import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
 import { AppUpdateBanner } from './components/AppUpdateUI';
 import { useAppUpdater } from './hooks/useAppUpdater';
-import { VitalsSidebar } from './components/VitalsSidebar';
 import type { QuickJumpDestination } from './components/DatapadQuickJumpModal';
 import { executeFrontLineBlockadeRun } from './engine/galacticExpansion';
 import {
@@ -168,7 +163,7 @@ import {
   GAME_ACTION_CATALOG,
   GAME_ACTION_CATEGORIES,
 } from './components/ActionLauncherGrid';
-import { completeTutorialStep } from './components/HolocronGuideModal';
+import { completeTutorialStep } from './components/HolocronTutorialCoach';
 import { ModalBreadcrumbBar } from './components/ModalBreadcrumbBar';
 import type { ChronicleSubTabId } from './components/ChroniclePanel';
 import type { CareerSubTabId } from './components/CareerPanel';
@@ -199,9 +194,37 @@ import {
   type TurnDirective,
 } from './engine/navigation';
 import { formatFeedbackWithDeltas } from './engine/tacticalFeedback';
-import { TacticalVitalsRibbon } from './components/TacticalVitalsRibbon';
+import { executeAnnualRoutine } from './engine/annualRoutine';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
-import { PathHubPanel, type PathHubMode } from './components/PathHubPanel';
+import type { PathHubMode } from './components/PathHubPanel';
+
+const AtmosphereBackdrop = lazy(() =>
+  import('./components/AtmosphereBackdrop').then((m) => ({ default: m.AtmosphereBackdrop }))
+);
+const CharacterAvatar = lazy(() =>
+  import('./components/CharacterAvatar').then((m) => ({ default: m.CharacterAvatar }))
+);
+const ChroniclePanel = lazy(() =>
+  import('./components/ChroniclePanel').then((m) => ({ default: m.ChroniclePanel }))
+);
+const PathHubPanel = lazy(() =>
+  import('./components/PathHubPanel').then((m) => ({ default: m.PathHubPanel }))
+);
+const VitalsSidebar = lazy(() =>
+  import('./components/VitalsSidebar').then((m) => ({ default: m.VitalsSidebar }))
+);
+const TacticalVitalsRibbon = lazy(() =>
+  import('./components/TacticalVitalsRibbon').then((m) => ({ default: m.TacticalVitalsRibbon }))
+);
+const EventModal = lazy(() =>
+  import('./components/EventModal').then((m) => ({ default: m.EventModal }))
+);
+const PauseModal = lazy(() =>
+  import('./components/EventModal').then((m) => ({ default: m.PauseModal }))
+);
+const GameOverModal = lazy(() =>
+  import('./components/EventModal').then((m) => ({ default: m.GameOverModal }))
+);
 
 const TitleScreen = lazy(() =>
   import('./components/TitleScreen').then((m) => ({ default: m.TitleScreen }))
@@ -961,6 +984,66 @@ export default function App() {
     }
     commitState(next);
   }, [state, catalog, activeTab, commitState, triggerBurstFromDiff, triggerOutcomeBurst]);
+
+  const handleRunAnnualRoutineAndAdvance = useCallback(() => {
+    if (
+      !state ||
+      !state.alive ||
+      state.prison ||
+      state.pendingEventId ||
+      state.pendingTransitionId ||
+      state.pendingCareerMilestoneId
+    ) {
+      return;
+    }
+
+    const routineRes = executeAnnualRoutine(state, catalog);
+    const afterRoutine = routineRes.state;
+    const next = ageUpYear(afterRoutine, catalog);
+    const ageSignal = detectAgeUpEventSignal(afterRoutine, next, catalog);
+
+    if (ageSignal) {
+      setActiveEventSignal(ageSignal);
+      if (activeTab !== 'chronicle') {
+        setUnreadEventNotice(ageSignal.kind);
+      }
+    } else if (!next.pendingEventId && !next.pendingTransitionId && !next.pendingCareerMilestoneId) {
+      setActiveEventSignal(null);
+    }
+
+    const surpriseAlert =
+      next.alive &&
+      !next.pendingEventId &&
+      !next.pendingTransitionId &&
+      !next.pendingCareerMilestoneId
+        ? rollWartimeSurpriseEngagement(next, catalog)
+        : null;
+    if (surpriseAlert) {
+      setPendingSurpriseBattle(surpriseAlert);
+    }
+
+    playDatapadTone(
+      !next.alive
+        ? 'hazard'
+        : next.pendingTransitionId
+          ? 'hyperspace'
+          : next.pendingCareerMilestoneId
+            ? 'promote'
+            : next.pendingEventId || surpriseAlert
+              ? 'alert'
+              : next.pendingPromotionOffer
+                ? 'promote'
+                : 'age'
+    );
+
+    if (routineRes.stepsExecuted.length > 0) {
+      setFeedback(`${routineRes.summary} · Advanced +1 Year (Age ${next.age})`);
+    } else {
+      setFeedback(`Advanced +1 Year (Age ${next.age})`);
+    }
+
+    commitState(next);
+  }, [state, catalog, activeTab, commitState]);
 
   const handleLaunchMilitaryDeployment = useCallback(
     (deployment: MilitaryDeploymentOption) => {
@@ -2826,6 +2909,33 @@ export default function App() {
     [state, catalog, unreadEventNotice]
   );
 
+  const nextTurnDirective = useMemo(
+    () => (state ? computeNextTurnDirective(state, catalog) : null),
+    [state, catalog]
+  );
+
+  const lifeStageProfile = useMemo(
+    () => (state ? getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)) : null),
+    [state, navPrefs.showAllUnlocked]
+  );
+
+  const handleExecuteTurnDirective = useCallback(
+    (directive: TurnDirective) => {
+      if (directive.actionKind === 'age_up') {
+        handleAgeUp();
+      } else if (directive.actionKind === 'medbay') {
+        handleMedbayTreat();
+      } else if (directive.actionKind === 'open_command') {
+        setQuickJumpOpen(true);
+      } else if (directive.targetTab) {
+        handleSwitchTab(directive.targetTab, {
+          targetSubTab: directive.targetSubTab,
+        });
+      }
+    },
+    [handleAgeUp, handleMedbayTreat, handleSwitchTab]
+  );
+
   if (phase === 'title' || !state || !atmosphere) {
     return (
       <>
@@ -2892,7 +3002,7 @@ export default function App() {
       effectiveJobTheme.id !== 'civilian_classic'
   );
 
-  const stageTabLabels = getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).tabLabels;
+  const stageTabLabels = lifeStageProfile?.tabLabels ?? PRIMARY_TAB_LABELS;
 
   const commitTabSwipe = (dx: number, dy: number, elapsedMs: number) => {
     setSwipeHint(null);
@@ -2932,11 +3042,13 @@ export default function App() {
       style={themeStyle}
       className={`relative min-h-[100dvh] w-full text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl ${datapadModeClass}`}
     >
-      <AtmosphereBackdrop
-        atmosphere={activeAtmosphere}
-        starfieldEnabled={graphicsPrefs.starfieldEnabled}
-        vfxQuality={graphicsPrefs.vfxQuality}
-      />
+      <Suspense fallback={null}>
+        <AtmosphereBackdrop
+          atmosphere={activeAtmosphere}
+          starfieldEnabled={graphicsPrefs.starfieldEnabled}
+          vfxQuality={graphicsPrefs.vfxQuality}
+        />
+      </Suspense>
       <div className="status-bar-shield" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-tl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-tr z-20" aria-hidden="true" />
@@ -2963,34 +3075,36 @@ export default function App() {
                 background: `linear-gradient(135deg, ${activeAtmosphere.portraitRingColor}CC, rgba(255,255,255,0.12))`,
               }}
             >
-              <CharacterAvatar
-                name={state.name}
-                gender={state.gender}
-                speciesId={state.speciesId}
-                factionId={state.factionId}
-                age={state.age}
-                forceSensitive={state.forceSensitive}
-                forceAlignment={state.forceAlignment}
-                forceLevel={state.forceLevel}
-                currentJobId={state.currentJobId}
-                jobTitle={currentJob?.title}
-                alive={state.alive}
-                incarcerated={Boolean(state.prison)}
-                criminalRecord={state.criminalRecord}
-                galacticHeat={state.galactic_heat}
-                crimeNotoriety={state.crimeNotoriety}
-                highestRankTier={Math.max(state.highestRankTier ?? 1, currentJob?.rankTier ?? 1)}
-                unlockedMilestoneCount={state.unlockedMilestoneIds.length}
-                unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
-                hasActiveInjury={Boolean(state.activeInjury)}
-                battleScarsCount={(state.storyEngine?.scars ?? []).length}
-                cyberneticCount={state.loadout?.equippedBySlot?.cyber_implant ? 1 : 0}
-                beskarPlateHex={state.beskarArmorForge?.plateHex ?? null}
-                beskarAccentHex={state.beskarArmorForge?.accentHex ?? null}
-                size="sm"
-                className="border-0"
-                dataTestId="header-character-avatar"
-              />
+              <Suspense fallback={<div className="w-9 h-9 rounded-md bg-[#11151B]" />}>
+                <CharacterAvatar
+                  name={state.name}
+                  gender={state.gender}
+                  speciesId={state.speciesId}
+                  factionId={state.factionId}
+                  age={state.age}
+                  forceSensitive={state.forceSensitive}
+                  forceAlignment={state.forceAlignment}
+                  forceLevel={state.forceLevel}
+                  currentJobId={state.currentJobId}
+                  jobTitle={currentJob?.title}
+                  alive={state.alive}
+                  incarcerated={Boolean(state.prison)}
+                  criminalRecord={state.criminalRecord}
+                  galacticHeat={state.galactic_heat}
+                  crimeNotoriety={state.crimeNotoriety}
+                  highestRankTier={Math.max(state.highestRankTier ?? 1, currentJob?.rankTier ?? 1)}
+                  unlockedMilestoneCount={state.unlockedMilestoneIds.length}
+                  unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
+                  hasActiveInjury={Boolean(state.activeInjury)}
+                  battleScarsCount={(state.storyEngine?.scars ?? []).length}
+                  cyberneticCount={state.loadout?.equippedBySlot?.cyber_implant ? 1 : 0}
+                  beskarPlateHex={state.beskarArmorForge?.plateHex ?? null}
+                  beskarAccentHex={state.beskarArmorForge?.accentHex ?? null}
+                  size="sm"
+                  className="border-0"
+                  dataTestId="header-character-avatar"
+                />
+              </Suspense>
             </div>
             <div className="min-w-0 flex flex-col">
               <div className="flex items-baseline gap-2 min-w-0">
@@ -3224,29 +3338,33 @@ export default function App() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
           {/* Desktop Left Rail */}
           <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-16">
-            <VitalsSidebar
-              state={state}
-              catalog={catalog}
-              onAgeUp={handleAgeUp}
-              onFastForward={handleFastForward}
-              onMedbayTreat={handleMedbayTreat}
-              showDesktopAgeButton
-              recentEventSignal={activeEventSignal}
-            />
+            <Suspense fallback={<div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 text-xs font-mono-tabular text-[#96A3B3]">Loading vitals...</div>}>
+              <VitalsSidebar
+                state={state}
+                catalog={catalog}
+                onAgeUp={handleAgeUp}
+                onFastForward={handleFastForward}
+                onMedbayTreat={handleMedbayTreat}
+                showDesktopAgeButton
+                recentEventSignal={activeEventSignal}
+              />
+            </Suspense>
           </aside>
 
           {/* Center Primary Workspace */}
           <div className="lg:col-span-8 xl:col-span-6 datapad-stack min-w-0">
             {/* Mobile Compact Collapsible Vitals Ribbon */}
-            <TacticalVitalsRibbon
-              state={state}
-              catalog={catalog}
-              showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
-              onAgeUp={handleAgeUp}
-              onFastForward={handleFastForward}
-              onMedbayTreat={handleMedbayTreat}
-              recentEventSignal={activeEventSignal}
-            />
+            <Suspense fallback={null}>
+              <TacticalVitalsRibbon
+                state={state}
+                catalog={catalog}
+                showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+                onAgeUp={handleAgeUp}
+                onFastForward={handleFastForward}
+                onMedbayTreat={handleMedbayTreat}
+                recentEventSignal={activeEventSignal}
+              />
+            </Suspense>
 
             {/* Desktop 4-Tab Tactical Navigation */}
             <nav
@@ -3350,23 +3468,11 @@ export default function App() {
             )}
 
             {/* Contextual Stage-Aware Next-Step Turn Directive (shown on Chronicle) */}
-            {activeTab === 'chronicle' && (
+            {activeTab === 'chronicle' && nextTurnDirective && (
               <TurnDirectiveBar
-                directive={computeNextTurnDirective(state, catalog)}
+                directive={nextTurnDirective}
                 disabled={turnBlocked}
-                onExecute={(directive: TurnDirective) => {
-                  if (directive.actionKind === 'age_up') {
-                    handleAgeUp();
-                  } else if (directive.actionKind === 'medbay') {
-                    handleMedbayTreat();
-                  } else if (directive.actionKind === 'open_command') {
-                    setQuickJumpOpen(true);
-                  } else if (directive.targetTab) {
-                    handleSwitchTab(directive.targetTab, {
-                      targetSubTab: directive.targetSubTab,
-                    });
-                  }
-                }}
+                onExecute={handleExecuteTurnDirective}
               />
             )}
 
@@ -3383,30 +3489,6 @@ export default function App() {
             )}
 
             {/* Active 4-Tab Hub Panel */}
-            {activeTab === 'chronicle' && (
-              <ChroniclePanel
-                state={state}
-                catalog={catalog}
-                requestedSubTab={chronicleSubTabRequest}
-                activeSubTab={navPrefs.lastSubTabs.chronicle as ChronicleSubTabId | undefined}
-                onSubTabChange={handleChronicleSubTabChange}
-                onAgeUp={handleAgeUp}
-                onFastForward={handleFastForward}
-                onResolveOpportunity={handleResolveOpportunity}
-                onMedbayTreat={handleMedbayTreat}
-                onSelectTab={handleSwitchTab}
-                onSelectAction={handleGalacticHubAction}
-                onCommitExpansionState={handleCommitExpansionState}
-                focusCodexSignal={focusCodexSignal}
-                focusedLoreId={focusedLoreId}
-                onOpenLoreInCodex={handleOpenLoreInCodex}
-                onOpenLegacyPoster={() => setLegacyPosterOpen(true)}
-                onOpenGuideModal={() => setHolocronGuideOpen(true)}
-                recentEventSignal={activeEventSignal}
-                onTravelPlanet={handleTravelPlanet}
-                onStudyLore={handleStudyLore}
-              />
-            )}
             <Suspense
               fallback={
                 <div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-6 text-xs font-mono-tabular text-[#96A3B3]">
@@ -3414,6 +3496,31 @@ export default function App() {
                 </div>
               }
             >
+              {activeTab === 'chronicle' && (
+                <ChroniclePanel
+                  state={state}
+                  catalog={catalog}
+                  requestedSubTab={chronicleSubTabRequest}
+                  activeSubTab={navPrefs.lastSubTabs.chronicle as ChronicleSubTabId | undefined}
+                  onSubTabChange={handleChronicleSubTabChange}
+                  onAgeUp={handleAgeUp}
+                  onFastForward={handleFastForward}
+                  onResolveOpportunity={handleResolveOpportunity}
+                  onMedbayTreat={handleMedbayTreat}
+                  onSelectTab={handleSwitchTab}
+                  onSelectAction={handleGalacticHubAction}
+                  onCommitExpansionState={handleCommitExpansionState}
+                  focusCodexSignal={focusCodexSignal}
+                  focusedLoreId={focusedLoreId}
+                  onOpenLoreInCodex={handleOpenLoreInCodex}
+                  onOpenLegacyPoster={() => setLegacyPosterOpen(true)}
+                  onOpenGuideModal={() => setHolocronGuideOpen(true)}
+                  recentEventSignal={activeEventSignal}
+                  onTravelPlanet={handleTravelPlanet}
+                  onStudyLore={handleStudyLore}
+                  onRunRoutineAndAdvance={handleRunAnnualRoutineAndAdvance}
+                />
+              )}
               {activeTab === 'self' && (
                 <LifePanel
                   state={state}
@@ -4308,47 +4415,53 @@ export default function App() {
       )}
 
       {/* Tactical System Menu Drawer */}
-      <PauseModal
-        open={phase === 'paused'}
-        muted={muted}
-        reduceMotion={reduceMotion}
-        graphicsPrefs={graphicsPrefs}
-        activeJobThemeLabel={activeJobTheme.label}
-        activePlanetName={
-          catalog.planets?.find((p) => p.id === state.currentPlanetId)?.name ?? state.homeworld
-        }
-        updater={appUpdater}
-        showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
-        onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
-        disableTabSwipe={Boolean(navPrefs.disableTabSwipe)}
-        onToggleDisableTabSwipe={handleToggleDisableTabSwipe}
-        onOpenCommandSheet={() => setQuickJumpOpen(true)}
-        onOpenGuide={() => setHolocronGuideOpen(true)}
-        onChangeGraphicsPrefs={handleChangeGraphicsPrefs}
-        onResetGraphicsPrefs={handleResetGraphicsPrefs}
-        onToggleMute={handleToggleMute}
-        onToggleReduceMotion={handleToggleReduceMotion}
-        onOpenHallOfFame={() => {
-          setHallOfFameEntries(loadHallOfFame());
-          setHallOfFameOpen(true);
-        }}
-        onResume={() => setPhase('playing')}
-        onReturnTitle={() => setPhase('title')}
-        onResetSave={handleResetSave}
-      />
+      {phase === 'paused' && (
+        <Suspense fallback={null}>
+          <PauseModal
+            open={phase === 'paused'}
+            muted={muted}
+            reduceMotion={reduceMotion}
+            graphicsPrefs={graphicsPrefs}
+            activeJobThemeLabel={activeJobTheme.label}
+            activePlanetName={
+              catalog.planets?.find((p) => p.id === state.currentPlanetId)?.name ?? state.homeworld
+            }
+            updater={appUpdater}
+            showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+            onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
+            disableTabSwipe={Boolean(navPrefs.disableTabSwipe)}
+            onToggleDisableTabSwipe={handleToggleDisableTabSwipe}
+            onOpenCommandSheet={() => setQuickJumpOpen(true)}
+            onOpenGuide={() => setHolocronGuideOpen(true)}
+            onChangeGraphicsPrefs={handleChangeGraphicsPrefs}
+            onResetGraphicsPrefs={handleResetGraphicsPrefs}
+            onToggleMute={handleToggleMute}
+            onToggleReduceMotion={handleToggleReduceMotion}
+            onOpenHallOfFame={() => {
+              setHallOfFameEntries(loadHallOfFame());
+              setHallOfFameOpen(true);
+            }}
+            onResume={() => setPhase('playing')}
+            onReturnTitle={() => setPhase('title')}
+            onResetSave={handleResetSave}
+          />
+        </Suspense>
+      )}
 
       {/* Game Over / Epitaph Modal */}
       {phase === 'gameover' && (
-        <GameOverModal
-          state={state}
-          catalog={catalog}
-          onStartFresh={handleResetSave}
-          onContinueAsChild={handleContinueAsChild}
-          onOpenHallOfFame={() => {
-            setHallOfFameEntries(loadHallOfFame());
-            setHallOfFameOpen(true);
-          }}
-        />
+        <Suspense fallback={null}>
+          <GameOverModal
+            state={state}
+            catalog={catalog}
+            onStartFresh={handleResetSave}
+            onContinueAsChild={handleContinueAsChild}
+            onOpenHallOfFame={() => {
+              setHallOfFameEntries(loadHallOfFame());
+              setHallOfFameOpen(true);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Non-Blocking Choice Outcome Burst Overlay */}

@@ -36,6 +36,8 @@ import {
   type GalaxyMapFilter,
 } from '../engine/galaxyMapViewport';
 import { InteractiveGalaxyHolomap } from './InteractiveGalaxyHolomap';
+import { SceneBackdropBanner } from './SceneBackdropBanner';
+import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
 
 interface QuickTravelPanelProps {
   state: CharacterState;
@@ -469,6 +471,36 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
           data-testid="quick-travel-selected-card"
           className="px-4 sm:px-5 py-3.5 border-b border-[#1E2C3E] bg-[#111A27] space-y-2.5"
         >
+          {(() => {
+            const biomeVisual = resolvePlanetBiomeVisual(
+              activeSelectedEntry.planet.id,
+              activeSelectedEntry.planet.name,
+              activeSelectedEntry.planet.region
+            );
+            return (
+              <SceneBackdropBanner
+                src={biomeVisual.imageUrl}
+                alt={biomeVisual.altText}
+                accentHex={biomeVisual.accentHex}
+                fallbackGradient={biomeVisual.fallbackGradient}
+                heightClass="h-24 sm:h-28"
+              >
+                <div className="flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[#CBD5E1]">
+                      {activeSelectedEntry.planet.region} · {biomeVisual.biomeLabel}
+                    </div>
+                    <div className="font-display text-base sm:text-lg font-bold text-white truncate">
+                      {activeSelectedEntry.planet.name}
+                    </div>
+                  </div>
+                  <span className="font-mono-tabular text-[11px] text-[#CBD5E1] shrink-0">
+                    {activeSelectedEntry.controllerName}
+                  </span>
+                </div>
+              </SceneBackdropBanner>
+            );
+          })()}
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">

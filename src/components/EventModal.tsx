@@ -50,6 +50,7 @@ import { getEventSceneImage } from '../engine/visualAtmosphere';
 import { AnimatedEventScene } from './AnimatedEventScene';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
+import { FactionCrestSvg, RankInsigniaPlaqueSvg } from './FactionAndRankSvg';
 
 interface EventModalProps {
   event: EventData;
@@ -129,7 +130,11 @@ export const EventModal: React.FC<EventModalProps> = ({ event, state, catalog, o
   const cinema = getEventEntranceClasses('event', event.category);
   const EventIcon = theme.Icon;
   const eventKind = event.category === 'galactic' ? 'galactic' : 'character';
-  const sceneImage = getEventSceneImage(event.category, eraData?.bannerImage);
+  const sceneImage = getEventSceneImage(event.category, eraData?.bannerImage, {
+    title: event.title,
+    prompt: event.prompt,
+    planetId: state.currentPlanetId,
+  });
   const animatedSceneProfile = useMemo(
     () =>
       resolveGalacticOrCareerEventScene({
@@ -809,9 +814,19 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               {formatGalacticYear(state.currentYear)} · GEN {generation}
             </span>
           </div>
-          <h2 id="epitaph-title" className="font-display text-3xl font-bold tracking-wide text-[#ECEFF4]">
-            {state.name}
-          </h2>
+          <div className="flex items-center gap-3 pt-0.5">
+            <FactionCrestSvg factionId={state.factionId} factionName={faction?.name ?? state.factionId} size={40} />
+            <div className="min-w-0 flex-1">
+              <h2 id="epitaph-title" className="font-display text-3xl font-bold tracking-wide text-[#ECEFF4] truncate">
+                {state.name}
+              </h2>
+              {highestRank.rankTier > 0 && (
+                <div className="mt-1">
+                  <RankInsigniaPlaqueSvg rankTier={highestRank.rankTier} factionId={state.factionId} compact />
+                </div>
+              )}
+            </div>
+          </div>
           <p className="text-sm text-[#96A3B3] leading-relaxed">
             {state.causeOfDeath ?? 'Your journey across the galaxy has reached its final chapter.'}
           </p>

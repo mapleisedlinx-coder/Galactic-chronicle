@@ -1,6 +1,14 @@
 import type { CharacterState, EventCategory, GameCatalog } from './types';
 import type { AnimatedSceneKey } from './animatedEventScenes';
 import { getCurrentPlanet, getEffectiveEraData, getFactionById } from './engine';
+import {
+  PLANET_BIOME_META,
+  resolveActivitySceneKey,
+  resolveOperationSceneKey,
+  resolvePlanetBiomeKey,
+  type ActivitySceneKey,
+  type PlanetBiomeKey,
+} from './visualCatalog';
 
 import hubCareersBridge from '../assets/images/hub_careers_bridge_1796242961513.jpg';
 import hubActivitiesSpaceport from '../assets/images/hub_activities_spaceport_1796242960150.jpg';
@@ -8,26 +16,192 @@ import hubLifeHangar from '../assets/images/hub_life_hangar_1796242959630.jpg';
 import sceneEventUnderworld from '../assets/images/scene_event_underworld_1796242961225.jpg';
 import sceneWarFleetClash from '../assets/images/scene_war_fleet_clash_1796680597855.jpg';
 import sceneEraTransitionDawn from '../assets/images/scene_era_transition_dawn_1796680598275.jpg';
+import sceneEventForce from '../assets/images/scene_event_force_1796242964058.jpg';
+import sceneEventGalactic from '../assets/images/scene_event_galactic_1796242962270.jpg';
+import sceneGroundWar from '../assets/images/era_clone_wars_1795898382835.jpg';
+import sceneCharterSpire from '../assets/images/era_high_republic_1795899566823.jpg';
+import sceneSenateChamber from '../assets/images/era_late_republic_1796146397498.jpg';
 
-const SCENE_EVENT_FORCE_SRC = './src/assets/images/scene_event_force_1796242964058.jpg';
-const SCENE_EVENT_GALACTIC_SRC = './src/assets/images/scene_event_galactic_1796242962270.jpg';
-const SCENE_GROUND_WAR_SRC = './src/assets/images/era_clone_wars_1795898382835.jpg';
-const SCENE_CHARTER_SPIRE_SRC = './src/assets/images/era_high_republic_1795899566823.jpg';
-const SCENE_SENATE_CHAMBER_SRC = './src/assets/images/era_late_republic_1796146397498.jpg';
+import biomeDesertDunes from '../assets/images/biome_desert_dunes_1797007228161.jpg';
+import biomeOceanIce from '../assets/images/biome_ocean_ice_1797007229397.jpg';
+import biomeForestCanopy from '../assets/images/biome_forest_canopy_1797007228208.jpg';
+import biomeVolcanicForge from '../assets/images/biome_volcanic_forge_1797007230078.jpg';
+import sceneCantinaBazaar from '../assets/images/scene_cantina_bazaar_1797007229897.jpg';
+import sceneMedbaySanctum from '../assets/images/scene_medbay_sanctum_1797007231033.jpg';
+import activityCoruscantOpera from '../assets/images/activity_coruscant_opera_1797008380652.jpg';
+import activityPodraceArena from '../assets/images/activity_podrace_arena_1797008381982.jpg';
+import activityHolonetArchives from '../assets/images/activity_holonet_archives_1797008385113.jpg';
+import activityMilitaryOps from '../assets/images/activity_military_ops_1797008394126.jpg';
 
 export const CINEMATIC_SCENES = {
   careersBridge: hubCareersBridge,
   activitiesSpaceport: hubActivitiesSpaceport,
   lifeHangar: hubLifeHangar,
-  eventForce: SCENE_EVENT_FORCE_SRC,
+  eventForce: sceneEventForce,
   eventUnderworld: sceneEventUnderworld,
-  eventGalactic: SCENE_EVENT_GALACTIC_SRC,
+  eventGalactic: sceneEventGalactic,
   warFleetClash: sceneWarFleetClash,
   eraTransitionDawn: sceneEraTransitionDawn,
-  groundWarAssault: SCENE_GROUND_WAR_SRC,
-  careerCharterSpire: SCENE_CHARTER_SPIRE_SRC,
-  careerSenateChamber: SCENE_SENATE_CHAMBER_SRC,
+  groundWarAssault: sceneGroundWar,
+  careerCharterSpire: sceneCharterSpire,
+  careerSenateChamber: sceneSenateChamber,
+  biomeDesert: biomeDesertDunes,
+  biomeIce: biomeOceanIce,
+  biomeForest: biomeForestCanopy,
+  biomeVolcanic: biomeVolcanicForge,
+  cantinaBazaar: sceneCantinaBazaar,
+  medbaySanctum: sceneMedbaySanctum,
+  activityOpera: activityCoruscantOpera,
+  activityPodrace: activityPodraceArena,
+  activityArchives: activityHolonetArchives,
+  activityMilitaryOps: activityMilitaryOps,
 } as const;
+
+export interface ActivitySceneVisual {
+  sceneKey: ActivitySceneKey;
+  imageUrl: string;
+  accentHex: string;
+  label: string;
+  altText: string;
+}
+
+const ACTIVITY_SCENE_VISUALS: Record<
+  ActivitySceneKey,
+  { imageUrl: string; accentHex: string; label: string }
+> = {
+  opera_gala: {
+    imageUrl: activityCoruscantOpera,
+    accentHex: '#E0A43E',
+    label: 'Galaxies Opera & Gala',
+  },
+  podrace_arena: {
+    imageUrl: activityPodraceArena,
+    accentHex: '#F59E0B',
+    label: 'Podrace & Swoop Circuit',
+  },
+  holonet_archives: {
+    imageUrl: activityHolonetArchives,
+    accentHex: '#38BDF8',
+    label: 'Galactic HoloNet Archives',
+  },
+  military_ops: {
+    imageUrl: activityMilitaryOps,
+    accentHex: '#56CCF2',
+    label: 'Tactical Operations Desk',
+  },
+  medbay_wellness: {
+    imageUrl: sceneMedbaySanctum,
+    accentHex: '#5EEAD4',
+    label: 'Med-Bay & Wellness',
+  },
+  cantina_gambling: {
+    imageUrl: sceneCantinaBazaar,
+    accentHex: '#E0A43E',
+    label: 'Cantina & Gaming Tables',
+  },
+  underworld_ops: {
+    imageUrl: sceneEventUnderworld,
+    accentHex: '#F07171',
+    label: 'Undercity Shadow Network',
+  },
+  force_sanctum: {
+    imageUrl: sceneEventForce,
+    accentHex: '#7DD3FC',
+    label: 'Force Sanctum & Kata Hall',
+  },
+  spaceport_hangar: {
+    imageUrl: hubLifeHangar,
+    accentHex: '#94A3B8',
+    label: 'Spaceport & Drydock',
+  },
+  ground_assault: {
+    imageUrl: sceneGroundWar,
+    accentHex: '#4EBA87',
+    label: 'Planetary Ground Theater',
+  },
+  diplomatic_senate: {
+    imageUrl: sceneSenateChamber,
+    accentHex: '#60A5FA',
+    label: 'Civic & Diplomatic Hall',
+  },
+  wilderness_frontier: {
+    imageUrl: biomeForestCanopy,
+    accentHex: '#4EBA87',
+    label: 'Frontier Wilderness',
+  },
+};
+
+export function resolveActivitySceneVisual(params: {
+  id?: string | null;
+  name?: string | null;
+  category?: string | null;
+  description?: string | null;
+}): ActivitySceneVisual {
+  const sceneKey = resolveActivitySceneKey(params);
+  const spec = ACTIVITY_SCENE_VISUALS[sceneKey];
+  return {
+    sceneKey,
+    imageUrl: spec.imageUrl,
+    accentHex: spec.accentHex,
+    label: spec.label,
+    altText: `${params.name || spec.label} scene`,
+  };
+}
+
+export function resolveOperationSceneVisual(params: {
+  id?: string | null;
+  title?: string | null;
+  loreTag?: string | null;
+  riskTier?: string | null;
+  theater?: 'space' | 'ground' | null;
+}): ActivitySceneVisual {
+  const sceneKey = resolveOperationSceneKey(params);
+  const spec = ACTIVITY_SCENE_VISUALS[sceneKey];
+  return {
+    sceneKey,
+    imageUrl: spec.imageUrl,
+    accentHex: spec.accentHex,
+    label: spec.label,
+    altText: `${params.title || spec.label} operation visual`,
+  };
+}
+
+export const PLANET_BIOME_IMAGES: Record<PlanetBiomeKey, string> = {
+  core: sceneSenateChamber,
+  desert: biomeDesertDunes,
+  ice: biomeOceanIce,
+  forest: biomeForestCanopy,
+  volcanic: biomeVolcanicForge,
+  unknown: sceneEraTransitionDawn,
+};
+
+export interface PlanetBiomeVisual {
+  biomeKey: PlanetBiomeKey;
+  biomeLabel: string;
+  imageUrl: string;
+  accentHex: string;
+  fallbackGradient: string;
+  altText: string;
+}
+
+export function resolvePlanetBiomeVisual(
+  planetId?: string | null,
+  planetName?: string | null,
+  region?: string | null,
+  biomeHint?: string | null
+): PlanetBiomeVisual {
+  const biomeKey = resolvePlanetBiomeKey(planetId, region, biomeHint);
+  const meta = PLANET_BIOME_META[biomeKey];
+  const worldLabel = planetName || planetId || 'Galactic World';
+  return {
+    biomeKey,
+    biomeLabel: meta.label,
+    imageUrl: PLANET_BIOME_IMAGES[biomeKey],
+    accentHex: meta.accentHex,
+    fallbackGradient: meta.fallbackGradient,
+    altText: `${worldLabel} — ${meta.label} vista`,
+  };
+}
 
 export function resolveAnimatedSceneImageUrl(
   sceneKey: AnimatedSceneKey,
@@ -48,6 +222,18 @@ export function resolveAnimatedSceneImageUrl(
       return CINEMATIC_SCENES.careerSenateChamber;
     case 'career_force_sanctum':
       return CINEMATIC_SCENES.eventForce;
+    case 'cantina_bazaar':
+      return CINEMATIC_SCENES.cantinaBazaar;
+    case 'medbay_sanctum':
+      return CINEMATIC_SCENES.medbaySanctum;
+    case 'biome_desert':
+      return CINEMATIC_SCENES.biomeDesert;
+    case 'biome_ice':
+      return CINEMATIC_SCENES.biomeIce;
+    case 'biome_forest':
+      return CINEMATIC_SCENES.biomeForest;
+    case 'biome_volcanic':
+      return CINEMATIC_SCENES.biomeVolcanic;
     case 'era_banner':
       return eraBannerFallback || CINEMATIC_SCENES.eraTransitionDawn;
     case 'galactic_crisis':
@@ -63,6 +249,8 @@ export interface GalacticAtmosphere {
   secondaryRgb: string;
   accentLabel: string;
   biomeName: string;
+  biomeKey?: PlanetBiomeKey;
+  biomeImageUrl?: string;
   biomeGlowTop: string;
   biomeGlowBottom: string;
   portraitRingColor: string;
@@ -134,147 +322,6 @@ const PALETTE_REBEL_REPUBLIC: PaletteSpec = {
   label: 'Starbird Beacon',
 };
 
-interface BiomeGlowSpec {
-  biomeName: string;
-  glowTop: string;
-  glowBottom: string;
-}
-
-const BIOME_GLOWS: Record<string, BiomeGlowSpec> = {
-  core: {
-    biomeName: 'Core Ecumenopolis',
-    glowTop: 'rgba(66, 133, 212, 0.16)',
-    glowBottom: 'rgba(224, 164, 62, 0.12)',
-  },
-  desert: {
-    biomeName: 'Dune Frontier',
-    glowTop: 'rgba(218, 138, 62, 0.16)',
-    glowBottom: 'rgba(138, 72, 34, 0.12)',
-  },
-  ice: {
-    biomeName: 'Glacial Expanse',
-    glowTop: 'rgba(86, 204, 242, 0.16)',
-    glowBottom: 'rgba(38, 92, 146, 0.12)',
-  },
-  forest: {
-    biomeName: 'Verdant Wilds',
-    glowTop: 'rgba(58, 168, 122, 0.15)',
-    glowBottom: 'rgba(34, 96, 84, 0.12)',
-  },
-  volcanic: {
-    biomeName: 'Obsidian Ashworld',
-    glowTop: 'rgba(214, 78, 72, 0.16)',
-    glowBottom: 'rgba(196, 102, 42, 0.12)',
-  },
-  unknown: {
-    biomeName: 'Unknown Regions',
-    glowTop: 'rgba(116, 98, 224, 0.15)',
-    glowBottom: 'rgba(56, 164, 218, 0.12)',
-  },
-};
-
-const DESERT_WORLDS = new Set([
-  'tatooine',
-  'jakku',
-  'geonosis',
-  'ryloth',
-  'nevarro',
-  'jedha',
-  'cantonica',
-  'crait',
-  'pasaana',
-  'arvala_7',
-  'utapau',
-  'rattatak',
-  'hypori',
-  'mapuzo',
-  'ambria',
-]);
-const ICE_WORLDS = new Set([
-  'hoth',
-  'ilum',
-  'csilla',
-  'mygeeto',
-  'kamino',
-  'mon_cala',
-  'manaan',
-  'arkania',
-  'pantora',
-  'krownest',
-  'ojom',
-  'narkina_5',
-  'ahch_to',
-  'kef_bir',
-  'champala',
-  'obroa_skai',
-  'aquaris',
-  'kaller',
-  'zeffo',
-]);
-const FOREST_WORLDS = new Set([
-  'endor',
-  'kashyyyk',
-  'dagobah',
-  'naboo',
-  'yavin_4',
-  'tython',
-  'dantooine',
-  'onderon',
-  'felucia',
-  'takodana',
-  'odessen',
-  'lothal',
-  'thyferra',
-  'ithor',
-  'bimmisaari',
-  'ossus',
-  'aldhani',
-  'bogano',
-  'tanalorr',
-  'wayland',
-  'raxus',
-  'serenno',
-  'lira_san',
-  'cerea',
-  'taanab',
-  'thustra',
-  'rishi',
-  'bakura',
-  'zonama_sekot',
-  'rakata_prime',
-]);
-const VOLCANIC_WORLDS = new Set([
-  'mustafar',
-  'korriban',
-  'dathomir',
-  'malachor',
-  'exegol',
-  'kessel',
-  'sullust',
-  'umbara',
-  'nevarro',
-  'byss',
-  'prakith',
-  'nkllon',
-  'vjun',
-  'bracca',
-  'lahmu',
-  'florrum',
-  'nal_hutta',
-  'mimban',
-  'peridea',
-  'mortis',
-]);
-
-function resolveBiomeGlow(planetId: string | undefined, region: string | undefined): BiomeGlowSpec {
-  const id = (planetId ?? '').toLowerCase();
-  if (VOLCANIC_WORLDS.has(id)) return BIOME_GLOWS.volcanic;
-  if (ICE_WORLDS.has(id)) return BIOME_GLOWS.ice;
-  if (DESERT_WORLDS.has(id)) return BIOME_GLOWS.desert;
-  if (FOREST_WORLDS.has(id)) return BIOME_GLOWS.forest;
-  if ((region ?? '').toLowerCase().includes('unknown')) return BIOME_GLOWS.unknown;
-  return BIOME_GLOWS.core;
-}
 
 function resolveFactionForcePalette(
   state: CharacterState,
@@ -310,7 +357,8 @@ export function resolveGalacticAtmosphere(
   const era = getEffectiveEraData(state, catalog);
 
   const palette = resolveFactionForcePalette(state, state.factionId, faction?.name ?? '');
-  const biome = resolveBiomeGlow(planet?.id ?? state.currentPlanetId, planet?.region);
+  const biomeKey = resolvePlanetBiomeKey(planet?.id ?? state.currentPlanetId, planet?.region);
+  const biomeMeta = PLANET_BIOME_META[biomeKey];
 
   return {
     accentHex: palette.accentHex,
@@ -318,9 +366,11 @@ export function resolveGalacticAtmosphere(
     secondaryHex: palette.secondaryHex,
     secondaryRgb: palette.secondaryRgb,
     accentLabel: palette.label,
-    biomeName: biome.biomeName,
-    biomeGlowTop: biome.glowTop,
-    biomeGlowBottom: biome.glowBottom,
+    biomeName: biomeMeta.label,
+    biomeKey,
+    biomeImageUrl: PLANET_BIOME_IMAGES[biomeKey],
+    biomeGlowTop: biomeMeta.glowTop,
+    biomeGlowBottom: biomeMeta.glowBottom,
     portraitRingColor: palette.accentHex,
     portraitGlowRgba: `rgba(${palette.accentRgb}, 0.32)`,
     eraBannerImage: era?.bannerImage,
@@ -329,13 +379,33 @@ export function resolveGalacticAtmosphere(
 
 export function getEventSceneImage(
   category: EventCategory,
-  eraBannerImage?: string
+  eraBannerImage?: string,
+  eventContext?: { title?: string; prompt?: string; planetId?: string; region?: string }
 ): string {
+  const text = `${eventContext?.title ?? ''} ${eventContext?.prompt ?? ''}`.toLowerCase();
+  if (/(opera|gala|banquet|holodrama|ballroom|concert|symphony)/i.test(text)) {
+    return CINEMATIC_SCENES.activityOpera;
+  }
+  if (/(podrace|swoop|boonta|fathier|racetrack|racing circuit)/i.test(text)) {
+    return CINEMATIC_SCENES.activityPodrace;
+  }
+  if (/(archive|library|university|holonet|academy|symposium|scholarship|holocron study)/i.test(text)) {
+    return CINEMATIC_SCENES.activityArchives;
+  }
+  if (/(bacta|medbay|hospital|clinic|injury|wounded|surgery|cybernetic|virus|plague|healer|illness|poison|burn)/i.test(text)) {
+    return CINEMATIC_SCENES.medbaySanctum;
+  }
+  if (/(cantina|sabacc|bazaar|market|tavern|smuggl|black market|spice|broker|auction|exchange|bar brawl|gambl)/i.test(text)) {
+    return CINEMATIC_SCENES.cantinaBazaar;
+  }
+  if (/(fleet|war room|tactical|blockade|dreadnought|briefing|deployment|offensive)/i.test(text)) {
+    return CINEMATIC_SCENES.activityMilitaryOps;
+  }
   switch (category) {
     case 'force':
       return CINEMATIC_SCENES.eventForce;
     case 'underworld':
-      return CINEMATIC_SCENES.eventUnderworld;
+      return CINEMATIC_SCENES.cantinaBazaar;
     case 'galactic':
       return CINEMATIC_SCENES.eventGalactic;
     case 'career':
@@ -343,7 +413,11 @@ export function getEventSceneImage(
     case 'faction':
       return eraBannerImage || CINEMATIC_SCENES.eventGalactic;
     case 'personal':
-    default:
+    default: {
+      if (eventContext?.planetId) {
+        return resolvePlanetBiomeVisual(eventContext.planetId, undefined, eventContext.region).imageUrl;
+      }
       return CINEMATIC_SCENES.activitiesSpaceport;
+    }
   }
 }

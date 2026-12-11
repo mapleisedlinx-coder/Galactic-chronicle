@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -72,10 +72,15 @@ import {
 import { playDatapadTone } from '../engine/sound';
 import { CharacterAvatar } from './CharacterAvatar';
 import { DatapadEmblem, EraBackdropImage } from './DatapadEmblem';
-import { HallOfFameModal } from './HallOfFameModal';
-import { HolocronGuideModal } from './HolocronGuideModal';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
+
+const HallOfFameModal = lazy(() =>
+  import('./HallOfFameModal').then((m) => ({ default: m.HallOfFameModal }))
+);
+const HolocronGuideModal = lazy(() =>
+  import('./HolocronGuideModal').then((m) => ({ default: m.HolocronGuideModal }))
+);
 
 const TITLE_BG_SRC = './src/assets/images/title_bg_1795898379941.jpg';
 
@@ -1721,20 +1726,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       )}
 
       {hallOfFameOpen && (
-        <HallOfFameModal
-          open={hallOfFameOpen}
-          entries={hallOfFameEntries}
-          onEntriesChange={setHallOfFameEntries}
-          onClose={() => setHallOfFameOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <HallOfFameModal
+            open={hallOfFameOpen}
+            entries={hallOfFameEntries}
+            onEntriesChange={setHallOfFameEntries}
+            onClose={() => setHallOfFameOpen(false)}
+          />
+        </Suspense>
       )}
 
       {guideOpen && (
-        <HolocronGuideModal
-          open={guideOpen}
-          onClose={() => setGuideOpen(false)}
-          catalog={catalog}
-        />
+        <Suspense fallback={null}>
+          <HolocronGuideModal
+            open={guideOpen}
+            onClose={() => setGuideOpen(false)}
+            catalog={catalog}
+          />
+        </Suspense>
       )}
     </div>
   );

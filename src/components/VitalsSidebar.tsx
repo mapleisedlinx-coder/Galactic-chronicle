@@ -20,6 +20,7 @@ import {
 import type { EventImpactSignal } from '../engine/eventSignals';
 import { resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 import { CharacterAvatar } from './CharacterAvatar';
+import { FactionCrestSvg, RankInsigniaPlaqueSvg } from './FactionAndRankSvg';
 
 interface VitalsSidebarProps {
   state: CharacterState;
@@ -264,17 +265,34 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               Heir of {state.parentSummary.name}
             </p>
           )}
-          <p className="text-xs text-[#D5E0EC] pt-0.5 leading-snug">
-            {state.prison
-              ? `Incarcerated — ${state.prison.facilityName} (${state.prison.yearsRemaining} yr left)`
-              : job
-                ? `${job.title} (${job.rankLabel})`
-                : state.retirement
-                  ? `Retired ${state.retirement.formerJobTitle} (${state.retirement.annualPension.toLocaleString()} cr/yr)`
-                  : state.age < ADULT_AGE
-                    ? 'Youth Dependent'
-                    : 'Unassigned Citizen'}
-          </p>
+          <div className="pt-1 flex flex-wrap items-center gap-2">
+            <FactionCrestSvg
+              factionId={state.factionId}
+              factionName={faction?.name ?? state.factionId}
+              size={24}
+            />
+            {job && !state.prison ? (
+              <RankInsigniaPlaqueSvg
+                rankTier={job.rankTier}
+                factionId={job.faction ?? state.factionId}
+                jobCategory={job.rankLabel}
+                department={job.title}
+                forceRequired={Boolean(job.requirements?.force_sensitivity)}
+                compact
+              />
+            ) : null}
+            <p className="text-xs text-[#D5E0EC] leading-snug min-w-0">
+              {state.prison
+                ? `Incarcerated — ${state.prison.facilityName} (${state.prison.yearsRemaining} yr left)`
+                : job
+                  ? `${job.title} (${job.rankLabel})`
+                  : state.retirement
+                    ? `Retired ${state.retirement.formerJobTitle} (${state.retirement.annualPension.toLocaleString()} cr/yr)`
+                    : state.age < ADULT_AGE
+                      ? 'Youth Dependent'
+                      : 'Unassigned Citizen'}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -846,7 +864,17 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                   </div>
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-center gap-2.5">
+                    <FactionCrestSvg factionId={state.factionId} factionName={faction?.name ?? state.factionId} size={30} />
+                    <RankInsigniaPlaqueSvg
+                      rankTier={Math.max(state.highestRankTier ?? 1, job?.rankTier ?? 1)}
+                      factionId={job?.faction ?? state.factionId}
+                      jobCategory={job?.rankLabel}
+                      department={job?.title}
+                      forceRequired={Boolean(job?.requirements?.force_sensitivity)}
+                    />
+                  </div>
                   <p className="text-sm font-medium text-[#E6EDF5]">
                     {state.speciesName} · {getGenderLabel(state.gender)} · Age {state.age} · {formatGalacticYear(state.currentYear)}
                   </p>

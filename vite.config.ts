@@ -162,6 +162,7 @@ export default defineConfig(() => {
       },
     },
     build: {
+      chunkSizeWarningLimit: 550,
       rollupOptions: {
         output: {
           manualChunks(id: string) {
@@ -171,8 +172,29 @@ export default defineConfig(() => {
             if (id.includes('node_modules/lucide-react/')) {
               return 'vendor-icons';
             }
+            if (
+              id.includes('node_modules/@capacitor/') ||
+              id.includes('node_modules/@capgo/') ||
+              id.includes('node_modules/workbox-window/')
+            ) {
+              return 'vendor-capacitor';
+            }
+            if (id.includes('/src/data/lore.json')) {
+              return 'catalog-lore';
+            }
+            if (id.includes('/src/data/life.json') || id.includes('/src/data/daily_life.json')) {
+              return 'catalog-life';
+            }
+            if (
+              id.includes('/src/data/eras.json') ||
+              id.includes('/src/data/factions.json') ||
+              id.includes('/src/data/faction_dossiers.json') ||
+              id.includes('/src/data/decree_doctrines.json')
+            ) {
+              return 'catalog-factions-eras';
+            }
             if (id.includes('/src/data/') && id.endsWith('.json')) {
-              return 'catalog-data';
+              return 'catalog-world';
             }
             return undefined;
           },

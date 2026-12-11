@@ -9,6 +9,12 @@ export type AnimatedSceneKey =
   | 'career_senate_chamber'
   | 'career_force_sanctum'
   | 'galactic_crisis'
+  | 'cantina_bazaar'
+  | 'medbay_sanctum'
+  | 'biome_desert'
+  | 'biome_ice'
+  | 'biome_forest'
+  | 'biome_volcanic'
   | 'era_banner';
 
 export type SceneMotionPreset =
@@ -195,6 +201,33 @@ export function resolveGalacticOrCareerEventScene(event: {
       scrimTone: 'emerald',
       fallbackGradient: FALLBACK_GRADIENTS.emerald,
       altLabel: 'Sunlit Core World spire terrace celebrating a career charter milestone',
+    };
+  }
+
+  if (/(bacta|medbay|hospital|clinic|injury|wounded|surgery|cybernetic|virus|plague|healer|illness)/i.test(combined)) {
+    return {
+      animated: true,
+      sceneKey: 'medbay_sanctum',
+      motionPreset: 'ken-burns-push',
+      vfxPreset: 'kyber',
+      scrimTone: 'kyber',
+      fallbackGradient: FALLBACK_GRADIENTS.kyber,
+      altLabel: 'Starship medical bay sanctum illuminated by a luminous bacta chamber',
+    };
+  }
+
+  if (
+    event.category === 'underworld' ||
+    /(cantina|sabacc|bazaar|market|tavern|smuggl|black market|spice|broker|auction|bar brawl|gambl)/i.test(combined)
+  ) {
+    return {
+      animated: true,
+      sceneKey: 'cantina_bazaar',
+      motionPreset: 'ken-burns-pan-right',
+      vfxPreset: 'tactical',
+      scrimTone: 'gold',
+      fallbackGradient: FALLBACK_GRADIENTS.gold,
+      altLabel: 'Bustling Outer Rim starport cantina and dim underworld trade bazaar',
     };
   }
 

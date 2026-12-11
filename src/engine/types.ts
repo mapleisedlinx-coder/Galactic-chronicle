@@ -1337,7 +1337,48 @@ export interface CharacterState {
   decisionRipples?: DecisionRippleRecord[];
   /** BitLife Community-inspired Living Galaxy Overhaul state (Night Uni, Colleagues, Military Spec, Regime Decrees, Districts, Steward) */
   livingOverhaul?: LivingGalaxyOverhaulState;
+  /** Pinned target career role and snapshot requirements for live qualification tracking */
+  pinnedCareerGoal?: PinnedCareerGoal | null;
+  /** Configurable annual turn automation preferences executed via Run Routine +1 Yr */
+  annualRoutine?: AnnualRoutineConfig;
   chronicle: ChronicleEntry[];
+}
+
+export interface PinnedCareerGoal {
+  jobId: string;
+  title: string;
+  factionId: string;
+  eraId: string;
+  rankTier: number;
+  salary: number;
+  pinnedYear: number;
+  minAge?: number;
+  minFactionRep?: number;
+  requiredPlanetIds?: string[];
+  minStats?: {
+    health?: number;
+    intellect?: number;
+    combat?: number;
+    charisma?: number;
+  };
+  forceRequired?: boolean;
+  minForceLevel?: number;
+  allowedSpecies?: string[];
+}
+
+export type AnnualRoutineTrainFocus =
+  | 'none'
+  | 'weakest'
+  | 'intellect'
+  | 'combat'
+  | 'charisma'
+  | 'force';
+
+export interface AnnualRoutineConfig {
+  autoMedbay: boolean;
+  autoFamilyCheckIn: boolean;
+  autoWorkShift: boolean;
+  autoTrainFocus: AnnualRoutineTrainFocus;
 }
 
 export interface GalacticOpportunityChoice {

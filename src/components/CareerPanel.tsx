@@ -34,6 +34,16 @@ import {
   CareerLifeDeskCard,
   MilitaryAndRegimeOverhaulCard,
 } from './LivingCareerOverhaulCards';
+import { PinnedCareerGoalCard } from './PinnedCareerGoalCard';
+import {
+  FactionCrestSvg,
+  MedalRibbonSvg,
+  RankInsigniaPlaqueSvg,
+} from './FactionAndRankSvg';
+import { ShipModuleAndGearSvg } from './StarshipBlueprintSvg';
+import { ActivitySceneThumb } from './SceneBackdropBanner';
+import { resolveOperationSceneVisual } from '../engine/visualAtmosphere';
+import { clearCareerGoal, pinCareerGoal } from '../engine/careerGoalPlanner';
 import type {
   CareerPathMilestone,
   CareerPathMilestoneTier,
@@ -41,6 +51,7 @@ import type {
   GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
   GameCatalog,
+  JobData,
   JobMinigameDef,
   PoliticalActionId,
 } from '../engine/types';
@@ -607,6 +618,18 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               · Tier {sovereigntySummary.rankTierRoman} · Merit {currentMerit}/100
             </>
           }
+        />
+      )}
+
+      {(activeSubTab === 'duty' || activeSubTab === 'jobs') && state.pinnedCareerGoal && (
+        <PinnedCareerGoalCard
+          state={state}
+          catalog={catalog}
+          onApplyJob={onApplyJob}
+          onTravelPlanet={onTravelPlanet}
+          onCommitExpansionState={onCommitExpansionState}
+          onSelectAction={onSelectAction}
+          onOpenJobsBoard={() => setActiveSubTab('jobs')}
         />
       )}
 
@@ -3132,25 +3155,47 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           </div>
         ) : currentJob ? (
           <div className="space-y-4">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-lg font-semibold text-[#F8FAFC]">{currentJob.title}</div>
-                <span
-                  data-testid="career-tier-impact-badge"
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono-tabular text-xs font-semibold ${
-                    tierAuthority.impactPct >= 80
-                      ? 'border-[#38BDF8]/70 bg-[#0F2437] text-[#7DD3FC]'
-                      : tierAuthority.impactPct >= 45
-                        ? 'border-[#E0A43E]/70 bg-[#221A10] text-[#F4D18C]'
-                        : 'border-[#2C3A4F] bg-[#131C28] text-[#94A3B8]'
-                  }`}
-                >
-                  <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Tier {tierAuthority.rankTier} · {tierAuthority.impactPct}% Galactic Impact
-                </span>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <FactionCrestSvg
+                    factionId={currentFaction?.id ?? currentJob.faction}
+                    factionName={currentFaction?.name ?? currentJob.faction}
+                    size={44}
+                    className="shrink-0 mt-0.5"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-lg font-semibold text-[#F8FAFC] leading-snug">{currentJob.title}</div>
+                    <div className="font-mono-tabular text-xs text-[#94A3B8] mt-0.5">
+                      {currentFaction?.name ?? currentJob.faction} · {currentJob.rankLabel}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <RankInsigniaPlaqueSvg
+                    rankTier={tierAuthority.rankTier}
+                    factionId={currentFaction?.id ?? currentJob.faction}
+                    jobCategory={currentJob.rankLabel}
+                    department={currentJob.title}
+                    forceRequired={Boolean(currentJob.requirements?.force_sensitivity)}
+                    compact
+                  />
+                  <span
+                    data-testid="career-tier-impact-badge"
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono-tabular text-xs font-semibold ${
+                      tierAuthority.impactPct >= 80
+                        ? 'border-[#38BDF8]/70 bg-[#0F2437] text-[#7DD3FC]'
+                        : tierAuthority.impactPct >= 45
+                          ? 'border-[#E0A43E]/70 bg-[#221A10] text-[#F4D18C]'
+                          : 'border-[#2C3A4F] bg-[#131C28] text-[#94A3B8]'
+                    }`}
+                  >
+                    <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    Tier {tierAuthority.rankTier} · {tierAuthority.impactPct}% Galactic Impact
+                  </span>
+                </div>
               </div>
               <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                {currentFaction?.name ?? currentJob.faction} · {currentJob.rankLabel} ·{' '}
                 {state.yearsInCurrentJob} yr{state.yearsInCurrentJob === 1 ? '' : 's'} served ·{' '}
                 <span className="text-[#38BDF8]">Duty Merit {currentMerit}/100</span> ·{' '}
                 <span data-testid="career-standing-badge" className={`font-semibold ${standingBadge.colorClass}`}>
@@ -3434,6 +3479,13 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                           ? 'Tactical'
                           : 'Routine';
 
+                    const opVisual = resolveOperationSceneVisual({
+                      id: op.id,
+                      title: op.title,
+                      loreTag: op.loreTag,
+                      riskTier: op.riskTier,
+                    });
+
                     return (
                       <button
                         key={op.id}
@@ -3441,9 +3493,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                         disabled={dutyDisabled}
                         onClick={() => onExecuteJobOperation(op.id)}
                         data-testid={`job-op-btn-${op.riskTier}`}
-                        className={`min-h-[96px] rounded-xl border p-3 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex flex-col justify-between gap-1.5 ${riskColors}`}
+                        className={`min-h-[120px] rounded-xl border p-2.5 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex flex-col justify-between gap-2 ${riskColors}`}
                       >
-                        <div className="space-y-1">
+                        <div className="space-y-1.5 w-full">
+                          <ActivitySceneThumb
+                            src={opVisual.imageUrl}
+                            alt={opVisual.altText}
+                            accentHex={opVisual.accentHex}
+                            className="w-full h-20"
+                          />
                           <div className="flex items-center justify-between gap-1.5">
                             <span className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeStyle}`}>
                               {riskLabel}
@@ -3862,20 +3920,29 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             {(state.ownedUniqueGear ?? []).map((gear) => (
               <div
                 key={gear.itemId}
-                className="rounded-xl border border-[#E0A43E]/40 bg-[#0D131B] p-3.5 space-y-1.5"
+                className="rounded-xl border border-[#E0A43E]/40 bg-[#0D131B] p-3.5 flex items-start gap-3"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="text-sm font-semibold text-white">{gear.itemName}</div>
-                  <span className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E]">
-                    {gear.path} · {formatGalacticYear(gear.unlockedYear)}
-                  </span>
-                </div>
-                <p className="text-xs text-[#A5B4C6] leading-relaxed">{gear.itemDescription}</p>
-                <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
-                  {gear.passiveBonus.summary}
-                  {gear.annualStipend > 0 && !gear.passiveBonus.summary.includes('cr/yr')
-                    ? ` · +${gear.annualStipend.toLocaleString()} cr/yr stipend`
-                    : ''}
+                <ShipModuleAndGearSvg
+                  id={gear.itemId}
+                  name={gear.itemName}
+                  category={gear.path}
+                  size={42}
+                  className="shrink-0 mt-0.5"
+                />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="text-sm font-semibold text-white">{gear.itemName}</div>
+                    <span className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E]">
+                      {gear.path} · {formatGalacticYear(gear.unlockedYear)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#A5B4C6] leading-relaxed">{gear.itemDescription}</p>
+                  <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
+                    {gear.passiveBonus.summary}
+                    {gear.annualStipend > 0 && !gear.passiveBonus.summary.includes('cr/yr')
+                      ? ` · +${gear.annualStipend.toLocaleString()} cr/yr stipend`
+                      : ''}
+                  </div>
                 </div>
               </div>
             ))}
@@ -3895,16 +3962,24 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               {upcomingMilestones.slice(0, 4).map((ms) => (
                 <div
                   key={ms.id}
-                  className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3 space-y-1"
+                  className="rounded-xl border border-[#1E2937] bg-[#0D131B] p-3 flex items-start gap-2.5"
                 >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#E6EDF5]">{ms.title}</span>
-                    <span className="font-mono-tabular text-[10px] uppercase text-[#E0A43E] shrink-0">
-                      {ms.path} · T{ms.min_rank_tier}+
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#94A3B8] leading-snug">
-                    Unlocks: <span className="text-[#CBD5E1]">{ms.reward.item_name}</span>
+                  <MedalRibbonSvg
+                    idOrTitle={ms.id}
+                    category={ms.path}
+                    size={34}
+                    className="shrink-0 mt-0.5"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#E6EDF5] truncate">{ms.title}</span>
+                      <span className="font-mono-tabular text-[10px] uppercase text-[#E0A43E] shrink-0">
+                        {ms.path} · T{ms.min_rank_tier}+
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#94A3B8] leading-snug">
+                      Unlocks: <span className="text-[#CBD5E1]">{ms.reward.item_name}</span>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -3934,6 +4009,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           jobsLoading={jobsLoading}
           onApplyJob={onApplyJob}
           onTravelPlanet={onTravelPlanet}
+          onTogglePinGoal={(job: JobData) => {
+            if (!onCommitExpansionState) return;
+            const isAlreadyPinned = state.pinnedCareerGoal?.jobId === job.id;
+            const nextState = isAlreadyPinned
+              ? clearCareerGoal(state)
+              : pinCareerGoal(state, job);
+            onCommitExpansionState(
+              nextState,
+              isAlreadyPinned
+                ? `Unpinned career goal: ${job.title}.`
+                : `Pinned career goal: ${job.title} (${job.salary.toLocaleString()} cr/yr).`,
+              isAlreadyPinned ? 'nav' : 'confirm'
+            );
+          }}
         />
       </CollapsibleSection>
 

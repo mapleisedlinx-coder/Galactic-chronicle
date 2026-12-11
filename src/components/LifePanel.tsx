@@ -37,6 +37,11 @@ import {
   FamilyOverhaulBar,
   PetBreedingCard,
 } from './LivingLifeOverhaulCards';
+import { PetCreaturePortraitSvg } from './CommodityAndCompanionSvg';
+import { MedalRibbonSvg } from './FactionAndRankSvg';
+import { ShipModuleAndGearSvg, StarshipBlueprintSvg } from './StarshipBlueprintSvg';
+import { SceneBackdropBanner, ActivitySceneThumb } from './SceneBackdropBanner';
+import { CINEMATIC_SCENES, resolveActivitySceneVisual } from '../engine/visualAtmosphere';
 import {
   ADOPTION_COST,
   ADULT_AGE,
@@ -1300,14 +1305,23 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {(state.ownedPets ?? []).map((pet) => (
                     <div key={pet.id} className="rounded-xl border border-[#243B35] bg-[#0D1619] p-3.5 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="text-sm font-bold text-white">{pet.name}</div>
-                          <div className="text-[11px] font-mono-tabular text-[#94A3B8]">
-                            {pet.species} · Age {pet.age}/{pet.maxLifespan} · Upkeep {pet.annualUpkeep} cr/yr
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <PetCreaturePortraitSvg
+                            id={pet.id}
+                            name={pet.name}
+                            species={pet.species}
+                            size={44}
+                            className="shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-white truncate">{pet.name}</div>
+                            <div className="text-[11px] font-mono-tabular text-[#94A3B8]">
+                              {pet.species} · Age {pet.age}/{pet.maxLifespan} · Upkeep {pet.annualUpkeep} cr/yr
+                            </div>
                           </div>
                         </div>
-                        <span className="font-mono-tabular text-xs text-[#4EBA87]">
+                        <span className="font-mono-tabular text-xs text-[#4EBA87] shrink-0">
                           Happy {pet.happiness}%
                         </span>
                       </div>
@@ -1355,14 +1369,23 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   !state.alive;
                 return (
                   <div key={p.id} className="rounded-xl border border-[#223042] bg-[#0D131B] p-3 flex flex-col justify-between gap-2">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-white">{p.name}</span>
-                        <span className="font-mono-tabular text-xs text-[#E0A43E]">{p.price.toLocaleString()} cr</span>
-                      </div>
-                      <p className="text-xs text-[#94A3B8] mt-1">{p.description}</p>
-                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0] mt-1">
-                        Age {minAge}+ · +{p.moraleBonus} Morale · +{p.combatBonus} Combat · {p.annualUpkeep} cr/yr
+                    <div className="flex items-start gap-2.5">
+                      <PetCreaturePortraitSvg
+                        id={p.id}
+                        name={p.name}
+                        species={p.species}
+                        size={42}
+                        className="shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-white truncate">{p.name}</span>
+                          <span className="font-mono-tabular text-xs text-[#E0A43E] shrink-0">{p.price.toLocaleString()} cr</span>
+                        </div>
+                        <p className="text-xs text-[#94A3B8] mt-1">{p.description}</p>
+                        <div className="font-mono-tabular text-[11px] text-[#7B8BA0] mt-1">
+                          Age {minAge}+ · +{p.moraleBonus} Morale · +{p.combatBonus} Combat · {p.annualUpkeep} cr/yr
+                        </div>
                       </div>
                     </div>
                     <button
@@ -1408,18 +1431,27 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           className="rounded-xl border border-[#27465E] bg-[#0F1824] p-3 space-y-2"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="text-sm font-bold text-white flex items-center gap-1.5">
-                                <span>{droid.designation}</span>
-                                <span className="rounded bg-[#182B3C] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#38BDF8]">
-                                  Mk {droid.markLevel === 1 ? 'I' : droid.markLevel === 2 ? 'II' : 'III'}
-                                </span>
-                              </div>
-                              <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                                {droid.modelName} · {droid.personalityQuirk}
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <PetCreaturePortraitSvg
+                                id={droid.id}
+                                name={droid.designation}
+                                species={`droid ${droid.modelName}`}
+                                size={42}
+                                className="shrink-0 mt-0.5"
+                              />
+                              <div className="min-w-0">
+                                <div className="text-sm font-bold text-white flex items-center gap-1.5 flex-wrap">
+                                  <span>{droid.designation}</span>
+                                  <span className="rounded bg-[#182B3C] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#38BDF8]">
+                                    Mk {droid.markLevel === 1 ? 'I' : droid.markLevel === 2 ? 'II' : 'III'}
+                                  </span>
+                                </div>
+                                <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                                  {droid.modelName} · {droid.personalityQuirk}
+                                </div>
                               </div>
                             </div>
-                            <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
+                            <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87] shrink-0">
                               +{droid.annualDividend} cr/yr
                             </span>
                           </div>
@@ -1901,6 +1933,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   data-testid="medbay-recovery-panel"
                   className="rounded-xl border border-[#5A2D35] bg-[#1A1014] p-3.5 space-y-2.5"
                 >
+                  <SceneBackdropBanner
+                    src={CINEMATIC_SCENES.medbaySanctum}
+                    alt="Orbital med-bay bacta tank recovery chamber"
+                    title={
+                      state.activeInjury
+                        ? `Med-Bay Care · ${state.activeInjury.name}`
+                        : `Med-Bay Recovery · Health ${state.stats.health}/100`
+                    }
+                    subtitle="Organic Bacta Tank Immersion or Precision Cybernetic Replacement"
+                    accentHex="#5EEAD4"
+                    heightClass="h-24"
+                  />
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-xs font-bold text-[#FCA5A5]">
                       Med-Bay Care: {state.activeInjury ? state.activeInjury.name : `Low Health (${state.stats.health}/100)`}
@@ -2448,6 +2492,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 .filter(Boolean)
                 .join(' · ');
 
+              const actVisual = resolveActivitySceneVisual({
+                id: act.id,
+                name: act.name,
+                category: act.category,
+                description: act.description,
+              });
+
               return (
                 <div
                   key={act.id}
@@ -2455,30 +2506,38 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     ageLocked ? 'bg-[#0E141C]/70' : ''
                   }`}
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span
-                        className={`text-sm font-semibold ${
-                          ageLocked ? 'text-[#94A3B8]' : 'text-white'
-                        }`}
-                      >
-                        {act.name}
-                      </span>
-                      <span className="font-mono-tabular text-xs text-[#94A3B8]">
-                        {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
-                      </span>
-                      {minAge > 0 && (
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <ActivitySceneThumb
+                      src={actVisual.imageUrl}
+                      alt={actVisual.altText}
+                      accentHex={actVisual.accentHex}
+                      className="w-20 h-12 sm:w-24 sm:h-14 mt-0.5"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
                         <span
-                          className={`font-mono-tabular text-[11px] ${
-                            ageLocked ? 'text-[#D68989]' : 'text-[#64748B]'
+                          className={`text-sm font-semibold ${
+                            ageLocked ? 'text-[#94A3B8]' : 'text-white'
                           }`}
                         >
-                          Age {minAge}+
+                          {act.name}
                         </span>
-                      )}
+                        <span className="font-mono-tabular text-xs text-[#94A3B8]">
+                          {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                        </span>
+                        {minAge > 0 && (
+                          <span
+                            className={`font-mono-tabular text-[11px] ${
+                              ageLocked ? 'text-[#D68989]' : 'text-[#64748B]'
+                            }`}
+                          >
+                            Age {minAge}+
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#A5B4C6] leading-relaxed">{act.description}</p>
+                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">{effectSummary}</div>
                     </div>
-                    <p className="text-xs text-[#A5B4C6] leading-relaxed">{act.description}</p>
-                    <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">{effectSummary}</div>
                   </div>
 
                   <button
@@ -2934,22 +2993,32 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   key={ship.id}
                   className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-sm font-semibold text-white">{ship.name}</span>
-                      <span className="font-mono-tabular text-xs text-[#E0A43E]">
-                        {ship.price.toLocaleString()} cr
-                      </span>
-                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">{ship.class}</span>
-                    </div>
-                    <p className="text-xs text-[#A5B4C6] leading-relaxed">{ship.description}</p>
-                    <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
-                      {ship.hyperdrive_rating !== null
-                        ? `Class ${ship.hyperdrive_rating} Hyperdrive`
-                        : 'No Hyperdrive'}{' '}
-                      · Cargo {ship.cargo_capacity}t · Combat {ship.combat_rating}/100 · Upkeep{' '}
-                      {ship.annual_upkeep.toLocaleString()} cr/yr
-                      {restrictedFac ? ` · ${restrictedFac.shortName} Only` : ''}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0 flex-1">
+                    <StarshipBlueprintSvg
+                      shipClass={ship.class}
+                      shipName={ship.name}
+                      weaponCount={Math.max(1, Math.min(4, Math.ceil(ship.combat_rating / 28)))}
+                      shieldRating={Math.min(100, Math.max(30, ship.combat_rating))}
+                      compact
+                      className="w-full sm:w-40 shrink-0"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-sm font-semibold text-white">{ship.name}</span>
+                        <span className="font-mono-tabular text-xs text-[#E0A43E]">
+                          {ship.price.toLocaleString()} cr
+                        </span>
+                        <span className="font-mono-tabular text-[11px] text-[#94A3B8]">{ship.class}</span>
+                      </div>
+                      <p className="text-xs text-[#A5B4C6] leading-relaxed">{ship.description}</p>
+                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                        {ship.hyperdrive_rating !== null
+                          ? `Class ${ship.hyperdrive_rating} Hyperdrive`
+                          : 'No Hyperdrive'}{' '}
+                        · Cargo {ship.cargo_capacity}t · Combat {ship.combat_rating}/100 · Upkeep{' '}
+                        {ship.annual_upkeep.toLocaleString()} cr/yr
+                        {restrictedFac ? ` · ${restrictedFac.shortName} Only` : ''}
+                      </div>
                     </div>
                   </div>
                   <button
@@ -3419,29 +3488,38 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   key={asset.id}
                   className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-sm font-semibold text-white">{asset.name}</span>
-                      <span className="font-mono-tabular text-xs text-[#E0A43E]">
-                        {asset.price === 0 ? 'Starter' : `${asset.price.toLocaleString()} cr`}
-                      </span>
-                      <span className="font-mono-tabular text-[11px] uppercase text-[#7B8BA0]">
-                        {asset.type}
-                      </span>
-                      {minAge > 0 && (
-                        <span
-                          className={`font-mono-tabular text-[11px] ${
-                            ageLocked ? 'text-[#D68989]' : 'text-[#64748B]'
-                          }`}
-                        >
-                          Age {minAge}+
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <ShipModuleAndGearSvg
+                      id={asset.id}
+                      name={asset.name}
+                      category={asset.type}
+                      size={40}
+                      className="shrink-0 mt-0.5"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-sm font-semibold text-white">{asset.name}</span>
+                        <span className="font-mono-tabular text-xs text-[#E0A43E]">
+                          {asset.price === 0 ? 'Starter' : `${asset.price.toLocaleString()} cr`}
                         </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#A5B4C6] leading-relaxed">{asset.description}</p>
-                    <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
-                      Upkeep {asset.annualUpkeep.toLocaleString()} cr/yr · +{asset.annualMoraleBonus} Morale/yr
-                      {asset.annualIncomeBonus ? ` · +${asset.annualIncomeBonus.toLocaleString()} cr freight income/yr` : ''}
+                        <span className="font-mono-tabular text-[11px] uppercase text-[#7B8BA0]">
+                          {asset.type}
+                        </span>
+                        {minAge > 0 && (
+                          <span
+                            className={`font-mono-tabular text-[11px] ${
+                              ageLocked ? 'text-[#D68989]' : 'text-[#64748B]'
+                            }`}
+                          >
+                            Age {minAge}+
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#A5B4C6] leading-relaxed">{asset.description}</p>
+                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                        Upkeep {asset.annualUpkeep.toLocaleString()} cr/yr · +{asset.annualMoraleBonus} Morale/yr
+                        {asset.annualIncomeBonus ? ` · +${asset.annualIncomeBonus.toLocaleString()} cr freight income/yr` : ''}
+                      </div>
                     </div>
                   </div>
 
@@ -3780,11 +3858,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           : 'border-[#1E2937] bg-[#0B1017] text-[#64748B]'
                       }`}
                     >
-                      <div className="font-semibold flex items-center gap-1.5">
-                        <Award className={`w-3.5 h-3.5 shrink-0 ${got ? 'text-[#E0A43E]' : 'text-[#475569]'}`} aria-hidden="true" />
-                        <span className="truncate">{r.name}</span>
+                      <div className="flex items-start gap-2">
+                        <MedalRibbonSvg
+                          idOrTitle={r.id}
+                          category={r.name}
+                          size={30}
+                          className={`shrink-0 mt-0.5 ${got ? '' : 'opacity-40 grayscale'}`}
+                        />
+                        <div className="min-w-0">
+                          <div className="font-semibold truncate">{r.name}</div>
+                          <div className="text-[10px] mt-0.5 leading-snug opacity-85">{r.description}</div>
+                        </div>
                       </div>
-                      <div className="text-[10px] mt-1 leading-snug opacity-85">{r.description}</div>
                     </div>
                   );
                 })}
