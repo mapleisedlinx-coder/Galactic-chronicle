@@ -66,6 +66,7 @@ import type {
 } from '../engine/types';
 import {
   getFleetLogisticsReport,
+  recordNemesisEncounter,
   restoreFleetCombatReadiness,
   toggleFleetMothball,
 } from '../engine/chronicleSystems';
@@ -397,7 +398,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                         <button
                           type="button"
                           data-testid="fleet-refit-cr-btn"
-                          disabled={locked || state.credits < logistics.refitToFullCost}
+                          disabled={locked || ageLocked || state.credits < logistics.refitToFullCost}
                           onClick={() =>
                             commitFleetAction(
                               onCommitState,
@@ -415,6 +416,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                         data-testid="fleet-mothball-toggle-btn"
                         disabled={
                           locked ||
+                          ageLocked ||
                           (logistics.mothballed && state.credits < logistics.mobilizationCost)
                         }
                         onClick={() =>
@@ -701,13 +703,26 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                               key={opt.id}
                               type="button"
                               data-testid={`battle-maneuver-${opt.id}`}
-                              onClick={() =>
+                              onClick={() => {
+                                const res = resolveTacticalBattlePhase(state, opt.id, fleetPower);
+                                const finishedBattle = res.state.fleetCommand?.activeBattle;
+                                const nextStateWithNemesis =
+                                  res.success && finishedBattle && finishedBattle.phase >= 4
+                                    ? recordNemesisEncounter(
+                                        res.state,
+                                        finishedBattle.enemyCommander,
+                                        state.factionId,
+                                        finishedBattle.outcome === 'victory'
+                                          ? 'fleet_humiliated'
+                                          : 'bounty_escaped'
+                                      )
+                                    : res.state;
                                 commitFleetAction(
                                   onCommitState,
-                                  resolveTacticalBattlePhase(state, opt.id, fleetPower),
+                                  { ...res, state: nextStateWithNemesis },
                                   'victory'
-                                )
-                              }
+                                );
+                              }}
                               className="min-h-[48px] text-left rounded-lg border border-white/[0.12] bg-[#0A0F16] hover:border-[#D98A2B] px-3 py-2.5 transition-colors flex flex-col justify-between gap-1"
                             >
                               <div>
@@ -830,7 +845,13 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                         const ongoing = Boolean(activeBattle && activeBattle.phase < 4);
                         const lowReady = fleet.readiness < 40;
                         const disabled =
-                          locked || ageLocked || noActions || usedThisYear || ongoing || lowReady;
+                          locked ||
+                          ageLocked ||
+                          logistics.mothballed ||
+                          noActions ||
+                          usedThisYear ||
+                          ongoing ||
+                          lowReady;
                         return (
                           <div
                             key={theater.id}
@@ -872,13 +893,15 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                             >
                               {ageLocked
                                 ? 'Requires Age 18+'
-                                : ongoing
-                                  ? 'Battle in Progress'
-                                  : usedThisYear
-                                    ? 'Battle Logged'
-                                    : lowReady
-                                      ? 'Needs Repairs (<40%)'
-                                      : 'Start Battle'}
+                                : logistics.mothballed
+                                  ? 'Mothballed in Drydock'
+                                  : ongoing
+                                    ? 'Battle in Progress'
+                                    : usedThisYear
+                                      ? 'Battle Logged'
+                                      : lowReady
+                                        ? 'Needs Repairs (<40%)'
+                                        : 'Start Battle'}
                             </button>
                           </div>
                         );
@@ -904,7 +927,13 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                       {quickSorties.map((op) => {
                         const usedThisYear = fleet.lastMissionYear === state.currentYear;
                         const lowReady = fleet.readiness < 35;
-                        const disabled = locked || ageLocked || noActions || usedThisYear || lowReady;
+                        const disabled =
+                          locked ||
+                          ageLocked ||
+                          logistics.mothballed ||
+                          noActions ||
+                          usedThisYear ||
+                          lowReady;
                         const scaledReward = Math.round(
                           op.reward * formationBonuses.fleetRewardMultiplier
                         );
@@ -947,11 +976,13 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                             >
                               {ageLocked
                                 ? 'Requires Age 18+'
-                                : usedThisYear
-                                  ? 'Sortie Logged'
-                                  : lowReady
-                                    ? 'Needs Repairs'
-                                    : 'Launch Sortie'}
+                                : logistics.mothballed
+                                  ? 'Mothballed in Drydock'
+                                  : usedThisYear
+                                    ? 'Sortie Logged'
+                                    : lowReady
+                                      ? 'Needs Repairs'
+                                      : 'Launch Sortie'}
                             </button>
                           </div>
                         );
@@ -981,7 +1012,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                           <button
                             key={f.id}
                             type="button"
-                            disabled={!unlock.unlocked || locked}
+                            disabled={!unlock.unlocked || locked || ageLocked}
                             data-testid={`path-select-formation-${f.id}`}
                             onClick={() =>
                               commitFleetAction(
@@ -1159,7 +1190,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                                 {ship.integrity < 100 && (
                                   <button
                                     type="button"
-                                    disabled={locked}
+                                    disabled={locked || ageLocked}
                                     onClick={() =>
                                       commitFleetAction(
                                         onCommitState,
@@ -1167,7 +1198,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                                         'confirm'
                                       )
                                     }
-                                    className="min-h-[40px] rounded-md border border-[#4EBA87]/50 bg-[#0C1915] px-2.5 text-xs font-semibold text-[#9BEBC5] whitespace-nowrap"
+                                    className="min-h-[40px] rounded-md border border-[#4EBA87]/50 bg-[#0C1915] px-2.5 text-xs font-semibold text-[#9BEBC5] whitespace-nowrap disabled:opacity-45"
                                   >
                                     Repair
                                   </button>
@@ -1175,7 +1206,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                                 {canPromote && (
                                   <button
                                     type="button"
-                                    disabled={locked}
+                                    disabled={locked || ageLocked}
                                     onClick={() =>
                                       commitFleetAction(
                                         onCommitState,
@@ -1183,7 +1214,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                                         'victory'
                                       )
                                     }
-                                    className="min-h-[40px] rounded-md border border-[#6BA8D9]/50 bg-[#0F2233] px-2.5 text-xs font-semibold text-[#7DD3FC] whitespace-nowrap inline-flex items-center gap-1"
+                                    className="min-h-[40px] rounded-md border border-[#6BA8D9]/50 bg-[#0F2233] px-2.5 text-xs font-semibold text-[#7DD3FC] whitespace-nowrap inline-flex items-center gap-1 disabled:opacity-45"
                                   >
                                     <Crown className="w-3 h-3" aria-hidden="true" />
                                     <span>Set Flagship</span>
@@ -1191,7 +1222,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                                 )}
                                 <button
                                   type="button"
-                                  disabled={locked}
+                                  disabled={locked || ageLocked}
                                   onClick={() =>
                                     commitFleetAction(
                                       onCommitState,
@@ -1402,7 +1433,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                             {assigned && (
                               <button
                                 type="button"
-                                disabled={locked}
+                                disabled={locked || ageLocked}
                                 onClick={() =>
                                   commitFleetAction(
                                     onCommitState,
@@ -1410,7 +1441,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                                     'confirm'
                                   )
                                 }
-                                className="min-h-[40px] w-full rounded-md border border-white/[0.1] bg-[#141C26] text-xs font-semibold text-[#CBD5E1] hover:border-[#F07171]"
+                                className="min-h-[40px] w-full rounded-md border border-white/[0.1] bg-[#141C26] text-xs font-semibold text-[#CBD5E1] hover:border-[#F07171] disabled:opacity-45"
                               >
                                 Relieve Officer
                               </button>
@@ -1560,6 +1591,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                         data-testid="drydock-repair-all-btn"
                         disabled={
                           locked ||
+                          ageLocked ||
                           repairQuote.totalCost <= 0 ||
                           state.credits < repairQuote.totalCost
                         }
@@ -1568,6 +1600,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                         }
                         className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold whitespace-nowrap ${
                           locked ||
+                          ageLocked ||
                           repairQuote.totalCost <= 0 ||
                           state.credits < repairQuote.totalCost
                             ? 'border border-white/[0.08] bg-[#141C26] text-[#64748B] cursor-not-allowed'

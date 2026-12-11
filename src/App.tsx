@@ -171,7 +171,9 @@ import {
   ALL_GAME_ACTION_IDS,
   GAME_ACTION_CATALOG,
   GAME_ACTION_CATEGORIES,
+  getActionLockTag,
 } from './components/ActionLauncherGrid';
+import { AGE_GATES } from './engine/ageAndRoleGates';
 import { completeTutorialStep } from './components/HolocronTutorialCoach';
 import { ModalBreadcrumbBar } from './components/ModalBreadcrumbBar';
 import type { ChronicleSubTabId } from './components/ChroniclePanel';
@@ -1405,7 +1407,10 @@ export default function App() {
   const handleResolveEvent = useCallback(
     (choiceId: string) => {
       if (!state) return;
-      const eventObj = getEventById(catalog, state.pendingEventId);
+      const eventObj =
+        state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
+          ? state.pendingProceduralEvent
+          : getEventById(catalog, state.pendingEventId);
       const chosenOption = eventObj?.choices.find((c) => c.id === choiceId);
       const result = resolveEventChoice(state, choiceId, catalog);
       if (result.success) {
@@ -1485,7 +1490,10 @@ export default function App() {
   const handleResolveBlueOption = useCallback(
     (blueOption: BlueOptionMatch) => {
       if (!state) return;
-      const eventObj = getEventById(catalog, state.pendingEventId);
+      const eventObj =
+        state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
+          ? state.pendingProceduralEvent
+          : getEventById(catalog, state.pendingEventId);
       if (!eventObj) return;
       const { state: nextState, outcomeMessage } = resolveBlueOption(state, eventObj, blueOption);
       playDatapadTone('confirm');
@@ -2078,7 +2086,12 @@ export default function App() {
     [catalog, state]
   );
   const pendingEvent = useMemo(
-    () => (state ? getEventById(catalog, state.pendingEventId) : undefined),
+    () =>
+      state
+        ? state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
+          ? state.pendingProceduralEvent
+          : getEventById(catalog, state.pendingEventId)
+        : undefined,
     [catalog, state]
   );
   const relevantLoreDispatches = useMemo(
@@ -2491,6 +2504,16 @@ export default function App() {
 
   const handleGalacticHubAction = useCallback(
     (action: GalacticHubActionId) => {
+      const actionTitle = GAME_ACTION_CATALOG[action]?.title ?? action;
+      if (state) {
+        const lockTag = getActionLockTag(action, state);
+        if (lockTag) {
+          playDatapadTone('alert');
+          showFeedback(`${actionTitle} is locked (${lockTag}).`);
+          return;
+        }
+      }
+
       const wasHubOpen = galacticHubOpen;
       const originScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
       const originSubTab = navPrefs.lastSubTabs[activeTab];
@@ -2511,8 +2534,6 @@ export default function App() {
       setNavStack(nextStack);
       setGalacticHubOpen(false);
       setQuickJumpOpen(false);
-
-      const actionTitle = GAME_ACTION_CATALOG[action]?.title ?? action;
 
       switch (action) {
         case 'story_engine':
@@ -2620,9 +2641,11 @@ export default function App() {
           handleJumpToLifeSection('trade_market', 'frontier-shadow-auction', true);
           break;
         case 'planet_travel':
-          if (state && state.age < 17 && !navPrefs.showAllUnlocked) {
+          if (state && state.age < AGE_GATES.SOLO_TRAVEL) {
             playDatapadTone('alert');
-            showFeedback('Interstellar travel unlocks at Age 17 (or disable Stage Filter in Menu).');
+            showFeedback(
+              `Interstellar travel unlocks at Age ${AGE_GATES.SOLO_TRAVEL}+.`
+            );
             break;
           }
           setInlineJumpLabel(actionTitle);
@@ -2655,6 +2678,8 @@ export default function App() {
       }
     },
     [
+      state,
+      showFeedback,
       galacticHubOpen,
       activeTab,
       navPrefs.lastSubTabs,
@@ -2664,14 +2689,22 @@ export default function App() {
     ]
   );
 
-  const handleLaunchHyperlaneConvoy = useCallback((hyperlaneId: string) => {
-    setConvoyOpsModal({
-      open: true,
-      mode: 'convoy',
-      hyperlaneId,
-      targetPlanetId: null,
-    });
-  }, []);
+  const handleLaunchHyperlaneConvoy = useCallback(
+    (hyperlaneId: string) => {
+      if (state && state.age < AGE_GATES.HYPERLANE_CONVOY) {
+        playDatapadTone('alert');
+        showFeedback(`Hyperlane Convoys unlock at Age ${AGE_GATES.HYPERLANE_CONVOY}+.`);
+        return;
+      }
+      setConvoyOpsModal({
+        open: true,
+        mode: 'convoy',
+        hyperlaneId,
+        targetPlanetId: null,
+      });
+    },
+    [state, showFeedback]
+  );
 
   const handleLaunchFrontLineOp = useCallback(
     (action: 'blockade_run' | 'proxy_coup' | 'combat_clash', planetId: string) => {

@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BASE_CATALOG } from './catalog';
-import { createCharacter } from './engine';
+import {
+  ageUpYear,
+  applyTacticalShowdownOutcome,
+  continueAsChild,
+  createCharacter,
+  createTacticalShowdownSession,
+  executeFleetOperation,
+  getAnnualSystems2To7Economy,
+  startTacticalNavalBattle,
+} from './engine';
 import {
   adoptTransformationArc,
   advanceProgressClock,
@@ -258,3 +267,108 @@ test('Nemesis Memory Ledger, Transformation Arcs, and Nested Holocron Concept Di
     }
   }
 });
+
+test('Fleet Mothballing prevents double upkeep, slashes economy upkeep by 85%, and blocks sorties/battles', () => {
+  let hero = createCharacter(
+    BASE_CATALOG,
+    { name: 'Wedge Antilles', eraId: 'age_of_rebellion', factionId: 'rebel_alliance', startingAge: 28 },
+    fixedRng(0.5)
+  );
+  hero = {
+    ...hero,
+    credits: 100000,
+    fleetCommand: {
+      hullId: 'mc80_liberty',
+      hullName: 'MC80 Liberty Cruiser',
+      callsign: 'Home One',
+      category: 'capital_flagship',
+      wingmenCount: 4,
+      maxWingmen: 6,
+      upgradeLevel: 1,
+      readiness: 90,
+      annualUpkeep: 8000,
+      missionsCompleted: 1,
+      eraCommissioned: 'age_of_rebellion',
+      patrol: { directiveId: 'trade_guard', sectorName: 'Corellian Run' },
+    },
+  };
+
+  const activeEcon = getAnnualSystems2To7Economy(hero);
+  const activeReport = getFleetLogisticsReport(hero);
+  assert.equal(activeEcon.fleetUpkeep, activeReport.baseAnnualUpkeep);
+  assert.ok(activeEcon.fleetPatrolIncome > 0);
+
+  // Mothball cuts economy upkeep by 85% and stops patrol income
+  const mothRes = toggleFleetMothball(hero);
+  assert.equal(mothRes.success, true);
+  const mothState = mothRes.state;
+  const mothEcon = getAnnualSystems2To7Economy(mothState);
+  assert.equal(mothEcon.fleetUpkeep, Math.round(activeEcon.fleetUpkeep * 0.15));
+  assert.equal(mothEcon.fleetPatrolIncome, 0);
+
+  // Mothballed fleet cannot run sorties or tactical naval battles
+  assert.equal(executeFleetOperation(mothState, 'sector_patrol', fixedRng(0.5)).success, false);
+  assert.equal(startTacticalNavalBattle(mothState, 'pirate_armada_clash', BASE_CATALOG, fixedRng(0.5)).success, false);
+
+  // Aging up while mothballed does NOT double-charge upkeep via tickChronicleSystemsOnAgeUp
+  const agedActive = ageUpYear(hero, BASE_CATALOG, fixedRng(0.95));
+  const agedMoth = ageUpYear(mothState, BASE_CATALOG, fixedRng(0.95));
+  assert.ok(
+    agedMoth.credits > agedActive.credits,
+    `Expected mothballed fleet to save credits during ageUpYear (${agedMoth.credits} vs ${agedActive.credits})`
+  );
+});
+
+test('Showdown outcomes record Nemeses, force_echo_mark requires Force sensitivity, and continueAsChild resets chronicle state', () => {
+  let nonForce = createCharacter(
+    BASE_CATALOG,
+    { name: 'Han Solo', eraId: 'age_of_rebellion', factionId: 'rebel_alliance', startingAge: 29, forceSensitive: false },
+    fixedRng(0.5)
+  );
+  // Non-Force character cannot claim Kyber Resonance Scar
+  const denied = adoptTransformationArc(nonForce, 'force_echo_mark');
+  assert.equal(denied.success, false);
+
+  // Tactical showdown populates Nemesis Memory Ledger automatically
+  const showdown = createTacticalShowdownSession(nonForce, 'duel');
+  const finishedShowdown = { ...showdown, finished: true, won: true, playerMomentum: 82 };
+  const afterShowdown = applyTacticalShowdownOutcome(nonForce, finishedShowdown).state;
+  assert.ok(
+    (afterShowdown.chronicleSystems?.nemesisLedger?.length ?? 0) >= 1,
+    'Completed showdown should record opponent in Nemesis Memory Ledger'
+  );
+
+  // Dynasty succession preserves directorProfileId while resetting stress, scars, and drydock
+  let parent = setGalacticDirectorProfile(afterShowdown, 'outer_rim_chaos');
+  parent = applyCreedStress(parent, 85, 'Crisis').state;
+  parent = adoptTransformationArc(parent, 'command_scar').state;
+  parent = {
+    ...parent,
+    relationships: [
+      ...parent.relationships,
+      {
+        id: 'child_heir_chronicle',
+        name: 'Ben Solo',
+        role: 'Child',
+        species: 'Human',
+        speciesId: 'human',
+        affinity: 85,
+        age: 18,
+        forceSensitive: true,
+      },
+    ],
+  };
+  const heirRes = continueAsChild(parent, 'child_heir_chronicle', BASE_CATALOG, fixedRng(0.5));
+  assert.equal(heirRes.success, true);
+  assert.equal(heirRes.state.chronicleSystems?.directorProfileId, 'outer_rim_chaos');
+  assert.equal(heirRes.state.chronicleSystems?.creedStress, 0);
+  assert.equal(heirRes.state.chronicleSystems?.pendingBreakingPoint, false);
+  assert.equal(heirRes.state.chronicleSystems?.scarsAndTransformations.length, 0);
+  assert.equal(heirRes.state.chronicleSystems?.nemesisLedger.length, 0);
+  assert.equal(heirRes.state.chronicleSystems?.fleetLogistics.mothballed, false);
+
+  // Force-sensitive heir CAN claim Kyber Resonance Scar once age >= 16
+  const allowedForce = adoptTransformationArc(heirRes.state, 'force_echo_mark');
+  assert.equal(allowedForce.success, true);
+});
+

@@ -37,6 +37,7 @@ import {
   checkCrewActionAccess,
   checkDynastyHeirAccess,
   checkForceDuelAccess,
+  checkGalacticExchangeAccess,
   checkGearForgeAccess,
   checkHyperlaneConvoyAccess,
   checkProxyEspionageAccess,
@@ -663,16 +664,36 @@ export function getActionLockTag(actionId: GameActionId, state: CharacterState):
           : null;
     case 'black_market_auction':
       return state.prison ? 'In Prison' : formatGate(checkShadowAuctionAccess(state.age));
+    case 'galactic_exchange':
+      if (!state.alive) return 'Deceased';
+      if (state.prison) return 'In Prison';
+      return formatGate(checkGalacticExchangeAccess(state.age));
+    case 'tactical_showdowns':
+      return formatGate(checkForceDuelAccess(state));
+    case 'canon_divergence':
+      if (!state.alive) return 'Deceased';
+      if (state.prison) return 'In Prison';
+      if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+        return `Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+`;
+      }
+      return null;
+    case 'living_companions':
+      if (!state.alive) return 'Deceased';
+      if (state.prison) return 'In Prison';
+      if (state.age < AGE_GATES.CUSTOM_DROID_WORKSHOP) {
+        return `Age ${AGE_GATES.CUSTOM_DROID_WORKSHOP}+`;
+      }
+      return null;
     case 'planetary_conquest':
     case 'underworld_heists':
       if (!state.alive) return 'Deceased';
       if (state.prison) return 'In Prison';
-      if (state.age < 16) return 'Age 16+';
+      if (state.age < AGE_GATES.ADULT_ROUTINES) return `Age ${AGE_GATES.ADULT_ROUTINES}+`;
       return null;
     case 'force_mando_paths':
       if (!state.alive) return 'Deceased';
       if (state.prison) return 'In Prison';
-      if (state.age < 12) return 'Age 12+';
+      if (state.age < AGE_GATES.JEDI_PADAWAN) return `Age ${AGE_GATES.JEDI_PADAWAN}+`;
       return null;
     case 'dynasty_tree':
       return null;

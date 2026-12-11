@@ -15,7 +15,10 @@ import {
   recordLivingMemory,
   tickStoryEngineYear,
 } from './storyEngine';
-import { tickChronicleSystemsOnAgeUp } from './chronicleSystems';
+import {
+  buildInheritedChronicleSystemsForChild,
+  tickChronicleSystemsOnAgeUp,
+} from './chronicleSystems';
 import { getAnnualYouthClubProgression } from './youthEngine';
 import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
@@ -4355,6 +4358,14 @@ export function performPoliticalAction(
   }
   if (state.prison) {
     return { state, success: false, outcome: 'blocked', message: 'Political actions unavailable while incarcerated.' };
+  }
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return {
+      state,
+      success: false,
+      outcome: 'blocked',
+      message: `Political actions require Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`,
+    };
   }
   if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
     return { state, success: false, outcome: 'blocked', message: 'Resolve active galactic alert first.' };
@@ -10262,6 +10273,12 @@ export function continueAsChild(
   hydratedChildState = {
     ...hydratedChildState,
     storyEngine: createInitialStoryEngineState(hydratedChildState, inheritedDirector),
+    chronicleSystems: buildInheritedChronicleSystemsForChild(
+      parentState,
+      hydratedChildState,
+      catalog,
+      rng
+    ),
   };
   hydratedChildState = recordLivingMemory(hydratedChildState, {
     kind: 'bond',
@@ -13643,6 +13660,13 @@ export function executeRegimeStabilityAction(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return {
+      state,
+      success: false,
+      message: `Sector fortification requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`,
+    };
+  }
   if (state.actionsRemaining <= 0) {
     return { state, success: false, message: 'No annual actions remaining.' };
   }

@@ -409,7 +409,7 @@ export const FactionCrestSvg: React.FC<FactionCrestSvgProps> = ({
         <img
           src={localAsset.src}
           alt={`${factionName || spec.label} crest`}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedSrc(localAsset.src)}

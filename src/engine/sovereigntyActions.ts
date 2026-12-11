@@ -1,4 +1,5 @@
 import sovereigntyActionsJson from '../data/sovereignty_actions.json';
+import { AGE_GATES } from './ageAndRoleGates';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getCrewPassiveBonuses } from './expandedSystems';
 import {
@@ -145,10 +146,13 @@ export function getSovereigntyStatecraftOptions(
     const cooldownUntil = cooldowns[def.id] ?? -999_999;
     const cooldownRemainingYears = Math.max(0, cooldownUntil - state.currentYear);
     const usedThisYear = usedSet.has(def.id);
-    const unlocked = hasActiveRole && effectiveTier >= def.minTier;
+    const ageEligible = state.age >= AGE_GATES.SENATE_FLOOR_POLITICS;
+    const unlocked = ageEligible && hasActiveRole && effectiveTier >= def.minTier;
 
     let lockReason: string | null = null;
-    if (!hasActiveRole) {
+    if (!ageEligible) {
+      lockReason = `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to exercise sovereign statecraft`;
+    } else if (!hasActiveRole) {
       lockReason = 'Commission into a career to exercise sovereign statecraft';
     } else if (effectiveTier < def.minTier) {
       lockReason = `Requires Echelon ${def.echelonRoman} (Tier ${def.minTier}+)`;
@@ -198,6 +202,14 @@ export function executeSovereigntyStatecraftAction(
       success: false,
       outcome: 'blocked',
       message: 'Sovereign statecraft is suspended while incarcerated.',
+    };
+  }
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return {
+      state,
+      success: false,
+      outcome: 'blocked',
+      message: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to exercise sovereign statecraft.`,
     };
   }
   if (state.actionsRemaining <= 0) {

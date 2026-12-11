@@ -1,4 +1,5 @@
 import storyEngineJson from '../data/story_engine.json';
+import { AGE_GATES } from './ageAndRoleGates';
 import { makeUniqueChronicleId } from './chronicleIds';
 import type {
   AcquiredScarRecord,
@@ -689,6 +690,21 @@ export function executeCopingMechanism(
   }
   const def = COPING_MECHANISMS.find((c) => c.id === copingId);
   if (!def) return { state, success: false, message: 'Unknown coping option.' };
+  const copingMinAge =
+    copingId === 'cantina_spice_binge' || copingId === 'high_stakes_sabacc'
+      ? AGE_GATES.SABACC_GAMBLING
+      : copingId === 'dark_side_catharsis'
+        ? AGE_GATES.GEAR_FORGE
+        : copingId === 'obsessive_tinkering'
+          ? AGE_GATES.TINKERING_HOBBY
+          : 0;
+  if (state.age < copingMinAge) {
+    return {
+      state,
+      success: false,
+      message: `${def.name} requires Age ${copingMinAge}+.`,
+    };
+  }
   if (def.requiresForce && !state.forceSensitive) {
     return { state, success: false, message: 'Requires Force sensitivity.' };
   }
@@ -884,6 +900,9 @@ export function executeSecretOrHookAction(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < 14) {
+    return { state, success: false, message: 'Requires Age 14+ to leverage intelligence secrets and hooks.' };
+  }
 
   const se = ensureStoryEngineState(state);
   const secret = se.secrets.find((s) => s.id === secretOrHookId);

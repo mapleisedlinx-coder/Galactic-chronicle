@@ -1,6 +1,13 @@
 import forgeUpgradesJson from '../data/forge_upgrades.json';
+import {
+  AGE_GATES,
+  checkForceDuelAccess,
+  checkSabaccAccess,
+  checkStarshipHomeAccess,
+} from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { getCanonDivergenceBonusSummary } from './canonDivergence';
+import { recordNemesisEncounter } from './chronicleSystems';
 import { getLivingCompanionBonuses } from './livingCompanions';
 import type {
   BeskarArmorBuild,
@@ -155,6 +162,17 @@ export function installStarshipDeckModule(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) {
     return { state, success: false, message: 'Deceased characters cannot refit starships.' };
+  }
+  if (state.prison) {
+    return { state, success: false, message: 'Starship deck refits are unavailable while imprisoned.' };
+  }
+  const shipGate = checkStarshipHomeAccess(state);
+  if (!shipGate.allowed) {
+    return {
+      state,
+      success: false,
+      message: shipGate.reason ?? `Requires Age ${AGE_GATES.STARSHIP_COMMAND}+ to refit starships.`,
+    };
   }
   if ((state.ownedStarshipIds ?? []).length === 0) {
     return {
@@ -529,6 +547,25 @@ export function applyTacticalShowdownOutcome(
   state: CharacterState,
   session: TacticalShowdownSession
 ): { state: CharacterState; creditsDelta: number; meritDelta: number; summary: string } {
+  const gate =
+    session.mode === 'sabacc'
+      ? checkSabaccAccess(state)
+      : session.mode === 'senate'
+        ? state.age < AGE_GATES.SENATE_FLOOR_POLITICS
+          ? {
+              allowed: false,
+              reason: `Senate Debate showdowns require Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`,
+            }
+          : { allowed: true, reason: null }
+        : checkForceDuelAccess(state);
+  if (!gate.allowed) {
+    return {
+      state,
+      creditsDelta: 0,
+      meritDelta: 0,
+      summary: gate.reason ?? 'Too young for tactical showdowns.',
+    };
+  }
   const won = Boolean(session.won);
   const creditsDelta = won ? session.stakeCredits : -Math.min(state.credits, Math.round(session.stakeCredits * 0.25));
   const meritDelta = won ? 10 : 2;
@@ -585,7 +622,26 @@ export function applyTacticalShowdownOutcome(
     ].slice(0, 120),
   };
 
-  return { state: nextState, creditsDelta, meritDelta, summary };
+  const nemesisTagId = won
+    ? session.mode === 'duel'
+      ? 'scarred_by_saber'
+      : session.mode === 'senate'
+        ? 'outfoxed_politically'
+        : session.mode === 'blockade'
+          ? 'fleet_humiliated'
+          : 'bounty_escaped'
+    : 'bounty_escaped';
+  const rivalRecord = session.rivalId
+    ? state.shadowRivals?.rivals.find((r) => r.id === session.rivalId)
+    : undefined;
+  const finalState = recordNemesisEncounter(
+    nextState,
+    session.opponentName,
+    rivalRecord?.factionId ?? state.factionId,
+    nemesisTagId
+  );
+
+  return { state: finalState, creditsDelta, meritDelta, summary };
 }
 
 export function inheritForgeAssetsForHeir(parentState: CharacterState): {

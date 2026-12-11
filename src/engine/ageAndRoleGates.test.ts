@@ -77,8 +77,66 @@ import {
   equipLoadoutItem,
   getEffectiveShipStats,
   getLoadoutCheckBonuses,
+  upgradeStrongholdWing,
   TRADE_COMMODITIES,
 } from './sandboxFeatures';
+import {
+  adoptTransformationArc,
+  assignFateDie,
+  ensureChronicleSystems,
+  getBlueOptionsForEvent,
+  getFleetLogisticsReport,
+  resolveBreakingPoint,
+  restoreFleetCombatReadiness,
+  toggleFleetMothball,
+} from './chronicleSystems';
+import { buyGalacticCommodity, sellGalacticCommodity } from './galacticMarket';
+import {
+  applyTacticalShowdownOutcome,
+  createTacticalShowdownSession,
+  installStarshipDeckModule,
+} from './forgeAndShowdowns';
+import {
+  promoteEscortToFlagship,
+  renameFleetCallsign,
+  repairFleetDrydock,
+  scrapTaskForceEscort,
+  setFleetPatrolDirective,
+} from './fleetExpansion';
+import {
+  acquireBeskarIngot,
+  claimSyndicateTurf,
+  forgeLivingHeirloom,
+  getAnnualTurfDividends,
+  performEverydayLifeMilestone,
+  selectForceSpecialization,
+  startHeistPlan,
+  startPlanetaryConquest,
+  swearMandalorianCreed,
+} from './sagaExpansionEngine';
+import {
+  executeSovereigntyStatecraftAction,
+  getSovereigntyStatecraftOptions,
+} from './sovereigntyActions';
+import { getCanonFlashpointsForCharacter } from './canonDivergence';
+import {
+  executeRegimeDecree,
+  maintainAllOwnedProperties,
+  performMilitaryLifeAction,
+  relocatePlanetaryDistrict,
+  selectMilitarySpecialization,
+  toggleEstateSteward,
+} from './livingGalaxyOverhaul';
+import {
+  addSecretAndHook,
+  ensureStoryEngineState,
+  executeCopingMechanism,
+  executeSecretOrHookAction,
+} from './storyEngine';
+import {
+  executeRegimeStabilityAction,
+  performPoliticalAction,
+} from './engine';
 
 function createLocalFileFetcher() {
   return async (url: string): Promise<unknown> => {
@@ -1035,6 +1093,204 @@ test('Gender selection (male, female, non-binary) works across character creatio
   assert.equal(heirRes.success, true);
   assert.equal(heirRes.state.gender, 'non-binary');
 });
+
+test('comprehensive age locks enforce canonical thresholds across Chronicle, Exchange, Fleet, Showdowns, Saga, Sovereignty, Canon Divergence, Overhaul, and Story Engine', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const baseChild = {
+    ...createCharacter(catalog, {
+      eraId: 'age_of_rebellion',
+      name: 'Young Ezra',
+      speciesId: 'human',
+      startingAge: 8,
+    }),
+    age: 8,
+    credits: 500000,
+    forceSensitive: true,
+    highestRankTier: 12,
+    actionsRemaining: 5,
+    ownedStarshipIds: [catalog.starships[0]!.id],
+    stronghold: {
+      strongholdId: 'outer_rim_bastion' as const,
+      name: 'Family Bastion',
+      planetId: catalog.planets[0]!.id,
+      foundedYear: -4,
+      wingLevels: {
+        bacta_suite: 0,
+        holocron_archive: 0,
+        shadow_relay: 0,
+        orbital_hangar: 0,
+      },
+    },
+    fleetCommand: {
+      hullId: 'cr90_corvette',
+      hullName: 'CR90 Corellian Corvette',
+      callsign: 'Heirloom Star',
+      category: 'capital_flagship' as const,
+      wingmenCount: 4,
+      maxWingmen: 12,
+      upgradeLevel: 1 as const,
+      readiness: 65,
+      annualUpkeep: 2800,
+      basePower: 38,
+      victories: 0,
+      missionsCompleted: 0,
+      eraCommissioned: 'age_of_rebellion',
+      acquiredYear: -5,
+      escorts: [
+        {
+          id: 'esc_1',
+          hullId: 'nebulon_b',
+          name: 'Escort One',
+          shipClass: 'Frigate' as const,
+          role: 'Escort',
+          power: 18,
+          annualUpkeep: 900,
+          integrity: 70,
+          acquiredYear: -5,
+          acquiredVia: 'purchased' as const,
+        },
+      ],
+      officers: [],
+      patrolDirective: 'standby_reserve' as const,
+      installedUpgrades: [],
+    },
+  };
+
+  // 1. Chronicle Systems (Age 16+ Fate Dice, Arcs; Age 18+ Cantina Breaking Point & Fleet Logistics)
+  const childSys = ensureChronicleSystems(baseChild, catalog);
+  const childWithSys = {
+    ...baseChild,
+    chronicleSystems: { ...childSys, stress: 100, stressTier: 3 as const },
+  };
+  const firstDie = childWithSys.chronicleSystems.fateDice[0]!;
+  assert.equal(assignFateDie(childWithSys, firstDie.id, 'slot_focus_skill', catalog).success, false);
+  assert.equal(resolveBreakingPoint(childWithSys, 'bp_cantina_excess').success, false);
+  assert.equal(adoptTransformationArc(childWithSys, 'arc_rebel_cell').success, false);
+  assert.equal(
+    getBlueOptionsForEvent(
+      childWithSys,
+      {
+        id: 'evt_test',
+        title: 'Test Event',
+        prompt: 'Test prompt',
+        category: 'personal',
+      },
+      catalog
+    ).length,
+    0
+  );
+  assert.equal(toggleFleetMothball(childWithSys).success, false);
+  assert.equal(restoreFleetCombatReadiness(childWithSys).success, false);
+  assert.equal(getFleetLogisticsReport(childWithSys).effectiveAnnualUpkeep, 0);
+
+  // 2. Galactic Exchange (Age 16+ legal, Age 18+ contraband)
+  assert.equal(buyGalacticCommodity(baseChild, catalog, 'bacta_vials', 1).success, false);
+  assert.equal(sellGalacticCommodity(baseChild, catalog, 'bacta_vials', 1).success, false);
+  const teen16 = { ...baseChild, age: 16 };
+  assert.equal(buyGalacticCommodity(teen16, catalog, 'bacta_vials', 1).success, true);
+  assert.equal(buyGalacticCommodity(teen16, catalog, 'ryll_spice', 1).success, false);
+  const adult18 = { ...baseChild, age: 18 };
+  assert.equal(buyGalacticCommodity(adult18, catalog, 'ryll_spice', 1).success, true);
+
+  // 3. Starship Deck Modules (Age 16+) & Tactical Showdowns (Age 16+ duel / Age 18+ sabacc & senate)
+  assert.equal(installStarshipDeckModule(baseChild, 'hidden_smuggling_hold').success, false);
+  const duelWin = {
+    ...createTacticalShowdownSession(baseChild, 'duel'),
+    finished: true,
+    won: true,
+    playerMomentum: 80,
+  };
+  const sabaccWin = {
+    ...createTacticalShowdownSession(teen16, 'sabacc'),
+    finished: true,
+    won: true,
+    playerMomentum: 80,
+  };
+  const senateWin = {
+    ...createTacticalShowdownSession(teen16, 'senate'),
+    finished: true,
+    won: true,
+    playerMomentum: 80,
+  };
+  assert.equal(applyTacticalShowdownOutcome(baseChild, duelWin).meritDelta, 0);
+  assert.equal(applyTacticalShowdownOutcome(teen16, sabaccWin).meritDelta, 0);
+  assert.equal(applyTacticalShowdownOutcome(teen16, senateWin).meritDelta, 0);
+  assert.ok(applyTacticalShowdownOutcome(teen16, duelWin).meritDelta > 0);
+
+  // 4. Stronghold Wing Upgrade (Age 18+) & Fleet Expansion (Age 18+)
+  assert.equal(upgradeStrongholdWing(baseChild, 'bacta_suite').success, false);
+  assert.equal(upgradeStrongholdWing(teen16, 'bacta_suite').success, false);
+  assert.equal(upgradeStrongholdWing(adult18, 'bacta_suite').success, true);
+
+  assert.equal(promoteEscortToFlagship(teen16, 'esc_1').success, false);
+  assert.equal(scrapTaskForceEscort(teen16, 'esc_1').success, false);
+  assert.equal(renameFleetCallsign(teen16, 'Kid Fleet').success, false);
+  assert.equal(repairFleetDrydock(teen16).success, false);
+  assert.equal(setFleetPatrolDirective(teen16, 'anti_piracy_sweep').success, false);
+  assert.equal(renameFleetCallsign(adult18, 'Adult Armada').success, true);
+
+  // 5. Saga Expansion (Conquest 16+, Heists/Turf 16+, Everyday Milestones 12/16/18+, Force/Creed 12+, Beskar/Heirloom 14+)
+  assert.equal(startPlanetaryConquest(baseChild, catalog, catalog.planets[0]!.id).success, false);
+  assert.equal(startHeistPlan(baseChild, 'canto_bight_vault').success, false);
+  assert.equal(claimSyndicateTurf(baseChild, 'nar_shaddaa_promenade').success, false);
+  assert.equal(getAnnualTurfDividends(baseChild), 0);
+  assert.equal(performEverydayLifeMilestone(baseChild, 'life_cantina_night').success, false);
+  assert.equal(performEverydayLifeMilestone(teen16, 'life_cantina_night').success, false);
+  assert.equal(selectForceSpecialization(baseChild, 'guardian').success, false);
+  assert.equal(swearMandalorianCreed(baseChild, 'children_of_watch').success, false);
+  assert.equal(acquireBeskarIngot(baseChild).success, false);
+  assert.equal(forgeLivingHeirloom(baseChild, 'My Blade', 'blade').success, false);
+
+  const youth12 = { ...baseChild, age: 12 };
+  const sworn12 = swearMandalorianCreed(youth12, 'children_of_watch');
+  assert.equal(sworn12.success, true);
+  assert.equal(acquireBeskarIngot(sworn12.state).success, false);
+  const teen14Sworn = { ...sworn12.state, age: 14 };
+  assert.equal(acquireBeskarIngot(teen14Sworn).success, true);
+
+  // 6. Sovereignty Statecraft (Age 18+), Canon Divergence (Age 18+), Politics & Regime Stability (Age 18+)
+  assert.equal(getSovereigntyStatecraftOptions(teen16, catalog).every((o) => !o.unlocked), true);
+  assert.equal(executeSovereigntyStatecraftAction(teen16, 'sovereign_war_bond_levy', catalog).success, false);
+  assert.equal(
+    getCanonFlashpointsForCharacter(teen16, catalog).every((f) => !f.eligible),
+    true
+  );
+  assert.equal(performPoliticalAction(teen16, 'campaign_lobby', catalog).success, false);
+  assert.equal(executeRegimeStabilityAction(teen16, catalog).success, false);
+
+  // 7. Living Galaxy Overhaul (Military 16+, Regime Decree 18+, Districts & Steward 16+)
+  assert.equal(selectMilitarySpecialization(baseChild, 'starfighter_ace').ok, false);
+  assert.equal(performMilitaryLifeAction(baseChild, 'combat_therapy').ok, false);
+  assert.equal(executeRegimeDecree(teen16, 'declare_emergency_powers', catalog).ok, false);
+  assert.equal(relocatePlanetaryDistrict(baseChild, 'upper_spire').ok, false);
+  assert.equal(toggleEstateSteward(baseChild).enabled, false);
+  assert.equal(maintainAllOwnedProperties(baseChild).ok, false);
+
+  assert.equal(selectMilitarySpecialization(teen16, 'starfighter_ace').ok, true);
+  assert.equal(relocatePlanetaryDistrict(teen16, 'upper_spire').ok, true);
+
+  // 8. Story Engine (Adult coping 18+, Secret/Hook leverage 14+)
+  const stressedChild = {
+    ...baseChild,
+    storyEngine: {
+      ...ensureStoryEngineState(baseChild),
+      stress: 85,
+    },
+  };
+  assert.equal(executeCopingMechanism(stressedChild, 'cantina_spice_binge').success, false);
+  assert.equal(executeCopingMechanism(stressedChild, 'high_stakes_sabacc').success, false);
+  assert.equal(executeCopingMechanism({ ...stressedChild, age: 16 }, 'cantina_spice_binge').success, false);
+  assert.equal(executeCopingMechanism({ ...stressedChild, age: 18 }, 'cantina_spice_binge').success, true);
+
+  const withSecret = addSecretAndHook(stressedChild, 'Moff Tarkin', () => 0.5, false);
+  assert.equal(
+    executeSecretOrHookAction(withSecret.state, withSecret.secret.id, 'blackmail', catalog).success,
+    false
+  );
+});
+
 
 
 

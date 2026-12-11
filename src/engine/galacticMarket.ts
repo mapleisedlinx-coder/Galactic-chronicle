@@ -1,4 +1,5 @@
 import commoditiesJson from '../data/galactic_commodities.json';
+import { checkGalacticExchangeAccess, checkTradeCargoAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { getStarshipDeckBonuses } from './forgeAndShowdowns';
 import { getCanonDivergenceBonusSummary } from './canonDivergence';
@@ -174,11 +175,29 @@ export function buyGalacticCommodity(
   if (state.prison) {
     return { state, success: false, message: 'Trading is locked while imprisoned.' };
   }
+  const exchangeGate = checkGalacticExchangeAccess(state.age);
+  if (!exchangeGate.allowed) {
+    return {
+      state,
+      success: false,
+      message: exchangeGate.reason ?? 'Requires Age 16+ to trade on the Galactic Exchange.',
+    };
+  }
   const qty = Math.max(1, Math.round(quantity));
   const quotes = getGalacticMarketQuotes(state, catalog);
   const quote = quotes.find((q) => q.def.id === commodityId);
   if (!quote) {
     return { state, success: false, message: `Unknown commodity: ${commodityId}` };
+  }
+  if (quote.def.illegal) {
+    const contrabandGate = checkTradeCargoAccess(state.age);
+    if (!contrabandGate.allowed) {
+      return {
+        state,
+        success: false,
+        message: contrabandGate.reason ?? 'Contraband commodity trading requires Age 18+.',
+      };
+    }
   }
   const cap = getCargoHoldCapacity(state);
   if (cap.used + qty > cap.capacity) {
@@ -246,6 +265,18 @@ export function sellGalacticCommodity(
   if (!state.alive) {
     return { state, success: false, message: 'Deceased characters cannot trade commodities.', profit: 0 };
   }
+  if (state.prison) {
+    return { state, success: false, message: 'Trading is locked while imprisoned.', profit: 0 };
+  }
+  const exchangeGate = checkGalacticExchangeAccess(state.age);
+  if (!exchangeGate.allowed) {
+    return {
+      state,
+      success: false,
+      message: exchangeGate.reason ?? 'Requires Age 16+ to trade on the Galactic Exchange.',
+      profit: 0,
+    };
+  }
   const portfolio = ensureGalacticMarketPortfolio(state);
   const holding = portfolio.cargo[commodityId];
   if (!holding || holding.units <= 0) {
@@ -256,6 +287,17 @@ export function sellGalacticCommodity(
   const quote = quotes.find((q) => q.def.id === commodityId);
   if (!quote) {
     return { state, success: false, message: `Unknown commodity: ${commodityId}`, profit: 0 };
+  }
+  if (quote.def.illegal) {
+    const contrabandGate = checkTradeCargoAccess(state.age);
+    if (!contrabandGate.allowed) {
+      return {
+        state,
+        success: false,
+        message: contrabandGate.reason ?? 'Contraband commodity trading requires Age 18+.',
+        profit: 0,
+      };
+    }
   }
 
   const revenue = quote.unitPrice * qty;

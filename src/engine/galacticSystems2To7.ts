@@ -746,6 +746,13 @@ export function executeFleetOperation(
   if (!fleetGate.allowed) {
     return { state, success: false, message: fleetGate.reason ?? 'Fleet operations require Age 18+.' };
   }
+  if (state.chronicleSystems?.fleetLogistics?.mothballed) {
+    return {
+      state,
+      success: false,
+      message: 'Your fleet is mothballed in Orbital Drydock. Mobilize it before launching operations.',
+    };
+  }
   if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
   if (fc.lastMissionYear === state.currentYear) {
     return { state, success: false, message: 'Your fleet already executed a sector operation this year.' };
@@ -2311,12 +2318,17 @@ export function getAnnualSystems2To7Economy(state: CharacterState): {
       : 0;
   // Inherited flagships/escorts are held in orbital family trust with 0 upkeep until Age 18+
   const fleetAgg = computeFleetAggregateModifiers(state);
+  const isMothballed = Boolean(
+    state.fleetCommand && state.chronicleSystems?.fleetLogistics?.mothballed
+  );
   const fleetUpkeep =
     state.fleetCommand && state.age >= AGE_GATES.FLEET_COMMAND
-      ? fleetAgg.netAnnualFleetUpkeep
+      ? isMothballed
+        ? Math.round(fleetAgg.netAnnualFleetUpkeep * 0.15)
+        : fleetAgg.netAnnualFleetUpkeep
       : 0;
   const fleetPatrolIncome =
-    state.fleetCommand && state.age >= AGE_GATES.FLEET_COMMAND
+    state.fleetCommand && state.age >= AGE_GATES.FLEET_COMMAND && !isMothballed
       ? fleetAgg.annualPatrolIncome
       : 0;
   return { sponsorshipIncome, hyperlaneRoyalties, fleetUpkeep, fleetPatrolIncome };
@@ -2333,33 +2345,44 @@ export function tickSystems2To7Year(
   let nextFleet = state.fleetCommand;
   let nextFactionRep = state.factionRep;
   let patrolHeatDelta = 0;
+  const isMothballed = Boolean(
+    nextFleet && state.chronicleSystems?.fleetLogistics?.mothballed
+  );
   if (nextFleet && !state.prison && state.age >= AGE_GATES.FLEET_COMMAND) {
-    const patrolId = nextFleet.patrol?.directiveId ?? 'standby_reserve';
-    const patrolDef = getFleetPatrolDirectives().find((p) => p.id === patrolId);
-    const readinessDelta = 22 + hangarLv * 4 + (patrolDef?.annualReadinessDelta ?? 0);
-    const escortRecovery = 18 + hangarLv * 4;
-    if (patrolDef && patrolDef.annualRepDelta !== 0 && state.factionId !== 'independent_civilian') {
-      nextFactionRep = {
-        ...nextFactionRep,
-        [state.factionId]: clamp(
-          (nextFactionRep[state.factionId] ?? 0) + patrolDef.annualRepDelta,
-          -100,
-          100
-        ),
+    if (isMothballed) {
+      // Fleet is parked in Orbital Drydock: no patrol rep/heat or readiness wear, only refresh officer candidates
+      nextFleet = {
+        ...nextFleet,
+        officerRecruitPool: generateOfficerRecruitPool(state.currentYear, rng),
+      };
+    } else {
+      const patrolId = nextFleet.patrol?.directiveId ?? 'standby_reserve';
+      const patrolDef = getFleetPatrolDirectives().find((p) => p.id === patrolId);
+      const readinessDelta = 22 + hangarLv * 4 + (patrolDef?.annualReadinessDelta ?? 0);
+      const escortRecovery = 18 + hangarLv * 4;
+      if (patrolDef && patrolDef.annualRepDelta !== 0 && state.factionId !== 'independent_civilian') {
+        nextFactionRep = {
+          ...nextFactionRep,
+          [state.factionId]: clamp(
+            (nextFactionRep[state.factionId] ?? 0) + patrolDef.annualRepDelta,
+            -100,
+            100
+          ),
+        };
+      }
+      if (patrolDef && patrolDef.annualHeatDelta !== 0) {
+        patrolHeatDelta = patrolDef.annualHeatDelta;
+      }
+      nextFleet = {
+        ...nextFleet,
+        readiness: clamp(nextFleet.readiness + readinessDelta, 15, 100),
+        escortShips: (nextFleet.escortShips ?? []).map((e) => ({
+          ...e,
+          integrity: clamp(e.integrity + escortRecovery, 15, 100),
+        })),
+        officerRecruitPool: generateOfficerRecruitPool(state.currentYear, rng),
       };
     }
-    if (patrolDef && patrolDef.annualHeatDelta !== 0) {
-      patrolHeatDelta = patrolDef.annualHeatDelta;
-    }
-    nextFleet = {
-      ...nextFleet,
-      readiness: clamp(nextFleet.readiness + readinessDelta, 15, 100),
-      escortShips: (nextFleet.escortShips ?? []).map((e) => ({
-        ...e,
-        integrity: clamp(e.integrity + escortRecovery, 15, 100),
-      })),
-      officerRecruitPool: generateOfficerRecruitPool(state.currentYear, rng),
-    };
   }
 
   let nextBounty = state.bountyGuild;

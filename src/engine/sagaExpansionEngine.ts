@@ -1,4 +1,5 @@
 import sagaCatalog from '../data/saga_expansion.json';
+import { AGE_GATES } from './ageAndRoleGates';
 import { makeUniqueChronicleId } from './chronicleIds';
 import type {
   ActiveHeistPlan,
@@ -502,6 +503,10 @@ export function startPlanetaryConquest(
   planetId: string
 ): SagaActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot command planetary invasions while imprisoned.' };
+  if (state.age < 16) {
+    return { state, success: false, message: 'Planetary Conquest commands unlock at Age 16+.' };
+  }
   const saga = ensureSagaExpansionState(state, catalog);
   if (saga.activeConquest && saga.activeConquest.stage !== 'completed') {
     return {
@@ -843,6 +848,11 @@ export function healVeteranInMedbay(state: CharacterState, trooperId: string): S
 }
 
 export function recruitVeteranTrooper(state: CharacterState, callsign: string): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot recruit troopers while imprisoned.' };
+  if (state.age < 16) {
+    return { state, success: false, message: 'Recruiting veteran strike troopers requires Age 16+.' };
+  }
   const saga = ensureSagaExpansionState(state);
   if (saga.veteranSquad.length >= 6) {
     return { state, success: false, message: 'Strike barracks full (6/6 veteran troopers).' };
@@ -896,6 +906,11 @@ export function advanceCompanionLoyaltyMission(
   companionId: string,
   rng: () => number = Math.random
 ): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot run companion missions while imprisoned.' };
+  if (state.age < 16) {
+    return { state, success: false, message: 'Companion loyalty missions unlock at Age 16+.' };
+  }
   const exp = getExpansionSlice(state);
   const comp = exp.crew.find((c) => c.id === companionId);
   if (!comp) return { state, success: false, message: 'Companion is not currently in your crew.' };
@@ -1000,12 +1015,27 @@ export function performEverydayLifeMilestone(
   state: CharacterState,
   milestoneId: string
 ): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
   const saga = ensureSagaExpansionState(state);
   if (saga.lastLifeMilestoneYear === state.currentYear) {
     return { state, success: false, message: 'Already enjoyed a major personal outing this year.' };
   }
   const def = sagaCatalog.everydayLifeMilestones.find((m) => m.id === milestoneId);
   if (!def) return { state, success: false, message: 'Milestone not found.' };
+  const requiredAge =
+    milestoneId === 'life_cantina_night' || milestoneId === 'life_mentor_child_trials'
+      ? 18
+      : milestoneId === 'life_naboo_retreat'
+        ? 16
+        : 12;
+  if (state.age < requiredAge) {
+    return {
+      state,
+      success: false,
+      message: `${def.title} unlocks at Age ${requiredAge}+ (currently Age ${state.age}).`,
+    };
+  }
   if (state.credits < def.costCredits) {
     return { state, success: false, message: `Need ${def.costCredits.toLocaleString()} cr.` };
   }
@@ -1050,6 +1080,14 @@ export function selectForceSpecialization(
   state: CharacterState,
   specializationId: string
 ): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.age < AGE_GATES.JEDI_PADAWAN) {
+    return {
+      state,
+      success: false,
+      message: `Force Specializations unlock at Age ${AGE_GATES.JEDI_PADAWAN}+ (Padawan initiation).`,
+    };
+  }
   if (!state.forceSensitive) {
     return { state, success: false, message: 'Requires Force sensitivity to claim a Force specialization.' };
   }
@@ -1100,6 +1138,14 @@ export function selectForceSpecialization(
 }
 
 export function awakenGreyForcePath(state: CharacterState): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.age < AGE_GATES.JEDI_PADAWAN) {
+    return {
+      state,
+      success: false,
+      message: `Grey Force Balance unlocks at Age ${AGE_GATES.JEDI_PADAWAN}+.`,
+    };
+  }
   if (!state.forceSensitive) {
     return { state, success: false, message: 'Only Force-sensitive beings can hear the Bendu balance.' };
   }
@@ -1137,6 +1183,10 @@ export function awakenGreyForcePath(state: CharacterState): SagaActionResult {
 }
 
 export function learnGreyForcePower(state: CharacterState, powerId: string): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.age < AGE_GATES.JEDI_PADAWAN) {
+    return { state, success: false, message: `Requires Age ${AGE_GATES.JEDI_PADAWAN}+ to master Grey Force powers.` };
+  }
   const saga = ensureSagaExpansionState(state);
   if (!saga.greyForcePath.awakened) {
     return { state, success: false, message: 'Awaken the Grey Force Balance path first.' };
@@ -1185,6 +1235,11 @@ export function swearMandalorianCreed(
   state: CharacterState,
   sect: MandalorianSectId
 ): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < 12) {
+    return { state, success: false, message: 'Swearing the Mandalorian Creed unlocks at Age 12+ (Foundling rite).' };
+  }
   const saga = ensureSagaExpansionState(state);
   if (saga.mandalorianCreed.sworn) {
     return { state, success: false, message: 'You have already sworn the Mandalorian Creed. This is the Way.' };
@@ -1222,6 +1277,11 @@ export function swearMandalorianCreed(
 }
 
 export function acquireBeskarIngot(state: CharacterState): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < AGE_GATES.GEAR_FORGE) {
+    return { state, success: false, message: `Salvaging pure Beskar ingots requires Age ${AGE_GATES.GEAR_FORGE}+.` };
+  }
   const saga = ensureSagaExpansionState(state);
   if (!saga.mandalorianCreed.sworn) {
     return { state, success: false, message: 'Swear the Mandalorian Creed first.' };
@@ -1244,6 +1304,11 @@ export function acquireBeskarIngot(state: CharacterState): SagaActionResult {
 }
 
 export function completeLivingWatersTrial(state: CharacterState): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < 16) {
+    return { state, success: false, message: 'The Living Waters pilgrimage to Mandalore requires Age 16+.' };
+  }
   const saga = ensureSagaExpansionState(state);
   if (!saga.mandalorianCreed.sworn) {
     return { state, success: false, message: 'Swear the Mandalorian Creed first.' };
@@ -1284,6 +1349,11 @@ export function completeLivingWatersTrial(state: CharacterState): SagaActionResu
 }
 
 export function forgeBeskarPiece(state: CharacterState, pieceId: string): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < AGE_GATES.GEAR_FORGE) {
+    return { state, success: false, message: `Forging Beskar armor pieces requires Age ${AGE_GATES.GEAR_FORGE}+.` };
+  }
   const saga = ensureSagaExpansionState(state);
   if (!saga.mandalorianCreed.sworn) {
     return { state, success: false, message: 'Swear the Mandalorian Creed to use the Covert Beskar Forge.' };
@@ -1323,6 +1393,11 @@ export function forgeBeskarPiece(state: CharacterState, pieceId: string): SagaAc
 }
 
 export function rallyMandalorianClan(state: CharacterState, clanId: string): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < 16) {
+    return { state, success: false, message: 'Rallying Mandalorian clans under your banner requires Age 16+.' };
+  }
   const saga = ensureSagaExpansionState(state);
   if (!saga.mandalorianCreed.sworn) {
     return { state, success: false, message: 'Swear the Mandalorian Creed before rallying clans.' };
@@ -1360,6 +1435,11 @@ export function challengeForDarksaber(
   catalog?: GameCatalog,
   rng: () => number = Math.random
 ): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < 16) {
+    return { state, success: false, message: 'Trial by Combat for the Darksaber requires Age 16+.' };
+  }
   const saga = ensureSagaExpansionState(state, catalog);
   if (!saga.mandalorianCreed.sworn) {
     return { state, success: false, message: 'Only sworn Mandalorians may issue the Darksaber challenge.' };
@@ -1441,6 +1521,11 @@ export function challengeForDarksaber(
 // ============================================================================
 
 export function startHeistPlan(state: CharacterState, heistId: string): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot plan heists while imprisoned.' };
+  if (state.age < 16) {
+    return { state, success: false, message: 'Underworld Heist planning requires Age 16+.' };
+  }
   const saga = ensureSagaExpansionState(state);
   if (saga.underworldEmpire.activeHeist && !saga.underworldEmpire.activeHeist.completed) {
     return { state, success: false, message: 'Already planning or running an active heist.' };
@@ -1741,6 +1826,11 @@ export function claimSyndicateTurf(
   turfId: string,
   rng: () => number = Math.random
 ): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot seize syndicate turf while imprisoned.' };
+  if (state.age < 16) {
+    return { state, success: false, message: 'Syndicate Turf Wars unlock at Age 16+.' };
+  }
   const saga = ensureSagaExpansionState(state);
   const turf = sagaCatalog.syndicateTurfDistricts.find((t) => t.id === turfId);
   if (!turf) return { state, success: false, message: 'District not found.' };
@@ -1799,6 +1889,7 @@ export function claimSyndicateTurf(
 }
 
 export function getAnnualTurfDividends(state: CharacterState): number {
+  if (state.age < 16) return 0;
   const saga = ensureSagaExpansionState(state);
   let total = 0;
   for (const id of saga.underworldEmpire.controlledTurfIds) {
@@ -1824,6 +1915,15 @@ export function forgeLivingHeirloom(
   blueprintId: string,
   customName?: string
 ): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < AGE_GATES.GEAR_FORGE) {
+    return {
+      state,
+      success: false,
+      message: `Commissioning a Living Heirloom requires Age ${AGE_GATES.GEAR_FORGE}+.`,
+    };
+  }
   const saga = ensureSagaExpansionState(state);
   const bp = sagaCatalog.livingHeirloomBlueprints.find((b) => b.id === blueprintId);
   if (!bp) return { state, success: false, message: 'Heirloom blueprint not found.' };
@@ -1886,6 +1986,15 @@ export function awardHeirloomRenown(
 }
 
 export function upgradeLivingHeirloom(state: CharacterState, heirloomId: string): SagaActionResult {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };
+  if (state.age < AGE_GATES.GEAR_FORGE) {
+    return {
+      state,
+      success: false,
+      message: `Upgrading Living Heirlooms requires Age ${AGE_GATES.GEAR_FORGE}+.`,
+    };
+  }
   const saga = ensureSagaExpansionState(state);
   const target = saga.livingHeirlooms.find((h) => h.id === heirloomId);
   if (!target) return { state, success: false, message: 'Heirloom not found.' };

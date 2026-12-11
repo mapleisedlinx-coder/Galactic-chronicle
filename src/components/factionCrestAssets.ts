@@ -1,24 +1,27 @@
 import type { FactionCrestKey } from '../engine/visualCatalog';
 
-import galacticRepublicCrest from '../assets/factions/galactic_republic.svg';
-import jediOrderCrest from '../assets/factions/jedi_order.svg';
-import sithEmpireCrest from '../assets/factions/sith_empire.svg';
-import cisSeparatistsCrest from '../assets/factions/cis_separatists.svg';
-import galacticEmpireCrest from '../assets/factions/galactic_empire.svg';
-import rebelAllianceCrest from '../assets/factions/rebel_alliance.svg';
-import newRepublicCrest from '../assets/factions/new_republic.svg';
-import firstOrderCrest from '../assets/factions/first_order.svg';
-import resistanceCrest from '../assets/factions/resistance.svg';
-import mandaloriansCrest from '../assets/factions/mandalorians.svg';
-import huttCartelCrest from '../assets/factions/hutt_cartel.svg';
-import crimsonDawnCrest from '../assets/factions/crimson_dawn.svg';
-import pykeSyndicateCrest from '../assets/factions/pyke_syndicate.svg';
-import bountyHuntersGuildCrest from '../assets/factions/bounty_hunters_guild.svg';
-import independentCivilianCrest from '../assets/factions/independent_civilian.svg';
-import chissAscendancyCrest from '../assets/factions/chiss_ascendancy.svg';
-import blackSunCrest from '../assets/factions/black_sun.svg';
-import corporateSectorCrest from '../assets/factions/corporate_sector_authority.svg';
-import eternalAllianceCrest from '../assets/factions/eternal_alliance.svg';
+const crestUrl = (fileName: string): string =>
+  new URL(`../assets/factions/${fileName}`, import.meta.url).href;
+
+const galacticRepublicCrest = crestUrl('galactic_republic.svg');
+const jediOrderCrest = crestUrl('jedi_order.svg');
+const sithEmpireCrest = crestUrl('sith_empire.svg');
+const cisSeparatistsCrest = crestUrl('cis_separatists.svg');
+const galacticEmpireCrest = crestUrl('galactic_empire.svg');
+const rebelAllianceCrest = crestUrl('rebel_alliance.svg');
+const newRepublicCrest = crestUrl('new_republic.svg');
+const firstOrderCrest = crestUrl('first_order.svg');
+const resistanceCrest = crestUrl('resistance.svg');
+const mandaloriansCrest = crestUrl('mandalorians.svg');
+const huttCartelCrest = crestUrl('hutt_cartel.svg');
+const crimsonDawnCrest = crestUrl('crimson_dawn.svg');
+const pykeSyndicateCrest = crestUrl('pyke_syndicate.svg');
+const bountyHuntersGuildCrest = crestUrl('bounty_hunters_guild.svg');
+const independentCivilianCrest = crestUrl('independent_civilian.svg');
+const chissAscendancyCrest = crestUrl('chiss_ascendancy.svg');
+const blackSunCrest = crestUrl('black_sun.svg');
+const corporateSectorCrest = crestUrl('corporate_sector_authority.svg');
+const eternalAllianceCrest = crestUrl('eternal_alliance.svg');
 
 export type CrestImageTreatment =
   | 'native'

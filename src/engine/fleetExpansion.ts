@@ -465,6 +465,8 @@ export function acquireTaskForceShip(
 export function promoteEscortToFlagship(state: CharacterState, escortId: string): FleetActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot reorganize fleet from prison.' };
+  const gate = checkFleetCommandAccess(state.age);
+  if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'No active fleet command.' };
   const escorts = fc.escortShips ?? [];
@@ -526,6 +528,8 @@ export function promoteEscortToFlagship(state: CharacterState, escortId: string)
 export function scrapTaskForceEscort(state: CharacterState, escortId: string): FleetActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot decommission hulls from prison.' };
+  const gate = checkFleetCommandAccess(state.age);
+  if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'No active fleet command.' };
   const escorts = fc.escortShips ?? [];
@@ -562,6 +566,8 @@ export function scrapTaskForceEscort(state: CharacterState, escortId: string): F
 }
 
 export function renameFleetCallsign(state: CharacterState, nextName: string): FleetActionResult {
+  const gate = checkFleetCommandAccess(state.age);
+  if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'Commission a flagship first.' };
   const trimmed = nextName.trim().slice(0, 28);
@@ -643,6 +649,8 @@ export function refreshOfficerRecruitPool(
   state: CharacterState,
   rng: () => number = Math.random
 ): FleetActionResult {
+  const gate = checkFleetCommandAccess(state.age);
+  if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'Commission a flagship first.' };
   if (state.prison) return { state, success: false, message: 'Cannot recruit officers while incarcerated.' };
@@ -726,6 +734,8 @@ export function recruitFleetOfficer(state: CharacterState, candidateId: string):
 }
 
 export function dismissFleetOfficer(state: CharacterState, officerId: string): FleetActionResult {
+  const gate = checkFleetCommandAccess(state.age);
+  if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'No active fleet command.' };
   const officers = fc.officers ?? [];
@@ -807,6 +817,8 @@ export function computeFleetRepairCost(state: CharacterState): {
 export function repairFleetDrydock(state: CharacterState): FleetActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot authorize drydock repairs from prison.' };
+  const gate = checkFleetCommandAccess(state.age);
+  if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'No active fleet command.' };
 
@@ -835,6 +847,8 @@ export function repairFleetDrydock(state: CharacterState): FleetActionResult {
 }
 
 export function repairSingleEscortHull(state: CharacterState, escortId: string): FleetActionResult {
+  const gate = checkFleetCommandAccess(state.age);
+  if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'No active fleet command.' };
   const escorts = fc.escortShips ?? [];
@@ -931,6 +945,8 @@ export function setFleetPatrolDirective(
 ): FleetActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot issue fleet orders from prison.' };
+  const gate = checkFleetCommandAccess(state.age);
+  if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'Commission a flagship first.' };
   const def = FLEET_DATA.patrolDirectives.find((p) => p.id === directiveId);
@@ -1047,6 +1063,13 @@ export function startTacticalNavalBattle(
   if (!gate.allowed) return { state, success: false, message: gate.reason ?? 'Requires Age 18+.' };
   const fc = state.fleetCommand;
   if (!fc) return { state, success: false, message: 'Commission a flagship first.' };
+  if (state.chronicleSystems?.fleetLogistics?.mothballed) {
+    return {
+      state,
+      success: false,
+      message: 'Your fleet is mothballed in Orbital Drydock. Mobilize it before launching a naval battle.',
+    };
+  }
   if (fc.activeBattle && fc.activeBattle.phase < 4) {
     return { state, success: false, message: 'Resolve your ongoing tactical battle before launching another.' };
   }

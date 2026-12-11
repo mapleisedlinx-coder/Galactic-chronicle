@@ -1,4 +1,5 @@
 import canonDivergenceJson from '../data/canon_divergence.json';
+import { AGE_GATES } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { GALACTIC_CANON_IMPACT_MIN_TIER } from './livingHistory';
 import type {
@@ -48,6 +49,9 @@ export function getCanonFlashpointsForCharacter(
 
     if (!state.alive) unmetReasons.push('Character is deceased');
     if (state.prison) unmetReasons.push('Blocked while imprisoned');
+    if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+      unmetReasons.push(`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to alter galactic canon`);
+    }
     if (!eraMatches) unmetReasons.push('Only active in its historical era window');
     if (rankTier < requiredTier) {
       unmetReasons.push(`Requires Apex Rank Tier ${requiredTier}+ to alter galactic canon (Current: Tier ${rankTier})`);

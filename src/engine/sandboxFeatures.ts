@@ -1151,6 +1151,13 @@ export function upgradeStrongholdWing(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if (state.age < 18) {
+    return {
+      state,
+      success: false,
+      message: 'Requires Age 18+ to direct stronghold wing construction (held in family trust until adulthood).',
+    };
+  }
   if (!state.stronghold) return { state, success: false, message: 'Establish a Stronghold first.' };
   const wing = STRONGHOLD_WINGS.find((w) => w.id === wingId);
   if (!wing) return { state, success: false, message: 'Stronghold wing not found.' };

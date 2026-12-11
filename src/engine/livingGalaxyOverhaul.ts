@@ -1,4 +1,5 @@
 import overhaulCatalogRaw from '../data/overhaul_catalog.json';
+import { AGE_GATES, checkIndependentHousingAccess } from './ageAndRoleGates';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -792,6 +793,13 @@ export function selectMilitarySpecialization(
   state: CharacterState,
   specId: MilitarySpecializationId
 ): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < AGE_GATES.ADULT_ROUTINES) {
+    return {
+      state,
+      ok: false,
+      message: `Military specialization requires Age ${AGE_GATES.ADULT_ROUTINES}+.`,
+    };
+  }
   const spec = OVERHAUL_CATALOG.militarySpecializations.find((s) => s.id === specId);
   if (!spec) return { state, ok: false, message: 'Military specialization not found.' };
   const ovh = ensureLivingOverhaulState(state);
@@ -815,6 +823,13 @@ export function performMilitaryLifeAction(
   actionId: 'combat_therapy' | 'go_awol',
   rng: () => number = Math.random
 ): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < AGE_GATES.ADULT_ROUTINES) {
+    return {
+      state,
+      ok: false,
+      message: `Military service actions require Age ${AGE_GATES.ADULT_ROUTINES}+.`,
+    };
+  }
   const ovh = ensureLivingOverhaulState(state);
   if (actionId === 'combat_therapy') {
     if (ovh.lastCombatTherapyYear === state.currentYear) {
@@ -912,6 +927,14 @@ export function executeRegimeDecree(
   catalog: GameCatalog,
   rng: () => number = Math.random
 ): { state: CharacterState; ok: boolean; coupTriggered: boolean; message: string } {
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return {
+      state,
+      ok: false,
+      coupTriggered: false,
+      message: `Executive regime decrees require Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`,
+    };
+  }
   const decree = OVERHAUL_CATALOG.regimeDecrees.find((d) => d.id === decreeId);
   if (!decree) return { state, ok: false, coupTriggered: false, message: 'Regime decree not found.' };
 
@@ -1015,6 +1038,14 @@ export function relocatePlanetaryDistrict(
   state: CharacterState,
   districtId: PlanetaryDistrictId
 ): { state: CharacterState; ok: boolean; message: string } {
+  const housingGate = checkIndependentHousingAccess(state.age);
+  if (!housingGate.allowed) {
+    return {
+      state,
+      ok: false,
+      message: housingGate.reason ?? `District relocation requires Age ${AGE_GATES.INDEPENDENT_HOUSING}+.`,
+    };
+  }
   const ovh = ensureLivingOverhaulState(state);
   if (ovh.currentDistrictId === districtId) {
     return { state, ok: false, message: 'You already reside in this district.' };
@@ -1049,6 +1080,13 @@ export function toggleEstateSteward(
   state: CharacterState
 ): { state: CharacterState; enabled: boolean; message: string } {
   const ovh = ensureLivingOverhaulState(state);
+  if (state.age < AGE_GATES.INDEPENDENT_HOUSING) {
+    return {
+      state,
+      enabled: ovh.estateStewardEnabled,
+      message: `Droid Estate Steward unlocks at Age ${AGE_GATES.INDEPENDENT_HOUSING}+.`,
+    };
+  }
   const enabled = !ovh.estateStewardEnabled;
   const msg = enabled
     ? 'Droid Estate Steward activated: automatically maintains owned assets, venues & pets each year.'
@@ -1069,6 +1107,15 @@ export function toggleEstateSteward(
 export function maintainAllOwnedProperties(
   state: CharacterState
 ): { state: CharacterState; ok: boolean; repairedCount: number; totalCost: number; message: string } {
+  if (state.age < AGE_GATES.INDEPENDENT_HOUSING) {
+    return {
+      state,
+      ok: false,
+      repairedCount: 0,
+      totalCost: 0,
+      message: `Independent estate maintenance unlocks at Age ${AGE_GATES.INDEPENDENT_HOUSING}+.`,
+    };
+  }
   const venues = state.ownedVenues ?? [];
   const hasStronghold = Boolean(state.stronghold);
   const assetCount = state.ownedAssetIds.length;

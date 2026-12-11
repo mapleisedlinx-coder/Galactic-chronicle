@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Compass, Minus, Package, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Compass, Lock, Minus, Package, X } from 'lucide-react';
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   buyGalacticCommodity,
@@ -41,6 +42,8 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<'all' | 'legal' | 'illegal' | 'owned'>('all');
   const [sortMode, setSortMode] = useState<'default' | 'margin' | 'surplus'>('default');
+  const exchangeAgeLocked = state.age < AGE_GATES.GALACTIC_EXCHANGE;
+  const contrabandAgeLocked = state.age < AGE_GATES.TRADE_CARGO;
 
   const planet = useMemo(() => getCurrentPlanet(state, catalog), [state, catalog]);
   const biome = useMemo(
@@ -181,6 +184,18 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
       </div>
 
       <div className={inline ? 'p-4 sm:p-5 space-y-3' : 'flex-1 overflow-y-auto p-4 sm:p-5 space-y-3'}>
+          {exchangeAgeLocked && (
+            <div
+              data-testid="exchange-age-lock-banner"
+              className="rounded-xl border border-[#38BDF8]/40 bg-[#0F2030] px-3.5 py-2.5 text-xs text-[#93D5FF] flex items-center gap-2"
+            >
+              <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>
+                Galactic Exchange brokerage accounts require Age {AGE_GATES.GALACTIC_EXCHANGE}+
+                (contraband requires Age {AGE_GATES.TRADE_CARGO}+). Currently Age {state.age}.
+              </span>
+            </div>
+          )}
           {feedback && (
             <div className="rounded-xl border border-[#2B4360] bg-[#101B2A] px-3.5 py-2.5 text-xs text-[#E6EDF5]">
               {feedback}
@@ -239,7 +254,12 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                     {onTravelPlanet && (
                       <button
                         type="button"
-                        disabled={!route.canAffordJump || !state.alive || Boolean(state.prison)}
+                        disabled={
+                          exchangeAgeLocked ||
+                          !route.canAffordJump ||
+                          !state.alive ||
+                          Boolean(state.prison)
+                        }
                         onClick={() => onTravelPlanet(route.sellPlanetId)}
                         className="min-h-[38px] px-3 rounded-lg border border-[#2B4360] bg-[#101C2C] text-[11px] font-semibold text-[#7DD3FC] hover:border-[#4EA8DE] disabled:opacity-40 whitespace-nowrap shrink-0"
                       >
@@ -315,8 +335,12 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
             {displayedQuotes.map((q) => {
               const bestRoute = bestRouteByCommodity.get(q.def.id);
               const freeSpace = hold.capacity - hold.used;
-              const canBuy1 = freeSpace >= 1 && state.credits >= q.unitPrice && state.alive && !state.prison;
-              const canBuy5 = freeSpace >= 5 && state.credits >= q.unitPrice * 5 && state.alive && !state.prison;
+              const itemAgeLocked = exchangeAgeLocked || (Boolean(q.def.illegal) && contrabandAgeLocked);
+              const canBuy1 =
+                !itemAgeLocked && freeSpace >= 1 && state.credits >= q.unitPrice && state.alive && !state.prison;
+              const canBuy5 =
+                !itemAgeLocked && freeSpace >= 5 && state.credits >= q.unitPrice * 5 && state.alive && !state.prison;
+              const canSell = !itemAgeLocked && q.ownedUnits >= 1 && state.alive && !state.prison;
               const trendColor =
                 q.trend === 'surge'
                   ? 'text-[#6EE7B7]'
@@ -409,7 +433,7 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                       </button>
                       <button
                         type="button"
-                        disabled={q.ownedUnits < 1}
+                        disabled={!canSell}
                         onClick={() => handleSell(q.def.id, 1)}
                         className="min-h-[44px] rounded-lg border border-[#2A5344] bg-[#10241D] text-xs font-semibold text-[#6EE7B7] hover:border-[#6EE7B7] disabled:opacity-35"
                       >
@@ -417,7 +441,7 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                       </button>
                       <button
                         type="button"
-                        disabled={q.ownedUnits < 1}
+                        disabled={!canSell}
                         onClick={() => handleSell(q.def.id, q.ownedUnits)}
                         className="min-h-[44px] rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-35"
                       >
@@ -437,11 +461,13 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                             key={pct}
                             type="button"
                             data-testid={`exchange-buy-pct-${q.def.id}-${pct}`}
-                            disabled={qtyPct < 1 || !state.alive || Boolean(state.prison)}
+                            disabled={itemAgeLocked || qtyPct < 1 || !state.alive || Boolean(state.prison)}
                             onClick={() => handleBuy(q.def.id, qtyPct)}
                             className="min-h-[38px] rounded-lg border border-[#21344A] bg-[#0B1524] font-mono-tabular text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-35"
                           >
-                            Buy {pct}% ({qtyPct})
+                            {itemAgeLocked
+                              ? `Age ${q.def.illegal ? AGE_GATES.TRADE_CARGO : AGE_GATES.GALACTIC_EXCHANGE}+`
+                              : `Buy ${pct}% (${qtyPct})`}
                           </button>
                         );
                       })}

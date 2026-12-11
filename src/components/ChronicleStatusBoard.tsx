@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ChevronDown,
@@ -7,9 +7,11 @@ import {
   Compass,
   Dices,
   Flame,
+  Lock,
   Sparkles,
   Users,
 } from 'lucide-react';
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import type {
   CharacterState,
   GalacticDirectorProfileId,
@@ -84,6 +86,10 @@ export const ChronicleStatusBoard: React.FC<ChronicleStatusBoardProps> = ({
   const [showDirectorPicker, setShowDirectorPicker] = useState(false);
   const [showLedger, setShowLedger] = useState(false);
 
+  useEffect(() => {
+    setFeedback(null);
+  }, [state.currentYear]);
+
   const unusedDice = sys.fateDice.filter((d) => !d.used);
   const activeDieId =
     selectedDieId && unusedDice.some((d) => d.id === selectedDieId)
@@ -144,6 +150,30 @@ export const ChronicleStatusBoard: React.FC<ChronicleStatusBoardProps> = ({
         : sys.stressTier === 1
           ? 'bg-amber-400'
           : 'bg-sky-400';
+
+  if (state.age < AGE_GATES.ADULT_ROUTINES) {
+    return (
+      <section
+        data-testid="chronicle-youth-gate"
+        className="rounded-xl border border-slate-700/70 bg-[#0D131D]/95 p-3.5 sm:p-4"
+        aria-label="Youth Chronicle Notice"
+      >
+        <div className="flex items-start gap-2.5">
+          <Lock className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="space-y-1 min-w-0">
+            <div className="text-xs font-semibold text-slate-100">
+              Chronicle Tactical Board · Unlocks at Age {AGE_GATES.ADULT_ROUTINES}+
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Annual Fate Dice, Progress Clocks, Creed Stress Breaking Points, and Transformation
+              Arcs activate once your character enters galactic adulthood at Age{' '}
+              {AGE_GATES.ADULT_ROUTINES} (currently Age {state.age}).
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -248,20 +278,25 @@ export const ChronicleStatusBoard: React.FC<ChronicleStatusBoardProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {breakingChoices.map((choice) => {
               const cantAfford = choice.creditsCost > 0 && state.credits < choice.creditsCost;
+              const ageBlocked =
+                choice.id === 'bp_cantina_excess' && state.age < AGE_GATES.SABACC_GAMBLING;
+              const disabled = cantAfford || ageBlocked;
               return (
                 <button
                   key={choice.id}
                   type="button"
-                  disabled={cantAfford}
+                  disabled={disabled}
                   onClick={() => handleBreakingPoint(choice.id)}
                   className={`min-h-[48px] p-2.5 rounded-lg border text-left transition-colors active:scale-[0.98] ${
-                    cantAfford
+                    disabled
                       ? 'border-slate-800 bg-slate-900/40 text-slate-500 cursor-not-allowed'
                       : 'border-rose-400/40 bg-slate-900/80 hover:border-rose-300 text-slate-100'
                   }`}
                 >
                   <div className="text-xs font-bold">{choice.title}</div>
-                  <div className="text-[11px] text-amber-300 mt-0.5">{choice.costLabel}</div>
+                  <div className="text-[11px] text-amber-300 mt-0.5">
+                    {ageBlocked ? `Requires Age ${AGE_GATES.SABACC_GAMBLING}+` : choice.costLabel}
+                  </div>
                   <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">{choice.effectSummary}</div>
                 </button>
               );
@@ -486,7 +521,11 @@ export const ChronicleStatusBoard: React.FC<ChronicleStatusBoardProps> = ({
                 sys.scarsAndTransformations.length < transformationArcs.length && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {transformationArcs
-                      .filter((a) => !sys.scarsAndTransformations.some((s) => s.arcId === a.id))
+                      .filter(
+                        (a) =>
+                          !sys.scarsAndTransformations.some((s) => s.arcId === a.id) &&
+                          (a.id !== 'force_echo_mark' || state.forceSensitive)
+                      )
                       .slice(0, 2)
                       .map((arc) => (
                         <button

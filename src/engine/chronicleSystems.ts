@@ -1,4 +1,5 @@
 import chronicleSystemsData from '../data/chronicle_systems.json';
+import { AGE_GATES, checkFleetCommandAccess } from './ageAndRoleGates';
 import type {
   ArchivedClockRecord,
   CharacterScarRecord,
@@ -14,6 +15,7 @@ import type {
   ProgressClockSlotType,
 } from './types';
 import { makeMonotonicChronicleId } from './chronicleIds';
+import { computeFleetAggregateModifiers } from './fleetExpansion';
 
 export interface FateDieSlotDef {
   id: string;
@@ -592,6 +594,30 @@ export function assignFateDie(
   outcomeTier: 'clean_success' | 'cost_success' | 'complication';
   message: string;
 } {
+  if (!character.alive) {
+    return {
+      state: character,
+      success: false,
+      outcomeTier: 'complication',
+      message: 'Deceased characters cannot assign Fate Dice.',
+    };
+  }
+  if (character.prison) {
+    return {
+      state: character,
+      success: false,
+      outcomeTier: 'complication',
+      message: 'Annual Fate Dice operations are suspended while incarcerated.',
+    };
+  }
+  if (character.age < AGE_GATES.ADULT_ROUTINES) {
+    return {
+      state: character,
+      success: false,
+      outcomeTier: 'complication',
+      message: `Annual Fate Dice tactical operations unlock at Age ${AGE_GATES.ADULT_ROUTINES}+ (currently Age ${character.age}).`,
+    };
+  }
   const sys = ensureChronicleSystems(character);
   const dieIdx = sys.fateDice.findIndex((d) => d.id === dieId && !d.used);
   const slot = DATA.fateDieSlots.find((s) => s.id === slotId);
@@ -811,6 +837,19 @@ export function resolveBreakingPoint(
   if (!choice) {
     return { state: character, success: false, message: 'Invalid Breaking Point coping choice.' };
   }
+  const requiredAge =
+    choice.id === 'bp_cantina_excess'
+      ? AGE_GATES.SABACC_GAMBLING
+      : choice.id === 'bp_temple_meditation'
+        ? AGE_GATES.JEDI_PADAWAN
+        : AGE_GATES.ADULT_ROUTINES;
+  if (character.age < requiredAge) {
+    return {
+      state: character,
+      success: false,
+      message: `${choice.title} requires Age ${requiredAge}+ (currently Age ${character.age}).`,
+    };
+  }
 
   if (choice.creditsCost > 0 && character.credits < choice.creditsCost) {
     return {
@@ -906,22 +945,31 @@ export function getBlueOptionsForEvent(
 ): BlueOptionMatch[] {
   const matches: BlueOptionMatch[] = [];
   const hasDroid =
-    (character.customDroids?.length ?? 0) > 0 ||
-    character.ownedAssetIds.some((id) => /droid|astromech|gonk|protocol|r2|bb|ig/i.test(id));
-  const hasForcePower = character.forceSensitive && (character.learnedForcePowerIds?.length ?? 0) > 0;
+    character.age >= AGE_GATES.CUSTOM_DROID_WORKSHOP &&
+    ((character.customDroids?.length ?? 0) > 0 ||
+      character.ownedAssetIds.some((id) => /droid|astromech|gonk|protocol|r2|bb|ig/i.test(id)));
+  const hasForcePower =
+    character.age >= AGE_GATES.JEDI_PADAWAN &&
+    character.forceSensitive &&
+    (character.learnedForcePowerIds?.length ?? 0) > 0;
   const hasBeskar =
-    Boolean(character.beskarArmorForge) ||
-    character.ownedAssetIds.some((id) => /beskar|mandalorian|armor/i.test(id));
+    character.age >= AGE_GATES.GEAR_FORGE &&
+    (Boolean(character.beskarArmorForge) ||
+      character.ownedAssetIds.some((id) => /beskar|mandalorian|armor/i.test(id)));
   const hasStarship =
-    character.ownedStarshipIds.length > 0 ||
-    (character.starshipDeckModules?.length ?? 0) > 0;
+    character.age >= AGE_GATES.STARSHIP_COMMAND &&
+    (character.ownedStarshipIds.length > 0 ||
+      (character.starshipDeckModules?.length ?? 0) > 0);
   const hasCompanion =
-    (character.livingCompanions?.roster?.length ?? 0) > 0 ||
-    character.relationships.some((r) => r.affinity >= 60);
+    character.age >= 14 &&
+    ((character.livingCompanions?.roster?.length ?? 0) > 0 ||
+      character.relationships.some((r) => r.affinity >= 60));
   const hasSyndicateRank =
-    ['hutt_cartel', 'black_sun', 'pyke_syndicate', 'crimson_dawn', 'bounty_hunters_guild'].includes(
+    character.age >= AGE_GATES.ADULT_ROUTINES &&
+    (['hutt_cartel', 'black_sun', 'pyke_syndicate', 'crimson_dawn', 'bounty_hunters_guild'].includes(
       character.factionId
-    ) || (character.underworldNetwork?.routesControlledCount ?? 0) > 0;
+    ) ||
+      (character.underworldNetwork?.routesControlledCount ?? 0) > 0);
 
   for (const tpl of DATA.blueOptionTemplates) {
     let sourceName: string | null = null;
@@ -975,9 +1023,11 @@ export function resolveBlueOption(
   blueOption: BlueOptionMatch
 ): { state: CharacterState; outcomeMessage: string } {
   const sys = ensureChronicleSystems(character);
+  const nextCredits = character.credits + blueOption.creditsBonus;
   let nextState: CharacterState = {
     ...character,
-    credits: character.credits + blueOption.creditsBonus,
+    credits: nextCredits,
+    peakCredits: Math.max(character.peakCredits, nextCredits),
     factionRep: {
       ...character.factionRep,
       [character.factionId]: clamp(
@@ -1073,17 +1123,21 @@ export function getFleetLogisticsReport(character: CharacterState): FleetLogisti
   const activeWarships =
     (fleet?.hullId ? 1 : 0) + (fleet?.escortShips?.length ?? 0);
   const activeSquadrons = fleet?.wingmenCount ?? 0;
-  const holdingsCount = (character.ownedVenues?.length ?? 0) + (character.ownedAssetIds.length >= 5 ? 1 : 0);
 
-  const baseAnnualUpkeep =
-    (fleet?.annualUpkeep ?? activeWarships * 2800) +
-    activeSquadrons * 650 +
-    holdingsCount * 450;
+  const inFamilyTrust = character.age < AGE_GATES.FLEET_COMMAND;
+  const fleetAgg = fleet ? computeFleetAggregateModifiers(character) : null;
+  const baseAnnualUpkeep = inFamilyTrust
+    ? 0
+    : fleetAgg
+      ? fleetAgg.netAnnualFleetUpkeep
+      : activeWarships * 2800 + activeSquadrons * 650;
 
   const mothballed = sys.fleetLogistics.mothballed && activeWarships + activeSquadrons > 0;
-  const effectiveAnnualUpkeep = mothballed
-    ? Math.round(baseAnnualUpkeep * 0.15)
-    : baseAnnualUpkeep;
+  const effectiveAnnualUpkeep = inFamilyTrust
+    ? 0
+    : mothballed
+      ? Math.round(baseAnnualUpkeep * 0.15)
+      : baseAnnualUpkeep;
 
   const combatReadiness = clamp(
     fleet ? Math.min(sys.fleetLogistics.combatReadiness, fleet.readiness ?? 100) : sys.fleetLogistics.combatReadiness,
@@ -1120,6 +1174,14 @@ export function toggleFleetMothball(character: CharacterState): {
   success: boolean;
   message: string;
 } {
+  const fleetGate = checkFleetCommandAccess(character.age);
+  if (!fleetGate.allowed) {
+    return {
+      state: character,
+      success: false,
+      message: fleetGate.reason ?? `Requires Age ${AGE_GATES.FLEET_COMMAND}+ to manage fleet drydock.`,
+    };
+  }
   const sys = ensureChronicleSystems(character);
   const report = getFleetLogisticsReport(character);
   if (report.activeWarships + report.activeSquadrons === 0) {
@@ -1203,6 +1265,14 @@ export function restoreFleetCombatReadiness(character: CharacterState): {
   success: boolean;
   message: string;
 } {
+  const fleetGate = checkFleetCommandAccess(character.age);
+  if (!fleetGate.allowed) {
+    return {
+      state: character,
+      success: false,
+      message: fleetGate.reason ?? `Requires Age ${AGE_GATES.FLEET_COMMAND}+ for fleet drydock refits.`,
+    };
+  }
   const sys = ensureChronicleSystems(character);
   const report = getFleetLogisticsReport(character);
   if (report.combatReadiness >= 100) {
@@ -1287,10 +1357,27 @@ export function adoptTransformationArc(
   character: CharacterState,
   arcId: string
 ): { state: CharacterState; success: boolean; message: string } {
+  if (!character.alive) {
+    return { state: character, success: false, message: 'Character is deceased.' };
+  }
+  if (character.age < AGE_GATES.ADULT_ROUTINES) {
+    return {
+      state: character,
+      success: false,
+      message: `Transformation Arcs unlock at Age ${AGE_GATES.ADULT_ROUTINES}+ (currently Age ${character.age}).`,
+    };
+  }
   const sys = ensureChronicleSystems(character);
   const arc = DATA.transformationArcs.find((a) => a.id === arcId);
   if (!arc) {
     return { state: character, success: false, message: 'Unknown transformation arc.' };
+  }
+  if (arc.id === 'force_echo_mark' && !character.forceSensitive) {
+    return {
+      state: character,
+      success: false,
+      message: `${arc.title} requires Force sensitivity.`,
+    };
   }
   if (sys.scarsAndTransformations.some((s) => s.arcId === arcId)) {
     return { state: character, success: false, message: `${arc.title} is already etched into your legend.` };
@@ -1470,10 +1557,15 @@ export function tickChronicleSystemsOnAgeUp(
     }
   }
 
-  // 3. Fleet Logistics annual upkeep & CR drift
-  const upkeepPaid = Math.min(character.credits, fleetReport.effectiveAnnualUpkeep);
-  const nextCredits = Math.max(0, character.credits - upkeepPaid);
-  const crDelta = fleetReport.mothballed
+  // 3. Fleet Logistics annual upkeep & CR drift:
+  // When character.fleetCommand exists, getAnnualSystems2To7Economy already deducted the mothball-aware
+  // fleetUpkeep during ageUpYear — never double-charge here! Only record lastUpkeepPaid and drift CR.
+  const inFamilyTrust = character.age < AGE_GATES.FLEET_COMMAND;
+  const upkeepPaid = inFamilyTrust ? 0 : fleetReport.effectiveAnnualUpkeep;
+  const extraUpkeepToDeduct =
+    inFamilyTrust || character.fleetCommand ? 0 : Math.min(character.credits, upkeepPaid);
+  const nextCredits = Math.max(0, character.credits - extraUpkeepToDeduct);
+  const crDelta = inFamilyTrust || fleetReport.mothballed
     ? 0
     : nextPhase === 'relief'
       ? 6
@@ -1530,3 +1622,48 @@ export function tickChronicleSystemsOnAgeUp(
 
   return nextState;
 }
+
+/**
+ * Dynasty Succession helper called by continueAsChild:
+ * Preserves the player's chosen Galactic Director profile while giving the heir a fresh
+ * personal chronicle state (0 Creed Stress, no Breaking Point, no inherited scars/nemeses,
+ * and fresh un-mothballed fleet drydock readiness).
+ */
+export function buildInheritedChronicleSystemsForChild(
+  parentState: CharacterState,
+  childDraft: Pick<
+    CharacterState,
+    'eraId' | 'factionId' | 'currentYear' | 'age' | 'stats' | 'forceSensitive' | 'forceAlignment'
+  >,
+  catalog?: GameCatalog,
+  rng: () => number = Math.random
+): ChronicleSystemsState {
+  const fresh = ensureChronicleSystems(
+    {
+      ...parentState,
+      ...childDraft,
+      chronicleSystems: undefined,
+    },
+    catalog,
+    rng
+  );
+  const preservedDirector = parentState.chronicleSystems?.directorProfileId ?? fresh.directorProfileId;
+  return {
+    ...fresh,
+    directorProfileId: preservedDirector,
+    creedStress: 0,
+    stressTier: 0,
+    pendingBreakingPoint: false,
+    scarsAndTransformations: [],
+    nemesisLedger: [],
+    blueOptionsUsedCount: 0,
+    failForwardCount: 0,
+    fleetLogistics: {
+      combatReadiness: 100,
+      mothballed: false,
+      lastUpkeepPaid: 0,
+      lastMobilizedYear: null,
+    },
+  };
+}
+
