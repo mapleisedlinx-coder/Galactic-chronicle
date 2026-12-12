@@ -231,10 +231,30 @@ function resolveBackdropUrl(
         imageUrl: CINEMATIC_SCENES.eventForce,
         fallbackGradient: 'radial-gradient(ellipse at 50% 24%, rgba(86,204,242,0.22), #050810 80%)',
       };
+    case 'sith_citadel':
+      return {
+        imageUrl: CINEMATIC_SCENES.sithCitadel,
+        fallbackGradient: 'radial-gradient(ellipse at 50% 28%, rgba(240,82,82,0.26), #050810 80%)',
+      };
     case 'coruscant_spires':
       return {
-        imageUrl: CINEMATIC_SCENES.careerCharterSpire,
+        imageUrl: CINEMATIC_SCENES.biomeCore,
         fallbackGradient: 'radial-gradient(ellipse at 50% 32%, rgba(224,164,62,0.22), #050810 80%)',
+      };
+    case 'biome_core':
+      return {
+        imageUrl: CINEMATIC_SCENES.biomeCore,
+        fallbackGradient: 'radial-gradient(ellipse at 50% 32%, rgba(96,165,250,0.22), #050810 80%)',
+      };
+    case 'frontier_homestead':
+      return {
+        imageUrl: CINEMATIC_SCENES.frontierHomestead,
+        fallbackGradient: 'radial-gradient(ellipse at 50% 30%, rgba(224,164,62,0.22), #050810 80%)',
+      };
+    case 'unknown_nebula':
+      return {
+        imageUrl: CINEMATIC_SCENES.unknownNebula,
+        fallbackGradient: 'radial-gradient(ellipse at 50% 30%, rgba(139,156,248,0.24), #050810 80%)',
       };
     case 'war_fleet':
       return {
@@ -258,7 +278,7 @@ function resolveBackdropUrl(
       };
     case 'senate_chamber':
       return {
-        imageUrl: CINEMATIC_SCENES.careerSenateChamber,
+        imageUrl: CINEMATIC_SCENES.senateRotunda,
         fallbackGradient: 'radial-gradient(ellipse at 50% 30%, rgba(96,165,250,0.22), #050810 80%)',
       };
     case 'cantina_bazaar':

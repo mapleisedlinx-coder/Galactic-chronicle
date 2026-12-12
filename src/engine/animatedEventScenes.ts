@@ -8,7 +8,13 @@ export type AnimatedSceneKey =
   | 'orbital_shipyards'
   | 'career_charter_spire'
   | 'career_senate_chamber'
+  | 'senate_rotunda'
   | 'career_force_sanctum'
+  | 'sith_citadel'
+  | 'frontier_homestead'
+  | 'undercity_alley'
+  | 'unknown_nebula'
+  | 'biome_core'
   | 'galactic_crisis'
   | 'cantina_bazaar'
   | 'medbay_sanctum'
@@ -61,6 +67,9 @@ const FLEET_WAR_REGEX =
 
 const GROUND_WAR_REGEX =
   /\b(siege|invasion|ground|trench|assault|garrison|trooper|droid army|frontline|occupation|battle of|rebellion|uprising|citadel|planetary war|warfront|mandalorian war|clone war)\b/i;
+
+const DARK_FORCE_REGEX =
+  /\b(sith|dark side|darth|inquisitor|korriban|exegol|malachor|nightsister|dathomir|knights of ren|crimson blade|alchemy)\b/i;
 
 const FORCE_CAREER_REGEX =
   /\b(jedi|sith|force|kyber|padawan|inquisitor|holocron|temple|master|acolyte|knights of ren|sentinel|guardian|consular)\b/i;
@@ -161,6 +170,17 @@ export function resolveGalacticOrCareerEventScene(event: {
   }
 
   if (event.category === 'career') {
+    if (DARK_FORCE_REGEX.test(combined)) {
+      return {
+        animated: true,
+        sceneKey: 'sith_citadel',
+        motionPreset: 'ken-burns-push',
+        vfxPreset: 'warfire',
+        scrimTone: 'crimson',
+        fallbackGradient: FALLBACK_GRADIENTS.crimson,
+        altLabel: 'Obsidian Sith citadel beneath crimson lightning storms',
+      };
+    }
     if (FORCE_CAREER_REGEX.test(combined)) {
       return {
         animated: true,
@@ -175,12 +195,12 @@ export function resolveGalacticOrCareerEventScene(event: {
     if (POLITICAL_CAREER_REGEX.test(combined)) {
       return {
         animated: true,
-        sceneKey: 'career_senate_chamber',
+        sceneKey: 'senate_rotunda',
         motionPreset: 'ken-burns-pan-left',
         vfxPreset: 'ceremony',
         scrimTone: 'gold',
         fallbackGradient: FALLBACK_GRADIENTS.gold,
-        altLabel: 'Galactic senate towers glowing beneath ceremonial golden light',
+        altLabel: 'Grand Galactic Senate rotunda bathed in ceremonial golden light',
       };
     }
     if (/(shipyard|drydock|hangar|shipwright|prototype flight)/i.test(combined)) {
@@ -207,12 +227,12 @@ export function resolveGalacticOrCareerEventScene(event: {
     }
     return {
       animated: true,
-      sceneKey: 'career_charter_spire',
+      sceneKey: 'biome_core',
       motionPreset: 'ken-burns-rise',
       vfxPreset: 'ceremony',
       scrimTone: 'emerald',
       fallbackGradient: FALLBACK_GRADIENTS.emerald,
-      altLabel: 'Sunlit Core World spire terrace celebrating a career charter milestone',
+      altLabel: 'Core World ecumenopolis skyline celebrating a career charter milestone',
     };
   }
 
@@ -225,6 +245,30 @@ export function resolveGalacticOrCareerEventScene(event: {
       scrimTone: 'kyber',
       fallbackGradient: FALLBACK_GRADIENTS.kyber,
       altLabel: 'Starship medical bay sanctum illuminated by a luminous bacta chamber',
+    };
+  }
+
+  if (/(unknown regions|nebula|uncharted|hyperspace anomaly|deep space|wild space)/i.test(combined)) {
+    return {
+      animated: true,
+      sceneKey: 'unknown_nebula',
+      motionPreset: 'ken-burns-push',
+      vfxPreset: 'hyperspace',
+      scrimTone: 'kyber',
+      fallbackGradient: FALLBACK_GRADIENTS.kyber,
+      altLabel: 'Uncharted nebula and ancient hyperlane monoliths of the Unknown Regions',
+    };
+  }
+
+  if (/(bounty|assassin|slicer|heist|prison|detention|escape|undercity|syndicate|cartel|pirate|tracker)/i.test(combined)) {
+    return {
+      animated: true,
+      sceneKey: 'undercity_alley',
+      motionPreset: 'ken-burns-pan-right',
+      vfxPreset: 'tactical',
+      scrimTone: 'crimson',
+      fallbackGradient: FALLBACK_GRADIENTS.crimson,
+      altLabel: 'Rain-slicked undercity shadow corridor frequented by bounty hunters and slicers',
     };
   }
 
@@ -244,6 +288,17 @@ export function resolveGalacticOrCareerEventScene(event: {
   }
 
   if (event.category === 'force') {
+    if (DARK_FORCE_REGEX.test(combined)) {
+      return {
+        animated: true,
+        sceneKey: 'sith_citadel',
+        motionPreset: 'ken-burns-push',
+        vfxPreset: 'warfire',
+        scrimTone: 'crimson',
+        fallbackGradient: FALLBACK_GRADIENTS.crimson,
+        altLabel: 'Ancient obsidian Sith citadel pulsing with Dark Side lightning',
+      };
+    }
     return {
       animated: true,
       sceneKey: 'career_force_sanctum',
@@ -252,6 +307,18 @@ export function resolveGalacticOrCareerEventScene(event: {
       scrimTone: 'kyber',
       fallbackGradient: FALLBACK_GRADIENTS.kyber,
       altLabel: 'Grand halls of the Coruscant Jedi Temple bathed in luminous kyber light',
+    };
+  }
+
+  if (/(family|mother|father|parent|child|homestead|marriage|wedding|spouse|courtyard|childhood|youth|festival)/i.test(combined)) {
+    return {
+      animated: true,
+      sceneKey: 'frontier_homestead',
+      motionPreset: 'ken-burns-pan-left',
+      vfxPreset: 'ceremony',
+      scrimTone: 'gold',
+      fallbackGradient: FALLBACK_GRADIENTS.gold,
+      altLabel: 'Lantern-lit frontier family homestead overlooking twilight meadows and twin moons',
     };
   }
 
@@ -347,6 +414,18 @@ export function resolvePromotionScene(
   factionId?: string
 ): AnimatedSceneProfile {
   const combined = `${job?.title ?? ''} ${job?.category ?? ''} ${job?.department ?? ''} ${factionId ?? ''}`;
+
+  if (DARK_FORCE_REGEX.test(combined)) {
+    return {
+      animated: true,
+      sceneKey: 'sith_citadel',
+      motionPreset: 'ken-burns-push',
+      vfxPreset: 'warfire',
+      scrimTone: 'crimson',
+      fallbackGradient: FALLBACK_GRADIENTS.crimson,
+      altLabel: 'Obsidian Sith citadel honoring an ascension in the Dark Side',
+    };
+  }
 
   if (job?.forceRequired || FORCE_CAREER_REGEX.test(combined)) {
     return {

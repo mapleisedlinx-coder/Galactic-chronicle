@@ -18,9 +18,14 @@ import sceneWarFleetClash from '../assets/images/scene_war_fleet_clash_179668059
 import sceneEraTransitionDawn from '../assets/images/scene_era_transition_dawn_1796680598275.jpg';
 import sceneEventForce from '../assets/images/scene_event_force_1796242964058.jpg';
 import sceneEventGalactic from '../assets/images/scene_event_galactic_1796242962270.jpg';
+import sceneHolocronSanctum from '../assets/images/scene_holocron_tutorial_1796596831056.jpg';
 import sceneGroundWar from '../assets/images/era_clone_wars_1795898382835.jpg';
 import sceneCharterSpire from '../assets/images/era_high_republic_1795899566823.jpg';
-import sceneSenateChamber from '../assets/images/era_late_republic_1796146397498.jpg';
+import sceneSenateChamber from '../assets/images/scene_senate_rotunda_chamber_1797101743147.jpg';
+import sceneSithCitadel from '../assets/images/era_new_sith_wars_1797101742145.jpg';
+import sceneUnknownNebula from '../assets/images/era_legacy_galaxy_1797101740103.jpg';
+import biomeCoreEcumenopolis from '../assets/images/biome_core_ecumenopolis_1797101741363.jpg';
+import sceneFrontierHomestead from '../assets/images/scene_frontier_homestead_meadow_1797101745251.jpg';
 
 import biomeDesertDunes from '../assets/images/biome_desert_dunes_1797007228161.webp';
 import biomeOceanIce from '../assets/images/biome_ocean_ice_1797007229397.webp';
@@ -40,6 +45,8 @@ export const CINEMATIC_SCENES = {
   activitiesSpaceport: hubActivitiesSpaceport,
   lifeHangar: hubLifeHangar,
   eventForce: sceneEventForce,
+  sithCitadel: sceneSithCitadel,
+  holocronSanctum: sceneHolocronSanctum,
   eventUnderworld: sceneEventUnderworld,
   eventGalactic: sceneEventGalactic,
   warFleetClash: sceneWarFleetClash,
@@ -47,6 +54,10 @@ export const CINEMATIC_SCENES = {
   groundWarAssault: sceneGroundWar,
   careerCharterSpire: sceneCharterSpire,
   careerSenateChamber: sceneSenateChamber,
+  senateRotunda: sceneSenateChamber,
+  frontierHomestead: sceneFrontierHomestead,
+  unknownNebula: sceneUnknownNebula,
+  biomeCore: biomeCoreEcumenopolis,
   biomeDesert: biomeDesertDunes,
   biomeIce: biomeOceanIce,
   biomeForest: biomeForestCanopy,
@@ -113,6 +124,11 @@ const ACTIVITY_SCENE_VISUALS: Record<
     accentHex: '#7DD3FC',
     label: 'Force Sanctum & Kata Hall',
   },
+  dark_sanctum: {
+    imageUrl: sceneSithCitadel,
+    accentHex: '#F05252',
+    label: 'Dark Side Citadel & Crucible',
+  },
   spaceport_hangar: {
     imageUrl: sceneOrbitalShipyards,
     accentHex: '#56CCF2',
@@ -126,12 +142,22 @@ const ACTIVITY_SCENE_VISUALS: Record<
   diplomatic_senate: {
     imageUrl: sceneSenateChamber,
     accentHex: '#60A5FA',
-    label: 'Civic & Diplomatic Hall',
+    label: 'Grand Senate Rotunda',
   },
   wilderness_frontier: {
     imageUrl: biomeForestCanopy,
     accentHex: '#4EBA87',
     label: 'Frontier Wilderness',
+  },
+  homestead_life: {
+    imageUrl: sceneFrontierHomestead,
+    accentHex: '#E6AD47',
+    label: 'Frontier Homestead & Courtyard',
+  },
+  deep_space_frontier: {
+    imageUrl: sceneUnknownNebula,
+    accentHex: '#8B9CF8',
+    label: 'Unknown Regions Frontier',
   },
 };
 
@@ -171,12 +197,12 @@ export function resolveOperationSceneVisual(params: {
 }
 
 export const PLANET_BIOME_IMAGES: Record<PlanetBiomeKey, string> = {
-  core: sceneSenateChamber,
+  core: biomeCoreEcumenopolis,
   desert: biomeDesertDunes,
   ice: biomeOceanIce,
   forest: biomeForestCanopy,
   volcanic: biomeVolcanicForge,
-  unknown: sceneEraTransitionDawn,
+  unknown: sceneUnknownNebula,
 };
 
 export interface PlanetBiomeVisual {
@@ -225,9 +251,20 @@ export function resolveAnimatedSceneImageUrl(
     case 'career_charter_spire':
       return CINEMATIC_SCENES.careerCharterSpire;
     case 'career_senate_chamber':
-      return CINEMATIC_SCENES.careerSenateChamber;
+    case 'senate_rotunda':
+      return CINEMATIC_SCENES.senateRotunda;
     case 'career_force_sanctum':
       return CINEMATIC_SCENES.eventForce;
+    case 'sith_citadel':
+      return CINEMATIC_SCENES.sithCitadel;
+    case 'frontier_homestead':
+      return CINEMATIC_SCENES.frontierHomestead;
+    case 'undercity_alley':
+      return CINEMATIC_SCENES.eventUnderworld;
+    case 'unknown_nebula':
+      return CINEMATIC_SCENES.unknownNebula;
+    case 'biome_core':
+      return CINEMATIC_SCENES.biomeCore;
     case 'cantina_bazaar':
       return CINEMATIC_SCENES.cantinaBazaar;
     case 'medbay_sanctum':
@@ -328,13 +365,11 @@ const PALETTE_REBEL_REPUBLIC: PaletteSpec = {
   label: 'Starbird Beacon',
 };
 
-
 function resolveFactionForcePalette(
   state: CharacterState,
   factionId: string,
   factionName: string
 ): PaletteSpec {
-  // Strong Force alignment takes visual lead for Force-sensitive characters
   if (state.forceSensitive) {
     if (state.forceAlignment <= -25) return PALETTE_DARK_FORCE;
     if (state.forceAlignment >= 25) return PALETTE_LIGHT_FORCE;
@@ -383,53 +418,110 @@ export function resolveGalacticAtmosphere(
   };
 }
 
+function stableSceneHash(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function pickFromScenePool(seed: string, pool: readonly string[]): string {
+  return pool[stableSceneHash(seed || 'scene') % pool.length] ?? pool[0]!;
+}
+
 export function getEventSceneImage(
   category: EventCategory,
   eraBannerImage?: string,
   eventContext?: { title?: string; prompt?: string; planetId?: string; region?: string }
 ): string {
   const text = `${eventContext?.title ?? ''} ${eventContext?.prompt ?? ''}`.toLowerCase();
+  const seed = `${category}:${eventContext?.title ?? ''}:${eventContext?.planetId ?? ''}`;
+
   if (/(opera|gala|banquet|holodrama|ballroom|concert|symphony)/i.test(text)) {
     return CINEMATIC_SCENES.activityOpera;
   }
   if (/(podrace|swoop|boonta|fathier|racetrack|racing circuit)/i.test(text)) {
     return CINEMATIC_SCENES.activityPodrace;
   }
-  if (/(archive|library|university|holonet|academy|symposium|scholarship|holocron study)/i.test(text)) {
+  if (/(senate|senator|chancellor|treaty|diplom|embassy|parliament|council vote|summit|legislat)/i.test(text)) {
+    return CINEMATIC_SCENES.senateRotunda;
+  }
+  if (/(sith|dark side|korriban|exegol|inquisitor|darth|alchemy|crimson blade|dathomir|nightsister|malachor|purge)/i.test(text)) {
+    return CINEMATIC_SCENES.sithCitadel;
+  }
+  if (/(holocron|ancient scroll|jedi archives|temple library|force vision|kyber crystal)/i.test(text)) {
+    return pickFromScenePool(seed, [CINEMATIC_SCENES.holocronSanctum, CINEMATIC_SCENES.eventForce]);
+  }
+  if (/(archive|library|university|holonet|academy|symposium|scholarship)/i.test(text)) {
     return CINEMATIC_SCENES.activityArchives;
   }
   if (/(bacta|medbay|hospital|clinic|injury|wounded|surgery|cybernetic|virus|plague|healer|illness|poison|burn)/i.test(text)) {
     return CINEMATIC_SCENES.medbaySanctum;
   }
+  if (/(unknown regions|nebula|uncharted|hyperspace anomaly|deep space|wild space|beacon|void)/i.test(text)) {
+    return CINEMATIC_SCENES.unknownNebula;
+  }
+  if (/(family|mother|father|parent|child|youngling|homestead|marriage|wedding|spouse|courtyard|childhood|schoolyard|friend|pet|neighbor|harvest)/i.test(text)) {
+    return CINEMATIC_SCENES.frontierHomestead;
+  }
+  if (/(bounty|assassin|slicer|heist|prison|detention|escape|undercity|alley|syndicate|cartel|hutt|pirate|extort|contraband|tracker)/i.test(text)) {
+    return CINEMATIC_SCENES.eventUnderworld;
+  }
   if (/(cantina|sabacc|bazaar|market|tavern|smuggl|black market|spice|broker|auction|exchange|bar brawl|gambl)/i.test(text)) {
     return CINEMATIC_SCENES.cantinaBazaar;
   }
-  if (/(shipyard|drydock|starfighter|hangar|prototype|hyperdrive|interceptor|shipwright)/i.test(text)) {
+  if (/(shipyard|drydock|starfighter|prototype|hyperdrive|interceptor|shipwright)/i.test(text)) {
     return CINEMATIC_SCENES.orbitalShipyards;
   }
+  if (/(hangar|freighter bay|docking bay|starport|spaceport|shuttle launch|cargo dock)/i.test(text)) {
+    return pickFromScenePool(seed, [CINEMATIC_SCENES.lifeHangar, CINEMATIC_SCENES.activitiesSpaceport]);
+  }
   if (/(command bridge|war-game|wargame|flagship|commendation|admiral|armada)/i.test(text)) {
-    return CINEMATIC_SCENES.fleetCommandBridge;
+    return pickFromScenePool(seed, [CINEMATIC_SCENES.fleetCommandBridge, CINEMATIC_SCENES.careersBridge]);
   }
   if (/(fleet|war room|tactical|blockade|dreadnought|briefing|deployment|offensive)/i.test(text)) {
-    return CINEMATIC_SCENES.activityMilitaryOps;
+    return pickFromScenePool(seed, [CINEMATIC_SCENES.activityMilitaryOps, CINEMATIC_SCENES.warFleetClash]);
   }
+  if (/(siege|ground battle|trench|infantry|garrison|invasion|frontline)/i.test(text)) {
+    return CINEMATIC_SCENES.groundWarAssault;
+  }
+  if (/(coruscant|skylane|ecumenopolis|upper levels|penthouse|core world|metropolis)/i.test(text)) {
+    return CINEMATIC_SCENES.biomeCore;
+  }
+
   switch (category) {
     case 'force':
-      return CINEMATIC_SCENES.eventForce;
+      return pickFromScenePool(seed, [CINEMATIC_SCENES.eventForce, CINEMATIC_SCENES.holocronSanctum]);
     case 'underworld':
-      return CINEMATIC_SCENES.cantinaBazaar;
+      return pickFromScenePool(seed, [CINEMATIC_SCENES.eventUnderworld, CINEMATIC_SCENES.cantinaBazaar]);
     case 'galactic':
-      return CINEMATIC_SCENES.eventGalactic;
+      return pickFromScenePool(seed, [
+        CINEMATIC_SCENES.eventGalactic,
+        CINEMATIC_SCENES.eraTransitionDawn,
+        CINEMATIC_SCENES.warFleetClash,
+      ]);
     case 'career':
-      return CINEMATIC_SCENES.fleetCommandBridge;
+      return pickFromScenePool(seed, [
+        CINEMATIC_SCENES.careersBridge,
+        CINEMATIC_SCENES.fleetCommandBridge,
+        CINEMATIC_SCENES.orbitalShipyards,
+        CINEMATIC_SCENES.biomeCore,
+      ]);
     case 'faction':
-      return eraBannerImage || CINEMATIC_SCENES.eventGalactic;
+      return eraBannerImage || pickFromScenePool(seed, [CINEMATIC_SCENES.senateRotunda, CINEMATIC_SCENES.eventGalactic]);
     case 'personal':
     default: {
       if (eventContext?.planetId) {
-        return resolvePlanetBiomeVisual(eventContext.planetId, undefined, eventContext.region).imageUrl;
+        const biomeImg = resolvePlanetBiomeVisual(eventContext.planetId, undefined, eventContext.region).imageUrl;
+        return pickFromScenePool(seed, [biomeImg, CINEMATIC_SCENES.frontierHomestead, CINEMATIC_SCENES.activitiesSpaceport]);
       }
-      return CINEMATIC_SCENES.activitiesSpaceport;
+      return pickFromScenePool(seed, [
+        CINEMATIC_SCENES.frontierHomestead,
+        CINEMATIC_SCENES.activitiesSpaceport,
+        CINEMATIC_SCENES.lifeHangar,
+      ]);
     }
   }
 }

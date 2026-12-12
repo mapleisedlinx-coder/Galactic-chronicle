@@ -911,10 +911,13 @@ export type ActivitySceneKey =
   | 'cantina_gambling'
   | 'underworld_ops'
   | 'force_sanctum'
+  | 'dark_sanctum'
   | 'spaceport_hangar'
   | 'ground_assault'
   | 'diplomatic_senate'
-  | 'wilderness_frontier';
+  | 'wilderness_frontier'
+  | 'homestead_life'
+  | 'deep_space_frontier';
 
 export function resolveActivitySceneKey(params: {
   id?: string | null;
@@ -930,22 +933,31 @@ export function resolveActivitySceneKey(params: {
   if (/(podrace|swoop|fathier|racing|race track|boonta|circuit|speeder race)/i.test(combined)) {
     return 'podrace_arena';
   }
-  if (/(archive|library|holonet|university|lecture|tutor|scholarship|symposium|study|vlog|broadcast|holo-vlog|research|astrogation)/i.test(combined)) {
+  if (/(archive|library|holonet|university|lecture|tutor|scholarship|symposium|study|vlog|broadcast|holo-vlog|research|holocron study)/i.test(combined)) {
     return 'holonet_archives';
   }
-  if (/(bacta|med-bay|medbay|spa|springs|longevity|infusion|clinic|cybernetic|medical|wellness|heal|massage)/i.test(combined)) {
+  if (/(bacta|med-bay|medbay|\bspa\b|springs|longevity|infusion|clinic|cybernetic|medical|wellness|heal|massage)/i.test(combined)) {
     return 'medbay_wellness';
   }
-  if (/(force|jedi|sith|holocron|meditat|sparring|kata|pilgrimage|alchemy|temple|kyber)/i.test(combined)) {
+  if (/(sith|dark side|alchemy|korriban|exegol|inquisitor|bleed kyber|dathomir|nightsister|crimson blade)/i.test(combined)) {
+    return 'dark_sanctum';
+  }
+  if (/(force|jedi|holocron|meditat|sparring|kata|pilgrimage|temple|kyber|youngling)/i.test(combined)) {
     return 'force_sanctum';
+  }
+  if (/(unknown regions|nebula|hyperdrive chart|astrogation|deep space|star chart|uncharted|survey expedition)/i.test(combined)) {
+    return 'deep_space_frontier';
+  }
+  if (/(family|homestead|dinner|garden|pet|childhood|youth|play|park|festival|picnic|home|retreat|courtyard|mentor visit|romance|date)/i.test(combined)) {
+    return 'homestead_life';
   }
   if (/(cantina|sabacc|pazaak|dejarik|lottery|ale|tavern|gambl|wager|high-roller|meal)/i.test(combined)) {
     return 'cantina_gambling';
   }
-  if (/(underworld|transponder|forge identity|contraband|fence|bribe|shadow broker|black market|black_market|stim|pit_droid|brawl|smuggl|heat)/i.test(combined)) {
+  if (/(underworld|transponder|forge identity|contraband|fence|bribe|shadow broker|black market|black_market|stim|pit_droid|brawl|smuggl|heat|bounty|slicer)/i.test(combined)) {
     return 'underworld_ops';
   }
-  if (/(war effort|combat sim|blaster|teras kasi|martial|escort|bounty|tactical|patrol|fleet|military|garrison)/i.test(combined)) {
+  if (/(war effort|combat sim|blaster|teras kasi|martial|escort|tactical|patrol|fleet|military|garrison)/i.test(combined)) {
     return 'military_ops';
   }
   if (/(shipyard|hangar|starship|hull|scrap-droid|droid|workshop|dock)/i.test(combined)) {
@@ -954,7 +966,7 @@ export function resolveActivitySceneKey(params: {
   if (/(wilderness|survival|trek|badlands|forest|expedition|frontier)/i.test(combined)) {
     return 'wilderness_frontier';
   }
-  if (/(refugee|senate|charity|patronage|social|diplom)/i.test(combined)) {
+  if (/(refugee|senate|charity|patronage|social|diplom|council|civic|treaty)/i.test(combined)) {
     return 'diplomatic_senate';
   }
   return 'spaceport_hangar';
@@ -971,10 +983,16 @@ export function resolveOperationSceneKey(params: {
   if (params.theater === 'space') return 'military_ops';
 
   const combined = `${params.id ?? ''} ${params.title ?? ''} ${params.loreTag ?? ''}`.toLowerCase();
-  if (/(opera|gala|summit|treaty|senate|diplomat|embassy|lobby|patron|charter)/i.test(combined)) {
+  if (/(opera|gala|ballroom|concert)/i.test(combined)) {
     return 'opera_gala';
   }
-  if (/(jedi|sith|force|holocron|kyber|temple|inquisitor|nexus|dark side|light side)/i.test(combined)) {
+  if (/(summit|treaty|senate|diplomat|embassy|lobby|patron|charter|council|civic)/i.test(combined)) {
+    return 'diplomatic_senate';
+  }
+  if (/(sith|dark side|inquisitor|korriban|exegol|alchemy|purge)/i.test(combined)) {
+    return 'dark_sanctum';
+  }
+  if (/(jedi|force|holocron|kyber|temple|nexus|light side|youngling)/i.test(combined)) {
     return 'force_sanctum';
   }
   if (/(syndicate|smuggl|spice|heist|shadow|black market|slicer|cartel|underworld|assassin|extort|contraband|bounty)/i.test(combined)) {
@@ -982,6 +1000,9 @@ export function resolveOperationSceneKey(params: {
   }
   if (/(ground|siege|infantry|trooper|beachhead|assault|garrison|platoon|trenches|drop)/i.test(combined)) {
     return 'ground_assault';
+  }
+  if (/(unknown regions|nebula|uncharted|hyperspace scout|survey)/i.test(combined)) {
+    return 'deep_space_frontier';
   }
   if (/(archive|intel|research|audit|academy|holonet|decode|science|medical|clinic)/i.test(combined)) {
     return 'holonet_archives';

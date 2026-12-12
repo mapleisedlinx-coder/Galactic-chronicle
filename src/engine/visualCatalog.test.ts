@@ -181,5 +181,40 @@ test('resolves daily activities and career operations to thematic scene keys inc
     ...life.activities.map((a) => resolveActivitySceneKey(a)),
   ]);
   assert.ok(uniqueKeys.size >= 8, `expected rich scene variety across all activities, got ${uniqueKeys.size}`);
+
+  // Verify newly added dark_sanctum, homestead_life, and deep_space_frontier scene keys
+  assert.equal(
+    resolveActivitySceneKey({ id: 'act_sith_ritual', name: 'Sith Holocron Alchemy Ritual' }),
+    'dark_sanctum'
+  );
+  assert.equal(
+    resolveActivitySceneKey({ id: 'act_family_dinner', name: 'Host Family Homestead Dinner' }),
+    'homestead_life'
+  );
+  assert.equal(
+    resolveActivitySceneKey({ id: 'act_unknown_scout', name: 'Chart Unknown Regions Hyperspace Anomaly' }),
+    'deep_space_frontier'
+  );
 });
+
+test('verifies all 15 eras in eras.json have unique local bannerImage assets on disk', () => {
+  const eras = readJson<Array<{ id: string; name: string; bannerImage: string }>>('src/data/eras.json');
+  assert.equal(eras.length, 15, 'expected all 15 galactic eras');
+
+  const seenBanners = new Set<string>();
+  for (const era of eras) {
+    assert.ok(
+      era.bannerImage.startsWith('./src/assets/images/'),
+      `era ${era.id} bannerImage must be a relative ./src/assets/images/ path`
+    );
+    const fullPath = path.resolve(process.cwd(), era.bannerImage.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(fullPath), `era ${era.id} banner file must exist at ${era.bannerImage}`);
+    const stat = fs.statSync(fullPath);
+    assert.ok(stat.size > 1000, `era ${era.id} banner file must be non-empty`);
+    assert.ok(!seenBanners.has(era.bannerImage), `era ${era.id} should not recycle bannerImage ${era.bannerImage}`);
+    seenBanners.add(era.bannerImage);
+  }
+  assert.equal(seenBanners.size, eras.length, 'every era should have its own unique banner image');
+});
+
 

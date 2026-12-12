@@ -26,7 +26,11 @@ export type CinematicBackdropKey =
   | 'planet_origin'
   | 'planet_destination'
   | 'jedi_temple'
+  | 'sith_citadel'
   | 'coruscant_spires'
+  | 'biome_core'
+  | 'frontier_homestead'
+  | 'unknown_nebula'
   | 'era_dawn'
   | 'war_fleet'
   | 'fleet_bridge'
@@ -134,17 +138,29 @@ export function resolveFactionArrivalBackdrop(
   factionName?: string | null
 ): CinematicBackdropKey {
   const key = `${factionId ?? ''} ${factionName ?? ''}`.toLowerCase();
-  if (key.includes('jedi') || key.includes('sith') || key.includes('eternal')) {
+  if (key.includes('sith') || key.includes('final_order')) {
+    return 'sith_citadel';
+  }
+  if (key.includes('jedi') || key.includes('eternal')) {
     return 'jedi_temple';
   }
-  if (key.includes('hutt') || key.includes('pyke') || key.includes('black_sun') || key.includes('crimson') || key.includes('bounty')) {
+  if (key.includes('bounty') || key.includes('crimson') || key.includes('black_sun') || key.includes('pyke')) {
+    return 'underworld';
+  }
+  if (key.includes('hutt')) {
     return 'cantina_bazaar';
   }
-  if (key.includes('empire') || key.includes('imperial') || key.includes('first_order') || key.includes('chiss') || key.includes('separatist') || key.includes('cis')) {
+  if (key.includes('chiss')) {
+    return 'unknown_nebula';
+  }
+  if (key.includes('empire') || key.includes('imperial') || key.includes('first_order') || key.includes('separatist') || key.includes('cis')) {
     return 'fleet_bridge';
   }
   if (key.includes('republic')) {
     return 'senate_chamber';
+  }
+  if (key.includes('independent')) {
+    return 'frontier_homestead';
   }
   return 'war_fleet';
 }
@@ -564,7 +580,7 @@ export function buildDynastySuccessionTransition(params: {
     confirmLabel: `Begin Generation ${generation}`,
     advanceLabel: `Meet ${heirState.name}`,
     departureBackdrop: 'era_dawn',
-    arrivalBackdrop: 'planet_destination',
+    arrivalBackdrop: 'frontier_homestead',
     destinationPlanetId: heirState.currentPlanetId,
     destinationPlanetName: homeName,
     crestKey: crestSpec.crestKey,

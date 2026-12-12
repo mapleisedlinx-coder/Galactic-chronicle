@@ -788,7 +788,7 @@
     "endYear": -980,
     "nextEraId": null,
     "currencyName": "Republic Credits",
-    "bannerImage": "./src/assets/images/scene_event_force_1796242964058.jpg",
+    "bannerImage": "./src/assets/images/era_new_sith_wars_1797101742145.jpg",
     "summary": "After centuries of dark-age warfare, Lord Hoth's Jedi Army of Light clashes with Skere Kaan's Sith Brotherhood of Darkness across the plains of Ruusan. From the ashes of the Thought Bomb, Darth Bane forges the Rule of Two and Supreme Chancellor Tarsus Valorum ratifies the Ruusan Reformation.",
     "defaultFactionId": "jedi_order",
     "activeFactions": [
@@ -2188,7 +2188,7 @@
     "endYear": 145,
     "nextEraId": null,
     "currencyName": "Imperial & Alliance Credits",
-    "bannerImage": "./src/assets/images/scene_event_galactic_1796242962270.jpg",
+    "bannerImage": "./src/assets/images/era_legacy_galaxy_1797101740103.jpg",
     "summary": "One hundred thirty years after Yavin, Darth Krayt's One Sith overthrow Emperor Roan Fel and fracture the galaxy. In a three-sided war between the One Sith Empire, Fel's Imperial Knights on Bastion, and Admiral Gar Stazi's Galactic Alliance Remnant, scattered Jedi and bounty hunters fight for the fate of the Force.",
     "defaultFactionId": "jedi_order",
     "activeFactions": [

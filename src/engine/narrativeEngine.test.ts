@@ -581,4 +581,31 @@ test('composeLifeStory weaves Story Engine clocks, schemes, hooks, ripples, flee
   assert.equal(exportLifeStoryText(state, BASE_CATALOG), story.text);
 });
 
+test('composeLifeStory generates Star Wars Opening Crawl, chapter epigraphs, scene keys, Markdown book edition, and eliminates repetitive boilerplate', () => {
+  const state = makeRichTestCharacter();
+  const story = composeLifeStory(state, BASE_CATALOG);
+
+  // Star Wars Opening Crawl
+  assert.ok(story.openingCrawl.startsWith('A long time ago in a galaxy far, far away'));
+  assert.ok(story.openingCrawl.includes('Sora Ren'));
+  assert.ok(story.text.includes('A long time ago in a galaxy far, far away'));
+
+  // Every chapter includes an epigraph, location cue, and cinematic sceneKey
+  for (const ch of story.chapters) {
+    assert.ok(ch.epigraph && ch.epigraph.length > 15, `Chapter ${ch.romanNumeral} should include an epigraph`);
+    assert.ok(ch.sceneKey && ch.sceneKey.length > 0, `Chapter ${ch.romanNumeral} should resolve a sceneKey`);
+  }
+
+  // Eliminates formulaic "marked a turning point:" spam
+  assert.ok(!story.text.includes('marked a turning point:'), 'Novelization should not repeat mechanical turning-point boilerplate');
+
+  // Richly formatted Markdown book edition
+  assert.ok(story.markdownText.startsWith('# '));
+  assert.ok(story.markdownText.includes('## Chapter I'));
+  assert.ok(story.markdownText.includes('> '));
+  assert.ok(!/\byou\b/i.test(story.markdownText), 'Expected zero second-person "you" leaks in Markdown export');
+  assert.ok(!/\byour\b/i.test(story.markdownText), 'Expected zero second-person "your" leaks in Markdown export');
+});
+
+
 
