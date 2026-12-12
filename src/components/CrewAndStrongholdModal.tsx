@@ -222,7 +222,18 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                   </button>
                 </div>
               ) : (
-                exp.crew.map((member) => (
+                exp.crew.map((member, memberIdx) => {
+                  const crewGallery = exp.crew.map((m) => ({
+                    kind: 'svg' as const,
+                    svgVariant: 'companion' as const,
+                    id: m.id,
+                    name: m.name,
+                    role: m.role,
+                    species: m.species,
+                    title: m.name,
+                    subtitle: `${m.role} · ${m.species} · Loyalty ${m.loyalty}/100`,
+                  }));
+                  return (
                   <div
                     key={member.id}
                     data-testid={`crew-member-${member.id}`}
@@ -236,6 +247,10 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                           role={member.role}
                           species={member.species}
                           size={48}
+                          lightboxTitle={member.name}
+                          lightboxSubtitle={`${member.role} · ${member.species} · Loyalty ${member.loyalty}/100`}
+                          lightboxGallery={crewGallery}
+                          lightboxIndex={memberIdx}
                           className="shrink-0"
                         />
                         <div className="min-w-0">
@@ -301,16 +316,27 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                       )}
                     </div>
                   </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
 
           {subTab === 'recruit' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {availableRecruits.map((cand) => {
+              {availableRecruits.map((cand, candIdx) => {
                 const canAfford =
                   crewGate.allowed && state.credits >= cand.hireCost && exp.crew.length < 4;
+                const recruitGallery = availableRecruits.map((c) => ({
+                  kind: 'svg' as const,
+                  svgVariant: 'companion' as const,
+                  id: c.id,
+                  name: c.name,
+                  role: c.role,
+                  species: c.species,
+                  title: c.name,
+                  subtitle: `${c.role} · ${c.species} · ${c.hireCost.toLocaleString()} cr`,
+                }));
                 return (
                   <div
                     key={cand.id}
@@ -324,6 +350,10 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                           role={cand.role}
                           species={cand.species}
                           size={46}
+                          lightboxTitle={cand.name}
+                          lightboxSubtitle={`${cand.role} · ${cand.species} · ${cand.hireCost.toLocaleString()} cr`}
+                          lightboxGallery={recruitGallery}
+                          lightboxIndex={candIdx}
                           className="shrink-0 mt-0.5"
                         />
                         <div className="min-w-0 flex-1 space-y-1">
@@ -442,7 +472,7 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                     Recruit a companion first to begin their 3-stage Loyalty Quest and unlock Sworn Ally XCOM/Space RTS/Heist synergies.
                   </div>
                 ) : (
-                  exp.crew.map((member) => {
+                  exp.crew.map((member, memberIdx) => {
                     const arc = getLoyaltyArcForCompanion(member.id);
                     const prog = saga.loyaltyProgress[member.id] ?? {
                       companionId: member.id,
@@ -454,6 +484,16 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                     };
                     const nextStage = arc.stages[prog.stageCompleted];
                     const playedThisYear = prog.lastMissionYear === state.currentYear;
+                    const loyaltyGallery = exp.crew.map((m) => ({
+                      kind: 'svg' as const,
+                      svgVariant: 'companion' as const,
+                      id: m.id,
+                      name: m.name,
+                      role: m.role,
+                      species: m.species,
+                      title: m.name,
+                      subtitle: `${m.role} · ${getLoyaltyArcForCompanion(m.id).arcTitle}`,
+                    }));
                     return (
                       <div
                         key={member.id}
@@ -471,6 +511,10 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                               role={member.role}
                               species={member.species}
                               size={42}
+                              lightboxTitle={member.name}
+                              lightboxSubtitle={`${member.role} · ${arc.arcTitle}`}
+                              lightboxGallery={loyaltyGallery}
+                              lightboxIndex={memberIdx}
                               className="shrink-0"
                             />
                             <div className="min-w-0">

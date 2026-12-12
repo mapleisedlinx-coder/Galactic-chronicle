@@ -10,6 +10,7 @@ import { ensureLivingCompanionState } from './livingCompanions';
 import { getCanonFlashpointsForCharacter } from './canonDivergence';
 import { ensureYouthJourneyState, getYouthStageForAge } from './youthEngine';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
+import { isActiveJediYoungling } from './jediYounglingRecruitment';
 
 export type PrimaryTabId = 'chronicle' | 'self' | 'path' | 'galaxy';
 
@@ -135,26 +136,39 @@ export function getLifeStageProfile(
   }
 
   if (id === 'early_childhood') {
+    const isJediYoungling = isActiveJediYoungling(state);
     return {
       id,
-      label: isIncarcerated ? 'Detention Lockdown' : label,
-      shortLabel: isIncarcerated ? 'Cell' : shortLabel,
+      label: isIncarcerated
+        ? 'Detention Lockdown'
+        : isJediYoungling
+          ? 'Jedi Temple Youngling'
+          : label,
+      shortLabel: isIncarcerated
+        ? 'Cell'
+        : isJediYoungling
+          ? 'Youngling'
+          : shortLabel,
       ageRangeLabel,
       isIncarcerated,
       isYouth: true,
       tabLabels: {
         chronicle: 'Story',
         self: 'Self',
-        path: 'Grow',
+        path: isJediYoungling ? 'Temple' : 'Grow',
         galaxy: 'World',
       },
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
-        : ['family_daily', 'fame_legacy'],
-      visiblePathModes: ['ops'],
+        : isJediYoungling
+          ? ['family_daily', 'gear_force_crime', 'fame_legacy']
+          : ['family_daily', 'fame_legacy'],
+      visiblePathModes: isJediYoungling ? ['career', 'ops'] : ['ops'],
       visibleGalaxySubTabs: ['factions', 'galaxy_sieges'],
       nextUnlockAge,
-      nextUnlockSummary,
+      nextUnlockSummary: isJediYoungling
+        ? 'Train at the Coruscant Jedi Temple — Padawan trials unlock at Age 12'
+        : nextUnlockSummary,
     };
   }
 

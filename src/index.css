@@ -1858,3 +1858,283 @@ nav button[aria-current='page'] svg {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ============================================================================
+   CORUSCANT JEDI TEMPLE INDUCTION TRANSITION (AGE 4 YOUNGLING JOURNEY)
+   Strictly GPU-composited (transform, opacity, filter) for 60fps mobile PWA.
+   ============================================================================ */
+
+@keyframes jedi-transition-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes jedi-shuttle-liftoff {
+  0% {
+    opacity: 0;
+    transform: translate3d(-44px, 34px, 0) scale(0.86) rotate(-14deg);
+  }
+  22% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+    transform: translate3d(18px, -14px, 0) scale(1.02) rotate(-18deg);
+  }
+  100% {
+    opacity: 0.92;
+    transform: translate3d(48px, -36px, 0) scale(1.08) rotate(-20deg);
+  }
+}
+
+@keyframes jedi-engine-glow {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes jedi-route-pulse {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes jedi-hyperspace-ray {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--ray-angle, 0deg)) translate3d(28px, 0, 0) scaleX(0.18);
+  }
+  18% {
+    opacity: var(--ray-opacity, 0.85);
+  }
+  75% {
+    opacity: var(--ray-opacity, 0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--ray-angle, 0deg)) translate3d(var(--ray-dist, 360px), 0, 0) scaleX(2.4);
+  }
+}
+
+@keyframes jedi-hyperspace-core {
+  0% {
+    opacity: 0.38;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0.58;
+    transform: scale(1.36);
+  }
+}
+
+@keyframes jedi-skylane-stream {
+  0% {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0) scaleX(0.6);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(140%, 0, 0) scaleX(1.5);
+  }
+}
+
+@keyframes jedi-temple-flash {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes jedi-temple-kb-arrive {
+  0% {
+    opacity: 0.25;
+    transform: scale(1.12) translate3d(0, 2%, 0);
+  }
+  28% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0.94;
+    transform: scale(1.03) translate3d(0, -1%, 0);
+  }
+}
+
+@keyframes jedi-crest-emerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.84);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jedi-card-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jedi-temple-mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.65);
+  }
+  24% {
+    opacity: 0.88;
+  }
+  78% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--mote-drift, 10px), -110px, 0) scale(1.2);
+  }
+}
+
+.jedi-transition-backdrop {
+  animation: jedi-transition-fade-in 240ms ease-out both;
+}
+
+.jedi-shuttle-liftoff {
+  will-change: transform, opacity;
+  animation: jedi-shuttle-liftoff 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.jedi-engine-glow {
+  will-change: transform, opacity;
+  animation: jedi-engine-glow 900ms ease-in-out infinite;
+}
+
+.jedi-route-pulse {
+  will-change: transform, opacity;
+  animation: jedi-route-pulse 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.jedi-hyperspace-ray {
+  transform-origin: left center;
+  will-change: transform, opacity;
+  animation: jedi-hyperspace-ray var(--ray-dur, 1.05s) cubic-bezier(0.18, 0.65, 0.25, 1) var(--ray-delay, 0s) infinite;
+}
+
+.jedi-hyperspace-core {
+  will-change: transform, opacity;
+  animation: jedi-hyperspace-core 2.1s ease-in-out infinite alternate;
+}
+
+.jedi-skylane-stream {
+  will-change: transform, opacity;
+  animation: jedi-skylane-stream var(--stream-dur, 1.35s) cubic-bezier(0.22, 1, 0.36, 1) var(--stream-delay, 0s) infinite;
+}
+
+.jedi-temple-flash {
+  will-change: transform, opacity;
+  animation: jedi-temple-flash 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.jedi-temple-kb-arrive {
+  will-change: transform, opacity;
+  animation: jedi-temple-kb-arrive 9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.jedi-crest-emerge {
+  will-change: transform, opacity;
+  animation: jedi-crest-emerge 680ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.jedi-card-rise {
+  will-change: transform, opacity;
+  animation: jedi-card-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.jedi-temple-mote {
+  will-change: transform, opacity;
+  animation: jedi-temple-mote-rise var(--mote-dur, 4.6s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jedi-transition-backdrop,
+  .jedi-shuttle-liftoff,
+  .jedi-engine-glow,
+  .jedi-route-pulse,
+  .jedi-hyperspace-ray,
+  .jedi-hyperspace-core,
+  .jedi-skylane-stream,
+  .jedi-temple-flash,
+  .jedi-temple-kb-arrive,
+  .jedi-crest-emerge,
+  .jedi-card-rise,
+  .jedi-temple-mote {
+    animation: none !important;
+  }
+
+  .jedi-temple-kb-arrive {
+    opacity: 0.9 !important;
+    transform: scale(1.02) !important;
+  }
+}
+
+:root[data-reduce-motion='true'] .jedi-transition-backdrop,
+:root[data-reduce-motion='true'] .jedi-shuttle-liftoff,
+:root[data-reduce-motion='true'] .jedi-engine-glow,
+:root[data-reduce-motion='true'] .jedi-route-pulse,
+:root[data-reduce-motion='true'] .jedi-hyperspace-ray,
+:root[data-reduce-motion='true'] .jedi-hyperspace-core,
+:root[data-reduce-motion='true'] .jedi-skylane-stream,
+:root[data-reduce-motion='true'] .jedi-temple-flash,
+:root[data-reduce-motion='true'] .jedi-temple-kb-arrive,
+:root[data-reduce-motion='true'] .jedi-crest-emerge,
+:root[data-reduce-motion='true'] .jedi-card-rise,
+:root[data-reduce-motion='true'] .jedi-temple-mote {
+  animation: none !important;
+}
+
+:root[data-reduce-motion='true'] .jedi-temple-kb-arrive {
+  opacity: 0.9 !important;
+  transform: scale(1.02) !important;
+}
+

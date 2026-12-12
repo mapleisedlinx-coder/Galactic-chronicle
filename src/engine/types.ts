@@ -481,6 +481,10 @@ export interface BranchingEventOutcome {
   rival_seize_planets?: number;
   repeal_newest_decree?: boolean;
   rival_power_shift?: number;
+  move_to_planet_id?: string;
+  assign_job_id?: string;
+  min_force_level?: number;
+  parent_affinity_delta?: number;
 }
 
 export interface EventEffects {

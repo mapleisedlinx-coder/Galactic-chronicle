@@ -207,6 +207,8 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
             alt={`${planet?.name ?? state.homeworld} starport trade bazaar and commodities floor`}
             accentHex="#E0A43E"
             heightClass="h-24 sm:h-28"
+            lightboxTitle={`${planet?.name ?? state.homeworld} Trade Bazaar`}
+            lightboxSubtitle={`${biome.toUpperCase()} Trade Port · Live Hyperlane Floor`}
           >
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>

@@ -6,6 +6,7 @@ import type {
   SceneVfxPreset,
 } from '../engine/animatedEventScenes';
 import { resolveAnimatedSceneImageUrl } from '../engine/visualAtmosphere';
+import { LightboxCueBadge, useOptionalLightbox } from './ImageLightbox';
 
 interface AnimatedEventSceneProps {
   profile: AnimatedSceneProfile;
@@ -15,6 +16,10 @@ interface AnimatedEventSceneProps {
   headerEffectClass?: string;
   accentLineClass?: string;
   className?: string;
+  zoomable?: boolean;
+  lightboxTitle?: string;
+  lightboxSubtitle?: string;
+  inspectCuePosition?: 'top-right' | 'bottom-right';
   children?: React.ReactNode;
 }
 
@@ -248,10 +253,15 @@ export const AnimatedEventScene: React.FC<AnimatedEventSceneProps> = ({
   headerEffectClass = '',
   accentLineClass = '',
   className = '',
+  zoomable = true,
+  lightboxTitle,
+  lightboxSubtitle,
+  inspectCuePosition = 'top-right',
   children,
 }) => {
   const imageUrl = resolveAnimatedSceneImageUrl(profile.sceneKey, eraBannerFallback);
   const [imgFailed, setImgFailed] = useState(false);
+  const lightbox = useOptionalLightbox();
 
   useEffect(() => {
     setImgFailed(false);
@@ -259,6 +269,24 @@ export const AnimatedEventScene: React.FC<AnimatedEventSceneProps> = ({
 
   const motionClass = profile.animated ? MOTION_CLASS[profile.motionPreset] : '';
   const scrimGradient = SCRIM_GRADIENT[profile.scrimTone] ?? SCRIM_GRADIENT.obsidian;
+  const resolvedTitle = lightboxTitle ?? profile.altLabel;
+
+  const handleInspect = () => {
+    if (!lightbox) return;
+    lightbox.openLightbox(
+      [
+        {
+          kind: 'image',
+          src: imageUrl,
+          alt: profile.altLabel,
+          title: resolvedTitle,
+          subtitle: lightboxSubtitle,
+          fallbackGradient: profile.fallbackGradient,
+        },
+      ],
+      0
+    );
+  };
 
   return (
     <div
@@ -298,8 +326,23 @@ export const AnimatedEventScene: React.FC<AnimatedEventSceneProps> = ({
         />
       )}
 
+      {/* Layer 4.5: Sibling Enlarge Trigger */}
+      {zoomable && lightbox && (
+        <button
+          type="button"
+          onClick={handleInspect}
+          aria-label={`Enlarge scene: ${resolvedTitle}`}
+          data-testid="event-scene-inspect-btn"
+          className="group absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E0A43E]"
+        >
+          <LightboxCueBadge position={inspectCuePosition} />
+        </button>
+      )}
+
       {/* Layer 5: Foreground Typography / Controls */}
-      <div className="relative h-full">{children}</div>
+      <div className="relative z-20 pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto h-full">
+        {children}
+      </div>
     </div>
   );
 };

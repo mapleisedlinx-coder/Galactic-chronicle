@@ -1303,7 +1303,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   Bonded Companions ({(state.ownedPets ?? []).length}/6)
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  {(state.ownedPets ?? []).map((pet) => (
+                  {(state.ownedPets ?? []).map((pet, petIdx) => {
+                    const ownedPetGallery = (state.ownedPets ?? []).map((p) => ({
+                      kind: 'svg' as const,
+                      svgVariant: 'creature' as const,
+                      id: p.id,
+                      name: p.name,
+                      species: p.species,
+                      title: p.name,
+                      subtitle: `${p.species} · Age ${p.age}/${p.maxLifespan}`,
+                    }));
+                    return (
                     <div key={pet.id} className="rounded-xl border border-[#243B35] bg-[#0D1619] p-3.5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2.5">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -1312,6 +1322,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             name={pet.name}
                             species={pet.species}
                             size={44}
+                            lightboxTitle={pet.name}
+                            lightboxSubtitle={`${pet.species} · Age ${pet.age}/${pet.maxLifespan}`}
+                            lightboxGallery={ownedPetGallery}
+                            lightboxIndex={petIdx}
                             className="shrink-0"
                           />
                           <div className="min-w-0">
@@ -1352,13 +1366,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         </button>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {(catalog.life.pets ?? []).map((p) => {
+              {(catalog.life.pets ?? []).map((p, petCatalogIdx) => {
                 const minAge = p.minAge ?? 4;
                 const ageLocked = state.age < minAge;
                 const disabled =
@@ -1367,6 +1382,15 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   (state.ownedPets ?? []).length >= 6 ||
                   Boolean(state.prison) ||
                   !state.alive;
+                const petCatalogGallery = (catalog.life.pets ?? []).map((item) => ({
+                  kind: 'svg' as const,
+                  svgVariant: 'creature' as const,
+                  id: item.id,
+                  name: item.name,
+                  species: item.species,
+                  title: item.name,
+                  subtitle: `${item.species} · ${item.price.toLocaleString()} cr`,
+                }));
                 return (
                   <div key={p.id} className="rounded-xl border border-[#223042] bg-[#0D131B] p-3 flex flex-col justify-between gap-2">
                     <div className="flex items-start gap-2.5">
@@ -1375,6 +1399,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         name={p.name}
                         species={p.species}
                         size={42}
+                        lightboxTitle={p.name}
+                        lightboxSubtitle={`${p.species} · ${p.price.toLocaleString()} cr`}
+                        lightboxGallery={petCatalogGallery}
+                        lightboxIndex={petCatalogIdx}
                         className="shrink-0 mt-0.5"
                       />
                       <div className="min-w-0 flex-1">
@@ -1420,10 +1448,19 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
                 {(state.customDroids ?? []).length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {(state.customDroids ?? []).map((droid) => {
+                    {(state.customDroids ?? []).map((droid, droidIdx) => {
                       const modelDef = DROID_WORKSHOP_CATALOG.find((m) => m.id === droid.modelId);
                       const taskDoneThisYear = droid.lastTaskYear === state.currentYear;
                       const nextUpgradeCost = droid.markLevel === 1 ? 950 : 1850;
+                      const droidGallery = (state.customDroids ?? []).map((d) => ({
+                        kind: 'svg' as const,
+                        svgVariant: 'creature' as const,
+                        id: d.id,
+                        name: d.designation,
+                        species: `droid ${d.modelName}`,
+                        title: d.designation,
+                        subtitle: `${d.modelName} · ${d.personalityQuirk}`,
+                      }));
                       return (
                         <div
                           key={droid.id}
@@ -1437,6 +1474,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                 name={droid.designation}
                                 species={`droid ${droid.modelName}`}
                                 size={42}
+                                lightboxTitle={droid.designation}
+                                lightboxSubtitle={`${droid.modelName} · ${droid.personalityQuirk}`}
+                                lightboxGallery={droidGallery}
+                                lightboxIndex={droidIdx}
                                 className="shrink-0 mt-0.5"
                               />
                               <div className="min-w-0">
@@ -2511,6 +2552,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       src={actVisual.imageUrl}
                       alt={actVisual.altText}
                       accentHex={actVisual.accentHex}
+                      lightboxTitle={act.name}
+                      lightboxSubtitle={act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
                       className="w-20 h-12 sm:w-24 sm:h-14 mt-0.5"
                     />
                     <div className="min-w-0 space-y-1">
@@ -2981,12 +3024,22 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           onToggle={() => toggleSection('shipyard')}
         >
           <div className="divide-y divide-[#1E2937]">
-            {eraStarships.map((ship) => {
+            {eraStarships.map((ship, shipIdx) => {
               const owned = (state.ownedStarshipIds ?? []).includes(ship.id);
               const check = checkStarshipEligibility(state, ship, catalog);
               const restrictedFac = ship.faction_restriction
                 ? getFactionById(catalog, ship.faction_restriction)
                 : undefined;
+              const shipGallery = eraStarships.map((s) => ({
+                kind: 'svg' as const,
+                svgVariant: 'starship' as const,
+                shipClass: s.class,
+                shipName: s.name,
+                weaponCount: Math.max(1, Math.min(4, Math.ceil(s.combat_rating / 28))),
+                shieldRating: Math.min(100, Math.max(30, s.combat_rating)),
+                title: s.name,
+                subtitle: `${s.class} · ${s.price.toLocaleString()} cr · Combat ${s.combat_rating}/100`,
+              }));
 
               return (
                 <div
@@ -3000,6 +3053,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       weaponCount={Math.max(1, Math.min(4, Math.ceil(ship.combat_rating / 28)))}
                       shieldRating={Math.min(100, Math.max(30, ship.combat_rating))}
                       compact
+                      lightboxTitle={ship.name}
+                      lightboxSubtitle={`${ship.class} · ${ship.price.toLocaleString()} cr`}
+                      lightboxGallery={shipGallery}
+                      lightboxIndex={shipIdx}
                       className="w-full sm:w-40 shrink-0"
                     />
                     <div className="min-w-0 space-y-1">

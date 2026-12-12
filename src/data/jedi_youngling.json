@@ -1,0 +1,152 @@
+{
+  "eventId": "evt_jedi_youngling_seeker_age4",
+  "triggerAge": 4,
+  "templePlanetId": "coruscant",
+  "factionId": "jedi_order",
+  "minForceLevelOnJoin": 12,
+  "joinAlignmentDelta": 10,
+  "joinReputationDelta": 18,
+  "joinMoraleDelta": 6,
+  "joinIntellectDelta": 4,
+  "declineMoraleDelta": 10,
+  "declineParentAffinityDelta": 8,
+  "younglingRoutineId": "youngling_school_rhythm",
+  "activeEras": [
+    {
+      "eraId": "dawn_of_jedi",
+      "younglingJobId": "doj_jedaii_youngling",
+      "seekerTitle": "Je'daii Acquisition Master",
+      "templeName": "Coruscant & Tython Jedi Spire",
+      "clanName": "Akar Kesh Clan",
+      "narrative": "At four years old, your unmistakable resonance in the Force draws a hooded Je'daii Acquisition Master to your family's doorstep. Speaking gently with your guardians, the Master offers passage aboard a Temple courier bound for Coruscant to begin formal training as a Youngling of the Order."
+    },
+    {
+      "eraId": "great_hyperspace_war",
+      "younglingJobId": "ghw_jedi_youngling",
+      "seekerTitle": "Republic Jedi Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Odan-Urr Clan",
+      "narrative": "On your fourth birthday, a Republic Jedi Seeker arrives after sensing the Force flickering around your home. With quiet respect, the Seeker asks your family's blessing to bring you to the Jedi Temple on Coruscant, where you will be inducted as a Jedi Youngling alongside other gifted children."
+    },
+    {
+      "eraId": "mandalorian_wars",
+      "younglingJobId": "mw_jedi_youngling",
+      "seekerTitle": "Jedi Acquisition Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Vrook Clan",
+      "narrative": "At age four, a robed Jedi Seeker visits your guardians following a midichlorian screening on your homeworld. As tensions stir across the Outer Rim, the Seeker offers to escort you to the Jedi Temple on Coruscant to take your place as a Jedi Youngling."
+    },
+    {
+      "eraId": "jedi_civil_war",
+      "younglingJobId": "jcw_jedi_youngling",
+      "seekerTitle": "Jedi Council Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Bastila Clan",
+      "narrative": "Your fourth year brings an unexpected visitor in woven brown robes: a Jedi Council Seeker who has traced your Force sensitivity across the sector. The Seeker invites your family to entrust you to the Coruscant Jedi Temple so you may train as a Jedi Youngling."
+    },
+    {
+      "eraId": "old_republic",
+      "younglingJobId": "or_jedi_tython_initiate",
+      "seekerTitle": "Old Republic Jedi Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Satele Clan",
+      "narrative": "At four years old, an Old Republic Jedi Seeker arrives with a glowing holo-crest of the Order. Sensing your strong connection to the Living Force, the Seeker offers to bring you to Coruscant and induct you into the Jedi Order as a Jedi Youngling."
+    },
+    {
+      "eraId": "new_sith_wars",
+      "younglingJobId": "nsw_jedi_youngling",
+      "seekerTitle": "Army of Light Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Hoth Clan",
+      "narrative": "On your fourth birthday, a gentle Jedi Seeker steps across your threshold, having detected your rare Force gift during a sector census. The Seeker offers to guide you to Coruscant's Jedi Temple, where initiates study the Light as Jedi Younglings."
+    },
+    {
+      "eraId": "high_republic",
+      "younglingJobId": "hr_jedi_youngling",
+      "seekerTitle": "High Republic Jedi Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Bear Clan",
+      "narrative": "Clad in gold-trimmed white robes, a High Republic Jedi Seeker visits your home at age four after your family's medical droid flags extraordinary Force sensitivity. The Seeker warmly invites you to travel to the radiant Jedi Temple on Coruscant and join the Order as a Jedi Youngling."
+    },
+    {
+      "eraId": "late_republic",
+      "younglingJobId": "lr_jedi_youngling",
+      "seekerTitle": "Jedi Acquisition Division Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Bear Clan",
+      "narrative": "At four years old, a Jedi Seeker from the Acquisition Division arrives at your family's door. After confirming your strong midichlorian resonance, the Seeker offers to bring you to the Jedi Temple on Coruscant to begin life as a Jedi Youngling in Bear Clan."
+    },
+    {
+      "eraId": "clone_wars",
+      "younglingJobId": "cw_jedi_youngling",
+      "seekerTitle": "Jedi Seeker Master",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Bear Clan",
+      "narrative": "At age four, a Jedi Seeker Master arrives at your homeworld carrying a bronze kyber charm and a Republic transport pass. Recognizing your bright aura in the Force, the Master offers to take you to the Coruscant Jedi Temple to join the Jedi Order as a Bear Clan Jedi Youngling."
+    },
+    {
+      "eraId": "new_republic",
+      "younglingJobId": "nr_jedi_ossus_initiate",
+      "seekerTitle": "New Republic Jedi Seeker",
+      "templeName": "Coruscant Jedi Temple Annex",
+      "clanName": "Katarn Clan",
+      "narrative": "On your fourth birthday, a Jedi Seeker of the restored Order arrives at your family's home after sensing your spark in the Force. The Seeker offers passage to the Jedi Temple sanctuary on Coruscant so you can grow and study as a Jedi Youngling."
+    },
+    {
+      "eraId": "new_jedi_order",
+      "younglingJobId": "njo_jedi_youngling",
+      "seekerTitle": "New Jedi Order Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Skywalker Clan",
+      "narrative": "At four years old, a Jedi Seeker visits your guardians to share joyful news: the Force flows strongly through you. They offer to bring you to the rebuilt Jedi Temple on Coruscant to begin your journey as a Jedi Youngling."
+    },
+    {
+      "eraId": "legacy_era",
+      "younglingJobId": "leg_jedi_youngling",
+      "seekerTitle": "Jedi Council Seeker",
+      "templeName": "Coruscant Jedi Temple",
+      "clanName": "Sazen Clan",
+      "narrative": "In your fourth year, a serene Jedi Seeker arrives after your innate Force talent manifests at home. With your family's consent, the Seeker offers to escort you to the Coruscant Jedi Temple to be inducted into the Jedi Order as a Jedi Youngling."
+    }
+  ],
+  "templeDrills": [
+    {
+      "suffix": "youngling_shii_cho",
+      "title": "Shii-Cho Training Saber & Remote Kata",
+      "subtitle": "Practice low-power training saber stances, blast-shield helmet reflexes, and Bear Clan footwork under a Temple instructor.",
+      "riskTier": "routine",
+      "stat": "combat",
+      "meritReward": 14,
+      "repReward": 4,
+      "stipendMultiplier": 0.55,
+      "forceAlignmentDelta": 1,
+      "loreTag": "Coruscant Temple · Shii-Cho Drill"
+    },
+    {
+      "suffix": "youngling_fountains",
+      "title": "Room of a Thousand Fountains Meditation",
+      "subtitle": "Quiet your thoughts beside the Temple waterfalls, levitating river pebbles and listening to the currents of the Living Force.",
+      "riskTier": "tactical",
+      "stat": "forceLevel",
+      "threshold": 12,
+      "meritReward": 24,
+      "repReward": 7,
+      "stipendMultiplier": 0.85,
+      "forceAlignmentDelta": 3,
+      "loreTag": "Coruscant Temple · Living Force"
+    },
+    {
+      "suffix": "youngling_archives",
+      "title": "Jedi Archives & Clan Holocron Recitation",
+      "subtitle": "Present Jedi Code tenets, star-chart memory exercises, and kyber harmony trials before the Temple Keepers to prepare for Padawan selection.",
+      "riskTier": "high_stakes",
+      "stat": "intellect",
+      "threshold": 18,
+      "meritReward": 34,
+      "repReward": 10,
+      "stipendMultiplier": 1.15,
+      "forceAlignmentDelta": 2,
+      "loreTag": "Jedi Archives · Youngling Honors"
+    }
+  ]
+}

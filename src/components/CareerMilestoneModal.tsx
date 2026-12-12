@@ -78,6 +78,8 @@ export const CareerMilestoneModal: React.FC<CareerMilestoneModalProps> = ({
           headerEffectClass={cinema.headerEffectClass}
           accentLineClass={cinema.accentLineClass}
           className="border-b border-[#E0A43E]/30"
+          lightboxTitle={milestone.title}
+          lightboxSubtitle={`${pathMeta.label} · Tier ${milestone.min_rank_tier}+ · ${formatGalacticYear(state.currentYear)}`}
         >
           <div className="h-full flex flex-col justify-end px-5 pb-4 pt-5 space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">

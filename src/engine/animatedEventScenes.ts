@@ -243,6 +243,18 @@ export function resolveGalacticOrCareerEventScene(event: {
     };
   }
 
+  if (event.category === 'force') {
+    return {
+      animated: true,
+      sceneKey: 'career_force_sanctum',
+      motionPreset: 'ken-burns-rise',
+      vfxPreset: 'kyber',
+      scrimTone: 'kyber',
+      fallbackGradient: FALLBACK_GRADIENTS.kyber,
+      altLabel: 'Grand halls of the Coruscant Jedi Temple bathed in luminous kyber light',
+    };
+  }
+
   return null;
 }
 

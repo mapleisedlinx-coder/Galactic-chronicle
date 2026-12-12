@@ -83,7 +83,9 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
           imageOpacityClass="opacity-85"
           headerEffectClass={cinema.headerEffectClass}
           accentLineClass={cinema.accentLineClass}
-          className="border-b border-[#E0A43E]/40"
+          className="border-b border-white/10"
+          lightboxTitle={transition.title}
+          lightboxSubtitle={`Era Shift → ${nextEra?.name ?? transition.to_era} · ${formatGalacticYear(transition.trigger_year)}`}
         >
           <div className="h-full flex flex-col justify-end px-5 py-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">

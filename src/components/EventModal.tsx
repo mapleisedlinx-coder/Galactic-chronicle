@@ -57,6 +57,7 @@ import {
   type BlueOptionMatch,
 } from '../engine/chronicleSystems';
 import { ConceptToken } from './HolocronConceptPopover';
+import { LightboxCueBadge, useOptionalLightbox } from './ImageLightbox';
 
 interface EventModalProps {
   event: EventData;
@@ -129,6 +130,7 @@ export const EventModal: React.FC<EventModalProps> = ({
 }) => {
   const [loreExpanded, setLoreExpanded] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
+  const lightbox = useOptionalLightbox();
 
   const blueOptions = useMemo(
     () => (catalog && onChooseBlueOption ? getBlueOptionsForEvent(state, event, catalog) : []),
@@ -207,6 +209,8 @@ export const EventModal: React.FC<EventModalProps> = ({
             headerEffectClass={cinema.headerEffectClass}
             accentLineClass={cinema.accentLineClass}
             className="border-b border-white/10"
+            lightboxTitle={event.title}
+            lightboxSubtitle={`${theme.kindLabel} · ${formatGalacticYear(state.currentYear)}`}
           >
             <div className="h-full flex flex-col justify-end space-y-1.5 px-5 pb-4 pt-5 sm:px-6">
               <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold ${theme.kickerText}`}>
@@ -228,7 +232,7 @@ export const EventModal: React.FC<EventModalProps> = ({
             {!sceneFailed && (
               <img
                 src={sceneImage}
-                alt=""
+                alt={event.title}
                 referrerPolicy="no-referrer"
                 onError={() => setSceneFailed(true)}
                 className="absolute inset-0 h-full w-full object-cover object-center opacity-80"
@@ -236,7 +240,7 @@ export const EventModal: React.FC<EventModalProps> = ({
             )}
             <div
               aria-hidden="true"
-              className="absolute inset-0"
+              className="pointer-events-none absolute inset-0"
               style={{
                 background:
                   'linear-gradient(180deg, rgba(7,11,17,0.22) 0%, rgba(7,11,17,0.72) 55%, rgba(11,17,26,0.98) 100%)',
@@ -244,9 +248,33 @@ export const EventModal: React.FC<EventModalProps> = ({
             />
             <div
               aria-hidden="true"
-              className={`absolute inset-x-0 top-0 h-[2px] ${cinema.accentLineClass}`}
+              className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] ${cinema.accentLineClass}`}
             />
-            <div className="relative h-full flex flex-col justify-end space-y-1.5 px-5 pb-4 pt-5 sm:px-6">
+            {lightbox && (
+              <button
+                type="button"
+                onClick={() =>
+                  lightbox.openLightbox(
+                    [
+                      {
+                        kind: 'image',
+                        src: sceneImage,
+                        alt: event.title,
+                        title: event.title,
+                        subtitle: `${theme.kindLabel} · ${formatGalacticYear(state.currentYear)}`,
+                      },
+                    ],
+                    0
+                  )
+                }
+                aria-label={`Enlarge scene: ${event.title}`}
+                data-testid="event-scene-inspect-btn"
+                className="group absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E0A43E]"
+              >
+                <LightboxCueBadge position="top-right" />
+              </button>
+            )}
+            <div className="relative z-20 pointer-events-none h-full flex flex-col justify-end space-y-1.5 px-5 pb-4 pt-5 sm:px-6">
               <div className={`inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold ${theme.kickerText}`}>
                 <EventIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>

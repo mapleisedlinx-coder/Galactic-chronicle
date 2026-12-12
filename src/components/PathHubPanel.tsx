@@ -28,6 +28,7 @@ import {
   getUnderworldSyndicateSummary,
 } from '../engine/engine';
 import { getLifeStageProfile } from '../engine/navigation';
+import { isActiveJediYouthApprentice } from '../engine/jediYounglingRecruitment';
 import type { CareerSubTabId } from './CareerPanel';
 import type { ActivitiesSubTabId } from './ActivitiesPanel';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -118,12 +119,16 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     props;
   const stage = getLifeStageProfile(state, showAllUnlocked);
   const canShowCareer = stage.visiblePathModes.includes('career');
+  const isJediYouth = isActiveJediYouthApprentice(state, catalog);
+  const isEarlyYounglingView = state.age <= 5 && !showAllUnlocked && isJediYouth;
   const isYouthView = state.age <= 15 && !showAllUnlocked;
-  const defaultTile: PathTileId = isYouthView
-    ? 'planet'
-    : state.currentJobId
-      ? 'duty'
-      : 'jobs';
+  const defaultTile: PathTileId = isJediYouth
+    ? 'duty'
+    : isYouthView
+      ? 'planet'
+      : state.currentJobId
+        ? 'duty'
+        : 'jobs';
 
   const [activeTile, setActiveTile] = useState<PathTileId>(() => {
     if (props.activePathTile) {
@@ -194,32 +199,58 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
   const relicCount = state.archaeology?.ownedRelics?.length ?? 0;
   const fleetSpyCount = (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0);
 
-  const pathTiles: Array<TabActionTile<PathTileId>> = isYouthView
+  const pathTiles: Array<TabActionTile<PathTileId>> = isEarlyYounglingView
     ? [
+        {
+          id: 'duty',
+          label: 'Temple Duty',
+          icon: Briefcase,
+          badge: promoEligible ? 'Promo' : 'T1',
+          alert: promoEligible,
+        },
         {
           id: 'planet',
           label: 'Youth',
           icon: Sparkles,
           badge: `Age ${state.age}`,
         },
-        {
-          id: 'jobs',
-          label: 'Careers',
-          icon: Landmark,
-          badge: eraJobCount,
-        },
-        {
-          id: 'racing_guild',
-          label: 'Racing',
-          icon: Gauge,
-        },
-        {
-          id: 'force_stories',
-          label: 'Force',
-          icon: Activity,
-          badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
-        },
       ]
+    : isYouthView
+      ? [
+          ...(isJediYouth || currentJob
+            ? [
+                {
+                  id: 'duty' as const,
+                  label: isJediYouth ? 'Temple Duty' : 'My Role',
+                  icon: Briefcase,
+                  badge: promoEligible
+                    ? 'Promo'
+                    : currentJob
+                      ? `T${currentJob.rankTier}`
+                      : undefined,
+                  alert: promoEligible,
+                },
+              ]
+            : []),
+          {
+            id: 'planet',
+            label: 'Youth',
+            icon: Sparkles,
+            badge: `Age ${state.age}`,
+          },
+          {
+            id: 'jobs',
+            label: 'Careers',
+            icon: Landmark,
+            badge: eraJobCount,
+          },
+          {
+            id: 'force_stories',
+            label: 'Force',
+            icon: Activity,
+            badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
+          },
+        ]
     : [
         {
           id: 'duty',
@@ -305,8 +336,8 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
 
   return (
     <div className="datapad-stack" data-testid="path-hub-panel">
-      {/* Ages 0–5: Direct Youth Hub without locked adult operations clutter */}
-      {state.age <= 5 && !showAllUnlocked ? (
+      {/* Ages 0–5: Direct Youth Hub without locked adult operations clutter (unless inducted as a Jedi Youngling) */}
+      {state.age <= 5 && !showAllUnlocked && !isJediYouth ? (
         <>
           <div className="rounded-lg border border-white/[0.1] bg-[#11151B] px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -335,7 +366,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
             items={pathTiles}
             activeId={validTile}
             onChange={handleSelectTile}
-            columns={isYouthView ? 4 : 5}
+            columns={isEarlyYounglingView ? 2 : isYouthView ? 4 : 5}
             summary={
               <>
                 <span className="text-[#ECEFF4] font-semibold">

@@ -398,6 +398,8 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   imageOpacityClass="opacity-90"
                   accentLineClass={isSpace ? 'cinema-sweep-kyber' : 'cinema-sweep-crimson'}
                   className="border-b border-white/10"
+                  lightboxTitle={session.deployment.title}
+                  lightboxSubtitle={`${lore.eraLabel} · ${scaleLabel} · ${session.deployment.locationName}`}
                 >
                   <div className="h-full flex flex-col justify-end px-4 pb-3.5 pt-4 space-y-1">
                     <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-semibold text-[#F8D07A]">
@@ -563,6 +565,8 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                       : 'cinema-sweep-crimson'
                   }
                   className="border-b border-white/10"
+                  lightboxTitle={commitSummary.headline}
+                  lightboxSubtitle={`${lore.eraLabel} · ${scaleLabel}`}
                 >
                   <div className="h-full flex flex-col justify-end px-4 pb-3 pt-4 space-y-0.5">
                     <div className="font-mono-tabular text-[11px] font-semibold text-[#F8D07A]">

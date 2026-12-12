@@ -477,6 +477,26 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
               activeSelectedEntry.planet.name,
               activeSelectedEntry.planet.region
             );
+            const planetGallery = summary.entries.map((entry) => {
+              const vis = resolvePlanetBiomeVisual(
+                entry.planet.id,
+                entry.planet.name,
+                entry.planet.region
+              );
+              return {
+                kind: 'image' as const,
+                src: vis.imageUrl,
+                alt: vis.altText,
+                title: entry.planet.name,
+                subtitle: `${entry.planet.region} · ${vis.biomeLabel} · ${entry.controllerName}`,
+                accentHex: vis.accentHex,
+                fallbackGradient: vis.fallbackGradient,
+              };
+            });
+            const planetIdx = Math.max(
+              0,
+              summary.entries.findIndex((e) => e.planet.id === activeSelectedEntry.planet.id)
+            );
             return (
               <SceneBackdropBanner
                 src={biomeVisual.imageUrl}
@@ -484,6 +504,10 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 accentHex={biomeVisual.accentHex}
                 fallbackGradient={biomeVisual.fallbackGradient}
                 heightClass="h-24 sm:h-28"
+                lightboxTitle={activeSelectedEntry.planet.name}
+                lightboxSubtitle={`${activeSelectedEntry.planet.region} · ${biomeVisual.biomeLabel}`}
+                lightboxGallery={planetGallery}
+                lightboxIndex={planetIdx}
               >
                 <div className="flex items-end justify-between gap-2">
                   <div className="min-w-0">

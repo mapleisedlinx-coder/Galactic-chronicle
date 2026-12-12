@@ -293,13 +293,39 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
 
               {/* Interactive Holographic Starship Blueprint */}
               <div data-testid="starship-holographic-blueprint" className="space-y-1.5">
-                <StarshipBlueprintSvg
-                  shipClass={activeShipObj?.class}
-                  shipName={activeShipObj?.name ?? frontier.flagshipName}
-                  weaponCount={activeShipBonuses.weaponModules.length}
-                  shieldRating={Math.min(100, 38 + activeShipBonuses.shieldCapacityBonus)}
-                  powerPreset={reactorFocus}
-                />
+                {(() => {
+                  const shipGallery = ownedShips.map((ship) => {
+                    const shipBonuses = getActiveModularShipBonuses(state, catalog, ship.id);
+                    return {
+                      kind: 'svg' as const,
+                      svgVariant: 'starship' as const,
+                      shipClass: ship.class,
+                      shipName: ship.name,
+                      weaponCount: shipBonuses.weaponModules.length,
+                      shieldRating: Math.min(100, 38 + shipBonuses.shieldCapacityBonus),
+                      powerPreset: reactorFocus,
+                      title: ship.name,
+                      subtitle: `${ship.class} · PWR ${reactorFocus.toUpperCase()}`,
+                    };
+                  });
+                  const activeIdx = Math.max(
+                    0,
+                    ownedShips.findIndex((s) => s.id === activeShipObj?.id)
+                  );
+                  return (
+                    <StarshipBlueprintSvg
+                      shipClass={activeShipObj?.class}
+                      shipName={activeShipObj?.name ?? frontier.flagshipName}
+                      weaponCount={activeShipBonuses.weaponModules.length}
+                      shieldRating={Math.min(100, 38 + activeShipBonuses.shieldCapacityBonus)}
+                      powerPreset={reactorFocus}
+                      lightboxTitle={activeShipObj?.name ?? frontier.flagshipName}
+                      lightboxSubtitle={`${activeShipObj?.class ?? 'Flagship'} · PWR ${reactorFocus.toUpperCase()}`}
+                      lightboxGallery={shipGallery.length > 0 ? shipGallery : undefined}
+                      lightboxIndex={activeIdx}
+                    />
+                  );
+                })()}
               </div>
 
               {/* Ship Reactor Power Allocation Matrix */}

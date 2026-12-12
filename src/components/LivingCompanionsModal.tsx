@@ -173,7 +173,7 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                   </button>
                 </div>
               ) : (
-                sys.roster.map((member) => {
+                sys.roster.map((member, memberIdx) => {
                   const def = getLivingCompanionDef(member.companionId);
                   if (!def) return null;
                   const tier = getCompanionLoyaltyTier(member.loyalty, member.bloodOathActive);
@@ -183,6 +183,26 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                   const interactedThisYear = member.lastInteractionYear === state.currentYear;
                   const questKey1 = `${def.id}:1`;
                   const questKey2 = `${def.id}:2`;
+                  const rosterGallery = sys.roster
+                    .map((entry) => {
+                      const d = getLivingCompanionDef(entry.companionId);
+                      if (!d) return null;
+                      return {
+                        kind: 'svg' as const,
+                        svgVariant: 'companion' as const,
+                        id: d.id,
+                        name: d.name,
+                        role: d.archetype,
+                        species: d.species,
+                        title: d.name,
+                        subtitle: `${d.archetype} · ${d.species} · Loyalty ${entry.loyalty}/100`,
+                      };
+                    })
+                    .filter((x): x is NonNullable<typeof x> => x !== null);
+                  const galleryIdx = Math.max(
+                    0,
+                    rosterGallery.findIndex((item) => item.id === def.id)
+                  );
 
                   return (
                     <article
@@ -197,6 +217,10 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                             role={def.archetype}
                             species={def.species}
                             size={52}
+                            lightboxTitle={def.name}
+                            lightboxSubtitle={`${def.archetype} · ${def.species}`}
+                            lightboxGallery={rosterGallery}
+                            lightboxIndex={galleryIdx >= 0 ? galleryIdx : memberIdx}
                           />
                           <div className="min-w-0">
                             <div className="text-xs text-[#94A3B8]">
@@ -384,8 +408,18 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                   Every available Star Wars companion has already been recruited!
                 </div>
               ) : (
-                availableToRecruit.map((def) => {
+                availableToRecruit.map((def, defIdx) => {
                   const canAfford = state.credits >= def.hireCost && sys.roster.length < 4 && state.age >= 14;
+                  const recruitGallery = availableToRecruit.map((d) => ({
+                    kind: 'svg' as const,
+                    svgVariant: 'companion' as const,
+                    id: d.id,
+                    name: d.name,
+                    role: d.archetype,
+                    species: d.species,
+                    title: d.name,
+                    subtitle: `${d.archetype} · ${d.species} · ${d.hireCost.toLocaleString()} cr`,
+                  }));
                   return (
                     <article
                       key={def.id}
@@ -398,6 +432,10 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                           role={def.archetype}
                           species={def.species}
                           size={52}
+                          lightboxTitle={def.name}
+                          lightboxSubtitle={`${def.archetype} · ${def.species}`}
+                          lightboxGallery={recruitGallery}
+                          lightboxIndex={defIdx}
                         />
                         <div className="space-y-1 min-w-0">
                           <div className="text-xs text-[#94A3B8] flex items-center gap-1.5">

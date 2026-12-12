@@ -7,6 +7,7 @@ import {
   type CompanionPortraitKey,
   type PetPortraitKey,
 } from '../engine/visualCatalog';
+import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './ImageLightbox';
 
 interface CommodityGlyphSvgProps {
   commodityId?: string | null;
@@ -167,6 +168,11 @@ interface CompanionPortraitSvgProps {
   species?: string | null;
   size?: number;
   className?: string;
+  inspectable?: boolean;
+  lightboxTitle?: string;
+  lightboxSubtitle?: string;
+  lightboxGallery?: LightboxEntry[];
+  lightboxIndex?: number;
 }
 
 function renderCompanionBust(
@@ -323,20 +329,57 @@ export const CompanionPortraitSvg: React.FC<CompanionPortraitSvgProps> = ({
   species,
   size = 48,
   className = '',
+  inspectable = true,
+  lightboxTitle,
+  lightboxSubtitle,
+  lightboxGallery,
+  lightboxIndex = 0,
 }) => {
   const uid = useId().replace(/:/g, '');
   const spec = resolveCompanionPortraitSpec({ id, name, role, species });
-  return (
+  const lightbox = useOptionalLightbox();
+  const canInspect = inspectable && Boolean(lightbox);
+  const resolvedTitle = lightboxTitle ?? name ?? spec.archetypeTag;
+  const resolvedSubtitle =
+    lightboxSubtitle ??
+    [role, species].filter(Boolean).join(' · ') ??
+    spec.archetypeTag;
+
+  const handleInspect = () => {
+    if (!lightbox) return;
+    if (lightboxGallery && lightboxGallery.length > 0) {
+      lightbox.openLightbox(lightboxGallery, lightboxIndex);
+      return;
+    }
+    lightbox.openLightbox(
+      [
+        {
+          kind: 'svg',
+          svgVariant: 'companion',
+          id,
+          name,
+          role,
+          species,
+          title: resolvedTitle,
+          subtitle: resolvedSubtitle || undefined,
+          accentHex: spec.accentHex,
+        },
+      ],
+      0
+    );
+  };
+
+  const svgNode = (
     <svg
-      width={size}
-      height={size}
+      width={canInspect ? undefined : size}
+      height={canInspect ? undefined : size}
       viewBox="0 0 64 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={`${name || spec.archetypeTag} holographic portrait`}
       data-companion-portrait={spec.key}
-      className={`shrink-0 ${className}`}
+      className={canInspect ? 'w-full h-full block' : `shrink-0 ${className}`}
     >
       <defs>
         <radialGradient id={`cp-bg-${uid}`} cx="50%" cy="35%" r="65%">
@@ -363,6 +406,24 @@ export const CompanionPortraitSvg: React.FC<CompanionPortraitSvgProps> = ({
       {renderCompanionBust(spec.key, spec.accentHex, spec.secondaryHex)}
     </svg>
   );
+
+  if (canInspect) {
+    return (
+      <button
+        type="button"
+        onClick={handleInspect}
+        aria-label={`Enlarge companion portrait: ${resolvedTitle}`}
+        data-testid="companion-portrait-inspect-btn"
+        style={{ width: size, height: size }}
+        className={`group relative shrink-0 rounded-xl cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${className}`}
+      >
+        {svgNode}
+        <LightboxCueBadge position="bottom-right" size="sm" />
+      </button>
+    );
+  }
+
+  return svgNode;
 };
 
 interface PetCreaturePortraitSvgProps {
@@ -371,6 +432,11 @@ interface PetCreaturePortraitSvgProps {
   species?: string | null;
   size?: number;
   className?: string;
+  inspectable?: boolean;
+  lightboxTitle?: string;
+  lightboxSubtitle?: string;
+  lightboxGallery?: LightboxEntry[];
+  lightboxIndex?: number;
 }
 
 function renderPetArtwork(key: PetPortraitKey, accent: string, secondary: string): React.ReactNode {
@@ -458,19 +524,52 @@ export const PetCreaturePortraitSvg: React.FC<PetCreaturePortraitSvgProps> = ({
   species,
   size = 44,
   className = '',
+  inspectable = true,
+  lightboxTitle,
+  lightboxSubtitle,
+  lightboxGallery,
+  lightboxIndex = 0,
 }) => {
   const spec = resolvePetPortraitSpec({ id, name, species });
-  return (
+  const lightbox = useOptionalLightbox();
+  const canInspect = inspectable && Boolean(lightbox);
+  const resolvedTitle = lightboxTitle ?? name ?? species ?? 'Companion Creature';
+  const resolvedSubtitle = lightboxSubtitle ?? species ?? undefined;
+
+  const handleInspect = () => {
+    if (!lightbox) return;
+    if (lightboxGallery && lightboxGallery.length > 0) {
+      lightbox.openLightbox(lightboxGallery, lightboxIndex);
+      return;
+    }
+    lightbox.openLightbox(
+      [
+        {
+          kind: 'svg',
+          svgVariant: 'creature',
+          id,
+          name,
+          species,
+          title: resolvedTitle,
+          subtitle: resolvedSubtitle,
+          accentHex: spec.accentHex,
+        },
+      ],
+      0
+    );
+  };
+
+  const svgNode = (
     <svg
-      width={size}
-      height={size}
+      width={canInspect ? undefined : size}
+      height={canInspect ? undefined : size}
       viewBox="0 0 64 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={`${name || species || 'Creature'} portrait`}
       data-pet-portrait={spec.key}
-      className={`shrink-0 ${className}`}
+      className={canInspect ? 'w-full h-full block' : `shrink-0 ${className}`}
     >
       <rect
         x="2"
@@ -486,4 +585,22 @@ export const PetCreaturePortraitSvg: React.FC<PetCreaturePortraitSvgProps> = ({
       {renderPetArtwork(spec.key, spec.accentHex, spec.secondaryHex)}
     </svg>
   );
+
+  if (canInspect) {
+    return (
+      <button
+        type="button"
+        onClick={handleInspect}
+        aria-label={`Enlarge creature portrait: ${resolvedTitle}`}
+        data-testid="creature-portrait-inspect-btn"
+        style={{ width: size, height: size }}
+        className={`group relative shrink-0 rounded-xl cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${className}`}
+      >
+        {svgNode}
+        <LightboxCueBadge position="bottom-right" size="sm" />
+      </button>
+    );
+  }
+
+  return svgNode;
 };

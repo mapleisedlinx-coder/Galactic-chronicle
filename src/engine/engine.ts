@@ -426,6 +426,15 @@ import {
   resolveGalacticOpportunity,
 } from './galacticOpportunities';
 import {
+  JEDI_YOUNGLING_CONFIG,
+  buildAge4JediSeekerEvent,
+  buildTempleYounglingDrills,
+  getTempleYounglingDrillConfig,
+  isJediYounglingJob,
+  isTempleYounglingDrillId,
+  shouldTriggerAge4JediSeekerEvent,
+} from './jediYounglingRecruitment';
+import {
   HALL_OF_FAME_STORAGE_KEY,
   LEGACY_HEIRLOOMS,
   MAX_ACTIVE_RIVALS,
@@ -7445,9 +7454,16 @@ export function ageUpYear(
     return nextState;
   }
 
-  // STEP 3: Trigger Regime Scrutiny Audit Crisis if active, else roll weighted event
+  // STEP 3: Trigger Guaranteed Age 4 Jedi Seeker Recruitment, Regime Scrutiny Audit Crisis, or weighted event
   if (alive && !nextPrison) {
-    if (procStep.triggeredAnnualCrisisEventId) {
+    if (shouldTriggerAge4JediSeekerEvent(nextState, catalog)) {
+      const seekerEvent = buildAge4JediSeekerEvent(nextState, catalog);
+      if (seekerEvent) {
+        registerProceduralJobsAndEvents([], [seekerEvent]);
+        nextState.pendingEventId = seekerEvent.id;
+        nextState.pendingProceduralEvent = seekerEvent;
+      }
+    } else if (procStep.triggeredAnnualCrisisEventId) {
       nextState.pendingEventId = procStep.triggeredAnnualCrisisEventId;
       nextState.pendingProceduralEvent =
         getRegisteredProceduralEvent(procStep.triggeredAnnualCrisisEventId) ?? null;
@@ -8184,6 +8200,21 @@ export function resolveEraTransition(
     }
   }
 
+  // If a Force-sensitive child turned 4 on the exact year of an era transition,
+  // queue the Age 4 Jedi Seeker recruitment pop-up right after the transition resolves.
+  if (
+    survivedTransition &&
+    !guardedTransitionState.pendingEventId &&
+    shouldTriggerAge4JediSeekerEvent(guardedTransitionState, catalog)
+  ) {
+    const seekerEvent = buildAge4JediSeekerEvent(guardedTransitionState, catalog);
+    if (seekerEvent) {
+      registerProceduralJobsAndEvents([], [seekerEvent]);
+      guardedTransitionState.pendingEventId = seekerEvent.id;
+      guardedTransitionState.pendingProceduralEvent = seekerEvent;
+    }
+  }
+
   return {
     success: true,
     message: survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
@@ -8267,6 +8298,91 @@ export function resolveEventChoice(
       careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
       currentJobId = null;
       yearsInCurrentJob = 0;
+    }
+
+    let nextPlanetId = state.currentPlanetId;
+    let nextExpansionState = state.expansionState;
+    if (outcome.move_to_planet_id) {
+      const targetPlanet = getPlanetById(catalog, outcome.move_to_planet_id);
+      if (targetPlanet) {
+        nextPlanetId = targetPlanet.id;
+        const prevExp = state.expansionState;
+        const visitedSet = new Set<string>(prevExp?.visitedPlanetIds ?? []);
+        if (state.birthPlanetId) visitedSet.add(state.birthPlanetId);
+        if (state.currentPlanetId) visitedSet.add(state.currentPlanetId);
+        visitedSet.add(targetPlanet.id);
+        if (prevExp) {
+          nextExpansionState = {
+            ...prevExp,
+            visitedPlanetIds: Array.from(visitedSet),
+          };
+        }
+      }
+    }
+
+    let nextForceLevel = vitals.forceLevel;
+    if (state.forceSensitive && typeof outcome.min_force_level === 'number') {
+      nextForceLevel = clamp(Math.max(nextForceLevel, outcome.min_force_level), 0, 100);
+    }
+
+    let nextHighestRankTier = state.highestRankTier ?? 1;
+    let nextForcePathState = state.forcePathState;
+    let nextRetirement = state.retirement;
+    let nextPendingPromotionOffer = state.pendingPromotionOffer;
+    if (outcome.assign_job_id) {
+      const assignedJob = findJobInStateOrCatalog(state, catalog, outcome.assign_job_id);
+      if (assignedJob) {
+        if (currentJobId && currentJobId !== assignedJob.id) {
+          careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
+        }
+        if (currentJobId !== assignedJob.id) {
+          careerHistory.push({
+            jobId: assignedJob.id,
+            title: assignedJob.title,
+            factionId: assignedJob.faction !== 'independent_civilian' ? assignedJob.faction : factionId,
+            rankTier: assignedJob.rankTier,
+            startYear: state.currentYear,
+            endYear: null,
+            yearsServed: 0,
+          });
+        }
+        if (assignedJob.faction !== 'independent_civilian') {
+          factionId = assignedJob.faction;
+        }
+        currentJobId = assignedJob.id;
+        yearsInCurrentJob = 0;
+        nextHighestRankTier = Math.max(nextHighestRankTier, assignedJob.rankTier);
+        nextRetirement = null;
+        nextPendingPromotionOffer = null;
+        nextForcePathState =
+          syncJediOrderTitleForJob(
+            {
+              ...state,
+              factionId,
+              currentJobId,
+              forceLevel: nextForceLevel,
+              forceAlignment: vitals.forceAlignment,
+            },
+            assignedJob
+          ) ?? nextForcePathState;
+      }
+    }
+
+    let nextRelationships = state.relationships;
+    if (typeof outcome.parent_affinity_delta === 'number' && outcome.parent_affinity_delta !== 0) {
+      nextRelationships = state.relationships.map((rel) => {
+        const isGuardian =
+          rel.alive !== false &&
+          (rel.role === 'Parent' ||
+            rel.role === 'Guardian' ||
+            rel.role === 'parent' ||
+            rel.role === 'guardian');
+        if (!isGuardian) return rel;
+        return {
+          ...rel,
+          affinity: clamp((rel.affinity ?? 50) + outcome.parent_affinity_delta!, 0, 100),
+        };
+      });
     }
 
     const extraCrisisLogs: ChronicleEntry[] = [];
@@ -8488,6 +8604,8 @@ export function resolveEventChoice(
       causeOfDeath,
       factionId,
       factionRep,
+      currentPlanetId: nextPlanetId,
+      expansionState: nextExpansionState,
       politicalCorruption,
       galactic_heat: galacticHeat,
       promotionMerit,
@@ -8495,11 +8613,16 @@ export function resolveEventChoice(
       statProgress: vitals.statProgress,
       credits,
       peakCredits: Math.max(state.peakCredits, credits),
-      forceLevel: vitals.forceLevel,
+      forceLevel: nextForceLevel,
       forceAlignment: vitals.forceAlignment,
+      forcePathState: nextForcePathState,
       currentJobId,
       yearsInCurrentJob,
+      highestRankTier: nextHighestRankTier,
+      retirement: nextRetirement,
+      pendingPromotionOffer: nextPendingPromotionOffer,
       careerHistory,
+      relationships: nextRelationships,
       galacticState: nextGalacticState,
       triggeredUniqueEvents,
       pendingEventId: null,
@@ -8883,7 +9006,9 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   // the player is never permanently soft-locked behind an unresolvable alert.
   if (
     restored.pendingEventId &&
-    (restored.pendingEventId.startsWith('proc_') || restored.pendingEventId.startsWith('story_')) &&
+    (restored.pendingEventId.startsWith('proc_') ||
+      restored.pendingEventId.startsWith('story_') ||
+      restored.pendingEventId === JEDI_YOUNGLING_CONFIG.eventId) &&
     !getRegisteredProceduralEvent(restored.pendingEventId)
   ) {
     restored.pendingEventId = null;
@@ -12232,6 +12357,9 @@ export function getAvailableJobOperations(
 ): JobOperationDef[] {
   const job = getJobById(catalog, state.currentJobId);
   if (!job) return [];
+  if (isJediYounglingJob(job)) {
+    return buildTempleYounglingDrills(job, state);
+  }
   const tier = clamp(job.rankTier, 1, 20);
   const salaryBase = Math.max(320, Math.round(job.salary * 0.12));
 
@@ -12389,27 +12517,55 @@ export function executeJobOperation(
   const nextRep = { ...state.factionRep };
   const curMerit = clamp(state.promotionMerit ?? 0, 0, 100);
   const targetStatKey = op.statCheck?.stat ?? 'morale';
+  const younglingDrill = isTempleYounglingDrillId(op.id)
+    ? getTempleYounglingDrillConfig(op.id)
+    : null;
 
   if (passed) {
     const nextCredits = state.credits + op.creditReward;
     const nextMerit = clamp(curMerit + op.meritReward, 0, 100);
     nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + op.repReward, -100, 100);
 
-    const statGain = op.riskTier === 'high_stakes' ? 6 : op.riskTier === 'tactical' ? 4 : 3;
-    const moraleGain = op.riskTier === 'high_stakes' ? 9 : op.riskTier === 'tactical' ? 6 : 4;
+    const statGain = younglingDrill
+      ? op.riskTier === 'high_stakes'
+        ? 5
+        : op.riskTier === 'tactical'
+          ? 4
+          : 3
+      : op.riskTier === 'high_stakes'
+        ? 6
+        : op.riskTier === 'tactical'
+          ? 4
+          : 3;
+    const moraleGain = younglingDrill
+      ? op.riskTier === 'high_stakes'
+        ? 8
+        : op.riskTier === 'tactical'
+          ? 6
+          : 4
+      : op.riskTier === 'high_stakes'
+        ? 9
+        : op.riskTier === 'tactical'
+          ? 6
+          : 4;
     const mods: StatModifiers = { morale: moraleGain };
-    if (targetStatKey === 'combat') mods.combat = statGain;
-    else if (targetStatKey === 'charisma') mods.charisma = statGain;
-    else if (targetStatKey === 'forceLevel' && state.forceSensitive) mods.forceLevel = statGain;
+    const effectiveStat = younglingDrill ? younglingDrill.stat : targetStatKey;
+    if (effectiveStat === 'combat') mods.combat = statGain;
+    else if (effectiveStat === 'charisma') mods.charisma = statGain;
+    else if (effectiveStat === 'forceLevel' && state.forceSensitive) mods.forceLevel = statGain;
     else mods.intellect = statGain;
 
-    const updatedStats = applyScaledStatMods(state, mods);
+    const updatedStats = applyScaledStatMods(
+      state,
+      mods,
+      younglingDrill ? younglingDrill.forceAlignmentDelta : 0
+    );
     const opStatKey: 'intellect' | 'combat' | 'charisma' | 'forceLevel' =
-      targetStatKey === 'combat'
+      effectiveStat === 'combat'
         ? 'combat'
-        : targetStatKey === 'charisma'
+        : effectiveStat === 'charisma'
           ? 'charisma'
-          : targetStatKey === 'forceLevel' && state.forceSensitive
+          : effectiveStat === 'forceLevel' && state.forceSensitive
             ? 'forceLevel'
             : 'intellect';
     const actualStatGain = updatedStats.applied[opStatKey];
@@ -12422,14 +12578,19 @@ export function executeJobOperation(
       ? clamp((state.galactic_heat ?? 0) - 6, 0, 100)
       : state.galactic_heat;
     const heatNote = isFrontLedgerOp ? ' · -6 Galactic Heat' : '';
+    const lightNote = younglingDrill ? ` · +${younglingDrill.forceAlignmentDelta} Light` : '';
 
     const entry: ChronicleEntry = {
       id: makeLogId('job_op', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
       age: state.age,
       type: 'career',
-      title: `Operation Complete: ${op.title}`,
-      body: `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${heatNote}.`,
+      title: younglingDrill
+        ? `Temple Drill Complete: ${op.title}`
+        : `Operation Complete: ${op.title}`,
+      body: younglingDrill
+        ? `Completed ${op.title} as ${job.title} at the Coruscant Jedi Temple — earned +${op.creditReward.toLocaleString()} cr Temple stipend, +${op.repReward} Order Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${lightNote}.`
+        : `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${heatNote}.`,
     };
 
     const nextState: CharacterState = {
@@ -12450,8 +12611,40 @@ export function executeJobOperation(
     return {
       success: true,
       passed: true,
-      message: `${op.title} succeeded! +${op.creditReward.toLocaleString()} cr · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Rep${opStatNote}${heatNote}.`,
+      message: younglingDrill
+        ? `${op.title} complete! +${op.creditReward.toLocaleString()} cr stipend · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Jedi Rep${opStatNote}${lightNote}.`
+        : `${op.title} succeeded! +${op.creditReward.toLocaleString()} cr · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Rep${opStatNote}${heatNote}.`,
       state: nextState,
+    };
+  }
+
+  // Safe instructor feedback for Temple Youngling drills vs. adult setback
+  if (younglingDrill) {
+    const meritConsolation = 6;
+    const nextMerit = clamp(curMerit + meritConsolation, 0, 100);
+    const entry: ChronicleEntry = {
+      id: makeLogId('job_op_fail', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'career',
+      title: `Temple Drill Practice: ${op.title}`,
+      body: `Your Temple instructor paused ${op.title} to help refine your focus and posture (+${meritConsolation} Duty Merit for perseverance).`,
+    };
+    return {
+      success: true,
+      passed: false,
+      message: `${op.title} needed more focus — your instructor guided your form (+${meritConsolation} Merit, -2 Health fatigue, -3 Morale).`,
+      state: {
+        ...state,
+        promotionMerit: nextMerit,
+        stats: {
+          ...state.stats,
+          health: clamp(state.stats.health - 2, 10, 100),
+          morale: clamp(state.stats.morale - 3, 0, 100),
+        },
+        actionsRemaining: state.actionsRemaining - 1,
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
     };
   }
 

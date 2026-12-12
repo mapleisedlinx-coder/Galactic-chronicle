@@ -128,6 +128,9 @@ export const EventSignalBanner: React.FC<EventSignalBannerProps> = ({
           imageOpacityClass="opacity-85"
           accentLineClass={signal.kind === 'galactic' ? 'cinema-sweep-gold-red' : 'cinema-sweep-gold'}
           className="border-b border-white/10"
+          lightboxTitle={signal.title}
+          lightboxSubtitle={`${signal.kind === 'galactic' ? 'Galactic Event' : 'Character Event'} · ${formatGalacticYear(signal.year)}`}
+          inspectCuePosition="bottom-right"
         >
           <div className="h-full flex items-start justify-between gap-3 px-4 py-3">
             <div className="min-w-0 mt-auto space-y-0.5">

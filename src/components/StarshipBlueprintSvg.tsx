@@ -5,6 +5,7 @@ import {
   type GearIconKey,
   type ShipHullClassKey,
 } from '../engine/visualCatalog';
+import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './ImageLightbox';
 
 interface StarshipBlueprintSvgProps {
   shipClass?: string | null;
@@ -14,6 +15,11 @@ interface StarshipBlueprintSvgProps {
   powerPreset?: string | null;
   compact?: boolean;
   className?: string;
+  inspectable?: boolean;
+  lightboxTitle?: string;
+  lightboxSubtitle?: string;
+  lightboxGallery?: LightboxEntry[];
+  lightboxIndex?: number;
 }
 
 function renderShipHullGeometry(hullKey: ShipHullClassKey, stroke: string): React.ReactNode {
@@ -138,10 +144,16 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
   powerPreset = 'balanced',
   compact = false,
   className = '',
+  inspectable = true,
+  lightboxTitle,
+  lightboxSubtitle,
+  lightboxGallery,
+  lightboxIndex = 0,
 }) => {
   const uid = useId().replace(/:/g, '');
   const profile = resolveShipBlueprintProfile(shipClass, shipName);
   const preset = (powerPreset ?? 'balanced').toLowerCase();
+  const lightbox = useOptionalLightbox();
 
   const shieldBoost = preset.includes('shield') ? 1.25 : preset.includes('weapon') ? 0.78 : 1;
   const weaponBoost = preset.includes('weapon') ? 1.28 : 1;
@@ -149,8 +161,38 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
 
   const shieldOpacity = Math.min(0.88, Math.max(0.22, (shieldRating / 110) * shieldBoost));
   const activeHardpoints = Math.min(profile.hardpoints.length, Math.max(1, weaponCount));
+  const resolvedTitle = lightboxTitle ?? shipName ?? shipClass ?? profile.label;
+  const resolvedSubtitle =
+    lightboxSubtitle ?? `${profile.label} · SHD ${Math.round(shieldRating)}% · WPN ${weaponCount}`;
 
-  return (
+  const handleInspect = () => {
+    if (!lightbox) return;
+    if (lightboxGallery && lightboxGallery.length > 0) {
+      lightbox.openLightbox(lightboxGallery, lightboxIndex);
+      return;
+    }
+    lightbox.openLightbox(
+      [
+        {
+          kind: 'svg',
+          svgVariant: 'starship',
+          shipClass,
+          shipName,
+          weaponCount,
+          shieldRating,
+          powerPreset,
+          title: resolvedTitle,
+          subtitle: resolvedSubtitle,
+          accentHex: profile.accentHex,
+        },
+      ],
+      0
+    );
+  };
+
+  const canInspect = inspectable && Boolean(lightbox);
+
+  const svgNode = (
     <svg
       viewBox="0 0 280 160"
       fill="none"
@@ -158,7 +200,7 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
       role="img"
       aria-label={`${shipName || shipClass || 'Starship'} ${profile.label}`}
       data-ship-blueprint={profile.hullKey}
-      className={`w-full ${compact ? 'h-20' : 'h-36 sm:h-44'} select-none ${className}`}
+      className={`w-full ${compact ? 'h-20' : 'h-36 sm:h-44'} select-none ${canInspect ? '' : className}`}
     >
       <defs>
         <pattern id={`grid-${uid}`} width="16" height="16" patternUnits="userSpaceOnUse">
@@ -274,6 +316,23 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
       )}
     </svg>
   );
+
+  if (canInspect) {
+    return (
+      <button
+        type="button"
+        onClick={handleInspect}
+        aria-label={`Enlarge starship blueprint: ${resolvedTitle}`}
+        data-testid="starship-blueprint-inspect-btn"
+        className={`group relative block w-full overflow-hidden rounded-xl cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${className}`}
+      >
+        {svgNode}
+        <LightboxCueBadge position={compact ? 'top-right' : 'bottom-right'} size={compact ? 'sm' : 'md'} />
+      </button>
+    );
+  }
+
+  return svgNode;
 };
 
 interface ShipModuleAndGearSvgProps {

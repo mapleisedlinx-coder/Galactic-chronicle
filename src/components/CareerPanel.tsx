@@ -55,6 +55,7 @@ import type {
   JobMinigameDef,
   PoliticalActionId,
 } from '../engine/types';
+import { isJediYounglingJob } from '../engine/jediYounglingRecruitment';
 import {
   ADULT_AGE,
   DOCTRINE_PILLAR_LABELS,
@@ -3449,10 +3450,14 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
                     <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Active Field Operations ({jobOperations.length} Assignments · 1 Action)
+                    {isJediYounglingJob(currentJob)
+                      ? `Coruscant Temple Youngling Drills (${jobOperations.length} Assignments · 1 Action)`
+                      : `Active Field Operations (${jobOperations.length} Assignments · 1 Action)`}
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                    Earn Bonus Credits, Standing &amp; Promotion Merit
+                    {isJediYounglingJob(currentJob)
+                      ? 'Build Force Attunement, Order Standing & Merit toward Padawan at Age 12'
+                      : 'Earn Bonus Credits, Standing & Promotion Merit'}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -3486,54 +3491,85 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                       riskTier: op.riskTier,
                     });
 
-                    return (
-                      <button
-                        key={op.id}
-                        type="button"
-                        disabled={dutyDisabled}
-                        onClick={() => onExecuteJobOperation(op.id)}
-                        data-testid={`job-op-btn-${op.riskTier}`}
-                        className={`min-h-[120px] rounded-xl border p-2.5 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex flex-col justify-between gap-2 ${riskColors}`}
-                      >
-                        <div className="space-y-1.5 w-full">
-                          <ActivitySceneThumb
-                            src={opVisual.imageUrl}
-                            alt={opVisual.altText}
-                            accentHex={opVisual.accentHex}
-                            className="w-full h-20"
-                          />
-                          <div className="flex items-center justify-between gap-1.5">
-                            <span className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeStyle}`}>
-                              {riskLabel}
-                            </span>
-                            <span className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
-                              {op.loreTag}
-                            </span>
-                          </div>
-                          <div className="text-xs font-semibold text-white leading-snug">
-                            {op.title}
-                          </div>
-                          <p className="text-[11px] text-[#9FB0C3] leading-snug">
-                            {op.subtitle}
-                          </p>
-                        </div>
+                    const opGallery = jobOperations.map((item) => {
+                      const vis = resolveOperationSceneVisual({
+                        id: item.id,
+                        title: item.title,
+                        loreTag: item.loreTag,
+                        riskTier: item.riskTier,
+                      });
+                      return {
+                        kind: 'image' as const,
+                        src: vis.imageUrl,
+                        alt: vis.altText,
+                        title: item.title,
+                        subtitle: `${item.loreTag} · +${item.creditReward.toLocaleString()} cr`,
+                        accentHex: vis.accentHex,
+                      };
+                    });
+                    const opIdx = Math.max(
+                      0,
+                      jobOperations.findIndex((item) => item.id === op.id)
+                    );
 
-                        <div className="pt-1 border-t border-[#1E2937]/80 space-y-0.5 font-mono-tabular text-[10px]">
-                          <div className="text-[#4EBA87]">
-                            +{op.creditReward.toLocaleString()} cr · +{op.meritReward} Merit · +{op.repReward} Rep
-                          </div>
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-[#CBD5E1]">{op.statDeltaSummary}</span>
-                            {checkRes ? (
-                              <span className={checkRes.passed ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
-                                {checkRes.current}/{checkRes.threshold}
+                    return (
+                      <div
+                        key={op.id}
+                        className={`min-h-[120px] rounded-xl border p-2.5 flex flex-col justify-between gap-2 transition-colors ${riskColors} ${
+                          dutyDisabled ? 'opacity-50' : ''
+                        }`}
+                      >
+                        <ActivitySceneThumb
+                          src={opVisual.imageUrl}
+                          alt={opVisual.altText}
+                          accentHex={opVisual.accentHex}
+                          lightboxTitle={op.title}
+                          lightboxSubtitle={`${riskLabel} · ${op.loreTag}`}
+                          lightboxGallery={opGallery}
+                          lightboxIndex={opIdx}
+                          className="w-full h-20"
+                        />
+                        <button
+                          type="button"
+                          disabled={dutyDisabled}
+                          onClick={() => onExecuteJobOperation(op.id)}
+                          data-testid={`job-op-btn-${op.riskTier}`}
+                          className="flex-1 flex flex-col justify-between gap-2 text-left rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] disabled:cursor-not-allowed"
+                        >
+                          <div className="space-y-1.5 w-full">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeStyle}`}>
+                                {riskLabel}
                               </span>
-                            ) : (
-                              <span className="text-[#7DD3FC]">Safe</span>
-                            )}
+                              <span className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
+                                {op.loreTag}
+                              </span>
+                            </div>
+                            <div className="text-xs font-semibold text-white leading-snug">
+                              {op.title}
+                            </div>
+                            <p className="text-[11px] text-[#9FB0C3] leading-snug">
+                              {op.subtitle}
+                            </p>
                           </div>
-                        </div>
-                      </button>
+
+                          <div className="pt-1 border-t border-[#1E2937]/80 space-y-0.5 font-mono-tabular text-[10px] w-full">
+                            <div className="text-[#4EBA87]">
+                              +{op.creditReward.toLocaleString()} cr · +{op.meritReward} Merit · +{op.repReward} Rep
+                            </div>
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="text-[#CBD5E1]">{op.statDeltaSummary}</span>
+                              {checkRes ? (
+                                <span className={checkRes.passed ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
+                                  {checkRes.current}/{checkRes.threshold}
+                                </span>
+                              ) : (
+                                <span className="text-[#7DD3FC]">Safe</span>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      </div>
                     );
                   })}
                 </div>

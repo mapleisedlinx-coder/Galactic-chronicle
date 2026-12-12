@@ -97,6 +97,9 @@ export const PromotionOfferModal: React.FC<PromotionOfferModalProps> = ({
           headerEffectClass={isForce ? 'cinema-header-kyber' : 'cinema-header-sunburst'}
           accentLineClass={accentLineClass}
           className="shrink-0 border-b border-white/10"
+          lightboxTitle={primaryTarget.title}
+          lightboxSubtitle={`${faction?.name ?? state.factionId} · ${formatGalacticYear(offer.year)}`}
+          inspectCuePosition="bottom-right"
         >
           <div className="h-full flex flex-col justify-between p-4 sm:p-5">
             <div className="flex items-start justify-between gap-2">

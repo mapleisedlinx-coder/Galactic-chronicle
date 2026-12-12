@@ -150,9 +150,20 @@ import {
 } from './engine/graphicsPreferences';
 import { CollapsibleSection } from './components/CollapsibleSection';
 import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
+import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './components/ImageLightbox';
 import { EventSignalBanner } from './components/EventSignalBanner';
 import { OutcomeBurstOverlay } from './components/OutcomeBurstOverlay';
 import type { PromotionShowcaseData } from './components/PromotionCommendationModal';
+import {
+  buildDynastySuccessionTransition,
+  buildEraShiftTransition,
+  buildFactionDefectionTransition,
+  buildJediTempleInductionTransition,
+  buildPlanetTravelTransition,
+  buildStarshipCommissionTransition,
+  type GalacticCinematicTransition,
+} from './engine/cinematicTransitions';
+import { JEDI_YOUNGLING_CONFIG } from './engine/jediYounglingRecruitment';
 import type { ActiveMinigameConfig } from './components/MinigameModal';
 import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
@@ -362,11 +373,17 @@ const PromotionOfferModal = lazy(() =>
     default: m.PromotionOfferModal,
   }))
 );
+const GalacticCinematicTransitionModal = lazy(() =>
+  import('./components/GalacticCinematicTransitionModal').then((m) => ({
+    default: m.GalacticCinematicTransitionModal,
+  }))
+);
 
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 type ActiveTab = PrimaryTabId;
 
 export default function App() {
+  const lightbox = useOptionalLightbox();
   const [savedState, setSavedState] = useState<CharacterState | null>(() => loadGameState());
   const [state, setState] = useState<CharacterState | null>(null);
   const [catalog, setCatalog] = useState<GameCatalog>(BASE_CATALOG);
@@ -426,6 +443,8 @@ export default function App() {
   const [activeBurst, setActiveBurst] = useState<OutcomeBurstConfig | null>(null);
   const [pendingPromotionShowcase, setPendingPromotionShowcase] =
     useState<PromotionShowcaseData | null>(null);
+  const [activeCinematicTransition, setActiveCinematicTransition] =
+    useState<GalacticCinematicTransition | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [activeEventSignal, setActiveEventSignal] = useState<EventImpactSignal | null>(null);
   const [unreadEventNotice, setUnreadEventNotice] = useState<'galactic' | 'character' | null>(null);
@@ -1361,11 +1380,27 @@ export default function App() {
         const nextEraCatalog = await ensureEraDataLoaded(transition.to_era);
         const result = resolveEraTransition(state, choiceId, nextEraCatalog);
         if (result.success) {
-          playDatapadTone(result.state.alive ? 'hyperspace' : 'hazard');
-          triggerBurstFromDiff(state, result.state, {
-            source: 'transition',
-            labelOverride: transition.title,
-          });
+          if (result.state.alive) {
+            const prevEraObj = catalog.eras.find((e) => e.id === state.eraId);
+            const nextEraObj = nextEraCatalog.eras.find((e) => e.id === transition.to_era);
+            setActiveCinematicTransition(
+              buildEraShiftTransition({
+                prevState: state,
+                nextState: result.state,
+                transitionDef: transition,
+                prevEra: prevEraObj,
+                nextEra: nextEraObj,
+                catalog: nextEraCatalog,
+                summaryMessage: result.message,
+              })
+            );
+          } else {
+            playDatapadTone('hazard');
+            triggerBurstFromDiff(state, result.state, {
+              source: 'transition',
+              labelOverride: transition.title,
+            });
+          }
           const destLore = getLoreForEra(transition.to_era, nextEraCatalog);
           const matchedLore =
             destLore.find((e) => e.category === 'battles_legends') ?? destLore[0];
@@ -1450,17 +1485,32 @@ export default function App() {
           }
         }
 
-        playDatapadTone(
-          !nextState.alive
-            ? 'hazard'
-            : nextState.prison && !state.prison
-              ? 'crime'
-              : 'confirm'
-        );
-        triggerBurstFromDiff(state, nextState, {
-          source: 'event',
-          category: eventObj?.category,
-        });
+        const isJediTempleInduction =
+          eventObj?.id === JEDI_YOUNGLING_CONFIG.eventId &&
+          choiceId === 'join_jedi_temple_coruscant';
+
+        if (isJediTempleInduction) {
+          setActiveCinematicTransition(
+            buildJediTempleInductionTransition({
+              prevState: state,
+              nextState,
+              catalog,
+              eraData: getEffectiveEraData(nextState, catalog),
+            })
+          );
+        } else {
+          playDatapadTone(
+            !nextState.alive
+              ? 'hazard'
+              : nextState.prison && !state.prison
+                ? 'crime'
+                : 'confirm'
+          );
+          triggerBurstFromDiff(state, nextState, {
+            source: 'event',
+            category: eventObj?.category,
+          });
+        }
         const matchedLore = eventObj ? getLoreForEvent(eventObj, nextState, catalog) : null;
         const kind = eventObj?.category === 'galactic' ? 'galactic' : 'character';
         const signal = computeStateEventDeltas(
@@ -1700,9 +1750,19 @@ export default function App() {
     (targetFactionId: string) => {
       if (!state) return;
       const res = defectToFaction(state, targetFactionId, catalog);
-      playDatapadTone(res.success ? 'defect' : 'alert');
       if (res.success) {
+        setActiveCinematicTransition(
+          buildFactionDefectionTransition({
+            prevState: state,
+            nextState: res.state,
+            targetFactionId,
+            catalog,
+            summaryMessage: res.message,
+          })
+        );
         commitState(res.state);
+      } else {
+        playDatapadTone('alert');
       }
       showFeedback(res.message);
     },
@@ -1838,7 +1898,14 @@ export default function App() {
         showFeedback(res.message);
         return;
       }
-      playDatapadTone('victory');
+      setActiveCinematicTransition(
+        buildDynastySuccessionTransition({
+          prevState: state,
+          heirState: res.state,
+          catalog: hydrated,
+          eraData: getEffectiveEraData(res.state, hydrated),
+        })
+      );
       scrollCacheRef.current = {};
       setNavStack([]);
       setInlineJumpLabel(null);
@@ -1879,10 +1946,25 @@ export default function App() {
         Boolean(state.pendingCareerMilestoneId)
       ) {
         const fallback = travelToPlanet(state, planetId, catalog);
-        playDatapadTone(fallback.success ? 'hyperspace' : 'alert');
         if (fallback.success) {
+          if (fallback.state.currentPlanetId !== state.currentPlanetId) {
+            setActiveCinematicTransition(
+              buildPlanetTravelTransition({
+                prevState: state,
+                nextState: fallback.state,
+                destinationPlanetId: fallback.state.currentPlanetId,
+                farePaid: Math.max(0, state.credits - fallback.state.credits),
+                catalog,
+                eraData: getEffectiveEraData(fallback.state, catalog),
+              })
+            );
+          } else {
+            playDatapadTone('hyperspace');
+          }
           commitState(fallback.state);
           setNavPrefs((prev) => recordRecentPlanet(prev, planetId));
+        } else {
+          playDatapadTone('alert');
         }
         showFeedback(fallback.message);
         return;
@@ -1890,12 +1972,27 @@ export default function App() {
 
       const routeId = ensureFrontierState(state).selectedRouteId;
       const voyage = initiateHyperspaceVoyage(state, planetId, entry.fare, routeId, catalog);
-      playDatapadTone(
-        !voyage.success ? 'alert' : voyage.triggeredEncounter ? 'alert' : 'hyperspace'
-      );
       if (voyage.success) {
+        if (voyage.triggeredEncounter) {
+          playDatapadTone('alert');
+        } else if (voyage.state.currentPlanetId !== state.currentPlanetId) {
+          setActiveCinematicTransition(
+            buildPlanetTravelTransition({
+              prevState: state,
+              nextState: voyage.state,
+              destinationPlanetId: voyage.state.currentPlanetId,
+              farePaid: Math.max(0, state.credits - voyage.state.credits),
+              catalog,
+              eraData: getEffectiveEraData(voyage.state, catalog),
+            })
+          );
+        } else {
+          playDatapadTone('hyperspace');
+        }
         commitState(voyage.state);
         setNavPrefs((prev) => recordRecentPlanet(prev, planetId));
+      } else {
+        playDatapadTone('alert');
       }
       showFeedback(voyage.message);
     },
@@ -1906,9 +2003,22 @@ export default function App() {
     (shipId: string) => {
       if (!state) return;
       const res = purchaseStarship(state, shipId, catalog);
-      playDatapadTone(res.success ? 'credits' : 'alert');
       if (res.success) {
+        const boughtShip = catalog.starships.find((s) => s.id === shipId);
+        if (boughtShip) {
+          setActiveCinematicTransition(
+            buildStarshipCommissionTransition({
+              state: res.state,
+              ship: boughtShip,
+              catalog,
+            })
+          );
+        } else {
+          playDatapadTone('credits');
+        }
         commitState(res.state);
+      } else {
+        playDatapadTone('alert');
       }
       showFeedback(res.message);
     },
@@ -2306,7 +2416,14 @@ export default function App() {
       }
 
       if (e.key !== ' ') return;
-      if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
+      if (
+        activeCinematicTransition ||
+        state.pendingEventId ||
+        state.pendingTransitionId ||
+        state.pendingCareerMilestoneId
+      ) {
+        return;
+      }
       if (
         tag === 'BUTTON' ||
         tag === 'A' ||
@@ -2324,6 +2441,7 @@ export default function App() {
     phase,
     activeMinigame,
     activeTab,
+    activeCinematicTransition,
     state?.alive,
     state?.pendingEventId,
     state?.pendingTransitionId,
@@ -2385,6 +2503,7 @@ export default function App() {
         return;
       }
       if (
+        activeCinematicTransition ||
         state?.pendingEventId ||
         state?.pendingTransitionId ||
         state?.pendingCareerMilestoneId
@@ -2434,6 +2553,7 @@ export default function App() {
   }, [
     phase,
     activeMinigame,
+    activeCinematicTransition,
     state?.pendingEventId,
     state?.pendingTransitionId,
     state?.pendingCareerMilestoneId,
@@ -2808,6 +2928,16 @@ export default function App() {
       scrollCacheRef.current = {};
       setNavStack([]);
       setInlineJumpLabel(null);
+      if (state) {
+        setActiveCinematicTransition(
+          buildDynastySuccessionTransition({
+            prevState: state,
+            heirState,
+            catalog,
+            eraData: catalog.eras.find((e) => e.id === targetEraId) ?? getEffectiveEraData(heirState, catalog),
+          })
+        );
+      }
       commitState(heirState);
       setActiveTab('chronicle');
       setPhase('playing');
@@ -3785,8 +3915,36 @@ export default function App() {
                     title={currentEra.name}
                     className="h-full w-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D141F] via-[#0D141F]/45 to-transparent" />
-                  <div className="absolute bottom-2.5 left-4 right-4">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D141F] via-[#0D141F]/45 to-transparent"
+                  />
+                  {lightbox && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const eraEntries: LightboxEntry[] = catalog.eras.map((era) => ({
+                          kind: 'image',
+                          src: era.bannerImage,
+                          alt: `${era.name} era landscape`,
+                          title: era.name,
+                          subtitle: `Galactic Era · ${formatGalacticYear(era.startYear)}`,
+                          accentHex: era.id === currentEra.id ? activeAtmosphere.accentHex : undefined,
+                        }));
+                        const idx = Math.max(
+                          0,
+                          catalog.eras.findIndex((e) => e.id === currentEra.id)
+                        );
+                        lightbox.openLightbox(eraEntries, idx);
+                      }}
+                      aria-label={`Enlarge era artwork: ${currentEra.name}`}
+                      data-testid="sidebar-era-inspect-btn"
+                      className="group absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E0A43E]"
+                    >
+                      <LightboxCueBadge position="top-right" />
+                    </button>
+                  )}
+                  <div className="pointer-events-none absolute bottom-2.5 left-4 right-4 z-20">
                     <div
                       className="font-mono-tabular text-[11px] font-semibold drop-shadow"
                       style={{ color: activeAtmosphere.accentHex }}
@@ -4175,10 +4333,30 @@ export default function App() {
           />
         )}
 
+        {/* Priority 3.5: Animated 3-Act Galactic Cinematic Transition (Travel, Era Shift, Defection, Ship Launch, Dynasty, Jedi Temple) */}
+        {!pendingTransition &&
+          !pendingCareerMilestone &&
+          !pendingEvent &&
+          activeCinematicTransition &&
+          phase === 'playing' && (
+            <GalacticCinematicTransitionModal
+              transition={activeCinematicTransition}
+              reduceMotion={reduceMotion}
+              onComplete={() => {
+                const target = activeCinematicTransition.onCompleteTargetTab;
+                setActiveCinematicTransition(null);
+                if (target) {
+                  handleSwitchTab(target.tab, { targetSubTab: target.subTab });
+                }
+              }}
+            />
+          )}
+
         {/* Priority 4: Animated Rank Promotion Commendation Showcase */}
         {!pendingTransition &&
           !pendingCareerMilestone &&
           !pendingEvent &&
+          !activeCinematicTransition &&
           pendingPromotionShowcase &&
           phase === 'playing' && (
             <PromotionCommendationModal

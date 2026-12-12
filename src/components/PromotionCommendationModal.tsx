@@ -95,6 +95,9 @@ export const PromotionCommendationModal: React.FC<PromotionCommendationModalProp
           headerEffectClass={isForce ? 'cinema-header-kyber' : 'cinema-header-sunburst'}
           accentLineClass={accentLineClass}
           className="border-b border-white/10"
+          lightboxTitle={showcase.newTitle}
+          lightboxSubtitle={`${showcase.factionName} · Tier ${showcase.newTier} · ${formatGalacticYear(showcase.year)}`}
+          inspectCuePosition="bottom-right"
         >
           <div className="h-full flex flex-col justify-between p-4 sm:p-5">
             <div className="flex items-start justify-between gap-2">

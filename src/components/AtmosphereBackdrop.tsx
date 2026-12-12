@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { GalacticAtmosphere } from '../engine/visualAtmosphere';
-
 import type { GraphicsVfxQuality } from '../engine/graphicsPreferences';
+import { LightboxCueBadge, useOptionalLightbox } from './ImageLightbox';
 
 interface AtmosphereBackdropProps {
   atmosphere: GalacticAtmosphere;
@@ -74,6 +74,7 @@ interface CinematicHubBannerProps {
   title: string;
   meta?: React.ReactNode;
   accentHex?: string;
+  zoomable?: boolean;
 }
 
 /**
@@ -81,9 +82,27 @@ interface CinematicHubBannerProps {
  * and zero-broken-image CSS fallback.
  */
 export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
-  ({ imageSrc, imageAlt, kicker, title, meta, accentHex }) => {
+  ({ imageSrc, imageAlt, kicker, title, meta, accentHex, zoomable = true }) => {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
     const failed = failedSrc === imageSrc;
+    const lightbox = useOptionalLightbox();
+
+    const handleInspect = () => {
+      if (!lightbox) return;
+      lightbox.openLightbox(
+        [
+          {
+            kind: 'image',
+            src: imageSrc,
+            alt: imageAlt,
+            title,
+            subtitle: kicker,
+            accentHex,
+          },
+        ],
+        0
+      );
+    };
 
     return (
       <div className="relative min-h-[7.75rem] sm:h-32 w-full overflow-hidden rounded-2xl border border-white/12 bg-[#0B111A] shadow-[0_8px_28px_rgba(0,0,0,0.48)]">
@@ -109,7 +128,8 @@ export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
 
         {/* Measured Bottom Contrast Scrim — preserves vivid upper artwork while guaranteeing >= 7:1 text legibility */}
         <div
-          className="absolute inset-0"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
           style={{
             background:
               'linear-gradient(180deg, rgba(7,11,17,0.06) 0%, rgba(7,11,17,0.34) 48%, rgba(7,11,17,0.90) 100%), linear-gradient(90deg, rgba(7,11,17,0.52) 0%, rgba(7,11,17,0.16) 55%, rgba(7,11,17,0.44) 100%)',
@@ -119,7 +139,7 @@ export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
         {/* Top Specular Edge Catch */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-px"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px"
           style={{
             background: accentHex
               ? `linear-gradient(90deg, transparent, ${accentHex}85, transparent)`
@@ -127,7 +147,19 @@ export const CinematicHubBanner: React.FC<CinematicHubBannerProps> = React.memo(
           }}
         />
 
-        <div className="relative z-10 min-h-[7.75rem] sm:h-full flex flex-col justify-end gap-1 px-4 py-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:px-5 sm:pb-3.5">
+        {zoomable && lightbox && (
+          <button
+            type="button"
+            onClick={handleInspect}
+            aria-label={`Enlarge scene: ${title}`}
+            data-testid="hub-banner-inspect-btn"
+            className="group absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E0A43E]"
+          >
+            <LightboxCueBadge position="top-right" />
+          </button>
+        )}
+
+        <div className="relative z-20 pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto min-h-[7.75rem] sm:h-full flex flex-col justify-end gap-1 px-4 py-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:px-5 sm:pb-3.5">
           <div className="min-w-0">
             <div
               className="font-mono-tabular text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"

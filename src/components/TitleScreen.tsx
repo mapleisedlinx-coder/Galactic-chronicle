@@ -72,6 +72,7 @@ import {
 import { playDatapadTone } from '../engine/sound';
 import { CharacterAvatar } from './CharacterAvatar';
 import { DatapadEmblem, EraBackdropImage } from './DatapadEmblem';
+import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './ImageLightbox';
 import { APP_VERSION } from '../engine/appUpdater';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
@@ -202,6 +203,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const unlockedHeirlooms = useMemo(
     () => heirloomStatuses.filter((h) => h.unlocked),
     [heirloomStatuses]
+  );
+
+  const lightbox = useOptionalLightbox();
+  const eraGalleryItems = useMemo<LightboxEntry[]>(
+    () =>
+      catalog.eras.map((era) => ({
+        kind: 'image',
+        src: era.bannerImage,
+        alt: `${era.name} era landscape`,
+        title: era.name,
+        subtitle: `Galactic Era · ${formatGalacticYear(era.startYear)}`,
+      })),
+    [catalog.eras]
   );
 
   const selectedEra = useMemo(
@@ -852,8 +866,28 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     title={selectedEra.name}
                     className="h-full w-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#11151B] via-[#11151B]/50 to-transparent" />
-                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#11151B] via-[#11151B]/50 to-transparent"
+                  />
+                  {lightbox && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const eraIdx = Math.max(
+                          0,
+                          catalog.eras.findIndex((e) => e.id === selectedEra.id)
+                        );
+                        lightbox.openLightbox(eraGalleryItems, eraIdx);
+                      }}
+                      aria-label={`Enlarge era artwork: ${selectedEra.name}`}
+                      data-testid="title-era-inspect-btn"
+                      className="group absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E0A43E]"
+                    >
+                      <LightboxCueBadge position="top-right" />
+                    </button>
+                  )}
+                  <div className="pointer-events-none relative z-20 -mt-40 h-40 flex items-end px-4 pb-3">
                     <div>
                       <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
                         FEATURED ERA · {formatGalacticYear(selectedEra.startYear)}

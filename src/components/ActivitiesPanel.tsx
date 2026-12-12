@@ -793,37 +793,60 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
 
             {/* Clean Hairline Activity Rows */}
             <div className="divide-y divide-white/[0.07]">
-              {(grouped[activeCategory] ?? []).map((act) => {
-                const check = checkGalacticActivityEligibility(state, act, catalog);
-                const actVisual = resolveActivitySceneVisual({
-                  id: act.id,
-                  name: act.name,
-                  category: act.category,
-                  description: act.description,
+              {(() => {
+                const activeCatMeta = CATEGORY_ORDER.find((c) => c.id === activeCategory) ?? CATEGORY_ORDER[0];
+                const categoryActs = grouped[activeCategory] ?? [];
+                const categoryGallery = categoryActs.map((item) => {
+                  const vis = resolveActivitySceneVisual({
+                    id: item.id,
+                    name: item.name,
+                    category: item.category,
+                    description: item.description,
+                  });
+                  return {
+                    kind: 'image' as const,
+                    src: vis.imageUrl,
+                    alt: vis.altText,
+                    title: item.name,
+                    subtitle: `${activeCatMeta.label} · ${item.cost > 0 ? `${item.cost.toLocaleString()} cr` : 'Free'}`,
+                    accentHex: vis.accentHex,
+                  };
                 });
-                const serviceWorlds =
-                  !check.serviceAvailable && check.missingService
-                    ? getPlanetsWithService(catalog, check.missingService)
-                        .slice(0, 2)
-                        .map((p) => p.name)
-                    : [];
+                return categoryActs.map((act, actIdx) => {
+                  const check = checkGalacticActivityEligibility(state, act, catalog);
+                  const actVisual = resolveActivitySceneVisual({
+                    id: act.id,
+                    name: act.name,
+                    category: act.category,
+                    description: act.description,
+                  });
+                  const serviceWorlds =
+                    !check.serviceAvailable && check.missingService
+                      ? getPlanetsWithService(catalog, check.missingService)
+                          .slice(0, 2)
+                          .map((p) => p.name)
+                      : [];
 
-                return (
-                  <article
-                    key={act.id}
-                    data-testid={`activity-card-${act.id}`}
-                    data-completed={check.completedThisYear ? 'true' : 'false'}
-                    className={`px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-opacity ${
-                      check.completedThisYear ? 'opacity-50' : ''
-                    }`}
-                  >
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <ActivitySceneThumb
-                        src={actVisual.imageUrl}
-                        alt={actVisual.altText}
-                        accentHex={actVisual.accentHex}
-                        className="w-20 h-12 sm:w-24 sm:h-14 mt-0.5"
-                      />
+                  return (
+                    <article
+                      key={act.id}
+                      data-testid={`activity-card-${act.id}`}
+                      data-completed={check.completedThisYear ? 'true' : 'false'}
+                      className={`px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-opacity ${
+                        check.completedThisYear ? 'opacity-50' : ''
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <ActivitySceneThumb
+                          src={actVisual.imageUrl}
+                          alt={actVisual.altText}
+                          accentHex={actVisual.accentHex}
+                          lightboxTitle={act.name}
+                          lightboxSubtitle={activeCatMeta.label}
+                          lightboxGallery={categoryGallery}
+                          lightboxIndex={actIdx}
+                          className="w-20 h-12 sm:w-24 sm:h-14 mt-0.5"
+                        />
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                           <h4
@@ -894,8 +917,9 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                       )}
                     </button>
                   </article>
-                );
-              })}
+                  );
+                });
+              })()}
             </div>
           </CollapsibleSection>
         ))}

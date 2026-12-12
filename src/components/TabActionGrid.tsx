@@ -20,10 +20,11 @@ interface TabActionGridProps<T extends string> {
   onChange: (id: T) => void;
   summary?: React.ReactNode;
   rightSlot?: React.ReactNode;
-  columns?: 3 | 4 | 5;
+  columns?: 2 | 3 | 4 | 5;
 }
 
-const GRID_COL_CLASSES: Record<3 | 4 | 5, string> = {
+const GRID_COL_CLASSES: Record<2 | 3 | 4 | 5, string> = {
+  2: 'grid-cols-2',
   3: 'grid-cols-3',
   4: 'grid-cols-3 sm:grid-cols-4',
   5: 'grid-cols-3 min-[360px]:grid-cols-5',
@@ -39,8 +40,14 @@ export function TabActionGrid<T extends string>({
   rightSlot,
   columns = 4,
 }: TabActionGridProps<T>) {
-  const effectiveCols: 3 | 4 | 5 =
-    items.length <= 3 ? 3 : items.length === 5 && columns === 5 ? 5 : columns;
+  const effectiveCols: 2 | 3 | 4 | 5 =
+    items.length <= 2
+      ? 2
+      : items.length === 3
+        ? 3
+        : items.length === 5 && columns === 5
+          ? 5
+          : columns;
 
   return (
     <section

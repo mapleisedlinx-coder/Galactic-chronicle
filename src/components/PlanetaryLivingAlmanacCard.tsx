@@ -112,6 +112,8 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
             accentHex={biomeVisual.accentHex}
             fallbackGradient={biomeVisual.fallbackGradient}
             heightClass="h-32 sm:h-40"
+            lightboxTitle={almanac.planetName}
+            lightboxSubtitle={`${almanac.region} · ${biomeVisual.biomeLabel}`}
           >
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div className="min-w-0">
