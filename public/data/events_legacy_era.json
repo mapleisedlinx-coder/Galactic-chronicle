@@ -1282,5 +1282,743 @@
         }
       }
     ]
+  },
+  {
+    "id": "leg_ev_18_the_wheel_salvage",
+    "title": "Salvage Auction on The Wheel",
+    "category": "underworld",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Aboard the spinning neutral station known as The Wheel, bounty hunters and independent crews bid fiercely on a derelict Galactic Alliance picket ship.",
+    "choices": [
+      {
+        "id": "leg_ev_18_the_wheel_salvage_c1",
+        "label": "Inspect the Hull Logs Before Bidding",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "You spot an intact stealth transponder hidden in the cargo ribs and flip it for a fortune.",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 4
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "independent_civilian": 14,
+            "hutt_cartel": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_18_the_wheel_salvage_c2",
+        "label": "Partner With a Rogue Salvage Crew",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Together you strip the reactor core clean and split the payout under the station administrator's nose.",
+          "stat_changes": {
+            "charisma": 6,
+            "combat": 4
+          },
+          "credits_delta": 1750,
+          "reputation_delta": {
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_19_stazi_remnant_convoy",
+    "title": "Admiral Gar Stazi's Core Fleet Raid",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Duros Admiral Gar Stazi's Alliance Remnant fleet drops out of hyperspace to liberate a captured Mon Calamari shipyard convoy from Sith-Imperial control.",
+    "choices": [
+      {
+        "id": "leg_ev_19_stazi_remnant_convoy_c1",
+        "label": "Jam Sith-Imperial Sensor Buoys for the Remnant",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Stazi's cruisers slip away with six freshly refitted corvettes and salute your transponder.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 9
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "new_republic": 24,
+            "sith_empire": -20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_19_stazi_remnant_convoy_c2",
+        "label": "Escort Civilian Yard Workers to Neutral Escape Pods",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You hold the docking umbilical under turbolaser fire until every family clears the bay.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 10
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "independent_civilian": 20,
+            "new_republic": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_20_dac_evacuation",
+    "title": "Emergency Evacuation of Mon Calamari",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Sith-Imperial toxins threaten the ocean cities of Dac. Civilian transports crowd orbital lanes while Imperial Star Destroyers tighten the blockade.",
+    "choices": [
+      {
+        "id": "leg_ev_20_dac_evacuation_c1",
+        "label": "Run the Blockade With Medical Bacta & Refugees",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your freighter weaves through tractor beams and delivers four hundred Mon Calamari to safety.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 12
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "new_republic": 26,
+            "jedi_order": 18,
+            "sith_empire": -24
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_20_dac_evacuation_c2",
+        "label": "Coordinate Fake Manifests Through Customs Channels",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Three disguised medical barges clear customs untouched under your forged seals.",
+          "stat_changes": {
+            "charisma": 7,
+            "intellect": 5
+          },
+          "credits_delta": 1250,
+          "reputation_delta": {
+            "new_republic": 20,
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_21_roan_fel_shadow_court",
+    "title": "Emperor Roan Fel's Shadow Envoy",
+    "category": "career",
+    "min_age": 17,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "An Imperial Knight in crimson armor requests a discreet meeting in a Bastion conservatory—seeking loyal administrators and tacticians to reclaim the throne from Darth Krayt.",
+    "choices": [
+      {
+        "id": "leg_ev_21_roan_fel_shadow_court_c1",
+        "label": "Pledge Intelligence Support to the Fel Dynasty",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Roan Fel's inner circle grants you a silver signet and access to Bastion's supply vaults.",
+          "stat_changes": {
+            "charisma": 7,
+            "intellect": 5
+          },
+          "credits_delta": 1900,
+          "reputation_delta": {
+            "galactic_empire": 24,
+            "sith_empire": -20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_21_roan_fel_shadow_court_c2",
+        "label": "Keep Your Allegiance Strictly Independent",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "The envoy respects your neutrality and pays for an unbiased frontier threat assessment.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 6
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_22_darth_talon_warrant",
+    "title": "Darth Talon's Sector Sweep",
+    "category": "underworld",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Red-tattooed Sith operatives lock down the starport promenade looking for a fugitive Jedi healer hiding behind a mechanic's storefront.",
+    "choices": [
+      {
+        "id": "leg_ev_22_darth_talon_warrant_c1",
+        "label": "Misdirect the Sith Troopers With Decoy Comms",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "The search team chases a phantom signal across the industrial district while the healer escapes.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 9
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "jedi_order": 22,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_22_darth_talon_warrant_c2",
+        "label": "Keep Your Head Down and Protect Your Crew",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Calm paperwork and steady nerves get your people past the Sith checkpoint without incident.",
+          "stat_changes": {
+            "charisma": 5,
+            "health": 4
+          },
+          "credits_delta": 700,
+          "reputation_delta": {
+            "galactic_empire": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_23_vong_shaper_blight",
+    "title": "Yuuzhan Vong Shaper Blight Scare",
+    "category": "galactic",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Sabotaged Ossus Project crops turn brittle and metallic overnight, sparking panic between local farmers and peaceful Yuuzhan Vong terraformers.",
+    "choices": [
+      {
+        "id": "leg_ev_23_vong_shaper_blight_c1",
+        "label": "Analyze the Soil Samples to Expose Sith Sabotage",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your lab report clears the Shapers and stops a riot before blood is spilled.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 9
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "jedi_order": 18,
+            "new_republic": 18,
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_23_vong_shaper_blight_c2",
+        "label": "Stand Between the Mob and the Agricultural Enclave",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your steady voice buys enough time for civic peacekeepers to restore order.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "independent_civilian": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_24_coruscant_undercity_clinic",
+    "title": "Night Shift at the Coruscant Undercity Clinic",
+    "category": "personal",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Power surges hit Level 1313 during an Imperial curfew, leaving a volunteer clinic running on emergency droid batteries while families wait in the corridor.",
+    "choices": [
+      {
+        "id": "leg_ev_24_coruscant_undercity_clinic_c1",
+        "label": "Rewire a Repulsor Generator to Restore Medbay Power",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "The surgical lamps flare back to life to thunderous relief across the ward.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 11
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "independent_civilian": 22
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_24_coruscant_undercity_clinic_c2",
+        "label": "Fund Bacta Supplies From Your Own Reserves",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 36
+        },
+        "success_outcome": {
+          "text": "Neighborhood elders remember your generosity and watch over your household all year.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10,
+            "health": 4
+          },
+          "credits_delta": -400,
+          "reputation_delta": {
+            "independent_civilian": 24,
+            "jedi_order": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_25_chiss_border_listening",
+    "title": "Chiss Ascendancy Border Signal",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Along the Unknown Regions frontier, a sleek Chiss Clawcraft escorts your vessel to a quiet listening post to negotiate an intelligence swap on One Sith movements.",
+    "choices": [
+      {
+        "id": "leg_ev_25_chiss_border_listening_c1",
+        "label": "Share Hyperlane Telemetry for Chiss Astrogation Data",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "The Aristocra envoy grants you pristine Unknown Regions star-charts.",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 4
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "chiss_ascendancy": 24,
+            "galactic_empire": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_25_chiss_border_listening_c2",
+        "label": "Negotiate a Mutual Non-Aggression Trade Corridor",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Blue-skinned trade liaisons open a lucrative low-tariff shipping route.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 6
+          },
+          "credits_delta": 1950,
+          "reputation_delta": {
+            "chiss_ascendancy": 20,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_26_homestead_garrison_inspection",
+    "title": "Household Inspection Under Imperial Decree",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "An Imperial tax inspector arrives at your home demanding a complete registry of household droids, starship parts, and off-world relatives.",
+    "choices": [
+      {
+        "id": "leg_ev_26_homestead_garrison_inspection_c1",
+        "label": "Present Impeccable Ledgers and Civic Commendations",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "The inspector stamps your homestead exempt from wartime levies and moves on.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 8
+          },
+          "credits_delta": 800,
+          "reputation_delta": {
+            "galactic_empire": 10,
+            "independent_civilian": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_26_homestead_garrison_inspection_c2",
+        "label": "Host Them Over Tea While Family Moves Sensitive Gear",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Warm hospitality keeps the officer talking in the parlor until everything is safely stowed.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 400,
+          "reputation_delta": {
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "leg_ev_27_family_faction_truce",
+    "title": "A Divided Table at Midwinter",
+    "category": "personal",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "A family gathering turns tense when relatives loyal to the Fel Empire and the Galactic Alliance Remnant clash over the future of the galaxy.",
+    "choices": [
+      {
+        "id": "leg_ev_27_family_faction_truce_c1",
+        "label": "Steer the Evening Toward Shared Memories & Family Bonds",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Old grudges soften over warm spiced caf, leaving everyone closer than they arrived.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 12,
+            "health": 4
+          },
+          "credits_delta": 250,
+          "reputation_delta": {
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "leg_ev_27_family_faction_truce_c2",
+        "label": "Organize a Neutral Community Charity Project Together",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Rebuilding the local starport schoolhouse gives both sides common purpose.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 10
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "independent_civilian": 18,
+            "new_republic": 8,
+            "galactic_empire": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

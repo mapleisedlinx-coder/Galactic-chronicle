@@ -435,6 +435,10 @@ import {
   shouldTriggerAge4JediSeekerEvent,
 } from './jediYounglingRecruitment';
 import {
+  applyDefectionRelationshipRipples,
+  evaluateReactiveConsequenceEvent,
+} from './reactiveConsequences';
+import {
   HALL_OF_FAME_STORAGE_KEY,
   LEGACY_HEIRLOOMS,
   MAX_ACTIVE_RIVALS,
@@ -4898,18 +4902,20 @@ export function defectToFaction(
     careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
   }
 
+  const ripples = applyDefectionRelationshipRipples(state, oldFaction, newFaction);
+
   const entry: ChronicleEntry = {
     id: makeLogId('defect', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: 'faction',
     title: `Allegiance Shifted to ${newFaction.name}`,
-    body: `Severed ties with ${oldFaction.name} and pledged allegiance to ${newFaction.name}.${incidentNote}`,
+    body: `Severed ties with ${oldFaction.name} and pledged allegiance to ${newFaction.name}.${incidentNote}${ripples.rippleNote}`,
   };
 
   return {
     success: true,
-    message: `Defected to ${newFaction.shortName}.${incidentNote}`,
+    message: `Defected to ${newFaction.shortName}.${incidentNote}${ripples.rippleNote}`,
     state: {
       ...state,
       factionId: newFaction.id,
@@ -4918,6 +4924,8 @@ export function defectToFaction(
       currentJobId,
       yearsInCurrentJob,
       careerHistory,
+      relationships: ripples.relationships,
+      expansionState: ripples.expansionState,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -7499,6 +7507,18 @@ export function ageUpYear(
         pendingProceduralEvent: seStep.emergentEvent,
       };
     }
+    // Reactive domestic, defection fallout, Dark Side plea, and growing-child milestone events
+    if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 12) {
+      const reactiveEvent = evaluateReactiveConsequenceEvent(nextState, catalog, rng);
+      if (reactiveEvent) {
+        registerProceduralJobsAndEvents([], [reactiveEvent]);
+        nextState = {
+          ...nextState,
+          pendingEventId: reactiveEvent.id,
+          pendingProceduralEvent: reactiveEvent,
+        };
+      }
+    }
     // Interlocking Chronicle Systems annual tick (Annual Fate Dice, Sawtooth Galactic Director, Relief Years, Fleet Logistics)
     nextState = tickChronicleSystemsOnAgeUp(nextState, catalog, rng);
   }
@@ -9008,6 +9028,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     restored.pendingEventId &&
     (restored.pendingEventId.startsWith('proc_') ||
       restored.pendingEventId.startsWith('story_') ||
+      restored.pendingEventId.startsWith('reactive_') ||
       restored.pendingEventId === JEDI_YOUNGLING_CONFIG.eventId) &&
     !getRegisteredProceduralEvent(restored.pendingEventId)
   ) {

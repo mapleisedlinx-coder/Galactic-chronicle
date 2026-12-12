@@ -1,0 +1,417 @@
+import type {
+  CharacterState,
+  EventData,
+  FactionData,
+  GameCatalog,
+  RelationshipRecord,
+} from './types';
+import { ensureGalacticExpansionState } from './galacticExpansion';
+
+function clampVal(n: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, n));
+}
+
+function findPrimaryHouseholdConfidant(state: CharacterState): RelationshipRecord | null {
+  const living = (state.relationships ?? []).filter((r) => r.alive);
+  if (living.length === 0) return null;
+  const spouse = living.find((r) => r.married || r.role === 'Spouse');
+  if (spouse) return spouse;
+  const adultKin = living.find(
+    (r) => !r.isChild && (r.role === 'Parent' || r.role === 'Sibling' || r.role === 'Mentor')
+  );
+  if (adultKin) return adultKin;
+  return living.find((r) => !r.isChild) ?? living[0] ?? null;
+}
+
+/**
+ * Applies immediate social & dynasty ripples when a character defects to a new faction:
+ * records the betrayed & newly served factions and adjusts spouse/companion loyalty.
+ */
+export function applyDefectionRelationshipRipples(
+  state: CharacterState,
+  oldFaction: FactionData,
+  newFaction: FactionData
+): {
+  relationships: RelationshipRecord[];
+  expansionState: NonNullable<CharacterState['expansionState']>;
+  rippleNote: string;
+} {
+  const darkShift =
+    newFaction.id === 'sith_empire' ||
+    newFaction.id === 'galactic_empire' ||
+    newFaction.id === 'first_order' ||
+    newFaction.id === 'hutt_cartel';
+
+  let strainedName: string | null = null;
+  const nextRelationships = (state.relationships ?? []).map((rel) => {
+    if (!rel.alive || rel.isChild) return rel;
+    const isPartnerOrMentor =
+      rel.married || rel.role === 'Spouse' || rel.role === 'Mentor' || rel.role === 'Parent';
+    if (!isPartnerOrMentor) return rel;
+    const delta = darkShift ? -8 : -4;
+    if (!strainedName) strainedName = rel.name;
+    return {
+      ...rel,
+      affinity: clampVal(rel.affinity + delta, 0, 100),
+    };
+  });
+
+  const prevExp = ensureGalacticExpansionState(state);
+  const nextExpansion: NonNullable<CharacterState['expansionState']> = {
+    ...prevExp,
+    factionsServed: Array.from(new Set([...(prevExp.factionsServed ?? []), newFaction.id])),
+    factionsBetrayed: Array.from(
+      new Set([...(prevExp.factionsBetrayed ?? []), oldFaction.id])
+    ),
+  };
+
+  const rippleNote = strainedName
+    ? ` News of the break with ${oldFaction.shortName} shook ${strainedName}, leaving hard conversations waiting at home.`
+    : '';
+
+  return {
+    relationships: nextRelationships,
+    expansionState: nextExpansion,
+    rippleNote,
+  };
+}
+
+/**
+ * Evaluates whether a reactive relationship, defection fallout, Dark Side descent,
+ * high-heat stakeout, or child coming-of-age milestone event should fire this year.
+ * Returns an EventData ready to be registered in the procedural event registry, or null.
+ */
+export function evaluateReactiveConsequenceEvent(
+  state: CharacterState,
+  catalog: GameCatalog,
+  rng: () => number = Math.random
+): EventData | null {
+  if (!state.alive || state.age < 12) return null;
+  const seen = new Set(state.triggeredUniqueEvents ?? []);
+  const confidant = findPrimaryHouseholdConfidant(state);
+
+  // 1. Faction Defection Confrontation (highest narrative urgency after betrayal)
+  const betrayedIds = state.expansionState?.factionsBetrayed ?? [];
+  const latestBetrayedId = betrayedIds[betrayedIds.length - 1];
+  if (latestBetrayedId && confidant) {
+    const evId = `reactive_defection_${latestBetrayedId}`;
+    if (!seen.has(evId)) {
+      const oldFaction = catalog.factions.find((f) => f.id === latestBetrayedId);
+      const curFaction = catalog.factions.find((f) => f.id === state.factionId);
+      const oldName = oldFaction?.name ?? latestBetrayedId;
+      const newName = curFaction?.name ?? state.factionId;
+      const relationDesc = confidant.married
+        ? `your spouse ${confidant.name}`
+        : `${confidant.name} (${confidant.relationTitle ?? confidant.role})`;
+
+      return {
+        id: evId,
+        title: `Hard Words After Leaving ${oldFaction?.shortName ?? oldName}`,
+        category: 'personal',
+        min_age: 14,
+        force_sensitive_only: false,
+        unique: true,
+        weight: 22,
+        prompt: `Late at night, ${relationDesc} sets down an encrypted HoloNet dispatch detailing your defection from ${oldName} to ${newName}. "Every badge you burn puts a target on our doorstep," ${confidant.name} says quietly. "Tell me why I should stand beside this new banner."`,
+        choices: [
+          {
+            id: `${evId}_c1`,
+            label: `Bring ${confidant.name} Into Your Confidence & Rally Their Loyalty`,
+            risk_hint: 'Charisma check · Deepens bond & faction standing',
+            stat_check: { stat: 'charisma', threshold: 42 },
+            success_outcome: {
+              text: `You lay bare the truth behind leaving ${oldName}. By dawn, ${confidant.name} clasps your hand and swears to face ${newName}'s uncertain road together.`,
+              stat_changes: { charisma: 5, morale: 10 },
+              credits_delta: 0,
+              reputation_delta: { [state.factionId]: 12 },
+              death_chance: 0,
+            },
+            fail_outcome: {
+              text: `${confidant.name} listens in tense silence and steps out onto the balcony alone. Trust will take years to rebuild.`,
+              stat_changes: { morale: -6 },
+              credits_delta: 0,
+              reputation_delta: {},
+              death_chance: 0,
+            },
+          },
+          {
+            id: `${evId}_c2`,
+            label: 'Establish a Neutral Safe-House to Shield Family From Politics',
+            risk_hint: 'Intellect check · Protects household stability',
+            stat_check: { stat: 'intellect', threshold: 38 },
+            success_outcome: {
+              text: `You arrange false transit registries and a quiet refuge far from ${oldName}'s retribution squads, easing ${confidant.name}'s fears.`,
+              stat_changes: { intellect: 4, morale: 6 },
+              credits_delta: -600,
+              reputation_delta: { independent_civilian: 10 },
+              death_chance: 0,
+            },
+            fail_outcome: {
+              text: `The hurried relocation drains credits and leaves ${confidant.name} rattled by the sudden upheaval.`,
+              stat_changes: { morale: -4 },
+              credits_delta: -900,
+              reputation_delta: {},
+              death_chance: 0,
+            },
+          },
+        ],
+      };
+    }
+  }
+
+  // 2. Dark Side Descent Confrontation
+  if (state.forceSensitive && (state.forceAlignment ?? 0) <= -45 && confidant) {
+    const evId = 'reactive_dark_side_home';
+    if (!seen.has(evId)) {
+      return {
+        id: evId,
+        title: `Shadow at the Hearth: ${confidant.name}'s Plea`,
+        category: 'force',
+        min_age: 14,
+        force_sensitive_only: true,
+        unique: true,
+        weight: 22,
+        prompt: `Frost gathers on the viewport whenever your temper flares. ${confidant.name} steps between you and your crimson training holocron, voice trembling: "The Dark Side is eating away at who you were. Please—turn back before nothing remains."`,
+        choices: [
+          {
+            id: `${evId}_c1`,
+            label: 'Set Down the Holocron & Anchor Yourself in Compassion',
+            risk_hint: 'Pulls Force alignment toward the Light · Restores peace',
+            stat_check: { stat: 'charisma', threshold: 35 },
+            success_outcome: {
+              text: `You extinguish the dark artifact and draw a steady breath. Warmth returns to the room as ${confidant.name} embraces you in relief.`,
+              stat_changes: { morale: 12, health: 4 },
+              credits_delta: 0,
+              reputation_delta: { jedi_order: 14, independent_civilian: 10 },
+              force_alignment_delta: 22,
+              death_chance: 0,
+            },
+            fail_outcome: {
+              text: `Old anger lingers beneath the surface, though ${confidant.name} appreciates the effort to restrain the storm.`,
+              stat_changes: { morale: 4 },
+              credits_delta: 0,
+              reputation_delta: {},
+              force_alignment_delta: 10,
+              death_chance: 0,
+            },
+          },
+          {
+            id: `${evId}_c2`,
+            label: 'Claim Power Without Apology — Strength Protects Your Own',
+            risk_hint: 'Combat & Dark Side surge · Strains domestic warmth',
+            stat_check: { stat: 'combat', threshold: 40 },
+            success_outcome: {
+              text: `The Force surges cold and absolute at your command. ${confidant.name} steps back in awe and quiet sorrow as your mastery deepens.`,
+              stat_changes: { combat: 7, intellect: 4, morale: -4 },
+              credits_delta: 0,
+              reputation_delta: { sith_empire: 18, jedi_order: -14 },
+              force_alignment_delta: -16,
+              death_chance: 0,
+            },
+            fail_outcome: {
+              text: `A lash of uncontrolled Force energy shatters a lamp, leaving silence hanging heavy over the quarters.`,
+              stat_changes: { morale: -8, health: -4 },
+              credits_delta: 0,
+              reputation_delta: {},
+              force_alignment_delta: -10,
+              death_chance: 0,
+            },
+          },
+        ],
+      };
+    }
+  }
+
+  // 3. High Criminal Heat Home Stakeout
+  if ((state.galactic_heat ?? 0) >= 65 && confidant) {
+    const evId = 'reactive_notoriety_home_stakeout';
+    if (!seen.has(evId)) {
+      return {
+        id: evId,
+        title: 'Unmarked Speeders Outside Your Quarters',
+        category: 'underworld',
+        min_age: 16,
+        force_sensitive_only: false,
+        unique: true,
+        weight: 20,
+        prompt: `${confidant.name} catches sight of two unmarked sector-marshal swoops idling below your residential block—your soaring galactic heat has brought lawmen straight to the front door.`,
+        choices: [
+          {
+            id: `${evId}_c1`,
+            label: 'Scramble Transponders & Slip Family Out the Maintenance Lift',
+            risk_hint: 'Intellect check · Cuts galactic heat & keeps home safe',
+            stat_check: { stat: 'intellect', threshold: 44 },
+            success_outcome: {
+              text: `Clean decoy pings draw the stakeout across town while you settle ${confidant.name} into a discreet new flat.`,
+              stat_changes: { intellect: 5, morale: 7 },
+              credits_delta: -800,
+              reputation_delta: { independent_civilian: 8 },
+              heat_delta: -18,
+              death_chance: 0,
+            },
+            fail_outcome: {
+              text: `You get everyone out safely, though leaving belongings behind stings your budget and nerves.`,
+              stat_changes: { morale: -5 },
+              credits_delta: -1200,
+              reputation_delta: {},
+              heat_delta: -8,
+              death_chance: 0,
+            },
+          },
+          {
+            id: `${evId}_c2`,
+            label: 'Walk Out Alone and Confront the Spotters Two Blocks Away',
+            risk_hint: 'Combat check · Earns underworld street respect',
+            stat_check: { stat: 'combat', threshold: 46 },
+            success_outcome: {
+              text: `You disable their comm-relays before they can call backup and send them limping off-sector. Word spreads fast: your family is off-limits.`,
+              stat_changes: { combat: 6, morale: 8 },
+              credits_delta: 950,
+              reputation_delta: { hutt_cartel: 16 },
+              heat_delta: 6,
+              death_chance: 0,
+            },
+            fail_outcome: {
+              text: `A glancing stun bolt grazes your shoulder during the getaway, though you lure the pursuit clear of home.`,
+              stat_changes: { health: -9, morale: -4 },
+              credits_delta: 0,
+              reputation_delta: {},
+              death_chance: 0,
+            },
+          },
+        ],
+      };
+    }
+  }
+
+  // 4. Growing Child Milestone Mini-Arcs (Age 10–14 Calling & Age 18–22 Launch)
+  const livingChildren = (state.relationships ?? []).filter((r) => r.alive && r.isChild);
+  for (const child of livingChildren) {
+    const childAge = child.age ?? 0;
+
+    if (childAge >= 10 && childAge <= 14) {
+      const evId = `reactive_child_calling_${child.id}`;
+      if (!seen.has(evId)) {
+        const forceEcho = state.forceSensitive || rng() < 0.3;
+        return {
+          id: evId,
+          title: `${child.name}'s Early Calling`,
+          category: forceEcho ? 'force' : 'personal',
+          min_age: 20,
+          force_sensitive_only: false,
+          unique: true,
+          weight: 20,
+          prompt: forceEcho
+            ? `At age ${childAge}, your child ${child.name} catches a falling tool mid-air without touching it—eyes wide at the quiet hum of the Force answering their instinct.`
+            : `At age ${childAge}, your child ${child.name} spends every free evening rebuilding a miniature starfighter nav-computer and asks you to teach them how to chart the stars.`,
+          choices: [
+            {
+              id: `${evId}_c1`,
+              label: forceEcho
+                ? `Mentor ${child.name}'s Discipline Personally at Home`
+                : `Sponsor ${child.name}'s Youth Flight & Astrogation Tuition`,
+              risk_hint: 'Builds deep family bond & dynasty pride',
+              stat_check: { stat: 'intellect', threshold: 34 },
+              success_outcome: {
+                text: `Hours spent teaching ${child.name} become the brightest memories of your year—watching a new generation find its spark.`,
+                stat_changes: { intellect: 4, morale: 14, charisma: 3 },
+                credits_delta: -450,
+                reputation_delta: { independent_civilian: 10 },
+                death_chance: 0,
+              },
+              fail_outcome: {
+                text: `${child.name} stumbles over the tougher drills at first, yet beams with gratitude that you made time together.`,
+                stat_changes: { morale: 8 },
+                credits_delta: -450,
+                reputation_delta: {},
+                death_chance: 0,
+              },
+            },
+            {
+              id: `${evId}_c2`,
+              label: `Introduce ${child.name} to Veteran Mentors in Your Faction`,
+              risk_hint: 'Charisma check · Opens future career doors',
+              stat_check: { stat: 'charisma', threshold: 38 },
+              success_outcome: {
+                text: `Senior officers and artisans take an immediate liking to ${child.name}, promising a recommendation when they come of age.`,
+                stat_changes: { charisma: 5, morale: 11 },
+                credits_delta: 0,
+                reputation_delta: { [state.factionId]: 12 },
+                death_chance: 0,
+              },
+              fail_outcome: {
+                text: `The formal hall intimidates ${child.name}, so you head out early for spiced hot chocolate instead.`,
+                stat_changes: { morale: 6 },
+                credits_delta: -100,
+                reputation_delta: {},
+                death_chance: 0,
+              },
+            },
+          ],
+        };
+      }
+    }
+
+    if (childAge >= 18 && childAge <= 22) {
+      const evId = `reactive_child_launch_${child.id}`;
+      if (!seen.has(evId)) {
+        const curFaction = catalog.factions.find((f) => f.id === state.factionId);
+        const factionName = curFaction?.shortName ?? 'the frontier guilds';
+        return {
+          id: evId,
+          title: `${child.name} Steps Into the Galaxy`,
+          category: 'personal',
+          min_age: 26,
+          force_sensitive_only: false,
+          unique: true,
+          weight: 22,
+          prompt: `Now ${childAge}, your child ${child.name} packs a battered flight duffel at the spaceport gate—ready to take an officer cadetship, independent freighter berth, or artisan charter under ${factionName}'s skies.`,
+          choices: [
+            {
+              id: `${evId}_c1`,
+              label: `Gift ${child.name} Seed Credits & an Heirloom Star-Compass`,
+              risk_hint: 'High dynasty morale & lasting legacy bond',
+              stat_check: { stat: 'charisma', threshold: 32 },
+              success_outcome: {
+                text: `${child.name} hugs you tight before boarding the shuttle, carrying the ${state.dynastyName || state.name} name proudly into the starlanes.`,
+                stat_changes: { morale: 16, charisma: 4 },
+                credits_delta: -1500,
+                reputation_delta: { [state.factionId]: 14, independent_civilian: 12 },
+                death_chance: 0,
+              },
+              fail_outcome: {
+                text: `Even with modest travel funds, ${child.name} leaves with your blessing and a bright grin at the airlock.`,
+                stat_changes: { morale: 10 },
+                credits_delta: -1000,
+                reputation_delta: {},
+                death_chance: 0,
+              },
+            },
+            {
+              id: `${evId}_c2`,
+              label: 'Share Hard-Won Lessons and Let Them Forge Their Own Credits',
+              risk_hint: 'Intellect check · Builds fierce independence',
+              stat_check: { stat: 'intellect', threshold: 36 },
+              success_outcome: {
+                text: `You walk the tarmac trading candid advice on allies, debts, and survival. Within months ${child.name} sends back their first proud holo-letter from orbit.`,
+                stat_changes: { intellect: 4, morale: 12 },
+                credits_delta: 0,
+                reputation_delta: { independent_civilian: 12 },
+                death_chance: 0,
+              },
+              fail_outcome: {
+                text: `Parting is bittersweet, yet ${child.name} promises to keep their comm-channel open every solstice.`,
+                stat_changes: { morale: 7 },
+                credits_delta: 0,
+                reputation_delta: {},
+                death_chance: 0,
+              },
+            },
+          ],
+        };
+      }
+    }
+  }
+
+  return null;
+}

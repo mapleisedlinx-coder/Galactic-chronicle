@@ -1442,5 +1442,736 @@
         }
       }
     ]
+  },
+  {
+    "id": "ghw_ev_20_solar_flare_illusion",
+    "title": "Naga Sadow's Solar Flare Illusion",
+    "category": "galactic",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Spectral Sith dreadnoughts flicker across the Coruscant sky—holographic illusions conjured by Naga Sadow's meditation sphere to break Republic morale.",
+    "choices": [
+      {
+        "id": "ghw_ev_20_solar_flare_illusion_c1",
+        "label": "Calibrate Sensor Filters to Expose the Phantoms",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Your targeting telemetry reveals the real strike craft, turning panic into a decisive counterattack!",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 10
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "galactic_republic": 22,
+            "jedi_order": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_20_solar_flare_illusion_c2",
+        "label": "Rally Panicked Civilians Into Underground Shelters",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Hundreds reach the blast vaults unharmed, praising your calm leadership.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 9
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "independent_civilian": 22
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_21_empress_teta_defense",
+    "title": "Banner of Empress Teta on Koros Major",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Empress Teta summons Republic pilots, Jedi Watchmen, and Koros militia to hold Cinnagar's gleaming towers against invading Massassi war-barges.",
+    "choices": [
+      {
+        "id": "ghw_ev_21_empress_teta_defense_c1",
+        "label": "Defend the Cinnagar Citadel Ramparts",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your unit drives the boarding party back to their landing skiffs under cheering banners!",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 10
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "galactic_republic": 24,
+            "jedi_order": 14,
+            "sith_empire": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_21_empress_teta_defense_c2",
+        "label": "Direct Orbital Supply Drops to Cut-Off Defenders",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 43
+        },
+        "success_outcome": {
+          "text": "Fresh power cells and medpacs keep the eastern batteries firing all night.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 4
+          },
+          "credits_delta": 1250,
+          "reputation_delta": {
+            "galactic_republic": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_22_daragon_beacon",
+    "title": "The Daragon Siblings' Uncharted Beacon",
+    "category": "career",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Fragments of Gav and Jori Daragon's emergency hyperspace log wash into the Navigators' Guild, hinting at rich mineral moons along a hazardous new route.",
+    "choices": [
+      {
+        "id": "ghw_ev_22_daragon_beacon_c1",
+        "label": "Verify the Astrogation Math for the Guild",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Your corrected jump coordinates spare three survey ships from a gravity well.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 6
+          },
+          "credits_delta": 1750,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_22_daragon_beacon_c2",
+        "label": "Stake an Independent Prospecting Claim",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "You beat rival investors to the registry office and sell your share at a tidy profit.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 4
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_23_massassi_breakout",
+    "title": "Massassi War-Beast in the Lower Docks",
+    "category": "combat",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "An alchemically warped Sith war-beast escapes a captured transport crate at the spaceport, scattering dockworkers across the tarmac.",
+    "choices": [
+      {
+        "id": "ghw_ev_23_massassi_breakout_c1",
+        "label": "Lure the Beast Into a Magnetic Cargo Lock",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "With split-second timing you slam the mag-seals shut without a single bystander injured.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 9
+          },
+          "credits_delta": 1350,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_23_massassi_breakout_c2",
+        "label": "Calm the Creature Through Steady Presence",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You keep the dock calm long enough for Jedi beast-wardens to sedate it safely.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": 1000,
+          "reputation_delta": {
+            "jedi_order": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_24_kirrek_mining_blockade",
+    "title": "Carbonite Miners' Strike on Kirrek",
+    "category": "career",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Overworked carbonite miners in the Empress Teta system threaten to shut down refineries unless wartime hazard pay and safer life-support rigs are installed.",
+    "choices": [
+      {
+        "id": "ghw_ev_24_kirrek_mining_blockade_c1",
+        "label": "Mediate a Fair Hazard-Pay Charter",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Production resumes within hours and both miners and guild factors applaud your fairness.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "independent_civilian": 20,
+            "galactic_republic": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_24_kirrek_mining_blockade_c2",
+        "label": "Redesign the Refinery Venting Scrubbers",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your low-cost engineering retrofit eliminates toxic fumes and earns a patent bonus.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 7
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_25_sith_sphere_salvage",
+    "title": "Drifting Sith Meditation Sphere",
+    "category": "force",
+    "min_age": 17,
+    "force_sensitive_only": true,
+    "weight": 15,
+    "prompt": "Deep beyond the Koros hyperlane, scouts discover an abandoned golden Sith sphere humming softly with residual battle-meditation energy.",
+    "choices": [
+      {
+        "id": "ghw_ev_25_sith_sphere_salvage_c1",
+        "label": "Purge the Dark Resonance and Seal Its Core",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Master Odan-Urr commends your discipline in keeping a dangerous relic out of rogue hands.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 9
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "jedi_order": 24,
+            "sith_empire": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_25_sith_sphere_salvage_c2",
+        "label": "Study Its Battle-Meditation Amplifier",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Channeling the sphere's focus sharpens your tactical instincts to a razor edge.",
+          "stat_changes": {
+            "combat": 7,
+            "intellect": 5
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "sith_empire": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_26_senate_emergency_draft",
+    "title": "Emergency Conscription at the Great Rotunda",
+    "category": "career",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Republic magistrates announce an emergency sector levy, pulling skilled mechanics and young navigators away from family businesses.",
+    "choices": [
+      {
+        "id": "ghw_ev_26_senate_emergency_draft_c1",
+        "label": "Petition for Essential-Artisan Exemptions",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your testimony preserves vital civilian dockyards while organizing volunteer reserves.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 8
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "independent_civilian": 20,
+            "galactic_republic": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_26_senate_emergency_draft_c2",
+        "label": "Volunteer to Train Recruits in Starfighter Basics",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Your rigorous drills double rookie survival rates and earn a Republic training medal.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 8
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "galactic_republic": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_27_cinnagar_artisan_guild",
+    "title": "Cinnagar Guildhall Restoration",
+    "category": "personal",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "After an orbital skirmish shatters the stained-glass dome of your neighborhood guildhall, local families gather to clear rubble and salvage heirloom tools.",
+    "choices": [
+      {
+        "id": "ghw_ev_27_cinnagar_artisan_guild_c1",
+        "label": "Lead the Structural Salvage Crew",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "You shore up the arches safely and recover decades of civic craft records.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 10
+          },
+          "credits_delta": 650,
+          "reputation_delta": {
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_27_cinnagar_artisan_guild_c2",
+        "label": "Sponsor the Rebuilding Feast for Volunteers",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 36
+        },
+        "success_outcome": {
+          "text": "Your hospitality turns grief into determination and deepens every friendship on your block.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 11,
+            "health": 4
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "independent_civilian": 22
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_28_family_airship_festival",
+    "title": "Lantern Airships of the Harvest Equinox",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "For one luminous evening, gilded sky-barges drift above the homeworld valleys as families release glowing silk lanterns for loved ones lost in the hyperlanes.",
+    "choices": [
+      {
+        "id": "ghw_ev_28_family_airship_festival_c1",
+        "label": "Craft a Family Lantern and Walk the Promenade",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 34
+        },
+        "success_outcome": {
+          "text": "A rare evening of peace restores your heart and reminds you what is worth defending.",
+          "stat_changes": {
+            "morale": 13,
+            "health": 5,
+            "charisma": 4
+          },
+          "credits_delta": -100,
+          "reputation_delta": {
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_28_family_airship_festival_c2",
+        "label": "Repair a Neighbor's Stalled Festival Skiff",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Their children cheer as the skiff lifts into the twilight sky, and they press fresh pastries into your hands.",
+          "stat_changes": {
+            "intellect": 5,
+            "morale": 10
+          },
+          "credits_delta": 350,
+          "reputation_delta": {
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "ghw_ev_29_homestead_refugee_shelter",
+    "title": "Strangers at the Outer Wall",
+    "category": "personal",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "A convoy of Koros merchant families seeks temporary shelter at your home after Sith raiders burn the outer hyperlane waystation.",
+    "choices": [
+      {
+        "id": "ghw_ev_29_homestead_refugee_shelter_c1",
+        "label": "Set Up Quarters and Share Hot Stew",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 36
+        },
+        "success_outcome": {
+          "text": "Their gratitude spreads across the sector, bringing unexpected trade partners months later.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "independent_civilian": 22,
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "ghw_ev_29_homestead_refugee_shelter_c2",
+        "label": "Repair Their Hyperdrive Motivator Overnight",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "By sunrise their freighter hums smoothly and they gift you rare Core spices.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

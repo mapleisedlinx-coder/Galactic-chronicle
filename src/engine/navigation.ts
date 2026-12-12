@@ -6,7 +6,10 @@ import {
 } from './engine';
 import { ensureStoryEngineState } from './storyEngine';
 import { ensureSagaExpansionState } from './sagaExpansionEngine';
-import { ensureLivingCompanionState } from './livingCompanions';
+import {
+  ensureLivingCompanionState,
+  getLivingCompanionDef,
+} from './livingCompanions';
 import { getCanonFlashpointsForCharacter } from './canonDivergence';
 import { ensureYouthJourneyState, getYouthStageForAge } from './youthEngine';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
@@ -411,6 +414,204 @@ export function computeNextTurnDirective(
     tone: 'sage',
     actionKind: 'age_up',
   };
+}
+
+export interface PriorityActionSuggestion {
+  id: string;
+  label: string;
+  meta: string;
+  tone: TurnDirective['tone'];
+  directive: TurnDirective;
+}
+
+/**
+ * Surfaces up to 3 high-relevance secondary actions across deep game systems
+ * (urgent Story Engine clocks, companion quests, strained family bonds, canon
+ * flashpoints, Temple training, active sieges) so mobile players never miss key arcs.
+ */
+export function computePrioritySuggestions(
+  state: CharacterState,
+  catalog: GameCatalog,
+  primaryDirectiveId?: string
+): PriorityActionSuggestion[] {
+  if (!state.alive || state.prison) return [];
+
+  const out: PriorityActionSuggestion[] = [];
+  const push = (item: PriorityActionSuggestion) => {
+    if (out.length >= 3) return;
+    if (primaryDirectiveId && item.id === primaryDirectiveId) return;
+    if (out.some((existing) => existing.id === item.id)) return;
+    out.push(item);
+  };
+
+  // 1. Urgent Story Engine countdown clock
+  const se = ensureStoryEngineState(state);
+  const urgentClock = se.clocks.find(
+    (c) => c.status === 'active' && c.maxSegments - c.segments <= 2
+  );
+  if (urgentClock) {
+    const left = Math.max(0, urgentClock.maxSegments - urgentClock.segments);
+    push({
+      id: 'urgent_story_clock',
+      label: `Clock: ${urgentClock.title}`,
+      meta: `${left} seg left`,
+      tone: 'red',
+      directive: {
+        id: 'urgent_story_clock',
+        kicker: 'STORY ENGINE',
+        title: urgentClock.title,
+        detail: urgentClock.summary,
+        ctaLabel: 'Address Clock',
+        tone: 'red',
+        actionKind: 'switch_tab',
+        targetTab: 'chronicle',
+      },
+    });
+  }
+
+  // 2. Active Jedi Youngling Temple drills
+  if (isActiveJediYoungling(state) && state.actionsRemaining > 0) {
+    push({
+      id: 'temple_youngling_drills',
+      label: 'Temple Youngling Drills',
+      meta: 'Coruscant',
+      tone: 'ice',
+      directive: {
+        id: 'temple_youngling_drills',
+        kicker: 'JEDI TEMPLE',
+        title: 'Temple Youngling Training',
+        detail: 'Practice saber shii-cho, Force balance, and archive study.',
+        ctaLabel: 'Open Temple',
+        tone: 'ice',
+        actionKind: 'switch_tab',
+        targetTab: 'path',
+        targetSubTab: 'career',
+      },
+    });
+  }
+
+  // 3. High stress recovery warning
+  if (se.stress >= 72) {
+    push({
+      id: 'high_stress_warning',
+      label: 'Ease High Stress',
+      meta: `${se.stress}% strain`,
+      tone: 'amber',
+      directive: {
+        id: 'high_stress_warning',
+        kicker: 'WELLBEING',
+        title: 'Stress Approaching Breaking Point',
+        detail: 'Rest, unwind, or spend time with loved ones before burnout strikes.',
+        ctaLabel: 'Open Self',
+        tone: 'amber',
+        actionKind: 'switch_tab',
+        targetTab: 'self',
+        targetSubTab: 'family_daily',
+      },
+    });
+  }
+
+  // 4. Living Companion personal quest ready
+  const companions = ensureLivingCompanionState(state);
+  const readyCompanion = companions.roster.find(
+    (c) =>
+      (!c.stageOneCompleted && c.loyalty >= 30) ||
+      (c.stageOneCompleted && !c.stageTwoCompleted && c.loyalty >= 65)
+  );
+  if (readyCompanion) {
+    const companionName = getLivingCompanionDef(readyCompanion.companionId)?.name ?? 'Companion';
+    push({
+      id: 'companion_quest_ready',
+      label: `${companionName} Quest`,
+      meta: 'Loyalty arc',
+      tone: 'sage',
+      directive: {
+        id: 'companion_quest_ready',
+        kicker: 'COMPANION ARC',
+        title: `${companionName} Has a Personal Mission`,
+        detail: 'Advance their loyalty chapter for unique crew bonuses.',
+        ctaLabel: 'Open Crew',
+        tone: 'sage',
+        actionKind: 'switch_tab',
+        targetTab: 'self',
+        targetSubTab: 'family_daily',
+      },
+    });
+  }
+
+  // 5. Strained spouse or child relationship
+  const strainedFamily = (state.relationships ?? []).find(
+    (r) => r.alive && (r.married || r.isChild) && r.affinity < 45
+  );
+  if (strainedFamily) {
+    push({
+      id: 'strained_family_bond',
+      label: `Reconnect: ${strainedFamily.name}`,
+      meta: `${strainedFamily.affinity}% bond`,
+      tone: 'amber',
+      directive: {
+        id: 'strained_family_bond',
+        kicker: 'HOUSEHOLD',
+        title: `${strainedFamily.name} Needs Attention`,
+        detail: 'Spend quality time before distance cools the relationship.',
+        ctaLabel: 'Visit Family',
+        tone: 'amber',
+        actionKind: 'switch_tab',
+        targetTab: 'self',
+        targetSubTab: 'family_daily',
+      },
+    });
+  }
+
+  // 6. Active Galactic Siege or Planetary Conquest
+  const saga = ensureSagaExpansionState(state, catalog);
+  if ((state.activeSieges ?? []).length > 0 || saga.activeConquest) {
+    push({
+      id: 'active_galactic_siege',
+      label: saga.activeConquest ? 'Planetary Conquest' : 'Active Sector Siege',
+      meta: 'Warfront',
+      tone: 'red',
+      directive: {
+        id: 'active_galactic_siege',
+        kicker: 'WARFRONT',
+        title: 'Sector Warfront Active',
+        detail: 'Deploy fleets or strike teams to tip galactic control.',
+        ctaLabel: 'Open Galaxy',
+        tone: 'red',
+        actionKind: 'switch_tab',
+        targetTab: 'galaxy',
+        targetSubTab: 'galaxy_sieges',
+      },
+    });
+  }
+
+  // 7. Canon Flashpoint ready to enact (Age 13+)
+  if (state.age >= 13) {
+    const openFlashpoint = getCanonFlashpointsForCharacter(state, catalog).find(
+      (fp) => fp.eligible && !fp.enacted
+    );
+    if (openFlashpoint) {
+      push({
+        id: 'canon_flashpoint_ready',
+        label: 'Canon Flashpoint Ready',
+        meta: 'Rewrite history',
+        tone: 'ice',
+        directive: {
+          id: 'canon_flashpoint_ready',
+          kicker: 'CANON DIVERGENCE',
+          title: openFlashpoint.def.title,
+          detail: 'Intervene in a pivotal turning point of the galaxy.',
+          ctaLabel: 'View Flashpoint',
+          tone: 'ice',
+          actionKind: 'switch_tab',
+          targetTab: 'galaxy',
+          targetSubTab: 'canon_arcs',
+        },
+      });
+    }
+  }
+
+  return out;
 }
 
 export interface NavigationPrefs {

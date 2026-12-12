@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   Activity,
   BookOpen,
@@ -196,6 +196,7 @@ import {
   PRIMARY_TAB_LABELS,
   buildBreadcrumbTrail,
   computeNextTurnDirective,
+  computePrioritySuggestions,
   computeTabBadges,
   detectHorizontalSwipe,
   getAdjacentTab,
@@ -219,6 +220,15 @@ import { formatFeedbackWithDeltas } from './engine/tacticalFeedback';
 import { executeAnnualRoutine } from './engine/annualRoutine';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
 import type { PathHubMode } from './components/PathHubPanel';
+import {
+  hydrateSaveSlotsFromIndexedDb,
+  subscribeStorageHealth,
+} from './engine/saveSlots';
+import {
+  INITIAL_UI_MODAL_FLAGS,
+  uiModalReducer,
+  type UiModalKey,
+} from './engine/uiModalReducer';
 
 const AtmosphereBackdrop = lazy(() =>
   import('./components/AtmosphereBackdrop').then((m) => ({ default: m.AtmosphereBackdrop }))
@@ -448,20 +458,45 @@ export default function App() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [activeEventSignal, setActiveEventSignal] = useState<EventImpactSignal | null>(null);
   const [unreadEventNotice, setUnreadEventNotice] = useState<'galactic' | 'character' | null>(null);
-  const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
-  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
-  const [legacyPosterOpen, setLegacyPosterOpen] = useState(false);
-  const [galacticHubOpen, setGalacticHubOpen] = useState(false);
-  const [crewModalOpen, setCrewModalOpen] = useState(false);
-  const [sabaccModalOpen, setSabaccModalOpen] = useState(false);
-  const [forgeModalOpen, setForgeModalOpen] = useState(false);
-  const [tacticalShowdownModalOpen, setTacticalShowdownModalOpen] = useState(false);
-  const [canonDivergenceModalOpen, setCanonDivergenceModalOpen] = useState(false);
-  const [livingCompanionsModalOpen, setLivingCompanionsModalOpen] = useState(false);
-  const [galacticExchangeModalOpen, setGalacticExchangeModalOpen] = useState(false);
-  const [sagaCrawlModalOpen, setSagaCrawlModalOpen] = useState(false);
-  const [forceDuelModalOpen, setForceDuelModalOpen] = useState(false);
-  const [bountyHuntModalOpen, setBountyHuntModalOpen] = useState(false);
+  const [modalFlags, dispatchModal] = useReducer(uiModalReducer, INITIAL_UI_MODAL_FLAGS);
+  const makeModalSetter = useCallback(
+    (key: UiModalKey) => (next: boolean | ((prev: boolean) => boolean)) => {
+      if (typeof next === 'function') {
+        dispatchModal({ type: 'toggle', modal: key });
+      } else {
+        dispatchModal({ type: 'set', modal: key, value: next });
+      }
+    },
+    []
+  );
+  const hallOfFameOpen = modalFlags.hallOfFame;
+  const setHallOfFameOpen = useMemo(() => makeModalSetter('hallOfFame'), [makeModalSetter]);
+  const quickJumpOpen = modalFlags.quickJump;
+  const setQuickJumpOpen = useMemo(() => makeModalSetter('quickJump'), [makeModalSetter]);
+  const legacyPosterOpen = modalFlags.legacyPoster;
+  const setLegacyPosterOpen = useMemo(() => makeModalSetter('legacyPoster'), [makeModalSetter]);
+  const galacticHubOpen = modalFlags.galacticHub;
+  const setGalacticHubOpen = useMemo(() => makeModalSetter('galacticHub'), [makeModalSetter]);
+  const crewModalOpen = modalFlags.crewStronghold;
+  const setCrewModalOpen = useMemo(() => makeModalSetter('crewStronghold'), [makeModalSetter]);
+  const sabaccModalOpen = modalFlags.sabaccModal;
+  const setSabaccModalOpen = useMemo(() => makeModalSetter('sabaccModal'), [makeModalSetter]);
+  const forgeModalOpen = modalFlags.lightsaberForge;
+  const setForgeModalOpen = useMemo(() => makeModalSetter('lightsaberForge'), [makeModalSetter]);
+  const tacticalShowdownModalOpen = modalFlags.tacticalShowdown;
+  const setTacticalShowdownModalOpen = useMemo(() => makeModalSetter('tacticalShowdown'), [makeModalSetter]);
+  const canonDivergenceModalOpen = modalFlags.canonDivergence;
+  const setCanonDivergenceModalOpen = useMemo(() => makeModalSetter('canonDivergence'), [makeModalSetter]);
+  const livingCompanionsModalOpen = modalFlags.livingCompanions;
+  const setLivingCompanionsModalOpen = useMemo(() => makeModalSetter('livingCompanions'), [makeModalSetter]);
+  const galacticExchangeModalOpen = modalFlags.galacticExchange;
+  const setGalacticExchangeModalOpen = useMemo(() => makeModalSetter('galacticExchange'), [makeModalSetter]);
+  const sagaCrawlModalOpen = modalFlags.holoCrawl;
+  const setSagaCrawlModalOpen = useMemo(() => makeModalSetter('holoCrawl'), [makeModalSetter]);
+  const forceDuelModalOpen = modalFlags.forceDuelModal;
+  const setForceDuelModalOpen = useMemo(() => makeModalSetter('forceDuelModal'), [makeModalSetter]);
+  const bountyHuntModalOpen = modalFlags.bountyModal;
+  const setBountyHuntModalOpen = useMemo(() => makeModalSetter('bountyModal'), [makeModalSetter]);
   const [convoyOpsModal, setConvoyOpsModal] = useState<{
     open: boolean;
     mode: 'convoy' | 'espionage';
@@ -476,14 +511,18 @@ export default function App() {
     open: boolean;
     tab: 'conquest' | 'squad';
   }>({ open: false, tab: 'conquest' });
-  const [underworldModalOpen, setUnderworldModalOpen] = useState(false);
+  const underworldModalOpen = modalFlags.underworldModal;
+  const setUnderworldModalOpen = useMemo(() => makeModalSetter('underworldModal'), [makeModalSetter]);
   const [forceMandoModal, setForceMandoModal] = useState<{
     open: boolean;
     tab: 'force_specs' | 'grey_force' | 'mandalorian';
   }>({ open: false, tab: 'mandalorian' });
-  const [storyEngineModalOpen, setStoryEngineModalOpen] = useState(false);
-  const [holocronGuideOpen, setHolocronGuideOpen] = useState(false);
-  const [releaseBriefingOpen, setReleaseBriefingOpen] = useState(false);
+  const storyEngineModalOpen = modalFlags.storyEngine;
+  const setStoryEngineModalOpen = useMemo(() => makeModalSetter('storyEngine'), [makeModalSetter]);
+  const holocronGuideOpen = modalFlags.holocronGuide;
+  const setHolocronGuideOpen = useMemo(() => makeModalSetter('holocronGuide'), [makeModalSetter]);
+  const releaseBriefingOpen = modalFlags.releaseNotes;
+  const setReleaseBriefingOpen = useMemo(() => makeModalSetter('releaseNotes'), [makeModalSetter]);
   const [activeConquestBattle, setActiveConquestBattle] = useState<{
     stage: 'orbital_blockade' | 'ground_assault';
     planetId: string;
@@ -567,6 +606,16 @@ export default function App() {
     },
     [catalog]
   );
+
+  // Hydrate full dynasty saves from IndexedDB on boot & surface storage quota warnings
+  useEffect(() => {
+    void hydrateSaveSlotsFromIndexedDb();
+    return subscribeStorageHealth((status) => {
+      if (status.message && (status.mode === 'compacted' || status.mode === 'idb_only')) {
+        setFeedback(status.message);
+      }
+    });
+  }, []);
 
   /**
    * Dynamically fetches `data/transitions.json` + ONLY the matching
@@ -3169,6 +3218,11 @@ export default function App() {
     [state, catalog]
   );
 
+  const prioritySuggestions = useMemo(
+    () => (state ? computePrioritySuggestions(state, catalog, nextTurnDirective?.id) : []),
+    [state, catalog, nextTurnDirective]
+  );
+
   const lifeStageProfile = useMemo(
     () => (state ? getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)) : null),
     [state, navPrefs.showAllUnlocked]
@@ -3734,10 +3788,11 @@ export default function App() {
               />
             )}
 
-            {/* Contextual Stage-Aware Next-Step Turn Directive (shown on Chronicle) */}
+            {/* Contextual Stage-Aware Next-Step Turn Directive + Smart Priorities (shown on Chronicle) */}
             {activeTab === 'chronicle' && nextTurnDirective && (
               <TurnDirectiveBar
                 directive={nextTurnDirective}
+                suggestions={prioritySuggestions}
                 disabled={turnBlocked}
                 onExecute={handleExecuteTurnDirective}
               />

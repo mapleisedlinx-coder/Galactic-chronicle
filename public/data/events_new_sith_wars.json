@@ -1300,5 +1300,737 @@
         }
       }
     ]
+  },
+  {
+    "id": "nsw_ev_18_ruusan_bouncers",
+    "title": "Whispering Bouncers of Ruusan",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Beneath Ruusan's misty canopies, floating telepathic Bouncers drift around your camp humming prophecies of a coming storm in the Force.",
+    "choices": [
+      {
+        "id": "nsw_ev_18_ruusan_bouncers_c1",
+        "label": "Open Your Mind to Their Warning",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Their haunting chorus reveals a hidden Brotherhood supply canyon before dusk.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "jedi_order": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_18_ruusan_bouncers_c2",
+        "label": "Shield Your Thoughts and Move Camp",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 36
+        },
+        "success_outcome": {
+          "text": "Discipline keeps your squad focused and out of an enemy scout ambush.",
+          "stat_changes": {
+            "combat": 4,
+            "health": 4
+          },
+          "credits_delta": 500,
+          "reputation_delta": {
+            "galactic_republic": 10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_19_jedi_lord_tithe",
+    "title": "Jedi Lord Feudal Tithe Dispute",
+    "category": "career",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "With the Republic HoloNet collapsed in the Outer Rim, a local Jedi Lord levies grain and starship fuel from frontier families to hold the sector against Sith raiders.",
+    "choices": [
+      {
+        "id": "nsw_ev_19_jedi_lord_tithe_c1",
+        "label": "Broker a Fair Quota With Village Elders",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Both the fortress garrison and the farming communes ratify your compromise.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 7
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_19_jedi_lord_tithe_c2",
+        "label": "Audit the Garrison Stores for Hoarded Rations",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You uncover misrouted hyperfuel barrels, sparing local homesteads from ruin.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 4
+          },
+          "credits_delta": 1350,
+          "reputation_delta": {
+            "independent_civilian": 20,
+            "jedi_order": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_20_korriban_tomb_duel",
+    "title": "Brotherhood Trial in the Valley of the Dark Lords",
+    "category": "force",
+    "min_age": 16,
+    "force_sensitive_only": true,
+    "weight": 16,
+    "prompt": "A rival Sith acolyte corners you outside Tulak Hord's obsidian tomb, demanding you surrender an unearthed datachip or cross blades on the red sand.",
+    "choices": [
+      {
+        "id": "nsw_ev_20_korriban_tomb_duel_c1",
+        "label": "Answer the Challenge With Precision",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Your opening counter disarms the challenger and earns the respect of the Korriban masters.",
+          "stat_changes": {
+            "combat": 8,
+            "morale": 6
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "sith_empire": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_20_korriban_tomb_duel_c2",
+        "label": "Outwit Them With Ancient Sith Lore",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "You trigger a harmless tomb ward that traps the rival while you claim the archive.",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 4
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "sith_empire": 14,
+            "independent_civilian": 6
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_21_ambria_refugee_hearth",
+    "title": "Refugee Hearth on Scorched Ambria",
+    "category": "personal",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Three displaced families arrive at your doorstep during a dust squall after a Brotherhood raid burned their settlement two valleys away.",
+    "choices": [
+      {
+        "id": "nsw_ev_21_ambria_refugee_hearth_c1",
+        "label": "Open Your Homestead & Share Winter Provisions",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 35
+        },
+        "success_outcome": {
+          "text": "Neighbors rally around your table, turning a bleak night into a lasting mutual-aid compact.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 10
+          },
+          "credits_delta": -250,
+          "reputation_delta": {
+            "independent_civilian": 22,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_21_ambria_refugee_hearth_c2",
+        "label": "Organize an Escort Convoy to the Spaceport",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "You guide the refugees past scavenger checkpoints and collect a grateful civic stipend.",
+          "stat_changes": {
+            "combat": 5,
+            "morale": 6
+          },
+          "credits_delta": 850,
+          "reputation_delta": {
+            "galactic_republic": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_22_thought_bomb_rumors",
+    "title": "Whispers of Lord Kaan's Thought Bomb",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "A trembling Brotherhood deserter slides into your booth, muttering that Lord Kaan is assembling an ancient ritual capable of devouring every Force-user on Ruusan.",
+    "choices": [
+      {
+        "id": "nsw_ev_22_thought_bomb_rumors_c1",
+        "label": "Smuggle the Deserter to Jedi Intelligence",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your warning allows dozens of Padawans and medics to pull back from the cavern ridge.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 9
+          },
+          "credits_delta": 1400,
+          "reputation_delta": {
+            "jedi_order": 24,
+            "sith_empire": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_22_thought_bomb_rumors_c2",
+        "label": "Sell the Encrypted Scroll Coordinates to Brokers",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Underworld relic hunters pay handsomely for the location of the cavern sanctum.",
+          "stat_changes": {
+            "intellect": 5,
+            "charisma": 4
+          },
+          "credits_delta": 2400,
+          "reputation_delta": {
+            "hutt_cartel": 18,
+            "jedi_order": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_23_holonet_relay_blackout",
+    "title": "Republic Dark Age Relay Blackout",
+    "category": "career",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Sith saboteurs have severed the sub-space courier buoys across three sectors, halting payrolls, mail, and medical dispatches to your homeworld.",
+    "choices": [
+      {
+        "id": "nsw_ev_23_holonet_relay_blackout_c1",
+        "label": "Fly an Emergency Courier Run Through Uncharted Lanes",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Your dead-reckoning jump restores sector communications and wins a courier charter.",
+          "stat_changes": {
+            "intellect": 7,
+            "morale": 6
+          },
+          "credits_delta": 1650,
+          "reputation_delta": {
+            "galactic_republic": 18,
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_23_holonet_relay_blackout_c2",
+        "label": "Ration Local Fuel and Stabilize the Trade Exchange",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Merchants keep prices steady through the blackout and thank you with a dividend.",
+          "stat_changes": {
+            "charisma": 6,
+            "intellect": 4
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_24_family_cortosis_workshop",
+    "title": "Family Workshop Debt Collector",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "A Core-world metals syndicate threatens to foreclose on a relative's small repair shop unless overdue alloy tariffs are paid by nightfall.",
+    "choices": [
+      {
+        "id": "nsw_ev_24_family_cortosis_workshop_c1",
+        "label": "Audit Their Contract and Expose Illegal Surcharges",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "The collector folds when you cite Republic wartime trade statutes, saving the family livelihood.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 700,
+          "reputation_delta": {
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_24_family_cortosis_workshop_c2",
+        "label": "Co-Sign a Repayment Plan and Rebuild the Forge",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Family pride stays intact and the renovated workshop brings in steady community business.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 8
+          },
+          "credits_delta": -300,
+          "reputation_delta": {
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_25_lehon_holocron_echo",
+    "title": "Darth Revan's Holocron Rumor on Lehon",
+    "category": "force",
+    "min_age": 17,
+    "force_sensitive_only": false,
+    "weight": 14,
+    "prompt": "Old hyperspace charts surface in an archive bazaar pointing toward an ancient Rakatan temple on Lehon where a masked Sith Lord once left teachings on absolute focus.",
+    "choices": [
+      {
+        "id": "nsw_ev_25_lehon_holocron_echo_c1",
+        "label": "Lock the Charts in a Jedi Vault",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Archivists reward your restraint, preventing a dark-side pilgrim rush.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 8
+          },
+          "credits_delta": 1200,
+          "reputation_delta": {
+            "jedi_order": 22,
+            "sith_empire": -10
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_25_lehon_holocron_echo_c2",
+        "label": "Decode the Temple Coordinates for Yourself",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Braving the Rakatan wards yields combat insights sharper than any academy drill.",
+          "stat_changes": {
+            "combat": 8,
+            "intellect": 5
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "sith_empire": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_26_ruusan_reformation_debate",
+    "title": "The Ruusan Disarmament Debate",
+    "category": "galactic",
+    "min_age": 18,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "In the wake of ruinous war, Chancellor Tarsus Valorum proposes disbanding the Republic military and subordinating the Jedi Order to the Senate.",
+    "choices": [
+      {
+        "id": "nsw_ev_26_ruusan_reformation_debate_c1",
+        "label": "Speak for Demilitarization and Reconstruction",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Your testimony moves weary delegates toward rebuilding schools, shipyards, and peace.",
+          "stat_changes": {
+            "charisma": 8,
+            "morale": 8
+          },
+          "credits_delta": 1300,
+          "reputation_delta": {
+            "galactic_republic": 24,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_26_ruusan_reformation_debate_c2",
+        "label": "Warn Against Leaving the Rim Undefended",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Judicial sector rangers adopt your security blueprint for frontier trade lanes.",
+          "stat_changes": {
+            "intellect": 7,
+            "combat": 4
+          },
+          "credits_delta": 1150,
+          "reputation_delta": {
+            "galactic_republic": 14,
+            "mandalorians": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "nsw_ev_27_frontier_harvest_truce",
+    "title": "Lanterns Over a Frontier Wedding",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Two neighboring clans—one loyal to Republic rangers, the other to independent prospectors—invite you to witness a wedding meant to heal a decade-old feud.",
+    "choices": [
+      {
+        "id": "nsw_ev_27_frontier_harvest_truce_c1",
+        "label": "Offer a Toast That Bridges Both Factions",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 36
+        },
+        "success_outcome": {
+          "text": "Laughter and Corellian music last until dawn, restoring your spirit amid the Dark Age.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 12,
+            "health": 4
+          },
+          "credits_delta": 300,
+          "reputation_delta": {
+            "independent_civilian": 18,
+            "galactic_republic": 8
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "nsw_ev_27_frontier_harvest_truce_c2",
+        "label": "Stand Quiet Watch Against Raider Scouts",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "You turn back three swoop prowlers on the ridge before a single guest notices.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 8
+          },
+          "credits_delta": 750,
+          "reputation_delta": {
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

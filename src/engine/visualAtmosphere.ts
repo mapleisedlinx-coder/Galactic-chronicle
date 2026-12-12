@@ -18,12 +18,12 @@ import sceneWarFleetClash from '../assets/images/scene_war_fleet_clash_179668059
 import sceneEraTransitionDawn from '../assets/images/scene_era_transition_dawn_1796680598275.jpg';
 import sceneEventForce from '../assets/images/scene_event_force_1796242964058.jpg';
 import sceneEventGalactic from '../assets/images/scene_event_galactic_1796242962270.jpg';
-import sceneHolocronSanctum from '../assets/images/scene_holocron_tutorial_1796596831056.jpg';
-import sceneGroundWar from '../assets/images/era_clone_wars_1795898382835.jpg';
-import sceneCharterSpire from '../assets/images/era_high_republic_1795899566823.jpg';
+const sceneHolocronSanctum = './src/assets/images/scene_holocron_tutorial_1796596831056.jpg';
+const sceneGroundWar = './src/assets/images/era_clone_wars_1795898382835.jpg';
+const sceneCharterSpire = './src/assets/images/era_high_republic_1795899566823.jpg';
 import sceneSenateChamber from '../assets/images/scene_senate_rotunda_chamber_1797101743147.jpg';
-import sceneSithCitadel from '../assets/images/era_new_sith_wars_1797101742145.jpg';
-import sceneUnknownNebula from '../assets/images/era_legacy_galaxy_1797101740103.jpg';
+const sceneSithCitadel = './src/assets/images/era_new_sith_wars_1797101742145.jpg';
+const sceneUnknownNebula = './src/assets/images/era_legacy_galaxy_1797101740103.jpg';
 import biomeCoreEcumenopolis from '../assets/images/biome_core_ecumenopolis_1797101741363.jpg';
 import sceneFrontierHomestead from '../assets/images/scene_frontier_homestead_meadow_1797101745251.jpg';
 

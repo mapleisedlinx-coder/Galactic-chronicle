@@ -1478,5 +1478,739 @@
         }
       }
     ]
+  },
+  {
+    "id": "jcw_ev_20_taris_rakghoul_serum",
+    "title": "Taris Undercity Rakghoul Serum Run",
+    "category": "underworld",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Beneath the gleaming towers of Taris, Outcast settlers plead for vials of Sith rakghoul serum locked inside a heavily patrolled military clinic.",
+    "choices": [
+      {
+        "id": "jcw_ev_20_taris_rakghoul_serum_c1",
+        "label": "Smuggle the Serum Down to the Outcast Village",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You slip past Sith patrol droids and cure dozens of afflicted Outcasts.",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 12
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "jedi_order": 20,
+            "independent_civilian": 22,
+            "sith_empire": -16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_20_taris_rakghoul_serum_c2",
+        "label": "Sell the Formula to an Exchange Chemist",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "Exchange brokers pay top credits to mass-produce black-market doses.",
+          "stat_changes": {
+            "intellect": 5,
+            "charisma": 4
+          },
+          "credits_delta": 2200,
+          "reputation_delta": {
+            "hutt_cartel": 18,
+            "jedi_order": -12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_21_manaan_kolto_tribunal",
+    "title": "Selkath Kolto Neutrality Tribunal on Manaan",
+    "category": "career",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Ahto City's Selkath judges summon Republic and Sith delegates alike after a covert skirmish erupts inside an underwater kolto harvesting dome.",
+    "choices": [
+      {
+        "id": "jcw_ev_21_manaan_kolto_tribunal_c1",
+        "label": "Present Unbiased Evidence to Protect Kolto Exports",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "The Selkath uphold neutrality and award you a lucrative diplomatic trade pass.",
+          "stat_changes": {
+            "charisma": 7,
+            "intellect": 5
+          },
+          "credits_delta": 1700,
+          "reputation_delta": {
+            "galactic_republic": 16,
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_21_manaan_kolto_tribunal_c2",
+        "label": "Expose Saboteurs Planting Charges on the Rift",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "You save the kolto supply for millions of wounded across the galaxy.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 9
+          },
+          "credits_delta": 1450,
+          "reputation_delta": {
+            "galactic_republic": 20,
+            "jedi_order": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_22_dantooine_crystal_cave",
+    "title": "Pilgrimage to the Dantooine Crystal Cave",
+    "category": "force",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Past Dantooine's golden plains lies a glowing limestone cavern where kinrath prowl around singing Solari and Bondar lightsaber crystals.",
+    "choices": [
+      {
+        "id": "jcw_ev_22_dantooine_crystal_cave_c1",
+        "label": "Attune Quietly and Harvest a Resonant Crystal",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "A sapphire crystal hums into your palm without disturbing the nesting kinrath.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 1350,
+          "reputation_delta": {
+            "jedi_order": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_22_dantooine_crystal_cave_c2",
+        "label": "Clear Aggressive Kinrath Stalkers Near the Entrance",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "Local settlers and Padawans can traverse the grove safely again.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 7
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "jedi_order": 14,
+            "independent_civilian": 16
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_23_taris_swoop_circuit",
+    "title": "Lower City Swoop Circuit Showdown",
+    "category": "underworld",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Hidden Beks and Black Vulkars pack the Taris swoop track for a winner-take-all accelerator run through screaming plasma gates.",
+    "choices": [
+      {
+        "id": "jcw_ev_23_taris_swoop_circuit_c1",
+        "label": "Tune an Accelerator Prototype and Race",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You shave two full seconds off the track record and hoist the championship trophy!",
+          "stat_changes": {
+            "combat": 6,
+            "morale": 10
+          },
+          "credits_delta": 2100,
+          "reputation_delta": {
+            "independent_civilian": 16,
+            "hutt_cartel": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_23_taris_swoop_circuit_c2",
+        "label": "Engineer a Safer Thruster Baffle for the Beks",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "The Beks win cleanly without a single engine blowout and reward your workshop.",
+          "stat_changes": {
+            "intellect": 6,
+            "charisma": 4
+          },
+          "credits_delta": 1500,
+          "reputation_delta": {
+            "independent_civilian": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_24_kashyyyk_czerka_clash",
+    "title": "Czerka Corporation Stand-Off on Kashyyyk",
+    "category": "galactic",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Deep in the Shadowlands, Wookiee warriors confront armed Czerka Corporation slavers attempting to seize a sacred wroshyr grove.",
+    "choices": [
+      {
+        "id": "jcw_ev_24_kashyyyk_czerka_clash_c1",
+        "label": "Stand With the Wookiees to Drive Czerka Out",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 46
+        },
+        "success_outcome": {
+          "text": "Bowcasters roar through the canopy as Czerka mercenaries retreat to orbit!",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 11
+          },
+          "credits_delta": 1150,
+          "reputation_delta": {
+            "jedi_order": 20,
+            "galactic_republic": 16,
+            "independent_civilian": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_24_kashyyyk_czerka_clash_c2",
+        "label": "Leak Czerka's Illegal Ledgers to the Senate",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Senate auditors freeze Czerka's Kashyyyk charter and issue a whistleblower bounty.",
+          "stat_changes": {
+            "intellect": 7,
+            "charisma": 5
+          },
+          "credits_delta": 1650,
+          "reputation_delta": {
+            "galactic_republic": 22,
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_25_star_forge_signal",
+    "title": "Ghost Telemetry From the Unknown Regions",
+    "category": "galactic",
+    "min_age": 17,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Long-range listening arrays pick up an impossible manufacturing signature—millions of Sith starfighters rolling off an unseen orbital foundry.",
+    "choices": [
+      {
+        "id": "jcw_ev_25_star_forge_signal_c1",
+        "label": "Decrypt the Rakatan Star-Map Fragments",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 48
+        },
+        "success_outcome": {
+          "text": "Admiral Dodonna's intelligence staff uses your vector to narrow the hunt for the Star Forge.",
+          "stat_changes": {
+            "intellect": 8,
+            "morale": 8
+          },
+          "credits_delta": 1600,
+          "reputation_delta": {
+            "galactic_republic": 24,
+            "jedi_order": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_25_star_forge_signal_c2",
+        "label": "Fortify Civilian Convoy Escorts Against Swarm Raids",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "combat",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "Your point-defense formations hold back two surprise Sith interceptor waves.",
+          "stat_changes": {
+            "combat": 7,
+            "morale": 7
+          },
+          "credits_delta": 1350,
+          "reputation_delta": {
+            "galactic_republic": 18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_26_korriban_sith_academy",
+    "title": "Intrigue in the Dreshdae Sith Academy",
+    "category": "force",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "Outside the Korriban academy gates, a conflicted Sith student slips you a holodisk begging for help escaping Darth Malak's brutal trials.",
+    "choices": [
+      {
+        "id": "jcw_ev_26_korriban_sith_academy_c1",
+        "label": "Smuggle the Defector Aboard an Outbound Freighter",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 45
+        },
+        "success_outcome": {
+          "text": "You bluff past Dreshdae customs and deliver the grateful student to Republic sanctuary.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 10
+          },
+          "credits_delta": 1100,
+          "reputation_delta": {
+            "jedi_order": 22,
+            "sith_empire": -18
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_26_korriban_sith_academy_c2",
+        "label": "Claim the Holodisk's Combat Techniques First",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 44
+        },
+        "success_outcome": {
+          "text": "You study the academy's rare saber drills before setting the student free at the next port.",
+          "stat_changes": {
+            "intellect": 6,
+            "combat": 5
+          },
+          "credits_delta": 900,
+          "reputation_delta": {
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_27_refugee_flotilla",
+    "title": "Refugee Flotilla From Bombarded Worlds",
+    "category": "personal",
+    "min_age": 15,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "In the aftermath of Darth Malak's orbital bombardments, overcrowded civilian transports dock above your planet low on clean water and fuel.",
+    "choices": [
+      {
+        "id": "jcw_ev_27_refugee_flotilla_c1",
+        "label": "Organize a Neighborhood Supply Drive",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Local shops fill three cargo skiffs before sunset, lifting spirits across the entire district.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 11
+          },
+          "credits_delta": -250,
+          "reputation_delta": {
+            "independent_civilian": 24,
+            "galactic_republic": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_27_refugee_flotilla_c2",
+        "label": "Repair Failing Water Recyclers Aboard the Flotilla",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "Clean water flows again and the flotilla captains gift you salvaged nav-components.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 9
+          },
+          "credits_delta": 950,
+          "reputation_delta": {
+            "independent_civilian": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_28_homestead_droid_crisis",
+    "title": "Twilight Breakdown of the Family Utility Droid",
+    "category": "personal",
+    "min_age": 14,
+    "force_sensitive_only": false,
+    "weight": 16,
+    "prompt": "Your household's decades-old utility droid freezes mid-chore with a fried motivator—and a memory core packed with irreplaceable family recordings.",
+    "choices": [
+      {
+        "id": "jcw_ev_28_homestead_droid_crisis_c1",
+        "label": "Perform Careful Micro-Soldering Without a Memory Wipe",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 40
+        },
+        "success_outcome": {
+          "text": "The droid beeps happily back to life with every childhood holo intact!",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 11
+          },
+          "credits_delta": -150,
+          "reputation_delta": {
+            "independent_civilian": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_28_homestead_droid_crisis_c2",
+        "label": "Haggle for Authentic Vintage Parts at the Salvage Yard",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "An old Jawa trader respects your devotion and throws in a spare power cell.",
+          "stat_changes": {
+            "charisma": 6,
+            "morale": 9
+          },
+          "credits_delta": -200,
+          "reputation_delta": {
+            "independent_civilian": 14
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "jcw_ev_29_onderon_heirloom_auction",
+    "title": "Heirloom Auction in Iziz Market",
+    "category": "personal",
+    "min_age": 16,
+    "force_sensitive_only": false,
+    "weight": 15,
+    "prompt": "During wartime rationing on Onderon, a struggling family puts an antique Old Republic star-compass up for auction to cover medical bills.",
+    "choices": [
+      {
+        "id": "jcw_ev_29_onderon_heirloom_auction_c1",
+        "label": "Buy the Compass and Quietly Return It to the Family",
+        "risk_hint": "Skill check · High reward",
+        "stat_check": {
+          "stat": "charisma",
+          "threshold": 38
+        },
+        "success_outcome": {
+          "text": "Tears of gratitude greet your kindness, earning lifelong allies in the Iziz quarter.",
+          "stat_changes": {
+            "charisma": 7,
+            "morale": 13
+          },
+          "credits_delta": -500,
+          "reputation_delta": {
+            "independent_civilian": 24,
+            "jedi_order": 12
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "The gambit falters under pressure, leaving you bruised and wiser.",
+          "stat_changes": {
+            "morale": -4,
+            "health": -5
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
+      {
+        "id": "jcw_ev_29_onderon_heirloom_auction_c2",
+        "label": "Authenticate Its Provenance So It Sells at Fair Value",
+        "risk_hint": "Measured alternative",
+        "stat_check": {
+          "stat": "intellect",
+          "threshold": 42
+        },
+        "success_outcome": {
+          "text": "A museum curator triples the bid, paying off the family's medical debt with credits to spare.",
+          "stat_changes": {
+            "intellect": 6,
+            "morale": 10
+          },
+          "credits_delta": 600,
+          "reputation_delta": {
+            "independent_civilian": 20
+          },
+          "death_chance": 0
+        },
+        "fail_outcome": {
+          "text": "You disengage carefully before the situation spirals out of control.",
+          "stat_changes": {
+            "morale": -3
+          },
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      }
+    ]
   }
 ]

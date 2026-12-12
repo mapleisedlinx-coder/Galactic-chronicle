@@ -60,7 +60,7 @@ export default defineConfig(() => {
               options: {
                 cacheName: 'galactic-chronicle-art-cache',
                 expiration: {
-                  maxEntries: 64,
+                  maxEntries: 96,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                   purgeOnQuotaError: true,
                 },
@@ -73,7 +73,7 @@ export default defineConfig(() => {
               options: {
                 cacheName: 'galactic-chronicle-data-cache',
                 expiration: {
-                  maxEntries: 60,
+                  maxEntries: 80,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                   purgeOnQuotaError: true,
                 },
@@ -133,9 +133,7 @@ export default defineConfig(() => {
               filter: (srcPath: string) => {
                 if (fs.statSync(srcPath).isDirectory()) return true;
                 const fileName = path.basename(srcPath);
-                return /^(era_|title_bg_|scene_holocron_tutorial_|scene_event_force_|scene_event_galactic_)/.test(
-                  fileName
-                );
+                return /^(era_|title_bg_|scene_holocron_tutorial_)/.test(fileName);
               },
             });
           }
