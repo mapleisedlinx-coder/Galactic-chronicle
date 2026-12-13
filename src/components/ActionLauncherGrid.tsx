@@ -33,6 +33,7 @@ import {
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   AGE_GATES,
+  checkAncestralEchoesAccess,
   checkBountyHuntAccess,
   checkCrewActionAccess,
   checkDynastyHeirAccess,
@@ -40,6 +41,7 @@ import {
   checkGalacticExchangeAccess,
   checkGearForgeAccess,
   checkHyperlaneConvoyAccess,
+  checkLocalLoreMasterAccess,
   checkProxyEspionageAccess,
   checkRacingCircuitAccess,
   checkSabaccAccess,
@@ -90,7 +92,10 @@ export type GameActionId =
   | 'living_companions'
   | 'galactic_exchange'
   | 'saga_crawl'
-  | 'holocron_guide';
+  | 'holocron_guide'
+  | 'local_lore_master'
+  | 'legacy_order_echoes'
+  | 'skill_encounters';
 
 export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
 
@@ -585,9 +590,56 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
     drawerTestId: 'hub-card-saga-crawl',
     getLiveStat: (state) => `Gen ${state.generation ?? 1} · Age ${state.age}`,
   },
+  local_lore_master: {
+    id: 'local_lore_master',
+    category: 'legacy',
+    title: 'Local AI Lore Master & Holocron',
+    hint: 'Consult the offline AI Lore Master, hold Council Hearings, speak speeches & forge Chronicle Plates',
+    keywords: 'local ai lore master oracle senate council cantina divergence chronicle plate narration',
+    icon: BookOpen,
+    iconColorClass: 'text-[#7DD3FC]',
+    hoverBorderClass: 'hover:border-[#38BDF8]',
+    highlight: true,
+    drawerTestId: 'hub-card-local-lore-master',
+    getLiveStat: (state) => `${state.localLoreMaster?.transcripts.length ?? 0} hearings`,
+  },
+  legacy_order_echoes: {
+    id: 'legacy_order_echoes',
+    category: 'legacy',
+    title: 'Founded Order & Ancestral Echoes',
+    hint: 'Found your own Jedi Enclave, Sith Academy, Clan or Syndicate & commune with Force Ghosts',
+    keywords: 'legacy order clan enclave syndicate founded institution ancestral force echoes ghost phantom',
+    icon: Crown,
+    iconColorClass: 'text-[#C4B5FD]',
+    hoverBorderClass: 'hover:border-[#A78BFA]',
+    highlight: true,
+    drawerTestId: 'hub-card-legacy-order-echoes',
+    getLiveStat: (state) =>
+      state.legacyInstitution
+        ? `${state.legacyInstitution.name} · ${state.ancestralEchoes?.echoes.length ?? 0} echoes`
+        : `${state.ancestralEchoes?.echoes.length ?? 0} echoes`,
+  },
+  skill_encounters: {
+    id: 'skill_encounters',
+    category: 'combat',
+    title: 'Tactical Skill Encounters',
+    hint: '15-second Lightsaber Form stances, Terminal Slicing & Senate Vote-Whipping (with Auto-Resolve)',
+    keywords: 'skill encounter saber stance slicing terminal senate vote whip minigame auto resolve',
+    icon: Crosshair,
+    iconColorClass: 'text-[#FDE68A]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    drawerTestId: 'hub-card-skill-encounters',
+    getLiveStat: (state) => {
+      const s = state.skillEncounterStats;
+      return s ? `${s.duelsWon + s.terminalsSliced + s.billsWhipped} cleared` : 'Ready';
+    },
+  },
 };
 
 export const ALL_GAME_ACTION_IDS: GameActionId[] = [
+  'local_lore_master',
+  'legacy_order_echoes',
+  'skill_encounters',
   'living_companions',
   'galactic_exchange',
   'saga_crawl',
@@ -695,6 +747,15 @@ export function getActionLockTag(actionId: GameActionId, state: CharacterState):
       if (state.prison) return 'In Prison';
       if (state.age < AGE_GATES.JEDI_PADAWAN) return `Age ${AGE_GATES.JEDI_PADAWAN}+`;
       return null;
+    case 'skill_encounters':
+      if (!state.alive) return 'Deceased';
+      if (state.prison) return 'In Prison';
+      if (state.age < AGE_GATES.ADULT_ROUTINES) return `Age ${AGE_GATES.ADULT_ROUTINES}+`;
+      return null;
+    case 'local_lore_master':
+      return formatGate(checkLocalLoreMasterAccess(state));
+    case 'legacy_order_echoes':
+      return formatGate(checkAncestralEchoesAccess(state));
     case 'dynasty_tree':
       return null;
     case 'dynasty_vault': {

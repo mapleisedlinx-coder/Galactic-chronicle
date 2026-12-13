@@ -474,6 +474,109 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
         </div>
       </div>
 
+      {/* Offline Play & Save Storage Safety */}
+      <div
+        data-testid="offline-and-storage-panel"
+        className="rounded-xl border border-white/10 bg-[#0A1019]/85 p-3.5 space-y-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">
+            <HardDrive className="w-3.5 h-3.5 text-[#6BA8D9]" aria-hidden="true" />
+            <span>Offline Play &amp; Save Vault</span>
+          </div>
+          <span className="font-mono-tabular text-[11px] text-[#94A6BA]">
+            {storageHealth.idbAvailable ? 'IndexedDB + Local' : 'Local Storage'}
+          </span>
+        </div>
+
+        {/* Storage Quota Meter */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-[#94A6BA]">Local Save Mirror Usage</span>
+            <span className="font-mono-tabular text-[#E2E8F0]">
+              {Math.max(1, Math.round(storageHealth.localBytes / 1024))} KB ({storageHealth.usagePct}%)
+            </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all ${
+                storageHealth.mode === 'healthy'
+                  ? 'bg-[#3FA372]'
+                  : storageHealth.mode === 'warning'
+                    ? 'bg-[#D98A2B]'
+                    : 'bg-[#DC4C4C]'
+              }`}
+              style={{ width: `${Math.min(100, Math.max(4, storageHealth.usagePct))}%` }}
+            />
+          </div>
+          {storageHealth.message && (
+            <div className="flex items-start gap-1.5 pt-1 text-[11px] text-[#F4D18C] leading-snug">
+              <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{storageHealth.message}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Download All 15 Eras for Offline Play */}
+        <div className="border-t border-white/[0.08] pt-2.5 space-y-2">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-white">Offline Era Archive</div>
+              <p className="text-[11px] text-[#94A6BA] leading-snug">
+                {offlineStatus.cached
+                  ? `Cached ${offlineStatus.assetCount} era catalogs & banners across all ${offlineStatus.eraCount} eras for airplane-mode play.`
+                  : `Pre-cache all ${BASE_CATALOG.eras.length} era career trees, events, and banners for instant offline Android/PWA play.`}
+              </p>
+            </div>
+            {offlineStatus.cached && !cachingOffline && (
+              <CheckCircle2 className="w-4 h-4 text-[#3FA372] shrink-0 mt-0.5" aria-hidden="true" />
+            )}
+          </div>
+
+          {cachingOffline && cacheProgress && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[11px] text-[#A8D8FF]">
+                <span className="truncate">{cacheProgress.currentLabel}</span>
+                <span className="font-mono-tabular shrink-0 ml-2">
+                  {cacheProgress.completed}/{cacheProgress.total}
+                </span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#6BA8D9] transition-all"
+                  style={{
+                    width: `${Math.round(
+                      (cacheProgress.completed / Math.max(1, cacheProgress.total)) * 100
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            data-testid="download-all-eras-offline-btn"
+            disabled={cachingOffline}
+            onClick={handleDownloadAllEras}
+            className="w-full min-h-[44px] px-3 rounded-lg border border-[#6BA8D9]/45 bg-[#0F1824] hover:border-[#6BA8D9] text-[#BAE6FD] text-xs font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 transition-colors"
+          >
+            {cachingOffline ? (
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+            ) : (
+              <CloudDownload className="w-4 h-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {cachingOffline
+                ? 'Caching All 15 Eras...'
+                : offlineStatus.cached
+                  ? 'Refresh Offline Era Cache'
+                  : 'Download All 15 Eras for Offline Play'}
+            </span>
+          </button>
+        </div>
+      </div>
+
       {/* Reset Visual Defaults */}
       <button
         type="button"

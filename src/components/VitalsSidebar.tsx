@@ -208,6 +208,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         >
           <div className="holo-portrait-frame rounded-[14px] bg-[#0B111A]">
             <CharacterAvatar
+              id={state.id}
               name={state.name}
               gender={state.gender}
               speciesId={state.speciesId}
@@ -223,6 +224,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               criminalRecord={state.criminalRecord}
               galacticHeat={state.galactic_heat}
               crimeNotoriety={state.crimeNotoriety}
+              rankTier={job?.rankTier ?? state.highestRankTier ?? 1}
               highestRankTier={Math.max(state.highestRankTier ?? 1, job?.rankTier ?? 1)}
               unlockedMilestoneCount={state.unlockedMilestoneIds.length}
               unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}

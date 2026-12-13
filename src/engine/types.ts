@@ -1347,6 +1347,20 @@ export interface CharacterState {
   annualRoutine?: AnnualRoutineConfig;
   /** Interlocking Chronicle Systems: Annual Fate Dice, 4-Slot Progress Clocks, Creed Stress, Galactic Director, Memory Ledger, and Fleet Logistics */
   chronicleSystems?: ChronicleSystemsState;
+  /** Reactive Butterfly-Effect Divergence Engine state */
+  divergenceEngine?: ReactiveDivergenceState;
+  /** Local Offline AI Lore Master transcripts and chronicle plates */
+  localLoreMaster?: LocalLoreMasterState;
+  /** Founded Legacy Order / Academy / Clan / Syndicate */
+  legacyInstitution?: LegacyInstitutionState | null;
+  /** Inherited Ancestral Force Echoes & Dark Phantoms */
+  ancestralEchoes?: AncestralEchoState;
+  /** Interactive Multi-Room Starship Interior & Bulkhead Trophy Wall */
+  shipInterior?: ShipInteriorState;
+  /** Expanded Everyday Galactic Life (Districts, Higher Education, Sports/Arts, Wills, Courtroom) */
+  everydayExpanded?: EverydayExpandedState;
+  /** Optional 15-Second Tactile Skill Encounter statistics & auto-resolve preference */
+  skillEncounterStats?: SkillEncounterStats;
   chronicle: ChronicleEntry[];
 }
 
@@ -4918,6 +4932,10 @@ export interface ShadowRivalDossier {
   source: 'curated' | 'hall_of_legends' | 'imported';
   defeatedCount: number;
   bloodFeudGeneration?: number;
+  grudgeIntensity?: number;
+  grudgeHistory?: string[];
+  cyberneticUpgrades?: string[];
+  lastRetaliationYear?: number;
 }
 
 export interface ShadowGalaxyRivalState {
@@ -5072,4 +5090,234 @@ export interface LivingGalaxyOverhaulState {
   estateStewardEnabled: boolean;
   lastPetBredYear: number | null;
 }
+
+export type DivergenceThreadId =
+  | 'order_survival'
+  | 'rim_independence'
+  | 'diplomatic_reform'
+  | 'syndicate_dominance'
+  | 'beskar_ascendancy'
+  | 'imperial_doctrine';
+
+export type DivergenceForkChoice =
+  | 'fracture_open'
+  | 'stabilize_canon'
+  | 'shadow_compromise';
+
+export type DivergenceInputSource =
+  | 'lore_master'
+  | 'canon_flashpoint'
+  | 'event'
+  | 'skill_encounter'
+  | 'decree'
+  | 'age_pulse';
+
+export interface DivergenceInputRecord {
+  id: string;
+  year: number;
+  source: DivergenceInputSource;
+  threadId: DivergenceThreadId;
+  secondaryThreadId?: DivergenceThreadId | null;
+  pressureDelta: number;
+  divergenceDelta: number;
+  summary: string;
+}
+
+export interface DivergenceCausalThread {
+  id: DivergenceThreadId;
+  label: string;
+  domainSummary: string;
+  progress: number;
+  stage: 'latent' | 'simmering' | 'critical' | 'fractured';
+  forkChoice: DivergenceForkChoice | null;
+  forkYear: number | null;
+  keynoteShift: string;
+}
+
+export interface ReactiveDivergenceRipple {
+  id: string;
+  threadId: DivergenceThreadId;
+  forkChoice: DivergenceForkChoice;
+  title: string;
+  summary: string;
+  enactedYear: number;
+  enactedByGeneration: number;
+  active: boolean;
+}
+
+export interface ReactiveDivergenceState {
+  divergenceIndex: number;
+  timelineBranchTitle: string;
+  threads: DivergenceCausalThread[];
+  ripples: ReactiveDivergenceRipple[];
+  inputLog: DivergenceInputRecord[];
+  lastAftermathYear: number | null;
+  aftermathCount: number;
+}
+
+export type LoreMasterHearingMode =
+  | 'senate_floor'
+  | 'jedi_council'
+  | 'cantina_rumor'
+  | 'divergence_oracle';
+
+export interface LoreMasterTranscript {
+  id: string;
+  year: number;
+  mode: LoreMasterHearingMode;
+  prompt: string;
+  speakerTitle: string;
+  oracleReply: string;
+  canonContext: string;
+  divergenceSummary: string;
+  linkedThreadId: DivergenceThreadId;
+  secondaryThreadId: DivergenceThreadId | null;
+  pressureApplied: number;
+}
+
+export interface LocalLoreMasterState {
+  transcripts: LoreMasterTranscript[];
+  chroniclePlateSeeds: string[];
+  lastConsultedYear: number | null;
+}
+
+export type LegacyInstitutionKind =
+  | 'jedi_enclave'
+  | 'sith_academy'
+  | 'mando_covert'
+  | 'trade_syndicate'
+  | 'rebel_cell';
+
+export type LegacyInstitutionWingId =
+  | 'holocron_archives'
+  | 'sparring_arena'
+  | 'beskar_foundry'
+  | 'shadow_vault'
+  | 'med_bay_sanctum';
+
+export interface LegacyApprenticeRecord {
+  id: string;
+  name: string;
+  speciesName: string;
+  roleTitle: string;
+  skill: number;
+  recruitedYear: number;
+}
+
+export interface LegacyInstitutionState {
+  id: string;
+  name: string;
+  kind: LegacyInstitutionKind;
+  tenets: string[];
+  planetId: string;
+  planetName: string;
+  foundedYear: number;
+  foundedByName: string;
+  generationsEndured: number;
+  prestige: number;
+  treasury: number;
+  wings: LegacyInstitutionWingId[];
+  apprentices: LegacyApprenticeRecord[];
+}
+
+export type AncestralEchoKind = 'luminous_spirit' | 'sith_phantom';
+
+export interface AncestralEchoRecord {
+  id: string;
+  name: string;
+  title: string;
+  eraName: string;
+  generation: number;
+  kind: AncestralEchoKind;
+  alignmentAtPassing: number;
+  whisperQuote: string;
+  resolvedTrial?: boolean;
+}
+
+export interface AncestralEchoState {
+  echoes: AncestralEchoRecord[];
+  lastCommuneYear: number | null;
+  communionCount: number;
+  purifiedPhantomCount: number;
+  activeWhisper: string | null;
+}
+
+export type ShipRoomId =
+  | 'cockpit'
+  | 'holotable'
+  | 'engineering'
+  | 'medbay'
+  | 'quarters'
+  | 'cargo_hold';
+
+export interface ShipTrophyRecord {
+  id: string;
+  title: string;
+  origin: string;
+  yearEarned: number;
+  accentHex: string;
+}
+
+export interface ShipInteriorState {
+  activeRoomId: ShipRoomId;
+  lastRoomActionYear: Partial<Record<ShipRoomId, number>>;
+  trophies: ShipTrophyRecord[];
+  dejarikWins: number;
+  hyperdriveTunedYear: number | null;
+}
+
+export type NeighborhoodDistrictId =
+  | 'level_1313_underworld'
+  | 'outer_rim_homestead'
+  | 'mid_level_spacer_quarter'
+  | 'cloud_spire_promenade'
+  | 'republica_500_heights';
+
+export type HigherEducationId =
+  | 'coruscant_university'
+  | 'imperial_academy_carida'
+  | 'mandalorian_verdgoten'
+  | 'corellian_droidsmith_guild';
+
+export type EstateWillPlanId =
+  | 'balanced_family'
+  | 'eldest_heir_vault'
+  | 'institution_endowment'
+  | 'charitable_relief';
+
+export interface EverydayLegalCase {
+  id: string;
+  chargeTitle: string;
+  fineRisk: number;
+  kind: 'courtroom_trial' | 'guild_audit';
+}
+
+export interface EverydayExpandedState {
+  neighborhoodId: NeighborhoodDistrictId;
+  activeAcademyId: HigherEducationId | null;
+  academyYearsCompleted: number;
+  completedAcademyIds: HigherEducationId[];
+  academyRoommateName: string | null;
+  podracingPoints: number;
+  podracingTitles: number;
+  artsFameScore: number;
+  lastSportOrArtYear: number | null;
+  estateWillPlan: EstateWillPlanId;
+  legalCasePending: EverydayLegalCase | null;
+  lastLegalYear: number | null;
+}
+
+export type SkillEncounterKind =
+  | 'lightsaber_forms'
+  | 'terminal_slicing'
+  | 'senate_whipping';
+
+export interface SkillEncounterStats {
+  autoResolvePreferred: boolean;
+  duelsWon: number;
+  terminalsSliced: number;
+  billsWhipped: number;
+  lastEncounterYear: number | null;
+}
+
 

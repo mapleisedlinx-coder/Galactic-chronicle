@@ -93,15 +93,25 @@ export const TacticalCommandSheet: React.FC<TacticalCommandSheetProps> = ({
 
   const matchingDestinations = useMemo(() => {
     if (filter !== 'all' && filter !== 'sections') return [];
-    if (!normalizedQuery && filter === 'all') {
-      return destinations.slice(0, 6);
-    }
-    return destinations.filter((d) => {
+    const visible = destinations.filter((d) => {
+      if (
+        d.actionId &&
+        d.actionId in GAME_ACTION_CATALOG &&
+        getActionLockTag(d.actionId as GameActionId, state) &&
+        !showAllUnlocked &&
+        !normalizedQuery
+      ) {
+        return false;
+      }
       if (!normalizedQuery) return true;
       const hay = `${d.label} ${d.hint ?? ''} ${d.category} ${d.keywords}`.toLowerCase();
       return hay.includes(normalizedQuery);
     });
-  }, [destinations, filter, normalizedQuery]);
+    if (!normalizedQuery && filter === 'all') {
+      return visible.slice(0, 6);
+    }
+    return visible;
+  }, [destinations, filter, normalizedQuery, showAllUnlocked, state]);
 
   if (!open) return null;
 

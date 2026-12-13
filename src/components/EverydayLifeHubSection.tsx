@@ -1,8 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Building2,
   Calendar,
   Coffee,
+  Flame,
   Gauge,
+  GraduationCap,
+  Music,
+  Scale,
+  ScrollText,
   Sparkles,
   Tv,
   Utensils,
@@ -24,6 +30,16 @@ import {
   practiceHobby,
   selectDailyRoutine,
 } from '../engine/engine';
+import {
+  HIGHER_EDUCATION_ACADEMIES,
+  NEIGHBORHOOD_DISTRICTS,
+  competePodracingOrArts,
+  enrollHigherEducation,
+  ensureEverydayExpandedState,
+  moveNeighborhoodDistrict,
+  resolveLegalOrCourtroomCase,
+  setEstateWillPlan,
+} from '../engine/everydayExpanded';
 import type { DatapadToneKind } from '../engine/sound';
 import {
   CorellianSabaccModal,
@@ -373,6 +389,269 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
             })}
           </div>
         </div>
+
+        {/* 4. Deeper Galactic Everyday Life: Neighborhoods, Academies, Sports & Arts, Legal & Estate Will */}
+        {(() => {
+          const expanded = ensureEverydayExpandedState(state);
+          const activeHood = NEIGHBORHOOD_DISTRICTS.find((d) => d.id === expanded.neighborhoodId);
+          const activeAcademy = HIGHER_EDUCATION_ACADEMIES.find(
+            (a) => a.id === expanded.activeAcademyId
+          );
+          const sportArtDone = expanded.lastSportOrArtYear === state.currentYear;
+
+          return (
+            <div
+              data-testid="everyday-expanded-section"
+              className="space-y-4 pt-3 border-t border-[#1E2937]"
+            >
+              {/* Pending Courtroom / Legal Filing */}
+              {expanded.legalCasePending && (
+                <div className="rounded-xl border border-[#EF4444]/45 bg-[#1D1014] p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FCA5A5]">
+                      <Scale className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Active Legal Summons: {expanded.legalCasePending.chargeTitle}</span>
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#FDE68A]">
+                      Fine Risk: {expanded.legalCasePending.fineRisk.toLocaleString()} cr
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() =>
+                        onRunExpansion(resolveLegalOrCourtroomCase(state, 'hire_advocate'), 'confirm')
+                      }
+                      className="min-h-[44px] rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold px-2.5"
+                    >
+                      Hire Legal Advocate
+                    </button>
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() =>
+                        onRunExpansion(resolveLegalOrCourtroomCase(state, 'represent_self'), 'victory')
+                      }
+                      className="min-h-[44px] rounded-lg border border-[#38BDF8]/45 bg-[#0C1D30] text-[#BAE6FD] text-xs font-bold px-2.5"
+                    >
+                      Defend Yourself
+                    </button>
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() =>
+                        onRunExpansion(resolveLegalOrCourtroomCase(state, 'settle_quietly'), 'confirm')
+                      }
+                      className="min-h-[44px] rounded-lg border border-white/[0.14] bg-[#101620] text-[#CBD5E1] text-xs font-bold px-2.5"
+                    >
+                      Quiet Settlement
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Neighborhood District Selector (Age 18+) */}
+              {!isChildFamilyAge && (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ECEFF4]">
+                      <Building2 className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                      <span>Neighborhood District</span>
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                      Current: {activeHood?.name ?? 'Spacer Quarter'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {NEIGHBORHOOD_DISTRICTS.map((hood) => {
+                      const isCurrent = expanded.neighborhoodId === hood.id;
+                      return (
+                        <button
+                          key={hood.id}
+                          type="button"
+                          data-testid={`select-district-${hood.id}`}
+                          disabled={locked || isCurrent || state.credits < hood.annualRent}
+                          onClick={() =>
+                            onRunExpansion(moveNeighborhoodDistrict(state, hood.id), 'confirm')
+                          }
+                          className={`min-h-[44px] rounded-xl border p-2.5 text-left transition-colors ${
+                            isCurrent
+                              ? 'border-[#38BDF8] bg-[#0D1E30] text-white'
+                              : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E] disabled:opacity-45'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1 text-xs font-bold">
+                            <span className="truncate">{hood.name}</span>
+                            <span className="font-mono-tabular text-[10px] text-[#FDE68A] shrink-0">
+                              {isCurrent ? 'Home' : `${hood.annualRent.toLocaleString()} cr`}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                            {hood.streetwiseNote}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Higher Education Academies (Age 15+) */}
+              {state.age >= 15 && (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ECEFF4]">
+                      <GraduationCap className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                      <span>Galactic Higher Education &amp; Academies</span>
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                      {activeAcademy
+                        ? `Enrolled: ${activeAcademy.name} (${expanded.academyYearsCompleted}/${activeAcademy.yearsRequired} yr)`
+                        : `${expanded.completedAcademyIds.length} Degree${expanded.completedAcademyIds.length === 1 ? '' : 's'} Earned`}
+                    </span>
+                  </div>
+                  {activeAcademy && (
+                    <div className="rounded-xl border border-[#E0A43E]/40 bg-[#1B160F] px-3 py-2 text-xs text-[#FDE68A]">
+                      Active Cohort: <strong>{activeAcademy.name}</strong> · Roommate:{' '}
+                      {expanded.academyRoommateName ?? 'Fellow Cadet'} · Progress:{' '}
+                      {expanded.academyYearsCompleted}/{activeAcademy.yearsRequired} years
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {HIGHER_EDUCATION_ACADEMIES.map((acad) => {
+                      const done = expanded.completedAcademyIds.includes(acad.id);
+                      const active = expanded.activeAcademyId === acad.id;
+                      return (
+                        <button
+                          key={acad.id}
+                          type="button"
+                          data-testid={`enroll-academy-${acad.id}`}
+                          disabled={
+                            locked ||
+                            done ||
+                            Boolean(expanded.activeAcademyId) ||
+                            state.credits < acad.tuition
+                          }
+                          onClick={() =>
+                            onRunExpansion(enrollHigherEducation(state, acad.id), 'confirm')
+                          }
+                          className={`min-h-[44px] rounded-xl border p-2.5 text-left transition-colors ${
+                            done
+                              ? 'border-[#3FA372]/40 bg-[#0D1A15] text-[#A7F3D0]'
+                              : active
+                                ? 'border-[#E0A43E] bg-[#1B160F] text-white'
+                                : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                            <span className="truncate">{acad.name}</span>
+                            <span className="font-mono-tabular text-[10px] text-[#FDE68A] shrink-0">
+                              {done ? 'GRADUATED' : active ? 'ENROLLED' : `${acad.tuition.toLocaleString()} cr`}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                            {acad.yearsRequired} yrs · {acad.graduationBonusText}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Podracing Circuit & Coruscant Opera / Cantina Arts Fame */}
+              {state.age >= 12 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    data-testid="compete-podracing-btn"
+                    disabled={locked || sportArtDone || state.credits < 850}
+                    onClick={() =>
+                      onRunExpansion(competePodracingOrArts(state, 'podracing'), 'victory')
+                    }
+                    className="min-h-[48px] rounded-xl border border-[#E0A43E]/40 bg-[#17130D] p-3 text-left hover:border-[#E0A43E] disabled:opacity-45"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#FDE68A]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Enter Podracing Circuit Heat</span>
+                      </span>
+                      <span className="font-mono-tabular text-[10px]">
+                        {sportArtDone ? 'Done' : '850 cr'}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#CBD5E1] mt-0.5">
+                      Points: {expanded.podracingPoints} · Cups Won: {expanded.podracingTitles}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="perform-opera-arts-btn"
+                    disabled={locked || sportArtDone}
+                    onClick={() =>
+                      onRunExpansion(competePodracingOrArts(state, 'opera_arts'), 'victory')
+                    }
+                    className="min-h-[48px] rounded-xl border border-[#A78BFA]/40 bg-[#151120] p-3 text-left hover:border-[#A78BFA] disabled:opacity-45"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#DDD6FE]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Music className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Opera &amp; Cantina Arts Stage</span>
+                      </span>
+                      <span className="font-mono-tabular text-[10px]">
+                        {sportArtDone ? 'Done' : 'Free'}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#CBD5E1] mt-0.5">
+                      Galactic Arts Fame: {expanded.artsFameScore} · Earn Charisma &amp; Patronage
+                    </div>
+                  </button>
+                </div>
+              )}
+
+              {/* Estate Will & Inheritance Directive (Age 21+) */}
+              {state.age >= 21 && (
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ECEFF4]">
+                    <ScrollText className="w-3.5 h-3.5 text-[#3FA372]" aria-hidden="true" />
+                    <span>Holo-Notarized Estate Will Directive</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {(
+                      [
+                        { id: 'balanced_family', label: 'Balanced Family' },
+                        { id: 'eldest_heir_vault', label: 'Primary Heir Vault' },
+                        { id: 'institution_endowment', label: 'Order Endowment' },
+                        { id: 'charitable_relief', label: 'Refugee Relief' },
+                      ] as const
+                    ).map((plan) => {
+                      const active = expanded.estateWillPlan === plan.id;
+                      return (
+                        <button
+                          key={plan.id}
+                          type="button"
+                          disabled={locked || active}
+                          onClick={() =>
+                            onRunExpansion(setEstateWillPlan(state, plan.id), 'confirm')
+                          }
+                          className={`min-h-[42px] rounded-lg border px-2.5 text-[11px] font-bold transition-colors ${
+                            active
+                              ? 'border-[#3FA372] bg-[#0D1E16] text-[#86EFAC]'
+                              : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1]'
+                          }`}
+                        >
+                          {plan.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       {activePlayModal === 'sabacc' && (

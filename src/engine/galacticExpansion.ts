@@ -8,6 +8,9 @@ import {
 } from './engine';
 import { composeLifeStory } from './narrativeEngine';
 import { inheritSagaExpansionForHeir } from './sagaExpansionEngine';
+import { inheritDivergenceEngineForHeir } from './divergenceEngine';
+import { inheritLegacyInstitutionForHeir } from './legacyInstitutionEngine';
+import { inheritAncestralEchoesForHeir } from './ancestralEchoes';
 import {
   checkBountyHuntAccess,
   checkCantinaRumorAccess,
@@ -2144,6 +2147,18 @@ export function createHeirFromDynastyVault(
       ? mappedEraFaction
       : nextEra.defaultFactionId;
 
+  const willPlan = parentState.everydayExpanded?.estateWillPlan;
+  const eldestBonus =
+    willPlan === 'eldest_heir_vault' ? Math.round(preview.inheritedCredits * 0.15) : 0;
+  const finalCredits = preview.inheritedCredits + eldestBonus;
+  const inheritedInst = (() => {
+    const base = inheritLegacyInstitutionForHeir(parentState);
+    if (!base) return undefined;
+    return willPlan === 'institution_endowment'
+      ? { ...base, treasury: base.treasury + 10000 }
+      : base;
+  })();
+
   const heirState: CharacterState = {
     ...parentState,
     id: `char_gen${preview.nextGeneration}_${Date.now()}`,
@@ -2159,20 +2174,35 @@ export function createHeirFromDynastyVault(
     factionId: heirFactionId,
     activeTempEvent: null,
     pendingPromotionOffer: null,
-    credits: preview.inheritedCredits,
-    peakCredits: preview.inheritedCredits,
+    credits: finalCredits,
+    peakCredits: finalCredits,
     stats: {
       health: 95,
       morale: 84,
-      intellect: clamp(Math.round(45 + parentState.stats.intellect * 0.25), 40, 80),
+      intellect: clamp(
+        Math.round(45 + parentState.stats.intellect * 0.25) +
+          (willPlan === 'charitable_relief' ? 5 : 0),
+        40,
+        willPlan === 'charitable_relief' ? 85 : 80
+      ),
       combat: clamp(Math.round(42 + parentState.stats.combat * 0.25), 38, 80),
-      charisma: clamp(Math.round(45 + parentState.stats.charisma * 0.25), 40, 80),
+      charisma: clamp(
+        Math.round(45 + parentState.stats.charisma * 0.25) +
+          (willPlan === 'charitable_relief' ? 5 : 0),
+        40,
+        willPlan === 'charitable_relief' ? 85 : 80
+      ),
     },
     statProgress: {},
     forceLevel: parentState.forceSensitive
       ? clamp(Math.round(25 + parentState.forceLevel * 0.35), 20, 75)
       : parentState.forceLevel,
-    forceAlignment: Math.round(parentState.forceAlignment * 0.35),
+    forceAlignment: clamp(
+      Math.round(parentState.forceAlignment * 0.35) +
+        (willPlan === 'charitable_relief' ? 6 : 0),
+      -100,
+      100
+    ),
     learnedForcePowerIds: [],
     currentJobId: null,
     yearsInCurrentJob: 0,
@@ -2245,12 +2275,26 @@ export function createHeirFromDynastyVault(
     activities_this_year: {},
     relationships: [],
     militaryCombat: undefined,
+    divergenceEngine: inheritDivergenceEngineForHeir(parentState),
+    localLoreMaster: parentState.localLoreMaster,
+    legacyInstitution: inheritedInst,
+    ancestralEchoes: inheritAncestralEchoesForHeir(parentState, catalog),
+    shipInterior: parentState.shipInterior
+      ? { ...parentState.shipInterior, lastRoomActionYear: {} }
+      : undefined,
+    everydayExpanded: parentState.everydayExpanded
+      ? {
+          ...parentState.everydayExpanded,
+          legalCasePending: null,
+          lastSportOrArtYear: null,
+        }
+      : undefined,
     parentSummary: {
       name: parentState.name,
       eraId: parentState.eraId,
       diedYear: parentState.alive ? null : parentState.currentYear,
       highestTitle: parentTitle,
-      inheritedCredits: preview.inheritedCredits,
+      inheritedCredits: finalCredits,
       inheritedStarshipsCount: inheritedShips.length,
     },
     expansionState: {
@@ -2311,7 +2355,7 @@ export function createHeirFromDynastyVault(
         age: 18,
         type: 'milestone',
         title: `Generation ${preview.nextGeneration} of House ${preview.dynastyName}`,
-        body: `${fullName} inherited ${preview.inheritedCredits.toLocaleString()} cr${
+        body: `${fullName} inherited ${finalCredits.toLocaleString()} cr${
           inheritedArsenal.length > 0
             ? `, ${inheritedArsenal.map((i) => i.customName).join(', ')}`
             : ''

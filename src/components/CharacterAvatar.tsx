@@ -1085,13 +1085,30 @@ const HighDetailPortraitSvg: React.FC<{
             </g>
           ) : null}
 
-          {/* Elder age distinction lines */}
-          {isElder && profile.headFeature !== 'kel_dor_mask' && (
-            <g stroke={profile.skinShadow} strokeWidth="1.2" opacity="0.55" strokeLinecap="round">
+          {/* Elder & mature age distinction lines */}
+          {(isElder || profile.hasAgeLines) && profile.headFeature !== 'kel_dor_mask' && (
+            <g stroke={profile.skinShadow} strokeWidth="1.2" opacity="0.55" strokeLinecap="round" data-portrait-evolution="age-lines">
               <line x1="51" y1="39" x2="77" y2="39" />
               <line x1="54" y1="42" x2="74" y2="42" />
               <path d="M47 64 Q49 71 53 74" fill="none" />
               <path d="M81 64 Q79 71 75 74" fill="none" />
+            </g>
+          )}
+
+          {/* Dark Side facial veins (corruption tiers 1-3) */}
+          {profile.darkSideCorruptionLevel > 0 && profile.headFeature !== 'kel_dor_mask' && (
+            <g data-portrait-evolution={`dark-corruption-${profile.darkSideCorruptionLevel}`} opacity={0.28 + profile.darkSideCorruptionLevel * 0.16}>
+              <path d="M44 59 Q49 63 46 70" fill="none" stroke="#581C87" strokeWidth="1.1" strokeLinecap="round" />
+              <path d="M84 59 Q79 63 82 70" fill="none" stroke="#581C87" strokeWidth="1.1" strokeLinecap="round" />
+              {profile.darkSideCorruptionLevel >= 2 && (
+                <>
+                  <path d="M47 45 L51 49" stroke="#7F1D1D" strokeWidth="1.0" strokeLinecap="round" />
+                  <path d="M81 45 L77 49" stroke="#7F1D1D" strokeWidth="1.0" strokeLinecap="round" />
+                </>
+              )}
+              {profile.darkSideCorruptionLevel >= 3 && (
+                <ellipse cx="64" cy={headCy} rx={headRadiusX} ry={headRadiusY} fill="#4C0519" opacity="0.22" />
+              )}
             </g>
           )}
 
@@ -1157,6 +1174,49 @@ const HighDetailPortraitSvg: React.FC<{
             </g>
           )}
 
+          {/* Metallic cybernetic jaw prosthesis */}
+          {profile.hasCyberneticJaw && profile.headFeature !== 'kel_dor_mask' && (
+            <g data-portrait-evolution="cybernetic-jaw">
+              <path
+                d="M46 66 L52 81 L64 85 L76 81 L82 66 L76 74 L64 77 L52 74 Z"
+                fill="#1E293B"
+                stroke="#94A3B8"
+                strokeWidth="1.1"
+              />
+              <line x1="57" y1="75" x2="57" y2="82" stroke="#38BDF8" strokeWidth="1.1" opacity="0.8" />
+              <line x1="64" y1="76" x2="64" y2="84" stroke="#38BDF8" strokeWidth="1.1" opacity="0.8" />
+              <line x1="71" y1="75" x2="71" y2="82" stroke="#38BDF8" strokeWidth="1.1" opacity="0.8" />
+            </g>
+          )}
+
+          {/* Command rank insignia chest plaque */}
+          {profile.rankInsigniaBars > 0 && !profile.isIncarcerated && (
+            <g data-portrait-evolution={`rank-bars-${profile.rankInsigniaBars}`}>
+              <rect
+                x="44"
+                y="108"
+                width={6 + profile.rankInsigniaBars * 5}
+                height="7.5"
+                rx="1.5"
+                fill="#0F172A"
+                stroke="#94A3B8"
+                strokeWidth="0.7"
+                opacity="0.92"
+              />
+              {Array.from({ length: profile.rankInsigniaBars }).map((_, barIdx) => (
+                <rect
+                  key={barIdx}
+                  x={46.5 + barIdx * 5}
+                  y="110"
+                  width="3.2"
+                  height="3.5"
+                  rx="0.5"
+                  fill={barIdx % 2 === 0 ? '#38BDF8' : '#E0A43E'}
+                />
+              ))}
+            </g>
+          )}
+
           {/* Ornate Vigo / Shadow Vigo high-collar mantle & signet clasp */}
           {profile.hasVigoMantle && (
             <g data-portrait-evolution="vigo-mantle">
@@ -1196,6 +1256,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
     const profile = useMemo(
       () => deriveCharacterVisual(visualInput),
       [
+        visualInput.id,
         visualInput.name,
         visualInput.gender,
         visualInput.speciesId,
@@ -1211,6 +1272,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         visualInput.criminalRecord,
         visualInput.galacticHeat,
         visualInput.crimeNotoriety,
+        visualInput.rankTier,
         visualInput.highestRankTier,
         visualInput.unlockedMilestoneCount,
         visualInput.unlockedRibbonCount,
@@ -1230,6 +1292,8 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
       profile.hasVigoMantle ? 'vigo-mantle' : '',
       profile.hasBattleScar ? 'battle-scar' : '',
       profile.hasCyberneticOptic ? 'cybernetic' : '',
+      profile.hasCyberneticJaw ? 'cybernetic-jaw' : '',
+      profile.hasAgeLines ? 'age-lines' : '',
     ]
       .filter(Boolean)
       .join(',');
@@ -1244,6 +1308,8 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         data-gender={profile.gender}
         data-attire={profile.attireStyle}
         data-evolution={evolutionFlags}
+        data-corruption={profile.darkSideCorruptionLevel}
+        data-rank-bars={profile.rankInsigniaBars}
         data-portrait-mode="svg128"
         data-status-badges={badgeKinds}
         className={`relative shrink-0 select-none ${SIZE_CLASSES[size]} ${className}`}

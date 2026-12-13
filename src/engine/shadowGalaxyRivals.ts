@@ -2,6 +2,7 @@ import forgeUpgradesJson from '../data/forge_upgrades.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import type {
   CharacterState,
+  EventData,
   GameCatalog,
   HallOfFameEntry,
   ShadowGalaxyRivalState,
@@ -110,6 +111,20 @@ export function ensureShadowGalaxyRivals(
         bloodFeudGeneration:
           typeof r.bloodFeudGeneration === 'number' && Number.isFinite(r.bloodFeudGeneration)
             ? r.bloodFeudGeneration
+            : undefined,
+        grudgeIntensity:
+          typeof r.grudgeIntensity === 'number' && Number.isFinite(r.grudgeIntensity)
+            ? clamp(Math.round(r.grudgeIntensity), 0, 100)
+            : 0,
+        grudgeHistory: Array.isArray(r.grudgeHistory)
+          ? r.grudgeHistory.filter((s) => typeof s === 'string').slice(0, 12)
+          : [],
+        cyberneticUpgrades: Array.isArray(r.cyberneticUpgrades)
+          ? r.cyberneticUpgrades.filter((s) => typeof s === 'string').slice(0, 8)
+          : [],
+        lastRetaliationYear:
+          typeof r.lastRetaliationYear === 'number' && Number.isFinite(r.lastRetaliationYear)
+            ? r.lastRetaliationYear
             : undefined,
       });
     }
@@ -247,6 +262,13 @@ export function importShadowRivalCode(
   }
 }
 
+const NEMESIS_CYBERNETICS = [
+  'Cybernetic Optic Targeting Rig',
+  'Bionic Duelist Prosthetic Arm',
+  'Durasteel Rebreather Grille',
+  'Cortosis-Reinforced Neural Spine',
+];
+
 export function recordShadowRivalShowdownResult(
   state: CharacterState,
   rivalId: string,
@@ -256,11 +278,31 @@ export function recordShadowRivalShowdownResult(
   const base = ensureShadowGalaxyRivals(state, hallOfFameEntries);
   const nextRivals = base.rivals.map((r) => {
     if (r.id !== rivalId) return r;
+    const prevGrudge = r.grudgeIntensity ?? 0;
+    const nextGrudge = clamp(prevGrudge + (won ? 40 : 25), 0, 100);
+    const prevUpgrades = r.cyberneticUpgrades ?? [];
+    const nextUpgrade =
+      won && prevUpgrades.length < NEMESIS_CYBERNETICS.length
+        ? [
+            ...prevUpgrades,
+            NEMESIS_CYBERNETICS[prevUpgrades.length % NEMESIS_CYBERNETICS.length],
+          ]
+        : prevUpgrades;
+    const historyNote = won
+      ? `${state.name} humiliated ${r.name} in ${state.currentYear}; rebuilt with ${nextUpgrade[nextUpgrade.length - 1] ?? 'reinforced armor'}.`
+      : `${r.name} overpowered ${state.name} in ${state.currentYear}, pressing their grudge.`;
+
     return {
       ...r,
       defeatedCount: won ? r.defeatedCount + 1 : r.defeatedCount,
-      powerRating: won ? clamp(r.powerRating + 2, 50, 96) : r.powerRating,
+      powerRating: won ? clamp(r.powerRating + 3, 50, 98) : clamp(r.powerRating + 1, 50, 98),
       bloodFeudGeneration: won ? r.bloodFeudGeneration : (state.generation ?? 1),
+      grudgeIntensity: nextGrudge,
+      grudgeHistory: [historyNote, ...(r.grudgeHistory ?? [])].slice(0, 10),
+      cyberneticUpgrades: nextUpgrade,
+      taunt: won
+        ? `Your blade scarred me once, ${state.name}—now cold durasteel keeps my vow alive.`
+        : `Tell House ${state.dynastyName ?? state.name} I still own this hyperlane.`,
     };
   });
 
@@ -274,6 +316,96 @@ export function recordShadowRivalShowdownResult(
   };
 }
 
+export function evaluateNemesisRetaliationEvent(
+  state: CharacterState,
+  catalog: GameCatalog,
+  rng: () => number = Math.random
+): { state: CharacterState; event: EventData } | null {
+  if (!state.alive || state.prison || state.age < 16) return null;
+  const rivals = state.shadowRivals?.rivals ?? [];
+  const nemesis = rivals.find(
+    (r) =>
+      (r.grudgeIntensity ?? 0) >= 65 &&
+      (r.lastRetaliationYear === undefined ||
+        state.currentYear - r.lastRetaliationYear >= 4)
+  );
+  if (!nemesis) return null;
+  if (rng() > 0.42) return null;
+
+  const planetName =
+    catalog.planets.find((p) => p.id === state.currentPlanetId)?.name ?? state.homeworld;
+  const cyberNote =
+    (nemesis.cyberneticUpgrades?.length ?? 0) > 0
+      ? ` Clad in ${nemesis.cyberneticUpgrades!.join(' & ')},`
+      : '';
+
+  const event: EventData = {
+    id: `proc_nemesis_ambush_${nemesis.id}_${state.currentYear}`,
+    title: `Nemesis Retaliation: ${nemesis.name}`,
+    description: `${nemesis.name} (Grudge ${nemesis.grudgeIntensity}%)${cyberNote} sprang a coordinated ambush outside the ${planetName} docking ring. "${nemesis.taunt}"`,
+    category: 'galactic',
+    eraIds: [state.eraId],
+    minAge: 16,
+    maxAge: 120,
+    weight: 10,
+    unique: false,
+    choices: [
+      {
+        id: 'nemesis_ambush_stand',
+        label: 'Meet the Ambush Blade-First (+Combat Check)',
+        stat_check: { stat: 'combat', threshold: Math.max(40, nemesis.powerRating - 18) },
+        success_outcome: {
+          credits_delta: Math.round(nemesis.bountyReward * 0.25),
+          stat_changes: { combat: 3, morale: 5 },
+          narrative: `You turned ${nemesis.name}'s ambush into a rout along the docking catwalk (+3 Combat, +5 Morale).`,
+        },
+        fail_outcome: {
+          credits_delta: -1200,
+          stat_changes: { health: -12, morale: -4 },
+          narrative: `${nemesis.name}'s cybernetic strike clipped your shoulder before docking patrol sirens forced them back (-12 Health).`,
+        },
+      },
+      {
+        id: 'nemesis_ambush_outwit',
+        label: 'Trigger Encrypted Slicing Counter-Trap (Intellect)',
+        effects: {
+          intellect: 2,
+          morale: 3,
+          credits: 1500,
+          message: `You spoofed port lockdown beacons to isolate ${nemesis.name}'s strike team (+2 Intellect, +1,500 cr salvage).`,
+        },
+      },
+      {
+        id: 'nemesis_ambush_bribe',
+        label: 'Wire Guild Protection Tribute (-2,000 cr)',
+        effects: {
+          credits: -2000,
+          morale: -2,
+          message: `Docking syndicates escorted you safely through sector traffic after a 2,000 cr wire.`,
+        },
+      },
+    ],
+  } as unknown as EventData;
+
+  const updatedState: CharacterState = {
+    ...state,
+    shadowRivals: {
+      ...state.shadowRivals!,
+      rivals: state.shadowRivals!.rivals.map((r) =>
+        r.id === nemesis.id
+          ? {
+              ...r,
+              lastRetaliationYear: state.currentYear,
+              grudgeIntensity: clamp((r.grudgeIntensity ?? 70) - 20, 15, 100),
+            }
+          : r
+      ),
+    },
+  };
+
+  return { state: updatedState, event };
+}
+
 export function inheritShadowRivalsForHeir(
   parentState: CharacterState
 ): ShadowGalaxyRivalState | undefined {
@@ -281,12 +413,16 @@ export function inheritShadowRivalsForHeir(
   const activeId = parentState.shadowRivals.activeNemesisId;
   return {
     ...parentState.shadowRivals,
-    rivals: parentState.shadowRivals.rivals.map((r) => ({
-      ...r,
-      bloodFeudGeneration:
-        r.id === activeId && r.defeatedCount === 0
-          ? parentState.generation ?? 1
+    rivals: parentState.shadowRivals.rivals.map((r) => {
+      const highGrudge = (r.grudgeIntensity ?? 0) >= 35;
+      const shouldFeud = (r.id === activeId && r.defeatedCount === 0) || highGrudge;
+      return {
+        ...r,
+        bloodFeudGeneration: shouldFeud
+          ? r.bloodFeudGeneration ?? (parentState.generation ?? 1)
           : r.bloodFeudGeneration,
-    })),
+        lastRetaliationYear: undefined,
+      };
+    }),
   };
 }

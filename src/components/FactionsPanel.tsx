@@ -122,6 +122,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     onLaunchHyperlaneConvoy,
     onLaunchFrontLineOp,
     onLaunchPlanetaryConquest,
+    onSelectAction,
   }) => {
     const [localTile, setLocalTile] = useState<GalaxyTileId>(() =>
       resolveGalaxyTileId(controlledSubTab)
@@ -890,6 +891,9 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               onCommitState={(next, msg) => {
                 onCommitState?.(next, msg ?? 'Canon timeline diverged.', 'hyperspace');
               }}
+              onOpenLocalLoreMaster={
+                onSelectAction ? () => onSelectAction('local_lore_master') : undefined
+              }
             />
             {era && (
               <CollapsibleSection

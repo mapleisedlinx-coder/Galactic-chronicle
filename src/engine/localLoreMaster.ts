@@ -1,0 +1,801 @@
+import { AGE_GATES, checkLoreMasterHearingAccess, type GateCheckResult } from './ageAndRoleGates';
+import { getCanonFlashpointsForCharacter } from './canonDivergence';
+import { makeMonotonicChronicleId } from './chronicleIds';
+import {
+  DIVERGENCE_THREAD_META,
+  PERSONAL_THREAD_PRESSURE_CAP,
+  ensureReactiveDivergenceState,
+  getReactiveDivergenceGateSummary,
+  recordDivergenceInput,
+} from './divergenceEngine';
+import { getLivingCompanionDef } from './livingCompanions';
+import {
+  GALACTIC_CANON_IMPACT_MIN_TIER,
+  GALACTIC_SECTOR_IMPACT_MIN_TIER,
+} from './livingHistory';
+import type {
+  CharacterState,
+  DivergenceThreadId,
+  GameCatalog,
+  LocalLoreMasterState,
+  LoreMasterHearingMode,
+  LoreMasterTranscript,
+} from './types';
+
+export interface LoreMasterModeStatus {
+  mode: LoreMasterHearingMode;
+  gate: GateCheckResult;
+}
+
+export type LoreMasterStrategicIntent =
+  | 'evacuation_rescue'
+  | 'constitutional_diplomacy'
+  | 'military_doctrine'
+  | 'shadow_syndicate'
+  | 'beskar_alliance'
+  | 'what_if_inquiry';
+
+export interface LoreMasterStrategicForecast {
+  dominantThread: {
+    id: DivergenceThreadId;
+    label: string;
+    progress: number;
+    stage: string;
+  };
+  counterThread: {
+    id: DivergenceThreadId;
+    label: string;
+    progress: number;
+    warning: string;
+  };
+  nearestFlashpoint: {
+    id: string;
+    title: string;
+    eraMatches: boolean;
+    eligible: boolean;
+    readinessLine: string;
+  } | null;
+  activeCompanionNames: string[];
+  topNemesisName: string | null;
+  orderName: string | null;
+  eraTransitionStatus: string;
+  recommendedNextStep: string;
+  yearlyInsightAvailable: boolean;
+}
+
+export function getLoreMasterModeStatuses(
+  state: CharacterState,
+  catalog: GameCatalog
+): Record<LoreMasterHearingMode, GateCheckResult> {
+  return {
+    divergence_oracle: checkLoreMasterHearingAccess(state, 'divergence_oracle', catalog),
+    senate_floor: checkLoreMasterHearingAccess(state, 'senate_floor', catalog),
+    jedi_council: checkLoreMasterHearingAccess(state, 'jedi_council', catalog),
+    cantina_rumor: checkLoreMasterHearingAccess(state, 'cantina_rumor', catalog),
+  };
+}
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
+const THREAD_KEYWORDS: Record<DivergenceThreadId, RegExp[]> = {
+  order_survival: [
+    /\bjedi\b/i,
+    /\byoungling/i,
+    /\bpadawan/i,
+    /\border\b/i,
+    /\bevacuat/i,
+    /\bhidden\s+path/i,
+    /\bholocron/i,
+    /\bkyber\b/i,
+    /\bforce\b/i,
+    /\bsanctuary\b/i,
+    /\btemple\b/i,
+    /\binquisitor/i,
+    /\bsith\b/i,
+  ],
+  rim_independence: [
+    /\bouter\s+rim\b/i,
+    /\bfrontier\b/i,
+    /\bindependent\b/i,
+    /\bindependence\b/i,
+    /\bsovereign/i,
+    /\bautonom/i,
+    /\bcolonies\b/i,
+    /\bmandalorian\b/i,
+    /\bsector\s+defense/i,
+    /\bdefense\s+compact/i,
+    /\bcompact\b/i,
+    /\bsanctuary\b/i,
+  ],
+  diplomatic_reform: [
+    /\bconstitutional\b/i,
+    /\bcharter/i,
+    /\bpeace\b/i,
+    /\breform/i,
+    /\bsenate\b/i,
+    /\btreaty\b/i,
+    /\bdemocrat/i,
+    /\bdemand\b/i,
+    /\boversight\b/i,
+    /\bchancellor\b/i,
+    /\bcoalition\b/i,
+    /\bcouncil\b/i,
+  ],
+  syndicate_dominance: [
+    /\bsyndicate\b/i,
+    /\bhutt\b/i,
+    /\bsmuggler/i,
+    /\bcartel/i,
+    /\bslice/i,
+    /\bslicing/i,
+    /\bblack\s+market/i,
+    /\bspice\b/i,
+    /\bcrimson\b/i,
+    /\bvigo\b/i,
+    /\bunderworld/i,
+    /\btrade\s+route/i,
+  ],
+  beskar_ascendancy: [
+    /\bbeskar\b/i,
+    /\bmand'alor/i,
+    /\bmandalor/i,
+    /\bdarksaber\b/i,
+    /\bcovert\b/i,
+    /\bclan\b/i,
+    /\barmorer\b/i,
+    /\bforge\b/i,
+  ],
+  imperial_doctrine: [
+    /\bimperial\b/i,
+    /\bempire\b/i,
+    /\bblockade\b/i,
+    /\btarkin\b/i,
+    /\bdreadnought/i,
+    /\bgarrison\b/i,
+    /\bsurveillance\b/i,
+    /\bmartial\s+law/i,
+    /\bfleet\b/i,
+  ],
+};
+
+const COUNTER_THREAD_MAP: Record<
+  DivergenceThreadId,
+  { id: DivergenceThreadId; warning: string }
+> = {
+  order_survival: {
+    id: 'imperial_doctrine',
+    warning: 'Centralized Imperial & Inquisitorius sweeps tighten along hyperspace chokepoints in response.',
+  },
+  rim_independence: {
+    id: 'imperial_doctrine',
+    warning: 'Coreward naval governors dispatch blockade squadrons to reassert tariff authority.',
+  },
+  diplomatic_reform: {
+    id: 'syndicate_dominance',
+    warning: 'Shadow cartels exploit transitional legal oversight to expand black-market spice corridors.',
+  },
+  syndicate_dominance: {
+    id: 'diplomatic_reform',
+    warning: 'Anti-corruption Senate auditors and Rim port wardens tighten customs scrutiny.',
+  },
+  beskar_ascendancy: {
+    id: 'imperial_doctrine',
+    warning: 'Garrison commanders escalate beskar confiscations across contested Mid Rim worlds.',
+  },
+  imperial_doctrine: {
+    id: 'rim_independence',
+    warning: 'Frontier militias and independent freight captains rally into clandestine defense compacts.',
+  },
+};
+
+export function getCounterThreadFor(threadId: DivergenceThreadId): {
+  id: DivergenceThreadId;
+  label: string;
+  warning: string;
+} {
+  const entry = COUNTER_THREAD_MAP[threadId] ?? COUNTER_THREAD_MAP.diplomatic_reform;
+  const meta = DIVERGENCE_THREAD_META.find((m) => m.id === entry.id) ?? DIVERGENCE_THREAD_META[0];
+  return {
+    id: entry.id,
+    label: meta.label,
+    warning: entry.warning,
+  };
+}
+
+export function classifyLoreMasterIntent(speech: string): {
+  intent: LoreMasterStrategicIntent;
+  intentLabel: string;
+} {
+  const clean = speech.trim();
+  if (/\bwhat\s+if\b|\bforecast\b|\bpredict\b|\bnext\s+flashpoint\b|\bsimulat|\?$/i.test(clean)) {
+    return { intent: 'what_if_inquiry', intentLabel: 'Counterfactual Forecast' };
+  }
+  if (/\bevacuat|rescue|shelter|youngling|hidden\s+path|sanctuary/i.test(clean)) {
+    return { intent: 'evacuation_rescue', intentLabel: 'Sanctuary & Extraction Directive' };
+  }
+  if (/\bbeskar|mand'alor|mandalor|darksaber|clan|armorer/i.test(clean)) {
+    return { intent: 'beskar_alliance', intentLabel: 'Beskar Clan Pact' };
+  }
+  if (/\bsyndicate|cartel|hutt|crimson|spice|smuggler|vigo|black\s+market/i.test(clean)) {
+    return { intent: 'shadow_syndicate', intentLabel: 'Shadow Trade Manipulation' };
+  }
+  if (/\bimperial|empire|dreadnought|blockade|garrison|martial\s+law|fleet/i.test(clean)) {
+    return { intent: 'military_doctrine', intentLabel: 'Naval & Garrison Doctrine' };
+  }
+  return { intent: 'constitutional_diplomacy', intentLabel: 'Constitutional & Diplomatic Leverage' };
+}
+
+export function detectDivergenceThreadsFromSpeech(text: string): DivergenceThreadId[] {
+  const clean = text.trim();
+  if (!clean) return ['diplomatic_reform'];
+
+  const scores: Array<{ id: DivergenceThreadId; score: number }> = (
+    Object.keys(THREAD_KEYWORDS) as DivergenceThreadId[]
+  ).map((id) => {
+    const patterns = THREAD_KEYWORDS[id];
+    let score = 0;
+    for (let i = 0; i < patterns.length; i++) {
+      if (patterns[i].test(clean)) {
+        // Earlier domain-defining keywords carry slightly stronger weight
+        score += i < 4 ? 3 : 2;
+      }
+    }
+    return { id, score };
+  });
+
+  // Nuance boost: Jedi/Youngling evacuation prioritizes order_survival first, rim_independence second
+  if (/\bjedi|youngling|force|holocron/i.test(clean) && /\bevacuat|save|rescue|shelter/i.test(clean)) {
+    const entry = scores.find((s) => s.id === 'order_survival');
+    if (entry) entry.score += 5;
+  }
+  // Nuance boost: Constitutional peace charter prioritizes diplomatic_reform first
+  if (/\bconstitutional|peace\s+charter|reform/i.test(clean)) {
+    const entry = scores.find((s) => s.id === 'diplomatic_reform');
+    if (entry) entry.score += 5;
+  }
+
+  const matched = scores
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((s) => s.id);
+
+  if (matched.length === 0) {
+    return ['diplomatic_reform', 'rim_independence'];
+  }
+  return matched;
+}
+
+export function ensureLocalLoreMasterState(state: CharacterState): LocalLoreMasterState {
+  const existing = state.localLoreMaster;
+  return {
+    transcripts: Array.isArray(existing?.transcripts) ? existing.transcripts : [],
+    chroniclePlateSeeds: Array.isArray(existing?.chroniclePlateSeeds)
+      ? existing.chroniclePlateSeeds
+      : [],
+    lastConsultedYear: existing?.lastConsultedYear ?? null,
+  };
+}
+
+export function getLoreMasterStrategicForecast(
+  state: CharacterState,
+  catalog: GameCatalog
+): LoreMasterStrategicForecast {
+  const div = ensureReactiveDivergenceState(state);
+  const gate = getReactiveDivergenceGateSummary(state, catalog);
+  const lmState = ensureLocalLoreMasterState(state);
+
+  const sortedThreads = [...div.threads].sort((a, b) => b.progress - a.progress);
+  const topThread = sortedThreads[0] ?? div.threads[0];
+  const counterInfo = getCounterThreadFor(topThread.id);
+  const counterThreadState =
+    div.threads.find((t) => t.id === counterInfo.id) ?? div.threads[0];
+
+  const flashpoints = getCanonFlashpointsForCharacter(state, catalog);
+  const targetFp =
+    flashpoints.find((f) => !f.enacted && f.eraMatches) ??
+    flashpoints.find((f) => !f.enacted) ??
+    flashpoints[0] ??
+    null;
+
+  const nearestFlashpoint = targetFp
+    ? {
+        id: targetFp.def.id,
+        title: targetFp.def.shortLabel || targetFp.def.title,
+        eraMatches: targetFp.eraMatches,
+        eligible: targetFp.eligible,
+        readinessLine: targetFp.enacted
+          ? 'Already enacted across history'
+          : targetFp.eligible
+            ? 'All canon triggers satisfied'
+            : targetFp.unmetReasons[0] ?? 'Awaiting era & rank triggers',
+      }
+    : null;
+
+  const livingNames = (state.livingCompanions?.roster ?? [])
+    .map((c) => getLivingCompanionDef(c.companionId)?.name ?? c.companionId)
+    .filter(Boolean);
+  const crewNames = (state.expansionState?.crew ?? [])
+    .map((c) => c.name)
+    .filter(Boolean);
+  const activeCompanionNames = Array.from(new Set([...livingNames, ...crewNames])).slice(0, 3);
+
+  const rivals = state.shadowRivals?.rivals ?? [];
+  const activeNemesis =
+    rivals.find((r) => r.id === state.shadowRivals?.activeNemesisId) ??
+    [...rivals].sort((a, b) => (b.grudgeIntensity ?? 0) - (a.grudgeIntensity ?? 0))[0] ??
+    null;
+
+  let recommendedNextStep = '';
+  if (!gate.alive) {
+    recommendedNextStep = 'Archive timeline plates or continue through an heir.';
+  } else if (gate.inPrison) {
+    recommendedNextStep = 'Secure release from detention before steering galactic history.';
+  } else if (gate.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    recommendedNextStep = `Train via Rim Cantina rumors or Council studies until Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ unlocks Chrono Oracle directives.`;
+  } else if (!gate.canSteerSectorThreads) {
+    recommendedNextStep = `Advance career promotions to Sector Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ (currently Tier ${gate.rankTier}) to push causal threads past ${PERSONAL_THREAD_PRESSURE_CAP}%.`;
+  } else if (!gate.canEnactCanonFork) {
+    if (topThread.progress >= 65 && topThread.forkChoice === null) {
+      recommendedNextStep = `${topThread.label} reached ${topThread.progress}%—Stabilize Canon now or reach Apex Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ to fracture history.`;
+    } else {
+      recommendedNextStep = `Steer ${topThread.label} toward 65%+ (${gate.eraDivergenceReady ? 'Era-Transition Divergence Ready' : gate.eraReadinessSummary}).`;
+    }
+  } else if (nearestFlashpoint?.eligible) {
+    recommendedNextStep = `Execute "${nearestFlashpoint.title}" at the Divergence Engine to rewrite era canon.`;
+  } else if (topThread.progress >= 65 && topThread.forkChoice === null) {
+    recommendedNextStep = `Open the Divergence Engine to enact a permanent Fracture Open or Shadow Accord fork on ${topThread.label}.`;
+  } else {
+    recommendedNextStep = `Build ${topThread.label} (${topThread.progress}%/65%) or meet ${nearestFlashpoint?.title ?? 'era flashpoint'} triggers.`;
+  }
+
+  return {
+    dominantThread: {
+      id: topThread.id,
+      label: topThread.label,
+      progress: topThread.progress,
+      stage: topThread.stage,
+    },
+    counterThread: {
+      id: counterInfo.id,
+      label: counterInfo.label,
+      progress: counterThreadState.progress,
+      warning: counterInfo.warning,
+    },
+    nearestFlashpoint,
+    activeCompanionNames,
+    topNemesisName: activeNemesis ? `${activeNemesis.name} (${activeNemesis.title})` : null,
+    orderName: state.legacyInstitution?.name ?? null,
+    eraTransitionStatus: gate.eraDivergenceReady
+      ? 'Era-Transition Divergence Ready'
+      : gate.eraReadinessSummary,
+    recommendedNextStep,
+    yearlyInsightAvailable: lmState.lastConsultedYear !== state.currentYear,
+  };
+}
+
+function buildLoreMasterOracleResponse(
+  state: CharacterState,
+  catalog: GameCatalog,
+  mode: LoreMasterHearingMode,
+  speech: string,
+  primaryThread: DivergenceThreadId,
+  secondaryThread: DivergenceThreadId | null
+): {
+  speakerTitle: string;
+  oracleReply: string;
+  canonContext: string;
+  divergenceSummary: string;
+} {
+  const era = catalog.eras.find((e) => e.id === state.eraId);
+  const faction = catalog.factions.find((f) => f.id === state.factionId);
+  const planet = catalog.planets.find((p) => p.id === state.currentPlanetId);
+  const job = state.currentJobId
+    ? catalog.jobs.find((j) => j.id === state.currentJobId)
+    : undefined;
+  const div = ensureReactiveDivergenceState(state);
+  const gate = getReactiveDivergenceGateSummary(state, catalog);
+  const forecast = getLoreMasterStrategicForecast(state, catalog);
+  const intentInfo = classifyLoreMasterIntent(speech);
+  const counterInfo = getCounterThreadFor(primaryThread);
+
+  const primaryMeta =
+    DIVERGENCE_THREAD_META.find((t) => t.id === primaryThread) ?? DIVERGENCE_THREAD_META[0];
+  const secondaryMeta = secondaryThread
+    ? DIVERGENCE_THREAD_META.find((t) => t.id === secondaryThread) ?? null
+    : null;
+
+  const speakerByMode: Record<LoreMasterHearingMode, string> = {
+    senate_floor: `Coruscant Rotunda Record · ${faction?.shortName ?? state.factionId} Floor Address`,
+    jedi_council: `Holocron Council Keeper · ${era?.name ?? state.eraId}`,
+    cantina_rumor: `Outer Rim Spacer Broker · ${planet?.name ?? state.homeworld}`,
+    divergence_oracle: `Chrono-Holocron Lore Master (${div.timelineBranchTitle})`,
+  };
+
+  const replyPrefix =
+    mode === 'senate_floor'
+      ? `The Senate chamber murmurs as ${state.name} (${job?.title ?? `Tier ${gate.rankTier}`}) enters the record (${intentInfo.intentLabel}): "${speech.slice(0, 90)}".`
+      : mode === 'jedi_council'
+        ? `The Council holoprojector ripples across the Force (${intentInfo.intentLabel}): "${speech.slice(0, 90)}" resonates along ancient pathways.`
+        : mode === 'cantina_rumor'
+          ? `Smugglers and hyperlane scouts along ${planet?.name ?? state.homeworld} parse your ${intentInfo.intentLabel.toLowerCase()} over glowing dejarik tables.`
+          : `The Archive Oracle cross-references ${era?.name ?? 'galactic'} telemetry (${intentInfo.intentLabel}) against ${state.name}'s Tier ${gate.rankTier} (${gate.scopeLabel}) standing.`;
+
+  const secondaryClause = secondaryMeta
+    ? ` By butterfly cascade, every shift along ${primaryMeta.label} also pulls ${secondaryMeta.label} toward critical mass.`
+    : '';
+
+  const forcePhrase = state.forceSensitive
+    ? state.forceAlignment >= 30
+      ? 'Light-attuned Force clarity'
+      : state.forceAlignment <= -30
+        ? 'Dark Side ambition'
+        : 'balanced Grey Force focus'
+    : 'non-Force civic leverage';
+
+  const anchorParts: string[] = [];
+  if (state.legacyInstitution) {
+    anchorParts.push(
+      `backed by ${state.legacyInstitution.name} (${state.legacyInstitution.apprentices.length} initiates)`
+    );
+  }
+  if (forecast.activeCompanionNames.length > 0) {
+    anchorParts.push(`with ${forecast.activeCompanionNames[0]} relaying field telemetry`);
+  }
+  const orderAndAllyClause = anchorParts.length > 0 ? ` ${anchorParts.join(', ')}` : '';
+  const nemesisClause = forecast.topNemesisName
+    ? ` Rival watch: ${forecast.topNemesisName} is tracking these ripple vectors.`
+    : '';
+
+  const flashpointClause = forecast.nearestFlashpoint
+    ? ` Flashpoint watch (${forecast.nearestFlashpoint.title}): ${forecast.nearestFlashpoint.readinessLine}.`
+    : '';
+
+  const authorityClause =
+    gate.rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER
+      ? ` [Advisory Projection Only — Tier ${gate.rankTier} Personal Scope caps thread resonance at ${PERSONAL_THREAD_PRESSURE_CAP}% and 0% canon rewrite until Sector Command Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ is reached.]`
+      : gate.rankTier < GALACTIC_CANON_IMPACT_MIN_TIER
+        ? ` [Sector Command Tier ${gate.rankTier}: Thread telemetry actively shifts sector fronts (${gate.eraDivergenceReady ? 'Era-Transition Divergence Ready' : gate.eraReadinessSummary}); Apex Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ unlocks permanent Canon Fractures.]`
+        : ` [Apex Sovereign Tier ${gate.rankTier}: Full authority to fracture Galactic Canon across ${div.ripples.length + (state.canonDivergences?.length ?? 0)} enacted divergences.]`;
+
+  const oracleReply = `${replyPrefix} Primary historical pressure concentrates on ${primaryMeta.label}.${secondaryClause} Your ${forcePhrase}${orderAndAllyClause} and standing with ${faction?.name ?? 'local powers'} amplify how sector fleets react. Counter-current alert (${counterInfo.label}): ${counterInfo.warning}${nemesisClause}${flashpointClause}${authorityClause}`;
+
+  const canonContext = `${era?.name ?? state.eraId} · Age ${state.age} · Tier ${gate.rankTier} (${gate.scopeLabel}) · ${planet?.name ?? state.homeworld} · Divergence ${div.divergenceIndex}%`;
+  const divergenceSummary =
+    gate.rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER
+      ? `${primaryMeta.label} (Local Sim ≤${PERSONAL_THREAD_PRESSURE_CAP}%)`
+      : secondaryMeta
+        ? `${primaryMeta.label} (+Primary) ⇄ ${secondaryMeta.label} (+Butterfly)`
+        : `${primaryMeta.label} (+Primary)`;
+
+  return {
+    speakerTitle: speakerByMode[mode],
+    oracleReply,
+    canonContext,
+    divergenceSummary,
+  };
+}
+
+export function consultLoreMasterOnDivergence(
+  state: CharacterState,
+  catalog: GameCatalog,
+  speech: string,
+  threadOverride: DivergenceThreadId | 'auto' = 'auto'
+): {
+  state: CharacterState;
+  success: boolean;
+  message: string;
+  advisoryOnly?: boolean;
+  entry?: LoreMasterTranscript;
+  primaryThread?: DivergenceThreadId;
+  secondaryThread?: DivergenceThreadId | null;
+} {
+  const cleanSpeech = speech.trim();
+  if (!cleanSpeech) {
+    return {
+      state,
+      success: false,
+      message: 'Enter a directive, speech, or historical question for the Local AI Lore Master.',
+    };
+  }
+  const access = checkLoreMasterHearingAccess(state, 'divergence_oracle', catalog);
+  if (!access.allowed) {
+    return {
+      state,
+      success: false,
+      message:
+        access.reason ??
+        `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to consult the Chrono Divergence Oracle.`,
+    };
+  }
+
+  const gate = getReactiveDivergenceGateSummary(state, catalog);
+  const advisoryOnly = !gate.canSteerSectorThreads;
+
+  const detected = detectDivergenceThreadsFromSpeech(cleanSpeech);
+  const primaryThread: DivergenceThreadId =
+    threadOverride !== 'auto' ? threadOverride : detected[0] ?? 'diplomatic_reform';
+  const secondaryThread: DivergenceThreadId | null =
+    detected.find((t) => t !== primaryThread) ?? null;
+
+  const isPureWhatIf = classifyLoreMasterIntent(cleanSpeech).intent === 'what_if_inquiry';
+  const pressureApplied = advisoryOnly ? (isPureWhatIf ? 5 : 8) : isPureWhatIf ? 9 : 14;
+
+  let nextState = recordDivergenceInput(
+    state,
+    {
+      source: 'lore_master',
+      threadId: primaryThread,
+      secondaryThreadId: secondaryThread,
+      pressureDelta: pressureApplied,
+      divergenceDelta: advisoryOnly ? 0 : isPureWhatIf ? 3 : 6,
+      summary: cleanSpeech,
+    },
+    catalog
+  );
+
+  const lmState = ensureLocalLoreMasterState(nextState);
+  const narration = buildLoreMasterOracleResponse(
+    nextState,
+    catalog,
+    'divergence_oracle',
+    cleanSpeech,
+    primaryThread,
+    secondaryThread
+  );
+
+  const entry: LoreMasterTranscript = {
+    id: `lm_or_${state.currentYear}_${lmState.transcripts.length + 1}`,
+    year: state.currentYear,
+    mode: 'divergence_oracle',
+    prompt: cleanSpeech.slice(0, 260),
+    speakerTitle: narration.speakerTitle,
+    oracleReply: narration.oracleReply,
+    canonContext: narration.canonContext,
+    divergenceSummary: narration.divergenceSummary,
+    linkedThreadId: primaryThread,
+    secondaryThreadId: secondaryThread,
+    pressureApplied: advisoryOnly ? Math.min(pressureApplied, PERSONAL_THREAD_PRESSURE_CAP) : pressureApplied,
+  };
+
+  nextState = {
+    ...nextState,
+    localLoreMaster: {
+      transcripts: [entry, ...lmState.transcripts].slice(0, 40),
+      chroniclePlateSeeds: [
+        `${state.name} (Tier ${gate.rankTier}): ${entry.divergenceSummary}`,
+        ...lmState.chroniclePlateSeeds,
+      ].slice(0, 20),
+      lastConsultedYear: state.currentYear,
+    },
+    chronicle: [
+      {
+        id: makeMonotonicChronicleId('lore_or', state.currentYear, state.age, nextState.chronicle.length + 1),
+        year: state.currentYear,
+        age: state.age,
+        type: 'milestone' as const,
+        title: `Lore Master Directive: ${entry.divergenceSummary}`,
+        body: entry.oracleReply,
+      },
+      ...nextState.chronicle,
+    ].slice(0, 150),
+  };
+
+  return {
+    state: nextState,
+    success: true,
+    advisoryOnly,
+    entry,
+    primaryThread,
+    secondaryThread,
+    message: advisoryOnly
+      ? `Lore Master simulated local ripples (${entry.divergenceSummary}; reach Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ to steer galactic threads).`
+      : `Lore Master analyzed directive → ${entry.divergenceSummary}`,
+  };
+}
+
+export function conductLocalLoreMasterHearing(
+  state: CharacterState,
+  catalog: GameCatalog,
+  mode: LoreMasterHearingMode,
+  speech: string
+): {
+  state: CharacterState;
+  success: boolean;
+  advisoryOnly?: boolean;
+  yearlyInsightGranted?: boolean;
+  message: string;
+  entry?: LoreMasterTranscript;
+} {
+  const cleanSpeech = speech.trim();
+  if (!cleanSpeech) {
+    return {
+      state,
+      success: false,
+      message: 'Deliver a statement or testimony before summoning the Council.',
+    };
+  }
+  const access = checkLoreMasterHearingAccess(state, mode, catalog);
+  if (!access.allowed) {
+    return {
+      state,
+      success: false,
+      message: access.reason ?? 'You do not yet meet the age, rank, or role requirements for this hearing.',
+    };
+  }
+
+  const gate = getReactiveDivergenceGateSummary(state, catalog);
+  const advisoryOnly = !gate.canSteerSectorThreads;
+
+  const detected = detectDivergenceThreadsFromSpeech(cleanSpeech);
+  const primaryThread: DivergenceThreadId = detected[0] ?? 'diplomatic_reform';
+  const secondaryThread: DivergenceThreadId | null =
+    detected.find((t) => t !== primaryThread) ?? null;
+
+  const pressureApplied = advisoryOnly
+    ? 6
+    : mode === 'senate_floor' || mode === 'jedi_council'
+      ? 12
+      : 10;
+
+  let nextState = recordDivergenceInput(
+    state,
+    {
+      source: 'lore_master',
+      threadId: primaryThread,
+      secondaryThreadId: secondaryThread,
+      pressureDelta: pressureApplied,
+      divergenceDelta: advisoryOnly ? 0 : 5,
+      summary: `[${mode}] ${cleanSpeech}`,
+    },
+    catalog
+  );
+
+  const lmState = ensureLocalLoreMasterState(nextState);
+  const yearlyInsightGranted = lmState.lastConsultedYear !== state.currentYear;
+
+  const narration = buildLoreMasterOracleResponse(
+    nextState,
+    catalog,
+    mode,
+    cleanSpeech,
+    primaryThread,
+    secondaryThread
+  );
+
+  const entry: LoreMasterTranscript = {
+    id: `lm_hr_${state.currentYear}_${lmState.transcripts.length + 1}`,
+    year: state.currentYear,
+    mode,
+    prompt: cleanSpeech.slice(0, 260),
+    speakerTitle: narration.speakerTitle,
+    oracleReply: narration.oracleReply,
+    canonContext: narration.canonContext,
+    divergenceSummary: narration.divergenceSummary,
+    linkedThreadId: primaryThread,
+    secondaryThreadId: secondaryThread,
+    pressureApplied,
+  };
+
+  nextState = {
+    ...nextState,
+    stats: yearlyInsightGranted
+      ? {
+          ...nextState.stats,
+          charisma: clamp(nextState.stats.charisma + (mode === 'senate_floor' ? 1 : 0), 0, 100),
+          intellect: clamp(nextState.stats.intellect + (mode === 'jedi_council' ? 1 : 0), 0, 100),
+          morale: clamp(nextState.stats.morale + 2, 0, 100),
+        }
+      : nextState.stats,
+    localLoreMaster: {
+      transcripts: [entry, ...lmState.transcripts].slice(0, 40),
+      chroniclePlateSeeds: [
+        `${narration.speakerTitle}: ${entry.divergenceSummary}`,
+        ...lmState.chroniclePlateSeeds,
+      ].slice(0, 20),
+      lastConsultedYear: state.currentYear,
+    },
+    chronicle: [
+      {
+        id: makeMonotonicChronicleId('lore_hr', state.currentYear, state.age, nextState.chronicle.length + 1),
+        year: state.currentYear,
+        age: state.age,
+        type: 'life' as const,
+        title: `Holocron Hearing: ${narration.speakerTitle}`,
+        body: entry.oracleReply,
+      },
+      ...nextState.chronicle,
+    ].slice(0, 150),
+  };
+
+  const statSuffix = yearlyInsightGranted
+    ? mode === 'senate_floor'
+      ? ' (+1 CHA, +2 Morale annual insight)'
+      : mode === 'jedi_council'
+        ? ' (+1 INT, +2 Morale annual insight)'
+        : ' (+2 Morale annual insight)'
+    : ' (annual hearing stat insight already claimed this year)';
+
+  return {
+    state: nextState,
+    success: true,
+    advisoryOnly,
+    yearlyInsightGranted,
+    entry,
+    message: advisoryOnly
+      ? `Hearing logged under Personal Scope (${entry.divergenceSummary}; Sector steering unlocks at Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+)${statSuffix}.`
+      : `Council hearing recorded (${entry.divergenceSummary})${statSuffix}.`,
+  };
+}
+
+export function buildDivergenceNarrationScript(
+  state: CharacterState,
+  catalog: GameCatalog
+): string {
+  const era = catalog.eras.find((e) => e.id === state.eraId);
+  const div = ensureReactiveDivergenceState(state);
+  const gate = getReactiveDivergenceGateSummary(state, catalog);
+  const forecast = getLoreMasterStrategicForecast(state, catalog);
+  const topThreads = [...div.threads]
+    .filter((t) => t.progress > 0)
+    .sort((a, b) => b.progress - a.progress)
+    .slice(0, 3);
+
+  const threadLine =
+    topThreads.length > 0
+      ? topThreads.map((t) => `${t.label} at ${t.progress} percent`).join('; ')
+      : 'all causal threads remain in delicate balance';
+
+  const counterLine = ` Counter-pressure rises in ${forecast.counterThread.label}.`;
+  const rippleLine =
+    div.ripples.length > 0
+      ? `Active historical forks include ${div.ripples.slice(0, 2).map((r) => r.title).join(' and ')}.`
+      : 'No permanent historical fork has fractured yet, though tensions gather across the Outer Rim.';
+
+  const orderLine = state.legacyInstitution
+    ? ` Order chronicle anchored by ${state.legacyInstitution.name}.`
+    : '';
+  const nemesisLine = forecast.topNemesisName
+    ? ` Shadow rival ${forecast.topNemesisName} watches every maneuver.`
+    : '';
+
+  return `Holocron Archive Log for ${state.name}, Age ${state.age}, Rank Tier ${gate.rankTier} (${gate.scopeLabel}), recorded during the ${era?.name ?? state.eraId}. Current timeline branch: ${div.timelineBranchTitle}, standing at ${div.divergenceIndex} percent canon divergence. Primary causal currents: ${threadLine}.${counterLine} ${rippleLine}${orderLine}${nemesisLine} Strategic recommendation: ${forecast.recommendedNextStep}`;
+}
+
+export function speakLocalHolocronNarration(
+  script: string,
+  onEnd?: () => void
+): { supported: boolean; speaking: boolean } {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.speechSynthesis === 'undefined' ||
+    typeof SpeechSynthesisUtterance === 'undefined'
+  ) {
+    return { supported: false, speaking: false };
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(script);
+    utterance.rate = 0.94;
+    utterance.pitch = 0.92;
+    if (onEnd) {
+      utterance.onend = () => onEnd();
+      utterance.onerror = () => onEnd();
+    }
+    window.speechSynthesis.speak(utterance);
+    return { supported: true, speaking: true };
+  } catch {
+    return { supported: false, speaking: false };
+  }
+}
+
+export function stopLocalHolocronNarration(): void {
+  if (typeof window !== 'undefined' && typeof window.speechSynthesis !== 'undefined') {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+  }
+}

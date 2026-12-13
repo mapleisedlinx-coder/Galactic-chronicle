@@ -162,6 +162,7 @@ import type {
   UnderworldRouteDef,
   UnderworldRouteState,
   UnderworldRouteSummary,
+  DivergenceThreadId,
   UnderworldSmugglingState,
   UnderworldSyndicateSummary,
   UnderworldVigoStep,
@@ -193,8 +194,24 @@ import {
   exportCharacterAsShadowRivalCode,
   importShadowRivalCode,
   recordShadowRivalShowdownResult,
+  evaluateNemesisRetaliationEvent,
   inheritShadowRivalsForHeir,
 } from './shadowGalaxyRivals';
+import {
+  advanceReactiveDivergenceOnAgeUp,
+  evaluateDivergenceAftermathEvent,
+  inheritDivergenceEngineForHeir,
+  recordDivergenceInput,
+} from './divergenceEngine';
+import {
+  crystallizeAncestralEchoOnDeath,
+  inheritAncestralEchoesForHeir,
+} from './ancestralEchoes';
+import {
+  advanceLegacyInstitutionOnAgeUp,
+  inheritLegacyInstitutionForHeir,
+} from './legacyInstitutionEngine';
+import { advanceEverydayExpandedOnAgeUp } from './everydayExpanded';
 import {
   BESKAR_ALLOYS,
   CLAN_SIGNETS,
@@ -281,6 +298,7 @@ export {
   getFactionTopLeadershipThreshold,
   getPlayerActiveFactionRank,
   resolveFactionDossier,
+  evaluateNemesisRetaliationEvent,
 };
 import {
   COMMAND_POLICY_CATALOG,
@@ -4913,21 +4931,49 @@ export function defectToFaction(
     body: `Severed ties with ${oldFaction.name} and pledged allegiance to ${newFaction.name}.${incidentNote}${ripples.rippleNote}`,
   };
 
+  const defectThread: DivergenceThreadId =
+    newFaction.id === 'jedi_order' || newFaction.id === 'sith_empire'
+      ? 'order_survival'
+      : newFaction.id === 'mandalorians'
+        ? 'beskar_ascendancy'
+        : newFaction.id === 'galactic_empire' || newFaction.id === 'first_order'
+          ? 'imperial_doctrine'
+          : newFaction.id === 'hutt_cartel' ||
+              newFaction.id === 'crimson_dawn' ||
+              newFaction.id === 'pyke_syndicate' ||
+              newFaction.id === 'black_sun'
+            ? 'syndicate_dominance'
+            : newFaction.id === 'rebel_alliance' ||
+                newFaction.id === 'resistance' ||
+                newFaction.id === 'separatist_alliance'
+              ? 'rim_independence'
+              : 'diplomatic_reform';
+
+  let defectedState: CharacterState = {
+    ...state,
+    factionId: newFaction.id,
+    factionRep: nextRep,
+    stats: { ...state.stats, health },
+    currentJobId,
+    yearsInCurrentJob,
+    careerHistory,
+    relationships: ripples.relationships,
+    expansionState: ripples.expansionState,
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+
+  defectedState = recordDivergenceInput(defectedState, {
+    source: 'decree',
+    threadId: defectThread,
+    pressureDelta: 10,
+    divergenceDelta: 5,
+    summary: `${state.name} defected from ${oldFaction.name} to ${newFaction.name}.`,
+  });
+
   return {
     success: true,
     message: `Defected to ${newFaction.shortName}.${incidentNote}${ripples.rippleNote}`,
-    state: {
-      ...state,
-      factionId: newFaction.id,
-      factionRep: nextRep,
-      stats: { ...state.stats, health },
-      currentJobId,
-      yearsInCurrentJob,
-      careerHistory,
-      relationships: ripples.relationships,
-      expansionState: ripples.expansionState,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    state: defectedState,
   };
 }
 
@@ -5084,13 +5130,16 @@ export function commitCrimeSidegig(
     return {
       success: false,
       message: cause,
-      state: {
-        ...baseState,
-        alive: false,
-        causeOfDeath: cause,
-        stats: { ...baseState.stats, health: 0 },
-        chronicle: [entry, ...baseState.chronicle].slice(0, 120),
-      },
+      state: crystallizeAncestralEchoOnDeath(
+        {
+          ...baseState,
+          alive: false,
+          causeOfDeath: cause,
+          stats: { ...baseState.stats, health: 0 },
+          chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+        },
+        catalog
+      ),
     };
   }
 
@@ -5308,13 +5357,16 @@ export function attemptPrisonEscape(
     return {
       success: false,
       message: cause,
-      state: {
-        ...baseState,
-        alive: false,
-        causeOfDeath: cause,
-        stats: { ...baseState.stats, health: 0 },
-        chronicle: [entry, ...baseState.chronicle].slice(0, 120),
-      },
+      state: crystallizeAncestralEchoOnDeath(
+        {
+          ...baseState,
+          alive: false,
+          causeOfDeath: cause,
+          stats: { ...baseState.stats, health: 0 },
+          chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+        },
+        catalog
+      ),
     };
   }
 
@@ -7399,6 +7451,9 @@ export function ageUpYear(
     nextState = tickFrontierYear(nextState, netCredits, catalog);
     nextState = advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng);
     nextState = advanceCanonDivergencesOnAgeUp(nextState);
+    nextState = advanceReactiveDivergenceOnAgeUp(nextState, catalog);
+    nextState = advanceLegacyInstitutionOnAgeUp(nextState);
+    nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
     nextState = advanceLivingCompanionsOnAgeUp(nextState);
     nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
   }
@@ -7519,6 +7574,34 @@ export function ageUpYear(
         };
       }
     }
+    if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 16) {
+      const aftermathEvent = evaluateDivergenceAftermathEvent(nextState, catalog, rng);
+      if (aftermathEvent) {
+        registerProceduralJobsAndEvents([], [aftermathEvent]);
+        nextState = {
+          ...nextState,
+          pendingEventId: aftermathEvent.id,
+          pendingProceduralEvent: aftermathEvent,
+          divergenceEngine: nextState.divergenceEngine
+            ? {
+                ...nextState.divergenceEngine,
+                lastAftermathYear: nextYear,
+                aftermathCount: (nextState.divergenceEngine.aftermathCount ?? 0) + 1,
+              }
+            : undefined,
+        };
+      } else {
+        const retaliation = evaluateNemesisRetaliationEvent(nextState, catalog, rng);
+        if (retaliation) {
+          registerProceduralJobsAndEvents([], [retaliation.event]);
+          nextState = {
+            ...retaliation.state,
+            pendingEventId: retaliation.event.id,
+            pendingProceduralEvent: retaliation.event,
+          };
+        }
+      }
+    }
     // Interlocking Chronicle Systems annual tick (Annual Fate Dice, Sawtooth Galactic Director, Relief Years, Fleet Logistics)
     nextState = tickChronicleSystemsOnAgeUp(nextState, catalog, rng);
   }
@@ -7533,8 +7616,9 @@ export function ageUpYear(
     };
   }
 
-  // Archive completed lives into the cross-run Galactic Hall of Legends
+  // Crystallize Ancestral Force Echo & archive completed lives into Galactic Hall of Legends
   if (state.alive && !nextState.alive) {
+    nextState = crystallizeAncestralEchoOnDeath(nextState, catalog);
     recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
   }
 
@@ -10377,6 +10461,26 @@ export function continueAsChild(
       ? inheritUnderworldNetworkForHeir(parentState, catalog)
       : undefined,
     canonDivergences: inheritCanonDivergencesForHeir(parentState),
+    divergenceEngine: inheritDivergenceEngineForHeir(parentState),
+    localLoreMaster: parentState.localLoreMaster,
+    legacyInstitution: (() => {
+      const inherited = inheritLegacyInstitutionForHeir(parentState);
+      if (!inherited) return undefined;
+      return parentState.everydayExpanded?.estateWillPlan === 'institution_endowment'
+        ? { ...inherited, treasury: inherited.treasury + 10000 }
+        : inherited;
+    })(),
+    ancestralEchoes: inheritAncestralEchoesForHeir(parentState, catalog),
+    shipInterior: parentState.shipInterior
+      ? { ...parentState.shipInterior, lastRoomActionYear: {} }
+      : undefined,
+    everydayExpanded: parentState.everydayExpanded
+      ? {
+          ...parentState.everydayExpanded,
+          legalCasePending: null,
+          lastSportOrArtYear: null,
+        }
+      : undefined,
     shadowRivals: inheritShadowRivalsForHeir(parentState),
     ...inheritForgeAssetsForHeir(parentState),
     livingCompanions: inheritLivingCompanionsForHeir(parentState),
@@ -10411,6 +10515,25 @@ export function continueAsChild(
     chronicle: [openingEntry],
   };
 
+  // Apply non-default Estate Will bonuses while keeping balanced_family at exact 0% change
+  const willPlan = parentState.everydayExpanded?.estateWillPlan;
+  const eldestBonus =
+    willPlan === 'eldest_heir_vault' ? Math.round(inheritance.creditsShare * 0.15) : 0;
+  if (eldestBonus > 0) {
+    childState.credits += eldestBonus;
+    childState.peakCredits = Math.max(childState.peakCredits, childState.credits);
+    if (childState.parentSummary) {
+      childState.parentSummary.inheritedCredits += eldestBonus;
+    }
+  } else if (willPlan === 'charitable_relief') {
+    childState.stats = {
+      ...childState.stats,
+      intellect: clamp(childState.stats.intellect + 5, 0, 100),
+      charisma: clamp(childState.stats.charisma + 5, 0, 100),
+    };
+    childState.forceAlignment = clamp(childState.forceAlignment + 6, -100, 100);
+  }
+
   // Archive parent into the cross-run Galactic Hall of Legends
   recordCharacterToHallOfLegends(parentState, catalog, getLegacyScore(parentState, catalog));
 
@@ -10439,10 +10562,10 @@ export function continueAsChild(
   return {
     state: hydratedChildState,
     success: true,
-    inheritedCredits: inheritance.creditsShare,
+    inheritedCredits: childState.credits,
     message: `Now playing as ${child.name} (Generation ${nextGeneration}, Age ${childAge})${
-      inheritance.creditsShare > 0
-        ? ` — inherited ${inheritance.creditsShare.toLocaleString()} cr`
+      childState.credits > 0
+        ? ` — inherited ${childState.credits.toLocaleString()} cr`
         : ''
     }.`,
   };

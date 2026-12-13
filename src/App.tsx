@@ -184,7 +184,7 @@ import {
   GAME_ACTION_CATEGORIES,
   getActionLockTag,
 } from './components/ActionLauncherGrid';
-import { AGE_GATES } from './engine/ageAndRoleGates';
+import { AGE_GATES, checkLocalLoreMasterAccess } from './engine/ageAndRoleGates';
 import { completeTutorialStep } from './components/HolocronTutorialCoach';
 import { ModalBreadcrumbBar } from './components/ModalBreadcrumbBar';
 import type { ChronicleSubTabId } from './components/ChroniclePanel';
@@ -296,6 +296,19 @@ const TacticalShowdownModal = lazy(() =>
 );
 const CanonDivergenceModal = lazy(() =>
   import('./components/CanonDivergenceModal').then((m) => ({ default: m.CanonDivergenceModal }))
+);
+const LocalLoreMasterModal = lazy(() =>
+  import('./components/LocalLoreMasterModal').then((m) => ({ default: m.LocalLoreMasterModal }))
+);
+const LegacyOrderAndEchoesModal = lazy(() =>
+  import('./components/LegacyOrderAndEchoesModal').then((m) => ({
+    default: m.LegacyOrderAndEchoesModal,
+  }))
+);
+const TacticalSkillEncounterModal = lazy(() =>
+  import('./components/TacticalSkillEncounterModal').then((m) => ({
+    default: m.TacticalSkillEncounterModal,
+  }))
 );
 const LivingCompanionsModal = lazy(() =>
   import('./components/LivingCompanionsModal').then((m) => ({ default: m.LivingCompanionsModal }))
@@ -487,6 +500,13 @@ export default function App() {
   const setTacticalShowdownModalOpen = useMemo(() => makeModalSetter('tacticalShowdown'), [makeModalSetter]);
   const canonDivergenceModalOpen = modalFlags.canonDivergence;
   const setCanonDivergenceModalOpen = useMemo(() => makeModalSetter('canonDivergence'), [makeModalSetter]);
+  const localLoreMasterModalOpen = modalFlags.localLoreMaster;
+  const setLocalLoreMasterModalOpen = useMemo(() => makeModalSetter('localLoreMaster'), [makeModalSetter]);
+  const legacyOrderEchoesModalOpen = modalFlags.legacyOrderEchoes;
+  const setLegacyOrderEchoesModalOpen = useMemo(() => makeModalSetter('legacyOrderEchoes'), [makeModalSetter]);
+  const [legacyOrderInitialTab, setLegacyOrderInitialTab] = useState<'order' | 'echoes'>('order');
+  const skillEncountersModalOpen = modalFlags.skillEncounters;
+  const setSkillEncountersModalOpen = useMemo(() => makeModalSetter('skillEncounters'), [makeModalSetter]);
   const livingCompanionsModalOpen = modalFlags.livingCompanions;
   const setLivingCompanionsModalOpen = useMemo(() => makeModalSetter('livingCompanions'), [makeModalSetter]);
   const galacticExchangeModalOpen = modalFlags.galacticExchange;
@@ -606,6 +626,16 @@ export default function App() {
     },
     [catalog]
   );
+
+  // Hydrate full dynasty saves from IndexedDB on boot & surface storage quota warnings
+  useEffect(() => {
+    void hydrateSaveSlotsFromIndexedDb();
+    return subscribeStorageHealth((status) => {
+      if (status.message && (status.mode === 'compacted' || status.mode === 'idb_only')) {
+        setFeedback(status.message);
+      }
+    });
+  }, []);
 
   // Hydrate full dynasty saves from IndexedDB on boot & surface storage quota warnings
   useEffect(() => {
@@ -2270,6 +2300,9 @@ export default function App() {
     setForgeModalOpen(false);
     setTacticalShowdownModalOpen(false);
     setCanonDivergenceModalOpen(false);
+    setLocalLoreMasterModalOpen(false);
+    setLegacyOrderEchoesModalOpen(false);
+    setSkillEncountersModalOpen(false);
     setLivingCompanionsModalOpen(false);
     setGalacticExchangeModalOpen(false);
     setSagaCrawlModalOpen(false);
@@ -2574,6 +2607,9 @@ export default function App() {
         forgeModalOpen ||
         tacticalShowdownModalOpen ||
         canonDivergenceModalOpen ||
+        localLoreMasterModalOpen ||
+        legacyOrderEchoesModalOpen ||
+        skillEncountersModalOpen ||
         livingCompanionsModalOpen ||
         galacticExchangeModalOpen ||
         sagaCrawlModalOpen ||
@@ -2614,6 +2650,9 @@ export default function App() {
     forgeModalOpen,
     tacticalShowdownModalOpen,
     canonDivergenceModalOpen,
+    localLoreMasterModalOpen,
+    legacyOrderEchoesModalOpen,
+    skillEncountersModalOpen,
     livingCompanionsModalOpen,
     galacticExchangeModalOpen,
     sagaCrawlModalOpen,
@@ -2844,6 +2883,19 @@ export default function App() {
           setHallOfFameEntries(loadHallOfFame());
           setHallOfFameOpen(true);
           break;
+        case 'local_lore_master':
+          setInlineJumpLabel(null);
+          setLocalLoreMasterModalOpen(true);
+          break;
+        case 'legacy_order_echoes':
+          setInlineJumpLabel(null);
+          setLegacyOrderInitialTab('order');
+          setLegacyOrderEchoesModalOpen(true);
+          break;
+        case 'skill_encounters':
+          setInlineJumpLabel(null);
+          setSkillEncountersModalOpen(true);
+          break;
       }
     },
     [
@@ -2965,6 +3017,9 @@ export default function App() {
       setForgeModalOpen(false);
       setTacticalShowdownModalOpen(false);
       setCanonDivergenceModalOpen(false);
+      setLocalLoreMasterModalOpen(false);
+      setLegacyOrderEchoesModalOpen(false);
+      setSkillEncountersModalOpen(false);
       setLivingCompanionsModalOpen(false);
       setGalacticExchangeModalOpen(false);
       setSagaCrawlModalOpen(false);
@@ -3398,6 +3453,7 @@ export default function App() {
             >
               <Suspense fallback={<div className="w-9 h-9 rounded-md bg-[#11151B]" />}>
                 <CharacterAvatar
+                  id={state.id}
                   name={state.name}
                   gender={state.gender}
                   speciesId={state.speciesId}
@@ -3413,6 +3469,7 @@ export default function App() {
                   criminalRecord={state.criminalRecord}
                   galacticHeat={state.galactic_heat}
                   crimeNotoriety={state.crimeNotoriety}
+                  rankTier={currentJob?.rankTier ?? state.highestRankTier ?? 1}
                   highestRankTier={Math.max(state.highestRankTier ?? 1, currentJob?.rankTier ?? 1)}
                   unlockedMilestoneCount={state.unlockedMilestoneIds.length}
                   unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
@@ -4561,7 +4618,52 @@ export default function App() {
             state={state}
             catalog={catalog}
             onCommitState={handleExpansionCommit}
-            breadcrumbBar={renderModalBreadcrumb('Canon Divergence Matrix')}
+            onOpenLocalLoreMaster={() => {
+              const gate = checkLocalLoreMasterAccess(state);
+              if (!gate.allowed) {
+                playDatapadTone('alert');
+                showFeedback(gate.reason ?? 'Local AI Lore Master is currently locked.');
+                return;
+              }
+              setCanonDivergenceModalOpen(false);
+              setLocalLoreMasterModalOpen(true);
+            }}
+            breadcrumbBar={renderModalBreadcrumb('Reactive Divergence Engine')}
+            onClose={() => closeAllNavigationModals(true)}
+          />
+        )}
+
+        {localLoreMasterModalOpen && (
+          <LocalLoreMasterModal
+            open={localLoreMasterModalOpen}
+            state={state}
+            catalog={catalog}
+            onCommitState={handleExpansionCommit}
+            onOpenCanonDivergence={() => {
+              setLocalLoreMasterModalOpen(false);
+              setCanonDivergenceModalOpen(true);
+            }}
+            breadcrumbBar={renderModalBreadcrumb('Local Holocron Lore Master')}
+            onClose={() => closeAllNavigationModals(true)}
+          />
+        )}
+
+        {legacyOrderEchoesModalOpen && (
+          <LegacyOrderAndEchoesModal
+            open={legacyOrderEchoesModalOpen}
+            state={state}
+            catalog={catalog}
+            initialTab={legacyOrderInitialTab}
+            onCommitState={handleExpansionCommit}
+            onClose={() => closeAllNavigationModals(true)}
+          />
+        )}
+
+        {skillEncountersModalOpen && (
+          <TacticalSkillEncounterModal
+            open={skillEncountersModalOpen}
+            state={state}
+            onCommitState={handleExpansionCommit}
             onClose={() => closeAllNavigationModals(true)}
           />
         )}
@@ -4650,6 +4752,11 @@ export default function App() {
             initialTab={dynastyModal.tab}
             onCommitState={handleExpansionCommit}
             onStartHeir={handleStartDynastyHeir}
+            onCommuneEcho={() => {
+              setDynastyModal((prev) => ({ ...prev, open: false }));
+              setLegacyOrderInitialTab('echoes');
+              setLegacyOrderEchoesModalOpen(true);
+            }}
             breadcrumbBar={renderModalBreadcrumb('Dynasty Vault & Bio')}
             onClose={() => closeAllNavigationModals(true)}
           />

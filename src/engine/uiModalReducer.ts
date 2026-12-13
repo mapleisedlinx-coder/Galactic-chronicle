@@ -33,7 +33,10 @@ export type UiModalKey =
   | 'galacticHub'
   | 'commandSheet'
   | 'frontier'
-  | 'jukebox';
+  | 'jukebox'
+  | 'localLoreMaster'
+  | 'legacyOrderEchoes'
+  | 'skillEncounters';
 
 export type UiModalFlags = Record<UiModalKey, boolean>;
 
@@ -68,6 +71,9 @@ export const INITIAL_UI_MODAL_FLAGS: UiModalFlags = {
   commandSheet: false,
   frontier: false,
   jukebox: false,
+  localLoreMaster: false,
+  legacyOrderEchoes: false,
+  skillEncounters: false,
 };
 
 export type UiModalAction =

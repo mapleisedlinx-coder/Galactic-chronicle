@@ -811,6 +811,24 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
 
                       <p className="text-xs italic text-[#CBD5E1]">“{rival.taunt}”</p>
 
+                      {((rival.grudgeIntensity ?? 0) > 0 || (rival.cyberneticUpgrades?.length ?? 0) > 0) && (
+                        <div className="rounded-lg border border-[#F87171]/30 bg-[#1B0D12] px-3 py-2 space-y-1 text-[11px]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular">
+                            <span className="text-[#FCA5A5] font-bold">
+                              Nemesis Grudge: {rival.grudgeIntensity ?? 0}%
+                            </span>
+                            {(rival.cyberneticUpgrades?.length ?? 0) > 0 && (
+                              <span className="text-[#7DD3FC]">
+                                Cybernetics: {rival.cyberneticUpgrades!.join(' · ')}
+                              </span>
+                            )}
+                          </div>
+                          {rival.grudgeHistory && rival.grudgeHistory[0] && (
+                            <div className="text-[#FECACA]/90">{rival.grudgeHistory[0]}</div>
+                          )}
+                        </div>
+                      )}
+
                       <div className="flex justify-end">
                         <button
                           type="button"

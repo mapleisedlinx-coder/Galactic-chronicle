@@ -1,14 +1,35 @@
 import canonDivergenceJson from '../data/canon_divergence.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
+import { recordDivergenceInput } from './divergenceEngine';
 import { GALACTIC_CANON_IMPACT_MIN_TIER } from './livingHistory';
 import type {
   CanonDivergenceFlashpointDef,
   CanonDivergenceRecord,
   CharacterState,
+  DivergenceThreadId,
   GameCatalog,
   HoloNetNewsItem,
 } from './types';
+
+function mapFlashpointToThread(flashpointId: string): DivergenceThreadId {
+  switch (flashpointId) {
+    case 'stop_order_66':
+    case 'shatter_exegol_cult_early':
+      return 'order_survival';
+    case 'shadow_syndicate_supremacy':
+      return 'syndicate_dominance';
+    case 'unite_mandalore_beskar_pact':
+      return 'beskar_ascendancy';
+    case 'save_alderaan_fracture_tarkin':
+    case 'hutt_rim_trade_federation':
+      return 'rim_independence';
+    case 'collapse_empire_early':
+    case 'reform_old_republic_charter':
+    default:
+      return 'diplomatic_reform';
+  }
+}
 
 const FLASHPOINTS: CanonDivergenceFlashpointDef[] = (
   canonDivergenceJson as unknown as { flashpoints: CanonDivergenceFlashpointDef[] }
@@ -159,7 +180,7 @@ export function triggerCanonDivergence(
       }
     : undefined;
 
-  const nextState: CharacterState = {
+  let nextState: CharacterState = {
     ...state,
     credits: nextCredits,
     factionRep: nextRep,
@@ -184,6 +205,14 @@ export function triggerCanonDivergence(
       ...state.chronicle,
     ].slice(0, 120),
   };
+
+  nextState = recordDivergenceInput(nextState, {
+    source: 'canon_flashpoint',
+    threadId: mapFlashpointToThread(def.id),
+    pressureDelta: 18,
+    divergenceDelta: 12,
+    summary: filledHeadline,
+  });
 
   return {
     state: nextState,

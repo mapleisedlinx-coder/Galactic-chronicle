@@ -7,6 +7,7 @@ interface DynastyFamilyTreeSvgProps {
   nodes: DynastyTreeNode[];
   canonDivergences?: CanonDivergenceRecord[];
   bloodFeudRivals?: ShadowRivalDossier[];
+  onCommuneEcho?: (ancestorName: string) => void;
 }
 
 export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
@@ -14,6 +15,7 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
   nodes,
   canonDivergences = [],
   bloodFeudRivals = [],
+  onCommuneEcho,
 }) => {
   const [selectedId, setSelectedId] = useState<string | null>(nodes[0]?.id ?? null);
   const [zoom, setZoom] = useState<number>(1);
@@ -209,6 +211,18 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
             {selectedNode.creditsPeak > 0 ? ` · Peak ${selectedNode.creditsPeak.toLocaleString()} cr` : ''}
           </div>
           <p className="text-[#CBD5E1]">{selectedNode.notableDeed}</p>
+          {onCommuneEcho && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => onCommuneEcho(selectedNode.name)}
+                className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/45 bg-[#0A1D2E] px-3 text-xs font-bold text-[#7DD3FC] hover:bg-[#102940]"
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Commune with Ancestral Force Echoes</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
 

@@ -10,10 +10,17 @@ import {
   Shield,
   ShieldAlert,
   Sparkles,
+  Trophy,
   Wrench,
   Zap,
 } from 'lucide-react';
-import type { CharacterState, GameCatalog, ShipModuleCategory } from '../engine/types';
+import type { CharacterState, GameCatalog, ShipModuleCategory, ShipRoomId } from '../engine/types';
+import {
+  SHIP_ROOM_BLUEPRINTS,
+  ensureShipInteriorState,
+  getShipRoomCompanionVignette,
+  performShipRoomAction,
+} from '../engine/shipInteriorEngine';
 import {
   SHIP_REACTOR_FOCUS_MODES,
   abandonSmugglingContract,
@@ -101,6 +108,8 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
   const [moduleTab, setModuleTab] = useState<ShipModuleCategory>('weapon');
   const [targetWeaponSlot, setTargetWeaponSlot] = useState<0 | 1>(0);
   const [targetShieldSlot, setTargetShieldSlot] = useState<0 | 1>(0);
+  const shipInterior = useMemo(() => ensureShipInteriorState(state), [state]);
+  const [activeShipRoom, setActiveShipRoom] = useState<ShipRoomId>(shipInterior.activeRoomId);
 
   const activeShipId =
     ownedShips.find((s) => s.id === selectedShipId)?.id ??
@@ -906,6 +915,104 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
             </button>
           )}
         </div>
+
+        {/* 2B. Living Ship Interior Hub & Trophy Wall (6 Interactive Decks) */}
+        {ownsShip && (() => {
+          const roomBlueprint =
+            SHIP_ROOM_BLUEPRINTS.find((r) => r.id === activeShipRoom) ?? SHIP_ROOM_BLUEPRINTS[1];
+          const roomDone = shipInterior.lastRoomActionYear[roomBlueprint.id] === state.currentYear;
+          const roomVignette = getShipRoomCompanionVignette(state, roomBlueprint.id);
+          return (
+            <div
+              data-testid="living-ship-interior-hub"
+              className="rounded-xl border border-[#243449] bg-[#0C121B] p-3.5 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white">
+                  <Rocket className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                  <span>Explore Ship Interior &amp; Trophy Wall</span>
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                  Dejarik Wins: {shipInterior.dejarikWins} · Relics: {shipInterior.trophies.length}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                {SHIP_ROOM_BLUEPRINTS.map((room) => {
+                  const isActive = room.id === roomBlueprint.id;
+                  const done = shipInterior.lastRoomActionYear[room.id] === state.currentYear;
+                  return (
+                    <button
+                      key={room.id}
+                      type="button"
+                      data-testid={`ship-room-btn-${room.id}`}
+                      onClick={() => setActiveShipRoom(room.id)}
+                      className={`min-h-[42px] rounded-lg border px-2.5 py-1.5 text-left transition-colors ${
+                        isActive
+                          ? 'border-[#E0A43E] bg-[#1A150E] text-white'
+                          : 'border-[#213044] bg-[#0F1724] text-[#CBD5E1] hover:border-[#38BDF8]'
+                      }`}
+                    >
+                      <div className="text-[11px] font-bold truncate">{room.title}</div>
+                      <div className="font-mono-tabular text-[9.5px] text-[#94A3B8] truncate">
+                        {done ? 'Tended this year' : room.deckLabel}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl border border-white/[0.08] bg-[#101824] p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-mono-tabular text-[10px] uppercase text-[#E0A43E]">
+                      {roomBlueprint.deckLabel}
+                    </div>
+                    <div className="text-xs font-bold text-white">{roomBlueprint.title}</div>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid={`ship-room-action-${roomBlueprint.id}`}
+                    disabled={locked || roomDone}
+                    onClick={() =>
+                      onRunExpansion(performShipRoomAction(state, roomBlueprint.id), 'confirm')
+                    }
+                    className="min-h-[42px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-45"
+                  >
+                    {roomDone ? 'Completed This Year' : roomBlueprint.actionLabel}
+                  </button>
+                </div>
+                <p className="text-xs text-[#CBD5E1] leading-relaxed">{roomVignette}</p>
+              </div>
+
+              {/* Bulkhead Trophy Wall */}
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] uppercase font-bold text-[#FDE68A]">
+                  <Trophy className="w-3 h-3" aria-hidden="true" />
+                  <span>Bulkhead Trophy Wall ({shipInterior.trophies.length})</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {shipInterior.trophies.slice(0, 6).map((t) => (
+                    <div
+                      key={t.id}
+                      className="rounded-lg border border-white/[0.07] bg-[#090F17] px-2.5 py-2 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold text-white truncate">{t.title}</div>
+                        <div className="text-[10px] text-[#94A3B8] truncate">{t.origin}</div>
+                      </div>
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: t.accentHex }}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 3. Hyperlane Route Profile Selector (Affects Travel Cost, Encounter Odds & Smuggling Bonus) */}
         <div data-testid="hyperlane-route-selector" className="space-y-2 pt-2 border-t border-[#1E2937]">

@@ -6,6 +6,7 @@ import type {
   ForcePathActionId,
   GameCatalog,
   HobbyTrackDef,
+  LoreMasterHearingMode,
   PersonalArcTemplateDef,
   PetTemplate,
 } from './types';
@@ -79,6 +80,9 @@ export const AGE_GATES = {
   HYPERLANE_CONVOY: 16,
   FRONT_LINE_OP: 16,
   PROXY_ESPIONAGE: 18,
+  LOCAL_LORE_MASTER: 16,
+  ANCESTRAL_ECHOES: 12,
+  LEGACY_ORDER: 18,
 } as const;
 
 export function getLifeStage(age: number): LifeStageInfo {
@@ -611,6 +615,104 @@ export function checkFrontLineOpAccess(state: CharacterState): GateCheckResult {
 
 export function checkProxyEspionageAccess(state: CharacterState): GateCheckResult {
   return checkActiveExpansionStatus(state, AGE_GATES.PROXY_ESPIONAGE, 'direct covert espionage and proxy coups');
+}
+
+export function checkLocalLoreMasterAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(
+    state,
+    AGE_GATES.LOCAL_LORE_MASTER,
+    'consult the Local AI Lore Master'
+  );
+}
+
+export function checkLoreMasterHearingAccess(
+  state: CharacterState,
+  mode: LoreMasterHearingMode,
+  catalog?: GameCatalog
+): GateCheckResult {
+  if (!state.alive) {
+    return {
+      allowed: false,
+      reason: 'Cannot convene a Holocron hearing after your character has passed away.',
+    };
+  }
+  if (state.prison) {
+    return {
+      allowed: false,
+      reason: `Cannot convene hearings while imprisoned at ${state.prison.facilityName || 'a detention facility'}.`,
+    };
+  }
+
+  if (mode === 'cantina_rumor') {
+    return checkActiveExpansionStatus(
+      state,
+      AGE_GATES.CANTINA_RUMOR,
+      'gather Rim Cantina rumor telemetry'
+    );
+  }
+
+  if (mode === 'senate_floor') {
+    return checkSenateFloorDutyAccess(state, catalog);
+  }
+
+  if (mode === 'jedi_council') {
+    const isOrderAligned =
+      state.forceSensitive ||
+      state.factionId === 'jedi_order' ||
+      state.factionId === 'sith_empire' ||
+      state.legacyInstitution?.kind === 'jedi_enclave' ||
+      state.legacyInstitution?.kind === 'sith_academy';
+
+    if (isOrderAligned) {
+      return checkActiveExpansionStatus(
+        state,
+        AGE_GATES.JEDI_PADAWAN,
+        'petition the Holocron Council'
+      );
+    }
+
+    if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+      return {
+        allowed: false,
+        minAge: AGE_GATES.SENATE_FLOOR_POLITICS,
+        reason: `Requires Force Sensitivity (Age ${AGE_GATES.JEDI_PADAWAN}+) or Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ Senior Rank (Tier 4+) to address the Holocron Council.`,
+      };
+    }
+
+    const activeJob = catalog?.jobs.find((j) => j.id === state.currentJobId);
+    const tier = Math.max(state.highestRankTier ?? 1, activeJob?.rankTier ?? 0);
+    const rep = state.factionRep?.[state.factionId] ?? 0;
+    if (tier < 4 && rep < 50) {
+      return {
+        allowed: false,
+        reason: 'Requires Force Sensitivity, Rank Tier 4+, or 50+ Faction Standing for Council access.',
+      };
+    }
+    return { allowed: true, reason: null };
+  }
+
+  // divergence_oracle
+  return checkActiveExpansionStatus(
+    state,
+    AGE_GATES.SENATE_FLOOR_POLITICS,
+    'query the Chrono Divergence Oracle'
+  );
+}
+
+export function checkAncestralEchoesAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(
+    state,
+    AGE_GATES.ANCESTRAL_ECHOES,
+    'commune with Ancestral Force Echoes'
+  );
+}
+
+export function checkLegacyOrderAccess(state: CharacterState): GateCheckResult {
+  return checkActiveExpansionStatus(
+    state,
+    AGE_GATES.LEGACY_ORDER,
+    'found or command a Legacy Order, Clan, or Syndicate'
+  );
 }
 
 

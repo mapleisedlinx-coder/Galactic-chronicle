@@ -47,6 +47,7 @@ export interface AvatarStatusBadge {
 }
 
 export interface CharacterVisualInput {
+  id?: string;
   name: string;
   gender?: CharacterGender;
   speciesId: string;
@@ -65,6 +66,8 @@ export interface CharacterVisualInput {
   galacticHeat?: number;
   /** Syndicate notoriety 0-100 (triggers Wanted Poster badge when >= 40) */
   crimeNotoriety?: number;
+  /** Current career rank tier */
+  rankTier?: number;
   /** Highest career rank tier unlocked (triggers Decorated Career Medal when >= 3) */
   highestRankTier?: number;
   /** Unlocked career milestones count (triggers Decorated Career Medal when >= 1) */
@@ -109,6 +112,11 @@ export interface CharacterVisualProfile {
   hasBattleScar: boolean;
   hasCyberneticOptic: boolean;
   hasSilveredTemples: boolean;
+  darkSideCorruptionLevel: 0 | 1 | 2 | 3;
+  hasAgeLines: boolean;
+  hasCyberneticJaw: boolean;
+  rankInsigniaBars: number;
+  portraitEvolutionSummary: string[];
   variantIndex: number;
   statusBadges: AvatarStatusBadge[];
 }
@@ -443,9 +451,21 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
   const statusBadges = deriveAvatarStatusBadges(input);
   const alignment = input.forceAlignment ?? 0;
   const titleLower = (input.jobTitle ?? '').toLowerCase();
-  const rankTier = input.highestRankTier ?? 1;
+  const rankTier = Math.max(input.highestRankTier ?? 1, input.rankTier ?? 1);
 
-  const hasSithEyes = Boolean(input.forceSensitive && alignment <= -45 && !input.showFaceInPreview);
+  const darkSideCorruptionLevel: 0 | 1 | 2 | 3 =
+    !input.forceSensitive || input.showFaceInPreview
+      ? 0
+      : alignment <= -70
+        ? 3
+        : alignment <= -45
+          ? 2
+          : alignment <= -20
+            ? 1
+            : 0;
+  const hasSithEyes = Boolean(
+    input.forceSensitive && alignment <= -45 && !input.showFaceInPreview
+  );
   const hasVigoMantle =
     !isIncarcerated &&
     !input.showFaceInPreview &&
@@ -460,7 +480,34 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
   const hasCyberneticOptic =
     !input.showFaceInPreview &&
     ((input.cyberneticCount ?? 0) >= 1 || (Boolean(input.hasActiveInjury) && input.age >= 38));
+  const hasCyberneticJaw =
+    !input.showFaceInPreview &&
+    ((input.cyberneticCount ?? 0) >= 2 || (Boolean(input.hasActiveInjury) && input.age >= 55));
   const hasSilveredTemples = input.age >= 46 && ageStage !== 'elder';
+  const hasAgeLines = input.age >= 50 || ageStage === 'elder';
+  const rankInsigniaBars = Math.max(0, Math.min(6, Math.floor(rankTier / 3)));
+
+  const portraitEvolutionSummary: string[] = [];
+  if (darkSideCorruptionLevel > 0) {
+    const tierLabel = ['None', 'Tier I', 'Tier II', 'Tier III'][darkSideCorruptionLevel];
+    portraitEvolutionSummary.push(`Dark Side Corruption (${tierLabel})`);
+  }
+  if (hasAgeLines || hasSilveredTemples) {
+    portraitEvolutionSummary.push(
+      hasAgeLines ? 'Weathered Age Lines' : 'Silvered Temples'
+    );
+  }
+  if (hasCyberneticJaw) {
+    portraitEvolutionSummary.push('Cybernetic Jaw & Ocular Implant');
+  } else if (hasCyberneticOptic) {
+    portraitEvolutionSummary.push('Cybernetic Ocular Visor');
+  }
+  if (hasBattleScar) {
+    portraitEvolutionSummary.push('Combat Scarring');
+  }
+  if (rankInsigniaBars > 0) {
+    portraitEvolutionSummary.push(`Command Rank Plaque (${rankInsigniaBars} bars)`);
+  }
 
   const resolvedEyeColor = hasSithEyes ? '#F59E0B' : eyeColor;
   const resolvedOutfitPrimary = isIncarcerated
@@ -507,6 +554,11 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     hasBattleScar,
     hasCyberneticOptic,
     hasSilveredTemples,
+    darkSideCorruptionLevel,
+    hasAgeLines,
+    hasCyberneticJaw,
+    rankInsigniaBars,
+    portraitEvolutionSummary,
     variantIndex: seed % 4,
     statusBadges,
   };

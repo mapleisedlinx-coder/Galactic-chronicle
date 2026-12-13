@@ -310,7 +310,12 @@ export function resolveGalacticOrCareerEventScene(event: {
     };
   }
 
-  if (/(family|mother|father|parent|child|homestead|marriage|wedding|spouse|courtyard|childhood|youth|festival)/i.test(combined)) {
+  if (
+    event.category !== 'personal' &&
+    /(family|mother|father|parent|child|homestead|marriage|wedding|spouse|courtyard|childhood|youth|festival)/i.test(
+      combined
+    )
+  ) {
     return {
       animated: true,
       sceneKey: 'frontier_homestead',

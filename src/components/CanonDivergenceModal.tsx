@@ -1,12 +1,39 @@
-import React, { useMemo, useState } from 'react';
-import { CheckCircle2, GitBranch, Lock, Radio, Sparkles, X } from 'lucide-react';
-import type { CharacterState, GameCatalog } from '../engine/types';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  GitBranch,
+  Lock,
+  Radio,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import type {
+  CharacterState,
+  DivergenceForkChoice,
+  DivergenceThreadId,
+  GameCatalog,
+} from '../engine/types';
 import {
   formatGalacticYear,
   getCanonDivergenceBonusSummary,
   getCanonFlashpointsForCharacter,
   triggerCanonDivergence,
 } from '../engine/engine';
+import {
+  DIVERGENCE_THREAD_META,
+  enactReactiveDivergenceFork,
+  ensureReactiveDivergenceState,
+  getReactiveDivergenceGateSummary,
+} from '../engine/divergenceEngine';
+import {
+  buildDivergenceNarrationScript,
+  consultLoreMasterOnDivergence,
+  getLoreMasterStrategicForecast,
+  speakLocalHolocronNarration,
+  stopLocalHolocronNarration,
+} from '../engine/localLoreMaster';
 import { playDatapadTone } from '../engine/sound';
 
 interface CanonDivergenceViewProps {
@@ -14,25 +41,56 @@ interface CanonDivergenceViewProps {
   catalog: GameCatalog;
   inline?: boolean;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
+  onOpenLocalLoreMaster?: () => void;
   onClose?: () => void;
   breadcrumbBar?: React.ReactNode;
 }
+
+const QUICK_ORACLE_PROMPTS = [
+  'Evacuate Jedi younglings to an independent Outer Rim Mandalorian sanctuary',
+  'Enact a Senate constitutional peace charter across Frontier worlds',
+  'Unify Hutt and Crimson spice routes into a sovereign trade syndicate',
+  'What if we forge a neutral Rim defense compact resisting Imperial blockades?',
+];
 
 export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   state,
   catalog,
   inline = false,
   onCommitState,
+  onOpenLocalLoreMaster,
   onClose,
   breadcrumbBar,
 }) => {
   const [notice, setNotice] = useState<string | null>(null);
+  const [oracleInput, setOracleInput] = useState('');
+  const [oracleThread, setOracleThread] = useState<DivergenceThreadId | 'auto'>('auto');
+  const [speaking, setSpeaking] = useState(false);
 
   const flashpoints = useMemo(
     () => getCanonFlashpointsForCharacter(state, catalog),
     [state, catalog]
   );
   const bonusSummary = useMemo(() => getCanonDivergenceBonusSummary(state), [state]);
+  const divState = useMemo(() => ensureReactiveDivergenceState(state), [state]);
+  const gateSummary = useMemo(
+    () => getReactiveDivergenceGateSummary(state, catalog),
+    [state, catalog]
+  );
+  const forecast = useMemo(
+    () => getLoreMasterStrategicForecast(state, catalog),
+    [state, catalog]
+  );
+  const narrationScript = useMemo(
+    () => buildDivergenceNarrationScript(state, catalog),
+    [state, catalog]
+  );
+
+  useEffect(() => {
+    return () => {
+      stopLocalHolocronNarration();
+    };
+  }, []);
 
   const handleEnact = (flashpointId: string) => {
     const res = triggerCanonDivergence(state, catalog, flashpointId);
@@ -45,154 +103,447 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
     }
   };
 
+  const handleConsultOracle = (promptOverride?: string) => {
+    const speech = (promptOverride ?? oracleInput).trim();
+    const res = consultLoreMasterOnDivergence(state, catalog, speech, oracleThread);
+    setNotice(res.message);
+    if (res.success) {
+      playDatapadTone('holonet');
+      setOracleInput('');
+      onCommitState(res.state, res.message);
+    } else {
+      playDatapadTone('alert');
+    }
+  };
+
+  const handleFork = (threadId: DivergenceThreadId, forkChoice: DivergenceForkChoice) => {
+    const res = enactReactiveDivergenceFork(state, catalog, threadId, forkChoice);
+    setNotice(res.message);
+    if (res.success) {
+      playDatapadTone('hyperspace');
+      onCommitState(res.state, res.message);
+    } else {
+      playDatapadTone('alert');
+    }
+  };
+
+  const handleToggleNarration = () => {
+    if (speaking) {
+      stopLocalHolocronNarration();
+      setSpeaking(false);
+      return;
+    }
+    const res = speakLocalHolocronNarration(narrationScript, () => setSpeaking(false));
+    if (res.supported) {
+      setSpeaking(true);
+      playDatapadTone('holonet');
+    } else {
+      setNotice('Offline speech synthesis unavailable here; check Holocron briefing text.');
+    }
+  };
+
   return (
     <div
       data-testid={inline ? 'canon-divergence-inline' : undefined}
       className={
         inline
           ? 'w-full flex flex-col rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-white overflow-hidden'
-          : 'w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-white overflow-hidden'
+          : 'w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-white overflow-hidden'
       }
     >
       {breadcrumbBar}
       <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-            Butterfly-Effect Timeline Nexus · {bonusSummary.count} Active Divergences · +
+          <div className="font-mono-tabular text-[11px] text-[#7DD3FC] truncate">
+            {divState.timelineBranchTitle} · {divState.divergenceIndex}% Divergence · +
             {bonusSummary.annualDividend.toLocaleString()} cr/yr
           </div>
           <h2 className="font-display text-lg font-bold tracking-wide text-white truncate">
-            Canon Divergence Flashpoints
+            Reactive Divergence Engine & Flashpoints
           </h2>
         </div>
-        {!inline && onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close Canon Divergence Nexus"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white"
-          >
-            <X className="w-4 h-4" aria-hidden="true" />
-          </button>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {onOpenLocalLoreMaster && (
+            <button
+              type="button"
+              data-testid="divergence-open-lore-master-btn"
+              onClick={onOpenLocalLoreMaster}
+              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/45 bg-[#0E2236] px-3 text-xs font-semibold text-[#BAE6FD] hover:bg-[#16314B]"
+            >
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Consult Lore Master</span>
+              <span className="sm:hidden">Lore AI</span>
+            </button>
+          )}
+          {!inline && onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Canon Divergence Nexus"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </header>
 
-      <div className={inline ? 'p-4 sm:p-5 space-y-4' : 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-4'}>
-          <div className="rounded-xl border border-[#23354C] bg-gradient-to-br from-[#101A2B] to-[#0B1018] p-3.5 text-xs text-[#CBD5E1] leading-relaxed">
-            Shatter canon Star Wars history during pivotal eras. Enacted flashpoints permanently alter HoloNet dispatches, faction authority, smuggling dividends, and tactical showdown clout across every future generation of your bloodline.
+      <div
+        className={
+          inline
+            ? 'p-4 sm:p-5 space-y-4'
+            : 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-4'
+        }
+      >
+        {/* Local AI Lore Master Reactive Oracle Box */}
+        <section className="rounded-xl border border-[#23354C] bg-gradient-to-br from-[#101A2B] to-[#0B1018] p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-mono-tabular text-[10px] uppercase text-[#7DD3FC]">
+                Local AI Lore Master × Causal Engine · Age {gateSummary.age} · Tier {gateSummary.rankTier} ({gateSummary.scopeLabel})
+              </div>
+              <div className="text-xs font-bold text-white">
+                {divState.timelineBranchTitle} ({divState.divergenceIndex}%)
+              </div>
+              <div className="text-[11px] text-[#94A3B8] mt-0.5">{gateSummary.authorityNotice}</div>
+            </div>
+            <button
+              type="button"
+              onClick={handleToggleNarration}
+              className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#29405C] bg-[#0F1B2B] px-2.5 text-[11px] font-semibold text-[#BAE6FD]"
+            >
+              {speaking ? (
+                <>
+                  <VolumeX className="w-3.5 h-3.5 text-[#FCA5A5]" aria-hidden="true" />
+                  <span>Stop Audio</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-3.5 h-3.5 text-[#7DD3FC]" aria-hidden="true" />
+                  <span>Holocron Audio</span>
+                </>
+              )}
+            </button>
           </div>
 
-          {notice && (
+          <div className="h-2 rounded-full bg-white/10 overflow-hidden">
             <div
-              data-testid="canon-divergence-notice"
-              className="rounded-xl border border-[#38BDF8]/45 bg-[#0C1D2E] px-3.5 py-2.5 text-xs text-[#BAE6FD]"
+              className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#E0A43E] transition-all"
+              style={{ width: `${divState.divergenceIndex}%` }}
+            />
+          </div>
+
+          <div
+            data-testid="divergence-strategic-forecast"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"
+          >
+            <div className="rounded-lg border border-white/[0.08] bg-[#0A1019] px-2.5 py-2">
+              <span className="font-mono-tabular text-[10px] uppercase text-[#FCD34D]">
+                Counter-Current: {forecast.counterThread.label}
+              </span>
+              <p className="text-[#94A3B8] mt-0.5 leading-snug">{forecast.counterThread.warning}</p>
+            </div>
+            <div className="rounded-lg border border-white/[0.08] bg-[#0A1019] px-2.5 py-2">
+              <span className="font-mono-tabular text-[10px] uppercase text-[#7DD3FC]">
+                Recommended Move{forecast.nearestFlashpoint ? ` · ${forecast.nearestFlashpoint.title}` : ''}
+              </span>
+              <p className="text-[#CBD5E1] mt-0.5 leading-snug">{forecast.recommendedNextStep}</p>
+            </div>
+          </div>
+
+          {!gateSummary.canConsultOracle && (
+            <div
+              data-testid="divergence-oracle-lock-banner"
+              className="rounded-lg border border-[#EF4444]/40 bg-[#1B0F14] px-3 py-2 text-[11px] text-[#FCA5A5] flex items-center gap-2"
             >
-              {notice}
+              <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{gateSummary.authorityNotice}</span>
             </div>
           )}
 
-          <div className="space-y-3">
-            {flashpoints.map((fp) => {
-              const { def, enacted, enactedRecord, eligible, unmetReasons, eraMatches } = fp;
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              data-testid="divergence-oracle-input"
+              value={oracleInput}
+              disabled={!gateSummary.canConsultOracle}
+              onChange={(e) => setOracleInput(e.target.value)}
+              placeholder="Issue directive or ask Lore Master how history shifts..."
+              className="flex-1 min-h-[44px] rounded-xl border border-[#27384F] bg-[#080D15] px-3 text-xs text-white placeholder-[#64748B] focus:border-[#38BDF8] focus:outline-none disabled:opacity-50"
+            />
+            <select
+              aria-label="Target Causal Thread"
+              value={oracleThread}
+              disabled={!gateSummary.canConsultOracle}
+              onChange={(e) => setOracleThread(e.target.value as DivergenceThreadId | 'auto')}
+              className="min-h-[44px] rounded-xl border border-[#27384F] bg-[#080D15] px-2.5 text-xs text-[#CBD5E1] disabled:opacity-50"
+            >
+              <option value="auto">Auto Thread</option>
+              {DIVERGENCE_THREAD_META.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              data-testid="divergence-oracle-submit"
+              disabled={!gateSummary.canConsultOracle}
+              onClick={() => handleConsultOracle()}
+              className="min-h-[44px] rounded-xl bg-[#38BDF8] px-4 text-xs font-bold text-[#071018] hover:bg-[#5CD0FF] shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Shift Timeline
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_ORACLE_PROMPTS.map((q) => (
+              <button
+                key={q}
+                type="button"
+                disabled={!gateSummary.canConsultOracle}
+                onClick={() => handleConsultOracle(q)}
+                className="min-h-[34px] rounded-lg border border-[#243449] bg-[#101824] px-2.5 text-[10px] text-[#CBD5E1] hover:border-[#38BDF8]/55 hover:text-white text-left disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {q.slice(0, 48)}…
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {notice && (
+          <div
+            data-testid="canon-divergence-notice"
+            className="rounded-xl border border-[#38BDF8]/45 bg-[#0C1D2E] px-3.5 py-2.5 text-xs text-[#BAE6FD]"
+          >
+            {notice}
+          </div>
+        )}
+
+        {/* 6 Causal Threads + 3-Way Forks */}
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+              6 Galactic Causal Threads
+            </h3>
+            <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+              65%+ unlocks 3-Way Fork
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {divState.threads.map((t) => {
+              const meta = DIVERGENCE_THREAD_META.find((m) => m.id === t.id)!;
+              const canFork = t.progress >= 65 && t.forkChoice === null;
               return (
                 <div
-                  key={def.id}
-                  data-testid={`canon-flashpoint-${def.id}`}
-                  className={`rounded-xl border p-4 space-y-2.5 ${
-                    enacted
-                      ? 'border-[#4EBA87]/60 bg-[#0D1E19]'
-                      : eligible
+                  key={t.id}
+                  data-testid={`divergence-thread-${t.id}`}
+                  className={`rounded-xl border p-3 space-y-2 ${
+                    t.stage === 'fractured'
+                      ? 'border-[#4EBA87]/55 bg-[#0D1E19]'
+                      : canFork
                         ? 'border-[#E0A43E]/60 bg-[#151822]'
                         : 'border-[#1E2B3B] bg-[#0D131D]'
                   }`}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-x-2 font-mono-tabular text-[10px] uppercase">
-                        <span
-                          className={
-                            enacted
-                              ? 'text-[#6EE7B7] font-bold'
-                              : eligible
-                                ? 'text-[#E0A43E] font-bold'
-                                : 'text-[#8C9BAE]'
-                          }
-                        >
-                          {enacted
-                            ? `Enacted ${formatGalacticYear(enactedRecord!.enactedYear)} · Gen ${enactedRecord!.enactedByGeneration}`
-                            : eraMatches
-                              ? 'Era Flashpoint Open'
-                              : 'Different Era Window'}
-                        </span>
-                        <span className="text-[#475569]">·</span>
-                        <span className="text-[#94A3B8]">Tier {def.minRankTier}+</span>
-                      </div>
-                      <h3 className="font-display text-base font-bold text-white">{def.title}</h3>
-                    </div>
-
-                    <div className="text-right font-mono-tabular shrink-0">
-                      <div className="text-xs font-bold text-[#6EE7B7]">
-                        +{def.annualCreditDividend.toLocaleString()} cr/yr
-                      </div>
-                      <div className="text-[10px] text-[#E0A43E]">
-                        Cost: {def.costCredits.toLocaleString()} cr
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-white">{t.label}</div>
+                      <div className="text-[11px] text-[#94A3B8] line-clamp-2 mt-0.5">
+                        {t.keynoteShift}
                       </div>
                     </div>
+                    <span className="font-mono-tabular text-xs font-bold text-[#7DD3FC] shrink-0">
+                      {t.progress}%
+                    </span>
                   </div>
-
-                  <p className="text-xs text-[#CBD5E1] leading-relaxed">{def.summary}</p>
-
-                  <ul className="space-y-1 text-[11px] text-[#94A3B8]">
-                    {def.butterflyEffects.map((eff, i) => (
-                      <li key={i} className="flex items-start gap-1.5">
-                        <Sparkles className="w-3 h-3 text-[#7DD3FC] shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{eff}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {enacted && enactedRecord ? (
-                    <div className="rounded-lg border border-[#4EBA87]/35 bg-[#081411] p-2.5 text-[11px] text-[#A7F3D0] flex items-start gap-2">
-                      <Radio className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#6EE7B7]" aria-hidden="true" />
-                      <div>
-                        <div className="font-bold">{enactedRecord.holoNetHeadline}</div>
-                        <div className="text-[#94A3B8] mt-0.5">{enactedRecord.holoNetBureau}</div>
+                  <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${t.progress}%`,
+                        backgroundColor: meta.accentHex,
+                      }}
+                    />
+                  </div>
+                  {t.forkChoice ? (
+                    <div className="text-[10px] font-mono-tabular text-[#6EE7B7]">
+                      Locked Fork: {t.forkChoice.replace('_', ' ')} ({t.forkYear ? formatGalacticYear(t.forkYear) : 'Active'})
+                    </div>
+                  ) : canFork ? (
+                    <div className="space-y-1.5 pt-1">
+                      {!gateSummary.canEnactCanonFork && (
+                        <div className="text-[10px] font-mono-tabular text-[#FCA5A5] flex items-center gap-1">
+                          <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>
+                            {gateSummary.canStabilizeFork
+                              ? 'Sector Tier 12+: Stabilize unlocked · Canon Fracture requires Tier 14+'
+                              : 'Requires Tier 12+ (Stabilize) / Tier 14+ (Canon Fracture)'}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          data-testid={`fork-fracture-${t.id}`}
+                          disabled={!gateSummary.canEnactCanonFork}
+                          onClick={() => handleFork(t.id, 'fracture_open')}
+                          className="min-h-[36px] rounded-lg bg-[#E0A43E] px-2.5 text-[11px] font-bold text-[#090D12] disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          Fracture Open (T14+)
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`fork-compromise-${t.id}`}
+                          disabled={!gateSummary.canEnactCanonFork}
+                          onClick={() => handleFork(t.id, 'shadow_compromise')}
+                          className="min-h-[36px] rounded-lg border border-[#38BDF8]/50 bg-[#0E2236] px-2.5 text-[11px] font-bold text-[#BAE6FD] disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          Shadow Accord (T14+)
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`fork-stabilize-${t.id}`}
+                          disabled={!gateSummary.canStabilizeFork}
+                          onClick={() => handleFork(t.id, 'stabilize_canon')}
+                          className="min-h-[36px] rounded-lg border border-white/15 bg-white/[0.05] px-2.5 text-[11px] font-semibold text-[#CBD5E1] disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          Stabilize (T12+)
+                        </button>
                       </div>
                     </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/[0.06]">
-                      <div className="text-[11px] font-mono-tabular text-[#9FB0C3]">
-                        {unmetReasons.length > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-[#FCA5A5]">
-                            <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
-                            <span>{unmetReasons[0]}</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[#6EE7B7]">
-                            <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
-                            <span>All timeline triggers satisfied</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        disabled={!eligible}
-                        data-testid={`trigger-canon-${def.id}`}
-                        onClick={() => handleEnact(def.id)}
-                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[#E0A43E] px-4 text-xs font-bold text-[#090D12] hover:bg-[#EEB854] disabled:opacity-40 disabled:cursor-not-allowed"
-                      >
-                        <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Rewrite History</span>
-                      </button>
-                    </div>
-                  )}
+                  ) : null}
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
+
+        {/* Enacted Timeline Ripples */}
+        {divState.ripples.length > 0 && (
+          <section className="space-y-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6EE7B7]">
+              Active Historical Ripples ({divState.ripples.length})
+            </h3>
+            <div className="space-y-1.5">
+              {divState.ripples.slice(0, 6).map((r) => (
+                <div
+                  key={r.id}
+                  className="rounded-lg border border-[#4EBA87]/35 bg-[#091612] px-3 py-2 text-xs text-[#D1FAE5]"
+                >
+                  <span className="font-bold">{r.title}</span> — {r.summary}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Major Era Canon Flashpoints */}
+        <section className="space-y-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+            Major Era Canon Flashpoints
+          </h3>
+          {flashpoints.map((fp) => {
+            const { def, enacted, enactedRecord, eligible, unmetReasons, eraMatches } = fp;
+            return (
+              <div
+                key={def.id}
+                data-testid={`canon-flashpoint-${def.id}`}
+                className={`rounded-xl border p-4 space-y-2.5 ${
+                  enacted
+                    ? 'border-[#4EBA87]/60 bg-[#0D1E19]'
+                    : eligible
+                      ? 'border-[#E0A43E]/60 bg-[#151822]'
+                      : 'border-[#1E2B3B] bg-[#0D131D]'
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2 font-mono-tabular text-[10px] uppercase">
+                      <span
+                        className={
+                          enacted
+                            ? 'text-[#6EE7B7] font-bold'
+                            : eligible
+                              ? 'text-[#E0A43E] font-bold'
+                              : 'text-[#8C9BAE]'
+                        }
+                      >
+                        {enacted
+                          ? `Enacted ${formatGalacticYear(enactedRecord!.enactedYear)} · Gen ${enactedRecord!.enactedByGeneration}`
+                          : eraMatches
+                            ? 'Era Flashpoint Open'
+                            : 'Different Era Window'}
+                      </span>
+                      <span className="text-[#475569]">·</span>
+                      <span className="text-[#94A3B8]">Tier {def.minRankTier}+</span>
+                    </div>
+                    <h3 className="font-display text-base font-bold text-white">{def.title}</h3>
+                  </div>
+
+                  <div className="text-right font-mono-tabular shrink-0">
+                    <div className="text-xs font-bold text-[#6EE7B7]">
+                      +{def.annualCreditDividend.toLocaleString()} cr/yr
+                    </div>
+                    <div className="text-[10px] text-[#E0A43E]">
+                      Cost: {def.costCredits.toLocaleString()} cr
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs text-[#CBD5E1] leading-relaxed">{def.summary}</p>
+
+                <ul className="space-y-1 text-[11px] text-[#94A3B8]">
+                  {def.butterflyEffects.map((eff, i) => (
+                    <li key={i} className="flex items-start gap-1.5">
+                      <Sparkles className="w-3 h-3 text-[#7DD3FC] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{eff}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {enacted && enactedRecord ? (
+                  <div className="rounded-lg border border-[#4EBA87]/35 bg-[#081411] p-2.5 text-[11px] text-[#A7F3D0] flex items-start gap-2">
+                    <Radio className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#6EE7B7]" aria-hidden="true" />
+                    <div>
+                      <div className="font-bold">{enactedRecord.holoNetHeadline}</div>
+                      <div className="text-[#94A3B8] mt-0.5">{enactedRecord.holoNetBureau}</div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/[0.06]">
+                    <div className="text-[11px] font-mono-tabular text-[#9FB0C3]">
+                      {unmetReasons.length > 0 ? (
+                        <span className="inline-flex items-center gap-1 text-[#FCA5A5]">
+                          <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>{unmetReasons[0]}</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[#6EE7B7]">
+                          <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>All timeline triggers satisfied</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!eligible}
+                      data-testid={`trigger-canon-${def.id}`}
+                      onClick={() => handleEnact(def.id)}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[#E0A43E] px-4 text-xs font-bold text-[#090D12] hover:bg-[#EEB854] disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Rewrite History</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </section>
       </div>
+    </div>
   );
 };
 
@@ -201,6 +552,7 @@ interface CanonDivergenceModalProps {
   state: CharacterState;
   catalog: GameCatalog;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
+  onOpenLocalLoreMaster?: () => void;
   onClose: () => void;
   breadcrumbBar?: React.ReactNode;
 }
@@ -210,6 +562,7 @@ export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
   state,
   catalog,
   onCommitState,
+  onOpenLocalLoreMaster,
   onClose,
   breadcrumbBar,
 }) => {
@@ -229,6 +582,7 @@ export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
         state={state}
         catalog={catalog}
         onCommitState={onCommitState}
+        onOpenLocalLoreMaster={onOpenLocalLoreMaster}
         onClose={onClose}
         breadcrumbBar={breadcrumbBar}
       />

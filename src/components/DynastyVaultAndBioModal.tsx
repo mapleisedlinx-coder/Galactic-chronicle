@@ -30,6 +30,7 @@ interface DynastyVaultAndBioModalProps {
   initialTab?: 'vault' | 'tree' | 'heirlooms' | 'biography';
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onStartHeir: (heirState: CharacterState, targetEraId: string) => void;
+  onCommuneEcho?: (ancestorName: string) => void;
   onClose: () => void;
   breadcrumbBar?: React.ReactNode;
 }
@@ -41,6 +42,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   initialTab = 'vault',
   onCommitState,
   onStartHeir,
+  onCommuneEcho,
   onClose,
   breadcrumbBar,
 }) => {
@@ -563,6 +565,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
               bloodFeudRivals={(state.shadowRivals?.rivals ?? []).filter((r) =>
                 Boolean(r.bloodFeudGeneration)
               )}
+              onCommuneEcho={onCommuneEcho}
             />
           )}
 

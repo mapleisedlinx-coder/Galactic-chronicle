@@ -575,6 +575,34 @@ export function parseImportedSaveJson(rawJson: string): {
         candidate.tacticalShowdownStats && typeof candidate.tacticalShowdownStats === 'object'
           ? candidate.tacticalShowdownStats
           : undefined,
+      divergenceEngine:
+        candidate.divergenceEngine && typeof candidate.divergenceEngine === 'object' && Array.isArray(candidate.divergenceEngine.threads)
+          ? candidate.divergenceEngine
+          : undefined,
+      localLoreMaster:
+        candidate.localLoreMaster && typeof candidate.localLoreMaster === 'object'
+          ? candidate.localLoreMaster
+          : undefined,
+      legacyInstitution:
+        candidate.legacyInstitution && typeof candidate.legacyInstitution === 'object' && typeof candidate.legacyInstitution.name === 'string'
+          ? candidate.legacyInstitution
+          : undefined,
+      ancestralEchoes:
+        candidate.ancestralEchoes && typeof candidate.ancestralEchoes === 'object' && Array.isArray(candidate.ancestralEchoes.echoes)
+          ? candidate.ancestralEchoes
+          : undefined,
+      shipInterior:
+        candidate.shipInterior && typeof candidate.shipInterior === 'object'
+          ? candidate.shipInterior
+          : undefined,
+      everydayExpanded:
+        candidate.everydayExpanded && typeof candidate.everydayExpanded === 'object'
+          ? candidate.everydayExpanded
+          : undefined,
+      skillEncounterStats:
+        candidate.skillEncounterStats && typeof candidate.skillEncounterStats === 'object'
+          ? candidate.skillEncounterStats
+          : undefined,
     };
     return { success: true, state: sanitized, error: null };
   } catch {
