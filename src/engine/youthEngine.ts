@@ -473,12 +473,12 @@ export function resolveYouthReflexDrill(
   cursorPos: number
 ): YouthActionResult {
   const journey = ensureYouthJourneyState(state);
-  if (journey.drillPlayedAge === state.age) {
+  if (journey.drillPlayedAge === state.age && journey.drillBestTier === 'gold') {
     return {
       state,
       success: false,
-      headline: 'Drill Completed This Year',
-      narrative: 'You already aced your yearly reflex drill—age up for the next round!',
+      headline: 'Gold Drill Completed This Year',
+      narrative: 'You already aced your yearly reflex drill with Gold! Age up for the next round.',
       rewardSummary: '',
       tone: 'alert',
     };
@@ -487,7 +487,7 @@ export function resolveYouthReflexDrill(
   const stage = getYouthStageForAge(state.age);
   const distFromCenter = Math.abs(cursorPos - 0.5);
   const tier: 'gold' | 'silver' | 'standard' =
-    distFromCenter <= 0.085 ? 'gold' : distFromCenter <= 0.2 ? 'silver' : 'standard';
+    distFromCenter <= 0.11 ? 'gold' : distFromCenter <= 0.22 ? 'silver' : 'standard';
 
   const statGain = tier === 'gold' ? 4 : tier === 'silver' ? 2 : 1;
   const moraleGain = tier === 'gold' ? 5 : tier === 'silver' ? 3 : 1;
@@ -495,8 +495,8 @@ export function resolveYouthReflexDrill(
     tier === 'gold'
       ? stage.drillCredits
       : tier === 'silver'
-        ? Math.round(stage.drillCredits * 0.55)
-        : Math.round(stage.drillCredits * 0.2);
+        ? Math.round(stage.drillCredits * 0.75)
+        : Math.round(stage.drillCredits * 0.4);
 
   const delta: Partial<CharacterStats> = {
     [stage.drillStat]: statGain,
@@ -530,7 +530,7 @@ export function resolveYouthReflexDrill(
       ...journey,
       drillPlayedAge: state.age,
       drillBestTier: nextBestTier,
-      drillWins: journey.drillWins + (tier === 'gold' ? 1 : 0),
+      drillWins: journey.drillWins + (tier === 'gold' && journey.drillBestTier !== 'gold' ? 1 : 0),
     },
     chronicle: prependLog(state, headline, narrative, 'life'),
   };

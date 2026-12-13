@@ -270,12 +270,12 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
               {/* Silver Zone */}
               <div
                 className="absolute inset-y-0 bg-emerald-500/20 border-x border-emerald-400/35"
-                style={{ left: '30%', width: '40%' }}
+                style={{ left: '28%', width: '44%' }}
               />
               {/* Gold Sweet Spot */}
               <div
                 className="absolute inset-y-0 bg-amber-400/35 border-x border-amber-300 flex items-center justify-center"
-                style={{ left: '41.5%', width: '17%' }}
+                style={{ left: '39%', width: '22%' }}
               >
                 <span className="font-mono-tabular text-[9px] font-black tracking-wider text-amber-200">
                   GOLD
@@ -288,29 +288,40 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
               />
             </div>
 
-            <button
-              type="button"
-              data-testid="youth-drill-snap-btn"
-              disabled={!state.alive || drillDoneThisYear}
-              onClick={handleSnapDrill}
-              className={`w-full min-h-[44px] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
-                drillDoneThisYear
-                  ? 'border border-[#223A32] bg-[#0D1A17] text-[#4EBA87] cursor-default'
-                  : 'bg-gradient-to-r from-amber-500 to-amber-400 text-[#090D12] hover:brightness-110 active:scale-[0.99]'
-              }`}
-            >
-              {drillDoneThisYear ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  <span>Drill Complete for Age {state.age}</span>
-                </>
-              ) : (
-                <>
-                  <Zap className="w-4 h-4" aria-hidden="true" />
-                  <span>{reduceMotion ? 'Complete Yearly Reflex Drill' : 'Tap to Snap in Gold!'}</span>
-                </>
-              )}
-            </button>
+            {(() => {
+              const goldAchieved = journey.drillBestTier === 'gold' && journey.drillPlayedAge === state.age;
+              const playedThisYear = journey.drillPlayedAge === state.age;
+              return (
+                <button
+                  type="button"
+                  data-testid="youth-drill-snap-btn"
+                  disabled={!state.alive || goldAchieved}
+                  onClick={handleSnapDrill}
+                  className={`w-full min-h-[44px] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
+                    goldAchieved
+                      ? 'border border-[#223A32] bg-[#0D1A17] text-[#4EBA87] cursor-default'
+                      : 'bg-gradient-to-r from-amber-500 to-amber-400 text-[#090D12] hover:brightness-110 active:scale-[0.99]'
+                  }`}
+                >
+                  {goldAchieved ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Gold Drill Complete for Age {state.age}</span>
+                    </>
+                  ) : playedThisYear ? (
+                    <>
+                      <Zap className="w-4 h-4" aria-hidden="true" />
+                      <span>Try Again for Gold (Best: {journey.drillBestTier.toUpperCase()})</span>
+                    </>
+                  ) : (
+                    <>
+                      <Zap className="w-4 h-4" aria-hidden="true" />
+                      <span>{reduceMotion ? 'Complete Yearly Reflex Drill' : 'Tap to Snap in Gold!'}</span>
+                    </>
+                  )}
+                </button>
+              );
+            })()}
           </div>
 
           {/* 4. Yearly Multi-Choice Childhood Adventures */}

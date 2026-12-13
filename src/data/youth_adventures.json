@@ -9,7 +9,7 @@
       "accentHex": "#38BDF8",
       "drillTitle": "Catch the Hover-Orb",
       "drillSubtitle": "Tap when the glowing nursery holo-orb crosses the golden ring!",
-      "drillSpeed": 0.72,
+      "drillSpeed": 0.6,
       "drillStat": "health",
       "drillCredits": 25
     },
@@ -22,7 +22,7 @@
       "accentHex": "#4EBA87",
       "drillTitle": "Training Stick Spar",
       "drillSubtitle": "Snap your strike when the practice remote aligns in the gold zone!",
-      "drillSpeed": 0.92,
+      "drillSpeed": 0.75,
       "drillStat": "combat",
       "drillCredits": 75
     },
@@ -35,7 +35,7 @@
       "accentHex": "#E0A43E",
       "drillTitle": "Beggar's Canyon Sim Boost",
       "drillSubtitle": "Hit the gold thrusters to thread the canyon needle at full speed!",
-      "drillSpeed": 1.15,
+      "drillSpeed": 0.9,
       "drillStat": "intellect",
       "drillCredits": 180
     },
@@ -48,7 +48,7 @@
       "accentHex": "#C084FC",
       "drillTitle": "Midnight Swoop Sprint",
       "drillSubtitle": "Trigger overdrive inside the gold apex to beat the sector youth record!",
-      "drillSpeed": 1.38,
+      "drillSpeed": 1.05,
       "drillStat": "combat",
       "drillCredits": 380
     }
