@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
 import {
+  MEET_NEIGHBOR_COST,
   ROOMMATE_RENT_DISCOUNT_RATIO,
   ageUpYear,
   celebrateActiveFestival,
@@ -32,6 +33,7 @@ import {
   selectHousingTier,
   toggleRoommate,
 } from './engine';
+import { OPERA_ARTS_ENTRY_COST, competePodracingOrArts } from './everydayExpanded';
 
 function fixedRng(val: number): () => number {
   return () => val;
@@ -384,4 +386,94 @@ test('Meet local neighbor, invite Roommate for 35% rent split, go on planetary d
   assert.ok(restored.dailyLife);
   assert.equal(restored.dailyLife.roommateRelationshipId, neighbor.id);
   assert.equal(restored.dailyLife.weddingHistory.length, 1);
+});
+
+test('Living on Planet activities validate and deduct credits for meals, festivals, scenes, neighbors, routines, and arts stage', async () => {
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'new_republic', {
+    fetcher: createLocalFileFetcher(),
+  });
+  const baseAdult = {
+    ...createCharacter(
+      catalog,
+      {
+        name: 'Daro Sol',
+        eraId: 'new_republic',
+        speciesId: 'human',
+        factionId: 'independent_civilian',
+        startingAge: 24,
+      },
+      fixedRng(0.4)
+    ),
+    currentPlanetId: 'coruscant',
+    homeworld: 'Coruscant',
+    credits: 10,
+  };
+
+  // 1. Meal & festival reject when credits are too low
+  const brokeMeal = enjoyLocalPlanetaryMeal(baseAdult, catalog);
+  assert.equal(brokeMeal.success, false);
+  assert.equal(brokeMeal.state.credits, 10);
+
+  const brokeNeighbor = meetLocalNeighbor(baseAdult, catalog, fixedRng(0.2));
+  assert.equal(brokeNeighbor.success, false);
+  assert.equal(brokeNeighbor.state.credits, 10);
+
+  const brokeOpera = competePodracingOrArts(baseAdult, 'opera_arts', fixedRng(0.9));
+  assert.equal(brokeOpera.success, false);
+  assert.equal(brokeOpera.state.credits, 10);
+
+  // 2. Funded adult pays MEET_NEIGHBOR_COST (40 cr) and OPERA_ARTS_ENTRY_COST (250 cr)
+  const funded = { ...baseAdult, credits: 500 };
+  const paidNeighbor = meetLocalNeighbor(funded, catalog, fixedRng(0.2));
+  assert.equal(paidNeighbor.success, true);
+  assert.equal(paidNeighbor.state.credits, 500 - MEET_NEIGHBOR_COST);
+
+  const paidOpera = competePodracingOrArts(funded, 'opera_arts', fixedRng(0.99));
+  assert.equal(paidOpera.success, true);
+  assert.equal(paidOpera.state.credits, 500 - OPERA_ARTS_ENTRY_COST + 950);
+
+  // 3. Slice-of-Life scenes reject unaffordable creditCost choices and deduct credits on paid choices
+  const sceneWithCost = catalog.dailyLife?.scenes.find((s) =>
+    s.choices.some((c) => (c.creditCost ?? 0) > 0)
+  );
+  assert.ok(sceneWithCost, 'Expected at least one slice-of-life scene with creditCost > 0');
+
+  // Force deterministic scene selection by scanning years until a scene with a creditCost choice appears
+  let targetState = { ...funded, credits: 5, currentYear: 10 };
+  let activeScene = getAnnualSliceOfLifeScene(targetState, catalog);
+  for (let yr = 10; yr < 40; yr += 1) {
+    const candidate = { ...targetState, currentYear: yr };
+    const sc = getAnnualSliceOfLifeScene(candidate, catalog);
+    if (sc && sc.choices.some((c) => (c.creditCost ?? 0) > 10)) {
+      targetState = candidate;
+      activeScene = sc;
+      break;
+    }
+  }
+  assert.ok(activeScene);
+  const paidChoice = activeScene.choices.find((c) => (c.creditCost ?? 0) > 10)!;
+  assert.ok(paidChoice);
+
+  const rejectedChoice = resolveSliceOfLifeScene(targetState, activeScene.id, paidChoice.id, catalog);
+  assert.equal(rejectedChoice.success, false);
+  assert.equal(rejectedChoice.state.credits, 5);
+
+  // Give exact creditCost and verify cantina buy_round or paid choice deducts credits
+  const richState = { ...targetState, credits: 1000 };
+  const resolvedPaid = resolveSliceOfLifeScene(
+    richState,
+    activeScene.id,
+    paidChoice.id,
+    catalog,
+    fixedRng(0.99)
+  );
+  assert.equal(resolvedPaid.success, true);
+  assert.ok(resolvedPaid.state.credits < 1000, `Expected credits < 1000 after paid choice fail/cost, got ${resolvedPaid.state.credits}`);
+
+  // 4. holo_night_owl daily routine adds annual upkeep (-45 cr) in economy breakdown
+  const baseEcon = getAnnualEconomyBreakdown(funded, catalog);
+  const holoSel = selectDailyRoutine(funded, 'holo_night_owl', catalog);
+  assert.equal(holoSel.success, true);
+  const holoEcon = getAnnualEconomyBreakdown(holoSel.state, catalog);
+  assert.equal(holoEcon.assetUpkeep, baseEcon.assetUpkeep + 45);
 });

@@ -1,5 +1,6 @@
 import { makeUniqueChronicleId } from './chronicleIds';
 import { generateInLawsForSpouse } from './livingGalaxyOverhaul';
+import { enforceAttributeHardCaps } from './statGrowth';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -57,6 +58,7 @@ function normalizeRoutineIdForAge(
 }
 
 export const ROOMMATE_RENT_DISCOUNT_RATIO = 0.35;
+export const MEET_NEIGHBOR_COST = 40;
 export const ROOMMATE_ELIGIBLE_HOUSING: ReadonlySet<HousingTierId> = new Set([
   'spacer_berth',
   'sector_apartment',
@@ -595,14 +597,14 @@ function applySceneEffects(
   }
 
   return {
-    nextState: {
+    nextState: enforceAttributeHardCaps({
       ...state,
       credits,
       factionRep,
       galactic_heat: heat,
       stats: nextStats,
       relationships,
-    },
+    }),
     deltaTags,
   };
 }
@@ -627,6 +629,15 @@ export function resolveSliceOfLifeScene(
   if (!choice) {
     return { state, success: false, passed: false, message: 'Choice not found.' };
   }
+  const upfrontCost = Math.max(0, choice.creditCost ?? 0);
+  if (upfrontCost > 0 && state.credits < upfrontCost) {
+    return {
+      state,
+      success: false,
+      passed: false,
+      message: `Need ${upfrontCost.toLocaleString()} cr for this choice.`,
+    };
+  }
 
   const passed =
     choice.checkChancePct === null ? true : rng() * 100 < choice.checkChancePct;
@@ -647,7 +658,7 @@ export function resolveSliceOfLifeScene(
   );
 
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...nextState,
       dailyLife: {
         ...daily,
@@ -655,7 +666,7 @@ export function resolveSliceOfLifeScene(
         lastSceneSummary: summary,
       },
       chronicle: [entry, ...nextState.chronicle],
-    },
+    }),
     success: true,
     passed,
     message: summary,
@@ -726,12 +737,12 @@ export function applyAnnualDailyRoutineEffects(
   }
 
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       stats: nextStats,
       credits,
       forceLevel,
-    },
+    }),
     routineSummary: `${routine.name}: ${routine.annualEffectSummary}`,
   };
 }
@@ -777,7 +788,7 @@ export function enjoyLocalPlanetaryMeal(
     : `Local Table: ${almanac.cantinaName}`;
 
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: state.credits - cost,
       stats: nextStats,
@@ -789,7 +800,7 @@ export function enjoyLocalPlanetaryMeal(
         makeChronicle(state, 'local_meal', 'life', title, body),
         ...state.chronicle,
       ],
-    },
+    }),
     success: true,
     message: body,
   };
@@ -835,7 +846,7 @@ export function celebrateActiveFestival(
     : `Celebrated ${festival.name} across ${almanac.planetName} with local music, food stalls, and loved ones (-${festival.cost} cr, +${festival.moraleDelta} Morale, +2 Charisma, +${festival.affinityDelta} local bonds).`;
 
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: state.credits - cost,
       stats: nextStats,
@@ -848,7 +859,7 @@ export function celebrateActiveFestival(
         makeChronicle(state, 'festival', 'life', `${festival.name} on ${almanac.planetName}`, body),
         ...state.chronicle,
       ],
-    },
+    }),
     success: true,
     message: body,
   };
@@ -945,7 +956,7 @@ export function practiceHobby(
   }
 
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: nextCredits,
       stats: nextStats,
@@ -967,7 +978,7 @@ export function practiceHobby(
         makeChronicle(state, `hobby_${hobbyId}`, 'life', headline, detail),
         ...state.chronicle,
       ],
-    },
+    }),
     success: true,
     message: detail,
   };
@@ -1007,6 +1018,15 @@ export function meetLocalNeighbor(
         };
 
   const isChildFriend = state.age < AGE_GATES.ADULT_ROUTINES;
+  const cost = isChildFriend ? 0 : MEET_NEIGHBOR_COST;
+  if (state.credits < cost) {
+    return {
+      state,
+      success: false,
+      message: `Need ${cost} cr to grab caf and meet locals at ${almanac.cantinaName}.`,
+    };
+  }
+
   const newRel: RelationshipRecord = {
     id: `neighbor_${almanac.planetId}_${state.currentYear}_${state.relationships.length + 1}`,
     name: picked.name,
@@ -1019,11 +1039,12 @@ export function meetLocalNeighbor(
 
   const body = isChildFriend
     ? `Made friends with ${picked.name} (${picked.species} neighborhood peer) at the local courtyard plaza on ${almanac.planetName}.`
-    : `Met ${picked.name} (${picked.species} ${picked.occupation}) near ${almanac.cantinaName} on ${almanac.planetName}. You swapped comm-codes and neighborhood tips.`;
+    : `Met ${picked.name} (${picked.species} ${picked.occupation}) over caf at ${almanac.cantinaName} on ${almanac.planetName} (-${cost} cr). You swapped comm-codes and neighborhood tips.`;
 
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
+      credits: state.credits - cost,
       stats: {
         ...state.stats,
         morale: clamp(state.stats.morale + 3, 0, 100),
@@ -1037,7 +1058,7 @@ export function meetLocalNeighbor(
         makeChronicle(state, 'neighbor', 'life', `New Neighbor on ${almanac.planetName}`, body),
         ...state.chronicle,
       ],
-    },
+    }),
     success: true,
     message: body,
   };

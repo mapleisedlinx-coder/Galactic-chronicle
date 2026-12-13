@@ -790,14 +790,15 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
   const endor = getTransitionById(gcwCatalog, 'trans_4_aby_endor');
   assert.ok(endor, 'Expected trans_4_aby_endor transition');
 
+  const baseCommodore = createCharacter(gcwCatalog, {
+    name: 'Commodore Gideon Vey',
+    eraId: 'age_of_rebellion',
+    speciesId: 'human',
+    factionId: 'galactic_empire',
+    startingAge: 42,
+  });
   const commodore = {
-    ...createCharacter(gcwCatalog, {
-      name: 'Commodore Gideon Vey',
-      eraId: 'age_of_rebellion',
-      speciesId: 'human',
-      factionId: 'galactic_empire',
-      startingAge: 42,
-    }),
+    ...baseCommodore,
     age: 42,
     currentYear: 4,
     credits: 350000,
@@ -807,6 +808,12 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
     yearsInCurrentJob: 3,
     pendingTransitionId: endor.id,
     stats: { health: 90, morale: 90, intellect: 90, combat: 88, charisma: 92 },
+    statProfile: baseCommodore.statProfile
+      ? {
+          ...baseCommodore.statProfile,
+          caps: { intellect: 100, combat: 100, charisma: 100, forceLevel: 100 },
+        }
+      : undefined,
     factionRep: { galactic_empire: 95 },
   };
 

@@ -241,6 +241,8 @@ export function enrollHigherEducation(
   };
 }
 
+export const OPERA_ARTS_ENTRY_COST = 250;
+
 export function competePodracingOrArts(
   state: CharacterState,
   mode: 'podracing' | 'opera_arts',
@@ -304,12 +306,20 @@ export function competePodracingOrArts(
   }
 
   // Coruscant Opera / Cantina Arts Performance
+  const entryFee = OPERA_ARTS_ENTRY_COST;
+  if (state.credits < entryFee) {
+    return {
+      state,
+      success: false,
+      message: `Opera & Cantina Arts stage booking requires ${entryFee} cr.`,
+    };
+  }
   const ovation = rng() * 100 < clamp(state.stats.charisma * 0.75 + state.stats.intellect * 0.25 + 15, 30, 92);
   const payout = ovation ? 3400 : 950;
   const fameGain = ovation ? 14 : 5;
   const summary = ovation
-    ? `Standing ovation at the ${planetLabel} Opera & Cantina Gala! Holo-critics raved about your performance (+${payout.toLocaleString()} cr, +4 Charisma, +${fameGain} Arts Fame).`
-    : `Performed an intimate acoustic set at a local ${planetLabel} lounge (+${payout.toLocaleString()} cr, +2 Charisma, +${fameGain} Arts Fame).`;
+    ? `Standing ovation at the ${planetLabel} Opera & Cantina Gala! Holo-critics raved about your performance (-${entryFee} cr stage fee, +${payout.toLocaleString()} cr box office, +4 Charisma, +${fameGain} Arts Fame).`
+    : `Performed an intimate acoustic set at a local ${planetLabel} lounge (-${entryFee} cr stage fee, +${payout.toLocaleString()} cr payout, +2 Charisma, +${fameGain} Arts Fame).`;
 
   const artScaled = applyScaledStatMods(state, {
     charisma: ovation ? 4 : 2,
@@ -317,7 +327,7 @@ export function competePodracingOrArts(
   });
   const nextState: CharacterState = enforceAttributeHardCaps({
     ...state,
-    credits: state.credits + payout,
+    credits: state.credits - entryFee + payout,
     stats: artScaled.stats,
     statProgress: artScaled.statProgress,
     annualStatGains: artScaled.annualStatGains,

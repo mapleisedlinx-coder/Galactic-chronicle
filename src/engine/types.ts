@@ -3482,6 +3482,7 @@ export interface DailySceneChoiceEffects {
 export interface DailySceneChoiceDef {
   id: string;
   label: string;
+  creditCost?: number;
   statCheck?: {
     stat: 'intellect' | 'combat' | 'charisma';
     threshold: number;

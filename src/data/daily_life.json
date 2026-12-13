@@ -1653,11 +1653,12 @@
       "name": "Holo-Net & Culture Buff",
       "tagline": "Late-night holodramas, Rim jazz streams, and lively street debates.",
       "minAge": 14,
-      "annualEffectSummary": "+4 Morale · +2 Charisma · -1 Health",
+      "annualEffectSummary": "+4 Morale · +2 Charisma · -1 Health · -45 cr HoloNet sub",
       "annualDeltas": {
         "morale": 4,
         "charisma": 2,
-        "health": -1
+        "health": -1,
+        "credits": -45
       }
     },
     {
@@ -2263,6 +2264,7 @@
         {
           "id": "pay_small_fee",
           "label": "Pay the 50 cr quick-clearance stamp and move on",
+          "creditCost": 50,
           "successText": "Not worth wasting an evening arguing with an automated bureaucrat—you keep your schedule intact.",
           "failText": "You pay the stamp fee.",
           "successEffects": {
@@ -2286,13 +2288,14 @@
         {
           "id": "buy_round",
           "label": "Buy a round of local drinks (45 cr) and trade spacer stories",
-          "successText": "Hours vanish in laughter and tall tales; the pilot tips you off to a profitable local supply shortcut.",
+          "creditCost": 45,
+          "successText": "Hours vanish in laughter and tall tales; the regulars toast your generosity and share fresh local rumors (-45 cr).",
           "failText": "You enjoy an evening of good company.",
           "successEffects": {
-            "credits": 75,
-            "morale": 7,
-            "charisma": 2,
-            "reputation": 3
+            "credits": -45,
+            "morale": 8,
+            "charisma": 3,
+            "reputation": 4
           },
           "failEffects": {
             "credits": -45,
@@ -2301,7 +2304,7 @@
         },
         {
           "id": "quiet_booth_listen",
-          "label": "Order a single caf and eavesdrop on sector gossip",
+          "label": "Nurse a house water in a quiet booth and eavesdrop on sector gossip",
           "statCheck": {
             "stat": "intellect",
             "threshold": 34
@@ -2319,7 +2322,8 @@
         },
         {
           "id": "join_sabacc_table",
-          "label": "Pull up a chair at the back-room Sabacc table",
+          "label": "Pull up a chair at the back-room Sabacc table (90 cr)",
+          "creditCost": 90,
           "statCheck": {
             "stat": "charisma",
             "threshold": 42
@@ -2348,6 +2352,7 @@
         {
           "id": "inspect_and_haggle",
           "label": "Test the circuits and haggle for a genuine bargain (80 cr)",
+          "creditCost": 80,
           "statCheck": {
             "stat": "intellect",
             "threshold": 38
@@ -2366,13 +2371,27 @@
         },
         {
           "id": "walk_past",
-          "label": "Tip your hat and grab {dish} at the legitimate stall instead",
+          "label": "Tip your hat and grab {dish} at the legitimate stall (30 cr)",
+          "creditCost": 30,
           "successText": "Smart call—local enforcers sweep the alley ten minutes later while you finish a hot meal in peace.",
           "failText": "You head home peacefully.",
           "successEffects": {
             "credits": -30,
             "health": 3,
             "morale": 4
+          },
+          "failEffects": {
+            "credits": -30,
+            "morale": 2
+          }
+        },
+        {
+          "id": "head_straight_home",
+          "label": "Keep walking and head straight home without stopping",
+          "successText": "You keep your credits clipped tight and arrive home before dark without incident.",
+          "failText": "You head home peacefully.",
+          "successEffects": {
+            "morale": 2
           },
           "failEffects": {
             "morale": 2
@@ -2410,7 +2429,8 @@
         },
         {
           "id": "detour_cantina",
-          "label": "Park the speeder and wait out traffic at {cantina}",
+          "label": "Park the speeder and wait out traffic at {cantina} (35 cr)",
+          "creditCost": 35,
           "successText": "By the time you finish a warm plate and catch an episode of {holodrama}, the avenue is clear.",
           "failText": "You wait out the jam calmly.",
           "successEffects": {
@@ -2419,6 +2439,7 @@
             "health": 2
           },
           "failEffects": {
+            "credits": -35,
             "morale": 3
           }
         }
@@ -2435,6 +2456,7 @@
         {
           "id": "pitch_in_groceries",
           "label": "Bring fresh drinks (30 cr) and swap stories till midnight",
+          "creditCost": 30,
           "successText": "You and {roommate} laugh over old jobs and bad speeder repairs—making a huge galaxy feel like home.",
           "failText": "You share a warm evening.",
           "successEffects": {
@@ -2444,6 +2466,7 @@
             "roommateAffinity": 8
           },
           "failEffects": {
+            "credits": -30,
             "morale": 6
           }
         },
@@ -2480,6 +2503,7 @@
         {
           "id": "join_parade_crowd",
           "label": "Dive into the street music, games, and fireworks (50 cr)",
+          "creditCost": 50,
           "successText": "Fireworks bloom above {planet} while you dance, feast, and swap toasts with neighbors old and new.",
           "failText": "You enjoy the lively festival evening.",
           "successEffects": {
@@ -2489,6 +2513,7 @@
             "reputation": 3
           },
           "failEffects": {
+            "credits": -50,
             "morale": 7
           }
         },
@@ -2524,6 +2549,7 @@
         {
           "id": "race_clean",
           "label": "Accept a friendly 100 cr time-trial sprint",
+          "creditCost": 100,
           "statCheck": {
             "stat": "combat",
             "threshold": 40
@@ -2651,6 +2677,7 @@
         {
           "id": "join_cantina_crowd",
           "label": "Watch live with the roaring crowd at the plaza holoscreen (25 cr)",
+          "creditCost": 25,
           "successText": "When the starfighter jumps through the blockade on screen, the whole square erupts in cheers—pure galactic escapism.",
           "failText": "You enjoy the live broadcast.",
           "successEffects": {
@@ -2689,7 +2716,8 @@
       "choices": [
         {
           "id": "buy_vendor_toy",
-          "label": "Spend your pocket credits on the wind-up droid (-65 cr)",
+          "label": "Spend your pocket credits on the wind-up droid (65 cr)",
+          "creditCost": 65,
           "statCheck": {
             "stat": "intellect",
             "threshold": 26
@@ -2707,7 +2735,8 @@
         },
         {
           "id": "trade_snacks_instead",
-          "label": "Skip the toy and grab a warm market pastry (-20 cr)",
+          "label": "Skip the toy and grab a warm market pastry (20 cr)",
+          "creditCost": 20,
           "successText": "Smart restraint—you enjoy a sweet pastry and save the rest of your pocket money.",
           "failText": "You enjoy a sweet pastry.",
           "successEffects": {
@@ -2718,6 +2747,18 @@
           "failEffects": {
             "credits": -20,
             "morale": 3
+          }
+        },
+        {
+          "id": "window_shop_only",
+          "label": "Admire the spinning droid from the walkway and save your credits",
+          "successText": "You watch the little droid whistle a cheerful tune and keep your pocket credits safe.",
+          "failText": "You enjoy watching the stall display.",
+          "successEffects": {
+            "morale": 3
+          },
+          "failEffects": {
+            "morale": 2
           }
         }
       ]
@@ -2732,7 +2773,8 @@
       "choices": [
         {
           "id": "pay_glazier_quietly",
-          "label": "Chip in your saved allowance for a replacement seal (-140 cr)",
+          "label": "Chip in your saved allowance for a replacement seal (140 cr)",
+          "creditCost": 140,
           "successText": "You own up immediately and hand over 140 credits from your stash. Your neighbor appreciates your honesty.",
           "failText": "You cover the pane repair.",
           "successEffects": {
@@ -2837,7 +2879,8 @@
         },
         {
           "id": "cover_and_network",
-          "label": "Pay the flashy tab in full to impress local contacts (-480 cr)",
+          "label": "Pay the flashy tab in full to impress local contacts (480 cr)",
+          "creditCost": 480,
           "successText": "Dropping 480 credits without blinking wins nods from guild brokers at the bar, even if your wallet winces.",
           "failText": "You settle the 480 cr tab.",
           "successEffects": {

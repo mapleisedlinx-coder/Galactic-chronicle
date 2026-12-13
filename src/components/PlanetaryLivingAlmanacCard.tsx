@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { CloudSun, ShieldAlert, Sparkles, Utensils } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
+  AGE_GATES,
   celebrateActiveFestival,
   enjoyLocalPlanetaryMeal,
   ensureDailyLifeState,
@@ -60,6 +61,10 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
   };
 
   const isLocked = Boolean(state.prison) || !state.alive;
+  const isChildFamilyAge = state.age < AGE_GATES.ADULT_ROUTINES;
+  const mealCost = isChildFamilyAge ? 0 : almanac.localDish.price;
+  const festivalCost =
+    isChildFamilyAge || !almanac.activeFestival ? 0 : almanac.activeFestival.cost;
   const mealDoneThisYear = daily.lastMealYear === state.currentYear;
   const festivalDoneThisYear = daily.lastFestivalYear === state.currentYear;
   const curfewTone = CURFEW_TONE[almanac.curfewLevel] ?? 'text-[#94A3B8]';
@@ -169,7 +174,7 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
             <button
               type="button"
               data-testid="almanac-local-meal-btn"
-              disabled={mealDoneThisYear || state.credits < almanac.localDish.price}
+              disabled={mealDoneThisYear || state.credits < mealCost}
               onClick={handleOrderMeal}
               className="min-h-[44px] px-3.5 rounded-lg border border-[#2B3E54] bg-[#0D1520] text-xs font-semibold text-[#E2E8F0] hover:border-[#4EA8DE] disabled:opacity-45 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
@@ -177,7 +182,9 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
               <span>
                 {mealDoneThisYear
                   ? `Ate at ${almanac.cantinaName}`
-                  : `${almanac.localDish.name} (${almanac.localDish.price} cr)`}
+                  : isChildFamilyAge
+                    ? `Family Table: ${almanac.localDish.name} (Free)`
+                    : `${almanac.localDish.name} (${mealCost} cr)`}
               </span>
             </button>
 
@@ -185,7 +192,7 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
               <button
                 type="button"
                 data-testid="almanac-festival-btn"
-                disabled={festivalDoneThisYear || state.credits < almanac.activeFestival.cost}
+                disabled={festivalDoneThisYear || state.credits < festivalCost}
                 onClick={handleCelebrateFestival}
                 className="min-h-[44px] px-3.5 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
               >
@@ -193,7 +200,9 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
                 <span>
                   {festivalDoneThisYear
                     ? `Celebrated ${almanac.activeFestival.name}`
-                    : `Join ${almanac.activeFestival.name} (${almanac.activeFestival.cost} cr)`}
+                    : isChildFamilyAge
+                      ? `Family Outing: ${almanac.activeFestival.name} (Free)`
+                      : `Join ${almanac.activeFestival.name} (${festivalCost} cr)`}
                 </span>
               </button>
             )}
@@ -233,25 +242,41 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
           </div>
 
           <div className="grid grid-cols-1 gap-2">
-            {activeScene.choices.map((choice) => (
-              <button
-                key={choice.id}
-                type="button"
-                data-testid={`daily-scene-choice-${choice.id}`}
-                onClick={() => handleResolveScene(activeScene.id, choice.id)}
-                className="min-h-[44px] w-full rounded-xl border border-[#28384D] bg-[#0D141F] px-3.5 py-2.5 text-left hover:border-[#E0A43E]/70 hover:bg-[#141E2C] transition-colors flex flex-wrap items-center justify-between gap-2"
-              >
-                <span className="text-xs font-semibold text-white">
-                  {choice.label}
-                </span>
-                {choice.statCheck && choice.checkChancePct !== null && (
-                  <span className="font-mono-tabular text-[11px] text-[#7DD3FC] whitespace-nowrap shrink-0">
-                    {choice.statCheck.stat[0].toUpperCase() + choice.statCheck.stat.slice(1)}{' '}
-                    {choice.checkChancePct}%
+            {activeScene.choices.map((choice) => {
+              const choiceCost = Math.max(0, choice.creditCost ?? 0);
+              const canAffordChoice = state.credits >= choiceCost;
+              return (
+                <button
+                  key={choice.id}
+                  type="button"
+                  data-testid={`daily-scene-choice-${choice.id}`}
+                  disabled={!canAffordChoice}
+                  onClick={() => handleResolveScene(activeScene.id, choice.id)}
+                  className="min-h-[44px] w-full rounded-xl border border-[#28384D] bg-[#0D141F] px-3.5 py-2.5 text-left hover:border-[#E0A43E]/70 hover:bg-[#141E2C] disabled:opacity-45 disabled:cursor-not-allowed transition-colors flex flex-wrap items-center justify-between gap-2"
+                >
+                  <span className="text-xs font-semibold text-white">
+                    {choice.label}
                   </span>
-                )}
-              </button>
-            ))}
+                  <div className="flex items-center gap-2 shrink-0">
+                    {choiceCost > 0 && (
+                      <span
+                        className={`font-mono-tabular text-[11px] whitespace-nowrap ${
+                          canAffordChoice ? 'text-[#E0A43E]' : 'text-[#F07171]'
+                        }`}
+                      >
+                        {canAffordChoice ? `-${choiceCost} cr` : `Need ${choiceCost} cr`}
+                      </span>
+                    )}
+                    {choice.statCheck && choice.checkChancePct !== null && (
+                      <span className="font-mono-tabular text-[11px] text-[#7DD3FC] whitespace-nowrap shrink-0">
+                        {choice.statCheck.stat[0].toUpperCase() + choice.statCheck.stat.slice(1)}{' '}
+                        {choice.checkChancePct}%
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : daily.resolvedSceneYear === state.currentYear && daily.lastSceneSummary ? (

@@ -515,6 +515,7 @@ import {
   resolveOriginEraFlavor,
 } from './origins';
 import {
+  MEET_NEIGHBOR_COST,
   ROOMMATE_ELIGIBLE_HOUSING,
   ROOMMATE_RENT_DISCOUNT_RATIO,
   WEDDING_STYLE_OPTIONS,
@@ -909,6 +910,7 @@ export {
   getFactionDiplomacyOptions,
   getHousingTierById,
   getMedicalTreatmentOptions,
+  MEET_NEIGHBOR_COST,
   ROOMMATE_ELIGIBLE_HOUSING,
   ROOMMATE_RENT_DISCOUNT_RATIO,
   WEDDING_STYLE_OPTIONS,

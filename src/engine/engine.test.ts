@@ -1014,6 +1014,12 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
   polChar.age = 42;
   polChar.stats.intellect = 95;
   polChar.stats.charisma = 95;
+  if (polChar.statProfile) {
+    polChar.statProfile = {
+      ...polChar.statProfile,
+      caps: { ...polChar.statProfile.caps, intellect: 100, combat: 100, charisma: 100, forceLevel: 100 },
+    };
+  }
   polChar.factionRep.galactic_republic = 98;
 
   const cwHire = applyForJob(polChar, 'cw_rep_senate_page', cwCatalog);
@@ -1055,6 +1061,12 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
   impPol.age = 44;
   impPol.stats.intellect = 95;
   impPol.stats.charisma = 95;
+  if (impPol.statProfile) {
+    impPol.statProfile = {
+      ...impPol.statProfile,
+      caps: { ...impPol.statProfile.caps, intellect: 100, combat: 100, charisma: 100, forceLevel: 100 },
+    };
+  }
   impPol.factionRep.galactic_empire = 98;
   impPol = applyForJob(impPol, 're_imp_pol_clerk', empCatalog).state;
 
@@ -1089,6 +1101,12 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
   spacer.age = 36;
   spacer.stats.intellect = 90;
   spacer.stats.charisma = 90;
+  if (spacer.statProfile) {
+    spacer.statProfile = {
+      ...spacer.statProfile,
+      caps: { ...spacer.statProfile.caps, intellect: 100, combat: 100, charisma: 100, forceLevel: 100 },
+    };
+  }
   spacer.factionRep.independent_civilian = 88;
   spacer = applyForJob(spacer, 'gcw_ind_moisture_farmer', gcwCatalog).state;
 
@@ -1119,6 +1137,12 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
   mayor.age = 38;
   mayor.stats.intellect = 92;
   mayor.stats.charisma = 92;
+  if (mayor.statProfile) {
+    mayor.statProfile = {
+      ...mayor.statProfile,
+      caps: { ...mayor.statProfile.caps, intellect: 100, combat: 100, charisma: 100, forceLevel: 100 },
+    };
+  }
   mayor.factionRep.independent_civilian = 90;
   mayor = applyForJob(mayor, 'gcw_ind_pol_civic_clerk', gcwCatalog).state;
 
@@ -2498,7 +2522,7 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
   assert.equal(excludedHits.length, 0, 'Category filter must exclude non-matching categories');
 });
 
-test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 29 minigame types', async () => {
+test('Expanded life-sim mechanics: 18 Character Origins, Minigame Mastery stats, Annual Economy Breakdown, Turn Advisor, Med-Bay & 29 minigame types', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -2536,7 +2560,7 @@ test('Expanded life-sim mechanics: 6 Character Origins, Minigame Mastery stats, 
 
   // 2. Origin traits & character creator setup randomization
   const origins = getOriginTraits();
-  assert.equal(origins.length, 6);
+  assert.equal(origins.length, 18);
   const foundling = createCharacter(
     cwCatalog,
     {
@@ -2684,6 +2708,12 @@ test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life ca
   );
   officer.stats.intellect = 88;
   officer.stats.charisma = 88;
+  if (officer.statProfile) {
+    officer.statProfile = {
+      ...officer.statProfile,
+      caps: { ...officer.statProfile.caps, intellect: 100, combat: 100, charisma: 100, forceLevel: 100 },
+    };
+  }
   officer.factionRep.galactic_republic = 90;
   officer.highestRankTier = 2;
   const applyRes = applyForJob(officer, 'cw_rep_junior_representative', cwCatalog);

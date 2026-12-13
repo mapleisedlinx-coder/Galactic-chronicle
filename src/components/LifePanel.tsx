@@ -122,6 +122,8 @@ import {
   relocateChildToParentPlanet,
   tameExoticCreature,
   upgradeCustomDroid,
+  AGE_GATES,
+  MEET_NEIGHBOR_COST,
   WEDDING_STYLE_OPTIONS,
   ensureDailyLifeState,
   getActiveRoommate,
@@ -1765,31 +1767,36 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     <span>Family Check-In (+4 All · 1 Act)</span>
                   </button>
                 )}
-                {onCommitExpansionState && (
-                  <button
-                    type="button"
-                    data-testid="meet-local-neighbor-btn"
-                    disabled={
-                      !state.alive ||
-                      Boolean(state.prison) ||
-                      state.age < 6 ||
-                      dailyLifeState.lastNeighborYear === state.currentYear
-                    }
-                    onClick={() => runExpansion(meetLocalNeighbor(state, catalog), 'confirm')}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#284863] bg-[#0F1D2C] px-3.5 text-xs font-semibold text-[#9ED8FF] hover:border-[#4EA8DE] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
-                  >
-                    <Users className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
-                    <span>
-                      {state.age < 6
-                        ? 'Meet Friends (Age 6+)'
-                        : dailyLifeState.lastNeighborYear === state.currentYear
-                          ? 'Met Neighbor This Year'
-                          : state.age < 16
-                            ? `Make Friend on ${livingAlmanac.planetName}`
-                            : `Meet Local on ${livingAlmanac.planetName}`}
-                    </span>
-                  </button>
-                )}
+                {onCommitExpansionState && (() => {
+                  const neighborCost =
+                    state.age < AGE_GATES.ADULT_ROUTINES ? 0 : MEET_NEIGHBOR_COST;
+                  return (
+                    <button
+                      type="button"
+                      data-testid="meet-local-neighbor-btn"
+                      disabled={
+                        !state.alive ||
+                        Boolean(state.prison) ||
+                        state.age < 6 ||
+                        dailyLifeState.lastNeighborYear === state.currentYear ||
+                        state.credits < neighborCost
+                      }
+                      onClick={() => runExpansion(meetLocalNeighbor(state, catalog), 'confirm')}
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#284863] bg-[#0F1D2C] px-3.5 text-xs font-semibold text-[#9ED8FF] hover:border-[#4EA8DE] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                    >
+                      <Users className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                      <span>
+                        {state.age < 6
+                          ? 'Meet Friends (Age 6+)'
+                          : dailyLifeState.lastNeighborYear === state.currentYear
+                            ? 'Met Neighbor This Year'
+                            : state.age < AGE_GATES.ADULT_ROUTINES
+                              ? `Make Friend on ${livingAlmanac.planetName}`
+                              : `Meet Local on ${livingAlmanac.planetName} (${neighborCost} cr)`}
+                      </span>
+                    </button>
+                  );
+                })()}
 
                 <button
                   type="button"

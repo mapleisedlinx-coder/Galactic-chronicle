@@ -33,6 +33,7 @@ import {
 import {
   HIGHER_EDUCATION_ACADEMIES,
   NEIGHBORHOOD_DISTRICTS,
+  OPERA_ARTS_ENTRY_COST,
   competePodracingOrArts,
   enrollHigherEducation,
   ensureEverydayExpandedState,
@@ -578,7 +579,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                         <span>Enter Podracing Circuit Heat</span>
                       </span>
                       <span className="font-mono-tabular text-[10px]">
-                        {sportArtDone ? 'Done' : '850 cr'}
+                        {sportArtDone ? 'Done' : state.credits < 850 ? 'Need 850 cr' : '850 cr'}
                       </span>
                     </div>
                     <div className="text-[11px] text-[#CBD5E1] mt-0.5">
@@ -589,7 +590,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                   <button
                     type="button"
                     data-testid="perform-opera-arts-btn"
-                    disabled={locked || sportArtDone}
+                    disabled={locked || sportArtDone || state.credits < OPERA_ARTS_ENTRY_COST}
                     onClick={() =>
                       onRunExpansion(competePodracingOrArts(state, 'opera_arts'), 'victory')
                     }
@@ -601,7 +602,11 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                         <span>Opera &amp; Cantina Arts Stage</span>
                       </span>
                       <span className="font-mono-tabular text-[10px]">
-                        {sportArtDone ? 'Done' : 'Free'}
+                        {sportArtDone
+                          ? 'Done'
+                          : state.credits < OPERA_ARTS_ENTRY_COST
+                            ? `Need ${OPERA_ARTS_ENTRY_COST} cr`
+                            : `${OPERA_ARTS_ENTRY_COST} cr`}
                       </span>
                     </div>
                     <div className="text-[11px] text-[#CBD5E1] mt-0.5">

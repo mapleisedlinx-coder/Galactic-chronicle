@@ -592,7 +592,10 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                       </div>
                       <button
                         type="button"
-                        disabled={saga.lastLifeMilestoneYear === state.currentYear}
+                        disabled={
+                          saga.lastLifeMilestoneYear === state.currentYear ||
+                          state.credits < m.costCredits
+                        }
                         onClick={() => {
                           const res = performEverydayLifeMilestone(state, m.id);
                           setNotice(res.message);
@@ -601,7 +604,9 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                         }}
                         className="min-h-[42px] w-full rounded-lg border border-[#4EBA87]/60 bg-[#0D211A] text-[#86EFAC] text-xs font-semibold disabled:opacity-40 hover:bg-[#133227]"
                       >
-                        Host Outing ({m.costCredits.toLocaleString()} cr)
+                        {state.credits < m.costCredits
+                          ? `Need ${m.costCredits.toLocaleString()} cr`
+                          : `Host Outing (${m.costCredits.toLocaleString()} cr)`}
                       </button>
                     </div>
                   ))}
