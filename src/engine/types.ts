@@ -1259,6 +1259,8 @@ export interface CharacterState {
     caperPlayedAge: number | null;
     drillPlayedAge: number | null;
     drillBestTier: 'none' | 'standard' | 'silver' | 'gold';
+    drillYearTier?: 'none' | 'standard' | 'silver' | 'gold';
+    lastDrillGameId?: 'reflex_pulse' | 'holocron_memory' | 'holo_targets' | 'datapad_slicing' | null;
     drillWins: number;
     riteCompletedId: string | null;
     riteBadgeTitle: string | null;

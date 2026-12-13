@@ -74,6 +74,8 @@ import {
   type FloatingCanvasCallout,
 } from './combatCanvasShared';
 
+import { getSpaceCombatMapById } from '../../engine/combatMaps';
+
 export interface SpaceRtsArenaProps {
   lore?: ResolvedEraCombatLore;
   difficulty?: 'standard' | 'veteran' | 'elite';
@@ -84,6 +86,10 @@ export interface SpaceRtsArenaProps {
   defenseBonus?: number;
   ionCooldownScale?: number;
   shipModuleModifiers?: SpaceRtsShipModuleModifiers;
+  mapId?: string;
+  planetName?: string | null;
+  locationName?: string | null;
+  scenarioTitle?: string | null;
   canvasTestId?: string;
   externalQuickPlaySignal?: number;
   onStateChange?: (state: SpaceRtsState) => void;
@@ -151,6 +157,10 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   defenseBonus = 0,
   ionCooldownScale = 1,
   shipModuleModifiers,
+  mapId,
+  planetName,
+  locationName,
+  scenarioTitle,
   canvasTestId = 'military-battlefield-canvas',
   externalQuickPlaySignal = 0,
   onStateChange,
@@ -168,8 +178,25 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         enemyForceName,
         ionCooldownScale,
         shipModuleModifiers,
+        mapId,
+        planetName,
+        locationName,
+        scenarioTitle,
       }),
-    [lore, difficulty, rankTier, attackBonus, defenseBonus, enemyForceName, ionCooldownScale, shipModuleModifiers]
+    [
+      lore,
+      difficulty,
+      rankTier,
+      attackBonus,
+      defenseBonus,
+      enemyForceName,
+      ionCooldownScale,
+      shipModuleModifiers,
+      mapId,
+      planetName,
+      locationName,
+      scenarioTitle,
+    ]
   );
 
   // Live simulation runs in a ref at 60fps; HUD syncs cleanly at ~10Hz or immediately on commands
@@ -537,6 +564,13 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       }
       drawSpaceBackdrop(ctx, RTS_WORLD_W, RTS_WORLD_H, stars, time, [56, 189, 248], [240, 113, 113]);
 
+      // Map-specific Nebula Atmosphere Wash
+      const activeSpaceMap = getSpaceCombatMapById(next.mapId);
+      ctx.save();
+      ctx.fillStyle = activeSpaceMap.palette.nebulaTint;
+      ctx.fillRect(0, 0, RTS_WORLD_W, RTS_WORLD_H);
+      ctx.restore();
+
       // Subtle RTS Tactical Sector Grid
       ctx.save();
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
@@ -554,6 +588,177 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         ctx.stroke();
       }
       ctx.restore();
+
+      // 1b. Draw Data-Driven Tactical Space Map Zones (Asteroids, Ion Nebulae, Relays, Debris, Gravity, Pylons)
+      for (const z of next.mapZones ?? []) {
+        ctx.save();
+        if (z.kind === 'nebula') {
+          const grad = ctx.createRadialGradient(z.x, z.y, 8, z.x, z.y, z.radius);
+          grad.addColorStop(0, 'rgba(192, 132, 252, 0.34)');
+          grad.addColorStop(0.65, 'rgba(56, 189, 248, 0.16)');
+          grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius * 0.92, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (z.kind === 'asteroid') {
+          // Outer hazard ring
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Faceted iron-core asteroid silhouette
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          const sides = 8;
+          for (let i = 0; i < sides; i += 1) {
+            const a = (i / sides) * Math.PI * 2 + 0.25;
+            const r = z.radius * (i % 2 === 0 ? 0.62 : 0.48);
+            const px = z.x + Math.cos(a) * r;
+            const py = z.y + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Crater detail
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.beginPath();
+          ctx.arc(z.x - z.radius * 0.14, z.y - z.radius * 0.1, z.radius * 0.15, 0, Math.PI * 2);
+          ctx.arc(z.x + z.radius * 0.18, z.y + z.radius * 0.12, z.radius * 0.11, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (z.kind === 'debris') {
+          ctx.strokeStyle = 'rgba(224, 164, 62, 0.28)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Broken warship hulk plates
+          ctx.translate(z.x, z.y);
+          ctx.rotate(0.45);
+          ctx.fillStyle = '#29201A';
+          ctx.strokeStyle = '#E0A43E';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(-z.radius * 0.58, -z.radius * 0.24, z.radius * 1.16, z.radius * 0.48);
+          ctx.strokeRect(-z.radius * 0.58, -z.radius * 0.24, z.radius * 1.16, z.radius * 0.48);
+          ctx.fillStyle = '#1E293B';
+          ctx.fillRect(-z.radius * 0.2, -z.radius * 0.42, z.radius * 0.42, z.radius * 0.84);
+          ctx.restore();
+          ctx.save();
+        } else if (z.kind === 'relay') {
+          const owner = next.relayOwners?.[z.id] ?? 'neutral';
+          const col = owner === 'allied' ? '#38BDF8' : owner === 'enemy' ? '#F87171' : '#E0A43E';
+          const fillCol =
+            owner === 'allied'
+              ? 'rgba(56, 189, 248, 0.16)'
+              : owner === 'enemy'
+                ? 'rgba(248, 113, 113, 0.16)'
+                : 'rgba(224, 164, 62, 0.12)';
+          ctx.fillStyle = fillCol;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Central comms diamond
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(z.x, z.y - 9);
+          ctx.lineTo(z.x + 9, z.y);
+          ctx.lineTo(z.x, z.y + 9);
+          ctx.lineTo(z.x - 9, z.y);
+          ctx.closePath();
+          ctx.fill();
+        } else if (z.kind === 'defense_pylon') {
+          ctx.fillStyle = 'rgba(45, 212, 191, 0.12)';
+          ctx.strokeStyle = 'rgba(45, 212, 191, 0.55)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#0F766E';
+          ctx.strokeStyle = '#5EEAD4';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let i = 0; i < 6; i += 1) {
+            const a = (i / 6) * Math.PI * 2;
+            const px = z.x + Math.cos(a) * 16;
+            const py = z.y + Math.sin(a) * 16;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (z.kind === 'gravity') {
+          const grad = ctx.createRadialGradient(z.x, z.y, 6, z.x, z.y, z.radius * 1.2);
+          grad.addColorStop(0, 'rgba(9, 4, 13, 0.95)');
+          grad.addColorStop(0.35, 'rgba(244, 63, 94, 0.34)');
+          grad.addColorStop(0.7, 'rgba(251, 146, 60, 0.14)');
+          grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rotating accretion arcs
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius * 0.58, time * 0.9, time * 0.9 + Math.PI * 1.2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, z.radius * 0.85, -time * 0.6, -time * 0.6 + Math.PI * 1.1);
+          ctx.stroke();
+
+          // Dark singularity core
+          ctx.fillStyle = '#050208';
+          ctx.strokeStyle = '#FB7185';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Zone label below center
+        ctx.font = 'bold 8.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.82)';
+        const relaySuffix =
+          z.kind === 'relay'
+            ? next.relayOwners?.[z.id] === 'allied'
+              ? ' (+2 CP/s)'
+              : next.relayOwners?.[z.id] === 'enemy'
+                ? ' (HOSTILE)'
+                : ' (OPEN)'
+            : '';
+        ctx.fillText(`${z.label.toUpperCase()}${relaySuffix}`, z.x, z.y + z.radius * 0.72 + 10);
+        ctx.restore();
+      }
 
       const selSet = new Set(next.selectedUnitIds);
       const enemyCap = next.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
@@ -914,10 +1119,16 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     : 0;
 
   return (
-    <div className="space-y-2.5 w-full">
+    <div className="space-y-2.5 w-full" data-testid="space-rts-arena" data-map-id={hudState.mapId}>
       <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#22344A] bg-[#0B1421] px-3 py-2 text-[11px] font-mono-tabular">
-        <span className="text-[#7DD3FC] font-bold">{hudState.echelonLabel}</span>
+        <div className="min-w-0 flex flex-wrap items-center gap-x-2">
+          <span className="text-[#7DD3FC] font-bold">{hudState.echelonLabel}</span>
+          <span aria-hidden="true" className="text-[#475569]">·</span>
+          <span className="text-[#E0A43E] font-semibold">{hudState.mapName}</span>
+          <span aria-hidden="true" className="text-[#475569]">·</span>
+          <span className="text-[#94A3B8]">{hudState.mapBiome}</span>
+        </div>
         <div className="flex flex-wrap items-center gap-1">
           {(['wedge', 'screen', 'broadside', 'swarm'] as FleetFormationId[]).map((form) => (
             <button

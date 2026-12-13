@@ -1635,6 +1635,7 @@ export const TacticalSkirmishGame: React.FC<{
       <XcomSquadArena
         lore={eraLore}
         mode="skirmish"
+        allowTurn1MapReroll
         onFinish={(result) => onFinish(result.won, result.score)}
       />
     </div>

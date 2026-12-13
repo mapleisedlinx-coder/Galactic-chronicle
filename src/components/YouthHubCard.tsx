@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Award,
   Backpack,
@@ -8,11 +8,9 @@ import {
   Rocket,
   Shield,
   Sparkles,
-  Target,
   Trophy,
   Users,
   Wrench,
-  Zap,
 } from 'lucide-react';
 import type { CharacterState } from '../engine/types';
 import {
@@ -27,14 +25,13 @@ import {
   getYouthStageForAge,
   joinYouthClub,
   resolveYouthCaperChoice,
-  resolveYouthReflexDrill,
   selectYouthFirstKeepsake,
   type YouthActionResult,
   type YouthKeepsakeDef,
 } from '../engine/youthEngine';
 import { CollapsibleSection } from './CollapsibleSection';
 import type { ExpansionCommitFn } from './ExpansionPanels';
-import { isReduceMotionEnabled } from '../engine/motionPreferences';
+import { YouthRotatingDrill } from './YouthRotatingDrill';
 
 interface YouthHubCardProps {
   state: CharacterState;
@@ -74,38 +71,8 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
     } | null>(null);
     const [showClubs, setShowClubs] = useState(false);
 
-    // Interactive Reflex Drill live cursor (0..1 oscillating)
-    const drillDoneThisYear = journey.drillPlayedAge === state.age;
+    const drillPlayedThisYear = journey.drillPlayedAge === state.age;
     const caperDoneThisYear = journey.caperPlayedAge === state.age;
-    const [drillPos, setDrillPos] = useState(0.5);
-    const drillPosRef = useRef(0.5);
-    const drillDirRef = useRef(1);
-    const reduceMotion = isReduceMotionEnabled();
-
-    useEffect(() => {
-      if (!open || drillDoneThisYear || !state.alive || reduceMotion) return;
-      let rafId = 0;
-      let prev = performance.now();
-      const speed = stage.drillSpeed;
-
-      const tick = (now: number) => {
-        const dt = Math.min(0.05, (now - prev) / 1000);
-        prev = now;
-        let next = drillPosRef.current + drillDirRef.current * speed * dt;
-        if (next >= 1) {
-          next = 1;
-          drillDirRef.current = -1;
-        } else if (next <= 0) {
-          next = 0;
-          drillDirRef.current = 1;
-        }
-        drillPosRef.current = next;
-        setDrillPos(next);
-        rafId = window.requestAnimationFrame(tick);
-      };
-      rafId = window.requestAnimationFrame(tick);
-      return () => window.cancelAnimationFrame(rafId);
-    }, [open, drillDoneThisYear, state.alive, stage.drillSpeed, reduceMotion]);
 
     const commitYouthResult = (res: YouthActionResult) => {
       setLastOutcome({
@@ -119,16 +86,11 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
       }
     };
 
-    const handleSnapDrill = () => {
-      const samplePos = reduceMotion ? 0.5 : drillPosRef.current;
-      commitYouthResult(resolveYouthReflexDrill(state, samplePos));
-    };
-
     const yearsToAdult = Math.max(0, 17 - state.age);
     const showRiteSection = state.age >= 15 && state.age <= 16;
     const remainingActions =
       (caperDoneThisYear ? 0 : 1) +
-      (drillDoneThisYear ? 0 : 1) +
+      (drillPlayedThisYear ? 0 : 1) +
       (!journey.firstKeepsakeId ? 1 : 0) +
       (showRiteSection && !journey.riteCompletedId ? 1 : 0);
 
@@ -248,81 +210,12 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
             </div>
           )}
 
-          {/* 3. Interactive Yearly Reflex Drill */}
-          <div
-            data-testid="youth-reflex-drill"
-            className="rounded-xl border border-[#243449] bg-[#0B111B] p-3 space-y-2.5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Target className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                  <span className="truncate">{stage.drillTitle}</span>
-                </div>
-                <p className="text-[11px] text-[#94A3B8] leading-snug">{stage.drillSubtitle}</p>
-              </div>
-              <span className="font-mono-tabular text-[10px] font-semibold text-[#E0A43E] shrink-0">
-                Up to +{stage.drillCredits} cr
-              </span>
-            </div>
-
-            <div className="relative h-8 rounded-lg border border-[#243449] bg-[#070B13] overflow-hidden select-none">
-              {/* Silver Zone */}
-              <div
-                className="absolute inset-y-0 bg-emerald-500/20 border-x border-emerald-400/35"
-                style={{ left: '28%', width: '44%' }}
-              />
-              {/* Gold Sweet Spot */}
-              <div
-                className="absolute inset-y-0 bg-amber-400/35 border-x border-amber-300 flex items-center justify-center"
-                style={{ left: '39%', width: '22%' }}
-              >
-                <span className="font-mono-tabular text-[9px] font-black tracking-wider text-amber-200">
-                  GOLD
-                </span>
-              </div>
-              {/* Moving Target Marker */}
-              <div
-                className="absolute top-1 bottom-1 w-2.5 -ml-1.5 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.9)]"
-                style={{ left: `${Math.round(drillPos * 1000) / 10}%` }}
-              />
-            </div>
-
-            {(() => {
-              const goldAchieved = journey.drillBestTier === 'gold' && journey.drillPlayedAge === state.age;
-              const playedThisYear = journey.drillPlayedAge === state.age;
-              return (
-                <button
-                  type="button"
-                  data-testid="youth-drill-snap-btn"
-                  disabled={!state.alive || goldAchieved}
-                  onClick={handleSnapDrill}
-                  className={`w-full min-h-[44px] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
-                    goldAchieved
-                      ? 'border border-[#223A32] bg-[#0D1A17] text-[#4EBA87] cursor-default'
-                      : 'bg-gradient-to-r from-amber-500 to-amber-400 text-[#090D12] hover:brightness-110 active:scale-[0.99]'
-                  }`}
-                >
-                  {goldAchieved ? (
-                    <>
-                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                      <span>Gold Drill Complete for Age {state.age}</span>
-                    </>
-                  ) : playedThisYear ? (
-                    <>
-                      <Zap className="w-4 h-4" aria-hidden="true" />
-                      <span>Try Again for Gold (Best: {journey.drillBestTier.toUpperCase()})</span>
-                    </>
-                  ) : (
-                    <>
-                      <Zap className="w-4 h-4" aria-hidden="true" />
-                      <span>{reduceMotion ? 'Complete Yearly Reflex Drill' : 'Tap to Snap in Gold!'}</span>
-                    </>
-                  )}
-                </button>
-              );
-            })()}
-          </div>
+          {/* 3. Rotating Yearly Skill Drills (Reflex, Memory, Holo-Targets, Datapad Slicing) */}
+          <YouthRotatingDrill
+            state={state}
+            open={open}
+            onCommitResult={commitYouthResult}
+          />
 
           {/* 4. Yearly Multi-Choice Childhood Adventures */}
           <div data-testid="youth-capers-section" className="space-y-2.5">

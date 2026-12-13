@@ -970,21 +970,23 @@ export function drawXcomCoverObstacle(
   rw: number,
   rh: number,
   level: CoverLevel,
-  label: string
+  label: string,
+  coverFill?: string,
+  coverStroke?: string
 ): void {
   if (level === 'none') return;
   ctx.save();
   const isFull = level === 'full';
-  ctx.fillStyle = isFull ? '#1E293B' : '#263345';
-  ctx.strokeStyle = isFull ? '#64748B' : '#475569';
+  ctx.fillStyle = coverFill ?? (isFull ? '#1E293B' : '#263345');
+  ctx.strokeStyle = coverStroke ?? (isFull ? '#64748B' : '#475569');
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.roundRect(rx + 4, ry + (isFull ? 4 : 11), rw - 8, rh - (isFull ? 8 : 16), 5);
   ctx.fill();
   ctx.stroke();
 
-  // Top durasteel highlight bevel
-  ctx.fillStyle = isFull ? '#334155' : '#3B4D63';
+  // Top highlight bevel
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.fillRect(rx + 8, ry + (isFull ? 7 : 13), rw - 16, 4);
 
   // Explicit Half / Full Shield Indicator Icon (Non-Hue-Only!)
@@ -993,9 +995,9 @@ export function drawXcomCoverObstacle(
   ctx.textAlign = 'center';
   ctx.fillText(isFull ? '◼ FULL' : '◩ HALF', rx + rw / 2, ry + rh - 8);
   if (label) {
-    ctx.fillStyle = 'rgba(203,213,225,0.6)';
-    ctx.font = '8px monospace';
-    ctx.fillText(label.slice(0, 7).toUpperCase(), rx + rw / 2, ry + (isFull ? 20 : 23));
+    ctx.fillStyle = 'rgba(226,232,240,0.82)';
+    ctx.font = 'bold 7.5px monospace';
+    ctx.fillText(label.toUpperCase(), rx + rw / 2, ry + (isFull ? 20 : 23), rw - 14);
   }
   ctx.restore();
 }

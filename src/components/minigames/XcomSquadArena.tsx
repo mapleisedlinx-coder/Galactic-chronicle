@@ -5,11 +5,16 @@ import {
   FastForward,
   Flame,
   HeartPulse,
+  RefreshCw,
   ShieldAlert,
   SkipForward,
   Users,
   Zap,
 } from 'lucide-react';
+import {
+  getGroundCombatMapById,
+  rerollGroundCombatMap,
+} from '../../engine/combatMaps';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import { playDatapadTone, playEraCombatSfx } from '../../engine/sound';
 import {
@@ -83,6 +88,11 @@ export interface XcomSquadArenaProps {
   extraMedkits?: number;
   veteranRoster?: VeteranDeploymentSpec[];
   swornAllyHero?: { name: string; title: string } | null;
+  mapId?: string;
+  planetName?: string | null;
+  locationName?: string | null;
+  scenarioTitle?: string | null;
+  allowTurn1MapReroll?: boolean;
   canvasTestId?: string;
   hideInternalQuickPlay?: boolean;
   externalQuickPlaySignal?: number;
@@ -135,6 +145,11 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
   extraMedkits = 0,
   veteranRoster,
   swornAllyHero = null,
+  mapId,
+  planetName,
+  locationName,
+  scenarioTitle,
+  allowTurn1MapReroll = false,
   canvasTestId = 'xcom-squad-canvas',
   hideInternalQuickPlay = false,
   externalQuickPlaySignal = 0,
@@ -143,7 +158,7 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
 }) => {
   const lore = useMemo(() => providedLore ?? getEraCombatLore(), [providedLore]);
 
-  const [state, setState] = useState<XcomSquadState>(() =>
+  const buildFreshState = (overrideMapId?: string) =>
     createXcomSquadState(lore, {
       mode,
       difficulty,
@@ -159,8 +174,13 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
       extraMedkits,
       veteranRoster,
       swornAllyHero,
-    })
-  );
+      mapId: overrideMapId ?? mapId,
+      planetName,
+      locationName,
+      scenarioTitle,
+    });
+
+  const [state, setState] = useState<XcomSquadState>(() => buildFreshState());
   const [actionMode, setActionMode] = useState<'default' | 'grenade' | 'suppress' | 'air_strike'>('default');
   const [hoverTile, setHoverTile] = useState<{ x: number; y: number } | null>(null);
   const [timingEnabled, setTimingEnabled] = useState<boolean>(() => isCombatTimingBarEnabled());
@@ -327,6 +347,17 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           color: '#86EFAC',
           life: 0.9,
           maxLife: 0.9,
+        });
+      } else if (ev.kind === 'hazard') {
+        spawnBurstParticles(vfx.particles, p1.x, p1.y, '#F97316', 18, 95);
+        vfx.callouts.push({
+          x: p1.x,
+          y: p1.y - 20,
+          vy: -22,
+          text: `HAZARD -${ev.damage ?? 2}`,
+          color: '#FB923C',
+          life: 1.0,
+          maxLife: 1.0,
         });
       }
     }
@@ -680,26 +711,73 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
         shakeRef.current = 0;
       }
 
-      // Era Ground Biome Background
+      // Data-Driven Ground Map Biome Background
+      const activeMap = getGroundCombatMapById(cur.mapId);
       const bg = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
-      bg.addColorStop(0, lore.biomeGround.sky);
-      bg.addColorStop(0.45, lore.biomeGround.grid);
-      bg.addColorStop(1, lore.biomeGround.ground);
+      bg.addColorStop(0, activeMap.palette.bgTop);
+      bg.addColorStop(1, activeMap.palette.bgBottom);
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Draw 8x6 Grid Cells
+      // Draw 8x6 Grid Cells + Terrain Effects
       for (let gy = 0; gy < GRID_H; gy++) {
         for (let gx = 0; gx < GRID_W; gx++) {
           const rx = MARGIN_X + gx * TILE_W;
           const ry = MARGIN_Y + gy * TILE_H;
           const tile = cur.tiles[gy][gx];
 
-          ctx.fillStyle = (gx + gy) % 2 === 0 ? 'rgba(15, 23, 42, 0.34)' : 'rgba(15, 23, 42, 0.22)';
+          ctx.fillStyle = (gx + gy) % 2 === 0 ? activeMap.palette.tileEven : activeMap.palette.tileOdd;
           ctx.fillRect(rx, ry, TILE_W, TILE_H);
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.strokeStyle = activeMap.palette.gridLine;
           ctx.lineWidth = 1;
           ctx.strokeRect(rx, ry, TILE_W, TILE_H);
+
+          // Distinct Tactical Terrain Tiles (Vantage, Mist, Hazard)
+          if (tile.obstacle === 'none' && tile.terrain !== 'normal') {
+            ctx.save();
+            if (tile.terrain === 'vantage') {
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+              ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+              ctx.lineWidth = 1.3;
+              ctx.fillRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
+              ctx.strokeRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
+              ctx.font = 'bold 8.5px monospace';
+              ctx.textAlign = 'left';
+              ctx.fillStyle = '#7DD3FC';
+              ctx.fillText('▲ HIGH', rx + 6, ry + 13);
+            } else if (tile.terrain === 'mist') {
+              ctx.fillStyle = 'rgba(192, 132, 252, 0.16)';
+              ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
+              ctx.setLineDash([4, 3]);
+              ctx.lineWidth = 1.2;
+              ctx.fillRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
+              ctx.strokeRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
+              ctx.setLineDash([]);
+              ctx.font = 'bold 8.5px monospace';
+              ctx.textAlign = 'left';
+              ctx.fillStyle = '#D8B4FE';
+              ctx.fillText('≈ MIST', rx + 6, ry + 13);
+            } else if (tile.terrain === 'hazard') {
+              const pulse = 0.22 + Math.sin(time * 4 + gx + gy) * 0.06;
+              ctx.fillStyle = `rgba(249, 115, 22, ${pulse})`;
+              ctx.strokeStyle = 'rgba(251, 146, 60, 0.72)';
+              ctx.lineWidth = 1.4;
+              ctx.fillRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
+              ctx.strokeRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
+              // Diagonal hazard warning stripes
+              ctx.strokeStyle = 'rgba(254, 215, 170, 0.28)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(rx + 6, ry + TILE_H - 6);
+              ctx.lineTo(rx + TILE_W - 6, ry + 6);
+              ctx.stroke();
+              ctx.font = 'bold 8.5px monospace';
+              ctx.textAlign = 'left';
+              ctx.fillStyle = '#FDBA74';
+              ctx.fillText('! BURN', rx + 6, ry + 13);
+            }
+            ctx.restore();
+          }
 
           // Highlight Blue (1 AP) / Yellow (2 AP) movement tiles
           if (modeNow === 'default') {
@@ -739,9 +817,19 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
             ctx.strokeRect(rx + 1, ry + 1, TILE_W - 2, TILE_H - 2);
           }
 
-          // Destructible Cover Obstacles
+          // Destructible Cover Obstacles (styled with active Ground Map biome palette)
           if (tile.obstacle !== 'none') {
-            drawXcomCoverObstacle(ctx, rx, ry, TILE_W, TILE_H, tile.obstacle, tile.label);
+            drawXcomCoverObstacle(
+              ctx,
+              rx,
+              ry,
+              TILE_W,
+              TILE_H,
+              tile.obstacle,
+              tile.label,
+              activeMap.palette.coverFill,
+              activeMap.palette.coverStroke
+            );
           }
         }
       }
@@ -910,26 +998,52 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
   const alliedRoster = state.units.filter((u) => u.side === 'allied');
   const enemyAlive = state.units.filter((u) => u.side === 'enemy' && u.alive);
   const anyAllyApLeft = alliedRoster.some((u) => u.alive && u.ap > 0);
+  const canRerollMapNow =
+    allowTurn1MapReroll && !state.finished && state.turnNumber === 1 && !state.actionsTakenOnTurn1;
+
+  const handleTurn1RerollMap = () => {
+    if (!canRerollMapNow) return;
+    const nextMap = rerollGroundCombatMap(state.mapId);
+    const fresh = buildFreshState(nextMap.id);
+    playDatapadTone('nav');
+    setState(fresh);
+    onStateChange?.(fresh);
+  };
 
   return (
-    <div className="space-y-2.5 w-full">
+    <div className="space-y-2.5 w-full" data-testid="xcom-squad-arena" data-map-id={state.mapId}>
       <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
-      {/* Compact Turn & Lore Status Strip */}
+      {/* Compact Turn, Active Map & Lore Status Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1F2F42] bg-[#0D1522] px-3 py-1.5 text-xs">
-        <div className="font-mono-tabular text-[11px] text-[#E0A43E] font-semibold">
-          TURN {state.turnNumber} · {lore.allied.squadUnit} vs {lore.enemy.squadUnit}
+        <div className="font-mono-tabular text-[11px] flex flex-wrap items-center gap-x-1.5 min-w-0">
+          <span className="text-[#E0A43E] font-semibold">TURN {state.turnNumber}</span>
+          <span aria-hidden="true" className="text-[#475569]">·</span>
+          <span className="text-white font-semibold truncate">{state.mapName}</span>
+          <span aria-hidden="true" className="text-[#475569]">·</span>
+          <span className="text-[#94A3B8]">{state.mapBiome}</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
             Hostiles: <strong className="text-[#FCA5A5]">{enemyAlive.length}</strong>
           </span>
+          {canRerollMapNow && (
+            <button
+              type="button"
+              data-testid="xcom-reroll-map-btn"
+              onClick={handleTurn1RerollMap}
+              className="min-h-[36px] px-2.5 rounded-lg border border-[#E0A43E]/45 bg-[#20190D] text-[#FDE68A] text-[11px] font-semibold hover:bg-[#2C2210] inline-flex items-center gap-1"
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Reroll Map</span>
+            </button>
+          )}
           {!hideInternalQuickPlay && (
             <button
               type="button"
               data-testid="xcom-quick-play-btn"
               disabled={state.finished}
               onClick={handleQuickPlay}
-              className="min-h-[34px] px-2.5 rounded-lg border border-[#38BDF8]/50 bg-[#102233] text-[#7DD3FC] text-[11px] font-semibold hover:bg-[#173047] inline-flex items-center gap-1 disabled:opacity-40"
+              className="min-h-[36px] px-2.5 rounded-lg border border-[#38BDF8]/50 bg-[#102233] text-[#7DD3FC] text-[11px] font-semibold hover:bg-[#173047] inline-flex items-center gap-1 disabled:opacity-40"
             >
               <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Quick Play</span>
@@ -953,7 +1067,7 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#CBD5E1] px-1">
           <span>{state.lastNote}</span>
           <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
-            Blue = 1 AP · Gold = 2 AP Dash · ◼ Full (+40%) · ◩ Half (+20%)
+            ▲ High (+15% Aim) · ≈ Mist (-15% Hit) · ! Burn (-2 HP) · ◼ Full · ◩ Half
           </span>
         </div>
 
@@ -965,6 +1079,11 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
             </span>
             {enemyAlive.map((enemy) => {
               const tel = computeShotTelemetry(state, selectedUnit, enemy);
+              const terrainTag = tel.attackerVantage
+                ? ' · HIGH'
+                : tel.targetInMist
+                  ? ' · MIST'
+                  : '';
               return (
                 <button
                   key={enemy.id}
@@ -984,7 +1103,7 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
                       applyAndCheckFinish((s) => fireSquadWeapon(s, selectedUnit.id, enemy.id), 'laser', true);
                     }
                   }}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-mono-tabular font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                  className={`min-h-[38px] px-2.5 py-1 rounded-lg border text-[11px] font-mono-tabular font-semibold inline-flex items-center gap-1.5 transition-colors ${
                     tel.flanked
                       ? 'border-[#E0A43E] bg-[#281E0C] text-[#FDE68A] hover:bg-[#362810]'
                       : 'border-[#7F2929] bg-[#1F1014] text-[#FCA5A5] hover:bg-[#2E161C]'
@@ -994,6 +1113,7 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
                   <span>{enemy.name}</span>
                   <span className="text-[10px] opacity-90">
                     {tel.flanked ? `FLANK ${tel.hitChance}%` : `${tel.hitChance}%`}
+                    {terrainTag}
                   </span>
                 </button>
               );

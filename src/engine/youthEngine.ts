@@ -80,12 +80,40 @@ export interface YouthRiteDef {
   treasure: string;
 }
 
+export type YouthDrillGameId =
+  | 'reflex_pulse'
+  | 'holocron_memory'
+  | 'holo_targets'
+  | 'datapad_slicing';
+
+export interface YouthDrillGameDef {
+  id: YouthDrillGameId;
+  rotationIndex: number;
+  name: string;
+  shortLabel: string;
+  subtitle: string;
+  statFocus: keyof CharacterStats;
+  accentHex: string;
+  goldHalfWidthByStage?: Record<YouthStageId, number>;
+  silverHalfWidthByStage?: Record<YouthStageId, number>;
+  sequenceLengthByStage?: Record<YouthStageId, number>;
+  stepMsByStage?: Record<YouthStageId, number>;
+  durationSec?: number;
+  goldHitsByStage?: Record<YouthStageId, number>;
+  silverHitsByStage?: Record<YouthStageId, number>;
+  dwellMsByStage?: Record<YouthStageId, number>;
+  tracksByStage?: Record<YouthStageId, number>;
+  timeLimitSecByStage?: Record<YouthStageId, number>;
+  lockHalfWidthByStage?: Record<YouthStageId, number>;
+}
+
 interface YouthCatalogFile {
   stages: YouthStageDef[];
   keepsakes: YouthKeepsakeDef[];
   clubs: YouthClubDef[];
   capers: YouthCaperDef[];
   ritesOfPassage: YouthRiteDef[];
+  drillGames?: YouthDrillGameDef[];
 }
 
 export type YouthJourneyState = NonNullable<CharacterState['youthJourney']>;
@@ -106,6 +134,7 @@ export const YOUTH_KEEPSAKES: YouthKeepsakeDef[] = YOUTH_CATALOG.keepsakes;
 export const YOUTH_CLUBS: YouthClubDef[] = YOUTH_CATALOG.clubs;
 export const YOUTH_CAPERS: YouthCaperDef[] = YOUTH_CATALOG.capers;
 export const YOUTH_RITES: YouthRiteDef[] = YOUTH_CATALOG.ritesOfPassage;
+export const YOUTH_DRILL_GAMES: YouthDrillGameDef[] = YOUTH_CATALOG.drillGames ?? [];
 
 const FRIEND_NAMES = [
   'Bex Tano',
@@ -182,10 +211,81 @@ export function ensureYouthJourneyState(state: CharacterState): YouthJourneyStat
     caperPlayedAge: existing?.caperPlayedAge ?? null,
     drillPlayedAge: existing?.drillPlayedAge ?? null,
     drillBestTier: existing?.drillBestTier ?? 'none',
+    drillYearTier:
+      existing?.drillPlayedAge === state.age
+        ? (existing?.drillYearTier ?? existing?.drillBestTier ?? 'none')
+        : 'none',
+    lastDrillGameId: existing?.lastDrillGameId ?? null,
     drillWins: existing?.drillWins ?? 0,
     riteCompletedId: existing?.riteCompletedId ?? null,
     riteBadgeTitle: existing?.riteBadgeTitle ?? null,
   };
+}
+
+export type YouthDrillTier = 'none' | 'standard' | 'silver' | 'gold';
+
+export function getYouthDrillYearTier(state: CharacterState): YouthDrillTier {
+  const journey = ensureYouthJourneyState(state);
+  if (journey.drillPlayedAge !== state.age) return 'none';
+  return journey.drillYearTier ?? journey.drillBestTier ?? 'none';
+}
+
+/**
+ * Deterministically rotates through all 4 yearly youth drills so every consecutive
+ * age presents a completely different skill challenge.
+ */
+export function getYearlyYouthDrill(age: number): YouthDrillGameDef {
+  const pool = YOUTH_DRILL_GAMES;
+  const idx = ((Math.floor(Math.max(0, age)) % pool.length) + pool.length) % pool.length;
+  return pool[idx] ?? pool[0];
+}
+
+export function getYouthDrillById(id: YouthDrillGameId): YouthDrillGameDef {
+  return YOUTH_DRILL_GAMES.find((g) => g.id === id) ?? YOUTH_DRILL_GAMES[0];
+}
+
+export function getReflexDrillZones(stageId: YouthStageId): {
+  goldHalfWidth: number;
+  silverHalfWidth: number;
+} {
+  const reflexDef = getYouthDrillById('reflex_pulse');
+  const goldHalfWidth = reflexDef.goldHalfWidthByStage?.[stageId] ?? 0.062;
+  const silverHalfWidth = reflexDef.silverHalfWidthByStage?.[stageId] ?? 0.142;
+  return { goldHalfWidth, silverHalfWidth };
+}
+
+export function evaluateMemoryDrillTier(mistakes: number, completed: boolean): 'gold' | 'silver' | 'standard' {
+  if (!completed) return 'standard';
+  if (mistakes <= 0) return 'gold';
+  if (mistakes === 1) return 'silver';
+  return 'standard';
+}
+
+export function evaluateTargetVolleyTier(
+  hits: number,
+  decoyHits: number,
+  stageId: YouthStageId
+): 'gold' | 'silver' | 'standard' {
+  const def = getYouthDrillById('holo_targets');
+  const goldReq = def.goldHitsByStage?.[stageId] ?? 8;
+  const silverReq = def.silverHitsByStage?.[stageId] ?? 6;
+  const netScore = hits - decoyHits * 2;
+  if (netScore >= goldReq && decoyHits === 0) return 'gold';
+  if (netScore >= silverReq) return 'silver';
+  return 'standard';
+}
+
+export function evaluateSlicingDrillTier(
+  perfectLocks: number,
+  totalTracks: number,
+  timedOut: boolean
+): 'gold' | 'silver' | 'standard' {
+  if (timedOut) {
+    return perfectLocks >= Math.max(2, totalTracks - 1) ? 'silver' : 'standard';
+  }
+  if (perfectLocks >= totalTracks) return 'gold';
+  if (perfectLocks >= Math.max(2, totalTracks - 1)) return 'silver';
+  return 'standard';
 }
 
 export function getYouthStageForAge(age: number): YouthStageDef {
@@ -468,71 +568,108 @@ export function resolveYouthCaperChoice(
   };
 }
 
-export function resolveYouthReflexDrill(
+function getDrillTierReward(
+  tier: YouthDrillTier,
+  drillCredits: number,
+  forceSensitive: boolean
+): { stat: number; morale: number; credits: number; force: number } {
+  if (tier === 'gold') {
+    return { stat: 4, morale: 5, credits: drillCredits, force: forceSensitive ? 2 : 0 };
+  }
+  if (tier === 'silver') {
+    return { stat: 2, morale: 3, credits: Math.round(drillCredits * 0.75), force: 0 };
+  }
+  if (tier === 'standard') {
+    return { stat: 1, morale: 1, credits: Math.round(drillCredits * 0.4), force: 0 };
+  }
+  return { stat: 0, morale: 0, credits: 0, force: 0 };
+}
+
+export function resolveYouthDrillOutcome(
   state: CharacterState,
-  cursorPos: number
+  drillGameId: YouthDrillGameId,
+  tier: 'gold' | 'silver' | 'standard',
+  detailSummary?: string
 ): YouthActionResult {
+  if (!state.alive) {
+    return {
+      state,
+      success: false,
+      headline: 'Drill Unavailable',
+      narrative: 'Character is no longer living.',
+      rewardSummary: '',
+      tone: 'alert',
+    };
+  }
+
   const journey = ensureYouthJourneyState(state);
-  if (journey.drillPlayedAge === state.age && journey.drillBestTier === 'gold') {
+  const prevYearTier = getYouthDrillYearTier(state);
+  if (prevYearTier === 'gold') {
     return {
       state,
       success: false,
       headline: 'Gold Drill Completed This Year',
-      narrative: 'You already aced your yearly reflex drill with Gold! Age up for the next round.',
+      narrative: 'You already aced this year’s skill drill with Gold! Age up for the next rotating drill.',
       rewardSummary: '',
       tone: 'alert',
     };
   }
 
   const stage = getYouthStageForAge(state.age);
-  const distFromCenter = Math.abs(cursorPos - 0.5);
-  const tier: 'gold' | 'silver' | 'standard' =
-    distFromCenter <= 0.11 ? 'gold' : distFromCenter <= 0.22 ? 'silver' : 'standard';
+  const drillDef = getYouthDrillById(drillGameId);
+  const drillLabel = drillGameId === 'reflex_pulse' ? stage.drillTitle : drillDef.name;
+  const primaryStat: keyof CharacterStats =
+    drillGameId === 'reflex_pulse' ? stage.drillStat : drillDef.statFocus;
 
-  const statGain = tier === 'gold' ? 4 : tier === 'silver' ? 2 : 1;
-  const moraleGain = tier === 'gold' ? 5 : tier === 'silver' ? 3 : 1;
-  const creditsGain =
-    tier === 'gold'
-      ? stage.drillCredits
-      : tier === 'silver'
-        ? Math.round(stage.drillCredits * 0.75)
-        : Math.round(stage.drillCredits * 0.4);
-
-  const delta: Partial<CharacterStats> = {
-    [stage.drillStat]: statGain,
-    morale: moraleGain,
-  };
-  const forceBonus = tier === 'gold' && state.forceSensitive ? 2 : 0;
-
-  const tierRank = { none: 0, standard: 1, silver: 2, gold: 3 };
-  const nextBestTier =
+  const tierRank: Record<YouthDrillTier, number> = { none: 0, standard: 1, silver: 2, gold: 3 };
+  const improvedThisYear = tierRank[tier] > tierRank[prevYearTier];
+  const nextYearTier: YouthDrillTier = improvedThisYear ? tier : prevYearTier;
+  const nextBestTier: YouthDrillTier =
     tierRank[tier] > tierRank[journey.drillBestTier] ? tier : journey.drillBestTier;
+
+  const prevReward = getDrillTierReward(prevYearTier, stage.drillCredits, state.forceSensitive);
+  const targetReward = getDrillTierReward(nextYearTier, stage.drillCredits, state.forceSensitive);
+  const statGain = Math.max(0, targetReward.stat - prevReward.stat);
+  const moraleGain = Math.max(0, targetReward.morale - prevReward.morale);
+  const creditsGain = Math.max(0, targetReward.credits - prevReward.credits);
+  const forceBonus = Math.max(0, targetReward.force - prevReward.force);
+
+  const delta: Partial<CharacterStats> = {};
+  if (statGain > 0) delta[primaryStat] = statGain;
+  if (moraleGain > 0) delta.morale = moraleGain;
 
   const headline =
     tier === 'gold'
-      ? `GOLD PERFECT! ${stage.drillTitle}`
+      ? `GOLD PERFECT! ${drillLabel}`
       : tier === 'silver'
-        ? `Great Timing! ${stage.drillTitle}`
-        : `Good Practice — ${stage.drillTitle}`;
-  const narrative =
-    tier === 'gold'
-      ? `Bullseye right in the gold ring! Everyone watching at age ${state.age} goes wild.`
-      : tier === 'silver'
-        ? `Sharp reflexes! You nail a clean run and sharpen your coordination.`
-        : `A little early or late, but every practice round builds real grit.`;
+        ? `Sharp Run! ${drillLabel}`
+        : `Practice Logged — ${drillLabel}`;
 
+  const detailSuffix = detailSummary ? ` (${detailSummary})` : '';
+  const narrative = !improvedThisYear
+    ? `Close attempt${detailSuffix}. Keep pushing for Gold — your best mark this year remains ${prevYearTier.toUpperCase()}.`
+    : tier === 'gold'
+      ? `Flawless mastery at age ${state.age}${detailSuffix}! Everyone watching goes wild.`
+      : tier === 'silver'
+        ? `Strong discipline${detailSuffix}! One notch sharper will crack the Gold threshold.`
+        : `Tough drill${detailSuffix}, but every attempt builds real grit — retry anytime for Gold!`;
+
+  const nextCredits = state.credits + creditsGain;
   const nextState: CharacterState = {
     ...state,
-    stats: applyStatDelta(state.stats, delta),
-    credits: state.credits + creditsGain,
+    stats: improvedThisYear ? applyStatDelta(state.stats, delta) : state.stats,
+    credits: nextCredits,
+    peakCredits: Math.max(state.peakCredits, nextCredits),
     forceLevel: clampStat(state.forceLevel + forceBonus),
     youthJourney: {
       ...journey,
       drillPlayedAge: state.age,
+      drillYearTier: nextYearTier,
       drillBestTier: nextBestTier,
-      drillWins: journey.drillWins + (tier === 'gold' && journey.drillBestTier !== 'gold' ? 1 : 0),
+      lastDrillGameId: drillGameId,
+      drillWins: journey.drillWins + (tier === 'gold' ? 1 : 0),
     },
-    chronicle: prependLog(state, headline, narrative, 'life'),
+    chronicle: improvedThisYear ? prependLog(state, headline, narrative, 'life') : state.chronicle,
   };
 
   return {
@@ -540,9 +677,30 @@ export function resolveYouthReflexDrill(
     success: true,
     headline,
     narrative,
-    rewardSummary: formatStatRewards(delta, creditsGain, forceBonus),
-    tone: tier === 'gold' ? 'promote' : 'confirm',
+    rewardSummary: improvedThisYear
+      ? formatStatRewards(delta, creditsGain, forceBonus)
+      : `Best this year: ${nextYearTier.toUpperCase()} — retry for Gold!`,
+    tone: tier === 'gold' ? 'promote' : improvedThisYear ? 'confirm' : 'alert',
   };
+}
+
+export function resolveYouthReflexDrill(
+  state: CharacterState,
+  cursorPos: number
+): YouthActionResult {
+  const stage = getYouthStageForAge(state.age);
+  const { goldHalfWidth, silverHalfWidth } = getReflexDrillZones(stage.id);
+  const clampedPos = Math.max(0, Math.min(1, Number.isFinite(cursorPos) ? cursorPos : 0.5));
+  const distFromCenter = Math.abs(clampedPos - 0.5);
+  const tier: 'gold' | 'silver' | 'standard' =
+    distFromCenter <= goldHalfWidth ? 'gold' : distFromCenter <= silverHalfWidth ? 'silver' : 'standard';
+  const offsetPct = Math.round(distFromCenter * 100);
+  return resolveYouthDrillOutcome(
+    state,
+    'reflex_pulse',
+    tier,
+    offsetPct === 0 ? 'dead center' : `${offsetPct}% off center`
+  );
 }
 
 export function completeYouthRiteOfPassage(

@@ -166,6 +166,10 @@ export const UnderworldHeistModal: React.FC<UnderworldHeistModalProps> = ({
                 difficulty="veteran"
                 enemyForceName={`${activeHeist.targetSyndicate} Enforcers`}
                 playerCombatStat={state.stats.combat}
+                planetName={activeHeist.planetName}
+                locationName={activeHeist.planetName}
+                scenarioTitle={activeHeist.title}
+                allowTurn1MapReroll
                 onFinish={(res) => {
                   setRunningXcomBreakout(false);
                   const out = resolveHeistXcomEscape(state, res.won);

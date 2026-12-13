@@ -36,8 +36,17 @@ import type {
 } from '../engine/types';
 import type { VeteranDeploymentSpec, XcomSquadState } from '../engine/xcomSquadEngine';
 import { resolveMilitaryBattleScene } from '../engine/animatedEventScenes';
+import {
+  getGroundCombatMapById,
+  getSpaceCombatMapById,
+  rerollGroundCombatMap,
+  rerollSpaceCombatMap,
+  selectAutoGroundCombatMap,
+  selectAutoSpaceCombatMap,
+} from '../engine/combatMaps';
 import { AnimatedEventScene } from './AnimatedEventScene';
 import { CombatLootCard } from './CombatOverhaulUI';
+import { CombatMapBriefingCard } from './CombatMapBriefingCard';
 import { SpaceRtsArena } from './minigames/SpaceRtsArena';
 import { XcomSquadArena } from './minigames/XcomSquadArena';
 
@@ -127,6 +136,43 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
   const isSpace = session.theater === 'space';
   const scaleLabel = getCommandScaleLabel(session.scale, session.theater);
+
+  const mapPlanetContext = conquestPlanetName ?? characterState?.currentPlanetId ?? null;
+  const [selectedMapId, setSelectedMapId] = useState<string>(() => {
+    if (initialSession.theater === 'space') {
+      return selectAutoSpaceCombatMap({
+        planetName: conquestPlanetName ?? characterState?.currentPlanetId,
+        locationName: initialSession.deployment.locationName,
+        scenarioTitle: initialSession.deployment.title,
+        seed: `${initialSession.deployment.id}:${initialSession.deployment.enemyForceName}`,
+      }).id;
+    }
+    return selectAutoGroundCombatMap({
+      planetName: conquestPlanetName ?? characterState?.currentPlanetId,
+      locationName: initialSession.deployment.locationName,
+      scenarioTitle: initialSession.deployment.title,
+      mode: 'ground_assault',
+      seed: `${initialSession.deployment.id}:${initialSession.deployment.enemyForceName}`,
+    }).id;
+  });
+
+  const activeSpaceMap = useMemo(
+    () => (isSpace ? getSpaceCombatMapById(selectedMapId) : undefined),
+    [isSpace, selectedMapId]
+  );
+  const activeGroundMap = useMemo(
+    () => (!isSpace ? getGroundCombatMapById(selectedMapId) : undefined),
+    [isSpace, selectedMapId]
+  );
+
+  const handleRerollMap = () => {
+    playDatapadTone('nav');
+    if (isSpace) {
+      setSelectedMapId((prev) => rerollSpaceCombatMap(prev).id);
+    } else {
+      setSelectedMapId((prev) => rerollGroundCombatMap(prev).id);
+    }
+  };
 
   const finalizeSession = (finalSession: MilitaryBattleSession) => {
     const drops =
@@ -446,6 +492,14 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
               </div>
               </div>
 
+              <CombatMapBriefingCard
+                theater={isSpace ? 'space' : 'ground'}
+                spaceMap={activeSpaceMap}
+                groundMap={activeGroundMap}
+                onReroll={handleRerollMap}
+                testIdPrefix="military-combat-map"
+              />
+
               <div className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] p-3.5 text-xs text-[#9FB0C3] space-y-1.5">
                 <div className="font-semibold text-white">
                   {isSpace
@@ -476,6 +530,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 defenseBonus={session.playerDefenseBonus + (sagaBonuses?.rtsFleetDefensePct ?? 0)}
                 ionCooldownScale={sagaBonuses?.rtsIonCooldownScale ?? 1}
                 shipModuleModifiers={modularShipBonuses ?? undefined}
+                mapId={selectedMapId}
+                planetName={mapPlanetContext}
+                locationName={session.deployment.locationName}
+                scenarioTitle={session.deployment.title}
                 canvasTestId="military-battlefield-canvas"
                 externalQuickPlaySignal={quickPlaySignal}
                 onStateChange={setRtsLiveState}
@@ -535,6 +593,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                       }
                     : null
                 }
+                mapId={selectedMapId}
+                planetName={mapPlanetContext}
+                locationName={session.deployment.locationName}
+                scenarioTitle={session.deployment.title}
                 canvasTestId="military-battlefield-canvas"
                 hideInternalQuickPlay
                 externalQuickPlaySignal={quickPlaySignal}

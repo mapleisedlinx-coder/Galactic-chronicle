@@ -9,7 +9,7 @@
       "accentHex": "#38BDF8",
       "drillTitle": "Catch the Hover-Orb",
       "drillSubtitle": "Tap when the glowing nursery holo-orb crosses the golden ring!",
-      "drillSpeed": 0.6,
+      "drillSpeed": 1.05,
       "drillStat": "health",
       "drillCredits": 25
     },
@@ -21,8 +21,8 @@
       "tagline": "Scrapyard tinkering, playground rivals, cantina stories, and bold mischief.",
       "accentHex": "#4EBA87",
       "drillTitle": "Training Stick Spar",
-      "drillSubtitle": "Snap your strike when the practice remote aligns in the gold zone!",
-      "drillSpeed": 0.75,
+      "drillSubtitle": "Snap your strike when the practice remote aligns in the razor-thin gold zone!",
+      "drillSpeed": 1.28,
       "drillStat": "combat",
       "drillCredits": 75
     },
@@ -34,8 +34,8 @@
       "tagline": "Join a youth crew, build junk droids, run canyon sims, and collect keepsakes.",
       "accentHex": "#E0A43E",
       "drillTitle": "Beggar's Canyon Sim Boost",
-      "drillSubtitle": "Hit the gold thrusters to thread the canyon needle at full speed!",
-      "drillSpeed": 0.9,
+      "drillSubtitle": "Hit the gold thrusters at surging speed to thread the canyon needle!",
+      "drillSpeed": 1.52,
       "drillStat": "intellect",
       "drillCredits": 180
     },
@@ -47,8 +47,8 @@
       "tagline": "Underground swoop sprints, first crushes, era defiance, and your Rite of Passage.",
       "accentHex": "#C084FC",
       "drillTitle": "Midnight Swoop Sprint",
-      "drillSubtitle": "Trigger overdrive inside the gold apex to beat the sector youth record!",
-      "drillSpeed": 1.05,
+      "drillSubtitle": "Trigger overdrive inside the razor-narrow gold apex to beat the sector record!",
+      "drillSpeed": 1.78,
       "drillStat": "combat",
       "drillCredits": 380
     }
@@ -660,6 +660,105 @@
       "statBonus": { "charisma": 8, "combat": 4, "morale": 5 },
       "creditsBonus": 1600,
       "treasure": "Lucky Sabacc Shift-Chip"
+    }
+  ],
+  "drillGames": [
+    {
+      "id": "reflex_pulse",
+      "rotationIndex": 0,
+      "name": "Reflex Pulse",
+      "shortLabel": "Reflex",
+      "subtitle": "Stop the surging holo-marker dead center inside the narrow Gold gate.",
+      "statFocus": "combat",
+      "accentHex": "#E0A43E",
+      "goldHalfWidthByStage": {
+        "cradle": 0.068,
+        "youngling": 0.062,
+        "padawan_crew": 0.056,
+        "coming_of_age": 0.048
+      },
+      "silverHalfWidthByStage": {
+        "cradle": 0.155,
+        "youngling": 0.142,
+        "padawan_crew": 0.128,
+        "coming_of_age": 0.112
+      }
+    },
+    {
+      "id": "holocron_memory",
+      "rotationIndex": 1,
+      "name": "Holocron Memory",
+      "shortLabel": "Memory",
+      "subtitle": "Memorize the rapid holo-pad pulse sequence and repeat it without a slip.",
+      "statFocus": "intellect",
+      "accentHex": "#38BDF8",
+      "sequenceLengthByStage": {
+        "cradle": 4,
+        "youngling": 5,
+        "padawan_crew": 6,
+        "coming_of_age": 7
+      },
+      "stepMsByStage": {
+        "cradle": 440,
+        "youngling": 380,
+        "padawan_crew": 325,
+        "coming_of_age": 275
+      }
+    },
+    {
+      "id": "holo_targets",
+      "rotationIndex": 2,
+      "name": "Holo-Target Volley",
+      "shortLabel": "Targets",
+      "subtitle": "Tap gold training remotes before they vanish — avoid red shock mines!",
+      "statFocus": "combat",
+      "accentHex": "#4EBA87",
+      "durationSec": 8,
+      "goldHitsByStage": {
+        "cradle": 7,
+        "youngling": 8,
+        "padawan_crew": 9,
+        "coming_of_age": 10
+      },
+      "silverHitsByStage": {
+        "cradle": 5,
+        "youngling": 6,
+        "padawan_crew": 7,
+        "coming_of_age": 8
+      },
+      "dwellMsByStage": {
+        "cradle": 780,
+        "youngling": 680,
+        "padawan_crew": 590,
+        "coming_of_age": 510
+      }
+    },
+    {
+      "id": "datapad_slicing",
+      "rotationIndex": 3,
+      "name": "Datapad Slicing",
+      "shortLabel": "Slicing",
+      "subtitle": "Lock each moving cipher tumbler inside the center band before trace hits zero.",
+      "statFocus": "intellect",
+      "accentHex": "#C084FC",
+      "tracksByStage": {
+        "cradle": 3,
+        "youngling": 3,
+        "padawan_crew": 4,
+        "coming_of_age": 4
+      },
+      "timeLimitSecByStage": {
+        "cradle": 9.5,
+        "youngling": 8.5,
+        "padawan_crew": 8.0,
+        "coming_of_age": 7.2
+      },
+      "lockHalfWidthByStage": {
+        "cradle": 0.09,
+        "youngling": 0.08,
+        "padawan_crew": 0.072,
+        "coming_of_age": 0.062
+      }
     }
   ]
 }

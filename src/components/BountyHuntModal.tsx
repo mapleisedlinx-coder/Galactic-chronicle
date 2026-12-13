@@ -688,6 +688,9 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                     rivalName={session.rivalHunterName}
                     includeRival={session.rivalAmbushActive}
                     playerCombatStat={state.stats.combat}
+                    planetName={session.targetPlanetName}
+                    locationName={session.targetPlanetName}
+                    allowTurn1MapReroll
                     canvasTestId="bounty-arena-canvas"
                     onFinish={(res) => {
                       const cur = sessionRef.current;

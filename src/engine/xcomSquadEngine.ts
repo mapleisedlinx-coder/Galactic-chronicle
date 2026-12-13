@@ -1,7 +1,12 @@
 import type { ResolvedEraCombatLore } from './eraLoreProfile';
+import {
+  getGroundCombatMapById,
+  selectAutoGroundCombatMap,
+  type GroundTerrainKind,
+} from './combatMaps';
 
 // ============================================================================
-// XCOM 2-INSPIRED SQUAD TACTICAL COMBAT ENGINE (8x6 Grid, 2-AP, Cover, Flanking, Overwatch)
+// XCOM 2-INSPIRED SQUAD TACTICAL COMBAT ENGINE (8x6 Grid, 2-AP, Cover, Flanking, Overwatch, Terrain Maps)
 // ============================================================================
 
 export type CoverLevel = 'none' | 'half' | 'full';
@@ -12,6 +17,8 @@ export interface TacticalTile {
   obstacle: CoverLevel;
   coverHp: number;
   label: string;
+  terrain: GroundTerrainKind;
+  terrainLabel?: string;
 }
 
 export interface SquadUnit {
@@ -60,10 +67,12 @@ export interface ShotTelemetry {
   targetCover: CoverLevel;
   flanked: boolean;
   distance: number;
+  attackerVantage?: boolean;
+  targetInMist?: boolean;
 }
 
 export interface TacticalActionEvent {
-  kind: 'move' | 'fire' | 'overwatch_fire' | 'grenade' | 'medkit' | 'suppress' | 'overwatch_set' | 'air_strike';
+  kind: 'move' | 'fire' | 'overwatch_fire' | 'grenade' | 'medkit' | 'suppress' | 'overwatch_set' | 'air_strike' | 'hazard';
   actorId: string;
   fromX: number;
   fromY: number;
@@ -78,6 +87,11 @@ export interface TacticalActionEvent {
 export interface XcomSquadState {
   width: number;
   height: number;
+  mapId: string;
+  mapName: string;
+  mapBiome: string;
+  mapTacticalSummary: string;
+  actionsTakenOnTurn1: boolean;
   tiles: TacticalTile[][];
   units: SquadUnit[];
   selectedUnitId: string | null;
@@ -120,6 +134,10 @@ export function createXcomSquadState(
     extraMedkits?: number;
     veteranRoster?: VeteranDeploymentSpec[];
     swornAllyHero?: { name: string; title: string } | null;
+    mapId?: string;
+    planetName?: string | null;
+    locationName?: string | null;
+    scenarioTitle?: string | null;
     rng?: () => number;
   }
 ): XcomSquadState {
@@ -130,7 +148,17 @@ export function createXcomSquadState(
   const hpBonus = mode === 'ground_assault' ? Math.max(0, Math.round((options?.defenseBonus ?? 0) * 0.35)) : 0;
   const dmgBonus = mode === 'ground_assault' && (options?.attackBonus ?? 0) >= 8 ? 1 : 0;
 
-  // Build 8x6 tactical arena with tactical half/full cover terrain
+  const selectedMap = options?.mapId
+    ? getGroundCombatMapById(options.mapId)
+    : selectAutoGroundCombatMap({
+        planetName: options?.planetName,
+        locationName: options?.locationName,
+        scenarioTitle: options?.scenarioTitle ?? options?.enemyForceName,
+        mode,
+        seed: `${lore.eraLabel}:${options?.enemyForceName ?? options?.quarryName ?? mode}`,
+      });
+
+  // Build 8x6 tactical arena from the selected data-driven Ground Combat Map
   const tiles: TacticalTile[][] = Array.from({ length: GRID_H }, (_, y) =>
     Array.from({ length: GRID_W }, (_, x) => ({
       x,
@@ -138,28 +166,29 @@ export function createXcomSquadState(
       obstacle: 'none' as CoverLevel,
       coverHp: 0,
       label: '',
+      terrain: 'normal' as GroundTerrainKind,
     }))
   );
 
-  const coverBlueprint: Array<{ x: number; y: number; level: CoverLevel; label: string }> = [
-    { x: 2, y: 1, level: 'half', label: 'Crate' },
-    { x: 2, y: 4, level: 'half', label: 'Barricade' },
-    { x: 3, y: 2, level: 'full', label: 'Pillar' },
-    { x: 4, y: 3, level: 'full', label: 'Reactor' },
-    { x: 5, y: 1, level: 'half', label: 'Bulkhead' },
-    { x: 5, y: 4, level: 'half', label: 'Crate' },
-    { x: 3, y: 0, level: 'half', label: 'Low Wall' },
-    { x: 4, y: 5, level: 'half', label: 'Low Wall' },
-  ];
+  for (const c of selectedMap.covers) {
+    if (c.y >= 0 && c.y < GRID_H && c.x >= 0 && c.x < GRID_W) {
+      tiles[c.y][c.x] = {
+        ...tiles[c.y][c.x],
+        obstacle: c.level,
+        coverHp: c.hp,
+        label: c.label,
+      };
+    }
+  }
 
-  for (const c of coverBlueprint) {
-    tiles[c.y][c.x] = {
-      x: c.x,
-      y: c.y,
-      obstacle: c.level,
-      coverHp: c.level === 'full' ? 2 : 1,
-      label: c.label,
-    };
+  for (const z of selectedMap.terrainZones) {
+    if (z.y >= 0 && z.y < GRID_H && z.x >= 0 && z.x < GRID_W && tiles[z.y][z.x].obstacle === 'none') {
+      tiles[z.y][z.x] = {
+        ...tiles[z.y][z.x],
+        terrain: z.terrain,
+        terrainLabel: z.label,
+      };
+    }
   }
 
   const [r1, r2, r3] = lore.allied.squadRoles;
@@ -425,6 +454,11 @@ export function createXcomSquadState(
   return {
     width: GRID_W,
     height: GRID_H,
+    mapId: selectedMap.id,
+    mapName: selectedMap.name,
+    mapBiome: selectedMap.biome,
+    mapTacticalSummary: selectedMap.tacticalSummary,
+    actionsTakenOnTurn1: false,
     tiles,
     units: [...alliedUnits, ...enemyUnits],
     selectedUnitId: 'ally_1',
@@ -446,8 +480,8 @@ export function createXcomSquadState(
     highestSingleHit: 0,
     lastNote:
       mode === 'ground_assault'
-        ? `Turn 1 · Ground Assault live! Maneuver ${lore.allied.squadUnit} into cover, flank ${options?.enemyForceName ?? lore.enemy.squadUnit}, or call in an Orbital Air Strike.`
-        : `Turn 1 · Select a trooper, tap Blue (1 AP) or Yellow (2 AP) tiles to maneuver into cover, and flank hostile ${lore.enemy.squadUnit}.`,
+        ? `Turn 1 · ${selectedMap.name} (${selectedMap.biome}). ${selectedMap.tacticalSummary}`
+        : `Turn 1 · ${selectedMap.name}. ${selectedMap.tacticalSummary}`,
     recentEvents: [],
   };
 }
@@ -516,14 +550,30 @@ export function computeShotTelemetry(
   const coverDefense = cover === 'full' ? 40 : cover === 'half' ? 20 : 0;
   const distMod = dist <= 2 ? 12 : dist >= 6 ? -10 : 0;
   const suppressPenalty = attacker.suppressed ? -25 : 0;
-  const hitChance = Math.max(15, Math.min(98, attacker.aim + distMod + suppressPenalty - coverDefense));
-  const critChance = Math.max(5, Math.min(85, (flanked ? 45 : 10) + (attacker.role === 'recon' ? 15 : 0)));
+
+  const attackerTile = state.tiles[attacker.y]?.[attacker.x];
+  const targetTile = state.tiles[target.y]?.[target.x];
+  const attackerVantage = attackerTile?.terrain === 'vantage';
+  const targetInMist = targetTile?.terrain === 'mist';
+  const vantageAimBonus = attackerVantage ? 15 : 0;
+  const mistPenalty = targetInMist ? -15 : 0;
+
+  const hitChance = Math.max(
+    15,
+    Math.min(98, attacker.aim + distMod + suppressPenalty + vantageAimBonus + mistPenalty - coverDefense)
+  );
+  const critChance = Math.max(
+    5,
+    Math.min(90, (flanked ? 45 : 10) + (attacker.role === 'recon' ? 15 : 0) + (attackerVantage ? 10 : 0))
+  );
   return {
     hitChance,
     critChance,
     targetCover: cover,
     flanked,
     distance: dist,
+    attackerVantage,
+    targetInMist,
   };
 }
 
@@ -675,6 +725,16 @@ export function moveSquadUnit(
     overwatching: false,
   };
 
+  const destTile = state.tiles[destY]?.[destX];
+  const terrainSuffix =
+    destTile?.terrain === 'vantage'
+      ? ` — ${destTile.terrainLabel ?? 'High Ground'} (+15% Aim, +10% Crit)!`
+      : destTile?.terrain === 'mist'
+        ? ` — ${destTile.terrainLabel ?? 'Mist'} (-15% Enemy Hit)!`
+        : destTile?.terrain === 'hazard'
+          ? ` — WARNING: ${destTile.terrainLabel ?? 'Hazard'} burns at turn end!`
+          : '.';
+
   const ev: TacticalActionEvent = {
     kind: 'move',
     actorId: unit.id,
@@ -682,11 +742,12 @@ export function moveSquadUnit(
     fromY: unit.y,
     toX: destX,
     toY: destY,
-    text: `${unit.name} ${slot.apCost === 2 ? 'dashed' : 'repositioned'} to (${destX + 1},${destY + 1}).`,
+    text: `${unit.name} ${slot.apCost === 2 ? 'dashed' : 'repositioned'} to (${destX + 1},${destY + 1})${terrainSuffix}`,
   };
 
   let next: XcomSquadState = {
     ...state,
+    actionsTakenOnTurn1: true,
     units: state.units.map((u) => (u.id === unit.id ? movedUnit : u)),
     lastNote: ev.text,
     recentEvents: [...state.recentEvents.slice(-5), ev],
@@ -741,6 +802,7 @@ export function fireSquadWeapon(
 
   const next: XcomSquadState = {
     ...state,
+    actionsTakenOnTurn1: true,
     units: nextUnits,
     flanksLanded: state.flanksLanded + (hit && tel.flanked && attacker.side === 'allied' ? 1 : 0),
     alliedCasualties: state.alliedCasualties + (killed && target.side === 'allied' ? 1 : 0),
@@ -770,6 +832,7 @@ export function setSquadOverwatch(state: XcomSquadState, unitId: string): XcomSq
   };
   return {
     ...state,
+    actionsTakenOnTurn1: true,
     units: state.units.map((u) => (u.id === unit.id ? { ...u, ap: 0, overwatching: true } : u)),
     lastNote: ev.text,
     recentEvents: [...state.recentEvents.slice(-5), ev],
@@ -795,6 +858,7 @@ export function suppressTargetUnit(
   };
   return {
     ...state,
+    actionsTakenOnTurn1: true,
     units: state.units.map((u) => {
       if (u.id === attacker.id) return { ...u, ap: 0 };
       if (u.id === target.id) return { ...u, suppressed: true };
@@ -854,6 +918,7 @@ export function throwThermalDetonator(
 
   return finalizeWinLoss({
     ...state,
+    actionsTakenOnTurn1: true,
     tiles: nextTiles,
     units: nextUnits,
     coverDestroyed: state.coverDestroyed + destroyedCover,
@@ -917,6 +982,7 @@ export function callGroundAssaultAirStrike(
 
   return finalizeWinLoss({
     ...state,
+    actionsTakenOnTurn1: true,
     tiles: nextTiles,
     units: nextUnits,
     airStrikesRemaining: state.airStrikesRemaining - 1,
@@ -946,6 +1012,7 @@ export function useBactaMedkit(state: XcomSquadState, unitId: string): XcomSquad
   };
   return {
     ...state,
+    actionsTakenOnTurn1: true,
     units: state.units.map((u) =>
       u.id === unit.id ? { ...u, hp: healed, ap: Math.max(0, u.ap - 1), medkits: u.medkits - 1 } : u
     ),
@@ -990,31 +1057,34 @@ export function endAlliedTurnAndRunEnemyPhase(
         : best
     );
 
-    // Move 1 AP toward cover closer to target if far or uncovered
+    // Move 1 AP toward cover/vantage closer to target, avoiding hazard tiles
     const curCover = getBestAdjacentCover(cur.tiles, liveEnemy.x, liveEnemy.y);
+    const curTile = cur.tiles[liveEnemy.y]?.[liveEnemy.x];
     const dist = Math.abs(target.x - liveEnemy.x) + Math.abs(target.y - liveEnemy.y);
-    if (dist > 3 || curCover === 'none') {
+    if (dist > 3 || curCover === 'none' || curTile?.terrain === 'hazard') {
       const reachable = getReachableTiles(cur, liveEnemy).filter((t) => t.apCost === 1);
       if (reachable.length > 0) {
-        const bestTile = reachable.reduce((best, t) => {
-          const scoreT =
-            (getBestAdjacentCover(cur.tiles, t.x, t.y) === 'full'
+        const scoreTile = (tx: number, ty: number) => {
+          const coverVal =
+            getBestAdjacentCover(cur.tiles, tx, ty) === 'full'
               ? 4
-              : getBestAdjacentCover(cur.tiles, t.x, t.y) === 'half'
+              : getBestAdjacentCover(cur.tiles, tx, ty) === 'half'
                 ? 2
-                : 0) -
-            Math.abs(t.x - target.x) * 0.6 -
-            Math.abs(t.y - target.y) * 0.4;
-          const scoreB =
-            (getBestAdjacentCover(cur.tiles, best.x, best.y) === 'full'
-              ? 4
-              : getBestAdjacentCover(cur.tiles, best.x, best.y) === 'half'
-                ? 2
-                : 0) -
-            Math.abs(best.x - target.x) * 0.6 -
-            Math.abs(best.y - target.y) * 0.4;
-          return scoreT > scoreB ? t : best;
-        });
+                : 0;
+          const tileTerrain = cur.tiles[ty]?.[tx]?.terrain ?? 'normal';
+          const terrainVal =
+            tileTerrain === 'vantage'
+              ? 2.2
+              : tileTerrain === 'mist'
+                ? 1.5
+                : tileTerrain === 'hazard'
+                  ? -6.5
+                  : 0;
+          return coverVal + terrainVal - Math.abs(tx - target.x) * 0.6 - Math.abs(ty - target.y) * 0.4;
+        };
+        const bestTile = reachable.reduce((best, t) =>
+          scoreTile(t.x, t.y) > scoreTile(best.x, best.y) ? t : best
+        );
         cur = moveSquadUnit(cur, liveEnemy.id, bestTile.x, bestTile.y, rng);
       }
     }
@@ -1029,9 +1099,54 @@ export function endAlliedTurnAndRunEnemyPhase(
 
   if (cur.finished) return cur;
 
+  // Apply end-of-round environmental hazard burn to any unit standing on a hazard tile
+  let hazardCasualties = 0;
+  let hazardEnemyDmg = 0;
+  let hazardAllyDmg = 0;
+  const hazardEvents: TacticalActionEvent[] = [];
+  const postHazardUnits = cur.units.map((u) => {
+    if (!u.alive) return u;
+    const tile = cur.tiles[u.y]?.[u.x];
+    if (tile?.terrain === 'hazard') {
+      const burn = 2;
+      const nextHp = Math.max(0, u.hp - burn);
+      const actual = Math.min(u.hp, burn);
+      if (u.side === 'enemy') hazardEnemyDmg += actual;
+      else hazardAllyDmg += actual;
+      if (nextHp <= 0 && u.side === 'allied') hazardCasualties += 1;
+      hazardEvents.push({
+        kind: 'hazard',
+        actorId: u.id,
+        fromX: u.x,
+        fromY: u.y,
+        toX: u.x,
+        toY: u.y,
+        hit: true,
+        damage: actual,
+        text: `${tile.terrainLabel ?? 'Hazard'} burned ${u.name} for ${actual} DMG${nextHp <= 0 ? ' — DOWN!' : ''}`,
+      });
+      return { ...u, hp: nextHp, alive: nextHp > 0 };
+    }
+    return u;
+  });
+
+  if (hazardEvents.length > 0) {
+    cur = finalizeWinLoss({
+      ...cur,
+      units: postHazardUnits,
+      alliedCasualties: cur.alliedCasualties + hazardCasualties,
+      totalDamageDealt: cur.totalDamageDealt + hazardEnemyDmg,
+      totalDamageTaken: cur.totalDamageTaken + hazardAllyDmg,
+      lastNote: hazardEvents[hazardEvents.length - 1].text,
+      recentEvents: [...cur.recentEvents, ...hazardEvents].slice(-6),
+    });
+    if (cur.finished) return cur;
+  }
+
   const firstAliveAlly = cur.units.find((u) => u.side === 'allied' && u.alive)?.id ?? null;
   return {
     ...cur,
+    actionsTakenOnTurn1: true,
     turnNumber: cur.turnNumber + 1,
     turnSide: 'allied',
     selectedUnitId: firstAliveAlly,

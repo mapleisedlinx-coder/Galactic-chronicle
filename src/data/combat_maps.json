@@ -1,0 +1,321 @@
+{
+  "groundMaps": [
+    {
+      "id": "tatooine_canyon",
+      "name": "Tatooine Canyon Outpost",
+      "biome": "Desert Canyon",
+      "tagline": "Twin sandstone corridors flanking twin elevated ridge sniper perches.",
+      "tacticalSummary": "High Ground (+15% Aim · +10% Crit) on central ridges; flanking lanes top & bottom.",
+      "matchKeywords": ["tatooine", "jakku", "jedha", "geonosis", "ryloth", "desert", "dune", "canyon", "outer rim", "outpost", "bounty"],
+      "palette": {
+        "bgTop": "#1B130B",
+        "bgBottom": "#110B07",
+        "tileEven": "#22180F",
+        "tileOdd": "#1B130C",
+        "gridLine": "rgba(245, 193, 108, 0.14)",
+        "accent": "#E0A43E",
+        "coverFill": "#5A3D22",
+        "coverStroke": "#D99B4E"
+      },
+      "covers": [
+        { "x": 2, "y": 1, "level": "half", "label": "Vaporator", "hp": 1 },
+        { "x": 2, "y": 4, "level": "half", "label": "Sandbags", "hp": 1 },
+        { "x": 3, "y": 2, "level": "full", "label": "Mesa Rock", "hp": 2 },
+        { "x": 4, "y": 3, "level": "full", "label": "Mesa Rock", "hp": 2 },
+        { "x": 5, "y": 1, "level": "half", "label": "Fuel Drum", "hp": 1 },
+        { "x": 5, "y": 4, "level": "half", "label": "Vaporator", "hp": 1 }
+      ],
+      "terrainZones": [
+        { "x": 3, "y": 1, "terrain": "vantage", "label": "Canyon Ridge" },
+        { "x": 4, "y": 4, "terrain": "vantage", "label": "Canyon Ridge" },
+        { "x": 3, "y": 5, "terrain": "vantage", "label": "High Ledge" },
+        { "x": 4, "y": 0, "terrain": "vantage", "label": "High Ledge" }
+      ]
+    },
+    {
+      "id": "mustafar_catwalks",
+      "name": "Mustafar Refinery Catwalks",
+      "biome": "Volcanic Foundry",
+      "tagline": "Narrow durasteel walkways suspended over active molten lava vents.",
+      "tacticalSummary": "Lava Vents burn units ending turns on them (-2 HP); Blast Shields hold 3 HP heavy cover.",
+      "matchKeywords": ["mustafar", "sullust", "volcanic", "foundry", "refinery", "smelter", "lava", "siege", "citadel"],
+      "palette": {
+        "bgTop": "#1C0B0A",
+        "bgBottom": "#0E0607",
+        "tileEven": "#1E1214",
+        "tileOdd": "#170D10",
+        "gridLine": "rgba(248, 113, 113, 0.16)",
+        "accent": "#F97316",
+        "coverFill": "#3A2326",
+        "coverStroke": "#FB923C"
+      },
+      "covers": [
+        { "x": 2, "y": 0, "level": "half", "label": "Pipe Valve", "hp": 1 },
+        { "x": 2, "y": 5, "level": "half", "label": "Pipe Valve", "hp": 1 },
+        { "x": 2, "y": 2, "level": "full", "label": "Blast Shield", "hp": 3 },
+        { "x": 5, "y": 3, "level": "full", "label": "Blast Shield", "hp": 3 },
+        { "x": 4, "y": 1, "level": "half", "label": "Slag Crate", "hp": 1 },
+        { "x": 3, "y": 4, "level": "half", "label": "Slag Crate", "hp": 1 }
+      ],
+      "terrainZones": [
+        { "x": 3, "y": 2, "terrain": "hazard", "label": "Lava Vent" },
+        { "x": 4, "y": 2, "terrain": "hazard", "label": "Lava Vent" },
+        { "x": 3, "y": 3, "terrain": "hazard", "label": "Lava Vent" },
+        { "x": 4, "y": 3, "terrain": "hazard", "label": "Lava Vent" },
+        { "x": 3, "y": 0, "terrain": "vantage", "label": "Gantry" },
+        { "x": 4, "y": 5, "terrain": "vantage", "label": "Gantry" }
+      ]
+    },
+    {
+      "id": "hoth_trenches",
+      "name": "Hoth Echo Ice Trenches",
+      "biome": "Glacial Frontier",
+      "tagline": "Wind-scoured snow trenches cut by blinding cryo-mist drifts.",
+      "tacticalSummary": "Cryo-Mist (-15% incoming hit) conceals flanking advances across open glacier fields.",
+      "matchKeywords": ["hoth", "ilum", "mygeeto", "rhen var", "ice", "snow", "glacier", "trench", "frontier", "echo"],
+      "palette": {
+        "bgTop": "#0B1624",
+        "bgBottom": "#070E18",
+        "tileEven": "#122133",
+        "tileOdd": "#0E1A2A",
+        "gridLine": "rgba(125, 211, 252, 0.16)",
+        "accent": "#38BDF8",
+        "coverFill": "#274766",
+        "coverStroke": "#7DD3FC"
+      },
+      "covers": [
+        { "x": 2, "y": 1, "level": "half", "label": "Ice Trench", "hp": 1 },
+        { "x": 2, "y": 2, "level": "half", "label": "Turret Base", "hp": 2 },
+        { "x": 2, "y": 4, "level": "half", "label": "Ice Trench", "hp": 1 },
+        { "x": 5, "y": 1, "level": "half", "label": "Snow Berm", "hp": 1 },
+        { "x": 5, "y": 3, "level": "half", "label": "Turret Base", "hp": 2 },
+        { "x": 5, "y": 4, "level": "half", "label": "Snow Berm", "hp": 1 },
+        { "x": 3, "y": 3, "level": "full", "label": "Glacier Spire", "hp": 2 },
+        { "x": 4, "y": 2, "level": "full", "label": "Glacier Spire", "hp": 2 }
+      ],
+      "terrainZones": [
+        { "x": 3, "y": 1, "terrain": "mist", "label": "Cryo Mist" },
+        { "x": 4, "y": 1, "terrain": "mist", "label": "Cryo Mist" },
+        { "x": 3, "y": 4, "terrain": "mist", "label": "Cryo Mist" },
+        { "x": 4, "y": 4, "terrain": "mist", "label": "Cryo Mist" }
+      ]
+    },
+    {
+      "id": "coruscant_underlevel",
+      "name": "Coruscant Underlevel Alley",
+      "biome": "Ecumenopolis Underworld",
+      "tagline": "Tight neon-lit duracrete alleys with skywalk overlooks and exhaust vents.",
+      "tacticalSummary": "Dense urban cover, Skywalk Vantage (+15% Aim), and Exhaust Mist (-15% enemy hit).",
+      "matchKeywords": ["coruscant", "nar shaddaa", "corellia", "taris", "hosnian", "underlevel", "alley", "vault", "heist", "syndicate", "cantina", "city"],
+      "palette": {
+        "bgTop": "#101021",
+        "bgBottom": "#090A14",
+        "tileEven": "#16192C",
+        "tileOdd": "#111424",
+        "gridLine": "rgba(192, 132, 252, 0.15)",
+        "accent": "#C084FC",
+        "coverFill": "#2E2646",
+        "coverStroke": "#A855F7"
+      },
+      "covers": [
+        { "x": 2, "y": 2, "level": "full", "label": "Holo Pylon", "hp": 2 },
+        { "x": 3, "y": 1, "level": "half", "label": "Speeder", "hp": 1 },
+        { "x": 3, "y": 4, "level": "full", "label": "Conduit", "hp": 2 },
+        { "x": 4, "y": 1, "level": "full", "label": "Conduit", "hp": 2 },
+        { "x": 4, "y": 4, "level": "half", "label": "Speeder", "hp": 1 },
+        { "x": 5, "y": 3, "level": "full", "label": "Holo Pylon", "hp": 2 },
+        { "x": 3, "y": 2, "level": "half", "label": "Barricade", "hp": 1 },
+        { "x": 4, "y": 3, "level": "half", "label": "Barricade", "hp": 1 }
+      ],
+      "terrainZones": [
+        { "x": 2, "y": 0, "terrain": "vantage", "label": "Skywalk" },
+        { "x": 5, "y": 5, "terrain": "vantage", "label": "Skywalk" },
+        { "x": 2, "y": 4, "terrain": "mist", "label": "Exhaust Fog" },
+        { "x": 5, "y": 1, "terrain": "mist", "label": "Exhaust Fog" }
+      ]
+    },
+    {
+      "id": "felucia_fungal",
+      "name": "Felucia Fungal Clearing",
+      "biome": "Bioluminescent Jungle",
+      "tagline": "Towering giant fungal stalks surrounded by spore clouds and acid pools.",
+      "tacticalSummary": "Spore Shroud (-15% enemy hit) shields flankers; Acid Pools deal 2 burn damage.",
+      "matchKeywords": ["felucia", "kashyyyk", "endor", "yavin", "dagobah", "dathomir", "naboo", "jungle", "forest", "swamp", "wild"],
+      "palette": {
+        "bgTop": "#0B1B16",
+        "bgBottom": "#07100E",
+        "tileEven": "#11251E",
+        "tileOdd": "#0D1E18",
+        "gridLine": "rgba(78, 186, 135, 0.16)",
+        "accent": "#4EBA87",
+        "coverFill": "#1E4337",
+        "coverStroke": "#34D399"
+      },
+      "covers": [
+        { "x": 2, "y": 1, "level": "full", "label": "Fungal Stalk", "hp": 2 },
+        { "x": 2, "y": 4, "level": "half", "label": "Root Mound", "hp": 1 },
+        { "x": 3, "y": 3, "level": "full", "label": "Spore Pod", "hp": 2 },
+        { "x": 4, "y": 2, "level": "full", "label": "Spore Pod", "hp": 2 },
+        { "x": 5, "y": 1, "level": "half", "label": "Root Mound", "hp": 1 },
+        { "x": 5, "y": 4, "level": "full", "label": "Fungal Stalk", "hp": 2 }
+      ],
+      "terrainZones": [
+        { "x": 3, "y": 0, "terrain": "mist", "label": "Spore Cloud" },
+        { "x": 4, "y": 5, "terrain": "mist", "label": "Spore Cloud" },
+        { "x": 2, "y": 3, "terrain": "mist", "label": "Spore Cloud" },
+        { "x": 5, "y": 2, "terrain": "mist", "label": "Spore Cloud" },
+        { "x": 3, "y": 2, "terrain": "hazard", "label": "Acid Pool" },
+        { "x": 4, "y": 3, "terrain": "hazard", "label": "Acid Pool" }
+      ]
+    },
+    {
+      "id": "star_destroyer_hangar",
+      "name": "Star Destroyer Hangar Bay",
+      "biome": "Capital Boarding Deck",
+      "tagline": "Symmetrical shuttle bay with armored transport hulls and command catwalks.",
+      "tacticalSummary": "Armored Shuttle Hulls (3 HP heavy cover) guard flanks; Control Catwalks grant +15% Aim.",
+      "matchKeywords": ["hangar", "destroyer", "dreadnought", "boarding", "station", "death star", "kuat", "fondor", "scarif", "imperial", "garrison", "bunker"],
+      "palette": {
+        "bgTop": "#0C121D",
+        "bgBottom": "#070B12",
+        "tileEven": "#131C2B",
+        "tileOdd": "#0F1724",
+        "gridLine": "rgba(148, 163, 184, 0.16)",
+        "accent": "#60A5FA",
+        "coverFill": "#253447",
+        "coverStroke": "#94A3B8"
+      },
+      "covers": [
+        { "x": 2, "y": 1, "level": "full", "label": "Shuttle Hull", "hp": 3 },
+        { "x": 2, "y": 4, "level": "full", "label": "Shuttle Hull", "hp": 3 },
+        { "x": 3, "y": 2, "level": "half", "label": "Cargo Pallet", "hp": 1 },
+        { "x": 4, "y": 3, "level": "half", "label": "Cargo Pallet", "hp": 1 },
+        { "x": 5, "y": 1, "level": "full", "label": "Shuttle Hull", "hp": 3 },
+        { "x": 5, "y": 4, "level": "full", "label": "Shuttle Hull", "hp": 3 },
+        { "x": 3, "y": 0, "level": "half", "label": "Blast Door", "hp": 2 },
+        { "x": 4, "y": 5, "level": "half", "label": "Blast Door", "hp": 2 }
+      ],
+      "terrainZones": [
+        { "x": 3, "y": 3, "terrain": "vantage", "label": "Control Deck" },
+        { "x": 4, "y": 2, "terrain": "vantage", "label": "Control Deck" },
+        { "x": 3, "y": 5, "terrain": "hazard", "label": "Plasma Conduit" },
+        { "x": 4, "y": 0, "terrain": "hazard", "label": "Plasma Conduit" }
+      ]
+    }
+  ],
+  "spaceMaps": [
+    {
+      "id": "hoth_asteroid_belt",
+      "name": "Hoth Asteroid Belt",
+      "biome": "Dense Asteroid Field",
+      "tagline": "Tumbling iron-core planetoids break line of sight and punish sluggish capitals.",
+      "tacticalSummary": "Asteroid Clusters slow large ships (-30% speed) & block ~45% of bolts crossing rock cores.",
+      "matchKeywords": ["hoth", "anoat", "asteroid", "belt", "rim", "patrol", "skirmish", "convoy", "smuggler"],
+      "palette": {
+        "bgTop": "#050B16",
+        "bgBottom": "#091323",
+        "nebulaTint": "rgba(56, 189, 248, 0.14)",
+        "accent": "#94A3B8"
+      },
+      "zones": [
+        { "id": "ast_n", "kind": "asteroid", "label": "Asteroid Core", "x": 340, "y": 115, "radius": 52 },
+        { "id": "ast_c", "kind": "asteroid", "label": "Iron Planetoid", "x": 370, "y": 255, "radius": 56 },
+        { "id": "ast_s", "kind": "asteroid", "label": "Rock Cluster", "x": 255, "y": 310, "radius": 40 }
+      ]
+    },
+    {
+      "id": "kaliida_ion_nebula",
+      "name": "Kaliida Ion Nebula",
+      "biome": "Ionized Gas Clouds",
+      "tagline": "Crackling blue-violet plasma clouds strip deflector shields while masking locks.",
+      "tacticalSummary": "Ion Nebulae drain shields (-6/s) & cut weapon range (-22%) inside the cloud.",
+      "matchKeywords": ["kaliida", "nebula", "deep space", "unknown", "chiss", "ambush", "interdict", "recon"],
+      "palette": {
+        "bgTop": "#0A071A",
+        "bgBottom": "#0F122B",
+        "nebulaTint": "rgba(168, 85, 247, 0.24)",
+        "accent": "#C084FC"
+      },
+      "zones": [
+        { "id": "neb_1", "kind": "nebula", "label": "Ion Cloud North", "x": 310, "y": 135, "radius": 82 },
+        { "id": "neb_2", "kind": "nebula", "label": "Ion Cloud South", "x": 420, "y": 275, "radius": 86 }
+      ]
+    },
+    {
+      "id": "kuat_shipyards",
+      "name": "Kuat Orbital Shipyards",
+      "biome": "Orbital Drydock Ring",
+      "tagline": "Massive shipyard gantries frame contestable orbital sensor relays.",
+      "tacticalSummary": "Control Orbital Relays with nearby ships for +2.0 CP/s bonus reinforcement power.",
+      "matchKeywords": ["kuat", "corellia", "fondor", "coruscant", "bilbringi", "shipyard", "blockade", "core", "fleet"],
+      "palette": {
+        "bgTop": "#06101B",
+        "bgBottom": "#0B1928",
+        "nebulaTint": "rgba(14, 165, 233, 0.16)",
+        "accent": "#38BDF8"
+      },
+      "zones": [
+        { "id": "rel_top", "kind": "relay", "label": "Relay Alpha", "x": 360, "y": 95, "radius": 46 },
+        { "id": "rel_bot", "kind": "relay", "label": "Relay Beta", "x": 360, "y": 305, "radius": 46 },
+        { "id": "dock_mid", "kind": "debris", "label": "Drydock Spine", "x": 360, "y": 200, "radius": 44 }
+      ]
+    },
+    {
+      "id": "scarif_shield_gate",
+      "name": "Scarif Shield Gate Approach",
+      "biome": "Planetary Defense Grid",
+      "tagline": "Fortified orbital gate pylons anchor the center while flank lanes stay wide open.",
+      "tacticalSummary": "Defense Pylons absorb heavy shots & pulse ion fire at nearby hostile craft.",
+      "matchKeywords": ["scarif", "endor", "naboo", "mon cala", "mandalore", "siege", "assault", "orbital", "gate", "conquest"],
+      "palette": {
+        "bgTop": "#05141A",
+        "bgBottom": "#082026",
+        "nebulaTint": "rgba(45, 212, 191, 0.18)",
+        "accent": "#2DD4BF"
+      },
+      "zones": [
+        { "id": "pyl_n", "kind": "defense_pylon", "label": "Shield Pylon N", "x": 405, "y": 140, "radius": 42 },
+        { "id": "pyl_s", "kind": "defense_pylon", "label": "Shield Pylon S", "x": 405, "y": 260, "radius": 42 },
+        { "id": "rel_mid", "kind": "relay", "label": "Gate Uplink", "x": 285, "y": 200, "radius": 44 }
+      ]
+    },
+    {
+      "id": "bracca_graveyard",
+      "name": "Bracca Wreckage Field",
+      "biome": "Capital Ship Graveyard",
+      "tagline": "Drifting dreadnought hulks form sheltered strike corridors for bombers.",
+      "tacticalSummary": "Wreckage Hulks block incoming fire along the centerline; flank around hulks with bombers.",
+      "matchKeywords": ["bracca", "jakku", "ord mantell", "salvage", "scrap", "wreck", "graveyard", "pirate", "cartel"],
+      "palette": {
+        "bgTop": "#120D0A",
+        "bgBottom": "#1A120D",
+        "nebulaTint": "rgba(245, 158, 11, 0.16)",
+        "accent": "#E0A43E"
+      },
+      "zones": [
+        { "id": "deb_1", "kind": "debris", "label": "Cruiser Hulk", "x": 315, "y": 145, "radius": 48 },
+        { "id": "deb_2", "kind": "debris", "label": "Carrier Frame", "x": 415, "y": 255, "radius": 50 },
+        { "id": "neb_scrap", "kind": "nebula", "label": "Plasma Leak", "x": 275, "y": 285, "radius": 52 }
+      ]
+    },
+    {
+      "id": "maw_singularity",
+      "name": "Maw Singularity Rim",
+      "biome": "Gravitational Anomaly",
+      "tagline": "A black-hole gravity well pulls ships inward while slingshotting agile fighters.",
+      "tacticalSummary": "Gravity Well curves flight paths inward & boosts fighter/bomber speed (+25%) on its rim.",
+      "matchKeywords": ["maw", "kessel", "exegol", "dathomir", "korriban", "anomaly", "singularity", "black hole", "sith", "force"],
+      "palette": {
+        "bgTop": "#0D0612",
+        "bgBottom": "#180B1A",
+        "nebulaTint": "rgba(244, 63, 94, 0.20)",
+        "accent": "#FB7185"
+      },
+      "zones": [
+        { "id": "grav_core", "kind": "gravity", "label": "Gravity Well", "x": 360, "y": 200, "radius": 92 },
+        { "id": "ast_rim_1", "kind": "asteroid", "label": "Accretion Shard", "x": 245, "y": 115, "radius": 34 },
+        { "id": "ast_rim_2", "kind": "asteroid", "label": "Accretion Shard", "x": 475, "y": 285, "radius": 34 }
+      ]
+    }
+  ]
+}

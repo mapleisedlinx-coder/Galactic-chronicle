@@ -5,12 +5,20 @@ import { ageUpYear, createCharacter } from './engine';
 import {
   completeYouthRiteOfPassage,
   ensureYouthJourneyState,
+  evaluateMemoryDrillTier,
+  evaluateSlicingDrillTier,
+  evaluateTargetVolleyTier,
   getAvailableCapersForState,
+  getReflexDrillZones,
+  getYearlyYouthDrill,
+  getYouthDrillYearTier,
   getYouthStageForAge,
   joinYouthClub,
   resolveYouthCaperChoice,
+  resolveYouthDrillOutcome,
   resolveYouthReflexDrill,
   selectYouthFirstKeepsake,
+  YOUTH_DRILL_GAMES,
 } from './youthEngine';
 
 describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
@@ -20,6 +28,68 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     assert.equal(getYouthStageForAge(4).id, 'youngling');
     assert.equal(getYouthStageForAge(10).id, 'padawan_crew');
     assert.equal(getYouthStageForAge(15).id, 'coming_of_age');
+  });
+
+  it('rotates deterministically across all 4 yearly youth drills as age advances', () => {
+    assert.equal(YOUTH_DRILL_GAMES.length, 4);
+    assert.equal(getYearlyYouthDrill(0).id, 'reflex_pulse');
+    assert.equal(getYearlyYouthDrill(1).id, 'holocron_memory');
+    assert.equal(getYearlyYouthDrill(2).id, 'holo_targets');
+    assert.equal(getYearlyYouthDrill(3).id, 'datapad_slicing');
+    assert.equal(getYearlyYouthDrill(4).id, 'reflex_pulse');
+    assert.equal(getYearlyYouthDrill(15).id, 'datapad_slicing');
+  });
+
+  it('enforces tighter Reflex Pulse Gold thresholds and evaluates Memory, Targets, and Slicing tiers accurately', () => {
+    const cradleZones = getReflexDrillZones('cradle');
+    const comingZones = getReflexDrillZones('coming_of_age');
+    assert.ok(cradleZones.goldHalfWidth <= 0.07, 'Cradle Gold half-width is tightened');
+    assert.ok(comingZones.goldHalfWidth < cradleZones.goldHalfWidth, 'Later stages tighten Gold further');
+
+    // Coming-of-Age at position 0.58 (dist 0.08) used to be Gold; now it is Silver!
+    const teen = {
+      ...createCharacter(BASE_CATALOG, {
+        name: 'Talia Voss',
+        eraId: 'clone_wars',
+        speciesId: 'human',
+        factionId: 'independent',
+        startingAge: 15,
+      }),
+      age: 15,
+    };
+    const silverHit = resolveYouthReflexDrill(teen, 0.58);
+    assert.equal(getYouthDrillYearTier(silverHit.state), 'silver');
+    const goldHit = resolveYouthReflexDrill(silverHit.state, 0.52);
+    assert.equal(getYouthDrillYearTier(goldHit.state), 'gold');
+
+    // Memory evaluator: 0 slips = Gold, 1 slip = Silver, 2+ or incomplete = Standard
+    assert.equal(evaluateMemoryDrillTier(0, true), 'gold');
+    assert.equal(evaluateMemoryDrillTier(1, true), 'silver');
+    assert.equal(evaluateMemoryDrillTier(2, true), 'standard');
+    assert.equal(evaluateMemoryDrillTier(0, false), 'standard');
+
+    // Holo-Target Volley evaluator: decoy hits forfeit Gold
+    assert.equal(evaluateTargetVolleyTier(10, 0, 'padawan_crew'), 'gold');
+    assert.equal(evaluateTargetVolleyTier(12, 1, 'padawan_crew'), 'silver');
+    assert.equal(evaluateTargetVolleyTier(3, 1, 'padawan_crew'), 'standard');
+
+    // Datapad Slicing evaluator
+    assert.equal(evaluateSlicingDrillTier(4, 4, false), 'gold');
+    assert.equal(evaluateSlicingDrillTier(3, 4, false), 'silver');
+    assert.equal(evaluateSlicingDrillTier(3, 4, true), 'silver');
+    assert.equal(evaluateSlicingDrillTier(1, 4, true), 'standard');
+
+    // Unified outcome commits lastDrillGameId and incremental tier upgrades cleanly
+    const age2Kid = { ...teen, age: 2 };
+    const silverOutcome = resolveYouthDrillOutcome(age2Kid, 'holo_targets', 'silver', '6 hits · 1 mine');
+    assert.equal(silverOutcome.success, true);
+    assert.equal(ensureYouthJourneyState(silverOutcome.state).lastDrillGameId, 'holo_targets');
+    assert.equal(getYouthDrillYearTier(silverOutcome.state), 'silver');
+
+    const goldUpgrade = resolveYouthDrillOutcome(silverOutcome.state, 'holo_targets', 'gold', '8 hits · 0 mines');
+    assert.equal(goldUpgrade.success, true);
+    assert.equal(getYouthDrillYearTier(goldUpgrade.state), 'gold');
+    assert.equal(ensureYouthJourneyState(goldUpgrade.state).drillWins, 1);
   });
 
   it('lets kids pick a first keepsake, join a youth club, and earn annual club growth on ageUpYear', () => {
@@ -79,7 +149,58 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     const drillRes = resolveYouthReflexDrill(caperRes.state, 0.5);
     assert.equal(drillRes.success, true);
     assert.equal(ensureYouthJourneyState(drillRes.state).drillBestTier, 'gold');
+    assert.equal(getYouthDrillYearTier(drillRes.state), 'gold');
     assert.equal(ensureYouthJourneyState(drillRes.state).drillWins, 1);
+  });
+
+  it('supports retrying reflex drills without infinite reward farming and resets cleanly on the next age', () => {
+    const kid = createCharacter(BASE_CATALOG, {
+      name: 'Wren Kestis',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      factionId: 'independent',
+      startingAge: 0,
+    });
+    const baseCredits = kid.credits;
+    const baseHealth = kid.stats.health;
+
+    // 1. Standard hit at edge (0.10)
+    const std1 = resolveYouthReflexDrill(kid, 0.1);
+    assert.equal(std1.success, true);
+    assert.equal(getYouthDrillYearTier(std1.state), 'standard');
+    assert.equal(std1.state.credits, baseCredits + 10);
+    assert.equal(std1.state.stats.health, Math.min(100, baseHealth + 1));
+
+    // 2. Repeated Standard hit grants ZERO extra credits or stats (anti-exploit)
+    const std2 = resolveYouthReflexDrill(std1.state, 0.9);
+    assert.equal(std2.success, true);
+    assert.equal(std2.state.credits, std1.state.credits);
+    assert.equal(std2.state.stats.health, std1.state.stats.health);
+
+    // 3. Upgrade to Gold grants only the remaining delta so total equals Gold cap (+25 cr, +4 health)
+    const gold = resolveYouthReflexDrill(std2.state, 0.5);
+    assert.equal(gold.success, true);
+    assert.equal(getYouthDrillYearTier(gold.state), 'gold');
+    assert.equal(gold.state.credits, baseCredits + 25);
+    assert.equal(gold.state.stats.health, Math.min(100, baseHealth + 4));
+    assert.equal(ensureYouthJourneyState(gold.state).drillWins, 1);
+
+    // 4. Subsequent attempt at same age after Gold is blocked
+    const locked = resolveYouthReflexDrill(gold.state, 0.5);
+    assert.equal(locked.success, false);
+
+    // 5. Next age resets yearly tier cleanly even though lifetime drillBestTier is already 'gold'
+    const age1 = { ...gold.state, age: 1 };
+    assert.equal(getYouthDrillYearTier(age1), 'none');
+    const age1Std = resolveYouthReflexDrill(age1, 0.1);
+    assert.equal(age1Std.success, true);
+    assert.equal(getYouthDrillYearTier(age1Std.state), 'standard');
+
+    // Still allows retrying for Gold at Age 1 and increments drillWins to 2
+    const age1Gold = resolveYouthReflexDrill(age1Std.state, 0.5);
+    assert.equal(age1Gold.success, true);
+    assert.equal(getYouthDrillYearTier(age1Gold.state), 'gold');
+    assert.equal(ensureYouthJourneyState(age1Gold.state).drillWins, 2);
   });
 
   it('unlocks Coming-of-Age Rite of Passage at age 15-16 with permanent title, treasure, and bonus credits', () => {

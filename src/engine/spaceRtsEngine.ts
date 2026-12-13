@@ -1,5 +1,10 @@
 import type { ResolvedEraCombatLore } from './eraLoreProfile';
 import type { EawHardpoint, EawHardpointId, EawPowerMode } from './empireAtWarEngine';
+import {
+  getSpaceCombatMapById,
+  selectAutoSpaceCombatMap,
+  type SpaceMapZoneDef,
+} from './combatMaps';
 
 // ============================================================================
 // STAR WARS: EMPIRE AT WAR — TIER-SCALED REAL-TIME SPACE RTS ENGINE
@@ -93,6 +98,13 @@ export interface TierFleetOrderOfBattle {
 export interface SpaceRtsState {
   width: number;
   height: number;
+  mapId: string;
+  mapName: string;
+  mapBiome: string;
+  mapTacticalSummary: string;
+  mapZones: SpaceMapZoneDef[];
+  relayOwners: Record<string, 'allied' | 'enemy' | 'neutral'>;
+  pylonCooldowns: Record<string, number>;
   rankTier: number;
   echelonLabel: string;
   formation: FleetFormationId;
@@ -634,9 +646,21 @@ export function createSpaceRtsState(
     enemyForceName?: string;
     ionCooldownScale?: number;
     shipModuleModifiers?: SpaceRtsShipModuleModifiers;
+    mapId?: string;
+    planetName?: string | null;
+    locationName?: string | null;
+    scenarioTitle?: string | null;
   }
 ): SpaceRtsState {
   const difficulty = options?.difficulty ?? 'standard';
+  const selectedMap = options?.mapId
+    ? getSpaceCombatMapById(options.mapId)
+    : selectAutoSpaceCombatMap({
+        planetName: options?.planetName,
+        locationName: options?.locationName,
+        scenarioTitle: options?.scenarioTitle ?? options?.enemyForceName,
+        seed: `${lore.eraLabel}:${options?.enemyForceName ?? difficulty}`,
+      });
   const oob = resolveTierFleetOrderOfBattle(options?.rankTier, difficulty, lore);
   const allyScale = 1 + Math.min(0.35, ((options?.attackBonus ?? 0) + (options?.defenseBonus ?? 0)) * 0.012);
   const enemyScale = difficulty === 'elite' ? 1.2 : difficulty === 'veteran' ? 1.08 : 0.94;
@@ -766,9 +790,23 @@ export function createSpaceRtsState(
     .map((u) => u.id);
   const popUsed = alliedUnits.reduce((sum, u) => sum + getPopCost(u.unitClass), 0);
 
+  const relayOwners: Record<string, 'allied' | 'enemy' | 'neutral'> = {};
+  const pylonCooldowns: Record<string, number> = {};
+  for (const z of selectedMap.zones) {
+    if (z.kind === 'relay') relayOwners[z.id] = 'neutral';
+    if (z.kind === 'defense_pylon') pylonCooldowns[z.id] = 2.4;
+  }
+
   return {
     width: RTS_WORLD_W,
     height: RTS_WORLD_H,
+    mapId: selectedMap.id,
+    mapName: selectedMap.name,
+    mapBiome: selectedMap.biome,
+    mapTacticalSummary: selectedMap.tacticalSummary,
+    mapZones: selectedMap.zones,
+    relayOwners,
+    pylonCooldowns,
     rankTier: oob.rankTier,
     echelonLabel: oob.echelonLabel,
     formation: 'wedge',
@@ -1146,11 +1184,35 @@ export function stepSpaceRtsTick(
 
   const enemyLeadId = getFlagshipUnit(units, 'enemy')?.id;
 
-  // 1. Advance projectiles and apply impacts
+  const mapZones = state.mapZones ?? [];
+  const nextRelayOwners: Record<string, 'allied' | 'enemy' | 'neutral'> = {
+    ...(state.relayOwners ?? {}),
+  };
+  const nextPylonCooldowns: Record<string, number> = {
+    ...(state.pylonCooldowns ?? {}),
+  };
+
+  // 1. Advance projectiles and apply impacts (including asteroid/debris/pylon occlusion)
   for (const p of state.projectiles) {
     const nextLife = p.life - dt;
     const nx = p.x + p.vx * dt;
     const ny = p.y + p.vy * dt;
+
+    // Check if projectile strikes solid asteroid core, wreckage hulk, or shield pylon
+    let occluded = false;
+    if (p.kind !== 'ion') {
+      for (const z of mapZones) {
+        if (z.kind === 'asteroid' || z.kind === 'debris' || z.kind === 'defense_pylon') {
+          const coreR = z.radius * 0.52;
+          if (Math.hypot(nx - z.x, ny - z.y) <= coreR) {
+            occluded = true;
+            events.push({ kind: 'hit', x: nx, y: ny, color: '#94A3B8' });
+            break;
+          }
+        }
+      }
+    }
+    if (occluded) continue;
 
     if (nextLife <= 0) {
       const target = units.find((u) => u.id === p.targetUnitId && u.alive);
@@ -1232,7 +1294,76 @@ export function stepSpaceRtsTick(
     projectiles.push({ ...p, x: nx, y: ny, life: nextLife });
   }
 
-  // 2. Unit movement, shield regeneration, auto-targeting, and firing
+  // 1b. Space Map Zone Ticks: Orbital Relay Control & Defense Pylon Pulses
+  let bonusAlliedCpRate = 0;
+  for (const z of mapZones) {
+    if (z.kind === 'relay') {
+      let alliedNear = 0;
+      let enemyNear = 0;
+      const capR = z.radius * 1.45;
+      for (const u of units) {
+        if (!u.alive) continue;
+        if (Math.hypot(u.x - z.x, u.y - z.y) <= capR) {
+          if (u.side === 'allied') alliedNear += 1;
+          else enemyNear += 1;
+        }
+      }
+      if (alliedNear > enemyNear) {
+        nextRelayOwners[z.id] = 'allied';
+      } else if (enemyNear > alliedNear) {
+        nextRelayOwners[z.id] = 'enemy';
+      }
+      if (nextRelayOwners[z.id] === 'allied') {
+        bonusAlliedCpRate += 2.0;
+      }
+    } else if (z.kind === 'defense_pylon') {
+      const nextCd = Math.max(0, (nextPylonCooldowns[z.id] ?? 2.4) - dt);
+      if (nextCd <= 0) {
+        // Pylon fires a defensive ion pulse at the nearest ship inside perimeter
+        let nearest: SpaceRtsUnit | null = null;
+        let bestD = z.radius * 2.7;
+        for (const u of units) {
+          if (!u.alive) continue;
+          const d = Math.hypot(u.x - z.x, u.y - z.y);
+          if (d < bestD) {
+            bestD = d;
+            nearest = u;
+          }
+        }
+        if (nearest) {
+          const dx = nearest.x - z.x;
+          const dy = nearest.y - z.y;
+          const norm = Math.max(1, Math.hypot(dx, dy));
+          const speed = 290;
+          projectiles.push({
+            id: nextId('pylon'),
+            side: nearest.side === 'allied' ? 'enemy' : 'allied',
+            kind: 'ion',
+            x: z.x,
+            y: z.y,
+            tx: nearest.x,
+            ty: nearest.y,
+            vx: (dx / norm) * speed,
+            vy: (dy / norm) * speed,
+            color: '#2DD4BF',
+            damage: 7,
+            bypassesShield: false,
+            targetUnitId: nearest.id,
+            targetHardpointId: null,
+            life: norm / speed,
+            maxLife: norm / speed,
+          });
+          nextPylonCooldowns[z.id] = 3.4;
+        } else {
+          nextPylonCooldowns[z.id] = 0.6;
+        }
+      } else {
+        nextPylonCooldowns[z.id] = nextCd;
+      }
+    }
+  }
+
+  // 2. Unit movement, shield regeneration, map-zone effects, auto-targeting, and firing
   const shieldRegenMult =
     (state.powerMode === 'shields' ? 2.1 : 1.0) * (state.formation === 'screen' ? 1.18 : 1.0);
   const baseSpeedMult =
@@ -1244,9 +1375,36 @@ export function stepSpaceRtsTick(
       u.hyperspaceTimer = Math.max(0, u.hyperspaceTimer - dt);
     }
 
+    // Evaluate environmental space zones on this unit
+    let inIonNebula = false;
+    let zoneSpeedMult = 1.0;
+    for (const z of mapZones) {
+      const distZ = Math.hypot(u.x - z.x, u.y - z.y);
+      if (z.kind === 'nebula' && distZ <= z.radius) {
+        inIonNebula = true;
+      } else if (z.kind === 'asteroid' && distZ <= z.radius + u.radius * 0.5) {
+        if (u.unitClass === 'capital' || u.unitClass === 'frigate') {
+          zoneSpeedMult = Math.min(zoneSpeedMult, 0.7);
+        }
+      } else if (z.kind === 'gravity' && distZ <= z.radius * 1.35 && distZ > 12) {
+        const pullStrength = (u.unitClass === 'fighter' || u.unitClass === 'bomber' ? 14 : 9) * dt;
+        const gx = (z.x - u.x) / distZ;
+        const gy = (z.y - u.y) / distZ;
+        u.x = Math.max(36, Math.min(state.width - 36, u.x + gx * pullStrength - gy * pullStrength * 0.55));
+        u.y = Math.max(30, Math.min(state.height - 30, u.y + gy * pullStrength + gx * pullStrength * 0.55));
+        if ((u.unitClass === 'fighter' || u.unitClass === 'bomber') && distZ >= z.radius * 0.55) {
+          zoneSpeedMult = Math.max(zoneSpeedMult, 1.25);
+        }
+      }
+    }
+
     const allowShieldRegen =
-      u.maxShield > 0 && !(u.side === 'enemy' && u.unitClass === 'capital' && u.id === enemyLeadId && shieldsDestroyed);
-    if (allowShieldRegen && u.shield < u.maxShield) {
+      !inIonNebula &&
+      u.maxShield > 0 &&
+      !(u.side === 'enemy' && u.unitClass === 'capital' && u.id === enemyLeadId && shieldsDestroyed);
+    if (inIonNebula && u.shield > 0) {
+      u.shield = Math.max(0, u.shield - 6.0 * dt);
+    } else if (allowShieldRegen && u.shield < u.maxShield) {
       const regen =
         (u.unitClass === 'capital' ? 3.2 : 1.5) * (u.side === 'allied' ? shieldRegenMult : 0.85) * dt;
       const before = u.shield;
@@ -1294,7 +1452,7 @@ export function stepSpaceRtsTick(
           u.side === 'allied' && state.formation === 'swarm' && (u.unitClass === 'fighter' || u.unitClass === 'bomber')
             ? 1.25
             : 1.0;
-        const effSpeed = u.speed * (u.side === 'allied' ? baseSpeedMult * swarmBonus : 1.0);
+        const effSpeed = u.speed * zoneSpeedMult * (u.side === 'allied' ? baseSpeedMult * swarmBonus : 1.0);
         u.vx = (dx / dist) * effSpeed;
         u.vy = (dy / dist) * effSpeed;
         u.x = Math.max(36, Math.min(state.width - 36, u.x + u.vx * dt));
@@ -1338,10 +1496,14 @@ export function stepSpaceRtsTick(
         }
       }
 
+      const targetInNebula = mapZones.some(
+        (z) => z.kind === 'nebula' && Math.hypot(target.x - z.x, target.y - z.y) <= z.radius
+      );
+      const nebulaRangeMult = inIonNebula || targetInNebula ? 0.78 : 1.0;
       const rangeBonus =
-        u.side === 'allied' && state.formation === 'broadside' && (u.unitClass === 'capital' || u.unitClass === 'frigate')
+        (u.side === 'allied' && state.formation === 'broadside' && (u.unitClass === 'capital' || u.unitClass === 'frigate')
           ? 1.1
-          : 1.0;
+          : 1.0) * nebulaRangeMult;
       const dist = Math.hypot(aimX - u.x, aimY - u.y);
       if (dist <= u.range * rangeBonus + target.radius) {
         u.fireCooldown = u.fireInterval * (0.9 + Math.random() * 0.2);
@@ -1448,7 +1610,12 @@ export function stepSpaceRtsTick(
   return {
     ...state,
     elapsed: state.elapsed + dt,
-    commandPoints: Math.min(state.maxCommandPoints, state.commandPoints + dt * 5.2),
+    commandPoints: Math.min(
+      state.maxCommandPoints,
+      state.commandPoints + dt * (5.2 + bonusAlliedCpRate)
+    ),
+    relayOwners: nextRelayOwners,
+    pylonCooldowns: nextPylonCooldowns,
     popUsed,
     units,
     projectiles,
