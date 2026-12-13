@@ -36,7 +36,8 @@ export type UiModalKey =
   | 'jukebox'
   | 'localLoreMaster'
   | 'legacyOrderEchoes'
-  | 'skillEncounters';
+  | 'skillEncounters'
+  | 'diplomaticSummit';
 
 export type UiModalFlags = Record<UiModalKey, boolean>;
 
@@ -74,6 +75,7 @@ export const INITIAL_UI_MODAL_FLAGS: UiModalFlags = {
   localLoreMaster: false,
   legacyOrderEchoes: false,
   skillEncounters: false,
+  diplomaticSummit: false,
 };
 
 export type UiModalAction =

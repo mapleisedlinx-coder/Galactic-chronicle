@@ -1,3 +1,4 @@
+import historicalThreadsJson from '../data/historical_threads.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import {
@@ -11,6 +12,7 @@ import type {
   DivergenceCausalThread,
   DivergenceForkChoice,
   DivergenceInputSource,
+  DivergenceThreadCategory,
   DivergenceThreadId,
   EventData,
   GameCatalog,
@@ -37,8 +39,16 @@ export interface ReactiveDivergenceGateSummary {
   authorityNotice: string;
 }
 
+export interface DivergenceThreadCategoryMeta {
+  id: DivergenceThreadCategory;
+  label: string;
+  fullLabel: string;
+  description: string;
+}
+
 export interface DivergenceThreadMeta {
   id: DivergenceThreadId;
+  category: DivergenceThreadCategory;
   label: string;
   domainSummary: string;
   fractureTitle: string;
@@ -49,88 +59,78 @@ export interface DivergenceThreadMeta {
   compromiseSummary: string;
   branchName: string;
   accentHex: string;
+  counterThreadId: DivergenceThreadId;
+  counterWarning: string;
+  quickPrompt: string;
+  keywords: string[];
 }
 
-export const DIVERGENCE_THREAD_META: DivergenceThreadMeta[] = [
-  {
-    id: 'order_survival',
-    label: 'Hidden Path & Order Survival',
-    domainSummary: 'Force traditions, youngling evacuation corridors, and hidden kyber sanctuaries.',
-    fractureTitle: 'The Sanctuary Covenant',
-    fractureSummary: 'Jedi & unaligned Force adepts establish sovereign sanctuaries outside Core purges.',
-    stabilizeTitle: 'Temple Containment Protocol',
-    stabilizeSummary: 'Council archives remain locked under orthodox oversight, preserving the standard timeline.',
-    compromiseTitle: 'Grey Wayfinder Accord',
-    compromiseSummary: 'Clandestine Force enclaves trade navigation telemetry with neutral Rim wardens.',
-    branchName: 'Chronicle of the Unbroken Order',
-    accentHex: '#38BDF8',
-  },
-  {
-    id: 'rim_independence',
-    label: 'Outer Rim & Frontier Sovereignty',
-    domainSummary: 'Frontier sector leagues, independent starports, and autonomous defense fleets.',
-    fractureTitle: 'Outer Rim Free Charter',
-    fractureSummary: 'Rim worlds ratify a mutual defense federation refusing Core hyperlane tariffs.',
-    stabilizeTitle: 'Sector Governor Consolidation',
-    stabilizeSummary: 'Core sector treaties reassert customs authority across Mid and Outer Rim hyperlanes.',
-    compromiseTitle: 'Autonomous Port Compact',
-    compromiseSummary: 'Freeport hubs retain local courts while remitting symbolic navigation tribute.',
-    branchName: 'Free Frontier Confederacy Timeline',
-    accentHex: '#4EBA87',
-  },
-  {
-    id: 'diplomatic_reform',
-    label: 'Senatorial Constitutional Reform',
-    domainSummary: 'Peace charters, emergency-power repeals, and accountable galactic courts.',
-    fractureTitle: 'Grand Constitutional Renewal',
-    fractureSummary: 'A bipartisan Senate coalition strips emergency war powers and enforces Sector transparency.',
-    stabilizeTitle: 'Emergency Mandate Preserved',
-    stabilizeSummary: 'Chancellery war powers remain intact for centralized security operations.',
-    compromiseTitle: 'Bicameral Tribunal Pact',
-    compromiseSummary: 'Independent circuit magistrates audit wartime appropriations without dissolving high command.',
-    branchName: 'Reformed Republic Accord',
-    accentHex: '#E0A43E',
-  },
-  {
-    id: 'syndicate_dominance',
-    label: 'Shadow Syndicate Ascendancy',
-    domainSummary: 'Black-market spice routes, slicing syndicates, and shadow Vigo directorates.',
-    fractureTitle: 'The Shadow Directorate',
-    fractureSummary: 'Unified crime cartels co-opt customs registries and dictate Coreward shipping lanes.',
-    stabilizeTitle: 'Port Authority Crackdown',
-    stabilizeSummary: 'Sector anti-smuggling task forces isolate black-market corridors to deep-space hideouts.',
-    compromiseTitle: 'Chartered Privateer Registry',
-    compromiseSummary: 'Smugglers operate under semi-legal letters of marque in contested border zones.',
-    branchName: 'Shadow Directorate Dominance',
-    accentHex: '#F97316',
-  },
-  {
-    id: 'beskar_ascendancy',
-    label: 'Beskar Forge & Clan Reunification',
-    domainSummary: 'Mandalorian covert alliances, pure beskar armories, and Darksaber legitimacy.',
-    fractureTitle: 'Mand’alor Reconquista',
-    fractureSummary: 'Dispersed Mandalorian clans rally under unified beskar armories to shield allied worlds.',
-    stabilizeTitle: 'Scattered Covert Tradition',
-    stabilizeSummary: 'Clans remain nomadic covert enclaves honoring ancient anonymity.',
-    compromiseTitle: 'Armorer Mercenary Compact',
-    compromiseSummary: 'Neutral star-systems contract Mandalorian vanguard wings without crowning a single ruler.',
-    branchName: 'Beskar Ascendancy Epoch',
-    accentHex: '#A78BFA',
-  },
-  {
-    id: 'imperial_doctrine',
-    label: 'Centralized Imperial Doctrine',
-    domainSummary: 'Dreadnought fleets, ISB surveillance lattices, and ironclad sector order.',
-    fractureTitle: 'Hyper-Sector Bastion Doctrine',
-    fractureSummary: 'Centralized naval battlegroups enforce preemptive lockouts across every major Core nexus.',
-    stabilizeTitle: 'Balanced Garrison Mandate',
-    stabilizeSummary: 'Regional commanders adhere to traditional fleet patrol allocations.',
-    compromiseTitle: 'Vigilant Prefecture Truce',
-    compromiseSummary: 'Central fleets hold orbital lanes while permitting autonomous planetary governors.',
-    branchName: 'Iron Bastion Timeline',
-    accentHex: '#EF4444',
-  },
-];
+interface HistoricalThreadsCatalog {
+  categories: DivergenceThreadCategoryMeta[];
+  threads: DivergenceThreadMeta[];
+}
+
+const HISTORICAL_THREADS_CATALOG = historicalThreadsJson as unknown as HistoricalThreadsCatalog;
+
+export const DIVERGENCE_THREAD_CATEGORIES: DivergenceThreadCategoryMeta[] =
+  HISTORICAL_THREADS_CATALOG.categories;
+
+export const DIVERGENCE_THREAD_META: DivergenceThreadMeta[] =
+  HISTORICAL_THREADS_CATALOG.threads;
+
+export function getThreadCategoryForId(id: DivergenceThreadId): DivergenceThreadCategory {
+  return (
+    DIVERGENCE_THREAD_META.find((t) => t.id === id)?.category ?? 'state'
+  );
+}
+
+export function filterThreadsByCategory(
+  threads: DivergenceCausalThread[],
+  category: DivergenceThreadCategory | 'all'
+): DivergenceCausalThread[] {
+  if (category === 'all') return threads;
+  return threads.filter((t) => getThreadCategoryForId(t.id) === category);
+}
+
+export function getThreadCategoryCounts(
+  threads: DivergenceCausalThread[]
+): Record<DivergenceThreadCategory | 'all', number> {
+  const counts: Record<DivergenceThreadCategory | 'all', number> = {
+    all: threads.length,
+    force: 0,
+    state: 0,
+    commerce: 0,
+    frontier: 0,
+  };
+  for (const t of threads) {
+    const cat = getThreadCategoryForId(t.id);
+    counts[cat] = (counts[cat] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/**
+ * Selects up to `limit` top active historical threads for pinning on mobile:
+ * 1) Fork-ready (progress >= 65% and not yet forked) first
+ * 2) Highest resonance progress descending
+ * 3) Stable tie-break preserving catalog order
+ */
+export function getPinnedActiveThreads(
+  threads: DivergenceCausalThread[],
+  limit = 3
+): DivergenceCausalThread[] {
+  return [...threads]
+    .sort((a, b) => {
+      const aReady = a.progress >= 65 && a.forkChoice === null ? 1 : 0;
+      const bReady = b.progress >= 65 && b.forkChoice === null ? 1 : 0;
+      if (aReady !== bReady) return bReady - aReady;
+      if (b.progress !== a.progress) return b.progress - a.progress;
+      const aForked = a.forkChoice ? 1 : 0;
+      const bForked = b.forkChoice ? 1 : 0;
+      return bForked - aForked;
+    })
+    .slice(0, Math.max(1, limit));
+}
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -597,29 +597,54 @@ export function advanceReactiveDivergenceOnAgeUp(
   if (!state.alive) return state;
   const current = ensureReactiveDivergenceState(state);
 
-  // Determine the organic drift thread from current faction/role/era
+  // Determine the organic drift thread from current faction/role/era/stats
   let driftThread: DivergenceThreadId = 'rim_independence';
-  if (state.factionId === 'jedi_order' || state.factionId === 'sith_empire') {
-    driftThread = 'order_survival';
+  if (state.factionId === 'jedi_order') {
+    driftThread = state.stats.intellect >= 75 ? 'lost_jedi_archives' : 'order_survival';
+  } else if (state.factionId === 'sith_empire') {
+    driftThread = state.stats.intellect >= 75 ? 'forbidden_sith_archives' : 'sith_ascendancy';
+  } else if (state.factionId === 'eternal_alliance') {
+    driftThread = state.stats.intellect >= 72 ? 'ancient_fringe_enclaves' : 'force_mysticism';
   } else if (state.factionId === 'mandalorians') {
     driftThread = 'beskar_ascendancy';
+  } else if (state.factionId === 'chiss_ascendancy') {
+    driftThread = 'unknown_regions';
+  } else if (state.factionId === 'corporate_sector_authority') {
+    driftThread = 'corporate_hegemony';
+  } else if (state.factionId === 'cis_separatists') {
+    driftThread = state.stats.intellect >= 65 ? 'droid_liberation' : 'corporate_hegemony';
   } else if (
     state.factionId === 'galactic_empire' ||
     state.factionId === 'first_order'
   ) {
-    driftThread = 'imperial_doctrine';
+    driftThread =
+      state.eraId === 'new_republic' || state.eraId === 'rise_of_first_order' || state.eraId === 'legacy_era'
+        ? 'warlord_splinter_factions'
+        : 'imperial_doctrine';
+  } else if (state.factionId === 'bounty_hunters_guild') {
+    driftThread = 'fringe_corsair_armadas';
   } else if (
     state.factionId === 'hutt_cartel' ||
     state.factionId === 'crimson_dawn' ||
     state.factionId === 'pyke_syndicate' ||
     state.factionId === 'black_sun'
   ) {
-    driftThread = 'syndicate_dominance';
+    driftThread = state.stats.combat >= 72 ? 'fringe_corsair_armadas' : 'syndicate_dominance';
+  } else if (
+    state.factionId === 'galactic_republic' &&
+    state.eraId === 'clone_wars' &&
+    Boolean(state.livingOverhaul?.militarySpecializationId)
+  ) {
+    driftThread = 'clone_emancipation';
   } else if (
     state.factionId === 'galactic_republic' ||
     state.factionId === 'new_republic'
   ) {
     driftThread = 'diplomatic_reform';
+  } else if (state.factionId === 'independent_civilian' && state.stats.charisma >= 70) {
+    driftThread = 'hapes_corellian_fringe';
+  } else if (state.forceSensitive && Math.abs(state.forceAlignment) < 25) {
+    driftThread = 'force_mysticism';
   }
 
   const rankTier = getEffectiveDivergenceRankTier(state, catalog);

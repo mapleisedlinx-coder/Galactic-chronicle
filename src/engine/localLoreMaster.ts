@@ -33,6 +33,18 @@ export type LoreMasterStrategicIntent =
   | 'military_doctrine'
   | 'shadow_syndicate'
   | 'beskar_alliance'
+  | 'sith_dominion'
+  | 'ancient_mysticism'
+  | 'lost_archives_excavation'
+  | 'forbidden_sith_vaults'
+  | 'fringe_sovereignty'
+  | 'warlord_consolidation'
+  | 'corsair_armada'
+  | 'precursor_relics'
+  | 'clone_rights'
+  | 'droid_liberation'
+  | 'corporate_finance'
+  | 'unknown_regions_expedition'
   | 'what_if_inquiry';
 
 export interface LoreMasterStrategicForecast {
@@ -79,128 +91,26 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
-const THREAD_KEYWORDS: Record<DivergenceThreadId, RegExp[]> = {
-  order_survival: [
-    /\bjedi\b/i,
-    /\byoungling/i,
-    /\bpadawan/i,
-    /\border\b/i,
-    /\bevacuat/i,
-    /\bhidden\s+path/i,
-    /\bholocron/i,
-    /\bkyber\b/i,
-    /\bforce\b/i,
-    /\bsanctuary\b/i,
-    /\btemple\b/i,
-    /\binquisitor/i,
-    /\bsith\b/i,
-  ],
-  rim_independence: [
-    /\bouter\s+rim\b/i,
-    /\bfrontier\b/i,
-    /\bindependent\b/i,
-    /\bindependence\b/i,
-    /\bsovereign/i,
-    /\bautonom/i,
-    /\bcolonies\b/i,
-    /\bmandalorian\b/i,
-    /\bsector\s+defense/i,
-    /\bdefense\s+compact/i,
-    /\bcompact\b/i,
-    /\bsanctuary\b/i,
-  ],
-  diplomatic_reform: [
-    /\bconstitutional\b/i,
-    /\bcharter/i,
-    /\bpeace\b/i,
-    /\breform/i,
-    /\bsenate\b/i,
-    /\btreaty\b/i,
-    /\bdemocrat/i,
-    /\bdemand\b/i,
-    /\boversight\b/i,
-    /\bchancellor\b/i,
-    /\bcoalition\b/i,
-    /\bcouncil\b/i,
-  ],
-  syndicate_dominance: [
-    /\bsyndicate\b/i,
-    /\bhutt\b/i,
-    /\bsmuggler/i,
-    /\bcartel/i,
-    /\bslice/i,
-    /\bslicing/i,
-    /\bblack\s+market/i,
-    /\bspice\b/i,
-    /\bcrimson\b/i,
-    /\bvigo\b/i,
-    /\bunderworld/i,
-    /\btrade\s+route/i,
-  ],
-  beskar_ascendancy: [
-    /\bbeskar\b/i,
-    /\bmand'alor/i,
-    /\bmandalor/i,
-    /\bdarksaber\b/i,
-    /\bcovert\b/i,
-    /\bclan\b/i,
-    /\barmorer\b/i,
-    /\bforge\b/i,
-  ],
-  imperial_doctrine: [
-    /\bimperial\b/i,
-    /\bempire\b/i,
-    /\bblockade\b/i,
-    /\btarkin\b/i,
-    /\bdreadnought/i,
-    /\bgarrison\b/i,
-    /\bsurveillance\b/i,
-    /\bmartial\s+law/i,
-    /\bfleet\b/i,
-  ],
-};
-
-const COUNTER_THREAD_MAP: Record<
-  DivergenceThreadId,
-  { id: DivergenceThreadId; warning: string }
-> = {
-  order_survival: {
-    id: 'imperial_doctrine',
-    warning: 'Centralized Imperial & Inquisitorius sweeps tighten along hyperspace chokepoints in response.',
-  },
-  rim_independence: {
-    id: 'imperial_doctrine',
-    warning: 'Coreward naval governors dispatch blockade squadrons to reassert tariff authority.',
-  },
-  diplomatic_reform: {
-    id: 'syndicate_dominance',
-    warning: 'Shadow cartels exploit transitional legal oversight to expand black-market spice corridors.',
-  },
-  syndicate_dominance: {
-    id: 'diplomatic_reform',
-    warning: 'Anti-corruption Senate auditors and Rim port wardens tighten customs scrutiny.',
-  },
-  beskar_ascendancy: {
-    id: 'imperial_doctrine',
-    warning: 'Garrison commanders escalate beskar confiscations across contested Mid Rim worlds.',
-  },
-  imperial_doctrine: {
-    id: 'rim_independence',
-    warning: 'Frontier militias and independent freight captains rally into clandestine defense compacts.',
-  },
-};
+const COMPILED_THREAD_KEYWORDS: Array<{ id: DivergenceThreadId; patterns: RegExp[] }> =
+  DIVERGENCE_THREAD_META.map((meta) => ({
+    id: meta.id,
+    patterns: meta.keywords.map((kw) => new RegExp(`\\b${kw}`, 'i')),
+  }));
 
 export function getCounterThreadFor(threadId: DivergenceThreadId): {
   id: DivergenceThreadId;
   label: string;
   warning: string;
 } {
-  const entry = COUNTER_THREAD_MAP[threadId] ?? COUNTER_THREAD_MAP.diplomatic_reform;
-  const meta = DIVERGENCE_THREAD_META.find((m) => m.id === entry.id) ?? DIVERGENCE_THREAD_META[0];
+  const sourceMeta =
+    DIVERGENCE_THREAD_META.find((m) => m.id === threadId) ?? DIVERGENCE_THREAD_META[0];
+  const counterMeta =
+    DIVERGENCE_THREAD_META.find((m) => m.id === sourceMeta.counterThreadId) ??
+    DIVERGENCE_THREAD_META[0];
   return {
-    id: entry.id,
-    label: meta.label,
-    warning: entry.warning,
+    id: counterMeta.id,
+    label: counterMeta.label,
+    warning: sourceMeta.counterWarning,
   };
 }
 
@@ -214,6 +124,42 @@ export function classifyLoreMasterIntent(speech: string): {
   }
   if (/\bevacuat|rescue|shelter|youngling|hidden\s+path|sanctuary/i.test(clean)) {
     return { intent: 'evacuation_rescue', intentLabel: 'Sanctuary & Extraction Directive' };
+  }
+  if (/\bossus|tython|je'daii|bogano|ahch-to|jocasta|great\s+library|jedi\s+archive|tho\s+yor|wayseeker/i.test(clean)) {
+    return { intent: 'lost_archives_excavation', intentLabel: 'Lost Jedi Archive Expedition' };
+  }
+  if (/\btrayus|malachor|ziost|nathema|byss|momin|sith\s+archive|compendium|alchemy/i.test(clean)) {
+    return { intent: 'forbidden_sith_vaults', intentLabel: 'Forbidden Sith Vault Breach' };
+  }
+  if (/\bhapes|hapan|transitory\s+mists|queen\s+mother|battle\s+dragon|corellian\s+secession|five\s+brothers/i.test(clean)) {
+    return { intent: 'fringe_sovereignty', intentLabel: 'Fringe Cluster Diplomacy' };
+  }
+  if (/\bpentastar|zsinj|warlord|remnant|shadow\s+council|crimson\s+empire|iron\s+fist/i.test(clean)) {
+    return { intent: 'warlord_consolidation', intentLabel: 'Remnant Warlord Consolidation' };
+  }
+  if (/\bnihil|path\s+engine|zann|ohnaka|hondo|corsair|pirate|guavian|kanjiklub/i.test(clean)) {
+    return { intent: 'corsair_armada', intentLabel: 'Fringe Corsair Charter' };
+  }
+  if (/\bgree|rakata|rakatan|star\s+forge|lehon|centerpoint|infinity\s+gate|celestial|\bkwa\b|precursor/i.test(clean)) {
+    return { intent: 'precursor_relics', intentLabel: 'Precursor Enclave Accord' };
+  }
+  if (/\bnightsister|dathomir|mortis|whills|bendu|zeffo|ichor|coven/i.test(clean)) {
+    return { intent: 'ancient_mysticism', intentLabel: 'Ancient Force Mystic Rite' };
+  }
+  if (/\bsith|darth|korriban|moraband|dark\s+side|rule\s+of\s+two|exegol|triumvirate/i.test(clean)) {
+    return { intent: 'sith_dominion', intentLabel: 'Dark Side & Sith Edict' };
+  }
+  if (/\bclone|kamino|biochip|inhibitor|emancipat|veteran/i.test(clean)) {
+    return { intent: 'clone_rights', intentLabel: 'Clone Veteran Charter' };
+  }
+  if (/\bdroid|sentien|restraining\s+bolt|memory\s+wipe|automaton|ig-88/i.test(clean)) {
+    return { intent: 'droid_liberation', intentLabel: 'Droid Emancipation Signal' };
+  }
+  if (/\bchiss|csilla|unknown\s+regions|wild\s+space|grysk|vong|sky-walker|chaos/i.test(clean)) {
+    return { intent: 'unknown_regions_expedition', intentLabel: 'Unknown Regions Expedition' };
+  }
+  if (/\bcorporate|banking|muunilinst|kuat|czerka|trade\s+federation|techno\s+union|megacorp/i.test(clean)) {
+    return { intent: 'corporate_finance', intentLabel: 'Corporate & Banking Consolidation' };
   }
   if (/\bbeskar|mand'alor|mandalor|darksaber|clan|armorer/i.test(clean)) {
     return { intent: 'beskar_alliance', intentLabel: 'Beskar Clan Pact' };
@@ -231,29 +177,66 @@ export function detectDivergenceThreadsFromSpeech(text: string): DivergenceThrea
   const clean = text.trim();
   if (!clean) return ['diplomatic_reform'];
 
-  const scores: Array<{ id: DivergenceThreadId; score: number }> = (
-    Object.keys(THREAD_KEYWORDS) as DivergenceThreadId[]
-  ).map((id) => {
-    const patterns = THREAD_KEYWORDS[id];
-    let score = 0;
-    for (let i = 0; i < patterns.length; i++) {
-      if (patterns[i].test(clean)) {
-        // Earlier domain-defining keywords carry slightly stronger weight
-        score += i < 4 ? 3 : 2;
+  const scores: Array<{ id: DivergenceThreadId; score: number }> = COMPILED_THREAD_KEYWORDS.map(
+    ({ id, patterns }) => {
+      let score = 0;
+      for (let i = 0; i < patterns.length; i++) {
+        if (patterns[i].test(clean)) {
+          // Earlier domain-defining keywords carry slightly stronger weight
+          score += i < 4 ? 3 : 2;
+        }
       }
+      return { id, score };
     }
-    return { id, score };
-  });
+  );
 
-  // Nuance boost: Jedi/Youngling evacuation prioritizes order_survival first, rim_independence second
+  const boost = (id: DivergenceThreadId, delta: number) => {
+    const entry = scores.find((s) => s.id === id);
+    if (entry) entry.score += delta;
+  };
+
+  // Nuance boosts for compound historical phrases
   if (/\bjedi|youngling|force|holocron/i.test(clean) && /\bevacuat|save|rescue|shelter/i.test(clean)) {
-    const entry = scores.find((s) => s.id === 'order_survival');
-    if (entry) entry.score += 5;
+    boost('order_survival', 5);
   }
-  // Nuance boost: Constitutional peace charter prioritizes diplomatic_reform first
+  if (/\bossus|tython|je'daii|bogano|ahch-to|jocasta|great\s+library|jedi\s+archive/i.test(clean)) {
+    boost('lost_jedi_archives', 6);
+  }
+  if (/\btrayus|malachor|ziost|nathema|byss|momin|sith\s+archive|compendium/i.test(clean)) {
+    boost('forbidden_sith_archives', 6);
+  }
+  if (/\bhapes|hapan|transitory\s+mists|queen\s+mother|battle\s+dragon|five\s+brothers/i.test(clean)) {
+    boost('hapes_corellian_fringe', 6);
+  }
+  if (/\bpentastar|zsinj|warlord|shadow\s+council|crimson\s+empire|iron\s+fist/i.test(clean)) {
+    boost('warlord_splinter_factions', 6);
+  }
+  if (/\bnihil|path\s+engine|zann|ohnaka|hondo|corsair|pirate|guavian|kanjiklub/i.test(clean)) {
+    boost('fringe_corsair_armadas', 6);
+  }
+  if (/\bgree|rakata|rakatan|star\s+forge|lehon|centerpoint|infinity\s+gate|\bkwa\b/i.test(clean)) {
+    boost('ancient_fringe_enclaves', 6);
+  }
   if (/\bconstitutional|peace\s+charter|reform/i.test(clean)) {
-    const entry = scores.find((s) => s.id === 'diplomatic_reform');
-    if (entry) entry.score += 5;
+    boost('diplomatic_reform', 5);
+  }
+  if (/\bsith|korriban|rule\s+of\s+two|dark\s+side/i.test(clean) && !/\bstop\s+sith|purge\s+sith|evacuat|trayus|byss|malachor|ziost/i.test(clean)) {
+    boost('sith_ascendancy', 4);
+  }
+  if (/\bnightsister|dathomir|mortis|whills|bendu|zeffo/i.test(clean)) {
+    boost('force_mysticism', 4);
+  }
+  if (/\bclone|kamino|inhibitor|biochip/i.test(clean)) {
+    boost('clone_emancipation', 4);
+  }
+  if (/\bdroid|restraining\s+bolt|memory\s+wipe|sentien/i.test(clean)) {
+    boost('droid_liberation', 4);
+  }
+  if (/\bchiss|csilla|unknown\s+regions|grysk|vong/i.test(clean)) {
+    boost('unknown_regions', 4);
+  }
+  if (/\bmuunilinst|banking\s+clan|kuat|czerka|megacorp|corporate\s+sector/i.test(clean)) {
+    boost('corporate_hegemony', 4);
   }
 
   const matched = scores

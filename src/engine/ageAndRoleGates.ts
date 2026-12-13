@@ -434,6 +434,65 @@ export function checkSenateFloorDutyAccess(
 }
 
 /**
+ * High-ranking Political & Senatorial career gate for Diplomatic Summits & Treaty Negotiations:
+ * Requires Age 18+ AND either:
+ *  - An active political / senatorial / diplomatic / governance career at Rank Tier 5+ (or Senior Political role), OR
+ *  - Any high-ranking state/command leadership career at Rank Tier 7+, OR
+ *  - 75+ Faction Standing with at least 1 passed Senate floor bill.
+ */
+export function checkDiplomaticSummitAccess(
+  state: CharacterState,
+  catalog?: GameCatalog
+): GateCheckResult {
+  if (!state.alive) {
+    return { allowed: false, reason: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return {
+      allowed: false,
+      reason: `Cannot convene diplomatic summits while imprisoned at ${state.prison.facilityName || 'a detention facility'}.`,
+    };
+  }
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.SENATE_FLOOR_POLITICS,
+      reason: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to convene galactic diplomatic summits.`,
+    };
+  }
+
+  const activeJob = catalog?.jobs.find((j) => j.id === state.currentJobId);
+  const rankTier = Math.max(state.highestRankTier ?? 1, activeJob?.rankTier ?? 0);
+  const roleText = `${activeJob?.title ?? ''} ${activeJob?.rankLabel ?? ''} ${state.currentJobId ?? ''}`.toLowerCase();
+  const isPoliticalCareer =
+    /senat|chancellor|governor|moff|consul|diplomat|minister|ambassador|councilor|magistrate|delegate|emperor|viceroy|premier|president|regent|speaker|polit|civic|govern|envoy|state/.test(
+      roleText
+    );
+  const factionStanding = state.factionRep?.[state.factionId] ?? 0;
+  const billsPassed = state.senateChamberState?.billsPassedCount ?? 0;
+  const fp = state.forcePathState;
+  const hasHighCouncilMandate =
+    fp?.jediOrderTitle === 'Jedi Master' ||
+    fp?.jediOrderTitle === 'Jedi Grand Master' ||
+    fp?.sithRuleRole === 'Dark Lord of the Sith';
+
+  if (
+    (isPoliticalCareer && rankTier >= 5) ||
+    rankTier >= 7 ||
+    hasHighCouncilMandate ||
+    (factionStanding >= 75 && billsPassed >= 1)
+  ) {
+    return { allowed: true, reason: null };
+  }
+
+  return {
+    allowed: false,
+    reason:
+      `Requires a high-ranking Political or Senatorial career (Tier V+), Senior Leadership (Tier VII+), High Council mandate, or 75+ Faction Standing with a passed Senate bill. (Current: Tier ${rankTier})`,
+  };
+}
+
+/**
  * Job/Order-duty gate for Jedi Trials, Sith Rule of Two, and Hidden Path Operations:
  * Prevents infants/children from attempting Knight Trials, assassinating a Sith Master,
  * or running covert Inquisitorius/Hidden Path evacuations.

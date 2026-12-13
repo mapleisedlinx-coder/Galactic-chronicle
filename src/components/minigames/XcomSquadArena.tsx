@@ -46,11 +46,13 @@ import {
   endAlliedTurnAndRunEnemyPhase,
   fireSquadWeapon,
   getBestAdjacentCover,
+  getGroundForceSummary,
   getReachableTiles,
   GRID_H,
   GRID_W,
   moveSquadUnit,
   scoreXcomSquadOutcome,
+  selectNextReadyAlliedUnit,
   setSquadOverwatch,
   suppressTargetUnit,
   throwThermalDetonator,
@@ -62,6 +64,7 @@ import {
 } from '../../engine/xcomSquadEngine';
 import { drawGlowBolt, drawHoloScanlinesAndBrackets, prefersReducedMotion } from './shared';
 import {
+  drawGroundTerrainHazardTile,
   drawOrbitalBeamStrike,
   drawXcomCoverObstacle,
   drawXcomSquadSoldier,
@@ -70,12 +73,14 @@ import {
   type CombatParticle,
   type CombatShockwave,
   type FloatingCanvasCallout,
+  type XcomSoldierAnimState,
 } from './combatCanvasShared';
 
 export interface XcomSquadArenaProps {
   lore?: ResolvedEraCombatLore;
   mode?: 'skirmish' | 'bounty' | 'ground_assault';
   difficulty?: 'standard' | 'veteran' | 'elite';
+  rankTier?: number;
   quarryName?: string;
   rivalName?: string;
   enemyForceName?: string;
@@ -133,6 +138,7 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
   lore: providedLore,
   mode = 'skirmish',
   difficulty = 'standard',
+  rankTier,
   quarryName,
   rivalName,
   enemyForceName,
@@ -162,6 +168,7 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
     createXcomSquadState(lore, {
       mode,
       difficulty,
+      rankTier,
       quarryName,
       rivalName,
       enemyForceName,
@@ -214,12 +221,23 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
     shockwaves: CombatShockwave[];
     callouts: FloatingCanvasCallout[];
     orbitalBeam: { x: number; y: number; timer: number };
+    unitAnims: Record<
+      string,
+      {
+        renderX: number;
+        renderY: number;
+        recoilTimer: number;
+        hitFlashTimer: number;
+        aimAngle?: number;
+      }
+    >;
   }>({
     tracers: [],
     particles: [],
     shockwaves: [],
     callouts: [],
     orbitalBeam: { x: 0, y: 0, timer: 0 },
+    unitAnims: {},
   });
 
   const selectedUnit = useMemo<SquadUnit | null>(
@@ -248,7 +266,30 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
       const boltCol =
         actor?.side === 'enemy' ? lore.enemy.boltColor : lore.allied.boltColor;
 
-      if (ev.kind === 'fire' || ev.kind === 'overwatch_fire' || ev.kind === 'suppress') {
+      const ensureAnim = (uid: string, gx: number, gy: number) => {
+        if (!vfx.unitAnims[uid]) {
+          const pos = tileCenter(gx, gy);
+          vfx.unitAnims[uid] = {
+            renderX: pos.x,
+            renderY: pos.y,
+            recoilTimer: 0,
+            hitFlashTimer: 0,
+          };
+        }
+        return vfx.unitAnims[uid];
+      };
+
+      if (ev.kind === 'move') {
+        const anim = ensureAnim(ev.actorId, ev.fromX, ev.fromY);
+        anim.renderX = p1.x;
+        anim.renderY = p1.y;
+        anim.aimAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        spawnBurstParticles(vfx.particles, p1.x, p1.y + 10, '#94A3B8', 7, 48);
+      } else if (ev.kind === 'fire' || ev.kind === 'overwatch_fire' || ev.kind === 'suppress') {
+        const actorAnim = ensureAnim(ev.actorId, ev.fromX, ev.fromY);
+        actorAnim.recoilTimer = 0.28;
+        actorAnim.aimAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+
         vfx.tracers.push({
           x1: p1.x,
           y1: p1.y,
@@ -259,6 +300,11 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           maxLife: 0.34,
         });
         if (ev.hit) {
+          const targetUnit = nextState.units.find((u) => u.x === ev.toX && u.y === ev.toY && u.id !== ev.actorId);
+          if (targetUnit) {
+            const tgtAnim = ensureAnim(targetUnit.id, targetUnit.x, targetUnit.y);
+            tgtAnim.hitFlashTimer = 0.32;
+          }
           if (ev.crit) shakeRef.current = Math.max(shakeRef.current, 7);
           spawnBurstParticles(vfx.particles, p2.x, p2.y, ev.crit ? '#FDE047' : boltCol, ev.crit ? 26 : 14, 140);
           vfx.callouts.push({
@@ -295,6 +341,11 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
       } else if (ev.kind === 'grenade') {
         shakeRef.current = Math.max(shakeRef.current, 8.5);
         spawnBurstParticles(vfx.particles, p2.x, p2.y, '#FB923C', 34, 190);
+        for (const u of nextState.units) {
+          if (Math.abs(u.x - ev.toX) <= 1 && Math.abs(u.y - ev.toY) <= 1) {
+            ensureAnim(u.id, u.x, u.y).hitFlashTimer = 0.34;
+          }
+        }
         vfx.shockwaves.push({
           x: p2.x,
           y: p2.y,
@@ -318,6 +369,11 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
         shakeRef.current = Math.max(shakeRef.current, 10.5);
         vfx.orbitalBeam = { x: p2.x, y: p2.y, timer: 1.0 };
         spawnBurstParticles(vfx.particles, p2.x, p2.y, '#38BDF8', 40, 220);
+        for (const u of nextState.units) {
+          if (Math.abs(u.x - ev.toX) <= 1 && Math.abs(u.y - ev.toY) <= 1) {
+            ensureAnim(u.id, u.x, u.y).hitFlashTimer = 0.38;
+          }
+        }
         vfx.shockwaves.push({
           x: p2.x,
           y: p2.y,
@@ -343,12 +399,13 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           x: p1.x,
           y: p1.y - 20,
           vy: -20,
-          text: '+5 BACTA',
+          text: `+${ev.damage ?? nextState.bactaHealAmount ?? 4} BACTA`,
           color: '#86EFAC',
           life: 0.9,
           maxLife: 0.9,
         });
       } else if (ev.kind === 'hazard') {
+        ensureAnim(ev.actorId, ev.fromX, ev.fromY).hitFlashTimer = 0.32;
         spawnBurstParticles(vfx.particles, p1.x, p1.y, '#F97316', 18, 95);
         vfx.callouts.push({
           x: p1.x,
@@ -732,51 +789,20 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           ctx.lineWidth = 1;
           ctx.strokeRect(rx, ry, TILE_W, TILE_H);
 
-          // Distinct Tactical Terrain Tiles (Vantage, Mist, Hazard)
+          // Glowing Animated Tactical Terrain Tiles (Vantage, Mist, Hazard)
           if (tile.obstacle === 'none' && tile.terrain !== 'normal') {
-            ctx.save();
-            if (tile.terrain === 'vantage') {
-              ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-              ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
-              ctx.lineWidth = 1.3;
-              ctx.fillRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
-              ctx.strokeRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
-              ctx.font = 'bold 8.5px monospace';
-              ctx.textAlign = 'left';
-              ctx.fillStyle = '#7DD3FC';
-              ctx.fillText('▲ HIGH', rx + 6, ry + 13);
-            } else if (tile.terrain === 'mist') {
-              ctx.fillStyle = 'rgba(192, 132, 252, 0.16)';
-              ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
-              ctx.setLineDash([4, 3]);
-              ctx.lineWidth = 1.2;
-              ctx.fillRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
-              ctx.strokeRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
-              ctx.setLineDash([]);
-              ctx.font = 'bold 8.5px monospace';
-              ctx.textAlign = 'left';
-              ctx.fillStyle = '#D8B4FE';
-              ctx.fillText('≈ MIST', rx + 6, ry + 13);
-            } else if (tile.terrain === 'hazard') {
-              const pulse = 0.22 + Math.sin(time * 4 + gx + gy) * 0.06;
-              ctx.fillStyle = `rgba(249, 115, 22, ${pulse})`;
-              ctx.strokeStyle = 'rgba(251, 146, 60, 0.72)';
-              ctx.lineWidth = 1.4;
-              ctx.fillRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
-              ctx.strokeRect(rx + 3, ry + 3, TILE_W - 6, TILE_H - 6);
-              // Diagonal hazard warning stripes
-              ctx.strokeStyle = 'rgba(254, 215, 170, 0.28)';
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo(rx + 6, ry + TILE_H - 6);
-              ctx.lineTo(rx + TILE_W - 6, ry + 6);
-              ctx.stroke();
-              ctx.font = 'bold 8.5px monospace';
-              ctx.textAlign = 'left';
-              ctx.fillStyle = '#FDBA74';
-              ctx.fillText('! BURN', rx + 6, ry + 13);
-            }
-            ctx.restore();
+            drawGroundTerrainHazardTile(
+              ctx,
+              rx,
+              ry,
+              TILE_W,
+              TILE_H,
+              tile.terrain,
+              gx,
+              gy,
+              time,
+              reduced
+            );
           }
 
           // Highlight Blue (1 AP) / Yellow (2 AP) movement tiles
@@ -836,13 +862,68 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
 
       const activeAlly = cur.units.find((u) => u.id === cur.selectedUnitId && u.alive) ?? null;
 
-      // Draw All Alive Units + Live Shot Telemetry Badges over Enemies
+      // Draw All Alive Units with Smooth Stride Interpolation, Platoon Clusters & Live Telemetry
       for (const u of cur.units) {
         if (!u.alive) continue;
-        const c = tileCenter(u.x, u.y);
+        const targetPos = tileCenter(u.x, u.y);
+        let uAnim = vfx.unitAnims[u.id];
+        if (!uAnim) {
+          uAnim = {
+            renderX: targetPos.x,
+            renderY: targetPos.y,
+            recoilTimer: 0,
+            hitFlashTimer: 0,
+          };
+          vfx.unitAnims[u.id] = uAnim;
+        }
+
+        const dx = targetPos.x - uAnim.renderX;
+        const dy = targetPos.y - uAnim.renderY;
+        const dist = Math.hypot(dx, dy);
+        let isMoving = false;
+        if (dist > 1.5 && !reduced) {
+          isMoving = true;
+          const step = Math.min(dist, 340 * dt);
+          uAnim.renderX += (dx / dist) * step;
+          uAnim.renderY += (dy / dist) * step;
+          uAnim.aimAngle = Math.atan2(dy, dx);
+        } else {
+          uAnim.renderX = targetPos.x;
+          uAnim.renderY = targetPos.y;
+        }
+
+        uAnim.recoilTimer = Math.max(0, uAnim.recoilTimer - dt);
+        uAnim.hitFlashTimer = Math.max(0, uAnim.hitFlashTimer - dt);
+
+        // Aim selected ally subtly toward hovered enemy or nearest enemy when idle
+        let aimAngle = uAnim.aimAngle;
+        if (!isMoving && uAnim.recoilTimer <= 0) {
+          const hoveredEnemy =
+            u.id === cur.selectedUnitId && hover
+              ? cur.units.find((e) => e.side === 'enemy' && e.alive && e.x === hover.x && e.y === hover.y)
+              : null;
+          if (hoveredEnemy) {
+            const ep = tileCenter(hoveredEnemy.x, hoveredEnemy.y);
+            aimAngle = Math.atan2(ep.y - uAnim.renderY, ep.x - uAnim.renderX);
+          } else {
+            aimAngle = undefined;
+          }
+        }
+
+        const c = { x: uAnim.renderX, y: uAnim.renderY };
         const cov = getBestAdjacentCover(cur.tiles, u.x, u.y);
         const armor = u.side === 'allied' ? lore.allied.armorColor : lore.enemy.armorColor;
         const visor = u.side === 'allied' ? lore.allied.visorColor : lore.enemy.visorColor;
+        const boltCol = u.side === 'allied' ? lore.allied.boltColor : lore.enemy.boltColor;
+
+        const animState: XcomSoldierAnimState = {
+          isMoving,
+          recoilTimer: uAnim.recoilTimer,
+          hitFlashTimer: uAnim.hitFlashTimer,
+          aimAngle,
+          boltColor: boltCol,
+          reducedMotion: reduced,
+        };
 
         drawXcomSquadSoldier(
           ctx,
@@ -853,7 +934,8 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
           armor,
           visor,
           cov,
-          time
+          time,
+          animState
         );
 
         // Role / Name tag below tile
@@ -997,9 +1079,23 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
 
   const alliedRoster = state.units.filter((u) => u.side === 'allied');
   const enemyAlive = state.units.filter((u) => u.side === 'enemy' && u.alive);
-  const anyAllyApLeft = alliedRoster.some((u) => u.alive && u.ap > 0);
+  const readyAllies = alliedRoster.filter((u) => u.alive && u.ap > 0);
+  const anyAllyApLeft = readyAllies.length > 0;
+  const forceSummary = useMemo(() => getGroundForceSummary(state), [state]);
   const canRerollMapNow =
     allowTurn1MapReroll && !state.finished && state.turnNumber === 1 && !state.actionsTakenOnTurn1;
+
+  const inspectedTile =
+    (hoverTile ? state.tiles[hoverTile.y]?.[hoverTile.x] : null) ??
+    (selectedUnit ? state.tiles[selectedUnit.y]?.[selectedUnit.x] : null);
+  const inspectedTerrainReadout =
+    inspectedTile && inspectedTile.obstacle === 'none' && inspectedTile.terrain !== 'normal'
+      ? inspectedTile.terrain === 'hazard'
+        ? `! ${inspectedTile.terrainLabel ?? 'Thermal Hazard'}: Burns units standing here for -2 HP at turn end.`
+        : inspectedTile.terrain === 'vantage'
+          ? `▲ ${inspectedTile.terrainLabel ?? 'High Ground'}: Grants +15% Aim and +10% Crit chance.`
+          : `≈ ${inspectedTile.terrainLabel ?? 'Concealing Mist'}: Imposes -15% enemy Hit chance.`
+      : null;
 
   const handleTurn1RerollMap = () => {
     if (!canRerollMapNow) return;
@@ -1013,10 +1109,12 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
   return (
     <div className="space-y-2.5 w-full" data-testid="xcom-squad-arena" data-map-id={state.mapId}>
       <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
-      {/* Compact Turn, Active Map & Lore Status Strip */}
+      {/* Compact Turn, Echelon Strength, Active Map & Lore Status Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1F2F42] bg-[#0D1522] px-3 py-1.5 text-xs">
         <div className="font-mono-tabular text-[11px] flex flex-wrap items-center gap-x-1.5 min-w-0">
           <span className="text-[#E0A43E] font-semibold">TURN {state.turnNumber}</span>
+          <span aria-hidden="true" className="text-[#475569]">·</span>
+          <span className="text-[#7DD3FC] font-semibold">{state.echelonLabel}</span>
           <span aria-hidden="true" className="text-[#475569]">·</span>
           <span className="text-white font-semibold truncate">{state.mapName}</span>
           <span aria-hidden="true" className="text-[#475569]">·</span>
@@ -1024,7 +1122,14 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-            Hostiles: <strong className="text-[#FCA5A5]">{enemyAlive.length}</strong>
+            Force:{' '}
+            <strong className="text-[#86EFAC]">
+              {forceSummary.alliedTroopsAlive.toLocaleString()}
+            </strong>
+            {' vs '}
+            <strong className="text-[#FCA5A5]">
+              {forceSummary.enemyTroopsAlive.toLocaleString()}
+            </strong>
           </span>
           {canRerollMapNow && (
             <button
@@ -1070,6 +1175,14 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
             ▲ High (+15% Aim) · ≈ Mist (-15% Hit) · ! Burn (-2 HP) · ◼ Full · ◩ Half
           </span>
         </div>
+        {inspectedTerrainReadout && (
+          <div
+            data-testid="xcom-terrain-hazard-readout"
+            className="rounded-lg border border-[#2B3D54] bg-[#0D1624] px-2.5 py-1.5 font-mono-tabular text-[11px] text-[#FDE68A]"
+          >
+            {inspectedTerrainReadout}
+          </div>
+        )}
 
         {/* Touch-Friendly Hostile Target Strip (Tap to Fire or Suppress) */}
         {selectedUnit && selectedUnit.ap > 0 && enemyAlive.length > 0 && !state.finished && (
@@ -1149,41 +1262,75 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
         </div>
       )}
 
-      {/* Allied Squad Selector Strip */}
-      <div className="grid grid-cols-3 gap-1.5">
-        {alliedRoster.map((u) => {
-          const isSel = u.id === state.selectedUnitId;
-          return (
+      {/* Allied Squad / Platoon Selector Strip + One-Tap Next Ready */}
+      <div className="space-y-1.5">
+        {alliedRoster.length > 3 && !state.finished && (
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular">
+            <span className="text-[#94A3B8]">
+              {state.formationName} Units: <strong className="text-[#7DD3FC]">{readyAllies.length}/{forceSummary.alliedAlive}</strong> Ready
+            </span>
             <button
-              key={u.id}
               type="button"
-              disabled={!u.alive}
+              data-testid="xcom-next-ready-btn"
+              disabled={readyAllies.length === 0}
               onClick={() => {
-                setState((s) => ({ ...s, selectedUnitId: u.id }));
-                setActionMode('default');
                 playDatapadTone('nav');
+                setState((s) => selectNextReadyAlliedUnit(s));
+                setActionMode('default');
               }}
-              className={`min-h-[46px] px-2.5 py-1.5 rounded-xl border text-left transition-colors ${
-                !u.alive
-                  ? 'border-[#1E293B] bg-[#0A0F18] opacity-40'
-                  : isSel
-                    ? 'border-[#38BDF8] bg-[#102438] text-white'
-                    : 'border-[#233246] bg-[#101824] text-[#CBD5E1] hover:border-[#3A5270]'
-              }`}
+              className="min-h-[36px] px-3 rounded-lg border border-[#38BDF8]/60 bg-[#0F2438] text-[#7DD3FC] text-[11px] font-semibold disabled:opacity-40"
             >
-              <div className="flex items-center justify-between gap-1 text-[11px] font-semibold">
-                <span className="truncate inline-flex items-center gap-1">
-                  <Users className="w-3 h-3 text-[#38BDF8] shrink-0" aria-hidden="true" />
-                  {u.name}
-                </span>
-                <span className="font-mono-tabular text-[#E0A43E] shrink-0">{u.ap} AP</span>
-              </div>
-              <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5">
-                HP {u.hp}/{u.maxHp} · {u.overwatching ? 'OW' : `Aim ${u.aim}%`}
-              </div>
+              Next Ready ({readyAllies.length})
             </button>
-          );
-        })}
+          </div>
+        )}
+        <div
+          className={`grid gap-1.5 ${
+            alliedRoster.length > 4
+              ? 'grid-cols-2 sm:grid-cols-4'
+              : alliedRoster.length === 4
+                ? 'grid-cols-2 sm:grid-cols-4'
+                : 'grid-cols-3'
+          }`}
+        >
+          {alliedRoster.map((u) => {
+            const isSel = u.id === state.selectedUnitId;
+            const liveTroops = u.alive
+              ? Math.max(1, Math.ceil((u.hp / Math.max(1, u.maxHp)) * u.troopCount))
+              : 0;
+            return (
+              <button
+                key={u.id}
+                type="button"
+                disabled={!u.alive}
+                onClick={() => {
+                  setState((s) => ({ ...s, selectedUnitId: u.id }));
+                  setActionMode('default');
+                  playDatapadTone('nav');
+                }}
+                className={`min-h-[46px] px-2.5 py-1.5 rounded-xl border text-left transition-colors ${
+                  !u.alive
+                    ? 'border-[#1E293B] bg-[#0A0F18] opacity-40'
+                    : isSel
+                      ? 'border-[#38BDF8] bg-[#102438] text-white'
+                      : 'border-[#233246] bg-[#101824] text-[#CBD5E1] hover:border-[#3A5270]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 text-[11px] font-semibold">
+                  <span className="truncate inline-flex items-center gap-1">
+                    <Users className="w-3 h-3 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                    {u.name}
+                  </span>
+                  <span className="font-mono-tabular text-[#E0A43E] shrink-0">{u.ap} AP</span>
+                </div>
+                <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5 truncate">
+                  HP {u.hp}/{u.maxHp}
+                  {u.clusterSize > 1 ? ` · ${liveTroops} Trp` : ` · ${u.overwatching ? 'OW' : `${u.aim}%`}`}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Thumb-Zone XCOM Tactical Ability Bar */}

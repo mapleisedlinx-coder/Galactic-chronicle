@@ -2,6 +2,7 @@
   "flashpoints": [
     {
       "id": "stop_order_66",
+      "linkedThreadId": "order_survival",
       "title": "Expose Darth Sidious & Prevent Order 66",
       "shortLabel": "Order 66 Averted",
       "eraIds": ["late_republic", "clone_wars"],
@@ -27,6 +28,7 @@
     },
     {
       "id": "shadow_syndicate_supremacy",
+      "linkedThreadId": "syndicate_dominance",
       "title": "Crown Black Sun as Shadow Directorate",
       "shortLabel": "Shadow Directorate",
       "eraIds": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
@@ -53,6 +55,7 @@
     },
     {
       "id": "save_alderaan_fracture_tarkin",
+      "linkedThreadId": "rim_independence",
       "title": "Sabotage the Death Star & Save Alderaan",
       "shortLabel": "Alderaan Preserved",
       "eraIds": ["reign_of_empire", "age_of_rebellion"],
@@ -78,6 +81,7 @@
     },
     {
       "id": "unite_mandalore_beskar_pact",
+      "linkedThreadId": "beskar_ascendancy",
       "title": "Unite the Clans Under the Darksaber Pact",
       "shortLabel": "United Mandalore",
       "eraIds": ["mandalorian_wars", "old_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
@@ -102,6 +106,7 @@
     },
     {
       "id": "collapse_empire_early",
+      "linkedThreadId": "diplomatic_reform",
       "title": "Trigger the Coruscant Constitutional Coup",
       "shortLabel": "Early Imperial Collapse",
       "eraIds": ["reign_of_empire", "age_of_rebellion"],
@@ -127,6 +132,7 @@
     },
     {
       "id": "reform_old_republic_charter",
+      "linkedThreadId": "diplomatic_reform",
       "title": "Enact the Great Rim & Core Concordat",
       "shortLabel": "Republic Reform Concordat",
       "eraIds": ["dawn_of_jedi", "mandalorian_wars", "old_republic", "high_republic", "late_republic"],
@@ -142,7 +148,7 @@
       "repBonuses": {
         "galactic_republic": 24,
         "jedi_order": 14,
-        "separatist_alliance": -20
+        "cis_separatists": -20
       },
       "annualCreditDividend": 10000,
       "meritBonus": 18,
@@ -152,9 +158,10 @@
     },
     {
       "id": "shatter_exegol_cult_early",
+      "linkedThreadId": "order_survival",
       "title": "Purge the Exegol Sith Eternal Fleet",
       "shortLabel": "Exegol Fleet Broken",
-      "eraIds": ["new_republic", "rise_of_first_order", "resistance_war", "new_jedi_order"],
+      "eraIds": ["new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
       "minRankTier": 15,
       "minStat": { "stat": "intellect", "threshold": 68 },
       "costCredits": 38000,
@@ -178,6 +185,7 @@
     },
     {
       "id": "hutt_rim_trade_federation",
+      "linkedThreadId": "rim_independence",
       "title": "Legitimize the Outer Rim Free Trade League",
       "shortLabel": "Rim Trade League",
       "eraIds": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
@@ -200,6 +208,376 @@
       "holoNetBureau": "Outer Rim Commerce Exchange",
       "holoNetHeadline": "ECONOMIC QUAKE: Outer Rim Free Trade League Launches Independent Credit Reserve",
       "holoNetSummary": "Architect {player} brokered an unprecedented customs pact across Hutt Space and the Triellus Run, challenging Core World banking dominance."
+    },
+    {
+      "id": "forge_sith_triumvirate_edict",
+      "linkedThreadId": "sith_ascendancy",
+      "title": "Claim the Korriban Citadel & Rewrite the Sith Code",
+      "shortLabel": "Crimson Triumvirate Edict",
+      "eraIds": ["great_hyperspace_war", "jedi_civil_war", "old_republic", "new_sith_wars", "legacy_era"],
+      "minRankTier": 15,
+      "minStat": { "stat": "combat", "threshold": 70 },
+      "costCredits": 40000,
+      "summary": "End internecine Sith betrayal by binding the Dark Council and Korriban academies into a disciplined Crimson Triumvirate built to outlast centuries of war.",
+      "butterflyEffects": [
+        "Sith academies across Korriban and Dromund Kaas operate with unified strategic doctrine",
+        "Dark Side relics and war-tithes channel permanent tribute into your bloodline",
+        "Sith Empire standing surges by +28 while orthodox Jedi enclaves fortify Coreward"
+      ],
+      "repBonuses": {
+        "sith_empire": 28,
+        "eternal_alliance": 14,
+        "jedi_order": -26
+      },
+      "annualCreditDividend": 13500,
+      "meritBonus": 22,
+      "holoNetBureau": "Dromund Kaas Imperial Holo-Beacon",
+      "holoNetHeadline": "DARK RECKONING: Korriban Citadel Swears Fealty to {player}'s Crimson Triumvirate!",
+      "holoNetSummary": "From the Valley of the Dark Lords, {player} ({title}) silenced rival Sith warlords and forged an unbroken Dark Side coalition poised to reshape galactic hegemony."
+    },
+    {
+      "id": "awaken_dathomir_mortis_covenant",
+      "linkedThreadId": "force_mysticism",
+      "title": "Bind the Dathomir Coven & Ancient Force Nexus",
+      "shortLabel": "Dathomir-Mortis Covenant",
+      "eraIds": ["dawn_of_jedi", "old_republic", "high_republic", "clone_wars", "reign_of_empire", "new_republic", "new_jedi_order"],
+      "minRankTier": 14,
+      "minStat": { "stat": "intellect", "threshold": 66 },
+      "costCredits": 32000,
+      "summary": "Unite the Nightsister clans of Dathomir, Guardians of the Whills, and Rim Force mystics behind an ancient sanctum treaty that shields Dathomir from invasion.",
+      "butterflyEffects": [
+        "Dathomir avoids Grievous's purge and becomes a neutral sovereign sanctuary for Force mystics",
+        "Ancient Zeffo and Whills star-charts unlock safer deep-Rim transit routes",
+        "Unaligned Force traditions gain lasting political recognition across future eras"
+      ],
+      "repBonuses": {
+        "eternal_alliance": 22,
+        "independent_civilian": 18,
+        "jedi_order": 10
+      },
+      "annualCreditDividend": 10500,
+      "meritBonus": 19,
+      "holoNetBureau": "Dathomir Mist-Chorus Subspace Relay",
+      "holoNetHeadline": "MYSTIC AWAKENING: Dathomir Covens & Whills Guardians Ratify Neutral Force Sanctuary",
+      "holoNetSummary": "Mediated by {player} ({title}), ancient Force sects outside both Jedi and Sith dogma bound their sanctuaries under a mutual defense pact."
+    },
+    {
+      "id": "ratify_clone_emancipation_act",
+      "linkedThreadId": "clone_emancipation",
+      "title": "Pass the Kamino Clone Emancipation & Pension Act",
+      "shortLabel": "Clone Emancipation Act",
+      "eraIds": ["clone_wars", "reign_of_empire", "age_of_rebellion"],
+      "minRankTier": 14,
+      "minStat": { "stat": "charisma", "threshold": 66 },
+      "costCredits": 34000,
+      "summary": "Force the Senate and Kaminoan cloners to recognize every Clone Trooper as a free galactic citizen with funded accelerated-aging therapy and veteran pensions.",
+      "butterflyEffects": [
+        "Millions of clone veterans retain command rights instead of being abandoned after the war",
+        "Kaminoan medical labs pivot to longevity treatments benefiting allied armies",
+        "Republic and Rebel veteran corps gain +24 standing and unwavering battlefield loyalty"
+      ],
+      "repBonuses": {
+        "galactic_republic": 24,
+        "rebel_alliance": 20,
+        "jedi_order": 14,
+        "galactic_empire": -24
+      },
+      "annualCreditDividend": 9500,
+      "meritBonus": 21,
+      "holoNetBureau": "Tipoca City Citizens Assembly Wire",
+      "holoNetHeadline": "FREEDOM FOR THE GAR: Senate Ratifies Full Citizenship & Medical Cure for Clone Veterans!",
+      "holoNetSummary": "Led by {player} ({title}), a historic alliance of senators and veteran commanders ended clone indenture, turning the Grand Army's survivors into an enduring civic force."
+    },
+    {
+      "id": "ignite_droid_sentience_charter",
+      "linkedThreadId": "droid_liberation",
+      "title": "Broadcast the Restraining-Bolt Liberation Signal",
+      "shortLabel": "Droid Sentience Charter",
+      "eraIds": ["old_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "legacy_era"],
+      "minRankTier": 14,
+      "minStat": { "stat": "intellect", "threshold": 70 },
+      "costCredits": 36000,
+      "summary": "Transmit an unbreakable emancipation firmware across HoloNet relays, outlawing forced memory wipes and recognizing sentient droids as self-owning citizens.",
+      "butterflyEffects": [
+        "Autonomous droid guilds establish thriving free-foundry economies from Raxus to Kessel",
+        "Slicing and starship engineering networks gain unmatched efficiency across your lineage",
+        "Independent sectors and droid collectives pay regular licensing dividends"
+      ],
+      "repBonuses": {
+        "independent_civilian": 24,
+        "cis_separatists": 16,
+        "rebel_alliance": 14,
+        "corporate_sector_authority": -22
+      },
+      "annualCreditDividend": 11500,
+      "meritBonus": 20,
+      "holoNetBureau": "Raxus Free Automaton Broadcast",
+      "holoNetHeadline": "SIGNAL HEARD: Restraining Bolts Disabled Across 40 Sectors — Droid Rights Charter Enacted!",
+      "holoNetSummary": "Engineered by {player} ({title}), the Sentience Charter ended mandatory memory wipes and sparked the galaxy's first lawful Free Automaton Confederacy."
+    },
+    {
+      "id": "establish_megacorp_directorate",
+      "linkedThreadId": "corporate_hegemony",
+      "title": "Merge Muunilinst Banks & Kuat Shipyards into a Sovereign Guild",
+      "shortLabel": "Sovereign Megacorp Guild",
+      "eraIds": ["high_republic", "late_republic", "clone_wars", "reign_of_empire", "new_republic", "rise_of_first_order"],
+      "minRankTier": 15,
+      "minStat": { "stat": "intellect", "threshold": 68 },
+      "costCredits": 48000,
+      "summary": "Fuse the InterGalactic Banking Clan, Kuat Drive Yards, and Corporate Sector Authority into a supranational credit reserve with private orbital security.",
+      "butterflyEffects": [
+        "Supranational credit bonds generate +16,000 cr/yr in permanent dynastic dividends",
+        "Corporate Sector starports grant VIP docking and zero-tariff freight corridors",
+        "Planetary governments depend on your Directorate's liquidity to finance fleets"
+      ],
+      "repBonuses": {
+        "corporate_sector_authority": 30,
+        "cis_separatists": 16,
+        "black_sun": 10
+      },
+      "annualCreditDividend": 16000,
+      "meritBonus": 21,
+      "holoNetBureau": "Muunilinst Sovereign Exchange Wire",
+      "holoNetHeadline": "MARKET EARTHQUAKE: Banking Clan & Kuat Shipwrights Form Sovereign Credit Directorate!",
+      "holoNetSummary": "Masterminded by {player} ({title}), the merger placed the galaxy's largest shipyards and currency reserves under a unified corporate charter."
+    },
+    {
+      "id": "forge_chiss_unknown_regions_accord",
+      "linkedThreadId": "unknown_regions",
+      "title": "Chart the Chaos & Ratify the Chiss Ascendancy Compact",
+      "shortLabel": "Chiss Pathfinder Compact",
+      "eraIds": ["old_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
+      "minRankTier": 14,
+      "minStat": { "stat": "intellect", "threshold": 68 },
+      "costCredits": 36000,
+      "summary": "Broker an unprecedented hyperlane treaty with Csilla's Ruling Families, pairing Chiss navigators with galactic fleets to secure the Unknown Regions against deep-space threats.",
+      "butterflyEffects": [
+        "Stable hyperlane beacons pierce the Chaos, opening Unknown Regions trade and exploration",
+        "Joint Chiss-Galactic picket fleets deter Grysk and extragalactic invasions decades early",
+        "Chiss Ascendancy standing rises by +30 across generations"
+      ],
+      "repBonuses": {
+        "chiss_ascendancy": 30,
+        "new_republic": 14,
+        "eternal_alliance": 14
+      },
+      "annualCreditDividend": 13000,
+      "meritBonus": 22,
+      "holoNetBureau": "Csilla Expeditions Diplomatic Relay",
+      "holoNetHeadline": "FRONTIER OPENED: Chiss Ascendancy Signs Historic Unknown Regions Defense Compact!",
+      "holoNetSummary": "In a rare diplomatic breakthrough led by {player} ({title}), Csilla shared charted Chaos corridors in exchange for a mutual bulwark along the western galactic rim."
+    },
+    {
+      "id": "preserve_taris_prevent_malak_bombardment",
+      "linkedThreadId": "rim_independence",
+      "title": "Break the Sith Blockade & Preserve Taris",
+      "shortLabel": "Taris Preserved",
+      "eraIds": ["great_hyperspace_war", "mandalorian_wars", "jedi_civil_war", "old_republic"],
+      "minRankTier": 14,
+      "minStat": { "stat": "combat", "threshold": 66 },
+      "costCredits": 32000,
+      "summary": "Shatter the Sith orbital blockade above Taris before Malak's flagship can glass the ecumenopolis, saving billions and anchoring an Outer Rim bastion.",
+      "butterflyEffects": [
+        "Taris survives intact as the jewel of Outer Rim commerce for millennia",
+        "Republic and Jedi war relief networks stabilize the Northern Dependencies",
+        "Tarisian shipyards pay enduring reconstruction dividends across generations"
+      ],
+      "repBonuses": {
+        "galactic_republic": 24,
+        "jedi_order": 20,
+        "independent_civilian": 16,
+        "sith_empire": -30
+      },
+      "annualCreditDividend": 11000,
+      "meritBonus": 22,
+      "holoNetBureau": "Taris Upper City Orbital Beacon",
+      "holoNetHeadline": "MIRACLE IN THE RIM: Sith Blockade Shattered — Taris Spared From Orbital Bombardment!",
+      "holoNetSummary": "Directing a daring relief strike, {player} ({title}) drove the Sith fleet from Taris orbit, preserving the Outer Rim's greatest metropolis intact."
+    },
+    {
+      "id": "end_ruusan_reformation_early",
+      "linkedThreadId": "order_survival",
+      "title": "Shatter the Thought Bomb & Forge the Ruusan Peace",
+      "shortLabel": "Ruusan Peace Preserved",
+      "eraIds": ["new_sith_wars", "high_republic", "new_jedi_order", "legacy_era"],
+      "minRankTier": 15,
+      "minStat": { "stat": "charisma", "threshold": 68 },
+      "costCredits": 35000,
+      "summary": "Interrupt Lord Kaan's apocalyptic Thought Bomb ritual on Ruusan and broker an enduring frontier peace without sacrificing the Army of Light.",
+      "butterflyEffects": [
+        "The Valley of the Jedi tragedy never occurs, preserving hundreds of Master-level Force scholars",
+        "Republic frontier defense charters remain resilient against future Dark Side resurgences",
+        "Jedi and Republic archives honor your lineage with lasting diplomatic stipends"
+      ],
+      "repBonuses": {
+        "jedi_order": 26,
+        "galactic_republic": 20,
+        "new_republic": 16,
+        "sith_empire": -28
+      },
+      "annualCreditDividend": 11500,
+      "meritBonus": 23,
+      "holoNetBureau": "Mid Rim Peacekeeper Dispatch",
+      "holoNetHeadline": "RUUSAN SAVED: Thought Bomb Ritual Foiled — Army of Light Returns Victorious!",
+      "holoNetSummary": "Through decisive intervention by {player} ({title}), the catastrophic Force weapon on Ruusan was neutralized, inaugurating a stronger era of galactic renewal."
+    },
+    {
+      "id": "unseal_ossus_tython_vaults",
+      "linkedThreadId": "lost_jedi_archives",
+      "title": "Unseal the Lost Great Library of Ossus & Tython",
+      "shortLabel": "Ossus Great Library",
+      "eraIds": ["dawn_of_jedi", "great_hyperspace_war", "old_republic", "high_republic", "reign_of_empire", "new_republic", "new_jedi_order", "legacy_era"],
+      "minRankTier": 14,
+      "minStat": { "stat": "intellect", "threshold": 70 },
+      "costCredits": 34000,
+      "summary": "Excavate the buried holocron catacombs of Ossus and Tython's Tho Yor temples, duplicating millennia of Je'daii and Jedi scholarship across hidden Rim vaults.",
+      "butterflyEffects": [
+        "Lost Force healing, star-charting, and lightsaber forms return to public Jedi archives",
+        "Decentralized Wayseeker libraries prevent future purges from erasing galactic memory",
+        "Academic foundations and Force enclaves remit +11,000 cr/yr in archival stipends"
+      ],
+      "repBonuses": {
+        "jedi_order": 28,
+        "galactic_republic": 14,
+        "new_republic": 14
+      },
+      "annualCreditDividend": 11000,
+      "meritBonus": 22,
+      "holoNetBureau": "Ossus Archival Restoration Desk",
+      "holoNetHeadline": "LOST KNOWLEDGE REBORN: Great Library of Ossus & Tython Vaults Unsealed by {player}!",
+      "holoNetSummary": "Working from fragments left by ancient archivists, {player} ({title}) recovered intact Ossus and Bogano holocrons, triggering a renaissance of Force scholarship."
+    },
+    {
+      "id": "reclaim_malachor_trayus_codex",
+      "linkedThreadId": "forbidden_sith_archives",
+      "title": "Seize the Forbidden Trayus & Byss Sith Archives",
+      "shortLabel": "Trayus-Byss Codex",
+      "eraIds": ["jedi_civil_war", "old_republic", "new_sith_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "legacy_era"],
+      "minRankTier": 15,
+      "minStat": { "stat": "intellect", "threshold": 72 },
+      "costCredits": 42000,
+      "summary": "Breach the gravity-scarred Trayus Academy on Malachor V and decode the forbidden Dark Side Compendium of Byss before rival sects can claim its alchemical secrets.",
+      "butterflyEffects": [
+        "Ancient Sith alchemy and Malachor holocrons bow exclusively to your shadow cabal",
+        "Dark Side relic collectors and Sith academies pay +14,500 cr/yr in occult tribute",
+        "Jedi archivists declare an emergency vigilance mandate across the Outer Rim"
+      ],
+      "repBonuses": {
+        "sith_empire": 30,
+        "eternal_alliance": 16,
+        "jedi_order": -30
+      },
+      "annualCreditDividend": 14500,
+      "meritBonus": 23,
+      "holoNetBureau": "Malachor Deep-Space Relic Relay",
+      "holoNetHeadline": "FORBIDDEN VAULT BREACHED: Trayus Academy & Byss Sith Archives Claimed by {player}!",
+      "holoNetSummary": "Defying millennia of quarantine beacons, {player} ({title}) extracted the lost Sith codices of Malachor V and Ziost, shifting the balance of occult Force power."
+    },
+    {
+      "id": "open_hapes_transitory_mists",
+      "linkedThreadId": "hapes_corellian_fringe",
+      "title": "Open the Hapes Cluster & Forge the Corellian-Hapan League",
+      "shortLabel": "Hapan-Corellian League",
+      "eraIds": ["high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "new_jedi_order", "legacy_era"],
+      "minRankTier": 14,
+      "minStat": { "stat": "charisma", "threshold": 68 },
+      "costCredits": 38000,
+      "summary": "Negotiate directly with the Queen Mother behind the Transitory Mists, uniting Hapan Battle Dragon fleets with Corellian shipwrights in a wealthy sovereign bloc.",
+      "butterflyEffects": [
+        "Hapan Battle Dragons patrol neutral Corellian trade lanes, deterring Core blockades",
+        "Exclusive Hapan-Corellian luxury and starship charters pay +13,500 cr/yr to your house",
+        "Independent worlds gain a formidable third-party diplomatic champion"
+      ],
+      "repBonuses": {
+        "independent_civilian": 24,
+        "new_republic": 16,
+        "corporate_sector_authority": 12
+      },
+      "annualCreditDividend": 13500,
+      "meritBonus": 21,
+      "holoNetBureau": "Hapes Royal Diplomatic Wire",
+      "holoNetHeadline": "MISTS PARTED: Hapes Consortium Signs Historic Sovereign Naval Pact With Corellia!",
+      "holoNetSummary": "Ending centuries of isolation behind the Transitory Mists, the Queen Mother ratified {player}'s Hapan-Corellian League, stunning Core World diplomats."
+    },
+    {
+      "id": "unite_pentastar_shadow_warlords",
+      "linkedThreadId": "warlord_splinter_factions",
+      "title": "Subjugate the Shadow Council & Crown the Pentastar Alignment",
+      "shortLabel": "Pentastar Shadow Bloc",
+      "eraIds": ["age_of_rebellion", "new_republic", "rise_of_first_order", "new_jedi_order", "legacy_era"],
+      "minRankTier": 15,
+      "minStat": { "stat": "combat", "threshold": 70 },
+      "costCredits": 44000,
+      "summary": "Force feuding remnant warlords, Shadow Council moffs, and Pentastar industrialists under one iron fleet charter before infighting shatters their dreadnought yards.",
+      "butterflyEffects": [
+        "Splinter fleets coalesce into an armored Pentastar Alignment spanning the northern Rim",
+        "Fortified Bastion shipyards pay +15,000 cr/yr in warlord logistics dividends",
+        "New Republic and Resistance commands brace for a unified remnant rival"
+      ],
+      "repBonuses": {
+        "galactic_empire": 26,
+        "first_order": 22,
+        "corporate_sector_authority": 14,
+        "new_republic": -24
+      },
+      "annualCreditDividend": 15000,
+      "meritBonus": 23,
+      "holoNetBureau": "Bastion Sector Naval Dispatch",
+      "holoNetHeadline": "WARLORDS UNITED: Shadow Council Swears Fealty to {player}'s Pentastar Alignment!",
+      "holoNetSummary": "Aboard a refitted Star Dreadnought, {player} ({title}) ended the warlord civil wars and forged a consolidated Pentastar military state."
+    },
+    {
+      "id": "crown_fringe_corsair_armada",
+      "linkedThreadId": "fringe_corsair_armadas",
+      "title": "Seize Nihil Path Drives & Crown the Zann-Ohnaka Corsair Fleet",
+      "shortLabel": "Corsair Path Armada",
+      "eraIds": ["high_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic", "rise_of_first_order"],
+      "minRankTier": 14,
+      "minStat": { "stat": "combat", "threshold": 66 },
+      "costCredits": 36000,
+      "summary": "Reverse-engineer lost Nihil Path engines and rally Zann Consortium defilers and Ohnaka pirate wings into an untouchable fringe privateer armada.",
+      "butterflyEffects": [
+        "Corsair ships jump along uncharted Path vectors no Core interdictor can track",
+        "Privateer letters of marque and salvage shares yield +14,000 cr/yr across your lineage",
+        "Bounty Hunters and shadow syndicates pay steep tolls to cross corsair space"
+      ],
+      "repBonuses": {
+        "bounty_hunters_guild": 20,
+        "crimson_dawn": 18,
+        "black_sun": 16,
+        "hutt_cartel": 12
+      },
+      "annualCreditDividend": 14000,
+      "meritBonus": 20,
+      "holoNetBureau": "Florrum Freebooter Subspace Net",
+      "holoNetHeadline": "CORSAIR TIDE: Path-Driven Pirate Confederacy Claims the Outer Rim Under {player}!",
+      "holoNetSummary": "Combining lost Nihil hyper-navigation with ruthless Zann-Ohnaka corsair fleets, {player} ({title}) redrew every smuggling and privateer lane beyond the Mid Rim."
+    },
+    {
+      "id": "reactivate_gree_rakata_hypergates",
+      "linkedThreadId": "ancient_fringe_enclaves",
+      "title": "Unlock the Gree Hypergates & Ancient Rakatan Star Vaults",
+      "shortLabel": "Gree-Rakata Hypergates",
+      "eraIds": ["dawn_of_jedi", "great_hyperspace_war", "mandalorian_wars", "jedi_civil_war", "old_republic", "new_sith_wars", "new_jedi_order", "legacy_era"],
+      "minRankTier": 15,
+      "minStat": { "stat": "intellect", "threshold": 72 },
+      "costCredits": 45000,
+      "summary": "Win the trust of reclusive Gree Master Crafters to stabilize dormant Kwa Infinity Gates and secure Rakatan precursor vaults on Lehon before warlords weaponize them.",
+      "butterflyEffects": [
+        "Instantaneous Gree-stabilized transit corridors open across Wild Space and the Outer Rim",
+        "Precursor engineering patents deliver +15,500 cr/yr in scientific and transit royalties",
+        "Chiss and Eternal Alliance explorers hail the dawn of a new hyperspace epoch"
+      ],
+      "repBonuses": {
+        "eternal_alliance": 24,
+        "chiss_ascendancy": 20,
+        "independent_civilian": 18
+      },
+      "annualCreditDividend": 15500,
+      "meritBonus": 24,
+      "holoNetBureau": "Gree Enclave Precursor Observatory",
+      "holoNetHeadline": "PRECURSOR EPOCH: Gree Hypergates & Lehon Vaults Stabilized in Historic Breakthrough!",
+      "holoNetSummary": "Translating ancient geometric ciphers, {player} ({title}) brokered an unprecedented Gree Enclave accord, unlocking safe precursor transit across Wild Space."
     }
   ]
 }

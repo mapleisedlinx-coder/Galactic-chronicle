@@ -4,9 +4,15 @@ import {
   selectAutoGroundCombatMap,
   type GroundTerrainKind,
 } from './combatMaps';
+import {
+  clampRankTier,
+  resolveGroundDifficultyConfig,
+  resolveGroundEchelon,
+} from './combatEchelons';
 
 // ============================================================================
-// XCOM 2-INSPIRED SQUAD TACTICAL COMBAT ENGINE (8x6 Grid, 2-AP, Cover, Flanking, Overwatch, Terrain Maps)
+// XCOM 2-INSPIRED SQUAD & HIGH-COMMAND PLATOON TACTICAL COMBAT ENGINE
+// (8x6 Grid, 2-AP, Cover, Flanking, Overwatch, Data-Driven Echelons & Maps)
 // ============================================================================
 
 export type CoverLevel = 'none' | 'half' | 'full';
@@ -40,6 +46,10 @@ export interface SquadUnit {
   overwatching: boolean;
   suppressed: boolean;
   alive: boolean;
+  /** Number of visual troopers rendered in this unit's platoon cluster (1..5) */
+  clusterSize: number;
+  /** Realistic military headcount represented by this tactical element */
+  troopCount: number;
   /** Optional tag for Bounty Hunt targets (Quarry / Rival Hunter) */
   isBountyQuarry?: boolean;
   isRivalHunter?: boolean;
@@ -84,9 +94,26 @@ export interface TacticalActionEvent {
   text: string;
 }
 
+export interface GroundForceSummary {
+  alliedAlive: number;
+  alliedTotal: number;
+  alliedTroopsAlive: number;
+  alliedTroopsTotal: number;
+  enemyAlive: number;
+  enemyTotal: number;
+  enemyTroopsAlive: number;
+  enemyTroopsTotal: number;
+}
+
 export interface XcomSquadState {
   width: number;
   height: number;
+  rankTier: number;
+  difficulty: 'standard' | 'veteran' | 'elite';
+  echelonLabel: string;
+  formationName: string;
+  alliedInitialCount: number;
+  bactaHealAmount: number;
   mapId: string;
   mapName: string;
   mapBiome: string;
@@ -117,11 +144,63 @@ export interface XcomSquadState {
 export const GRID_W = 8;
 export const GRID_H = 6;
 
+const ALLIED_SPAWN_ORDER: Array<[number, number]> = [
+  [1, 1],
+  [1, 3],
+  [1, 4],
+  [1, 2],
+  [0, 1],
+  [0, 3],
+  [0, 4],
+  [0, 2],
+  [1, 0],
+  [1, 5],
+  [0, 0],
+  [0, 5],
+];
+
+const ENEMY_SPAWN_ORDER: Array<[number, number]> = [
+  [6, 1],
+  [6, 3],
+  [6, 4],
+  [6, 2],
+  [7, 1],
+  [7, 3],
+  [7, 4],
+  [7, 2],
+  [6, 0],
+  [6, 5],
+  [7, 0],
+  [7, 5],
+];
+
+const ALLIED_SQUAD_CALLSIGNS = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Vanguard'];
+const ENEMY_SQUAD_CALLSIGNS = ['Viper', 'Dagger', 'Talon', 'Hammer', 'Reaper', 'Wraith', 'Iron'];
+
+function claimSpawnTile(
+  tiles: TacticalTile[][],
+  preferred: Array<[number, number]>,
+  occupied: Set<string>,
+  fallbackX: number,
+  fallbackY: number
+): { x: number; y: number } {
+  for (const [x, y] of preferred) {
+    const key = `${x},${y}`;
+    if (!occupied.has(key) && tiles[y]?.[x]?.obstacle === 'none') {
+      occupied.add(key);
+      return { x, y };
+    }
+  }
+  occupied.add(`${fallbackX},${fallbackY}`);
+  return { x: fallbackX, y: fallbackY };
+}
+
 export function createXcomSquadState(
   lore: ResolvedEraCombatLore,
   options?: {
     mode?: 'skirmish' | 'bounty' | 'ground_assault';
     difficulty?: 'standard' | 'veteran' | 'elite';
+    rankTier?: number;
     quarryName?: string;
     rivalName?: string;
     enemyForceName?: string;
@@ -143,20 +222,29 @@ export function createXcomSquadState(
 ): XcomSquadState {
   const mode = options?.mode ?? 'skirmish';
   const difficulty = options?.difficulty ?? 'standard';
+  const effectiveTier = mode === 'ground_assault' ? clampRankTier(options?.rankTier, 2) : 2;
+  const echelon = resolveGroundEchelon(effectiveTier);
+  const diffCfg = resolveGroundDifficultyConfig(difficulty);
+
   const combatStat = options?.playerCombatStat ?? 60;
   const aimBonus = Math.round((combatStat - 50) * 0.2) + Math.round((options?.attackBonus ?? 0) * 0.8);
   const hpBonus = mode === 'ground_assault' ? Math.max(0, Math.round((options?.defenseBonus ?? 0) * 0.35)) : 0;
   const dmgBonus = mode === 'ground_assault' && (options?.attackBonus ?? 0) >= 8 ? 1 : 0;
 
+  const hasMapContext = Boolean(
+    options?.planetName || options?.locationName || options?.scenarioTitle || options?.enemyForceName
+  );
   const selectedMap = options?.mapId
     ? getGroundCombatMapById(options.mapId)
-    : selectAutoGroundCombatMap({
-        planetName: options?.planetName,
-        locationName: options?.locationName,
-        scenarioTitle: options?.scenarioTitle ?? options?.enemyForceName,
-        mode,
-        seed: `${lore.eraLabel}:${options?.enemyForceName ?? options?.quarryName ?? mode}`,
-      });
+    : hasMapContext
+      ? selectAutoGroundCombatMap({
+          planetName: options?.planetName,
+          locationName: options?.locationName,
+          scenarioTitle: options?.scenarioTitle ?? options?.enemyForceName,
+          mode,
+          seed: `${lore.eraLabel}:${options?.enemyForceName ?? options?.quarryName ?? mode}`,
+        })
+      : getGroundCombatMapById('coruscant_plaza');
 
   // Build 8x6 tactical arena from the selected data-driven Ground Combat Map
   const tiles: TacticalTile[][] = Array.from({ length: GRID_H }, (_, y) =>
@@ -193,267 +281,299 @@ export function createXcomSquadState(
 
   const [r1, r2, r3] = lore.allied.squadRoles;
   const [e1, e2, e3] = lore.enemy.squadRoles;
+  const allyRoleNames: Record<'commander' | 'heavy' | 'recon', string> = {
+    commander: r1,
+    heavy: r2,
+    recon: r3,
+  };
+  const enemyRoleNames: Record<'commander' | 'heavy' | 'recon', string> = {
+    commander: e1,
+    heavy: e2,
+    recon: e3,
+  };
 
-  const v0 = options?.veteranRoster?.[0];
-  const v1 = options?.veteranRoster?.[1];
-  const v2 = options?.veteranRoster?.[2];
   const bonusNades = options?.extraGrenades ?? 0;
   const bonusMeds = options?.extraMedkits ?? 0;
+  const occupied = new Set<string>();
 
-  const alliedUnits: SquadUnit[] = [
-    {
-      id: 'ally_1',
-      name: v0 ? v0.callsign : mode === 'bounty' ? 'Hunter Lead' : r1,
-      role: v0 ? v0.role : 'commander',
-      side: 'allied',
-      x: 1,
-      y: 1,
-      hp: 10 + hpBonus + (v0?.hpBonus ?? 0),
-      maxHp: 10 + hpBonus + (v0?.hpBonus ?? 0),
-      ap: 2,
-      maxAp: 2,
-      aim: 74 + aimBonus + (v0?.aimBonus ?? 0),
-      damageMin: 4 + dmgBonus + (v0?.dmgBonus ?? 0),
-      damageMax: 5 + dmgBonus + (v0?.dmgBonus ?? 0),
-      grenades: 1 + (v0?.extraGrenades ?? 0) + bonusNades,
-      medkits: 1 + (v0?.extraMedkits ?? 0) + bonusMeds,
-      overwatching: false,
-      suppressed: false,
-      alive: true,
-      veteranId: v0?.id,
-      rankLabel: v0?.rankLabel,
-    },
-    {
-      id: 'ally_2',
-      name: v1 ? v1.callsign : mode === 'bounty' ? 'Crew Heavy' : r2,
-      role: v1 ? v1.role : 'heavy',
-      side: 'allied',
-      x: 1,
-      y: 3,
-      hp: 12 + hpBonus + (v1?.hpBonus ?? 0),
-      maxHp: 12 + hpBonus + (v1?.hpBonus ?? 0),
-      ap: 2,
-      maxAp: 2,
-      aim: 68 + aimBonus + (v1?.aimBonus ?? 0),
-      damageMin: 4 + dmgBonus + (v1?.dmgBonus ?? 0),
-      damageMax: 6 + dmgBonus + (v1?.dmgBonus ?? 0),
-      grenades: 2 + (v1?.extraGrenades ?? 0),
-      medkits: 0 + (v1?.extraMedkits ?? 0),
-      overwatching: false,
-      suppressed: false,
-      alive: true,
-      veteranId: v1?.id,
-      rankLabel: v1?.rankLabel,
-    },
-    {
-      id: 'ally_3',
-      name: v2 ? v2.callsign : mode === 'bounty' ? 'Scout Spotter' : r3,
-      role: v2 ? v2.role : 'recon',
-      side: 'allied',
-      x: 1,
-      y: 4,
-      hp: 9 + hpBonus + (v2?.hpBonus ?? 0),
-      maxHp: 9 + hpBonus + (v2?.hpBonus ?? 0),
-      ap: 2,
-      maxAp: 2,
-      aim: 78 + aimBonus + (v2?.aimBonus ?? 0),
-      damageMin: 3 + dmgBonus + (v2?.dmgBonus ?? 0),
-      damageMax: 5 + dmgBonus + (v2?.dmgBonus ?? 0),
-      grenades: (mode === 'ground_assault' ? 1 : 0) + (v2?.extraGrenades ?? 0),
-      medkits: 1 + (v2?.extraMedkits ?? 0),
-      overwatching: false,
-      suppressed: false,
-      alive: true,
-      veteranId: v2?.id,
-      rankLabel: v2?.rankLabel,
-    },
-    ...(options?.swornAllyHero
-      ? [
-          {
-            id: 'ally_hero',
-            name: options.swornAllyHero.name,
-            role: 'commander' as const,
-            side: 'allied' as const,
-            x: 1,
-            y: 2,
-            hp: 14 + hpBonus,
-            maxHp: 14 + hpBonus,
-            ap: 2,
-            maxAp: 2,
-            aim: 82 + aimBonus,
-            damageMin: 5 + dmgBonus,
-            damageMax: 7 + dmgBonus,
-            grenades: 1,
-            medkits: 1,
-            overwatching: false,
-            suppressed: false,
-            alive: true,
-            rankLabel: 'Sworn Hero',
-            isSwornAllyHero: true,
-          },
-        ]
-      : []),
-  ];
+  // Build Allied Units scaled by Rank Echelon (3 fireteam soldiers -> up to 7 multi-soldier platoon clusters)
+  const alliedUnits: SquadUnit[] = [];
+  const alliedCount = mode === 'ground_assault' ? echelon.alliedUnitCount : 3;
 
-  const enemyUnits: SquadUnit[] =
-    mode === 'bounty'
-      ? [
-          {
-            id: 'enemy_quarry',
-            name: options?.quarryName ?? 'Syndicate Quarry',
-            role: 'boss',
-            side: 'enemy',
-            x: 6,
-            y: 2,
-            hp: 13,
-            maxHp: 13,
-            ap: 2,
-            maxAp: 2,
-            aim: 68,
-            damageMin: 3,
-            damageMax: 5,
-            grenades: 1,
-            medkits: 0,
-            overwatching: false,
-            suppressed: false,
-            alive: true,
-            isBountyQuarry: true,
-          },
-          {
-            id: 'enemy_2',
-            name: options?.includeRival ? (options?.rivalName ?? 'Rival Hunter') : e2,
-            role: options?.includeRival ? 'recon' : 'heavy',
-            side: 'enemy',
-            x: 6,
-            y: 4,
-            hp: 9,
-            maxHp: 9,
-            ap: 2,
-            maxAp: 2,
-            aim: 66,
-            damageMin: 3,
-            damageMax: 4,
-            grenades: 0,
-            medkits: 0,
-            overwatching: false,
-            suppressed: false,
-            alive: true,
-            isRivalHunter: Boolean(options?.includeRival),
-          },
-          {
-            id: 'enemy_3',
-            name: 'Cartel Guard',
-            role: 'commander',
-            side: 'enemy',
-            x: 6,
-            y: 1,
-            hp: 7,
-            maxHp: 7,
-            ap: 2,
-            maxAp: 2,
-            aim: 60,
-            damageMin: 2,
-            damageMax: 4,
-            grenades: 0,
-            medkits: 0,
-            overwatching: false,
-            suppressed: false,
-            alive: true,
-          },
-        ]
-      : [
-          {
-            id: 'enemy_1',
-            name: e1,
-            role: 'commander',
-            side: 'enemy',
-            x: 6,
-            y: 1,
-            hp: 9,
-            maxHp: 9,
-            ap: 2,
-            maxAp: 2,
-            aim: 64,
-            damageMin: 3,
-            damageMax: 4,
-            grenades: 0,
-            medkits: 0,
-            overwatching: false,
-            suppressed: false,
-            alive: true,
-          },
-          {
-            id: 'enemy_2',
-            name: e2,
-            role: 'heavy',
-            side: 'enemy',
-            x: 6,
-            y: 3,
-            hp: 10,
-            maxHp: 10,
-            ap: 2,
-            maxAp: 2,
-            aim: 60,
-            damageMin: 3,
-            damageMax: 5,
-            grenades: 0,
-            medkits: 0,
-            overwatching: false,
-            suppressed: false,
-            alive: true,
-          },
-          {
-            id: 'enemy_3',
-            name: e3,
-            role: 'recon',
-            side: 'enemy',
-            x: 6,
-            y: 4,
-            hp: 8,
-            maxHp: 8,
-            ap: 2,
-            maxAp: 2,
-            aim: 66,
-            damageMin: 2,
-            damageMax: 4,
-            grenades: 0,
-            medkits: 0,
-            overwatching: false,
-            suppressed: false,
-            alive: true,
-          },
-          ...(mode === 'ground_assault' && (difficulty === 'veteran' || difficulty === 'elite')
-            ? [
-                {
-                  id: 'enemy_boss',
-                  name:
-                    difficulty === 'elite'
-                      ? `${lore.enemy.walker.split(' ')[0]} Officer`
-                      : `${e1} Vet`,
-                  role: 'boss' as const,
-                  side: 'enemy' as const,
-                  x: 6,
-                  y: 2,
-                  hp: difficulty === 'elite' ? 14 : 11,
-                  maxHp: difficulty === 'elite' ? 14 : 11,
-                  ap: 2,
-                  maxAp: 2,
-                  aim: difficulty === 'elite' ? 70 : 66,
-                  damageMin: difficulty === 'elite' ? 4 : 3,
-                  damageMax: difficulty === 'elite' ? 6 : 5,
-                  grenades: 0,
-                  medkits: 0,
-                  overwatching: false,
-                  suppressed: false,
-                  alive: true,
-                },
-              ]
-            : []),
-        ];
+  for (let i = 0; i < alliedCount; i += 1) {
+    const vet = options?.veteranRoster?.[i];
+    const role = vet ? vet.role : (echelon.alliedRoles[i] ?? 'commander');
+    const spawn = claimSpawnTile(tiles, ALLIED_SPAWN_ORDER, occupied, 1, Math.min(GRID_H - 1, i));
+    const baseHp = role === 'heavy' ? 12 : role === 'recon' ? 9 : 10;
+    const baseAim = role === 'recon' ? 78 : role === 'heavy' ? 68 : 74;
+    const baseDmgMin = role === 'recon' ? 3 : 4;
+    const baseDmgMax = role === 'heavy' ? 6 : 5;
+    const clusterHpBoost = Math.max(0, echelon.clusterSize - 1);
+
+    const baseMedkits =
+      i === 0
+        ? Math.max(mode === 'ground_assault' ? 0 : 1, 1 - diffCfg.alliedMedkitReduction) + bonusMeds
+        : i === 2
+          ? Math.max(0, 1 - diffCfg.alliedMedkitReduction)
+          : i === 4
+            ? 1
+            : 0;
+    const baseGrenades =
+      i === 0
+        ? 1 + bonusNades
+        : role === 'heavy'
+          ? 2
+          : mode === 'ground_assault' && i <= 3
+            ? 1
+            : 0;
+
+    let displayName: string;
+    if (vet) {
+      displayName = vet.callsign;
+    } else if (mode === 'bounty') {
+      displayName = i === 0 ? 'Hunter Lead' : i === 1 ? 'Crew Heavy' : 'Scout Spotter';
+    } else if (i < 3 && echelon.clusterSize === 1) {
+      displayName = allyRoleNames[role];
+    } else {
+      const prefix = ALLIED_SQUAD_CALLSIGNS[i % ALLIED_SQUAD_CALLSIGNS.length];
+      displayName = echelon.clusterSize >= 3 ? `${prefix} Plt` : `${prefix} ${allyRoleNames[role].split(' ')[0]}`;
+    }
+
+    const totalHp = baseHp + hpBonus + clusterHpBoost + (vet?.hpBonus ?? 0);
+    alliedUnits.push({
+      id: `ally_${i + 1}`,
+      name: displayName,
+      role,
+      side: 'allied',
+      x: spawn.x,
+      y: spawn.y,
+      hp: totalHp,
+      maxHp: totalHp,
+      ap: 2,
+      maxAp: 2,
+      aim: baseAim + aimBonus + (vet?.aimBonus ?? 0),
+      damageMin: baseDmgMin + dmgBonus + (vet?.dmgBonus ?? 0),
+      damageMax: baseDmgMax + dmgBonus + (vet?.dmgBonus ?? 0),
+      grenades: baseGrenades + (vet?.extraGrenades ?? 0),
+      medkits: baseMedkits + (vet?.extraMedkits ?? 0),
+      overwatching: false,
+      suppressed: false,
+      alive: true,
+      clusterSize: mode === 'ground_assault' ? echelon.clusterSize : 1,
+      troopCount: mode === 'ground_assault' ? echelon.troopsPerUnit : 1,
+      veteranId: vet?.id,
+      rankLabel: vet?.rankLabel,
+    });
+  }
+
+  if (options?.swornAllyHero) {
+    const heroSpawn = claimSpawnTile(tiles, [[1, 2], ...ALLIED_SPAWN_ORDER], occupied, 1, 2);
+    alliedUnits.push({
+      id: 'ally_hero',
+      name: options.swornAllyHero.name,
+      role: 'commander',
+      side: 'allied',
+      x: heroSpawn.x,
+      y: heroSpawn.y,
+      hp: 14 + hpBonus,
+      maxHp: 14 + hpBonus,
+      ap: 2,
+      maxAp: 2,
+      aim: 82 + aimBonus,
+      damageMin: 5 + dmgBonus,
+      damageMax: 7 + dmgBonus,
+      grenades: 1,
+      medkits: 1,
+      overwatching: false,
+      suppressed: false,
+      alive: true,
+      clusterSize: 1,
+      troopCount: 1,
+      rankLabel: 'Sworn Hero',
+      isSwornAllyHero: true,
+    });
+  }
+
+  // Build Hostile Units with Increased Difficulty & Symmetrical High-Command Scaling
+  const enemyUnits: SquadUnit[] = [];
+  if (mode === 'bounty') {
+    const quarryHp = Math.round(13 * diffCfg.enemyHpMult);
+    const secondHp = Math.round(9 * diffCfg.enemyHpMult);
+    const guardHp = Math.round(7 * diffCfg.enemyHpMult);
+    const sQuarry = claimSpawnTile(tiles, [[6, 2], ...ENEMY_SPAWN_ORDER], occupied, 6, 2);
+    const s2 = claimSpawnTile(tiles, [[6, 4], ...ENEMY_SPAWN_ORDER], occupied, 6, 4);
+    const s3 = claimSpawnTile(tiles, [[6, 1], ...ENEMY_SPAWN_ORDER], occupied, 6, 1);
+
+    enemyUnits.push(
+      {
+        id: 'enemy_quarry',
+        name: options?.quarryName ?? 'Syndicate Quarry',
+        role: 'boss',
+        side: 'enemy',
+        x: sQuarry.x,
+        y: sQuarry.y,
+        hp: quarryHp,
+        maxHp: quarryHp,
+        ap: 2,
+        maxAp: 2,
+        aim: 68 + diffCfg.enemyAimBonus,
+        damageMin: 3 + diffCfg.enemyDmgBonus,
+        damageMax: 5 + diffCfg.enemyDmgBonus,
+        grenades: Math.max(1, diffCfg.enemyGrenadeCount),
+        medkits: 0,
+        overwatching: false,
+        suppressed: false,
+        alive: true,
+        clusterSize: 1,
+        troopCount: 1,
+        isBountyQuarry: true,
+      },
+      {
+        id: 'enemy_2',
+        name: options?.includeRival ? (options?.rivalName ?? 'Rival Hunter') : e2,
+        role: options?.includeRival ? 'recon' : 'heavy',
+        side: 'enemy',
+        x: s2.x,
+        y: s2.y,
+        hp: secondHp,
+        maxHp: secondHp,
+        ap: 2,
+        maxAp: 2,
+        aim: 66 + diffCfg.enemyAimBonus,
+        damageMin: 3 + diffCfg.enemyDmgBonus,
+        damageMax: 4 + diffCfg.enemyDmgBonus,
+        grenades: difficulty === 'elite' ? 1 : 0,
+        medkits: 0,
+        overwatching: false,
+        suppressed: false,
+        alive: true,
+        clusterSize: 1,
+        troopCount: 1,
+        isRivalHunter: Boolean(options?.includeRival),
+      },
+      {
+        id: 'enemy_3',
+        name: 'Cartel Guard',
+        role: 'commander',
+        side: 'enemy',
+        x: s3.x,
+        y: s3.y,
+        hp: guardHp,
+        maxHp: guardHp,
+        ap: 2,
+        maxAp: 2,
+        aim: 60 + diffCfg.enemyAimBonus,
+        damageMin: 2 + diffCfg.enemyDmgBonus,
+        damageMax: 4 + diffCfg.enemyDmgBonus,
+        grenades: 0,
+        medkits: 0,
+        overwatching: false,
+        suppressed: false,
+        alive: true,
+        clusterSize: 1,
+        troopCount: 1,
+      }
+    );
+  } else {
+    const enemyBaseCount = mode === 'ground_assault' ? echelon.enemyBaseCount : 3;
+    let grenadesToAssign = diffCfg.enemyGrenadeCount;
+    const clusterHpBoost = Math.max(0, echelon.enemyClusterSize - 1);
+
+    for (let i = 0; i < enemyBaseCount; i += 1) {
+      const role = echelon.enemyRoles[i] ?? 'commander';
+      const spawn = claimSpawnTile(tiles, ENEMY_SPAWN_ORDER, occupied, 6, Math.min(GRID_H - 1, i));
+      const baseHp = role === 'heavy' ? 10 : role === 'recon' ? 8 : 9;
+      const baseAim = role === 'recon' ? 66 : role === 'heavy' ? 60 : 64;
+      const baseDmgMin = role === 'recon' ? 2 : 3;
+      const baseDmgMax = role === 'heavy' ? 5 : 4;
+      const scaledHp = Math.round((baseHp + clusterHpBoost) * diffCfg.enemyHpMult);
+
+      let unitGrenades = 0;
+      if (grenadesToAssign > 0 && (role === 'heavy' || role === 'commander')) {
+        unitGrenades = 1;
+        grenadesToAssign -= 1;
+      }
+
+      const displayName =
+        i < 3 && echelon.enemyClusterSize === 1
+          ? enemyRoleNames[role]
+          : `${ENEMY_SQUAD_CALLSIGNS[i % ENEMY_SQUAD_CALLSIGNS.length]} ${
+              echelon.enemyClusterSize >= 3 ? 'Plt' : enemyRoleNames[role].split(' ')[0]
+            }`;
+
+      enemyUnits.push({
+        id: `enemy_${i + 1}`,
+        name: displayName,
+        role,
+        side: 'enemy',
+        x: spawn.x,
+        y: spawn.y,
+        hp: scaledHp,
+        maxHp: scaledHp,
+        ap: 2,
+        maxAp: 2,
+        aim: baseAim + diffCfg.enemyAimBonus,
+        damageMin: baseDmgMin + diffCfg.enemyDmgBonus,
+        damageMax: baseDmgMax + diffCfg.enemyDmgBonus,
+        grenades: unitGrenades,
+        medkits: 0,
+        overwatching: false,
+        suppressed: false,
+        alive: true,
+        clusterSize: mode === 'ground_assault' ? echelon.enemyClusterSize : 1,
+        troopCount: mode === 'ground_assault' ? echelon.troopsPerUnit : 1,
+      });
+    }
+
+    if (mode === 'ground_assault' && (difficulty === 'veteran' || difficulty === 'elite')) {
+      const bossSpawn = claimSpawnTile(tiles, [[6, 2], ...ENEMY_SPAWN_ORDER], occupied, 6, 2);
+      const bossBaseHp = difficulty === 'elite' ? 14 : 11;
+      const bossHp = Math.round((bossBaseHp + Math.max(0, echelon.enemyClusterSize - 1) * 1.5) * diffCfg.enemyHpMult);
+      enemyUnits.push({
+        id: 'enemy_boss',
+        name:
+          difficulty === 'elite'
+            ? `${lore.enemy.walker.split(' ')[0]} Cmdr`
+            : `${e1} Vet`,
+        role: 'boss',
+        side: 'enemy',
+        x: bossSpawn.x,
+        y: bossSpawn.y,
+        hp: bossHp,
+        maxHp: bossHp,
+        ap: 2,
+        maxAp: 2,
+        aim: (difficulty === 'elite' ? 72 : 67) + diffCfg.enemyAimBonus,
+        damageMin: (difficulty === 'elite' ? 4 : 3) + diffCfg.enemyDmgBonus,
+        damageMax: (difficulty === 'elite' ? 6 : 5) + diffCfg.enemyDmgBonus,
+        grenades: Math.max(1, grenadesToAssign),
+        medkits: 0,
+        overwatching: false,
+        suppressed: false,
+        alive: true,
+        clusterSize: Math.min(5, echelon.enemyClusterSize),
+        troopCount: Math.round(echelon.troopsPerUnit * 1.2),
+      });
+    }
+  }
+
+  const totalAlliedTroops = alliedUnits.reduce((sum, u) => sum + u.troopCount, 0);
+  const echelonLabel =
+    mode === 'ground_assault'
+      ? `Tier ${effectiveTier} · ${echelon.label}`
+      : mode === 'bounty'
+        ? 'Bounty Strike Team'
+        : 'Tactical Fireteam';
 
   return {
     width: GRID_W,
     height: GRID_H,
+    rankTier: effectiveTier,
+    difficulty,
+    echelonLabel,
+    formationName: echelon.formationName,
+    alliedInitialCount: alliedUnits.length,
+    bactaHealAmount: diffCfg.bactaHealAmount,
     mapId: selectedMap.id,
     mapName: selectedMap.name,
     mapBiome: selectedMap.biome,
@@ -461,7 +581,7 @@ export function createXcomSquadState(
     actionsTakenOnTurn1: false,
     tiles,
     units: [...alliedUnits, ...enemyUnits],
-    selectedUnitId: 'ally_1',
+    selectedUnitId: alliedUnits[0]?.id ?? null,
     turnNumber: 1,
     turnSide: 'allied',
     finished: false,
@@ -471,7 +591,8 @@ export function createXcomSquadState(
     flanksLanded: 0,
     overwatchHits: 0,
     airStrikesRemaining:
-      (mode === 'ground_assault' ? 1 : 0) + Math.max(0, options?.orbitalStrikesBonus ?? 0),
+      (mode === 'ground_assault' ? 1 + echelon.bonusAirStrikes : 0) +
+      Math.max(0, options?.orbitalStrikesBonus ?? 0),
     totalDamageDealt: 0,
     totalDamageTaken: 0,
     totalRestored: 0,
@@ -480,9 +601,63 @@ export function createXcomSquadState(
     highestSingleHit: 0,
     lastNote:
       mode === 'ground_assault'
-        ? `Turn 1 · ${selectedMap.name} (${selectedMap.biome}). ${selectedMap.tacticalSummary}`
+        ? `Turn 1 · ${echelon.label} (${totalAlliedTroops} Troops) deployed on ${selectedMap.name}. ${selectedMap.tacticalSummary}`
         : `Turn 1 · ${selectedMap.name}. ${selectedMap.tacticalSummary}`,
     recentEvents: [],
+  };
+}
+
+export function getGroundForceSummary(state: XcomSquadState): GroundForceSummary {
+  let alliedAlive = 0;
+  let alliedTotal = 0;
+  let alliedTroopsAlive = 0;
+  let alliedTroopsTotal = 0;
+  let enemyAlive = 0;
+  let enemyTotal = 0;
+  let enemyTroopsAlive = 0;
+  let enemyTroopsTotal = 0;
+
+  for (const u of state.units) {
+    const liveTroops = u.alive
+      ? Math.max(1, Math.ceil((u.hp / Math.max(1, u.maxHp)) * u.troopCount))
+      : 0;
+    if (u.side === 'allied') {
+      alliedTotal += 1;
+      alliedTroopsTotal += u.troopCount;
+      if (u.alive) {
+        alliedAlive += 1;
+        alliedTroopsAlive += liveTroops;
+      }
+    } else {
+      enemyTotal += 1;
+      enemyTroopsTotal += u.troopCount;
+      if (u.alive) {
+        enemyAlive += 1;
+        enemyTroopsAlive += liveTroops;
+      }
+    }
+  }
+
+  return {
+    alliedAlive,
+    alliedTotal,
+    alliedTroopsAlive,
+    alliedTroopsTotal,
+    enemyAlive,
+    enemyTotal,
+    enemyTroopsAlive,
+    enemyTroopsTotal,
+  };
+}
+
+export function selectNextReadyAlliedUnit(state: XcomSquadState): XcomSquadState {
+  const ready = state.units.filter((u) => u.side === 'allied' && u.alive && u.ap > 0);
+  if (ready.length === 0) return state;
+  const curIdx = ready.findIndex((u) => u.id === state.selectedUnitId);
+  const next = ready[(curIdx + 1) % ready.length];
+  return {
+    ...state,
+    selectedUnitId: next.id,
   };
 }
 
@@ -509,7 +684,7 @@ export function getBestAdjacentCover(tiles: TacticalTile[][], x: number, y: numb
 /**
  * Checks directional cover between attacker and defender (XCOM 2 flanking rules).
  * If an obstacle lies adjacent to the defender in the direction of the attacker, it provides cover;
- * otherwise the defender is FLANKED (0 cover defense +40% crit chance).
+ * otherwise the defender is FLANKED (0 cover defense +45% crit chance).
  */
 export function getDirectionalCover(
   tiles: TacticalTile[][],
@@ -578,7 +753,7 @@ export function computeShotTelemetry(
 }
 
 /**
- * Returns reachable tiles for a unit: 1 AP (Blue Move, dist <= 3) and 2 AP (Yellow Dash, dist <= 6).
+ * Returns reachable tiles for a unit: 1 AP (Blue Move, dist <= 3) and 2 AP (Yellow Dash, dist <= 5).
  */
 export function getReachableTiles(
   state: XcomSquadState,
@@ -631,7 +806,7 @@ function finalizeWinLoss(state: XcomSquadState): XcomSquadState {
       ...state,
       finished: true,
       won: true,
-      lastNote: 'SECTOR SECURED! All hostile squad contacts neutralized.',
+      lastNote: 'SECTOR SECURED! All hostile formations neutralized.',
     };
   }
   if (alliesAlive === 0) {
@@ -639,7 +814,7 @@ function finalizeWinLoss(state: XcomSquadState): XcomSquadState {
       ...state,
       finished: true,
       won: false,
-      lastNote: 'SQUAD OVERRUN! Tactical evac beacon deployed.',
+      lastNote: 'FORCE OVERRUN! Tactical evac beacon deployed.',
     };
   }
   return state;
@@ -697,7 +872,7 @@ function triggerOverwatchReactions(
       alliedCasualties:
         next.alliedCasualties + (hit && curMover.side === 'allied' && curMover.hp - dmg <= 0 ? 1 : 0),
       lastNote: ev.text,
-      recentEvents: [...next.recentEvents.slice(-5), ev],
+      recentEvents: [...next.recentEvents.slice(-7), ev],
     };
   }
   return finalizeWinLoss(next);
@@ -750,7 +925,7 @@ export function moveSquadUnit(
     actionsTakenOnTurn1: true,
     units: state.units.map((u) => (u.id === unit.id ? movedUnit : u)),
     lastNote: ev.text,
-    recentEvents: [...state.recentEvents.slice(-5), ev],
+    recentEvents: [...state.recentEvents.slice(-7), ev],
   };
 
   next = triggerOverwatchReactions(next, movedUnit, rng);
@@ -813,7 +988,7 @@ export function fireSquadWeapon(
     highestSingleHit:
       hit && attacker.side === 'allied' ? Math.max(state.highestSingleHit, dmg) : state.highestSingleHit,
     lastNote: ev.text,
-    recentEvents: [...state.recentEvents.slice(-5), ev],
+    recentEvents: [...state.recentEvents.slice(-7), ev],
   };
   return finalizeWinLoss(next);
 }
@@ -835,7 +1010,7 @@ export function setSquadOverwatch(state: XcomSquadState, unitId: string): XcomSq
     actionsTakenOnTurn1: true,
     units: state.units.map((u) => (u.id === unit.id ? { ...u, ap: 0, overwatching: true } : u)),
     lastNote: ev.text,
-    recentEvents: [...state.recentEvents.slice(-5), ev],
+    recentEvents: [...state.recentEvents.slice(-7), ev],
   };
 }
 
@@ -865,7 +1040,7 @@ export function suppressTargetUnit(
       return u;
     }),
     lastNote: ev.text,
-    recentEvents: [...state.recentEvents.slice(-5), ev],
+    recentEvents: [...state.recentEvents.slice(-7), ev],
   };
 }
 
@@ -891,13 +1066,16 @@ export function throwThermalDetonator(
 
   let casualties = 0;
   let enemyDmgTotal = 0;
+  let allyDmgTotal = 0;
   const nextUnits = state.units.map((u) => {
     if (u.id === thrower.id) {
       return { ...u, ap: 0, grenades: u.grenades - 1 };
     }
     if (u.alive && Math.abs(u.x - targetX) <= 1 && Math.abs(u.y - targetY) <= 1) {
       const hp = Math.max(0, u.hp - 4);
-      if (u.side === 'enemy') enemyDmgTotal += Math.min(u.hp, 4);
+      const actual = Math.min(u.hp, 4);
+      if (u.side === 'enemy') enemyDmgTotal += actual;
+      else allyDmgTotal += actual;
       if (hp <= 0 && u.side === 'allied') casualties += 1;
       return { ...u, hp, alive: hp > 0 };
     }
@@ -924,9 +1102,10 @@ export function throwThermalDetonator(
     coverDestroyed: state.coverDestroyed + destroyedCover,
     alliedCasualties: state.alliedCasualties + casualties,
     totalDamageDealt: state.totalDamageDealt + enemyDmgTotal,
+    totalDamageTaken: state.totalDamageTaken + allyDmgTotal,
     highestSingleHit: Math.max(state.highestSingleHit, enemyDmgTotal > 0 ? 4 : 0),
     lastNote: ev.text,
-    recentEvents: [...state.recentEvents.slice(-5), ev],
+    recentEvents: [...state.recentEvents.slice(-7), ev],
   });
 }
 
@@ -992,14 +1171,15 @@ export function callGroundAssaultAirStrike(
     critsLanded: state.critsLanded + (enemyDmgTotal > 0 ? 1 : 0),
     highestSingleHit: Math.max(state.highestSingleHit, enemyDmgTotal > 0 ? strikeDmg : 0),
     lastNote: ev.text,
-    recentEvents: [...state.recentEvents.slice(-5), ev],
+    recentEvents: [...state.recentEvents.slice(-7), ev],
   });
 }
 
 export function useBactaMedkit(state: XcomSquadState, unitId: string): XcomSquadState {
   const unit = state.units.find((u) => u.id === unitId && u.alive);
   if (!unit || unit.ap <= 0 || unit.medkits <= 0) return state;
-  const healed = Math.min(unit.maxHp, unit.hp + 5);
+  const healCap = state.bactaHealAmount ?? 4;
+  const healed = Math.min(unit.maxHp, unit.hp + healCap);
   const delta = healed - unit.hp;
   const ev: TacticalActionEvent = {
     kind: 'medkit',
@@ -1008,6 +1188,7 @@ export function useBactaMedkit(state: XcomSquadState, unitId: string): XcomSquad
     fromY: unit.y,
     toX: unit.x,
     toY: unit.y,
+    damage: delta,
     text: `${unit.name} applied Bacta Stim (+${delta} HP).`,
   };
   return {
@@ -1018,19 +1199,88 @@ export function useBactaMedkit(state: XcomSquadState, unitId: string): XcomSquad
     ),
     totalRestored: state.totalRestored + delta,
     lastNote: ev.text,
-    recentEvents: [...state.recentEvents.slice(-5), ev],
+    recentEvents: [...state.recentEvents.slice(-7), ev],
   };
 }
 
 /**
- * Resolves the entire enemy activity turn (AI moves into flanking/cover, triggers player Overwatch, fires)
- * and restores 2 AP to all surviving allied squad troopers.
+ * Picks the highest-value allied target for an enemy AI unit (focuses wounded, flanked, and lethal targets).
+ */
+function pickEnemyPriorityTarget(
+  state: XcomSquadState,
+  enemy: SquadUnit,
+  allies: SquadUnit[],
+  focusWoundedWeight: number
+): SquadUnit {
+  return allies.reduce((best, cand) => {
+    const scoreAlly = (a: SquadUnit) => {
+      const dist = Math.abs(a.x - enemy.x) + Math.abs(a.y - enemy.y);
+      const tel = computeShotTelemetry(state, enemy, a);
+      const missingRatio = 1 - a.hp / Math.max(1, a.maxHp);
+      const lethalBonus = a.hp <= enemy.damageMax + (tel.flanked ? 2 : 0) ? 5.5 : 0;
+      return (
+        tel.hitChance * 0.08 +
+        (tel.flanked ? 4.2 : 0) +
+        missingRatio * focusWoundedWeight * 2.0 +
+        lethalBonus -
+        dist * 0.65
+      );
+    };
+    return scoreAlly(cand) > scoreAlly(best) ? cand : best;
+  });
+}
+
+/**
+ * Evaluates whether an enemy unit should throw a Thermal Detonator to hit clustered allies or blow up full cover.
+ */
+function findBestEnemyGrenadeTarget(
+  state: XcomSquadState,
+  enemy: SquadUnit,
+  allies: SquadUnit[]
+): { x: number; y: number } | null {
+  if (enemy.grenades <= 0 || enemy.ap <= 0) return null;
+  let bestSpot: { x: number; y: number; score: number } | null = null;
+
+  for (const a of allies) {
+    const dist = Math.abs(a.x - enemy.x) + Math.abs(a.y - enemy.y);
+    if (dist > 4) continue;
+    // Never blast own adjacent squadmates
+    const hitsFriendly = state.units.some(
+      (u) =>
+        u.side === 'enemy' &&
+        u.alive &&
+        Math.abs(u.x - a.x) <= 1 &&
+        Math.abs(u.y - a.y) <= 1
+    );
+    if (hitsFriendly) continue;
+
+    const alliesHit = allies.filter(
+      (o) => Math.abs(o.x - a.x) <= 1 && Math.abs(o.y - a.y) <= 1
+    ).length;
+    const targetCover = getDirectionalCover(state.tiles, enemy.x, enemy.y, a.x, a.y);
+    const coverDestroyScore = targetCover === 'full' ? 2.5 : targetCover === 'half' ? 1.2 : 0;
+    const score = alliesHit * 3.5 + coverDestroyScore;
+
+    if (alliesHit >= 2 || (targetCover === 'full' && score >= 5.5)) {
+      if (!bestSpot || score > bestSpot.score) {
+        bestSpot = { x: a.x, y: a.y, score };
+      }
+    }
+  }
+
+  return bestSpot ? { x: bestSpot.x, y: bestSpot.y } : null;
+}
+
+/**
+ * Resolves the entire enemy activity turn with upgraded Flanking, High-Ground, Focus-Fire,
+ * Thermal Grenade, and Suppression AI, then applies environmental hazards and restores allied AP.
  */
 export function endAlliedTurnAndRunEnemyPhase(
   state: XcomSquadState,
   rng: () => number = Math.random
 ): XcomSquadState {
   if (state.finished) return state;
+  const diffCfg = resolveGroundDifficultyConfig(state.difficulty);
 
   let cur: XcomSquadState = {
     ...state,
@@ -1049,51 +1299,100 @@ export function endAlliedTurnAndRunEnemyPhase(
     const allies = cur.units.filter((u) => u.side === 'allied' && u.alive);
     if (allies.length === 0) break;
 
-    // Pick closest ally
-    const target = allies.reduce((best, a) =>
-      Math.abs(a.x - liveEnemy.x) + Math.abs(a.y - liveEnemy.y) <
-      Math.abs(best.x - liveEnemy.x) + Math.abs(best.y - liveEnemy.y)
-        ? a
-        : best
-    );
+    const target = pickEnemyPriorityTarget(cur, liveEnemy, allies, diffCfg.aiFocusWoundedWeight);
 
-    // Move 1 AP toward cover/vantage closer to target, avoiding hazard tiles
-    const curCover = getBestAdjacentCover(cur.tiles, liveEnemy.x, liveEnemy.y);
-    const curTile = cur.tiles[liveEnemy.y]?.[liveEnemy.x];
-    const dist = Math.abs(target.x - liveEnemy.x) + Math.abs(target.y - liveEnemy.y);
-    if (dist > 3 || curCover === 'none' || curTile?.terrain === 'hazard') {
-      const reachable = getReachableTiles(cur, liveEnemy).filter((t) => t.apCost === 1);
-      if (reachable.length > 0) {
-        const scoreTile = (tx: number, ty: number) => {
-          const coverVal =
-            getBestAdjacentCover(cur.tiles, tx, ty) === 'full'
-              ? 4
-              : getBestAdjacentCover(cur.tiles, tx, ty) === 'half'
-                ? 2
-                : 0;
-          const tileTerrain = cur.tiles[ty]?.[tx]?.terrain ?? 'normal';
-          const terrainVal =
-            tileTerrain === 'vantage'
+    // Evaluate current tile vs 1-AP flanking / cover / vantage repositioning
+    const scoreTile = (tx: number, ty: number) => {
+      const dirCoverFromTarget = getDirectionalCover(cur.tiles, target.x, target.y, tx, ty);
+      const anyCover = getBestAdjacentCover(cur.tiles, tx, ty);
+      const coverVal =
+        dirCoverFromTarget === 'full'
+          ? 4.6
+          : dirCoverFromTarget === 'half'
+            ? 2.6
+            : anyCover === 'full'
               ? 2.2
-              : tileTerrain === 'mist'
-                ? 1.5
-                : tileTerrain === 'hazard'
-                  ? -6.5
-                  : 0;
-          return coverVal + terrainVal - Math.abs(tx - target.x) * 0.6 - Math.abs(ty - target.y) * 0.4;
-        };
-        const bestTile = reachable.reduce((best, t) =>
-          scoreTile(t.x, t.y) > scoreTile(best.x, best.y) ? t : best
+              : anyCover === 'half'
+                ? 1.1
+                : 0;
+
+      // Explicit Flanking Bonus: does firing from (tx, ty) expose ANY living ally with no cover?
+      const flanksPrimary = getDirectionalCover(cur.tiles, tx, ty, target.x, target.y) === 'none';
+      const flanksAny =
+        flanksPrimary ||
+        allies.some(
+          (a) =>
+            Math.abs(a.x - tx) + Math.abs(a.y - ty) <= 5 &&
+            getDirectionalCover(cur.tiles, tx, ty, a.x, a.y) === 'none'
         );
+      const flankVal = flanksPrimary
+        ? diffCfg.aiFlankBonus
+        : flanksAny
+          ? diffCfg.aiFlankBonus * 0.65
+          : 0;
+
+      const tileTerrain = cur.tiles[ty]?.[tx]?.terrain ?? 'normal';
+      const terrainVal =
+        tileTerrain === 'vantage'
+          ? diffCfg.aiVantageBonus
+          : tileTerrain === 'mist'
+            ? diffCfg.aiMistBonus
+            : tileTerrain === 'hazard'
+              ? diffCfg.aiHazardPenalty
+              : 0;
+
+      const distToTarget = Math.abs(tx - target.x) + Math.abs(ty - target.y);
+      const distPenalty = distToTarget <= 1 ? -1.2 : Math.abs(distToTarget - 3) * 0.65;
+
+      return coverVal + flankVal + terrainVal - distPenalty;
+    };
+
+    const currentTileScore = scoreTile(liveEnemy.x, liveEnemy.y);
+    const curTileTerrain = cur.tiles[liveEnemy.y]?.[liveEnemy.x]?.terrain ?? 'normal';
+    const reachable1Ap = getReachableTiles(cur, liveEnemy).filter((t) => t.apCost === 1);
+
+    if (reachable1Ap.length > 0) {
+      const bestTile = reachable1Ap.reduce((best, t) =>
+        scoreTile(t.x, t.y) > scoreTile(best.x, best.y) ? t : best
+      );
+      const bestScore = scoreTile(bestTile.x, bestTile.y);
+      // Move if standing in a hazard OR if a better flanking/vantage/cover tile exists
+      if (curTileTerrain === 'hazard' || bestScore > currentTileScore + 0.75) {
         cur = moveSquadUnit(cur, liveEnemy.id, bestTile.x, bestTile.y, rng);
       }
     }
 
     if (cur.finished) break;
     const postMoveEnemy = cur.units.find((u) => u.id === enemy.id && u.alive);
-    const postMoveTarget = cur.units.find((u) => u.id === target.id && u.alive);
-    if (postMoveEnemy && postMoveEnemy.ap > 0 && postMoveTarget) {
-      cur = fireSquadWeapon(cur, postMoveEnemy.id, postMoveTarget.id, rng);
+    const liveAlliesPost = cur.units.filter((u) => u.side === 'allied' && u.alive);
+    if (!postMoveEnemy || postMoveEnemy.ap <= 0 || liveAlliesPost.length === 0) continue;
+
+    // 1. Check Thermal Detonator opportunity against clustered or entrenched allies
+    const nadeTarget = findBestEnemyGrenadeTarget(cur, postMoveEnemy, liveAlliesPost);
+    if (nadeTarget) {
+      cur = throwThermalDetonator(cur, postMoveEnemy.id, nadeTarget.x, nadeTarget.y);
+      continue;
+    }
+
+    // 2. Re-evaluate best post-move target (may have just flanked a fresh unit!)
+    const postTarget = pickEnemyPriorityTarget(
+      cur,
+      postMoveEnemy,
+      liveAlliesPost,
+      diffCfg.aiFocusWoundedWeight
+    );
+    const shotTel = computeShotTelemetry(cur, postMoveEnemy, postTarget);
+
+    // 3. Heavy / Commander / Boss tactical Suppression when facing an entrenched full-cover target
+    if (
+      (postMoveEnemy.role === 'heavy' || postMoveEnemy.role === 'boss') &&
+      !postTarget.suppressed &&
+      shotTel.targetCover === 'full' &&
+      shotTel.hitChance < 48
+    ) {
+      cur = suppressTargetUnit(cur, postMoveEnemy.id, postTarget.id);
+    } else {
+      cur = fireSquadWeapon(cur, postMoveEnemy.id, postTarget.id, rng);
     }
   }
 
@@ -1138,7 +1437,7 @@ export function endAlliedTurnAndRunEnemyPhase(
       totalDamageDealt: cur.totalDamageDealt + hazardEnemyDmg,
       totalDamageTaken: cur.totalDamageTaken + hazardAllyDmg,
       lastNote: hazardEvents[hazardEvents.length - 1].text,
-      recentEvents: [...cur.recentEvents, ...hazardEvents].slice(-6),
+      recentEvents: [...cur.recentEvents, ...hazardEvents].slice(-8),
     });
     if (cur.finished) return cur;
   }
@@ -1164,7 +1463,7 @@ export function autoResolveXcomSquad(
 ): XcomSquadState {
   let cur = state;
   let guard = 0;
-  while (!cur.finished && guard < 18) {
+  while (!cur.finished && guard < 24) {
     const allies = cur.units.filter((u) => u.side === 'allied' && u.alive);
     for (const ally of allies) {
       if (cur.finished) break;
@@ -1188,11 +1487,15 @@ export function autoResolveXcomSquad(
 }
 
 export function scoreXcomSquadOutcome(state: XcomSquadState): number {
-  if (!state.won) return Math.max(25, 45 - state.alliedCasualties * 8);
+  const initialCount = Math.max(1, state.alliedInitialCount || 3);
+  const survivalRatio = Math.max(0, (initialCount - state.alliedCasualties) / initialCount);
+  if (!state.won) return Math.max(25, Math.round(45 - (1 - survivalRatio) * 20));
   return Math.min(
     100,
-    76 +
-      (3 - state.alliedCasualties) * 6 +
-      Math.min(10, state.flanksLanded * 3 + state.overwatchHits * 3 + state.coverDestroyed * 2)
+    Math.round(
+      76 +
+        survivalRatio * 18 +
+        Math.min(10, state.flanksLanded * 3 + state.overwatchHits * 3 + state.coverDestroyed * 2)
+    )
   );
 }

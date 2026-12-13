@@ -12,18 +12,45 @@ import type {
   HoloNetNewsItem,
 } from './types';
 
-function mapFlashpointToThread(flashpointId: string): DivergenceThreadId {
-  switch (flashpointId) {
+function mapFlashpointToThread(def: CanonDivergenceFlashpointDef): DivergenceThreadId {
+  if (def.linkedThreadId) return def.linkedThreadId;
+  switch (def.id) {
     case 'stop_order_66':
     case 'shatter_exegol_cult_early':
+    case 'end_ruusan_reformation_early':
       return 'order_survival';
+    case 'forge_sith_triumvirate_edict':
+      return 'sith_ascendancy';
+    case 'awaken_dathomir_mortis_covenant':
+      return 'force_mysticism';
+    case 'ratify_clone_emancipation_act':
+      return 'clone_emancipation';
+    case 'ignite_droid_sentience_charter':
+      return 'droid_liberation';
+    case 'establish_megacorp_directorate':
+      return 'corporate_hegemony';
+    case 'forge_chiss_unknown_regions_accord':
+      return 'unknown_regions';
     case 'shadow_syndicate_supremacy':
       return 'syndicate_dominance';
     case 'unite_mandalore_beskar_pact':
       return 'beskar_ascendancy';
     case 'save_alderaan_fracture_tarkin':
     case 'hutt_rim_trade_federation':
+    case 'preserve_taris_prevent_malak_bombardment':
       return 'rim_independence';
+    case 'unseal_ossus_tython_vaults':
+      return 'lost_jedi_archives';
+    case 'reclaim_malachor_trayus_codex':
+      return 'forbidden_sith_archives';
+    case 'open_hapes_transitory_mists':
+      return 'hapes_corellian_fringe';
+    case 'unite_pentastar_shadow_warlords':
+      return 'warlord_splinter_factions';
+    case 'crown_fringe_corsair_armada':
+      return 'fringe_corsair_armadas';
+    case 'reactivate_gree_rakata_hypergates':
+      return 'ancient_fringe_enclaves';
     case 'collapse_empire_early':
     case 'reform_old_republic_charter':
     default:
@@ -208,7 +235,7 @@ export function triggerCanonDivergence(
 
   nextState = recordDivergenceInput(nextState, {
     source: 'canon_flashpoint',
-    threadId: mapFlashpointToThread(def.id),
+    threadId: mapFlashpointToThread(def),
     pressureDelta: 18,
     divergenceDelta: 12,
     summary: filledHeadline,

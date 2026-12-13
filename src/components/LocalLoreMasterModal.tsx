@@ -16,14 +16,19 @@ import {
 } from 'lucide-react';
 import type {
   CharacterState,
+  DivergenceThreadCategory,
   DivergenceThreadId,
   GameCatalog,
   LoreMasterHearingMode,
 } from '../engine/types';
 import {
+  DIVERGENCE_THREAD_CATEGORIES,
   DIVERGENCE_THREAD_META,
   ensureReactiveDivergenceState,
+  filterThreadsByCategory,
+  getPinnedActiveThreads,
   getReactiveDivergenceGateSummary,
+  getThreadCategoryCounts,
 } from '../engine/divergenceEngine';
 import {
   buildDivergenceNarrationScript,
@@ -88,24 +93,52 @@ const QUICK_DIRECTIVES: Array<{ label: string; prompt: string }> = [
     prompt: 'Evacuate Jedi younglings to an independent Outer Rim Mandalorian sanctuary',
   },
   {
-    label: 'Peace Charter',
-    prompt: 'We demand a constitutional peace charter and an independent Outer Rim defense compact',
+    label: 'Sith Triumvirate',
+    prompt: 'Unseal Korriban Sith holocrons and bind rival Dark Lords into a Crimson Triumvirate',
   },
   {
-    label: 'Beskar Reconquista',
-    prompt: 'Rally scattered Mandalorian clans to reforge beskar armories across the frontier',
+    label: 'Dathomir Covenant',
+    prompt: 'Unite the Nightsisters of Dathomir and Guardians of the Whills to protect ancient Force nexuses',
   },
   {
-    label: 'Shadow Directorate',
-    prompt: 'Unify Hutt and Crimson Dawn spice hyperlanes into a sovereign black-market syndicate',
+    label: 'Clone Emancipation',
+    prompt: 'Demand full citizenship, medical care, and inhibitor chip removal for every Clone Trooper veteran',
   },
   {
-    label: 'What-If: Purges',
-    prompt: 'What if we rescue Force adepts and build an Outer Rim sanctuary before Imperial sweeps?',
+    label: 'Droid Sentience',
+    prompt: 'Outlaw mandatory droid memory wipes and broadcast the restraining-bolt liberation signal',
   },
   {
-    label: 'What-If: Frontier',
-    prompt: 'Forecast a neutral Outer Rim trade treaty resisting Imperial blockades?',
+    label: 'Megacorp Reserve',
+    prompt: 'Consolidate Muunilinst Banking Clan reserves and Kuat shipyards into a Sovereign Trade Directorate',
+  },
+  {
+    label: 'Chiss Pathfinder',
+    prompt: 'Broker a hyperspace navigation treaty with the Chiss Ascendancy to chart the Unknown Regions',
+  },
+  {
+    label: 'Ossus Archives',
+    prompt: 'Recover the lost Great Library vaults of Ossus, Tython Tho Yor tablets, and Jocasta Nu secret Jedi archives',
+  },
+  {
+    label: 'Malachor Trayus',
+    prompt: 'Unlock the forbidden Sith archives of Trayus Academy on Malachor V and recover the Byss Dark Side Compendium',
+  },
+  {
+    label: 'Hapes Mists',
+    prompt: 'Open the Hapes Consortium Transitory Mists and forge an autonomous Hapan-Corellian Battle Dragon alliance',
+  },
+  {
+    label: 'Corsair Path',
+    prompt: 'Unite Nihil Path Engine marauders and the Zann Consortium into an unstoppable fringe corsair armada',
+  },
+  {
+    label: 'Gree Hypergates',
+    prompt: 'Decode ancient Gree Enclave hypergates, Rakatan Star Forge relics, and Kwa Infinity Gates in Wild Space',
+  },
+  {
+    label: 'What-If: Peace Charter',
+    prompt: 'What if we pass a constitutional peace charter and an independent Outer Rim defense compact?',
   },
 ];
 
@@ -120,6 +153,7 @@ export const LocalLoreMasterModal: React.FC<LocalLoreMasterModalProps> = ({
 }) => {
   const [mode, setMode] = useState<LoreMasterHearingMode>('divergence_oracle');
   const [threadOverride, setThreadOverride] = useState<DivergenceThreadId | 'auto'>('auto');
+  const [activeCategory, setActiveCategory] = useState<DivergenceThreadCategory | 'all'>('all');
   const [speechInput, setSpeechInput] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -128,6 +162,18 @@ export const LocalLoreMasterModal: React.FC<LocalLoreMasterModalProps> = ({
 
   const lmState = useMemo(() => ensureLocalLoreMasterState(state), [state]);
   const divState = useMemo(() => ensureReactiveDivergenceState(state), [state]);
+  const pinnedThreads = useMemo(
+    () => getPinnedActiveThreads(divState.threads, 3),
+    [divState.threads]
+  );
+  const categoryCounts = useMemo(
+    () => getThreadCategoryCounts(divState.threads),
+    [divState.threads]
+  );
+  const visibleThreads = useMemo(
+    () => filterThreadsByCategory(divState.threads, activeCategory),
+    [divState.threads, activeCategory]
+  );
   const gateSummary = useMemo(
     () => getReactiveDivergenceGateSummary(state, catalog),
     [state, catalog]
@@ -271,8 +317,10 @@ export const LocalLoreMasterModal: React.FC<LocalLoreMasterModalProps> = ({
       188
     );
 
-    // Causal threads telemetry bars
-    const sortedThreads = [...divState.threads].sort((a, b) => b.progress - a.progress);
+    // Causal threads telemetry bars (Top 6 highest-resonance threads to stay crisp inside 1200x675 plate)
+    const sortedThreads = [...divState.threads]
+      .sort((a, b) => b.progress - a.progress)
+      .slice(0, 6);
     sortedThreads.forEach((t, idx) => {
       const y = 240 + idx * 54;
       const meta = DIVERGENCE_THREAD_META.find((m) => m.id === t.id);
@@ -562,13 +610,17 @@ export const LocalLoreMasterModal: React.FC<LocalLoreMasterModalProps> = ({
                   value={threadOverride}
                   onChange={(e) => setThreadOverride(e.target.value as DivergenceThreadId | 'auto')}
                   disabled={!activeModeGate.allowed}
-                  className="min-h-[36px] rounded-lg border border-[#283B54] bg-[#091019] px-2.5 text-[11px] text-[#CBD5E1] disabled:opacity-50"
+                  className="min-h-[40px] rounded-lg border border-[#283B54] bg-[#091019] px-2.5 text-[11px] text-[#CBD5E1] disabled:opacity-50"
                 >
                   <option value="auto">Auto-Detect Primary & Butterfly Threads</option>
-                  {DIVERGENCE_THREAD_META.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      Focus: {t.label}
-                    </option>
+                  {DIVERGENCE_THREAD_CATEGORIES.map((cat) => (
+                    <optgroup key={cat.id} label={cat.fullLabel}>
+                      {DIVERGENCE_THREAD_META.filter((t) => t.category === cat.id).map((t) => (
+                        <option key={t.id} value={t.id}>
+                          Focus: {t.label}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               )}
@@ -651,19 +703,114 @@ export const LocalLoreMasterModal: React.FC<LocalLoreMasterModalProps> = ({
             </div>
           )}
 
-          {/* Live Causal Threads Snapshot */}
-          <section className="rounded-xl border border-[#1E2B3B] bg-[#0D131D] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-                Causal Thread Resonance ({divState.threads.length})
+          {/* Live Causal Threads Snapshot: Pinned Top Active + Category Filter Bar */}
+          <section className="rounded-xl border border-[#1E2B3B] bg-[#0D131D] p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-bold tracking-wide text-[#CBD5E1]">
+                Historical Thread Resonance ({divState.threads.length})
               </h3>
               <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
                 65%+ unlocks Historical Fork
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {divState.threads.map((t) => {
+
+            {/* Pinned Top 3 Active Threads */}
+            <div
+              data-testid="lore-master-pinned-threads"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+            >
+              {pinnedThreads.map((t) => {
                 const meta = DIVERGENCE_THREAD_META.find((m) => m.id === t.id);
+                const ready = t.progress >= 65 && t.forkChoice === null;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    data-testid={`lore-master-pinned-${t.id}`}
+                    onClick={() => {
+                      playDatapadTone('nav');
+                      setThreadOverride(t.id);
+                      if (meta) setActiveCategory(meta.category);
+                    }}
+                    className={`min-h-[46px] rounded-lg border px-2.5 py-2 text-left transition-colors ${
+                      ready
+                        ? 'border-[#E0A43E]/65 bg-[#1B170D]'
+                        : 'border-white/[0.08] bg-[#091018] hover:border-[#38BDF8]/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-white truncate">
+                        {t.label}
+                      </span>
+                      <span
+                        className={`font-mono-tabular text-[11px] font-bold shrink-0 ${
+                          ready ? 'text-[#FDE68A]' : 'text-[#7DD3FC]'
+                        }`}
+                      >
+                        {t.progress}%
+                      </span>
+                    </div>
+                    <div className="text-[10px] font-mono-tabular text-[#94A3B8] mt-0.5 truncate">
+                      Pinned · {ready ? 'Fork Ready' : t.stage}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Category Filter Bar (44px touch targets) */}
+            <div
+              data-testid="lore-master-category-filter"
+              role="tablist"
+              aria-label="Filter causal threads by domain"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === 'all'}
+                data-testid="lore-master-filter-all"
+                onClick={() => {
+                  playDatapadTone('nav');
+                  setActiveCategory('all');
+                }}
+                className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold font-mono-tabular whitespace-nowrap shrink-0 transition-colors ${
+                  activeCategory === 'all'
+                    ? 'border-[#38BDF8] bg-[#0F2438] text-white'
+                    : 'border-white/[0.08] bg-[#0A1018] text-[#94A3B8] hover:text-white'
+                }`}
+              >
+                All ({categoryCounts.all})
+              </button>
+              {DIVERGENCE_THREAD_CATEGORIES.map((cat) => {
+                const selected = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    data-testid={`lore-master-filter-${cat.id}`}
+                    onClick={() => {
+                      playDatapadTone('nav');
+                      setActiveCategory(cat.id);
+                    }}
+                    className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold font-mono-tabular whitespace-nowrap shrink-0 transition-colors ${
+                      selected
+                        ? 'border-[#38BDF8] bg-[#0F2438] text-white'
+                        : 'border-white/[0.08] bg-[#0A1018] text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    {cat.label} ({categoryCounts[cat.id]})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {visibleThreads.map((t) => {
+                const meta = DIVERGENCE_THREAD_META.find((m) => m.id === t.id);
+                const catMeta = DIVERGENCE_THREAD_CATEGORIES.find((c) => c.id === meta?.category);
                 return (
                   <div
                     key={t.id}
@@ -674,6 +821,9 @@ export const LocalLoreMasterModal: React.FC<LocalLoreMasterModalProps> = ({
                       <span className="font-mono-tabular text-[11px] text-[#7DD3FC] shrink-0">
                         {t.progress}% · {t.stage}
                       </span>
+                    </div>
+                    <div className="text-[10px] font-mono-tabular text-[#94A3B8] truncate">
+                      {catMeta?.fullLabel ?? meta?.category}
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                       <div

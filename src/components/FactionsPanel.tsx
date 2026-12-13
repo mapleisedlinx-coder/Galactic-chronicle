@@ -7,6 +7,7 @@ import {
   Crosshair,
   Crown,
   GitBranch,
+  Handshake,
   History,
   Landmark,
   Lock,
@@ -41,6 +42,12 @@ import {
   resolveFactionDossier,
 } from '../engine/engine';
 import { participateInSectorSiege } from '../engine/sandboxFeatures';
+import { checkDiplomaticSummitAccess } from '../engine/ageAndRoleGates';
+import {
+  ensureDiplomaticSummitState,
+  getAnnualTreatyDividendTotal,
+  getDiplomaticSummitRankTitle,
+} from '../engine/diplomaticSummit';
 import { type ExpansionCommitFn } from './ExpansionPanels';
 import { GalaxyMapPanel } from './GalaxyMapPanel';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
@@ -211,6 +218,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
       Boolean(state.pendingCareerMilestoneId);
     const senateActionsLocked = senateBaseLocked || state.actionsRemaining <= 0;
     const senateLockTitle = senateGate.reason ?? siegeLockTitle;
+    const summitGate = checkDiplomaticSummitAccess(state, catalog);
+    const summitState = ensureDiplomaticSummitState(state);
+    const summitDividend = getAnnualTreatyDividendTotal(state);
+    const summitRankTitle = getDiplomaticSummitRankTitle(summitState);
 
     const handleSiegeAction = (
       siegeId: string,
@@ -877,6 +888,67 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               )}
             </div>
           </CollapsibleSection>
+        )}
+
+        {activeTile === 'senate' && onSelectAction && (
+          <section
+            data-testid="senate-diplomatic-summit-card"
+            className="rounded-xl border border-[#2A3B52] bg-[#11151B] p-4 space-y-3"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 space-y-0.5">
+                <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                  {summitRankTitle} · {summitState.activeTreaties.length} Active Treaties · +
+                  {summitDividend.toLocaleString()} cr/yr
+                </div>
+                <h3 className="font-display text-base font-bold text-[#ECEFF4] flex items-center gap-2">
+                  <Handshake className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                  <span>Diplomatic Summits &amp; Interstellar Treaties</span>
+                </h3>
+                <p className="text-xs text-[#9FB0C3] leading-relaxed">
+                  Convene 4-round treaty summits with rival powers, customize modular trade,
+                  defense, or armistice clauses, and lock in permanent Historic Accords.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="senate-open-diplomatic-summit-btn"
+                onClick={() => onSelectAction('diplomatic_summit')}
+                className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#090D12] hover:bg-[#EEB854] whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+              >
+                <Handshake className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {summitGate.allowed ? 'Convene Summit' : 'Preview Summit Chamber'}
+                </span>
+              </button>
+            </div>
+
+            {!summitGate.allowed && summitGate.reason && (
+              <div className="rounded-lg border border-[#D98A2B]/30 bg-[#19150E] px-3 py-2 text-[11px] text-[#F4D18C] flex items-center gap-2">
+                <Lock className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                <span>{summitGate.reason}</span>
+              </div>
+            )}
+
+            {summitState.activeTreaties.length > 0 && (
+              <div className="border-t border-white/[0.08] pt-2.5 space-y-1">
+                {summitState.activeTreaties.slice(0, 3).map((tr) => (
+                  <div
+                    key={tr.id}
+                    className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <span className="text-[#CBD5E1] truncate">
+                      {tr.shortLabel} · {tr.targetFactionName}
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#6EE7B7]">
+                      +{tr.annualDividend.toLocaleString()} cr/yr ·{' '}
+                      {tr.remainingYears === null ? 'Permanent' : `${tr.remainingYears} yr`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         )}
 
         {/* ============================================================

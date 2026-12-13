@@ -2177,6 +2177,36 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             )}
           </div>
 
+          {/* Diplomatic Summit & Treaty Negotiation Chamber (High-Ranking Political & Senatorial Careers) */}
+          {onSelectAction && (
+            <div
+              data-testid="career-sovereignty-summit-launcher"
+              className="rounded-xl border border-[#2A3B52] bg-[#0C1420] p-4 flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                  High Political &amp; Senatorial Statecraft ·{' '}
+                  {state.diplomaticSummitState?.activeTreaties.length ?? 0} Active Treaties
+                </div>
+                <div className="text-sm font-bold text-white mt-0.5">
+                  Diplomatic Summit &amp; Treaty Negotiations
+                </div>
+                <p className="text-xs text-[#94A3B8] mt-0.5">
+                  Host multi-round interstellar summits, counter floor crises, and ratify binding
+                  trade, security, and sovereignty accords.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="career-open-diplomatic-summit-btn"
+                onClick={() => onSelectAction('diplomatic_summit')}
+                className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#090D12] hover:bg-[#EBBA61] whitespace-nowrap shrink-0 transition-colors"
+              >
+                Open Summit Chamber
+              </button>
+            </div>
+          )}
+
           {/* Sovereign Statecraft Prerogatives (10 Actions across Echelons I–VII, Tiers 1–20) */}
           {onCommitExpansionState && (
             <SovereigntyStatecraftDeck

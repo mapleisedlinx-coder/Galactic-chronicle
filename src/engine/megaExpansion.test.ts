@@ -170,7 +170,7 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   // 3. Tier 14+ Apex Sovereign unlocks full Lore Master causal steering & Canon Divergence Forks
   let ch = makeTestCharacter({ age: 28, highestRankTier: 14 });
   const initialDiv = ensureReactiveDivergenceState(ch);
-  assert.equal(initialDiv.threads.length, 6);
+  assert.equal(initialDiv.threads.length, 18);
 
   const detected = detectDivergenceThreadsFromSpeech(
     'Evacuate Jedi younglings to an independent Outer Rim Mandalorian sanctuary'

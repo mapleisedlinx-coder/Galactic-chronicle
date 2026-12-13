@@ -310,6 +310,11 @@ const TacticalSkillEncounterModal = lazy(() =>
     default: m.TacticalSkillEncounterModal,
   }))
 );
+const DiplomaticSummitModal = lazy(() =>
+  import('./components/DiplomaticSummitModal').then((m) => ({
+    default: m.DiplomaticSummitModal,
+  }))
+);
 const LivingCompanionsModal = lazy(() =>
   import('./components/LivingCompanionsModal').then((m) => ({ default: m.LivingCompanionsModal }))
 );
@@ -507,6 +512,8 @@ export default function App() {
   const [legacyOrderInitialTab, setLegacyOrderInitialTab] = useState<'order' | 'echoes'>('order');
   const skillEncountersModalOpen = modalFlags.skillEncounters;
   const setSkillEncountersModalOpen = useMemo(() => makeModalSetter('skillEncounters'), [makeModalSetter]);
+  const diplomaticSummitModalOpen = modalFlags.diplomaticSummit;
+  const setDiplomaticSummitModalOpen = useMemo(() => makeModalSetter('diplomaticSummit'), [makeModalSetter]);
   const livingCompanionsModalOpen = modalFlags.livingCompanions;
   const setLivingCompanionsModalOpen = useMemo(() => makeModalSetter('livingCompanions'), [makeModalSetter]);
   const galacticExchangeModalOpen = modalFlags.galacticExchange;
@@ -2303,6 +2310,7 @@ export default function App() {
     setLocalLoreMasterModalOpen(false);
     setLegacyOrderEchoesModalOpen(false);
     setSkillEncountersModalOpen(false);
+    setDiplomaticSummitModalOpen(false);
     setLivingCompanionsModalOpen(false);
     setGalacticExchangeModalOpen(false);
     setSagaCrawlModalOpen(false);
@@ -2610,6 +2618,7 @@ export default function App() {
         localLoreMasterModalOpen ||
         legacyOrderEchoesModalOpen ||
         skillEncountersModalOpen ||
+        diplomaticSummitModalOpen ||
         livingCompanionsModalOpen ||
         galacticExchangeModalOpen ||
         sagaCrawlModalOpen ||
@@ -2653,6 +2662,7 @@ export default function App() {
     localLoreMasterModalOpen,
     legacyOrderEchoesModalOpen,
     skillEncountersModalOpen,
+    diplomaticSummitModalOpen,
     livingCompanionsModalOpen,
     galacticExchangeModalOpen,
     sagaCrawlModalOpen,
@@ -2896,6 +2906,10 @@ export default function App() {
           setInlineJumpLabel(null);
           setSkillEncountersModalOpen(true);
           break;
+        case 'diplomatic_summit':
+          setInlineJumpLabel(null);
+          setDiplomaticSummitModalOpen(true);
+          break;
       }
     },
     [
@@ -3020,6 +3034,7 @@ export default function App() {
       setLocalLoreMasterModalOpen(false);
       setLegacyOrderEchoesModalOpen(false);
       setSkillEncountersModalOpen(false);
+      setDiplomaticSummitModalOpen(false);
       setLivingCompanionsModalOpen(false);
       setGalacticExchangeModalOpen(false);
       setSagaCrawlModalOpen(false);
@@ -4664,6 +4679,17 @@ export default function App() {
             open={skillEncountersModalOpen}
             state={state}
             onCommitState={handleExpansionCommit}
+            onClose={() => closeAllNavigationModals(true)}
+          />
+        )}
+
+        {diplomaticSummitModalOpen && (
+          <DiplomaticSummitModal
+            open={diplomaticSummitModalOpen}
+            state={state}
+            catalog={catalog}
+            onCommitState={handleExpansionCommit}
+            breadcrumbBar={renderModalBreadcrumb('Diplomatic Summit Chamber')}
             onClose={() => closeAllNavigationModals(true)}
           />
         )}

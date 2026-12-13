@@ -39,12 +39,14 @@ import {
   fireIonCannonOverload,
   getFlagshipUnit,
   getHardpointWorldPos,
+  getSpaceTaskForceCounts,
   issueRtsAttackOrder,
   issueRtsMoveOrder,
   launchProtonTorpedoRun,
   RTS_WORLD_H,
   RTS_WORLD_W,
   selectAllAlliedRtsUnits,
+  selectRtsTaskForceGroup,
   selectRtsUnits,
   setRtsFormation,
   setRtsPowerMode,
@@ -55,6 +57,7 @@ import {
   type SpaceRtsUnit,
   type SpaceRtsUnitClass,
 } from '../../engine/spaceRtsEngine';
+import type { SpaceTaskForceGroupId } from '../../engine/combatEchelons';
 import {
   createStarfield,
   drawGlowBolt,
@@ -67,6 +70,8 @@ import {
 import {
   drawArenaPropNode,
   drawEraCapitalShip,
+  drawHullDamageSmokeAndSparks,
+  drawShieldImpactRipple,
   spawnBurstParticles,
   updateAndDrawCombatVfx,
   type CombatParticle,
@@ -110,12 +115,23 @@ function drawRtsEscortShip(
   const len = isFrigate ? 24 : 17;
   const halfW = isFrigate ? 9 : 6.5;
 
-  // Ion thruster glow
-  const flicker = 4 + Math.sin(time * 18 + u.x) * 1.4;
-  ctx.fillStyle = u.side === 'allied' ? '#7DD3FC' : '#FCA5A5';
+  // Dynamic velocity-scaled ion thruster plumes
+  const speedRatio = Math.min(1.6, Math.hypot(u.vx, u.vy) / Math.max(12, u.speed));
+  const plumeLen = (isFrigate ? 12 : 9) * (0.65 + speedRatio * 0.55) + Math.sin(time * 24 + u.x) * 2.2;
+  const thrusterCol = u.side === 'allied' ? 'rgba(56, 189, 248, 0.78)' : 'rgba(248, 113, 113, 0.78)';
+  ctx.fillStyle = thrusterCol;
+  for (const ty of [-halfW * 0.42, halfW * 0.42]) {
+    ctx.beginPath();
+    ctx.moveTo(-len, ty - 2.3);
+    ctx.lineTo(-len - plumeLen, ty);
+    ctx.lineTo(-len, ty + 2.3);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.arc(-len - 2, -halfW * 0.4, flicker * 0.65, 0, Math.PI * 2);
-  ctx.arc(-len - 2, halfW * 0.4, flicker * 0.65, 0, Math.PI * 2);
+  ctx.arc(-len - 1.5, -halfW * 0.42, 1.8, 0, Math.PI * 2);
+  ctx.arc(-len - 1.5, halfW * 0.42, 1.8, 0, Math.PI * 2);
   ctx.fill();
 
   // Hull wedge / cruiser silhouette
@@ -223,10 +239,20 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     particles: CombatParticle[];
     shockwaves: CombatShockwave[];
     callouts: FloatingCanvasCallout[];
+    shieldRipples: Array<{
+      x: number;
+      y: number;
+      radius: number;
+      angle: number;
+      life: number;
+      maxLife: number;
+      color: string;
+    }>;
   }>({
     particles: [],
     shockwaves: [],
     callouts: [],
+    shieldRipples: [],
   });
 
   const syncHudNow = (next: SpaceRtsState) => {
@@ -453,7 +479,21 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       if (next.pendingEvents.length > 0) {
         for (const ev of next.pendingEvents) {
           if (ev.kind === 'hit') {
-            spawnBurstParticles(vfx.particles, ev.x, ev.y, ev.color, 6, 85);
+            spawnBurstParticles(vfx.particles, ev.x, ev.y, ev.color, ev.shieldAbsorbed ? 5 : 8, 95);
+            if (ev.shieldAbsorbed && ev.targetUnitId) {
+              const tgt = next.units.find((u) => u.id === ev.targetUnitId);
+              if (tgt) {
+                vfx.shieldRipples.push({
+                  x: tgt.x,
+                  y: tgt.y,
+                  radius: tgt.radius,
+                  angle: ev.impactAngle ?? 0,
+                  life: 0.34,
+                  maxLife: 0.34,
+                  color: tgt.side === 'allied' ? '#38BDF8' : '#FCA5A5',
+                });
+              }
+            }
           } else if (ev.kind === 'explosion' || ev.kind === 'hardpoint_destroyed') {
             shakeRef.current = Math.max(shakeRef.current, ev.kind === 'hardpoint_destroyed' ? 8.5 : 5);
             if (ev.kind === 'hardpoint_destroyed') {
@@ -589,44 +629,65 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       }
       ctx.restore();
 
-      // 1b. Draw Data-Driven Tactical Space Map Zones (Asteroids, Ion Nebulae, Relays, Debris, Gravity, Pylons)
+      // 1b. Draw Glowing Animated Tactical Space Map Zones (Asteroids, Ion Nebulae, Relays, Debris, Gravity, Pylons)
       for (const z of next.mapZones ?? []) {
         ctx.save();
         if (z.kind === 'nebula') {
+          const pulse = reduced ? 0.32 : 0.28 + Math.sin(time * 2.6 + z.x) * 0.08;
           const grad = ctx.createRadialGradient(z.x, z.y, 8, z.x, z.y, z.radius);
-          grad.addColorStop(0, 'rgba(192, 132, 252, 0.34)');
-          grad.addColorStop(0.65, 'rgba(56, 189, 248, 0.16)');
+          grad.addColorStop(0, `rgba(192, 132, 252, ${pulse + 0.12})`);
+          grad.addColorStop(0.6, `rgba(56, 189, 248, ${pulse * 0.6})`);
           grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
-          ctx.lineWidth = 1.2;
-          ctx.setLineDash([6, 5]);
+          // Rotating ion cloud perimeter
+          ctx.strokeStyle = 'rgba(216, 180, 254, 0.62)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([7, 5]);
           ctx.beginPath();
-          ctx.arc(z.x, z.y, z.radius * 0.92, 0, Math.PI * 2);
+          const rot = reduced ? 0 : time * 0.35;
+          ctx.arc(z.x, z.y, z.radius * 0.92, rot, rot + Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
+
+          // Crackling animated ion lightning arcs inside the nebula
+          if (!reduced && Math.sin(time * 8.5 + z.y) > 0.25) {
+            ctx.strokeStyle = 'rgba(233, 213, 255, 0.85)';
+            ctx.lineWidth = 1.5;
+            ctx.shadowColor = '#C084FC';
+            ctx.shadowBlur = 8;
+            const a0 = (Math.floor(time * 3.5) * 1.9 + z.x) % (Math.PI * 2);
+            const r0 = z.radius * 0.25;
+            const r1 = z.radius * 0.72;
+            ctx.beginPath();
+            ctx.moveTo(z.x + Math.cos(a0) * r0, z.y + Math.sin(a0) * r0);
+            ctx.lineTo(z.x + Math.cos(a0 + 0.28) * (z.radius * 0.48), z.y + Math.sin(a0 + 0.28) * (z.radius * 0.48));
+            ctx.lineTo(z.x + Math.cos(a0 - 0.1) * r1, z.y + Math.sin(a0 - 0.1) * r1);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
         } else if (z.kind === 'asteroid') {
-          // Outer hazard ring
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-          ctx.lineWidth = 1;
+          // Outer tactical cover ring
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+          ctx.lineWidth = 1.1;
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
           ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Faceted iron-core asteroid silhouette
+          // Slowly tumbling faceted iron-core asteroid silhouette
+          const spin = reduced ? 0.25 : time * 0.16 + z.x * 0.01;
           ctx.fillStyle = '#334155';
-          ctx.strokeStyle = '#94A3B8';
+          ctx.strokeStyle = '#CBD5E1';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           const sides = 8;
           for (let i = 0; i < sides; i += 1) {
-            const a = (i / sides) * Math.PI * 2 + 0.25;
+            const a = (i / sides) * Math.PI * 2 + spin;
             const r = z.radius * (i % 2 === 0 ? 0.62 : 0.48);
             const px = z.x + Math.cos(a) * r;
             const py = z.y + Math.sin(a) * r;
@@ -637,24 +698,24 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           ctx.fill();
           ctx.stroke();
 
-          // Crater detail
           ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
           ctx.beginPath();
-          ctx.arc(z.x - z.radius * 0.14, z.y - z.radius * 0.1, z.radius * 0.15, 0, Math.PI * 2);
-          ctx.arc(z.x + z.radius * 0.18, z.y + z.radius * 0.12, z.radius * 0.11, 0, Math.PI * 2);
+          ctx.arc(z.x + Math.cos(spin) * z.radius * 0.16, z.y + Math.sin(spin) * z.radius * 0.14, z.radius * 0.14, 0, Math.PI * 2);
+          ctx.arc(z.x - Math.cos(spin) * z.radius * 0.18, z.y - Math.sin(spin) * z.radius * 0.14, z.radius * 0.1, 0, Math.PI * 2);
           ctx.fill();
         } else if (z.kind === 'debris') {
-          ctx.strokeStyle = 'rgba(224, 164, 62, 0.28)';
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(224, 164, 62, 0.36)';
+          ctx.lineWidth = 1.1;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
           ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Broken warship hulk plates
+          // Gently drifting broken warship hulk plates + glowing reactor sparks
+          ctx.save();
           ctx.translate(z.x, z.y);
-          ctx.rotate(0.45);
+          ctx.rotate(0.45 + (reduced ? 0 : Math.sin(time * 0.5 + z.y) * 0.06));
           ctx.fillStyle = '#29201A';
           ctx.strokeStyle = '#E0A43E';
           ctx.lineWidth = 1.5;
@@ -662,24 +723,41 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           ctx.strokeRect(-z.radius * 0.58, -z.radius * 0.24, z.radius * 1.16, z.radius * 0.48);
           ctx.fillStyle = '#1E293B';
           ctx.fillRect(-z.radius * 0.2, -z.radius * 0.42, z.radius * 0.42, z.radius * 0.84);
+          if (!reduced && Math.sin(time * 9 + z.x) > 0.4) {
+            ctx.fillStyle = '#FDE047';
+            ctx.beginPath();
+            ctx.arc(z.radius * 0.18, -z.radius * 0.06, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
-          ctx.save();
         } else if (z.kind === 'relay') {
           const owner = next.relayOwners?.[z.id] ?? 'neutral';
           const col = owner === 'allied' ? '#38BDF8' : owner === 'enemy' ? '#F87171' : '#E0A43E';
           const fillCol =
             owner === 'allied'
-              ? 'rgba(56, 189, 248, 0.16)'
+              ? 'rgba(56, 189, 248, 0.18)'
               : owner === 'enemy'
-                ? 'rgba(248, 113, 113, 0.16)'
-                : 'rgba(224, 164, 62, 0.12)';
+                ? 'rgba(248, 113, 113, 0.18)'
+                : 'rgba(224, 164, 62, 0.14)';
           ctx.fillStyle = fillCol;
           ctx.strokeStyle = col;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
+
+          // Expanding radar pulse ring
+          if (!reduced) {
+            const pulseR = ((time * 24 + z.x) % z.radius);
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = Math.max(0, 0.65 * (1 - pulseR / z.radius));
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(z.x, z.y, pulseR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
 
           // Central comms diamond
           ctx.fillStyle = col;
@@ -691,7 +769,9 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           ctx.closePath();
           ctx.fill();
         } else if (z.kind === 'defense_pylon') {
-          ctx.fillStyle = 'rgba(45, 212, 191, 0.12)';
+          const cd = next.pylonCooldowns?.[z.id] ?? 1.5;
+          const chargeRatio = Math.max(0, Math.min(1, 1 - cd / 3.4));
+          ctx.fillStyle = 'rgba(45, 212, 191, 0.14)';
           ctx.strokeStyle = 'rgba(45, 212, 191, 0.55)';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
@@ -699,14 +779,21 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = '#0F766E';
+          // Charging ion fire progress arc
           ctx.strokeStyle = '#5EEAD4';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(z.x, z.y, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * chargeRatio);
+          ctx.stroke();
+
+          ctx.fillStyle = '#0F766E';
+          ctx.strokeStyle = '#99F6E4';
           ctx.lineWidth = 1.8;
           ctx.beginPath();
           for (let i = 0; i < 6; i += 1) {
-            const a = (i / 6) * Math.PI * 2;
-            const px = z.x + Math.cos(a) * 16;
-            const py = z.y + Math.sin(a) * 16;
+            const a = (i / 6) * Math.PI * 2 + (reduced ? 0 : time * 0.4);
+            const px = z.x + Math.cos(a) * 15;
+            const py = z.y + Math.sin(a) * 15;
             if (i === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
@@ -714,49 +801,57 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           ctx.fill();
           ctx.stroke();
         } else if (z.kind === 'gravity') {
-          const grad = ctx.createRadialGradient(z.x, z.y, 6, z.x, z.y, z.radius * 1.2);
-          grad.addColorStop(0, 'rgba(9, 4, 13, 0.95)');
-          grad.addColorStop(0.35, 'rgba(244, 63, 94, 0.34)');
-          grad.addColorStop(0.7, 'rgba(251, 146, 60, 0.14)');
+          const grad = ctx.createRadialGradient(z.x, z.y, 6, z.x, z.y, z.radius * 1.25);
+          grad.addColorStop(0, 'rgba(9, 4, 13, 0.96)');
+          grad.addColorStop(0.35, 'rgba(244, 63, 94, 0.38)');
+          grad.addColorStop(0.7, 'rgba(251, 146, 60, 0.18)');
           grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(z.x, z.y, z.radius * 1.2, 0, Math.PI * 2);
+          ctx.arc(z.x, z.y, z.radius * 1.25, 0, Math.PI * 2);
           ctx.fill();
 
           // Rotating accretion arcs
-          ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
-          ctx.lineWidth = 1.5;
+          const rot = reduced ? 0 : time;
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.72)';
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
-          ctx.arc(z.x, z.y, z.radius * 0.58, time * 0.9, time * 0.9 + Math.PI * 1.2);
+          ctx.arc(z.x, z.y, z.radius * 0.56, rot * 1.1, rot * 1.1 + Math.PI * 1.25);
           ctx.stroke();
+          ctx.strokeStyle = 'rgba(253, 186, 116, 0.6)';
           ctx.beginPath();
-          ctx.arc(z.x, z.y, z.radius * 0.85, -time * 0.6, -time * 0.6 + Math.PI * 1.1);
+          ctx.arc(z.x, z.y, z.radius * 0.86, -rot * 0.7, -rot * 0.7 + Math.PI * 1.15);
           ctx.stroke();
 
           // Dark singularity core
           ctx.fillStyle = '#050208';
           ctx.strokeStyle = '#FB7185';
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.arc(z.x, z.y, 16, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
 
-        // Zone label below center
+        // High-contrast non-hue-only tactical zone tag below center
         ctx.font = 'bold 8.5px monospace';
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(226, 232, 240, 0.82)';
-        const relaySuffix =
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.9)';
+        const zoneTag =
           z.kind === 'relay'
             ? next.relayOwners?.[z.id] === 'allied'
-              ? ' (+2 CP/s)'
+              ? '◎ +2 CP/s'
               : next.relayOwners?.[z.id] === 'enemy'
-                ? ' (HOSTILE)'
-                : ' (OPEN)'
-            : '';
-        ctx.fillText(`${z.label.toUpperCase()}${relaySuffix}`, z.x, z.y + z.radius * 0.72 + 10);
+                ? '◎ HOSTILE'
+                : '◎ CAPTURE'
+            : z.kind === 'nebula'
+              ? '⚡ -SHIELDS'
+              : z.kind === 'gravity'
+                ? '◎ +35% SPD'
+                : z.kind === 'defense_pylon'
+                  ? '✦ ION TURRET'
+                  : '◼ COVER';
+        ctx.fillText(`${z.label.toUpperCase()} · ${zoneTag}`, z.x, z.y + z.radius * 0.72 + 11);
         ctx.restore();
       }
 
@@ -876,6 +971,11 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           );
         }
 
+        // Animated Hull Damage Smoke & Breach Embers (< 48% HP)
+        if (u.hp < u.maxHp * 0.48) {
+          drawHullDamageSmokeAndSparks(ctx, u.x, u.y, u.radius, u.hp / Math.max(1, u.maxHp), time, reduced);
+        }
+
         // Unit Hull + Shield Micro Bars (non-capital units)
         if (u.unitClass !== 'capital') {
           const bw = u.unitClass === 'frigate' ? 36 : u.unitClass === 'corvette' ? 30 : 22;
@@ -889,6 +989,17 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             ctx.fillRect(u.x - bw / 2, by + 3.2, bw * Math.max(0, u.shield / u.maxShield), 2.2);
           }
         }
+      }
+
+      // 3b. Render Directional Shield Impact Ripples
+      for (let i = vfx.shieldRipples.length - 1; i >= 0; i -= 1) {
+        const sr = vfx.shieldRipples[i];
+        sr.life -= dt;
+        if (sr.life <= 0) {
+          vfx.shieldRipples.splice(i, 1);
+          continue;
+        }
+        drawShieldImpactRipple(ctx, sr.x, sr.y, sr.radius, sr.angle, sr.life / sr.maxLife, sr.color);
       }
 
       // 4. Draw Targetable Empire at War Hardpoints on Enemy Capital Ship
@@ -1294,50 +1405,102 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           className="w-full rounded-lg border border-[#233246] bg-[#050911] cursor-crosshair block touch-none"
         />
 
-        {/* Quick Fleet Selection Roster Strip */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <button
-            type="button"
-            data-testid="space-rts-select-all-btn"
-            onClick={() => {
-              playDatapadTone('nav');
-              syncHudNow(selectAllAlliedRtsUnits(simRef.current));
-            }}
-            className={`min-h-[34px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 ${
-              hudState.selectedUnitIds.length === alliedFleet.length
-                ? 'border-[#38BDF8] bg-[#10253A] text-white'
-                : 'border-[#233246] bg-[#0D1522] text-[#94A3B8]'
-            }`}
-          >
-            <Users className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
-            <span>All Fleet ({alliedFleet.length})</span>
-          </button>
+        {/* One-Tap Mobile Task-Force Command Bar (Effortless Armada Control) */}
+        {(() => {
+          const tfCounts = getSpaceTaskForceCounts(hudState.units);
+          const selSetHud = new Set(hudState.selectedUnitIds);
+          const isGroupSelected = (grp: SpaceTaskForceGroupId) => {
+            if (grp === 'all') return tfCounts.all > 0 && hudState.selectedUnitIds.length === tfCounts.all;
+            const grpIds = alliedFleet
+              .filter((u) =>
+                grp === 'capitals'
+                  ? u.unitClass === 'capital'
+                  : grp === 'escorts'
+                    ? u.unitClass === 'frigate' || u.unitClass === 'corvette'
+                    : u.unitClass === 'fighter' || u.unitClass === 'bomber'
+              )
+              .map((u) => u.id);
+            return grpIds.length > 0 && grpIds.length === selSetHud.size && grpIds.every((id) => selSetHud.has(id));
+          };
 
-          {alliedFleet.map((ship) => {
-            const isSel = hudState.selectedUnitIds.includes(ship.id);
-            const pct = Math.max(0, Math.round((ship.hp / ship.maxHp) * 100));
-            return (
-              <button
-                key={ship.id}
-                type="button"
-                onClick={() => {
-                  playDatapadTone('nav');
-                  syncHudNow(selectRtsUnits(simRef.current, [ship.id]));
-                }}
-                className={`min-h-[34px] px-2 py-1 rounded-lg border text-[10px] font-mono-tabular inline-flex items-center gap-1.5 ${
-                  isSel
-                    ? 'border-[#38BDF8] bg-[#102438] text-white'
-                    : 'border-[#1E2C3E] bg-[#0D1522] text-[#94A3B8]'
-                }`}
-              >
-                <span className="font-semibold truncate max-w-[92px]">
-                  {ship.unitClass === 'capital' ? 'Flagship' : ship.name.split(' ')[0]}
-                </span>
-                <span className={pct < 35 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>{pct}%</span>
-              </button>
-            );
-          })}
-        </div>
+          const taskGroups: Array<{ id: SpaceTaskForceGroupId; label: string; count: number; testId: string }> = [
+            { id: 'all', label: 'All Fleet', count: tfCounts.all, testId: 'space-rts-select-all-btn' },
+            { id: 'capitals', label: 'Capitals', count: tfCounts.capitals, testId: 'space-rts-tf-capitals-btn' },
+            { id: 'escorts', label: 'Escorts', count: tfCounts.escorts, testId: 'space-rts-tf-escorts-btn' },
+            { id: 'strike', label: 'Strike Wings', count: tfCounts.strike, testId: 'space-rts-tf-strike-btn' },
+          ];
+
+          const visibleShips = alliedFleet.slice(0, 6);
+          const extraShips = Math.max(0, alliedFleet.length - visibleShips.length);
+
+          return (
+            <div className="space-y-1.5 pt-0.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" data-testid="space-rts-task-force-bar">
+                {taskGroups.map((tg) => {
+                  const active = isGroupSelected(tg.id);
+                  return (
+                    <button
+                      key={tg.id}
+                      type="button"
+                      data-testid={tg.testId}
+                      disabled={tg.count === 0}
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        syncHudNow(
+                          tg.id === 'all'
+                            ? selectAllAlliedRtsUnits(simRef.current)
+                            : selectRtsTaskForceGroup(simRef.current, tg.id)
+                        );
+                      }}
+                      className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-mono-tabular font-semibold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-35 ${
+                        active
+                          ? 'border-[#38BDF8] bg-[#102840] text-white'
+                          : 'border-[#233246] bg-[#0D1522] text-[#CBD5E1] hover:border-[#3A5270]'
+                      }`}
+                    >
+                      <Users className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                      <span className="truncate">{tg.label}</span>
+                      <span className="text-[#E0A43E] shrink-0">({tg.count})</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Compact Flagship & Key Vessel Quick-Tap Strip */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {visibleShips.map((ship) => {
+                  const isSel = selSetHud.has(ship.id);
+                  const pct = Math.max(0, Math.round((ship.hp / ship.maxHp) * 100));
+                  return (
+                    <button
+                      key={ship.id}
+                      type="button"
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        syncHudNow(selectRtsUnits(simRef.current, [ship.id]));
+                      }}
+                      className={`min-h-[34px] px-2 py-1 rounded-lg border text-[10px] font-mono-tabular inline-flex items-center gap-1.5 ${
+                        isSel
+                          ? 'border-[#38BDF8] bg-[#102438] text-white'
+                          : 'border-[#1E2C3E] bg-[#0D1522] text-[#94A3B8]'
+                      }`}
+                    >
+                      <span className="font-semibold truncate max-w-[92px]">
+                        {ship.isDreadnought ? 'Dreadnought' : ship.isFlagship ? 'Flagship' : ship.name.split(' ')[0]}
+                      </span>
+                      <span className={pct < 35 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>{pct}%</span>
+                    </button>
+                  );
+                })}
+                {extraShips > 0 && (
+                  <span className="font-mono-tabular text-[10px] text-[#94A3B8] px-1">
+                    +{extraShips} more in Task Forces
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Fleet Momentum Overdrive & Interactive Orbital Hazards */}

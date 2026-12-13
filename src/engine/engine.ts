@@ -190,6 +190,11 @@ import {
   inheritCanonDivergencesForHeir,
 } from './canonDivergence';
 import {
+  getAnnualTreatyDividendTotal,
+  tickDiplomaticSummitsOnAgeUp,
+  inheritDiplomaticSummitsForHeir,
+} from './diplomaticSummit';
+import {
   ensureShadowGalaxyRivals,
   exportCharacterAsShadowRivalCode,
   importShadowRivalCode,
@@ -4932,22 +4937,32 @@ export function defectToFaction(
   };
 
   const defectThread: DivergenceThreadId =
-    newFaction.id === 'jedi_order' || newFaction.id === 'sith_empire'
+    newFaction.id === 'jedi_order'
       ? 'order_survival'
-      : newFaction.id === 'mandalorians'
-        ? 'beskar_ascendancy'
-        : newFaction.id === 'galactic_empire' || newFaction.id === 'first_order'
-          ? 'imperial_doctrine'
-          : newFaction.id === 'hutt_cartel' ||
-              newFaction.id === 'crimson_dawn' ||
-              newFaction.id === 'pyke_syndicate' ||
-              newFaction.id === 'black_sun'
-            ? 'syndicate_dominance'
-            : newFaction.id === 'rebel_alliance' ||
-                newFaction.id === 'resistance' ||
-                newFaction.id === 'separatist_alliance'
-              ? 'rim_independence'
-              : 'diplomatic_reform';
+      : newFaction.id === 'sith_empire'
+        ? 'sith_ascendancy'
+        : newFaction.id === 'eternal_alliance'
+          ? 'force_mysticism'
+          : newFaction.id === 'mandalorians'
+            ? 'beskar_ascendancy'
+            : newFaction.id === 'chiss_ascendancy'
+              ? 'unknown_regions'
+              : newFaction.id === 'corporate_sector_authority'
+                ? 'corporate_hegemony'
+                : newFaction.id === 'cis_separatists'
+                  ? 'droid_liberation'
+                  : newFaction.id === 'galactic_empire' || newFaction.id === 'first_order'
+                    ? 'imperial_doctrine'
+                    : newFaction.id === 'hutt_cartel' ||
+                        newFaction.id === 'crimson_dawn' ||
+                        newFaction.id === 'pyke_syndicate' ||
+                        newFaction.id === 'black_sun'
+                      ? 'syndicate_dominance'
+                      : newFaction.id === 'rebel_alliance' ||
+                          newFaction.id === 'resistance' ||
+                          newFaction.id === 'separatist_alliance'
+                        ? 'rim_independence'
+                        : 'diplomatic_reform';
 
   let defectedState: CharacterState = {
     ...state,
@@ -6891,7 +6906,8 @@ export function ageUpYear(
   const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
   const senateStipend = nextPrison
     ? 0
-    : (state.senateChamberState?.annualSenateStipendBonus ?? 0);
+    : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
+      getAnnualTreatyDividendTotal(state);
   const milestoneStipend =
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
     (nextPrison ? 0 : procStep.decreeRevenue) +
@@ -7452,6 +7468,17 @@ export function ageUpYear(
     nextState = advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng);
     nextState = advanceCanonDivergencesOnAgeUp(nextState);
     nextState = advanceReactiveDivergenceOnAgeUp(nextState, catalog);
+    const summitTick = tickDiplomaticSummitsOnAgeUp(nextState, nextYear, nextAge);
+    if (summitTick.diplomaticSummitState) {
+      nextState = {
+        ...nextState,
+        diplomaticSummitState: summitTick.diplomaticSummitState,
+        chronicle:
+          summitTick.expiredChronicleEntries.length > 0
+            ? [...summitTick.expiredChronicleEntries, ...nextState.chronicle].slice(0, 120)
+            : nextState.chronicle,
+      };
+    }
     nextState = advanceLegacyInstitutionOnAgeUp(nextState);
     nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
     nextState = advanceLivingCompanionsOnAgeUp(nextState);
@@ -10462,6 +10489,7 @@ export function continueAsChild(
       : undefined,
     canonDivergences: inheritCanonDivergencesForHeir(parentState),
     divergenceEngine: inheritDivergenceEngineForHeir(parentState),
+    diplomaticSummitState: inheritDiplomaticSummitsForHeir(parentState),
     localLoreMaster: parentState.localLoreMaster,
     legacyInstitution: (() => {
       const inherited = inheritLegacyInstitutionForHeir(parentState);
@@ -11839,6 +11867,7 @@ export function getAnnualEconomyBreakdown(
   const senateAndSithStipends = state.prison
     ? 0
     : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
+      getAnnualTreatyDividendTotal(state) +
       (state.forcePathState?.secretApprenticeName ? 5500 : 0);
   const milestoneStipend = state.prison
     ? 0

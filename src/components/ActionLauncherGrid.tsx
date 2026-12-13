@@ -95,7 +95,8 @@ export type GameActionId =
   | 'holocron_guide'
   | 'local_lore_master'
   | 'legacy_order_echoes'
-  | 'skill_encounters';
+  | 'skill_encounters'
+  | 'diplomatic_summit';
 
 export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
 
@@ -634,9 +635,26 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
       return s ? `${s.duelsWon + s.terminalsSliced + s.billsWhipped} cleared` : 'Ready';
     },
   },
+  diplomatic_summit: {
+    id: 'diplomatic_summit',
+    category: 'galaxy',
+    title: 'Diplomatic Summit & Treaties',
+    hint: 'Convene multi-round summits, draft modular clauses & ratify trade, defense, or armistice accords',
+    keywords: 'diplomatic summit treaty negotiation senate ambassador trade pact armistice accord politics',
+    icon: HeartHandshake,
+    iconColorClass: 'text-[#FDE68A]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    highlight: true,
+    drawerTestId: 'hub-card-diplomatic-summit',
+    getLiveStat: (state) => {
+      const count = state.diplomaticSummitState?.activeTreaties.length ?? 0;
+      return count > 0 ? `${count} active treaties` : 'Summit Chamber';
+    },
+  },
 };
 
 export const ALL_GAME_ACTION_IDS: GameActionId[] = [
+  'diplomatic_summit',
   'local_lore_master',
   'legacy_order_echoes',
   'skill_encounters',
@@ -751,6 +769,11 @@ export function getActionLockTag(actionId: GameActionId, state: CharacterState):
       if (!state.alive) return 'Deceased';
       if (state.prison) return 'In Prison';
       if (state.age < AGE_GATES.ADULT_ROUTINES) return `Age ${AGE_GATES.ADULT_ROUTINES}+`;
+      return null;
+    case 'diplomatic_summit':
+      if (!state.alive) return 'Deceased';
+      if (state.prison) return 'In Prison';
+      if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) return `Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+`;
       return null;
     case 'local_lore_master':
       return formatGate(checkLocalLoreMasterAccess(state));

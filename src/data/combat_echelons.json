@@ -1,0 +1,330 @@
+{
+  "groundEchelons": [
+    {
+      "id": "fireteam",
+      "minTier": 1,
+      "maxTier": 4,
+      "label": "Frontline Fireteam",
+      "formationName": "Fireteam",
+      "alliedUnitCount": 3,
+      "enemyBaseCount": 3,
+      "clusterSize": 1,
+      "enemyClusterSize": 1,
+      "troopsPerUnit": 1,
+      "bonusAirStrikes": 0,
+      "alliedRoles": ["commander", "heavy", "recon"],
+      "enemyRoles": ["commander", "heavy", "recon"]
+    },
+    {
+      "id": "platoon",
+      "minTier": 5,
+      "maxTier": 8,
+      "label": "Platoon Command",
+      "formationName": "Platoon",
+      "alliedUnitCount": 4,
+      "enemyBaseCount": 4,
+      "clusterSize": 2,
+      "enemyClusterSize": 2,
+      "troopsPerUnit": 5,
+      "bonusAirStrikes": 0,
+      "alliedRoles": ["commander", "heavy", "recon", "commander"],
+      "enemyRoles": ["commander", "heavy", "recon", "heavy"]
+    },
+    {
+      "id": "company",
+      "minTier": 9,
+      "maxTier": 12,
+      "label": "Company Command",
+      "formationName": "Company",
+      "alliedUnitCount": 5,
+      "enemyBaseCount": 5,
+      "clusterSize": 3,
+      "enemyClusterSize": 3,
+      "troopsPerUnit": 16,
+      "bonusAirStrikes": 0,
+      "alliedRoles": ["commander", "heavy", "recon", "heavy", "recon"],
+      "enemyRoles": ["commander", "heavy", "recon", "heavy", "recon"]
+    },
+    {
+      "id": "regiment",
+      "minTier": 13,
+      "maxTier": 16,
+      "label": "Regiment Command",
+      "formationName": "Regiment",
+      "alliedUnitCount": 6,
+      "enemyBaseCount": 6,
+      "clusterSize": 4,
+      "enemyClusterSize": 4,
+      "troopsPerUnit": 55,
+      "bonusAirStrikes": 1,
+      "alliedRoles": ["commander", "heavy", "recon", "commander", "heavy", "recon"],
+      "enemyRoles": ["commander", "heavy", "recon", "commander", "heavy", "recon"]
+    },
+    {
+      "id": "legion",
+      "minTier": 17,
+      "maxTier": 20,
+      "label": "Supreme Legion Command",
+      "formationName": "Legion",
+      "alliedUnitCount": 7,
+      "enemyBaseCount": 7,
+      "clusterSize": 5,
+      "enemyClusterSize": 5,
+      "troopsPerUnit": 160,
+      "bonusAirStrikes": 1,
+      "alliedRoles": ["commander", "heavy", "recon", "commander", "heavy", "recon", "heavy"],
+      "enemyRoles": ["commander", "heavy", "recon", "commander", "heavy", "recon", "heavy"]
+    }
+  ],
+  "groundDifficulty": {
+    "standard": {
+      "enemyHpMult": 1.16,
+      "enemyAimBonus": 6,
+      "enemyDmgBonus": 0,
+      "enemyGrenadeCount": 1,
+      "bactaHealAmount": 4,
+      "alliedMedkitReduction": 0,
+      "aiFlankBonus": 4.4,
+      "aiVantageBonus": 2.8,
+      "aiMistBonus": 1.8,
+      "aiHazardPenalty": -7.5,
+      "aiFocusWoundedWeight": 3.2
+    },
+    "veteran": {
+      "enemyHpMult": 1.28,
+      "enemyAimBonus": 9,
+      "enemyDmgBonus": 1,
+      "enemyGrenadeCount": 2,
+      "bactaHealAmount": 4,
+      "alliedMedkitReduction": 1,
+      "aiFlankBonus": 5.4,
+      "aiVantageBonus": 3.4,
+      "aiMistBonus": 2.0,
+      "aiHazardPenalty": -8.5,
+      "aiFocusWoundedWeight": 4.2
+    },
+    "elite": {
+      "enemyHpMult": 1.42,
+      "enemyAimBonus": 12,
+      "enemyDmgBonus": 1,
+      "enemyGrenadeCount": 3,
+      "bactaHealAmount": 3,
+      "alliedMedkitReduction": 1,
+      "aiFlankBonus": 6.2,
+      "aiVantageBonus": 4.0,
+      "aiMistBonus": 2.4,
+      "aiHazardPenalty": -9.5,
+      "aiFocusWoundedWeight": 5.2
+    }
+  },
+  "spaceEchelons": [
+    {
+      "id": "lone_fighter",
+      "minTier": 1,
+      "maxTier": 2,
+      "labelTemplate": "Tier {tier} · Lone {fighter}",
+      "alliedClasses": ["fighter"],
+      "enemyClassesStandard": ["fighter"],
+      "enemyClassesVeteran": ["fighter", "fighter"],
+      "enemyClassesElite": ["fighter", "fighter"],
+      "hasCapitalFlagship": false,
+      "hasDreadnought": false,
+      "canCallCapitalReinforcement": false,
+      "popCap": 6,
+      "maxCommandPoints": 80,
+      "startingCommandPoints": 35
+    },
+    {
+      "id": "flight_pair",
+      "minTier": 3,
+      "maxTier": 4,
+      "labelTemplate": "Tier {tier} · Flight Pair (2 Ships)",
+      "alliedClasses": ["fighter", "fighter"],
+      "enemyClassesStandard": ["fighter", "fighter"],
+      "enemyClassesVeteran": ["fighter", "bomber", "fighter"],
+      "enemyClassesElite": ["fighter", "bomber", "fighter"],
+      "hasCapitalFlagship": false,
+      "hasDreadnought": false,
+      "canCallCapitalReinforcement": false,
+      "popCap": 8,
+      "maxCommandPoints": 90,
+      "startingCommandPoints": 40
+    },
+    {
+      "id": "warship_cmd",
+      "minTier": 5,
+      "maxTier": 6,
+      "labelTemplate": "Tier {tier} · Warship Command ({corvette})",
+      "alliedClasses": ["corvette"],
+      "enemyClassesStandard": ["corvette"],
+      "enemyClassesVeteran": ["corvette", "fighter"],
+      "enemyClassesElite": ["corvette", "fighter", "bomber"],
+      "hasCapitalFlagship": false,
+      "hasDreadnought": false,
+      "canCallCapitalReinforcement": false,
+      "popCap": 9,
+      "maxCommandPoints": 95,
+      "startingCommandPoints": 40
+    },
+    {
+      "id": "escort_flotilla",
+      "minTier": 7,
+      "maxTier": 8,
+      "labelTemplate": "Tier {tier} · Escort Flotilla (3 Ships)",
+      "alliedClasses": ["frigate", "corvette", "fighter"],
+      "enemyClassesStandard": ["frigate", "fighter", "bomber"],
+      "enemyClassesVeteran": ["frigate", "corvette", "fighter"],
+      "enemyClassesElite": ["frigate", "corvette", "fighter", "bomber"],
+      "hasCapitalFlagship": false,
+      "hasDreadnought": false,
+      "canCallCapitalReinforcement": false,
+      "popCap": 11,
+      "maxCommandPoints": 100,
+      "startingCommandPoints": 45
+    },
+    {
+      "id": "cruiser_task_force",
+      "minTier": 9,
+      "maxTier": 10,
+      "labelTemplate": "Tier {tier} · Cruiser Task Force (5 Ships)",
+      "alliedClasses": ["capital", "frigate", "corvette", "fighter", "bomber"],
+      "enemyClassesStandard": ["capital", "corvette", "fighter", "fighter", "bomber"],
+      "enemyClassesVeteran": ["capital", "frigate", "corvette", "fighter", "bomber"],
+      "enemyClassesElite": ["capital", "frigate", "corvette", "fighter", "fighter", "bomber"],
+      "hasCapitalFlagship": true,
+      "hasDreadnought": false,
+      "canCallCapitalReinforcement": false,
+      "popCap": 15,
+      "maxCommandPoints": 115,
+      "startingCommandPoints": 50
+    },
+    {
+      "id": "sector_battle_group",
+      "minTier": 11,
+      "maxTier": 13,
+      "labelTemplate": "Tier {tier} · Sector Battle Group (9 Ships · 2 Capitals)",
+      "alliedClasses": ["capital", "capital", "frigate", "frigate", "corvette", "corvette", "fighter", "fighter", "bomber"],
+      "enemyClassesStandard": ["capital", "capital", "frigate", "corvette", "corvette", "fighter", "fighter", "bomber"],
+      "enemyClassesVeteran": ["capital", "capital", "frigate", "frigate", "corvette", "fighter", "fighter", "bomber", "bomber"],
+      "enemyClassesElite": ["capital", "capital", "frigate", "frigate", "corvette", "corvette", "fighter", "fighter", "bomber", "bomber"],
+      "hasCapitalFlagship": true,
+      "hasDreadnought": false,
+      "canCallCapitalReinforcement": true,
+      "popCap": 22,
+      "maxCommandPoints": 140,
+      "startingCommandPoints": 60
+    },
+    {
+      "id": "fleet_armada",
+      "minTier": 14,
+      "maxTier": 16,
+      "labelTemplate": "Tier {tier} · Fleet Armada (15 Ships · 3 Capitals)",
+      "alliedClasses": [
+        "capital", "capital", "capital",
+        "frigate", "frigate", "frigate",
+        "corvette", "corvette", "corvette",
+        "fighter", "fighter", "fighter", "fighter",
+        "bomber", "bomber"
+      ],
+      "enemyClassesStandard": [
+        "capital", "capital", "capital",
+        "frigate", "frigate",
+        "corvette", "corvette",
+        "fighter", "fighter", "fighter",
+        "bomber", "bomber"
+      ],
+      "enemyClassesVeteran": [
+        "capital", "capital", "capital",
+        "frigate", "frigate", "frigate",
+        "corvette", "corvette",
+        "fighter", "fighter", "fighter", "fighter",
+        "bomber", "bomber"
+      ],
+      "enemyClassesElite": [
+        "capital", "capital", "capital",
+        "frigate", "frigate", "frigate",
+        "corvette", "corvette", "corvette",
+        "fighter", "fighter", "fighter", "fighter",
+        "bomber", "bomber"
+      ],
+      "hasCapitalFlagship": true,
+      "hasDreadnought": false,
+      "canCallCapitalReinforcement": true,
+      "popCap": 30,
+      "maxCommandPoints": 170,
+      "startingCommandPoints": 75
+    },
+    {
+      "id": "supreme_grand_armada",
+      "minTier": 17,
+      "maxTier": 20,
+      "labelTemplate": "Tier {tier} · Supreme Grand Armada (22 Ships · Dreadnought)",
+      "alliedClasses": [
+        "capital", "capital", "capital", "capital",
+        "frigate", "frigate", "frigate", "frigate",
+        "corvette", "corvette", "corvette", "corvette",
+        "fighter", "fighter", "fighter", "fighter", "fighter", "fighter",
+        "bomber", "bomber", "bomber", "bomber"
+      ],
+      "enemyClassesStandard": [
+        "capital", "capital", "capital",
+        "frigate", "frigate", "frigate",
+        "corvette", "corvette", "corvette",
+        "fighter", "fighter", "fighter", "fighter", "fighter",
+        "bomber", "bomber", "bomber"
+      ],
+      "enemyClassesVeteran": [
+        "capital", "capital", "capital", "capital",
+        "frigate", "frigate", "frigate",
+        "corvette", "corvette", "corvette",
+        "fighter", "fighter", "fighter", "fighter", "fighter",
+        "bomber", "bomber", "bomber"
+      ],
+      "enemyClassesElite": [
+        "capital", "capital", "capital", "capital",
+        "frigate", "frigate", "frigate", "frigate",
+        "corvette", "corvette", "corvette",
+        "fighter", "fighter", "fighter", "fighter", "fighter", "fighter",
+        "bomber", "bomber", "bomber"
+      ],
+      "hasCapitalFlagship": true,
+      "hasDreadnought": true,
+      "canCallCapitalReinforcement": true,
+      "popCap": 40,
+      "maxCommandPoints": 210,
+      "startingCommandPoints": 95
+    }
+  ],
+  "spaceDifficulty": {
+    "standard": {
+      "enemyStatScale": 1.04,
+      "enemyHangarInterval": 9.2,
+      "enemyHangarMaxSmall": 5,
+      "enemyReinforceCount": 1,
+      "enemyBroadsideCooldown": 16.5,
+      "alliedShieldRegenScale": 0.78,
+      "shieldOverchargeRestorePct": 0.34,
+      "shieldOverchargeBaseCooldown": 24
+    },
+    "veteran": {
+      "enemyStatScale": 1.18,
+      "enemyHangarInterval": 7.8,
+      "enemyHangarMaxSmall": 6,
+      "enemyReinforceCount": 2,
+      "enemyBroadsideCooldown": 14.0,
+      "alliedShieldRegenScale": 0.70,
+      "shieldOverchargeRestorePct": 0.30,
+      "shieldOverchargeBaseCooldown": 26
+    },
+    "elite": {
+      "enemyStatScale": 1.34,
+      "enemyHangarInterval": 6.6,
+      "enemyHangarMaxSmall": 7,
+      "enemyReinforceCount": 3,
+      "enemyBroadsideCooldown": 11.5,
+      "alliedShieldRegenScale": 0.62,
+      "shieldOverchargeRestorePct": 0.26,
+      "shieldOverchargeBaseCooldown": 28
+    }
+  }
+}

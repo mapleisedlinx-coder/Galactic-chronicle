@@ -34,7 +34,11 @@ import type {
   MilitaryBattleCommitSummary,
   MilitaryBattleSession,
 } from '../engine/types';
-import type { VeteranDeploymentSpec, XcomSquadState } from '../engine/xcomSquadEngine';
+import {
+  getGroundForceSummary,
+  type VeteranDeploymentSpec,
+  type XcomSquadState,
+} from '../engine/xcomSquadEngine';
 import { resolveMilitaryBattleScene } from '../engine/animatedEventScenes';
 import {
   getGroundCombatMapById,
@@ -136,6 +140,13 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
   const isSpace = session.theater === 'space';
   const scaleLabel = getCommandScaleLabel(session.scale, session.theater);
+  const resolvedRankTier =
+    session.rankTier ??
+    (session.scale === 'high_command' ? 14 : session.scale === 'officer' ? 7 : 2);
+  const groundSummary = useMemo(
+    () => (xcomLiveState ? getGroundForceSummary(xcomLiveState) : null),
+    [xcomLiveState]
+  );
 
   const mapPlanetContext = conquestPlanetName ?? characterState?.currentPlanetId ?? null;
   const [selectedMapId, setSelectedMapId] = useState<string>(() => {
@@ -520,10 +531,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
               <SpaceRtsArena
                 lore={lore}
                 difficulty={session.deployment.difficulty}
-                rankTier={
-                  session.rankTier ??
-                  (session.scale === 'high_command' ? 14 : session.scale === 'officer' ? 7 : 2)
-                }
+                rankTier={resolvedRankTier}
                 unitDesignation={session.unitDesignation}
                 enemyForceName={session.deployment.enemyForceName}
                 attackBonus={session.playerAttackBonus + (sagaBonuses?.rtsFleetAttackPct ?? 0)}
@@ -544,7 +552,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
           {phase === 'playing' && !isSpace && (
             <div data-testid="military-combat-arena" className="space-y-2.5 max-w-4xl mx-auto">
-              {/* Ground Assault Squad & Enemy Garrison Summary Strip */}
+              {/* Ground Assault High-Command Echelon & Enemy Garrison Summary Strip */}
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-xl border border-[#243449] bg-[#101824] px-3 py-2 flex items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -553,10 +561,12 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                       {session.unitDesignation} · {session.statBonusesSummary}
                     </div>
                   </div>
-                  <div className="font-mono-tabular text-xs font-bold text-[#7DD3FC] shrink-0">
-                    {xcomLiveState
-                      ? `${xcomLiveState.units.filter((u) => u.side === 'allied' && u.alive).length}/3 Ready`
-                      : '3/3 Ready'}
+                  <div className="font-mono-tabular text-xs font-bold text-[#7DD3FC] shrink-0 text-right">
+                    {groundSummary
+                      ? groundSummary.alliedTroopsTotal > groundSummary.alliedTotal
+                        ? `${groundSummary.alliedAlive}/${groundSummary.alliedTotal} · ${groundSummary.alliedTroopsAlive.toLocaleString()} Trp`
+                        : `${groundSummary.alliedAlive}/${groundSummary.alliedTotal} Ready`
+                      : 'Deploying'}
                   </div>
                 </div>
                 <div className="rounded-xl border border-[#47222A] bg-[#171016] px-3 py-2 flex items-center justify-between gap-2">
@@ -566,9 +576,11 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                       {lore.enemy.squadUnit} · {session.deployment.difficulty.toUpperCase()}
                     </div>
                   </div>
-                  <div className="font-mono-tabular text-xs font-bold text-[#FCA5A5] shrink-0">
-                    {xcomLiveState
-                      ? `${xcomLiveState.units.filter((u) => u.side === 'enemy' && u.alive).length} Hostiles`
+                  <div className="font-mono-tabular text-xs font-bold text-[#FCA5A5] shrink-0 text-right">
+                    {groundSummary
+                      ? groundSummary.enemyTroopsTotal > groundSummary.enemyTotal
+                        ? `${groundSummary.enemyAlive} · ${groundSummary.enemyTroopsAlive.toLocaleString()} Trp`
+                        : `${groundSummary.enemyAlive} Hostiles`
                       : 'Contacts'}
                   </div>
                 </div>
@@ -578,6 +590,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 lore={lore}
                 mode="ground_assault"
                 difficulty={session.deployment.difficulty}
+                rankTier={resolvedRankTier}
                 enemyForceName={session.deployment.enemyForceName}
                 attackBonus={session.playerAttackBonus}
                 defenseBonus={session.playerDefenseBonus}

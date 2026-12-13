@@ -321,7 +321,7 @@ describe('XCOM 2-Inspired Squad Tactical Engine', () => {
       units: state.units.map((u) => (u.id === 'ally_1' ? { ...u, hp: 4, medkits: 1, ap: 2 } : u)),
     };
     state = useBactaMedkit(state, 'ally_1');
-    assert.equal(state.units.find((u) => u.id === 'ally_1')?.hp, 9);
+    assert.equal(state.units.find((u) => u.id === 'ally_1')?.hp, 8);
 
     // 6. Fire weapon directly & Quick Play auto-resolve to finish
     state = fireSquadWeapon(state, 'ally_1', 'enemy_quarry', () => 0.05);
@@ -496,13 +496,13 @@ describe('Star Wars: Empire at War Real-Time Space RTS Engine', () => {
       enemyForceName: 'Death Squadron',
     });
 
-    assert.equal(rts.units.filter((u) => u.side === 'allied').length, 4);
-    assert.equal(rts.units.filter((u) => u.side === 'enemy').length, 4);
+    assert.equal(rts.units.filter((u) => u.side === 'allied').length, 5);
+    assert.equal(rts.units.filter((u) => u.side === 'enemy').length, 5);
     assert.equal(rts.enemyHardpoints.length, 4);
 
     // Select all allied ships and plot a movement waypoint
     rts = selectAllAlliedRtsUnits(rts);
-    assert.equal(rts.selectedUnitIds.length, 4);
+    assert.equal(rts.selectedUnitIds.length, 5);
     rts = issueRtsMoveOrder(rts, 320, 140);
     const bomberBefore = rts.units.find((u) => u.side === 'allied' && u.unitClass === 'bomber')!;
     assert.ok(bomberBefore.moveTarget, 'Move order should assign waypoint');
@@ -537,7 +537,7 @@ describe('Star Wars: Empire at War Real-Time Space RTS Engine', () => {
     const call = callRtsReinforcement(rts, 'bomber', lore);
     assert.equal(call.deployed, true);
     rts = call.state;
-    assert.equal(rts.units.filter((u) => u.side === 'allied' && u.alive).length, 5);
+    assert.equal(rts.units.filter((u) => u.side === 'allied' && u.alive).length, 6);
 
     // Quick Play auto-resolves the RTS battle cleanly to completion
     const resolved = autoResolveSpaceRts(rts, lore);

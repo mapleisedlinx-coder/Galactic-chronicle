@@ -5,6 +5,13 @@ import {
   selectAutoSpaceCombatMap,
   type SpaceMapZoneDef,
 } from './combatMaps';
+import {
+  clampRankTier,
+  matchesSpaceTaskForceGroup,
+  resolveSpaceDifficultyConfig,
+  resolveSpaceEchelon,
+  type SpaceTaskForceGroupId,
+} from './combatEchelons';
 
 // ============================================================================
 // STAR WARS: EMPIRE AT WAR — TIER-SCALED REAL-TIME SPACE RTS ENGINE
@@ -71,6 +78,9 @@ export interface SpaceRtsEvent {
   y: number;
   color: string;
   text?: string;
+  targetUnitId?: string;
+  shieldAbsorbed?: boolean;
+  impactAngle?: number;
 }
 
 export interface SpaceRtsReinforcementOption {
@@ -106,6 +116,7 @@ export interface SpaceRtsState {
   relayOwners: Record<string, 'allied' | 'enemy' | 'neutral'>;
   pylonCooldowns: Record<string, number>;
   rankTier: number;
+  difficulty: 'standard' | 'veteran' | 'elite';
   echelonLabel: string;
   formation: FleetFormationId;
   elapsed: number;
@@ -132,6 +143,7 @@ export interface SpaceRtsState {
   enemyHangarTimer: number;
   enemyReinforceTimer: number;
   enemyReinforcementsLeft: number;
+  enemyBroadsideTimer: number;
   finished: boolean;
   won: boolean;
   totalDamageDealt: number;
@@ -182,234 +194,41 @@ export function getFlagshipUnit(
 }
 
 /**
- * Resolves the exact Star Wars naval Order of Battle scaled by player Rank Tier (1..20):
- * - Tiers 1-2: Starfighter Wingman (1 ship)
- * - Tiers 3-4: Two-Ship Flight Pair (2 starfighters)
- * - Tiers 5-6: First Full Warship Command (1 Corvette)
- * - Tiers 7-8: Escort Flotilla (3 ships: Frigate, Corvette, Starfighter)
- * - Tiers 9-10: Cruiser Task Force (4 ships incl. 1 Capital Flagship)
- * - Tiers 11-13: Sector Battle Group (7 ships incl. 1 Capital + full screen)
- * - Tiers 14-16: Fleet Armada (11 ships incl. 2 Capitals + Capital Hyperspace Jump)
- * - Tiers 17-20: Supreme Grand Armada (15 ships incl. Super Dreadnought + 2 Capitals)
+ * Resolves the data-driven Star Wars naval Order of Battle scaled by player Rank Tier (1..20):
+ * Scales from a lone starfighter (Tiers 1-2) up to a 22-ship Supreme Grand Armada (Tiers 17-20).
  */
 export function resolveTierFleetOrderOfBattle(
   rawTier: number | undefined,
   difficulty: 'standard' | 'veteran' | 'elite',
   lore: ResolvedEraCombatLore
 ): TierFleetOrderOfBattle {
-  const rankTier = Math.max(1, Math.min(20, Math.round(rawTier ?? 9)));
+  const rankTier = clampRankTier(rawTier, 9);
+  const echelon = resolveSpaceEchelon(rankTier);
 
-  if (rankTier <= 2) {
-    return {
-      rankTier,
-      echelonLabel: `Tier ${rankTier} · Lone ${lore.allied.starfighter}`,
-      startingShips: 1,
-      alliedClasses: ['fighter'],
-      enemyClasses: difficulty === 'elite' ? ['fighter', 'fighter'] : ['fighter'],
-      hasCapitalFlagship: false,
-      hasDreadnought: false,
-      canCallCapitalReinforcement: false,
-      popCap: 6,
-      maxCommandPoints: 80,
-      startingCommandPoints: 35,
-    };
-  }
+  const enemyClasses =
+    difficulty === 'elite'
+      ? echelon.enemyClassesElite
+      : difficulty === 'veteran'
+        ? echelon.enemyClassesVeteran
+        : echelon.enemyClassesStandard;
 
-  if (rankTier <= 4) {
-    return {
-      rankTier,
-      echelonLabel: `Tier ${rankTier} · Flight Pair (2 Ships)`,
-      startingShips: 2,
-      alliedClasses: ['fighter', 'fighter'],
-      enemyClasses:
-        difficulty === 'standard' ? ['fighter', 'fighter'] : ['fighter', 'bomber', 'fighter'],
-      hasCapitalFlagship: false,
-      hasDreadnought: false,
-      canCallCapitalReinforcement: false,
-      popCap: 8,
-      maxCommandPoints: 90,
-      startingCommandPoints: 40,
-    };
-  }
-
-  if (rankTier <= 6) {
-    return {
-      rankTier,
-      echelonLabel: `Tier ${rankTier} · Warship Command (${lore.allied.corvette})`,
-      startingShips: 1,
-      alliedClasses: ['corvette'],
-      enemyClasses:
-        difficulty === 'standard'
-          ? ['corvette']
-          : difficulty === 'veteran'
-            ? ['corvette', 'fighter']
-            : ['corvette', 'fighter', 'bomber'],
-      hasCapitalFlagship: false,
-      hasDreadnought: false,
-      canCallCapitalReinforcement: false,
-      popCap: 9,
-      maxCommandPoints: 95,
-      startingCommandPoints: 40,
-    };
-  }
-
-  if (rankTier <= 8) {
-    return {
-      rankTier,
-      echelonLabel: `Tier ${rankTier} · Escort Flotilla (3 Ships)`,
-      startingShips: 3,
-      alliedClasses: ['frigate', 'corvette', 'fighter'],
-      enemyClasses:
-        difficulty === 'elite'
-          ? ['frigate', 'corvette', 'fighter', 'bomber']
-          : ['frigate', 'fighter', 'bomber'],
-      hasCapitalFlagship: false,
-      hasDreadnought: false,
-      canCallCapitalReinforcement: false,
-      popCap: 10,
-      maxCommandPoints: 100,
-      startingCommandPoints: 45,
-    };
-  }
-
-  if (rankTier <= 10) {
-    return {
-      rankTier,
-      echelonLabel: `Tier ${rankTier} · Cruiser Task Force (4 Ships)`,
-      startingShips: 4,
-      alliedClasses: ['capital', 'corvette', 'fighter', 'bomber'],
-      enemyClasses: [
-        'capital',
-        difficulty === 'standard' ? 'corvette' : 'frigate',
-        'fighter',
-        'fighter',
-      ],
-      hasCapitalFlagship: true,
-      hasDreadnought: false,
-      canCallCapitalReinforcement: false,
-      popCap: 12,
-      maxCommandPoints: 100,
-      startingCommandPoints: 45,
-    };
-  }
-
-  if (rankTier <= 13) {
-    return {
-      rankTier,
-      echelonLabel: `Tier ${rankTier} · Sector Battle Group (7 Ships)`,
-      startingShips: 7,
-      alliedClasses: ['capital', 'frigate', 'corvette', 'corvette', 'fighter', 'fighter', 'bomber'],
-      enemyClasses:
-        difficulty === 'elite'
-          ? ['capital', 'frigate', 'frigate', 'corvette', 'fighter', 'fighter', 'bomber']
-          : ['capital', 'frigate', 'corvette', 'fighter', 'fighter', 'bomber'],
-      hasCapitalFlagship: true,
-      hasDreadnought: false,
-      canCallCapitalReinforcement: false,
-      popCap: 16,
-      maxCommandPoints: 120,
-      startingCommandPoints: 55,
-    };
-  }
-
-  if (rankTier <= 16) {
-    return {
-      rankTier,
-      echelonLabel: `Tier ${rankTier} · Fleet Armada (11 Ships · 2 Capitals)`,
-      startingShips: 11,
-      alliedClasses: [
-        'capital',
-        'capital',
-        'frigate',
-        'frigate',
-        'corvette',
-        'corvette',
-        'fighter',
-        'fighter',
-        'fighter',
-        'bomber',
-        'bomber',
-      ],
-      enemyClasses:
-        difficulty === 'standard'
-          ? ['capital', 'capital', 'frigate', 'corvette', 'fighter', 'fighter', 'bomber', 'bomber']
-          : [
-              'capital',
-              'capital',
-              'frigate',
-              'frigate',
-              'corvette',
-              'fighter',
-              'fighter',
-              'fighter',
-              'bomber',
-              'bomber',
-            ],
-      hasCapitalFlagship: true,
-      hasDreadnought: false,
-      canCallCapitalReinforcement: true,
-      popCap: 22,
-      maxCommandPoints: 150,
-      startingCommandPoints: 70,
-    };
-  }
+  const echelonLabel = echelon.labelTemplate
+    .replace('{tier}', String(rankTier))
+    .replace('{fighter}', lore.allied.starfighter)
+    .replace('{corvette}', lore.allied.corvette);
 
   return {
     rankTier,
-    echelonLabel: `Tier ${rankTier} · Supreme Grand Armada (15 Ships · Dreadnought)`,
-    startingShips: 15,
-    alliedClasses: [
-      'capital',
-      'capital',
-      'capital',
-      'frigate',
-      'frigate',
-      'frigate',
-      'corvette',
-      'corvette',
-      'corvette',
-      'fighter',
-      'fighter',
-      'fighter',
-      'fighter',
-      'bomber',
-      'bomber',
-    ],
-    enemyClasses:
-      difficulty === 'elite'
-        ? [
-            'capital',
-            'capital',
-            'capital',
-            'frigate',
-            'frigate',
-            'corvette',
-            'corvette',
-            'fighter',
-            'fighter',
-            'fighter',
-            'bomber',
-            'bomber',
-          ]
-        : [
-            'capital',
-            'capital',
-            'frigate',
-            'frigate',
-            'corvette',
-            'corvette',
-            'fighter',
-            'fighter',
-            'fighter',
-            'bomber',
-            'bomber',
-          ],
-    hasCapitalFlagship: true,
-    hasDreadnought: true,
-    canCallCapitalReinforcement: true,
-    popCap: 28,
-    maxCommandPoints: 180,
-    startingCommandPoints: 90,
+    echelonLabel,
+    startingShips: echelon.alliedClasses.length,
+    alliedClasses: [...echelon.alliedClasses],
+    enemyClasses: [...enemyClasses],
+    hasCapitalFlagship: echelon.hasCapitalFlagship,
+    hasDreadnought: echelon.hasDreadnought,
+    canCallCapitalReinforcement: echelon.canCallCapitalReinforcement,
+    popCap: echelon.popCap,
+    maxCommandPoints: echelon.maxCommandPoints,
+    startingCommandPoints: echelon.startingCommandPoints,
   };
 }
 
@@ -563,19 +382,20 @@ function buildFormationSlots(
 
   capitals.forEach((cls, idx) => {
     const isFlagship = idx === 0;
-    const y =
-      capitals.length === 1
-        ? RTS_WORLD_H * 0.5
-        : capitals.length === 2
-          ? idx === 0
-            ? RTS_WORLD_H * 0.34
-            : RTS_WORLD_H * 0.68
-          : idx === 0
-            ? RTS_WORLD_H * 0.5
-            : idx === 1
-              ? RTS_WORLD_H * 0.22
-              : RTS_WORLD_H * 0.78;
-    const x = xBase + (idx === 0 ? 0 : -dir * 18);
+    let y = RTS_WORLD_H * 0.5;
+    let xOffset = 0;
+    if (capitals.length === 2) {
+      y = idx === 0 ? RTS_WORLD_H * 0.34 : RTS_WORLD_H * 0.68;
+      xOffset = idx === 0 ? 0 : -dir * 16;
+    } else if (capitals.length === 3) {
+      y = idx === 0 ? RTS_WORLD_H * 0.5 : idx === 1 ? RTS_WORLD_H * 0.21 : RTS_WORLD_H * 0.79;
+      xOffset = idx === 0 ? 0 : -dir * 18;
+    } else if (capitals.length >= 4) {
+      const slots = [0.42, 0.18, 0.78, 0.58];
+      y = RTS_WORLD_H * (slots[idx] ?? 0.5);
+      xOffset = idx === 0 ? dir * 8 : idx === 3 ? -dir * 32 : -dir * 14;
+    }
+    const x = Math.max(58, Math.min(RTS_WORLD_W - 58, xBase + xOffset));
     units.push(
       makeFleetUnit(side, cls, x, y, lore, statScale, 0, {
         isFlagship,
@@ -588,38 +408,38 @@ function buildFormationSlots(
 
   frigates.forEach((cls, idx) => {
     const isFlagship = !leadClassPresent && idx === 0;
-    const x = leadClassPresent ? xBase + dir * 68 : xBase + dir * 24;
-    const y = spreadVertical(frigates.length, idx, 210);
+    const x = leadClassPresent ? xBase + dir * (64 + (idx % 2) * 14) : xBase + dir * 24;
+    const y = spreadVertical(frigates.length, idx, 250);
     units.push(makeFleetUnit(side, cls, x, y, lore, statScale, 0, { isFlagship }));
   });
 
   corvettes.forEach((cls, idx) => {
     const isFlagship = !leadClassPresent && frigates.length === 0 && idx === 0;
-    const x = leadClassPresent ? xBase + dir * 92 : xBase + dir * 48;
+    const x = leadClassPresent ? xBase + dir * (92 + (idx % 2) * 12) : xBase + dir * 48;
     const y =
       corvettes.length === 1 && leadClassPresent
         ? RTS_WORLD_H * 0.3
-        : spreadVertical(corvettes.length, idx, 240);
+        : spreadVertical(corvettes.length, idx, 275);
     units.push(makeFleetUnit(side, cls, x, y, lore, statScale, 0, { isFlagship }));
   });
 
   bombers.forEach((cls, idx) => {
-    const x = xBase + dir * 102;
+    const x = xBase + dir * (108 + (idx % 2) * 14);
     const y =
       bombers.length === 1 && leadClassPresent
         ? RTS_WORLD_H * 0.72
-        : spreadVertical(bombers.length, idx, 250);
+        : spreadVertical(bombers.length, idx, 285);
     units.push(makeFleetUnit(side, cls, x, y, lore, statScale, 0));
   });
 
   fighters.forEach((cls, idx) => {
     const isFlagship =
       !leadClassPresent && frigates.length === 0 && corvettes.length === 0 && idx === 0;
-    const x = leadClassPresent ? xBase + dir * 116 : xBase + dir * 70;
+    const x = leadClassPresent ? xBase + dir * (126 + (idx % 2) * 16) : xBase + dir * 70;
     const y =
       fighters.length === 1 && leadClassPresent
         ? RTS_WORLD_H * 0.5
-        : spreadVertical(fighters.length, idx, 280);
+        : spreadVertical(fighters.length, idx, 310);
     units.push(makeFleetUnit(side, cls, x, y, lore, statScale, 0, { isFlagship }));
   });
 
@@ -662,8 +482,9 @@ export function createSpaceRtsState(
         seed: `${lore.eraLabel}:${options?.enemyForceName ?? difficulty}`,
       });
   const oob = resolveTierFleetOrderOfBattle(options?.rankTier, difficulty, lore);
+  const diffCfg = resolveSpaceDifficultyConfig(difficulty);
   const allyScale = 1 + Math.min(0.35, ((options?.attackBonus ?? 0) + (options?.defenseBonus ?? 0)) * 0.012);
-  const enemyScale = difficulty === 'elite' ? 1.2 : difficulty === 'veteran' ? 1.08 : 0.94;
+  const enemyScale = diffCfg.enemyStatScale;
   const mods = options?.shipModuleModifiers;
 
   const alliedUnitsRaw = buildFormationSlots(
@@ -808,6 +629,7 @@ export function createSpaceRtsState(
     relayOwners,
     pylonCooldowns,
     rankTier: oob.rankTier,
+    difficulty,
     echelonLabel: oob.echelonLabel,
     formation: 'wedge',
     elapsed: 0,
@@ -841,12 +663,16 @@ export function createSpaceRtsState(
     ),
     shieldOverchargeCooldown: 0,
     shieldOverchargeMaxCooldown: Math.max(
-      11,
-      Math.round(20 * (1 - Math.min(0.35, (mods?.shieldRegenBonusPct ?? 0) * 0.008)))
+      14,
+      Math.round(
+        diffCfg.shieldOverchargeBaseCooldown *
+          (1 - Math.min(0.35, (mods?.shieldRegenBonusPct ?? 0) * 0.008))
+      )
     ),
-    enemyHangarTimer: 9,
-    enemyReinforceTimer: 16,
-    enemyReinforcementsLeft: difficulty === 'elite' ? 2 : difficulty === 'veteran' ? 1 : 0,
+    enemyHangarTimer: diffCfg.enemyHangarInterval * 0.85,
+    enemyReinforceTimer: 14.5,
+    enemyReinforcementsLeft: diffCfg.enemyReinforceCount,
+    enemyBroadsideTimer: diffCfg.enemyBroadsideCooldown * 0.85,
     finished: false,
     won: false,
     totalDamageDealt: 0,
@@ -856,7 +682,7 @@ export function createSpaceRtsState(
     enemyShipsDestroyed: 0,
     alliedShipsLost: 0,
     highestSingleHit: 0,
-    lastCallout: `${oob.echelonLabel} deployed! Tap space to maneuver ships or issue fleet formations.`,
+    lastCallout: `${oob.echelonLabel} deployed! Use Task-Force groups or tap space to maneuver.`,
     pendingEvents: [],
     reinforcementCatalog,
   };
@@ -896,6 +722,47 @@ export function selectAllAlliedRtsUnits(state: SpaceRtsState): SpaceRtsState {
     ...state,
     selectedUnitIds: all,
     lastCallout: `All ${all.length} allied ships selected — tap destination or hostile target.`,
+  };
+}
+
+export function getSpaceTaskForceCounts(
+  units: SpaceRtsUnit[]
+): Record<SpaceTaskForceGroupId, number> {
+  let all = 0;
+  let capitals = 0;
+  let escorts = 0;
+  let strike = 0;
+  for (const u of units) {
+    if (u.side !== 'allied' || !u.alive) continue;
+    all += 1;
+    if (u.unitClass === 'capital') capitals += 1;
+    else if (u.unitClass === 'frigate' || u.unitClass === 'corvette') escorts += 1;
+    else strike += 1;
+  }
+  return { all, capitals, escorts, strike };
+}
+
+export function selectRtsTaskForceGroup(
+  state: SpaceRtsState,
+  group: SpaceTaskForceGroupId
+): SpaceRtsState {
+  if (group === 'all') return selectAllAlliedRtsUnits(state);
+  const matched = state.units
+    .filter((u) => u.side === 'allied' && u.alive && matchesSpaceTaskForceGroup(u.unitClass, group))
+    .map((u) => u.id);
+  if (matched.length === 0) return state;
+
+  const groupLabel: Record<SpaceTaskForceGroupId, string> = {
+    all: 'All Fleet',
+    capitals: 'Capital Line',
+    escorts: 'Escort Screen',
+    strike: 'Strike Wings',
+  };
+
+  return {
+    ...state,
+    selectedUnitIds: matched,
+    lastCallout: `${groupLabel[group]} (${matched.length} ship${matched.length === 1 ? '' : 's'}) selected — tap space to maneuver or target hostiles.`,
   };
 }
 
@@ -1131,21 +998,22 @@ function pickAutoTarget(unit: SpaceRtsUnit, allUnits: SpaceRtsUnit[]): SpaceRtsU
   if (enemies.length === 0) return null;
 
   return enemies.reduce((best, cand) => {
-    const dBest = Math.hypot(best.x - unit.x, best.y - unit.y);
-    const dCand = Math.hypot(cand.x - unit.x, cand.y - unit.y);
-    const prefBest =
-      (unit.unitClass === 'bomber' && best.unitClass === 'capital' ? -140 : 0) +
-      ((unit.unitClass === 'corvette' || unit.unitClass === 'fighter') &&
-      (best.unitClass === 'fighter' || best.unitClass === 'bomber')
-        ? -120
-        : 0);
-    const prefCand =
-      (unit.unitClass === 'bomber' && cand.unitClass === 'capital' ? -140 : 0) +
-      ((unit.unitClass === 'corvette' || unit.unitClass === 'fighter') &&
-      (cand.unitClass === 'fighter' || cand.unitClass === 'bomber')
-        ? -120
-        : 0);
-    return dCand + prefCand < dBest + prefBest ? cand : best;
+    const scoreTarget = (t: SpaceRtsUnit) => {
+      const dist = Math.hypot(t.x - unit.x, t.y - unit.y);
+      const woundedBonus =
+        unit.side === 'enemy' ? (1 - t.hp / Math.max(1, t.maxHp)) * -110 : (1 - t.hp / Math.max(1, t.maxHp)) * -45;
+      const rolePref =
+        (unit.unitClass === 'bomber' && (t.unitClass === 'capital' || t.unitClass === 'frigate') ? -155 : 0) +
+        ((unit.unitClass === 'corvette' || unit.unitClass === 'fighter') &&
+        (t.unitClass === 'fighter' || t.unitClass === 'bomber')
+          ? -135
+          : 0) +
+        (unit.side === 'enemy' && unit.unitClass === 'frigate' && (t.unitClass === 'frigate' || t.unitClass === 'bomber')
+          ? -95
+          : 0);
+      return dist + rolePref + woundedBonus;
+    };
+    return scoreTarget(cand) < scoreTarget(best) ? cand : best;
   });
 }
 
@@ -1223,10 +1091,12 @@ export function stepSpaceRtsTick(
           !p.bypassesShield &&
           !(target.side === 'enemy' && target.unitClass === 'capital' && target.id === enemyLeadId && shieldsDestroyed);
 
+        let shieldAbsorbed = false;
         if (canUseShield && target.shield > 0) {
           const absorbed = Math.min(target.shield, remainingDmg);
           target.shield -= absorbed;
           remainingDmg -= absorbed;
+          shieldAbsorbed = absorbed > 0;
         }
 
         if (remainingDmg > 0) {
@@ -1268,7 +1138,16 @@ export function stepSpaceRtsTick(
           totalDamageTaken += p.damage;
         }
 
-        events.push({ kind: 'hit', x: nx, y: ny, color: p.color });
+        const impactAngle = Math.atan2(p.y - target.y, p.x - target.x);
+        events.push({
+          kind: 'hit',
+          x: nx,
+          y: ny,
+          color: shieldAbsorbed ? '#38BDF8' : p.color,
+          targetUnitId: target.id,
+          shieldAbsorbed,
+          impactAngle,
+        });
 
         if (target.hp <= 0) {
           target.alive = false;
@@ -1363,11 +1242,18 @@ export function stepSpaceRtsTick(
     }
   }
 
-  // 2. Unit movement, shield regeneration, map-zone effects, auto-targeting, and firing
+  // 2. Unit movement, scarcer shield regeneration, map-zone effects, smarter enemy AI, and firing
+  const diffCfg = resolveSpaceDifficultyConfig(state.difficulty ?? 'standard');
   const shieldRegenMult =
-    (state.powerMode === 'shields' ? 2.1 : 1.0) * (state.formation === 'screen' ? 1.18 : 1.0);
+    (state.powerMode === 'shields' ? 1.9 : 1.0) *
+    (state.formation === 'screen' ? 1.15 : 1.0) *
+    diffCfg.alliedShieldRegenScale;
   const baseSpeedMult =
     (state.powerMode === 'engines' ? 1.3 : 1.0) * (state.formation === 'wedge' ? 1.1 : 1.0);
+  const unownedEnemyRelays = mapZones.filter(
+    (z) => z.kind === 'relay' && nextRelayOwners[z.id] !== 'enemy'
+  );
+  let relayRaidersAssigned = 0;
 
   for (const u of units) {
     if (!u.alive) continue;
@@ -1393,7 +1279,7 @@ export function stepSpaceRtsTick(
         u.x = Math.max(36, Math.min(state.width - 36, u.x + gx * pullStrength - gy * pullStrength * 0.55));
         u.y = Math.max(30, Math.min(state.height - 30, u.y + gy * pullStrength + gx * pullStrength * 0.55));
         if ((u.unitClass === 'fighter' || u.unitClass === 'bomber') && distZ >= z.radius * 0.55) {
-          zoneSpeedMult = Math.max(zoneSpeedMult, 1.25);
+          zoneSpeedMult = Math.max(zoneSpeedMult, 1.35);
         }
       }
     }
@@ -1403,10 +1289,10 @@ export function stepSpaceRtsTick(
       u.maxShield > 0 &&
       !(u.side === 'enemy' && u.unitClass === 'capital' && u.id === enemyLeadId && shieldsDestroyed);
     if (inIonNebula && u.shield > 0) {
-      u.shield = Math.max(0, u.shield - 6.0 * dt);
+      u.shield = Math.max(0, u.shield - 6.5 * dt);
     } else if (allowShieldRegen && u.shield < u.maxShield) {
       const regen =
-        (u.unitClass === 'capital' ? 3.2 : 1.5) * (u.side === 'allied' ? shieldRegenMult : 0.85) * dt;
+        (u.unitClass === 'capital' ? 3.0 : 1.35) * (u.side === 'allied' ? shieldRegenMult : 0.95) * dt;
       const before = u.shield;
       u.shield = Math.min(u.maxShield, u.shield + regen);
       if (u.side === 'allied') totalShieldsRestored += u.shield - before;
@@ -1427,18 +1313,37 @@ export function stepSpaceRtsTick(
       destX = u.moveTarget.x;
       destY = u.moveTarget.y;
       stopDist = 10;
+    } else if (
+      u.side === 'enemy' &&
+      (u.unitClass === 'corvette' || u.unitClass === 'fighter') &&
+      unownedEnemyRelays.length > 0 &&
+      relayRaidersAssigned < 2
+    ) {
+      // Smarter Enemy AI: fast escorts actively contest neutral/allied Orbital Relays
+      const relay = unownedEnemyRelays[relayRaidersAssigned % unownedEnemyRelays.length];
+      relayRaidersAssigned += 1;
+      destX = relay.x;
+      destY = relay.y;
+      stopDist = Math.max(14, relay.radius * 0.55);
     } else if (u.unitClass === 'capital') {
       if (!(u.side === 'enemy' && u.id === enemyLeadId && enginesDestroyed)) {
         destX = u.side === 'allied' ? 114 : state.width - 118;
         const offsetPhase = u.isFlagship ? 0 : 1.4;
         destY =
-          (u.isFlagship ? state.height * 0.5 : Math.min(state.height - 70, Math.max(70, u.y))) +
+          (u.isFlagship ? state.height * 0.5 : Math.min(state.height - 65, Math.max(65, u.y))) +
           Math.sin(state.elapsed * 0.45 + offsetPhase + (u.side === 'allied' ? 0 : 1.8)) * 42;
         stopDist = 6;
       }
     } else if (target) {
       destX = target.x;
       destY = target.y;
+      // Enemy bombers & fighters flank slightly around central obstacles instead of flying straight in
+      if (u.side === 'enemy' && (u.unitClass === 'bomber' || u.unitClass === 'fighter')) {
+        const flankOffset = (u.y < state.height * 0.5 ? -1 : 1) * 38;
+        if (Math.hypot(target.x - u.x, target.y - u.y) > u.range * 0.85) {
+          destY = Math.max(36, Math.min(state.height - 36, target.y + flankOffset));
+        }
+      }
       const rangeBoost = u.side === 'allied' && state.formation === 'broadside' && u.unitClass === 'frigate' ? 1.1 : 1;
       stopDist = Math.max(u.range * rangeBoost * 0.72, u.radius + target.radius + 30);
     }
@@ -1536,35 +1441,36 @@ export function stepSpaceRtsTick(
     }
   }
 
-  // 3. Enemy Hangar Bay fighter launches & Hyperspace reinforcements
+  // 3. Enemy Hangar Bay fighter launches, Hyperspace Reinforcements & Coordinated Broadside Salvos
   let enemyHangarTimer = state.enemyHangarTimer - dt;
   const enemyCap = units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
   const enemySmallCount = units.filter(
     (u) => u.side === 'enemy' && u.alive && (u.unitClass === 'fighter' || u.unitClass === 'bomber')
   ).length;
-  if (enemyCap && !hangarDestroyed && enemyHangarTimer <= 0 && enemySmallCount < 4) {
-    enemyHangarTimer = 11.5;
+  if (enemyCap && !hangarDestroyed && enemyHangarTimer <= 0 && enemySmallCount < diffCfg.enemyHangarMaxSmall) {
+    enemyHangarTimer = diffCfg.enemyHangarInterval;
     const spawned = makeFleetUnit(
       'enemy',
       enemySmallCount % 2 === 0 ? 'fighter' : 'bomber',
       enemyCap.x - 42,
       enemyCap.y + (Math.random() - 0.5) * 60,
       lore,
-      0.95
+      diffCfg.enemyStatScale
     );
     units.push(spawned);
-    lastCallout = `Hostile Hangar Bay launched ${spawned.name}! Destroy the Hangar hardpoint to stop waves.`;
+    lastCallout = `Hostile Hangar Bay scrambled ${spawned.name}! Destroy the Hangar hardpoint to stop waves.`;
   }
 
   let enemyReinforceTimer = state.enemyReinforceTimer - dt;
   let enemyReinforcementsLeft = state.enemyReinforcementsLeft;
   if (enemyReinforcementsLeft > 0 && enemyReinforceTimer <= 0 && units.some((u) => u.side === 'enemy' && u.alive)) {
     enemyReinforcementsLeft -= 1;
-    enemyReinforceTimer = 18;
+    enemyReinforceTimer = 15.5;
     const rx = state.width - 78;
     const ry = 76 + Math.random() * (state.height - 152);
-    const reinforceClass: SpaceRtsUnitClass = state.rankTier <= 6 ? 'fighter' : 'corvette';
-    const escort = makeFleetUnit('enemy', reinforceClass, rx, ry, lore, 1.0, 0.75);
+    const reinforceClass: SpaceRtsUnitClass =
+      state.rankTier >= 14 ? 'frigate' : state.rankTier <= 6 ? 'fighter' : 'corvette';
+    const escort = makeFleetUnit('enemy', reinforceClass, rx, ry, lore, diffCfg.enemyStatScale, 0.75);
     units.push(escort);
     events.push({
       kind: 'hyperspace',
@@ -1574,6 +1480,50 @@ export function stepSpaceRtsTick(
       text: `HOSTILE ${escort.name.toUpperCase()}`,
     });
     lastCallout = `Warning: Hostile ${escort.name} dropped out of hyperspace!`;
+  }
+
+  let enemyBroadsideTimer = (state.enemyBroadsideTimer ?? diffCfg.enemyBroadsideCooldown) - dt;
+  if (enemyCap && !turboDestroyed && enemyBroadsideTimer <= 0) {
+    enemyBroadsideTimer = diffCfg.enemyBroadsideCooldown;
+    const alliedTargets = units.filter((u) => u.side === 'allied' && u.alive);
+    const flagshipTarget =
+      alliedTargets.find((u) => u.isFlagship || u.unitClass === 'capital') ?? alliedTargets[0];
+    if (flagshipTarget) {
+      const boltCount = state.rankTier >= 14 ? 4 : 3;
+      for (let b = 0; b < boltCount; b += 1) {
+        const tgt = alliedTargets[b % alliedTargets.length] ?? flagshipTarget;
+        const dx = tgt.x - enemyCap.x;
+        const dy = tgt.y - enemyCap.y;
+        const norm = Math.max(1, Math.hypot(dx, dy));
+        const speed = 315;
+        projectiles.push({
+          id: nextId('enemy_salvo'),
+          side: 'enemy',
+          kind: 'turbolaser',
+          x: enemyCap.x - 16,
+          y: enemyCap.y + (b - (boltCount - 1) / 2) * 14,
+          tx: tgt.x,
+          ty: tgt.y,
+          vx: (dx / norm) * speed,
+          vy: (dy / norm) * speed,
+          color: '#FB923C',
+          damage: Math.round(14 * diffCfg.enemyStatScale),
+          bypassesShield: false,
+          targetUnitId: tgt.id,
+          targetHardpointId: null,
+          life: norm / speed,
+          maxLife: norm / speed,
+        });
+      }
+      events.push({
+        kind: 'barrage',
+        x: enemyCap.x,
+        y: enemyCap.y,
+        color: '#FB923C',
+        text: 'HOSTILE BROADSIDE!',
+      });
+      lastCallout = `ALERT! ${enemyCap.name} unleashed a Heavy Broadside Salvo!`;
+    }
   }
 
   // 4. Victory / Defeat Check (supports single-ship Tiers 1-8 and Multi-Capital Grand Armadas)
@@ -1629,6 +1579,7 @@ export function stepSpaceRtsTick(
     enemyHangarTimer,
     enemyReinforceTimer,
     enemyReinforcementsLeft,
+    enemyBroadsideTimer,
     finished,
     won,
     totalDamageDealt,
@@ -1805,12 +1756,15 @@ export function launchProtonTorpedoRun(
 }
 
 /**
- * Active Fleet Ability 3: Emergency Shield Overcharge — restores 42% shields across all living allied vessels.
+ * Active Fleet Ability 3: Emergency Shield Overcharge — restores shields across all living allied vessels
+ * scaled by difficulty (scarcer shield sustain on higher difficulties).
  */
 export function activateShieldOvercharge(
   state: SpaceRtsState
 ): { state: SpaceRtsState; activated: boolean } {
   if (state.finished || state.shieldOverchargeCooldown > 0) return { state, activated: false };
+  const diffCfg = resolveSpaceDifficultyConfig(state.difficulty ?? 'standard');
+  const restorePct = diffCfg.shieldOverchargeRestorePct;
   let restored = 0;
   let anchorX = 120;
   let anchorY = RTS_WORLD_H * 0.5;
@@ -1820,9 +1774,9 @@ export function activateShieldOvercharge(
       anchorX = u.x;
       anchorY = u.y;
     }
-    const gain = Math.min(u.maxShield - u.shield, Math.round(u.maxShield * 0.42));
+    const gain = Math.min(u.maxShield - u.shield, Math.round(u.maxShield * restorePct));
     restored += Math.max(0, gain);
-    return { ...u, shield: Math.min(u.maxShield, u.shield + Math.round(u.maxShield * 0.42)) };
+    return { ...u, shield: Math.min(u.maxShield, u.shield + Math.round(u.maxShield * restorePct)) };
   });
 
   return {

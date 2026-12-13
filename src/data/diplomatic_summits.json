@@ -1,0 +1,425 @@
+{
+  "venues": [
+    {
+      "id": "coruscant_senate_rotunda",
+      "name": "Coruscant Grand Convocation Chamber",
+      "planetName": "Coruscant",
+      "eraIds": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion"],
+      "atmosphere": "Hovering repulsorpods ring the vast senatorial atrium as thousands of delegates watch every concession on live HoloNet feeds."
+    },
+    {
+      "id": "alderaan_royal_pavilion",
+      "name": "Aldera Royal Diplomatic Pavilion",
+      "planetName": "Alderaan",
+      "eraIds": ["old_republic", "high_republic", "late_republic", "clone_wars", "reign_of_empire"],
+      "atmosphere": "Snow-peaked alpine terraces and strict Core World protocol lend quiet moral gravity to every drafted clause."
+    },
+    {
+      "id": "chandrila_hanna_concord",
+      "name": "Hanna City Concord Rotunda",
+      "planetName": "Chandrila",
+      "eraIds": ["new_republic", "new_jedi_order", "legacy_era"],
+      "atmosphere": "Sunlit coastal colonnades host rotating New Republic delegations eager to prove constitutional statecraft can outlast empire."
+    },
+    {
+      "id": "naboo_theed_grand_hall",
+      "name": "Theed Palace Grand Conclave",
+      "planetName": "Naboo",
+      "eraIds": ["late_republic", "clone_wars", "reign_of_empire", "age_of_rebellion", "new_republic"],
+      "atmosphere": "Cascade waterfalls echo beneath vaulted emerald stonework where Mid Rim mediators broker neutral accords."
+    },
+    {
+      "id": "hapes_lorell_hall",
+      "name": "Lorell Hall of the Transitory Mists",
+      "planetName": "Hapes",
+      "eraIds": ["high_republic", "late_republic", "clone_wars", "new_republic", "new_jedi_order", "legacy_era"],
+      "atmosphere": "Gilded Hapan security rings the private conclave chamber—every clause is weighed against ancestral prestige and naval autonomy."
+    },
+    {
+      "id": "hosnian_starlight_gallery",
+      "name": "Hosnian Prime Starlight Gallery",
+      "planetName": "Hosnian Prime",
+      "eraIds": ["rise_of_first_order"],
+      "atmosphere": "Orbital holoprojectors illuminate border sector maps as delegates race to forge defensive compacts before the storm breaks."
+    },
+    {
+      "id": "tython_kaleth_conclave",
+      "name": "Kaleth Temple Concord Amphitheater",
+      "planetName": "Tython",
+      "eraIds": ["dawn_of_jedi", "great_hyperspace_war", "mandalorian_wars", "jedi_civil_war", "new_sith_wars"],
+      "atmosphere": "Ancient stone monoliths frame emissaries from rival star systems testing whether diplomacy can curb galactic war."
+    }
+  ],
+  "treaties": [
+    {
+      "id": "hyperlane_free_trade_accord",
+      "title": "Core-Rim Hyperlane Free Trade Accord",
+      "shortLabel": "Hyperlane Trade Accord",
+      "pillar": "trade",
+      "summary": "Standardize customs tariffs, freighter escort lanes, and banking clearinghouses across both powers' trade corridors.",
+      "minRankTier": 5,
+      "baseTargetConsensus": 74,
+      "durationYears": 8,
+      "costCredits": 6000,
+      "baseAnnualDividend": 6500,
+      "ratificationRepBonus": 18,
+      "postureUpgrade": "trade_pact",
+      "linkedDivergenceThreadId": "corporate_hegemony",
+      "recommendedClauseIds": ["tariff_reciprocity", "escort_corridor", "senate_oversight"]
+    },
+    {
+      "id": "mutual_sector_defense_pact",
+      "title": "Mutual Sector Defense & Patrol Compact",
+      "shortLabel": "Mutual Defense Pact",
+      "pillar": "security",
+      "summary": "Bind allied navies to shared hyperspace interdiction, intelligence sharing, and joint deterrence against raiding fleets.",
+      "minRankTier": 6,
+      "baseTargetConsensus": 80,
+      "durationYears": 8,
+      "costCredits": 9500,
+      "baseAnnualDividend": 7200,
+      "ratificationRepBonus": 22,
+      "postureUpgrade": "allied",
+      "linkedDivergenceThreadId": "beskar_ascendancy",
+      "recommendedClauseIds": ["escort_corridor", "intelligence_rider", "mutual_garrison"]
+    },
+    {
+      "id": "armistice_demilitarization_charter",
+      "title": "Armistice & Border Demilitarization Charter",
+      "shortLabel": "Sector Armistice Charter",
+      "pillar": "security",
+      "summary": "Halt open hostilities, establish monitored neutral zones, and lift active orbital blockades along contested hyperlanes.",
+      "minRankTier": 6,
+      "baseTargetConsensus": 82,
+      "durationYears": 7,
+      "costCredits": 8500,
+      "baseAnnualDividend": 5800,
+      "ratificationRepBonus": 24,
+      "postureUpgrade": "ceasefire",
+      "linkedDivergenceThreadId": "diplomatic_reform",
+      "recommendedClauseIds": ["neutral_zone", "prisoner_exchange", "senate_oversight"]
+    },
+    {
+      "id": "bacta_medical_corridor_treaty",
+      "title": "Bacta & Humanitarian Relief Corridor Treaty",
+      "shortLabel": "Bacta Relief Corridor",
+      "pillar": "humanitarian",
+      "summary": "Guarantee tax-exempt medical frigate transit, refugee sanctuary rights, and Thyferra bacta quotas for war-torn worlds.",
+      "minRankTier": 5,
+      "baseTargetConsensus": 72,
+      "durationYears": 8,
+      "costCredits": 5000,
+      "baseAnnualDividend": 5200,
+      "ratificationRepBonus": 20,
+      "postureUpgrade": "trade_pact",
+      "linkedDivergenceThreadId": "diplomatic_reform",
+      "recommendedClauseIds": ["bacta_quota", "prisoner_exchange", "public_transparency"]
+    },
+    {
+      "id": "diplomatic_immunity_extradition_pact",
+      "title": "Diplomatic Immunity & Extradition Protocol",
+      "shortLabel": "Immunity & Extradition Pact",
+      "pillar": "sovereignty",
+      "summary": "Establish embassy protections, cross-border syndicate extradition warrants, and formal senatorial arbitration tribunals.",
+      "minRankTier": 6,
+      "baseTargetConsensus": 76,
+      "durationYears": 8,
+      "costCredits": 7500,
+      "baseAnnualDividend": 6800,
+      "ratificationRepBonus": 18,
+      "postureUpgrade": "trade_pact",
+      "linkedDivergenceThreadId": "syndicate_dominance",
+      "recommendedClauseIds": ["intelligence_rider", "senate_oversight", "public_transparency"]
+    },
+    {
+      "id": "outer_rim_autonomy_concord",
+      "title": "Outer Rim Autonomy & Representation Concord",
+      "shortLabel": "Rim Autonomy Concord",
+      "pillar": "sovereignty",
+      "summary": "Grant Outer Rim and Mid Rim sectors autonomous tax assemblies, local defense charters, and equal voting seats in the chamber.",
+      "minRankTier": 8,
+      "baseTargetConsensus": 84,
+      "durationYears": 10,
+      "costCredits": 12000,
+      "baseAnnualDividend": 9200,
+      "ratificationRepBonus": 26,
+      "postureUpgrade": "allied",
+      "linkedDivergenceThreadId": "rim_independence",
+      "recommendedClauseIds": ["autonomy_charter", "tariff_reciprocity", "neutral_zone"]
+    },
+    {
+      "id": "sentient_rights_emancipation_covenant",
+      "title": "Sentient Rights & Veteran Emancipation Covenant",
+      "shortLabel": "Sentient Rights Covenant",
+      "pillar": "humanitarian",
+      "summary": "Codify universal citizen status for clone veterans, sentient droids, and displaced frontier species under interstellar law.",
+      "minRankTier": 8,
+      "baseTargetConsensus": 84,
+      "durationYears": 10,
+      "costCredits": 11000,
+      "baseAnnualDividend": 8400,
+      "ratificationRepBonus": 24,
+      "postureUpgrade": "allied",
+      "linkedDivergenceThreadId": "clone_emancipation",
+      "recommendedClauseIds": ["public_transparency", "bacta_quota", "autonomy_charter"]
+    },
+    {
+      "id": "ancient_vaults_cultural_accord",
+      "title": "Galactic Archival & Cultural Preservation Accord",
+      "shortLabel": "Archival Preservation Accord",
+      "pillar": "sovereignty",
+      "summary": "Open diplomatic heritage corridors for ancient Force libraries, Hapan/Corellian archives, and protected precursor excavation sites.",
+      "minRankTier": 7,
+      "baseTargetConsensus": 78,
+      "durationYears": 9,
+      "costCredits": 9000,
+      "baseAnnualDividend": 8000,
+      "ratificationRepBonus": 22,
+      "postureUpgrade": "trade_pact",
+      "linkedDivergenceThreadId": "lost_jedi_archives",
+      "recommendedClauseIds": ["archival_access", "senate_oversight", "neutral_zone"]
+    }
+  ],
+  "clauses": [
+    {
+      "id": "tariff_reciprocity",
+      "label": "Reciprocal Tariff Cuts",
+      "summary": "Lowers customs duties by 15% on both sides, delighting trade blocs and lifting annual dividends.",
+      "targetDelta": -4,
+      "goodwillDelta": 6,
+      "annualDividendDelta": 1800,
+      "repBonusDelta": 2,
+      "corruptionDelta": 0,
+      "heatDelta": 0,
+      "divergenceBonus": 2
+    },
+    {
+      "id": "escort_corridor",
+      "label": "Joint Anti-Piracy Escorts",
+      "summary": "Deploys paired cruiser patrols along shared trade lanes, raising security confidence.",
+      "targetDelta": -2,
+      "goodwillDelta": 4,
+      "annualDividendDelta": 1200,
+      "repBonusDelta": 4,
+      "corruptionDelta": 0,
+      "heatDelta": -3,
+      "divergenceBonus": 2
+    },
+    {
+      "id": "bacta_quota",
+      "label": "Subsidized Bacta Quotas",
+      "summary": "Guarantees emergency medical shipments; eases opposition at the table and boosts public morale.",
+      "targetDelta": -6,
+      "goodwillDelta": 10,
+      "annualDividendDelta": -400,
+      "repBonusDelta": 6,
+      "corruptionDelta": -2,
+      "heatDelta": -2,
+      "divergenceBonus": 3
+    },
+    {
+      "id": "neutral_zone",
+      "label": "Monitored Neutral Buffer Zone",
+      "summary": "Pulls heavy starships back two parsecs from contested borders; lowers war tensions cleanly.",
+      "targetDelta": -3,
+      "goodwillDelta": 7,
+      "annualDividendDelta": 600,
+      "repBonusDelta": 5,
+      "corruptionDelta": 0,
+      "heatDelta": -5,
+      "divergenceBonus": 4
+    },
+    {
+      "id": "senate_oversight",
+      "label": "Senatorial Oversight Committee",
+      "summary": "Places enforcement under formal chamber review—slightly harder to pass, higher institutional prestige.",
+      "targetDelta": 4,
+      "goodwillDelta": -2,
+      "annualDividendDelta": 1600,
+      "repBonusDelta": 5,
+      "corruptionDelta": -4,
+      "heatDelta": -2,
+      "divergenceBonus": 4
+    },
+    {
+      "id": "intelligence_rider",
+      "label": "Classified Intelligence Rider",
+      "summary": "Appends a covert telemetry-sharing protocol—lucrative and decisive, but risks rival suspicion.",
+      "targetDelta": 6,
+      "goodwillDelta": -6,
+      "annualDividendDelta": 2800,
+      "repBonusDelta": 0,
+      "corruptionDelta": 5,
+      "heatDelta": 4,
+      "divergenceBonus": 5
+    },
+    {
+      "id": "mutual_garrison",
+      "label": "Shared Orbital Garrison Rights",
+      "summary": "Grants mutual resupply berths at sector starbases; prized by military powers, tough to ratify.",
+      "targetDelta": 5,
+      "goodwillDelta": -3,
+      "annualDividendDelta": 2200,
+      "repBonusDelta": 6,
+      "corruptionDelta": 0,
+      "heatDelta": 2,
+      "divergenceBonus": 5
+    },
+    {
+      "id": "prisoner_exchange",
+      "label": "Immediate Prisoner & Hostage Exchange",
+      "summary": "Releases captured officers and envoys on Day One, unlocking strong goodwill at the table.",
+      "targetDelta": -5,
+      "goodwillDelta": 12,
+      "annualDividendDelta": 0,
+      "repBonusDelta": 7,
+      "corruptionDelta": -2,
+      "heatDelta": -4,
+      "divergenceBonus": 3
+    },
+    {
+      "id": "public_transparency",
+      "label": "Live HoloNet Transparency Mandate",
+      "summary": "Broadcasts the full treaty text across the HoloNet, slashing corruption while inviting scrutiny.",
+      "targetDelta": 3,
+      "goodwillDelta": 2,
+      "annualDividendDelta": 900,
+      "repBonusDelta": 6,
+      "corruptionDelta": -6,
+      "heatDelta": -4,
+      "divergenceBonus": 5
+    },
+    {
+      "id": "autonomy_charter",
+      "label": "Sectoral Self-Governance Guarantee",
+      "summary": "Protects local planetary assemblies from Core decrees—historic divergence weight with tough pushback.",
+      "targetDelta": 6,
+      "goodwillDelta": -4,
+      "annualDividendDelta": 2400,
+      "repBonusDelta": 8,
+      "corruptionDelta": -2,
+      "heatDelta": 0,
+      "divergenceBonus": 8
+    },
+    {
+      "id": "archival_access",
+      "label": "Shared Holocron & Heritage Registry",
+      "summary": "Protects Ossus, Tython, and Rim scholarly vaults under diplomatic seal.",
+      "targetDelta": 2,
+      "goodwillDelta": 4,
+      "annualDividendDelta": 1700,
+      "repBonusDelta": 5,
+      "corruptionDelta": -2,
+      "heatDelta": 0,
+      "divergenceBonus": 7
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "core_aristocrat",
+      "title": "Core World Aristocrat",
+      "factionHints": ["galactic_republic", "new_republic", "rebel_alliance", "resistance", "jedi_order"],
+      "preferredTactic": "principled_persuasion",
+      "dislikedTactic": "backchannel_leverage",
+      "openingLine": "The Republic remembers broken charters, Envoy. Show us constitutional rigor, not backroom pressure."
+    },
+    {
+      "id": "imperial_technocrat",
+      "title": "Imperial Moff & Technocrat",
+      "factionHints": ["galactic_empire", "first_order", "sith_empire"],
+      "preferredTactic": "policy_counterdraft",
+      "dislikedTactic": "strategic_concession",
+      "openingLine": "Order is measured in tonnage and compliance. Bring enforceable clauses, or stop wasting Moff Council time."
+    },
+    {
+      "id": "trade_magnate",
+      "title": "Trade Federation & Banking Magnate",
+      "factionHints": ["cis", "corporate_sector_authority", "hutt_cartel"],
+      "preferredTactic": "backchannel_leverage",
+      "dislikedTactic": "principled_persuasion",
+      "openingLine": "Speeches do not balance ledger sheets. Put tariff exemptions or private leverage on the table."
+    },
+    {
+      "id": "warrior_pragmatist",
+      "title": "Mandalorian & Frontier Pragmatist",
+      "factionHints": ["mandalorians", "bounty_hunters_guild", "crimson_dawn", "black_sun", "pyke_syndicate"],
+      "preferredTactic": "strategic_concession",
+      "dislikedTactic": "policy_counterdraft",
+      "openingLine": "Our clans respect concrete guarantees—arms, borders, and credits—not three hundred pages of Core legalese."
+    },
+    {
+      "id": "ascendancy_strategist",
+      "title": "Ascendancy Grand Strategist",
+      "factionHints": ["chiss_ascendancy", "eternal_alliance", "independent_civilian"],
+      "preferredTactic": "policy_counterdraft",
+      "dislikedTactic": "backchannel_leverage",
+      "openingLine": "We have modeled twelve outcomes for this summit. Prove your counter-draft accounts for stability beyond this cycle."
+    }
+  ],
+  "crises": [
+    {
+      "id": "tariff_poison_pill",
+      "title": "Midnight Tariff Poison Pill",
+      "description": "Opposing legal aides slip a hidden customs surcharge into Appendix IV moments before the committee call.",
+      "counterTactic": "policy_counterdraft",
+      "goodwillPressure": 8,
+      "consensusPressure": 4
+    },
+    {
+      "id": "holonet_leak_scandal",
+      "title": "Leaked HoloNet Dispatch",
+      "description": "An anonymous source broadcasts draft concessions to Core World media, rattling undecided delegations.",
+      "counterTactic": "principled_persuasion",
+      "goodwillPressure": 10,
+      "consensusPressure": 5
+    },
+    {
+      "id": "walkout_ultimatum",
+      "title": "Delegation Walkout Ultimatum",
+      "description": "Hardline envoys stand up from the repulsor table, threatening to collapse talks unless immediate assurances are offered.",
+      "counterTactic": "strategic_concession",
+      "goodwillPressure": 14,
+      "consensusPressure": 4
+    },
+    {
+      "id": "syndicate_lobby_ambush",
+      "title": "Shadow Lobbying Ambush",
+      "description": "Corporate and underworld lobbyists whisper counter-offers to junior swing delegates during the recess.",
+      "counterTactic": "backchannel_leverage",
+      "goodwillPressure": 8,
+      "consensusPressure": 7
+    },
+    {
+      "id": "committee_filibuster",
+      "title": "Procedural Filibuster Deadlock",
+      "description": "Rival senators bury the treaty under ninety-four jurisdictional motions to run out the legislative clock.",
+      "counterTactic": "policy_counterdraft",
+      "goodwillPressure": 7,
+      "consensusPressure": 8
+    },
+    {
+      "id": "border_skirmish_flash",
+      "title": "Border Skirmish Telemetry Flash",
+      "description": "A red holo-alert reports patrol fighters exchanging fire along the contested lane—tempers flare across the chamber.",
+      "counterTactic": "executive_force_command",
+      "goodwillPressure": 13,
+      "consensusPressure": 6
+    },
+    {
+      "id": "public_gallery_outcry",
+      "title": "Senatorial Gallery Outcry",
+      "description": "War refugees and planetary representatives demand proof that this treaty protects ordinary citizens, not just elites.",
+      "counterTactic": "principled_persuasion",
+      "goodwillPressure": 9,
+      "consensusPressure": 5
+    },
+    {
+      "id": "moff_backchannel_threat",
+      "title": "Sector Moff Backchannel Threat",
+      "description": "A rival governor quietly warns that your homeworld's shipping quotas will be audited unless you soften enforcement.",
+      "counterTactic": "backchannel_leverage",
+      "goodwillPressure": 10,
+      "consensusPressure": 6
+    }
+  ]
+}
