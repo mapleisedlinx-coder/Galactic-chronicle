@@ -167,6 +167,157 @@ test('FTL Build-Reactive Blue Options & Fail-Forward complications connect inven
   assert.equal(ff.state.chronicleSystems!.failForwardCount, 1);
 });
 
+test('Context-dependent Blue Options adapt messaging, clock targets, source selection, and bonuses to each event and build', () => {
+  const baseHero = createCharacter(
+    BASE_CATALOG,
+    {
+      name: 'Kanan Jarrus',
+      eraId: 'age_of_rebellion',
+      factionId: 'rebel_alliance',
+      startingAge: 28,
+      forceSensitive: true,
+    },
+    fixedRng(0.5)
+  );
+
+  const specialistHero = {
+    ...baseHero,
+    highestRankTier: 3,
+    stats: { ...baseHero.stats, combat: 52, intellect: 52, charisma: 52, morale: 55 },
+    forceLevel: 45,
+    ownedStarshipIds: ['ship_vcx_ghost'],
+    ownedAssetIds: ['astromech_chopper_unit', 'mandalorian_beskar_plate'],
+    learnedForcePowerIds: ['fp_force_push', 'fp_mind_trick', 'fp_force_heal'],
+    relationships: [
+      ...baseHero.relationships,
+      {
+        id: 'rel_hera',
+        name: 'Hera Syndulla',
+        role: 'Partner',
+        species: "Twi'lek",
+        affinity: 90,
+      },
+    ],
+  };
+
+  const blockadeEvt: EventData = {
+    id: 'evt_ctx_blockade',
+    title: 'Imperial Frigate Blockade Ambush',
+    category: 'galactic',
+    prompt: 'Two Interdictor frigates lock tractor beams across the hyperspace lane.',
+    eras: ['age_of_rebellion'],
+    weight: 10,
+    choices: [{ id: 'c1', label: 'Engage', effects: {} }],
+  };
+
+  const senateEvt: EventData = {
+    id: 'evt_ctx_senate',
+    title: 'Chandrila Coalition Senate Vote',
+    category: 'faction',
+    prompt: 'Wavering delegates debate emergency fleet funding in the Grand Rotunda.',
+    eras: ['age_of_rebellion'],
+    weight: 10,
+    choices: [{ id: 'c1', label: 'Debate', effects: {} }],
+  };
+
+  const slicingEvt: EventData = {
+    id: 'evt_ctx_slicing',
+    title: 'Encrypted Relay Sabotage Terminal',
+    category: 'career',
+    prompt: 'Hostile malware locks down the sector navcomputer and comms array.',
+    eras: ['age_of_rebellion'],
+    weight: 10,
+    choices: [{ id: 'c1', label: 'Override', effects: {} }],
+  };
+
+  const personalEvt: EventData = {
+    id: 'evt_ctx_personal',
+    title: 'Homeworld Clinic Relief & Family Gathering',
+    category: 'personal',
+    prompt: 'Neighbors and family on your homeworld need help calming a civic shortage.',
+    eras: ['age_of_rebellion'],
+    weight: 10,
+    choices: [{ id: 'c1', label: 'Assist', effects: {} }],
+  };
+
+  const blockadeBlues = getBlueOptionsForEvent(specialistHero, blockadeEvt, BASE_CATALOG);
+  const senateBlues = getBlueOptionsForEvent(specialistHero, senateEvt, BASE_CATALOG);
+  const slicingBlues = getBlueOptionsForEvent(specialistHero, slicingEvt, BASE_CATALOG);
+  const personalBlues = getBlueOptionsForEvent(specialistHero, personalEvt, BASE_CATALOG);
+
+  assert.equal(blockadeBlues.length, 2);
+  assert.equal(senateBlues.length, 2);
+  assert.equal(slicingBlues.length, 2);
+  assert.equal(personalBlues.length, 2);
+
+  // Distinct context classifications
+  assert.equal(blockadeBlues[0].context, 'combat_blockade');
+  assert.equal(senateBlues[0].context, 'political_diplomacy');
+  assert.equal(slicingBlues[0].context, 'tech_engineering');
+  assert.equal(personalBlues[0].context, 'personal_civic');
+
+  // Distinct labels, descriptions, clock targets, and bonuses (never identical boilerplate)
+  assert.notEqual(blockadeBlues[0].label, senateBlues[0].label);
+  assert.notEqual(blockadeBlues[0].description, slicingBlues[0].description);
+  assert.notEqual(senateBlues[0].description, personalBlues[0].description);
+  assert.equal(blockadeBlues[0].clockBreakthrough, 'threat');
+  assert.equal(senateBlues[0].clockBreakthrough, 'galactic');
+  assert.equal(slicingBlues[0].clockBreakthrough, 'project');
+  assert.equal(personalBlues[0].clockBreakthrough, 'short_arc');
+
+  const uniqueCredits = new Set([
+    blockadeBlues[0].creditsBonus,
+    senateBlues[0].creditsBonus,
+    slicingBlues[0].creditsBonus,
+    personalBlues[0].creditsBonus,
+  ]);
+  assert.ok(uniqueCredits.size >= 3, 'Expected context-dependent credit bonuses to vary across events');
+
+  // Top choices reflect situational relevance
+  assert.ok(
+    slicingBlues.some((b) => b.sourceName.includes('Astromech') || b.badge.includes('Slicing')),
+    'Tech crisis should surface Droid/Slicing capability'
+  );
+  assert.ok(
+    personalBlues.some((b) => b.sourceName === 'Hera Syndulla'),
+    'Personal/civic crisis should surface close Star Ally Hera Syndulla'
+  );
+  const senateForce = senateBlues.find((b) => b.id.startsWith('blue_force'));
+  assert.ok(senateForce, 'Senate summit should surface Force Persuasion option');
+  assert.equal(
+    senateForce!.sourceName,
+    'Mind Trick',
+    'Diplomacy context should pick Mind Trick over Force Push'
+  );
+
+  // Stronger build investment (higher rank tier, stats, ship modules) increases payoffs
+  const apexHero = {
+    ...specialistHero,
+    highestRankTier: 12,
+    stats: { ...specialistHero.stats, combat: 92, intellect: 90, charisma: 88, morale: 90 },
+    forceLevel: 90,
+    starshipDeckModules: [
+      'hidden_smuggling_hold' as const,
+      'stealth_transponder_suite' as const,
+      'automated_bacta_medbay' as const,
+    ],
+  };
+  const apexBlockade = getBlueOptionsForEvent(apexHero, blockadeEvt, BASE_CATALOG);
+  assert.ok(
+    apexBlockade[0].creditsBonus > blockadeBlues[0].creditsBonus,
+    `Expected apex build credits (${apexBlockade[0].creditsBonus}) > baseline (${blockadeBlues[0].creditsBonus})`
+  );
+
+  // Resolution logs contextual message and applies exact bonuses
+  const resolved = resolveBlueOption(specialistHero, senateEvt, senateBlues[0]);
+  assert.equal(resolved.state.credits, specialistHero.credits + senateBlues[0].creditsBonus);
+  assert.ok(
+    resolved.outcomeMessage.includes(senateBlues[0].sourceName) &&
+      resolved.outcomeMessage.includes(senateEvt.title),
+    `Expected contextual outcome message, got: ${resolved.outcomeMessage}`
+  );
+});
+
 test('Galactic Director sawtooth pacing guarantees Relief Years across profiles', () => {
   assert.equal(getGalacticDirectorProfiles().length, 3);
   let hero = createCharacter(

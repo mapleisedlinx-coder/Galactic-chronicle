@@ -350,39 +350,56 @@ export const EventModal: React.FC<EventModalProps> = ({
         <div className="space-y-2.5 pt-1">
           {blueOptions.length > 0 && onChooseBlueOption && (
             <div data-testid="event-blue-options" className="space-y-2 pb-1">
-              <div className="flex items-center justify-between text-[11px] font-mono text-sky-300">
-                <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.14em]">
-                  <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] font-mono text-sky-300">
+                <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.12em] whitespace-nowrap">
+                  <Sparkles className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                   <ConceptToken termId="blue_options" label="Build-Reactive Blue Options" />
                 </span>
-                <span className="text-sky-400/80">Deterministic Payoff</span>
+                <span className="text-sky-400/80 whitespace-nowrap">Deterministic Payoff</span>
               </div>
-              {blueOptions.map((blue) => (
-                <button
-                  key={blue.id}
-                  type="button"
-                  data-testid={`blue-option-${blue.id}`}
-                  onClick={() => onChooseBlueOption(blue)}
-                  className="w-full min-h-[54px] text-left rounded-xl border border-sky-400/65 bg-sky-950/35 hover:border-sky-300 hover:bg-sky-900/45 p-4 transition-all active:scale-[0.98]"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-sky-100">{blue.label}</span>
-                    <span className="font-mono-tabular text-[11px] font-semibold text-sky-300">
-                      Unlocked via {blue.sourceName}
-                    </span>
-                  </div>
-                  <div className="text-xs text-sky-200/80 mt-1 leading-snug">{blue.description}</div>
-                  <div className="font-mono-tabular text-[11px] mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-emerald-300">
-                    <span>+{blue.creditsBonus.toLocaleString()} cr</span>
-                    <span className="text-slate-500">·</span>
-                    <span>+{blue.repBonus} Faction Rep</span>
-                    <span className="text-slate-500">·</span>
-                    <span className="text-sky-300">Clock Breakthrough (+2)</span>
-                    <span className="text-slate-500">·</span>
-                    <span>{blue.stressDelta} Creed Stress</span>
-                  </div>
-                </button>
-              ))}
+              {blueOptions.map((blue) => {
+                const clockLabel =
+                  blue.clockBreakthrough === 'threat'
+                    ? 'Threat Clock (-2)'
+                    : blue.clockBreakthrough === 'galactic'
+                      ? 'Galactic Clock (+2)'
+                      : blue.clockBreakthrough === 'project'
+                        ? 'Project Clock (+2)'
+                        : 'Personal Arc (+2)';
+                return (
+                  <button
+                    key={blue.id}
+                    type="button"
+                    data-testid={`blue-option-${blue.id}`}
+                    onClick={() => onChooseBlueOption(blue)}
+                    className="w-full min-h-[54px] text-left rounded-xl border border-sky-400/65 bg-sky-950/35 hover:border-sky-300 hover:bg-sky-900/45 p-4 transition-all active:scale-[0.98]"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="text-sm font-semibold text-sky-100">{blue.label}</span>
+                      <span className="font-mono-tabular text-[11px] font-semibold text-sky-300">
+                        Unlocked via {blue.sourceName}
+                      </span>
+                    </div>
+                    {blue.contextLabel && (
+                      <div className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-sky-400/90 mt-0.5">
+                        {blue.contextLabel} · {blue.badge}
+                      </div>
+                    )}
+                    <div className="text-xs text-sky-200/80 mt-1 leading-snug">{blue.description}</div>
+                    <div className="font-mono-tabular text-[11px] mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-emerald-300">
+                      <span>+{blue.creditsBonus.toLocaleString()} cr</span>
+                      <span className="text-slate-500">·</span>
+                      <span>+{blue.repBonus} Faction Rep</span>
+                      <span className="text-slate-500">·</span>
+                      <span className="text-sky-300">{clockLabel}</span>
+                      <span className="text-slate-500">·</span>
+                      <span>
+                        {blue.stressDelta > 0 ? `+${blue.stressDelta}` : blue.stressDelta} Creed Stress
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
 

@@ -259,69 +259,483 @@
   "blueOptionTemplates": [
     {
       "id": "blue_astromech_slice",
-      "badge": "Astromech Co-Pilot",
+      "badge": "Droid Specialist",
       "requirementType": "droid_or_ship",
-      "label": "[Astromech Co-Pilot] Override local lockouts & slip clean through telemetry",
-      "description": "Your linked droid unit spoofs sector transponders in milliseconds—turning a risky encounter into a guaranteed clean victory.",
+      "relevantContexts": ["tech_engineering", "underworld_commerce", "combat_blockade"],
+      "label": "[{source}] Override local lockouts & slip clean through telemetry",
+      "description": "{source} slices sector transponders in milliseconds—turning {eventTitle} into a clean technical victory.",
       "creditsBonus": 1400,
       "repBonus": 5,
       "clockBreakthrough": "project",
-      "stressDelta": -4
+      "stressDelta": -4,
+      "variants": {
+        "combat_blockade": {
+          "badge": "Transponder Spoof",
+          "label": "[{source}] Broadcast ghost IFF codes & jam targeting locks",
+          "description": "{source} hijacks orbital beacon telemetry above {planet}, feeding enemy gunners phantom signatures while you slip past.",
+          "outcomeSummary": "{source} spoofed Imperial/hostile transponder codes during {eventTitle}, routing patrol fire into empty space.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.15,
+          "repMult": 1.0,
+          "stressOffset": -1,
+          "relevanceBoost": 24
+        },
+        "political_diplomacy": {
+          "badge": "Holo-Ledger Audit",
+          "label": "[{source}] Cross-check delegate ledgers & expose covert leverage",
+          "description": "{source} silently pulls archived voting records and encrypted minutes on {planet}, handing you ironclad floor leverage.",
+          "outcomeSummary": "{source} surfaced verified holo-archives during {eventTitle}, dismantling rival objections before the assembly.",
+          "clockBreakthrough": "galactic",
+          "creditsMult": 0.78,
+          "repMult": 1.45,
+          "stressOffset": -1,
+          "relevanceBoost": 14
+        },
+        "tech_engineering": {
+          "badge": "Core Slicing",
+          "label": "[{source}] Patch the live terminal & purge hostile firmware",
+          "description": "{source} hard-links into the facility bus, isolating the fault and seizing root diagnostics in seconds.",
+          "outcomeSummary": "{source} executed a zero-trace root patch during {eventTitle}, stabilizing systems and salvaging encrypted schematics.",
+          "clockBreakthrough": "project",
+          "creditsMult": 1.28,
+          "repMult": 1.15,
+          "stressOffset": -2,
+          "relevanceBoost": 36
+        },
+        "underworld_commerce": {
+          "badge": "Manifest Scrub",
+          "label": "[{source}] Rewrite cargo manifests & bypass customs scanners",
+          "description": "{source} falsifies guild seal checksums on the fly, clearing your hold past {planet} dockside inspectors.",
+          "outcomeSummary": "{source} scrubbed port manifests cleanly during {eventTitle}, protecting your cut and slipping every customs snare.",
+          "clockBreakthrough": "project",
+          "creditsMult": 1.38,
+          "repMult": 0.9,
+          "stressOffset": 0,
+          "relevanceBoost": 26
+        },
+        "force_mystic": {
+          "badge": "Artifact Telemetry",
+          "label": "[{source}] Triangulate kyber frequencies & stabilize containment",
+          "description": "{source} maps ancient harmonic emissions without disturbing the chamber, preserving fragile relic data.",
+          "outcomeSummary": "{source} recorded pristine harmonic telemetry during {eventTitle}, safeguarding the relic site for study.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.85,
+          "repMult": 1.1,
+          "stressOffset": -2,
+          "relevanceBoost": 12
+        },
+        "personal_civic": {
+          "badge": "Household Droid",
+          "label": "[{source}] Automate logistics & coordinate local relief relays",
+          "description": "{source} handles permits, comms, and medical dispatches across {planet} so you can tend to the people who matter.",
+          "outcomeSummary": "{source} streamlined local relays during {eventTitle}, freeing you to resolve the personal crisis intact.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.72,
+          "repMult": 1.2,
+          "stressOffset": -4,
+          "relevanceBoost": 15
+        }
+      }
     },
     {
       "id": "blue_force_mind_trick",
       "badge": "Force Mastery",
       "requirementType": "force_power",
-      "label": "[Force Insight] Cloud hostile intent & redirect the standoff effortlessly",
-      "description": "Your attuned Force disciplines read intent before blasters clear holsters, resolving the scene with calm authority.",
+      "relevantContexts": ["force_mystic", "political_diplomacy", "combat_blockade"],
+      "label": "[Force · {source}] Cloud hostile intent & redirect the standoff effortlessly",
+      "description": "Channeling {source} lets you read motives before blasters clear holsters, resolving {eventTitle} with calm authority.",
       "creditsBonus": 900,
       "repBonus": 7,
       "clockBreakthrough": "short_arc",
-      "stressDelta": -6
+      "stressDelta": -6,
+      "variants": {
+        "combat_blockade": {
+          "badge": "Battle Precognition",
+          "label": "[Force · {source}] Read firing arcs through the Force & shatter the ambush",
+          "description": "Guided by {source}, you anticipate every volley half a heartbeat early and turn the chokepoint against your attackers.",
+          "outcomeSummary": "Channeling {source} during {eventTitle}, you turned a lethal ambush aside without surrendering momentum.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.05,
+          "repMult": 1.25,
+          "stressOffset": 0,
+          "relevanceBoost": 25
+        },
+        "political_diplomacy": {
+          "badge": "Force Persuasion",
+          "label": "[Force · {source}] Sense hidden agendas & nudge the council toward accord",
+          "description": "Using {source}, you detect the lone wavering envoy on {planet} and guide the chamber to a decisive consensus.",
+          "outcomeSummary": "Attuned through {source} during {eventTitle}, you read every unspoken motive in the chamber and carried the vote.",
+          "clockBreakthrough": "galactic",
+          "creditsMult": 0.82,
+          "repMult": 1.55,
+          "stressOffset": -2,
+          "relevanceBoost": 28
+        },
+        "tech_engineering": {
+          "badge": "Mechu-Resonance",
+          "label": "[Force · {source}] Feel the fracture point & align delicate conduits by instinct",
+          "description": "Through {source}, your hands find the exact hairline surge inside the array before sensors even register overload.",
+          "outcomeSummary": "Guided by {source} during {eventTitle}, you stabilized the failing hardware before a sector-wide cascade hit.",
+          "clockBreakthrough": "project",
+          "creditsMult": 1.0,
+          "repMult": 1.15,
+          "stressOffset": -1,
+          "relevanceBoost": 14
+        },
+        "underworld_commerce": {
+          "badge": "Shadow Intuition",
+          "label": "[Force · {source}] Read the fixer's tells & call the double-cross early",
+          "description": "A tremor in the Force reveals rigged terms at the table; {source} lets you walk away with the upper hand and the payout.",
+          "outcomeSummary": "Using {source} during {eventTitle}, you spotted a crooked broker's trap early and flipped the deal in your favor.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.45,
+          "repMult": 0.95,
+          "stressOffset": 1,
+          "relevanceBoost": 18
+        },
+        "force_mystic": {
+          "badge": "Living Force Conduit",
+          "label": "[Force · {source}] Harmonize with the nexus & master the trial directly",
+          "description": "Your training in {source} unlocks the deeper current of {eventTitle}, turning raw Force turbulence into lasting clarity.",
+          "outcomeSummary": "Deepening your bond with {source} during {eventTitle}, you mastered the nexus anomaly and centered your spirit.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.78,
+          "repMult": 1.4,
+          "stressOffset": -4,
+          "relevanceBoost": 38
+        },
+        "personal_civic": {
+          "badge": "Force Empathy",
+          "label": "[Force · {source}] Calm panic on {planet} & mend fractured trust",
+          "description": "Through {source}, your steady presence quiets fear across the gathering and restores emotional balance.",
+          "outcomeSummary": "Extending {source} during {eventTitle}, you eased anxieties on {planet} and turned crisis into quiet reassurance.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.65,
+          "repMult": 1.3,
+          "stressOffset": -5,
+          "relevanceBoost": 24
+        }
+      }
     },
     {
       "id": "blue_beskar_vanguard",
       "badge": "Beskar Armor",
       "requirementType": "beskar_armor",
-      "label": "[Forged Beskar] Walk straight through blaster fire and dictate terms",
-      "description": "Deflecting bolts off pure Mandalorian iron breaks enemy morale on the spot and cements your fearsome reputation.",
+      "relevantContexts": ["combat_blockade", "underworld_commerce", "political_diplomacy"],
+      "label": "[{source}] Walk straight through blaster fire and dictate terms",
+      "description": "Deflecting bolts off {source} breaks enemy morale on the spot during {eventTitle} and cements your reputation.",
       "creditsBonus": 1800,
       "repBonus": 8,
       "clockBreakthrough": "threat",
-      "stressDelta": -5
+      "stressDelta": -5,
+      "variants": {
+        "combat_blockade": {
+          "badge": "Beskar Vanguard",
+          "label": "[{source}] Breach the kill-zone head-on & shatter their line",
+          "description": "Blaster bolts spark harmlessly off {source} as you stride into point-blank range, forcing the hostile squad to scatter.",
+          "outcomeSummary": "Clad in {source} during {eventTitle}, you tanked heavy fire at the front and broke the enemy blockade.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.32,
+          "repMult": 1.35,
+          "stressOffset": -2,
+          "relevanceBoost": 36
+        },
+        "political_diplomacy": {
+          "badge": "Armored Presence",
+          "label": "[{source}] Enter the parley in full Mandalorian plate & project deterrence",
+          "description": "Even core-world envoys think twice before issuing threats when {source} gleams beside the {faction} seal.",
+          "outcomeSummary": "Standing in {source} during {eventTitle}, you projected unyielding resolve and secured favorable terms.",
+          "clockBreakthrough": "galactic",
+          "creditsMult": 0.88,
+          "repMult": 1.25,
+          "stressOffset": 0,
+          "relevanceBoost": 15
+        },
+        "tech_engineering": {
+          "badge": "Hazard Shielding",
+          "label": "[{source}] Step into the arc-flash chamber & pull the manual cutoff",
+          "description": "Your sealed {source} shrugs off plasma venting and shrapnel long enough to lock down the runaway core manually.",
+          "outcomeSummary": "Relying on {source} during {eventTitle}, you braved lethal venting to secure the hardware.",
+          "clockBreakthrough": "project",
+          "creditsMult": 1.1,
+          "repMult": 1.05,
+          "stressOffset": 1,
+          "relevanceBoost": 16
+        },
+        "underworld_commerce": {
+          "badge": "Enforcer Plate",
+          "label": "[{source}] Put Mandalorian iron on the negotiating table & collect in full",
+          "description": "Cantina thugs and syndicate collectors reconsider skimming your cut the moment they recognize forged {source}.",
+          "outcomeSummary": "Backed by {source} during {eventTitle}, you intimidated cartel enforcers into paying full tribute.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.42,
+          "repMult": 1.0,
+          "stressOffset": -1,
+          "relevanceBoost": 28
+        },
+        "force_mystic": {
+          "badge": "Iron Discipline",
+          "label": "[{source}] Anchor yourself against psychic shock & guard the perimeter",
+          "description": "Forged to endure ancient duels, {source} keeps you standing tall while lesser guardians stagger under the nexus.",
+          "outcomeSummary": "Protected by {source} during {eventTitle}, you held the threshold steady against esoteric backlash.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.8,
+          "repMult": 1.15,
+          "stressOffset": -2,
+          "relevanceBoost": 14
+        },
+        "personal_civic": {
+          "badge": "Shield Of The Clan",
+          "label": "[{source}] Stand watch over {planet} quarters & turn away troublemakers",
+          "description": "Sight of {source} patrolling the neighborhood sends local extortionists packing without a single shot fired.",
+          "outcomeSummary": "Standing guard in {source} during {eventTitle}, you kept {planet} streets safe for your household.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.75,
+          "repMult": 1.3,
+          "stressOffset": -4,
+          "relevanceBoost": 18
+        }
+      }
     },
     {
       "id": "blue_starship_evasion",
       "badge": "Starship Vector",
       "requirementType": "starship_or_module",
-      "label": "[Custom Hyperdrive & Hull] Execute a micro-jump bypass around the trap",
-      "description": "Your upgraded ship systems punch out of the gravity well ahead of patrol interceptors—zero hull damage, full cargo intact.",
+      "relevantContexts": ["combat_blockade", "underworld_commerce", "tech_engineering"],
+      "label": "[{source}] Execute a custom micro-jump bypass around the trap",
+      "description": "Your {source} punches out of the gravity well ahead of patrol interceptors during {eventTitle}—zero hull damage, full cargo intact.",
       "creditsBonus": 2100,
       "repBonus": 5,
       "clockBreakthrough": "project",
-      "stressDelta": -4
+      "stressDelta": -4,
+      "variants": {
+        "combat_blockade": {
+          "badge": "Orbital Vector",
+          "label": "[{source}] Thread the asteroid shadow & outflank the blockade line",
+          "description": "Pushing {source} to flank speed lets you slip beneath cruiser broadsides and deliver vital relief past the cordon.",
+          "outcomeSummary": "At the helm of {source} during {eventTitle}, you outflew the blockade and broke open the sector lane.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.22,
+          "repMult": 1.35,
+          "stressOffset": -1,
+          "relevanceBoost": 36
+        },
+        "political_diplomacy": {
+          "badge": "Envoy Flagship",
+          "label": "[{source}] Host private shuttle talks aboard your own sealed deck",
+          "description": "Inviting delegates aboard {source} guarantees sweep-proof privacy away from {planet} eavesdroppers and lobbyists.",
+          "outcomeSummary": "Hosting secret talks aboard {source} during {eventTitle}, you forged an unbugged coalition accord.",
+          "clockBreakthrough": "galactic",
+          "creditsMult": 0.85,
+          "repMult": 1.45,
+          "stressOffset": -1,
+          "relevanceBoost": 16
+        },
+        "tech_engineering": {
+          "badge": "Auxiliary Reactor",
+          "label": "[{source}] Reroute shipboard nav-cores & auxiliary power to the grid",
+          "description": "Docking {source} directly to the station umbilical stabilizes failing telemetry with military-grade redundancy.",
+          "outcomeSummary": "Linking {source} into local systems during {eventTitle}, you rescued critical data and power relays.",
+          "clockBreakthrough": "project",
+          "creditsMult": 1.18,
+          "repMult": 1.15,
+          "stressOffset": -1,
+          "relevanceBoost": 28
+        },
+        "underworld_commerce": {
+          "badge": "Kessel Runner",
+          "label": "[{source}] Run dark on secondary lanes & beat the guild price window",
+          "description": "With tuned sublights and shielded holds, {source} delivers high-margin freight directly under patrol noses.",
+          "outcomeSummary": "Running dark aboard {source} during {eventTitle}, you cleared the corridor ahead of rival smugglers.",
+          "clockBreakthrough": "project",
+          "creditsMult": 1.45,
+          "repMult": 0.95,
+          "stressOffset": 0,
+          "relevanceBoost": 34
+        },
+        "force_mystic": {
+          "badge": "Deep-Space Astrogation",
+          "label": "[{source}] Plot an uncharted slipstream jump toward the anomaly",
+          "description": "Your navcomputer aboard {source} threads shifting grav-eddies so you reach the Force site ahead of rivals.",
+          "outcomeSummary": "Piloting {source} through shifting eddies during {eventTitle}, you reached the site first.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.9,
+          "repMult": 1.2,
+          "stressOffset": -2,
+          "relevanceBoost": 18
+        },
+        "personal_civic": {
+          "badge": "Family Charter",
+          "label": "[{source}] Evacuate stranded locals & ferry vital supplies to {planet}",
+          "description": "Using {source} as an emergency courier turns a regional bottleneck into a celebrated humanitarian airlift.",
+          "outcomeSummary": "Flying relief sorties in {source} during {eventTitle}, you brought allies and supplies safely home to {planet}.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.78,
+          "repMult": 1.4,
+          "stressOffset": -4,
+          "relevanceBoost": 17
+        }
+      }
     },
     {
       "id": "blue_companion_flank",
-      "badge": "Star Companion",
+      "badge": "Star Ally",
       "requirementType": "living_companion",
-      "label": "[Star Ally Synergy] Trigger a pre-planned crossfire & diplomatic cover",
-      "description": "Your trusted Star Companion intercepts the rival flank right on cue, proving that loyalty beats brute force.",
-      "creditsBonus": 1200,
+      "relevantContexts": ["personal_civic", "political_diplomacy", "combat_blockade"],
+      "label": "[{source} · {allyRole}] Coordinate trusted backing & turn the tide together",
+      "description": "{source} steps in right on cue during {eventTitle}, proving shared loyalty beats going it alone.",
+      "creditsBonus": 1150,
       "repBonus": 6,
       "clockBreakthrough": "galactic",
-      "stressDelta": -7
+      "stressDelta": -7,
+      "variants": {
+        "combat_blockade": {
+          "badge": "Ally Overwatch",
+          "label": "[{source}] Coordinate flanking cover & clear an extraction lane",
+          "description": "{source} pins down the opposing flank from high ground while you seize the tactical objective.",
+          "outcomeSummary": "Coordinating with {source} during {eventTitle}, your crossfire broke the encirclement cleanly.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.08,
+          "repMult": 1.18,
+          "stressOffset": -1,
+          "relevanceBoost": 16
+        },
+        "political_diplomacy": {
+          "badge": "Ally Backchannel",
+          "label": "[{source}] Work trusted backchannels to sway undecided delegates",
+          "description": "While formal speeches stall, {source} brokers private assurances in the {planet} rotunda corridor.",
+          "outcomeSummary": "With {source} working backchannels during {eventTitle}, wavering votes swung solidly behind {faction}.",
+          "clockBreakthrough": "galactic",
+          "creditsMult": 0.85,
+          "repMult": 1.5,
+          "stressOffset": -2,
+          "relevanceBoost": 28
+        },
+        "tech_engineering": {
+          "badge": "Two-Person Bypass",
+          "label": "[{source}] Split terminal & physical relay duties with {source}",
+          "description": "Having {source} watch the manual junction while you route code halves error risk under pressure.",
+          "outcomeSummary": "Teaming up with {source} during {eventTitle}, you cleared the technical bottleneck ahead of schedule.",
+          "clockBreakthrough": "project",
+          "creditsMult": 0.95,
+          "repMult": 1.1,
+          "stressOffset": -2,
+          "relevanceBoost": 14
+        },
+        "underworld_commerce": {
+          "badge": "Trusted Alibi",
+          "label": "[{source}] Vouch for the deal through {source}'s local street network",
+          "description": "{source} puts personal reputation behind the transaction, calming nervous brokers and cutting middleman fees.",
+          "outcomeSummary": "With {source} vouching during {eventTitle}, the exchange closed cleanly with zero double-crosses.",
+          "clockBreakthrough": "project",
+          "creditsMult": 1.25,
+          "repMult": 1.05,
+          "stressOffset": -1,
+          "relevanceBoost": 18
+        },
+        "force_mystic": {
+          "badge": "Bonded Anchor",
+          "label": "[{source}] Lean on your bond with {source} to resist psychic drift",
+          "description": "When whispers or visions press in, the steady presence of {source} anchors you to the real world.",
+          "outcomeSummary": "Grounded by your bond with {source} during {eventTitle}, you navigated the Force trial clear-headed.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.7,
+          "repMult": 1.25,
+          "stressOffset": -4,
+          "relevanceBoost": 20
+        },
+        "personal_civic": {
+          "badge": "Kindred Support",
+          "label": "[{source} · {allyRole}] Pool household backing on {planet} & resolve it with care",
+          "description": "{source} mobilizes local friends and family on {planet}, lifting the weight off your shoulders.",
+          "outcomeSummary": "Backed by {source} on {planet} during {eventTitle}, you resolved the matter with lasting goodwill.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 0.76,
+          "repMult": 1.35,
+          "stressOffset": -5,
+          "relevanceBoost": 36
+        }
+      }
     },
     {
       "id": "blue_syndicate_seal",
       "badge": "Underworld Seal",
       "requirementType": "underworld_rank",
-      "label": "[Syndicate Marker] Flash a high-table cipher and claim safe passage",
-      "description": "Your standing in the shadow networks forces local enforcers to stand down and pay tribute instead of opening fire.",
-      "creditsBonus": 2600,
+      "relevantContexts": ["underworld_commerce", "political_diplomacy", "combat_blockade"],
+      "label": "[{source}] Flash a high-table cipher and claim safe passage",
+      "description": "Your standing with {source} forces local enforcers during {eventTitle} to stand down and pay tribute.",
+      "creditsBonus": 2450,
       "repBonus": 6,
       "clockBreakthrough": "threat",
-      "stressDelta": -3
+      "stressDelta": -3,
+      "variants": {
+        "combat_blockade": {
+          "badge": "Cartel Safe-Conduct",
+          "label": "[{source}] Transmit a Vigo cease-fire code to peel off hired guns",
+          "description": "Half the raiders in this sector work syndicate contracts; flashing {source} turns hostiles into sudden escorts.",
+          "outcomeSummary": "Transmitting {source} clearance during {eventTitle}, you bought off enemy mercenaries mid-engagement.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.2,
+          "repMult": 1.05,
+          "stressOffset": 0,
+          "relevanceBoost": 26
+        },
+        "political_diplomacy": {
+          "badge": "Shadow Dossier",
+          "label": "[{source}] Slide black-ledger dirt across the table in closed session",
+          "description": "Shadow contacts tied to {source} supply discreet proof of off-world bribes, forcing rivals to fold quietly.",
+          "outcomeSummary": "Leveraging {source} intelligence during {eventTitle}, you silenced opposition without a public scandal.",
+          "clockBreakthrough": "galactic",
+          "creditsMult": 1.05,
+          "repMult": 1.38,
+          "stressOffset": 1,
+          "relevanceBoost": 24
+        },
+        "tech_engineering": {
+          "badge": "Black-Market Key",
+          "label": "[{source}] Unlock proprietary slicer keys from shadow-port brokers",
+          "description": "Instead of brute-forcing the firewall, your {source} contacts supply the leaked factory master token.",
+          "outcomeSummary": "Using leaked keys from {source} during {eventTitle}, you bypassed security cleanly without tripping alarms.",
+          "clockBreakthrough": "project",
+          "creditsMult": 1.25,
+          "repMult": 0.95,
+          "stressOffset": -1,
+          "relevanceBoost": 22
+        },
+        "underworld_commerce": {
+          "badge": "High-Table Tribute",
+          "label": "[{source}] Call in shadow-route markers & claim top-tier syndicate cut",
+          "description": "Recognizing your rank in {source}, port fixers waive tariffs and kick up a brisk protection dividend.",
+          "outcomeSummary": "Invoking {source} authority during {eventTitle}, you collected clean syndicate tribute across {planet}.",
+          "clockBreakthrough": "threat",
+          "creditsMult": 1.5,
+          "repMult": 1.25,
+          "stressOffset": -2,
+          "relevanceBoost": 38
+        },
+        "force_mystic": {
+          "badge": "Antiquities Fence",
+          "label": "[{source}] Route rival relic hunters onto false hyperspace leads",
+          "description": "Shadow informants from {source} decoy scavengers to the wrong sector while you claim the authentic prize.",
+          "outcomeSummary": "Misdirecting rivals through {source} during {eventTitle}, you kept the relic trail out of hostile hands.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 1.15,
+          "repMult": 1.0,
+          "stressOffset": 0,
+          "relevanceBoost": 14
+        },
+        "personal_civic": {
+          "badge": "Off-Ledger Favor",
+          "label": "[{source}] Erase local debts & quietly settle the trouble on {planet}",
+          "description": "One encrypted call through {source} buys silence, clears local harassment, and puts spare credits in hand.",
+          "outcomeSummary": "Cashing a quiet favor through {source} during {eventTitle}, you settled the local trouble permanently.",
+          "clockBreakthrough": "short_arc",
+          "creditsMult": 1.1,
+          "repMult": 1.1,
+          "stressOffset": -2,
+          "relevanceBoost": 16
+        }
+      }
     }
   ],
   "nemesisTags": [

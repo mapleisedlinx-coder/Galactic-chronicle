@@ -59,6 +59,14 @@ export interface GalacticDirectorProfileDef {
   threatMultiplier: number;
 }
 
+export type BlueEventContext =
+  | 'combat_blockade'
+  | 'political_diplomacy'
+  | 'tech_engineering'
+  | 'underworld_commerce'
+  | 'force_mystic'
+  | 'personal_civic';
+
 export interface BlueOptionMatch {
   id: string;
   badge: string;
@@ -69,6 +77,9 @@ export interface BlueOptionMatch {
   repBonus: number;
   clockBreakthrough: ProgressClockSlotType;
   stressDelta: number;
+  context?: BlueEventContext;
+  contextLabel?: string;
+  outcomeSummary?: string;
 }
 
 export interface HolocronConceptDef {
@@ -134,12 +145,29 @@ const DATA = chronicleSystemsData as {
       | 'starship_or_module'
       | 'living_companion'
       | 'underworld_rank';
+    relevantContexts?: BlueEventContext[];
     label: string;
     description: string;
     creditsBonus: number;
     repBonus: number;
     clockBreakthrough: ProgressClockSlotType;
     stressDelta: number;
+    variants?: Partial<
+      Record<
+        BlueEventContext,
+        {
+          badge?: string;
+          label: string;
+          description: string;
+          outcomeSummary?: string;
+          clockBreakthrough: ProgressClockSlotType;
+          creditsMult?: number;
+          repMult?: number;
+          stressOffset?: number;
+          relevanceBoost?: number;
+        }
+      >
+    >;
   }>;
   nemesisTags: Array<{ id: string; label: string; adaptation: string }>;
   transformationArcs: Array<{
@@ -933,88 +961,567 @@ export function resolveBreakingPoint(
   };
 }
 
+const BLUE_CONTEXT_LABELS: Record<BlueEventContext, string> = {
+  combat_blockade: 'Combat & Blockade Counter',
+  political_diplomacy: 'Diplomatic Leverage',
+  tech_engineering: 'Systems & Slicing Edge',
+  underworld_commerce: 'Underworld & Trade Play',
+  force_mystic: 'Force & Relic Mastery',
+  personal_civic: 'Civic & Ally Resolution',
+};
+
+const UPPERCASE_CATALOG_TOKENS = new Set([
+  'vcx',
+  'yt',
+  'tx',
+  'btl',
+  't65',
+  'at',
+  'ig',
+  'r2',
+  'r5',
+  'bb',
+  'c1',
+  'kx',
+  'isd',
+  'tie',
+  'arc',
+  'eta',
+  'laa',
+  'aat',
+]);
+
+function humanizeCatalogId(rawId: string): string {
+  return rawId
+    .replace(/^(fp|ship|comp|asset|evt|proc)_/i, '')
+    .split('_')
+    .filter(Boolean)
+    .map((part) => {
+      const lower = part.toLowerCase();
+      if (UPPERCASE_CATALOG_TOKENS.has(lower) || /^[a-z]\d+$/.test(lower)) {
+        return lower.toUpperCase();
+      }
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
+function hashSeedValue(seedStr: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function interpolateBlueTemplate(
+  text: string,
+  tokens: {
+    source: string;
+    eventTitle: string;
+    planet: string;
+    faction: string;
+    allyRole: string;
+  }
+): string {
+  return text
+    .replace(/\{source\}/g, tokens.source)
+    .replace(/\{eventTitle\}/g, tokens.eventTitle)
+    .replace(/\{planet\}/g, tokens.planet)
+    .replace(/\{faction\}/g, tokens.faction)
+    .replace(/\{allyRole\}/g, tokens.allyRole);
+}
+
+export function classifyBlueEventContext(
+  event: Pick<EventData, 'id' | 'title' | 'prompt' | 'category'>
+): BlueEventContext {
+  const text = `${event.title} ${event.prompt} ${event.id}`.toLowerCase();
+
+  const scores: Record<BlueEventContext, number> = {
+    combat_blockade: 0,
+    political_diplomacy: 0,
+    tech_engineering: 0,
+    underworld_commerce: 0,
+    force_mystic: 0,
+    personal_civic: 0,
+  };
+
+  // Category priors (mild unless specialist category)
+  if (event.category === 'galactic') {
+    scores.combat_blockade += 3;
+    scores.political_diplomacy += 2;
+  } else if (event.category === 'faction') {
+    scores.political_diplomacy += 4;
+  } else if (event.category === 'career') {
+    scores.tech_engineering += 2;
+    scores.political_diplomacy += 2;
+  } else if (event.category === 'force') {
+    scores.force_mystic += 6;
+  } else if (event.category === 'underworld') {
+    scores.underworld_commerce += 6;
+  } else if (event.category === 'personal') {
+    scores.personal_civic += 5;
+  }
+
+  const patterns: Array<[BlueEventContext, RegExp, number]> = [
+    [
+      'combat_blockade',
+      /\b(blockade|ambush|checkpoint|frigate|tractor|pirate|raid|siege|assault|battle|duel|bounty|armada|dreadnought|interceptor|skirmish|patrol|fleet|turbolaser|trooper|offensive|warlord|purge)\b/g,
+      4,
+    ],
+    [
+      'political_diplomacy',
+      /\b(senate|summit|conclave|treaty|vote|council|delegat|diplomac|charter|governor|coalition|edict|legislation|tribunal|chancellor|hearing|rostrum|embassy|propaganda|parley|boycott|protocol)\b/g,
+      4,
+    ],
+    [
+      'tech_engineering',
+      /\b(slic|droid|terminal|hyperdrive|relay|telemetry|cipher|sabotage|reactor|shipyard|research|prototype|hypergate|anomaly|shield|navcomputer|sensor|decrypt|malware|circuit|comms|array|overclock)\b/g,
+      4,
+    ],
+    [
+      'underworld_commerce',
+      /\b(smuggl|spice|coaxium|black market|tariff|convoy|casino|sabacc|bribe|vault|heist|syndicate|cartel|debt|cargo|contraband|bounty board|broker|fence|customs|auction|ledger|tax)\b/g,
+      4,
+    ],
+    [
+      'force_mystic',
+      /\b(force|jedi|sith|kyber|holocron|temple|nexus|vision|dark side|light side|padawan|knight|inquisitor|ashla|bogan|meditat|trial|mystic|prophecy|relic|rakatan|gree)\b/g,
+      4,
+    ],
+    [
+      'personal_civic',
+      /\b(family|neighbor|festival|wedding|marriage|clinic|academy|friend|spouse|child|sibling|parent|refuge|homeworld|civic|celebrat|feast|cantina|tutor|mentor|illness|grief|household)\b/g,
+      4,
+    ],
+  ];
+
+  for (const [ctx, regex, weight] of patterns) {
+    const hits = text.match(regex);
+    if (hits) {
+      scores[ctx] += hits.length * weight;
+    }
+  }
+
+  let bestContext: BlueEventContext = 'personal_civic';
+  let bestScore = -1;
+  (Object.keys(scores) as BlueEventContext[]).forEach((ctx) => {
+    if (scores[ctx] > bestScore) {
+      bestScore = scores[ctx];
+      bestContext = ctx;
+    }
+  });
+  return bestContext;
+}
+
+function resolveBlueCapabilitySource(
+  requirementType:
+    | 'droid_or_ship'
+    | 'force_power'
+    | 'beskar_armor'
+    | 'starship_or_module'
+    | 'living_companion'
+    | 'underworld_rank',
+  character: CharacterState,
+  catalog: GameCatalog,
+  context: BlueEventContext
+): {
+  sourceName: string;
+  allyRole: string;
+  buildPower: number;
+  contextFitBonus: number;
+} | null {
+  if (requirementType === 'droid_or_ship') {
+    const hasDroid =
+      character.age >= AGE_GATES.CUSTOM_DROID_WORKSHOP &&
+      ((character.customDroids?.length ?? 0) > 0 ||
+        character.ownedAssetIds.some((id) =>
+          /droid|astromech|gonk|protocol|r2|bb|ig/i.test(id)
+        ));
+    if (!hasDroid) return null;
+
+    const customDroids = character.customDroids ?? [];
+    let sourceName = '';
+    if (customDroids.length > 0) {
+      const preferred =
+        customDroids.find((d) =>
+          context === 'political_diplomacy'
+            ? /protocol|diplom|intel/i.test(`${d.chassisClass} ${d.modelName}`)
+            : context === 'combat_blockade'
+              ? /tactical|combat|assassin|security/i.test(`${d.chassisClass} ${d.modelName}`)
+              : /astro|slic|tech|recon/i.test(`${d.chassisClass} ${d.modelName}`)
+        ) ?? customDroids[0];
+      sourceName = preferred.designation;
+    } else {
+      const matchedId = character.ownedAssetIds.find((id) =>
+        /droid|astromech|gonk|protocol|r2|bb|ig/i.test(id)
+      )!;
+      const asset = catalog.life?.assets?.find((a) => a.id === matchedId);
+      sourceName = asset?.name ?? humanizeCatalogId(matchedId);
+    }
+
+    const buildPower =
+      customDroids.length * 1.6 +
+      (character.stats.intellect >= 70 ? 1.2 : 0.4) +
+      (customDroids.some((d) => d.memoryYearsIntact > 0 || d.markLevel >= 2) ? 0.8 : 0);
+    return {
+      sourceName,
+      allyRole: 'Linked Droid',
+      buildPower,
+      contextFitBonus:
+        context === 'tech_engineering' ? 10 : context === 'underworld_commerce' ? 6 : 2,
+    };
+  }
+
+  if (requirementType === 'force_power') {
+    const hasForcePower =
+      character.age >= AGE_GATES.JEDI_PADAWAN &&
+      character.forceSensitive &&
+      (character.learnedForcePowerIds?.length ?? 0) > 0;
+    if (!hasForcePower) return null;
+
+    const contextPatterns: Record<BlueEventContext, RegExp> = {
+      combat_blockade: /push|lightning|choke|deflect|valor|tutaminis|kinetic|strike|barrier/i,
+      political_diplomacy: /mind|trick|persuasion|sense|empathy|insight|telepath|calm/i,
+      tech_engineering: /sense|mechu|sight|focus|precog/i,
+      underworld_commerce: /mind|trick|conceal|cloak|illusion|sense/i,
+      force_mystic: /holocron|nexus|meditat|vision|lightning|heal|spirit|drain|essence/i,
+      personal_civic: /heal|calm|empathy|meditat|bond|sense/i,
+    };
+
+    const resolvedPowers = character.learnedForcePowerIds.map((pid) => {
+      const found = catalog.forcePowers.find((p) => p.id === pid);
+      const name = found?.name ?? humanizeCatalogId(pid);
+      return { id: pid, name };
+    });
+    const bestPower =
+      resolvedPowers.find((p) => contextPatterns[context].test(`${p.id} ${p.name}`)) ??
+      resolvedPowers[0];
+
+    const buildPower =
+      Math.min(4, character.learnedForcePowerIds.length * 0.9) +
+      (character.forceLevel >= 70 ? 1.8 : character.forceLevel >= 40 ? 0.9 : 0.2);
+
+    return {
+      sourceName: bestPower.name,
+      allyRole: 'Force Discipline',
+      buildPower,
+      contextFitBonus:
+        context === 'force_mystic' ? 14 : context === 'political_diplomacy' ? 7 : 3,
+    };
+  }
+
+  if (requirementType === 'beskar_armor') {
+    const hasBeskar =
+      character.age >= AGE_GATES.GEAR_FORGE &&
+      (Boolean(character.beskarArmorForge) ||
+        character.ownedAssetIds.some((id) => /beskar|mandalorian|armor/i.test(id)));
+    if (!hasBeskar) return null;
+
+    const matchedArmorId = character.ownedAssetIds.find((id) =>
+      /beskar|mandalorian|armor/i.test(id)
+    );
+    const armorAsset = matchedArmorId
+      ? catalog.life?.assets?.find((a) => a.id === matchedArmorId)
+      : undefined;
+
+    const forgeBonus = character.beskarArmorForge
+      ? Math.min(2.2, ((character.beskarArmorForge.combatBonus ?? 0) + (character.beskarArmorForge.defenseBonus ?? 0)) / 10)
+      : 0;
+    const sourceName =
+      character.beskarArmorForge?.customName ||
+      (character.beskarArmorForge?.alloyName
+        ? `${character.beskarArmorForge.alloyName} Beskar Plate`
+        : armorAsset?.name ??
+          (matchedArmorId ? humanizeCatalogId(matchedArmorId) : 'Mandalorian Battleplate'));
+
+    const buildPower =
+      (character.beskarArmorForge ? 1.8 : 0.9) +
+      forgeBonus +
+      (character.stats.combat >= 70 ? 1.2 : 0.3);
+
+    return {
+      sourceName,
+      allyRole: 'Mandalorian Armor',
+      buildPower,
+      contextFitBonus:
+        context === 'combat_blockade' ? 12 : context === 'underworld_commerce' ? 7 : 2,
+    };
+  }
+
+  if (requirementType === 'starship_or_module') {
+    const hasStarship =
+      character.age >= AGE_GATES.STARSHIP_COMMAND &&
+      (character.ownedStarshipIds.length > 0 ||
+        (character.starshipDeckModules?.length ?? 0) > 0 ||
+        Boolean(character.fleetCommand?.hullId));
+    if (!hasStarship) return null;
+
+    const firstShipId = character.ownedStarshipIds[0];
+    const catalogShip = firstShipId
+      ? catalog.starships.find((s) => s.id === firstShipId)
+      : undefined;
+    const shipAsset = firstShipId
+      ? catalog.life?.assets?.find((a) => a.id === firstShipId)
+      : undefined;
+    const sourceName =
+      (context === 'combat_blockade' && character.fleetCommand?.hullName) ||
+      catalogShip?.name ||
+      shipAsset?.name ||
+      (firstShipId ? humanizeCatalogId(firstShipId) : character.fleetCommand?.hullName) ||
+      'Custom Refit Starship';
+
+    const modulesCount = character.starshipDeckModules?.length ?? 0;
+    const shipUpgradesCount = firstShipId
+      ? character.shipUpgradesByShipId?.[firstShipId]?.length ?? 0
+      : 0;
+    const buildPower =
+      Math.min(3, character.ownedStarshipIds.length * 0.8) +
+      modulesCount * 0.6 +
+      shipUpgradesCount * 0.5 +
+      (character.fleetCommand ? 1.2 : 0);
+
+    return {
+      sourceName,
+      allyRole: 'Custom Vessel',
+      buildPower,
+      contextFitBonus:
+        context === 'combat_blockade'
+          ? 12
+          : context === 'underworld_commerce'
+            ? 9
+            : context === 'tech_engineering'
+              ? 6
+              : 2,
+    };
+  }
+
+  if (requirementType === 'living_companion') {
+    const roster = character.livingCompanions?.roster ?? [];
+    const livingRels = character.relationships.filter((r) => r.alive !== false && r.affinity >= 60);
+    if (character.age < 14 || (roster.length === 0 && livingRels.length === 0)) {
+      return null;
+    }
+
+    // Prefer crew companions for high-risk missions; prefer highest non-parent/spouse/mentor or contextual ally
+    const isCrewOrCombatRole = (role: string) =>
+      /spouse|partner|friend|companion|crew|padawan|apprentice|mentor|master|sibling/i.test(role);
+
+    let chosenName = 'Trusted Star Ally';
+    let chosenRole = 'Star Ally';
+    let bondStrength = 65;
+    let onlyParentFallback = false;
+
+    if (
+      roster.length > 0 &&
+      (context === 'combat_blockade' ||
+        context === 'underworld_commerce' ||
+        context === 'tech_engineering' ||
+        livingRels.length === 0)
+    ) {
+      const bestComp = [...roster].sort((a, b) => b.loyalty - a.loyalty)[0];
+      chosenName = humanizeCatalogId(bestComp.companionId);
+      chosenRole = bestComp.bloodOathActive ? 'Blood-Oath Ally' : 'Crew Companion';
+      bondStrength = bestComp.loyalty;
+    } else if (livingRels.length > 0) {
+      const prioritized = [...livingRels].sort((a, b) => {
+        const aPreferred =
+          context === 'personal_civic' || context === 'political_diplomacy'
+            ? 1
+            : isCrewOrCombatRole(a.role)
+              ? 2
+              : 0;
+        const bPreferred =
+          context === 'personal_civic' || context === 'political_diplomacy'
+            ? 1
+            : isCrewOrCombatRole(b.role)
+              ? 2
+              : 0;
+        if (bPreferred !== aPreferred) return bPreferred - aPreferred;
+        return b.affinity - a.affinity;
+      });
+      const ally = prioritized[0];
+      chosenName = ally.name;
+      chosenRole = ally.relationTitle ?? ally.role;
+      bondStrength = ally.affinity;
+      onlyParentFallback = /parent|mother|father|guardian/i.test(ally.role) && roster.length === 0;
+    }
+
+    const buildPower =
+      (bondStrength >= 85 ? 1.8 : bondStrength >= 70 ? 1.0 : 0.4) +
+      (roster.some((r) => r.bloodOathActive) ? 1.2 : 0);
+
+    // Prevent starting-year parents from overshadowing specialized combat/tech/Force gear
+    const contextFitBonus =
+      context === 'personal_civic'
+        ? 14
+        : context === 'political_diplomacy'
+          ? 8
+          : onlyParentFallback
+            ? -8
+            : 2;
+
+    return {
+      sourceName: chosenName,
+      allyRole: chosenRole,
+      buildPower,
+      contextFitBonus,
+    };
+  }
+
+  if (requirementType === 'underworld_rank') {
+    const isSyndicateFaction = [
+      'hutt_cartel',
+      'black_sun',
+      'pyke_syndicate',
+      'crimson_dawn',
+      'bounty_hunters_guild',
+    ].includes(character.factionId);
+    const routesControlled = character.underworldNetwork?.routesControlledCount ?? 0;
+    const hasSyndicateRank =
+      character.age >= AGE_GATES.ADULT_ROUTINES && (isSyndicateFaction || routesControlled > 0);
+    if (!hasSyndicateRank) return null;
+
+    const fac = catalog.factions.find((f) => f.id === character.factionId);
+    const sourceName = isSyndicateFaction
+      ? `${fac?.shortName ?? fac?.name ?? humanizeCatalogId(character.factionId)} Cipher`
+      : `Shadow Route Syndicate (${routesControlled} Routes)`;
+
+    const buildPower =
+      (isSyndicateFaction ? 1.3 : 0.7) +
+      Math.min(3, routesControlled * 0.7) +
+      ((character.crimeNotoriety ?? 0) >= 40 ? 0.8 : 0);
+
+    return {
+      sourceName,
+      allyRole: 'Syndicate Contact',
+      buildPower,
+      contextFitBonus:
+        context === 'underworld_commerce' ? 14 : context === 'political_diplomacy' ? 5 : 2,
+    };
+  }
+
+  return null;
+}
+
 /**
- * FTL-style Build-Reactive Blue Options: dynamically inspects player starships, droids,
- * Force powers, Beskar armor, living companions, and syndicate standing to unlock
- * up to 2 high-impact Blue Options inside EventModal.
+ * FTL-style Build-Reactive Blue Options: dynamically inspects both the event's
+ * situational context (category + title + prompt) AND the character's specific
+ * ships, droids, Force powers, Beskar armor, allies, rank, and syndicate ties.
  */
 export function getBlueOptionsForEvent(
   character: CharacterState,
   event: Pick<EventData, 'id' | 'title' | 'prompt' | 'category'>,
   catalog: GameCatalog
 ): BlueOptionMatch[] {
-  const matches: BlueOptionMatch[] = [];
-  const hasDroid =
-    character.age >= AGE_GATES.CUSTOM_DROID_WORKSHOP &&
-    ((character.customDroids?.length ?? 0) > 0 ||
-      character.ownedAssetIds.some((id) => /droid|astromech|gonk|protocol|r2|bb|ig/i.test(id)));
-  const hasForcePower =
-    character.age >= AGE_GATES.JEDI_PADAWAN &&
-    character.forceSensitive &&
-    (character.learnedForcePowerIds?.length ?? 0) > 0;
-  const hasBeskar =
-    character.age >= AGE_GATES.GEAR_FORGE &&
-    (Boolean(character.beskarArmorForge) ||
-      character.ownedAssetIds.some((id) => /beskar|mandalorian|armor/i.test(id)));
-  const hasStarship =
-    character.age >= AGE_GATES.STARSHIP_COMMAND &&
-    (character.ownedStarshipIds.length > 0 ||
-      (character.starshipDeckModules?.length ?? 0) > 0);
-  const hasCompanion =
-    character.age >= 14 &&
-    ((character.livingCompanions?.roster?.length ?? 0) > 0 ||
-      character.relationships.some((r) => r.affinity >= 60));
-  const hasSyndicateRank =
-    character.age >= AGE_GATES.ADULT_ROUTINES &&
-    (['hutt_cartel', 'black_sun', 'pyke_syndicate', 'crimson_dawn', 'bounty_hunters_guild'].includes(
-      character.factionId
-    ) ||
-      (character.underworldNetwork?.routesControlledCount ?? 0) > 0);
+  const context = classifyBlueEventContext(event);
+  const planetName =
+    catalog.planets?.find((p) => p.id === character.currentPlanetId)?.name ??
+    humanizeCatalogId(character.currentPlanetId || character.homeworld || 'the sector');
+  const fac = catalog.factions.find((f) => f.id === character.factionId);
+  const factionName = fac?.shortName ?? fac?.name ?? humanizeCatalogId(character.factionId);
+
+  const rankTier = Math.max(1, Math.min(20, character.highestRankTier ?? 1));
+  const categoryStakesMult =
+    event.category === 'galactic'
+      ? 1.24
+      : event.category === 'underworld'
+        ? 1.2
+        : event.category === 'career' || event.category === 'faction'
+          ? 1.08
+          : event.category === 'force'
+            ? 0.96
+            : 0.84;
+
+  const relevantStatByContext: Record<BlueEventContext, number> = {
+    combat_blockade: character.stats.combat ?? 50,
+    political_diplomacy: character.stats.charisma ?? 50,
+    tech_engineering: character.stats.intellect ?? 50,
+    underworld_commerce: Math.round(((character.stats.charisma ?? 50) + (character.stats.intellect ?? 50)) / 2),
+    force_mystic: Math.max(character.forceLevel ?? 0, character.stats.intellect ?? 50),
+    personal_civic: Math.round(((character.stats.morale ?? 50) + (character.stats.charisma ?? 50)) / 2),
+  };
+  const contextStatBonus = Math.max(0, relevantStatByContext[context] - 40) / 160; // up to ~+0.375
+  const rankBonusMult = Math.min(0.45, (rankTier - 1) * 0.035);
+
+  const scoredMatches: Array<{ match: BlueOptionMatch; score: number }> = [];
 
   for (const tpl of DATA.blueOptionTemplates) {
-    let sourceName: string | null = null;
-    if (tpl.requirementType === 'droid_or_ship' && hasDroid) {
-      sourceName = character.customDroids?.[0]?.designation ?? 'Personal Astromech Unit';
-    } else if (tpl.requirementType === 'force_power' && hasForcePower) {
-      const fp = catalog.forcePowers.find((p) => p.id === character.learnedForcePowerIds[0]);
-      sourceName = fp?.name ?? 'Attuned Force Discipline';
-    } else if (tpl.requirementType === 'beskar_armor' && hasBeskar) {
-      sourceName = character.beskarArmorForge?.alloyId
-        ? 'Custom Forged Beskar'
-        : 'Mandalorian Battleplate';
-    } else if (tpl.requirementType === 'starship_or_module' && hasStarship) {
-      const ship = catalog.starships.find((s) => s.id === character.ownedStarshipIds[0]);
-      sourceName = ship?.name ?? 'Upgraded Starship Hull';
-    } else if (tpl.requirementType === 'living_companion' && hasCompanion) {
-      const ally =
-        character.relationships.find((r) => r.affinity >= 60)?.name ??
-        (character.livingCompanions?.roster?.[0]?.companionId
-          ? character.livingCompanions.roster[0].companionId.replace(/_/g, ' ')
-          : 'Trusted Star Companion');
-      sourceName = ally;
-    } else if (tpl.requirementType === 'underworld_rank' && hasSyndicateRank) {
-      sourceName = 'Syndicate Underworld Cipher';
-    }
+    const resolved = resolveBlueCapabilitySource(tpl.requirementType, character, catalog, context);
+    if (!resolved) continue;
 
-    if (sourceName) {
-      matches.push({
-        id: tpl.id,
-        badge: tpl.badge,
-        label: tpl.label,
-        description: tpl.description,
-        sourceName,
-        creditsBonus: tpl.creditsBonus,
-        repBonus: tpl.repBonus,
-        clockBreakthrough: tpl.clockBreakthrough,
-        stressDelta: tpl.stressDelta,
-      });
-    }
+    const variant = tpl.variants?.[context];
+    const seed = hashSeedValue(`${event.id}|${event.title}|${tpl.id}|${context}`);
+    const eventCreditsVariance = 0.9 + ((seed % 21) / 100); // 0.90 .. 1.10 deterministic spread per event
+    const eventRepVariance = seed % 3 === 0 ? 1 : 0;
+
+    const buildScaleMult = 1 + contextStatBonus + rankBonusMult + Math.min(0.45, resolved.buildPower * 0.08);
+    const rawCredits =
+      tpl.creditsBonus *
+      (variant?.creditsMult ?? 1.0) *
+      categoryStakesMult *
+      buildScaleMult *
+      eventCreditsVariance;
+    const creditsBonus = Math.max(250, Math.round(rawCredits / 25) * 25);
+
+    const repScale = 1 + Math.min(0.45, resolved.buildPower * 0.08 + rankBonusMult * 0.6);
+    const repBonus = Math.max(
+      2,
+      Math.round(tpl.repBonus * (variant?.repMult ?? 1.0) * repScale) + eventRepVariance
+    );
+
+    const stressDelta = clamp(
+      tpl.stressDelta +
+        (variant?.stressOffset ?? 0) -
+        (resolved.buildPower >= 3 ? 1 : 0),
+      -12,
+      -1
+    );
+
+    const tokens = {
+      source: resolved.sourceName,
+      eventTitle: event.title,
+      planet: planetName,
+      faction: factionName,
+      allyRole: resolved.allyRole,
+    };
+
+    const badge = variant?.badge ?? tpl.badge;
+    const label = interpolateBlueTemplate(variant?.label ?? tpl.label, tokens);
+    const description = interpolateBlueTemplate(variant?.description ?? tpl.description, tokens);
+    const outcomeSummary = variant?.outcomeSummary
+      ? interpolateBlueTemplate(variant.outcomeSummary, tokens)
+      : description;
+    const clockBreakthrough = variant?.clockBreakthrough ?? tpl.clockBreakthrough;
+
+    const relevanceScore =
+      (variant?.relevanceBoost ?? 15) +
+      resolved.contextFitBonus +
+      resolved.buildPower * 2.5 +
+      ((seed % 7) * 0.15);
+
+    scoredMatches.push({
+      score: relevanceScore,
+      match: {
+        id: `${tpl.id}_${context}`,
+        badge,
+        label,
+        description,
+        sourceName: resolved.sourceName,
+        creditsBonus,
+        repBonus,
+        clockBreakthrough,
+        stressDelta,
+        context,
+        contextLabel: BLUE_CONTEXT_LABELS[context],
+        outcomeSummary,
+      },
+    });
   }
 
-  // Deterministically rotate based on event title length so variety stays crisp without crowding UI (cap at 2)
-  if (matches.length <= 2) return matches;
-  const start = (event.title.length + character.currentYear) % matches.length;
-  return [matches[start], matches[(start + 1) % matches.length]];
+  scoredMatches.sort((a, b) => b.score - a.score);
+  return scoredMatches.slice(0, 2).map((entry) => entry.match);
 }
 
 export function resolveBlueOption(
@@ -1053,7 +1560,8 @@ export function resolveBlueOption(
   );
   nextState = clockRes.state;
 
-  const outcomeMessage = `Blue Option [${blueOption.sourceName}]: ${blueOption.description} (+${blueOption.creditsBonus.toLocaleString()} cr, +${blueOption.repBonus} Rep, ${clockRes.summary}).`;
+  const narrative = blueOption.outcomeSummary ?? blueOption.description;
+  const outcomeMessage = `[${blueOption.badge} · ${blueOption.sourceName}] ${narrative} (+${blueOption.creditsBonus.toLocaleString()} cr, +${blueOption.repBonus} Rep, ${clockRes.summary}).`;
   nextState = {
     ...nextState,
     chronicle: [
@@ -1061,7 +1569,7 @@ export function resolveBlueOption(
         nextState,
         'blue',
         'event',
-        `${event.title} (Blue Option)`,
+        `${event.title} (${blueOption.badge})`,
         outcomeMessage
       ),
       ...nextState.chronicle,
