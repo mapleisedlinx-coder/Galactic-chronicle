@@ -1,7 +1,7 @@
 import frontierContentJson from '../data/frontier_content.json';
 import { AGE_GATES, checkTradeCargoAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
-import { applyScaledStatMods } from './statGrowth';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
 import type {
   ActiveMasterRecord,
@@ -1401,7 +1401,7 @@ export function buyLoadoutItem(
   return {
     success: true,
     message: `Acquired and equipped ${item.name}!`,
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: state.credits - item.price,
       loadout: {
@@ -1411,7 +1411,7 @@ export function buyLoadoutItem(
           [item.slot]: item.id,
         },
       },
-    },
+    }),
   };
 }
 
@@ -1444,7 +1444,7 @@ export function equipLoadoutItem(
     message: itemId
       ? `Equipped ${LOADOUT_CATALOG.find((i) => i.id === itemId)?.name ?? 'item'}.`
       : `Unequipped ${slot.replace('_', ' ')} slot.`,
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       loadout: {
         ...loadout,
@@ -1453,7 +1453,7 @@ export function equipLoadoutItem(
           [slot]: itemId,
         },
       },
-    },
+    }),
   };
 }
 

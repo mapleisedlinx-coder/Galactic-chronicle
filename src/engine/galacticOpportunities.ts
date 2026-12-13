@@ -1,4 +1,5 @@
 import { makeUniqueChronicleId } from './chronicleIds';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -469,18 +470,19 @@ export function resolveGalacticOpportunity(
     ? choice.successEffects
     : (choice.failEffects ?? {});
   const nextCredits = state.credits - cost + (fx.credits ?? 0);
-  const nextHealth = clamp(state.stats.health + (fx.health ?? 0), 1, 100);
-  const nextMorale = clamp(state.stats.morale + (fx.morale ?? 0), 0, 100);
-  const nextIntellect = clamp(state.stats.intellect + (fx.intellect ?? 0), 0, 100);
-  const nextCombat = clamp(state.stats.combat + (fx.combat ?? 0), 0, 100);
-  const nextCharisma = clamp(state.stats.charisma + (fx.charisma ?? 0), 0, 100);
-  const nextForceLevel = state.forceSensitive
-    ? clamp(state.forceLevel + (fx.forceLevel ?? 0), 0, 100)
-    : state.forceLevel;
-  const nextForceAlignment = clamp(
-    state.forceAlignment + (fx.forceAlignment ?? 0),
-    -100,
-    100
+  const oppScaled = applyScaledStatMods(
+    state,
+    {
+      health: fx.health ?? 0,
+      morale: fx.morale ?? 0,
+      intellect: fx.intellect ?? 0,
+      combat: fx.combat ?? 0,
+      charisma: fx.charisma ?? 0,
+      forceLevel: fx.forceLevel ?? 0,
+      forceAlignment: fx.forceAlignment ?? 0,
+    },
+    0,
+    { minHealth: 1 }
   );
   const nextRep = { ...state.factionRep };
   if (fx.factionRep) {
@@ -501,24 +503,19 @@ export function resolveGalacticOpportunity(
     success: true,
     outcome: passed ? 'success' : 'fail',
     message: narrative,
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       actionsRemaining: state.actionsRemaining - 1,
       lastOpportunityYear: state.currentYear,
-      forceLevel: nextForceLevel,
-      forceAlignment: nextForceAlignment,
+      forceLevel: oppScaled.forceLevel,
+      forceAlignment: oppScaled.forceAlignment,
       factionRep: nextRep,
-      stats: {
-        ...state.stats,
-        health: nextHealth,
-        morale: nextMorale,
-        intellect: nextIntellect,
-        combat: nextCombat,
-        charisma: nextCharisma,
-      },
+      stats: oppScaled.stats,
+      statProgress: oppScaled.statProgress,
+      annualStatGains: oppScaled.annualStatGains,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    }),
   };
 }

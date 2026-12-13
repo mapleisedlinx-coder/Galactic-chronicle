@@ -38,7 +38,9 @@ interface StatRowProps {
   barColor: string;
   statusNote?: string;
   cap?: number;
+  atCap?: boolean;
   growthRate?: number;
+  nextPointProgress?: number;
   delta?: number;
   dataTestId?: string;
 }
@@ -49,13 +51,18 @@ const StatBarRow: React.FC<StatRowProps> = ({
   barColor,
   statusNote,
   cap = 100,
+  atCap: atCapProp,
   growthRate,
+  nextPointProgress = 0,
   delta = 0,
   dataTestId,
 }) => {
-  const atCap = cap < 100 ? value >= cap : value >= 100;
+  const effectiveCap = Math.max(0, Math.min(100, cap));
+  const atCap = atCapProp ?? value >= effectiveCap;
+  const clampedValue = Math.max(0, Math.min(effectiveCap, value));
+  const progressPct = !atCap && nextPointProgress >= 0.05 ? Math.min(99, Math.round(nextPointProgress * 100)) : 0;
   const rateText = atCap
-    ? 'Cap'
+    ? 'Hard Cap'
     : growthRate !== undefined
       ? `${growthRate.toFixed(2)}x`
       : undefined;
@@ -78,29 +85,37 @@ const StatBarRow: React.FC<StatRowProps> = ({
           )}
         </span>
         <span className="font-mono-tabular text-[#EDF3FA] font-medium whitespace-nowrap">
-          {value}/{cap}
+          {clampedValue}/{effectiveCap}
           {trailingNote ? (
-            <span className="text-[#8FA0B5] font-normal"> · {trailingNote}</span>
+            <span className={atCap ? 'text-[#F4D18C] font-medium' : 'text-[#8FA0B5] font-normal'}>
+              {' '}· {trailingNote}
+            </span>
           ) : null}
         </span>
       </div>
       <div className="relative h-2 w-full rounded-full bg-[#090F18] ring-1 ring-inset ring-white/[0.06] overflow-hidden">
-        {cap < 100 && (
+        {effectiveCap < 100 && (
           <div
             aria-hidden="true"
             className="absolute inset-y-0 right-0 bg-[#05080D]/80 border-l border-[#475569]/80"
-            style={{ left: `${Math.max(0, Math.min(100, cap))}%` }}
+            style={{ left: `${effectiveCap}%` }}
           />
         )}
         <div
           className="relative h-full rounded-full transition-[width] duration-300"
           style={{
-            width: `${Math.max(0, Math.min(100, value))}%`,
+            width: `${clampedValue}%`,
             background: `linear-gradient(90deg, ${barColor}CC 0%, ${barColor} 100%)`,
-            boxShadow: value > 0 ? `0 0 10px ${barColor}45` : undefined,
+            boxShadow: clampedValue > 0 ? `0 0 10px ${barColor}45` : undefined,
           }}
         />
       </div>
+      {progressPct > 0 && (
+        <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#7B8BA0]">
+          <span>Training toward {clampedValue + 1}</span>
+          <span>{progressPct}%</span>
+        </div>
+      )}
     </div>
   );
 };
@@ -544,7 +559,9 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 value={state.stats.intellect}
                 barColor="#4EA8DE"
                 cap={intellectEff.cap}
+                atCap={intellectEff.atCap}
                 growthRate={intellectEff.multiplier}
+                nextPointProgress={intellectEff.nextPointProgress}
                 delta={deltas?.intellect ?? 0}
                 dataTestId="stat-row-intellect"
               />
@@ -553,7 +570,9 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 value={state.stats.combat}
                 barColor="#D97736"
                 cap={combatEff.cap}
+                atCap={combatEff.atCap}
                 growthRate={combatEff.multiplier}
+                nextPointProgress={combatEff.nextPointProgress}
                 delta={deltas?.combat ?? 0}
                 dataTestId="stat-row-combat"
               />
@@ -562,7 +581,9 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 value={state.stats.charisma}
                 barColor="#A78BFA"
                 cap={charismaEff.cap}
+                atCap={charismaEff.atCap}
                 growthRate={charismaEff.multiplier}
+                nextPointProgress={charismaEff.nextPointProgress}
                 delta={deltas?.charisma ?? 0}
                 dataTestId="stat-row-charisma"
               />
@@ -588,9 +609,18 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                         )}
                       </span>
                       <span className="font-mono-tabular text-[#56CCF2] font-medium whitespace-nowrap">
-                        {state.forceLevel}/{forceEff.cap} · {forceEff.atCap ? 'Cap' : `${forceEff.multiplier.toFixed(2)}x`}
+                        {Math.min(state.forceLevel, forceEff.cap)}/{forceEff.cap} ·{' '}
+                        <span className={forceEff.atCap ? 'text-[#F4D18C]' : undefined}>
+                          {forceEff.atCap ? 'Hard Cap' : `${forceEff.multiplier.toFixed(2)}x`}
+                        </span>
                       </span>
                     </div>
+                    {!forceEff.atCap && forceEff.nextPointProgress >= 0.05 && (
+                      <div className="flex items-baseline justify-between gap-2 text-[10px] font-mono-tabular text-[#7B8BA0]">
+                        <span>Training toward {state.forceLevel + 1}</span>
+                        <span>{Math.min(99, Math.round(forceEff.nextPointProgress * 100))}%</span>
+                      </div>
+                    )}
                     <div className="flex items-baseline justify-between gap-2 text-[11px] font-mono-tabular text-[#8A9BB0]">
                       <span>Alignment</span>
                       <span className="text-[#7DD3FC]">{getForceAlignmentLabel(state.forceAlignment)}</span>
@@ -668,14 +698,15 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             <div className="border-t border-white/[0.08] pt-2 space-y-1 font-mono-tabular">
               {trainableRows.map((row) => {
                 const rateChanged = Math.abs(row.eff.multiplier - row.eff.baseMultiplier) >= 0.02;
+                const fatigued = !row.eff.atCap && row.eff.fatigueFactor < 0.99;
                 return (
                   <div key={row.key} className="flex items-center justify-between gap-2 text-[#9FB0C3]">
                     <span>{row.label}</span>
                     <span className="text-[#E6EDF5] whitespace-nowrap">
                       {row.eff.atCap
-                        ? `${row.eff.baseMultiplier.toFixed(2)}x · At Cap`
+                        ? `${row.eff.baseMultiplier.toFixed(2)}x · Hard Cap`
                         : rateChanged
-                          ? `${row.eff.baseMultiplier.toFixed(2)}x→${row.eff.multiplier.toFixed(2)}x`
+                          ? `${row.eff.baseMultiplier.toFixed(2)}x→${row.eff.multiplier.toFixed(2)}x${fatigued ? ' · Fatigued' : ''}`
                           : `${row.eff.baseMultiplier.toFixed(2)}x`}
                       {' · '}Cap {row.eff.cap}
                     </span>

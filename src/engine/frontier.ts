@@ -42,7 +42,7 @@ import {
   checkStarshipHomeAccess,
 } from './ageAndRoleGates';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
-import { applyScaledStatMods } from './statGrowth';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 
 const DEFAULT_FRONTIER_STATE: FrontierState = {
   flagshipName: 'Starlight Runner',
@@ -2009,17 +2009,19 @@ export function commitPlayableSabaccResult(
       } (+${winPayout.toLocaleString()} cr${hasShiftDeck ? ' · Shift-Deck Bonus' : ''}, +${xpGain} Sabacc XP, +2 Charisma, +7 Morale).`
     : `Lost a tense Corellian Spike Sabacc pot to ${opponentName} on ${planetName} (-${safeWager.toLocaleString()} cr, +${xpGain} Sabacc XP, +1 Charisma).`;
 
+  const sabaccScaled = applyScaledStatMods(state, {
+    charisma: won ? 2 : 1,
+    morale: won ? 7 : 2,
+  });
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      stats: {
-        ...state.stats,
-        charisma: clamp(state.stats.charisma + (won ? 2 : 1), 0, 100),
-        morale: clamp(state.stats.morale + (won ? 7 : 2), 0, 100),
-      },
+      stats: sabaccScaled.stats,
+      statProgress: sabaccScaled.statProgress,
+      annualStatGains: sabaccScaled.annualStatGains,
       factionRep: applyFactionRepDelta(
         state.factionRep,
         state.factionId,
@@ -2041,7 +2043,7 @@ export function commitPlayableSabaccResult(
         makeChronicle(state, 'sabacc_table', 'life', `Corellian Spike Table on ${planetName}`, body),
         ...state.chronicle,
       ].slice(0, 120),
-    },
+    }),
     success: true,
     message: body,
   };
@@ -2080,17 +2082,19 @@ export function commitPlayableSwoopResult(
     ? `Won the ${planetName} Swoop Canyon Sprint through ${planetWeather.toLowerCase()} (${sectorsWon}/3 sectors mastered, +${(prizePot - safeFee).toLocaleString()} net cr, +2 Combat, +8 Morale, +${xpGain} Swoop XP)!`
     : `Finished off the podium in the ${planetName} Swoop Canyon Sprint through ${planetWeather.toLowerCase()} (${sectorsWon}/3 sectors, -${safeFee.toLocaleString()} cr entry, +1 Combat, +4 Morale, +${xpGain} Swoop XP).`;
 
+  const swoopScaled = applyScaledStatMods(state, {
+    combat: won ? 2 : 1,
+    morale: won ? 8 : 4,
+  });
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + (won ? 2 : 1), 0, 100),
-        morale: clamp(state.stats.morale + (won ? 8 : 4), 0, 100),
-      },
+      stats: swoopScaled.stats,
+      statProgress: swoopScaled.statProgress,
+      annualStatGains: swoopScaled.annualStatGains,
       dailyLife: {
         ...daily,
         lastHobbyYear: state.currentYear,
@@ -2107,7 +2111,7 @@ export function commitPlayableSwoopResult(
         makeChronicle(state, 'swoop_sprint', 'life', `Swoop Canyon Sprint: ${planetName}`, body),
         ...state.chronicle,
       ].slice(0, 120),
-    },
+    }),
     success: true,
     message: body,
   };

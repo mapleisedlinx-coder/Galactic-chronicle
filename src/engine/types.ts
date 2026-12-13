@@ -630,22 +630,61 @@ export type MinigameType =
   | 'imperial_code_cylinder'
   | 'carbonite_calibration';
 
+export type OriginCategoryId =
+  | 'fringe_spacer'
+  | 'military_clan'
+  | 'force_mystic'
+  | 'core_corporate'
+  | 'unknown_royal'
+  | 'frontier_rebel';
+
+export interface OriginCategoryDef {
+  id: OriginCategoryId;
+  label: string;
+  shortLabel: string;
+}
+
 export type CharacterOriginId =
   | 'core_aristocrat'
+  | 'banking_clan_scion'
+  | 'droidsmith_apprentice'
   | 'outer_rim_scrapper'
-  | 'academy_prodigy'
   | 'syndicate_urchin'
+  | 'hyperlane_smuggler'
+  | 'cantina_broker'
+  | 'academy_prodigy'
   | 'mandalorian_foundling'
-  | 'temple_pilgrim';
+  | 'fleet_line_heir'
+  | 'clone_barrack_ward'
+  | 'temple_pilgrim'
+  | 'nightsister_initiate'
+  | 'sith_acolyte_ward'
+  | 'chiss_syndic_cadet'
+  | 'hapan_court_noble'
+  | 'frontier_homesteader'
+  | 'war_refugee_cell';
+
+export interface OriginParentOccupationTemplate {
+  title: string;
+  tier: ParentCareerTier;
+  bioClause: string;
+}
 
 export interface OriginTraitDef {
   id: CharacterOriginId;
   name: string;
+  category: OriginCategoryId;
   tagline: string;
   startingCreditsBonus: number;
   forceAffinityBonus: number;
   statBonuses: StatModifiers;
   summary: string;
+  startingRepDeltas: Partial<Record<string, number>>;
+  startingTraits: PersonalityTraitId[];
+  defaultEraFlavor: string;
+  eraFlavor: Partial<Record<string, string>>;
+  familyStructureWeights: Array<{ structure: FamilyStructureType; weight: number }>;
+  parentOccupations: OriginParentOccupationTemplate[];
 }
 
 export interface MinigameStatsRecord {
@@ -1227,6 +1266,8 @@ export interface CharacterState {
   statProfile?: StatGrowthProfile;
   /** Fractional progress carried over between scaled stat gains */
   statProgress?: Partial<Record<TrainableStatKey, number>>;
+  /** Effective trainable attribute points gained during the current galactic year (for training fatigue) */
+  annualStatGains?: Partial<Record<TrainableStatKey, number>>;
   /** Master & Apprentice lineage state (cap breakthroughs & Padawan/Apprentice mentoring) */
   mentorship?: MentorshipState;
   /** Planetary Trade & Contraband smuggling cargo manifest */

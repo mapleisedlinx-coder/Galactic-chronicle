@@ -1,5 +1,6 @@
 import { checkAncestralEchoesAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
   AncestralEchoRecord,
   AncestralEchoState,
@@ -140,19 +141,22 @@ export function communeWithAncestralEcho(
     };
   }
 
-  const nextState: CharacterState = {
-    ...state,
-    forceLevel: state.forceSensitive ? clamp(state.forceLevel + 3, 0, 100) : state.forceLevel,
-    forceAlignment: clamp(
-      state.forceAlignment + (target.kind === 'luminous_spirit' ? 4 : -4),
-      -100,
-      100
-    ),
-    stats: {
-      ...state.stats,
-      intellect: clamp(state.stats.intellect + 2, 0, 100),
-      morale: clamp(state.stats.morale + 5, 0, 100),
+  const echoScaled = applyScaledStatMods(
+    state,
+    {
+      forceLevel: state.forceSensitive ? 3 : 0,
+      intellect: 2,
+      morale: 5,
     },
+    target.kind === 'luminous_spirit' ? 4 : -4
+  );
+  const nextState: CharacterState = enforceAttributeHardCaps({
+    ...state,
+    forceLevel: echoScaled.forceLevel,
+    forceAlignment: echoScaled.forceAlignment,
+    stats: echoScaled.stats,
+    statProgress: echoScaled.statProgress,
+    annualStatGains: echoScaled.annualStatGains,
     ancestralEchoes: {
       ...cur,
       lastCommuneYear: state.currentYear,
@@ -166,16 +170,16 @@ export function communeWithAncestralEcho(
         age: state.age,
         type: 'life' as const,
         title: `Communed with ${target.name}`,
-        body: `"${target.whisperQuote}" (+2 Intellect, +5 Morale${state.forceSensitive ? ', +3 Force Mastery' : ''}).`,
+        body: `"${target.whisperQuote}" (Intellect & Morale sharpened${state.forceSensitive ? ', Force attunement deepened' : ''}).`,
       },
       ...state.chronicle,
     ].slice(0, 150),
-  };
+  });
 
   return {
     state: nextState,
     success: true,
-    message: `Attuned to ${target.name}: "${target.whisperQuote}" (+2 Intellect, +5 Morale).`,
+    message: `Attuned to ${target.name}: "${target.whisperQuote}"`,
   };
 }
 
@@ -219,16 +223,23 @@ export function confrontDarkPhantomTrial(
     ? `You stood firm inside the Force vision and purified ${target.name} (+8 Light Alignment, +4 Combat, +6 Morale)!`
     : `You survived the Dark Phantom assault of ${target.name} through sheer grit (+2 Combat, -4 Morale).`;
 
+  const phantomScaled = applyScaledStatMods(
+    state,
+    {
+      forceLevel: state.forceSensitive ? 4 : 0,
+      combat: purified ? 4 : 2,
+      morale: purified ? 6 : -4,
+    },
+    purified ? 8 : -2
+  );
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
-      forceAlignment: clamp(state.forceAlignment + (purified ? 8 : -2), -100, 100),
-      forceLevel: state.forceSensitive ? clamp(state.forceLevel + 4, 0, 100) : state.forceLevel,
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + (purified ? 4 : 2), 0, 100),
-        morale: clamp(state.stats.morale + (purified ? 6 : -4), 0, 100),
-      },
+      forceAlignment: phantomScaled.forceAlignment,
+      forceLevel: phantomScaled.forceLevel,
+      stats: phantomScaled.stats,
+      statProgress: phantomScaled.statProgress,
+      annualStatGains: phantomScaled.annualStatGains,
       ancestralEchoes: {
         ...cur,
         echoes: updatedEchoes,
@@ -250,7 +261,7 @@ export function confrontDarkPhantomTrial(
         },
         ...state.chronicle,
       ].slice(0, 150),
-    },
+    }),
     success: true,
     message: summary,
   };

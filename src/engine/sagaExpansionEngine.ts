@@ -1,6 +1,7 @@
 import sagaCatalog from '../data/saga_expansion.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { applyAttributeModPatch } from './statGrowth';
 import type {
   ActiveHeistPlan,
   CharacterState,
@@ -1041,32 +1042,33 @@ export function performEverydayLifeMilestone(
   }
 
   const exp = getExpansionSlice(state);
-  let next: CharacterState = {
-    ...state,
-    credits: state.credits - def.costCredits,
-    stats: {
-      ...state.stats,
-      morale: clamp(state.stats.morale + (def.moraleDelta ?? 0), 0, 100),
-      health: clamp(state.stats.health + (def.healthDelta ?? 0), 0, 100),
-      charisma: clamp(state.stats.charisma + (def.charismaDelta ?? 0), 0, 100),
-      intellect: clamp(state.stats.intellect + (def.intellectDelta ?? 0), 0, 100),
-      combat: clamp(state.stats.combat + (def.combatDelta ?? 0), 0, 100),
+  let next: CharacterState = applyAttributeModPatch(
+    {
+      ...state,
+      credits: state.credits - def.costCredits,
+      relationships: state.relationships.map((r) =>
+        r.alive !== false ? { ...r, affinity: clamp(r.affinity + (def.relationshipDelta ?? 0), 0, 100) } : r
+      ),
+      expansionState: {
+        ...exp,
+        crew: exp.crew.map((c) => ({
+          ...c,
+          loyalty: clamp(c.loyalty + (def.loyaltyDelta ?? 0), 0, 100),
+        })),
+      },
+      sagaExpansion: {
+        ...saga,
+        lastLifeMilestoneYear: state.currentYear,
+      },
     },
-    relationships: state.relationships.map((r) =>
-      r.alive !== false ? { ...r, affinity: clamp(r.affinity + (def.relationshipDelta ?? 0), 0, 100) } : r
-    ),
-    expansionState: {
-      ...exp,
-      crew: exp.crew.map((c) => ({
-        ...c,
-        loyalty: clamp(c.loyalty + (def.loyaltyDelta ?? 0), 0, 100),
-      })),
-    },
-    sagaExpansion: {
-      ...saga,
-      lastLifeMilestoneYear: state.currentYear,
-    },
-  };
+    {
+      morale: def.moraleDelta ?? 0,
+      health: def.healthDelta ?? 0,
+      charisma: def.charismaDelta ?? 0,
+      intellect: def.intellectDelta ?? 0,
+      combat: def.combatDelta ?? 0,
+    }
+  );
 
   next = pushSagaChronicle(next, def.title, def.summary, 'life');
   return { state: next, success: true, message: `${def.title} boosted morale, bonds, and crew spirit!` };
@@ -1109,25 +1111,26 @@ export function selectForceSpecialization(
   }
 
   const sb = spec.statBonus as Record<string, number | undefined>;
-  let next: CharacterState = {
-    ...state,
-    forceLevel: clamp(state.forceLevel + (sb.forceLevel ?? 0), 0, 100),
-    stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + (sb.combat ?? 0), 0, 100),
-      intellect: clamp(state.stats.intellect + (sb.intellect ?? 0), 0, 100),
-      charisma: clamp(state.stats.charisma + (sb.charisma ?? 0), 0, 100),
-      health: clamp(state.stats.health + (sb.health ?? 0), 0, 100),
+  let next: CharacterState = applyAttributeModPatch(
+    {
+      ...state,
+      sagaExpansion: {
+        ...saga,
+        forceSpecializationId: spec.id,
+        greyForcePath:
+          spec.alignmentTrack === 'grey'
+            ? { ...saga.greyForcePath, awakened: true }
+            : saga.greyForcePath,
+      },
     },
-    sagaExpansion: {
-      ...saga,
-      forceSpecializationId: spec.id,
-      greyForcePath:
-        spec.alignmentTrack === 'grey'
-          ? { ...saga.greyForcePath, awakened: true }
-          : saga.greyForcePath,
-    },
-  };
+    {
+      forceLevel: sb.forceLevel ?? 0,
+      combat: sb.combat ?? 0,
+      intellect: sb.intellect ?? 0,
+      charisma: sb.charisma ?? 0,
+      health: sb.health ?? 0,
+    }
+  );
   next = pushSagaChronicle(
     next,
     `Force Discipline Claimed: ${spec.name}`,
@@ -1168,11 +1171,7 @@ export function awakenGreyForcePath(state: CharacterState): SagaActionResult {
       sanctuaryPlanetId: state.currentPlanetId,
     },
   }));
-  next = {
-    ...next,
-    forceLevel: clamp(next.forceLevel + 6, 0, 100),
-    stats: { ...next.stats, morale: clamp(next.stats.morale + 10, 0, 100) },
-  };
+  next = applyAttributeModPatch(next, { forceLevel: 6, morale: 10 });
   next = pushSagaChronicle(
     next,
     'Awakened: The Grey Force & Path of the Bendu',
@@ -1203,30 +1202,31 @@ export function learnGreyForcePower(state: CharacterState, powerId: string): Sag
     return { state, success: false, message: `Need ${power.costCredits.toLocaleString()} cr for ancient texts & focus meditation.` };
   }
   const sb = power.statBonus as Record<string, number | undefined>;
-  let next: CharacterState = {
-    ...state,
-    credits: state.credits - power.costCredits,
-    forceLevel: clamp(state.forceLevel + (sb.forceLevel ?? 0), 0, 100),
-    forceAlignment:
-      power.id === 'grey_balance_meditation'
-        ? Math.round(state.forceAlignment * 0.35)
-        : state.forceAlignment,
-    stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + (sb.combat ?? 0), 0, 100),
-      intellect: clamp(state.stats.intellect + (sb.intellect ?? 0), 0, 100),
-      charisma: clamp(state.stats.charisma + (sb.charisma ?? 0), 0, 100),
-      health: clamp(state.stats.health + (sb.health ?? 0), 0, 100),
-      morale: clamp(state.stats.morale + (sb.morale ?? 0), 0, 100),
-    },
-    sagaExpansion: {
-      ...saga,
-      greyForcePath: {
-        ...saga.greyForcePath,
-        unlockedPowerIds: [...saga.greyForcePath.unlockedPowerIds, power.id],
+  let next: CharacterState = applyAttributeModPatch(
+    {
+      ...state,
+      credits: state.credits - power.costCredits,
+      forceAlignment:
+        power.id === 'grey_balance_meditation'
+          ? Math.round(state.forceAlignment * 0.35)
+          : state.forceAlignment,
+      sagaExpansion: {
+        ...saga,
+        greyForcePath: {
+          ...saga.greyForcePath,
+          unlockedPowerIds: [...saga.greyForcePath.unlockedPowerIds, power.id],
+        },
       },
     },
-  };
+    {
+      forceLevel: sb.forceLevel ?? 0,
+      combat: sb.combat ?? 0,
+      intellect: sb.intellect ?? 0,
+      charisma: sb.charisma ?? 0,
+      health: sb.health ?? 0,
+      morale: sb.morale ?? 0,
+    }
+  );
   next = pushSagaChronicle(next, `Grey Force Mastered: ${power.name}`, `${power.lore} ${power.summary}`, 'life');
   return { state: next, success: true, message: `Mastered ${power.name}!` };
 }
@@ -1259,14 +1259,7 @@ export function swearMandalorianCreed(
       beskarIngots: s.mandalorianCreed.beskarIngots + 2,
     },
   }));
-  next = {
-    ...next,
-    stats: {
-      ...next.stats,
-      combat: clamp(next.stats.combat + 4, 0, 100),
-      morale: clamp(next.stats.morale + 8, 0, 100),
-    },
-  };
+  next = applyAttributeModPatch(next, { combat: 4, morale: 8 });
   next = pushSagaChronicle(
     next,
     `Swore the Creed (${sectLabel})`,
@@ -1320,16 +1313,10 @@ export function completeLivingWatersTrial(state: CharacterState): SagaActionResu
   if (state.credits < cost) return { state, success: false, message: `Need ${cost.toLocaleString()} cr for the Mandalore expedition.` };
 
   let next = updateSagaState(
-    {
-      ...state,
-      credits: state.credits - cost,
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + 4, 0, 100),
-        charisma: clamp(state.stats.charisma + 5, 0, 100),
-        morale: clamp(state.stats.morale + 14, 0, 100),
-      },
-    },
+    applyAttributeModPatch(
+      { ...state, credits: state.credits - cost },
+      { combat: 4, charisma: 5, morale: 14 }
+    ),
     (s) => ({
       ...s,
       mandalorianCreed: {
@@ -1371,14 +1358,10 @@ export function forgeBeskarPiece(state: CharacterState, pieceId: string): SagaAc
   }
 
   let next = updateSagaState(
-    {
-      ...state,
-      credits: state.credits - piece.creditCost,
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + piece.combatBonus, 0, 100),
-      },
-    },
+    applyAttributeModPatch(
+      { ...state, credits: state.credits - piece.creditCost },
+      { combat: piece.combatBonus }
+    ),
     (s) => ({
       ...s,
       mandalorianCreed: {
@@ -1464,33 +1447,23 @@ export function challengeForDarksaber(
   const won = roll >= 78;
 
   if (!won) {
-    let next: CharacterState = {
-      ...state,
-      stats: {
-        ...state.stats,
-        health: clamp(state.stats.health - 18, 5, 100),
-        combat: clamp(state.stats.combat + 2, 0, 100),
-      },
-    };
+    let next: CharacterState = applyAttributeModPatch(
+      state,
+      { health: -18, combat: 2 },
+      0,
+      { minHealth: 5 }
+    );
     next = pushSagaChronicle(
       next,
       'Darksaber Trial by Combat — Defeated',
       'The reigning champion forced you to yield in the beskar circle. Forge more armor and challenge again!',
       'warning'
     );
-    return { state: next, success: false, message: 'Defeated in Trial by Combat (-18 Health, +2 Combat). Forge more Beskar and try again!' };
+    return { state: next, success: false, message: 'Defeated in Trial by Combat (-18 Health). Forge more Beskar and try again!' };
   }
 
   let next = updateSagaState(
-    {
-      ...state,
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + 8, 0, 100),
-        charisma: clamp(state.stats.charisma + 10, 0, 100),
-        morale: 100,
-      },
-    },
+    applyAttributeModPatch(state, { combat: 8, charisma: 10, morale: 40 }),
     (s) => ({
       ...s,
       mandalorianCreed: {
@@ -1949,22 +1922,23 @@ export function forgeLivingHeirloom(
   };
 
   const bs = bp.baseStats as Record<string, number | undefined>;
-  let next: CharacterState = {
-    ...state,
-    credits: state.credits - bp.forgeCost,
-    forceLevel: clamp(state.forceLevel + (state.forceSensitive ? (bs.forceLevel ?? 0) : 0), 0, 100),
-    stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + (bs.combat ?? 0), 0, 100),
-      intellect: clamp(state.stats.intellect + (bs.intellect ?? 0), 0, 100),
-      charisma: clamp(state.stats.charisma + (bs.charisma ?? 0), 0, 100),
-      health: clamp(state.stats.health + (bs.health ?? 0), 0, 100),
+  let next: CharacterState = applyAttributeModPatch(
+    {
+      ...state,
+      credits: state.credits - bp.forgeCost,
+      sagaExpansion: {
+        ...saga,
+        livingHeirlooms: [...saga.livingHeirlooms, record],
+      },
     },
-    sagaExpansion: {
-      ...saga,
-      livingHeirlooms: [...saga.livingHeirlooms, record],
-    },
-  };
+    {
+      forceLevel: state.forceSensitive ? (bs.forceLevel ?? 0) : 0,
+      combat: bs.combat ?? 0,
+      intellect: bs.intellect ?? 0,
+      charisma: bs.charisma ?? 0,
+      health: bs.health ?? 0,
+    }
+  );
   next = pushSagaChronicle(next, `Living Heirloom Forged: ${record.customName}`, bp.lore, 'milestone');
   return { state: next, success: true, message: `Forged ${record.customName} (Tier I)! Earns Renown from battles & milestones.` };
 }
@@ -2017,30 +1991,31 @@ export function upgradeLivingHeirloom(state: CharacterState, heirloomId: string)
   const tb = (bp?.tierBonusPerLevel ?? { combat: 2, charisma: 2 }) as Record<string, number | undefined>;
   const nextTier = target.tier + 1;
 
-  let next: CharacterState = {
-    ...state,
-    credits: state.credits - creditCost,
-    forceLevel: clamp(state.forceLevel + (state.forceSensitive ? (tb.forceLevel ?? 0) : 0), 0, 100),
-    stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + (tb.combat ?? 0), 0, 100),
-      intellect: clamp(state.stats.intellect + (tb.intellect ?? 0), 0, 100),
-      charisma: clamp(state.stats.charisma + (tb.charisma ?? 0), 0, 100),
-      health: clamp(state.stats.health + (tb.health ?? 0), 0, 100),
+  let next: CharacterState = applyAttributeModPatch(
+    {
+      ...state,
+      credits: state.credits - creditCost,
+      sagaExpansion: {
+        ...saga,
+        livingHeirlooms: saga.livingHeirlooms.map((h) =>
+          h.id === heirloomId
+            ? {
+                ...h,
+                tier: nextTier,
+                deeds: [`Ascended to ${getHeirloomTierLabel(nextTier)} under ${state.name}`, ...h.deeds].slice(0, 8),
+              }
+            : h
+        ),
+      },
     },
-    sagaExpansion: {
-      ...saga,
-      livingHeirlooms: saga.livingHeirlooms.map((h) =>
-        h.id === heirloomId
-          ? {
-              ...h,
-              tier: nextTier,
-              deeds: [`Ascended to ${getHeirloomTierLabel(nextTier)} under ${state.name}`, ...h.deeds].slice(0, 8),
-            }
-          : h
-      ),
-    },
-  };
+    {
+      forceLevel: state.forceSensitive ? (tb.forceLevel ?? 0) : 0,
+      combat: tb.combat ?? 0,
+      intellect: tb.intellect ?? 0,
+      charisma: tb.charisma ?? 0,
+      health: tb.health ?? 0,
+    }
+  );
   next = pushSagaChronicle(
     next,
     `Heirloom Ascended: ${target.customName}`,

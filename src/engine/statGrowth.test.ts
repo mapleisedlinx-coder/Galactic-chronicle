@@ -72,7 +72,7 @@ test('createCharacter generates varied individualized StatGrowthProfiles from st
     combatMults.add(profile.growthMultipliers.combat);
 
     for (const key of ['intellect', 'combat', 'charisma', 'forceLevel'] as const) {
-      assert.ok(profile.growthMultipliers[key] >= 0.45 && profile.growthMultipliers[key] <= 1.85);
+      assert.ok(profile.growthMultipliers[key] >= 0.25 && profile.growthMultipliers[key] <= 1.15);
       assert.ok(profile.caps[key] >= 62 && profile.caps[key] <= 100);
     }
 
@@ -194,13 +194,13 @@ test('High-aptitude characters gain measurably more than low-aptitude characters
 
   for (let i = 0; i < 6; i += 1) {
     const gRes = performActivity(
-      { ...gifted, actionsRemaining: 3, activities_this_year: {} },
+      { ...gifted, actionsRemaining: 3, activities_this_year: {}, annualStatGains: {} },
       'act_holonet_study',
       catalog,
       makeSeededRng(7)
     );
     const uRes = performActivity(
-      { ...underdog, actionsRemaining: 3, activities_this_year: {} },
+      { ...underdog, actionsRemaining: 3, activities_this_year: {}, annualStatGains: {} },
       'act_holonet_study',
       catalog,
       makeSeededRng(7)
@@ -210,14 +210,17 @@ test('High-aptitude characters gain measurably more than low-aptitude characters
   }
 
   assert.ok(
-    gifted.stats.intellect - underdog.stats.intellect >= 15,
+    gifted.stats.intellect - underdog.stats.intellect >= 12,
     `Gifted character (${gifted.stats.intellect}) should significantly outpace underdog (${underdog.stats.intellect})`
   );
 
   for (let i = 0; i < 40; i += 1) {
     underdog = {
       ...underdog,
-      ...applyScaledStatMods(underdog, { intellect: 10, combat: 10, charisma: 10, forceLevel: 10 }),
+      ...applyScaledStatMods(
+        { ...underdog, annualStatGains: {} },
+        { intellect: 10, combat: 10, charisma: 10, forceLevel: 10 }
+      ),
     };
   }
   assert.equal(underdog.stats.intellect, 68, 'Intellect must stop at personal ceiling 68');

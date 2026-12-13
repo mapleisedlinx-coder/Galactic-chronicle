@@ -1,5 +1,6 @@
 import creditRisksJson from '../data/credit_risks.json';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
   ActiveLoanRecord,
   CharacterState,
@@ -491,26 +492,14 @@ export function executeCreditSinkAction(
 
   const creditsDelta = payout - action.cost - extraLoss;
   const nextCredits = state.credits + creditsDelta;
-  const nextMorale = clamp(
-    state.stats.morale + (riskTriggered ? -Math.max(3, Math.ceil((action.moraleDelta ?? 4) / 2)) : (action.moraleDelta ?? 0)),
-    0,
-    100
-  );
-  const nextIntellect = clamp(
-    state.stats.intellect + (!riskTriggered ? (action.statBonus?.intellect ?? 0) : 0),
-    0,
-    100
-  );
-  const nextCombat = clamp(
-    state.stats.combat + (!riskTriggered ? (action.statBonus?.combat ?? 0) : 0),
-    0,
-    100
-  );
-  const nextCharisma = clamp(
-    state.stats.charisma + (!riskTriggered ? (action.statBonus?.charisma ?? 0) : 0),
-    0,
-    100
-  );
+  const sinkScaled = applyScaledStatMods(state, {
+    morale: riskTriggered
+      ? -Math.max(3, Math.ceil((action.moraleDelta ?? 4) / 2))
+      : (action.moraleDelta ?? 0),
+    intellect: !riskTriggered ? (action.statBonus?.intellect ?? 0) : 0,
+    combat: !riskTriggered ? (action.statBonus?.combat ?? 0) : 0,
+    charisma: !riskTriggered ? (action.statBonus?.charisma ?? 0) : 0,
+  });
 
   const nextRep = { ...state.factionRep };
   if (!riskTriggered && action.factionRepDelta) {
@@ -541,18 +530,14 @@ export function executeCreditSinkAction(
     outcome,
     message,
     creditsDelta,
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       factionRep: nextRep,
-      stats: {
-        ...state.stats,
-        morale: nextMorale,
-        intellect: nextIntellect,
-        combat: nextCombat,
-        charisma: nextCharisma,
-      },
+      stats: sinkScaled.stats,
+      statProgress: sinkScaled.statProgress,
+      annualStatGains: sinkScaled.annualStatGains,
       debtState: {
         ...debt,
         totalCreditsLostToSinks: debt.totalCreditsLostToSinks + netLost,
@@ -562,6 +547,6 @@ export function executeCreditSinkAction(
         },
       },
       chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    }),
   };
 }

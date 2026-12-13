@@ -11,6 +11,7 @@ import {
 } from './doctrineChamber';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
+import { applyAttributeModPatch } from './statGrowth';
 export {
   DOCTRINE_PILLAR_LABELS,
   getWarAndDiplomacyEconomyModifiers,
@@ -2841,6 +2842,11 @@ export function executeGalacticDirective(
       body: `[Tier ${profile.rankTier} Command Continuity] You fortified ${facName} supply lines and chain of command (+${directive.factionPowerShift}% Hegemony), preventing canonical collapse while retaining your rank as ${currentJob?.title ?? 'Commander'}. Advance to Rank Tier 12+ to claim the Emperor / Supreme Sovereign throne.`,
     };
 
+    const presStatPatch = applyAttributeModPatch(state, {
+      intellect: 2,
+      charisma: 2,
+      morale: 10,
+    });
     return {
       success: true,
       outcome: 'success',
@@ -2848,16 +2854,11 @@ export function executeGalacticDirective(
       message: `${facName} order preserved! You kept your posting (${currentJob?.title ?? 'Rank Tier ' + profile.rankTier}) and prevented faction collapse. Promote to Tier 12+ to claim the Sovereign Throne.`,
       state: {
         ...state,
+        ...presStatPatch,
         credits: netCredits,
         peakCredits: Math.max(state.peakCredits, netCredits),
         factionRep: nextRep,
         promotionMerit: clamp((state.promotionMerit ?? 0) + 25, 0, 100),
-        stats: {
-          ...state.stats,
-          intellect: clamp(state.stats.intellect + 2, 0, 100),
-          charisma: clamp(state.stats.charisma + 2, 0, 100),
-          morale: clamp(state.stats.morale + 10, 0, 100),
-        },
         actionsRemaining: state.actionsRemaining - 1,
         galacticState: {
           ...gState,
@@ -3038,6 +3039,12 @@ export function executeGalacticDirective(
       proceduralLoreLog: nextLoreLog.slice(0, 20),
     };
 
+    const divStatPatch = applyAttributeModPatch(state, {
+      charisma: 5,
+      intellect: 4,
+      combat: 3,
+      morale: 15,
+    });
     return {
       success: true,
       outcome: 'success',
@@ -3045,6 +3052,7 @@ export function executeGalacticDirective(
       message: `Timeline Diverged! You founded ${altEra.name} as ${sovereignJob?.title ?? currentJob?.title}, flipping ${flippedNames.join(', ')} and breaking predetermined history!`,
       state: {
         ...state,
+        ...divStatPatch,
         currentJobId: assignSovereignId,
         highestRankTier: Math.max(state.highestRankTier ?? 0, sovereignTier),
         careerHistory,
@@ -3054,13 +3062,6 @@ export function executeGalacticDirective(
         politicalCorruption: 0,
         galactic_heat: 0,
         promotionMerit: clamp((state.promotionMerit ?? 0) + 35, 0, 100),
-        stats: {
-          ...state.stats,
-          charisma: clamp(state.stats.charisma + 5, 0, 100),
-          intellect: clamp(state.stats.intellect + 4, 0, 100),
-          combat: clamp(state.stats.combat + 3, 0, 100),
-          morale: clamp(state.stats.morale + 15, 0, 100),
-        },
         actionsRemaining: state.actionsRemaining - 1,
         galacticState: nextGalacticState,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
@@ -4218,21 +4219,18 @@ export function executeMythicSovereignAction(
       title: 'Tier XIII Concord: Multi-System Sector Treaty',
       body: `Wielding Tier XIII authority, you brought ${flipped.length > 0 ? flipped.join(' and ') : 'border trade hubs'} into the ${facName} concord (+14% Hegemony, +10 Stability, +7,000 net cr).`,
     };
+    const concordStatPatch = applyAttributeModPatch(state, { charisma: 4, morale: 8 });
     return {
       success: true,
       outcome: 'success',
       message: `Sector Concord ratified! ${flipped.length > 0 ? `Aligned ${flipped.join(' & ')}.` : 'Border sectors stabilized.'}`,
       state: {
         ...state,
+        ...concordStatPatch,
         credits: nextCredits,
         peakCredits: Math.max(state.peakCredits, nextCredits),
         actionsRemaining: state.actionsRemaining - 1,
         mythicActionsUsedThisYear: nextUsed,
-        stats: {
-          ...state.stats,
-          charisma: clamp(state.stats.charisma + 4, 0, 100),
-          morale: clamp(state.stats.morale + 8, 0, 100),
-        },
         galacticState: {
           ...gState,
           galacticStability: clamp(gState.galacticStability + 10, 0, 100),
@@ -4258,23 +4256,19 @@ export function executeMythicSovereignAction(
       title: 'Tier XIV Decree: Dynastic Heir Investiture',
       body: `You formally invested ${heir?.name ?? 'your heir'} into ${facName} High Command, guaranteeing Tier V career eligibility when passing the torch.`,
     };
+    const heirStatPatch = applyAttributeModPatch(state, { charisma: 6, intellect: 5, morale: 15 });
     return {
       success: true,
       outcome: 'success',
       message: `${heir?.name ?? 'Your heir'} invested into High Office (Tier V Dynasty Head-Start unlocked)!`,
       state: {
         ...state,
+        ...heirStatPatch,
         credits: nextCredits,
         actionsRemaining: state.actionsRemaining - 1,
         mythicActionsUsedThisYear: nextUsed,
         heirAppointedTier: Math.max(state.heirAppointedTier ?? 0, 5),
         relationships: nextRelationships,
-        stats: {
-          ...state.stats,
-          charisma: clamp(state.stats.charisma + 6, 0, 100),
-          intellect: clamp(state.stats.intellect + 5, 0, 100),
-          morale: clamp(state.stats.morale + 15, 0, 100),
-        },
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
     };
@@ -4315,24 +4309,20 @@ export function executeMythicSovereignAction(
       title: 'Tier XV Mandate: Galactic Armada Mobilization',
       body: `Your transcendent Tier XV mobilization rallied every loyal sector armada of ${facName}, lifting active sieges across the galaxy (+18% Hegemony, +15 Stability, +12,000 net cr).`,
     };
+    const armadaStatPatch = applyAttributeModPatch(state, { combat: 5, charisma: 5, morale: 15 });
     return {
       success: true,
       outcome: 'success',
       message: `Galactic Armada Mobilization complete! Active sieges cleared and ${facName} hegemony surged +18%.`,
       state: {
         ...state,
+        ...armadaStatPatch,
         credits: nextCredits,
         peakCredits: Math.max(state.peakCredits, nextCredits),
         actionsRemaining: state.actionsRemaining - 1,
         mythicActionsUsedThisYear: nextUsed,
         activeSieges: resolvedSieges,
         ownedUniqueGear: nextGear,
-        stats: {
-          ...state.stats,
-          combat: clamp(state.stats.combat + 5, 0, 100),
-          charisma: clamp(state.stats.charisma + 5, 0, 100),
-          morale: clamp(state.stats.morale + 15, 0, 100),
-        },
         galacticState: {
           ...gState,
           galacticStability: clamp(gState.galacticStability + 15, 0, 100),
@@ -4362,22 +4352,18 @@ export function executeMythicSovereignAction(
       title: 'Tier XVI Edict: Oversector Vassal Tribute Sweep',
       body: `Binding vassalage charters brought ${flipped.length > 0 ? flipped.join(' and ') : 'frontier sectors'} under ${facName} suzerainty (+12% Hegemony, +13,000 net cr).`,
     };
+    const vassalStatPatch = applyAttributeModPatch(state, { intellect: 4, charisma: 4, morale: 8 });
     return {
       success: true,
       outcome: 'success',
       message: `Oversector Vassal Tribute collected! ${flipped.length > 0 ? `Subjugated ${flipped.join(' & ')}.` : 'Tribute vaults filled.'}`,
       state: {
         ...state,
+        ...vassalStatPatch,
         credits: nextCredits,
         peakCredits: Math.max(state.peakCredits, nextCredits),
         actionsRemaining: state.actionsRemaining - 1,
         mythicActionsUsedThisYear: nextUsed,
-        stats: {
-          ...state.stats,
-          intellect: clamp(state.stats.intellect + 4, 0, 100),
-          charisma: clamp(state.stats.charisma + 4, 0, 100),
-          morale: clamp(state.stats.morale + 8, 0, 100),
-        },
         galacticState: {
           ...gState,
           galacticStability: clamp(gState.galacticStability + 6, 0, 100),
@@ -4406,21 +4392,18 @@ export function executeMythicSovereignAction(
       title: 'Tier XVII Deterrence: Orbital Super-Array Active',
       body: `Superweapon orbital deterrence liquidated active sieges against ${facName} and drained rival coalition influence (+15% Hegemony, +8 Stability).`,
     };
+    const superStatPatch = applyAttributeModPatch(state, { combat: 4, morale: 10 });
     return {
       success: true,
       outcome: 'success',
       message: `Orbital Superweapon Deterrence online! Active sieges cleared and rival hegemony reduced.`,
       state: {
         ...state,
+        ...superStatPatch,
         credits: nextCredits,
         actionsRemaining: state.actionsRemaining - 1,
         mythicActionsUsedThisYear: nextUsed,
         activeSieges: [],
-        stats: {
-          ...state.stats,
-          combat: clamp(state.stats.combat + 4, 0, 100),
-          morale: clamp(state.stats.morale + 10, 0, 100),
-        },
         galacticState: {
           ...gState,
           galacticStability: clamp(gState.galacticStability + 8, 0, 100),
@@ -4442,23 +4425,19 @@ export function executeMythicSovereignAction(
       title: 'Tier XIX Summit: Galactic Force & Command Conclave',
       body: `Sages, Grand Admirals, and delegates pledged concord across ${facName} (+12 Stability, +12% Hegemony, -20 Heat, -16 Corruption).`,
     };
+    const conclaveStatPatch = applyAttributeModPatch(state, { charisma: 5, intellect: 5, morale: 12 });
     return {
       success: true,
       outcome: 'success',
       message: `Galactic Force Conclave adjourned in unity (+12 Stability, -20 Heat, -16 Corruption)!`,
       state: {
         ...state,
+        ...conclaveStatPatch,
         credits: nextCredits,
         actionsRemaining: state.actionsRemaining - 1,
         mythicActionsUsedThisYear: nextUsed,
         galactic_heat: clamp((state.galactic_heat ?? 0) - 20, 0, 100),
         politicalCorruption: clamp((state.politicalCorruption ?? 0) - 16, 0, 100),
-        stats: {
-          ...state.stats,
-          charisma: clamp(state.stats.charisma + 5, 0, 100),
-          intellect: clamp(state.stats.intellect + 5, 0, 100),
-          morale: clamp(state.stats.morale + 12, 0, 100),
-        },
         galacticState: {
           ...gState,
           galacticStability: clamp(gState.galacticStability + 12, 0, 100),
@@ -4503,25 +4482,20 @@ export function executeMythicSovereignAction(
     title: 'Tier XX Proclamation: Eternal Cosmic Pax',
     body: `Ascending to the Tier XX pinnacle, you inaugurated an Eternal Galactic Pax for ${facName}—securing Tier XII heir investiture and Eternal Cosmic Regalia.`,
   };
+  const paxStatPatch = applyAttributeModPatch(state, { combat: 6, charisma: 6, intellect: 6, morale: 20 });
   return {
     success: true,
     outcome: 'success',
     message: `Eternal Cosmic Pax proclaimed! Active sieges cleared, Tier XII heir investiture locked in, and ${facName} hegemony surged +20%.`,
     state: {
       ...state,
+      ...paxStatPatch,
       credits: nextCredits,
       actionsRemaining: state.actionsRemaining - 1,
       mythicActionsUsedThisYear: nextUsed,
       heirAppointedTier: Math.max(state.heirAppointedTier ?? 0, 12),
       activeSieges: [],
       ownedUniqueGear: nextGear,
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + 6, 0, 100),
-        charisma: clamp(state.stats.charisma + 6, 0, 100),
-        intellect: clamp(state.stats.intellect + 6, 0, 100),
-        morale: clamp(state.stats.morale + 20, 0, 100),
-      },
       galacticState: {
         ...gState,
         galacticStability: clamp(gState.galacticStability + 18, 0, 100),
@@ -4646,22 +4620,22 @@ export function enactDynasticSuccessionLaw(
     body: `Tier ${opt.tierRoman} constitutional covenant sealed. Future heirs automatically inherit Tier ${nextHeirTier} office eligibility and +${opt.inheritanceVaultBonusPct}% vault protection.`,
   };
 
+  const lawStatPatch = applyAttributeModPatch(state, {
+    charisma: lawId === 'hereditary_primogeniture' || lawId === 'syndicate_bloodline_pact' ? 5 : 2,
+    intellect: lawId === 'meritocratic_council' || lawId === 'syndicate_bloodline_pact' ? 5 : 2,
+    combat: lawId === 'force_crucible_trial' ? 6 : 0,
+    morale: 10,
+  });
   return {
     success: true,
     outcome: 'success',
     message: `${opt.title} ratified! Heirs automatically inherit Tier ${nextHeirTier} starting eligibility.`,
     state: {
       ...state,
+      ...lawStatPatch,
       credits: nextCredits,
       dynasticSuccessionLaw: opt.id,
       heirAppointedTier: nextHeirTier,
-      stats: {
-        ...state.stats,
-        charisma: clamp(state.stats.charisma + (lawId === 'hereditary_primogeniture' || lawId === 'syndicate_bloodline_pact' ? 5 : 2), 0, 100),
-        intellect: clamp(state.stats.intellect + (lawId === 'meritocratic_council' || lawId === 'syndicate_bloodline_pact' ? 5 : 2), 0, 100),
-        combat: clamp(state.stats.combat + (lawId === 'force_crucible_trial' ? 6 : 0), 0, 100),
-        morale: clamp(state.stats.morale + 10, 0, 100),
-      },
       galacticState: {
         ...gState,
         galacticStability: clamp(gState.galacticStability + 6, 0, 100),
@@ -4805,6 +4779,12 @@ export function advanceAlternateEraCrisis(
       : `${stageSummary} Treasury requisitioned +${payout.toLocaleString()} cr.`,
   };
 
+  const crisisStatPatch = applyAttributeModPatch(state, {
+    combat: approach === 'military' ? 4 : 1,
+    charisma: approach === 'diplomatic' ? 4 : 1,
+    intellect: approach === 'covert' ? 4 : 1,
+    morale: isFinal ? 18 : 7,
+  });
   return {
     success: true,
     outcome: 'success',
@@ -4813,17 +4793,11 @@ export function advanceAlternateEraCrisis(
       : `${stageNames[nextStage]} victorious! (${nextStage}/3 stages complete)`,
     state: {
       ...state,
+      ...crisisStatPatch,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       actionsRemaining: state.actionsRemaining - 1,
       ownedUniqueGear: nextGear,
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + (approach === 'military' ? 4 : 1), 0, 100),
-        charisma: clamp(state.stats.charisma + (approach === 'diplomatic' ? 4 : 1), 0, 100),
-        intellect: clamp(state.stats.intellect + (approach === 'covert' ? 4 : 1), 0, 100),
-        morale: clamp(state.stats.morale + (isFinal ? 18 : 7), 0, 100),
-      },
       galacticState: {
         ...gState,
         galacticStability: clamp(gState.galacticStability + (isFinal ? 20 : 6), 0, 100),
@@ -5022,20 +4996,20 @@ export function executeFactionDiplomacy(
     body: `${option.description}${flippedPlanetName ? ` ${flippedPlanetName} shifted into your faction's sphere.` : ''}`,
   };
 
+  const dipStatPatch = applyAttributeModPatch(state, {
+    charisma: actionId === 'declare_war' ? 1 : 3,
+    morale: actionId === 'declare_war' ? 2 : 5,
+  });
   return {
     success: true,
     outcome: 'success',
     message: `${option.title} enacted with ${option.targetFactionName}${flippedPlanetName ? ` (${flippedPlanetName} aligned)` : ''}!`,
     state: {
       ...state,
+      ...dipStatPatch,
       credits: state.credits - option.costCredits,
       factionRep: nextRep,
       actionsRemaining: state.actionsRemaining - 1,
-      stats: {
-        ...state.stats,
-        charisma: clamp(state.stats.charisma + (actionId === 'declare_war' ? 1 : 3), 0, 100),
-        morale: clamp(state.stats.morale + (actionId === 'declare_war' ? 2 : 5), 0, 100),
-      },
       galacticState: {
         ...gState,
         galacticStability: clamp(gState.galacticStability + stabilityShift, 0, 100),

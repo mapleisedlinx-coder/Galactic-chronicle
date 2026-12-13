@@ -1,4 +1,5 @@
 import youthDataJson from '../data/youth_adventures.json';
+import { applyAttributeModPatch } from './statGrowth';
 import type { CharacterState, CharacterStats, ChronicleEntry, RelationshipRecord } from './types';
 
 export type YouthStageId = 'cradle' | 'youngling' | 'padawan_crew' | 'coming_of_age';
@@ -342,18 +343,20 @@ export function selectYouthFirstKeepsake(
     };
   }
 
-  const nextStats = applyStatDelta(state.stats, item.statBonus);
   const creditsDelta = item.creditsBonus ?? 0;
   const forceBonus = state.forceSensitive ? (item.forceBonus ?? 0) : 0;
+  const keepsakePatch = applyAttributeModPatch(state, {
+    ...item.statBonus,
+    forceLevel: forceBonus,
+  });
   const treasures = journey.treasures.includes(item.name)
     ? journey.treasures
     : [...journey.treasures, item.name];
 
   const nextState: CharacterState = {
     ...state,
-    stats: nextStats,
+    ...keepsakePatch,
     credits: state.credits + creditsDelta,
-    forceLevel: clampStat(state.forceLevel + forceBonus),
     youthJourney: {
       ...journey,
       firstKeepsakeId: item.id,
@@ -411,9 +414,10 @@ export function joinYouthClub(state: CharacterState, clubId: string): YouthActio
     };
   }
 
+  const clubPatch = applyAttributeModPatch(state, { morale: 3 });
   const nextState: CharacterState = {
     ...state,
-    stats: applyStatDelta(state.stats, { morale: 3 }),
+    ...clubPatch,
     youthJourney: {
       ...journey,
       clubId: club.id,
@@ -503,7 +507,10 @@ export function resolveYouthCaperChoice(
   const appliedDelta = succeeded ? choice.statDelta : (choice.failStatDelta ?? { morale: 1 });
   const creditsDelta = succeeded ? (choice.creditsDelta ?? 0) : 0;
   const forceBonus = succeeded && state.forceSensitive ? (choice.forceBonus ?? 0) : 0;
-  const nextStats = applyStatDelta(state.stats, appliedDelta);
+  const caperPatch = applyAttributeModPatch(state, {
+    ...appliedDelta,
+    forceLevel: forceBonus,
+  });
 
   const treasures = [...journey.treasures];
   const extraTags: string[] = [];
@@ -540,9 +547,8 @@ export function resolveYouthCaperChoice(
 
   const nextState: CharacterState = {
     ...state,
-    stats: nextStats,
+    ...caperPatch,
     credits: state.credits + creditsDelta,
-    forceLevel: clampStat(state.forceLevel + forceBonus),
     relationships: nextRelationships,
     youthJourney: {
       ...journey,
@@ -655,12 +661,14 @@ export function resolveYouthDrillOutcome(
         : `Tough drill${detailSuffix}, but every attempt builds real grit — retry anytime for Gold!`;
 
   const nextCredits = state.credits + creditsGain;
+  const drillPatch = improvedThisYear
+    ? applyAttributeModPatch(state, { ...delta, forceLevel: forceBonus })
+    : {};
   const nextState: CharacterState = {
     ...state,
-    stats: improvedThisYear ? applyStatDelta(state.stats, delta) : state.stats,
+    ...drillPatch,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    forceLevel: clampStat(state.forceLevel + forceBonus),
     youthJourney: {
       ...journey,
       drillPlayedAge: state.age,
@@ -755,11 +763,14 @@ export function completeYouthRiteOfPassage(
     ? journey.treasures
     : [...journey.treasures, rite.treasure];
 
+  const ritePatch = applyAttributeModPatch(state, {
+    ...rite.statBonus,
+    forceLevel: forceBonus,
+  });
   const nextState: CharacterState = {
     ...state,
-    stats: applyStatDelta(state.stats, rite.statBonus),
+    ...ritePatch,
     credits: state.credits + rite.creditsBonus,
-    forceLevel: clampStat(state.forceLevel + forceBonus),
     youthJourney: {
       ...journey,
       riteCompletedId: rite.id,

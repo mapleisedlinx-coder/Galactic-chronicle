@@ -1,6 +1,7 @@
 import storyEngineJson from '../data/story_engine.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { getOriginTraitById } from './origins';
 import type {
   AcquiredScarRecord,
   AutonomousNpcSchemeRecord,
@@ -355,16 +356,11 @@ function incrementLegendCameoCount(entryId: string): void {
 // ============================================================================
 
 function deriveInitialTraits(state: CharacterState): PersonalityTraitId[] {
-  const origin = state.originId ?? 'rim_homesteader';
-  const map: Record<string, PersonalityTraitId[]> = {
-    core_aristocrat: ['ambitious', 'charismatic'],
-    rim_homesteader: ['stoic', 'compassionate'],
-    temple_foundling: ['honorable', 'scholarly'],
-    syndicate_runner: ['reckless', 'paranoid'],
-    mandalorian_orphan: ['defiant', 'honorable'],
-    republic_academy_scholar: ['scholarly', 'honorable'],
-  };
-  const seeded: PersonalityTraitId[] = map[origin] ? [...map[origin]] : ['stoic', 'honorable'];
+  const originDef = getOriginTraitById(state.originId);
+  const seeded: PersonalityTraitId[] =
+    originDef?.startingTraits && originDef.startingTraits.length > 0
+      ? [...originDef.startingTraits]
+      : ['stoic', 'honorable'];
   if (state.forceSensitive && !seeded.includes('scholarly') && !seeded.includes('defiant')) {
     seeded.push('compassionate');
   }

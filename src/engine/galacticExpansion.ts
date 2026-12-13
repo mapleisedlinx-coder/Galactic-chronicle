@@ -11,6 +11,7 @@ import { inheritSagaExpansionForHeir } from './sagaExpansionEngine';
 import { inheritDivergenceEngineForHeir } from './divergenceEngine';
 import { inheritLegacyInstitutionForHeir } from './legacyInstitutionEngine';
 import { inheritAncestralEchoesForHeir } from './ancestralEchoes';
+import { applyAttributeModPatch } from './statGrowth';
 import {
   checkBountyHuntAccess,
   checkCantinaRumorAccess,
@@ -1275,17 +1276,20 @@ export function commitForceDuelOutcome(
   }
 
   const nextCredits = state.credits + creditsDelta;
+  const duelStatPatch = applyAttributeModPatch(state, {
+    combat: combatGain,
+    forceLevel: state.forceSensitive ? forceGain : 0,
+  });
   let next: CharacterState = {
     ...state,
+    ...duelStatPatch,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    forceLevel: state.forceSensitive ? clamp(state.forceLevel + forceGain, 0, 100) : state.forceLevel,
     forceAlignment: state.forceSensitive
       ? clamp(state.forceAlignment + session.alignmentShiftTotal, -100, 100)
       : state.forceAlignment,
     stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + combatGain, 0, 100),
+      ...duelStatPatch.stats,
       health: clamp(state.stats.health + healthDelta, 10, 100),
     },
     expansionState: {
@@ -1496,13 +1500,16 @@ export function commitBountyHuntOutcome(
   );
 
   const nextCredits = state.credits + session.payoutEarned;
+  const bountyStatPatch = applyAttributeModPatch(state, {
+    combat: succeeded ? 2 : 0,
+  });
   let next: CharacterState = {
     ...state,
+    ...bountyStatPatch,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + (succeeded ? 2 : 0), 0, 100),
+      ...bountyStatPatch.stats,
       health: clamp(state.stats.health - (succeeded ? 3 : 10), 10, 100),
     },
     galactic_heat: clamp(
@@ -1763,14 +1770,12 @@ export function commitConvoyOutcome(
   };
 
   const nextCredits = Math.max(0, state.credits + session.netProfit);
+  const convoyStatPatch = applyAttributeModPatch(state, { intellect: 1 });
   let next: CharacterState = {
     ...state,
+    ...convoyStatPatch,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    stats: {
-      ...state.stats,
-      intellect: clamp(state.stats.intellect + 1, 0, 100),
-    },
     expansionState: {
       ...exp,
       activeRumors: nextRumors,

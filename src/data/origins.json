@@ -1,0 +1,867 @@
+{
+  "categories": [
+    { "id": "fringe_spacer", "label": "Fringe & Spacer", "shortLabel": "Fringe" },
+    { "id": "military_clan", "label": "Military & Clan", "shortLabel": "Military" },
+    { "id": "force_mystic", "label": "Force & Mystic", "shortLabel": "Force" },
+    { "id": "core_corporate", "label": "Core & Corporate", "shortLabel": "Corporate" },
+    { "id": "unknown_royal", "label": "Unknown & Royal", "shortLabel": "Exotic" },
+    { "id": "frontier_rebel", "label": "Frontier & Rebel", "shortLabel": "Frontier" }
+  ],
+  "origins": [
+    {
+      "id": "core_aristocrat",
+      "name": "Core World Aristocrat",
+      "category": "core_corporate",
+      "tagline": "Raised among Coruscant spires, senate salons, and old-money dynasties.",
+      "startingCreditsBonus": 950,
+      "forceAffinityBonus": 0,
+      "statBonuses": { "charisma": 8, "intellect": 4 },
+      "summary": "+8 Charisma, +4 Intellect, +950 cr trust",
+      "startingRepDeltas": {
+        "galactic_republic": 12,
+        "galactic_empire": 10,
+        "new_republic": 10,
+        "corporate_sector_authority": 8,
+        "eternal_alliance": 8,
+        "hutt_cartel": -4
+      },
+      "startingTraits": ["ambitious", "charismatic"],
+      "defaultEraFlavor": "Born into a gilded Core lineage whose favors echo across senatorial rotunda floors and trade exchanges.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Descended from the settled noble houses of the Tythonian system and early Core charter worlds.",
+        "great_hyperspace_war": "Heir to a Republic founding family bankrolling Corellian and Coruscanti hyperspace expeditions.",
+        "mandalorian_wars": "Raised in Core World estates debating Republic intervention while Neo-Crusader fleets burn the Outer Rim.",
+        "jedi_civil_war": "Scion of a wealthy Core dynasty weathering wartime tariffs and shifting Jedi-Republic allegiances.",
+        "old_republic": "Educated in Coruscant's upper towers amid Cold War espionage between the Republic and Sith Empire.",
+        "new_sith_wars": "Member of an entrenched Core noble house keeping trade charters alive through the galactic dark age.",
+        "high_republic": "Born into the golden age of Core patronage, funding Starlight Beacon and Chancellor Lina Soh's Great Works.",
+        "late_republic": "Raised in Senate District penthouses as mega-corporations and sector delegations vie for votes.",
+        "clone_wars": "Heir to a high-tower political dynasty balancing Republic loyalty against wartime profiteering.",
+        "reign_of_empire": "Brought up inside Imperial Center's velvet salons, where family survival depends on courtly discretion.",
+        "age_of_rebellion": "Raised in polished Core estates where whispered sympathies for Alderaan could cost an entire house.",
+        "new_republic": "Born into Chandrila and Hosnian Prime's restored political elite as Centrists and Populists clash.",
+        "rise_of_first_order": "Heir to an influential Core family caught between Senate complacency and First Order sympathizers.",
+        "new_jedi_order": "Scion of a storied Core dynasty rallying reconstruction funds across a war-scarred galaxy.",
+        "legacy_era": "Raised among the aristocratic courts of Coruscant and Bastion beneath the Triumvirate's gaze."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 76 },
+        { "structure": "single_parent", "weight": 18 },
+        { "structure": "orphan", "weight": 6 }
+      ],
+      "parentOccupations": [
+        { "title": "Sector Diplomatic Attaché", "tier": "elite", "bioClause": "negotiated trade charters inside Coruscant's Senate rotunda" },
+        { "title": "Corellian Banking Consortium Factor", "tier": "elite", "bioClause": "managed hyperspace shipping bonds for noble houses" },
+        { "title": "Planetary Magistrate & Jurist", "tier": "elite", "bioClause": "upheld high-court decrees in the upper spire districts" },
+        { "title": "Galactic Holonet Archivist", "tier": "established", "bioClause": "curated ancestral lineage registries and state treaties" }
+      ]
+    },
+    {
+      "id": "banking_clan_scion",
+      "name": "InterGalactic Banking Scion",
+      "category": "core_corporate",
+      "tagline": "Trained in Muunilinst vaults, shipping syndicates, and sovereign credit ledgers.",
+      "startingCreditsBonus": 1250,
+      "forceAffinityBonus": -0.02,
+      "statBonuses": { "intellect": 8, "charisma": 7 },
+      "summary": "+8 Intellect, +7 Charisma, +1,250 cr vault fund",
+      "startingRepDeltas": {
+        "corporate_sector_authority": 16,
+        "cis_separatists": 14,
+        "galactic_republic": 8,
+        "hutt_cartel": 8,
+        "galactic_empire": 6,
+        "rebel_alliance": -5
+      },
+      "startingTraits": ["ambitious", "scholarly"],
+      "defaultEraFlavor": "Reared beside encrypted credit ledgers and orbital trade vaults where wars are won by interest rates.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Apprenticed to the earliest inter-planetary mineral barters and guild treasury keepers of the Deep Core.",
+        "great_hyperspace_war": "Trained by Koros and Coruscant merchant princes financing the Republic's first long-range trade lanes.",
+        "mandalorian_wars": "Raised inside Rimward arms-financing houses profiting from planetary defense contracts.",
+        "jedi_civil_war": "Scion of a neutral Czerka-aligned trade family lending credits to both sides of the Sith conflict.",
+        "old_republic": "Educated in Exchange and Republic Treasury circles brokering quiet Reconstruction loans.",
+        "new_sith_wars": "Keeper of fortified regional credit vaults that outlasted fallen sector governments.",
+        "high_republic": "Heir to a booming hyperspace-lane investment syndicate underwriting frontier starports.",
+        "late_republic": "Raised in the marble towers of Muunilinst and Cato Neimoidia as the Trade Federation flexed its fleets.",
+        "clone_wars": "Born into the InterGalactic Banking Clan's inner ledger rooms, funding fleets across both fronts.",
+        "reign_of_empire": "Trained in the Corporate Sector Authority after Imperial nationalization reshaped galactic finance.",
+        "age_of_rebellion": "Heir to a discreet merchant cartel laundering Imperial shipping manifests and covert Rebel bonds.",
+        "new_republic": "Raised among the reborn Core banking guilds underwriting New Republic reconstruction tariffs.",
+        "rise_of_first_order": "Educated in Canto Bight's high-stakes arms-brokering circles and hidden Outer Rim trusts.",
+        "new_jedi_order": "Scion of a resilient financial consortium rebuilding shattered hyperspace credit networks.",
+        "legacy_era": "Trained inside the Muunilinst and Corporate Sector vaults financing the Galactic Triumvirate."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 78 },
+        { "structure": "single_parent", "weight": 16 },
+        { "structure": "adoptive_guardians", "weight": 6 }
+      ],
+      "parentOccupations": [
+        { "title": "InterGalactic Vault Underwriter", "tier": "elite", "bioClause": "structured sovereign fleet loans across disputed sectors" },
+        { "title": "Corporate Sector Trade Factor", "tier": "elite", "bioClause": "directed bulk freighter charters along the Hydian Way" },
+        { "title": "Canto Bight Actuarial Broker", "tier": "elite", "bioClause": "audited high-yield munitions and shipwright portfolios" },
+        { "title": "Guild Customs Arbitrator", "tier": "established", "bioClause": "settled tariff disputes between starport monopolies" }
+      ]
+    },
+    {
+      "id": "droidsmith_apprentice",
+      "name": "Industrial Droidsmith Apprentice",
+      "category": "core_corporate",
+      "tagline": "Grew up soldering astromech cores and slicing assembly mainframes in Kuat and Corellia yards.",
+      "startingCreditsBonus": 380,
+      "forceAffinityBonus": 0,
+      "statBonuses": { "intellect": 10, "health": 4, "morale": 3 },
+      "summary": "+10 Intellect, +4 Health, +3 Morale, +380 cr",
+      "startingRepDeltas": {
+        "corporate_sector_authority": 10,
+        "independent_civilian": 10,
+        "rebel_alliance": 8,
+        "cis_separatists": 8,
+        "resistance": 8
+      },
+      "startingTraits": ["scholarly", "stoic"],
+      "defaultEraFlavor": "Hands stained with hydrospanner grease and heuristic code, speaking fluent Binary before Basic.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Apprenticed to early artificers tuning bronze-plated labor automatons and crystal-relay navigation cores.",
+        "great_hyperspace_war": "Trained in Corellian foundry docks assembling the earliest hyperdrive-calculation droids.",
+        "mandalorian_wars": "Raised repairing Republic war droids and salvaging Basilisk telemetry rigs from border yards.",
+        "jedi_civil_war": "Grew up in Taris and Telos droid shops coaxing personality matrices back to life.",
+        "old_republic": "Apprenticed to industrial cybernetics engineers building protocol and siege droids for the frontier.",
+        "new_sith_wars": "Kept ancient starport logic cores running with hand-soldered relays during centuries of scarcity.",
+        "high_republic": "Trained in frontier beacon workshops calibrating vector-navigation astromechs for Pathfinder teams.",
+        "late_republic": "Raised in Baktoid and Industrial Automaton assembly halls where millions of droids rolled off the line.",
+        "clone_wars": "Grew up maintaining Republic astromech squads and reverse-engineering Separatist tactical cores.",
+        "reign_of_empire": "Apprenticed in heavily surveilled Kuat and Sienar sub-foundries where unwiped droids were contraband.",
+        "age_of_rebellion": "Worked late nights in back-alley droid bays retrofitting salvaged R-series units for Rebel cells.",
+        "new_republic": "Trained in booming Corellian shipyards automating merchant fleets and civic reconstruction droids.",
+        "rise_of_first_order": "Maintained aging astromechs and resistance comms-relays out of scrapyard micro-foundries.",
+        "new_jedi_order": "Pioneered organic-countermeasure sensor droids and modular repair rigs across threatened worlds.",
+        "legacy_era": "Apprenticed in high-tech shipyard guilds maintaining next-generation heuristic co-pilots."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 60 },
+        { "structure": "single_parent", "weight": 26 },
+        { "structure": "adoptive_guardians", "weight": 14 }
+      ],
+      "parentOccupations": [
+        { "title": "Industrial Automaton Lead Fabricator", "tier": "established", "bioClause": "calibrated astromech motivators on roaring foundry floors" },
+        { "title": "Kuat Orbital Reactor Machinist", "tier": "established", "bioClause": "rewired capital-ship power conduits in zero-gravity bays" },
+        { "title": "Heuristic Memory Slicer", "tier": "established", "bioClause": "salvaged and preserved sentient droid cores from memory wipes" },
+        { "title": "Corellian Drydock Welder", "tier": "modest", "bioClause": "patched freighter plating and taught binary diagnostics by ear" }
+      ]
+    },
+    {
+      "id": "outer_rim_scrapper",
+      "name": "Outer Rim Scrapper",
+      "category": "fringe_spacer",
+      "tagline": "Hardened on salvage yards, dust-swept starports, and makeshift repair rigs.",
+      "startingCreditsBonus": 250,
+      "forceAffinityBonus": 0.02,
+      "statBonuses": { "health": 6, "combat": 5, "intellect": 5 },
+      "summary": "+6 Health, +5 Combat, +5 Intellect, +250 cr",
+      "startingRepDeltas": {
+        "independent_civilian": 12,
+        "bounty_hunters_guild": 8,
+        "rebel_alliance": 6,
+        "resistance": 6
+      },
+      "startingTraits": ["stoic", "defiant"],
+      "defaultEraFlavor": "Learned early how to cut live hyperdrive cores from derelict hulls and outrun dust storms.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Scavenged crashed colony barges and rakatan ruins along the untamed edges of Tython's outer moons.",
+        "great_hyperspace_war": "Salvaged broken scout-ships left behind by hyperlane explorers mapping the Rim.",
+        "mandalorian_wars": "Stripped battle-scarred cruiser wrecks left drifting across the ravaged Outer Rim frontier.",
+        "jedi_civil_war": "Kept Rim starports running by scavenging Sith interceptor plating and Republic power cells.",
+        "old_republic": "Hauled scrap through Tatooine and Nar Shaddaa junkyards while warlords claimed the hyperlanes.",
+        "new_sith_wars": "Survived the Dark Age by cutting ancient starship graveyards into usable spare parts.",
+        "high_republic": "Salvaged Nihil wreckage and frontier freighters along the newly charted Outer Rim beacons.",
+        "late_republic": "Worked the rusting shipbreaking fields of Bracca and Raxus far from Senate oversight.",
+        "clone_wars": "Cut apart downed Venators and Lucrehulks in sprawling war-salvage graveyards.",
+        "reign_of_empire": "Toiled inside Scrapper Guild yards on Bracca dismantling Republic relics under Imperial quotas.",
+        "age_of_rebellion": "Stripped Imperial patrol wrecks and traded working hyperdrive parts to passing Rebel runners.",
+        "new_republic": "Picked through the colossal Star Destroyer hulls scattered across Jakku's endless dunes.",
+        "rise_of_first_order": "Traded salvaged Imperial war-iron for portion packs while First Order raiders prowled the Rim.",
+        "new_jedi_order": "Reclaimed damaged starfighter alloy to fortify vulnerable Outer Rim settlements.",
+        "legacy_era": "Cut through centuries-old war hulks in forgotten ship graveyards beyond Imperial jurisdiction."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 42 },
+        { "structure": "single_parent", "weight": 32 },
+        { "structure": "orphan", "weight": 16 },
+        { "structure": "adoptive_guardians", "weight": 10 }
+      ],
+      "parentOccupations": [
+        { "title": "Shipbreaker & Hull Salvager", "tier": "modest", "bioClause": "cut hyperdrive cores from derelict hulls in dusty scrapyards" },
+        { "title": "Moisture & Vaporator Mechanic", "tier": "modest", "bioClause": "kept perimeter settlement condensers running through sandstorms" },
+        { "title": "Independent Tramp Freighter Pilot", "tier": "established", "bioClause": "hauled spare parts and ore across unpatrolled Rim lanes" },
+        { "title": "Cantina Quartermaster", "tier": "modest", "bioClause": "traded ration packs and starship fuel to passing spacers" }
+      ]
+    },
+    {
+      "id": "syndicate_urchin",
+      "name": "Lower-Level Urchin",
+      "category": "fringe_spacer",
+      "tagline": "Streetwise survivor of Nar Shaddaa and Coruscant's neon underlevels.",
+      "startingCreditsBonus": 350,
+      "forceAffinityBonus": 0.01,
+      "statBonuses": { "charisma": 6, "combat": 6 },
+      "summary": "+6 Charisma, +6 Combat, +350 cr stash",
+      "startingRepDeltas": {
+        "crimson_dawn": 12,
+        "black_sun": 12,
+        "pyke_syndicate": 10,
+        "hutt_cartel": 8,
+        "galactic_empire": -6,
+        "galactic_republic": -4
+      },
+      "startingTraits": ["reckless", "paranoid"],
+      "defaultEraFlavor": "Raised beneath flickering neon signage where survival meant fast reflexes, forged manifests, and sharper lies.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Grew up in the shadowy under-warrens of early port cities trading contraband star-charts.",
+        "great_hyperspace_war": "Ran coded messages through the alleyways of Coruscant's lowest industrial levels.",
+        "mandalorian_wars": "Lived off black-market rations in refugee-crowded underlevels while the Rim burned.",
+        "jedi_civil_war": "Dodged swoop gangs and Sith patrols through the lower cities of Taris and Nar Shaddaa.",
+        "old_republic": "Survived inside Exchange-controlled sub-levels where every favor carried a steep debt.",
+        "new_sith_wars": "Navigated lawless shadowports ruled by spice runners and mercenary syndicates.",
+        "high_republic": "Slipped past Republic marshals in booming Rim transit hubs teeming with Nihil informants.",
+        "late_republic": "Hustled through Level 1313 and the Smuggler's Moon as criminal cartels bought off local magistrates.",
+        "clone_wars": "Ran covert courier drops between Pyke and Black Sun safehouses during wartime blackouts.",
+        "reign_of_empire": "Grew up dodging Imperial probe droids in Corellia's Coronet dens and Crimson Dawn alleys.",
+        "age_of_rebellion": "Traded stolen Imperial code cylinders and street rumors beneath Nar Shaddaa's neon spires.",
+        "new_republic": "Worked the deregulated underworld corridors left open after the Empire's collapse.",
+        "rise_of_first_order": "Survived in the bustling shadow-markets of Kijimi and the Outer Rim spice corridors.",
+        "new_jedi_order": "Hustled contraband supplies through battered port cities when official lanes went dark.",
+        "legacy_era": "Grew up in Coruscant's deepest sub-levels evading Sith enforcers and bounty trackers."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 20 },
+        { "structure": "single_parent", "weight": 32 },
+        { "structure": "orphan", "weight": 33 },
+        { "structure": "adoptive_guardians", "weight": 15 }
+      ],
+      "parentOccupations": [
+        { "title": "Underlevel Slicer & Data Broker", "tier": "established", "bioClause": "forged dockside manifests in the neon sub-levels" },
+        { "title": "Shadowport Courier", "tier": "modest", "bioClause": "slipped unmarked spice and tech crates past customs sweeps" },
+        { "title": "Dockside Repulsorlift Mechanic", "tier": "modest", "bioClause": "rebuilt stolen speeders behind Syndicate chop-shops" },
+        { "title": "Bazaar Information Fence", "tier": "established", "bioClause": "bartered favors and safe-house keys out of cramped stalls" }
+      ]
+    },
+    {
+      "id": "hyperlane_smuggler",
+      "name": "Hyperlane Smuggler Crew",
+      "category": "fringe_spacer",
+      "tagline": "Freighter-born astrogator raised running secret Kessel jumps and customs blockades.",
+      "startingCreditsBonus": 550,
+      "forceAffinityBonus": 0.01,
+      "statBonuses": { "intellect": 6, "charisma": 6, "combat": 3 },
+      "summary": "+6 Intellect, +6 Charisma, +3 Combat, +550 cr",
+      "startingRepDeltas": {
+        "hutt_cartel": 14,
+        "bounty_hunters_guild": 10,
+        "pyke_syndicate": 10,
+        "independent_civilian": 8,
+        "galactic_empire": -6,
+        "first_order": -6
+      },
+      "startingTraits": ["reckless", "charismatic"],
+      "defaultEraFlavor": "Learned astrogation from a battered freighter cockpit, hiding cargo beneath deck plates before walking.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Charted perilous micro-jumps along unproven hyperlanes aboard battered pioneer haulers.",
+        "great_hyperspace_war": "Ran unlogged cargo skips past Republic scouts along the newly opened Empress Teta lanes.",
+        "mandalorian_wars": "Slipped medical cargo and blasters through Mandalorian orbital blockades for double pay.",
+        "jedi_civil_war": "Crewed fast Corellian transports outrunning Sith interdictors across the Outer Rim.",
+        "old_republic": "Flew unmarked spice and relic runs past both Republic customs and Imperial listening posts.",
+        "new_sith_wars": "Kept isolated star systems supplied along broken, pirate-haunted hyperspace corridors.",
+        "high_republic": "Navigated the shifting Hyperspace Great Disaster advisories in heavily modified haulers.",
+        "late_republic": "Dodged Trade Federation toll cruisers hauling untaxed coaxium along backwater lanes.",
+        "clone_wars": "Ran neutrality-bending freighter hauls past both Separatist frigates and Republic checkpoints.",
+        "reign_of_empire": "Made the Kessel Run and slipped Imperial Star Destroyer tractor beams aboard souped-up freighters.",
+        "age_of_rebellion": "Ran covert munitions and coaxium through Imperial cordons—always for the right price.",
+        "new_republic": "Hauled gray-market salvage across the Mid Rim while New Republic patrols stretched thin.",
+        "rise_of_first_order": "Smuggled desperate families and restricted hyperfuel past First Order border sweepers.",
+        "new_jedi_order": "Piloted jury-rigged blockade runners through contested lanes when standard freighters fled.",
+        "legacy_era": "Crewed fast shadow-freighters slipping Sith-Imperial patrols along the Rimma Trade Route."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 48 },
+        { "structure": "single_parent", "weight": 28 },
+        { "structure": "adoptive_guardians", "weight": 18 },
+        { "structure": "orphan", "weight": 6 }
+      ],
+      "parentOccupations": [
+        { "title": "Corellian Blockade Runner Captain", "tier": "established", "bioClause": "shaved parsecs off Kessel runs with overloaded hyperdrives" },
+        { "title": "Shadowport Astrogator", "tier": "established", "bioClause": "mapped unmarked hyperspace backdoors past customs cruisers" },
+        { "title": "Freighter Smuggling-Hold Fabricator", "tier": "modest", "bioClause": "installed scan-proof deck compartments in dockside hangars" },
+        { "title": "Outer Rim Cargo Fixer", "tier": "established", "bioClause": "brokered high-risk manifests between cantina booths" }
+      ]
+    },
+    {
+      "id": "cantina_broker",
+      "name": "Shadowport Cantina Regular",
+      "category": "fringe_spacer",
+      "tagline": "Raised behind a Rimway cantina bar listening to spacers, spies, and bounty hunters.",
+      "startingCreditsBonus": 420,
+      "forceAffinityBonus": 0.02,
+      "statBonuses": { "charisma": 9, "morale": 4, "intellect": 3 },
+      "summary": "+9 Charisma, +4 Morale, +3 Intellect, +420 cr",
+      "startingRepDeltas": {
+        "independent_civilian": 14,
+        "crimson_dawn": 10,
+        "black_sun": 10,
+        "bounty_hunters_guild": 8,
+        "hutt_cartel": 6
+      },
+      "startingTraits": ["charismatic", "paranoid"],
+      "defaultEraFlavor": "Grew up pouring Corellian ale and reading every bluff at the sabacc table before blasters cleared leather.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Raised in a bustling Tythonian waystation inn trading stories with pilgrims and prospectors.",
+        "great_hyperspace_war": "Grew up inside a frontier docking tavern where hyperspace scouts sold fresh star-maps.",
+        "mandalorian_wars": "Kept neutral ground in a Rimway spacer lounge frequented by mercenaries and Republic scouts.",
+        "jedi_civil_war": "Overheard Sith deserters, Jedi shadows, and swoop champions trade secrets over juma juice.",
+        "old_republic": "Raised behind the counter of a famous Nar Shaddaa cantina where spies bought silence in credits.",
+        "new_sith_wars": "Grew up mediating truce-tables between weary mercenaries in a fortified starport taproom.",
+        "high_republic": "Hosted frontier prospectors, Jedi wayseekers, and guild haulers in a lively Rim boomtown tavern.",
+        "late_republic": "Learned to read senators' aides and bounty hunters alike inside a dimly lit Coruscant lounge.",
+        "clone_wars": "Raised in an off-duty clone and spacer cantina where wartime rumors traveled faster than holonet relays.",
+        "reign_of_empire": "Poured drinks in an Outer Rim cantina where Imperial informants and fugitives drank back to back.",
+        "age_of_rebellion": "Grew up in a Mos Eisley-style spacer den where one whispered tip could launch a Rebel rescue.",
+        "new_republic": "Managed back-room sabacc booths for retired Rebel pilots, Marshal deputies, and guild hunters.",
+        "rise_of_first_order": "Kept eyes sharp in a castle-tavern crossroad frequented by spies, smugglers, and Resistance scouts.",
+        "new_jedi_order": "Ran an information-rich spacer watering hole uniting displaced pilots across shattered trade routes.",
+        "legacy_era": "Raised in a hidden underworld cantina where bounty hunters and fugitive knights traded favors."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 54 },
+        { "structure": "single_parent", "weight": 30 },
+        { "structure": "adoptive_guardians", "weight": 12 },
+        { "structure": "orphan", "weight": 4 }
+      ],
+      "parentOccupations": [
+        { "title": "Starport Cantina Proprietor", "tier": "established", "bioClause": "kept blaster-free peace across notorious Rimway booths" },
+        { "title": "High-Stakes Sabacc Dealer", "tier": "established", "bioClause": "read poker faces from Hutt enforcers to Corelle nobles" },
+        { "title": "Cantina Band Bith Virtuoso", "tier": "modest", "bioClause": "filled smoky docking-bay lounges with jizz-wail melodies" },
+        { "title": "Whisper-Network Information Broker", "tier": "established", "bioClause": "traded verified hyperspace rumors for quiet stipends" }
+      ]
+    },
+    {
+      "id": "academy_prodigy",
+      "name": "Sector Academy Prodigy",
+      "category": "military_clan",
+      "tagline": "Top-tier cadet drilled in astrogation, tactics, and officer sciences.",
+      "startingCreditsBonus": 400,
+      "forceAffinityBonus": 0.04,
+      "statBonuses": { "intellect": 9, "morale": 4 },
+      "summary": "+9 Intellect, +4 Morale, +400 cr, +4% Force",
+      "startingRepDeltas": {
+        "galactic_republic": 12,
+        "galactic_empire": 12,
+        "new_republic": 12,
+        "first_order": 10,
+        "eternal_alliance": 10
+      },
+      "startingTraits": ["scholarly", "honorable"],
+      "defaultEraFlavor": "Graduated top of every tactical simulation bay, turning star-charts and fleet geometry into second nature.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Tutored at an early Tythonian astrogation college charting the first Deep Core transit corridors.",
+        "great_hyperspace_war": "Trained at Coruscant's fledgling Republic Naval Institute preparing officers for deep-space war.",
+        "mandalorian_wars": "Drilled relentlessly in sector war-games designed to counter Mandalorian blitzkrieg tactics.",
+        "jedi_civil_war": "Fast-tracked through Republic fleet academies desperate for sharp junior tacticians.",
+        "old_republic": "Studied officer doctrine and orbital defense theory at an elite sector war college.",
+        "new_sith_wars": "Schooled inside fortified planetary academies preserving starfleet engineering through dark times.",
+        "high_republic": "Honors cadet in the Republic Defense Coalition, specializing in hyperspace disaster response.",
+        "late_republic": "Top scholar at the Judicial Forces Academy before the Clone Wars reshaped military command.",
+        "clone_wars": "Trained at Anaxes and Carida naval academies alongside veteran Republic bridge officers.",
+        "reign_of_empire": "Standout honor cadet at the Imperial Academy of Carida or Lothal, drilled in Tarkin doctrine.",
+        "age_of_rebellion": "Schooled in starfighter geometry and orbital tactics—ready to serve the Empire or defect to the Rebellion.",
+        "new_republic": "Graduated from the New Republic Fleet Academy on Chandrila mastering peacekeeping task-force ops.",
+        "rise_of_first_order": "Trained in elite sector flight academies debating whether the First Order was a rumor or an existential threat.",
+        "new_jedi_order": "Honors tactician studying asymmetric fleet defense against unprecedented extragalactic threats.",
+        "legacy_era": "Top cadet at the Bastion and Coruscant unified command colleges under Triumvirate supervision."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 68 },
+        { "structure": "single_parent", "weight": 22 },
+        { "structure": "adoptive_guardians", "weight": 10 }
+      ],
+      "parentOccupations": [
+        { "title": "Fleet Astrogation Instructor", "tier": "established", "bioClause": "drilled officer cadets on hyperlane jump calculations" },
+        { "title": "Orbital Drydock Chief Engineer", "tier": "established", "bioClause": "supervised capital warship reactor retrofits" },
+        { "title": "Sector Defense Tactics Analyst", "tier": "elite", "bioClause": "mapped sector patrol grids from orbital command" },
+        { "title": "Med-Bay Trauma Surgeon", "tier": "established", "bioClause": "tended wounded starfighter crews along contested lanes" }
+      ]
+    },
+    {
+      "id": "mandalorian_foundling",
+      "name": "Clan Foundling",
+      "category": "military_clan",
+      "tagline": "Taken in by martial clans, drilled in armorcraft, survival, and honor.",
+      "startingCreditsBonus": 300,
+      "forceAffinityBonus": 0.02,
+      "statBonuses": { "combat": 9, "health": 4 },
+      "summary": "+9 Combat, +4 Health, +300 cr",
+      "startingRepDeltas": {
+        "mandalorians": 18,
+        "bounty_hunters_guild": 10,
+        "jedi_order": -4
+      },
+      "startingTraits": ["honorable", "defiant"],
+      "defaultEraFlavor": "Sworn to the Creed beside beskar forges, trained from childhood in jetpack tactics and clan loyalty.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Adopted by ancient Taung warrior clans forging the earliest traditions of nomadic martial honor.",
+        "great_hyperspace_war": "Raised among Outer Rim crusade clans testing their blades against rising galactic powers.",
+        "mandalorian_wars": "Taken in as a Neo-Crusader foundling drilled in Basilisk war-droid drops and iron discipline.",
+        "jedi_civil_war": "Raised by scattered Mandalorian veterans rebuilding clan honor after the devastation of Malachor V.",
+        "old_republic": "Trained inside a proud warrior clan answering Mandalore's call across disputed border worlds.",
+        "new_sith_wars": "Forged in hardened mercenary clans guarding beskar mines from Sith raiding fleets.",
+        "high_republic": "Adopted into a tight-knit Mandalorian covert balancing clan tradition with frontier contracts.",
+        "late_republic": "Raised amidst the bitter divide between New Mandalorian pacifists and traditionalist warrior houses.",
+        "clone_wars": "Drilled in Concordia and Sundari skirmishes as Death Watch and loyalist clans clashed for Mandalore.",
+        "reign_of_empire": "Sheltered in a hidden beskar covert as Imperial garrisons tightened their grip on Mandalore.",
+        "age_of_rebellion": "Trained by defiant Mandalorian houses rallying against Imperial occupation and the Night of a Thousand Tears.",
+        "new_republic": "Raised in a secretive subterranean covert earning signets and hunting Imperial warlord remnants.",
+        "rise_of_first_order": "Sworn to the scattered clans defending reclaimed Mandalorian outposts along the Rim.",
+        "new_jedi_order": "Trained under Mandalore's ironclad warriors defending the galaxy's outer borders against invasion.",
+        "legacy_era": "Forged inside resilient beskar clans holding independent strongholds amid galactic turmoil."
+      },
+      "familyStructureWeights": [
+        { "structure": "adoptive_guardians", "weight": 58 },
+        { "structure": "single_parent", "weight": 22 },
+        { "structure": "two_parents", "weight": 12 },
+        { "structure": "orphan", "weight": 8 }
+      ],
+      "parentOccupations": [
+        { "title": "Clan Beskar Armorer", "tier": "established", "bioClause": "forged pauldrons and taught the Creed beside covert smelters" },
+        { "title": "Covert Recon Scout", "tier": "established", "bioClause": "guarded clan transit routes and tracked bounty marks" },
+        { "title": "Clan Rally Veteran", "tier": "elite", "bioClause": "held the line in Outer Rim skirmishes before raising foundlings" },
+        { "title": "Starship Munitions Technician", "tier": "modest", "bioClause": "maintained Kom'rk gauntlets, jetpacks, and boarding shuttles" }
+      ]
+    },
+    {
+      "id": "fleet_line_heir",
+      "name": "Admiralty Fleet Legacy",
+      "category": "military_clan",
+      "tagline": "Third-generation naval family raised on bridge command drills and capital-ship tradition.",
+      "startingCreditsBonus": 500,
+      "forceAffinityBonus": 0.01,
+      "statBonuses": { "intellect": 7, "combat": 6, "charisma": 3 },
+      "summary": "+7 Intellect, +6 Combat, +3 Charisma, +500 cr",
+      "startingRepDeltas": {
+        "galactic_republic": 14,
+        "galactic_empire": 14,
+        "new_republic": 12,
+        "first_order": 12,
+        "eternal_alliance": 10,
+        "chiss_ascendancy": 8
+      },
+      "startingTraits": ["ambitious", "honorable"],
+      "defaultEraFlavor": "Grew up reciting fleet formations at the dinner table beneath framed battle-cruiser commendations.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Descended from the earliest system-patrol captains protecting Tython's hyperspace approaches.",
+        "great_hyperspace_war": "Raised by celebrated Republic cruiser captains who held the Koros line against Naga Sadow.",
+        "mandalorian_wars": "Heir to an admiralty house whose warships bled at Dxun, Onderon, and the Outer Rim front.",
+        "jedi_civil_war": "Born into a proud Republic Navy line determined to avenge the fleets lost to Revan and Malak.",
+        "old_republic": "Raised in Valor-class and Harrower-class command traditions across generations of galactic service.",
+        "new_sith_wars": "Heir to a venerable sector-fleet family keeping planetary dreadnoughts operational through centuries of strife.",
+        "high_republic": "Descended from renowned Republic Defense Coalition admirals patrolling Starlight Beacon's lanes.",
+        "late_republic": "Raised in Kuat and Eriadu naval estates awaiting the rebirth of a true galactic battlefleet.",
+        "clone_wars": "Born into an Open Circle Fleet officer dynasty commanding Venator battle groups across the Rim.",
+        "reign_of_empire": "Heir to a decorated Star Destroyer command family celebrated inside the Imperial Navy brass.",
+        "age_of_rebellion": "Raised in strict admiralty traditions—bearing the weight of a celebrated naval surname in civil war.",
+        "new_republic": "Descended from heroes of Endor and Jakku who built the New Republic Defense Fleet from scratch.",
+        "rise_of_first_order": "Born into a martial fleet dynasty watching Starkiller tensions reignite capital-ship warfare.",
+        "new_jedi_order": "Heir to a storied defense-fleet family leading joint task forces across devastated sectors.",
+        "legacy_era": "Raised in the revered admiralty traditions of the Galactic Alliance Core Fleet and Bastion Navy."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 72 },
+        { "structure": "single_parent", "weight": 20 },
+        { "structure": "orphan", "weight": 8 }
+      ],
+      "parentOccupations": [
+        { "title": "Capital-Ship Flag Captain", "tier": "elite", "bioClause": "commanded sector battle groups from armored bridge towers" },
+        { "title": "Fleet Logistics Commodore", "tier": "elite", "bioClause": "coordinated orbital supply convoys across contested hyperlanes" },
+        { "title": "Starfighter Wing Commander", "tier": "established", "bioClause": "led interceptor squadrons through heavy turbolaser fire" },
+        { "title": "Naval Intelligence Attaché", "tier": "elite", "bioClause": "decoded enemy fleet movements for admiralty war rooms" }
+      ]
+    },
+    {
+      "id": "clone_barrack_ward",
+      "name": "Garrison Barracks Ward",
+      "category": "military_clan",
+      "tagline": "Raised inside veteran trooper garrisons, clone cadres, and shock-battalion barracks.",
+      "startingCreditsBonus": 200,
+      "forceAffinityBonus": 0.01,
+      "statBonuses": { "combat": 8, "health": 6, "morale": 4 },
+      "summary": "+8 Combat, +6 Health, +4 Morale, +200 cr",
+      "startingRepDeltas": {
+        "galactic_republic": 12,
+        "galactic_empire": 10,
+        "rebel_alliance": 10,
+        "new_republic": 10,
+        "resistance": 8
+      },
+      "startingTraits": ["stoic", "honorable"],
+      "defaultEraFlavor": "Shaped by sunrise blaster drills, squad brotherhood, and grizzled sergeants who treated duty as family.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Raised among the hardened Ranger garrisons guarding Tython's frontier settlements.",
+        "great_hyperspace_war": "Grew up in Republic shock-trooper barracks drilling for boarding actions against Sith warships.",
+        "mandalorian_wars": "Raised inside forward infantry forts holding the line against relentless Mandalorian assaults.",
+        "jedi_civil_war": "Grew up among battle-hardened Republic vanguard troopers stationed along the Rim.",
+        "old_republic": "Trained alongside veteran Havoc-style commando cadres and border garrison regulars.",
+        "new_sith_wars": "Raised inside fortified planetary citadel barracks defending civilians from roaming warlords.",
+        "high_republic": "Grew up in a Republic frontier outpost garrison protecting homesteaders from Nihil raiders.",
+        "late_republic": "Raised in planetary security barracks drilling side by side with seasoned peacekeepers.",
+        "clone_wars": "Grew up beside Kaminoan-trained clone cadres and GAR veterans, learning brotherhood under plastoid armor.",
+        "reign_of_empire": "Raised inside a transitional Imperial garrison where aging clone veterans quietly mentored fresh recruits.",
+        "age_of_rebellion": "Brought up in secret Rebel commando bivouacs and veteran trooper safehouses across the Rim.",
+        "new_republic": "Raised by retired Rebel drop-troopers serving as New Republic sector rangers.",
+        "rise_of_first_order": "Hardened inside relentless trooper training blocks—either fiercely loyal or primed to break conditioning.",
+        "new_jedi_order": "Grew up in frontline planetary defense barracks forged in desperate ground campaigns.",
+        "legacy_era": "Raised in hardened veteran trooper garrisons serving along the fractured galactic frontier."
+      },
+      "familyStructureWeights": [
+        { "structure": "adoptive_guardians", "weight": 46 },
+        { "structure": "single_parent", "weight": 26 },
+        { "structure": "two_parents", "weight": 18 },
+        { "structure": "orphan", "weight": 10 }
+      ],
+      "parentOccupations": [
+        { "title": "Veteran Clone & Trooper Drill Sergeant", "tier": "established", "bioClause": "ran dawn obstacle courses and live-fire squad tactics" },
+        { "title": "Garrison Heavy-Weapons Quartermaster", "tier": "modest", "bioClause": "maintained DC-series rifles, armor plates, and field medpacs" },
+        { "title": "Forward Recon Drop-Trooper", "tier": "established", "bioClause": "led orbital insertion squads into hostile landing zones" },
+        { "title": "Field Combat Medic", "tier": "established", "bioClause": "pulled wounded troopers out of crossfire with bacta injectors" }
+      ]
+    },
+    {
+      "id": "temple_pilgrim",
+      "name": "Kyber Temple Pilgrim",
+      "category": "force_mystic",
+      "tagline": "Steeped in ancient Force shrines, Ilum pilgrimages, and holocron lore.",
+      "startingCreditsBonus": 150,
+      "forceAffinityBonus": 0.22,
+      "statBonuses": { "morale": 8, "intellect": 4, "charisma": 3 },
+      "summary": "+22% Force Odds, +8 Morale, +4 Int, +3 Cha, +150 cr",
+      "startingRepDeltas": {
+        "jedi_order": 16,
+        "independent_civilian": 8,
+        "sith_empire": -8,
+        "galactic_empire": -6
+      },
+      "startingTraits": ["honorable", "scholarly"],
+      "defaultEraFlavor": "Raised amid singing kyber shrines and quiet meditation halls where the Living Force whispers in every breath.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Walked the pilgrimage trails between Ashla and Bogan temples on primordial Tython.",
+        "great_hyperspace_war": "Tended the ancient Ossus libraries and kyber sanctuaries during the Republic's first great trial.",
+        "mandalorian_wars": "Grew up in Dantooine and Coruscant temple annexes as young knights debated going to war.",
+        "jedi_civil_war": "Sheltered sacred holocrons inside remote pilgrimage enclaves as the Jedi Order fractured.",
+        "old_republic": "Raised beside Tython's rebuilt shrines listening to Masters recite the ancient Jedi Code.",
+        "new_sith_wars": "Kept a quiet flame burning inside fortified kyber sanctuaries during the centuries of Sith war.",
+        "high_republic": "Traveled the luminous Jedi outposts of Jedha, Ilum, and Starlight Beacon as a devout pilgrim.",
+        "late_republic": "Grew up among the Guardians of the Whills on Jedha tending ancient kyber arches.",
+        "clone_wars": "Walked the crystalline caves of Ilum and Jedha's temple streets as war shadowed the Force.",
+        "reign_of_empire": "Raised in hush-toned Jedha shrines and Hidden Path safehouses evading Inquisitorius sweeps.",
+        "age_of_rebellion": "Guarded whispered Jedi parables and hidden kyber relics on worlds the Empire tried to erase.",
+        "new_republic": "Journeyed to rumors of Luke Skywalker's budding Praxeum carrying ancient family meditation scrolls.",
+        "rise_of_first_order": "Kept faith in the Church of the Force on desert pilgrimage worlds awaiting the Jedi's return.",
+        "new_jedi_order": "Studied alongside Yavin IV's scholars blending ancient Dai Bendu lore with modern Force teachings.",
+        "legacy_era": "Walked the Hidden Temple's secret pilgrimage trails preserving the light through a dark century."
+      },
+      "familyStructureWeights": [
+        { "structure": "adoptive_guardians", "weight": 44 },
+        { "structure": "two_parents", "weight": 36 },
+        { "structure": "single_parent", "weight": 14 },
+        { "structure": "orphan", "weight": 6 }
+      ],
+      "parentOccupations": [
+        { "title": "Kyber Shrine Caretaker", "tier": "modest", "bioClause": "tended ancient stone lanterns and pilgrim archives" },
+        { "title": "Holocron Calligrapher", "tier": "established", "bioClause": "copied Dai Bendu meditations and star-temple histories" },
+        { "title": "Hidden Path Escort", "tier": "established", "bioClause": "guided Force-attuned travelers safely beyond garrison patrols" },
+        { "title": "Sanctuary Herbalist & Healer", "tier": "modest", "bioClause": "brewed restorative salves for weary wayfarers" }
+      ]
+    },
+    {
+      "id": "nightsister_initiate",
+      "name": "Dathomir Ichor Mystic",
+      "category": "force_mystic",
+      "tagline": "Steeped in Nightsister spirit ichor, ancient wilds covens, and unorthodox Force magick.",
+      "startingCreditsBonus": 120,
+      "forceAffinityBonus": 0.24,
+      "statBonuses": { "combat": 6, "intellect": 5, "health": 3 },
+      "summary": "+24% Force Odds, +6 Combat, +5 Int, +3 Health, +120 cr",
+      "startingRepDeltas": {
+        "independent_civilian": 10,
+        "mandalorians": 8,
+        "jedi_order": -5,
+        "galactic_empire": -6
+      },
+      "startingTraits": ["defiant", "stoic"],
+      "defaultEraFlavor": "Initiated beneath crimson mists in ancient spirit-ichor chants and fierce wilds survival beyond Jedi or Sith dogma.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Raised among primordial Force shamans channeling raw planetary ley-lines long before formal orders.",
+        "great_hyperspace_war": "Tutored by secluded Outer Rim witches weaving spirit-wards beyond Republic star-charts.",
+        "mandalorian_wars": "Hardened in mist-shrouded Dathomir wilds where rancors and coven spears deterred invaders.",
+        "jedi_civil_war": "Walked the crimson forests listening to ancestral echoes untouched by the Jedi-Sith schism.",
+        "old_republic": "Initiated into a fiercely independent Dathomiri clan guarding forbidden spirit-magick rituals.",
+        "new_sith_wars": "Survived the Dark Age inside hidden swamp strongholds where Sith raiders rarely returned.",
+        "high_republic": "Raised in a secret wilds coven guarding ancient talismans from Republic surveyors and Nihil alike.",
+        "late_republic": "Trained beneath Mother Talzin's rising covens blending stealth craft with emerald spirit ichor.",
+        "clone_wars": "Forged on Dathomir as the Nightsisters defied Count Dooku and the Separatist droid legions.",
+        "reign_of_empire": "Survivor of Dathomir's shattered covens, preserving sacred chants in the shadows of Imperial rule.",
+        "age_of_rebellion": "Wandered the Rim as a rare inheritor of Nightsister magick, feared by Imperial garrisons.",
+        "new_republic": "Walked between Peridea legends and Dathomir's silent red canyons reviving lost coven rites.",
+        "rise_of_first_order": "Kept ancient spirit-craft alive in uncharted wilds far beyond First Order surveillance.",
+        "new_jedi_order": "Drew upon fierce Dathomiri Force traditions alongside Singing Mountain and Nightsister clans.",
+        "legacy_era": "Channelled ancestral ichor mysteries passed down through hidden Outer Rim matriarchs."
+      },
+      "familyStructureWeights": [
+        { "structure": "adoptive_guardians", "weight": 54 },
+        { "structure": "single_parent", "weight": 26 },
+        { "structure": "two_parents", "weight": 12 },
+        { "structure": "orphan", "weight": 8 }
+      ],
+      "parentOccupations": [
+        { "title": "Coven Spirit-Ichor Weaver", "tier": "established", "bioClause": "bound glowing emerald charms inside crimson canyon shrines" },
+        { "title": "Rancor Outrider & Beastmaster", "tier": "established", "bioClause": "tamed apex predators across Dathomir's misted highlands" },
+        { "title": "Nightbrother Spear-Master", "tier": "established", "bioClause": "drilled initiates in silent leaps and twin-blade combat" },
+        { "title": "Wilds Alchemist & Seer", "tier": "modest", "bioClause": "distilled shadow-moss tonics and read omens in bone ash" }
+      ]
+    },
+    {
+      "id": "sith_acolyte_ward",
+      "name": "Korriban Tomb Acolyte",
+      "category": "force_mystic",
+      "tagline": "Forged in dark-side holocron vaults, obsidian monoliths, and ruthless Sith trials.",
+      "startingCreditsBonus": 300,
+      "forceAffinityBonus": 0.25,
+      "statBonuses": { "combat": 7, "charisma": 5, "morale": -4 },
+      "summary": "+25% Force Odds, +7 Combat, +5 Cha, -4 Morale, +300 cr",
+      "startingRepDeltas": {
+        "sith_empire": 18,
+        "first_order": 12,
+        "eternal_alliance": 10,
+        "galactic_empire": 8,
+        "jedi_order": -12
+      },
+      "startingTraits": ["ambitious", "defiant"],
+      "defaultEraFlavor": "Tested in obsidian crypts and forbidden archives where passion, cunning, and survival separate masters from dust.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Drawn to the storm-lashed Bogan ruins where early dark-side exiles forged forbidden Force blades.",
+        "great_hyperspace_war": "Raised inside Ziost and Korriban's crimson citadels under the ancient Sith Lords' bloodlines.",
+        "mandalorian_wars": "Tutored in hidden dark-side enclaves watching the Republic bleed on the Outer Rim.",
+        "jedi_civil_war": "Drilled inside the Korriban Sith Academy where only the strongest acolytes earned a red blade.",
+        "old_republic": "Survived the ruthless Valley of the Dark Lords trials beneath the Dark Council's watchful eyes.",
+        "new_sith_wars": "Forged in Brotherhood of Darkness war-academies before Darth Bane's Rule of Two remade the shadows.",
+        "high_republic": "Raised by secret dark-side cultists whispering the Rule of Two far beyond Starlight Beacon's light.",
+        "late_republic": "Studied forbidden Sith holocrons inside hidden Rim vaults as a phantom menace stirred in the Senate.",
+        "clone_wars": "Touched by dark-side acolyte cells operating on Serenno, Moraband, and Dathomir's fringe.",
+        "reign_of_empire": "Hardened in shadowy dark-side strongholds catching the eye of Fortress Inquisitorius scouts.",
+        "age_of_rebellion": "Raised by Acolytes of the Beyond scavenging ancient Sith relics across forbidden tombs.",
+        "new_republic": "Initiated into secret Exegol cult whispers and forgotten Moraband crypts.",
+        "rise_of_first_order": "Trained in dark-side warband cells echoing the Knights of Ren and the Sith Eternal.",
+        "new_jedi_order": "Tested in lost Sith temple ruins rediscovered across the war-torn Outer Rim.",
+        "legacy_era": "Raised inside Darth Krayt's One Sith temple precincts on Korriban under iron obedience."
+      },
+      "familyStructureWeights": [
+        { "structure": "adoptive_guardians", "weight": 48 },
+        { "structure": "orphan", "weight": 24 },
+        { "structure": "single_parent", "weight": 16 },
+        { "structure": "two_parents", "weight": 12 }
+      ],
+      "parentOccupations": [
+        { "title": "Moraband Tomb Overseer", "tier": "elite", "bioClause": "enforced ruthless dark-side endurance trials in the Valley" },
+        { "title": "Sith Alchemy Archivist", "tier": "established", "bioClause": "deciphered ancient obsidian tablets and crimson holocrons" },
+        { "title": "Shadow Cult Enforcer", "tier": "established", "bioClause": "hunted rival dark-side artifacts across uncharted worlds" },
+        { "title": "Imperial Obsidian Interrogator", "tier": "elite", "bioClause": "extracted forbidden secrets inside fortified citadel vaults" }
+      ]
+    },
+    {
+      "id": "chiss_syndic_cadet",
+      "name": "Chiss Ascendancy Cadet",
+      "category": "unknown_royal",
+      "tagline": "Drilled in Unknown Regions astrogation, Csilla tactical houses, and austere discipline.",
+      "startingCreditsBonus": 450,
+      "forceAffinityBonus": 0.03,
+      "statBonuses": { "intellect": 8, "combat": 6, "morale": 4 },
+      "summary": "+8 Intellect, +6 Combat, +4 Morale, +450 cr",
+      "startingRepDeltas": {
+        "chiss_ascendancy": 20,
+        "galactic_empire": 8,
+        "new_republic": 6,
+        "eternal_alliance": 8
+      },
+      "startingTraits": ["scholarly", "stoic"],
+      "defaultEraFlavor": "Shaped beneath Csilla's glaciers to study enemy art, calculate Chaos hyperlanes, and act with icy precision.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Descended from the earliest frost-world navigators charting the treacherous Chaos of the Unknown Regions.",
+        "great_hyperspace_war": "Trained in isolated Unknown Regions defense houses watching distant Core wars from afar.",
+        "mandalorian_wars": "Drilled in Chiss border patrol academies fortifying the Ascendancy against encroaching raiders.",
+        "jedi_civil_war": "Educated inside Csilla's ruling families balancing strict isolation with quiet frontier intelligence.",
+        "old_republic": "Raised in the Chiss Expansionary Defense Force maintaining strategic liaisons with the wider galaxy.",
+        "new_sith_wars": "Steeped in Csilla's serene tactical archives while the Lesser Space collapsed into war.",
+        "high_republic": "Trained alongside Sky-walker navigators threading unstable hyperspace anomalies in the Chaos.",
+        "late_republic": "Cadet of the Ruling Families monitoring the Republic's slow drift toward galactic conflict.",
+        "clone_wars": "Assigned to Ascendancy border watchposts observing Separatist and Republic skirmishes on the Rim.",
+        "reign_of_empire": "Trained in Csilla's academies as Grand Admiral Thrawn's example linked the Ascendancy and Empire.",
+        "age_of_rebellion": "Served in Unknown Regions reconnaissance wings assessing whether the Empire or Rebellion could hold order.",
+        "new_republic": "Educated in Ascendancy syndicates preparing for shadowy threats massing beyond the Unknown frontier.",
+        "rise_of_first_order": "Tracked mysterious First Order dreadnoughts moving silently through the Unknown Regions.",
+        "new_jedi_order": "Drilled in joint Chiss-Imperial Remnant strategy to withstand extragalactic incursion.",
+        "legacy_era": "Raised in Csilla's disciplined ruling houses navigating shifting alliances with the Fel Empire."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 62 },
+        { "structure": "adoptive_guardians", "weight": 26 },
+        { "structure": "single_parent", "weight": 12 }
+      ],
+      "parentOccupations": [
+        { "title": "Expansionary Defense Fleet Tactician", "tier": "elite", "bioClause": "analyzed hostile fleets from Csilla's crystalline command vaults" },
+        { "title": "Ruling Family Syndic Advisor", "tier": "elite", "bioClause": "guided House Mitth and Nuruodo treaties in the Syndicure" },
+        { "title": "Chaos Hyperlane Navigator", "tier": "established", "bioClause": "plotted shifting Unknown Regions jump corridors without beacons" },
+        { "title": "Csilla Glacial Garrison Commander", "tier": "established", "bioClause": "drilled frontier patrol squadrons in sub-zero discipline" }
+      ]
+    },
+    {
+      "id": "hapan_court_noble",
+      "name": "Hapan Consortium Courtier",
+      "category": "unknown_royal",
+      "tagline": "Raised in the mist-veiled Hapes Cluster among royal court intrigue and Battle Dragon fleets.",
+      "startingCreditsBonus": 900,
+      "forceAffinityBonus": 0.02,
+      "statBonuses": { "charisma": 9, "combat": 5, "intellect": 4 },
+      "summary": "+9 Charisma, +5 Combat, +4 Intellect, +900 cr",
+      "startingRepDeltas": {
+        "new_republic": 12,
+        "galactic_republic": 10,
+        "independent_civilian": 10,
+        "jedi_order": 6,
+        "hutt_cartel": -6
+      },
+      "startingTraits": ["charismatic", "ambitious"],
+      "defaultEraFlavor": "Schooled inside the Transitory Mists where courtly grace, poison-sharp wit, and royal fencing decide dynasties.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Descended from the proud Lorell-cluster noble lines carving independent sanctuaries behind dense nebulae.",
+        "great_hyperspace_war": "Raised in gilded Inner Rim nebula courts guarding ancient wealth from outside raiders.",
+        "mandalorian_wars": "Trained in court diplomacy and ceremonial dueling while Hapan borders stayed fiercely sealed.",
+        "jedi_civil_war": "Born into a radiant cluster dynasty protecting sixty-three worlds behind the Transitory Mists.",
+        "old_republic": "Educated in Hapan palace intrigue where rivals smiled across marble gardens and dueling floors.",
+        "new_sith_wars": "Heir to an untouched Hapan noble house that prospered in isolation while the wider galaxy burned.",
+        "high_republic": "Trained in royal etiquette and Battle Dragon navigation within the glittering Hapes Consortium.",
+        "late_republic": "Raised in Fountain Palace salons debating whether the Cluster should ever reopen to the Republic.",
+        "clone_wars": "Schooled in armed neutrality as the Hapes Consortium kept both Republic and Separatist fleets out.",
+        "reign_of_empire": "Brought up inside mist-veiled Hapan palaces defying Imperial annexation through sheer fleet strength.",
+        "age_of_rebellion": "Trained in court intrigue as Hapan emissaries weighed quiet support for the Rebel Alliance.",
+        "new_republic": "Born into the dazzling Hapan royal court during its historic alliance with the New Republic.",
+        "rise_of_first_order": "Heir to a proud Hapan house mobilizing Battle Dragons to safeguard the Inner Rim.",
+        "new_jedi_order": "Raised in Queen Mother's court forging alliances between Hapan fleets and the Jedi Order.",
+        "legacy_era": "Trained in Hapes' eternal aristocratic courts where elegance and lethality remain indivisible."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 74 },
+        { "structure": "single_parent", "weight": 20 },
+        { "structure": "adoptive_guardians", "weight": 6 }
+      ],
+      "parentOccupations": [
+        { "title": "Fountain Palace Royal Envoy", "tier": "elite", "bioClause": "outmaneuvered rival duchies inside the Queen Mother's court" },
+        { "title": "Hapan Battle Dragon Captain", "tier": "elite", "bioClause": "patrolled the Transitory Mists aboard turbolaser-ringed cruisers" },
+        { "title": "Consortium Royal Guard Duelist", "tier": "established", "bioClause": "instructed noble wards in vibro-rapier defense and poise" },
+        { "title": "Nebula Trade Steward", "tier": "established", "bioClause": "oversaw luxury star-gem exports from sixty-three worlds" }
+      ]
+    },
+    {
+      "id": "frontier_homesteader",
+      "name": "Wild Space Homesteader",
+      "category": "frontier_rebel",
+      "tagline": "Raised on moisture farms and uncharted frontier settlements far from Core comforts.",
+      "startingCreditsBonus": 200,
+      "forceAffinityBonus": 0.03,
+      "statBonuses": { "health": 8, "morale": 6, "combat": 4 },
+      "summary": "+8 Health, +6 Morale, +4 Combat, +200 cr",
+      "startingRepDeltas": {
+        "independent_civilian": 16,
+        "new_republic": 8,
+        "rebel_alliance": 8,
+        "resistance": 8
+      },
+      "startingTraits": ["stoic", "compassionate"],
+      "defaultEraFlavor": "Grew up fixing vaporators beneath twin suns, defending family soil with grit, hospitality, and a steady cycler rifle.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Pioneered fertile valley settlements on early Tythonian colony moons far from central citadels.",
+        "great_hyperspace_war": "Worked frontier supply homesteads feeding long-range Republic hyperspace expeditions.",
+        "mandalorian_wars": "Stood guard over Outer Rim farmsteads as war clouds gathered across neighboring systems.",
+        "jedi_civil_war": "Raised on Dantooine's golden plains tending herds while starfighters streaked overhead.",
+        "old_republic": "Carved a resilient livelihood on uncharted Wild Space homesteads beyond Senate tax collectors.",
+        "new_sith_wars": "Kept a tight-knit frontier settlement alive through hard harvests and wandering raiders.",
+        "high_republic": "Settled newly opened Outer Rim colony worlds under the distant glow of Starlight Beacon.",
+        "late_republic": "Grew up on Tatooine or Lothal homesteads trading crops at modest dust-port markets.",
+        "clone_wars": "Defended quiet frontier farmland as clone battalions and droid columns marched past.",
+        "reign_of_empire": "Worked stubborn moisture and grain farms resisting Imperial land seizures and quotas.",
+        "age_of_rebellion": "Stared up at twin suns dreaming of the stars while keeping the homestead standing.",
+        "new_republic": "Rebuilt peaceful Outer Rim towns with help from wandering New Republic marshals.",
+        "rise_of_first_order": "Kept a remote frontier settlement self-reliant as First Order raiders prowled the outskirts.",
+        "new_jedi_order": "Tended hardy colony worlds sheltering refugees displaced from ravaged Mid Rim sectors.",
+        "legacy_era": "Raised on stubborn Outer Rim farms surviving quietly beneath shifting galactic empires."
+      },
+      "familyStructureWeights": [
+        { "structure": "two_parents", "weight": 66 },
+        { "structure": "single_parent", "weight": 22 },
+        { "structure": "adoptive_guardians", "weight": 12 }
+      ],
+      "parentOccupations": [
+        { "title": "Moisture & Hydroponic Homesteader", "tier": "modest", "bioClause": "coaxed fresh harvests from arid Outer Rim basins" },
+        { "title": "Frontier Settlement Marshal", "tier": "established", "bioClause": "kept raiders away from isolated Wild Space townships" },
+        { "title": "Bantha & Nerf Rancher", "tier": "modest", "bioClause": "drove sturdy herds across wind-scoured canyon trails" },
+        { "title": "Colony Water-Guild Engineer", "tier": "established", "bioClause": "drilled deep aquifer wells for pioneering communities" }
+      ]
+    },
+    {
+      "id": "war_refugee_cell",
+      "name": "Displaced Cell Survivor",
+      "category": "frontier_rebel",
+      "tagline": "Forged in refugee convoys and underground partisan cells resisting occupation.",
+      "startingCreditsBonus": 150,
+      "forceAffinityBonus": 0.03,
+      "statBonuses": { "combat": 7, "charisma": 6, "health": 4 },
+      "summary": "+7 Combat, +6 Charisma, +4 Health, +150 cr",
+      "startingRepDeltas": {
+        "rebel_alliance": 16,
+        "resistance": 16,
+        "independent_civilian": 12,
+        "galactic_empire": -10,
+        "first_order": -10,
+        "sith_empire": -8
+      },
+      "startingTraits": ["defiant", "compassionate"],
+      "defaultEraFlavor": "Learned courage in blackout shelters and partisan supply runs, turning loss into unbreakable solidarity.",
+      "eraFlavor": {
+        "dawn_of_jedi": "Survived early clan displacements across Tython's wilds, learning to rally scattered travelers.",
+        "great_hyperspace_war": "Escaped Koros-border raids aboard packed evacuation transports bound for the Core.",
+        "mandalorian_wars": "Fled worlds shattered by the Mandalorian Neo-Crusaders, vowing never to be powerless again.",
+        "jedi_civil_war": "Survived the bombardment of Taris and Rim refugee camps alongside defiant Republic partisans.",
+        "old_republic": "Raised in displaced border communities organizing underground aid across contested sectors.",
+        "new_sith_wars": "Grew up in roaming refugee flotillas defending civilian convoys from Sith raiders.",
+        "high_republic": "Survived Nihil raids on the Outer Rim frontier, joining local citizen-defense networks.",
+        "late_republic": "Raised among displaced planetary miners protesting corporate blockades and Senate neglect.",
+        "clone_wars": "Forged in Onderon and Ryloth resistance cells fighting Separatist occupation alongside freedom fighters.",
+        "reign_of_empire": "Grew up in Ferrix and Lothal underground cells hiding dissidents from ISB sweeps.",
+        "age_of_rebellion": "Hardened in Rebel safehouses and displaced Alderaanian convoys carrying the spark of rebellion.",
+        "new_republic": "Raised by former partisans rebuilding liberated worlds while hunting unrepentant Imperial remnants.",
+        "rise_of_first_order": "Escaped First Order border raids and joined covert Resistance intelligence cells.",
+        "new_jedi_order": "Survived battered evacuation corridors organizing civilian defense brigades against invasion.",
+        "legacy_era": "Raised in underground Alliance remnant cells defying Sith-Imperial tyranny from the shadows."
+      },
+      "familyStructureWeights": [
+        { "structure": "single_parent", "weight": 36 },
+        { "structure": "orphan", "weight": 30 },
+        { "structure": "adoptive_guardians", "weight": 20 },
+        { "structure": "two_parents", "weight": 14 }
+      ],
+      "parentOccupations": [
+        { "title": "Underground Resistance Courier", "tier": "established", "bioClause": "smuggled encrypted rally codes through occupied checkpoints" },
+        { "title": "Refugee Convoy Med-Tech", "tier": "modest", "bioClause": "tended displaced families aboard crowded evacuation haulers" },
+        { "title": "Partisan Sabotage Specialist", "tier": "established", "bioClause": "disabled garrison comm-towers to buy civilians time to flee" },
+        { "title": "Safehouse Quartermaster", "tier": "modest", "bioClause": "forged transit papers and hid fugitives behind false bulkheads" }
+      ]
+    }
+  ]
+}

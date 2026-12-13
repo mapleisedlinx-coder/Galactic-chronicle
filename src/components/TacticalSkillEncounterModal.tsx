@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { makeMonotonicChronicleId } from '../engine/chronicleIds';
 import { recordDivergenceInput } from '../engine/divergenceEngine';
+import { applyScaledStatMods, enforceAttributeHardCaps } from '../engine/statGrowth';
 import type { CharacterState, SkillEncounterKind } from '../engine/types';
 import { playDatapadTone } from '../engine/sound';
 
@@ -114,17 +115,19 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
     };
 
     const moraleDelta = statPatch.morale ?? 0;
+    const encScaled = applyScaledStatMods(state, {
+      combat: statPatch.combat ?? 0,
+      intellect: statPatch.intellect ?? 0,
+      charisma: statPatch.charisma ?? 0,
+      morale: moraleDelta,
+    });
 
-    let nextState: CharacterState = {
+    let nextState: CharacterState = enforceAttributeHardCaps({
       ...state,
       credits: Math.max(0, state.credits + creditsDelta),
-      stats: {
-        ...state.stats,
-        combat: clamp(state.stats.combat + (statPatch.combat ?? 0), 0, 100),
-        intellect: clamp(state.stats.intellect + (statPatch.intellect ?? 0), 0, 100),
-        charisma: clamp(state.stats.charisma + (statPatch.charisma ?? 0), 0, 100),
-        morale: clamp(state.stats.morale + moraleDelta, 0, 100),
-      },
+      stats: encScaled.stats,
+      statProgress: encScaled.statProgress,
+      annualStatGains: encScaled.annualStatGains,
       skillEncounterStats: {
         autoResolvePreferred: autoResolve,
         duelsWon: prevStats.duelsWon + (encounterKind === 'lightsaber_forms' && won ? 1 : 0),
@@ -154,7 +157,7 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
         },
         ...state.chronicle,
       ].slice(0, 150),
-    };
+    });
 
     nextState = recordDivergenceInput(nextState, {
       source: 'skill_encounter',

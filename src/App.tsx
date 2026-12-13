@@ -42,6 +42,7 @@ import {
   createCharacter,
   defectToFaction,
   endRetirement,
+  enforceAttributeHardCaps,
   ensureFrontierState,
   executeGalacticDirective,
   executeJobOperation,
@@ -966,8 +967,9 @@ export default function App() {
     (next: CharacterState) => {
       const prev = latestStateRef.current;
       const dedupedChronicle = dedupeChronicleEntries(next.chronicle);
-      const safeNext =
+      const dedupedNext =
         dedupedChronicle === next.chronicle ? next : { ...next, chronicle: dedupedChronicle };
+      const safeNext = enforceAttributeHardCaps(dedupedNext);
       if (prev && prev.id === safeNext.id && prev.age === safeNext.age) {
         lastActionDiffRef.current = { before: prev, after: safeNext, ts: Date.now() };
       } else {

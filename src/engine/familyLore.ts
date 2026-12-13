@@ -8,193 +8,13 @@ import type {
   PreGameParentDraft,
 } from './types';
 import { generateRandomCitizenName } from './characterRandomizer';
-
-interface ParentOccupationTemplate {
-  title: string;
-  tier: ParentCareerTier;
-  bioClause: string;
-}
+import { getOriginTraitById } from './origins';
 
 const STRUCTURE_LABELS: Record<FamilyStructureType, string> = {
   two_parents: 'Two-Parent Household',
   single_parent: 'Single-Parent Upbringing',
   adoptive_guardians: 'Adoptive Clan & Wardens',
   orphan: 'Orphaned Survivor',
-};
-
-const ORIGIN_STRUCTURE_WEIGHTS: Record<
-  CharacterOriginId,
-  Array<{ structure: FamilyStructureType; weight: number }>
-> = {
-  core_aristocrat: [
-    { structure: 'two_parents', weight: 76 },
-    { structure: 'single_parent', weight: 18 },
-    { structure: 'orphan', weight: 6 },
-  ],
-  academy_prodigy: [
-    { structure: 'two_parents', weight: 68 },
-    { structure: 'single_parent', weight: 22 },
-    { structure: 'adoptive_guardians', weight: 10 },
-  ],
-  outer_rim_scrapper: [
-    { structure: 'two_parents', weight: 42 },
-    { structure: 'single_parent', weight: 32 },
-    { structure: 'orphan', weight: 16 },
-    { structure: 'adoptive_guardians', weight: 10 },
-  ],
-  syndicate_urchin: [
-    { structure: 'two_parents', weight: 20 },
-    { structure: 'single_parent', weight: 32 },
-    { structure: 'orphan', weight: 33 },
-    { structure: 'adoptive_guardians', weight: 15 },
-  ],
-  mandalorian_foundling: [
-    { structure: 'adoptive_guardians', weight: 58 },
-    { structure: 'single_parent', weight: 22 },
-    { structure: 'two_parents', weight: 12 },
-    { structure: 'orphan', weight: 8 },
-  ],
-  temple_pilgrim: [
-    { structure: 'adoptive_guardians', weight: 44 },
-    { structure: 'two_parents', weight: 36 },
-    { structure: 'single_parent', weight: 14 },
-    { structure: 'orphan', weight: 6 },
-  ],
-};
-
-const OCCUPATIONS_BY_ORIGIN: Record<CharacterOriginId, readonly ParentOccupationTemplate[]> = {
-  core_aristocrat: [
-    {
-      title: 'Sector Diplomatic Attaché',
-      tier: 'elite',
-      bioClause: 'negotiated trade charters inside Coruscant’s Senate rotunda',
-    },
-    {
-      title: 'Corellian Banking Consortium Factor',
-      tier: 'elite',
-      bioClause: 'managed hyperspace shipping bonds for noble houses',
-    },
-    {
-      title: 'Planetary Magistrate & Jurist',
-      tier: 'elite',
-      bioClause: 'upheld high-court decrees in the upper spire districts',
-    },
-    {
-      title: 'Galactic Holonet Archivist',
-      tier: 'established',
-      bioClause: 'curated ancestral lineage registries and state treaties',
-    },
-  ],
-  academy_prodigy: [
-    {
-      title: 'Fleet Astrogation Instructor',
-      tier: 'established',
-      bioClause: 'drilled officer cadets on hyperlane jump calculations',
-    },
-    {
-      title: 'Orbital Drydock Chief Engineer',
-      tier: 'established',
-      bioClause: 'supervised capital warship reactor retrofits',
-    },
-    {
-      title: 'Sector Defense Tactics Analyst',
-      tier: 'elite',
-      bioClause: 'mapped sector patrol grids from orbital command',
-    },
-    {
-      title: 'Med-Bay Trauma Surgeon',
-      tier: 'established',
-      bioClause: 'tended wounded starfighter crews along contested lanes',
-    },
-  ],
-  outer_rim_scrapper: [
-    {
-      title: 'Shipbreaker & Hull Salvager',
-      tier: 'modest',
-      bioClause: 'cut hyperdrive cores from derelict hulls in dusty scrapyards',
-    },
-    {
-      title: 'Moisture & Vaporator Mechanic',
-      tier: 'modest',
-      bioClause: 'kept perimeter settlement condensers running through sandstorms',
-    },
-    {
-      title: 'Independent Tramp Freighter Pilot',
-      tier: 'established',
-      bioClause: 'hauled spare parts and ore across unpatrolled Rim lanes',
-    },
-    {
-      title: 'Cantina Quartermaster',
-      tier: 'modest',
-      bioClause: 'traded ration packs and starship fuel to passing spacers',
-    },
-  ],
-  syndicate_urchin: [
-    {
-      title: 'Underlevel Slicer & Data Broker',
-      tier: 'established',
-      bioClause: 'forged dockside manifests in the neon sub-levels',
-    },
-    {
-      title: 'Shadowport Courier',
-      tier: 'modest',
-      bioClause: 'slipped unmarked spice and tech crates past customs sweeps',
-    },
-    {
-      title: 'Dockside Repulsorlift Mechanic',
-      tier: 'modest',
-      bioClause: 'rebuilt stolen speeders behind Syndicate chop-shops',
-    },
-    {
-      title: 'Bazaar Information Fence',
-      tier: 'established',
-      bioClause: 'bartered favors and safe-house keys out of cramped stalls',
-    },
-  ],
-  mandalorian_foundling: [
-    {
-      title: 'Clan Beskar Armorer',
-      tier: 'established',
-      bioClause: 'forged pauldrons and taught the Creed beside covert smelters',
-    },
-    {
-      title: 'Covert Recon Scout',
-      tier: 'established',
-      bioClause: 'guarded clan transit routes and tracked bounty marks',
-    },
-    {
-      title: 'Clan Rally Veteran',
-      tier: 'elite',
-      bioClause: 'held the line in Outer Rim skirmishes before raising foundlings',
-    },
-    {
-      title: 'Starship Munitions Technician',
-      tier: 'modest',
-      bioClause: 'maintained Kom’rk gauntlets, jetpacks, and boarding shuttles',
-    },
-  ],
-  temple_pilgrim: [
-    {
-      title: 'Kyber Shrine Caretaker',
-      tier: 'modest',
-      bioClause: 'tended ancient stone lanterns and pilgrim archives',
-    },
-    {
-      title: 'Holocron Calligrapher',
-      tier: 'established',
-      bioClause: 'copied Dai Bendu meditations and star-temple histories',
-    },
-    {
-      title: 'Hidden Path Escort',
-      tier: 'established',
-      bioClause: 'guided Force-attuned travelers safely beyond garrison patrols',
-    },
-    {
-      title: 'Sanctuary Herbalist & Healer',
-      tier: 'modest',
-      bioClause: 'brewed restorative salves for weary wayfarers',
-    },
-  ],
 };
 
 const ORPHAN_CAUSES: readonly string[] = [
@@ -208,7 +28,16 @@ function pickWeightedStructure(
   originId: CharacterOriginId,
   rng: () => number
 ): FamilyStructureType {
-  const table = ORIGIN_STRUCTURE_WEIGHTS[originId] ?? ORIGIN_STRUCTURE_WEIGHTS.outer_rim_scrapper;
+  const origin = getOriginTraitById(originId);
+  const table =
+    origin.familyStructureWeights && origin.familyStructureWeights.length > 0
+      ? origin.familyStructureWeights
+      : [
+          { structure: 'two_parents' as FamilyStructureType, weight: 50 },
+          { structure: 'single_parent' as FamilyStructureType, weight: 30 },
+          { structure: 'adoptive_guardians' as FamilyStructureType, weight: 12 },
+          { structure: 'orphan' as FamilyStructureType, weight: 8 },
+        ];
   const total = table.reduce((sum, item) => sum + item.weight, 0);
   let roll = rng() * total;
   for (const item of table) {
@@ -316,20 +145,16 @@ export function generateFamilyBackgroundSeed(
     catalog.factions.find((f) => f.id === options.factionId) ?? catalog.factions[0];
   const originId: CharacterOriginId = options.originId ?? 'core_aristocrat';
 
-  const originLabelMap: Record<CharacterOriginId, string> = {
-    core_aristocrat: 'Core World Aristocrat',
-    outer_rim_scrapper: 'Outer Rim Scrapper',
-    academy_prodigy: 'Sector Academy Prodigy',
-    syndicate_urchin: 'Lower-Level Urchin',
-    mandalorian_foundling: 'Clan Foundling',
-    temple_pilgrim: 'Kyber Temple Pilgrim',
-  };
+  const originDef = getOriginTraitById(originId);
 
   const structure: FamilyStructureType =
     options.forcedStructure ?? pickWeightedStructure(originId, rng);
 
   const surname = extractSurnameToken(options.characterName || 'Kaelen Vey');
-  const oppPool = OCCUPATIONS_BY_ORIGIN[originId] ?? OCCUPATIONS_BY_ORIGIN.core_aristocrat;
+  const oppPool =
+    originDef.parentOccupations && originDef.parentOccupations.length > 0
+      ? originDef.parentOccupations
+      : getOriginTraitById('core_aristocrat').parentOccupations;
   const occ1 = oppPool[Math.floor(rng() * oppPool.length)] ?? oppPool[0];
   const occ2 =
     oppPool[(Math.floor(rng() * oppPool.length) + 1) % oppPool.length] ?? oppPool[0];
@@ -498,7 +323,7 @@ export function generateFamilyBackgroundSeed(
       homeworld: options.homeworld,
       eraName: era?.name ?? 'Galactic Era',
       factionName: faction?.name ?? 'Galactic Citizens',
-      originName: originLabelMap[originId],
+      originName: originDef.name,
     }
   );
 

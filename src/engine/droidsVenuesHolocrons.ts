@@ -27,7 +27,7 @@ import {
   checkExoticCreatureAccess,
   checkVenueBusinessAccess,
 } from './ageAndRoleGates';
-import { applyScaledStatMods } from './statGrowth';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 
 // ============================================================================
 // 1. PERSONAL DROID WORKSHOP & EXOTIC STAR WARS CREATURES
@@ -1000,21 +1000,20 @@ export function manageVenueBusiness(
     summary
   );
 
+  const venueScaled = applyScaledStatMods(state, { charisma: 4, morale: 4 });
   return {
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       actionsRemaining: Math.max(0, state.actionsRemaining - 1),
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       galactic_heat: clampStat((state.galactic_heat ?? 0) + heatDelta, 0, 100),
-      stats: {
-        ...state.stats,
-        charisma: clampStat(state.stats.charisma + 4),
-        morale: clampStat(state.stats.morale + 4),
-      },
+      stats: venueScaled.stats,
+      statProgress: venueScaled.statProgress,
+      annualStatGains: venueScaled.annualStatGains,
       ownedVenues: currentVenues.map((v) => (v.id === venueId ? updated : v)),
       chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    }),
     summary,
   };
 }
@@ -1143,9 +1142,8 @@ export function executeHolocronLegacyAction(
       createdYear: existing?.createdYear ?? state.currentYear,
     };
 
-    const nextForceLevel = clampStat(state.forceLevel + 5);
-    const nextIntellect = clampStat(state.stats.intellect + 4);
-    const summary = `Inscribed Chapter ${nextChapter === 1 ? 'I' : nextChapter === 2 ? 'II' : 'III'} into the ${holocronTitle} (${powersToStore.length} Force techniques encoded for your heirs; +5 Force Level, +4 Intellect).`;
+    const recScaled = applyScaledStatMods(state, { forceLevel: 5, intellect: 4 });
+    const summary = `Inscribed Chapter ${nextChapter === 1 ? 'I' : nextChapter === 2 ? 'II' : 'III'} into the ${holocronTitle} (${powersToStore.length} Force techniques encoded for your heirs).`;
     const entry = makeChronicle(
       state,
       'holocron_record',
@@ -1155,20 +1153,19 @@ export function executeHolocronLegacyAction(
     );
 
     return {
-      state: {
+      state: enforceAttributeHardCaps({
         ...state,
         actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-        forceLevel: nextForceLevel,
-        stats: {
-          ...state.stats,
-          intellect: nextIntellect,
-        },
+        forceLevel: recScaled.forceLevel,
+        stats: recScaled.stats,
+        statProgress: recScaled.statProgress,
+        annualStatGains: recScaled.annualStatGains,
         holocronLegacy: {
           ...legacy,
           personalHolocron: updatedHolocron,
         },
         chronicle: [entry, ...state.chronicle].slice(0, 120),
-      },
+      }),
       summary,
     };
   }
@@ -1202,22 +1199,22 @@ export function executeHolocronLegacyAction(
       summary
     );
 
+    const ghostScaled = applyScaledStatMods(state, { forceLevel: 8, morale: 10 });
     return {
-      state: {
+      state: enforceAttributeHardCaps({
         ...state,
         actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-        forceLevel: clampStat(state.forceLevel + 8),
-        stats: {
-          ...state.stats,
-          morale: clampStat(state.stats.morale + 10),
-        },
+        forceLevel: ghostScaled.forceLevel,
+        stats: ghostScaled.stats,
+        statProgress: ghostScaled.statProgress,
+        annualStatGains: ghostScaled.annualStatGains,
         holocronLegacy: {
           ...legacy,
           attunedForceGhost: true,
           ghostTradition: tradition,
         },
         chronicle: [entry, ...state.chronicle].slice(0, 120),
-      },
+      }),
       summary,
     };
   }
@@ -1256,12 +1253,16 @@ export function executeHolocronLegacyAction(
       unlockedPowerName = powerDef?.name ?? candidatePowerId.replace(/_/g, ' ').toUpperCase();
     }
 
-    const nextForceLevel = clampStat(Math.max(25, state.forceLevel + 7));
-    const nextIntellect = clampStat(state.stats.intellect + 5);
+    const awakenedState: CharacterState = {
+      ...state,
+      forceSensitive: true,
+      forceLevel: state.forceSensitive ? state.forceLevel : Math.max(18, state.forceLevel),
+    };
+    const studyScaled = applyScaledStatMods(awakenedState, { forceLevel: 7, intellect: 5 });
 
     const summary = unlockedPowerName
-      ? `Activated ${activeHolocron.title}! Its crystalline gatekeeper projection taught you ${unlockedPowerName} and elevated your Force sensitivity (+7 Force Level, +5 Intellect).`
-      : `Studied the gatekeeper teachings of ${activeHolocron.title} by ${activeHolocron.creatorName} (+7 Force Level, +5 Intellect).`;
+      ? `Activated ${activeHolocron.title}! Its crystalline gatekeeper projection taught you ${unlockedPowerName} and deepened your Force sensitivity.`
+      : `Studied the gatekeeper teachings of ${activeHolocron.title} by ${activeHolocron.creatorName}.`;
     const entry = makeChronicle(
       state,
       'holocron_study',
@@ -1271,22 +1272,20 @@ export function executeHolocronLegacyAction(
     );
 
     return {
-      state: {
-        ...state,
+      state: enforceAttributeHardCaps({
+        ...awakenedState,
         actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-        forceSensitive: true,
-        forceLevel: nextForceLevel,
+        forceLevel: studyScaled.forceLevel,
         learnedForcePowerIds: nextLearnedPowers,
-        stats: {
-          ...state.stats,
-          intellect: nextIntellect,
-        },
+        stats: studyScaled.stats,
+        statProgress: studyScaled.statProgress,
+        annualStatGains: studyScaled.annualStatGains,
         holocronLegacy: {
           ...legacy,
           inheritedHolocrons: holocrons,
         },
         chronicle: [entry, ...state.chronicle].slice(0, 120),
-      },
+      }),
       summary,
     };
   }
@@ -1325,12 +1324,16 @@ export function executeHolocronLegacyAction(
     learnedLabel = powerDef?.name ?? inheritedPowerId.replace(/_/g, ' ').toUpperCase();
   }
 
-  const nextForceLevel = clampStat(Math.max(30, state.forceLevel + 9));
-  const nextMorale = clampStat(state.stats.morale + 9);
+  const communeAwakened: CharacterState = {
+    ...state,
+    forceSensitive: true,
+    forceLevel: state.forceSensitive ? state.forceLevel : Math.max(20, state.forceLevel),
+  };
+  const communeScaled = applyScaledStatMods(communeAwakened, { forceLevel: 9, morale: 9 });
 
   const summary = learnedLabel
-    ? `Communed with the ${ghost.tradition === 'sith' ? 'Sith Wraith' : 'Luminous Force Ghost'} of ${ghost.ancestorName}! Their spirit imparted mastery of ${learnedLabel} (+9 Force Level, +9 Morale).`
-    : `Communed with the ${ghost.tradition === 'sith' ? 'Sith Wraith' : 'Luminous Force Ghost'} of ${ghost.ancestorName} ("${ghost.epitaph}") (+9 Force Level, +9 Morale).`;
+    ? `Communed with the ${ghost.tradition === 'sith' ? 'Sith Wraith' : 'Luminous Force Ghost'} of ${ghost.ancestorName}! Their spirit imparted mastery of ${learnedLabel}.`
+    : `Communed with the ${ghost.tradition === 'sith' ? 'Sith Wraith' : 'Luminous Force Ghost'} of ${ghost.ancestorName} ("${ghost.epitaph}").`;
   const entry = makeChronicle(
     state,
     'force_ghost_commune',
@@ -1340,23 +1343,21 @@ export function executeHolocronLegacyAction(
   );
 
   return {
-    state: {
-      ...state,
+    state: enforceAttributeHardCaps({
+      ...communeAwakened,
       actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      forceSensitive: true,
-      forceLevel: nextForceLevel,
+      forceLevel: communeScaled.forceLevel,
       learnedForcePowerIds: nextLearnedPowers,
-      stats: {
-        ...state.stats,
-        morale: nextMorale,
-      },
+      stats: communeScaled.stats,
+      statProgress: communeScaled.statProgress,
+      annualStatGains: communeScaled.annualStatGains,
       holocronLegacy: {
         ...legacy,
         ancestorGhost: ghost,
         lastCommuneYear: state.currentYear,
       },
       chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    }),
     summary,
   };
 }

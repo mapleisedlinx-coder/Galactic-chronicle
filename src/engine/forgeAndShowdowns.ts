@@ -9,6 +9,7 @@ import { makeMonotonicChronicleId } from './chronicleIds';
 import { getCanonDivergenceBonusSummary } from './canonDivergence';
 import { recordNemesisEncounter } from './chronicleSystems';
 import { getLivingCompanionBonuses } from './livingCompanions';
+import { applyAttributeModPatch } from './statGrowth';
 import type {
   BeskarArmorBuild,
   CharacterState,
@@ -125,16 +126,17 @@ export function forgeBeskarArmorSet(
     forgedByName: state.name,
   };
 
+  const statPatch = applyAttributeModPatch(state, {
+    combat: Math.min(4, Math.ceil(alloy.combatBonus / 4)),
+    charisma: Math.min(3, Math.ceil(signet.charismaBonus / 3)),
+    morale: 6,
+  });
+
   const nextState: CharacterState = {
     ...state,
+    ...statPatch,
     credits: state.credits - totalCost,
     beskarArmorForge: armor,
-    stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + Math.min(4, Math.ceil(alloy.combatBonus / 4)), 0, 100),
-      charisma: clamp(state.stats.charisma + Math.min(3, Math.ceil(signet.charismaBonus / 3)), 0, 100),
-      morale: clamp(state.stats.morale + 6, 0, 100),
-    },
     chronicle: [
       {
         id: makeMonotonicChronicleId('beskar', state.currentYear, state.age, state.chronicle.length + 1),
@@ -197,15 +199,16 @@ export function installStarshipDeckModule(
     };
   }
 
+  const statPatch = applyAttributeModPatch(state, {
+    intellect: 1,
+    morale: 4,
+  });
+
   const nextState: CharacterState = {
     ...state,
+    ...statPatch,
     credits: state.credits - def.cost,
     starshipDeckModules: [...current, moduleId],
-    stats: {
-      ...state.stats,
-      intellect: clamp(state.stats.intellect + 1, 0, 100),
-      morale: clamp(state.stats.morale + 4, 0, 100),
-    },
     chronicle: [
       {
         id: makeMonotonicChronicleId('shipmod', state.currentYear, state.age, state.chronicle.length + 1),
@@ -596,18 +599,18 @@ export function applyTacticalShowdownOutcome(
     : `Lost the ${modeTitle[session.mode]} against ${session.opponentName} (${session.playerMomentum}% momentum), dropping ${Math.abs(creditsDelta).toLocaleString()} cr.`;
 
   const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const statPatch = applyAttributeModPatch(state, {
+    combat: won && (session.mode === 'duel' || session.mode === 'blockade') ? 2 : 0,
+    charisma: won && (session.mode === 'senate' || session.mode === 'sabacc') ? 2 : 0,
+    intellect: won ? 1 : 0,
+    morale: won ? 6 : -4,
+  });
   const nextState: CharacterState = {
     ...state,
+    ...statPatch,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     promotionMerit: clamp((state.promotionMerit ?? 0) + meritDelta, 0, 100),
-    stats: {
-      ...state.stats,
-      combat: clamp(state.stats.combat + (won && (session.mode === 'duel' || session.mode === 'blockade') ? 2 : 0), 0, 100),
-      charisma: clamp(state.stats.charisma + (won && (session.mode === 'senate' || session.mode === 'sabacc') ? 2 : 0), 0, 100),
-      intellect: clamp(state.stats.intellect + (won ? 1 : 0), 0, 100),
-      morale: clamp(state.stats.morale + (won ? 6 : -4), 0, 100),
-    },
     tacticalShowdownStats: nextStats,
     chronicle: [
       {

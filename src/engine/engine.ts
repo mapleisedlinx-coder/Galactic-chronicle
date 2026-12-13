@@ -492,13 +492,28 @@ import {
 } from './expandedSystems';
 import {
   APTITUDE_ARCHETYPES,
+  ATTRIBUTE_HARD_MAX,
+  ATTRIBUTE_HARD_MIN,
+  applyAttributeModPatch,
   applyScaledStatMods,
+  enforceAttributeHardCaps,
   formatStatProfileSummary,
   getDynamicCapAdjustment,
+  getEffectiveAttributeCap,
   getEffectiveStatProfile,
   getStatGrowthEfficiency,
   rollStatGrowthProfile,
 } from './statGrowth';
+import {
+  ALL_ORIGIN_IDS,
+  ORIGIN_CATEGORIES,
+  ORIGIN_TRAITS,
+  getOriginCategories,
+  getOriginTraitById,
+  getOriginTraits,
+  resolveOriginActiveRepDeltas,
+  resolveOriginEraFlavor,
+} from './origins';
 import {
   ROOMMATE_ELIGIBLE_HOUSING,
   ROOMMATE_RENT_DISCOUNT_RATIO,
@@ -1035,11 +1050,24 @@ export {
   STARSHIP_CREW_CATALOG,
   STARSHIP_UPGRADES,
   STORY_ARCS_CATALOG,
+  ALL_ORIGIN_IDS,
+  ATTRIBUTE_HARD_MAX,
+  ATTRIBUTE_HARD_MIN,
+  ORIGIN_CATEGORIES,
+  ORIGIN_TRAITS,
   STRONGHOLD_TEMPLATES,
   STRONGHOLD_WINGS,
   TRADE_COMMODITIES,
   advanceStoryArcStage,
+  applyAttributeModPatch,
   applyScaledStatMods,
+  enforceAttributeHardCaps,
+  getEffectiveAttributeCap,
+  getOriginCategories,
+  getOriginTraitById,
+  getOriginTraits,
+  resolveOriginActiveRepDeltas,
+  resolveOriginEraFlavor,
   buildHallOfFameEntry,
   buyLoadoutItem,
   buyTradeCargo,
@@ -2675,70 +2703,7 @@ export function getGenderPronouns(gender?: CharacterGender | string | null): {
   };
 }
 
-export const ORIGIN_TRAITS: readonly OriginTraitDef[] = [
-  {
-    id: 'core_aristocrat',
-    name: 'Core World Aristocrat',
-    tagline: 'Senate Quarter pedigree & trust endowment',
-    startingCreditsBonus: 950,
-    forceAffinityBonus: 0,
-    statBonuses: { charisma: 8, intellect: 4 },
-    summary: '+8 Charisma, +4 Intellect, +950 cr trust',
-  },
-  {
-    id: 'outer_rim_scrapper',
-    name: 'Outer Rim Scrapper',
-    tagline: 'Born among starship graveyards & sandstorms',
-    startingCreditsBonus: 250,
-    forceAffinityBonus: 0,
-    statBonuses: { health: 6, combat: 5, intellect: 5 },
-    summary: '+6 Health, +5 Combat, +5 Intellect',
-  },
-  {
-    id: 'academy_prodigy',
-    name: 'Sector Academy Prodigy',
-    tagline: 'Accelerated astrogation & fleet honors',
-    startingCreditsBonus: 400,
-    forceAffinityBonus: 0.04,
-    statBonuses: { intellect: 9, morale: 4 },
-    summary: '+9 Intellect, +4 Morale, +400 cr',
-  },
-  {
-    id: 'syndicate_urchin',
-    name: 'Lower-Level Urchin',
-    tagline: 'Survived Level 1313 deals & street runs',
-    startingCreditsBonus: 350,
-    forceAffinityBonus: 0,
-    statBonuses: { charisma: 6, combat: 6 },
-    summary: '+6 Charisma, +6 Combat, +350 cr',
-  },
-  {
-    id: 'mandalorian_foundling',
-    name: 'Clan Foundling',
-    tagline: 'Raised on discipline, beskar & the Way',
-    startingCreditsBonus: 300,
-    forceAffinityBonus: 0,
-    statBonuses: { combat: 9, health: 4 },
-    summary: '+9 Combat, +4 Health, +300 cr',
-  },
-  {
-    id: 'temple_pilgrim',
-    name: 'Kyber Temple Pilgrim',
-    tagline: 'Raised near ancient Jedi/Dai Bendu shrines',
-    startingCreditsBonus: 150,
-    forceAffinityBonus: 0.22,
-    statBonuses: { morale: 8, intellect: 4, charisma: 3 },
-    summary: '+22% Force Odds, +8 Morale, +4 Int',
-  },
-] as const;
-
-export function getOriginTraits(): OriginTraitDef[] {
-  return [...ORIGIN_TRAITS];
-}
-
-export function getOriginTraitById(originId?: CharacterOriginId | string | null): OriginTraitDef {
-  return ORIGIN_TRAITS.find((o) => o.id === originId) ?? ORIGIN_TRAITS[0];
-}
+// Origin definitions & resolvers are loaded data-driven from src/data/origins.json via ./origins.
 
 function emptyMinigameStats(): MinigameStatsRecord {
   return { played: 0, won: 0, masteries: 0, bestScoreByType: {} };
@@ -2824,29 +2789,34 @@ export function createCharacter(
         (origin?.statBonuses.health ?? 0) +
         (heirloom?.statBonuses.health ?? 0),
       60,
-      100
+      ATTRIBUTE_HARD_MAX
     ),
-    morale: clamp(76 + Math.floor(rng() * 16) + (origin?.statBonuses.morale ?? 0), 50, 100),
+    morale: clamp(
+      76 + Math.floor(rng() * 16) + (origin?.statBonuses.morale ?? 0),
+      50,
+      ATTRIBUTE_HARD_MAX
+    ),
     intellect: rollStat(
-      isChild ? 14 : 34,
+      isChild ? 12 : 26,
       (species.statModifiers.intellect ?? 0) +
         (origin?.statBonuses.intellect ?? 0) +
         (heirloom?.statBonuses.intellect ?? 0)
     ),
     combat: rollStat(
-      isChild ? 10 : 32,
+      isChild ? 10 : 24,
       (species.statModifiers.combat ?? 0) +
         (origin?.statBonuses.combat ?? 0) +
         (heirloom?.statBonuses.combat ?? 0)
     ),
     charisma: rollStat(
-      isChild ? 16 : 34,
+      isChild ? 14 : 26,
       (species.statModifiers.charisma ?? 0) +
         (origin?.statBonuses.charisma ?? 0) +
         (heirloom?.statBonuses.charisma ?? 0)
     ),
   };
 
+  const activeFactionIdSet = new Set(validFactions.map((f) => f.id));
   const factionRep: Record<string, number> = {};
   for (const fac of catalog.factions) {
     let baseRep = fac.startingRep;
@@ -2854,6 +2824,13 @@ export function createCharacter(
       baseRep = Math.max(baseRep, 25) + (heirloom?.startingRepBonus ?? 0);
     } else if (startingFaction.rivals.includes(fac.id)) {
       baseRep = Math.min(baseRep, -25);
+    }
+    // Apply data-driven origin starting reputation deltas strictly for factions active in the selected era
+    if (origin && activeFactionIdSet.has(fac.id)) {
+      const originRepDelta = origin.startingRepDeltas?.[fac.id] ?? 0;
+      if (originRepDelta !== 0) {
+        baseRep += originRepDelta;
+      }
     }
     factionRep[fac.id] = clamp(baseRep, -100, 100);
   }
@@ -2868,7 +2845,10 @@ export function createCharacter(
   const genderLabel = getGenderLabel(charGender);
   const startYear = clampStartYearForEra(era, options.startingYear);
 
-  const originClause = origin ? ` Background: ${origin.name} (${origin.summary}).` : '';
+  const originEraFlavor = origin ? resolveOriginEraFlavor(origin, era.id) : '';
+  const originClause = origin
+    ? ` Background: ${origin.name} — ${originEraFlavor} (${origin.summary}).`
+    : '';
   const heirloomClause = heirloom ? ` Dynasty Heirloom: ${heirloom.name} (${heirloom.summary}).` : '';
 
   const matchedHomePlanet = resolveHomeworldPlanet(catalog, homeworld);
@@ -3029,6 +3009,7 @@ export function createCharacter(
     stats: cappedStats,
     statProfile,
     statProgress: {},
+    annualStatGains: {},
     credits: startCredits,
     peakCredits: Math.max(startCredits, 0),
     forceSensitive,
@@ -3127,7 +3108,7 @@ export function createCharacter(
     ),
   };
 
-  return createdCharacter;
+  return enforceAttributeHardCaps(createdCharacter);
 }
 
 /**
@@ -5714,18 +5695,19 @@ export function performLifeActivity(
   return {
     success: true,
     message: `${activity.name} completed.${companionNote}`,
-    state: {
+    state: enforceAttributeHardCaps({
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       stats: lifeScaled.stats,
       statProgress: lifeScaled.statProgress,
+      annualStatGains: lifeScaled.annualStatGains,
       forceLevel: lifeScaled.forceLevel,
       forceAlignment: lifeScaled.forceAlignment,
       relationships,
       actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    }),
   };
 }
 
@@ -7430,6 +7412,7 @@ export function ageUpYear(
     politicalPromotionBoost,
     galactic_heat: galacticHeat,
     activities_this_year: {},
+    annualStatGains: {},
     ownedPets: nextPets,
     marketPrices: nextMarketPrices,
     activeEducation: nextActiveEducation,
@@ -7541,7 +7524,7 @@ export function ageUpYear(
 
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
   if (matchedTransition && alive) {
-    return nextState;
+    return enforceAttributeHardCaps(nextState);
   }
 
   // STEP 3: Trigger Guaranteed Age 4 Jedi Seeker Recruitment, Regime Scrutiny Audit Crisis, or weighted event
@@ -7649,7 +7632,7 @@ export function ageUpYear(
     recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
   }
 
-  return nextState;
+  return enforceAttributeHardCaps(nextState);
 }
 
 /**
@@ -9146,7 +9129,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     restored.pendingEventId = null;
     restored.pendingProceduralEvent = null;
   }
-  return restored;
+  return enforceAttributeHardCaps(restored);
 }
 
 export function saveGameState(state: CharacterState, slotId?: SaveSlotId): boolean {

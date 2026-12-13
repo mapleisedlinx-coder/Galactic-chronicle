@@ -1,4 +1,5 @@
 import { makeUniqueChronicleId } from './chronicleIds';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
   CharacterState,
   EverydayExpandedState,
@@ -162,14 +163,16 @@ export function moveNeighborhoodDistrict(
     .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
     .join(' ');
   const cur = ensureEverydayExpandedState(state);
-  const nextState: CharacterState = {
+  const scaled = applyScaledStatMods(state, {
+    morale: Math.max(0, district.moraleDelta),
+    charisma: district.charismaDelta,
+  });
+  const nextState: CharacterState = enforceAttributeHardCaps({
     ...state,
     credits: state.credits - district.annualRent,
-    stats: {
-      ...state.stats,
-      morale: clamp(state.stats.morale + Math.max(0, district.moraleDelta), 0, 100),
-      charisma: clamp(state.stats.charisma + district.charismaDelta, 0, 100),
-    },
+    stats: scaled.stats,
+    statProgress: scaled.statProgress,
+    annualStatGains: scaled.annualStatGains,
     everydayExpanded: {
       ...cur,
       neighborhoodId: districtId,
@@ -185,7 +188,7 @@ export function moveNeighborhoodDistrict(
       },
       ...state.chronicle,
     ].slice(0, 150),
-  };
+  });
   return { state: nextState, success: true, message: `Relocated to ${district.name} on ${planetLabel}.` };
 }
 
@@ -308,14 +311,16 @@ export function competePodracingOrArts(
     ? `Standing ovation at the ${planetLabel} Opera & Cantina Gala! Holo-critics raved about your performance (+${payout.toLocaleString()} cr, +4 Charisma, +${fameGain} Arts Fame).`
     : `Performed an intimate acoustic set at a local ${planetLabel} lounge (+${payout.toLocaleString()} cr, +2 Charisma, +${fameGain} Arts Fame).`;
 
-  const nextState: CharacterState = {
+  const artScaled = applyScaledStatMods(state, {
+    charisma: ovation ? 4 : 2,
+    morale: 6,
+  });
+  const nextState: CharacterState = enforceAttributeHardCaps({
     ...state,
     credits: state.credits + payout,
-    stats: {
-      ...state.stats,
-      charisma: clamp(state.stats.charisma + (ovation ? 4 : 2), 0, 100),
-      morale: clamp(state.stats.morale + 6, 0, 100),
-    },
+    stats: artScaled.stats,
+    statProgress: artScaled.statProgress,
+    annualStatGains: artScaled.annualStatGains,
     everydayExpanded: {
       ...cur,
       artsFameScore: cur.artsFameScore + fameGain,
@@ -332,7 +337,7 @@ export function competePodracingOrArts(
       },
       ...state.chronicle,
     ].slice(0, 150),
-  };
+  });
   return { state: nextState, success: true, message: summary };
 }
 
@@ -387,14 +392,16 @@ export function resolveLegalOrCourtroomCase(
     summary = `Negotiated a sealed out-of-court settlement for ${legal.chargeTitle} (${cost.toLocaleString()} cr, kept off HoloNet tabloids).`;
   }
 
-  const nextState: CharacterState = {
+  const lawScaled = applyScaledStatMods(state, {
+    charisma: won ? 3 : -1,
+    morale: won ? 4 : -5,
+  });
+  const nextState: CharacterState = enforceAttributeHardCaps({
     ...state,
     credits: Math.max(0, state.credits - cost),
-    stats: {
-      ...state.stats,
-      charisma: clamp(state.stats.charisma + (won ? 3 : -1), 0, 100),
-      morale: clamp(state.stats.morale + (won ? 4 : -5), 0, 100),
-    },
+    stats: lawScaled.stats,
+    statProgress: lawScaled.statProgress,
+    annualStatGains: lawScaled.annualStatGains,
     everydayExpanded: {
       ...cur,
       legalCasePending: null,
@@ -411,7 +418,7 @@ export function resolveLegalOrCourtroomCase(
       },
       ...state.chronicle,
     ].slice(0, 150),
-  };
+  });
 
   return { state: nextState, success: true, message: summary };
 }
@@ -446,16 +453,18 @@ export function advanceEverydayExpandedOnAgeUp(
     if (acad) {
       const yearsDone = nextCur.academyYearsCompleted + 1;
       const graduated = yearsDone >= acad.yearsRequired;
-      nextState = {
+      const acadScaled = applyScaledStatMods(nextState, {
+        intellect: acad.annualIntellect + (graduated ? 6 : 0),
+        combat: acad.annualCombat + (graduated ? 5 : 0),
+        charisma: acad.annualCharisma + (graduated ? 4 : 0),
+      });
+      nextState = enforceAttributeHardCaps({
         ...nextState,
         credits: nextState.credits + (graduated && acad.id === 'corellian_droidsmith_guild' ? 4000 : 0),
-        stats: {
-          ...nextState.stats,
-          intellect: clamp(nextState.stats.intellect + acad.annualIntellect + (graduated ? 6 : 0), 0, 100),
-          combat: clamp(nextState.stats.combat + acad.annualCombat + (graduated ? 5 : 0), 0, 100),
-          charisma: clamp(nextState.stats.charisma + acad.annualCharisma + (graduated ? 4 : 0), 0, 100),
-        },
-      };
+        stats: acadScaled.stats,
+        statProgress: acadScaled.statProgress,
+        annualStatGains: acadScaled.annualStatGains,
+      });
       if (graduated) {
         nextCur = {
           ...nextCur,

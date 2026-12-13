@@ -1,5 +1,6 @@
 import type { CharacterGender, CharacterOriginId, GameCatalog } from './types';
 import { getActiveFactionsForEra } from './engine';
+import { ALL_ORIGIN_IDS } from './origins';
 
 export type ForceSensitivityMode = 'random' | 'yes' | 'no';
 
@@ -371,14 +372,7 @@ const FORCE_MODES: readonly ForceSensitivityMode[] = ['random', 'yes', 'no'];
 
 const GENDER_POOL: readonly CharacterGender[] = ['male', 'female', 'non-binary'];
 
-const ORIGIN_IDS: readonly CharacterOriginId[] = [
-  'core_aristocrat',
-  'outer_rim_scrapper',
-  'academy_prodigy',
-  'syndicate_urchin',
-  'mandalorian_foundling',
-  'temple_pilgrim',
-];
+const ORIGIN_IDS: readonly CharacterOriginId[] = ALL_ORIGIN_IDS;
 
 function pickIndex(length: number, rng: () => number): number {
   if (length <= 1) return 0;

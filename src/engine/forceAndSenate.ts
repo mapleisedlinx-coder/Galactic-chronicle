@@ -16,7 +16,7 @@ import {
   checkSenateFloorDutyAccess,
 } from './ageAndRoleGates';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
-import { applyScaledStatMods } from './statGrowth';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -385,18 +385,25 @@ export function executeForcePathAction(
       hiddenPathSavedCount: saved,
     };
     const msg = `You guided Force-sensitive refugees through the Hidden Path underground network (-32 Scrutiny, +${stipend.toLocaleString()} cr safehouse stipend, +10 Light Side).`;
+    const hpScaled = applyScaledStatMods(
+      state,
+      {
+        forceLevel: state.forceSensitive ? 3 : 0,
+        morale: 6,
+        charisma: 2,
+      },
+      10
+    );
     return {
-      state: {
+      state: enforceAttributeHardCaps({
         ...state,
         credits: state.credits + stipend,
         peakCredits: Math.max(state.peakCredits, state.credits + stipend),
-        forceAlignment: clamp(state.forceAlignment + 10, -100, 100),
-        forceLevel: clamp(state.forceLevel + 3, 0, 100),
-        stats: {
-          ...state.stats,
-          morale: clamp(state.stats.morale + 6, 0, 100),
-          charisma: clamp(state.stats.charisma + 2, 0, 100),
-        },
+        forceAlignment: hpScaled.forceAlignment,
+        forceLevel: hpScaled.forceLevel,
+        stats: hpScaled.stats,
+        statProgress: hpScaled.statProgress,
+        annualStatGains: hpScaled.annualStatGains,
         actionsRemaining: state.actionsRemaining - 1,
         forcePathState: nextFp,
         chronicle: [
@@ -410,7 +417,7 @@ export function executeForcePathAction(
           },
           ...state.chronicle,
         ],
-      },
+      }),
       success: true,
       message: msg,
     };

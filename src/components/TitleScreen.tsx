@@ -30,6 +30,7 @@ import type {
   FamilyStructureType,
   GameCatalog,
   HallOfFameEntry,
+  OriginCategoryId,
   StorytellerDirectorId,
 } from '../engine/types';
 import {
@@ -48,6 +49,7 @@ import {
   getActiveSaveSlotId,
   getFamilyStructureLabel,
   getGenderLabel,
+  getOriginCategories,
   getOriginTraits,
   getUnlockedHeirlooms,
   importGameStateFromJson,
@@ -57,6 +59,8 @@ import {
   STORYTELLER_DIRECTORS,
   rebuildFamilyPrologue,
   resolveFactionDossier,
+  resolveOriginActiveRepDeltas,
+  resolveOriginEraFlavor,
   setActiveSaveSlotId,
 } from '../engine/engine';
 import type { SaveSlotId } from '../engine/saveSlots';
@@ -147,6 +151,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [forceMode, setForceMode] = useState<ForceSensitivityMode>('random');
   const [gender, setGender] = useState<CharacterGender>('male');
   const [originId, setOriginId] = useState<CharacterOriginId>('core_aristocrat');
+  const [originCategoryFilter, setOriginCategoryFilter] = useState<'all' | OriginCategoryId>('all');
   const [storytellerId, setStorytellerId] = useState<StorytellerDirectorId>('archivist_classic');
   const [selectedHeirloomId, setSelectedHeirloomId] = useState<string>('');
   const [isFamilyCustomEdited, setIsFamilyCustomEdited] = useState<boolean>(false);
@@ -195,6 +200,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     }
   }, [viewMode]);
 
+  const originCategories = useMemo(() => getOriginCategories(), []);
   const originTraits = useMemo(() => getOriginTraits(), []);
   const heirloomStatuses = useMemo(
     () => getUnlockedHeirlooms(hallOfFameEntries),
@@ -275,6 +281,29 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const selectedOrigin = useMemo(
     () => originTraits.find((o) => o.id === originId) ?? originTraits[0],
     [originTraits, originId]
+  );
+
+  const filteredOrigins = useMemo(
+    () =>
+      originCategoryFilter === 'all'
+        ? originTraits
+        : originTraits.filter((o) => o.category === originCategoryFilter),
+    [originTraits, originCategoryFilter]
+  );
+
+  const selectedOriginCategoryLabel = useMemo(
+    () => originCategories.find((c) => c.id === selectedOrigin.category)?.label ?? 'Origin',
+    [originCategories, selectedOrigin.category]
+  );
+
+  const selectedOriginEraFlavor = useMemo(
+    () => resolveOriginEraFlavor(selectedOrigin, selectedEra.id),
+    [selectedOrigin, selectedEra.id]
+  );
+
+  const selectedOriginActiveRep = useMemo(
+    () => resolveOriginActiveRepDeltas(selectedOrigin, activeFactions),
+    [selectedOrigin, activeFactions]
   );
 
   useEffect(() => {
@@ -1136,38 +1165,181 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </section>
 
               {/* Origin Background */}
-              <section className="space-y-2.5">
-                <h3 className="font-display text-xl font-bold text-[#ECEFF4]">Origin Background</h3>
+              <section className="space-y-3" data-testid="origin-picker-section">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="font-display text-xl font-bold text-[#ECEFF4]">Origin Background</h3>
+                  <span className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                    {filteredOrigins.length} of {originTraits.length} origins
+                  </span>
+                </div>
+
+                {/* Single-line Horizontal Category Filter Tabs */}
+                <div
+                  role="tablist"
+                  aria-label="Origin background categories"
+                  className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={originCategoryFilter === 'all'}
+                    data-testid="origin-cat-all"
+                    onClick={() => {
+                      playDatapadTone('nav');
+                      setOriginCategoryFilter('all');
+                    }}
+                    className={`min-h-[44px] px-3 rounded-md border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                      originCategoryFilter === 'all'
+                        ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                        : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3] hover:text-white'
+                    }`}
+                  >
+                    All ({originTraits.length})
+                  </button>
+                  {originCategories.map((cat) => {
+                    const active = originCategoryFilter === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        data-testid={`origin-cat-${cat.id}`}
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          setOriginCategoryFilter(cat.id);
+                        }}
+                        className={`min-h-[44px] px-3 rounded-md border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                          active
+                            ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                            : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3] hover:text-white'
+                        }`}
+                      >
+                        {cat.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Compact Selection Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {originTraits.map((origin) => {
+                  {filteredOrigins.map((origin) => {
                     const active = origin.id === originId;
+                    const statParts: string[] = [];
+                    if (origin.statBonuses.intellect) {
+                      statParts.push(
+                        `${origin.statBonuses.intellect > 0 ? '+' : ''}${origin.statBonuses.intellect} INT`
+                      );
+                    }
+                    if (origin.statBonuses.combat) {
+                      statParts.push(
+                        `${origin.statBonuses.combat > 0 ? '+' : ''}${origin.statBonuses.combat} CMB`
+                      );
+                    }
+                    if (origin.statBonuses.charisma) {
+                      statParts.push(
+                        `${origin.statBonuses.charisma > 0 ? '+' : ''}${origin.statBonuses.charisma} CHR`
+                      );
+                    }
+                    if (origin.statBonuses.health) {
+                      statParts.push(
+                        `${origin.statBonuses.health > 0 ? '+' : ''}${origin.statBonuses.health} HLT`
+                      );
+                    }
+                    if (origin.statBonuses.morale) {
+                      statParts.push(
+                        `${origin.statBonuses.morale > 0 ? '+' : ''}${origin.statBonuses.morale} MRL`
+                      );
+                    }
+                    if (origin.forceAffinityBonus > 0) {
+                      statParts.push(`+${Math.round(origin.forceAffinityBonus * 100)}% Force`);
+                    }
+
                     return (
                       <button
                         key={origin.id}
                         type="button"
+                        data-testid={`origin-card-${origin.id}`}
                         onClick={() => {
                           playDatapadTone('nav');
                           setOriginId(origin.id);
                         }}
-                        className={`text-left rounded-lg border p-3 transition-colors ${
+                        className={`min-h-[44px] text-left rounded-lg border px-3 py-2.5 transition-colors ${
                           active
                             ? 'border-[#D98A2B] bg-[#171D26]'
                             : 'border-white/[0.1] bg-[#11151B] hover:border-white/[0.22]'
                         }`}
                       >
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-sm font-bold text-[#ECEFF4]">{origin.name}</span>
-                          <span className="font-mono-tabular text-[11px] text-[#D98A2B]">
+                          <span className="text-sm font-bold text-[#ECEFF4] truncate">
+                            {origin.name}
+                          </span>
+                          <span className="font-mono-tabular text-[11px] text-[#D98A2B] shrink-0">
                             {origin.startingCreditsBonus >= 0 ? '+' : ''}
                             {origin.startingCreditsBonus.toLocaleString()} cr
                           </span>
                         </div>
-                        <p className="mt-0.5 text-xs text-[#96A3B3] leading-snug">
-                          {origin.summary}
+                        <p className="mt-0.5 text-xs text-[#96A3B3] leading-snug line-clamp-1">
+                          {origin.tagline}
                         </p>
+                        {statParts.length > 0 && (
+                          <div className="mt-1 font-mono-tabular text-[11px] text-[#7D91A8] truncate">
+                            {statParts.join(' · ')}
+                          </div>
+                        )}
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Live Era-Reactive Selected Origin Dossier */}
+                <div
+                  data-testid="selected-origin-dossier"
+                  className="rounded-lg border border-white/[0.12] bg-[#11151B] p-3.5 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/[0.08] pb-2">
+                    <div className="min-w-0">
+                      <div className="font-mono-tabular text-[11px] text-[#D98A2B]">
+                        ORIGIN DOSSIER · {selectedOriginCategoryLabel.toUpperCase()}
+                      </div>
+                      <div className="text-sm font-bold text-[#ECEFF4]">
+                        {selectedOrigin.name}
+                      </div>
+                    </div>
+                    <div className="font-mono-tabular text-xs text-[#F4D18C] whitespace-nowrap">
+                      {selectedOrigin.startingCreditsBonus >= 0 ? '+' : ''}
+                      {selectedOrigin.startingCreditsBonus.toLocaleString()} cr
+                      {selectedOrigin.forceAffinityBonus > 0
+                        ? ` · +${Math.round(selectedOrigin.forceAffinityBonus * 100)}% Force Odds`
+                        : ''}
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                    {selectedOriginEraFlavor}
+                  </p>
+
+                  <div className="pt-1 border-t border-white/[0.06] space-y-1 text-[11px]">
+                    <div className="font-mono-tabular text-[#8FA0B5]">
+                      Era Standing ({selectedEra.name}):
+                    </div>
+                    {selectedOriginActiveRep.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tabular">
+                        {selectedOriginActiveRep.map((rep) => (
+                          <span
+                            key={rep.factionId}
+                            className={rep.delta >= 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}
+                          >
+                            {rep.factionShortName} {rep.delta >= 0 ? `+${rep.delta}` : rep.delta}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="font-mono-tabular text-[#7B8BA0]">
+                        Neutral standing across active factions in this era
+                      </div>
+                    )}
+                  </div>
                 </div>
               </section>
             </div>
