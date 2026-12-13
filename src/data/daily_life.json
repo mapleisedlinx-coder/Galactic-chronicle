@@ -1974,15 +1974,18 @@
         },
         {
           "id": "share_sweet_treat",
-          "label": "Share a warm family snack and wave to friendly neighborhood vendors",
-          "successText": "A baker slips you an extra sweet pastry and praises your polite manners.",
-          "failText": "You enjoy a sweet afternoon outing.",
+          "label": "Buy a warm family pastry & sweet caf from the market stall (20 cr)",
+          "creditCost": 20,
+          "successText": "A baker slips you an extra sweet pastry and praises your polite manners (-20 cr).",
+          "failText": "You enjoy a sweet afternoon outing (-20 cr).",
           "successEffects": {
+            "credits": -20,
             "health": 3,
             "charisma": 3,
             "morale": 7
           },
           "failEffects": {
+            "credits": -20,
             "morale": 5
           }
         }
@@ -1998,20 +2001,23 @@
       "choices": [
         {
           "id": "enter_model_showcase",
-          "label": "Show off your hand-painted model starfighter to the club",
+          "label": "Buy paint kit & enter your model starfighter in the club showcase (30 cr)",
+          "creditCost": 30,
           "statCheck": {
             "stat": "intellect",
             "threshold": 22
           },
-          "successText": "Everyone crowds around your detailed wing markings—you win the club's shiny gold-foil ribbon!",
-          "failText": "One wing pops loose mid-display, but a friend helps you glue it back with lots of laughs.",
+          "successText": "Everyone crowds around your detailed wing markings—you win the club's shiny gold-foil ribbon (-30 cr)!",
+          "failText": "One wing pops loose mid-display, but a friend helps you glue it back with lots of laughs (-30 cr).",
           "successEffects": {
+            "credits": -30,
             "intellect": 3,
             "charisma": 3,
             "morale": 8,
             "reputation": 2
           },
           "failEffects": {
+            "credits": -30,
             "morale": 5,
             "charisma": 2
           }
@@ -2044,15 +2050,18 @@
       "choices": [
         {
           "id": "carry_paper_lantern",
-          "label": "Carry a glowing star-lantern beside your family in the parade",
-          "successText": "Music, confetti, and warm smiles surround you—a childhood memory of {planet} you will cherish forever.",
-          "failText": "You enjoy the festive daytime lights.",
+          "label": "Buy a glowing star-lantern to carry in the parade (25 cr)",
+          "creditCost": 25,
+          "successText": "Music, confetti, and warm smiles surround you—a childhood memory of {planet} you will cherish forever (-25 cr).",
+          "failText": "You enjoy the festive daytime lights (-25 cr).",
           "successEffects": {
+            "credits": -25,
             "morale": 10,
             "charisma": 2,
             "health": 2
           },
           "failEffects": {
+            "credits": -25,
             "morale": 7
           }
         },

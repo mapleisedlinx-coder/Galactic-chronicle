@@ -194,7 +194,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
             disabled={
               locked ||
               mealDone ||
-              (!isChildFamilyAge && state.credits < almanac.localDish.price)
+              state.credits < almanac.localDish.price
             }
             onClick={() => onRunExpansion(enjoyLocalPlanetaryMeal(state, catalog), 'heal')}
             className="min-h-[44px] rounded-xl border border-[#253142] bg-[#0D131B] p-3 text-left hover:border-[#E0A43E] disabled:opacity-45 transition-colors"
@@ -210,15 +210,14 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
               </span>
               <span className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
                 {mealDone
-                  ? 'Enjoyed'
-                  : isChildFamilyAge
-                    ? 'Free'
+                  ? `Ate (-${almanac.localDish.price} cr)`
+                  : state.credits < almanac.localDish.price
+                    ? `Need ${almanac.localDish.price} cr`
                     : `${almanac.localDish.price} cr`}
               </span>
             </div>
             <p className="text-[11px] text-[#94A3B8] mt-1 leading-snug">
-              {isChildFamilyAge ? 'Home Family Table' : almanac.cantinaName} · +
-              {almanac.localDish.healthDelta} Health · +{almanac.localDish.moraleDelta} Morale
+              {almanac.cantinaName} · +{almanac.localDish.healthDelta} Health · +{almanac.localDish.moraleDelta} Morale
             </p>
           </button>
 
@@ -229,7 +228,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
               disabled={
                 locked ||
                 festivalDone ||
-                (!isChildFamilyAge && state.credits < almanac.activeFestival.cost)
+                state.credits < almanac.activeFestival.cost
               }
               onClick={() => onRunExpansion(celebrateActiveFestival(state, catalog), 'victory')}
               className="min-h-[44px] rounded-xl border border-[#4EBA87]/45 bg-[#10211B] p-3 text-left hover:border-[#4EBA87] disabled:opacity-45 transition-colors"
@@ -245,9 +244,9 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                 </span>
                 <span className="font-mono-tabular text-[11px] text-[#E0A43E] whitespace-nowrap">
                   {festivalDone
-                    ? 'Attended'
-                    : isChildFamilyAge
-                      ? 'Free'
+                    ? `Celebrated (-${almanac.activeFestival.cost} cr)`
+                    : state.credits < almanac.activeFestival.cost
+                      ? `Need ${almanac.activeFestival.cost} cr`
                       : `${almanac.activeFestival.cost} cr`}
                 </span>
               </div>

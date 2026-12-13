@@ -765,7 +765,7 @@ export function enjoyLocalPlanetaryMeal(
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const dish = almanac.localDish;
   const isChildFamilyMeal = state.age < AGE_GATES.ADULT_ROUTINES;
-  const cost = isChildFamilyMeal ? 0 : dish.price;
+  const cost = dish.price;
 
   if (state.credits < cost) {
     return {
@@ -781,8 +781,8 @@ export function enjoyLocalPlanetaryMeal(
     morale: clamp(state.stats.morale + dish.moraleDelta, 0, 100),
   };
   const body = isChildFamilyMeal
-    ? `Shared a warm family meal of ${dish.name} at home on ${almanac.planetName} (Free Family Table, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`
-    : `Stopped by ${almanac.cantinaName} on ${almanac.planetName} for ${dish.name} (-${dish.price} cr, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`;
+    ? `Shared a warm family meal of ${dish.name} from ${almanac.cantinaName} on ${almanac.planetName} (-${cost} cr, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`
+    : `Stopped by ${almanac.cantinaName} on ${almanac.planetName} for ${dish.name} (-${cost} cr, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`;
   const title = isChildFamilyMeal
     ? `Family Table: ${dish.name}`
     : `Local Table: ${almanac.cantinaName}`;
@@ -823,7 +823,7 @@ export function celebrateActiveFestival(
     return { state, success: false, message: 'No major planetary festival is active this cycle.' };
   }
   const isChildFamilyOuting = state.age < AGE_GATES.ADULT_ROUTINES;
-  const cost = isChildFamilyOuting ? 0 : festival.cost;
+  const cost = festival.cost;
 
   if (state.credits < cost) {
     return { state, success: false, message: `Need ${cost} cr to join ${festival.name}.` };
@@ -842,8 +842,8 @@ export function celebrateActiveFestival(
   };
 
   const body = isChildFamilyOuting
-    ? `Attended the daytime ${festival.name} family parade on ${almanac.planetName} with loved ones (Free Family Outing, +${festival.moraleDelta} Morale, +2 Charisma, +${festival.affinityDelta} family bonds).`
-    : `Celebrated ${festival.name} across ${almanac.planetName} with local music, food stalls, and loved ones (-${festival.cost} cr, +${festival.moraleDelta} Morale, +2 Charisma, +${festival.affinityDelta} local bonds).`;
+    ? `Attended the daytime ${festival.name} family outing on ${almanac.planetName} with loved ones (-${cost} cr, +${festival.moraleDelta} Morale, +2 Charisma, +${festival.affinityDelta} family bonds).`
+    : `Celebrated ${festival.name} across ${almanac.planetName} with local music, food stalls, and loved ones (-${cost} cr, +${festival.moraleDelta} Morale, +2 Charisma, +${festival.affinityDelta} local bonds).`;
 
   return {
     state: enforceAttributeHardCaps({
@@ -1018,7 +1018,7 @@ export function meetLocalNeighbor(
         };
 
   const isChildFriend = state.age < AGE_GATES.ADULT_ROUTINES;
-  const cost = isChildFriend ? 0 : MEET_NEIGHBOR_COST;
+  const cost = MEET_NEIGHBOR_COST;
   if (state.credits < cost) {
     return {
       state,
@@ -1038,7 +1038,7 @@ export function meetLocalNeighbor(
   };
 
   const body = isChildFriend
-    ? `Made friends with ${picked.name} (${picked.species} neighborhood peer) at the local courtyard plaza on ${almanac.planetName}.`
+    ? `Shared snacks and made friends with ${picked.name} (${picked.species} neighborhood peer) at the local courtyard plaza on ${almanac.planetName} (-${cost} cr).`
     : `Met ${picked.name} (${picked.species} ${picked.occupation}) over caf at ${almanac.cantinaName} on ${almanac.planetName} (-${cost} cr). You swapped comm-codes and neighborhood tips.`;
 
   return {

@@ -8,6 +8,9 @@ import {
   hydrateCatalogForEra,
   selectDailyRoutine,
   practiceHobby,
+  MEET_NEIGHBOR_COST,
+  celebrateActiveFestival,
+  getPlanetaryLivingAlmanac,
   enjoyLocalPlanetaryMeal,
   meetLocalNeighbor,
   toggleRoommate,
@@ -181,10 +184,21 @@ test('0-year-old infant is protected from adult routines, speeder bikes, solo tr
   assert.ok(infantScene, 'Infant should receive a child-safe annual scene');
   assert.equal(infantScene?.category, 'family_childhood');
 
-  // Family table meal is free for a minor under 16
+  // Local planetary meal & festival charge credits at all ages (including minors under 16)
+  const infantAlmanac = getPlanetaryLivingAlmanac(infant, catalog);
+  const brokeMeal = enjoyLocalPlanetaryMeal({ ...infant, credits: 0 }, catalog);
+  assert.equal(brokeMeal.success, false);
   const afterMeal = enjoyLocalPlanetaryMeal(infant, catalog);
   assert.equal(afterMeal.success, true);
-  assert.equal(afterMeal.state.credits, infant.credits);
+  assert.equal(afterMeal.state.credits, infant.credits - infantAlmanac.localDish.price);
+  if (infantAlmanac.activeFestival) {
+    const afterFest = celebrateActiveFestival(afterMeal.state, catalog);
+    assert.equal(afterFest.success, true);
+    assert.equal(
+      afterFest.state.credits,
+      afterMeal.state.credits - infantAlmanac.activeFestival.cost
+    );
+  }
 
   // Cannot practice swoop racing or sabacc nights at Age 0
   const afterSwoopAttempt = practiceHobby(infant, 'swoop_racing', catalog);
@@ -302,6 +316,7 @@ test('child and youth progression unlocks child-safe activities, gentle pets at 
 
   const afterFriend = meetLocalNeighbor(character, catalog);
   assert.equal(afterFriend.success, true);
+  assert.equal(afterFriend.state.credits, character.credits - MEET_NEIGHBOR_COST);
   const friendRel = afterFriend.state.relationships.find((r) => r.role === 'Neighborhood Friend');
   assert.ok(friendRel, '6-year-old should meet a Neighborhood Friend');
 

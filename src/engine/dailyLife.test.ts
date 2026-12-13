@@ -409,10 +409,23 @@ test('Living on Planet activities validate and deduct credits for meals, festiva
     credits: 10,
   };
 
-  // 1. Meal & festival reject when credits are too low
-  const brokeMeal = enjoyLocalPlanetaryMeal(baseAdult, catalog);
+  // 1. Meal, festival, neighbor, and arts reject when credits are too low (both adult and minor)
+  const festivalAdult = { ...baseAdult, currentYear: 0 }; // yearMod 4, offset 0 -> Life Day active on Coruscant (40 cr)
+  const adultAlmanac = getPlanetaryLivingAlmanac(festivalAdult, catalog);
+  assert.ok(adultAlmanac.activeFestival, 'Expected active festival on Coruscant in year 0');
+
+  const brokeMeal = enjoyLocalPlanetaryMeal(festivalAdult, catalog);
   assert.equal(brokeMeal.success, false);
   assert.equal(brokeMeal.state.credits, 10);
+
+  const brokeFestival = celebrateActiveFestival(festivalAdult, catalog);
+  assert.equal(brokeFestival.success, false);
+  assert.equal(brokeFestival.state.credits, 10);
+
+  const brokeChild = { ...festivalAdult, age: 8 };
+  assert.equal(enjoyLocalPlanetaryMeal(brokeChild, catalog).success, false);
+  assert.equal(celebrateActiveFestival(brokeChild, catalog).success, false);
+  assert.equal(meetLocalNeighbor(brokeChild, catalog, fixedRng(0.2)).success, false);
 
   const brokeNeighbor = meetLocalNeighbor(baseAdult, catalog, fixedRng(0.2));
   assert.equal(brokeNeighbor.success, false);
@@ -422,7 +435,23 @@ test('Living on Planet activities validate and deduct credits for meals, festiva
   assert.equal(brokeOpera.success, false);
   assert.equal(brokeOpera.state.credits, 10);
 
-  // 2. Funded adult pays MEET_NEIGHBOR_COST (40 cr) and OPERA_ARTS_ENTRY_COST (250 cr)
+  // 2. Funded minor (age 8) & funded adult pay exact credits for meal, festival, neighbor, and arts
+  const fundedChild = { ...brokeChild, credits: 500 };
+  const childMeal = enjoyLocalPlanetaryMeal(fundedChild, catalog);
+  assert.equal(childMeal.success, true);
+  assert.equal(childMeal.state.credits, 500 - adultAlmanac.localDish.price);
+
+  const childFest = celebrateActiveFestival(childMeal.state, catalog);
+  assert.equal(childFest.success, true);
+  assert.equal(
+    childFest.state.credits,
+    childMeal.state.credits - adultAlmanac.activeFestival.cost
+  );
+
+  const childFriend = meetLocalNeighbor(childFest.state, catalog, fixedRng(0.2));
+  assert.equal(childFriend.success, true);
+  assert.equal(childFriend.state.credits, childFest.state.credits - MEET_NEIGHBOR_COST);
+
   const funded = { ...baseAdult, credits: 500 };
   const paidNeighbor = meetLocalNeighbor(funded, catalog, fixedRng(0.2));
   assert.equal(paidNeighbor.success, true);

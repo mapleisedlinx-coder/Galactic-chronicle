@@ -62,9 +62,8 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
 
   const isLocked = Boolean(state.prison) || !state.alive;
   const isChildFamilyAge = state.age < AGE_GATES.ADULT_ROUTINES;
-  const mealCost = isChildFamilyAge ? 0 : almanac.localDish.price;
-  const festivalCost =
-    isChildFamilyAge || !almanac.activeFestival ? 0 : almanac.activeFestival.cost;
+  const mealCost = almanac.localDish.price;
+  const festivalCost = almanac.activeFestival ? almanac.activeFestival.cost : 0;
   const mealDoneThisYear = daily.lastMealYear === state.currentYear;
   const festivalDoneThisYear = daily.lastFestivalYear === state.currentYear;
   const curfewTone = CURFEW_TONE[almanac.curfewLevel] ?? 'text-[#94A3B8]';
@@ -176,15 +175,17 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
               data-testid="almanac-local-meal-btn"
               disabled={mealDoneThisYear || state.credits < mealCost}
               onClick={handleOrderMeal}
-              className="min-h-[44px] px-3.5 rounded-lg border border-[#2B3E54] bg-[#0D1520] text-xs font-semibold text-[#E2E8F0] hover:border-[#4EA8DE] disabled:opacity-45 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+              className="min-h-[44px] max-w-full px-3.5 py-2 rounded-lg border border-[#2B3E54] bg-[#0D1520] text-xs font-semibold text-[#E2E8F0] hover:border-[#4EA8DE] disabled:opacity-45 inline-flex items-center gap-1.5 text-left transition-colors"
             >
               <Utensils className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
               <span>
                 {mealDoneThisYear
-                  ? `Ate at ${almanac.cantinaName}`
-                  : isChildFamilyAge
-                    ? `Family Table: ${almanac.localDish.name} (Free)`
-                    : `${almanac.localDish.name} (${mealCost} cr)`}
+                  ? `Ate at ${almanac.cantinaName} (-${mealCost} cr)`
+                  : state.credits < mealCost
+                    ? `${almanac.localDish.name} (Need ${mealCost} cr)`
+                    : isChildFamilyAge
+                      ? `Family Table: ${almanac.localDish.name} (${mealCost} cr)`
+                      : `${almanac.localDish.name} (${mealCost} cr)`}
               </span>
             </button>
 
@@ -194,15 +195,17 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
                 data-testid="almanac-festival-btn"
                 disabled={festivalDoneThisYear || state.credits < festivalCost}
                 onClick={handleCelebrateFestival}
-                className="min-h-[44px] px-3.5 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                className="min-h-[44px] max-w-full px-3.5 py-2 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45 inline-flex items-center gap-1.5 text-left transition-colors"
               >
                 <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>
                   {festivalDoneThisYear
-                    ? `Celebrated ${almanac.activeFestival.name}`
-                    : isChildFamilyAge
-                      ? `Family Outing: ${almanac.activeFestival.name} (Free)`
-                      : `Join ${almanac.activeFestival.name} (${festivalCost} cr)`}
+                    ? `Celebrated ${almanac.activeFestival.name} (-${festivalCost} cr)`
+                    : state.credits < festivalCost
+                      ? `${almanac.activeFestival.name} (Need ${festivalCost} cr)`
+                      : isChildFamilyAge
+                        ? `Family Outing: ${almanac.activeFestival.name} (${festivalCost} cr)`
+                        : `Celebrate ${almanac.activeFestival.name} (${festivalCost} cr)`}
                 </span>
               </button>
             )}

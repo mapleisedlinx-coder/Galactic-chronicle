@@ -1768,8 +1768,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   </button>
                 )}
                 {onCommitExpansionState && (() => {
-                  const neighborCost =
-                    state.age < AGE_GATES.ADULT_ROUTINES ? 0 : MEET_NEIGHBOR_COST;
+                  const neighborCost = MEET_NEIGHBOR_COST;
                   return (
                     <button
                       type="button"
@@ -1789,9 +1788,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         {state.age < 6
                           ? 'Meet Friends (Age 6+)'
                           : dailyLifeState.lastNeighborYear === state.currentYear
-                            ? 'Met Neighbor This Year'
+                            ? `Met Neighbor (-${neighborCost} cr)`
                             : state.age < AGE_GATES.ADULT_ROUTINES
-                              ? `Make Friend on ${livingAlmanac.planetName}`
+                              ? `Make Friend on ${livingAlmanac.planetName} (${neighborCost} cr)`
                               : `Meet Local on ${livingAlmanac.planetName} (${neighborCost} cr)`}
                       </span>
                     </button>
