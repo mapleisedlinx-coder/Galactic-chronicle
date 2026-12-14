@@ -24,6 +24,7 @@ import {
   ADULT_AGE,
   canDefectToFaction,
   checkSenateFloorDutyAccess,
+  computeActiveSenateLawEffects,
   ensureGalacticTimelineState,
   ensureSenateChamberState,
   evaluateLifeRibbons,
@@ -41,6 +42,7 @@ import {
   getWarAndDiplomacyEconomyModifiers,
   resolveFactionDossier,
 } from '../engine/engine';
+import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 import { participateInSectorSiege } from '../engine/sandboxFeatures';
 import { checkDiplomaticSummitAccess } from '../engine/ageAndRoleGates';
 import {
@@ -729,9 +731,11 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         )}
 
         {/* ============================================================
-            4. SENATE — Active Floor Legislation (Collapsible)
+            4. SENATE — Active Floor Legislation & Live Galactic Statutes
            ============================================================ */}
-        {activeTile === 'senate' && (
+        {activeTile === 'senate' && (() => {
+          const policySummary = computeActiveSenateLawEffects(state, catalog);
+          return (
           <CollapsibleSection
             id="factions-senate-floor"
             sectionKey="galaxy_senate"
@@ -739,21 +743,43 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             testId="factions-senate-floor-section"
             title={activeBill.chamberName}
             subtitle={`Floor bill: ${activeBill.title} · Support ${activeBill.supportPct}%`}
-            meta={`+${senateChamber.annualSenateStipendBonus.toLocaleString()} cr/yr · ${senateChamber.billsPassedCount} Passed`}
-            metaAccentClass="text-[#D98A2B]"
-            icon={<Landmark className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
-            borderClass="border-white/[0.11]"
-            bgClass="bg-[#11151B]"
+            meta={`+${(senateChamber.annualSenateStipendBonus + policySummary.annualStipendDelta).toLocaleString()} cr/yr · ${policySummary.activeLaws.length} Live Laws`}
+            metaAccentClass="text-[#E2A138]"
+            icon={<Landmark className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />}
+            borderClass="border-white/[0.14]"
+            bgClass="bg-[#10151D]"
           >
+            {/* AAA Cinematic Rotunda Banner Plate */}
+            <div className="relative h-28 sm:h-32 w-full overflow-hidden border-b border-white/[0.1]">
+              <img
+                src={CINEMATIC_SCENES.senateRotunda}
+                alt="Galactic Senate Rotunda Chamber"
+                className="h-full w-full object-cover object-center opacity-70"
+              />
+              <div className="pointer-events-none absolute inset-0 aaa-plate-scrim-vertical" aria-hidden="true" />
+              <div className="absolute inset-x-0 bottom-0 px-4 pb-3 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <div className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#E2A138]">
+                    CHAMBER FLOOR · {activeBill.category.replace('_', ' ')} · PASS ≥ 51%
+                  </div>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#F4F7FB] leading-tight">
+                    {activeBill.title}
+                  </h3>
+                </div>
+                <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                  {senateChamber.billsPassedCount} Passed · {senateChamber.billsDefeatedCount} Defeated
+                </div>
+              </div>
+            </div>
 
-            <div className="p-3.5 space-y-3">
+            <div className="p-4 space-y-3.5">
               {!senateGate.allowed && senateGate.reason && (
                 <div
                   data-testid="senate-duty-gate-banner"
-                  className="rounded border border-[#D98A2B]/35 bg-[#19150E] px-3 py-2 text-xs text-[#F4D18C] flex flex-wrap items-center justify-between gap-2"
+                  className="rounded-lg border border-[#E2A138]/35 bg-[#19150E] px-3 py-2.5 text-xs text-[#F4D18C] flex flex-wrap items-center justify-between gap-2"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Lock className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                    <Lock className="w-3.5 h-3.5 text-[#E2A138] shrink-0" aria-hidden="true" />
                     <span>{senateGate.reason}</span>
                   </div>
                   {onOpenRunForOffice && (
@@ -761,7 +787,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                       type="button"
                       data-testid="senate-run-for-office-btn"
                       onClick={onOpenRunForOffice}
-                      className="min-h-[36px] rounded border border-[#D98A2B]/60 bg-[#261D10] px-2.5 text-xs font-semibold text-[#FDE68A] hover:bg-[#332716] whitespace-nowrap"
+                      className="min-h-[44px] rounded-md border border-[#E2A138]/60 bg-[#261D10] px-3 text-xs font-semibold text-[#FDE68A] hover:bg-[#332716] whitespace-nowrap"
                     >
                       Run for Office →
                     </button>
@@ -770,23 +796,18 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               )}
 
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <div className="font-mono-tabular text-[10px] uppercase text-[#D98A2B]">
-                    Floor Bill · {activeBill.category.replace('_', ' ')} · Pass ≥ 51%
-                  </div>
-                  <h3 className="font-display text-lg font-bold text-[#ECEFF4]">
-                    {activeBill.title}
-                  </h3>
-                </div>
+                <p className="text-xs text-[#BAC7D6] leading-relaxed flex-1 min-w-[220px]">
+                  {activeBill.summary}
+                </p>
                 <button
                   type="button"
                   data-testid="senate-toggle-stance-btn"
                   disabled={senateBaseLocked}
                   title={senateLockTitle}
                   onClick={() => handleSenateAction('toggle_stance')}
-                  className={`min-h-[36px] rounded border px-3 text-xs font-bold transition-colors disabled:opacity-40 ${
+                  className={`min-h-[44px] rounded-md border px-3 text-xs font-bold transition-colors disabled:opacity-40 shrink-0 ${
                     activeBill.playerStance === 'aye'
-                      ? 'border-[#3FA372] bg-[#0F1B16] text-[#9BEBC5]'
+                      ? 'border-[#3FA372] bg-[#0F1E18] text-[#9BEBC5]'
                       : 'border-[#DC4C4C] bg-[#211115] text-[#F5A3A3]'
                   }`}
                 >
@@ -794,49 +815,68 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                 </button>
               </div>
 
-              <p className="text-xs text-[#B8C4D4] leading-relaxed">{activeBill.summary}</p>
-
               {/* Roll Call Projection Bar */}
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <div className="flex items-center justify-between font-mono-tabular text-[11px]">
-                  <span className="text-[#3FA372] font-semibold">Aye {activeBill.supportPct}%</span>
-                  <span className="text-[#96A3B3]">51% Majority</span>
+                  <span className="text-[#4EBA87] font-semibold">Aye {activeBill.supportPct}%</span>
+                  <span className="text-[#96A3B3]">51% Majority Threshold</span>
                   <span className="text-[#F5A3A3] font-semibold">
                     Nay {100 - activeBill.supportPct}%
                   </span>
                 </div>
-                <div className="relative h-2.5 w-full rounded-full bg-[#2C161B] overflow-hidden">
+                <div className="relative h-2.5 w-full rounded-full bg-[#2B151A] ring-1 ring-inset ring-white/[0.08] overflow-hidden">
                   <div
-                    className="h-full bg-[#3FA372] transition-all"
+                    className="h-full bg-gradient-to-r from-[#2D8B60] to-[#4EBA87] transition-all"
                     style={{ width: `${activeBill.supportPct}%` }}
                   />
                   <div
-                    className="absolute top-0 bottom-0 w-0.5 bg-white/80"
+                    className="absolute top-0 bottom-0 w-0.5 bg-white/85"
                     style={{ left: '51%' }}
                     aria-hidden="true"
                   />
                 </div>
               </div>
 
-              <div className="border-t border-white/[0.08] pt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-tabular text-[11px]">
-                <div>
-                  <span className="text-[#3FA372] font-semibold">If Passed:</span>{' '}
-                  <span className="text-[#CBD5E1]">{activeBill.ayeEffectSummary}</span>
+              {/* Immediate + Multi-Year Enacted Law Outcome Comparison */}
+              <div className="border-t border-white/[0.08] pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div className="rounded-lg border border-[#3FA372]/25 bg-[#0B1412] p-2.5 space-y-1">
+                  <div className="font-mono-tabular text-[11px] font-semibold text-[#4EBA87]">
+                    If Passed (Aye ≥ 51%)
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                    {activeBill.ayeEffectSummary}
+                  </div>
+                  {activeBill.ayeLawSummary && (
+                    <div className="pt-1 border-t border-white/[0.07] text-[11px] text-[#9BEBC5]">
+                      <span className="font-mono-tabular uppercase text-[10px] text-[#4EBA87]">Live Law · </span>
+                      {activeBill.ayeLawSummary}
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <span className="text-[#F5A3A3] font-semibold">If Defeated:</span>{' '}
-                  <span className="text-[#CBD5E1]">{activeBill.nayEffectSummary}</span>
+                <div className="rounded-lg border border-[#DC4C4C]/25 bg-[#160E12] p-2.5 space-y-1">
+                  <div className="font-mono-tabular text-[11px] font-semibold text-[#F5A3A3]">
+                    If Defeated (Nay &gt; 49%)
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                    {activeBill.nayEffectSummary}
+                  </div>
+                  {activeBill.nayLawSummary && (
+                    <div className="pt-1 border-t border-white/[0.07] text-[11px] text-[#F4D18C]">
+                      <span className="font-mono-tabular uppercase text-[10px] text-[#E2A138]">Live Law · </span>
+                      {activeBill.nayLawSummary}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
                 <button
                   type="button"
                   data-testid="senate-persuade-btn"
                   disabled={senateActionsLocked}
                   title={senateLockTitle}
                   onClick={() => handleSenateAction('persuade_delegation')}
-                  className="min-h-[44px] rounded border border-white/[0.12] bg-[#0D1117] px-2.5 py-1.5 text-left text-xs font-semibold text-[#6BA8D9] hover:border-[#6BA8D9] disabled:opacity-40"
+                  className="min-h-[46px] rounded-md border border-white/[0.14] bg-[#0B1018] px-3 py-1.5 text-left text-xs font-semibold text-[#5EC2F2] hover:border-[#5EC2F2] disabled:opacity-40"
                 >
                   <div>Persuade</div>
                   <div className="font-mono-tabular text-[10px] text-[#96A3B3]">+12–22%</div>
@@ -847,7 +887,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                   disabled={senateActionsLocked || state.credits < 3500}
                   title={senateLockTitle}
                   onClick={() => handleSenateAction('bribe_bloc')}
-                  className="min-h-[44px] rounded border border-white/[0.12] bg-[#0D1117] px-2.5 py-1.5 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#D98A2B] disabled:opacity-40"
+                  className="min-h-[46px] rounded-md border border-white/[0.14] bg-[#0B1018] px-3 py-1.5 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#E2A138] disabled:opacity-40"
                 >
                   <div>Bribe Bloc</div>
                   <div className="font-mono-tabular text-[10px] text-[#96A3B3]">3,500 cr</div>
@@ -858,7 +898,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                   disabled={senateActionsLocked}
                   title={senateLockTitle}
                   onClick={() => handleSenateAction('coerce_rivals')}
-                  className="min-h-[44px] rounded border border-[#DC4C4C]/40 bg-[#211115] px-2.5 py-1.5 text-left text-xs font-semibold text-[#F5A3A3] hover:border-[#DC4C4C] disabled:opacity-40"
+                  className="min-h-[46px] rounded-md border border-[#DC4C4C]/40 bg-[#211115] px-3 py-1.5 text-left text-xs font-semibold text-[#F5A3A3] hover:border-[#DC4C4C] disabled:opacity-40"
                 >
                   <div>{state.forceSensitive ? 'Mind-Trick' : 'Blackmail'}</div>
                   <div className="font-mono-tabular text-[10px] text-[#E29595]">+6 Heat</div>
@@ -869,11 +909,67 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                   disabled={senateActionsLocked}
                   title={senateLockTitle}
                   onClick={() => handleSenateAction('call_roll_vote')}
-                  className="min-h-[44px] rounded bg-[#D98A2B] px-2.5 py-1.5 text-left text-xs font-bold text-[#090B0E] hover:bg-[#E89D40] disabled:opacity-40"
+                  className="aaa-cta-primary min-h-[46px] rounded-md px-3 py-1.5 text-left text-xs font-bold disabled:opacity-40"
                 >
                   <div>Call Vote</div>
-                  <div className="font-mono-tabular text-[10px] text-[#1E2937]">Tally Floor</div>
+                  <div className="font-mono-tabular text-[10px] text-[#1E2937]">Enact Law</div>
                 </button>
+              </div>
+
+              {/* Active Galactic Statutes Live Player-Impact Ledger */}
+              <div
+                data-testid="senate-active-laws-panel"
+                className="border-t border-white/[0.1] pt-3 space-y-2"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#E2A138]">
+                    Active Galactic Statutes ({policySummary.activeLaws.length})
+                  </div>
+                  {policySummary.highlights.length > 0 && (
+                    <div className="font-mono-tabular text-[11px] text-[#9BEBC5]">
+                      Your Net Impact: {policySummary.highlights.join(' · ')}
+                    </div>
+                  )}
+                </div>
+
+                {policySummary.activeLaws.length === 0 ? (
+                  <p className="text-xs text-[#8FA0B5]">
+                    No enacted statutes are currently in effect. Call a Senate floor roll vote or pass Draft Legislation to enact multi-year laws modifying taxes, salaries, hyperlane fares, heat, and Force oversight.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {policySummary.activeLaws.map(({ law, yearsRemaining, appliesToPlayer, applicabilityNote }) => (
+                      <div
+                        key={law.id}
+                        data-testid={`active-senate-law-${law.lawKey}`}
+                        className={`rounded-lg border p-2.5 space-y-1 ${
+                          appliesToPlayer
+                            ? 'border-[#4EBA87]/40 bg-[#0D1A18]'
+                            : 'border-white/[0.1] bg-[#0B1018]'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#EFF3F8] leading-snug">
+                            {law.title}
+                          </span>
+                          <span className="font-mono-tabular text-[10px] text-[#E2A138] shrink-0">
+                            {yearsRemaining} yr{yearsRemaining === 1 ? '' : 's'} left
+                          </span>
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                          {law.effectSummary}
+                        </div>
+                        <div
+                          className={`font-mono-tabular text-[10px] ${
+                            appliesToPlayer ? 'text-[#6EE7B7]' : 'text-[#8FA0B5]'
+                          }`}
+                        >
+                          {applicabilityNote}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {senateChamber.history.length > 0 && (
@@ -891,7 +987,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                       </span>
                       <span
                         className={`font-mono-tabular text-[11px] font-semibold ${
-                          h.playerWonVote ? 'text-[#3FA372]' : 'text-[#F5A3A3]'
+                          h.playerWonVote ? 'text-[#4EBA87]' : 'text-[#F5A3A3]'
                         }`}
                       >
                         {h.passed ? 'PASSED' : 'DEFEATED'} ({h.finalSupportPct}%)
@@ -902,7 +998,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               )}
             </div>
           </CollapsibleSection>
-        )}
+          );
+        })()}
 
         {activeTile === 'senate' && onSelectAction && (
           <section

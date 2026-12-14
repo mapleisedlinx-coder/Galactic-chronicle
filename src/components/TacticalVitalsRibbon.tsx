@@ -46,7 +46,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
 
     return (
       <div
-        className="lg:hidden rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface,#11151B)] overflow-hidden transition-colors"
+        className="lg:hidden aaa-cinema-card rounded-xl overflow-hidden transition-colors"
         data-testid="mobile-vitals-ribbon"
       >
         <div className="flex items-stretch">

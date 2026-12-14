@@ -44,7 +44,7 @@ import {
 } from './FactionAndRankSvg';
 import { ShipModuleAndGearSvg } from './StarshipBlueprintSvg';
 import { ActivitySceneThumb } from './SceneBackdropBanner';
-import { resolveOperationSceneVisual } from '../engine/visualAtmosphere';
+import { CINEMATIC_SCENES, resolveOperationSceneVisual } from '../engine/visualAtmosphere';
 import { clearCareerGoal, pinCareerGoal } from '../engine/careerGoalPlanner';
 import type {
   CareerPathMilestone,
@@ -68,6 +68,7 @@ import {
   MIN_RETIREMENT_SERVICE_YEARS,
   checkPromotionEligibility,
   checkRetirementEligibility,
+  computeActiveSenateLawEffects,
   computeVenueAnnualNetProfit,
   ensureGalacticTimelineState,
   evaluateStatCheck,
@@ -3377,8 +3378,26 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                   {/* 1. FEATURED HERO ACTION — Draft Legislation & Bill Docket */}
                   <div
                     data-testid="draft-legislation-hero-card"
-                    className="sm:col-span-2 rounded-xl border border-[#4EBA87]/70 bg-gradient-to-br from-[#102722] via-[#13202E] to-[#101824] p-4 shadow-[0_6px_22px_rgba(78,186,135,0.12)] space-y-3"
+                    className="sm:col-span-2 aaa-cinema-card aaa-cinema-frame rounded-xl overflow-hidden border-[#4EBA87]/55"
                   >
+                    <div className="relative h-20 w-full overflow-hidden border-b border-[#4EBA87]/20">
+                      <img
+                        src={CINEMATIC_SCENES.senateRotunda}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-full w-full object-cover object-center opacity-50"
+                      />
+                      <div className="pointer-events-none absolute inset-0 aaa-plate-scrim-vertical" aria-hidden="true" />
+                      <div className="absolute inset-x-0 bottom-0 px-4 pb-2 flex items-center justify-between gap-2">
+                        <span className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#6EE7B7]">
+                          Signature Chamber Power · Enacts Live Multi-Year Laws
+                        </span>
+                        <span className="font-mono-tabular text-[10px] text-[#E2A138]">
+                          {legislativeBills.length || 4} Bills on Docket
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-4 space-y-3">
                     <button
                       type="button"
                       data-testid="draft-legislation-hero-btn"
@@ -3393,14 +3412,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                             <FileText className="w-5 h-5 text-[#6EE7B7]" aria-hidden="true" />
                           </div>
                           <div className="min-w-0 space-y-1">
-                            <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#6EE7B7]">
-                              Signature Chamber Power · {legislativeBills.length || 4} Bills on Docket
-                            </div>
-                            <div className="text-base font-bold text-white leading-tight group-hover:text-[#A7F3D0] transition-colors">
+                            <div className="font-display text-xl font-bold text-white leading-tight group-hover:text-[#A7F3D0] transition-colors">
                               Draft Legislation
                             </div>
                             <p className="text-xs text-[#C2D4D0] leading-snug">
-                              Sponsor a landmark floor bill for major faction standing, treasury dividends, promotion leverage, and campaign or mandate momentum.
+                              Sponsor a landmark floor bill for major faction standing, treasury dividends, promotion leverage, and a live multi-year galactic law affecting taxes, salaries, fares, or heat.
                             </p>
                           </div>
                         </div>
@@ -3516,6 +3532,14 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                                     </>
                                   )}
                                 </div>
+                                {bill.ongoingLaw && (
+                                  <div className="pt-1.5 mt-1 border-t border-white/[0.08] text-[11px] text-[#9BEBC5]">
+                                    <span className="font-mono-tabular uppercase text-[10px] text-[#E2A138]">
+                                      Live Law ({bill.ongoingLaw.durationYears} yrs) ·{' '}
+                                    </span>
+                                    {bill.ongoingLaw.effectSummary}
+                                  </div>
+                                )}
                               </button>
                             );
                           })}
@@ -3525,28 +3549,37 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                           const chosenBill =
                             legislativeBills.find((b) => b.id === selectedBillId) ??
                             legislativeBills[0];
+                          const activePolicy = computeActiveSenateLawEffects(state, catalog);
                           return (
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-                              <span className="text-xs text-[#B6C8C4]">
-                                Selected: <strong className="text-white">{chosenBill.title}</strong>
-                              </span>
-                              <button
-                                type="button"
-                                data-testid="sponsor-legislation-submit-btn"
-                                disabled={dutyDisabled}
-                                onClick={() => {
-                                  onPoliticalAction('draft_legislation', chosenBill.id);
-                                }}
-                                className="min-h-[48px] px-4 py-2.5 rounded-lg border border-[#4EBA87] bg-[#164236] text-sm font-semibold text-[#C8F8E2] hover:bg-[#1E5949] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors"
-                              >
-                                <Landmark className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                Sponsor &amp; Call Floor Vote (1 AP)
-                              </button>
+                            <div className="space-y-2 pt-1">
+                              {activePolicy.highlights.length > 0 && (
+                                <div className="rounded-md border border-[#4EBA87]/25 bg-[#0C1917] px-3 py-1.5 font-mono-tabular text-[11px] text-[#9BEBC5]">
+                                  Active Laws Affecting You: {activePolicy.highlights.join(' · ')}
+                                </div>
+                              )}
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span className="text-xs text-[#B6C8C4]">
+                                  Selected: <strong className="text-white">{chosenBill.title}</strong>
+                                </span>
+                                <button
+                                  type="button"
+                                  data-testid="sponsor-legislation-submit-btn"
+                                  disabled={dutyDisabled}
+                                  onClick={() => {
+                                    onPoliticalAction('draft_legislation', chosenBill.id);
+                                  }}
+                                  className="aaa-cta-primary min-h-[48px] px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                                >
+                                  <Landmark className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                  Sponsor &amp; Call Floor Vote (1 AP)
+                                </button>
+                              </div>
                             </div>
                           );
                         })()}
                       </div>
                     )}
+                    </div>
                   </div>
 
                   {/* 2. Secondary Action: Campaign / Lobby */}

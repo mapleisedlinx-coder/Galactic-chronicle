@@ -16,6 +16,9 @@ import {
   buildJediTempleInductionTransition,
   buildPlanetTravelTransition,
   buildStarshipCommissionTransition,
+  resolveCinematicPhaseDurationMs,
+  resolveInitialCinematicPhase,
+  resolveNextCinematicPhase,
 } from './cinematicTransitions';
 
 function createLocalFileFetcher() {
@@ -209,4 +212,23 @@ test('buildJediTempleInductionTransition switches between off-world hyperspace a
   });
   assert.equal(localT.transitStyle, 'skylanes');
   assert.equal(localT.routeFrom, 'Home Precinct');
+});
+
+test('3-act cinematic transitions always start on Act 1 (departure) and step through Act 2 to Act 3', () => {
+  assert.equal(resolveInitialCinematicPhase(), 'departure');
+  assert.equal(resolveNextCinematicPhase('departure'), 'hyperspace');
+  assert.equal(resolveNextCinematicPhase('hyperspace'), 'arrival');
+  assert.equal(resolveNextCinematicPhase('arrival'), null);
+
+  const sample = { departureMs: 1550, transitMs: 1750 };
+  assert.equal(resolveCinematicPhaseDurationMs(sample, 'departure', false), 1550);
+  assert.equal(resolveCinematicPhaseDurationMs(sample, 'hyperspace', false), 1750);
+  assert.equal(resolveCinematicPhaseDurationMs(sample, 'arrival', false), null);
+
+  // Even under Reduce Motion, Acts 1 and 2 must still play with calm pacing instead of skipping to Act 3
+  const reducedDep = resolveCinematicPhaseDurationMs(sample, 'departure', true);
+  const reducedHyp = resolveCinematicPhaseDurationMs(sample, 'hyperspace', true);
+  assert.ok(reducedDep !== null && reducedDep >= 950 && reducedDep <= 1250);
+  assert.ok(reducedHyp !== null && reducedHyp >= 950 && reducedHyp <= 1250);
+  assert.equal(resolveCinematicPhaseDurationMs(sample, 'arrival', true), null);
 });

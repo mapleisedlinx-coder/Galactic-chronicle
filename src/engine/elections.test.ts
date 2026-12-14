@@ -5,16 +5,20 @@ import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
+  computeActiveSenateLawEffects,
   continueAsChild,
   createCharacter,
   declareCandidacy,
   defectToFaction,
   dismissPendingElectionResolution,
+  executeSenateLobbyAction,
   getAnnualEconomyBreakdown,
   getAnnualOfficeStipend,
+  getCampaignActionCost,
   getElectionOverview,
   getLegislativeBills,
   getRallyApplausePhrases,
+  getTravelCost,
   migrateCharacterState,
   performPoliticalAction,
   resolveElectionDay,
@@ -145,6 +149,8 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   assert.equal(badRegimePlank.success, false);
 
   // Valid candidacy for Tier IV Galactic Senator (via Rep 50 prestige bypass)
+  // Tier IV filing deposit is now 36,000 cr with a 1-year high-stakes sprint
+  state.credits = 80000;
   const filed = declareCandidacy(
     state,
     'senatorial',
@@ -154,8 +160,13 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   );
   assert.equal(filed.success, true);
   state = filed.state;
-  assert.equal(state.credits, 60000 - 18000);
+  assert.equal(state.credits, 80000 - 36000);
   assert.equal(state.electionState?.activeCampaign?.tierId, 'senatorial');
+  assert.equal(
+    state.electionState?.activeCampaign?.electionYear,
+    state.currentYear + 1,
+    'Campaign now lasts exactly 1 galactic year'
+  );
 
   // Fundraise puts credits into warChest, then Rally spends from warChest first
   const fundRes = runCampaignAction(state, 'fundraise', catalog, () => 0.9);
@@ -168,18 +179,20 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   const rallyRes = runCampaignAction(state, 'rally', catalog, () => 0.9);
   assert.equal(rallyRes.success, true);
   state = rallyRes.state;
-  assert.equal(state.credits, personalBeforeRally);
   assert.ok(state.electionState!.activeCampaign!.warChestCredits < chestAfterFund);
+  assert.ok(
+    state.credits <= personalBeforeRally,
+    'Steeper 1-year rally draws war chest first and personal credits for any remainder'
+  );
 
-  // Debate win boosts polls & debatesWon, and second debate in same year is blocked
+  // Debate win boosts polls & debatesWon (and costs credits under high-stakes rebalance)
   const debateRes = runCampaignAction(state, 'debate', catalog, () => 0.95);
   assert.equal(debateRes.success, true);
   state = debateRes.state;
   assert.equal(state.electionState!.activeCampaign!.debatesWon, 1);
 
-  // Next year: canvass & attack_rival, then ageUp reaches Election Day
-  state = ageUpYear(state, catalog, () => 0.5);
-  assert.equal(state.actionsRemaining, 3);
+  // Give extra AP in the 1-year sprint to also exercise attack_rival and canvass
+  state.actionsRemaining = 2;
   const attackRes = runCampaignAction(state, 'attack_rival', catalog, () => 0.95);
   assert.equal(attackRes.success, true);
   state = attackRes.state;
@@ -188,9 +201,9 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   assert.equal(canvassRes.success, true);
   state = canvassRes.state;
 
-  // Resolve Election Day (or advance 1 more year to trigger Election Day automatically)
+  // Advancing 1 year triggers Election Day automatically under 1-year sprint rules
   state = ageUpYear(state, catalog, () => 0.7);
-  assert.ok(state.electionState?.pendingResolution, 'Election Day modal payload triggers automatically on electionYear');
+  assert.ok(state.electionState?.pendingResolution, 'Election Day modal payload triggers automatically after 1 year');
   assert.equal(state.electionState?.pendingResolution?.won, true);
   assert.ok(state.electionState?.heldOffice, 'Winner assumes heldOffice mandate');
   assert.ok(state.currentJobId, 'Winner is inducted into matching Republic political JobData');
@@ -465,3 +478,245 @@ test('Draft Legislation supports 4 selectable catalog bills with bigger rewards 
   assert.match(failRes.message, /Sector Defense/);
 });
 
+test('All 6 election tiers enforce 1-year sprint with ~2x deposits and pricier campaign maneuvers', () => {
+  const tiers = BASE_CATALOG.elections!.tiers;
+  const expectedDeposits = [2500, 7000, 17000, 36000, 80000, 170000];
+  tiers.forEach((t, idx) => {
+    assert.equal(t.campaignYears, 1, `Tier ${t.roman} should run for 1 year`);
+    assert.equal(t.filingDeposit, expectedDeposits[idx], `Tier ${t.roman} deposit should be ~2x rebalanced`);
+  });
+
+  const actions = BASE_CATALOG.elections!.actions;
+  const dummyCampaign = {
+    id: 'c1',
+    tierId: 'municipal' as const,
+    tierNumber: 1,
+    tierRoman: 'I',
+    officeTitle: 'Municipal Council Representative',
+    factionId: 'galactic_republic',
+    eraId: 'clone_wars',
+    regimeMode: 'democratic_election' as const,
+    planetId: 'coruscant',
+    planetName: 'Coruscant',
+    startedYear: -22,
+    electionYear: -21,
+    termYears: 3,
+    filingDeposit: 2500,
+    annualStipend: 4500,
+    unlockedPoliticalRankTier: 2,
+    selectedPlankIds: ['hyperlane_prosperity', 'civic_relief'],
+    playerPollPct: 45,
+    rivalPollPct: 40,
+    warChestCredits: 0,
+    scandalExposure: 0,
+    debatesWon: 0,
+    actionsTakenThisYear: [],
+    totalActionsTaken: 0,
+    rival: {
+      name: 'Borsk Vorr',
+      species: 'Bothan',
+      archetype: 'Veteran Whip',
+      vulnerability: 'Slush accounts',
+      baseStrength: 36,
+    },
+  };
+  const rallyDef = actions.find((a) => a.id === 'rally')!;
+  const debateDef = actions.find((a) => a.id === 'debate')!;
+  const canvassDef = actions.find((a) => a.id === 'canvass')!;
+  const attackDef = actions.find((a) => a.id === 'attack_rival')!;
+
+  assert.equal(getCampaignActionCost(dummyCampaign, rallyDef), 700);
+  assert.equal(getCampaignActionCost(dummyCampaign, debateDef), 300);
+  assert.equal(getCampaignActionCost(dummyCampaign, canvassDef), 200);
+  assert.equal(getCampaignActionCost(dummyCampaign, attackDef), 875);
+});
+
+test('Enacted Senate floor bills and Draft Legislation statutes live-modify player salary, taxes, travel fares, heat, and sunset cleanly', async () => {
+  const catalog = await loadCatalogWithEraJobs('clone_wars');
+  const senatorJob = catalog.jobs.find(
+    (j) =>
+      j.faction === 'galactic_republic' &&
+      /senat|governor|chancellor|minister|diplomat/i.test(j.title) &&
+      j.rankTier >= 6
+  ) ?? catalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 3);
+  assert.ok(senatorJob);
+
+  let state = createCharacter(
+    catalog,
+    {
+      name: 'Mon Mothma-Test',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 30,
+    },
+    () => 0.5
+  );
+  state.currentJobId = senatorJob.id;
+  state.highestRankTier = Math.max(6, senatorJob.rankTier);
+  state.credits = 50000;
+  state.stats.intellect = 88;
+  state.stats.charisma = 82;
+  state.actionsRemaining = 5;
+
+  const baseTravelFare = getTravelCost(state, 'naboo', catalog);
+  const baseBreakdown = getAnnualEconomyBreakdown(state, catalog);
+
+  // 1) Draft Legislation: Hyperspace Trade & Tariff Charter enacts live law (-15% fares, +6% salary, -6% taxes/living)
+  const tradeRes = performPoliticalAction(
+    state,
+    'draft_legislation',
+    catalog,
+    () => 0.5,
+    'trade_defense_charter'
+  );
+  assert.equal(tradeRes.outcome, 'success');
+  state = tradeRes.state;
+  const fxAfterTrade = computeActiveSenateLawEffects(state, catalog);
+  assert.equal(fxAfterTrade.activeLaws.length, 1);
+  assert.equal(fxAfterTrade.travelFarePct, -0.15);
+  assert.equal(fxAfterTrade.salaryPct, 0.06);
+  assert.equal(fxAfterTrade.taxCostPct, -0.06);
+
+  const discountedFare = getTravelCost(state, 'naboo', catalog);
+  assert.ok(discountedFare < baseTravelFare, 'Active Trade Charter should discount hyperspace travel fares');
+
+  const boostedBreakdown = getAnnualEconomyBreakdown(state, catalog);
+  assert.ok(boostedBreakdown.salary > baseBreakdown.salary, 'Active Trade Charter should boost annual salary');
+  assert.ok(boostedBreakdown.livingCost < baseBreakdown.livingCost, 'Active Trade Charter should lower annual living costs');
+
+  // 2) Draft Anti-Corruption Ethics Statute & verify tax/morale apply immediately while scandal risk applies when campaigning
+  const ethicsRes = performPoliticalAction(
+    { ...state, actionsRemaining: 5 },
+    'draft_legislation',
+    catalog,
+    () => 0.5,
+    'anticorruption_ethics_statute'
+  );
+  assert.equal(ethicsRes.outcome, 'success');
+  state = ethicsRes.state;
+  const fxAfterEthics = computeActiveSenateLawEffects(state, catalog);
+  assert.ok(
+    fxAfterEthics.taxCostPct < fxAfterTrade.taxCostPct,
+    'Anti-Corruption Ethics Statute should further reduce sector taxes immediately'
+  );
+  assert.ok(
+    fxAfterEthics.moraleAnnualDelta > 0,
+    'Anti-Corruption Ethics Statute should grant annual morale immediately'
+  );
+  assert.equal(
+    fxAfterEthics.campaignScandalRiskDelta,
+    0,
+    'Campaign scandal risk modifier should stay inactive when not campaigning or holding elected office'
+  );
+  const fxWhileCampaigning = computeActiveSenateLawEffects(
+    {
+      ...state,
+      electionState: {
+        activeCampaign: {
+          id: 'camp_test_ethics',
+          tierId: 'municipal',
+          tierNumber: 1,
+          tierRoman: 'I',
+          officeTitle: 'Municipal Council Representative',
+          factionId: 'galactic_republic',
+          eraId: 'clone_wars',
+          regimeMode: 'democratic_election',
+          planetId: 'coruscant',
+          planetName: 'Coruscant',
+          startedYear: state.currentYear,
+          electionYear: state.currentYear + 1,
+          termYears: 3,
+          filingDeposit: 2500,
+          annualStipend: 4500,
+          unlockedPoliticalRankTier: 2,
+          selectedPlankIds: ['hyperlane_prosperity', 'civic_relief'],
+          playerPollPct: 50,
+          rivalPollPct: 40,
+          warChestCredits: 5000,
+          scandalExposure: 10,
+          debatesWon: 0,
+          actionsTakenThisYear: [],
+          totalActionsTaken: 0,
+          rival: {
+            name: 'Test Rival',
+            species: 'Human',
+            archetype: 'Technocrat',
+            vulnerability: 'Audits',
+            baseStrength: 40,
+          },
+        },
+        heldOffice: null,
+        pendingResolution: null,
+        history: [],
+      },
+    },
+    catalog
+  );
+  assert.ok(
+    fxWhileCampaigning.campaignScandalRiskDelta < 0,
+    'Anti-Corruption Ethics Statute should reduce campaign scandal risk while running for office'
+  );
+
+  // 3) Senate Floor Roll Call Vote enacts an additional live statute
+  const voteRes = executeSenateLobbyAction(
+    { ...state, actionsRemaining: 5 },
+    'call_roll_vote',
+    catalog,
+    () => 0.5
+  );
+  state = voteRes.state;
+  const fxAfterVote = computeActiveSenateLawEffects(state, catalog);
+  assert.ok(fxAfterVote.activeLaws.length >= 3, 'Senate floor roll call should enact a live galactic statute');
+
+  // 4) Military applicability check: Sector Defense Appropriation boosts military salary only when in military role
+  const defenseRes = performPoliticalAction(
+    { ...state, actionsRemaining: 5 },
+    'draft_legislation',
+    catalog,
+    () => 0.5,
+    'sector_defense_appropriation'
+  );
+  assert.equal(defenseRes.outcome, 'success');
+  state = defenseRes.state;
+  const fxAsSenator = computeActiveSenateLawEffects(state, catalog);
+  const militaryJob = catalog.jobs.find(
+    (j) => j.faction === 'galactic_republic' && /trooper|commander|admiral|general|officer|captain|navy/i.test(j.title)
+  );
+  if (militaryJob) {
+    const fxAsMilitary = computeActiveSenateLawEffects(
+      { ...state, currentJobId: militaryJob.id },
+      catalog
+    );
+    assert.ok(
+      fxAsMilitary.salaryPct > fxAsSenator.salaryPct,
+      'Military salary appropriation should boost salary when serving in a military role'
+    );
+  }
+
+  // 5) Advance past the 4-year Trade Charter duration to verify clean sunset & Chronicle notice
+  const startYear = state.currentYear;
+  for (let i = 0; i < 4; i += 1) {
+    state = ageUpYear(
+      {
+        ...state,
+        pendingEventId: null,
+        pendingTransitionId: null,
+        pendingCareerMilestoneId: null,
+      },
+      catalog,
+      () => 0.5
+    );
+  }
+  assert.ok(state.currentYear >= startYear + 4, 'Character should advance 4 full galactic years');
+  const fxAfterSunset = computeActiveSenateLawEffects(state, catalog);
+  assert.equal(
+    fxAfterSunset.activeLaws.some((item) => item.law.lawKey === 'draft_trade_defense_charter'),
+    false,
+    'Expired Trade Charter statute should sunset automatically after 4 years'
+  );
+  assert.ok(
+    state.chronicle.some((c) => c.title.includes('Statute Sunset')),
+    'Sunsetting statute should emit a Chronicle notice'
+  );
+});

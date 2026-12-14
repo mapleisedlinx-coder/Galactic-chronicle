@@ -13,6 +13,9 @@ import {
 import hubCareersBridge from '../assets/images/hub_careers_bridge_1796242961513.jpg';
 import hubActivitiesSpaceport from '../assets/images/hub_activities_spaceport_1796242960150.jpg';
 import hubLifeHangar from '../assets/images/hub_life_hangar_1796242959630.jpg';
+import aaaTitleGalacticOverlook from '../assets/images/aaa_title_galactic_overlook_1797283829537.jpg';
+import aaaTacticalWarRoom from '../assets/images/aaa_tactical_warroom_holotable_1797283830483.jpg';
+import aaaDatapadHangarOverlook from '../assets/images/aaa_datapad_hangar_overlook_1797283831907.jpg';
 import sceneEventUnderworld from '../assets/images/scene_event_underworld_1796242961225.jpg';
 import sceneWarFleetClash from '../assets/images/scene_war_fleet_clash_1796680597855.jpg';
 import sceneEraTransitionDawn from '../assets/images/scene_era_transition_dawn_1796680598275.jpg';
@@ -41,9 +44,14 @@ import sceneOrbitalShipyards from '../assets/images/scene_orbital_shipyards_1797
 import sceneFleetCommandBridge from '../assets/images/scene_fleet_command_bridge_1797013682160.webp';
 
 export const CINEMATIC_SCENES = {
-  careersBridge: hubCareersBridge,
+  titleOverlook: aaaTitleGalacticOverlook,
+  tacticalWarRoom: aaaTacticalWarRoom,
+  hangarOverlook: aaaDatapadHangarOverlook,
+  careersBridge: aaaTacticalWarRoom,
   activitiesSpaceport: hubActivitiesSpaceport,
-  lifeHangar: hubLifeHangar,
+  lifeHangar: aaaDatapadHangarOverlook,
+  legacyCareersBridge: hubCareersBridge,
+  legacyLifeHangar: hubLifeHangar,
   eventForce: sceneEventForce,
   sithCitadel: sceneSithCitadel,
   holocronSanctum: sceneHolocronSanctum,

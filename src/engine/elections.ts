@@ -1,5 +1,6 @@
 import electionsJson from '../data/elections.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
+import { computeActiveSenateLawEffects } from './forceAndSenate';
 import type {
   ActiveElectionCampaign,
   CareerHistoryEntry,
@@ -516,6 +517,8 @@ export function runCampaignAction(
   let message = '';
   let pollGainDelta = 0;
 
+  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
+
   if (actionId === 'rally') {
     const bonus = Math.floor(charisma / 30);
     const gain = (actionDef.basePollGain ?? 6) + bonus;
@@ -541,11 +544,16 @@ export function runCampaignAction(
     }
   } else if (actionId === 'fundraise') {
     const chestGain =
-      (actionDef.baseWarChestGain ?? 2400) +
-      campaign.tierNumber * 950 +
-      charisma * 25;
+      (actionDef.baseWarChestGain ?? 3200) +
+      campaign.tierNumber * 1600 +
+      charisma * 35;
     nextWarChest += chestGain;
-    const triggeredScandal = rng() * 100 < actionDef.scandalRisk;
+    const effectiveFundScandal = clamp(
+      actionDef.scandalRisk + senateLawFx.campaignScandalRiskDelta,
+      2,
+      65
+    );
+    const triggeredScandal = rng() * 100 < effectiveFundScandal;
     if (triggeredScandal) {
       scandalExposure = clamp(scandalExposure + 12, 0, 100);
       politicalCorruption = clamp(politicalCorruption + 5, 0, 100);
@@ -555,7 +563,11 @@ export function runCampaignAction(
     }
   } else if (actionId === 'attack_rival') {
     const insightReduction = intellect >= 55 ? 0.5 : 1;
-    const effectiveScandalChance = actionDef.scandalRisk * insightReduction;
+    const effectiveScandalChance = clamp(
+      actionDef.scandalRisk * insightReduction + senateLawFx.campaignScandalRiskDelta,
+      2,
+      65
+    );
     const backfired = rng() * 100 < effectiveScandalChance;
     if (backfired) {
       scandalExposure = clamp(scandalExposure + 16, 0, 100);

@@ -1190,6 +1190,15 @@ export interface LegislativeBillDef {
   passBody: string;
   failTitle: string;
   failBody: string;
+  ongoingLaw?: {
+    lawKey: string;
+    title: string;
+    durationYears: number;
+    scope: SenateLawApplicabilityScope;
+    appliesToLabel: string;
+    effectSummary: string;
+    effects: SenateLawPolicyEffects;
+  };
 }
 
 export interface RallyCelebrationPayload {
@@ -2568,6 +2577,65 @@ export type SenateLobbyActionId =
   | 'toggle_stance'
   | 'call_roll_vote';
 
+export interface SenateLawPolicyEffects {
+  salaryPct?: number;
+  militarySalaryPct?: number;
+  taxCostPct?: number;
+  travelFarePct?: number;
+  annualHeatDelta?: number;
+  underworldHeatDelta?: number;
+  inquisitorScrutinyDelta?: number;
+  forceTrainingRiskDelta?: number;
+  moraleAnnualDelta?: number;
+  annualStipendDelta?: number;
+  campaignScandalRiskDelta?: number;
+}
+
+export type SenateLawApplicabilityScope =
+  | 'all_citizens'
+  | 'military_and_underworld'
+  | 'force_sensitives'
+  | 'political_and_civic'
+  | 'travelers_and_merchants';
+
+export interface EnactedSenateLaw {
+  id: string;
+  lawKey: string;
+  title: string;
+  chamberName: string;
+  source: 'senate_floor' | 'draft_legislation';
+  category: SenateBillRecord['category'];
+  enactedYear: number;
+  expiresYear: number;
+  durationYears: number;
+  scope: SenateLawApplicabilityScope;
+  appliesToLabel: string;
+  effectSummary: string;
+  effects: SenateLawPolicyEffects;
+}
+
+export interface ActiveSenateLawImpactItem {
+  law: EnactedSenateLaw;
+  yearsRemaining: number;
+  appliesToPlayer: boolean;
+  applicabilityNote: string;
+}
+
+export interface ActiveSenatePolicySummary {
+  activeLaws: ActiveSenateLawImpactItem[];
+  applicableCount: number;
+  salaryPct: number;
+  taxCostPct: number;
+  travelFarePct: number;
+  annualHeatDelta: number;
+  inquisitorScrutinyDelta: number;
+  forceTrainingRiskDelta: number;
+  moraleAnnualDelta: number;
+  annualStipendDelta: number;
+  campaignScandalRiskDelta: number;
+  highlights: string[];
+}
+
 export interface SenateBillRecord {
   id: string;
   title: string;
@@ -2583,6 +2651,8 @@ export interface SenateBillRecord {
   introducedYear: number;
   ayeEffectSummary: string;
   nayEffectSummary: string;
+  ayeLawSummary?: string;
+  nayLawSummary?: string;
 }
 
 export interface SenateVoteHistoryEntry {
@@ -2601,6 +2671,7 @@ export interface SenateChamberState {
   billsDefeatedCount: number;
   annualSenateStipendBonus: number;
   history: SenateVoteHistoryEntry[];
+  activeLaws?: EnactedSenateLaw[];
 }
 
 // ============================================================================

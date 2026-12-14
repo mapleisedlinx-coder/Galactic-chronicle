@@ -8,17 +8,17 @@
 }
 
 :root {
-  --theme-canvas: #090B0E;
-  --theme-surface: #11151B;
-  --theme-surface-rgb: 17, 21, 27;
-  --theme-surface-alt: #0D1015;
-  --theme-surface-alt-rgb: 13, 16, 21;
-  --theme-bar-rgb: 11, 14, 18;
-  --theme-border: rgba(214, 224, 236, 0.12);
-  --theme-accent: #D98A2B;
-  --theme-accent-rgb: 217, 138, 43;
-  --theme-secondary: #6BA8D9;
-  --theme-secondary-rgb: 107, 168, 217;
+  --theme-canvas: #07090D;
+  --theme-surface: #10151D;
+  --theme-surface-rgb: 16, 21, 29;
+  --theme-surface-alt: #0B0F16;
+  --theme-surface-alt-rgb: 11, 15, 22;
+  --theme-bar-rgb: 9, 12, 18;
+  --theme-border: rgba(203, 218, 236, 0.13);
+  --theme-accent: #E2A138;
+  --theme-accent-rgb: 226, 161, 56;
+  --theme-secondary: #5EC2F2;
+  --theme-secondary-rgb: 94, 194, 242;
   --layout-gap: 0.75rem;
   --card-pad-x: 0.9375rem;
   --card-pad-y: 0.8125rem;
@@ -128,9 +128,16 @@ nav button[aria-current='page'] svg {
 .btn-age-breathe {
   position: relative;
   overflow: hidden;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 247, 230, 0.18) 0%,
+    rgba(255, 255, 255, 0) 48%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
   box-shadow:
-    inset 0 1px 0 rgba(255, 245, 224, 0.25),
-    0 2px 10px rgba(var(--theme-accent-rgb, 217, 138, 43), 0.22);
+    inset 0 1px 0 rgba(255, 248, 232, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 4px 16px rgba(var(--theme-accent-rgb, 226, 161, 56), 0.28);
 }
 
 .btn-age-breathe::after {
@@ -183,14 +190,18 @@ nav button[aria-current='page'] svg {
   padding: var(--card-pad-y, 0.8125rem) var(--card-pad-x, 0.9375rem);
 }
 
-/* Andor-Inspired Matte Tactical Datapad Surfaces */
+/* Andor × Jedi Survivor Machined Durasteel Datapad Surfaces */
 .datapad-shell {
-  --holo-scan-primary-rgb: var(--theme-secondary-rgb, 107, 168, 217);
-  --holo-scan-accent-rgb: var(--theme-accent-rgb, 217, 138, 43);
+  --holo-scan-primary-rgb: var(--theme-secondary-rgb, 94, 194, 242);
+  --holo-scan-accent-rgb: var(--theme-accent-rgb, 226, 161, 56);
   position: relative;
-  background: rgba(var(--theme-bar-rgb, 11, 14, 18), 0.96);
-  border: 1px solid var(--theme-border, rgba(214, 224, 236, 0.12));
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 140px),
+    rgba(var(--theme-bar-rgb, 9, 12, 18), 0.96);
+  border: 1px solid var(--theme-border, rgba(203, 218, 236, 0.13));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.065),
+    0 18px 42px -12px rgba(0, 0, 0, 0.68);
   border-radius: 0.75rem;
 }
 
@@ -366,18 +377,26 @@ nav button[aria-current='page'] svg {
 }
 
 .holo-glass {
-  background: var(--theme-surface, #11151B);
-  border-color: var(--theme-border, rgba(214, 224, 236, 0.12));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  transition: background-color 160ms ease, border-color 160ms ease;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0) 44%),
+    var(--theme-surface, #10151D);
+  border-color: var(--theme-border, rgba(203, 218, 236, 0.13));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.065),
+    0 10px 26px -10px rgba(0, 0, 0, 0.52);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .holo-glass-bar {
-  background: rgba(var(--theme-bar-rgb, 11, 14, 18), 0.96);
-  border-color: var(--theme-border, rgba(214, 224, 236, 0.12));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 100%),
+    rgba(var(--theme-bar-rgb, 9, 12, 18), 0.92);
+  border-color: var(--theme-border, rgba(203, 218, 236, 0.13));
+  backdrop-filter: blur(14px) saturate(1.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.48);
 }
 
 /* Card Surface Style Overrides: Solid Datapad & Minimal Flat */
@@ -1571,97 +1590,97 @@ nav button[aria-current='page'] svg {
   animation: scene-vfx-scanline-drift 5.4s linear infinite;
 }
 
-/* Unified Reduced Motion Support: OS preference OR Settings "Reduce Motion" toggle */
+/* Unified Reduced Motion Support: OS preference (unless user explicitly turns Reduce Motion off) OR Settings toggle */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-reduce-motion='false']) *,
+  :root:not([data-reduce-motion='false']) *::before,
+  :root:not([data-reduce-motion='false']) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 
-  .btn-age-breathe,
-  .btn-age-breathe::after,
-  .starfield-layer-far,
-  .starfield-layer-near,
-  .modal-cinema-enter,
-  .cinema-enter-transition,
-  .cinema-enter-galactic,
-  .cinema-enter-force,
-  .cinema-enter-milestone,
-  .cinema-enter-career,
-  .cinema-enter-underworld,
-  .cinema-enter-hyperspace,
-  .cinema-enter-personal,
-  .cinema-header-klaxon::before,
-  .cinema-header-klaxon::after,
-  .cinema-header-sunburst::after,
-  .cinema-header-kyber::after,
-  .cinema-header-breach::after,
-  .cinema-header-hyperspace::after,
-  .cinema-header-holo::after,
-  .event-banner-enter,
-  .event-signal-burst::after,
-  .feedback-burst-enter,
-  .burst-callout-pop,
-  .burst-edge-hyperspace,
-  .burst-edge-victory,
-  .burst-edge-force,
-  .burst-edge-credits,
-  .burst-edge-underworld,
-  .burst-edge-hazard,
-  .burst-hyperspace-streaks,
-  .burst-kyber-ring,
-  .burst-gold-rays,
-  .burst-crimson-scan,
-  .holo-portrait-frame::after,
-  .combat-shake-crit,
-  .combat-shake-heavy,
-  .combat-flash-incoming,
-  .combat-flash-outgoing,
-  .combat-flash-crit,
-  .combat-flash-restore,
-  .combat-popup-float,
-  .holomap-frontline-animated,
-  .scene-kb-push,
-  .scene-kb-pan-right,
-  .scene-kb-pan-left,
-  .scene-kb-rise,
-  .scene-vfx-ember,
-  .scene-vfx-starstreak,
-  .scene-vfx-sunbeam,
-  .scene-vfx-kyber-orb,
-  .scene-vfx-flak,
-  .scene-vfx-scanline,
-  .ship-power-fill-active::after,
-  .ship-power-surge,
-  .weapon-rail-sweep::after,
-  .shield-rail-sweep::after,
-  .weapon-reticle-active,
-  .weapon-reticle-overcharged,
-  .datapad-shell::before,
-  .datapad-shell .datapad-holo-scan-beam,
-  .datapad-shell .datapad-holo-scan-echo {
+  :root:not([data-reduce-motion='false']) .btn-age-breathe,
+  :root:not([data-reduce-motion='false']) .btn-age-breathe::after,
+  :root:not([data-reduce-motion='false']) .starfield-layer-far,
+  :root:not([data-reduce-motion='false']) .starfield-layer-near,
+  :root:not([data-reduce-motion='false']) .modal-cinema-enter,
+  :root:not([data-reduce-motion='false']) .cinema-enter-transition,
+  :root:not([data-reduce-motion='false']) .cinema-enter-galactic,
+  :root:not([data-reduce-motion='false']) .cinema-enter-force,
+  :root:not([data-reduce-motion='false']) .cinema-enter-milestone,
+  :root:not([data-reduce-motion='false']) .cinema-enter-career,
+  :root:not([data-reduce-motion='false']) .cinema-enter-underworld,
+  :root:not([data-reduce-motion='false']) .cinema-enter-hyperspace,
+  :root:not([data-reduce-motion='false']) .cinema-enter-personal,
+  :root:not([data-reduce-motion='false']) .cinema-header-klaxon::before,
+  :root:not([data-reduce-motion='false']) .cinema-header-klaxon::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-sunburst::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-kyber::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-breach::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-hyperspace::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-holo::after,
+  :root:not([data-reduce-motion='false']) .event-banner-enter,
+  :root:not([data-reduce-motion='false']) .event-signal-burst::after,
+  :root:not([data-reduce-motion='false']) .feedback-burst-enter,
+  :root:not([data-reduce-motion='false']) .burst-callout-pop,
+  :root:not([data-reduce-motion='false']) .burst-edge-hyperspace,
+  :root:not([data-reduce-motion='false']) .burst-edge-victory,
+  :root:not([data-reduce-motion='false']) .burst-edge-force,
+  :root:not([data-reduce-motion='false']) .burst-edge-credits,
+  :root:not([data-reduce-motion='false']) .burst-edge-underworld,
+  :root:not([data-reduce-motion='false']) .burst-edge-hazard,
+  :root:not([data-reduce-motion='false']) .burst-hyperspace-streaks,
+  :root:not([data-reduce-motion='false']) .burst-kyber-ring,
+  :root:not([data-reduce-motion='false']) .burst-gold-rays,
+  :root:not([data-reduce-motion='false']) .burst-crimson-scan,
+  :root:not([data-reduce-motion='false']) .holo-portrait-frame::after,
+  :root:not([data-reduce-motion='false']) .combat-shake-crit,
+  :root:not([data-reduce-motion='false']) .combat-shake-heavy,
+  :root:not([data-reduce-motion='false']) .combat-flash-incoming,
+  :root:not([data-reduce-motion='false']) .combat-flash-outgoing,
+  :root:not([data-reduce-motion='false']) .combat-flash-crit,
+  :root:not([data-reduce-motion='false']) .combat-flash-restore,
+  :root:not([data-reduce-motion='false']) .combat-popup-float,
+  :root:not([data-reduce-motion='false']) .holomap-frontline-animated,
+  :root:not([data-reduce-motion='false']) .scene-kb-push,
+  :root:not([data-reduce-motion='false']) .scene-kb-pan-right,
+  :root:not([data-reduce-motion='false']) .scene-kb-pan-left,
+  :root:not([data-reduce-motion='false']) .scene-kb-rise,
+  :root:not([data-reduce-motion='false']) .scene-vfx-ember,
+  :root:not([data-reduce-motion='false']) .scene-vfx-starstreak,
+  :root:not([data-reduce-motion='false']) .scene-vfx-sunbeam,
+  :root:not([data-reduce-motion='false']) .scene-vfx-kyber-orb,
+  :root:not([data-reduce-motion='false']) .scene-vfx-flak,
+  :root:not([data-reduce-motion='false']) .scene-vfx-scanline,
+  :root:not([data-reduce-motion='false']) .ship-power-fill-active::after,
+  :root:not([data-reduce-motion='false']) .ship-power-surge,
+  :root:not([data-reduce-motion='false']) .weapon-rail-sweep::after,
+  :root:not([data-reduce-motion='false']) .shield-rail-sweep::after,
+  :root:not([data-reduce-motion='false']) .weapon-reticle-active,
+  :root:not([data-reduce-motion='false']) .weapon-reticle-overcharged,
+  :root:not([data-reduce-motion='false']) .datapad-shell::before,
+  :root:not([data-reduce-motion='false']) .datapad-shell .datapad-holo-scan-beam,
+  :root:not([data-reduce-motion='false']) .datapad-shell .datapad-holo-scan-echo {
     animation: none !important;
   }
 
-  .datapad-shell::before {
+  :root:not([data-reduce-motion='false']) .datapad-shell::before {
     opacity: 0.3;
   }
 
-  .datapad-shell > .datapad-holo-scan {
+  :root:not([data-reduce-motion='false']) .datapad-shell > .datapad-holo-scan {
     display: none !important;
   }
 
-  .scene-kb-push,
-  .scene-kb-pan-right,
-  .scene-kb-pan-left,
-  .scene-kb-rise {
+  :root:not([data-reduce-motion='false']) .scene-kb-push,
+  :root:not([data-reduce-motion='false']) .scene-kb-pan-right,
+  :root:not([data-reduce-motion='false']) .scene-kb-pan-left,
+  :root:not([data-reduce-motion='false']) .scene-kb-rise {
     transform: scale(1.02) !important;
   }
 
-  .scene-vfx-layer {
+  :root:not([data-reduce-motion='false']) .scene-vfx-layer {
     opacity: 0 !important;
   }
 }
@@ -1873,21 +1892,97 @@ nav button[aria-current='page'] svg {
   }
 }
 
-@keyframes jedi-shuttle-liftoff {
+@keyframes jedi-departure-kb {
   0% {
-    opacity: 0;
-    transform: translate3d(-44px, 34px, 0) scale(0.86) rotate(-14deg);
+    opacity: 0.35;
+    transform: scale(1.03) translate3d(0, 1.5%, 0);
   }
-  22% {
-    opacity: 1;
-  }
-  78% {
-    opacity: 1;
-    transform: translate3d(18px, -14px, 0) scale(1.02) rotate(-18deg);
+  25% {
+    opacity: 0.68;
   }
   100% {
-    opacity: 0.92;
-    transform: translate3d(48px, -36px, 0) scale(1.08) rotate(-20deg);
+    opacity: 0.62;
+    transform: scale(1.13) translate3d(0, -2.5%, 0);
+  }
+}
+
+@keyframes jedi-orbital-ring {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.84) rotate(0deg);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.6;
+    transform: scale(1.08) rotate(135deg);
+  }
+}
+
+@keyframes jedi-shuttle-liftoff {
+  0% {
+    opacity: 0.15;
+    transform: translate3d(-42px, 28px, 0) scale(0.84) rotate(-14deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(18px, -12px, 0) scale(1.03) rotate(-18deg);
+  }
+  100% {
+    opacity: 0.96;
+    transform: translate3d(44px, -30px, 0) scale(1.1) rotate(-21deg);
+  }
+}
+
+@keyframes jedi-vessel-hyperspace {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(-34px, 0, 0) scale(0.82);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(6px, -2px, 0) scale(1.06);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(2px, 2px, 0) scale(1.03);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(10px, -1.5px, 0) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(24px, 0, 0) scale(1.14);
+  }
+}
+
+@keyframes jedi-warp-ring {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.28);
+  }
+  22% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(2.55);
+  }
+}
+
+@keyframes jedi-phase-flash {
+  0% {
+    opacity: 0.62;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
   }
 }
 
@@ -1898,7 +1993,7 @@ nav button[aria-current='page'] svg {
   }
   50% {
     opacity: 1;
-    transform: scale(1.16);
+    transform: scale(1.18);
   }
 }
 
@@ -1922,49 +2017,80 @@ nav button[aria-current='page'] svg {
 @keyframes jedi-hyperspace-ray {
   0% {
     opacity: 0;
-    transform: rotate(var(--ray-angle, 0deg)) translate3d(28px, 0, 0) scaleX(0.18);
+    transform: rotate(var(--ray-angle, 0deg)) translate3d(22px, 0, 0) scaleX(0.2);
   }
-  18% {
-    opacity: var(--ray-opacity, 0.85);
+  14% {
+    opacity: var(--ray-opacity, 0.9);
   }
-  75% {
-    opacity: var(--ray-opacity, 0.85);
+  78% {
+    opacity: var(--ray-opacity, 0.9);
   }
   100% {
     opacity: 0;
-    transform: rotate(var(--ray-angle, 0deg)) translate3d(var(--ray-dist, 360px), 0, 0) scaleX(2.4);
+    transform: rotate(var(--ray-angle, 0deg)) translate3d(var(--ray-dist, 360px), 0, 0) scaleX(2.6);
   }
 }
 
 @keyframes jedi-hyperspace-core {
   0% {
-    opacity: 0.38;
-    transform: scale(0.75);
+    opacity: 0.42;
+    transform: scale(0.78);
   }
   50% {
-    opacity: 0.92;
-    transform: scale(1.18);
+    opacity: 0.95;
+    transform: scale(1.2);
   }
   100% {
-    opacity: 0.58;
-    transform: scale(1.36);
+    opacity: 0.64;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes jedi-skylane-kb {
+  0% {
+    opacity: 0.35;
+    transform: scale(1.06) translate3d(-2%, 0, 0);
+  }
+  100% {
+    opacity: 0.52;
+    transform: scale(1.14) translate3d(2.5%, -1%, 0);
   }
 }
 
 @keyframes jedi-skylane-stream {
   0% {
     opacity: 0;
-    transform: translate3d(-115%, 0, 0) scaleX(0.6);
+    transform: translate3d(-115%, 0, 0) scaleX(0.65);
   }
-  25% {
-    opacity: 0.85;
+  22% {
+    opacity: 0.9;
   }
-  75% {
-    opacity: 0.7;
+  78% {
+    opacity: 0.78;
   }
   100% {
     opacity: 0;
-    transform: translate3d(140%, 0, 0) scaleX(1.5);
+    transform: translate3d(145%, 0, 0) scaleX(1.55);
+  }
+}
+
+@keyframes jedi-stage-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jedi-step-fill {
+  0% {
+    transform: scaleX(0.06);
+  }
+  100% {
+    transform: scaleX(1);
   }
 }
 
@@ -2037,38 +2163,81 @@ nav button[aria-current='page'] svg {
 }
 
 .jedi-transition-backdrop {
-  animation: jedi-transition-fade-in 240ms ease-out both;
+  animation: jedi-transition-fade-in 220ms ease-out both;
+}
+
+.jedi-departure-kb {
+  will-change: transform, opacity;
+  animation: jedi-departure-kb 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.jedi-orbital-ring {
+  will-change: transform, opacity;
+  animation: jedi-orbital-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .jedi-shuttle-liftoff {
   will-change: transform, opacity;
-  animation: jedi-shuttle-liftoff 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: jedi-shuttle-liftoff 1.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.jedi-vessel-hyperspace {
+  will-change: transform, opacity;
+  animation: jedi-vessel-hyperspace 1.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.jedi-warp-ring {
+  will-change: transform, opacity;
+  animation: jedi-warp-ring 1.15s cubic-bezier(0.16, 1, 0.3, 1) var(--ring-delay, 0s) infinite both;
+}
+
+.jedi-phase-flash {
+  will-change: transform, opacity;
+  animation: jedi-phase-flash 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .jedi-engine-glow {
   will-change: transform, opacity;
-  animation: jedi-engine-glow 900ms ease-in-out infinite;
+  animation: jedi-engine-glow 850ms ease-in-out infinite;
 }
 
 .jedi-route-pulse {
   will-change: transform, opacity;
-  animation: jedi-route-pulse 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: jedi-route-pulse 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .jedi-hyperspace-ray {
+  opacity: 0;
   transform-origin: left center;
   will-change: transform, opacity;
-  animation: jedi-hyperspace-ray var(--ray-dur, 1.05s) cubic-bezier(0.18, 0.65, 0.25, 1) var(--ray-delay, 0s) infinite;
+  animation: jedi-hyperspace-ray var(--ray-dur, 0.95s) cubic-bezier(0.18, 0.65, 0.25, 1) var(--ray-delay, 0s) infinite both;
 }
 
 .jedi-hyperspace-core {
   will-change: transform, opacity;
-  animation: jedi-hyperspace-core 2.1s ease-in-out infinite alternate;
+  animation: jedi-hyperspace-core 1.8s ease-in-out infinite alternate;
+}
+
+.jedi-skylane-kb {
+  will-change: transform, opacity;
+  animation: jedi-skylane-kb 2.2s ease-out both;
 }
 
 .jedi-skylane-stream {
+  opacity: 0;
   will-change: transform, opacity;
-  animation: jedi-skylane-stream var(--stream-dur, 1.35s) cubic-bezier(0.22, 1, 0.36, 1) var(--stream-delay, 0s) infinite;
+  animation: jedi-skylane-stream var(--stream-dur, 1.2s) cubic-bezier(0.22, 1, 0.36, 1) var(--stream-delay, 0s) infinite both;
+}
+
+.jedi-stage-rise {
+  will-change: transform, opacity;
+  animation: jedi-stage-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--stage-delay, 0ms) both;
+}
+
+.jedi-step-fill {
+  transform-origin: left center;
+  will-change: transform;
+  animation: jedi-step-fill var(--step-dur, 1600ms) linear both;
 }
 
 .jedi-temple-flash {
@@ -2097,40 +2266,66 @@ nav button[aria-current='page'] svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jedi-transition-backdrop,
-  .jedi-shuttle-liftoff,
-  .jedi-engine-glow,
-  .jedi-route-pulse,
-  .jedi-hyperspace-ray,
-  .jedi-hyperspace-core,
-  .jedi-skylane-stream,
-  .jedi-temple-flash,
-  .jedi-temple-kb-arrive,
-  .jedi-crest-emerge,
-  .jedi-card-rise,
-  .jedi-temple-mote {
+  :root:not([data-reduce-motion='false']) .jedi-transition-backdrop,
+  :root:not([data-reduce-motion='false']) .jedi-departure-kb,
+  :root:not([data-reduce-motion='false']) .jedi-orbital-ring,
+  :root:not([data-reduce-motion='false']) .jedi-shuttle-liftoff,
+  :root:not([data-reduce-motion='false']) .jedi-vessel-hyperspace,
+  :root:not([data-reduce-motion='false']) .jedi-warp-ring,
+  :root:not([data-reduce-motion='false']) .jedi-phase-flash,
+  :root:not([data-reduce-motion='false']) .jedi-engine-glow,
+  :root:not([data-reduce-motion='false']) .jedi-route-pulse,
+  :root:not([data-reduce-motion='false']) .jedi-hyperspace-ray,
+  :root:not([data-reduce-motion='false']) .jedi-hyperspace-core,
+  :root:not([data-reduce-motion='false']) .jedi-skylane-kb,
+  :root:not([data-reduce-motion='false']) .jedi-skylane-stream,
+  :root:not([data-reduce-motion='false']) .jedi-stage-rise,
+  :root:not([data-reduce-motion='false']) .jedi-step-fill,
+  :root:not([data-reduce-motion='false']) .jedi-temple-flash,
+  :root:not([data-reduce-motion='false']) .jedi-temple-kb-arrive,
+  :root:not([data-reduce-motion='false']) .jedi-crest-emerge,
+  :root:not([data-reduce-motion='false']) .jedi-card-rise,
+  :root:not([data-reduce-motion='false']) .jedi-temple-mote {
     animation: none !important;
   }
 
-  .jedi-temple-kb-arrive {
+  :root:not([data-reduce-motion='false']) .jedi-departure-kb {
+    opacity: 0.6 !important;
+    transform: scale(1.04) !important;
+  }
+
+  :root:not([data-reduce-motion='false']) .jedi-temple-kb-arrive {
     opacity: 0.9 !important;
     transform: scale(1.02) !important;
   }
 }
 
 :root[data-reduce-motion='true'] .jedi-transition-backdrop,
+:root[data-reduce-motion='true'] .jedi-departure-kb,
+:root[data-reduce-motion='true'] .jedi-orbital-ring,
 :root[data-reduce-motion='true'] .jedi-shuttle-liftoff,
+:root[data-reduce-motion='true'] .jedi-vessel-hyperspace,
+:root[data-reduce-motion='true'] .jedi-warp-ring,
+:root[data-reduce-motion='true'] .jedi-phase-flash,
 :root[data-reduce-motion='true'] .jedi-engine-glow,
 :root[data-reduce-motion='true'] .jedi-route-pulse,
 :root[data-reduce-motion='true'] .jedi-hyperspace-ray,
 :root[data-reduce-motion='true'] .jedi-hyperspace-core,
+:root[data-reduce-motion='true'] .jedi-skylane-kb,
 :root[data-reduce-motion='true'] .jedi-skylane-stream,
+:root[data-reduce-motion='true'] .jedi-stage-rise,
+:root[data-reduce-motion='true'] .jedi-step-fill,
 :root[data-reduce-motion='true'] .jedi-temple-flash,
 :root[data-reduce-motion='true'] .jedi-temple-kb-arrive,
 :root[data-reduce-motion='true'] .jedi-crest-emerge,
 :root[data-reduce-motion='true'] .jedi-card-rise,
 :root[data-reduce-motion='true'] .jedi-temple-mote {
   animation: none !important;
+}
+
+:root[data-reduce-motion='true'] .jedi-departure-kb {
+  opacity: 0.6 !important;
+  transform: scale(1.04) !important;
 }
 
 :root[data-reduce-motion='true'] .jedi-temple-kb-arrive {
@@ -2255,5 +2450,112 @@ nav button[aria-current='page'] svg {
 :root[data-reduce-motion='true'] .rally-warroom-rim {
   animation: none !important;
 }
+
+/* ============================================================================
+   AAA TACTICAL CINEMA UI — JEDI: SURVIVOR × ANDOR ARCHITECTURAL SYSTEM
+   ============================================================================ */
+
+.aaa-cinema-card {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.036) 0%, rgba(255, 255, 255, 0) 38%),
+    var(--theme-surface, #10151D);
+  border: 1px solid rgba(203, 218, 236, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.075),
+    0 16px 36px -14px rgba(0, 0, 0, 0.68);
+}
+
+.aaa-cinema-frame {
+  position: relative;
+}
+
+.aaa-cinema-frame::before,
+.aaa-cinema-frame::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 3;
+  border-color: rgba(var(--theme-accent-rgb, 226, 161, 56), 0.58);
+}
+
+.aaa-cinema-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+  border-top-left-radius: 6px;
+}
+
+.aaa-cinema-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  border-bottom-right-radius: 6px;
+}
+
+.aaa-cta-primary {
+  background: linear-gradient(180deg, #F0B64D 0%, #DB9328 100%);
+  color: #07090D;
+  border: 1px solid rgba(255, 236, 194, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 235, 0.48),
+    0 8px 22px -6px rgba(226, 161, 56, 0.45);
+}
+
+.aaa-cta-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #F7C462 0%, #E5A035 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 235, 0.58),
+    0 10px 26px -6px rgba(226, 161, 56, 0.55);
+}
+
+.aaa-cta-secondary {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 100%),
+    #111722;
+  border: 1px solid rgba(203, 218, 236, 0.18);
+  color: #EFF3F8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 6px 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+.aaa-cta-secondary:hover:not(:disabled) {
+  border-color: rgba(var(--theme-secondary-rgb, 94, 194, 242), 0.55);
+  background:
+    linear-gradient(180deg, rgba(94, 194, 242, 0.08) 0%, rgba(255, 255, 255, 0.01) 100%),
+    #151E2B;
+}
+
+.aaa-plate-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 9, 13, 0.92) 0%,
+    rgba(7, 9, 13, 0.72) 52%,
+    rgba(7, 9, 13, 0.42) 100%
+  );
+}
+
+.aaa-plate-scrim-vertical {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 9, 13, 0.25) 0%,
+    rgba(7, 9, 13, 0.65) 55%,
+    rgba(16, 21, 29, 0.98) 100%
+  );
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid rgba(var(--theme-accent-rgb, 226, 161, 56), 0.85);
+  outline-offset: 2px;
+}
+
 
 

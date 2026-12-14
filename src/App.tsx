@@ -27,6 +27,7 @@ import {
   type BlueOptionMatch,
 } from './engine/chronicleSystems';
 import { HolocronConceptSheet } from './components/HolocronConceptPopover';
+import { GalacticCinematicTransitionModal } from './components/GalacticCinematicTransitionModal';
 import {
   adoptFoundling,
   ageUpYear,
@@ -412,11 +413,6 @@ const PromotionCommendationModal = lazy(() =>
 const PromotionOfferModal = lazy(() =>
   import('./components/PromotionOfferModal').then((m) => ({
     default: m.PromotionOfferModal,
-  }))
-);
-const GalacticCinematicTransitionModal = lazy(() =>
-  import('./components/GalacticCinematicTransitionModal').then((m) => ({
-    default: m.GalacticCinematicTransitionModal,
   }))
 );
 

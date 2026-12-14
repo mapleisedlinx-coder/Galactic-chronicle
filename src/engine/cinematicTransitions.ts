@@ -110,6 +110,37 @@ export interface GalacticCinematicTransition {
   };
 }
 
+/**
+ * Always start transitions on Act 1 (`departure`) so all three narrative stages
+ * (Departure -> Hyperspace -> Arrival) are visible instead of jumping straight to Act 3.
+ */
+export function resolveInitialCinematicPhase(): CinematicTransitionPhase {
+  return 'departure';
+}
+
+export function resolveNextCinematicPhase(
+  phase: CinematicTransitionPhase
+): CinematicTransitionPhase | null {
+  if (phase === 'departure') return 'hyperspace';
+  if (phase === 'hyperspace') return 'arrival';
+  return null;
+}
+
+export function resolveCinematicPhaseDurationMs(
+  transition: Pick<GalacticCinematicTransition, 'departureMs' | 'transitMs'>,
+  phase: CinematicTransitionPhase,
+  reduceMotion = false
+): number | null {
+  if (phase === 'arrival') return null;
+  const raw = phase === 'departure' ? transition.departureMs : transition.transitMs;
+  const base = Math.max(1000, raw);
+  if (reduceMotion) {
+    // Under Reduce Motion, still progress calmly through Acts 1 -> 2 -> 3 with crisp pacing
+    return Math.max(950, Math.min(1250, base));
+  }
+  return base;
+}
+
 export function resolveFactionCinematicTheme(
   factionId?: string | null,
   factionName?: string | null
@@ -321,8 +352,8 @@ export function buildPlanetTravelTransition(params: {
     destinationPlanetName: destName,
     crestKey: crestSpec.crestKey,
     vesselVariant: ship ? 'starship' : 'shuttle',
-    departureMs: 1150,
-    transitMs: 1350,
+    departureMs: 1550,
+    transitMs: 1750,
     tones: {
       departure: 'confirm',
       hyperspace: 'hyperspace',
@@ -390,8 +421,8 @@ export function buildEraShiftTransition(params: {
     customArrivalImageUrl: nextEra?.bannerImage,
     crestKey: crestSpec.crestKey,
     vesselVariant: 'capital',
-    departureMs: 1450,
-    transitMs: 1650,
+    departureMs: 1650,
+    transitMs: 1850,
     tones: {
       departure: 'holonet',
       hyperspace: 'hyperspace',
@@ -455,8 +486,8 @@ export function buildFactionDefectionTransition(params: {
     arrivalBackdrop: resolveFactionArrivalBackdrop(targetFactionId, newName),
     crestKey: crestSpec.crestKey,
     vesselVariant: 'shuttle',
-    departureMs: 1200,
-    transitMs: 1400,
+    departureMs: 1550,
+    transitMs: 1750,
     tones: {
       departure: 'defect',
       hyperspace: 'hyperspace',
@@ -519,8 +550,8 @@ export function buildStarshipCommissionTransition(params: {
     arrivalBackdrop: 'life_hangar',
     crestKey: crestSpec.crestKey,
     vesselVariant: 'starship',
-    departureMs: 1150,
-    transitMs: 1300,
+    departureMs: 1550,
+    transitMs: 1750,
     tones: {
       departure: 'forge',
       hyperspace: 'hyperspace',
@@ -585,8 +616,8 @@ export function buildDynastySuccessionTransition(params: {
     destinationPlanetName: homeName,
     crestKey: crestSpec.crestKey,
     vesselVariant: 'starbird',
-    departureMs: 1350,
-    transitMs: 1450,
+    departureMs: 1600,
+    transitMs: 1800,
     tones: {
       departure: 'force',
       hyperspace: 'holonet',

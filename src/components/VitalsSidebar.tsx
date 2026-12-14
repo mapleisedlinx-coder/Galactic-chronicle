@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, FastForward, HeartPulse, Maximize2, X } from
 import type { CharacterState, GameCatalog, TrainableStatKey } from '../engine/types';
 import {
   ADULT_AGE,
+  computeActiveSenateLawEffects,
   formatGalacticYear,
   formatTempEraEventEffectSummary,
   getAnnualEconomyBreakdown,
@@ -154,6 +155,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [portraitModalOpen]);
   const economy = getAnnualEconomyBreakdown(state, catalog);
+  const senatePolicy = computeActiveSenateLawEffects(state, catalog);
   const annualNet = economy.net;
   const passiveIncomeTotal =
     economy.pension +
@@ -197,7 +199,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   return (
     <section
       aria-label="Character vitals and dossier"
-      className="relative overflow-hidden rounded-2xl border border-white/10 holo-glass p-4 sm:p-5 space-y-4"
+      className="aaa-cinema-card aaa-cinema-frame relative overflow-hidden rounded-2xl holo-glass p-4 sm:p-5 space-y-4"
     >
       {/* Subtle reactive job/faction/Force top rim illumination */}
       <div
@@ -333,21 +335,21 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               )}
             </div>
             <div
-              className={`font-mono-tabular text-lg font-semibold ${
+              className={`whitespace-nowrap font-mono-tabular text-base font-semibold ${
                 state.credits < 0 ? 'text-[#F07171]' : 'text-[#F8FAFC]'
               }`}
             >
               {state.credits.toLocaleString()} cr
             </div>
           </div>
-          <div className="text-right">
+          <div className="text-right shrink-0">
             <div className="text-[11px] text-[#8A9BB0]">Annual Net</div>
             <button
               type="button"
               onClick={() => setBudgetOpen((v) => !v)}
               aria-expanded={budgetOpen}
               data-testid="toggle-budget-ledger"
-              className={`inline-flex items-center justify-end gap-1 font-mono-tabular text-lg font-semibold hover:underline ${
+              className={`inline-flex items-center justify-end gap-1 whitespace-nowrap font-mono-tabular text-base font-semibold hover:underline ${
                 annualNet >= 0 ? 'text-[#4EBA87]' : 'text-[#F07171]'
               }`}
             >
@@ -434,6 +436,25 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 <span className="text-[#F07171] shrink-0 whitespace-nowrap">-{(economy.debtInterest ?? 0).toLocaleString()} cr</span>
               </div>
             )}
+          </div>
+        )}
+
+        {senatePolicy.applicableCount > 0 && (
+          <div
+            data-testid="vitals-active-senate-laws"
+            className="rounded-lg border border-[#E2A138]/35 bg-[#151412]/90 px-2.5 py-2 text-[11px] space-y-1"
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-mono-tabular text-[10px] uppercase tracking-[0.08em] text-[#E2A138]">
+                Active Senate Law{senatePolicy.applicableCount === 1 ? '' : 's'} ({senatePolicy.applicableCount})
+              </span>
+              <span className="font-mono-tabular text-[10px] text-[#9FB0C3]">
+                {senatePolicy.activeLaws[0]?.yearsRemaining ?? 1} yr left
+              </span>
+            </div>
+            <div className="font-mono-tabular text-[10px] text-[#9BEBC5] leading-snug">
+              {senatePolicy.highlights.join(' · ')}
+            </div>
           </div>
         )}
 

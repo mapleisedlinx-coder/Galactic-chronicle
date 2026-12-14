@@ -24,12 +24,14 @@ import type {
   RallyCelebrationPayload,
 } from '../engine/types';
 import {
+  computeActiveSenateLawEffects,
   formatGalacticYear,
   getCampaignActionCost,
   getCampaignActionLabel,
   getElectionOverview,
   getFactionById,
 } from '../engine/engine';
+import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 import { RallyCelebrationOverlay } from './RallyCelebrationOverlay';
 
 interface ElectionHubCardProps {
@@ -73,6 +75,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
   rallyCelebration = null,
 }) => {
   const overview = useMemo(() => getElectionOverview(state, catalog), [state, catalog]);
+  const senateLawFx = useMemo(() => computeActiveSenateLawEffects(state, catalog), [state, catalog]);
   const [selectedTierId, setSelectedTierId] = useState<ElectionTierId | null>(null);
   const [selectedPlanks, setSelectedPlanks] = useState<string[]>([]);
 
@@ -124,30 +127,51 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
 
   return (
     <div className="p-4 sm:p-5 space-y-4" data-testid="election-hub-card">
-      {/* Regime Context Strip */}
-      <div className="rounded-xl border border-[#243245] bg-[#0B1119] p-3.5 space-y-1.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E]">
-            {regime.label} · {currentFaction?.shortName ?? state.factionId}
-          </div>
-          <div className="font-mono-tabular text-xs text-[#94A3B8]">
-            Rep {(state.factionRep?.[state.factionId] ?? 0) >= 0 ? '+' : ''}
-            {state.factionRep?.[state.factionId] ?? 0} · Heat {Math.round(state.galactic_heat ?? 0)}
+      {/* AAA Tactical War Room Regime Context Plate */}
+      <div className="aaa-cinema-card aaa-cinema-frame rounded-xl overflow-hidden">
+        <div className="relative h-24 sm:h-28 w-full overflow-hidden border-b border-white/[0.08]">
+          <img
+            src={CINEMATIC_SCENES.tacticalWarRoom}
+            alt="Galactic Election Tactical War Room"
+            className="h-full w-full object-cover object-center opacity-60"
+          />
+          <div className="pointer-events-none absolute inset-0 aaa-plate-scrim-vertical" aria-hidden="true" />
+          <div className="absolute inset-x-0 bottom-0 px-3.5 pb-2.5 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#E2A138]">
+                {regime.label} · {currentFaction?.shortName ?? state.factionId} · 1-YEAR HIGH-STAKES SPRINT
+              </div>
+              <div className="font-display text-xl font-bold text-[#F4F7FB] leading-tight">
+                Electoral War Room
+              </div>
+            </div>
+            <div className="font-mono-tabular text-xs text-[#CBD5E1]">
+              Rep {(state.factionRep?.[state.factionId] ?? 0) >= 0 ? '+' : ''}
+              {state.factionRep?.[state.factionId] ?? 0} · Heat {Math.round(state.galactic_heat ?? 0)}
+            </div>
           </div>
         </div>
-        <p className="text-xs text-[#A5B4C6] leading-relaxed">{regime.description}</p>
+        <div className="px-3.5 py-2.5 space-y-1">
+          <p className="text-xs text-[#B3C2D3] leading-relaxed">{regime.description}</p>
+          {senateLawFx.campaignScandalRiskDelta !== 0 && (
+            <div className="font-mono-tabular text-[11px] text-[#6EE7B7]">
+              Active Senate Law Modifier: {senateLawFx.campaignScandalRiskDelta > 0 ? '+' : ''}
+              {senateLawFx.campaignScandalRiskDelta}% Campaign Scandal Exposure Risk
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Incumbent Mandate Banner */}
       {heldOffice && (
         <div
           data-testid="election-incumbent-banner"
-          className="rounded-xl border border-[#4EBA87]/45 bg-[#0F1E1A] p-3.5 space-y-2"
+          className="aaa-cinema-card rounded-xl border-[#4EBA87]/45 bg-[#0F1E1A] p-3.5 space-y-2"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Crown className="w-4 h-4 text-[#4EBA87] shrink-0" aria-hidden="true" />
-              <span className="text-sm font-semibold text-white truncate">
+              <span className="font-display text-lg font-bold text-white truncate">
                 {heldOffice.officeTitle}
               </span>
             </div>
@@ -170,15 +194,15 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
       {activeCampaign && (
         <div
           data-testid="election-campaign-war-room"
-          className="relative overflow-hidden rounded-xl border border-[#E0A43E]/45 bg-[#12161E] p-4 space-y-4"
+          className="aaa-cinema-card aaa-cinema-frame relative overflow-hidden rounded-xl border-[#E2A138]/50 p-4 space-y-4"
         >
           <RallyCelebrationOverlay celebration={rallyCelebration} />
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E]">
-                Active {regime.processNoun} · Tier {activeCampaign.tierRoman}
+              <div className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#E2A138]">
+                Active {regime.processNoun} · Tier {activeCampaign.tierRoman} · 1-Year Sprint
               </div>
-              <h3 className="text-base font-semibold text-white mt-0.5">
+              <h3 className="font-display text-xl font-bold text-white mt-0.5">
                 {activeCampaign.officeTitle}
               </h3>
             </div>
@@ -188,7 +212,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
                   ? `${regime.decisionDayLabel} Ready`
                   : `${yearsUntilVote} yr${yearsUntilVote === 1 ? '' : 's'} to ${regime.decisionDayLabel}`}
               </div>
-              <div className="text-[#7B8BA0]">
+              <div className="text-[#8FA0B5]">
                 {formatGalacticYear(activeCampaign.electionYear)}
               </div>
             </div>
@@ -412,7 +436,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
                 </div>
 
                 <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                  Age {tier.minAge}+ · {tier.termYears}-yr Term · {tier.filingDeposit.toLocaleString()} cr · Heat ≤ {tierView.effectiveMaxHeat} · +{tier.annualStipend.toLocaleString()} cr/yr
+                  {tier.campaignYears}-yr Sprint · {tier.filingDeposit.toLocaleString()} cr Deposit · Age {tier.minAge}+ · {tier.termYears}-yr Term · Heat ≤ {tierView.effectiveMaxHeat} · +{tier.annualStipend.toLocaleString()} cr/yr
                 </div>
 
                 <p className="text-xs text-[#A5B4C6] leading-relaxed">{tier.summary}</p>

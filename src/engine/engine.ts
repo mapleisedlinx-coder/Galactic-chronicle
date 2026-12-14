@@ -656,6 +656,7 @@ import {
 } from './holoNetNews';
 import {
   JEDI_TRIALS_CATALOG,
+  computeActiveSenateLawEffects,
   ensureForcePathState,
   ensureSenateChamberState,
   executeForcePathAction,
@@ -663,7 +664,9 @@ import {
   getChamberTitleForEra,
   getEraAccurateSecretApprentices,
   isForcePurgeOrHostileContext,
+  registerEnactedSenateLaw,
   syncJediOrderTitleForJob,
+  tickActiveSenateLawsOnAgeUp,
   tickForcePathYear,
 } from './forceAndSenate';
 import {
@@ -4625,6 +4628,34 @@ export function performPoliticalAction(
         };
       }
 
+      let nextSenateChamberState = state.senateChamberState;
+      let ongoingLawNote = '';
+      if (selectedBill?.ongoingLaw) {
+        const ol = selectedBill.ongoingLaw;
+        const mappedCategory =
+          selectedBill.id === 'trade_defense_charter'
+            ? 'taxation'
+            : selectedBill.id === 'sector_defense_appropriation'
+              ? 'military'
+              : 'executive';
+        nextSenateChamberState = registerEnactedSenateLaw(state, {
+          id: `law_${Math.abs(state.currentYear)}_${ol.lawKey}`,
+          lawKey: ol.lawKey,
+          title: ol.title,
+          chamberName: getChamberTitleForEra(state),
+          source: 'draft_legislation',
+          category: mappedCategory,
+          enactedYear: state.currentYear,
+          expiresYear: state.currentYear + ol.durationYears,
+          durationYears: ol.durationYears,
+          scope: ol.scope,
+          appliesToLabel: ol.appliesToLabel,
+          effectSummary: ol.effectSummary,
+          effects: { ...ol.effects },
+        });
+        ongoingLawNote = ` Active Law (${ol.durationYears} yrs): ${ol.title} (${ol.effectSummary}).`;
+      }
+
       const intNote = scaled.applied.intellect > 0 ? `, Intellect +${scaled.applied.intellect}` : '';
       const creditNote = creditReward > 0 ? `, +${creditReward.toLocaleString()} cr` : '';
       const heatNote = heatDelta < 0 ? `, Heat ${heatDelta}` : heatDelta > 0 ? `, Heat +${heatDelta}` : '';
@@ -4636,14 +4667,14 @@ export function performPoliticalAction(
         age: state.age,
         type: 'career',
         title: selectedBill?.passTitle ?? 'Landmark Legislation Enacted',
-        body: `[Intellect ${effectiveThreshold}+ Passed (${check.current})] ${selectedBill?.passBody ?? 'Your hyperspace trade and defense charter passed the chamber floor by a wide margin.'} ${facName} Rep +${repGain}${creditNote}${intNote}, Promotion Leverage +${nextBoost}%${heatNote}${synergyNote}.`,
+        body: `[Intellect ${effectiveThreshold}+ Passed (${check.current})] ${selectedBill?.passBody ?? 'Your hyperspace trade and defense charter passed the chamber floor by a wide margin.'} ${facName} Rep +${repGain}${creditNote}${intNote}, Promotion Leverage +${nextBoost}%${heatNote}${synergyNote}.${ongoingLawNote}`,
       };
 
       return {
         success: true,
         outcome: 'success',
         billId: selectedBill?.id,
-        message: `${billTitle} passed! ${facName} Rep +${repGain}${creditNote}${intNote}${synergyNote}.`,
+        message: `${billTitle} passed! ${facName} Rep +${repGain}${creditNote}${intNote}${synergyNote}.${ongoingLawNote}`,
         state: {
           ...state,
           credits: nextCredits,
@@ -4653,6 +4684,7 @@ export function performPoliticalAction(
           politicalPromotionBoost: nextBoost,
           politicalCorruption: nextCorruption,
           electionState: nextElectionState,
+          senateChamberState: nextSenateChamberState,
           stats: scaled.stats,
           statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
@@ -5996,12 +6028,16 @@ export function getQuickTravelSummary(
   let commercialCount = 0;
   let lockedCount = 0;
 
+  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
   const entries: QuickTravelPlanetEntry[] = (catalog.planets ?? []).map((planet) => {
     const isHomeBase = homeBasePlanet?.id === planet.id;
     const controllerId = getEffectivePlanetController(state, planet.id, catalog);
     const controllerName = getFactionById(catalog, controllerId)?.shortName ?? controllerId;
     const isUnknownRegion = planet.region.toLowerCase().includes('unknown');
-    const fare = isHomeBase ? 0 : getEraAdjustedTravelCost(hasHyperdrive ? 150 : 650, state.eraId);
+    const rawFare = isHomeBase ? 0 : getEraAdjustedTravelCost(hasHyperdrive ? 150 : 650, state.eraId);
+    const fare = isHomeBase
+      ? 0
+      : Math.max(25, Math.round(rawFare * (1 + senateLawFx.travelFarePct)));
 
     let status: QuickTravelReachStatus;
     let reachableByFleet = true;
@@ -6095,7 +6131,9 @@ export function getTravelCost(
   if (state.currentPlanetId === targetPlanetId) return 0;
   const hasHyperdriveShip = Boolean(getBestHyperdriveShip(state, catalog));
   const baseFare = hasHyperdriveShip ? 150 : 650;
-  return getEraAdjustedTravelCost(baseFare, state.eraId);
+  const eraFare = getEraAdjustedTravelCost(baseFare, state.eraId);
+  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
+  return Math.max(25, Math.round(eraFare * (1 + senateLawFx.travelFarePct)));
 }
 
 export function travelToPlanet(
@@ -6372,9 +6410,11 @@ export function trainForcePower(
   }
 
   const currentPlanet = getCurrentPlanet(state, catalog);
-  const effectiveRisk = currentPlanet?.force_nexus
+  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
+  const baseRisk = currentPlanet?.force_nexus
     ? Math.max(2, Math.round(power.training_risk * 0.5))
     : power.training_risk;
+  const effectiveRisk = clamp(baseRisk + senateLawFx.forceTrainingRiskDelta, 2, 75);
   const failed = rng() * 100 < effectiveRisk;
 
   if (failed) {
@@ -6826,11 +6866,21 @@ export function ageUpYear(
     }
   }
 
+  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
   const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
   const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state);
   const salaryEarned = activeJob
-    ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier * overhaulSalaryMultiplier))
+    ? Math.max(
+        0,
+        Math.round(
+          activeJob.salary *
+            eduMultiplier *
+            tempSalaryMultiplier *
+            overhaulSalaryMultiplier *
+            (1 + senateLawFx.salaryPct)
+        )
+      )
     : 0;
 
   // Endgame project annual income
@@ -7010,10 +7060,14 @@ export function ageUpYear(
   if (!nextPrison && procStep.annualCorruptionDelta !== 0) {
     politicalCorruption = clamp(politicalCorruption + procStep.annualCorruptionDelta, 0, 100);
   }
+  if (!nextPrison && senateLawFx.annualHeatDelta !== 0) {
+    galacticHeat = clamp(galacticHeat + senateLawFx.annualHeatDelta, 0, 100);
+  }
   const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
   const senateStipend = nextPrison
     ? 0
     : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
+      senateLawFx.annualStipendDelta +
       getAnnualTreatyDividendTotal(state) +
       getAnnualOfficeStipend(state);
   const milestoneStipend =
@@ -7023,16 +7077,23 @@ export function ageUpYear(
   const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
   const eraAdjustedLivingCost = getEraAdjustedLivingCost(planetLivingCost, nextEraId);
   const districtCostMult = getDistrictLivingCostMultiplier(state);
-  const baseLivingCost = isNowAdult && !nextPrison ? Math.round(eraAdjustedLivingCost * districtCostMult) : 0;
+  const baseLivingCost =
+    isNowAdult && !nextPrison
+      ? Math.max(0, Math.round(eraAdjustedLivingCost * districtCostMult * (1 + senateLawFx.taxCostPct)))
+      : 0;
   const taxAndInterest = calculateAnnualTaxAndInterest(
     { ...state, age: nextAge, credits },
     salaryEarned,
     Boolean(nextPrison)
   );
+  const adjustedSectorTax = Math.max(
+    0,
+    Math.round(taxAndInterest.sectorTax * (1 + senateLawFx.taxCostPct))
+  );
   const totalExpenses =
     baseLivingCost +
     (nextPrison ? 0 : assetUpkeep + crewBonus.annualUpkeep) +
-    taxAndInterest.sectorTax +
+    adjustedSectorTax +
     taxAndInterest.debtInterest;
   const netCredits =
     salaryEarned +
@@ -7088,7 +7149,9 @@ export function ageUpYear(
       getMilestonePassiveBonusTotal(state, 'morale_regen') +
       strongholdEco.moraleRegen;
     if (fpHealthRegen > 0) health = clamp(health + fpHealthRegen, 1, 100);
-    if (fpMoraleRegen > 0) morale = clamp(morale + fpMoraleRegen, 0, 100);
+    if (fpMoraleRegen + senateLawFx.moraleAnnualDelta !== 0) {
+      morale = clamp(morale + fpMoraleRegen + senateLawFx.moraleAnnualDelta, 0, 100);
+    }
     const totalHeatMitigation = crewBonus.annualHeatMitigation + strongholdEco.heatReduction;
     if (totalHeatMitigation > 0 && galacticHeat > 0) {
       galacticHeat = Math.max(0, galacticHeat - totalHeatMitigation);
@@ -7569,9 +7632,34 @@ export function ageUpYear(
 
   if (alive && !nextPrison) {
     nextState = tickForcePathYear(nextState, catalog, rng);
+    if (nextState.forceSensitive && senateLawFx.inquisitorScrutinyDelta !== 0) {
+      const fp = ensureForcePathState(nextState);
+      nextState = {
+        ...nextState,
+        forcePathState: {
+          ...fp,
+          inquisitorScrutiny: clamp(
+            fp.inquisitorScrutiny + senateLawFx.inquisitorScrutinyDelta,
+            0,
+            100
+          ),
+        },
+      };
+    }
     nextState = tickCommandHierarchyYear(nextState, catalog);
   }
   if (alive) {
+    const senateLawTick = tickActiveSenateLawsOnAgeUp(nextState, nextYear, nextAge);
+    if (senateLawTick.expiredChronicleEntries.length > 0) {
+      nextState = {
+        ...nextState,
+        senateChamberState: senateLawTick.senateChamberState,
+        chronicle: [
+          ...senateLawTick.expiredChronicleEntries,
+          ...nextState.chronicle,
+        ].slice(0, 120),
+      };
+    }
     nextState = tickSystems2To7Year(nextState, catalog, rng);
     nextState = tickFrontierYear(nextState, netCredits, catalog);
     nextState = advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng);
@@ -11969,8 +12057,18 @@ export function getAnnualEconomyBreakdown(
   const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
   const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state);
 
+  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
   const salary = activeJob
-    ? Math.max(0, Math.round(activeJob.salary * eduMultiplier * tempSalaryMultiplier * overhaulSalaryMultiplier))
+    ? Math.max(
+        0,
+        Math.round(
+          activeJob.salary *
+            eduMultiplier *
+            tempSalaryMultiplier *
+            overhaulSalaryMultiplier *
+            (1 + senateLawFx.salaryPct)
+        )
+      )
     : 0;
   const pension = state.prison ? 0 : getAnnualPensionTotal(state);
   const cabinet = getDoctrineCabinetSummary(state, catalog);
@@ -11979,6 +12077,7 @@ export function getAnnualEconomyBreakdown(
   const senateAndSithStipends = state.prison
     ? 0
     : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
+      senateLawFx.annualStipendDelta +
       getAnnualTreatyDividendTotal(state) +
       getAnnualOfficeStipend(state) +
       (state.forcePathState?.secretApprenticeName ? 5500 : 0);
@@ -12061,11 +12160,22 @@ export function getAnnualEconomyBreakdown(
 
   const livingCost =
     state.age >= ADULT_AGE && !state.prison
-      ? Math.round((currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200) * getDistrictLivingCostMultiplier(state))
+      ? Math.max(
+          0,
+          Math.round(
+            (currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200) *
+              getDistrictLivingCostMultiplier(state) *
+              (1 + senateLawFx.taxCostPct)
+          )
+        )
       : 0;
   const effectiveUpkeep = state.prison ? 0 : assetUpkeep;
   const strongholdIncome = state.prison ? 0 : strongholdEco.income;
   const taxAndInterest = calculateAnnualTaxAndInterest(state, salary, Boolean(state.prison));
+  const adjustedSectorTax = Math.max(
+    0,
+    Math.round(taxAndInterest.sectorTax * (1 + senateLawFx.taxCostPct))
+  );
   const net =
     salary +
     pension +
@@ -12073,7 +12183,7 @@ export function getAnnualEconomyBreakdown(
     (state.prison ? 0 : assetIncome + starshipIncome + endgameIncome + crewIncome + strongholdIncome) -
     livingCost -
     effectiveUpkeep -
-    taxAndInterest.sectorTax -
+    adjustedSectorTax -
     taxAndInterest.debtInterest;
 
   return {
@@ -12089,7 +12199,7 @@ export function getAnnualEconomyBreakdown(
     strongholdIncome,
     livingCost,
     assetUpkeep: effectiveUpkeep,
-    sectorTax: taxAndInterest.sectorTax,
+    sectorTax: adjustedSectorTax,
     debtInterest: taxAndInterest.debtInterest,
     net,
   };
@@ -14773,4 +14883,10 @@ export {
   tickElectionsOnAgeUp,
   withdrawFromCampaign,
 } from './elections';
+
+export {
+  computeActiveSenateLawEffects,
+  registerEnactedSenateLaw,
+  tickActiveSenateLawsOnAgeUp,
+} from './forceAndSenate';
 

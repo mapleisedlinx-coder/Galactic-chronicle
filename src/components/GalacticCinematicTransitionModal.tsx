@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
-import type {
-  CinematicBackdropKey,
-  CinematicThemeId,
-  CinematicTransitionPhase,
-  GalacticCinematicTransition,
+import {
+  resolveCinematicPhaseDurationMs,
+  resolveInitialCinematicPhase,
+  resolveNextCinematicPhase,
+  type CinematicBackdropKey,
+  type CinematicThemeId,
+  type CinematicTransitionPhase,
+  type GalacticCinematicTransition,
 } from '../engine/cinematicTransitions';
 import { CINEMATIC_SCENES, resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
 import { playDatapadTone } from '../engine/sound';
@@ -171,26 +174,30 @@ interface StarRaySpec {
   tone: 'primary' | 'secondary' | 'white';
 }
 
-const HYPERSPACE_RAYS: StarRaySpec[] = Array.from({ length: 28 }, (_, index) => {
-  const angle = Math.round((index * 360) / 28 + (index % 3) * 3.5);
-  const width = 46 + (index % 5) * 18;
-  const height = index % 4 === 0 ? 2.5 : 1.5;
-  const dist = 240 + (index % 4) * 70;
-  const dur = `${(0.82 + (index % 5) * 0.14).toFixed(2)}s`;
-  const delay = `${((index * 0.09) % 0.95).toFixed(2)}s`;
-  const opacity = index % 3 === 0 ? 0.95 : 0.72;
+const HYPERSPACE_RAYS: StarRaySpec[] = Array.from({ length: 36 }, (_, index) => {
+  const angle = Math.round((index * 360) / 36 + (index % 3) * 2.5);
+  const width = 52 + (index % 5) * 20;
+  const height = index % 4 === 0 ? 3 : 1.75;
+  const dist = 250 + (index % 4) * 75;
+  const durNum = 0.78 + (index % 5) * 0.13;
+  const dur = `${durNum.toFixed(2)}s`;
+  // Negative stagger delays ensure the 360° star-tunnel is streaking immediately at millisecond 0 of Act 2
+  const delay = `-${((index * 0.11) % durNum).toFixed(2)}s`;
+  const opacity = index % 3 === 0 ? 0.98 : 0.78;
   const tone: StarRaySpec['tone'] =
     index % 7 === 0 ? 'secondary' : index % 2 === 0 ? 'primary' : 'white';
   return { angle, width, height, dist, dur, delay, opacity, tone };
 });
 
+const WARP_RING_DELAYS = ['-0.75s', '-0.38s', '0s'];
+
 const SKYLANE_STREAMS = [
-  { top: '20%', width: '44%', dur: '1.4s', delay: '0s', tone: 'secondary' as const },
-  { top: '31%', width: '36%', dur: '1.15s', delay: '0.28s', tone: 'primary' as const },
-  { top: '43%', width: '52%', dur: '1.55s', delay: '0.52s', tone: 'white' as const },
-  { top: '54%', width: '38%', dur: '1.25s', delay: '0.18s', tone: 'secondary' as const },
-  { top: '65%', width: '48%', dur: '1.48s', delay: '0.72s', tone: 'primary' as const },
-  { top: '76%', width: '34%', dur: '1.2s', delay: '0.4s', tone: 'secondary' as const },
+  { top: '18%', width: '46%', dur: '1.35s', delay: '-0.95s', tone: 'secondary' as const },
+  { top: '29%', width: '38%', dur: '1.12s', delay: '-0.32s', tone: 'primary' as const },
+  { top: '41%', width: '54%', dur: '1.48s', delay: '-0.68s', tone: 'white' as const },
+  { top: '53%', width: '40%', dur: '1.2s', delay: '-0.18s', tone: 'secondary' as const },
+  { top: '65%', width: '50%', dur: '1.42s', delay: '-0.84s', tone: 'primary' as const },
+  { top: '76%', width: '36%', dur: '1.18s', delay: '-0.46s', tone: 'secondary' as const },
 ];
 
 const AMBIENT_MOTES = [
@@ -202,13 +209,6 @@ const AMBIENT_MOTES = [
   { left: '79%', bottom: '16%', size: 2.5, dur: '5.0s', delay: '1.9s', drift: '-8px', primary: false },
   { left: '89%', bottom: '19%', size: 3, dur: '4.7s', delay: '0.4s', drift: '9px', primary: true },
 ];
-
-function prefersSystemReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 function resolveBackdropUrl(
   key: CinematicBackdropKey,
@@ -304,9 +304,14 @@ const VesselSilhouette: React.FC<{
   variant: GalacticCinematicTransition['vesselVariant'];
   primaryHex: string;
   secondaryHex: string;
-  isDeparture: boolean;
-}> = ({ variant, primaryHex, secondaryHex, isDeparture }) => {
-  const animClass = isDeparture ? 'jedi-shuttle-liftoff' : '';
+  phase: CinematicTransitionPhase;
+}> = ({ variant, primaryHex, secondaryHex, phase }) => {
+  const animClass =
+    phase === 'departure'
+      ? 'jedi-shuttle-liftoff'
+      : phase === 'hyperspace'
+        ? 'jedi-vessel-hyperspace'
+        : '';
   if (variant === 'capital') {
     return (
       <svg
@@ -407,11 +412,10 @@ const VesselSilhouette: React.FC<{
 export const GalacticCinematicTransitionModal: React.FC<
   GalacticCinematicTransitionModalProps
 > = ({ transition, reduceMotion = false, onComplete }) => {
-  const effectiveReducedMotion = reduceMotion || prefersSystemReducedMotion();
   const palette = THEME_PALETTES[transition.theme] ?? THEME_PALETTES.kyber;
 
-  const [phase, setPhase] = useState<CinematicTransitionPhase>(
-    effectiveReducedMotion ? 'arrival' : 'departure'
+  const [phase, setPhase] = useState<CinematicTransitionPhase>(() =>
+    resolveInitialCinematicPhase()
   );
   const [replayNonce, setReplayNonce] = useState(0);
   const [depImgFailed, setDepImgFailed] = useState(false);
@@ -423,8 +427,8 @@ export const GalacticCinematicTransitionModal: React.FC<
     setDepImgFailed(false);
     setArrImgFailed(false);
     setCrestImgFailed(false);
-    setPhase(effectiveReducedMotion ? 'arrival' : 'departure');
-  }, [transition.id, effectiveReducedMotion]);
+    setPhase(resolveInitialCinematicPhase());
+  }, [transition.id]);
 
   const departureVisual = useMemo(
     () => resolveBackdropUrl(transition.departureBackdrop, transition),
@@ -446,37 +450,35 @@ export const GalacticCinematicTransitionModal: React.FC<
     ? LOCAL_FACTION_CREST_ASSETS[transition.crestKey]
     : undefined;
 
+  const currentPhaseDurationMs = resolveCinematicPhaseDurationMs(
+    transition,
+    phase,
+    reduceMotion
+  );
+
   useEffect(() => {
-    if (effectiveReducedMotion) {
-      setPhase('arrival');
+    if (phase === 'departure') {
+      playDatapadTone(transition.tones.departure);
+    } else if (phase === 'hyperspace') {
+      playDatapadTone(transition.tones.hyperspace);
+    } else if (phase === 'arrival') {
+      playDatapadTone(transition.tones.arrival);
+    }
+
+    const nextPhase = resolveNextCinematicPhase(phase);
+    if (!nextPhase || currentPhaseDurationMs === null) {
       return;
     }
 
-    if (phase === 'departure') {
-      playDatapadTone(transition.tones.departure);
-      const timer = window.setTimeout(() => {
-        setPhase('hyperspace');
-      }, transition.departureMs);
-      return () => window.clearTimeout(timer);
-    }
-
-    if (phase === 'hyperspace') {
-      playDatapadTone(transition.tones.hyperspace);
-      const timer = window.setTimeout(() => {
-        setPhase('arrival');
-      }, transition.transitMs);
-      return () => window.clearTimeout(timer);
-    }
-
-    if (phase === 'arrival') {
-      playDatapadTone(transition.tones.arrival);
-    }
+    const timer = window.setTimeout(() => {
+      setPhase(nextPhase);
+    }, currentPhaseDurationMs);
+    return () => window.clearTimeout(timer);
   }, [
     phase,
-    effectiveReducedMotion,
     replayNonce,
-    transition.departureMs,
-    transition.transitMs,
+    currentPhaseDurationMs,
+    transition.id,
     transition.tones.departure,
     transition.tones.hyperspace,
     transition.tones.arrival,
@@ -484,6 +486,7 @@ export const GalacticCinematicTransitionModal: React.FC<
 
   const handleJumpToPhase = useCallback((nextPhase: CinematicTransitionPhase) => {
     playDatapadTone('nav');
+    setReplayNonce((n) => n + 1);
     setPhase(nextPhase);
   }, []);
 
@@ -535,32 +538,42 @@ export const GalacticCinematicTransitionModal: React.FC<
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {/* Act 1 Backdrop: Departure */}
         <div
-          className={`absolute inset-0 transition-opacity duration-700 ${
+          className={`absolute inset-0 transition-opacity duration-300 ${
             phase === 'departure' ? 'opacity-100' : 'opacity-0'
           }`}
           style={{ background: departureVisual.fallbackGradient }}
         >
           {!depImgFailed && (
             <img
+              key={`departure-art-${transition.id}-${replayNonce}-${phase === 'departure' ? 'on' : 'off'}`}
               src={departureVisual.imageUrl}
               alt=""
               referrerPolicy="no-referrer"
               onError={() => setDepImgFailed(true)}
-              className="h-full w-full object-cover object-center opacity-55 scale-105"
+              className={`h-full w-full object-cover object-center ${
+                phase === 'departure' ? 'jedi-departure-kb' : 'opacity-0'
+              }`}
+            />
+          )}
+          {phase === 'departure' && (
+            <div
+              key={`dep-flash-${transition.id}-${replayNonce}`}
+              className="jedi-phase-flash absolute inset-0"
+              style={{ background: palette.arrivalFlash }}
             />
           )}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse at 50% 34%, rgba(86,204,242,0.16), transparent 58%), linear-gradient(180deg, rgba(5,8,16,0.58) 0%, rgba(5,8,16,0.74) 55%, rgba(5,8,16,0.96) 100%)',
+                'radial-gradient(ellipse at 50% 34%, rgba(86,204,242,0.18), transparent 58%), linear-gradient(180deg, rgba(5,8,16,0.52) 0%, rgba(5,8,16,0.68) 55%, rgba(5,8,16,0.95) 100%)',
             }}
           />
         </div>
 
         {/* Act 2 Backdrop: Radial Hyperspace OR Coruscant Sky-Lanes */}
         <div
-          className={`absolute inset-0 transition-opacity duration-500 ${
+          className={`absolute inset-0 transition-opacity duration-300 ${
             phase === 'hyperspace' ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
@@ -573,9 +586,26 @@ export const GalacticCinematicTransitionModal: React.FC<
           {phase === 'hyperspace' && transition.transitStyle === 'hyperspace' && (
             <>
               <div
-                className="jedi-hyperspace-core absolute left-1/2 top-[44%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                key={`hyp-flash-${transition.id}-${replayNonce}`}
+                className="jedi-phase-flash absolute inset-0"
+                style={{ background: palette.arrivalFlash }}
+              />
+              <div
+                className="jedi-hyperspace-core absolute left-1/2 top-[44%] h-60 w-60 -translate-x-1/2 -translate-y-1/2 rounded-full"
                 style={{ background: palette.coreGradient }}
               />
+              {WARP_RING_DELAYS.map((ringDelay, idx) => (
+                <span
+                  key={idx}
+                  className="jedi-warp-ring absolute left-1/2 top-[44%] h-40 w-40 rounded-full border"
+                  style={
+                    {
+                      borderColor: `${palette.primaryHex}55`,
+                      '--ring-delay': ringDelay,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
               <div className="absolute left-1/2 top-[44%] h-0 w-0">
                 {HYPERSPACE_RAYS.map((ray, idx) => {
                   const gradient =
@@ -609,23 +639,29 @@ export const GalacticCinematicTransitionModal: React.FC<
 
           {phase === 'hyperspace' && transition.transitStyle === 'skylanes' && (
             <>
+              <div
+                key={`sky-flash-${transition.id}-${replayNonce}`}
+                className="jedi-phase-flash absolute inset-0"
+                style={{ background: palette.arrivalFlash }}
+              />
               <img
+                key={`sky-bg-${transition.id}-${replayNonce}`}
                 src={CINEMATIC_SCENES.careerCharterSpire}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover object-center opacity-45 scale-105"
+                className="jedi-skylane-kb h-full w-full object-cover object-center"
               />
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(5,8,16,0.58) 0%, rgba(10,18,32,0.72) 55%, rgba(5,8,16,0.94) 100%)',
+                    'linear-gradient(180deg, rgba(5,8,16,0.56) 0%, rgba(10,18,32,0.7) 55%, rgba(5,8,16,0.94) 100%)',
                 }}
               />
               {SKYLANE_STREAMS.map((stream, idx) => (
                 <span
                   key={idx}
-                  className="jedi-skylane-stream absolute left-0 h-[2px] rounded-full"
+                  className="jedi-skylane-stream absolute left-0 h-[2.5px] rounded-full"
                   style={
                     {
                       top: stream.top,
@@ -648,7 +684,7 @@ export const GalacticCinematicTransitionModal: React.FC<
 
         {/* Act 3 Backdrop: Destination / Milestone Arrival */}
         <div
-          className={`absolute inset-0 transition-opacity duration-700 ${
+          className={`absolute inset-0 transition-opacity duration-500 ${
             phase === 'arrival' ? 'opacity-100' : 'opacity-0'
           }`}
           style={{ background: arrivalVisual.fallbackGradient }}
@@ -721,7 +757,7 @@ export const GalacticCinematicTransitionModal: React.FC<
           {stageLabel}
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {phase === 'arrival' && !effectiveReducedMotion && (
+          {phase === 'arrival' && (
             <button
               type="button"
               data-testid="jedi-transition-replay-btn"
@@ -753,27 +789,31 @@ export const GalacticCinematicTransitionModal: React.FC<
             <div className="relative mx-auto flex h-36 w-full max-w-sm items-center justify-center">
               <div
                 aria-hidden="true"
-                className="absolute h-32 w-32 rounded-full border border-white/15"
+                className="jedi-orbital-ring absolute h-32 w-32 rounded-full border border-dashed border-white/25"
+                style={{ borderColor: `${palette.primaryHex}55` }}
               />
               <div
                 aria-hidden="true"
-                className="jedi-engine-glow absolute h-20 w-20 rounded-full"
+                className="jedi-engine-glow absolute h-24 w-24 rounded-full"
                 style={{ background: palette.crestGlow }}
               />
               <VesselSilhouette
                 variant={transition.vesselVariant}
                 primaryHex={palette.primaryHex}
                 secondaryHex={palette.secondaryHex}
-                isDeparture={phase === 'departure'}
+                phase={phase}
               />
             </div>
 
             {/* Route Display */}
-            <div className="mx-auto flex max-w-sm items-center justify-between gap-3 font-mono-tabular text-xs">
+            <div
+              className="jedi-stage-rise mx-auto flex max-w-sm items-center justify-between gap-3 font-mono-tabular text-xs"
+              style={{ '--stage-delay': '40ms' } as React.CSSProperties}
+            >
               <span className="truncate font-semibold text-[#CBD5E1]">
                 {transition.routeFrom}
               </span>
-              <div className="relative h-[2px] flex-1 overflow-hidden rounded-full bg-white/15">
+              <div className="relative h-[2.5px] flex-1 overflow-hidden rounded-full bg-white/15">
                 <span
                   className="jedi-route-pulse absolute inset-y-0 left-0 w-1/2 rounded-full"
                   style={{
@@ -790,7 +830,10 @@ export const GalacticCinematicTransitionModal: React.FC<
             </div>
 
             {/* Phase Narrative Headline */}
-            <div className="space-y-2">
+            <div
+              className="jedi-stage-rise space-y-2"
+              style={{ '--stage-delay': '90ms' } as React.CSSProperties}
+            >
               <h1
                 id="jedi-temple-transition-title"
                 className="font-display text-3xl sm:text-5xl font-bold tracking-wide text-white leading-tight"
@@ -942,15 +985,29 @@ export const GalacticCinematicTransitionModal: React.FC<
                 onClick={() => handleJumpToPhase(step.id)}
                 className="min-h-[44px] flex flex-col items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-center transition-colors hover:bg-white/[0.05]"
               >
-                <span
-                  className={`h-1 w-full rounded-full transition-colors duration-300 ${
-                    isCurrent
-                      ? palette.stepActiveClass
-                      : isDone
-                        ? palette.stepDoneClass
-                        : 'bg-white/15'
-                  }`}
-                />
+                <span className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                  {isCurrent && currentPhaseDurationMs !== null ? (
+                    <span
+                      key={`fill-${step.id}-${transition.id}-${replayNonce}`}
+                      className={`jedi-step-fill block h-full w-full rounded-full ${palette.stepActiveClass}`}
+                      style={
+                        {
+                          '--step-dur': `${currentPhaseDurationMs}ms`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ) : (
+                    <span
+                      className={`block h-full w-full rounded-full transition-colors duration-300 ${
+                        isCurrent
+                          ? palette.stepActiveClass
+                          : isDone
+                            ? palette.stepDoneClass
+                            : 'bg-transparent'
+                      }`}
+                    />
+                  )}
+                </span>
                 <span
                   className={`font-mono-tabular text-[11px] font-medium truncate max-w-full ${
                     isCurrent ? 'text-white' : isDone ? 'text-[#CBD5E1]' : 'text-[#64748B]'

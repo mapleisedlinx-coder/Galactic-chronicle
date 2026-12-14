@@ -117,8 +117,8 @@
       "scopeLabel": "Ward & District",
       "minAge": 20,
       "termYears": 3,
-      "campaignYears": 2,
-      "filingDeposit": 1200,
+      "campaignYears": 1,
+      "filingDeposit": 2500,
       "maxHeat": 60,
       "annualStipend": 4500,
       "unlockedPoliticalRankTier": 2,
@@ -159,8 +159,8 @@
       "scopeLabel": "Planet-Wide",
       "minAge": 22,
       "termYears": 4,
-      "campaignYears": 2,
-      "filingDeposit": 3500,
+      "campaignYears": 1,
+      "filingDeposit": 7000,
       "maxHeat": 50,
       "annualStipend": 12000,
       "unlockedPoliticalRankTier": 4,
@@ -198,8 +198,8 @@
       "scopeLabel": "System & Sub-Sector",
       "minAge": 25,
       "termYears": 4,
-      "campaignYears": 2,
-      "filingDeposit": 8500,
+      "campaignYears": 1,
+      "filingDeposit": 17000,
       "maxHeat": 42,
       "annualStipend": 24000,
       "unlockedPoliticalRankTier": 5,
@@ -238,8 +238,8 @@
       "scopeLabel": "Sector Seat",
       "minAge": 28,
       "termYears": 5,
-      "campaignYears": 2,
-      "filingDeposit": 18000,
+      "campaignYears": 1,
+      "filingDeposit": 36000,
       "maxHeat": 35,
       "annualStipend": 48000,
       "unlockedPoliticalRankTier": 6,
@@ -287,8 +287,8 @@
       "scopeLabel": "Oversector & Ministry",
       "minAge": 31,
       "termYears": 5,
-      "campaignYears": 2,
-      "filingDeposit": 40000,
+      "campaignYears": 1,
+      "filingDeposit": 80000,
       "maxHeat": 28,
       "annualStipend": 85000,
       "unlockedPoliticalRankTier": 9,
@@ -332,8 +332,8 @@
       "scopeLabel": "Galaxy-Wide Executive",
       "minAge": 34,
       "termYears": 6,
-      "campaignYears": 2,
-      "filingDeposit": 85000,
+      "campaignYears": 1,
+      "filingDeposit": 170000,
       "maxHeat": 22,
       "annualStipend": 150000,
       "unlockedPoliticalRankTier": 12,
@@ -456,8 +456,8 @@
     {
       "id": "rally",
       "apCost": 1,
-      "costMultiplierDeposit": 0.2,
-      "minCost": 250,
+      "costMultiplierDeposit": 0.28,
+      "minCost": 600,
       "basePollGain": 6,
       "rivalDelta": -2,
       "scandalRisk": 0
@@ -465,8 +465,8 @@
     {
       "id": "debate",
       "apCost": 1,
-      "costMultiplierDeposit": 0,
-      "minCost": 0,
+      "costMultiplierDeposit": 0.12,
+      "minCost": 300,
       "basePollGain": 10,
       "failPollLoss": -4,
       "scandalRisk": 0
@@ -476,14 +476,14 @@
       "apCost": 1,
       "costMultiplierDeposit": 0,
       "minCost": 0,
-      "baseWarChestGain": 2400,
+      "baseWarChestGain": 3200,
       "scandalRisk": 12
     },
     {
       "id": "attack_rival",
       "apCost": 1,
-      "costMultiplierDeposit": 0.25,
-      "minCost": 350,
+      "costMultiplierDeposit": 0.35,
+      "minCost": 850,
       "basePollGain": 4,
       "rivalDelta": -9,
       "scandalRisk": 18
@@ -491,8 +491,8 @@
     {
       "id": "canvass",
       "apCost": 1,
-      "costMultiplierDeposit": 0,
-      "minCost": 0,
+      "costMultiplierDeposit": 0.08,
+      "minCost": 200,
       "basePollGain": 4,
       "rivalDelta": -1,
       "moraleGain": 4,
@@ -534,7 +534,20 @@
       "passTitle": "Trade & Tariff Charter Enacted",
       "passBody": "Your hyperspace trade and tariff charter cleared the chamber floor by a commanding margin, unlocking commercial dividends and strengthening your political standing.",
       "failTitle": "Trade Charter Stalled in Committee",
-      "failBody": "Rival delegations picked apart your tariff forecasts on the floor, shelving the bill until next session."
+      "failBody": "Rival delegations picked apart your tariff forecasts on the floor, shelving the bill until next session.",
+      "ongoingLaw": {
+        "lawKey": "draft_trade_defense_charter",
+        "title": "Hyperlane Commerce & Tariff Relief",
+        "durationYears": 4,
+        "scope": "travelers_and_merchants",
+        "appliesToLabel": "All Citizens & Travelers",
+        "effectSummary": "-15% Hyperlane Travel Fares · +6% Citizen Salary · -6% Sector Taxes & Living Costs",
+        "effects": {
+          "travelFarePct": -0.15,
+          "salaryPct": 0.06,
+          "taxCostPct": -0.06
+        }
+      }
     },
     {
       "id": "sector_defense_appropriation",
@@ -558,7 +571,20 @@
       "passTitle": "Sector Defense Act Ratified",
       "passBody": "Your defense appropriation sailed through the chamber with joint fleet endorsements, bolstering border stability and elevating your reputation.",
       "failTitle": "Defense Appropriation Blocked",
-      "failBody": "Budget hawks and rival sector blocs filibustered your fleet funding package before it could reach a final vote."
+      "failBody": "Budget hawks and rival sector blocs filibustered your fleet funding package before it could reach a final vote.",
+      "ongoingLaw": {
+        "lawKey": "draft_sector_defense_appropriation",
+        "title": "Sector Defense Readiness Act",
+        "durationYears": 4,
+        "scope": "military_and_underworld",
+        "appliesToLabel": "Military Personnel & Underworld",
+        "effectSummary": "+12% Military/Fleet Salary · -2/yr Lawful Heat · +3/yr Underworld Heat",
+        "effects": {
+          "militarySalaryPct": 0.12,
+          "annualHeatDelta": -2,
+          "underworldHeatDelta": 3
+        }
+      }
     },
     {
       "id": "anticorruption_ethics_statute",
@@ -582,7 +608,20 @@
       "passTitle": "Ethics Reform Statute Passed",
       "passBody": "Your sweeping anti-corruption statute won thunderous acclaim across the chamber, cleansing scandal exposure and cementing your statesmanship.",
       "failTitle": "Ethics Reform Watered Down",
-      "failBody": "Entrenched lobbyists and committee chairs buried your transparency provisions in procedural amendments."
+      "failBody": "Entrenched lobbyists and committee chairs buried your transparency provisions in procedural amendments.",
+      "ongoingLaw": {
+        "lawKey": "draft_anticorruption_ethics_statute",
+        "title": "Galactic Ethics & Audit Statute",
+        "durationYears": 5,
+        "scope": "political_and_civic",
+        "appliesToLabel": "Candidates, Officials & Citizens",
+        "effectSummary": "-10% Campaign Scandal Risk · -5% Sector Taxes · +2/yr Morale",
+        "effects": {
+          "campaignScandalRiskDelta": -10,
+          "taxCostPct": -0.05,
+          "moraleAnnualDelta": 2
+        }
+      }
     },
     {
       "id": "emergency_patronage_decree",
@@ -606,7 +645,20 @@
       "passTitle": "Executive Patronage Decree Signed",
       "passBody": "You marshaled key floor whips to ram through an executive patronage decree, seizing massive leverage and discretionary funding while whispers circulated in the gallery.",
       "failTitle": "Executive Decree Rejected",
-      "failBody": "Backbenchers balked at your aggressive power grab and defeated the motion on the chamber floor."
+      "failBody": "Backbenchers balked at your aggressive power grab and defeated the motion on the chamber floor.",
+      "ongoingLaw": {
+        "lawKey": "draft_emergency_patronage_decree",
+        "title": "Executive Patronage & Reserve Decree",
+        "durationYears": 4,
+        "scope": "political_and_civic",
+        "appliesToLabel": "Political Officials & Taxpayers",
+        "effectSummary": "+1,800 cr/yr Political Stipend · +8% Campaign Scandal Risk · +5% Sector Taxes",
+        "effects": {
+          "annualStipendDelta": 1800,
+          "campaignScandalRiskDelta": 8,
+          "taxCostPct": 0.05
+        }
+      }
     }
   ]
 }

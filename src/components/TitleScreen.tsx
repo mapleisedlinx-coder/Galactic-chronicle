@@ -80,6 +80,7 @@ import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './Ima
 import { APP_VERSION } from '../engine/appUpdater';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
+import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 
 const HallOfFameModal = lazy(() =>
   import('./HallOfFameModal').then((m) => ({ default: m.HallOfFameModal }))
@@ -91,7 +92,7 @@ const ReleaseBriefingModal = lazy(() =>
   import('./ReleaseBriefingModal').then((m) => ({ default: m.ReleaseBriefingModal }))
 );
 
-const TITLE_BG_SRC = './src/assets/images/title_bg_1795898379941.jpg';
+const TITLE_BG_SRC = CINEMATIC_SCENES.titleOverlook;
 
 type TitleViewMode = 'landing' | 'step1' | 'step2' | 'step3';
 
@@ -635,10 +636,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#090B0E] text-[#ECEFF4] flex flex-col"
+      className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#07090D] text-[#EFF3F8] flex flex-col"
       data-testid="title-screen"
     >
-      {/* Subtle atmospheric backdrop with measured dark carbon scrim */}
+      {/* Full-bleed AAA Tactical Cinema key art backdrop with measured WCAG AA vignette scrim */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {!bgFailed && (
           <img
@@ -646,16 +647,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setBgFailed(true)}
-            className="h-full w-full object-cover opacity-20"
+            className="h-full w-full object-cover object-center opacity-50 scale-[1.01]"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/80 via-[#090B0E]/92 to-[#090B0E]" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(95deg, rgba(7,9,13,0.92) 0%, rgba(7,9,13,0.74) 48%, rgba(7,9,13,0.52) 100%)',
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#07090D]/65 via-transparent to-[#07090D]" />
       </div>
 
       <div className="status-bar-shield" aria-hidden="true" />
 
       {/* Top Navigation Bar — Clean 3-Zone Contract */}
-      <header className="relative z-20 android-top-bar border-b border-white/[0.1] bg-[#0B0E12]/95">
+      <header className="relative z-20 android-top-bar border-b border-white/[0.11] holo-glass-bar">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-6">
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             {viewMode !== 'landing' ? (
@@ -744,14 +752,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             {/* Left Primary Launch Column */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="space-y-3">
-                <div className="font-mono-tabular text-xs text-[#D98A2B] tracking-[0.08em]">
-                  STAR WARS LIFE SIMULATOR · v{APP_VERSION} · {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
+              <div className="space-y-3.5">
+                <div className="font-mono-tabular text-xs font-medium text-[#E2A138] tracking-[0.14em] uppercase">
+                  STAR WARS LIFE SIMULATOR · {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
                 </div>
-                <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-[#ECEFF4] leading-[1.03] [text-wrap:balance]">
+                <h1 className="font-display text-5xl sm:text-7xl font-extrabold uppercase tracking-[0.015em] text-[#F4F7FB] leading-[0.96] [text-wrap:balance] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
                   Chart a Life Across a Galaxy at War
                 </h1>
-                <p className="max-w-xl text-sm sm:text-base text-[#96A3B3] leading-relaxed">
+                <p className="max-w-xl text-sm sm:text-base text-[#BAC7D6] leading-relaxed">
                   Begin at age zero in any era from the Old Republic to the New Jedi Order. Grow through childhood crews and coming-of-age rites, forge careers or syndicates, pilot starships, and pass your dynasty to the next generation.
                 </p>
               </div>
@@ -760,7 +768,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               {savedState && (
                 <section
                   data-testid="title-continue-card"
-                  className="rounded-lg border border-[#D98A2B]/45 bg-[#11151B] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="aaa-cinema-card aaa-cinema-frame rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[#E2A138]/40"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <CharacterAvatar
@@ -777,13 +785,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       size="md"
                     />
                     <div className="min-w-0 space-y-0.5">
-                      <div className="font-mono-tabular text-[11px] text-[#D98A2B]">
+                      <div className="font-mono-tabular text-[11px] text-[#E2A138] tracking-[0.08em]">
                         ACTIVE RECORD · {activeSlotId.replace('_', ' ').toUpperCase()}
                       </div>
-                      <div className="font-display text-xl font-bold text-[#ECEFF4] truncate">
+                      <div className="font-display text-2xl font-bold tracking-wide text-[#F4F7FB] truncate">
                         {savedState.name}
                       </div>
-                      <div className="font-mono-tabular text-xs text-[#96A3B3] truncate">
+                      <div className="font-mono-tabular text-xs text-[#A3B2C5] truncate">
                         Age {savedState.age} · {savedEra?.name ?? savedState.eraId} ·{' '}
                         {formatGalacticYear(savedState.currentYear)} ·{' '}
                         {savedState.credits.toLocaleString()} cr
@@ -797,7 +805,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       playDatapadTone('confirm');
                       onContinue();
                     }}
-                    className="min-h-[48px] px-5 rounded-md bg-[#D98A2B] text-[#090B0E] text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#E59B3E] whitespace-nowrap shrink-0"
+                    className="aaa-cta-primary min-h-[48px] px-5 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
                   >
                     <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                     <span>Continue Life</span>
@@ -814,10 +822,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     playDatapadTone('confirm');
                     setViewMode('step1');
                   }}
-                  className={`min-h-[52px] px-5 rounded-md text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap ${
-                    savedState
-                      ? 'border border-white/[0.16] bg-[#171D26] text-[#ECEFF4] hover:border-[#D98A2B]'
-                      : 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E59B3E]'
+                  className={`min-h-[52px] px-5 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap ${
+                    savedState ? 'aaa-cta-secondary' : 'aaa-cta-primary'
                   }`}
                 >
                   <span>Begin New Life</span>
@@ -828,9 +834,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   type="button"
                   data-testid="title-quick-start-btn"
                   onClick={handleQuickRandomStart}
-                  className="min-h-[52px] px-5 rounded-md border border-white/[0.14] bg-[#11151B] text-[#ECEFF4] text-sm font-semibold inline-flex items-center justify-center gap-2 hover:border-[#6BA8D9] hover:bg-[#171D26] whitespace-nowrap"
+                  className="aaa-cta-secondary min-h-[52px] px-5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  <Zap className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />
+                  <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
                   <span>Quick Random Start</span>
                 </button>
               </div>
@@ -885,10 +891,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
             </div>
 
-            {/* Right Tactical Telemetry Dossier (Desktop + Compact Mobile Summary) */}
+            {/* Right Tactical Era Dossier (Desktop + Compact Mobile Summary) */}
             <div className="lg:col-span-5">
-              <div className="rounded-lg border border-white/[0.12] bg-[#11151B] overflow-hidden">
-                <div className="relative h-40 w-full">
+              <div className="aaa-cinema-card aaa-cinema-frame rounded-xl overflow-hidden">
+                <div className="relative h-44 w-full">
                   <EraBackdropImage
                     src={selectedEra.bannerImage}
                     alt={selectedEra.name}
@@ -897,7 +903,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#11151B] via-[#11151B]/50 to-transparent"
+                    className="pointer-events-none absolute inset-0 aaa-plate-scrim-vertical"
                   />
                   {lightbox && (
                     <button
