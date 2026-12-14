@@ -93,6 +93,7 @@ import {
   declareCandidacy,
   declineWartimeSurpriseEngagement,
   dismissPendingElectionResolution,
+  getRallyApplausePhrases,
   resolveElectionDay,
   rollWartimeSurpriseEngagement,
   runCampaignAction,
@@ -126,6 +127,7 @@ import type {
   MilitaryBattleSession,
   MilitaryDeploymentOption,
   PoliticalActionId,
+  RallyCelebrationPayload,
   WartimeSurpriseEngagement,
 } from './engine/types';
 import {
@@ -480,6 +482,8 @@ export default function App() {
   const [openRightLegacy, setOpenRightLegacy] = useState(false);
   const [openRightLore, setOpenRightLore] = useState(false);
   const [activeBurst, setActiveBurst] = useState<OutcomeBurstConfig | null>(null);
+  const [rallyCelebration, setRallyCelebration] = useState<RallyCelebrationPayload | null>(null);
+  const rallyBurstSeqRef = useRef(0);
   const [pendingPromotionShowcase, setPendingPromotionShowcase] =
     useState<PromotionShowcaseData | null>(null);
   const [activeCinematicTransition, setActiveCinematicTransition] =
@@ -1782,10 +1786,20 @@ export default function App() {
     showFeedback('Returned to active duty — retirement pension suspended.');
   }, [state, commitState, showFeedback]);
 
+  useEffect(() => {
+    if (!rallyCelebration) return;
+    const timer = window.setTimeout(() => {
+      setRallyCelebration((prev) =>
+        prev && prev.burstId === rallyCelebration.burstId ? null : prev
+      );
+    }, 3200);
+    return () => window.clearTimeout(timer);
+  }, [rallyCelebration]);
+
   const handlePoliticalAction = useCallback(
-    (actionId: PoliticalActionId) => {
+    (actionId: PoliticalActionId, billId?: string) => {
       if (!state) return;
-      const res = performPoliticalAction(state, actionId, catalog);
+      const res = performPoliticalAction(state, actionId, catalog, Math.random, billId);
       if (res.outcome === 'blocked') {
         playDatapadTone('alert');
         showFeedback(res.message);
@@ -1796,9 +1810,13 @@ export default function App() {
           ? res.outcome === 'success'
             ? 'victory'
             : 'hazard'
-          : res.outcome === 'success'
-            ? 'promote'
-            : 'alert'
+          : actionId === 'draft_legislation'
+            ? res.outcome === 'success'
+              ? 'victory'
+              : 'alert'
+            : res.outcome === 'success'
+              ? 'promote'
+              : 'alert'
       );
       commitState(res.state);
       showFeedback(res.message);
@@ -1831,7 +1849,23 @@ export default function App() {
         showFeedback(res.message);
         return;
       }
-      playDatapadTone('confirm');
+      if (actionId === 'rally') {
+        playDatapadTone('victory');
+        const campaignFactionId =
+          state.electionState?.activeCampaign?.factionId ?? state.factionId;
+        const factionAccent =
+          getFactionById(catalog, campaignFactionId)?.accentColor ?? '#4EA8DE';
+        rallyBurstSeqRef.current += 1;
+        setRallyCelebration({
+          burstId: rallyBurstSeqRef.current,
+          pollGain: res.pollGain ?? 6,
+          actionLabel: res.actionLabel ?? 'Planetary Rally',
+          factionColor: factionAccent,
+          applausePhrases: getRallyApplausePhrases(campaignFactionId, catalog),
+        });
+      } else {
+        playDatapadTone('confirm');
+      }
       commitState(res.state);
       showFeedback(res.message);
     },
@@ -4088,6 +4122,7 @@ export default function App() {
                   onCampaignAction={handleCampaignAction}
                   onWithdrawCampaign={handleWithdrawCampaign}
                   onCallElectionVote={handleCallElectionVote}
+                  rallyCelebration={rallyCelebration}
                 />
               )}
               {activeTab === 'galaxy' && (

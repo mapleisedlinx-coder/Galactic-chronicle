@@ -21,6 +21,7 @@ import type {
   JobMinigameDef,
   MilitaryDeploymentOption,
   PoliticalActionId,
+  RallyCelebrationPayload,
 } from '../engine/types';
 import {
   checkPromotionEligibility,
@@ -102,7 +103,7 @@ interface PathHubPanelProps {
   onEndRetirement: () => void;
   onLaunchJobMinigame: (mg: JobMinigameDef) => void;
   onExecuteJobOperation: (opId: string) => void;
-  onPoliticalAction: (actionId: PoliticalActionId) => void;
+  onPoliticalAction: (actionId: PoliticalActionId, billId?: string) => void;
   onExecuteDirective: (
     directiveId: GalacticDirectiveId,
     options?: GalacticDirectiveExecutionOptions
@@ -118,6 +119,7 @@ interface PathHubPanelProps {
   onCampaignAction?: (actionId: ElectionCampaignActionId) => void;
   onWithdrawCampaign?: () => void;
   onCallElectionVote?: () => void;
+  rallyCelebration?: RallyCelebrationPayload | null;
 }
 
 export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
@@ -447,6 +449,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                 onCampaignAction={props.onCampaignAction}
                 onWithdrawCampaign={props.onWithdrawCampaign}
                 onCallElectionVote={props.onCallElectionVote}
+                rallyCelebration={props.rallyCelebration}
               />
             ) : (
               <ActivitiesPanel

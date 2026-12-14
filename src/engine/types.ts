@@ -1164,6 +1164,40 @@ export interface PoliticalActionResult {
   success: boolean;
   outcome: 'success' | 'fail' | 'blocked';
   message: string;
+  billId?: string;
+}
+
+export interface LegislativeBillDef {
+  id: string;
+  title: string;
+  category: string;
+  summary: string;
+  thresholdOffset: number;
+  repGainBase: number;
+  promotionBoostDelta: number;
+  corruptionDelta: number;
+  creditRewardBase: number;
+  creditPerRankTier: number;
+  intellectGain: number;
+  charismaGain: number;
+  combatGain: number;
+  moraleGain: number;
+  heatDelta: number;
+  campaignPollBonus: number;
+  campaignScandalDelta: number;
+  incumbentApprovalBonus: number;
+  passTitle: string;
+  passBody: string;
+  failTitle: string;
+  failBody: string;
+}
+
+export interface RallyCelebrationPayload {
+  burstId: number;
+  pollGain: number;
+  actionLabel: string;
+  factionColor: string;
+  applausePhrases: string[];
 }
 
 export interface CharacterState {
@@ -5581,6 +5615,7 @@ export interface ElectionRegimeModeDef {
   victoryVerb: string;
   factions: string[];
   description: string;
+  rallyApplausePhrases?: string[];
 }
 
 export interface ElectionPrestigeBypassRule {
@@ -5649,6 +5684,7 @@ export interface ElectionCatalogData {
   planks: ElectionPlankDef[];
   actions: ElectionActionDef[];
   rivalNames: ElectionRivalArchetypeDef[];
+  legislativeBills?: LegislativeBillDef[];
 }
 
 export interface ElectionRivalProfile {

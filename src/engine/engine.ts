@@ -28,6 +28,7 @@ import {
   getCampaignActionCost,
   getCampaignActionLabel,
   getElectionOverview,
+  getLegislativeBills,
   resolveElectionDay,
   resolveElectionRegimeMode,
   resolveLocalizedOfficeTitle,
@@ -4387,7 +4388,8 @@ export function performPoliticalAction(
   state: CharacterState,
   actionId: PoliticalActionId,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = Math.random,
+  billId?: string
 ): PoliticalActionResult {
   if (!state.alive) {
     return { state, success: false, outcome: 'blocked', message: 'Character is deceased.' };
@@ -4535,38 +4537,122 @@ export function performPoliticalAction(
   }
 
   if (actionId === 'draft_legislation') {
+    const bills = getLegislativeBills(catalog);
+    const selectedBill =
+      (billId ? bills.find((b) => b.id === billId) : undefined) ?? bills[0];
+
+    const effectiveThreshold = selectedBill
+      ? clamp(summary.legislationThreshold + selectedBill.thresholdOffset, 38, 84)
+      : summary.legislationThreshold;
+
     const check = evaluateStatCheck(
       state,
-      { stat: 'intellect', threshold: summary.legislationThreshold },
+      { stat: 'intellect', threshold: effectiveThreshold },
       catalog
     );
 
     if (check.passed) {
-      const repGain = 14 + Math.min(6, Math.floor((check.current - check.threshold) / 8));
-      const nextBoost = clamp((state.politicalPromotionBoost ?? 0) + 8, 0, 60);
-      const nextCorruption = clamp((state.politicalCorruption ?? 0) - 4, 0, 100);
+      const repBase = selectedBill?.repGainBase ?? 18;
+      const repGain = repBase + Math.min(8, Math.floor((check.current - check.threshold) / 7));
+      const promoDelta = selectedBill?.promotionBoostDelta ?? 12;
+      const corruptionDelta = selectedBill?.corruptionDelta ?? -4;
+      const creditReward = selectedBill
+        ? selectedBill.creditRewardBase + job.rankTier * selectedBill.creditPerRankTier
+        : 2400 + job.rankTier * 600;
+      const heatDelta = selectedBill?.heatDelta ?? 0;
+
+      const nextBoost = clamp((state.politicalPromotionBoost ?? 0) + promoDelta, 0, 60);
+      const nextCorruption = clamp((state.politicalCorruption ?? 0) + corruptionDelta, 0, 100);
+      const nextCredits = state.credits + creditReward;
+      const nextHeat = clamp((state.galactic_heat ?? 0) + heatDelta, 0, 100);
       nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
 
-      const scaled = applyScaledStatMods(state, { intellect: 3, charisma: 2, morale: 5 });
+      const scaled = applyScaledStatMods(state, {
+        intellect: selectedBill?.intellectGain ?? 3,
+        charisma: selectedBill?.charismaGain ?? 2,
+        combat: selectedBill?.combatGain ?? 0,
+        morale: selectedBill?.moraleGain ?? 5,
+      });
+
+      let nextElectionState = state.electionState;
+      const synergyNotes: string[] = [];
+      if (nextElectionState && selectedBill) {
+        let updatedCampaign = nextElectionState.activeCampaign;
+        let updatedOffice = nextElectionState.heldOffice;
+
+        if (updatedCampaign && (selectedBill.campaignPollBonus !== 0 || selectedBill.campaignScandalDelta !== 0)) {
+          const nextPoll = clamp(updatedCampaign.playerPollPct + selectedBill.campaignPollBonus, 5, 88);
+          const nextRival =
+            nextPoll + updatedCampaign.rivalPollPct > 96
+              ? Math.max(4, 96 - nextPoll)
+              : updatedCampaign.rivalPollPct;
+          const nextScandal = clamp(
+            updatedCampaign.scandalExposure + selectedBill.campaignScandalDelta,
+            0,
+            100
+          );
+          updatedCampaign = {
+            ...updatedCampaign,
+            playerPollPct: nextPoll,
+            rivalPollPct: nextRival,
+            scandalExposure: nextScandal,
+          };
+          if (selectedBill.campaignPollBonus > 0) {
+            synergyNotes.push(`Campaign Polling +${selectedBill.campaignPollBonus}%`);
+          }
+          if (selectedBill.campaignScandalDelta < 0) {
+            synergyNotes.push(`Campaign Scandal ${selectedBill.campaignScandalDelta}%`);
+          }
+        }
+
+        if (updatedOffice && selectedBill.incumbentApprovalBonus !== 0) {
+          const nextApproval = clamp(
+            updatedOffice.approvalRating + selectedBill.incumbentApprovalBonus,
+            0,
+            100
+          );
+          updatedOffice = {
+            ...updatedOffice,
+            approvalRating: nextApproval,
+          };
+          synergyNotes.push(`Office Approval +${selectedBill.incumbentApprovalBonus}%`);
+        }
+
+        nextElectionState = {
+          ...nextElectionState,
+          activeCampaign: updatedCampaign,
+          heldOffice: updatedOffice,
+        };
+      }
+
       const intNote = scaled.applied.intellect > 0 ? `, Intellect +${scaled.applied.intellect}` : '';
+      const creditNote = creditReward > 0 ? `, +${creditReward.toLocaleString()} cr` : '';
+      const heatNote = heatDelta < 0 ? `, Heat ${heatDelta}` : heatDelta > 0 ? `, Heat +${heatDelta}` : '';
+      const synergyNote = synergyNotes.length > 0 ? `, ${synergyNotes.join(', ')}` : '';
+      const billTitle = selectedBill?.title ?? 'Hyperspace Trade & Tariff Charter';
       const entry: ChronicleEntry = {
         id: makeLogId('pol_bill_ok', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'career',
-        title: `Landmark Legislation Enacted`,
-        body: `[Intellect ${summary.legislationThreshold}+ Passed (${check.current})] Your hyperspace trade and defense charter passed the chamber floor by a wide margin. ${facName} Rep +${repGain}${intNote}, Promotion Leverage +${nextBoost}%.`,
+        title: selectedBill?.passTitle ?? 'Landmark Legislation Enacted',
+        body: `[Intellect ${effectiveThreshold}+ Passed (${check.current})] ${selectedBill?.passBody ?? 'Your hyperspace trade and defense charter passed the chamber floor by a wide margin.'} ${facName} Rep +${repGain}${creditNote}${intNote}, Promotion Leverage +${nextBoost}%${heatNote}${synergyNote}.`,
       };
 
       return {
         success: true,
         outcome: 'success',
-        message: `Legislation passed! (Intellect ${check.current}/${summary.legislationThreshold}) ${facName} Rep +${repGain}${intNote}.`,
+        billId: selectedBill?.id,
+        message: `${billTitle} passed! ${facName} Rep +${repGain}${creditNote}${intNote}${synergyNote}.`,
         state: {
           ...state,
+          credits: nextCredits,
+          peakCredits: Math.max(state.peakCredits, nextCredits),
+          galactic_heat: nextHeat,
           factionRep: nextRep,
           politicalPromotionBoost: nextBoost,
           politicalCorruption: nextCorruption,
+          electionState: nextElectionState,
           stats: scaled.stats,
           statProgress: scaled.statProgress,
           actionsRemaining: state.actionsRemaining - 1,
@@ -4577,19 +4663,21 @@ export function performPoliticalAction(
 
     nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) - 5, -100, 100);
     const failScaled = applyScaledStatMods(state, { intellect: 1, morale: -4 });
+    const billTitle = selectedBill?.title ?? 'Legislation';
     const entry: ChronicleEntry = {
       id: makeLogId('pol_bill_fail', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
       age: state.age,
       type: 'career',
-      title: `Legislation Stalled in Committee`,
-      body: `[Intellect ${summary.legislationThreshold}+ Failed (${check.current})] Rival delegations dismantled your bill's budget projections on the floor. ${facName} Rep -5${failScaled.applied.intellect > 0 ? `, though you sharpened your policy grasp (+${failScaled.applied.intellect} Intellect)` : ''}.`,
+      title: selectedBill?.failTitle ?? 'Legislation Stalled in Committee',
+      body: `[Intellect ${effectiveThreshold}+ Failed (${check.current})] ${selectedBill?.failBody ?? "Rival delegations dismantled your bill's budget projections on the floor."} ${facName} Rep -5${failScaled.applied.intellect > 0 ? `, though you sharpened your policy grasp (+${failScaled.applied.intellect} Intellect)` : ''}.`,
     };
 
     return {
       success: true,
       outcome: 'fail',
-      message: `Legislation stalled in committee (Intellect ${check.current}/${summary.legislationThreshold}). ${facName} Rep -5.`,
+      billId: selectedBill?.id,
+      message: `${billTitle} stalled in committee (Intellect ${check.current}/${effectiveThreshold}). ${facName} Rep -5.`,
       state: {
         ...state,
         factionRep: nextRep,
@@ -14676,6 +14764,8 @@ export {
   getElectionCatalog,
   getElectionOverview,
   getHighestWonElectionTier,
+  getLegislativeBills,
+  getRallyApplausePhrases,
   resolveElectionDay,
   resolveElectionRegimeMode,
   resolveLocalizedOfficeTitle,

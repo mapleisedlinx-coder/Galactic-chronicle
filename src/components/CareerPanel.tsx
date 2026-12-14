@@ -58,6 +58,7 @@ import type {
   JobData,
   JobMinigameDef,
   PoliticalActionId,
+  RallyCelebrationPayload,
 } from '../engine/types';
 import { isJediYounglingJob } from '../engine/jediYounglingRecruitment';
 import {
@@ -93,6 +94,7 @@ import {
   getGalacticDirectivesForCharacter,
   getJobById,
   getJobsForEra,
+  getLegislativeBills,
   getMinigamesForJob,
   getMythicSovereignActions,
   getPoliticalMenuSummary,
@@ -167,7 +169,7 @@ interface CareerPanelProps {
   onEndRetirement: () => void;
   onLaunchJobMinigame: (mg: JobMinigameDef) => void;
   onExecuteJobOperation: (operationId: string) => void;
-  onPoliticalAction: (actionId: PoliticalActionId) => void;
+  onPoliticalAction: (actionId: PoliticalActionId, billId?: string) => void;
   onExecuteDirective: (
     directiveId: GalacticDirectiveId,
     options?: GalacticDirectiveExecutionOptions
@@ -181,6 +183,7 @@ interface CareerPanelProps {
   onCampaignAction?: (actionId: ElectionCampaignActionId) => void;
   onWithdrawCampaign?: () => void;
   onCallElectionVote?: () => void;
+  rallyCelebration?: RallyCelebrationPayload | null;
 }
 
 const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
@@ -216,6 +219,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onCampaignAction,
   onWithdrawCampaign,
   onCallElectionVote,
+  rallyCelebration = null,
 }) => {
   const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>('duty');
   const activeSubTab = controlledSubTab ?? localSubTab;
@@ -229,9 +233,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     }
   }, [requestedSubTab]);
   const [apexExplorerKey, setApexExplorerKey] = useState<string>('mine');
+  const legislativeBills = useMemo(() => getLegislativeBills(catalog), [catalog]);
+  const [legislationDocketOpen, setLegislationDocketOpen] = useState<boolean>(false);
+  const [selectedBillId, setSelectedBillId] = useState<string>(
+    () => legislativeBills[0]?.id ?? 'trade_defense_charter'
+  );
 
   useEffect(() => {
     setApexExplorerKey('mine');
+    setLegislationDocketOpen(false);
   }, [state.id, state.eraId]);
   const [openSovereignty, toggleSovereignty] = useCollapsiblePreference('path_career_sovereignty', true);
   const [openSupremacy, toggleSupremacy] = useCollapsiblePreference('path_career_supremacy', true);
@@ -3364,15 +3374,190 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {/* 1. Campaign / Lobby */}
+                  {/* 1. FEATURED HERO ACTION — Draft Legislation & Bill Docket */}
+                  <div
+                    data-testid="draft-legislation-hero-card"
+                    className="sm:col-span-2 rounded-xl border border-[#4EBA87]/70 bg-gradient-to-br from-[#102722] via-[#13202E] to-[#101824] p-4 shadow-[0_6px_22px_rgba(78,186,135,0.12)] space-y-3"
+                  >
+                    <button
+                      type="button"
+                      data-testid="draft-legislation-hero-btn"
+                      aria-expanded={legislationDocketOpen}
+                      disabled={dutyDisabled}
+                      onClick={() => setLegislationDocketOpen((prev) => !prev)}
+                      className="w-full min-h-[56px] text-left disabled:opacity-45 disabled:cursor-not-allowed group"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <div className="flex items-start gap-3 flex-1 min-w-0">
+                          <div className="w-10 h-10 rounded-lg border border-[#4EBA87]/45 bg-[#4EBA87]/15 flex items-center justify-center shrink-0">
+                            <FileText className="w-5 h-5 text-[#6EE7B7]" aria-hidden="true" />
+                          </div>
+                          <div className="min-w-0 space-y-1">
+                            <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#6EE7B7]">
+                              Signature Chamber Power · {legislativeBills.length || 4} Bills on Docket
+                            </div>
+                            <div className="text-base font-bold text-white leading-tight group-hover:text-[#A7F3D0] transition-colors">
+                              Draft Legislation
+                            </div>
+                            <p className="text-xs text-[#C2D4D0] leading-snug">
+                              Sponsor a landmark floor bill for major faction standing, treasury dividends, promotion leverage, and campaign or mandate momentum.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1.5 pt-2 sm:pt-0 border-t border-[#4EBA87]/15 sm:border-t-0 shrink-0 font-mono-tabular">
+                          <span
+                            className={`text-xs font-semibold whitespace-nowrap ${
+                              legislationCheck.passed ? 'text-[#6EE7B7]' : 'text-[#E0A43E]'
+                            }`}
+                          >
+                            Intellect {politicalSummary.legislationThreshold}+ (You: {legislationCheck.current})
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E0A43E] whitespace-nowrap">
+                            {legislationDocketOpen ? 'Hide Docket' : 'Open Bill Docket'}
+                            <ChevronRight
+                              className={`w-3.5 h-3.5 transition-transform ${
+                                legislationDocketOpen ? 'rotate-90' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+
+                    {/* Expandable Inline Legislative Docket */}
+                    {legislationDocketOpen && legislativeBills.length > 0 && (
+                      <div
+                        data-testid="legislation-docket-panel"
+                        className="border-t border-[#4EBA87]/25 pt-3 space-y-3"
+                      >
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {legislativeBills.map((bill) => {
+                            const billThreshold = Math.max(
+                              38,
+                              Math.min(84, politicalSummary.legislationThreshold + bill.thresholdOffset)
+                            );
+                            const billCheck = evaluateStatCheck(
+                              state,
+                              { stat: 'intellect', threshold: billThreshold },
+                              catalog
+                            );
+                            const creditReward =
+                              bill.creditRewardBase + (currentJob?.rankTier ?? 1) * bill.creditPerRankTier;
+                            const isSelected =
+                              (selectedBillId || legislativeBills[0].id) === bill.id;
+                            const hasCampaign = Boolean(state.electionState?.activeCampaign);
+                            const hasMandate = Boolean(state.electionState?.heldOffice);
+
+                            return (
+                              <button
+                                key={bill.id}
+                                type="button"
+                                data-testid={`legislation-bill-${bill.id}`}
+                                aria-pressed={isSelected}
+                                disabled={dutyDisabled}
+                                onClick={() => setSelectedBillId(bill.id)}
+                                className={`min-h-[64px] rounded-lg border p-3 text-left transition-colors space-y-1.5 disabled:opacity-45 disabled:cursor-not-allowed ${
+                                  isSelected
+                                    ? 'border-[#E0A43E] bg-[#162825]'
+                                    : 'border-[#253A38] bg-[#0C141A] hover:border-[#4EBA87]/60'
+                                }`}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#9FB8B3]">
+                                      {bill.category}
+                                    </div>
+                                    <div className="text-xs font-semibold text-white leading-snug">
+                                      {bill.title}
+                                    </div>
+                                  </div>
+                                  <span
+                                    className={`font-mono-tabular text-[11px] font-semibold shrink-0 ${
+                                      billCheck.passed ? 'text-[#6EE7B7]' : 'text-[#E0A43E]'
+                                    }`}
+                                  >
+                                    INT {billThreshold}+ · {billCheck.passed ? 'Ready' : 'Risky'}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[#A4B8C4] leading-snug">
+                                  {bill.summary}
+                                </p>
+                                <div className="font-mono-tabular text-[11px] text-[#D8E6E2] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                  <span className="text-[#6EE7B7]">+{bill.repGainBase}–{bill.repGainBase + 8} Rep</span>
+                                  <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                  <span className="text-[#E0A43E]">+{creditReward.toLocaleString()} cr</span>
+                                  <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                  <span className="text-[#4EA8DE]">+{bill.promotionBoostDelta}% Promo</span>
+                                  {bill.corruptionDelta !== 0 && (
+                                    <>
+                                      <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                      <span className={bill.corruptionDelta < 0 ? 'text-[#6EE7B7]' : 'text-[#F07171]'}>
+                                        {bill.corruptionDelta > 0 ? `+${bill.corruptionDelta}%` : `${bill.corruptionDelta}%`} Scandal
+                                      </span>
+                                    </>
+                                  )}
+                                  {bill.heatDelta < 0 && (
+                                    <>
+                                      <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                      <span className="text-[#6EE7B7]">{bill.heatDelta} Heat</span>
+                                    </>
+                                  )}
+                                  {hasCampaign && bill.campaignPollBonus > 0 && (
+                                    <>
+                                      <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                      <span className="text-[#6EE7B7]">+{bill.campaignPollBonus}% Poll</span>
+                                    </>
+                                  )}
+                                  {hasMandate && bill.incumbentApprovalBonus > 0 && (
+                                    <>
+                                      <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                      <span className="text-[#6EE7B7]">+{bill.incumbentApprovalBonus}% Approval</span>
+                                    </>
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {(() => {
+                          const chosenBill =
+                            legislativeBills.find((b) => b.id === selectedBillId) ??
+                            legislativeBills[0];
+                          return (
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                              <span className="text-xs text-[#B6C8C4]">
+                                Selected: <strong className="text-white">{chosenBill.title}</strong>
+                              </span>
+                              <button
+                                type="button"
+                                data-testid="sponsor-legislation-submit-btn"
+                                disabled={dutyDisabled}
+                                onClick={() => {
+                                  onPoliticalAction('draft_legislation', chosenBill.id);
+                                }}
+                                className="min-h-[48px] px-4 py-2.5 rounded-lg border border-[#4EBA87] bg-[#164236] text-sm font-semibold text-[#C8F8E2] hover:bg-[#1E5949] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors"
+                              >
+                                <Landmark className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                Sponsor &amp; Call Floor Vote (1 AP)
+                              </button>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 2. Secondary Action: Campaign / Lobby */}
                   <button
                     type="button"
                     disabled={dutyDisabled || state.credits < politicalSummary.campaignCost}
                     onClick={() => onPoliticalAction('campaign_lobby')}
-                    className="min-h-[68px] rounded-xl border border-[#2C3A4F] bg-[#151F2C] p-3 text-left transition-colors hover:border-[#4EA8DE] hover:bg-[#1B2838] disabled:opacity-45 disabled:cursor-not-allowed space-y-1"
+                    className="min-h-[64px] rounded-xl border border-[#243245] bg-[#0E151E] p-3 text-left transition-colors hover:border-[#4EA8DE] hover:bg-[#15202E] disabled:opacity-45 disabled:cursor-not-allowed space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E2E8F0]">
                         <Megaphone className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
                         Campaign / Lobby
                       </span>
@@ -3380,7 +3565,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                         -{politicalSummary.campaignCost.toLocaleString()} cr
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#9FB0C3] leading-snug">
+                    <p className="text-[11px] text-[#8FA2B8] leading-snug">
                       Boosts faction standing, +2 Cha &amp; +15% promotion leverage.
                     </p>
                     {state.credits < politicalSummary.campaignCost && (
@@ -3390,15 +3575,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     )}
                   </button>
 
-                  {/* 2. Accept Corporate Bribe */}
+                  {/* 3. Secondary Action: Accept Corporate Bribe */}
                   <button
                     type="button"
                     disabled={dutyDisabled}
                     onClick={() => onPoliticalAction('accept_bribe')}
-                    className="min-h-[68px] rounded-xl border border-[#5B3E26] bg-[#1D1815] p-3 text-left transition-colors hover:border-[#E0A43E] hover:bg-[#271F19] disabled:opacity-45 disabled:cursor-not-allowed space-y-1"
+                    className="min-h-[64px] rounded-xl border border-[#493322] bg-[#171311] p-3 text-left transition-colors hover:border-[#E0A43E] hover:bg-[#221B16] disabled:opacity-45 disabled:cursor-not-allowed space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E2E8F0]">
                         <Coins className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
                         Accept Corporate Bribe
                       </span>
@@ -3406,33 +3591,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                         +{politicalSummary.bribePayout.toLocaleString()} cr
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#C8B8A2] leading-snug">
-                      Major off-ledger credit windfall; raises corruption &amp; scandal risk.
-                    </p>
-                  </button>
-
-                  {/* 3. Draft Legislation */}
-                  <button
-                    type="button"
-                    disabled={dutyDisabled}
-                    onClick={() => onPoliticalAction('draft_legislation')}
-                    className="min-h-[68px] rounded-xl border border-[#2C3A4F] bg-[#151F2C] p-3 text-left transition-colors hover:border-[#4EBA87] hover:bg-[#1B2838] disabled:opacity-45 disabled:cursor-not-allowed space-y-1 sm:col-span-2"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-                        <FileText className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
-                        Draft Legislation
-                      </span>
-                      <span
-                        className={`font-mono-tabular text-[11px] shrink-0 ${
-                          legislationCheck.passed ? 'text-[#4EBA87]' : 'text-[#E0A43E]'
-                        }`}
-                      >
-                        Intellect {politicalSummary.legislationThreshold}+ (You: {legislationCheck.current})
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#9FB0C3] leading-snug">
-                      Intellect check for major faction reputation gain, +3 Int, and lower scandal risk.
+                    <p className="text-[11px] text-[#B8A895] leading-snug">
+                      Off-ledger credit windfall; raises corruption &amp; scandal risk.
                     </p>
                   </button>
 
@@ -4029,6 +4189,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               onCampaignAction={onCampaignAction}
               onWithdrawCampaign={onWithdrawCampaign}
               onCallElectionVote={onCallElectionVote}
+              rallyCelebration={rallyCelebration}
             />
           </CollapsibleSection>
         )}

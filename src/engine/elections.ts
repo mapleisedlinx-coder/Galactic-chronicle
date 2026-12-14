@@ -20,6 +20,7 @@ import type {
   GameCatalog,
   HeldPoliticalOffice,
   JobData,
+  LegislativeBillDef,
   PendingElectionResolution,
 } from './types';
 
@@ -57,6 +58,22 @@ export function resolveElectionRegimeMode(
     }
   }
   return ec.regimeModes.democratic_election;
+}
+
+export function getLegislativeBills(catalog?: GameCatalog): LegislativeBillDef[] {
+  const ec = getElectionCatalog(catalog);
+  return ec.legislativeBills ?? [];
+}
+
+export function getRallyApplausePhrases(
+  factionId: string,
+  catalog?: GameCatalog
+): string[] {
+  const regime = resolveElectionRegimeMode(factionId, catalog);
+  if (regime.rallyApplausePhrases && regime.rallyApplausePhrases.length > 0) {
+    return regime.rallyApplausePhrases;
+  }
+  return ['Standing Ovation!', 'Cheers Erupt!', 'Supporters Rallied!'];
 }
 
 export function resolveLocalizedOfficeTitle(
@@ -427,7 +444,13 @@ export function runCampaignAction(
   actionId: ElectionCampaignActionId,
   catalog: GameCatalog,
   rng: RngFn = Math.random
-): { state: CharacterState; success: boolean; message: string } {
+): {
+  state: CharacterState;
+  success: boolean;
+  message: string;
+  pollGain?: number;
+  actionLabel?: string;
+} {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot campaign from prison.' };
 
@@ -491,6 +514,7 @@ export function runCampaignAction(
   const fame = state.celebrity?.fame ?? 0;
 
   let message = '';
+  let pollGainDelta = 0;
 
   if (actionId === 'rally') {
     const bonus = Math.floor(charisma / 30);
@@ -498,6 +522,7 @@ export function runCampaignAction(
     const rDelta = actionDef.rivalDelta ?? -2;
     playerPollPct += gain;
     rivalPollPct += rDelta;
+    pollGainDelta = gain;
     message = `${actionLabel} electrified supporters: +${gain}% support (Rival ${rDelta}%).`;
   } else if (actionId === 'debate') {
     const difficulty = 46 + campaign.tierNumber * 5 - Math.floor(fame / 15);
@@ -586,6 +611,8 @@ export function runCampaignAction(
     },
     success: true,
     message,
+    pollGain: pollGainDelta > 0 ? pollGainDelta : undefined,
+    actionLabel,
   };
 }
 

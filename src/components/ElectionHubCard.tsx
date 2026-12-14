@@ -21,6 +21,7 @@ import type {
   ElectionPlankDef,
   ElectionTierId,
   GameCatalog,
+  RallyCelebrationPayload,
 } from '../engine/types';
 import {
   formatGalacticYear,
@@ -29,6 +30,7 @@ import {
   getElectionOverview,
   getFactionById,
 } from '../engine/engine';
+import { RallyCelebrationOverlay } from './RallyCelebrationOverlay';
 
 interface ElectionHubCardProps {
   state: CharacterState;
@@ -37,6 +39,7 @@ interface ElectionHubCardProps {
   onCampaignAction: (actionId: ElectionCampaignActionId) => void;
   onWithdrawCampaign: () => void;
   onCallElectionVote: () => void;
+  rallyCelebration?: RallyCelebrationPayload | null;
 }
 
 const ACTION_ORDER: ElectionCampaignActionId[] = [
@@ -67,6 +70,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
   onCampaignAction,
   onWithdrawCampaign,
   onCallElectionVote,
+  rallyCelebration = null,
 }) => {
   const overview = useMemo(() => getElectionOverview(state, catalog), [state, catalog]);
   const [selectedTierId, setSelectedTierId] = useState<ElectionTierId | null>(null);
@@ -166,8 +170,9 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
       {activeCampaign && (
         <div
           data-testid="election-campaign-war-room"
-          className="rounded-xl border border-[#E0A43E]/45 bg-[#12161E] p-4 space-y-4"
+          className="relative overflow-hidden rounded-xl border border-[#E0A43E]/45 bg-[#12161E] p-4 space-y-4"
         >
+          <RallyCelebrationOverlay celebration={rallyCelebration} />
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[#E0A43E]">

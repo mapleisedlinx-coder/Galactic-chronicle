@@ -19,7 +19,13 @@
         "resistance",
         "independent_civilian"
       ],
-      "description": "Open suffrage campaigns decided by voter turnout, holonet debates, and district ground games."
+      "description": "Open suffrage campaigns decided by voter turnout, holonet debates, and district ground games.",
+      "rallyApplausePhrases": [
+        "Standing Ovation!",
+        "Cheers Erupt!",
+        "Voters Rallied!",
+        "Encore Chants!"
+      ]
     },
     "authoritarian_lobbying": {
       "id": "authoritarian_lobbying",
@@ -41,7 +47,13 @@
         "corporate_sector_authority",
         "eternal_alliance"
       ],
-      "description": "Centralized regimes where ambitious contenders vie for high-command favor, corporate lobbies, and minister endorsements."
+      "description": "Centralized regimes where ambitious contenders vie for high-command favor, corporate lobbies, and minister endorsements.",
+      "rallyApplausePhrases": [
+        "Court Applause!",
+        "Patronage Won!",
+        "High-Table Nod!",
+        "Order Saluted!"
+      ]
     },
     "syndicate_patronage": {
       "id": "syndicate_patronage",
@@ -62,7 +74,13 @@
         "black_sun",
         "bounty_hunters_guild"
       ],
-      "description": "Underworld power bids settled by tribute chests, shadow leverage, and intimidation across the cartel seats."
+      "description": "Underworld power bids settled by tribute chests, shadow leverage, and intimidation across the cartel seats.",
+      "rallyApplausePhrases": [
+        "Table Roars!",
+        "Glasses Raised!",
+        "Respect Earned!",
+        "Capos Cheer!"
+      ]
     },
     "council_convocation": {
       "id": "council_convocation",
@@ -81,7 +99,13 @@
         "mandalorians",
         "chiss_ascendancy"
       ],
-      "description": "Honor-bound councils, temple conclaves, and ruling houses confirming stewards, speakers, and chieftains."
+      "description": "Honor-bound councils, temple conclaves, and ruling houses confirming stewards, speakers, and chieftains.",
+      "rallyApplausePhrases": [
+        "Council Nods!",
+        "Honor Saluted!",
+        "Voices United!",
+        "Hall Resounds!"
+      ]
     }
   },
   "tiers": [
@@ -486,5 +510,103 @@
     { "name": "Syla Fey", "species": "Togruta", "archetype": "Civic Organizer", "vulnerability": "Thin campaign treasury" },
     { "name": "Vorak the Broker", "species": "Falleen", "archetype": "Syndicate Financier", "vulnerability": "Double-booked spice manifests" },
     { "name": "Thane Kellis", "species": "Corellian Human", "archetype": "Shipyard Baron", "vulnerability": "Labor lockout scandal" }
+  ],
+  "legislativeBills": [
+    {
+      "id": "trade_defense_charter",
+      "title": "Hyperspace Trade & Tariff Charter",
+      "category": "Commerce & Treasury",
+      "summary": "Modernize starport customs lanes and commercial shipping charters for major treasury stipends and broad chamber backing.",
+      "thresholdOffset": 0,
+      "repGainBase": 18,
+      "promotionBoostDelta": 12,
+      "corruptionDelta": -4,
+      "creditRewardBase": 2600,
+      "creditPerRankTier": 700,
+      "intellectGain": 3,
+      "charismaGain": 2,
+      "combatGain": 0,
+      "moraleGain": 5,
+      "heatDelta": 0,
+      "campaignPollBonus": 3,
+      "campaignScandalDelta": 0,
+      "incumbentApprovalBonus": 5,
+      "passTitle": "Trade & Tariff Charter Enacted",
+      "passBody": "Your hyperspace trade and tariff charter cleared the chamber floor by a commanding margin, unlocking commercial dividends and strengthening your political standing.",
+      "failTitle": "Trade Charter Stalled in Committee",
+      "failBody": "Rival delegations picked apart your tariff forecasts on the floor, shelving the bill until next session."
+    },
+    {
+      "id": "sector_defense_appropriation",
+      "title": "Sector Defense & Fleet Appropriation",
+      "category": "Security & Fleet",
+      "summary": "Authorize patrol cruiser refits, planetary shield grids, and frontier relief convoys to win military-civilian prestige and cool galactic heat.",
+      "thresholdOffset": 2,
+      "repGainBase": 20,
+      "promotionBoostDelta": 14,
+      "corruptionDelta": -2,
+      "creditRewardBase": 1400,
+      "creditPerRankTier": 450,
+      "intellectGain": 3,
+      "charismaGain": 1,
+      "combatGain": 2,
+      "moraleGain": 6,
+      "heatDelta": -6,
+      "campaignPollBonus": 4,
+      "campaignScandalDelta": 0,
+      "incumbentApprovalBonus": 6,
+      "passTitle": "Sector Defense Act Ratified",
+      "passBody": "Your defense appropriation sailed through the chamber with joint fleet endorsements, bolstering border stability and elevating your reputation.",
+      "failTitle": "Defense Appropriation Blocked",
+      "failBody": "Budget hawks and rival sector blocs filibustered your fleet funding package before it could reach a final vote."
+    },
+    {
+      "id": "anticorruption_ethics_statute",
+      "title": "Anti-Corruption & Ethics Reform Statute",
+      "category": "Civic Reform",
+      "summary": "Enforce transparent treasury audits and conflict-of-interest rules—slashing scandal risk while boosting public approval and campaign credibility.",
+      "thresholdOffset": 4,
+      "repGainBase": 18,
+      "promotionBoostDelta": 12,
+      "corruptionDelta": -15,
+      "creditRewardBase": 800,
+      "creditPerRankTier": 250,
+      "intellectGain": 4,
+      "charismaGain": 3,
+      "combatGain": 0,
+      "moraleGain": 7,
+      "heatDelta": -4,
+      "campaignPollBonus": 5,
+      "campaignScandalDelta": -10,
+      "incumbentApprovalBonus": 8,
+      "passTitle": "Ethics Reform Statute Passed",
+      "passBody": "Your sweeping anti-corruption statute won thunderous acclaim across the chamber, cleansing scandal exposure and cementing your statesmanship.",
+      "failTitle": "Ethics Reform Watered Down",
+      "failBody": "Entrenched lobbyists and committee chairs buried your transparency provisions in procedural amendments."
+    },
+    {
+      "id": "emergency_patronage_decree",
+      "title": "Emergency Executive & Patronage Decree",
+      "category": "Executive Power",
+      "summary": "Fast-track discretionary sector grants and executive mandates for the largest credit windfall, promotion leverage, and poll surge—at the cost of mild scrutiny.",
+      "thresholdOffset": -2,
+      "repGainBase": 22,
+      "promotionBoostDelta": 20,
+      "corruptionDelta": 6,
+      "creditRewardBase": 4200,
+      "creditPerRankTier": 1100,
+      "intellectGain": 2,
+      "charismaGain": 4,
+      "combatGain": 0,
+      "moraleGain": 4,
+      "heatDelta": 3,
+      "campaignPollBonus": 6,
+      "campaignScandalDelta": 4,
+      "incumbentApprovalBonus": 4,
+      "passTitle": "Executive Patronage Decree Signed",
+      "passBody": "You marshaled key floor whips to ram through an executive patronage decree, seizing massive leverage and discretionary funding while whispers circulated in the gallery.",
+      "failTitle": "Executive Decree Rejected",
+      "failBody": "Backbenchers balked at your aggressive power grab and defeated the motion on the chamber floor."
+    }
   ]
 }

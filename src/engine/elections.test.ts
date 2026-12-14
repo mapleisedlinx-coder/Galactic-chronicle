@@ -13,7 +13,10 @@ import {
   getAnnualEconomyBreakdown,
   getAnnualOfficeStipend,
   getElectionOverview,
+  getLegislativeBills,
+  getRallyApplausePhrases,
   migrateCharacterState,
+  performPoliticalAction,
   resolveElectionDay,
   resolveElectionRegimeMode,
   resolveLocalizedOfficeTitle,
@@ -287,3 +290,178 @@ test('High-tier non-political admiral retains career rank and gains additive civ
   assert.equal(heir.state.electionState?.heldOffice, null);
   assert.equal(heir.state.electionState?.activeCampaign, null);
 });
+
+test('Rally action returns pollGain/actionLabel and regime-specific applause phrases across all 4 regimes', async () => {
+  const repPhrases = getRallyApplausePhrases('galactic_republic', BASE_CATALOG);
+  const impPhrases = getRallyApplausePhrases('galactic_empire', BASE_CATALOG);
+  const synPhrases = getRallyApplausePhrases('hutt_cartel', BASE_CATALOG);
+  const cnlPhrases = getRallyApplausePhrases('jedi_order', BASE_CATALOG);
+
+  assert.ok(repPhrases.length >= 3 && repPhrases.includes('Standing Ovation!'));
+  assert.ok(impPhrases.length >= 3 && impPhrases.includes('Court Applause!'));
+  assert.ok(synPhrases.length >= 3 && synPhrases.includes('Table Roars!'));
+  assert.ok(cnlPhrases.length >= 3 && cnlPhrases.includes('Council Nods!'));
+
+  const catalog = await loadCatalogWithEraJobs('clone_wars');
+  let state = createCharacter(
+    catalog,
+    {
+      name: 'Bail Organa-Test',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 28,
+    },
+    () => 0.5
+  );
+  state.credits = 20000;
+  state.stats.charisma = 75;
+  state.actionsRemaining = 3;
+
+  const filed = declareCandidacy(
+    state,
+    'municipal',
+    ['hyperlane_prosperity', 'civic_relief'],
+    catalog,
+    () => 0.5
+  );
+  assert.equal(filed.success, true);
+
+  const rallyRes = runCampaignAction(filed.state, 'rally', catalog, () => 0.5);
+  assert.equal(rallyRes.success, true);
+  assert.equal(rallyRes.actionLabel, 'Planetary Rally');
+  assert.ok((rallyRes.pollGain ?? 0) >= 8, 'High charisma rally should yield >= 8% support');
+});
+
+test('Draft Legislation supports 4 selectable catalog bills with bigger rewards and campaign/mandate synergy', async () => {
+  const catalog = await loadCatalogWithEraJobs('clone_wars');
+  const bills = getLegislativeBills(catalog);
+  assert.equal(bills.length, 4);
+
+  const senatorJob = catalog.jobs.find(
+    (j) =>
+      j.faction === 'galactic_republic' &&
+      /senat|governor|chancellor|minister|diplomat/i.test(j.title) &&
+      j.rankTier >= 3
+  );
+  assert.ok(senatorJob, 'Expected a Republic political job in clone_wars');
+
+  let state = createCharacter(
+    catalog,
+    {
+      name: 'Padme Amidala-Test',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 28,
+    },
+    () => 0.5
+  );
+  state.currentJobId = senatorJob.id;
+  state.credits = 15000;
+  state.galactic_heat = 20;
+  state.politicalCorruption = 30;
+  state.factionRep.galactic_republic = 30;
+  state.stats.intellect = 82;
+  state.stats.charisma = 70;
+  state.actionsRemaining = 5;
+
+  // Declare an active campaign and set a held office to test dual synergy
+  const filed = declareCandidacy(
+    state,
+    'municipal',
+    ['hyperlane_prosperity', 'civic_relief'],
+    catalog,
+    () => 0.5
+  );
+  assert.equal(filed.success, true);
+  state = {
+    ...filed.state,
+    actionsRemaining: 5,
+    electionState: {
+      ...filed.state.electionState!,
+      activeCampaign: {
+        ...filed.state.electionState!.activeCampaign!,
+        scandalExposure: 20,
+      },
+      heldOffice: {
+        tierId: 'municipal',
+        tierNumber: 1,
+        tierRoman: 'I',
+        officeTitle: 'Municipal Council Representative',
+        factionId: 'galactic_republic',
+        eraId: 'clone_wars',
+        regimeMode: 'democratic_election',
+        planetId: 'naboo',
+        planetName: 'Naboo',
+        electedYear: state.currentYear - 1,
+        termYears: 3,
+        termYearsLeft: 2,
+        annualStipend: 4500,
+        approvalRating: 60,
+        inductedAsJob: false,
+        linkedJobId: null,
+        termsServed: 1,
+      },
+    },
+  };
+
+  // 1) Ethics Reform Statute slashes corruption & campaign scandal, boosts poll & approval
+  const prePoll = state.electionState!.activeCampaign!.playerPollPct;
+  const ethicsRes = performPoliticalAction(
+    state,
+    'draft_legislation',
+    catalog,
+    () => 0.5,
+    'anticorruption_ethics_statute'
+  );
+  assert.equal(ethicsRes.outcome, 'success');
+  assert.equal(ethicsRes.billId, 'anticorruption_ethics_statute');
+  assert.ok(ethicsRes.state.credits > state.credits, 'Passed bill awards treasury credits');
+  assert.equal(ethicsRes.state.politicalCorruption, 15, 'Ethics statute slashes corruption by -15');
+  assert.equal(ethicsRes.state.electionState!.activeCampaign!.scandalExposure, 10, 'Cuts campaign scandal by -10');
+  assert.equal(ethicsRes.state.electionState!.activeCampaign!.playerPollPct, prePoll + 5);
+  assert.equal(ethicsRes.state.electionState!.heldOffice!.approvalRating, 68);
+
+  // 2) Emergency Executive Decree gives massive credit payout and +20% promo leverage (+6 scandal trade-off)
+  const decreeRes = performPoliticalAction(
+    ethicsRes.state,
+    'draft_legislation',
+    catalog,
+    () => 0.5,
+    'emergency_patronage_decree'
+  );
+  assert.equal(decreeRes.outcome, 'success');
+  assert.equal(decreeRes.billId, 'emergency_patronage_decree');
+  assert.ok(decreeRes.state.credits - ethicsRes.state.credits >= 5000);
+  assert.equal(decreeRes.state.politicalCorruption, 21);
+
+  // 3) Sector Defense Appropriation cools galactic heat
+  const preHeat = decreeRes.state.galactic_heat ?? 0;
+  const defenseRes = performPoliticalAction(
+    decreeRes.state,
+    'draft_legislation',
+    catalog,
+    () => 0.5,
+    'sector_defense_appropriation'
+  );
+  assert.equal(defenseRes.outcome, 'success');
+  assert.equal(defenseRes.state.galactic_heat, Math.max(0, preHeat - 6));
+
+  // 4) Low Intellect fails bill cleanly with bill-specific title
+  const lowIntState = {
+    ...state,
+    stats: { ...state.stats, intellect: 20 },
+  };
+  const failRes = performPoliticalAction(
+    lowIntState,
+    'draft_legislation',
+    catalog,
+    () => 0.5,
+    'sector_defense_appropriation'
+  );
+  assert.equal(failRes.outcome, 'fail');
+  assert.equal(failRes.billId, 'sector_defense_appropriation');
+  assert.match(failRes.message, /Sector Defense/);
+});
+
