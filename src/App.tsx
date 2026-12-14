@@ -90,8 +90,13 @@ import {
   treatWoundsMedbay,
   applyMilitaryBattleOutcome,
   createMilitaryBattleSession,
+  declareCandidacy,
   declineWartimeSurpriseEngagement,
+  dismissPendingElectionResolution,
+  resolveElectionDay,
   rollWartimeSurpriseEngagement,
+  runCampaignAction,
+  withdrawFromCampaign,
 } from './engine/engine';
 import {
   type DatapadToneKind,
@@ -109,6 +114,8 @@ import type {
   CharacterState,
   CreateCharacterOptions,
   CrimeSidegig,
+  ElectionCampaignActionId,
+  ElectionTierId,
   FunMinigameDef,
   GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
@@ -257,6 +264,9 @@ const PauseModal = lazy(() =>
 );
 const GameOverModal = lazy(() =>
   import('./components/EventModal').then((m) => ({ default: m.GameOverModal }))
+);
+const ElectionDayModal = lazy(() =>
+  import('./components/ElectionDayModal').then((m) => ({ default: m.ElectionDayModal }))
 );
 
 const TitleScreen = lazy(() =>
@@ -1055,7 +1065,8 @@ export default function App() {
       !state.alive ||
       state.pendingEventId ||
       state.pendingTransitionId ||
-      state.pendingCareerMilestoneId
+      state.pendingCareerMilestoneId ||
+      state.electionState?.pendingResolution
     ) {
       return;
     }
@@ -1074,7 +1085,8 @@ export default function App() {
       next.alive &&
       !next.pendingEventId &&
       !next.pendingTransitionId &&
-      !next.pendingCareerMilestoneId
+      !next.pendingCareerMilestoneId &&
+      !next.electionState?.pendingResolution
         ? rollWartimeSurpriseEngagement(next, catalog)
         : null;
     if (surpriseAlert) {
@@ -1087,13 +1099,17 @@ export default function App() {
           ? 'hyperspace'
           : next.pendingCareerMilestoneId
             ? 'promote'
-            : next.pendingEventId || surpriseAlert
-              ? 'alert'
-              : next.pendingPromotionOffer
-                ? 'promote'
-                : ageSignal?.kind === 'galactic'
-                  ? 'alert'
-                  : 'age'
+            : next.electionState?.pendingResolution
+              ? next.electionState.pendingResolution.won
+                ? 'victory'
+                : 'alert'
+              : next.pendingEventId || surpriseAlert
+                ? 'alert'
+                : next.pendingPromotionOffer
+                  ? 'promote'
+                  : ageSignal?.kind === 'galactic'
+                    ? 'alert'
+                    : 'age'
     );
     const ribbonsUnlocked =
       (next.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0);
@@ -1116,7 +1132,8 @@ export default function App() {
       state.prison ||
       state.pendingEventId ||
       state.pendingTransitionId ||
-      state.pendingCareerMilestoneId
+      state.pendingCareerMilestoneId ||
+      state.electionState?.pendingResolution
     ) {
       return;
     }
@@ -1139,7 +1156,8 @@ export default function App() {
       next.alive &&
       !next.pendingEventId &&
       !next.pendingTransitionId &&
-      !next.pendingCareerMilestoneId
+      !next.pendingCareerMilestoneId &&
+      !next.electionState?.pendingResolution
         ? rollWartimeSurpriseEngagement(next, catalog)
         : null;
     if (surpriseAlert) {
@@ -1153,11 +1171,15 @@ export default function App() {
           ? 'hyperspace'
           : next.pendingCareerMilestoneId
             ? 'promote'
-            : next.pendingEventId || surpriseAlert
-              ? 'alert'
-              : next.pendingPromotionOffer
-                ? 'promote'
-                : 'age'
+            : next.electionState?.pendingResolution
+              ? next.electionState.pendingResolution.won
+                ? 'victory'
+                : 'alert'
+              : next.pendingEventId || surpriseAlert
+                ? 'alert'
+                : next.pendingPromotionOffer
+                  ? 'promote'
+                  : 'age'
     );
 
     if (routineRes.stepsExecuted.length > 0) {
@@ -1783,6 +1805,66 @@ export default function App() {
     },
     [state, catalog, commitState, showFeedback]
   );
+
+  const handleDeclareCandidacy = useCallback(
+    (tierId: ElectionTierId, plankIds: string[]) => {
+      if (!state) return;
+      const res = declareCandidacy(state, tierId, plankIds, catalog);
+      if (!res.success) {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      playDatapadTone('confirm');
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleCampaignAction = useCallback(
+    (actionId: ElectionCampaignActionId) => {
+      if (!state) return;
+      const res = runCampaignAction(state, actionId, catalog);
+      if (!res.success) {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      playDatapadTone('confirm');
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleWithdrawCampaign = useCallback(() => {
+    if (!state) return;
+    const res = withdrawFromCampaign(state, catalog);
+    if (!res.success) {
+      playDatapadTone('alert');
+      showFeedback(res.message);
+      return;
+    }
+    playDatapadTone('nav');
+    commitState(res.state);
+    showFeedback(res.message);
+  }, [state, catalog, commitState, showFeedback]);
+
+  const handleCallElectionVote = useCallback(() => {
+    if (!state) return;
+    const res = resolveElectionDay(state, catalog);
+    if (!res.resolution) return;
+    playDatapadTone(res.won ? 'victory' : 'alert');
+    commitState(res.state);
+  }, [state, catalog, commitState]);
+
+  const handleDismissElectionResolution = useCallback(() => {
+    if (!state) return;
+    playDatapadTone('nav');
+    const next = dismissPendingElectionResolution(state);
+    commitState(next);
+  }, [state, commitState]);
 
   const handleExecuteDirective = useCallback(
     (directiveId: GalacticDirectiveId, options?: GalacticDirectiveExecutionOptions) => {
@@ -3347,7 +3429,10 @@ export default function App() {
 
   const nextMilestone = currentEra?.galacticMilestones.find((m) => m.year > state.currentYear);
   const turnBlocked = Boolean(
-    state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId
+    state.pendingEventId ||
+      state.pendingTransitionId ||
+      state.pendingCareerMilestoneId ||
+      state.electionState?.pendingResolution
   );
 
   const datapadModeClass =
@@ -3999,6 +4084,10 @@ export default function App() {
                   onOpenTravel={handleOpenTravel}
                   onSelectAction={handleGalacticHubAction}
                   onCommitExpansionState={handleCommitExpansionState}
+                  onDeclareCandidacy={handleDeclareCandidacy}
+                  onCampaignAction={handleCampaignAction}
+                  onWithdrawCampaign={handleWithdrawCampaign}
+                  onCallElectionVote={handleCallElectionVote}
                 />
               )}
               {activeTab === 'galaxy' && (
@@ -4020,6 +4109,13 @@ export default function App() {
                   onLaunchHyperlaneConvoy={handleLaunchHyperlaneConvoy}
                   onLaunchFrontLineOp={handleLaunchFrontLineOp}
                   onLaunchPlanetaryConquest={handleLaunchPlanetaryConquestFromMap}
+                  onOpenRunForOffice={() =>
+                    handleSwitchTab('path', {
+                      preserveNavStack: true,
+                      targetSubTab: 'duty',
+                      scrollTargetId: 'career-elections',
+                    })
+                  }
                 />
               )}
             </Suspense>
@@ -4507,6 +4603,21 @@ export default function App() {
               offer={state.pendingPromotionOffer}
               onPromote={handlePromote}
               onDismiss={handleDismissPromotionOffer}
+            />
+          )}
+
+        {/* Priority 5.5: Election Day / Appointment Decree Tally Modal */}
+        {!pendingTransition &&
+          !pendingCareerMilestone &&
+          !pendingEvent &&
+          !activeCinematicTransition &&
+          !pendingPromotionShowcase &&
+          !state.pendingPromotionOffer &&
+          state.electionState?.pendingResolution &&
+          phase === 'playing' && (
+            <ElectionDayModal
+              resolution={state.electionState.pendingResolution}
+              onDismiss={handleDismissElectionResolution}
             />
           )}
 

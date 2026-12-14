@@ -88,6 +88,7 @@ interface FactionsPanelProps {
     planetId: string
   ) => void;
   onLaunchPlanetaryConquest?: (planetId: string) => void;
+  onOpenRunForOffice?: () => void;
 }
 
 const POSTURE_LABELS: Record<DiplomaticPosture, string> = {
@@ -130,6 +131,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     onLaunchFrontLineOp,
     onLaunchPlanetaryConquest,
     onSelectAction,
+    onOpenRunForOffice,
   }) => {
     const [localTile, setLocalTile] = useState<GalaxyTileId>(() =>
       resolveGalaxyTileId(controlledSubTab)
@@ -748,10 +750,22 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               {!senateGate.allowed && senateGate.reason && (
                 <div
                   data-testid="senate-duty-gate-banner"
-                  className="rounded border border-[#D98A2B]/35 bg-[#19150E] px-3 py-2 text-xs text-[#F4D18C] flex items-center gap-2"
+                  className="rounded border border-[#D98A2B]/35 bg-[#19150E] px-3 py-2 text-xs text-[#F4D18C] flex flex-wrap items-center justify-between gap-2"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
-                  <span>{senateGate.reason}</span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Lock className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                    <span>{senateGate.reason}</span>
+                  </div>
+                  {onOpenRunForOffice && (
+                    <button
+                      type="button"
+                      data-testid="senate-run-for-office-btn"
+                      onClick={onOpenRunForOffice}
+                      className="min-h-[36px] rounded border border-[#D98A2B]/60 bg-[#261D10] px-2.5 text-xs font-semibold text-[#FDE68A] hover:bg-[#332716] whitespace-nowrap"
+                    >
+                      Run for Office →
+                    </button>
+                  )}
                 </div>
               )}
 

@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import type {
   CharacterState,
+  ElectionCampaignActionId,
+  ElectionTierId,
   GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
   GameCatalog,
@@ -112,6 +114,10 @@ interface PathHubPanelProps {
   onOpenTravel: () => void;
   onSelectAction: (actionId: GameActionId) => void;
   onCommitExpansionState: ExpansionCommitFn;
+  onDeclareCandidacy?: (tierId: ElectionTierId, plankIds: string[]) => void;
+  onCampaignAction?: (actionId: ElectionCampaignActionId) => void;
+  onWithdrawCampaign?: () => void;
+  onCallElectionVote?: () => void;
 }
 
 export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
@@ -122,11 +128,14 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
   const isJediYouth = isActiveJediYouthApprentice(state, catalog);
   const isEarlyYounglingView = state.age <= 5 && !showAllUnlocked && isJediYouth;
   const isYouthView = state.age <= 15 && !showAllUnlocked;
+  const hasActiveElectionOrOffice = Boolean(
+    state.electionState?.activeCampaign || state.electionState?.heldOffice
+  );
   const defaultTile: PathTileId = isJediYouth
     ? 'duty'
     : isYouthView
       ? 'planet'
-      : state.currentJobId
+      : state.currentJobId || hasActiveElectionOrOffice
         ? 'duty'
         : 'jobs';
 
@@ -256,8 +265,23 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
           id: 'duty',
           label: 'My Role',
           icon: Briefcase,
-          badge: promoEligible ? 'Promo' : currentJob ? `T${currentJob.rankTier}` : undefined,
-          alert: promoEligible,
+          badge: state.electionState?.activeCampaign
+            ? state.currentYear >= state.electionState.activeCampaign.electionYear
+              ? 'Vote'
+              : 'Campaign'
+            : promoEligible
+              ? 'Promo'
+              : currentJob
+                ? `T${currentJob.rankTier}`
+                : state.electionState?.heldOffice
+                  ? `T${state.electionState.heldOffice.tierRoman}`
+                  : undefined,
+          alert:
+            promoEligible ||
+            Boolean(
+              state.electionState?.activeCampaign &&
+                state.currentYear >= state.electionState.activeCampaign.electionYear
+            ),
         },
         {
           id: 'jobs',
@@ -419,6 +443,10 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                 onSelectAction={props.onSelectAction}
                 onCommitExpansionState={props.onCommitExpansionState}
                 onLaunchMilitaryDeployment={props.onLaunchMilitaryDeployment}
+                onDeclareCandidacy={props.onDeclareCandidacy}
+                onCampaignAction={props.onCampaignAction}
+                onWithdrawCampaign={props.onWithdrawCampaign}
+                onCallElectionVote={props.onCallElectionVote}
               />
             ) : (
               <ActivitiesPanel

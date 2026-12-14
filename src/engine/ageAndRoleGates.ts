@@ -407,9 +407,11 @@ export function checkSenateFloorDutyAccess(
     fp?.jediOrderTitle === 'Jedi Grand Master' ||
     fp?.sithRuleRole === 'Dark Lord of the Sith';
 
+  const heldOfficeTier = state.electionState?.heldOffice?.tierNumber ?? 0;
   const rankLabelLower = (activeJob?.rankLabel ?? '').toLowerCase();
   const isCivicOrLeadershipRole = Boolean(
     hasHighOrderSeat ||
+      heldOfficeTier >= 3 ||
       (state.highestRankTier ?? 1) >= 4 ||
       factionStanding >= 60 ||
       (activeJob &&
@@ -476,7 +478,9 @@ export function checkDiplomaticSummitAccess(
     fp?.jediOrderTitle === 'Jedi Grand Master' ||
     fp?.sithRuleRole === 'Dark Lord of the Sith';
 
+  const heldOfficeTier = state.electionState?.heldOffice?.tierNumber ?? 0;
   if (
+    heldOfficeTier >= 4 ||
     (isPoliticalCareer && rankTier >= 5) ||
     rankTier >= 7 ||
     hasHighCouncilMandate ||

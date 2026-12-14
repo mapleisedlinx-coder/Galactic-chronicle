@@ -25,6 +25,7 @@ import {
   Sparkles,
   Store,
   Swords,
+  Vote,
 } from 'lucide-react';
 import { CollapsibleSection } from './CollapsibleSection';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
@@ -34,6 +35,7 @@ import {
   CareerLifeDeskCard,
   MilitaryAndRegimeOverhaulCard,
 } from './LivingCareerOverhaulCards';
+import { ElectionHubCard } from './ElectionHubCard';
 import { PinnedCareerGoalCard } from './PinnedCareerGoalCard';
 import {
   FactionCrestSvg,
@@ -48,6 +50,8 @@ import type {
   CareerPathMilestone,
   CareerPathMilestoneTier,
   CharacterState,
+  ElectionCampaignActionId,
+  ElectionTierId,
   GalacticDirectiveExecutionOptions,
   GalacticDirectiveId,
   GameCatalog,
@@ -83,6 +87,7 @@ import {
   getEffectiveEraData,
   getEffectiveJobSalaryWithTempEvent,
   getEffectivePlanetController,
+  getElectionOverview,
   getEraHorizonForecast,
   getFactionById,
   getGalacticDirectivesForCharacter,
@@ -172,6 +177,10 @@ interface CareerPanelProps {
   onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
   onLaunchMilitaryDeployment?: (deployment: MilitaryDeploymentOption) => void;
+  onDeclareCandidacy?: (tierId: ElectionTierId, plankIds: string[]) => void;
+  onCampaignAction?: (actionId: ElectionCampaignActionId) => void;
+  onWithdrawCampaign?: () => void;
+  onCallElectionVote?: () => void;
 }
 
 const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
@@ -203,6 +212,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   onSelectAction,
   onCommitExpansionState,
   onLaunchMilitaryDeployment,
+  onDeclareCandidacy,
+  onCampaignAction,
+  onWithdrawCampaign,
+  onCallElectionVote,
 }) => {
   const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>('duty');
   const activeSubTab = controlledSubTab ?? localSubTab;
@@ -227,6 +240,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     useState<CareerPathMilestoneTier | null>(null);
   const [sovereigntyFilter, setSovereigntyFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [openAssignment, toggleAssignment] = useCollapsiblePreference('path_career_assignment', true);
+  const [openElections, toggleElections] = useCollapsiblePreference('path_career_elections', true);
   const [openMilestones, toggleMilestones] = useCollapsiblePreference('path_career_milestones', false);
   const [openRegistry, toggleRegistry] = useCollapsiblePreference('path_career_registry', true);
   const [openHistory, toggleHistory] = useCollapsiblePreference('path_career_history', false);
@@ -247,6 +261,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const promoCheck = checkPromotionEligibility(state, catalog);
   const playerTier = getCharacterCareerTier(state, catalog);
   const retirementCheck = checkRetirementEligibility(state, catalog);
+  const electionOverview = useMemo(
+    () => getElectionOverview(state, catalog),
+    [state, catalog]
+  );
   const tierAuthority = useMemo(
     () => getTierAuthorityProfile(state, catalog),
     [state, catalog]
@@ -3969,6 +3987,52 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         </div>
       </CollapsibleSection>
 
+      {/* Run for Office — Multi-Tier Galactic Elections & Appointments */}
+      {state.age >= ADULT_AGE &&
+        onDeclareCandidacy &&
+        onCampaignAction &&
+        onWithdrawCampaign &&
+        onCallElectionVote && (
+          <CollapsibleSection
+            id="career-elections"
+            testId="career-elections-section"
+            title="Run for Office & Elections"
+            subtitle={
+              electionOverview.state.activeCampaign
+                ? `${electionOverview.state.activeCampaign.officeTitle} · Poll ${electionOverview.state.activeCampaign.playerPollPct}%`
+                : electionOverview.state.heldOffice
+                  ? `Holding: ${electionOverview.state.heldOffice.officeTitle} (${electionOverview.state.heldOffice.termYearsLeft} yr left)`
+                  : `${electionOverview.regime.label} · Tiers I–VI`
+            }
+            meta={
+              electionOverview.canVoteNow
+                ? `${electionOverview.regime.decisionDayLabel} Ready`
+                : electionOverview.state.activeCampaign
+                  ? `${Math.max(0, electionOverview.state.activeCampaign.electionYear - state.currentYear)} yr left`
+                  : electionOverview.state.heldOffice
+                    ? `+${electionOverview.effectiveAnnualMandateStipend.toLocaleString()} cr/yr`
+                    : 'Tiers I–VI'
+            }
+            metaAccentClass={
+              electionOverview.canVoteNow || electionOverview.state.heldOffice
+                ? 'text-[#4EBA87]'
+                : 'text-[#E0A43E]'
+            }
+            icon={<Vote className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+            open={openElections}
+            onToggle={toggleElections}
+          >
+            <ElectionHubCard
+              state={state}
+              catalog={catalog}
+              onDeclareCandidacy={onDeclareCandidacy}
+              onCampaignAction={onCampaignAction}
+              onWithdrawCampaign={onWithdrawCampaign}
+              onCallElectionVote={onCallElectionVote}
+            />
+          </CollapsibleSection>
+        )}
+
       {/* Command Vessels, Unique Gear & High-Tier Career Milestones */}
       <CollapsibleSection
         testId="career-milestones-section"
@@ -4060,6 +4124,32 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       {/* Job Board Filter & Listings */}
       {activeSubTab === 'jobs' && (
       <>
+      {state.age >= ADULT_AGE && (
+        <div className="rounded-xl border border-[#E0A43E]/35 bg-[#12161E] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <div className="text-xs font-semibold text-[#F4D18C] flex items-center gap-1.5">
+              <Vote className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+              Elected Offices & Appointments ({electionOverview.regime.label})
+            </div>
+            <div className="text-xs text-[#94A3B8]">
+              Any adult citizen can declare candidacy from Municipal Councilor (Tier I) up to Supreme Chancellor (Tier VI).
+            </div>
+          </div>
+          <button
+            type="button"
+            data-testid="jobs-jump-elections-btn"
+            onClick={() => {
+              setActiveSubTab('duty');
+              window.setTimeout(() => {
+                document.getElementById('career-elections')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 80);
+            }}
+            className="min-h-[44px] rounded-lg border border-[#E0A43E]/60 bg-[#211A0E] px-3.5 text-xs font-semibold text-[#FDE68A] hover:bg-[#2E2414] whitespace-nowrap"
+          >
+            Run for Office →
+          </button>
+        </div>
+      )}
       <CollapsibleSection
         testId="career-registry-section"
         title="Era Career Registry"

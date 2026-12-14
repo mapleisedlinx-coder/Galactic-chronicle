@@ -8,10 +8,12 @@ import dailyLifeJson from '../data/daily_life.json';
 import frontierContentJson from '../data/frontier_content.json';
 import decreeDoctrinesJson from '../data/decree_doctrines.json';
 import underworldRoutesJson from '../data/underworld_routes.json';
+import electionsJson from '../data/elections.json';
 import type {
   CrimeSidegig,
   DailyLifeCatalogData,
   DecreeDoctrineDef,
+  ElectionCatalogData,
   EraData,
   FactionData,
   FrontierCatalogData,
@@ -106,6 +108,7 @@ export const BASE_CATALOG: GameCatalog = {
   frontier: frontierContentJson as FrontierCatalogData,
   decreeDoctrines: decreeDoctrinesJson as DecreeDoctrineDef[],
   underworldRoutes: (underworldRoutesJson as unknown as { routes: UnderworldRouteDef[] }).routes,
+  elections: electionsJson as unknown as ElectionCatalogData,
 };
 
 export const GAME_CATALOG: GameCatalog = BASE_CATALOG;

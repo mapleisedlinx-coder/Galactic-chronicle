@@ -19,6 +19,22 @@ import {
   buildInheritedChronicleSystemsForChild,
   tickChronicleSystemsOnAgeUp,
 } from './chronicleSystems';
+import {
+  declareCandidacy,
+  dismissPendingElectionResolution,
+  ensureElectionState,
+  evaluateElectionTierEligibility,
+  getAnnualOfficeStipend,
+  getCampaignActionCost,
+  getCampaignActionLabel,
+  getElectionOverview,
+  resolveElectionDay,
+  resolveElectionRegimeMode,
+  resolveLocalizedOfficeTitle,
+  runCampaignAction,
+  tickElectionsOnAgeUp,
+  withdrawFromCampaign,
+} from './elections';
 import { getAnnualYouthClubProgression } from './youthEngine';
 import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
@@ -3097,6 +3113,7 @@ export function createCharacter(
       return initialSiege ? [initialSiege] : [];
     })(),
     parentEntryId: null,
+    electionState: ensureElectionState({}),
     debtState: ensureDebtState({}),
     holoNetNews: seedInitialHoloNetNews(era.id, startYear, catalog, rng),
     chronicle: initialChronicle,
@@ -4947,6 +4964,23 @@ export function defectToFaction(
                         ? 'rim_independence'
                         : 'diplomatic_reform';
 
+  const prevElection = ensureElectionState(state);
+  const nextElectionState =
+    (prevElection.activeCampaign && prevElection.activeCampaign.factionId === oldFaction.id) ||
+    (prevElection.heldOffice && prevElection.heldOffice.factionId === oldFaction.id)
+      ? {
+          ...prevElection,
+          activeCampaign:
+            prevElection.activeCampaign?.factionId === oldFaction.id
+              ? null
+              : prevElection.activeCampaign,
+          heldOffice:
+            prevElection.heldOffice?.factionId === oldFaction.id
+              ? null
+              : prevElection.heldOffice,
+        }
+      : prevElection;
+
   let defectedState: CharacterState = {
     ...state,
     factionId: newFaction.id,
@@ -4955,6 +4989,7 @@ export function defectToFaction(
     currentJobId,
     yearsInCurrentJob,
     careerHistory,
+    electionState: nextElectionState,
     relationships: ripples.relationships,
     expansionState: ripples.expansionState,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
@@ -6891,7 +6926,8 @@ export function ageUpYear(
   const senateStipend = nextPrison
     ? 0
     : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
-      getAnnualTreatyDividendTotal(state);
+      getAnnualTreatyDividendTotal(state) +
+      getAnnualOfficeStipend(state);
   const milestoneStipend =
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
     (nextPrison ? 0 : procStep.decreeRevenue) +
@@ -7468,6 +7504,7 @@ export function ageUpYear(
     nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
     nextState = advanceLivingCompanionsOnAgeUp(nextState);
     nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
+    nextState = tickElectionsOnAgeUp(nextState, catalog, rng);
   }
   if (!nextState.alive) {
     nextState = tryConsumeBloodOathShield(nextState);
@@ -9111,6 +9148,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       : undefined,
     loreMastery: sanitizeLoreMasteryState(parsed.loreMastery),
     decisionRipples: sanitizeDecisionRipples(parsed.decisionRipples),
+    electionState: ensureElectionState({ electionState: parsed.electionState }),
     chronicle: Array.isArray(parsed.chronicle)
       ? dedupeChronicleEntries(parsed.chronicle)
       : [],
@@ -10525,6 +10563,7 @@ export function continueAsChild(
       };
     })(),
     debtState: ensureDebtState({}),
+    electionState: ensureElectionState({}),
     chronicle: [openingEntry],
   };
 
@@ -11853,6 +11892,7 @@ export function getAnnualEconomyBreakdown(
     ? 0
     : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
       getAnnualTreatyDividendTotal(state) +
+      getAnnualOfficeStipend(state) +
       (state.forcePathState?.secretApprenticeName ? 5500 : 0);
   const milestoneStipend = state.prison
     ? 0
@@ -14624,3 +14664,23 @@ export {
   tickStoryEngineYear,
   applyStoryEnginePostChoice,
 } from './storyEngine';
+
+export {
+  declareCandidacy,
+  dismissPendingElectionResolution,
+  ensureElectionState,
+  evaluateElectionTierEligibility,
+  getAnnualOfficeStipend,
+  getCampaignActionCost,
+  getCampaignActionLabel,
+  getElectionCatalog,
+  getElectionOverview,
+  getHighestWonElectionTier,
+  resolveElectionDay,
+  resolveElectionRegimeMode,
+  resolveLocalizedOfficeTitle,
+  runCampaignAction,
+  tickElectionsOnAgeUp,
+  withdrawFromCampaign,
+} from './elections';
+

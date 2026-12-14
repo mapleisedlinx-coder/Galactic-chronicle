@@ -1,0 +1,490 @@
+{
+  "regimeModes": {
+    "democratic_election": {
+      "id": "democratic_election",
+      "label": "Public Election",
+      "processNoun": "Ballot",
+      "seatHolderNoun": "Electorate",
+      "decisionDayLabel": "Election Day",
+      "rallyLabel": "Planetary Rally",
+      "debateLabel": "HoloNet Debate",
+      "fundraiseLabel": "Civic Donor Gala",
+      "smearLabel": "Opposition Dossier",
+      "canvassLabel": "District Canvass",
+      "victoryVerb": "Elected",
+      "factions": [
+        "galactic_republic",
+        "new_republic",
+        "rebel_alliance",
+        "resistance",
+        "independent_civilian"
+      ],
+      "description": "Open suffrage campaigns decided by voter turnout, holonet debates, and district ground games."
+    },
+    "authoritarian_lobbying": {
+      "id": "authoritarian_lobbying",
+      "label": "Court Patronage & Appointment",
+      "processNoun": "Appointment Petition",
+      "seatHolderNoun": "Court Electors",
+      "decisionDayLabel": "Appointment Decree",
+      "rallyLabel": "Court Reception",
+      "debateLabel": "Council Whitepaper",
+      "fundraiseLabel": "Oligarch Patronage",
+      "smearLabel": "Kompromat Leak",
+      "canvassLabel": "Cadre Whip",
+      "victoryVerb": "Appointed",
+      "factions": [
+        "galactic_empire",
+        "sith_empire",
+        "first_order",
+        "cis_separatists",
+        "corporate_sector_authority",
+        "eternal_alliance"
+      ],
+      "description": "Centralized regimes where ambitious contenders vie for high-command favor, corporate lobbies, and minister endorsements."
+    },
+    "syndicate_patronage": {
+      "id": "syndicate_patronage",
+      "label": "Shadow-Table Bid",
+      "processNoun": "High-Table Bid",
+      "seatHolderNoun": "Capos & Vigos",
+      "decisionDayLabel": "Conclave Vote",
+      "rallyLabel": "Cantina Feast",
+      "debateLabel": "High-Table Challenge",
+      "fundraiseLabel": "Tribute Collection",
+      "smearLabel": "Rival Blackmail",
+      "canvassLabel": "Enforcer Shakedown",
+      "victoryVerb": "Crowned",
+      "factions": [
+        "hutt_cartel",
+        "crimson_dawn",
+        "pyke_syndicate",
+        "black_sun",
+        "bounty_hunters_guild"
+      ],
+      "description": "Underworld power bids settled by tribute chests, shadow leverage, and intimidation across the cartel seats."
+    },
+    "council_convocation": {
+      "id": "council_convocation",
+      "label": "Council Convocation",
+      "processNoun": "Convocation Petition",
+      "seatHolderNoun": "Ruling Council",
+      "decisionDayLabel": "Convocation Verdict",
+      "rallyLabel": "Assembly Address",
+      "debateLabel": "Conclave Trial",
+      "fundraiseLabel": "House Tithe Pledge",
+      "smearLabel": "Honor Challenge",
+      "canvassLabel": "Clan Envoy Tour",
+      "victoryVerb": "Confirmed",
+      "factions": [
+        "jedi_order",
+        "mandalorians",
+        "chiss_ascendancy"
+      ],
+      "description": "Honor-bound councils, temple conclaves, and ruling houses confirming stewards, speakers, and chieftains."
+    }
+  },
+  "tiers": [
+    {
+      "id": "municipal",
+      "tierNumber": 1,
+      "roman": "I",
+      "name": "Municipal & Precinct Office",
+      "scopeLabel": "Ward & District",
+      "minAge": 20,
+      "termYears": 3,
+      "campaignYears": 2,
+      "filingDeposit": 1200,
+      "maxHeat": 60,
+      "annualStipend": 4500,
+      "unlockedPoliticalRankTier": 2,
+      "requiresPriorTier": null,
+      "prestigeBypass": null,
+      "rivalBaseStrength": 36,
+      "defaultTitles": {
+        "democratic_election": "Municipal Council Representative",
+        "authoritarian_lobbying": "Municipal Prefect",
+        "syndicate_patronage": "Port Boss & Turf Broker",
+        "council_convocation": "Enclave Steward"
+      },
+      "factionTitleOverrides": {
+        "cis_separatists": "Foundry Precinct Magistrate",
+        "corporate_sector_authority": "Audit Precinct Magistrate",
+        "sith_empire": "Citadel Precinct Overseer",
+        "first_order": "Ward Compliance Prefect",
+        "mandalorians": "Clan Banner-Speaker",
+        "jedi_order": "Temple Enclave Steward",
+        "chiss_ascendancy": "House Circuit Arbiter"
+      },
+      "eraTitleOverrides": {
+        "dawn_of_jedi": {
+          "council_convocation": "Tython Valley Steward",
+          "democratic_election": "Settlement Magistrate"
+        },
+        "reign_of_empire": {
+          "democratic_election": "Imperial-Era Ward Councilor"
+        }
+      },
+      "summary": "Local district legislature, port authority, or precinct stewardship—open to any adult citizen ready to enter public life."
+    },
+    {
+      "id": "planetary",
+      "tierNumber": 2,
+      "roman": "II",
+      "name": "Planetary Executive",
+      "scopeLabel": "Planet-Wide",
+      "minAge": 22,
+      "termYears": 4,
+      "campaignYears": 2,
+      "filingDeposit": 3500,
+      "maxHeat": 50,
+      "annualStipend": 12000,
+      "unlockedPoliticalRankTier": 4,
+      "requiresPriorTier": null,
+      "prestigeBypass": null,
+      "rivalBaseStrength": 43,
+      "defaultTitles": {
+        "democratic_election": "Planetary Mayor & Baron Administrator",
+        "authoritarian_lobbying": "Planetary Governor",
+        "syndicate_patronage": "Spaceport Boss & Spice Factor",
+        "council_convocation": "Planetary House Representative"
+      },
+      "factionTitleOverrides": {
+        "cis_separatists": "Confederate System Governor",
+        "corporate_sector_authority": "Trade Corridor Factor",
+        "jedi_order": "Sanctum Planetary Envoy",
+        "chiss_ascendancy": "Csilla Ruling Family Envoy",
+        "bounty_hunters_guild": "Guildhouse Factor"
+      },
+      "eraTitleOverrides": {
+        "high_republic": {
+          "democratic_election": "Frontier World Governor-Mayor"
+        },
+        "new_republic": {
+          "democratic_election": "Planetary Chancellor & Mayor"
+        }
+      },
+      "summary": "Executive stewardship over an entire world—balancing starport tariffs, planetary defense militias, and civic charters."
+    },
+    {
+      "id": "sector",
+      "tierNumber": 3,
+      "roman": "III",
+      "name": "System & Sector Delegate",
+      "scopeLabel": "System & Sub-Sector",
+      "minAge": 25,
+      "termYears": 4,
+      "campaignYears": 2,
+      "filingDeposit": 8500,
+      "maxHeat": 42,
+      "annualStipend": 24000,
+      "unlockedPoliticalRankTier": 5,
+      "requiresPriorTier": 1,
+      "prestigeBypass": {
+        "minFactionRep": 25,
+        "minCareerTier": 4,
+        "minFame": 25
+      },
+      "rivalBaseStrength": 50,
+      "defaultTitles": {
+        "democratic_election": "Sector Junior Representative & Magistrate",
+        "authoritarian_lobbying": "Sub-Sector Imperial Prefect",
+        "syndicate_patronage": "Sector Syndicate Underboss",
+        "council_convocation": "Clan Chieftain & Envoy"
+      },
+      "factionTitleOverrides": {
+        "independent_civilian": "Neutral World Prime Minister",
+        "rebel_alliance": "Allied Sector Delegate",
+        "resistance": "Free Systems Sector Delegate",
+        "cis_separatists": "Corporate Sector Liaison",
+        "corporate_sector_authority": "Viceprex of Sector Operations",
+        "eternal_alliance": "High Exarch of Sector Affairs",
+        "jedi_order": "Order Watch-Diplomat",
+        "chiss_ascendancy": "Aristocra Strategic Envoy",
+        "bounty_hunters_guild": "Sector Warrant Captain"
+      },
+      "eraTitleOverrides": {},
+      "summary": "Interplanetary jurisdiction bridging multiple star systems, trade treaties, and judicial appeals."
+    },
+    {
+      "id": "senatorial",
+      "tierNumber": 4,
+      "roman": "IV",
+      "name": "Galactic Legislature & Regional Command",
+      "scopeLabel": "Sector Seat",
+      "minAge": 28,
+      "termYears": 5,
+      "campaignYears": 2,
+      "filingDeposit": 18000,
+      "maxHeat": 35,
+      "annualStipend": 48000,
+      "unlockedPoliticalRankTier": 6,
+      "requiresPriorTier": 2,
+      "prestigeBypass": {
+        "minFactionRep": 42,
+        "minCareerTier": 6,
+        "minFame": 45
+      },
+      "rivalBaseStrength": 57,
+      "defaultTitles": {
+        "democratic_election": "Galactic Senator",
+        "authoritarian_lobbying": "Imperial Sector Moff",
+        "syndicate_patronage": "Syndicate Vigo",
+        "council_convocation": "Protectorate High Speaker"
+      },
+      "factionTitleOverrides": {
+        "independent_civilian": "Neutral Systems Plenipotentiary Envoy",
+        "rebel_alliance": "Alliance Coalition Senator",
+        "resistance": "Coalition Senate Envoy",
+        "cis_separatists": "Separatist Senator",
+        "first_order": "Sector Administrator & Moff",
+        "corporate_sector_authority": "Senior Prex of the Authority",
+        "eternal_alliance": "Zakuul Spire Councilor",
+        "hutt_cartel": "Kajidic High Envoy",
+        "bounty_hunters_guild": "Sector Guild Marshal",
+        "jedi_order": "Temple Senate Liaison",
+        "chiss_ascendancy": "Syndic of the Nine Families"
+      },
+      "eraTitleOverrides": {
+        "reign_of_empire": {
+          "democratic_election": "Imperial Senate Delegate"
+        },
+        "age_of_rebellion": {
+          "democratic_election": "Senatorial Dissident Delegate"
+        }
+      },
+      "summary": "A prized seat inside the Galactic Rotunda or regional Moff command, unlocking floor legislation and major budget authority."
+    },
+    {
+      "id": "cabinet",
+      "tierNumber": 5,
+      "roman": "V",
+      "name": "High Cabinet & Oversector Authority",
+      "scopeLabel": "Oversector & Ministry",
+      "minAge": 31,
+      "termYears": 5,
+      "campaignYears": 2,
+      "filingDeposit": 40000,
+      "maxHeat": 28,
+      "annualStipend": 85000,
+      "unlockedPoliticalRankTier": 9,
+      "requiresPriorTier": 3,
+      "prestigeBypass": {
+        "minFactionRep": 62,
+        "minCareerTier": 8,
+        "minFame": 65
+      },
+      "rivalBaseStrength": 64,
+      "defaultTitles": {
+        "democratic_election": "Senate Vice Chair & Cabinet Minister",
+        "authoritarian_lobbying": "Grand Moff of an Oversector",
+        "syndicate_patronage": "High-Table Syndicate Councilor",
+        "council_convocation": "High Council Diplomatic Voice"
+      },
+      "factionTitleOverrides": {
+        "new_republic": "First Senator & Defense Chair",
+        "independent_civilian": "Sovereign Neutral Coalition High Chair",
+        "rebel_alliance": "Alliance Minister of State",
+        "resistance": "Resistance Chief Political Envoy",
+        "sith_empire": "Dark Council Sphere Minister",
+        "first_order": "First Order High Minister",
+        "cis_separatists": "Separatist Parliament Speaker",
+        "corporate_sector_authority": "Direx Board Executive",
+        "eternal_alliance": "High Regent of Zakuul",
+        "hutt_cartel": "Grand Kajidic High-Table Councilor",
+        "black_sun": "High Vigo of the Ruling Council",
+        "bounty_hunters_guild": "Guild High Magistrate",
+        "mandalorians": "High Protector of the Clans",
+        "chiss_ascendancy": "High Syndic Prime of the Nine"
+      },
+      "eraTitleOverrides": {},
+      "summary": "Executive cabinet ministries, oversector military-civilian rule, and high-table seats governing entire galactic quadrants."
+    },
+    {
+      "id": "supreme",
+      "tierNumber": 6,
+      "roman": "VI",
+      "name": "Supreme Galactic Executive",
+      "scopeLabel": "Galaxy-Wide Executive",
+      "minAge": 34,
+      "termYears": 6,
+      "campaignYears": 2,
+      "filingDeposit": 85000,
+      "maxHeat": 22,
+      "annualStipend": 150000,
+      "unlockedPoliticalRankTier": 12,
+      "requiresPriorTier": 4,
+      "prestigeBypass": {
+        "minFactionRep": 78,
+        "minCareerTier": 10,
+        "minFame": 80
+      },
+      "rivalBaseStrength": 72,
+      "defaultTitles": {
+        "democratic_election": "Supreme Chancellor",
+        "authoritarian_lobbying": "Grand Vizier",
+        "syndicate_patronage": "Supreme Mogul of the Grand Syndicate",
+        "council_convocation": "Supreme Convocation Chair"
+      },
+      "factionTitleOverrides": {
+        "galactic_republic": "Supreme Chancellor of the Galactic Republic",
+        "new_republic": "Chancellor & Chief of State of the New Republic",
+        "rebel_alliance": "Chief of State of the Rebel Alliance",
+        "resistance": "Supreme Coalition Delegate",
+        "independent_civilian": "High Chair of the Free Worlds Coalition",
+        "galactic_empire": "Grand Vizier of the Galactic Empire",
+        "sith_empire": "Voice of the Dark Council",
+        "first_order": "Supreme Councilor of the Final Order",
+        "cis_separatists": "Head of State of the Confederacy",
+        "corporate_sector_authority": "Supreme Megacorp Director",
+        "eternal_alliance": "Sovereign Chancellor of the Eternal Alliance",
+        "hutt_cartel": "Grand Daimyo of the Hutt Ruling Council",
+        "black_sun": "Grand Prince of the Shadow Network",
+        "bounty_hunters_guild": "Supreme Arbiter of the Guild",
+        "mandalorians": "Mand'alor — Marshal of the Clans",
+        "jedi_order": "Grand Master of Diplomatic Conciliation",
+        "chiss_ascendancy": "Sovereign Architect of the Ascendancy"
+      },
+      "eraTitleOverrides": {},
+      "summary": "The pinnacle of galactic governance—commanding the executive podium, constitutional decrees, and the fate of allied star systems."
+    }
+  ],
+  "planks": [
+    {
+      "id": "hyperlane_prosperity",
+      "name": "Hyperlane Trade & Prosperity",
+      "summary": "Tariff relief, drydock subsidies, and commercial lane patrols.",
+      "regimes": ["democratic_election", "authoritarian_lobbying", "syndicate_patronage", "council_convocation"],
+      "pollBonusDemocratic": 5,
+      "pollBonusAuthoritarian": 4,
+      "pollBonusSyndicate": 6,
+      "pollBonusCouncil": 3,
+      "statFocus": "intellect"
+    },
+    {
+      "id": "sector_defense",
+      "name": "Sector Fleet & Border Defense",
+      "summary": "Expand orbital defense rings, picket squadrons, and garrison readiness.",
+      "regimes": ["democratic_election", "authoritarian_lobbying", "council_convocation"],
+      "pollBonusDemocratic": 4,
+      "pollBonusAuthoritarian": 6,
+      "pollBonusSyndicate": 2,
+      "pollBonusCouncil": 6,
+      "statFocus": "combat"
+    },
+    {
+      "id": "civic_relief",
+      "name": "Civic Liberties & Refugee Relief",
+      "summary": "Bacta clinics, ward housing stipends, and anti-corruption audits.",
+      "regimes": ["democratic_election", "council_convocation"],
+      "pollBonusDemocratic": 6,
+      "pollBonusAuthoritarian": -2,
+      "pollBonusSyndicate": 0,
+      "pollBonusCouncil": 5,
+      "statFocus": "charisma"
+    },
+    {
+      "id": "imperial_centralization",
+      "name": "Imperial Order & Centralization",
+      "summary": "Tighten sector quotas, ISB/Intelligence coordination, and garrison discipline.",
+      "regimes": ["authoritarian_lobbying"],
+      "pollBonusDemocratic": -3,
+      "pollBonusAuthoritarian": 7,
+      "pollBonusSyndicate": 1,
+      "pollBonusCouncil": 1,
+      "statFocus": "intellect"
+    },
+    {
+      "id": "outer_rim_autonomy",
+      "name": "Outer Rim & Planetary Autonomy",
+      "summary": "Defend local world charters against Core bureaucracy and monopoly taxes.",
+      "regimes": ["democratic_election", "syndicate_patronage", "council_convocation"],
+      "pollBonusDemocratic": 5,
+      "pollBonusAuthoritarian": 1,
+      "pollBonusSyndicate": 5,
+      "pollBonusCouncil": 5,
+      "statFocus": "charisma"
+    },
+    {
+      "id": "shadow_tribute",
+      "name": "Shadow Lane Monopoly & Tribute",
+      "summary": "Guarantee protected spice corridors, bribed customs ports, and Vigo dividends.",
+      "regimes": ["syndicate_patronage", "authoritarian_lobbying"],
+      "pollBonusDemocratic": -4,
+      "pollBonusAuthoritarian": 4,
+      "pollBonusSyndicate": 7,
+      "pollBonusCouncil": -2,
+      "statFocus": "charisma"
+    },
+    {
+      "id": "ancient_charter",
+      "name": "Creed & Ancestral Charter",
+      "summary": "Preserve ancient temple/clan lineages, mutual defense oaths, and honor trials.",
+      "regimes": ["council_convocation", "democratic_election"],
+      "pollBonusDemocratic": 3,
+      "pollBonusAuthoritarian": 2,
+      "pollBonusSyndicate": 1,
+      "pollBonusCouncil": 7,
+      "statFocus": "charisma"
+    }
+  ],
+  "actions": [
+    {
+      "id": "rally",
+      "apCost": 1,
+      "costMultiplierDeposit": 0.2,
+      "minCost": 250,
+      "basePollGain": 6,
+      "rivalDelta": -2,
+      "scandalRisk": 0
+    },
+    {
+      "id": "debate",
+      "apCost": 1,
+      "costMultiplierDeposit": 0,
+      "minCost": 0,
+      "basePollGain": 10,
+      "failPollLoss": -4,
+      "scandalRisk": 0
+    },
+    {
+      "id": "fundraise",
+      "apCost": 1,
+      "costMultiplierDeposit": 0,
+      "minCost": 0,
+      "baseWarChestGain": 2400,
+      "scandalRisk": 12
+    },
+    {
+      "id": "attack_rival",
+      "apCost": 1,
+      "costMultiplierDeposit": 0.25,
+      "minCost": 350,
+      "basePollGain": 4,
+      "rivalDelta": -9,
+      "scandalRisk": 18
+    },
+    {
+      "id": "canvass",
+      "apCost": 1,
+      "costMultiplierDeposit": 0,
+      "minCost": 0,
+      "basePollGain": 4,
+      "rivalDelta": -1,
+      "moraleGain": 4,
+      "scandalRisk": 0
+    }
+  ],
+  "rivalNames": [
+    { "name": "Borsk Vorr", "species": "Bothan", "archetype": "Veteran Whip", "vulnerability": "Secret off-world slush accounts" },
+    { "name": "Velara Antilles", "species": "Human", "archetype": "Core Populist", "vulnerability": "Unfunded outer-ward defense promises" },
+    { "name": "Tarkin-Vane Lor", "species": "Human", "archetype": "Hardline Technocrat", "vulnerability": "Harsh garrison tax backlog" },
+    { "name": "Orn Free Tal", "species": "Twi'lek", "archetype": "Lobbyist Magnate", "vulnerability": "Cartel shipping kickbacks" },
+    { "name": "Kassia Soren", "species": "Mirialan", "archetype": "Reformist Jurist", "vulnerability": "Narrow inner-sector name recognition" },
+    { "name": "Daro Krell", "species": "Chagrian", "archetype": "Constitutional Broker", "vulnerability": "Backroom tariff compromises" },
+    { "name": "Marek Vizsla", "species": "Human", "archetype": "Frontier Marshal", "vulnerability": "Rival clan blood-feud" },
+    { "name": "Syla Fey", "species": "Togruta", "archetype": "Civic Organizer", "vulnerability": "Thin campaign treasury" },
+    { "name": "Vorak the Broker", "species": "Falleen", "archetype": "Syndicate Financier", "vulnerability": "Double-booked spice manifests" },
+    { "name": "Thane Kellis", "species": "Corellian Human", "archetype": "Shipyard Baron", "vulnerability": "Labor lockout scandal" }
+  ]
+}
