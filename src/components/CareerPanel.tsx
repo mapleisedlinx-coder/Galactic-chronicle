@@ -4200,19 +4200,27 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             meta={
               electionOverview.canVoteNow
                 ? `${electionOverview.regime.decisionDayLabel} Ready`
-                : electionOverview.state.activeCampaign
-                  ? `${Math.max(0, electionOverview.state.activeCampaign.electionYear - state.currentYear)} yr left`
-                  : electionOverview.state.heldOffice
-                    ? `+${electionOverview.effectiveAnnualMandateStipend.toLocaleString()} cr/yr`
-                    : 'Tiers I–VI'
+                : electionOverview.isFinalTermYear
+                  ? 'FINAL YR · RE-RUN'
+                  : electionOverview.state.activeCampaign
+                    ? `${Math.max(0, electionOverview.state.activeCampaign.electionYear - state.currentYear)} yr left`
+                    : electionOverview.state.heldOffice
+                      ? `${(
+                          electionOverview.state.heldOffice.equivalentSalary ??
+                          currentJob?.salary ??
+                          electionOverview.state.heldOffice.annualStipend
+                        ).toLocaleString()} cr/yr`
+                      : 'Tiers I–VI'
             }
             metaAccentClass={
-              electionOverview.canVoteNow || electionOverview.state.heldOffice
-                ? 'text-[#4EBA87]'
-                : 'text-[#E0A43E]'
+              electionOverview.isFinalTermYear
+                ? 'text-[#F59E0B] font-semibold'
+                : electionOverview.canVoteNow || electionOverview.state.heldOffice
+                  ? 'text-[#4EBA87]'
+                  : 'text-[#E0A43E]'
             }
             icon={<Vote className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
-            open={openElections}
+            open={openElections || electionOverview.isFinalTermYear}
             onToggle={toggleElections}
           >
             <ElectionHubCard

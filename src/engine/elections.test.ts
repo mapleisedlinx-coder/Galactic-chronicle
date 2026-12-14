@@ -5,6 +5,7 @@ import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
+  applyForJob,
   computeActiveSenateLawEffects,
   continueAsChild,
   createCharacter,
@@ -12,19 +13,25 @@ import {
   defectToFaction,
   dismissPendingElectionResolution,
   executeSenateLobbyAction,
+  fastForwardYears,
   getAnnualEconomyBreakdown,
   getAnnualOfficeStipend,
   getCampaignActionCost,
   getElectionOverview,
+  getJobById,
   getLegislativeBills,
   getRallyApplausePhrases,
   getTravelCost,
+  getTurnAdvisorHint,
+  isElectedOfficeJobId,
   migrateCharacterState,
   performPoliticalAction,
+  resignFromJob,
   resolveElectionDay,
   resolveElectionRegimeMode,
   resolveLocalizedOfficeTitle,
   runCampaignAction,
+  tickElectionsOnAgeUp,
   withdrawFromCampaign,
 } from './engine';
 import {
@@ -212,10 +219,14 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   assert.equal(checkSenateFloorDutyAccess(state, catalog).allowed, true);
   assert.equal(checkDiplomaticSummitAccess(state, catalog).allowed, true);
 
-  // Economy stipend aligns between getAnnualOfficeStipend and getAnnualEconomyBreakdown
+  // Elected office is the active full-time job with equivalent salary (no double-dipping stipend)
+  const electedJob = getJobById(catalog, state.currentJobId);
+  assert.ok(electedJob, 'Winner elected office is registered in job lookup');
+  assert.equal(electedJob?.title, state.electionState?.heldOffice?.officeTitle);
+  assert.ok((electedJob?.salary ?? 0) >= 24000, 'Tier IV elected office salary meets executive floor');
   const breakdown = getAnnualEconomyBreakdown(state, catalog);
-  assert.ok(getAnnualOfficeStipend(state) > 0);
-  assert.ok(breakdown.milestoneStipend >= getAnnualOfficeStipend(state));
+  assert.equal(getAnnualOfficeStipend(state), 0, 'Inducted elected office does not double-dip an additive stipend');
+  assert.ok(breakdown.salary >= (electedJob?.salary ?? 0), 'Annual economy pays the elected office full-time salary');
 
   // Dismiss resolution
   state = dismissPendingElectionResolution(state);
@@ -271,21 +282,34 @@ test('High-tier non-political admiral retains career rank and gains additive civ
 
   const resolved = resolveElectionDay(campaigning, catalog, () => 0.9);
   assert.equal(resolved.won, true);
-  // Admiral must NOT be demoted to Tier 2 Municipal job
-  assert.equal(resolved.state.currentJobId, navalJob.id);
-  assert.equal(resolved.state.electionState?.heldOffice?.inductedAsJob, false);
-  assert.equal(getAnnualOfficeStipend(resolved.state), 4500);
+  // Winning ANY election ALWAYS automatically resigns the prior job (even a high-tier Admiral)
+  // and inducts the player into the exact elected office title with an equivalent career salary.
+  assert.notEqual(resolved.state.currentJobId, navalJob.id);
+  assert.equal(isElectedOfficeJobId(resolved.state.currentJobId), true);
+  assert.equal(resolved.state.electionState?.heldOffice?.inductedAsJob, true);
+  assert.equal(resolved.resolution?.resignedPriorJobTitle, navalJob.title);
+  assert.equal(getAnnualOfficeStipend(resolved.state), 0);
 
-  // Defection clears old-faction office
+  const electedJob = getJobById(catalog, resolved.state.currentJobId);
+  assert.ok(electedJob, 'Elected office must resolve via getJobById');
+  assert.equal(electedJob.title, resolved.state.electionState?.heldOffice?.officeTitle);
+  assert.ok(electedJob.salary >= 5500, 'Elected office job must carry an equivalent full-time salary');
+
+  // Defection clears old-faction office AND vacates the elected job
   resolved.state.factionRep.cis_separatists = 0;
   const defected = defectToFaction(resolved.state, 'cis_separatists', catalog, () => 0.99);
   assert.equal(defected.success, true);
   assert.equal(defected.state.electionState?.heldOffice, null);
+  assert.equal(defected.state.currentJobId, null);
 
-  // Persistence round-trip via migrateCharacterState
+  // Persistence round-trip via migrateCharacterState re-hydrates the dynamic elected office job
   const migrated = migrateCharacterState(JSON.parse(JSON.stringify(resolved.state)));
   assert.ok(migrated);
   assert.equal(migrated.electionState?.heldOffice?.tierId, 'municipal');
+  assert.equal(
+    getJobById(catalog, migrated.currentJobId)?.title,
+    migrated.electionState?.heldOffice?.officeTitle
+  );
 
   // Dynasty child continuation resets parent office/campaign
   resolved.state.relationships.push({
@@ -302,6 +326,129 @@ test('High-tier non-political admiral retains career rank and gains additive civ
   assert.equal(heir.success, true);
   assert.equal(heir.state.electionState?.heldOffice, null);
   assert.equal(heir.state.electionState?.activeCampaign, null);
+});
+
+test('Final-year re-election reminders fire across Chronicle/Advisor/FastForward, seamless re-election continues term, and term expiry leaves player unemployed', async () => {
+  const catalog = await loadCatalogWithEraJobs('clone_wars');
+  let state = createCharacter(
+    catalog,
+    {
+      name: 'Bail Antilles-Test',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 30,
+    },
+    () => 0.5
+  );
+  state.credits = 60000;
+  state.stats.charisma = 82;
+  state.stats.intellect = 78;
+  state.actionsRemaining = 5;
+
+  // Win Municipal (3-year term)
+  const filed = declareCandidacy(
+    state,
+    'municipal',
+    ['hyperlane_prosperity', 'civic_relief'],
+    catalog,
+    () => 0.5
+  );
+  assert.equal(filed.success, true);
+  let campaigning = runCampaignAction(filed.state, 'rally', catalog, () => 0.85).state;
+  campaigning = runCampaignAction(campaigning, 'debate', catalog, () => 0.9).state;
+  const wonRes = resolveElectionDay(campaigning, catalog, () => 0.9);
+  assert.equal(wonRes.won, true);
+  state = dismissPendingElectionResolution(wonRes.state);
+  const officeJobId = state.currentJobId;
+  assert.ok(officeJobId && isElectedOfficeJobId(officeJobId));
+  assert.equal(state.electionState?.heldOffice?.termYearsLeft, 3);
+
+  // Advance 1 year -> 2 years left (not final year yet)
+  state = tickElectionsOnAgeUp({ ...state, currentYear: state.currentYear + 1, age: state.age + 1 }, catalog, () => 0.5);
+  assert.equal(state.electionState?.heldOffice?.termYearsLeft, 2);
+  assert.equal(getElectionOverview(state, catalog).isFinalTermYear, false);
+
+  // Advance 1 more year -> 1 year left (FINAL YEAR!)
+  const preFinalState = state;
+  state = tickElectionsOnAgeUp({ ...state, currentYear: state.currentYear + 1, age: state.age + 1 }, catalog, () => 0.5);
+  assert.equal(state.electionState?.heldOffice?.termYearsLeft, 1);
+  assert.equal(getElectionOverview(state, catalog).isFinalTermYear, true);
+  assert.ok(
+    state.chronicle.some((c) => c.title.includes('Final Year in Office')),
+    'Entering final term year should log a Chronicle warning'
+  );
+  const advisor = getTurnAdvisorHint(state, catalog);
+  assert.ok(advisor && advisor.targetAction === 'run_for_office', 'Turn Advisor should surface urgent re-election reminder');
+
+  // Verify fastForwardYears pauses automatically upon reaching final term year
+  const ff = fastForwardYears(
+    {
+      ...preFinalState,
+      pendingEventId: null,
+      pendingTransitionId: null,
+      pendingCareerMilestoneId: null,
+      stats: { ...preFinalState.stats, health: 95 },
+    },
+    5,
+    catalog,
+    () => 0.5
+  );
+  assert.equal(ff.stoppedEarly, true, 'Fast-forward should pause early at final term year or encounter');
+
+  // Branch A: Do NOT run for re-election -> term expires -> becomes unemployed
+  const expiredState = tickElectionsOnAgeUp(
+    { ...state, currentYear: state.currentYear + 1, age: state.age + 1 },
+    catalog,
+    () => 0.5
+  );
+  assert.equal(expiredState.electionState?.heldOffice, null);
+  assert.equal(expiredState.currentJobId, null, 'Term expiration without re-election must leave player unemployed');
+  assert.ok(
+    expiredState.chronicle.some((c) => c.title.includes('Term Concluded')),
+    'Term conclusion should be logged in Chronicle'
+  );
+
+  // Branch B: File 1-year re-election campaign on final year & WIN -> seamless Term #2 without unemployment
+  const rerunFiled = declareCandidacy(
+    { ...state, actionsRemaining: 5, credits: 50000 },
+    'municipal',
+    ['hyperlane_prosperity', 'civic_relief'],
+    catalog,
+    () => 0.5
+  );
+  assert.equal(rerunFiled.success, true);
+  let rerunCamp = runCampaignAction(rerunFiled.state, 'rally', catalog, () => 0.9).state;
+  rerunCamp = runCampaignAction(rerunCamp, 'debate', catalog, () => 0.95).state;
+  const reelected = tickElectionsOnAgeUp(
+    { ...rerunCamp, currentYear: rerunCamp.currentYear + 1, age: rerunCamp.age + 1 },
+    catalog,
+    () => 0.9
+  );
+  assert.equal(reelected.electionState?.heldOffice?.termsServed, 2);
+  assert.equal(reelected.electionState?.heldOffice?.termYearsLeft, 3);
+  assert.equal(reelected.currentJobId, officeJobId, 'Re-elected incumbent keeps active elected job seamlessly');
+
+  // Branch C: Voluntarily resigning from job vacates heldOffice
+  const resigned = resignFromJob(reelected, catalog);
+  assert.equal(resigned.currentJobId, null);
+  assert.equal(resigned.electionState?.heldOffice, null);
+
+  // Branch D: Accepting another regular job vacates heldOffice
+  const regularJob = catalog.jobs.find(
+    (j) =>
+      j.faction === 'galactic_republic' &&
+      j.rankTier === 1 &&
+      Array.isArray(j.era) &&
+      j.era.includes('clone_wars')
+  );
+  if (regularJob) {
+    const switched = applyForJob(reelected, regularJob.id, catalog);
+    if (switched.success) {
+      assert.equal(switched.state.currentJobId, regularJob.id);
+      assert.equal(switched.state.electionState?.heldOffice, null);
+    }
+  }
 });
 
 test('Rally action returns pollGain/actionLabel and regime-specific applause phrases across all 4 regimes', async () => {

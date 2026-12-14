@@ -96,7 +96,8 @@ export type GameActionId =
   | 'local_lore_master'
   | 'legacy_order_echoes'
   | 'skill_encounters'
-  | 'diplomatic_summit';
+  | 'diplomatic_summit'
+  | 'run_for_office';
 
 export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
 
@@ -649,6 +650,29 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
     getLiveStat: (state) => {
       const count = state.diplomaticSummitState?.activeTreaties.length ?? 0;
       return count > 0 ? `${count} active treaties` : 'Summit Chamber';
+    },
+  },
+  run_for_office: {
+    id: 'run_for_office',
+    category: 'galaxy',
+    title: 'Run for Political Office',
+    hint: 'Campaign in 1-year elections, assume elected office as your full-time job & defend re-election',
+    keywords: 'run for office election campaign senator governor chancellor re-election politics ballot',
+    icon: Crown,
+    iconColorClass: 'text-[#FDE68A]',
+    hoverBorderClass: 'hover:border-[#E0A43E]',
+    highlight: true,
+    drawerTestId: 'hub-card-run-for-office',
+    getLiveStat: (state) => {
+      const active = state.electionState?.activeCampaign;
+      if (active) return `${active.officeTitle} · ${active.playerPollPct}%`;
+      const held = state.electionState?.heldOffice;
+      if (held) {
+        return held.termYearsLeft <= 1
+          ? `Final Year · Re-Run`
+          : `${held.officeTitle} (${held.termYearsLeft}y)`;
+      }
+      return 'Open Ballot';
     },
   },
 };

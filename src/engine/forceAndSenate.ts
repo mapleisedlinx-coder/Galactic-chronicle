@@ -1212,10 +1212,18 @@ export function computeActiveSenateLawEffects(
     !state.prison && state.currentJobId && catalog
       ? catalog.jobs.find((j) => j.id === state.currentJobId)
       : undefined;
+  const isElectedActiveJob = Boolean(
+    !state.prison &&
+      state.electionState?.heldOffice &&
+      state.currentJobId &&
+      (state.currentJobId === state.electionState.heldOffice.linkedJobId ||
+        state.currentJobId.startsWith('elected_'))
+  );
   const isAdult = state.age >= 18;
   const isEmployed = Boolean(state.currentJobId && !state.prison);
   const inMilitary = isMilitaryRole(activeJob);
   const inPolitics =
+    isElectedActiveJob ||
     isPoliticalRole(activeJob) ||
     Boolean(state.electionState?.heldOffice) ||
     (state.senateChamberState?.billsPassedCount ?? 0) > 0;

@@ -74,6 +74,7 @@ import {
   promoteCharacter,
   purchaseAsset,
   purchaseStarship,
+  registerElectedOfficeJobFromState,
   registerProceduralStateContent,
   resignFromJob,
   resolveCareerMilestone,
@@ -1046,6 +1047,7 @@ export default function App() {
     if (!target) return;
     playDatapadTone('confirm');
     registerProceduralStateContent(target);
+    registerElectedOfficeJobFromState(target, catalog ?? undefined);
     await ensureEraDataLoaded(target.eraId);
     scrollCacheRef.current = {};
     setNavStack([]);
@@ -3023,6 +3025,14 @@ export default function App() {
         case 'diplomatic_summit':
           setInlineJumpLabel(null);
           setDiplomaticSummitModalOpen(true);
+          break;
+        case 'run_for_office':
+          setInlineJumpLabel('Run for Office & Re-Election');
+          handleSwitchTab('career', {
+            preserveNavStack: true,
+            targetSubTab: 'duty',
+            scrollTargetId: 'career-elections',
+          });
           break;
       }
     },

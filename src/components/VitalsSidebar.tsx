@@ -312,6 +312,16 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                       : 'Unassigned Citizen'}
             </p>
           </div>
+          {!state.prison &&
+            state.electionState?.heldOffice?.termYearsLeft === 1 &&
+            !state.electionState?.activeCampaign && (
+              <div
+                data-testid="vitals-reelection-reminder"
+                className="rounded-md border border-[#E2A138]/45 bg-[#241B0D] px-2 py-1 text-[11px] font-medium text-[#F5C97B]"
+              >
+                Final year in office — Re-run for office now or become unemployed next year.
+              </div>
+            )}
         </div>
       </div>
 

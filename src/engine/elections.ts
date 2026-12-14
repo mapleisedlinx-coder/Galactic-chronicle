@@ -110,9 +110,187 @@ export function ensureElectionState(
   };
 }
 
+const TIER_EXECUTIVE_SALARY_FLOOR: Record<number, number> = {
+  1: 5500,
+  2: 12000,
+  3: 24000,
+  4: 48000,
+  5: 90000,
+  6: 180000,
+};
+
+const ELECTED_OFFICE_JOB_REGISTRY = new Map<string, JobData>();
+
+export function makeElectedOfficeJobId(
+  tierId: ElectionTierId,
+  factionId: string,
+  eraId: string
+): string {
+  return `elected_${tierId}_${factionId}_${eraId}`;
+}
+
+export function isElectedOfficeJobId(jobId: string | null | undefined): boolean {
+  return Boolean(jobId && jobId.startsWith('elected_'));
+}
+
+export function registerElectedOfficeJob(job: JobData): JobData {
+  ELECTED_OFFICE_JOB_REGISTRY.set(job.id, job);
+  return job;
+}
+
+export function getRegisteredElectedOfficeJob(
+  jobId: string | null | undefined
+): JobData | undefined {
+  if (!jobId) return undefined;
+  return ELECTED_OFFICE_JOB_REGISTRY.get(jobId);
+}
+
+function roundToNearest500(amount: number): number {
+  return Math.max(1000, Math.round(amount / 500) * 500);
+}
+
+export function computeElectedOfficeSalaryEquivalent(
+  tierDef: ElectionTierDef,
+  factionId: string,
+  eraId: string,
+  catalog?: GameCatalog
+): number {
+  const floor = Math.max(
+    tierDef.annualStipend,
+    TIER_EXECUTIVE_SALARY_FLOOR[tierDef.tierNumber] ?? tierDef.unlockedPoliticalRankTier * 6000
+  );
+  const ceiling = Math.round(floor * 2.35);
+  const targetRank = tierDef.unlockedPoliticalRankTier;
+
+  if (!catalog || !Array.isArray(catalog.jobs) || catalog.jobs.length === 0) {
+    return roundToNearest500(floor);
+  }
+
+  // 1) Prefer political jobs in the same faction & era near the target rank tier
+  const factionPolitical = catalog.jobs.filter(
+    (j) =>
+      jobMatchesEra(j, eraId) &&
+      j.faction === factionId &&
+      isPoliticalCatalogJob(j) &&
+      Math.abs(j.rankTier - targetRank) <= 2 &&
+      j.salary > 0
+  );
+  // 2) Otherwise comparable rank jobs in the same faction & era
+  const factionSameRank =
+    factionPolitical.length > 0
+      ? factionPolitical
+      : catalog.jobs.filter(
+          (j) =>
+            jobMatchesEra(j, eraId) &&
+            j.faction === factionId &&
+            Math.abs(j.rankTier - targetRank) <= 1 &&
+            j.salary > 0
+        );
+  // 3) Fallback to galaxy-wide era jobs at the exact rank tier
+  const eraSameRank =
+    factionSameRank.length > 0
+      ? factionSameRank
+      : catalog.jobs.filter(
+          (j) =>
+            jobMatchesEra(j, eraId) &&
+            Math.abs(j.rankTier - targetRank) <= 1 &&
+            j.salary > 0
+        );
+
+  if (eraSameRank.length === 0) {
+    return roundToNearest500(floor);
+  }
+
+  const sortedSalaries = eraSameRank.map((j) => j.salary).sort((a, b) => a - b);
+  const mid = Math.floor(sortedSalaries.length / 2);
+  const medianSalary =
+    sortedSalaries.length % 2 === 1
+      ? sortedSalaries[mid]
+      : Math.round((sortedSalaries[mid - 1] + sortedSalaries[mid]) / 2);
+
+  return roundToNearest500(clamp(medianSalary, floor, ceiling));
+}
+
+export function buildJobDataForHeldOffice(
+  held: HeldPoliticalOffice,
+  catalog?: GameCatalog
+): JobData {
+  const ec = getElectionCatalog(catalog);
+  const tierDef = ec.tiers.find((t) => t.id === held.tierId);
+  const rankTier =
+    held.unlockedPoliticalRankTier ??
+    tierDef?.unlockedPoliticalRankTier ??
+    Math.max(2, held.tierNumber * 2);
+  const salary =
+    typeof held.equivalentSalary === 'number' && held.equivalentSalary > 0
+      ? held.equivalentSalary
+      : tierDef
+        ? computeElectedOfficeSalaryEquivalent(tierDef, held.factionId, held.eraId, catalog)
+        : roundToNearest500(
+            Math.max(
+              held.annualStipend,
+              TIER_EXECUTIVE_SALARY_FLOOR[held.tierNumber] ?? rankTier * 6000
+            )
+          );
+  const id = held.linkedJobId || makeElectedOfficeJobId(held.tierId, held.factionId, held.eraId);
+
+  const riskTier: JobData['riskLevel']['level'] =
+    held.tierNumber >= 5 ? 'high' : held.tierNumber >= 3 ? 'moderate' : 'low';
+
+  return {
+    id,
+    title: held.officeTitle,
+    era: [held.eraId],
+    faction: held.factionId,
+    rankTier,
+    rankLabel: `Elected Tier ${held.tierRoman} Office`,
+    salary,
+    riskLevel: {
+      level: riskTier,
+      annualInjuryChance: held.tierNumber >= 5 ? 0.04 : 0.01,
+      annualFatalityChance: held.tierNumber >= 5 ? 0.01 : 0.002,
+      notes: 'Public office carries political scrutiny and occasional assassination plots.',
+    },
+    requirements: {
+      minAge: ADULT_POLITICAL_FLOOR_AGE,
+      minFactionRep: 0,
+      minStats: {},
+      force: {
+        requiredSensitive: false,
+      },
+    },
+    promotionPath: {
+      nextJobId: null,
+      yearsRequired: 99,
+      minFactionRep: 100,
+    },
+    annualStatGrowth: {
+      charisma: held.tierNumber >= 4 ? 3 : 2,
+      intellect: held.tierNumber >= 3 ? 2 : 1,
+      factionRep: 2,
+    },
+    description: `Elected ${held.officeTitle} serving a ${held.termYears}-year mandate representing ${held.planetName}.`,
+  };
+}
+
+export function registerElectedOfficeJobFromState(
+  state: Pick<CharacterState, 'electionState' | 'currentJobId'>,
+  catalog?: GameCatalog
+): JobData | null {
+  const held = state.electionState?.heldOffice;
+  if (!held) return null;
+  const job = buildJobDataForHeldOffice(held, catalog);
+  registerElectedOfficeJob(job);
+  if (state.currentJobId && isElectedOfficeJobId(state.currentJobId) && state.currentJobId !== job.id) {
+    registerElectedOfficeJob({ ...job, id: state.currentJobId });
+  }
+  return job;
+}
+
 function getCharacterCareerRankTier(state: CharacterState, catalog: GameCatalog): number {
   const currentJob = state.currentJobId
-    ? catalog.jobs.find((j) => j.id === state.currentJobId)
+    ? catalog.jobs.find((j) => j.id === state.currentJobId) ??
+      getRegisteredElectedOfficeJob(state.currentJobId)
     : undefined;
   return Math.max(1, state.highestRankTier ?? 1, currentJob?.rankTier ?? 0);
 }
@@ -132,11 +310,9 @@ export function getAnnualOfficeStipend(state: Pick<CharacterState, 'prison' | 'e
   if (state.prison) return 0;
   const held = state.electionState?.heldOffice;
   if (!held) return 0;
-  // If inducted directly into an active political JobData, salary pays the main role while
-  // the office grants a 25% civic allowance; otherwise full mandate stipend is paid additively.
-  return held.inductedAsJob
-    ? Math.round(held.annualStipend * 0.25)
-    : held.annualStipend;
+  // Elected offices now act as the player's full-time career job paying their full salary equivalent,
+  // avoiding double-dipping; legacy additive mandates retain their stipend fallback.
+  return held.inductedAsJob ? 0 : held.annualStipend;
 }
 
 function getEffectiveMaxHeatForTier(
@@ -231,9 +407,17 @@ export function evaluateElectionTierEligibility(
     es.activeCampaign && es.activeCampaign.tierId === tierDef.id
   );
 
+  const estimatedSalary = computeElectedOfficeSalaryEquivalent(
+    tierDef,
+    state.factionId,
+    state.eraId,
+    catalog
+  );
+
   return {
     tier: tierDef,
     localizedTitle,
+    estimatedSalary,
     effectiveMaxHeat,
     eligible: reasons.length === 0,
     reasons,
@@ -266,6 +450,11 @@ export function getElectionOverview(
       electionState.activeCampaign &&
         !electionState.pendingResolution &&
         state.currentYear >= electionState.activeCampaign.electionYear
+    ),
+    isFinalTermYear: Boolean(
+      electionState.heldOffice &&
+        electionState.heldOffice.termYearsLeft === 1 &&
+        !electionState.activeCampaign
     ),
   };
 }
@@ -785,21 +974,19 @@ export function resolveElectionDay(
   let nextCareerHistory = state.careerHistory;
   let nextRetirement = state.retirement;
   let nextHighestRank = state.highestRankTier ?? 1;
+  let nextPoliticalPromotionBoost = state.politicalPromotionBoost ?? 0;
+  let nextPendingPromotionOffer = state.pendingPromotionOffer ?? null;
   let inductedJobTitle: string | null = null;
-  let grantedAdditiveMandate = false;
+  let resignedPriorJobTitle: string | null = null;
+  let equivalentSalary: number | undefined;
+  const grantedAdditiveMandate = false;
   let nextHeldOffice = es.heldOffice;
 
   const currentJob = state.currentJobId
-    ? catalog.jobs.find((j) => j.id === state.currentJobId)
+    ? catalog.jobs.find((j) => j.id === state.currentJobId) ??
+      getRegisteredElectedOfficeJob(state.currentJobId)
     : undefined;
-  const isCurrentlyNonPoliticalHighTier = Boolean(
-    currentJob &&
-      !isPoliticalCatalogJob(currentJob) &&
-      currentJob.rankTier > campaign.unlockedPoliticalRankTier
-  );
-  const isLockedNonPoliticalOrder = Boolean(
-    currentJob && NON_POLITICAL_CAREER_FACTIONS.has(currentJob.faction)
-  );
+  const tierDef = ec.tiers.find((t) => t.id === campaign.tierId);
 
   let nextRep = { ...state.factionRep };
   let nextCharisma = state.stats.charisma;
@@ -807,52 +994,36 @@ export function resolveElectionDay(
   let nextCelebrity = state.celebrity;
 
   if (won) {
-    const matchedJob = findMatchingPoliticalJobForOffice(
-      campaign.tierNumber,
-      campaign.unlockedPoliticalRankTier,
-      campaign.factionId,
-      campaign.eraId,
-      catalog
-    );
-
-    const canInductAsJob = Boolean(
-      matchedJob && !isCurrentlyNonPoliticalHighTier && !isLockedNonPoliticalOrder
-    );
-
-    if (canInductAsJob && matchedJob) {
-      if (state.currentJobId !== matchedJob.id) {
-        nextCareerHistory = closeCareerEntries(nextCareerHistory, state.currentYear);
-        nextCareerHistory = [
-          ...nextCareerHistory,
-          {
-            jobId: matchedJob.id,
-            title: matchedJob.title,
-            factionId: matchedJob.faction,
-            rankTier: matchedJob.rankTier,
-            startYear: state.currentYear,
-            endYear: null,
-            yearsServed: 0,
-          },
-        ];
-        nextJobId = matchedJob.id;
-        nextYearsInJob = 0;
-      }
-      nextRetirement = null;
-      nextHighestRank = Math.max(
-        nextHighestRank,
-        matchedJob.rankTier,
-        campaign.unlockedPoliticalRankTier
-      );
-      inductedJobTitle = matchedJob.title;
-    } else {
-      grantedAdditiveMandate = true;
-      nextHighestRank = Math.max(nextHighestRank, campaign.unlockedPoliticalRankTier);
-    }
-
     const prevTerms =
       es.heldOffice && es.heldOffice.tierId === campaign.tierId
         ? es.heldOffice.termsServed
         : 0;
+    const electedJobId = makeElectedOfficeJobId(
+      campaign.tierId,
+      campaign.factionId,
+      campaign.eraId
+    );
+    equivalentSalary = tierDef
+      ? computeElectedOfficeSalaryEquivalent(tierDef, campaign.factionId, campaign.eraId, catalog)
+      : roundToNearest500(
+          Math.max(
+            campaign.annualStipend,
+            TIER_EXECUTIVE_SALARY_FLOOR[campaign.tierNumber] ??
+              campaign.unlockedPoliticalRankTier * 6000
+          )
+        );
+
+    const isSameSeatReelection = Boolean(
+      state.currentJobId && state.currentJobId === electedJobId
+    );
+
+    if (state.currentJobId && !isSameSeatReelection) {
+      resignedPriorJobTitle =
+        currentJob?.title ??
+        es.heldOffice?.officeTitle ??
+        state.careerHistory.find((entry) => entry.endYear === null)?.title ??
+        'Previous Role';
+    }
 
     nextHeldOffice = {
       tierId: campaign.tierId,
@@ -868,11 +1039,44 @@ export function resolveElectionDay(
       termYears: campaign.termYears,
       termYearsLeft: campaign.termYears,
       annualStipend: campaign.annualStipend,
+      equivalentSalary,
+      unlockedPoliticalRankTier: campaign.unlockedPoliticalRankTier,
       approvalRating: clamp(54 + Math.round(marginPct * 0.6), 46, 94),
-      inductedAsJob: Boolean(inductedJobTitle),
-      linkedJobId: inductedJobTitle ? nextJobId : null,
+      inductedAsJob: true,
+      linkedJobId: electedJobId,
       termsServed: prevTerms + 1,
     };
+
+    const officeJob = buildJobDataForHeldOffice(nextHeldOffice, catalog);
+    registerElectedOfficeJob(officeJob);
+
+    if (!isSameSeatReelection) {
+      nextCareerHistory = closeCareerEntries(nextCareerHistory, state.currentYear);
+      nextCareerHistory = [
+        ...nextCareerHistory,
+        {
+          jobId: officeJob.id,
+          title: officeJob.title,
+          factionId: officeJob.faction,
+          rankTier: officeJob.rankTier,
+          startYear: state.currentYear,
+          endYear: null,
+          yearsServed: 0,
+        },
+      ];
+      nextJobId = officeJob.id;
+      nextYearsInJob = 0;
+      nextPoliticalPromotionBoost = 0;
+      nextPendingPromotionOffer = null;
+    }
+
+    nextRetirement = null;
+    nextHighestRank = Math.max(
+      nextHighestRank,
+      officeJob.rankTier,
+      campaign.unlockedPoliticalRankTier
+    );
+    inductedJobTitle = officeJob.title;
 
     nextRep[campaign.factionId] = clamp(
       (nextRep[campaign.factionId] ?? 0) + 8 + campaign.tierNumber,
@@ -896,11 +1100,14 @@ export function resolveElectionDay(
     ? `${state.name} ${regime.victoryVerb} as ${campaign.officeTitle}`
     : `${campaign.rival.name} Defeats ${state.name} for ${campaign.officeTitle}`;
 
+  const salaryText = equivalentSalary ? `${equivalentSalary.toLocaleString()} cr/yr` : '';
   const summary = won
     ? `Secured ${finalPlayerSharePct}% of the ${regime.seatHolderNoun.toLowerCase()} against ${campaign.rival.name} (${finalRivalSharePct}%).${
-        inductedJobTitle
-          ? ` Inducted directly into career post: ${inductedJobTitle}.`
-          : ` Assumed a ${campaign.termYears}-year Civic Mandate (+${campaign.annualStipend.toLocaleString()} cr/yr).`
+        resignedPriorJobTitle
+          ? ` Automatically resigned from ${resignedPriorJobTitle} and assumed full-time office as ${campaign.officeTitle} (${salaryText}).`
+          : nextHeldOffice && nextHeldOffice.termsServed > 1
+            ? ` Re-elected to Term #${nextHeldOffice.termsServed} as ${campaign.officeTitle} (${salaryText}).`
+            : ` Assumed full-time office as ${campaign.officeTitle} (${salaryText}).`
       }`
     : `Fell short at ${finalPlayerSharePct}% against ${campaign.rival.name}'s ${finalRivalSharePct}%. Your public profile grew (+2 Charisma), leaving a mark for future campaigns.`;
 
@@ -921,8 +1128,10 @@ export function resolveElectionDay(
     rivalArchetype: campaign.rival.archetype,
     breakdown,
     inductedJobTitle,
+    resignedPriorJobTitle,
+    equivalentSalary,
     grantedAdditiveMandate,
-    annualStipend: campaign.annualStipend,
+    annualStipend: equivalentSalary ?? campaign.annualStipend,
     termYears: campaign.termYears,
     headline,
     summary,
@@ -964,6 +1173,8 @@ export function resolveElectionDay(
     careerHistory: nextCareerHistory,
     retirement: nextRetirement,
     highestRankTier: nextHighestRank,
+    politicalPromotionBoost: nextPoliticalPromotionBoost,
+    pendingPromotionOffer: nextPendingPromotionOffer,
     factionRep: nextRep,
     celebrity: nextCelebrity,
     stats: {
@@ -1007,23 +1218,48 @@ export function tickElectionsOnAgeUp(
   let nextState = state;
   let heldOffice = es.heldOffice;
   let activeCampaign = es.activeCampaign;
+  let nextJobId = state.currentJobId;
+  let nextYearsInJob = state.yearsInCurrentJob;
+  let nextCareerHistory = state.careerHistory;
+  let nextPoliticalPromotionBoost = state.politicalPromotionBoost ?? 0;
+  let nextPendingPromotionOffer = state.pendingPromotionOffer ?? null;
   const addedLogs: ChronicleEntry[] = [];
 
   if (state.prison) {
     if (heldOffice) {
+      if (
+        nextJobId &&
+        (nextJobId === heldOffice.linkedJobId || isElectedOfficeJobId(nextJobId))
+      ) {
+        nextCareerHistory = closeCareerEntries(nextCareerHistory, state.currentYear);
+        nextJobId = null;
+        nextYearsInJob = 0;
+        nextPoliticalPromotionBoost = 0;
+        nextPendingPromotionOffer = null;
+      }
       addedLogs.push({
-        id: makeMonotonicChronicleId('elec_impeach', state.currentYear, state.age, state.chronicle.length + 1),
+        id: makeMonotonicChronicleId(
+          'elec_impeach',
+          state.currentYear,
+          state.age,
+          state.chronicle.length + 1
+        ),
         year: state.currentYear,
         age: state.age,
         type: 'warning',
         title: `Removed from Office: ${heldOffice.officeTitle}`,
-        body: `Incarceration forced your removal from ${heldOffice.officeTitle}.`,
+        body: `Incarceration forced your removal from ${heldOffice.officeTitle} and terminated your political appointment.`,
       });
       heldOffice = null;
     }
     if (activeCampaign) {
       addedLogs.push({
-        id: makeMonotonicChronicleId('elec_forfeit', state.currentYear, state.age, state.chronicle.length + 2),
+        id: makeMonotonicChronicleId(
+          'elec_forfeit',
+          state.currentYear,
+          state.age,
+          state.chronicle.length + 2
+        ),
         year: state.currentYear,
         age: state.age,
         type: 'warning',
@@ -1034,6 +1270,11 @@ export function tickElectionsOnAgeUp(
     }
     return {
       ...nextState,
+      currentJobId: nextJobId,
+      yearsInCurrentJob: nextYearsInJob,
+      careerHistory: nextCareerHistory,
+      politicalPromotionBoost: nextPoliticalPromotionBoost,
+      pendingPromotionOffer: nextPendingPromotionOffer,
       electionState: {
         ...es,
         heldOffice,
@@ -1043,28 +1284,7 @@ export function tickElectionsOnAgeUp(
     };
   }
 
-  if (heldOffice) {
-    const nextYearsLeft = heldOffice.termYearsLeft - 1;
-    if (nextYearsLeft <= 0) {
-      addedLogs.push({
-        id: makeMonotonicChronicleId('elec_term', state.currentYear, state.age, state.chronicle.length + 1),
-        year: state.currentYear,
-        age: state.age,
-        type: 'career',
-        title: `Term Concluded: ${heldOffice.officeTitle}`,
-        body: `Your ${heldOffice.termYears}-year mandate as ${heldOffice.officeTitle} has concluded cleanly. You may stand for re-election or seek higher office.`,
-      });
-      heldOffice = null;
-    } else {
-      const approvalDrift = (state.politicalCorruption ?? 0) > 45 ? -3 : 1;
-      heldOffice = {
-        ...heldOffice,
-        termYearsLeft: nextYearsLeft,
-        approvalRating: clamp(heldOffice.approvalRating + approvalDrift, 20, 98),
-      };
-    }
-  }
-
+  // Step campaign neglect/reset for the new year first
   if (activeCampaign) {
     const neglectedLastYear = activeCampaign.actionsTakenThisYear.length === 0;
     let nextPlayerPoll = activeCampaign.playerPollPct;
@@ -1084,10 +1304,101 @@ export function tickElectionsOnAgeUp(
     };
   }
 
-  nextState = {
+  // Resolve Election Day BEFORE concluding an expiring term so a successful re-election
+  // rolls seamlessly into the next term without an unemployment gap.
+  const electionResolvesToday = Boolean(
+    activeCampaign && nextState.currentYear >= activeCampaign.electionYear
+  );
+  if (electionResolvesToday && activeCampaign) {
+    const preElectionState: CharacterState = {
+      ...nextState,
+      electionState: {
+        ...es,
+        heldOffice,
+        activeCampaign,
+      },
+    };
+    const electionResult = resolveElectionDay(preElectionState, catalog, rng);
+    if (electionResult.won) {
+      return electionResult.state;
+    }
+    // Lost Election Day: continue aging the existing heldOffice term (which may expire right now)
+    nextState = electionResult.state;
+    const postLossEs = ensureElectionState(nextState);
+    heldOffice = postLossEs.heldOffice;
+    activeCampaign = null;
+    nextJobId = nextState.currentJobId;
+    nextYearsInJob = nextState.yearsInCurrentJob;
+    nextCareerHistory = nextState.careerHistory;
+    nextPoliticalPromotionBoost = nextState.politicalPromotionBoost ?? 0;
+    nextPendingPromotionOffer = nextState.pendingPromotionOffer ?? null;
+  }
+
+  if (heldOffice) {
+    const nextYearsLeft = heldOffice.termYearsLeft - 1;
+    if (nextYearsLeft <= 0) {
+      const wasActiveElectedJob = Boolean(
+        nextJobId &&
+          (nextJobId === heldOffice.linkedJobId || isElectedOfficeJobId(nextJobId))
+      );
+      if (wasActiveElectedJob) {
+        nextCareerHistory = closeCareerEntries(nextCareerHistory, nextState.currentYear);
+        nextJobId = null;
+        nextYearsInJob = 0;
+        nextPoliticalPromotionBoost = 0;
+        nextPendingPromotionOffer = null;
+      }
+      addedLogs.push({
+        id: makeMonotonicChronicleId(
+          'elec_term',
+          nextState.currentYear,
+          nextState.age,
+          nextState.chronicle.length + 1
+        ),
+        year: nextState.currentYear,
+        age: nextState.age,
+        type: 'career',
+        title: `Term Concluded: ${heldOffice.officeTitle}`,
+        body: wasActiveElectedJob
+          ? `Your ${heldOffice.termYears}-year mandate as ${heldOffice.officeTitle} has concluded. You have stepped down from office and are now unemployed—run for office again or apply for a new career.`
+          : `Your ${heldOffice.termYears}-year mandate as ${heldOffice.officeTitle} has concluded cleanly. You may stand for re-election or seek higher office.`,
+      });
+      heldOffice = null;
+    } else {
+      const approvalDrift = (nextState.politicalCorruption ?? 0) > 45 ? -3 : 1;
+      heldOffice = {
+        ...heldOffice,
+        termYearsLeft: nextYearsLeft,
+        approvalRating: clamp(heldOffice.approvalRating + approvalDrift, 20, 98),
+      };
+      if (nextYearsLeft === 1 && !activeCampaign) {
+        addedLogs.push({
+          id: makeMonotonicChronicleId(
+            'elec_final_yr',
+            nextState.currentYear,
+            nextState.age,
+            nextState.chronicle.length + 1
+          ),
+          year: nextState.currentYear,
+          age: nextState.age,
+          type: 'warning',
+          title: `Final Year in Office: ${heldOffice.officeTitle}`,
+          body: `Your ${heldOffice.termYears}-year term as ${heldOffice.officeTitle} expires next year. File a 1-year re-election campaign in Career → Run for Office now, or you will leave office and become unemployed.`,
+        });
+      }
+    }
+  }
+
+  const latestEs = ensureElectionState(nextState);
+  return {
     ...nextState,
+    currentJobId: nextJobId,
+    yearsInCurrentJob: nextYearsInJob,
+    careerHistory: nextCareerHistory,
+    politicalPromotionBoost: nextPoliticalPromotionBoost,
+    pendingPromotionOffer: nextPendingPromotionOffer,
     electionState: {
-      ...es,
+      ...latestEs,
       heldOffice,
       activeCampaign,
     },
@@ -1096,10 +1407,4 @@ export function tickElectionsOnAgeUp(
         ? [...addedLogs, ...nextState.chronicle].slice(0, 120)
         : nextState.chronicle,
   };
-
-  if (activeCampaign && nextState.currentYear >= activeCampaign.electionYear) {
-    return resolveElectionDay(nextState, catalog, rng).state;
-  }
-
-  return nextState;
 }

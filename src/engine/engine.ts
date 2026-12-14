@@ -20,6 +20,8 @@ import {
   tickChronicleSystemsOnAgeUp,
 } from './chronicleSystems';
 import {
+  buildJobDataForHeldOffice,
+  computeElectedOfficeSalaryEquivalent,
   declareCandidacy,
   dismissPendingElectionResolution,
   ensureElectionState,
@@ -29,6 +31,10 @@ import {
   getCampaignActionLabel,
   getElectionOverview,
   getLegislativeBills,
+  getRegisteredElectedOfficeJob,
+  isElectedOfficeJobId,
+  makeElectedOfficeJobId,
+  registerElectedOfficeJobFromState,
   resolveElectionDay,
   resolveElectionRegimeMode,
   resolveLocalizedOfficeTitle,
@@ -1877,7 +1883,11 @@ export function getFactionById(catalog: GameCatalog, factionId: string): Faction
 
 export function getJobById(catalog: GameCatalog, jobId: string | null): JobData | undefined {
   if (!jobId) return undefined;
-  return getCatalogIndex(catalog).jobsById.get(jobId) ?? getRegisteredProceduralJob(jobId);
+  return (
+    getCatalogIndex(catalog).jobsById.get(jobId) ??
+    getRegisteredProceduralJob(jobId) ??
+    getRegisteredElectedOfficeJob(jobId)
+  );
 }
 
 export function getEventById(catalog: GameCatalog, eventId: string | null): EventData | undefined {
@@ -3435,12 +3445,23 @@ export function applyForJob(
   const unlockedTier = getCharacterCareerTier(state, catalog);
   const syncedForcePath = syncJediOrderTitleForJob(state, job);
 
-  const finalEntry: ChronicleEntry = escortedPlanet
+  const prevHeldOffice = state.electionState?.heldOffice ?? null;
+  const vacatedOfficeNote = prevHeldOffice
+    ? ` Taking this post automatically vacated your elected seat as ${prevHeldOffice.officeTitle}.`
+    : '';
+  const finalEntry: ChronicleEntry = {
+    ...newEntry,
+    body: `${newEntry.body}${vacatedOfficeNote}${
+      escortedPlanet ? ` Jedi Seekers escorted you to the Temple enclave on ${escortedPlanet.name}.` : ''
+    }`,
+  };
+
+  const nextElectionState = prevHeldOffice
     ? {
-        ...newEntry,
-        body: `${newEntry.body} Jedi Seekers escorted you to the Temple enclave on ${escortedPlanet.name}.`,
+        ...ensureElectionState(state),
+        heldOffice: null,
       }
-    : newEntry;
+    : state.electionState;
 
   const nextState: CharacterState = {
     ...state,
@@ -3453,6 +3474,7 @@ export function applyForJob(
     politicalPromotionBoost: 0,
     pendingPromotionOffer: null,
     forcePathState: syncedForcePath ?? state.forcePathState,
+    electionState: nextElectionState,
     careerHistory: updatedHistory,
     chronicle: [finalEntry, ...state.chronicle].slice(0, 120),
   };
@@ -3466,7 +3488,9 @@ export function applyForJob(
     success: true,
     message: triggeredMilestone
       ? `Assigned as ${job.title} — Career Milestone unlocked: ${triggeredMilestone.title}!`
-      : `Assigned as ${job.title}.`,
+      : prevHeldOffice
+        ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
+        : `Assigned as ${job.title}.`,
     state: nextState,
   };
 }
@@ -3478,15 +3502,33 @@ export function resignFromJob(
   if (!state.currentJobId) return state;
   const oldJob = getJobById(catalog, state.currentJobId);
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
+  const prevHeldOffice = state.electionState?.heldOffice ?? null;
+  const resigningElectedOffice = Boolean(
+    prevHeldOffice &&
+      (!prevHeldOffice.linkedJobId ||
+        prevHeldOffice.linkedJobId === state.currentJobId ||
+        isElectedOfficeJobId(state.currentJobId))
+  );
 
   const entry: ChronicleEntry = {
     id: makeLogId('resign', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: 'career',
-    title: `Resigned: ${oldJob?.title ?? 'Previous Role'}`,
-    body: `Stepped down from active duty to pursue other opportunities across the sector.`,
+    title: resigningElectedOffice
+      ? `Resigned from Office: ${prevHeldOffice!.officeTitle}`
+      : `Resigned: ${oldJob?.title ?? 'Previous Role'}`,
+    body: resigningElectedOffice
+      ? `Stepped down from elected office as ${prevHeldOffice!.officeTitle}, returning to private citizenship.`
+      : `Stepped down from active duty to pursue other opportunities across the sector.`,
   };
+
+  const nextElectionState = resigningElectedOffice
+    ? {
+        ...ensureElectionState(state),
+        heldOffice: null,
+      }
+    : state.electionState;
 
   return {
     ...state,
@@ -3494,6 +3536,7 @@ export function resignFromJob(
     yearsInCurrentJob: 0,
     politicalPromotionBoost: 0,
     pendingPromotionOffer: null,
+    electionState: nextElectionState,
     careerHistory: updatedHistory,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
@@ -5085,19 +5128,28 @@ export function defectToFaction(
                         : 'diplomatic_reform';
 
   const prevElection = ensureElectionState(state);
+  const losingElectedOffice = Boolean(
+    prevElection.heldOffice && prevElection.heldOffice.factionId === oldFaction.id
+  );
+  if (
+    losingElectedOffice &&
+    currentJobId &&
+    (currentJobId === prevElection.heldOffice?.linkedJobId || isElectedOfficeJobId(currentJobId))
+  ) {
+    careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
+    currentJobId = null;
+    yearsInCurrentJob = 0;
+  }
   const nextElectionState =
     (prevElection.activeCampaign && prevElection.activeCampaign.factionId === oldFaction.id) ||
-    (prevElection.heldOffice && prevElection.heldOffice.factionId === oldFaction.id)
+    losingElectedOffice
       ? {
           ...prevElection,
           activeCampaign:
             prevElection.activeCampaign?.factionId === oldFaction.id
               ? null
               : prevElection.activeCampaign,
-          heldOffice:
-            prevElection.heldOffice?.factionId === oldFaction.id
-              ? null
-              : prevElection.heldOffice,
+          heldOffice: losingElectedOffice ? null : prevElection.heldOffice,
         }
       : prevElection;
 
@@ -9331,6 +9383,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   };
   restored.spouseCareer = getSpouseCareerInfo(restored);
   registerProceduralStateContent(restored);
+  registerElectedOfficeJobFromState(restored);
+  registerElectedOfficeJobFromState(restored);
   // Defensive recovery: if a legacy save has a pending procedural event ID that no longer exists
   // in the in-memory registry (e.g. saved before pendingProceduralEvent persistence), clear it so
   // the player is never permanently soft-locked behind an unresolvable alert.
@@ -12237,6 +12291,20 @@ export function getTurnAdvisorHint(
       targetTab: 'life',
     };
   }
+  const heldOfficeForAdvisor = state.electionState?.heldOffice;
+  if (
+    heldOfficeForAdvisor &&
+    heldOfficeForAdvisor.termYearsLeft === 1 &&
+    !state.electionState?.activeCampaign
+  ) {
+    return {
+      tone: 'amber',
+      title: `Final Year as ${heldOfficeForAdvisor.officeTitle} — Re-Run Now`,
+      detail: `Your ${heldOfficeForAdvisor.termYears}-year term expires next year. File a 1-year re-election campaign in Run for Office now, or you will leave office and become unemployed.`,
+      targetTab: 'career',
+      targetAction: 'run_for_office',
+    };
+  }
   const eligibleYounglingJob =
     state.forceSensitive &&
     state.age >= 4 &&
@@ -12399,6 +12467,9 @@ export function fastForwardYears(
     const prevWasPromoReady =
       Boolean(cur.currentJobId) && checkPromotionEligibility(cur, catalog).eligible;
     const prevWasInPrison = Boolean(cur.prison);
+    const prevWasFinalTermYear = Boolean(
+      cur.electionState?.heldOffice?.termYearsLeft === 1 && !cur.electionState?.activeCampaign
+    );
 
     cur = ageUpYear(cur, catalog, rng);
     yearsAdvanced += 1;
@@ -12435,6 +12506,14 @@ export function fastForwardYears(
         stopReason: `Paused after ${yearsAdvanced} yr: Branching Encounter awaits your decision.`,
       };
     }
+    if (cur.electionState?.pendingResolution) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: ${cur.electionState.pendingResolution.decisionDayLabel} results are in!`,
+      };
+    }
     if (!prevWasInPrison && cur.prison) {
       return {
         state: cur,
@@ -12465,6 +12544,20 @@ export function fastForwardYears(
         yearsAdvanced,
         stoppedEarly: yearsAdvanced < targetYears,
         stopReason: `Paused after ${yearsAdvanced} yr: Low Health warning (${cur.stats.health}/100).`,
+      };
+    }
+    const nowFinalTermOffice = cur.electionState?.heldOffice;
+    const nowIsFinalTermYear = Boolean(
+      nowFinalTermOffice &&
+        nowFinalTermOffice.termYearsLeft === 1 &&
+        !cur.electionState?.activeCampaign
+    );
+    if (!prevWasFinalTermYear && nowIsFinalTermYear && nowFinalTermOffice) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Final year as ${nowFinalTermOffice.officeTitle} — re-election window is open!`,
       };
     }
     const nowPromoReady =
@@ -14871,11 +14964,17 @@ export {
   getAnnualOfficeStipend,
   getCampaignActionCost,
   getCampaignActionLabel,
+  buildJobDataForHeldOffice,
+  computeElectedOfficeSalaryEquivalent,
   getElectionCatalog,
   getElectionOverview,
   getHighestWonElectionTier,
   getLegislativeBills,
   getRallyApplausePhrases,
+  getRegisteredElectedOfficeJob,
+  isElectedOfficeJobId,
+  makeElectedOfficeJobId,
+  registerElectedOfficeJobFromState,
   resolveElectionDay,
   resolveElectionRegimeMode,
   resolveLocalizedOfficeTitle,

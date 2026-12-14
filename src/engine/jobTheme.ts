@@ -105,8 +105,8 @@ export function resolveJobThemeProfile(
     return JOB_THEMES_MAP.underworld_syndicate;
   }
 
-  // Political, Senate, Diplomatic & Executive
-  if (trackCategory === 'political') {
+  // Political, Senate, Diplomatic & Executive (including all elected positions)
+  if (trackCategory === 'political' || job.id.startsWith('elected_')) {
     return JOB_THEMES_MAP.political_senate;
   }
 

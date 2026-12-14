@@ -30,6 +30,7 @@ import {
   getCampaignActionLabel,
   getElectionOverview,
   getFactionById,
+  getJobById,
 } from '../engine/engine';
 import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 import { RallyCelebrationOverlay } from './RallyCelebrationOverlay';
@@ -79,10 +80,21 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
   const [selectedTierId, setSelectedTierId] = useState<ElectionTierId | null>(null);
   const [selectedPlanks, setSelectedPlanks] = useState<string[]>([]);
 
-  const { regime, state: electionState, tiers, availablePlanks, canVoteNow } = overview;
+  const {
+    regime,
+    state: electionState,
+    tiers,
+    availablePlanks,
+    canVoteNow,
+    isFinalTermYear,
+  } = overview;
   const activeCampaign = electionState.activeCampaign;
   const heldOffice = electionState.heldOffice;
   const currentFaction = getFactionById(catalog, state.factionId);
+  const currentJob = useMemo(() => getJobById(catalog, state.currentJobId), [catalog, state.currentJobId]);
+  const incumbentSalary = heldOffice
+    ? heldOffice.equivalentSalary ?? currentJob?.salary ?? heldOffice.annualStipend
+    : 0;
 
   const selectedTierView = useMemo(
     () => tiers.find((t) => t.tier.id === selectedTierId) ?? null,
@@ -166,27 +178,70 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
       {heldOffice && (
         <div
           data-testid="election-incumbent-banner"
-          className="aaa-cinema-card rounded-xl border-[#4EBA87]/45 bg-[#0F1E1A] p-3.5 space-y-2"
+          className={`aaa-cinema-card rounded-xl p-3.5 space-y-2 ${
+            isFinalTermYear
+              ? 'border-[#E2A138]/75 bg-[#241A0B]'
+              : 'border-[#4EBA87]/45 bg-[#0F1E1A]'
+          }`}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Crown className="w-4 h-4 text-[#4EBA87] shrink-0" aria-hidden="true" />
+              <Crown
+                className={`w-4 h-4 shrink-0 ${
+                  isFinalTermYear ? 'text-[#E2A138]' : 'text-[#4EBA87]'
+                }`}
+                aria-hidden="true"
+              />
               <span className="font-display text-lg font-bold text-white truncate">
                 {heldOffice.officeTitle}
               </span>
             </div>
-            <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
-              Tier {heldOffice.tierRoman} Mandate · +{overview.effectiveAnnualMandateStipend.toLocaleString()} cr/yr
+            <span
+              className={`font-mono-tabular text-xs font-semibold ${
+                isFinalTermYear ? 'text-[#F5C97B]' : 'text-[#4EBA87]'
+              }`}
+            >
+              Tier {heldOffice.tierRoman} Active Role · {incumbentSalary.toLocaleString()} cr/yr Salary
             </span>
           </div>
           <div className="font-mono-tabular text-xs text-[#B8D4C7]">
             {heldOffice.termYearsLeft} yr{heldOffice.termYearsLeft === 1 ? '' : 's'} remaining · Approval {heldOffice.approvalRating}% · Term #{heldOffice.termsServed} · {heldOffice.planetName}
           </div>
-          <div className="text-xs text-[#9FB0C3]">
-            {heldOffice.inductedAsJob
-              ? 'Active political post inducted into your career ladder (25% civic office allowance applies atop job salary).'
-              : 'Civic Mandate active alongside your primary career — Senate Floor and Diplomatic Summit credentials scale with your office tier.'}
-          </div>
+          {isFinalTermYear ? (
+            <div
+              data-testid="election-final-year-reminder"
+              className="rounded-lg border border-[#E2A138]/55 bg-[#191207] p-2.5 space-y-2"
+            >
+              <div className="text-xs font-semibold text-[#FDE68A]">
+                Final Year in Office — Re-Election Window Open
+              </div>
+              <p className="text-xs text-[#E7D4AF] leading-relaxed">
+                Your term as {heldOffice.officeTitle} concludes next year. Because campaigns are a 1-year sprint, file for re-election now—otherwise you will leave office and become unemployed when your term expires.
+              </p>
+              <button
+                type="button"
+                data-testid="election-quick-rerun-btn"
+                onClick={() => {
+                  if (selectedTierId !== heldOffice.tierId) {
+                    handleOpenComposer(heldOffice.tierId);
+                  }
+                  setTimeout(() => {
+                    document
+                      .querySelector(`[data-testid="election-tier-card-${heldOffice.tierId}"]`)
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 60);
+                }}
+                className="aaa-cta-primary w-full min-h-[44px] rounded-lg px-3.5 text-xs font-bold flex items-center justify-center gap-2"
+              >
+                <Vote className="w-4 h-4 shrink-0" aria-hidden="true" />
+                File 1-Year Re-Election Campaign
+              </button>
+            </div>
+          ) : (
+            <div className="text-xs text-[#9FB0C3]">
+              Active full-time political career paying {incumbentSalary.toLocaleString()} cr/yr. Resigning, accepting another job, or letting your term expire without re-election vacates this office.
+            </div>
+          )}
         </div>
       )}
 
@@ -436,7 +491,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
                 </div>
 
                 <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                  {tier.campaignYears}-yr Sprint · {tier.filingDeposit.toLocaleString()} cr Deposit · Age {tier.minAge}+ · {tier.termYears}-yr Term · Heat ≤ {tierView.effectiveMaxHeat} · +{tier.annualStipend.toLocaleString()} cr/yr
+                  {tier.campaignYears}-yr Sprint · {tier.filingDeposit.toLocaleString()} cr Deposit · Age {tier.minAge}+ · {tier.termYears}-yr Term · Heat ≤ {tierView.effectiveMaxHeat} · Est. {tierView.estimatedSalary.toLocaleString()} cr/yr Salary
                 </div>
 
                 <p className="text-xs text-[#A5B4C6] leading-relaxed">{tier.summary}</p>
@@ -527,6 +582,15 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
                         );
                       })}
                     </div>
+
+                    {currentJob && !tierView.isCurrentOffice && (
+                      <div className="rounded-md border border-[#E2A138]/35 bg-[#1B150A] px-2.5 py-2 text-[11px] text-[#E9CFA0] leading-snug">
+                        Winning automatically resigns you from{' '}
+                        <span className="font-semibold text-white">{currentJob.title}</span> and makes{' '}
+                        <span className="font-semibold text-[#FDE68A]">{tierView.localizedTitle}</span>{' '}
+                        your full-time job ({tierView.estimatedSalary.toLocaleString()} cr/yr).
+                      </div>
+                    )}
 
                     <button
                       type="button"

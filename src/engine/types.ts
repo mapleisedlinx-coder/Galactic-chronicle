@@ -5808,6 +5808,8 @@ export interface HeldPoliticalOffice {
   termYears: number;
   termYearsLeft: number;
   annualStipend: number;
+  equivalentSalary?: number;
+  unlockedPoliticalRankTier?: number;
   approvalRating: number;
   inductedAsJob: boolean;
   linkedJobId: string | null;
@@ -5843,6 +5845,8 @@ export interface PendingElectionResolution {
   rivalArchetype: string;
   breakdown: ElectionOutcomeBreakdown;
   inductedJobTitle: string | null;
+  resignedPriorJobTitle?: string | null;
+  equivalentSalary?: number;
   grantedAdditiveMandate: boolean;
   annualStipend: number;
   termYears: number;
@@ -5875,6 +5879,7 @@ export interface ElectionState {
 export interface ElectionTierEligibilityView {
   tier: ElectionTierDef;
   localizedTitle: string;
+  estimatedSalary: number;
   effectiveMaxHeat: number;
   eligible: boolean;
   reasons: string[];
@@ -5893,6 +5898,7 @@ export interface ElectionOverview {
   highestHeldTierNumber: number;
   effectiveAnnualMandateStipend: number;
   canVoteNow: boolean;
+  isFinalTermYear: boolean;
 }
 
 

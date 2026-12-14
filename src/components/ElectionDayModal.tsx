@@ -121,15 +121,17 @@ export const ElectionDayModal: React.FC<ElectionDayModalProps> = ({
             <div className="rounded-xl border border-[#4EBA87]/40 bg-[#0F1E1A] p-3.5 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#9BEBC5]">
                 <Award className="w-4 h-4 text-[#4EBA87] shrink-0" aria-hidden="true" />
-                {resolution.inductedJobTitle
-                  ? `Career Commissioned: ${resolution.inductedJobTitle}`
-                  : `Civic Mandate Installed: ${resolution.officeTitle}`}
+                Active Job Assigned: {resolution.inductedJobTitle ?? resolution.officeTitle}
               </div>
               <div className="font-mono-tabular text-xs text-[#B8D4C7]">
-                Term: {resolution.termYears} years · Allowance: +
-                {resolution.annualStipend.toLocaleString()} cr/yr{' '}
-                {resolution.inductedJobTitle ? '(25% atop role salary)' : '(full mandate)'}
+                Term: {resolution.termYears} years · Full-Time Salary:{' '}
+                {(resolution.equivalentSalary ?? resolution.annualStipend).toLocaleString()} cr/yr
               </div>
+              {resolution.resignedPriorJobTitle && (
+                <div className="text-xs text-[#F4D18C]">
+                  Automatically resigned from prior post: {resolution.resignedPriorJobTitle}.
+                </div>
+              )}
             </div>
           ) : (
             <div className="rounded-xl border border-[#243245] bg-[#0B1119] p-3.5 text-xs text-[#A5B4C6]">

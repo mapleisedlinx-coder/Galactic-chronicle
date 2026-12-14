@@ -271,15 +271,21 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
             ? state.currentYear >= state.electionState.activeCampaign.electionYear
               ? 'Vote'
               : 'Campaign'
-            : promoEligible
-              ? 'Promo'
-              : currentJob
-                ? `T${currentJob.rankTier}`
-                : state.electionState?.heldOffice
-                  ? `T${state.electionState.heldOffice.tierRoman}`
-                  : undefined,
+            : state.electionState?.heldOffice?.termYearsLeft === 1
+              ? 'Re-Run'
+              : promoEligible
+                ? 'Promo'
+                : currentJob
+                  ? `T${currentJob.rankTier}`
+                  : state.electionState?.heldOffice
+                    ? `T${state.electionState.heldOffice.tierRoman}`
+                    : undefined,
           alert:
             promoEligible ||
+            Boolean(
+              state.electionState?.heldOffice?.termYearsLeft === 1 &&
+                !state.electionState?.activeCampaign
+            ) ||
             Boolean(
               state.electionState?.activeCampaign &&
                 state.currentYear >= state.electionState.activeCampaign.electionYear
