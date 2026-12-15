@@ -1339,6 +1339,7 @@ export interface CharacterState {
   youthJourney?: {
     firstKeepsakeId: string | null;
     clubId: string | null;
+    focusTrackId?: YouthFocusTrackId | null;
     treasures: string[];
     completedCaperIds: string[];
     caperPlayedAge: number | null;
@@ -1452,6 +1453,10 @@ export interface CharacterState {
   skillEncounterStats?: SkillEncounterStats;
   /** Multi-tier Galactic Office Election & Appointment Campaign state */
   electionState?: ElectionState;
+  /** Real estate portfolio, household furnishings, tenants & domestic activities */
+  realEstate?: RealEstateState;
+  /** Persistent underworld syndicate rackets & local cantina life */
+  underworldCantina?: UnderworldCantinaState;
   chronicle: ChronicleEntry[];
 }
 
@@ -1519,11 +1524,29 @@ export type AnnualRoutineTrainFocus =
   | 'charisma'
   | 'force';
 
+export type AnnualRoutinePresetId =
+  | 'balanced'
+  | 'career'
+  | 'spacer'
+  | 'syndicate'
+  | 'youth_growth'
+  | 'custom';
+
 export interface AnnualRoutineConfig {
+  presetId?: AnnualRoutinePresetId;
   autoMedbay: boolean;
   autoFamilyCheckIn: boolean;
   autoWorkShift: boolean;
   autoTrainFocus: AnnualRoutineTrainFocus;
+  autoYouthFocus?: boolean;
+  autoHouseholdSteward?: boolean;
+  autoShipErrand?: boolean;
+  autoRacketCollect?: boolean;
+  autoMentorCheckIn?: boolean;
+  stopOnEvent?: boolean;
+  stopOnLowHealth?: boolean;
+  stopOnPromotion?: boolean;
+  stopOnRival?: boolean;
 }
 
 export interface GalacticOpportunityChoice {
@@ -2132,6 +2155,10 @@ export interface RivalRecord {
   spawnYear: number;
   lastEncounterYear: number;
   reason: string;
+  chapter?: 1 | 2 | 3 | 4;
+  grudgeScore?: number;
+  sabotageNote?: string;
+  resolvedOutcome?: 'defeated' | 'truce' | 'flipped' | 'bought_off';
 }
 
 export type CrewBonusType =
@@ -2342,11 +2369,17 @@ export interface ApprenticeRecord {
   yearsTrained: number;
 }
 
+export type ApprenticeDoctrineId = 'balanced' | 'aggressive' | 'diplomatic' | 'clandestine';
+
 export interface MentorshipState {
   activeMaster: ActiveMasterRecord | null;
   completedMasterIds: string[];
   apprentice: ApprenticeRecord | null;
   capBreakthroughs: Partial<Record<TrainableStatKey, number>>;
+  masterStage?: number;
+  unlockedManeuvers?: string[];
+  apprenticeDoctrine?: ApprenticeDoctrineId;
+  apprenticeMissionsDone?: number;
 }
 
 export type TradeCommodityId =
@@ -5244,12 +5277,24 @@ export interface ShipTrophyRecord {
   accentHex: string;
 }
 
+export type ShipDutyStationId =
+  | 'pilot'
+  | 'chief_engineer'
+  | 'ship_medic'
+  | 'quartermaster'
+  | 'gunner';
+
 export interface ShipInteriorState {
   activeRoomId: ShipRoomId;
   lastRoomActionYear: Partial<Record<ShipRoomId, number>>;
   trophies: ShipTrophyRecord[];
   dejarikWins: number;
   hyperdriveTunedYear: number | null;
+  roomTiers?: Partial<Record<ShipRoomId, 1 | 2 | 3>>;
+  dutyStations?: Partial<Record<ShipDutyStationId, string>>;
+  lastErrandYear?: number | null;
+  errandsCompleted?: number;
+  lastErrandSummary?: string | null;
 }
 
 export type NeighborhoodDistrictId =
@@ -5716,6 +5761,214 @@ export interface ElectionOverview {
   canVoteNow: boolean;
   isFinalTermYear: boolean;
 }
+
+// ============================================================================
+// STREAMLINED YOUTH FOCUS, REAL ESTATE, SHIP OPS, RACKETS & CANTINA
+// ============================================================================
+
+export type YouthFocusTrackId =
+  | 'scholarly'
+  | 'scrappy'
+  | 'force_attuned'
+  | 'streetwise'
+  | 'social';
+
+export interface RealEstateListingDef {
+  id: string;
+  name: string;
+  tier: 1 | 2 | 3 | 4;
+  archetypeLabel: string;
+  purchasePrice: number;
+  leaseCostAnnual: number;
+  annualUpkeep: number;
+  baseAnnualRent: number;
+  moraleBonus: number;
+  charismaBonus: number;
+  healthBonus: number;
+  minAge: number;
+  districtAffinity: string;
+  description: string;
+}
+
+export interface HomeFurnishingDef {
+  id: string;
+  name: string;
+  cost: number;
+  annualUpkeep: number;
+  moraleBonus: number;
+  intellectBonus: number;
+  combatBonus: number;
+  charismaBonus: number;
+  healthBonus: number;
+  forceBonus: number;
+  rentBoostPct: number;
+  heatShield: number;
+  description: string;
+}
+
+export interface HouseholdActivityDef {
+  id: string;
+  name: string;
+  costCredits: number;
+  apCost: number;
+  moraleDelta: number;
+  healthDelta: number;
+  charismaDelta: number;
+  affinityDelta: number;
+  description: string;
+}
+
+export interface OwnedPropertyRecord {
+  id: string;
+  listingId: string;
+  name: string;
+  planetId: string;
+  planetName: string;
+  tier: 1 | 2 | 3 | 4;
+  ownership: 'owned' | 'leased';
+  mode: 'residence' | 'rental';
+  condition: number;
+  purchaseValue: number;
+  annualUpkeep: number;
+  baseAnnualRent: number;
+  installedFurnishings: string[];
+  acquiredYear: number;
+  tenantHappiness: number;
+}
+
+export interface RealEstateState {
+  properties: OwnedPropertyRecord[];
+  primaryPropertyId: string | null;
+  stewardAutoCollect: boolean;
+  lastHouseholdActivityYear: number | null;
+  sharedDinnersHosted: number;
+  totalRentCollected: number;
+}
+
+export interface ShipRoomUpgradeDef {
+  roomId: ShipRoomId;
+  tierNames: [string, string, string];
+  upgradeCosts: [number, number, number];
+  passiveSummaries: [string, string, string];
+}
+
+export interface ShipDutyStationDef {
+  id: ShipDutyStationId;
+  title: string;
+  roomId: ShipRoomId;
+  statFocus: 'intellect' | 'combat' | 'charisma' | 'health';
+  summary: string;
+}
+
+export interface ShipErrandDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  riskLevel: 'low' | 'medium' | 'high';
+  apCost: number;
+  costCredits: number;
+  rewardCreditsMin: number;
+  rewardCreditsMax: number;
+  moraleDelta: number;
+  healthDelta: number;
+  heatDelta: number;
+  meritDelta: number;
+  safeForAutopilot: boolean;
+}
+
+export interface MasterTrialDef {
+  stage: 1 | 2 | 3 | 4;
+  title: string;
+  bondRequired: number;
+  costCredits: number;
+  trialPrompt: string;
+  statReward: number;
+  meritReward: number;
+  signatureAbilityLabel: string;
+}
+
+export interface ApprenticeDoctrineDef {
+  id: ApprenticeDoctrineId;
+  name: string;
+  skillGainPerMission: number;
+  loyaltyDeltaPerMission: number;
+  graduationTrait: string;
+  summary: string;
+}
+
+export interface ApprenticeMissionDef {
+  id: string;
+  title: string;
+  costCredits: number;
+  rewardCredits: number;
+  readinessGain: number;
+  loyaltyDelta: number;
+  meritGain: number;
+}
+
+export interface RivalChapterDef {
+  chapter: 1 | 2 | 3 | 4;
+  title: string;
+  summary: string;
+  counterLabel: string;
+  escalationNote: string;
+}
+
+export interface SyndicateRacketDef {
+  id: string;
+  name: string;
+  planetFlavor: string;
+  setupCost: number;
+  baseIncome: number;
+  baseHeat: number;
+  upgradeCosts: [number, number, number];
+  description: string;
+}
+
+export interface ActiveRacketRecord {
+  id: string;
+  racketId: string;
+  name: string;
+  planetId: string;
+  planetName: string;
+  tier: 1 | 2 | 3;
+  heatLevel: number;
+  bustedUntilYear: number | null;
+  totalEarned: number;
+  lastOpYear: number | null;
+}
+
+export interface CantinaRumorLead {
+  id: string;
+  title: string;
+  category: 'market' | 'bounty' | 'heat' | 'smuggling' | 'standing' | 'gambling';
+  summary: string;
+  yearHeard: number;
+  planetName: string;
+  claimed: boolean;
+  creditBonus: number;
+  heatDelta: number;
+}
+
+export interface CantinaRegularDef {
+  id: string;
+  name: string;
+  role: string;
+  species: string;
+  giftCost: number;
+  perkSummary: string;
+}
+
+export interface UnderworldCantinaState {
+  rackets: ActiveRacketRecord[];
+  lastCantinaYear: number | null;
+  cantinaVisits: number;
+  stageStreak: number;
+  activeRumors: CantinaRumorLead[];
+  bondedRegularIds: string[];
+  totalRacketRevenue: number;
+}
+
 
 
 

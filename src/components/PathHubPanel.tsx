@@ -340,7 +340,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
         },
         {
           id: 'force_stories',
-          label: 'Force',
+          label: 'Mentors',
           icon: Sparkles,
           badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
         },

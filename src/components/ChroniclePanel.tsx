@@ -52,7 +52,6 @@ import {
 } from '../engine/engine';
 import { HoloNetNewsFeed } from './HoloNetNewsFeed';
 import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
-import { YouthHubCard } from './YouthHubCard';
 import { NetWorthSparklineCard } from './NetWorthSparklineCard';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
@@ -102,6 +101,7 @@ interface ChroniclePanelProps {
   onTravelPlanet?: (planetId: string) => void;
   onStudyLore?: (loreId: string) => void;
   onRunRoutineAndAdvance?: () => void;
+  onRunSmartYears?: (years: number) => void;
 }
 
 type ChronicleFilter = 'all' | 'events' | 'career' | 'faction' | 'life' | 'warning';
@@ -163,6 +163,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     onTravelPlanet,
     onStudyLore,
     onRunRoutineAndAdvance,
+    onRunSmartYears,
   }) => {
     const [localSubTab, setLocalSubTab] = useState<ChronicleSubTabId>('feed');
     const rawSubTab = controlledSubTab ?? localSubTab;
@@ -179,7 +180,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
 
     const [openCodex, toggleCodex, setOpenCodex] = useCollapsiblePreference('story_codex', true);
     const [openEraBriefing, toggleEraBriefing] = useCollapsiblePreference('story_era_briefing', false);
-    const [openYouthHub, toggleYouthHub] = useCollapsiblePreference('story_youth_hub', true);
     const [openAlmanac, toggleAlmanac] = useCollapsiblePreference('story_almanac', true);
     const [openNetWorth, toggleNetWorth] = useCollapsiblePreference('story_net_worth', true);
     const [openHoloNet, toggleHoloNet] = useCollapsiblePreference('story_holonet', true);
@@ -396,20 +396,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               </span>
             </>
           }
-          rightSlot={
-            activeSubTab === 'feed' && onFastForward && state.alive ? (
-              <button
-                type="button"
-                disabled={!canFastForward}
-                onClick={() => onFastForward(5)}
-                data-testid="mobile-fast-forward-5-btn"
-                className="lg:hidden min-h-[28px] px-2 rounded border border-white/[0.12] bg-[#11151B] text-[11px] font-mono-tabular font-semibold text-[#F4D18C] hover:border-[#D98A2B] disabled:opacity-40 inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <FastForward className="w-3 h-3" aria-hidden="true" />
-                <span>+5y</span>
-              </button>
-            ) : undefined
-          }
         />
 
         {/* ============================================================
@@ -417,8 +403,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
-            {/* Configurable 1-Tap Annual Routine Bar */}
-            {state.alive && !state.prison && onRunRoutineAndAdvance && (
+            {/* Configurable 1-Tap Annual Routine & Smart Multi-Year Bar */}
+            {state.alive && !state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (
               <AnnualRoutineStrip
                 state={state}
                 catalog={catalog}
@@ -430,6 +416,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                   Boolean(state.pendingCareerMilestoneId)
                 }
                 onRunRoutineAndAdvance={onRunRoutineAndAdvance}
+                onRunSmartYears={onRunSmartYears}
                 onCommitExpansionState={onCommitExpansionState}
               />
             )}
@@ -1208,13 +1195,25 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'pulse' && (
           <div className="space-y-3">
-            {state.alive && state.age <= 16 && (
-              <YouthHubCard
-                state={state}
-                onCommitExpansionState={onCommitExpansionState}
-                open={openYouthHub}
-                onToggle={toggleYouthHub}
-              />
+            {state.alive && state.age <= 16 && onSelectTab && (
+              <div className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white">
+                    Youth Progression Hub · Age {state.age}
+                  </div>
+                  <div className="text-[11px] text-[#96A3B3] truncate">
+                    Pick your Yearly Upbringing Focus, drills, keepsakes &amp; coming-of-age rites in Path.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-testid="pulse-open-youth-hub-btn"
+                  onClick={() => onSelectTab('path')}
+                  className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#090B0E] text-xs font-bold whitespace-nowrap shrink-0"
+                >
+                  Open Youth Hub
+                </button>
+              </div>
             )}
 
             {/* Quick Status Row (Collapsible) */}

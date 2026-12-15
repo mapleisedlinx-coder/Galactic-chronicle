@@ -226,7 +226,7 @@ import {
   type TurnDirective,
 } from './engine/navigation';
 import { formatFeedbackWithDeltas } from './engine/tacticalFeedback';
-import { executeAnnualRoutine } from './engine/annualRoutine';
+import { executeAnnualRoutine, runSmartYears } from './engine/annualRoutine';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
 import type { PathHubMode } from './components/PathHubPanel';
 import {
@@ -1179,6 +1179,63 @@ export default function App() {
 
     commitState(next);
   }, [state, catalog, activeTab, commitState]);
+
+  const handleRunSmartYears = useCallback(
+    (years: number) => {
+      if (
+        !state ||
+        !state.alive ||
+        state.pendingEventId ||
+        state.pendingTransitionId ||
+        state.pendingCareerMilestoneId ||
+        state.electionState?.pendingResolution
+      ) {
+        return;
+      }
+      if (years <= 1 && !state.prison) {
+        handleRunAnnualRoutineAndAdvance();
+        return;
+      }
+
+      const sim = runSmartYears(state, years, catalog);
+      const ageSignal = detectAgeUpEventSignal(state, sim.state, catalog);
+      if (ageSignal) {
+        setActiveEventSignal(ageSignal);
+        if (activeTab !== 'chronicle') {
+          setUnreadEventNotice(ageSignal.kind);
+        }
+      } else {
+        setActiveEventSignal(null);
+      }
+
+      playDatapadTone(
+        !sim.state.alive
+          ? 'hazard'
+          : sim.state.pendingTransitionId
+            ? 'hyperspace'
+            : sim.state.pendingCareerMilestoneId || sim.state.pendingPromotionOffer
+              ? 'promote'
+              : sim.stoppedEarly
+                ? 'alert'
+                : 'age'
+      );
+
+      if ((sim.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0)) {
+        triggerBurstFromDiff(state, sim.state, { source: 'activity' });
+      }
+      showFeedback(sim.stopReason);
+      commitState(sim.state);
+    },
+    [
+      state,
+      catalog,
+      activeTab,
+      commitState,
+      handleRunAnnualRoutineAndAdvance,
+      showFeedback,
+      triggerBurstFromDiff,
+    ]
+  );
 
   const handleLaunchMilitaryDeployment = useCallback(
     (deployment: MilitaryDeploymentOption) => {
@@ -3194,6 +3251,38 @@ export default function App() {
         action: () => setReleaseBriefingOpen(true),
       },
       {
+        id: 'jump-real-estate',
+        label: 'Real Estate, Homes & Household',
+        hint: 'Buy or lease homes, rent to tenants, furnish rooms & host household nights',
+        category: 'Life & Home',
+        keywords: 'real estate home house apartment estate rent tenant furnish household dinner steward',
+        action: () => handleSwitchTab('self', { targetSubTab: 'family', scrollTargetId: 'life-real-estate' }),
+      },
+      {
+        id: 'jump-ship-operations',
+        label: 'Starship Deck, Duty Stations & Errands',
+        hint: 'Upgrade deck rooms Tier I–III, assign crew stations & run ship errands',
+        category: 'Travel & Fleet',
+        keywords: 'starship ship interior deck room upgrade crew duty station pilot errands cargo',
+        action: () => handleSwitchTab('self', { targetSubTab: 'ships' }),
+      },
+      {
+        id: 'jump-rackets-cantina',
+        label: 'Cantina Life & Underworld Rackets',
+        hint: 'Buy spacer rounds for rumors, bond regulars, play live sets & run syndicate rackets',
+        category: 'Market & Cantina',
+        keywords: 'cantina rumors regulars stage set underworld syndicate rackets skim lay low sabacc',
+        action: () => handleSwitchTab('self', { targetSubTab: 'shop', scrollTargetId: 'life-rackets-cantina' }),
+      },
+      {
+        id: 'jump-mentors-rivals',
+        label: 'Mentors, Apprentices & Rival Arcs',
+        hint: 'Pass 4-stage Master Trials, train Apprentices under doctrines & resolve Rival chapters',
+        category: 'Path & Force',
+        keywords: 'mentor master trial apprentice doctrine joint mission rival nemesis truce showdown',
+        action: () => handleSwitchTab('path', { targetSubTab: 'force_stories', scrollTargetId: 'path-mentorship-rivals' }),
+      },
+      {
         id: 'jump-galactic-hub',
         label: 'All Actions Quick Menu',
         hint: 'Browse all 29 major activities, battles, ships, and legacy options',
@@ -3655,13 +3744,27 @@ export default function App() {
 
             <button
               type="button"
+              data-testid="mobile-command-sheet-btn"
+              onClick={() => {
+                playDatapadTone('nav');
+                setQuickJumpOpen(true);
+              }}
+              aria-label="Open Quick Actions and Search"
+              className="lg:hidden min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center gap-1 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
+            >
+              <Search className="w-4 h-4 text-[var(--theme-accent,#D98A2B)] shrink-0" aria-hidden="true" />
+              <span className="hidden xs:inline">Find</span>
+            </button>
+
+            <button
+              type="button"
               data-testid="open-system-menu-btn"
               onClick={() => {
                 playDatapadTone('nav');
                 setPhase('paused');
               }}
               aria-label="Open Tactical System Menu"
-              className="min-h-[42px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
+              className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
             >
               <Menu className="w-4 h-4 text-[var(--theme-accent,#D98A2B)] shrink-0" aria-hidden="true" />
               <span>Menu</span>
@@ -4010,6 +4113,7 @@ export default function App() {
                   onTravelPlanet={handleTravelPlanet}
                   onStudyLore={handleStudyLore}
                   onRunRoutineAndAdvance={handleRunAnnualRoutineAndAdvance}
+                  onRunSmartYears={handleRunSmartYears}
                 />
               )}
               {activeTab === 'self' && (
@@ -4380,21 +4484,6 @@ export default function App() {
           </aside>
         </div>
       </main>
-
-      {/* Floating Thumb-Zone Command Sheet Trigger (Mobile) */}
-      <button
-        type="button"
-        data-testid="mobile-command-sheet-fab"
-        onClick={() => {
-          playDatapadTone('nav');
-          setQuickJumpOpen(true);
-        }}
-        aria-label="Open Quick Actions and Search"
-        className="lg:hidden fixed right-3 bottom-[70px] z-35 min-h-[42px] px-3 rounded-md border border-[var(--theme-accent-border,rgba(217,138,43,0.55))] bg-[var(--theme-surface,#11151B)]/95 text-[#ECEFF4] shadow-lg inline-flex items-center gap-1.5 text-xs font-bold hover:border-[var(--theme-accent,#D98A2B)] transition-colors"
-      >
-        <Search className="w-3.5 h-3.5 text-[var(--theme-accent,#D98A2B)]" aria-hidden="true" />
-        <span>Commands</span>
-      </button>
 
       {/* Mobile 5-Slot Thumb-Zone Navigation Dock (2 left · Hero +1 Year center · 2 right) */}
       <nav

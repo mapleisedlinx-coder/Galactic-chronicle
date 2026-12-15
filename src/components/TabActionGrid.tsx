@@ -27,7 +27,7 @@ const GRID_COL_CLASSES: Record<2 | 3 | 4 | 5, string> = {
   2: 'grid-cols-2',
   3: 'grid-cols-3',
   4: 'grid-cols-3 sm:grid-cols-4',
-  5: 'grid-cols-3 min-[360px]:grid-cols-5',
+  5: 'grid-cols-3 sm:grid-cols-5',
 };
 
 export function TabActionGrid<T extends string>({

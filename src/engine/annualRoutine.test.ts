@@ -142,4 +142,31 @@ describe('annualRoutine', () => {
     assert.equal(res.state.actionsRemaining, 0);
     assert.ok(res.state.stats.health > 40);
   });
+
+  it('applies autopilot presets and runs smart multi-year simulation with coming-of-age pauses', async () => {
+    const { applyAutopilotPreset, runSmartYears } = await import('./annualRoutine');
+    const catalog = await loadTestCatalogWithActivities();
+    const youth = createCharacter(
+      catalog,
+      {
+        eraId: 'clone_wars',
+        name: 'Ezra Sim',
+        speciesId: 'human',
+        homeworld: 'Lothal',
+        factionId: 'galactic_republic',
+        startingAge: 13,
+        forceSensitive: true,
+      },
+      () => 0.5
+    );
+    const configured = applyAutopilotPreset(youth, 'youth_growth');
+    assert.equal(configured.annualRoutine?.presetId, 'youth_growth');
+    assert.equal(configured.annualRoutine?.autoYouthFocus, true);
+
+    const sim = runSmartYears(configured, 5, catalog, () => 0.99);
+    assert.ok(sim.yearsAdvanced >= 1);
+    assert.ok(sim.state.age > youth.age);
+    assert.ok(sim.totalStepsExecuted >= 1);
+  });
 });
+

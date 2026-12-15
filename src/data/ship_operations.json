@@ -1,0 +1,178 @@
+{
+  "roomUpgrades": [
+    {
+      "roomId": "cockpit",
+      "tierNames": ["Stock Nav-Console", "Dual-Core Astrogation Suite", "Corellian Ghost-Jump Bridge"],
+      "upgradeCosts": [0, 3600, 9200],
+      "passiveSummaries": [
+        "Standard hyperlane charts",
+        "+10% Errand yield & +1 Intellect/yr when staffed",
+        "+22% Errand yield, -3 Heat/yr & astrogation mastery"
+      ]
+    },
+    {
+      "roomId": "holotable",
+      "tierNames": ["Basic Dejarik Projector", "Tactical Galley & Lounge", "Grand Holo-Briefing Deck"],
+      "upgradeCosts": [0, 2800, 7400],
+      "passiveSummaries": [
+        "Casual crew lounge",
+        "+2 Morale/yr & faster crew loyalty gains",
+        "+5 Morale/yr, +2 Charisma/yr & high-stakes Dejarik bonus"
+      ]
+    },
+    {
+      "roomId": "engineering",
+      "tierNames": ["Patchwork Motivator Bay", "Overclocked Sublight Rig", "Kuat Military Reactor Deck"],
+      "upgradeCosts": [0, 4400, 11000],
+      "passiveSummaries": [
+        "Routine mechanical upkeep",
+        "+12% Ship Errand safety & +1 Combat/yr",
+        "+25% Errand safety, annual hull auto-repair & peak engine output"
+      ]
+    },
+    {
+      "roomId": "medbay",
+      "tierNames": ["Portable Trauma Locker", "Compact Bacta Cradle", "Auto-Doc Surgical Suite"],
+      "upgradeCosts": [0, 4000, 9800],
+      "passiveSummaries": [
+        "Emergency first-aid patches",
+        "+3 Health/yr & faster wound recovery",
+        "+6 Health/yr & lowers errand injury risk sharply"
+      ]
+    },
+    {
+      "roomId": "quarters",
+      "tierNames": ["Standard Bulkhead Cabin", "Vaulted Captain's Suite", "Sovereign Relic Gallery"],
+      "upgradeCosts": [0, 3200, 8200],
+      "passiveSummaries": [
+        "Compact trophy shelf",
+        "+2 Morale/yr & trophy prestige boost",
+        "+4 Morale/yr & +2 Charisma/yr across every port"
+      ]
+    },
+    {
+      "roomId": "cargo_hold",
+      "tierNames": ["Open Freight Bay", "Shielded Smuggler Compartments", "Armored Syndicate Vault Hold"],
+      "upgradeCosts": [0, 4600, 11500],
+      "passiveSummaries": [
+        "Standard cargo capacity",
+        "+4 Cargo Hold & -2 Contraband Heat/yr",
+        "+10 Cargo Hold, +18% Salvage Errand payouts & shielded locks"
+      ]
+    }
+  ],
+  "dutyStations": [
+    {
+      "id": "pilot",
+      "title": "Chief Pilot & Astrogator",
+      "roomId": "cockpit",
+      "statFocus": "intellect",
+      "summary": "Cuts hazard chance on Ship Errands and improves salvage vector routing."
+    },
+    {
+      "id": "chief_engineer",
+      "title": "Chief Reactor Engineer",
+      "roomId": "engineering",
+      "statFocus": "intellect",
+      "summary": "Maintains hull readiness, reduces errand wear, and boosts salvage yield."
+    },
+    {
+      "id": "ship_medic",
+      "title": "Shipboard Bacta Officer",
+      "roomId": "medbay",
+      "statFocus": "health",
+      "summary": "Restores annual Health and cushions crew morale after dangerous runs."
+    },
+    {
+      "id": "quartermaster",
+      "title": "Cargo & Morale Quartermaster",
+      "roomId": "holotable",
+      "statFocus": "charisma",
+      "summary": "Increases errand credit payouts and keeps the crew fed and cohesive."
+    },
+    {
+      "id": "gunner",
+      "title": "Turret & Boarding Gunner",
+      "roomId": "cargo_hold",
+      "statFocus": "combat",
+      "summary": "Protects distress and contraband sweeps against pirates and interceptors."
+    }
+  ],
+  "errands": [
+    {
+      "id": "salvage_sweep",
+      "title": "Derelict Debris Salvage Run",
+      "subtitle": "Strip drifting hyperspace wrecks for hyperdrive coils and scrap alloys.",
+      "riskLevel": "low",
+      "apCost": 1,
+      "costCredits": 250,
+      "rewardCreditsMin": 1400,
+      "rewardCreditsMax": 2900,
+      "moraleDelta": 2,
+      "healthDelta": 0,
+      "heatDelta": 0,
+      "meritDelta": 2,
+      "safeForAutopilot": true
+    },
+    {
+      "id": "distress_beacon",
+      "title": "Answer Outer Rim Distress Beacon",
+      "subtitle": "Tow stranded freighters clear of ion storms or ambush raiders.",
+      "riskLevel": "medium",
+      "apCost": 1,
+      "costCredits": 350,
+      "rewardCreditsMin": 2100,
+      "rewardCreditsMax": 4200,
+      "moraleDelta": 5,
+      "healthDelta": -3,
+      "heatDelta": -2,
+      "meritDelta": 5,
+      "safeForAutopilot": true
+    },
+    {
+      "id": "contraband_sweep",
+      "title": "Quiet Blockade Courier Drop",
+      "subtitle": "Slip sealed canisters past orbital customs scanners under false transponders.",
+      "riskLevel": "high",
+      "apCost": 1,
+      "costCredits": 600,
+      "rewardCreditsMin": 3600,
+      "rewardCreditsMax": 6800,
+      "moraleDelta": 3,
+      "healthDelta": -4,
+      "heatDelta": 7,
+      "meritDelta": 3,
+      "safeForAutopilot": false
+    },
+    {
+      "id": "hull_overhaul",
+      "title": "Orbital Drydock Tune-Up",
+      "subtitle": "Calibrate deflectors, flush coolant lines, and restock ship stores.",
+      "riskLevel": "low",
+      "apCost": 1,
+      "costCredits": 450,
+      "rewardCreditsMin": 400,
+      "rewardCreditsMax": 750,
+      "moraleDelta": 6,
+      "healthDelta": 6,
+      "heatDelta": -4,
+      "meritDelta": 2,
+      "safeForAutopilot": true
+    },
+    {
+      "id": "shore_leave",
+      "title": "Crew Shore Leave & Cantina Resupply",
+      "subtitle": "Give the crew port liberty, gather lane rumors, and restore morale.",
+      "riskLevel": "low",
+      "apCost": 1,
+      "costCredits": 500,
+      "rewardCreditsMin": 600,
+      "rewardCreditsMax": 1200,
+      "moraleDelta": 10,
+      "healthDelta": 3,
+      "heatDelta": -3,
+      "meritDelta": 2,
+      "safeForAutopilot": true
+    }
+  ]
+}

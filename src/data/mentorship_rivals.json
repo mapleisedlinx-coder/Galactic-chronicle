@@ -1,0 +1,146 @@
+{
+  "masterTrials": [
+    {
+      "stage": 1,
+      "title": "Trial I: Oath & Calibration",
+      "bondRequired": 25,
+      "costCredits": 0,
+      "trialPrompt": "Demonstrate foundational poise, stance discipline, and command focus before your Master.",
+      "statReward": 2,
+      "meritReward": 4,
+      "signatureAbilityLabel": "Disciplined Cadence (+2 Mastery)"
+    },
+    {
+      "stage": 2,
+      "title": "Trial II: Field Crucible",
+      "bondRequired": 50,
+      "costCredits": 400,
+      "trialPrompt": "Survive a live simulated ambush or high-stakes negotiation under your Master's critique.",
+      "statReward": 3,
+      "meritReward": 6,
+      "signatureAbilityLabel": "Crucible Counter-Read (+3 Mastery)"
+    },
+    {
+      "stage": 3,
+      "title": "Trial III: Doctrine Synthesis",
+      "bondRequired": 72,
+      "costCredits": 800,
+      "trialPrompt": "Fuse your Master's signature technique with your own lived combat or political instincts.",
+      "statReward": 4,
+      "meritReward": 8,
+      "signatureAbilityLabel": "Lineage Signature Maneuver"
+    },
+    {
+      "stage": 4,
+      "title": "Trial IV: Mantle of Mastery",
+      "bondRequired": 90,
+      "costCredits": 1200,
+      "trialPrompt": "Stand as an equal beside your Master and claim their final closely guarded secret.",
+      "statReward": 5,
+      "meritReward": 12,
+      "signatureAbilityLabel": "Grand Lineage Ascension"
+    }
+  ],
+  "apprenticeDoctrines": [
+    {
+      "id": "balanced",
+      "name": "Watchman Balance",
+      "skillGainPerMission": 12,
+      "loyaltyDeltaPerMission": 8,
+      "graduationTrait": "Steadfast Envoy",
+      "summary": "Steady readiness and strong loyalty; produces dependable sworn allies."
+    },
+    {
+      "id": "aggressive",
+      "name": "Crucible Relentlessness",
+      "skillGainPerMission": 18,
+      "loyaltyDeltaPerMission": -4,
+      "graduationTrait": "Vanguard Duelist",
+      "summary": "Rapid skill growth and high mission payouts, but harsh demands strain loyalty."
+    },
+    {
+      "id": "diplomatic",
+      "name": "Senate & Covenant Poise",
+      "skillGainPerMission": 11,
+      "loyaltyDeltaPerMission": 10,
+      "graduationTrait": "Accord Broker",
+      "summary": "Deepens bond and faction standing alongside measured field competence."
+    },
+    {
+      "id": "clandestine",
+      "name": "Shadow Cell Craft",
+      "skillGainPerMission": 15,
+      "loyaltyDeltaPerMission": 4,
+      "graduationTrait": "Fulcrum Operative",
+      "summary": "Specializes in covert extraction, slicing, and off-ledger reconnaissance."
+    }
+  ],
+  "apprenticeMissions": [
+    {
+      "id": "sparring_gauntlet",
+      "title": "Live Sparring & Telemetry Gauntlet",
+      "costCredits": 150,
+      "rewardCredits": 450,
+      "readinessGain": 14,
+      "loyaltyDelta": 5,
+      "meritGain": 4
+    },
+    {
+      "id": "escort_convoy",
+      "title": "Outer Rim Relief Convoy Escort",
+      "costCredits": 300,
+      "rewardCredits": 1400,
+      "readinessGain": 16,
+      "loyaltyDelta": 7,
+      "meritGain": 6
+    },
+    {
+      "id": "holocron_recon",
+      "title": "Ruined Outpost Reconnaissance",
+      "costCredits": 400,
+      "rewardCredits": 1850,
+      "readinessGain": 18,
+      "loyaltyDelta": 4,
+      "meritGain": 6
+    },
+    {
+      "id": "syndicate_sting",
+      "title": "Midnight Safehouse Sting Operation",
+      "costCredits": 550,
+      "rewardCredits": 2600,
+      "readinessGain": 20,
+      "loyaltyDelta": -2,
+      "meritGain": 8
+    }
+  ],
+  "rivalChapters": [
+    {
+      "chapter": 1,
+      "title": "Chapter I · First Slight",
+      "summary": "Your rival has begun shadowing your contracts and whispering to sector brokers.",
+      "counterLabel": "Audit Leads & Expose Slight",
+      "escalationNote": "Countering early exposes their network before sabotage hits."
+    },
+    {
+      "chapter": 2,
+      "title": "Chapter II · Escalating Sabotage",
+      "summary": "Dock locks jammed, contacts bribed, and false manifests flagged in your name.",
+      "counterLabel": "Spring Counter-Trap",
+      "escalationNote": "Outmaneuvering their agents breaks their supply line and builds leverage."
+    },
+    {
+      "chapter": 3,
+      "title": "Chapter III · Crossed Blades",
+      "summary": "No more proxies—your rival is hunting your flagship corridor directly.",
+      "counterLabel": "Force Open Confrontation",
+      "escalationNote": "Surviving the clash brings the feud to its decisive reckoning."
+    },
+    {
+      "chapter": 4,
+      "title": "Chapter IV · Final Reckoning or Truce",
+      "summary": "The feud concludes permanently: break their syndicate hold or forge a guarded truce.",
+      "counterLabel": "Broker Ironclad Truce",
+      "escalationNote": "Either defeat them outright or convert an old enemy into an uneasy ally."
+    }
+  ]
+}

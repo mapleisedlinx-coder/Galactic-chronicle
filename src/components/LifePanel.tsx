@@ -33,7 +33,6 @@ import type {
   RelationshipInteractionType,
 } from '../engine/types';
 import {
-  DistrictAndStewardCard,
   FamilyOverhaulBar,
   PetBreedingCard,
 } from './LivingLifeOverhaulCards';
@@ -160,7 +159,8 @@ import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import type { GameActionId } from './ActionLauncherGrid';
 import { LivingCompanionsView } from './LivingCompanionsModal';
 import { GalacticExchangeView } from './GalacticExchangeModal';
-import { YouthHubCard } from './YouthHubCard';
+import { RealEstateAndHouseholdSection } from './RealEstateAndHouseholdSection';
+import { RacketsAndCantinaSection } from './RacketsAndCantinaSection';
 
 export type SelfTileId =
   | 'family'
@@ -235,24 +235,24 @@ type LifeSectionId =
   | 'endgame';
 
 const SELF_TILE_SECTIONS: Record<SelfTileId, LifeSectionId[]> = {
-  family: ['youth', 'social'],
+  family: ['social', 'pets'],
   daily: ['daily', 'education', 'minigames'],
-  travel: ['travel'],
-  ships: ['shipyard', 'stronghold'],
-  shop: ['shop', 'exchange', 'trade'],
-  pets: ['pets'],
+  travel: ['travel', 'shipyard', 'stronghold'],
+  ships: ['travel', 'shipyard', 'stronghold'],
+  shop: ['prison', 'exchange', 'shop', 'trade', 'crime'],
+  pets: ['social', 'pets'],
   gear: ['loadout', 'force', 'lineage'],
-  crime: ['prison', 'crime'],
+  crime: ['prison', 'exchange', 'shop', 'trade', 'crime'],
   legacy: ['endgame', 'celebrity_fame'],
 };
 
 const SELF_TILE_PRIMARY_OPEN: Record<SelfTileId, LifeSectionId[]> = {
-  family: ['youth', 'social'],
+  family: ['social'],
   daily: ['daily', 'education'],
-  travel: ['travel'],
-  ships: ['shipyard'],
-  shop: ['shop'],
-  pets: ['pets'],
+  travel: ['travel', 'shipyard'],
+  ships: ['travel', 'shipyard'],
+  shop: ['prison', 'shop', 'crime'],
+  pets: ['social', 'pets'],
   gear: ['loadout', 'force'],
   crime: ['prison', 'crime'],
   legacy: ['endgame', 'celebrity_fame'],
@@ -269,32 +269,33 @@ const SELF_TILE_TO_BUCKET: Record<
   ships: 'travel_fleet',
   shop: 'trade_market',
   gear: 'gear_force_crime',
-  crime: 'gear_force_crime',
+  crime: 'trade_market',
   legacy: 'fame_legacy',
 };
 
 function resolveSelfTileId(tab: LifeSubTabId | undefined, isPrison: boolean): SelfTileId {
-  if (isPrison) return 'crime';
+  if (isPrison) return 'shop';
   switch (tab) {
     case 'family':
+    case 'pets':
+    case 'family_daily':
+      return 'family';
     case 'daily':
+      return 'daily';
     case 'travel':
     case 'ships':
-    case 'shop':
-    case 'pets':
-    case 'gear':
-    case 'crime':
-    case 'legacy':
-      return tab;
     case 'travel_fleet':
       return 'ships';
+    case 'shop':
+    case 'crime':
     case 'trade_market':
       return 'shop';
+    case 'gear':
     case 'gear_force_crime':
       return 'gear';
+    case 'legacy':
     case 'fame_legacy':
       return 'legacy';
-    case 'family_daily':
     default:
       return 'family';
   }
@@ -328,6 +329,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   onServePrisonLabor,
   onAttemptEscape,
   onLaunchEscapeSlice,
+  onSelectAction,
   onCommitExpansionState,
 }) => {
   const [localTile, setLocalTile] = useState<SelfTileId>(() =>
@@ -335,28 +337,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   );
 
   const visibleTileIds = useMemo<SelfTileId[]>(() => {
-    const all: SelfTileId[] = [
-      'family',
-      'daily',
-      'travel',
-      'ships',
-      'shop',
-      'pets',
-      'gear',
-      'crime',
-      'legacy',
-    ];
+    const all: SelfTileId[] = ['family', 'daily', 'ships', 'shop', 'gear', 'legacy'];
     if (!visibleSubTabs || visibleSubTabs.length === 0) return all;
     const allowedBuckets = new Set<string>(visibleSubTabs);
     return all.filter((tile) => {
-      if (tile === 'crime' && state.prison) return true;
-      if (tile === 'crime' && state.age < 13 && !allowedBuckets.has('trade_market')) return false;
+      if (tile === 'shop' && state.prison) return true;
       return allowedBuckets.has(SELF_TILE_TO_BUCKET[tile]) || allowedBuckets.has(tile);
     });
-  }, [visibleSubTabs, state.prison, state.age]);
+  }, [visibleSubTabs, state.prison]);
 
   const rawTile: SelfTileId = state.prison
-    ? 'crime'
+    ? 'shop'
     : controlledSubTab
       ? resolveSelfTileId(controlledSubTab, false)
       : localTile;
@@ -426,7 +417,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const isIncarcerated = Boolean(state.prison);
   useEffect(() => {
     if (isIncarcerated) {
-      setLocalTile('crime');
+      setLocalTile('shop');
       setOpenMap((prev) => ({ ...prev, prison: true }));
       setCollapsiblePref('self_sec_prison', true);
     }
@@ -564,60 +555,50 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     [state.housingTierId]
   );
 
+  const propertyCount = state.realEstate?.properties?.length ?? 0;
+  const racketCount = state.underworldCantina?.rackets?.length ?? 0;
+
   const allSelfTiles: Array<TabActionTile<SelfTileId>> = [
     {
       id: 'family',
-      label: 'Family',
+      label: 'Home & Kin',
       icon: Users,
-      badge: state.relationships.length > 0 ? state.relationships.length : undefined,
+      badge:
+        propertyCount + state.relationships.length + petCompanionCount > 0
+          ? propertyCount + state.relationships.length + petCompanionCount
+          : undefined,
     },
     {
       id: 'daily',
-      label: isYouth ? 'School' : 'Daily',
+      label: isYouth ? 'School' : 'Daily & Edu',
       icon: GraduationCap,
       badge: eduPct > 0 ? `+${eduPct}%` : undefined,
     },
     {
-      id: 'travel',
-      label: 'Travel',
-      icon: Compass,
-    },
-    {
       id: 'ships',
-      label: 'Ships',
+      label: 'Travel & Fleet',
       icon: Rocket,
       badge: state.ownedStarshipIds.length > 0 ? state.ownedStarshipIds.length : undefined,
     },
     {
       id: 'shop',
-      label: 'Shop',
-      icon: ShoppingBag,
-      badge:
-        state.ownedAssetIds.length + totalSharesOwned > 0
-          ? state.ownedAssetIds.length + totalSharesOwned
+      label: state.prison ? 'Cell & Market' : 'Market & Cantina',
+      icon: state.prison ? ShieldAlert : ShoppingBag,
+      badge: state.prison
+        ? `${state.prison.yearsRemaining}y`
+        : state.ownedAssetIds.length + totalSharesOwned + racketCount > 0
+          ? state.ownedAssetIds.length + totalSharesOwned + racketCount
           : undefined,
-    },
-    {
-      id: 'pets',
-      label: 'Pets',
-      icon: PawPrint,
-      badge: petCompanionCount > 0 ? petCompanionCount : undefined,
+      alert: Boolean(state.prison),
     },
     {
       id: 'gear',
-      label: state.forceSensitive ? 'Force' : 'Gear',
+      label: state.forceSensitive ? 'Force & Gear' : 'Gear & Armory',
       icon: Sparkles,
       badge:
         (state.learnedForcePowerIds?.length ?? 0) > 0
           ? state.learnedForcePowerIds.length
           : undefined,
-    },
-    {
-      id: 'crime',
-      label: state.prison ? 'Cell' : 'Crime',
-      icon: state.prison ? ShieldAlert : Skull,
-      badge: state.prison ? `${state.prison.yearsRemaining}y` : notoriety > 0 ? `${notoriety}%` : undefined,
-      alert: Boolean(state.prison),
     },
     {
       id: 'legacy',
@@ -642,17 +623,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           <>
             {housingTier.name} · Legacy{' '}
             <span className="text-[#D98A2B] font-semibold">{legacyScore.toLocaleString()}</span> ·{' '}
-            {state.ownedStarshipIds.length} ship{state.ownedStarshipIds.length === 1 ? '' : 's'}
+            {propertyCount} home{propertyCount === 1 ? '' : 's'} · {state.ownedStarshipIds.length}{' '}
+            ship{state.ownedStarshipIds.length === 1 ? '' : 's'}
           </>
         }
       />
 
-      {isSectionVisible('youth') && (
-        <YouthHubCard
+      {/* Real Estate, Homes & Household Life (Home & Kin Hub) */}
+      {isSectionVisible('social') && onCommitExpansionState && (
+        <RealEstateAndHouseholdSection
           state={state}
-          onCommitExpansionState={onCommitExpansionState}
-          open={isSectionOpen('youth')}
-          onToggle={() => toggleSection('youth')}
+          onRunExpansion={runExpansion}
+          onCommitState={onCommitExpansionState}
         />
       )}
 
@@ -981,6 +963,15 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             </div>
           </div>
         </CollapsibleSection>
+      )}
+
+      {/* 3.8 Cantina Life & Underworld Rackets (Market & Cantina Hub) */}
+      {isSectionVisible('exchange') && onCommitExpansionState && (
+        <RacketsAndCantinaSection
+          state={state}
+          onRunExpansion={runExpansion}
+          onSelectAction={onSelectAction}
+        />
       )}
 
       {/* 3.85 Live Planetary Commodities & Cargo Exchange */}
@@ -2480,14 +2471,11 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
       {/* 6.5 Everyday Rhythm, Local Table/Festivals & Hobbies Hub */}
       {isSectionVisible('daily') && onCommitExpansionState && (
-        <>
-          <DistrictAndStewardCard state={state} onCommitExpansionState={onCommitExpansionState} />
-          <EverydayLifeHubSection
-            state={state}
-            catalog={catalog}
-            onRunExpansion={runExpansion}
-          />
-        </>
+        <EverydayLifeHubSection
+          state={state}
+          catalog={catalog}
+          onRunExpansion={runExpansion}
+        />
       )}
 
       {/* 6.6 Multi-Year Personal & Family Story Arcs */}

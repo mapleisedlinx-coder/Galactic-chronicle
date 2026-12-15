@@ -15,6 +15,7 @@ import {
 import type { CharacterState } from '../engine/types';
 import {
   YOUTH_CLUBS,
+  YOUTH_FOCUS_TRACKS,
   YOUTH_KEEPSAKES,
   YOUTH_RITES,
   YOUTH_STAGES,
@@ -26,6 +27,7 @@ import {
   joinYouthClub,
   resolveYouthCaperChoice,
   selectYouthFirstKeepsake,
+  setYouthFocusTrack,
   type YouthActionResult,
   type YouthKeepsakeDef,
 } from '../engine/youthEngine';
@@ -149,6 +151,47 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* 1B. Streamlined Yearly Youth Focus (Auto-Grows Stats on Every Age Up) */}
+          <div
+            data-testid="youth-focus-selector"
+            className="rounded-xl border border-[#243449] bg-[#0B121D] p-3 space-y-2"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-xs font-bold text-white">Yearly Upbringing Focus</span>
+              <span className="font-mono-tabular text-[10px] text-[#4EBA87]">
+                Auto-applies every year on Age Up
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              {YOUTH_FOCUS_TRACKS.map((track) => {
+                const selected = (journey.focusTrackId ?? 'scholarly') === track.id;
+                const locked = Boolean(track.requiresForceSensitive && !state.forceSensitive);
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    data-testid={`youth-focus-${track.id}`}
+                    disabled={!state.alive || locked || selected}
+                    onClick={() => commitYouthResult(setYouthFocusTrack(state, track.id))}
+                    className={`min-h-[44px] rounded-lg border px-2.5 py-1.5 text-left transition-colors ${
+                      selected
+                        ? 'border-[#4EBA87] bg-[#0F2119] text-[#A7F3D0]'
+                        : 'border-[#253142] bg-[#0F1724] text-[#CBD5E1] hover:border-[#E0A43E] disabled:opacity-40'
+                    }`}
+                  >
+                    <div className="text-xs font-bold truncate">{track.label}</div>
+                    <div className="font-mono-tabular text-[9.5px] text-[#94A3B8] truncate">
+                      {locked ? 'Force Only' : selected ? 'Active' : 'Select'}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="text-[11px] text-[#94A3B8]">
+              {YOUTH_FOCUS_TRACKS.find((t) => t.id === (journey.focusTrackId ?? 'scholarly'))?.subtitle}
             </div>
           </div>
 

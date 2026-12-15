@@ -16,10 +16,19 @@ import {
 } from 'lucide-react';
 import type { CharacterState, GameCatalog, ShipModuleCategory, ShipRoomId } from '../engine/types';
 import {
+  SHIP_DUTY_STATIONS,
+  SHIP_ERRANDS,
   SHIP_ROOM_BLUEPRINTS,
+  SHIP_ROOM_UPGRADES,
+  assignCrewDutyStation,
   ensureShipInteriorState,
+  getAssignableShipRoster,
+  getShipDeckOperationalBonuses,
   getShipRoomCompanionVignette,
+  getShipRoomTier,
+  launchShipErrand,
   performShipRoomAction,
+  upgradeShipRoom,
 } from '../engine/shipInteriorEngine';
 import {
   SHIP_REACTOR_FOCUS_MODES,
@@ -962,54 +971,203 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                 })}
               </div>
 
-              <div className="rounded-xl border border-white/[0.08] bg-[#101824] p-3 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="font-mono-tabular text-[10px] uppercase text-[#E0A43E]">
-                      {roomBlueprint.deckLabel}
-                    </div>
-                    <div className="text-xs font-bold text-white">{roomBlueprint.title}</div>
-                  </div>
-                  <button
-                    type="button"
-                    data-testid={`ship-room-action-${roomBlueprint.id}`}
-                    disabled={locked || roomDone}
-                    onClick={() =>
-                      onRunExpansion(performShipRoomAction(state, roomBlueprint.id), 'confirm')
-                    }
-                    className="min-h-[42px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-45"
-                  >
-                    {roomDone ? 'Completed This Year' : roomBlueprint.actionLabel}
-                  </button>
-                </div>
-                <p className="text-xs text-[#CBD5E1] leading-relaxed">{roomVignette}</p>
-              </div>
+              {(() => {
+                const roomTier = getShipRoomTier(state, roomBlueprint.id);
+                const upgradeDef = SHIP_ROOM_UPGRADES.find((u) => u.roomId === roomBlueprint.id);
+                const nextCost =
+                  upgradeDef && roomTier < 3 ? upgradeDef.upgradeCosts[roomTier as 1 | 2] : 0;
+                const assignableRoster = getAssignableShipRoster(state);
+                const deckBonuses = getShipDeckOperationalBonuses(state);
+                const errandDone = shipInterior.lastErrandYear === state.currentYear;
 
-              {/* Bulkhead Trophy Wall */}
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] uppercase font-bold text-[#FDE68A]">
-                  <Trophy className="w-3 h-3" aria-hidden="true" />
-                  <span>Bulkhead Trophy Wall ({shipInterior.trophies.length})</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  {shipInterior.trophies.slice(0, 6).map((t) => (
-                    <div
-                      key={t.id}
-                      className="rounded-lg border border-white/[0.07] bg-[#090F17] px-2.5 py-2 flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-[11px] font-bold text-white truncate">{t.title}</div>
-                        <div className="text-[10px] text-[#94A3B8] truncate">{t.origin}</div>
+                return (
+                  <>
+                    <div className="rounded-xl border border-white/[0.08] bg-[#101824] p-3 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="font-mono-tabular text-[10px] text-[#E0A43E]">
+                            {roomBlueprint.deckLabel} · Tier {roomTier}/3
+                            {upgradeDef ? ` · ${upgradeDef.tierNames[roomTier - 1]}` : ''}
+                          </div>
+                          <div className="text-xs font-bold text-white">{roomBlueprint.title}</div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {upgradeDef && roomTier < 3 && (
+                            <button
+                              type="button"
+                              data-testid={`upgrade-ship-room-${roomBlueprint.id}`}
+                              disabled={locked || state.credits < nextCost}
+                              onClick={() =>
+                                onRunExpansion(upgradeShipRoom(state, roomBlueprint.id), 'promote')
+                              }
+                              className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#0F2030] text-xs font-semibold text-[#93D5FF] hover:bg-[#16314A] disabled:opacity-40 whitespace-nowrap"
+                            >
+                              Refit T{roomTier + 1} ({nextCost.toLocaleString()} cr)
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            data-testid={`ship-room-action-${roomBlueprint.id}`}
+                            disabled={locked || roomDone}
+                            onClick={() =>
+                              onRunExpansion(performShipRoomAction(state, roomBlueprint.id), 'confirm')
+                            }
+                            className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-45 whitespace-nowrap"
+                          >
+                            {roomDone ? 'Completed This Year' : roomBlueprint.actionLabel}
+                          </button>
+                        </div>
                       </div>
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: t.accentHex }}
-                        aria-hidden="true"
-                      />
+                      <p className="text-xs text-[#CBD5E1] leading-relaxed">{roomVignette}</p>
+                      {upgradeDef && (
+                        <div className="font-mono-tabular text-[10px] text-[#4EBA87]">
+                          Deck Perk: {upgradeDef.passiveSummaries[roomTier - 1]}
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-              </div>
+
+                    {/* Crew Duty Stations */}
+                    <div
+                      data-testid="ship-duty-stations"
+                      className="rounded-xl border border-white/[0.08] bg-[#0A1018] p-3 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="text-xs font-bold text-white">Crew Duty Stations</span>
+                        <span className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                          {deckBonuses.staffedStationCount}/5 Staffed · Yield x
+                          {deckBonuses.errandYieldMult.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {SHIP_DUTY_STATIONS.map((station) => {
+                          const assignedId = shipInterior.dutyStations?.[station.id] ?? '';
+                          return (
+                            <label
+                              key={station.id}
+                              className="rounded-lg border border-[#223042] bg-[#0F1724] p-2 space-y-1 block"
+                            >
+                              <div className="text-[11px] font-bold text-white">
+                                {station.title}
+                              </div>
+                              <div className="text-[10px] text-[#94A3B8] leading-snug">
+                                {station.summary}
+                              </div>
+                              <select
+                                data-testid={`duty-station-select-${station.id}`}
+                                disabled={locked || assignableRoster.length === 0}
+                                value={assignedId}
+                                onChange={(e) =>
+                                  onRunExpansion(
+                                    assignCrewDutyStation(
+                                      state,
+                                      station.id,
+                                      e.target.value || null
+                                    ),
+                                    'nav'
+                                  )
+                                }
+                                className="w-full min-h-[40px] rounded-md border border-[#2C3A4F] bg-[#090D14] px-2 text-xs text-[#ECEFF4] outline-none"
+                              >
+                                <option value="">
+                                  {assignableRoster.length === 0
+                                    ? 'No Crew / Allies Yet'
+                                    : 'Unassigned'}
+                                </option>
+                                {assignableRoster.map((opt) => (
+                                  <option key={opt.id} value={opt.id}>
+                                    {opt.name} ({opt.roleLabel})
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Ship Errands & Sector Dispatches */}
+                    <div
+                      data-testid="ship-errands-panel"
+                      className="rounded-xl border border-white/[0.08] bg-[#0A1018] p-3 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="text-xs font-bold text-white">
+                          Personal Ship Errands (1 Action / Year)
+                        </span>
+                        <span className="font-mono-tabular text-[10px] text-[#E0A43E]">
+                          Completed: {shipInterior.errandsCompleted ?? 0}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {SHIP_ERRANDS.map((errand) => {
+                          const disabled =
+                            locked ||
+                            errandDone ||
+                            state.actionsRemaining < errand.apCost ||
+                            state.credits < errand.costCredits;
+                          return (
+                            <button
+                              key={errand.id}
+                              type="button"
+                              data-testid={`launch-ship-errand-${errand.id}`}
+                              disabled={disabled}
+                              onClick={() =>
+                                onRunExpansion(
+                                  launchShipErrand(state, errand.id),
+                                  'credits',
+                                  'hazard'
+                                )
+                              }
+                              className="min-h-[48px] rounded-lg border border-[#253142] bg-[#0F1724] p-2.5 text-left hover:border-[#4EBA87] disabled:opacity-45 space-y-0.5"
+                            >
+                              <div className="flex items-baseline justify-between gap-2">
+                                <span className="text-xs font-bold text-white truncate">
+                                  {errand.title}
+                                </span>
+                                <span className="font-mono-tabular text-[10px] text-[#4EBA87] shrink-0">
+                                  {errandDone
+                                    ? 'Done'
+                                    : `${errand.rewardCreditsMin.toLocaleString()}–${errand.rewardCreditsMax.toLocaleString()} cr`}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#94A3B8] leading-snug">
+                                {errand.subtitle}
+                              </p>
+                              <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                                Risk: {errand.riskLevel} · Fuel {errand.costCredits} cr
+                                {errand.safeForAutopilot ? ' · Autopilot-Safe' : ''}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Bulkhead Trophy Wall */}
+                    <div className="space-y-1.5">
+                      <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] font-bold text-[#FDE68A]">
+                        <Trophy className="w-3 h-3" aria-hidden="true" />
+                        <span>Bulkhead Trophy Wall ({shipInterior.trophies.length})</span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {shipInterior.trophies.slice(0, 6).map((t) => (
+                          <div
+                            key={t.id}
+                            className="rounded-lg border border-white/[0.07] bg-[#090F17] px-2.5 py-2 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[11px] font-bold text-white truncate">
+                                {t.title}
+                              </div>
+                              <div className="text-[10px] text-[#94A3B8] truncate">{t.origin}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
           );
         })()}

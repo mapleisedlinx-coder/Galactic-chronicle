@@ -40,6 +40,7 @@ import type { ForcePathActionId, HolocronActionId, JediTrialId } from '../engine
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { RivalsAndStoriesSection, type RivalsStoriesCommitFn } from './RivalsAndStoriesSection';
+import { MentorshipAndRivalsSection } from './MentorshipAndRivalsSection';
 import { ActivitiesRacingBountyExploreSections } from './GalacticSystems2To7Panels';
 import { SubTabBar, type SubTabItem } from './SubTabBar';
 import type { GameActionId } from './ActionLauncherGrid';
@@ -663,13 +664,20 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
         </CollapsibleSection>
       )}
 
-      {/* Rivals, Bounties & Multi-Year Story Arcs */}
+      {/* Mentors, Apprentices & 4-Chapter Rival Nemesis Arcs */}
       {activeSubTab === 'force_stories' && (
-        <RivalsAndStoriesSection
-          state={state}
-          catalog={catalog}
-          onCommitState={onCommitState}
-        />
+        <>
+          <MentorshipAndRivalsSection
+            state={state}
+            catalog={catalog}
+            onCommitState={onCommitState}
+          />
+          <RivalsAndStoriesSection
+            state={state}
+            catalog={catalog}
+            onCommitState={onCommitState}
+          />
+        </>
       )}
 
       {/* #2 Podracing & Swoop Circuit + #4 Bounty Hunters' Guild */}

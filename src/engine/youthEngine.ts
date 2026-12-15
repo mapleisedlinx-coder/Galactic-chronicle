@@ -1,6 +1,12 @@
 import youthDataJson from '../data/youth_adventures.json';
 import { applyAttributeModPatch } from './statGrowth';
-import type { CharacterState, CharacterStats, ChronicleEntry, RelationshipRecord } from './types';
+import type {
+  CharacterState,
+  CharacterStats,
+  ChronicleEntry,
+  RelationshipRecord,
+  YouthFocusTrackId,
+} from './types';
 
 export type YouthStageId = 'cradle' | 'youngling' | 'padawan_crew' | 'coming_of_age';
 
@@ -200,11 +206,66 @@ function prependLog(
   return [entry, ...(state.chronicle ?? [])].slice(0, 120);
 }
 
+export interface YouthFocusTrackDef {
+  id: YouthFocusTrackId;
+  label: string;
+  subtitle: string;
+  statDelta: Partial<CharacterStats>;
+  creditsDelta: number;
+  forceDelta: number;
+  requiresForceSensitive?: boolean;
+}
+
+export const YOUTH_FOCUS_TRACKS: YouthFocusTrackDef[] = [
+  {
+    id: 'scholarly',
+    label: 'Scholarly',
+    subtitle: 'Tutoring, holocron archives & astrogation studies (+2 INT, +1 MOR/yr)',
+    statDelta: { intellect: 2, morale: 1 },
+    creditsDelta: 0,
+    forceDelta: 0,
+  },
+  {
+    id: 'scrappy',
+    label: 'Scrappy',
+    subtitle: 'Sparring yards, swoop drills & physical grit (+2 CMB, +1 HP/yr)',
+    statDelta: { combat: 2, health: 1 },
+    creditsDelta: 60,
+    forceDelta: 0,
+  },
+  {
+    id: 'force_attuned',
+    label: 'Force Attuned',
+    subtitle: 'Quiet breathwork, reflex spheres & kyber attunement (+2 Force, +1 INT, +1 MOR/yr)',
+    statDelta: { intellect: 1, morale: 1 },
+    creditsDelta: 0,
+    forceDelta: 2,
+    requiresForceSensitive: true,
+  },
+  {
+    id: 'streetwise',
+    label: 'Streetwise',
+    subtitle: 'Dockyard errands, droid tinkering & pocket savings (+150 cr, +1 INT, +1 CHR/yr)',
+    statDelta: { intellect: 1, charisma: 1 },
+    creditsDelta: 150,
+    forceDelta: 0,
+  },
+  {
+    id: 'social',
+    label: 'Social',
+    subtitle: 'Crew friendships, holo-drama skits & envoy poise (+2 CHR, +2 MOR/yr)',
+    statDelta: { charisma: 2, morale: 2 },
+    creditsDelta: 40,
+    forceDelta: 0,
+  },
+];
+
 export function ensureYouthJourneyState(state: CharacterState): YouthJourneyState {
   const existing = state.youthJourney;
   return {
     firstKeepsakeId: existing?.firstKeepsakeId ?? null,
     clubId: existing?.clubId ?? null,
+    focusTrackId: existing?.focusTrackId ?? (state.forceSensitive ? 'force_attuned' : 'scholarly'),
     treasures: Array.isArray(existing?.treasures) ? [...existing.treasures] : [],
     completedCaperIds: Array.isArray(existing?.completedCaperIds)
       ? [...existing.completedCaperIds]
@@ -220,6 +281,69 @@ export function ensureYouthJourneyState(state: CharacterState): YouthJourneyStat
     drillWins: existing?.drillWins ?? 0,
     riteCompletedId: existing?.riteCompletedId ?? null,
     riteBadgeTitle: existing?.riteBadgeTitle ?? null,
+  };
+}
+
+export function setYouthFocusTrack(
+  state: CharacterState,
+  focusId: YouthFocusTrackId
+): YouthActionResult {
+  const track = YOUTH_FOCUS_TRACKS.find((t) => t.id === focusId);
+  if (!track) {
+    return {
+      state,
+      success: false,
+      headline: 'Focus Unavailable',
+      narrative: 'Unknown youth focus track.',
+      rewardSummary: '',
+      tone: 'alert',
+    };
+  }
+  if (track.requiresForceSensitive && !state.forceSensitive) {
+    return {
+      state,
+      success: false,
+      headline: 'Force Sensitivity Required',
+      narrative: 'Force Attuned focus requires innate Force sensitivity.',
+      rewardSummary: '',
+      tone: 'alert',
+    };
+  }
+  const journey = ensureYouthJourneyState(state);
+  return {
+    state: {
+      ...state,
+      youthJourney: {
+        ...journey,
+        focusTrackId: focusId,
+      },
+    },
+    success: true,
+    headline: `Yearly Focus: ${track.label}`,
+    narrative: track.subtitle,
+    rewardSummary: track.subtitle,
+    tone: track.requiresForceSensitive ? 'force' : 'confirm',
+  };
+}
+
+export function applyAnnualYouthFocusGrowth(
+  state: CharacterState,
+  nextAge: number
+): CharacterState {
+  if (!state.alive || nextAge > 16) return state;
+  const journey = ensureYouthJourneyState(state);
+  const focusId = journey.focusTrackId ?? (state.forceSensitive ? 'force_attuned' : 'scholarly');
+  const track = YOUTH_FOCUS_TRACKS.find((t) => t.id === focusId) ?? YOUTH_FOCUS_TRACKS[0];
+  const forceDelta = state.forceSensitive ? track.forceDelta : 0;
+  const patch = applyAttributeModPatch(state, {
+    ...track.statDelta,
+    forceLevel: forceDelta,
+  });
+  return {
+    ...state,
+    ...patch,
+    credits: state.credits + track.creditsDelta,
+    youthJourney: journey,
   };
 }
 

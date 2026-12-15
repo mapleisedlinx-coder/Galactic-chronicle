@@ -42,7 +42,13 @@ import {
   tickElectionsOnAgeUp,
   withdrawFromCampaign,
 } from './elections';
-import { getAnnualYouthClubProgression } from './youthEngine';
+import {
+  applyAnnualYouthFocusGrowth,
+  getAnnualYouthClubProgression,
+} from './youthEngine';
+import { tickAnnualRealEstate } from './realEstateHousehold';
+import { tickAnnualShipOperations } from './shipInteriorEngine';
+import { tickAnnualRacketsAndCantina } from './underworldRackets';
 import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
   GALACTIC_SECTOR_IMPACT_MIN_TIER,
@@ -7753,6 +7759,12 @@ export function ageUpYear(
     nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
     nextState = advanceLivingCompanionsOnAgeUp(nextState);
     nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
+    nextState = tickAnnualRealEstate(nextState, rng);
+    nextState = tickAnnualShipOperations(nextState);
+    nextState = tickAnnualRacketsAndCantina(nextState, rng);
+    if (nextAge <= 16) {
+      nextState = applyAnnualYouthFocusGrowth(nextState, nextAge);
+    }
     nextState = tickElectionsOnAgeUp(nextState, catalog, rng);
   }
   if (!nextState.alive) {

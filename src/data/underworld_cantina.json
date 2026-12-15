@@ -1,0 +1,136 @@
+{
+  "rackets": [
+    {
+      "id": "cantina_skim",
+      "name": "Cantina Holo-Tab & Cover Skim",
+      "planetFlavor": "Spaceport Taprooms",
+      "setupCost": 3200,
+      "baseIncome": 1800,
+      "baseHeat": 4,
+      "upgradeCosts": [0, 4800, 10500],
+      "description": "Skim high-roller drink tabs and backstage sabacc rakes through loyal barkeeps."
+    },
+    {
+      "id": "swoop_bookie",
+      "name": "Underground Swoop Bookie Ring",
+      "planetFlavor": "Canyon Pit Circuit",
+      "setupCost": 5400,
+      "baseIncome": 3100,
+      "baseHeat": 6,
+      "upgradeCosts": [0, 7600, 15000],
+      "description": "Take odds on illegal midnight swoop sprints and control pit-lane odds makers."
+    },
+    {
+      "id": "chop_shop_hangar",
+      "name": "Dockside Transponder Chop-Shop",
+      "planetFlavor": "Lower Orbital Slips",
+      "setupCost": 8600,
+      "baseIncome": 4900,
+      "baseHeat": 9,
+      "upgradeCosts": [0, 11500, 22000],
+      "description": "Scrub hot starship transponders and flip salvaged hyperdrive plates off-ledger."
+    },
+    {
+      "id": "spice_laundromat",
+      "name": "Shadow Credit & Freight Exchange",
+      "planetFlavor": "Freeport Vaults",
+      "setupCost": 13500,
+      "baseIncome": 7600,
+      "baseHeat": 11,
+      "upgradeCosts": [0, 17500, 32000],
+      "description": "Wash syndicate credits through legitimate hyperlane cargo manifests."
+    }
+  ],
+  "cantinaRumors": [
+    {
+      "id": "rumor_coaxium_boom",
+      "title": "Kessel Refinery Surge",
+      "category": "market",
+      "summary": "Dock engineers whisper that refined coaxium buyers are paying top premium across Rim ports.",
+      "creditBonus": 950,
+      "heatDelta": 0
+    },
+    {
+      "id": "rumor_bounty_mark",
+      "title": "Marked Courier in Bay 94",
+      "category": "bounty",
+      "summary": "The bartender slides over a transponder ping for a syndicate courier ducking customs.",
+      "creditBonus": 1400,
+      "heatDelta": -2
+    },
+    {
+      "id": "rumor_customs_sweep",
+      "title": "Sector Customs Shift Rotation",
+      "category": "heat",
+      "summary": "Knowing which docking inspectors took bribes drops your local pursuit pressure.",
+      "creditBonus": 400,
+      "heatDelta": -7
+    },
+    {
+      "id": "rumor_smuggle_lane",
+      "title": "Uncharted Moon-Shadow Corridor",
+      "category": "smuggling",
+      "summary": "A retired freighter captain sketches a cold-sensor drift path around patrol beacons.",
+      "creditBonus": 1250,
+      "heatDelta": -3
+    },
+    {
+      "id": "rumor_faction_whisper",
+      "title": "Senate / Sector Command Leak",
+      "category": "standing",
+      "summary": "Overheard dispatches give you clean leverage with local faction liaisons.",
+      "creditBonus": 650,
+      "heatDelta": 0
+    },
+    {
+      "id": "rumor_sabacc_tell",
+      "title": "High-Roller Sabacc Tell",
+      "category": "gambling",
+      "summary": "A regular tips you off on a Corellian diplomat who always bluffs on Sylop draws.",
+      "creditBonus": 1100,
+      "heatDelta": 0
+    }
+  ],
+  "cantinaRegulars": [
+    {
+      "id": "barkeep_kora",
+      "name": "Kora Vex",
+      "role": "Cantina Barkeep & Ear-to-the-Dock",
+      "species": "Twi'lek",
+      "giftCost": 220,
+      "perkSummary": "Cools heat faster and passes sharp local cargo tips."
+    },
+    {
+      "id": "fixer_dorn",
+      "name": "Dorn Kellis",
+      "role": "Off-Ledger Freight Fixer",
+      "species": "Human",
+      "giftCost": 350,
+      "perkSummary": "Boosts racket margins and connects smuggling crews."
+    },
+    {
+      "id": "bith_sax",
+      "name": "Lirin N'or",
+      "role": "Modal Nodes Synth-Hornist",
+      "species": "Bith",
+      "giftCost": 180,
+      "perkSummary": "Invites you onstage for live sets (+Charisma & +Morale)."
+    },
+    {
+      "id": "veteran_tekk",
+      "name": "Sergeant Tekk",
+      "role": "Retired Orbital Gunner",
+      "species": "Zabrak",
+      "giftCost": 280,
+      "perkSummary": "Shares veteran combat stories and tips off bounty traps."
+    },
+    {
+      "id": "sabacc_zara",
+      "name": "Zara Ryn",
+      "role": "High-Stakes Sabacc Shark",
+      "species": "Chiss",
+      "giftCost": 420,
+      "perkSummary": "Improves cantina table payouts and sharpens composure."
+    }
+  ]
+}

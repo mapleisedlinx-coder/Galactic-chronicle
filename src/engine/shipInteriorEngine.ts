@@ -1,10 +1,28 @@
+import shipOpsJson from '../data/ship_operations.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
+import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
   CharacterState,
+  ShipDutyStationDef,
+  ShipDutyStationId,
+  ShipErrandDef,
   ShipInteriorState,
   ShipRoomId,
+  ShipRoomUpgradeDef,
   ShipTrophyRecord,
 } from './types';
+
+interface ShipOperationsCatalogFile {
+  roomUpgrades: ShipRoomUpgradeDef[];
+  dutyStations: ShipDutyStationDef[];
+  errands: ShipErrandDef[];
+}
+
+const SHIP_OPS_CATALOG = shipOpsJson as ShipOperationsCatalogFile;
+
+export const SHIP_ROOM_UPGRADES: ShipRoomUpgradeDef[] = SHIP_OPS_CATALOG.roomUpgrades;
+export const SHIP_DUTY_STATIONS: ShipDutyStationDef[] = SHIP_OPS_CATALOG.dutyStations;
+export const SHIP_ERRANDS: ShipErrandDef[] = SHIP_OPS_CATALOG.errands;
 
 export interface ShipRoomBlueprint {
   id: ShipRoomId;
@@ -50,7 +68,7 @@ export const SHIP_ROOM_BLUEPRINTS: ShipRoomBlueprint[] = [
   },
   {
     id: 'quarters',
-    title: 'Captain\'s Quarters & Trophy Wall',
+    title: "Captain's Quarters & Trophy Wall",
     deckLabel: 'Deck 01 · Private',
     actionLabel: 'Reflect on Legacy Relics',
     description: 'Inspect holocrons, defeated nemesis emblems, and trophies mounted along the bulkhead.',
@@ -169,6 +187,315 @@ export function ensureShipInteriorState(state: CharacterState): ShipInteriorStat
     trophies: syncedTrophies,
     dejarikWins: existing?.dejarikWins ?? 0,
     hyperdriveTunedYear: existing?.hyperdriveTunedYear ?? null,
+    roomTiers: existing?.roomTiers ? { ...existing.roomTiers } : {},
+    dutyStations: existing?.dutyStations ? { ...existing.dutyStations } : {},
+    lastErrandYear: existing?.lastErrandYear ?? null,
+    errandsCompleted: existing?.errandsCompleted ?? 0,
+    lastErrandSummary: existing?.lastErrandSummary ?? null,
+  };
+}
+
+export function getShipRoomTier(state: CharacterState, roomId: ShipRoomId): 1 | 2 | 3 {
+  const t = state.shipInterior?.roomTiers?.[roomId];
+  return t === 2 || t === 3 ? t : 1;
+}
+
+export interface AssignableCrewOption {
+  id: string;
+  name: string;
+  roleLabel: string;
+}
+
+export function getAssignableShipRoster(state: CharacterState): AssignableCrewOption[] {
+  const options: AssignableCrewOption[] = [];
+  for (const c of state.shipCrew ?? []) {
+    options.push({ id: `crew:${c.id}`, name: c.name, roleLabel: c.role });
+  }
+  for (const rel of state.relationships ?? []) {
+    if (rel.alive === false || rel.detained) continue;
+    if (rel.married || rel.affinity >= 65 || /\b(apprentice|companion|ally)\b/i.test(rel.role)) {
+      options.push({ id: `rel:${rel.id}`, name: rel.name, roleLabel: rel.role });
+    }
+  }
+  if (state.mentorship?.apprentice && state.mentorship.apprentice.status === 'training') {
+    options.push({
+      id: `app:${state.mentorship.apprentice.id}`,
+      name: state.mentorship.apprentice.name,
+      roleLabel: 'Apprentice',
+    });
+  }
+  return options;
+}
+
+export function getShipDeckOperationalBonuses(state: CharacterState): {
+  errandYieldMult: number;
+  errandSafetyBonus: number;
+  annualHealthBonus: number;
+  annualMoraleBonus: number;
+  annualHeatReduction: number;
+  cargoHoldBonus: number;
+  staffedStationCount: number;
+} {
+  const interior = ensureShipInteriorState(state);
+  const cockpitTier = getShipRoomTier(state, 'cockpit');
+  const holoTier = getShipRoomTier(state, 'holotable');
+  const engTier = getShipRoomTier(state, 'engineering');
+  const medTier = getShipRoomTier(state, 'medbay');
+  const quartersTier = getShipRoomTier(state, 'quarters');
+  const cargoTier = getShipRoomTier(state, 'cargo_hold');
+
+  const stations = interior.dutyStations ?? {};
+  const rosterIds = new Set(getAssignableShipRoster(state).map((r) => r.id));
+  const staffedCount = Object.values(stations).filter((id) => Boolean(id && rosterIds.has(id))).length;
+
+  const pilotStaffed = Boolean(stations.pilot && rosterIds.has(stations.pilot));
+  const engStaffed = Boolean(stations.chief_engineer && rosterIds.has(stations.chief_engineer));
+  const medStaffed = Boolean(stations.ship_medic && rosterIds.has(stations.ship_medic));
+  const qmStaffed = Boolean(stations.quartermaster && rosterIds.has(stations.quartermaster));
+  const gunnerStaffed = Boolean(stations.gunner && rosterIds.has(stations.gunner));
+
+  const errandYieldMult =
+    1 +
+    (cockpitTier === 3 ? 0.22 : cockpitTier === 2 ? 0.1 : 0) +
+    (cargoTier === 3 ? 0.18 : 0) +
+    (qmStaffed ? 0.12 : 0) +
+    (pilotStaffed ? 0.08 : 0);
+
+  const errandSafetyBonus =
+    (engTier === 3 ? 0.25 : engTier === 2 ? 0.12 : 0) +
+    (engStaffed ? 0.12 : 0) +
+    (gunnerStaffed ? 0.12 : 0);
+
+  const annualHealthBonus =
+    (medTier === 3 ? 5 : medTier === 2 ? 2 : 0) + (medStaffed ? 2 : 0);
+  const annualMoraleBonus =
+    (holoTier === 3 ? 4 : holoTier === 2 ? 2 : 0) +
+    (quartersTier === 3 ? 3 : quartersTier === 2 ? 1 : 0) +
+    (qmStaffed ? 2 : 0);
+  const annualHeatReduction =
+    (cockpitTier === 3 ? 3 : 0) + (cargoTier >= 2 ? 2 : 0);
+  const cargoHoldBonus = cargoTier === 3 ? 10 : cargoTier === 2 ? 4 : 0;
+
+  return {
+    errandYieldMult,
+    errandSafetyBonus,
+    annualHealthBonus,
+    annualMoraleBonus,
+    annualHeatReduction,
+    cargoHoldBonus,
+    staffedStationCount: staffedCount,
+  };
+}
+
+export function upgradeShipRoom(
+  state: CharacterState,
+  roomId: ShipRoomId
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if ((state.ownedStarshipIds ?? []).length === 0) {
+    return { state, success: false, message: 'Acquire a personal starship before refitting deck rooms.' };
+  }
+
+  const interior = ensureShipInteriorState(state);
+  const currentTier = getShipRoomTier(state, roomId);
+  if (currentTier >= 3) {
+    return { state, success: false, message: 'This deck compartment is already at Tier III.' };
+  }
+  const upgradeDef = SHIP_ROOM_UPGRADES.find((u) => u.roomId === roomId);
+  if (!upgradeDef) return { state, success: false, message: 'Room upgrade blueprint unavailable.' };
+
+  const nextTier = (currentTier + 1) as 2 | 3;
+  const cost = upgradeDef.upgradeCosts[currentTier as 1 | 2];
+  if (state.credits < cost) {
+    return {
+      state,
+      success: false,
+      message: `Need ${cost.toLocaleString()} cr to upgrade to ${upgradeDef.tierNames[nextTier - 1]}.`,
+    };
+  }
+
+  const nextRoomName = upgradeDef.tierNames[nextTier - 1];
+  return {
+    success: true,
+    message: `Upgraded compartment to ${nextRoomName}!`,
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      shipInterior: {
+        ...interior,
+        roomTiers: {
+          ...(interior.roomTiers ?? {}),
+          [roomId]: nextTier,
+        },
+      },
+      chronicle: [
+        {
+          id: makeMonotonicChronicleId('ship_upg', state.currentYear, state.age, state.chronicle.length + 1),
+          year: state.currentYear,
+          age: state.age,
+          type: 'life' as const,
+          title: `Starship Refit: ${nextRoomName}`,
+          body: `Installed Tier ${nextTier} upgrades for ${cost.toLocaleString()} cr (${upgradeDef.passiveSummaries[nextTier - 1]}).`,
+        },
+        ...state.chronicle,
+      ].slice(0, 150),
+    },
+  };
+}
+
+export function assignCrewDutyStation(
+  state: CharacterState,
+  stationId: ShipDutyStationId,
+  assigneeId: string | null
+): { state: CharacterState; success: boolean; message: string } {
+  const interior = ensureShipInteriorState(state);
+  const station = SHIP_DUTY_STATIONS.find((s) => s.id === stationId);
+  if (!station) return { state, success: false, message: 'Duty station not found.' };
+
+  const nextStations = { ...(interior.dutyStations ?? {}) };
+  if (!assigneeId) {
+    delete nextStations[stationId];
+    return {
+      success: true,
+      message: `Cleared ${station.title} assignment.`,
+      state: {
+        ...state,
+        shipInterior: {
+          ...interior,
+          dutyStations: nextStations,
+        },
+      },
+    };
+  }
+
+  const roster = getAssignableShipRoster(state);
+  const assignee = roster.find((r) => r.id === assigneeId);
+  if (!assignee) return { state, success: false, message: 'Crew or companion not available on manifest.' };
+
+  nextStations[stationId] = assignee.id;
+  return {
+    success: true,
+    message: `Assigned ${assignee.name} as ${station.title}.`,
+    state: {
+      ...state,
+      shipInterior: {
+        ...interior,
+        dutyStations: nextStations,
+      },
+    },
+  };
+}
+
+export function launchShipErrand(
+  state: CharacterState,
+  errandId: string,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot fly ship errands while detained.' };
+  if ((state.ownedStarshipIds ?? []).length === 0) {
+    return { state, success: false, message: 'Acquire a personal starship to dispatch ship errands.' };
+  }
+
+  const interior = ensureShipInteriorState(state);
+  if (interior.lastErrandYear === state.currentYear) {
+    return { state, success: false, message: 'Already completed a ship errand this year.' };
+  }
+
+  const errand = SHIP_ERRANDS.find((e) => e.id === errandId);
+  if (!errand) return { state, success: false, message: 'Ship errand not found.' };
+  if (state.actionsRemaining < errand.apCost) {
+    return { state, success: false, message: 'No annual actions remaining for ship dispatch.' };
+  }
+  if (state.credits < errand.costCredits) {
+    return {
+      state,
+      success: false,
+      message: `Fuel & clearance fees require ${errand.costCredits.toLocaleString()} cr.`,
+    };
+  }
+
+  const bonuses = getShipDeckOperationalBonuses(state);
+  const hazardThreshold =
+    errand.riskLevel === 'high' ? 0.42 : errand.riskLevel === 'medium' ? 0.22 : 0.08;
+  const effectiveHazard = Math.max(0.02, hazardThreshold - bonuses.errandSafetyBonus * 0.65);
+  const hitSnag = rng() < effectiveHazard;
+
+  const basePayout =
+    errand.rewardCreditsMin +
+    Math.round(rng() * (errand.rewardCreditsMax - errand.rewardCreditsMin));
+  const scaledPayout = Math.round(
+    basePayout * bonuses.errandYieldMult * (hitSnag ? 0.72 : 1.0)
+  );
+  const netHealth = hitSnag ? errand.healthDelta - 4 : Math.max(0, errand.healthDelta);
+  const netHeat = Math.max(0, errand.heatDelta + (hitSnag && errand.riskLevel === 'high' ? 4 : 0));
+
+  const scaled = applyScaledStatMods(state, {
+    morale: errand.moraleDelta,
+    health: netHealth,
+    intellect: errand.id === 'salvage_sweep' ? 1 : 0,
+    combat: errand.id === 'contraband_sweep' || errand.id === 'distress_beacon' ? 1 : 0,
+  });
+
+  const outcomeSummary = hitSnag
+    ? `${errand.title} hit orbital turbulence (+${scaledPayout.toLocaleString()} cr earned, minor hull wear).`
+    : `${errand.title} completed cleanly (+${scaledPayout.toLocaleString()} cr, +${errand.meritDelta} Merit).`;
+
+  return {
+    success: true,
+    message: outcomeSummary,
+    state: enforceAttributeHardCaps({
+      ...state,
+      actionsRemaining: Math.max(0, state.actionsRemaining - errand.apCost),
+      credits: state.credits - errand.costCredits + scaledPayout,
+      galactic_heat: clamp((state.galactic_heat ?? 0) + netHeat, 0, 100),
+      promotionMerit: clamp((state.promotionMerit ?? 0) + errand.meritDelta, 0, 100),
+      stats: scaled.stats,
+      statProgress: scaled.statProgress,
+      annualStatGains: scaled.annualStatGains,
+      shipInterior: {
+        ...interior,
+        lastErrandYear: state.currentYear,
+        errandsCompleted: (interior.errandsCompleted ?? 0) + 1,
+        lastErrandSummary: outcomeSummary,
+      },
+      chronicle: [
+        {
+          id: makeMonotonicChronicleId('ship_err', state.currentYear, state.age, state.chronicle.length + 1),
+          year: state.currentYear,
+          age: state.age,
+          type: hitSnag ? ('warning' as const) : ('life' as const),
+          title: `Ship Errand: ${errand.title}`,
+          body: outcomeSummary,
+        },
+        ...state.chronicle,
+      ].slice(0, 150),
+    }),
+  };
+}
+
+export function tickAnnualShipOperations(state: CharacterState): CharacterState {
+  if (!state.alive || (state.ownedStarshipIds ?? []).length === 0 || !state.shipInterior) {
+    return state;
+  }
+  const bonuses = getShipDeckOperationalBonuses(state);
+  if (
+    bonuses.annualHealthBonus === 0 &&
+    bonuses.annualMoraleBonus === 0 &&
+    bonuses.annualHeatReduction === 0
+  ) {
+    return state;
+  }
+  const interior = ensureShipInteriorState(state);
+  return {
+    ...state,
+    galactic_heat: Math.max(0, (state.galactic_heat ?? 0) - bonuses.annualHeatReduction),
+    stats: {
+      ...state.stats,
+      health: clamp(state.stats.health + bonuses.annualHealthBonus, 0, 100),
+      morale: clamp(state.stats.morale + bonuses.annualMoraleBonus, 0, 100),
+    },
+    shipInterior: interior,
   };
 }
 
@@ -212,6 +539,9 @@ export function performShipRoomAction(
     };
   }
 
+  const tier = getShipRoomTier(state, roomId);
+  const tierMult = tier === 3 ? 1.5 : tier === 2 ? 1.25 : 1;
+
   let healthDelta = 0;
   let happinessDelta = 0;
   let intellectDelta = 0;
@@ -224,43 +554,43 @@ export function performShipRoomAction(
 
   switch (roomId) {
     case 'cockpit': {
-      intellectDelta = 2;
-      creditsDelta = 650;
-      summary = 'Plotted a high-efficiency hyperlane shortcut through local gravity wells (+2 Intellect, +650 cr fuel savings).';
+      intellectDelta = Math.round(2 * tierMult);
+      creditsDelta = Math.round(650 * tierMult);
+      summary = `Plotted a high-efficiency hyperlane shortcut through local gravity wells (+${intellectDelta} Intellect, +${creditsDelta.toLocaleString()} cr fuel savings).`;
       break;
     }
     case 'holotable': {
       const wonDejarik = rng() < 0.62;
-      happinessDelta = wonDejarik ? 7 : 4;
-      charismaDelta = 2;
+      happinessDelta = Math.round((wonDejarik ? 7 : 4) * tierMult);
+      charismaDelta = Math.round(2 * tierMult);
       if (wonDejarik) dejarikWins += 1;
       summary = wonDejarik
-        ? `Outmaneuvered the crew in a tense holographic Dejarik match! (${dejarikWins} career wins · +7 Morale, +2 Charisma).`
-        : 'Shared banter and a close Dejarik defeat around the crew holotable (+4 Morale, +2 Charisma).';
+        ? `Outmaneuvered the crew in a tense holographic Dejarik match! (${dejarikWins} career wins · +${happinessDelta} Morale, +${charismaDelta} Charisma).`
+        : `Shared banter and a close Dejarik defeat around the crew holotable (+${happinessDelta} Morale, +${charismaDelta} Charisma).`;
       break;
     }
     case 'engineering': {
-      intellectDelta = 2;
+      intellectDelta = Math.round(2 * tierMult);
       hyperdriveTunedYear = state.currentYear;
-      summary = 'Overclocked the hyperdrive motivator coils and balanced inertial dampeners (+2 Intellect, hyperdrive tuned).';
+      summary = `Overclocked the hyperdrive motivator coils and balanced inertial dampeners (+${intellectDelta} Intellect, hyperdrive tuned).`;
       break;
     }
     case 'medbay': {
-      healthDelta = 8;
-      happinessDelta = 2;
-      summary = 'Completed a preventive bacta flush and cellular scan in the onboard med-bay (+8 Health, +2 Morale).';
+      healthDelta = Math.round(8 * tierMult);
+      happinessDelta = Math.round(2 * tierMult);
+      summary = `Completed a preventive bacta flush and cellular scan in the onboard med-bay (+${healthDelta} Health, +${happinessDelta} Morale).`;
       break;
     }
     case 'quarters': {
-      happinessDelta = 5;
-      intellectDelta = 1;
-      summary = `Reflected beside your ${interior.trophies.length} mounted bulkhead relics and updated your personal log (+5 Morale, +1 Intellect).`;
+      happinessDelta = Math.round(5 * tierMult);
+      intellectDelta = Math.round(1 * tierMult);
+      summary = `Reflected beside your ${interior.trophies.length} mounted bulkhead relics and updated your personal log (+${happinessDelta} Morale, +${intellectDelta} Intellect).`;
       break;
     }
     case 'cargo_hold': {
-      combatDelta = 2;
-      creditsDelta = 900;
-      summary = 'Serviced armory blasters and liquidated forgotten salvage crates in the lower cargo bay (+2 Combat, +900 cr).';
+      combatDelta = Math.round(2 * tierMult);
+      creditsDelta = Math.round(900 * tierMult);
+      summary = `Serviced armory blasters and liquidated forgotten salvage crates in the lower cargo bay (+${combatDelta} Combat, +${creditsDelta.toLocaleString()} cr).`;
       break;
     }
   }
@@ -303,3 +633,4 @@ export function performShipRoomAction(
 
   return { state: nextState, success: true, message: summary };
 }
+
