@@ -17,6 +17,9 @@ import {
   getJobById,
   getStatGrowthEfficiency,
   MEDBAY_PATCH_COST,
+  buildSandboxRulesSummary,
+  evaluateScenarioProgress,
+  getEpithetById,
 } from '../engine/engine';
 import type { EventImpactSignal } from '../engine/eventSignals';
 import { resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
@@ -250,6 +253,8 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               cyberneticCount={state.loadout?.equippedBySlot?.cyber_implant ? 1 : 0}
               beskarPlateHex={state.beskarArmorForge?.plateHex ?? null}
               beskarAccentHex={state.beskarArmorForge?.accentHex ?? null}
+              wardrobeStyleId={state.deepLife?.equippedWardrobeId}
+              showScarsOnPortrait={state.deepLife?.showScarsOnPortrait}
               size="lg"
               className="sm:w-[72px] sm:h-[72px] border-0"
               dataTestId="vitals-character-avatar"
@@ -273,6 +278,36 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               {(state.generation ?? 1) > 1 ? `Gen ${state.generation} · ` : ''}Age {state.age}
             </span>
           </div>
+          {(() => {
+            const ep = getEpithetById(state.deepLife?.equippedEpithetId);
+            const scen = evaluateScenarioProgress(state);
+            const sbNotes = buildSandboxRulesSummary(state.sandboxRules);
+            return (
+              <>
+                {ep && (
+                  <p className="text-[11px] font-semibold text-[#F4D18C] truncate" data-testid="vitals-equipped-epithet">
+                    &ldquo;{ep.title}&rdquo;
+                  </p>
+                )}
+                {scen && (
+                  <p
+                    className="flex items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#6EE7B7]"
+                    data-testid="vitals-scenario-status"
+                  >
+                    <span className="truncate">Scenario: {scen.title}</span>
+                    <span className="shrink-0 whitespace-nowrap font-semibold">
+                      {scen.completed ? 'Complete' : `${scen.completedGoalIds.length}/3`}
+                    </span>
+                  </p>
+                )}
+                {sbNotes.length > 0 && (
+                  <p className="font-mono-tabular text-[10px] text-[#8FA0B5] truncate">
+                    {sbNotes.join(' · ')}
+                  </p>
+                )}
+              </>
+            );
+          })()}
           <p className="text-xs leading-snug text-[#9FB0C3]">
             {state.speciesName} · {getGenderLabel(state.gender)} · {currentPlanet?.name ?? state.homeworld} · {faction?.shortName ?? state.factionId}
           </p>
@@ -922,6 +957,8 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                       cyberneticCount={state.loadout?.equippedBySlot?.cyber_implant ? 1 : 0}
                       beskarPlateHex={state.beskarArmorForge?.plateHex ?? null}
                       beskarAccentHex={state.beskarArmorForge?.accentHex ?? null}
+                      wardrobeStyleId={state.deepLife?.equippedWardrobeId}
+                      showScarsOnPortrait={state.deepLife?.showScarsOnPortrait}
                       size="2xl"
                       className="border-0"
                       dataTestId="inspector-character-avatar"

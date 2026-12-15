@@ -150,7 +150,7 @@ test('expanded random name archive and procedural name generator cover all 15 sp
       allSpeciesIds.add(sp.id);
     }
   }
-  assert.equal(allSpeciesIds.size, 15);
+  assert.equal(allSpeciesIds.size, 17);
 
   let seed = 1;
   const steppingRng = () => {

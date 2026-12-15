@@ -1459,6 +1459,12 @@ export interface CharacterState {
   underworldCantina?: UnderworldCantinaState;
   /** Persistent planetary standing, homeworld root trait, arrival vignettes, and multi-chapter world storylines */
   worldStory?: WorldStoryState;
+  /** Species heritage, languages, plagues/illnesses, vices, mental wellness, wardrobe, epithets, insurance, and deeper family dynamics */
+  deepLife?: DeepLifeState;
+  /** Custom sandbox & challenge mode rules active for this run */
+  sandboxRules?: SandboxRulesConfig;
+  /** Active curated Star Wars scenario progress & victory goals */
+  activeScenario?: ActiveScenarioProgress | null;
   chronicle: ChronicleEntry[];
 }
 
@@ -2301,6 +2307,8 @@ export interface CreateCharacterOptions {
   originId?: CharacterOriginId;
   heirloomId?: string;
   familySeed?: FamilyBackgroundSeed;
+  sandboxRules?: SandboxRulesConfig;
+  scenarioId?: string;
 }
 
 export interface EligibilityResult {
@@ -6112,6 +6120,204 @@ export interface WorldStoryState {
   lastStoryStepYear: number | null;
   lastRegimeAlertYear: number | null;
 }
+
+export interface SpeciesHeritageActionDef {
+  id: string;
+  label: string;
+  description: string;
+  cost: number;
+  cooldownYears: number;
+  effects: {
+    health?: number;
+    morale?: number;
+    intellect?: number;
+    combat?: number;
+    charisma?: number;
+    credits?: number;
+    factionRep?: number;
+    relationshipBoost?: number;
+    stressDelta?: number;
+  };
+  chronicleText: string;
+}
+
+export interface SpeciesHeritageDef {
+  speciesId: string;
+  title: string;
+  summary: string;
+  passiveNote: string;
+  nativeLanguages: string[];
+  actions: SpeciesHeritageActionDef[];
+}
+
+export interface GalacticLanguageDef {
+  id: string;
+  name: string;
+  region: string;
+  studyCost: number;
+  minIntellect: number;
+  protocolDroidCovers: boolean;
+  bonusSummary: string;
+}
+
+export interface StarWarsIllnessDef {
+  id: string;
+  name: string;
+  severity: 'mild' | 'moderate' | 'severe';
+  annualHealthPenalty: number;
+  annualMoralePenalty: number;
+  cureCost: number;
+  treatmentLabel: string;
+  description: string;
+  loreFlavor: string;
+}
+
+export interface ActiveIllnessRecord {
+  id: string;
+  name: string;
+  severity: 'mild' | 'moderate' | 'severe';
+  contractedYear: number;
+  yearsActive: number;
+}
+
+export interface ViceDef {
+  id: string;
+  name: string;
+  costPerUse: number;
+  stressRelief: number;
+  moraleBoost: number;
+  healthRisk: number;
+  rehabCost: number;
+  rehabLabel: string;
+  description: string;
+}
+
+export interface ActiveViceRecord {
+  id: string;
+  severity: number; // 0-100
+  lastIndulgedYear: number | null;
+}
+
+export interface MentalWellnessActionDef {
+  id: string;
+  label: string;
+  cost: number;
+  stressDelta: number;
+  moraleDelta: number;
+  healthDelta: number;
+  description: string;
+}
+
+export interface WardrobeStyleDef {
+  id: string;
+  name: string;
+  cost: number;
+  description: string;
+  charismaBonus: number;
+  attireOverride?: string;
+  outfitPrimary?: string;
+  outfitTrim?: string;
+}
+
+export interface EpithetDef {
+  id: string;
+  title: string;
+  requirement: string;
+  flavor: string;
+}
+
+export interface InsurancePlanDef {
+  id: 'medbay_life' | 'starship_hull' | 'property_siege';
+  name: string;
+  annualPremium: number;
+  coverageSummary: string;
+}
+
+export interface ChildUpbringingRecord {
+  childId: string;
+  focus: 'academy' | 'trade' | 'force_watch' | 'compassion' | 'martial';
+  personalityTrait: string;
+  lastGuidedYear: number;
+  sessionsCount: number;
+}
+
+export interface SandboxRulesConfig {
+  ironman?: boolean;
+  noAgeLimit?: boolean;
+  startingCreditsOverride?: number;
+  forceLock?: 'default' | 'always' | 'never';
+}
+
+export interface ScenarioGoalDef {
+  id: string;
+  label: string;
+  type: string;
+  target: number;
+  targetStr?: string;
+}
+
+export interface ScenarioDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  difficulty: 'Standard' | 'Hard';
+  eraId: string;
+  startingYear: number;
+  speciesId: string;
+  homeworld: string;
+  factionId: string;
+  originId: CharacterOriginId;
+  startingAge: number;
+  forceSensitive: boolean;
+  startingCredits: number;
+  statBonuses?: Partial<Record<'health' | 'morale' | 'intellect' | 'combat' | 'charisma', number>>;
+  briefing: string;
+  goals: ScenarioGoalDef[];
+}
+
+export interface ActiveScenarioProgress {
+  scenarioId: string;
+  title: string;
+  subtitle: string;
+  completedGoalIds: string[];
+  completed: boolean;
+  completedYear: number | null;
+}
+
+export interface LifetimeAchievementDef {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+}
+
+export interface DeepLifeState {
+  knownLanguages: string[];
+  speciesActionCooldowns: Record<string, number>;
+  speciesActionsPerformed: number;
+  activeIllnesses: ActiveIllnessRecord[];
+  curedIllnessCount: number;
+  vices: Record<string, ActiveViceRecord>;
+  rehabCompletedCount: number;
+  stress: number;
+  traumaNote: string | null;
+  lastWellnessYear: number | null;
+  ownedWardrobeIds: string[];
+  equippedWardrobeId: string;
+  showScarsOnPortrait: boolean;
+  unlockedEpithetIds: string[];
+  equippedEpithetId: string | null;
+  activeInsuranceIds: Array<'medbay_life' | 'starship_hull' | 'property_siege'>;
+  bankruptciesFiled: number;
+  lastBankruptcyYear: number | null;
+  prenupSigned: boolean;
+  divorceCount: number;
+  childFocusById: Record<string, ChildUpbringingRecord>;
+  parentCareCount: number;
+  siblingReconcileCount: number;
+  lastFamilyActionYear: number | null;
+}
+
 
 
 

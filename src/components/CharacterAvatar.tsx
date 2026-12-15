@@ -558,6 +558,33 @@ const HighDetailPortraitSvg: React.FC<{
         <MandalorianBeskarSvg profile={profile} uid={uid} />
       ) : profile.headFeature === 'wookiee_fur' ? (
         <WookieeSculptedSvg profile={profile} uid={uid} />
+      ) : profile.headFeature === 'droid_chassis' ? (
+        <g>
+          {/* Articulated durasteel shoulders & collar struts */}
+          <path d="M16 128 C20 96, 38 86, 64 86 C90 86, 108 96, 112 128 Z" fill={`url(#${uid}-outfit)`} />
+          <path d="M44 90 L64 102 L84 90 L80 128 L48 128 Z" fill="#1E293B" stroke="#64748B" strokeWidth="1.2" />
+          <rect x="55" y="76" width="18" height="16" rx="3" fill="#334155" stroke="#94A3B8" strokeWidth="1.1" />
+          {/* Brushed durasteel cranium */}
+          <path
+            d="M38 56 C38 28, 90 28, 90 56 L86 78 C84 85, 76 89, 64 89 C52 89, 44 85, 42 78 Z"
+            fill="#64748B"
+            stroke="#CBD5E1"
+            strokeWidth="1.3"
+          />
+          <path d="M44 35 Q64 29 84 35 L82 44 Q64 40 46 44 Z" fill="#94A3B8" opacity="0.65" />
+          {/* Glowing photoreceptor visor */}
+          <rect x="42" y="47" width="44" height="14" rx="5" fill="#0B1120" stroke="#38BDF8" strokeWidth="1.2" />
+          <circle cx="54" cy="54" r="4.2" fill={profile.eyeColor} />
+          <circle cx="74" cy="54" r="4.2" fill={profile.eyeColor} />
+          <circle cx="53" cy="52.8" r="1.4" fill="#FFFFFF" opacity="0.9" />
+          <circle cx="73" cy="52.8" r="1.4" fill="#FFFFFF" opacity="0.9" />
+          {/* Vocoder speaker grille & antenna */}
+          <rect x="52" y="69" width="24" height="11" rx="3" fill="#0F172A" stroke="#94A3B8" strokeWidth="1" />
+          <line x1="56" y1="72" x2="72" y2="72" stroke="#38BDF8" strokeWidth="1.3" opacity="0.7" />
+          <line x1="56" y1="76" x2="72" y2="76" stroke="#94A3B8" strokeWidth="1.2" />
+          <line x1="88" y1="42" x2="96" y2="24" stroke="#94A3B8" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="96" cy="24" r="2.2" fill="#38BDF8" />
+        </g>
       ) : (
         <g>
           {/* Back-layer species head appendages (behind shoulders/head) */}
@@ -745,6 +772,7 @@ const HighDetailPortraitSvg: React.FC<{
 
           {/* Humanoid ears (for species without specialized side appendages) */}
           {(profile.headFeature === 'human_hair' ||
+            profile.headFeature === 'clone_lineage' ||
             profile.headFeature === 'chiss_hair' ||
             profile.headFeature === 'mirialan_tattoos' ||
             profile.headFeature === 'miraluka_blindfold' ||
@@ -890,8 +918,9 @@ const HighDetailPortraitSvg: React.FC<{
             </g>
           )}
 
-          {/* Sculpted Hair for Human / Chiss / Mirialan / Miraluka (Gender-Responsive Silhouettes) */}
+          {/* Sculpted Hair for Human / Clone / Chiss / Mirialan / Miraluka */}
           {(profile.headFeature === 'human_hair' ||
+            profile.headFeature === 'clone_lineage' ||
             profile.headFeature === 'chiss_hair' ||
             profile.headFeature === 'mirialan_tattoos' ||
             profile.headFeature === 'miraluka_blindfold') && (

@@ -88,6 +88,78 @@ export {
   tickAnnualWorldStory,
 };
 import {
+  attendRehabForVice,
+  buildSandboxRulesSummary,
+  careForAgingParentOrSibling,
+  createInitialDeepLifeState,
+  createScenarioInitialProgress,
+  divorceSpouse,
+  ensureDeepLifeState,
+  equipEpithet,
+  evaluateLifetimeAchievements,
+  evaluateScenarioProgress,
+  evaluateUnlockedEpithets,
+  fileGalacticBankruptcy,
+  getAnnualInsurancePremiumTotal,
+  getDeepLifeCatalog,
+  getEffectiveLanguagesInfo,
+  getEpithetById,
+  getScenarioById,
+  getSpeciesHeritageProfile,
+  getWardrobeStyleById,
+  guideChildUpbringing,
+  hasProtocolDroidTranslator,
+  indulgeVice,
+  loadUnlockedAchievements,
+  performSpeciesHeritageAction,
+  proposeWithVows,
+  saveUnlockedAchievements,
+  selectOrBuyWardrobeStyle,
+  studyGalacticLanguage,
+  syncDeepLifeMilestones,
+  takeMentalWellnessAction,
+  tickAnnualDeepLife,
+  toggleInsurancePlan,
+  togglePortraitScarsVisibility,
+  treatActiveIllness,
+} from './deepLifeEngine';
+export {
+  attendRehabForVice,
+  buildSandboxRulesSummary,
+  careForAgingParentOrSibling,
+  createInitialDeepLifeState,
+  createScenarioInitialProgress,
+  divorceSpouse,
+  ensureDeepLifeState,
+  equipEpithet,
+  evaluateLifetimeAchievements,
+  evaluateScenarioProgress,
+  evaluateUnlockedEpithets,
+  fileGalacticBankruptcy,
+  getAnnualInsurancePremiumTotal,
+  getDeepLifeCatalog,
+  getEffectiveLanguagesInfo,
+  getEpithetById,
+  getScenarioById,
+  getSpeciesHeritageProfile,
+  getWardrobeStyleById,
+  guideChildUpbringing,
+  hasProtocolDroidTranslator,
+  indulgeVice,
+  loadUnlockedAchievements,
+  performSpeciesHeritageAction,
+  proposeWithVows,
+  saveUnlockedAchievements,
+  selectOrBuyWardrobeStyle,
+  studyGalacticLanguage,
+  syncDeepLifeMilestones,
+  takeMentalWellnessAction,
+  tickAnnualDeepLife,
+  toggleInsurancePlan,
+  togglePortraitScarsVisibility,
+  treatActiveIllness,
+};
+import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
   GALACTIC_SECTOR_IMPACT_MIN_TIER,
   buildDecisionRippleForChoice,
@@ -3195,24 +3267,49 @@ export function createCharacter(
       : entry
   );
 
+  const scenarioDef = options.scenarioId ? getScenarioById(options.scenarioId) : null;
+  const scenarioBonuses = scenarioDef?.statBonuses ?? {};
+  const sandboxForceLocked = options.sandboxRules?.forceLock;
+  const resolvedForceSensitive =
+    sandboxForceLocked === 'always'
+      ? true
+      : sandboxForceLocked === 'never'
+        ? false
+        : baseCharacter.forceSensitive;
+  const resolvedCredits =
+    options.sandboxRules?.startingCreditsOverride !== undefined &&
+    options.sandboxRules.startingCreditsOverride > 0
+      ? options.sandboxRules.startingCreditsOverride
+      : scenarioDef
+        ? Math.max(baseCharacter.credits, scenarioDef.startingCredits)
+        : baseCharacter.credits;
+
   const createdCharacter: CharacterState = {
     ...baseCharacter,
+    age: scenarioDef && options.startingAge === undefined ? scenarioDef.startingAge : baseCharacter.age,
+    credits: resolvedCredits,
+    peakCredits: Math.max(baseCharacter.peakCredits, resolvedCredits),
+    forceSensitive: resolvedForceSensitive,
     stats: {
       ...baseCharacter.stats,
-      intellect: clamp(baseCharacter.stats.intellect + (rootBonuses.intellect ?? 0), 0, 100),
-      combat: clamp(baseCharacter.stats.combat + (rootBonuses.combat ?? 0), 0, 100),
-      charisma: clamp(baseCharacter.stats.charisma + (rootBonuses.charisma ?? 0), 0, 100),
-      morale: clamp(baseCharacter.stats.morale + (rootBonuses.morale ?? 0), 0, 100),
+      health: clamp(baseCharacter.stats.health + (scenarioBonuses.health ?? 0), 0, 100),
+      intellect: clamp(baseCharacter.stats.intellect + (rootBonuses.intellect ?? 0) + (scenarioBonuses.intellect ?? 0), 0, 100),
+      combat: clamp(baseCharacter.stats.combat + (rootBonuses.combat ?? 0) + (scenarioBonuses.combat ?? 0), 0, 100),
+      charisma: clamp(baseCharacter.stats.charisma + (rootBonuses.charisma ?? 0) + (scenarioBonuses.charisma ?? 0), 0, 100),
+      morale: clamp(baseCharacter.stats.morale + (rootBonuses.morale ?? 0) + (scenarioBonuses.morale ?? 0), 0, 100),
     },
-    forceLevel: baseCharacter.forceSensitive
-      ? clamp(baseCharacter.forceLevel + (rootBonuses.forceLevel ?? 0), 0, 100)
-      : baseCharacter.forceLevel,
+    forceLevel: resolvedForceSensitive
+      ? clamp(Math.max(12, baseCharacter.forceLevel) + (rootBonuses.forceLevel ?? 0), 0, 100)
+      : 0,
     worldStory: hydratedWorldStory,
+    deepLife: createInitialDeepLifeState(species.id),
+    sandboxRules: options.sandboxRules,
+    activeScenario: options.scenarioId ? createScenarioInitialProgress(options.scenarioId) : null,
     chronicle: enrichedChronicle,
     storyEngine: createInitialStoryEngineState(baseCharacter),
   };
 
-  return enforceAttributeHardCaps(createdCharacter);
+  return syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
 }
 
 /**
@@ -7491,7 +7588,7 @@ export function ageUpYear(
     }
   }
 
-  if (alive && nextAge >= state.lifespanMin - 15) {
+  if (alive && !state.sandboxRules?.noAgeLimit && nextAge >= state.lifespanMin - 15) {
     const ageDecay = nextAge >= state.lifespanMin ? 6 : 2;
     health = clamp(health - ageDecay, 0, 100);
     if (health <= 0 || nextAge >= state.lifespanMax) {
@@ -7836,6 +7933,7 @@ export function ageUpYear(
     nextState = tickAnnualShipOperations(nextState);
     nextState = tickAnnualRacketsAndCantina(nextState, rng);
     nextState = tickAnnualWorldStory(nextState, catalog).state;
+    nextState = tickAnnualDeepLife(nextState, rng);
     if (nextAge <= 16) {
       nextState = applyAnnualYouthFocusGrowth(nextState, nextAge);
     }

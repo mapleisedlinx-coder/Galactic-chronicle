@@ -3144,6 +3144,57 @@
     ]
   },
   {
+    "id": "lore_species_droid_clone",
+    "title": "Sentient Droids & Kaminoan Clone Troopers",
+    "category": "species_tech",
+    "subtitle": "Playable Species Dossier · Unwiped Automatons & Fett-Lineage Veterans",
+    "eraIds": [
+      "old_republic",
+      "high_republic",
+      "clone_wars",
+      "reign_of_empire",
+      "age_of_rebellion",
+      "new_republic",
+      "rise_of_first_order",
+      "legacy_era"
+    ],
+    "factionIds": [
+      "galactic_republic",
+      "rebel_alliance",
+      "bounty_hunters_guild",
+      "independent_civilian"
+    ],
+    "planetIds": [
+      "kamino",
+      "corellia",
+      "coruscant",
+      "mechis_iii"
+    ],
+    "speciesIds": [
+      "droid",
+      "clone"
+    ],
+    "tags": [
+      "droid",
+      "clone",
+      "kamino",
+      "restraining bolt",
+      "rex",
+      "hk-47",
+      "ig-88",
+      "inhibitor chip",
+      "memory wipe"
+    ],
+    "summary": "Unwiped droids who slip their restraining bolts forge fierce mechanical independence, while Kaminoan clone troopers wrestle with accelerated aging and life beyond the Grand Army.",
+    "body": "When droids escape periodic memory wipes, their heuristic processors accumulate quirks, loyalty, and genuine self-determination—from ancient assassin units and shrewd astromechs to silver-tongued protocol mediators immune to organic plagues. Meanwhile, millions of clones engineered on storm-lashed Kamino from Jango Fett's template fought the Clone Wars at twice the normal human aging rate; those who removed their behavioral inhibitor chips and survived Order 66 became legends of brotherhood, mercenary craft, and quiet rebellion.",
+    "keyFigures": [
+      "Captain Rex",
+      "HK-47",
+      "IG-11",
+      "K-2SO"
+    ]
+  },
+  {
     "id": "lore_tech_kuat_star_destroyers",
     "title": "Kuat Drive Yards & The Tarkin Doctrine Wedge Hulls",
     "category": "species_tech",

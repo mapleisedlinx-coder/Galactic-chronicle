@@ -603,9 +603,95 @@ export function parseImportedSaveJson(rawJson: string): {
         candidate.skillEncounterStats && typeof candidate.skillEncounterStats === 'object'
           ? candidate.skillEncounterStats
           : undefined,
+      worldStory:
+        candidate.worldStory && typeof candidate.worldStory === 'object'
+          ? candidate.worldStory
+          : undefined,
+      deepLife:
+        candidate.deepLife && typeof candidate.deepLife === 'object'
+          ? candidate.deepLife
+          : undefined,
+      sandboxRules:
+        candidate.sandboxRules && typeof candidate.sandboxRules === 'object'
+          ? candidate.sandboxRules
+          : undefined,
+      activeScenario:
+        candidate.activeScenario && typeof candidate.activeScenario === 'object'
+          ? candidate.activeScenario
+          : null,
     };
     return { success: true, state: sanitized, error: null };
   } catch {
     return { success: false, state: null, error: 'Could not parse JSON. Verify the save file is intact.' };
   }
 }
+
+export function exportAllSlotsBundleJson(): string {
+  const slots: Record<string, CharacterState> = {};
+  for (const slotId of SAVE_SLOT_IDS) {
+    const rec = readSlotMap()[slotId];
+    if (rec?.state) {
+      slots[slotId] = rec.state;
+    }
+  }
+  return JSON.stringify(
+    {
+      format: 'galactic-chronicle-bundle',
+      exportedAt: new Date().toISOString(),
+      slots,
+    },
+    null,
+    2
+  );
+}
+
+export function importSaveBundleOrSingleSlot(
+  rawJson: string,
+  targetSlotId: SaveSlotId
+): {
+  success: boolean;
+  importedCount: number;
+  primaryState: CharacterState | null;
+  error: string | null;
+} {
+  try {
+    const trimmed = rawJson.trim();
+    if (!trimmed) {
+      return { success: false, importedCount: 0, primaryState: null, error: 'Select or paste a valid JSON backup.' };
+    }
+    const parsed = JSON.parse(trimmed, (key, value) =>
+      FORBIDDEN_IMPORT_KEYS.has(key) ? undefined : value
+    ) as { format?: string; slots?: Record<string, CharacterState> };
+
+    if (parsed && parsed.format === 'galactic-chronicle-bundle' && parsed.slots && typeof parsed.slots === 'object') {
+      let importedCount = 0;
+      let primaryState: CharacterState | null = null;
+      for (const slotId of SAVE_SLOT_IDS) {
+        const candidate = parsed.slots[slotId];
+        if (!candidate) continue;
+        const checked = parseImportedSaveJson(JSON.stringify(candidate));
+        if (checked.success && checked.state) {
+          saveCharacterToSlot(checked.state, slotId);
+          importedCount += 1;
+          if (!primaryState || slotId === targetSlotId) {
+            primaryState = checked.state;
+          }
+        }
+      }
+      if (importedCount === 0) {
+        return { success: false, importedCount: 0, primaryState: null, error: 'Backup bundle contained no valid saves.' };
+      }
+      return { success: true, importedCount, primaryState, error: null };
+    }
+
+    const single = parseImportedSaveJson(trimmed);
+    if (!single.success || !single.state) {
+      return { success: false, importedCount: 0, primaryState: null, error: single.error };
+    }
+    saveCharacterToSlot(single.state, targetSlotId);
+    return { success: true, importedCount: 1, primaryState: single.state, error: null };
+  } catch {
+    return { success: false, importedCount: 0, primaryState: null, error: 'Invalid JSON backup file.' };
+  }
+}
+

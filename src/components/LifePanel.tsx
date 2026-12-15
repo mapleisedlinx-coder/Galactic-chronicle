@@ -161,6 +161,8 @@ import { LivingCompanionsView } from './LivingCompanionsModal';
 import { GalacticExchangeView } from './GalacticExchangeModal';
 import { RealEstateAndHouseholdSection } from './RealEstateAndHouseholdSection';
 import { RacketsAndCantinaSection } from './RacketsAndCantinaSection';
+import { DeepLifeHubSection } from './DeepLifeHubSection';
+import { ChallengesAndFeatsModal } from './ChallengesAndFeatsModal';
 
 export type SelfTileId =
   | 'family'
@@ -385,6 +387,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const [forceFilter, setForceFilter] = useState<'all' | ForceAlignmentTag>('all');
   const [confirmSwitchChildId, setConfirmSwitchChildId] = useState<string | null>(null);
   const [openWeddingRelId, setOpenWeddingRelId] = useState<string | null>(null);
+  const [featsModalOpen, setFeatsModalOpen] = useState(false);
 
   useEffect(() => {
     setVisibleShopCount(24);
@@ -631,11 +634,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
       {/* Real Estate, Homes & Household Life (Home & Kin Hub) */}
       {isSectionVisible('social') && onCommitExpansionState && (
-        <RealEstateAndHouseholdSection
-          state={state}
-          onRunExpansion={runExpansion}
-          onCommitState={onCommitExpansionState}
-        />
+        <>
+          <RealEstateAndHouseholdSection
+            state={state}
+            onRunExpansion={runExpansion}
+            onCommitState={onCommitExpansionState}
+          />
+          <DeepLifeHubSection
+            state={state}
+            onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
+            onOpenFeatsModal={() => setFeatsModalOpen(true)}
+          />
+        </>
       )}
 
       {/* 1. Detention Lockdown & Prison Operations (Auto-shown when Incarcerated) */}
@@ -3949,6 +3959,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
         toggleSection={(id: SandboxSectionId) => toggleSection(id)}
         runExpansion={runExpansion}
+      />
+
+      <ChallengesAndFeatsModal
+        open={featsModalOpen}
+        onClose={() => setFeatsModalOpen(false)}
+        state={state}
+        initialTab={state.activeScenario ? 'scenarios' : 'achievements'}
       />
     </div>
   );

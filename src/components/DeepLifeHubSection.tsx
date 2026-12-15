@@ -1,0 +1,847 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Award,
+  Brain,
+  Heart,
+  HeartPulse,
+  Languages,
+  Scale,
+  ShieldCheck,
+  Shirt,
+  Sparkles,
+  Users,
+} from 'lucide-react';
+import type { CharacterState, ChildUpbringingRecord } from '../engine/types';
+import {
+  attendRehabForVice,
+  careForAgingParentOrSibling,
+  divorceSpouse,
+  ensureDeepLifeState,
+  equipEpithet,
+  evaluateUnlockedEpithets,
+  fileGalacticBankruptcy,
+  getAnnualInsurancePremiumTotal,
+  getDeepLifeCatalog,
+  getEffectiveLanguagesInfo,
+  getEpithetById,
+  getSpeciesHeritageProfile,
+  guideChildUpbringing,
+  hasProtocolDroidTranslator,
+  indulgeVice,
+  performSpeciesHeritageAction,
+  proposeWithVows,
+  selectOrBuyWardrobeStyle,
+  studyGalacticLanguage,
+  takeMentalWellnessAction,
+  toggleInsurancePlan,
+  togglePortraitScarsVisibility,
+  treatActiveIllness,
+} from '../engine/engine';
+import { CollapsibleSection } from './CollapsibleSection';
+import { playDatapadTone } from '../engine/sound';
+
+interface DeepLifeHubSectionProps {
+  state: CharacterState;
+  onCommitState: (next: CharacterState, toastMsg?: string) => void;
+  onOpenFeatsModal?: () => void;
+}
+
+const CHILD_FOCUS_OPTIONS: Array<{
+  id: ChildUpbringingRecord['focus'];
+  label: string;
+  cost: number;
+}> = [
+  { id: 'academy', label: 'Academy', cost: 420 },
+  { id: 'trade', label: 'Spacer Trade', cost: 220 },
+  { id: 'force_watch', label: 'Force Watch', cost: 150 },
+  { id: 'compassion', label: 'Diplomacy', cost: 120 },
+  { id: 'martial', label: 'Defense', cost: 260 },
+];
+
+export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
+  state,
+  onCommitState,
+  onOpenFeatsModal,
+}) => {
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [activeIdentityTab, setActiveIdentityTab] = useState<
+    'heritage' | 'languages' | 'wardrobe' | 'epithets'
+  >('heritage');
+  const [prenupChecked, setPrenupChecked] = useState(true);
+
+  const catalog = useMemo(() => getDeepLifeCatalog(), []);
+  const dl = useMemo(() => ensureDeepLifeState(state), [state]);
+  const heritage = useMemo(() => getSpeciesHeritageProfile(state.speciesId), [state.speciesId]);
+  const langInfo = useMemo(() => getEffectiveLanguagesInfo(state), [state]);
+  const hasProtocolDroid = useMemo(() => hasProtocolDroidTranslator(state), [state]);
+  const unlockedEpithets = useMemo(() => evaluateUnlockedEpithets(state), [state]);
+  const equippedEpithet = useMemo(() => getEpithetById(dl.equippedEpithetId), [dl.equippedEpithetId]);
+  const annualPremium = useMemo(() => getAnnualInsurancePremiumTotal(state), [state]);
+
+  const spouse = useMemo(
+    () =>
+      state.relationships.find(
+        (r) => r.alive && (r.married || /\b(spouse|husband|wife)\b/i.test(r.role))
+      ) ?? null,
+    [state.relationships]
+  );
+  const courtingPartners = useMemo(
+    () =>
+      state.relationships.filter(
+        (r) =>
+          r.alive &&
+          !r.isChild &&
+          !r.married &&
+          !/parent|mother|father|guardian|sibling|former|spouse|husband|wife/i.test(r.role) &&
+          r.affinity >= 40
+      ),
+    [state.relationships]
+  );
+  const livingChildren = useMemo(
+    () =>
+      state.relationships.filter(
+        (r) => r.alive && (r.isChild || /\b(child|son|daughter|heir)\b/i.test(r.role))
+      ),
+    [state.relationships]
+  );
+  const agingParents = useMemo(
+    () =>
+      state.relationships.filter(
+        (r) => r.alive && /\b(parent|mother|father|guardian)\b/i.test(r.role)
+      ),
+    [state.relationships]
+  );
+  const livingSiblings = useMemo(
+    () =>
+      state.relationships.filter(
+        (r) => r.alive && /\b(sibling|brother|sister)\b/i.test(r.role)
+      ),
+    [state.relationships]
+  );
+
+  const totalDebt = useMemo(
+    () => (state.debtState?.activeLoans ?? []).reduce((sum, l) => sum + l.principalRemaining, 0),
+    [state.debtState]
+  );
+
+  const handleActionResult = (res: { state: CharacterState; ok: boolean; message: string }) => {
+    setFeedback(res.message);
+    if (res.ok) {
+      playDatapadTone('confirm');
+      onCommitState(res.state, res.message);
+    } else {
+      playDatapadTone('hazard');
+    }
+  };
+
+  const stressTone =
+    dl.stress >= 75
+      ? 'text-[#F5A3A3]'
+      : dl.stress >= 45
+        ? 'text-[#F4D18C]'
+        : 'text-[#6EE7B7]';
+  const stressBarColor =
+    dl.stress >= 75 ? '#DC4C4C' : dl.stress >= 45 ? '#D98A2B' : '#34D399';
+
+  const activeVices = Object.values(dl.vices).filter((v) => v.severity > 0);
+  const healthMeta = [
+    dl.activeIllnesses.length > 0 ? `${dl.activeIllnesses.length} illness` : 'Clear',
+    `Stress ${dl.stress}%`,
+    dl.activeInsuranceIds.length > 0 ? `${dl.activeInsuranceIds.length} insured` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const identityMeta = [
+    `${langInfo.knownIds.length} tongues`,
+    equippedEpithet ? `"${equippedEpithet.title}"` : `${unlockedEpithets.length} titles`,
+  ].join(' · ');
+
+  const familyDepthMeta = [
+    spouse ? `Married (${dl.prenupSigned ? 'Prenup' : 'Joint'})` : 'Unmarried',
+    livingChildren.length > 0 ? `${livingChildren.length} child${livingChildren.length > 1 ? 'ren' : ''}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  return (
+    <div className="space-y-3" data-testid="deep-life-hub">
+      {feedback && (
+        <div
+          role="status"
+          className="rounded-lg border border-[#D98A2B]/35 bg-[#171D26] px-3.5 py-2.5 text-xs text-[#F4D18C]"
+        >
+          {feedback}
+        </div>
+      )}
+
+      {/* 1. Species Heritage, Languages, Wardrobe & Epithets */}
+      <CollapsibleSection
+        id="deep-life-identity"
+        title="Heritage, Languages & Style"
+        subtitle={`${heritage.title} · ${state.speciesName}`}
+        meta={identityMeta}
+        icon={<Languages className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />}
+        defaultOpen={false}
+      >
+        <div className="p-4 space-y-4">
+          {/* Segmented control tabs */}
+          <div
+            role="tablist"
+            aria-label="Identity and culture sections"
+            className="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
+          >
+            {(
+              [
+                { id: 'heritage', label: 'Heritage', icon: Sparkles },
+                { id: 'languages', label: `Tongues (${langInfo.knownIds.length})`, icon: Languages },
+                { id: 'wardrobe', label: 'Wardrobe', icon: Shirt },
+                { id: 'epithets', label: `Titles (${unlockedEpithets.length})`, icon: Award },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const active = activeIdentityTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-testid={`identity-tab-${tab.id}`}
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setActiveIdentityTab(tab.id);
+                  }}
+                  className={`min-h-[44px] px-2.5 rounded-md border text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
+                    active
+                      ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                      : 'border-white/[0.1] bg-[#0B0F14] text-[#96A3B3] hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeIdentityTab === 'heritage' && (
+            <div className="space-y-3" data-testid="species-heritage-panel">
+              <div className="space-y-1">
+                <div className="text-sm font-bold text-[#ECEFF4]">{heritage.title}</div>
+                <p className="text-xs text-[#A3B2C5] leading-relaxed">{heritage.summary}</p>
+                <div className="text-[11px] font-mono-tabular text-[#6EE7B7]">
+                  Passive: {heritage.passiveNote}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {heritage.actions.map((act) => {
+                  const readyYear = dl.speciesActionCooldowns[act.id] ?? -999999;
+                  const onCooldown = state.currentYear < readyYear;
+                  return (
+                    <div
+                      key={act.id}
+                      className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="space-y-1">
+                        <div className="text-xs font-bold text-[#ECEFF4]">{act.label}</div>
+                        <p className="text-[11px] text-[#96A3B3] leading-relaxed">{act.description}</p>
+                        <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                          {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'} · Cooldown {act.cooldownYears} yr
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={onCooldown || !state.alive}
+                        data-testid={`species-action-${act.id}`}
+                        onClick={() => handleActionResult(performSpeciesHeritageAction(state, act.id))}
+                        className="w-full min-h-[44px] rounded-md border border-[#D98A2B]/50 bg-[#D98A2B]/15 text-xs font-bold text-[#F4D18C] hover:bg-[#D98A2B]/25 disabled:opacity-45"
+                      >
+                        {onCooldown ? `Ready in ${readyYear - state.currentYear} yr` : act.label}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeIdentityTab === 'languages' && (
+            <div className="space-y-3" data-testid="galactic-languages-panel">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A3B2C5]">
+                <span>
+                  Fluent in <strong className="text-[#ECEFF4] font-mono-tabular">{langInfo.knownIds.length}</strong> /{' '}
+                  {catalog.languages.length} tongues
+                </span>
+                <span className="font-mono-tabular text-[#6EE7B7]">
+                  Trade -{langInfo.tradeDiscountPct}% · Parley +{langInfo.diplomacyBonusPct}%
+                </span>
+              </div>
+              {hasProtocolDroid && (
+                <div className="text-[11px] text-[#6BA8D9]">
+                  Protocol Droid / Automaton Matrix active: automatically translates common galactic trade tongues.
+                </div>
+              )}
+              <div className="divide-y divide-white/[0.07] border-t border-white/[0.07]">
+                {catalog.languages.map((lang) => {
+                  const fluent = langInfo.knownIds.includes(lang.id);
+                  const viaDroid = !fluent && langInfo.protocolTranslatedIds.includes(lang.id);
+                  const effectiveCost =
+                    state.speciesId === 'human' ? Math.round(lang.studyCost * 0.92) : lang.studyCost;
+                  return (
+                    <div
+                      key={lang.id}
+                      className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-xs font-bold text-[#ECEFF4]">
+                          {lang.name}{' '}
+                          <span className="font-normal text-[#8FA0B5]">· {lang.region}</span>
+                        </div>
+                        <div className="text-[11px] text-[#96A3B3]">{lang.bonusSummary}</div>
+                      </div>
+                      {fluent ? (
+                        <span className="font-mono-tabular text-[11px] font-semibold text-[#6EE7B7] whitespace-nowrap shrink-0">
+                          Fluent
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-2 shrink-0">
+                          {viaDroid && (
+                            <span className="font-mono-tabular text-[11px] text-[#6BA8D9] whitespace-nowrap">
+                              Droid Assisted
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            disabled={!state.alive}
+                            data-testid={`learn-lang-${lang.id}`}
+                            onClick={() => handleActionResult(studyGalacticLanguage(state, lang.id))}
+                            className="min-h-[44px] px-3 rounded-md border border-white/[0.14] bg-[#0B0F14] text-xs font-semibold text-[#ECEFF4] hover:border-[#D98A2B] whitespace-nowrap"
+                          >
+                            Study · {effectiveCost.toLocaleString()} cr
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeIdentityTab === 'wardrobe' && (
+            <div className="space-y-3" data-testid="wardrobe-panel">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs text-[#A3B2C5]">
+                  Attire updates your character portrait immediately across the datapad.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    const next = togglePortraitScarsVisibility(state);
+                    onCommitState(next, next.deepLife?.showScarsOnPortrait ? 'Portrait scars visible.' : 'Portrait scars hidden.');
+                  }}
+                  className="min-h-[44px] px-3 rounded-md border border-white/[0.12] bg-[#0B0F14] text-xs font-semibold text-[#CBD5E1] whitespace-nowrap"
+                >
+                  Scars: {dl.showScarsOnPortrait ? 'Shown' : 'Hidden'}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {catalog.wardrobeStyles.map((style) => {
+                  const owned = dl.ownedWardrobeIds.includes(style.id);
+                  const equipped = dl.equippedWardrobeId === style.id;
+                  return (
+                    <div
+                      key={style.id}
+                      className={`rounded-lg border p-3 flex flex-col justify-between gap-2 ${
+                        equipped
+                          ? 'border-[#D98A2B] bg-[#171D26]'
+                          : 'border-white/[0.08] bg-[#0B0F14]'
+                      }`}
+                    >
+                      <div className="space-y-0.5">
+                        <div className="text-xs font-bold text-[#ECEFF4]">{style.name}</div>
+                        <p className="text-[11px] text-[#96A3B3]">{style.description}</p>
+                        <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                          {owned ? 'Owned' : `${style.cost.toLocaleString()} cr`}
+                          {style.charismaBonus > 0 ? ` · +${style.charismaBonus} Charisma` : ''}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={equipped || !state.alive}
+                        data-testid={`wardrobe-${style.id}`}
+                        onClick={() => handleActionResult(selectOrBuyWardrobeStyle(state, style.id))}
+                        className="w-full min-h-[44px] rounded-md border border-white/[0.14] bg-[#11151B] text-xs font-semibold text-[#ECEFF4] hover:border-[#D98A2B] disabled:opacity-50"
+                      >
+                        {equipped ? 'Wearing' : owned ? 'Wear Outfit' : `Tailor · ${style.cost.toLocaleString()} cr`}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeIdentityTab === 'epithets' && (
+            <div className="space-y-3" data-testid="epithets-panel">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs text-[#A3B2C5]">
+                  Active Title:{' '}
+                  <strong className="text-[#F4D18C]">
+                    {equippedEpithet ? equippedEpithet.title : 'None equipped'}
+                  </strong>
+                </div>
+                {onOpenFeatsModal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playDatapadTone('nav');
+                      onOpenFeatsModal();
+                    }}
+                    className="min-h-[40px] px-3 rounded-md border border-white/[0.14] bg-[#0B0F14] text-xs font-semibold text-[#6BA8D9] whitespace-nowrap"
+                  >
+                    View Feats & Scenarios
+                  </button>
+                )}
+              </div>
+              <div className="divide-y divide-white/[0.07] border-t border-white/[0.07]">
+                {catalog.epithets.map((ep) => {
+                  const unlocked = unlockedEpithets.includes(ep.id);
+                  const equipped = dl.equippedEpithetId === ep.id;
+                  return (
+                    <div
+                      key={ep.id}
+                      className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className={`text-xs font-bold ${unlocked ? 'text-[#ECEFF4]' : 'text-[#7B8BA0]'}`}>
+                          {ep.title}
+                        </div>
+                        <div className="text-[11px] text-[#96A3B3]">
+                          {unlocked ? ep.flavor : `Unlock: ${ep.requirement}`}
+                        </div>
+                      </div>
+                      {unlocked ? (
+                        <button
+                          type="button"
+                          onClick={() => handleActionResult(equipEpithet(state, equipped ? null : ep.id))}
+                          className={`min-h-[44px] px-3 rounded-md border text-xs font-semibold whitespace-nowrap shrink-0 ${
+                            equipped
+                              ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                              : 'border-white/[0.14] bg-[#0B0F14] text-[#ECEFF4]'
+                          }`}
+                        >
+                          {equipped ? 'Equipped (Clear)' : 'Equip Title'}
+                        </button>
+                      ) : (
+                        <span className="font-mono-tabular text-[11px] text-[#64748B] whitespace-nowrap shrink-0">
+                          Locked
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </CollapsibleSection>
+
+      {/* 2. Health, Plagues, Mental Wellness, Vices & Insurance */}
+      <CollapsibleSection
+        id="deep-life-wellness"
+        title="Health, Stress, Vices & Insurance"
+        subtitle="Pathogens, mental wellness, habits, and asset protection"
+        meta={healthMeta}
+        icon={<HeartPulse className="w-4 h-4 text-[#6EE7B7]" aria-hidden="true" />}
+        defaultOpen={dl.activeIllnesses.length > 0 || dl.stress >= 65}
+      >
+        <div className="p-4 space-y-4" data-testid="wellness-hub-panel">
+          {/* Active Illnesses & Plagues */}
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-[#ECEFF4]">Pathogens & Conditions</div>
+            {dl.activeIllnesses.length === 0 ? (
+              <div className="text-xs text-[#8FA0B5]">
+                {state.speciesId === 'droid'
+                  ? 'Chassis diagnostics nominal — sentient droids are immune to organic plagues.'
+                  : 'No active illnesses or galactic pathogens detected.'}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {dl.activeIllnesses.map((ill) => {
+                  const def = catalog.illnesses.find((d) => d.id === ill.id);
+                  if (!def) return null;
+                  const hasMedIns = dl.activeInsuranceIds.includes('medbay_life');
+                  const cost = hasMedIns ? Math.round(def.cureCost * 0.35) : def.cureCost;
+                  return (
+                    <div
+                      key={ill.id}
+                      className="rounded-lg border border-[#DC4C4C]/40 bg-[#1B1215] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="text-xs font-bold text-[#FCA5A5]">
+                          {def.name} · {def.severity.toUpperCase()}
+                        </div>
+                        <p className="text-[11px] text-[#CBD5E1]">{def.description}</p>
+                        <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                          -{def.annualHealthPenalty} Health / -{def.annualMoralePenalty} Morale yearly
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleActionResult(treatActiveIllness(state, ill.id))}
+                        className="min-h-[44px] px-3.5 rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold whitespace-nowrap shrink-0"
+                      >
+                        Treat · {cost.toLocaleString()} cr
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Mental Stress & Trauma Recovery */}
+          <div className="border-t border-white/[0.07] pt-3 space-y-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="text-xs font-bold text-[#ECEFF4] inline-flex items-center gap-1.5">
+                <Brain className="w-3.5 h-3.5 text-[#6BA8D9]" aria-hidden="true" />
+                <span>Mental Stress & Burnout</span>
+              </div>
+              <span className={`font-mono-tabular text-xs font-bold ${stressTone}`}>
+                {dl.stress}%
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-[#090F18] overflow-hidden">
+              <div
+                className="h-full rounded-full transition-[width] duration-300"
+                style={{ width: `${dl.stress}%`, backgroundColor: stressBarColor }}
+              />
+            </div>
+            {dl.traumaNote && (
+              <div className="text-[11px] text-[#F4D18C]">Weight on mind: {dl.traumaNote}</div>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {catalog.mentalWellnessActions.map((act) => {
+                const usedThisYear = dl.lastWellnessYear === state.currentYear;
+                return (
+                  <button
+                    key={act.id}
+                    type="button"
+                    disabled={usedThisYear || !state.alive}
+                    data-testid={`wellness-${act.id}`}
+                    onClick={() => handleActionResult(takeMentalWellnessAction(state, act.id))}
+                    className="min-h-[48px] text-left rounded-lg border border-white/[0.1] bg-[#0B0F14] px-3 py-2 hover:border-[#6EE7B7]/60 disabled:opacity-45"
+                  >
+                    <div className="text-xs font-bold text-[#ECEFF4]">{act.label}</div>
+                    <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                      {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'} · Stress {act.stressDelta}% · Morale +{act.moraleDelta}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Vices & Rehabilitation */}
+          <div className="border-t border-white/[0.07] pt-3 space-y-2.5">
+            <div className="text-xs font-bold text-[#ECEFF4]">Cantina Vices & Recovery</div>
+            {activeVices.length > 0 && (
+              <div className="space-y-2">
+                {activeVices.map((av) => {
+                  const def = catalog.vices.find((v) => v.id === av.id);
+                  if (!def) return null;
+                  const rehabCost = dl.activeInsuranceIds.includes('medbay_life')
+                    ? Math.round(def.rehabCost * 0.5)
+                    : def.rehabCost;
+                  return (
+                    <div
+                      key={av.id}
+                      className="rounded-lg border border-[#D98A2B]/35 bg-[#171512] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div>
+                        <div className="text-xs font-bold text-[#F4D18C]">
+                          {def.name} · Dependence {av.severity}%
+                        </div>
+                        <div className="text-[11px] text-[#96A3B3]">{def.rehabLabel}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleActionResult(attendRehabForVice(state, av.id))}
+                        className="min-h-[44px] px-3 rounded-md bg-[#6EE7B7] text-[#090B0E] text-xs font-bold whitespace-nowrap shrink-0"
+                      >
+                        Enter Rehab · {rehabCost.toLocaleString()} cr
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {catalog.vices.map((vice) => (
+                <button
+                  key={vice.id}
+                  type="button"
+                  disabled={!state.alive}
+                  onClick={() => handleActionResult(indulgeVice(state, vice.id))}
+                  className="min-h-[46px] text-left rounded-lg border border-white/[0.08] bg-[#0B0F14] px-3 py-2 hover:border-[#D98A2B]/50"
+                >
+                  <div className="text-xs font-semibold text-[#CBD5E1]">{vice.name}</div>
+                  <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                    {vice.costPerUse} cr · Stress -{vice.stressRelief}% · Health risk -{vice.healthRisk}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Insurance Plans & Galactic Bankruptcy */}
+          <div className="border-t border-white/[0.07] pt-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-bold text-[#ECEFF4] inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
+                <span>Insurance & Debt Protection</span>
+              </div>
+              <span className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                Annual premiums: {annualPremium.toLocaleString()} cr/yr
+              </span>
+            </div>
+            <div className="divide-y divide-white/[0.07] border-t border-white/[0.07]">
+              {catalog.insurancePlans.map((plan) => {
+                const active = dl.activeInsuranceIds.includes(plan.id);
+                return (
+                  <div
+                    key={plan.id}
+                    className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="text-xs font-bold text-[#ECEFF4]">
+                        {plan.name}{' '}
+                        <span className="font-mono-tabular font-normal text-[#8FA0B5]">
+                          · {plan.annualPremium.toLocaleString()} cr/yr
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[#96A3B3]">{plan.coverageSummary}</div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!state.alive}
+                      data-testid={`insurance-${plan.id}`}
+                      onClick={() => handleActionResult(toggleInsurancePlan(state, plan.id))}
+                      className={`min-h-[44px] px-3.5 rounded-md border text-xs font-semibold whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'border-[#6EE7B7]/50 bg-[#6EE7B7]/15 text-[#6EE7B7]'
+                          : 'border-white/[0.14] bg-[#0B0F14] text-[#ECEFF4]'
+                      }`}
+                    >
+                      {active ? 'Covered (Cancel)' : 'Enroll'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3">
+              <div className="space-y-0.5">
+                <div className="text-xs font-bold text-[#ECEFF4] inline-flex items-center gap-1.5">
+                  <Scale className="w-3.5 h-3.5 text-[#F4D18C]" aria-hidden="true" />
+                  <span>Galactic Bankruptcy Restructuring</span>
+                </div>
+                <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                  Active Loans: {totalDebt.toLocaleString()} cr · Filings: {dl.bankruptciesFiled}
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={!state.alive || (totalDebt <= 0 && state.credits >= 500)}
+                onClick={() => handleActionResult(fileGalacticBankruptcy(state))}
+                className="min-h-[44px] px-3.5 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-bold text-[#FCA5A5] disabled:opacity-40 whitespace-nowrap shrink-0"
+              >
+                File Restructuring
+              </button>
+            </div>
+          </div>
+        </div>
+      </CollapsibleSection>
+
+      {/* 3. Deep Romance, Parenting & Extended Kin */}
+      <CollapsibleSection
+        id="deep-life-family"
+        title="Marriage, Parenting & Kin"
+        subtitle="Vows, prenups, divorce, child upbringing, and aging parents"
+        meta={familyDepthMeta}
+        icon={<Heart className="w-4 h-4 text-[#F472B6]" aria-hidden="true" />}
+        defaultOpen={false}
+      >
+        <div className="p-4 space-y-4" data-testid="deep-family-panel">
+          {/* Marriage / Proposal / Divorce */}
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-[#ECEFF4]">Marriage & Domestic Contracts</div>
+            {spouse ? (
+              <div className="rounded-lg border border-white/[0.1] bg-[#0B0F14] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-bold text-[#ECEFF4]">
+                    Spouse: {spouse.name}{' '}
+                    <span className="font-mono-tabular font-normal text-[#8FA0B5]">
+                      · Bond {spouse.affinity}% · {dl.prenupSigned ? 'Prenup Protected (10%)' : 'Joint Assets (35%)'}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-[#96A3B3]">
+                    Ending the marriage triggers a formal settlement and emotional strain.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={!state.alive}
+                  onClick={() => handleActionResult(divorceSpouse(state, spouse.id))}
+                  className="min-h-[44px] px-3 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-semibold text-[#FCA5A5] whitespace-nowrap shrink-0"
+                >
+                  File for Divorce
+                </button>
+              </div>
+            ) : courtingPartners.length > 0 ? (
+              <div className="space-y-2">
+                <label className="inline-flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={prenupChecked}
+                    onChange={(e) => setPrenupChecked(e.target.checked)}
+                    className="w-4 h-4 accent-[#D98A2B]"
+                  />
+                  <span>Register Galactic Asset Prenuptial Agreement (+250 cr, caps settlement at 10%)</span>
+                </label>
+                {courtingPartners.slice(0, 3).map((partner) => (
+                  <div
+                    key={partner.id}
+                    className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-[#ECEFF4]">{partner.name}</div>
+                      <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                        {partner.role} · Bond {partner.affinity}%
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!state.alive}
+                      onClick={() => handleActionResult(proposeWithVows(state, partner.id, prenupChecked))}
+                      className="min-h-[44px] px-3 rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold whitespace-nowrap shrink-0"
+                    >
+                      Propose ({prenupChecked ? '650' : '400'} cr)
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-xs text-[#8FA0B5]">
+                Meet companions at the promenade or cantina and reach 55+ bond to propose marriage.
+              </div>
+            )}
+          </div>
+
+          {/* Active Child Upbringing */}
+          <div className="border-t border-white/[0.07] pt-3 space-y-2">
+            <div className="text-xs font-bold text-[#ECEFF4]">Active Parenting & Child Personality</div>
+            {livingChildren.length === 0 ? (
+              <div className="text-xs text-[#8FA0B5]">
+                No living children yet—when you raise or adopt heirs, guide their education and character here.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {livingChildren.map((child) => {
+                  const rec = dl.childFocusById[child.id];
+                  const guidedThisYear = rec?.lastGuidedYear === state.currentYear;
+                  return (
+                    <div
+                      key={child.id}
+                      className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-1">
+                        <div className="text-xs font-bold text-[#ECEFF4]">{child.name}</div>
+                        <div className="font-mono-tabular text-[11px] text-[#6EE7B7]">
+                          {rec ? `${rec.personalityTrait} (${rec.sessionsCount} guided)` : 'Unshaped Youth'} · Bond {child.affinity}%
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {CHILD_FOCUS_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={guidedThisYear || !state.alive}
+                            onClick={() => handleActionResult(guideChildUpbringing(state, child.id, opt.id))}
+                            className="min-h-[40px] px-2.5 rounded-md border border-white/[0.12] bg-[#11151B] text-[11px] font-semibold text-[#ECEFF4] hover:border-[#D98A2B] disabled:opacity-45"
+                          >
+                            {opt.label} ({opt.cost} cr)
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Aging Parents & Sibling Bonds */}
+          <div className="border-t border-white/[0.07] pt-3 space-y-2">
+            <div className="text-xs font-bold text-[#ECEFF4] inline-flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[#6BA8D9]" aria-hidden="true" />
+              <span>Aging Parents & Siblings</span>
+            </div>
+            {agingParents.length === 0 && livingSiblings.length === 0 ? (
+              <div className="text-xs text-[#8FA0B5]">
+                No living parents or siblings currently listed in your household registry.
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {agingParents.map((par) => (
+                  <div
+                    key={par.id}
+                    className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-[#ECEFF4]">{par.name}</div>
+                      <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                        {par.role} · Bond {par.affinity}%
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={dl.lastFamilyActionYear === state.currentYear || !state.alive}
+                      onClick={() => handleActionResult(careForAgingParentOrSibling(state, par.id, 'care_parent'))}
+                      className="min-h-[44px] px-3 rounded-md border border-[#6EE7B7]/40 bg-[#6EE7B7]/10 text-xs font-semibold text-[#6EE7B7] disabled:opacity-45 whitespace-nowrap shrink-0"
+                    >
+                      Care Visit · 350 cr
+                    </button>
+                  </div>
+                ))}
+                {livingSiblings.map((sib) => (
+                  <div
+                    key={sib.id}
+                    className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-[#ECEFF4]">{sib.name}</div>
+                      <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                        {sib.role} · Bond {sib.affinity}%
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={dl.lastFamilyActionYear === state.currentYear || !state.alive}
+                      onClick={() => handleActionResult(careForAgingParentOrSibling(state, sib.id, 'reconcile_sibling'))}
+                      className="min-h-[44px] px-3 rounded-md border border-white/[0.14] bg-[#11151B] text-xs font-semibold text-[#ECEFF4] disabled:opacity-45 whitespace-nowrap shrink-0"
+                    >
+                      Bond & Reconcile · 120 cr
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </CollapsibleSection>
+    </div>
+  );
+};

@@ -1,0 +1,357 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { BASE_CATALOG } from './catalog';
+import { createCharacter, ageUpYear, resolveHomeworldPlanet } from './engine';
+import {
+  attendRehabForVice,
+  careForAgingParentOrSibling,
+  divorceSpouse,
+  ensureDeepLifeState,
+  equipEpithet,
+  evaluateLifetimeAchievements,
+  evaluateScenarioProgress,
+  evaluateUnlockedEpithets,
+  fileGalacticBankruptcy,
+  getDeepLifeCatalog,
+  getEffectiveLanguagesInfo,
+  getSpeciesHeritageProfile,
+  guideChildUpbringing,
+  indulgeVice,
+  performSpeciesHeritageAction,
+  proposeWithVows,
+  selectOrBuyWardrobeStyle,
+  studyGalacticLanguage,
+  takeMentalWellnessAction,
+  tickAnnualDeepLife,
+  toggleInsurancePlan,
+  treatActiveIllness,
+} from './deepLifeEngine';
+import type { CharacterState, EraData, GameCatalog, PlanetData } from './types';
+
+function readJson<T>(relPath: string): T {
+  const full = path.resolve(process.cwd(), relPath);
+  return JSON.parse(fs.readFileSync(full, 'utf8')) as T;
+}
+
+const TEST_PLANETS = readJson<PlanetData[]>('public/data/planets.json');
+
+async function loadFullEraCatalog(_eraId: string): Promise<GameCatalog> {
+  return {
+    ...BASE_CATALOG,
+    planets: TEST_PLANETS,
+  };
+}
+
+test('All expanded human and non-human birth homeworlds across all 15 eras resolve to real charted planets', async () => {
+  const eras = readJson<EraData[]>('src/data/eras.json');
+  const planets = TEST_PLANETS;
+  const catalog = await loadFullEraCatalog('clone_wars');
+
+  assert.ok(eras.length >= 15);
+  assert.ok(planets.length >= 178);
+
+  for (const era of eras) {
+    const human = era.speciesPool.find((s) => s.id === 'human');
+    assert.ok(human, `Human must exist in ${era.id}`);
+    assert.ok(
+      human.homeworlds.length >= 18,
+      `Expected expanded human homeworlds (>= 18) in ${era.id}, found ${human.homeworlds.length}`
+    );
+
+    for (const sp of era.speciesPool) {
+      assert.ok(sp.homeworlds.length >= 3, `${sp.id} in ${era.id} should have >= 3 homeworlds`);
+      for (const hw of sp.homeworlds) {
+        const resolved = resolveHomeworldPlanet(catalog, hw);
+        assert.ok(resolved, `Homeworld "${hw}" for ${sp.id} in ${era.id} failed to resolve`);
+      }
+    }
+  }
+
+  // Droid & Clone availability checks
+  const cw = eras.find((e) => e.id === 'clone_wars')!;
+  assert.ok(cw.speciesPool.some((s) => s.id === 'droid'), 'Sentient Droid playable in Clone Wars');
+  assert.ok(cw.speciesPool.some((s) => s.id === 'clone'), 'Clone Trooper playable in Clone Wars');
+});
+
+test('Species heritage actions and galactic languages apply cooldowns, bonuses, and droid auto-translation', async () => {
+  const catalog = await loadFullEraCatalog('high_republic');
+  let char = createCharacter(
+    catalog,
+    {
+      name: 'Kaelen Ordo',
+      eraId: 'high_republic',
+      speciesId: 'wookiee',
+      homeworld: 'Kashyyyk',
+      factionId: 'galactic_republic',
+      startingAge: 20,
+    },
+    () => 0.4
+  );
+  char = {
+    ...char,
+    credits: 5000,
+    stats: { ...char.stats, intellect: 55 },
+  };
+
+  const heritage = getSpeciesHeritageProfile('wookiee');
+  assert.equal(heritage.title, 'Code of the Life Debt');
+
+  const act1 = performSpeciesHeritageAction(char, 'wookiee_life_debt');
+  assert.equal(act1.ok, true);
+  assert.equal(ensureDeepLifeState(act1.state).speciesActionsPerformed, 1);
+
+  // Cooldown blocks immediate reuse in same year
+  const act2 = performSpeciesHeritageAction(act1.state, 'wookiee_life_debt');
+  assert.equal(act2.ok, false);
+
+  // Learning Huttese grants trade/diplomacy bonus
+  const langRes = studyGalacticLanguage(act1.state, 'huttese');
+  assert.equal(langRes.ok, true);
+  const langInfo = getEffectiveLanguagesInfo(langRes.state);
+  assert.ok(langInfo.knownIds.includes('huttese'));
+  assert.ok(langInfo.tradeDiscountPct >= 6);
+
+  // Sentient droid automatically gets protocol translation
+  const droidChar = createCharacter(
+    catalog,
+    {
+      name: 'HK-99',
+      eraId: 'clone_wars',
+      speciesId: 'droid',
+      homeworld: 'Corellia',
+      factionId: 'independent_civilian',
+      startingAge: 20,
+    },
+    () => 0.5
+  );
+  const droidLangs = getEffectiveLanguagesInfo(droidChar);
+  assert.ok(droidLangs.protocolTranslatedIds.length >= 3);
+});
+
+test('Illnesses, vices, rehabilitation, mental stress, insurance, and bankruptcy work end-to-end', async () => {
+  const catalog = await loadFullEraCatalog('reign_of_empire');
+  let char = createCharacter(
+    catalog,
+    {
+      name: 'Talia Voss',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      homeworld: 'Tatooine',
+      factionId: 'independent_civilian',
+      startingAge: 24,
+    },
+    () => 0.5
+  );
+  char = {
+    ...char,
+    credits: 8000,
+    deepLife: {
+      ...ensureDeepLifeState(char),
+      stress: 60,
+      activeIllnesses: [
+        {
+          id: 'krytos_virus',
+          name: 'Krytos Strain Infection',
+          severity: 'severe',
+          contractedYear: char.currentYear,
+          yearsActive: 0,
+        },
+      ],
+    },
+  };
+
+  // Enroll in med-bay insurance (reduces cure cost by 65%)
+  const ins = toggleInsurancePlan(char, 'medbay_life');
+  assert.equal(ins.ok, true);
+  const creditsBeforeCure = ins.state.credits;
+  const cured = treatActiveIllness(ins.state, 'krytos_virus');
+  assert.equal(cured.ok, true);
+  assert.equal(ensureDeepLifeState(cured.state).activeIllnesses.length, 0);
+  assert.equal(ensureDeepLifeState(cured.state).curedIllnessCount, 1);
+  // 1650 * 0.35 = 578 cr with insurance
+  assert.equal(creditsBeforeCure - cured.state.credits, 578);
+
+  // Indulge vice then attend rehab
+  const ind = indulgeVice(cured.state, 'glitterstim_spice');
+  assert.equal(ind.ok, true);
+  assert.ok(ensureDeepLifeState(ind.state).vices.glitterstim_spice.severity >= 20);
+  const reh = attendRehabForVice(ind.state, 'glitterstim_spice');
+  assert.equal(reh.ok, true);
+  assert.equal(ensureDeepLifeState(reh.state).vices.glitterstim_spice, undefined);
+  assert.equal(ensureDeepLifeState(reh.state).rehabCompletedCount, 1);
+
+  // Mental wellness lowers stress
+  const well = takeMentalWellnessAction(
+    { ...reh.state, deepLife: { ...ensureDeepLifeState(reh.state), stress: 65 } },
+    'holo_therapy'
+  );
+  assert.equal(well.ok, true);
+  assert.ok(ensureDeepLifeState(well.state).stress < 65);
+
+  // Bankruptcy clears loans
+  const indebted: CharacterState = {
+    ...well.state,
+    credits: 200,
+    debtState: {
+      activeLoans: [
+        {
+          loanId: 'loan_1',
+          offerId: 'igbc_citizen_loan',
+          lenderName: 'InterGalactic Banking Clan',
+          title: 'Commercial Credit Line',
+          principalRemaining: 9000,
+          annualInterestRate: 0.12,
+          takenYear: -10,
+          yearsElapsed: 1,
+          isSyndicate: false,
+          totalPaid: 1000,
+        },
+      ],
+      totalSectorTaxPaid: 200,
+      totalDebtInterestPaid: 500,
+      totalCreditsLostToSinks: 0,
+    },
+  };
+  const bk = fileGalacticBankruptcy(indebted);
+  assert.equal(bk.ok, true);
+  assert.equal(bk.state.debtState?.activeLoans.length, 0);
+  assert.equal(ensureDeepLifeState(bk.state).bankruptciesFiled, 1);
+
+  // Droids are immune to organic plague contraction in annual tick
+  const droid = createCharacter(
+    catalog,
+    {
+      name: 'IG-44',
+      eraId: 'reign_of_empire',
+      speciesId: 'droid',
+      homeworld: 'Corellia',
+      factionId: 'independent_civilian',
+      startingAge: 22,
+    },
+    () => 0.01
+  );
+  const tickedDroid = tickAnnualDeepLife(droid, () => 0.001);
+  assert.equal(ensureDeepLifeState(tickedDroid).activeIllnesses.length, 0);
+});
+
+test('Deep romance (prenup + divorce), child upbringing, aging parent care, wardrobe, epithets, scenarios, and sandbox rules', async () => {
+  const catalog = await loadFullEraCatalog('age_of_rebellion');
+  let char = createCharacter(
+    catalog,
+    {
+      name: 'Bram Sol',
+      eraId: 'age_of_rebellion',
+      speciesId: 'human',
+      homeworld: 'Tatooine',
+      factionId: 'hutt_cartel',
+      scenarioId: 'scenario_tatooine_kingpin',
+      sandboxRules: { ironman: true, noAgeLimit: true, startingCreditsOverride: 60000 },
+    },
+    () => 0.5
+  );
+
+  assert.equal(char.sandboxRules?.ironman, true);
+  assert.equal(char.sandboxRules?.noAgeLimit, true);
+  assert.equal(char.activeScenario?.scenarioId, 'scenario_tatooine_kingpin');
+  assert.ok(char.credits >= 60000);
+
+  // Add partner, child, and parent for family depth checks
+  char = {
+    ...char,
+    stats: { ...char.stats, intellect: 60, combat: 80 },
+    relationships: [
+      { id: 'rel_partner', name: 'Sora Vane', role: 'Partner', species: 'Human', affinity: 75, alive: true },
+      { id: 'rel_child', name: 'Jaro Sol', role: 'Child', species: 'Human', affinity: 60, alive: true, isChild: true, age: 10 },
+      { id: 'rel_parent', name: 'Maren Sol', role: 'Mother', species: 'Human', affinity: 65, alive: true, age: 62 },
+    ],
+  };
+
+  // Propose with prenup then divorce (prenup caps settlement at 10%)
+  const wed = proposeWithVows(char, 'rel_partner', true);
+  assert.equal(wed.ok, true);
+  assert.equal(ensureDeepLifeState(wed.state).prenupSigned, true);
+  const beforeDivorce = wed.state.credits;
+  const div = divorceSpouse(wed.state, 'rel_partner');
+  assert.equal(div.ok, true);
+  assert.equal(beforeDivorce - div.state.credits, Math.round(beforeDivorce * 0.1));
+
+  // Guide child & care for aging parent
+  const guided = guideChildUpbringing(div.state, 'rel_child', 'academy');
+  assert.equal(guided.ok, true);
+  assert.equal(ensureDeepLifeState(guided.state).childFocusById.rel_child?.personalityTrait, 'Scholarly Prodigy');
+
+  const cared = careForAgingParentOrSibling(guided.state, 'rel_parent', 'care_parent');
+  assert.equal(cared.ok, true);
+  assert.equal(ensureDeepLifeState(cared.state).parentCareCount, 1);
+
+  // Wardrobe & Epithet
+  const ward = selectOrBuyWardrobeStyle(cared.state, 'corellian_smuggler');
+  assert.equal(ward.ok, true);
+  assert.equal(ensureDeepLifeState(ward.state).equippedWardrobeId, 'corellian_smuggler');
+
+  const unlockedEpithets = evaluateUnlockedEpithets(ward.state);
+  assert.ok(unlockedEpithets.includes('epithet_ironclad_duelist'));
+  const eq = equipEpithet(ward.state, 'epithet_ironclad_duelist');
+  assert.equal(eq.ok, true);
+  assert.equal(ensureDeepLifeState(eq.state).equippedEpithetId, 'epithet_ironclad_duelist');
+
+  // Scenario progress updates when Huttese is learned
+  const learnedHutt = studyGalacticLanguage(eq.state, 'huttese');
+  assert.equal(learnedHutt.ok, true);
+  const progress = evaluateScenarioProgress(learnedHutt.state);
+  assert.ok(progress?.completedGoalIds.includes('learn_huttese'));
+  assert.ok(progress?.completedGoalIds.includes('amass_50k'));
+
+  // Lifetime achievements unlock cleanly
+  const ach = evaluateLifetimeAchievements(learnedHutt.state, {});
+  assert.ok(ach.newlyUnlockedIds.includes('ach_bespoke_style'));
+  assert.ok(ach.newlyUnlockedIds.includes('ach_titled_legend'));
+  assert.ok(ach.newlyUnlockedIds.includes('ach_guided_heir'));
+
+  // Sandbox noAgeLimit prevents old-age death at age 130
+  const immortal = ageUpYear(
+    { ...learnedHutt.state, age: 130, stats: { ...learnedHutt.state.stats, health: 90 } },
+    catalog,
+    () => 0.99
+  );
+  assert.equal(immortal.alive, true);
+  assert.equal(getDeepLifeCatalog().scenarios.length, 6);
+});
+
+test('All 6 curated scenarios resolve exact era, species, faction, origin, and charted homeworld without fallbacks', async () => {
+  const { ALL_ORIGIN_IDS } = await import('./origins');
+  const scenarios = getDeepLifeCatalog().scenarios;
+  assert.equal(scenarios.length, 6);
+
+  for (const sc of scenarios) {
+    assert.ok(
+      ALL_ORIGIN_IDS.includes(sc.originId as (typeof ALL_ORIGIN_IDS)[number]),
+      `Scenario ${sc.id} has invalid originId: ${sc.originId}`
+    );
+    const eraCatalog = await loadFullEraCatalog(sc.eraId);
+    const launched = createCharacter(
+      eraCatalog,
+      {
+        name: `Test ${sc.id}`,
+        eraId: sc.eraId,
+        startingYear: sc.startingYear,
+        speciesId: sc.speciesId,
+        homeworld: sc.homeworld,
+        factionId: sc.factionId,
+        originId: sc.originId as (typeof ALL_ORIGIN_IDS)[number],
+        startingAge: sc.startingAge,
+        forceSensitive: sc.forceSensitive,
+        scenarioId: sc.id,
+      },
+      () => 0.5
+    );
+    assert.equal(launched.eraId, sc.eraId, `Scenario ${sc.id} era mismatch`);
+    assert.equal(launched.speciesId, sc.speciesId, `Scenario ${sc.id} species mismatch`);
+    assert.equal(launched.factionId, sc.factionId, `Scenario ${sc.id} faction mismatch`);
+    assert.equal(launched.originId, sc.originId, `Scenario ${sc.id} origin mismatch`);
+    assert.equal(launched.homeworld, sc.homeworld, `Scenario ${sc.id} homeworld mismatch`);
+    assert.equal(launched.activeScenario?.scenarioId, sc.id, `Scenario ${sc.id} activeScenario mismatch`);
+  }
+});

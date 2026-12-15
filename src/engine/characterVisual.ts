@@ -2,6 +2,8 @@ import type { CharacterGender } from './types';
 
 export type CharacterAgeStage = 'infant' | 'child' | 'teen' | 'adult' | 'elder';
 
+import { getWardrobeStyleById } from './deepLifeEngine';
+
 export type SpeciesHeadFeature =
   | 'human_hair'
   | 'twilek_lekku'
@@ -17,7 +19,9 @@ export type SpeciesHeadFeature =
   | 'mon_calamari_dome'
   | 'bothan_ears'
   | 'kel_dor_mask'
-  | 'nautolan_tresses';
+  | 'nautolan_tresses'
+  | 'droid_chassis'
+  | 'clone_lineage';
 
 export type CharacterAttireStyle =
   | 'mandalorian_armor'
@@ -85,6 +89,10 @@ export interface CharacterVisualInput {
   beskarAccentHex?: string | null;
   /** When true (e.g. Character Creator preview), keeps species face uncovered even for helmeted factions */
   showFaceInPreview?: boolean;
+  /** Optional custom wardrobe style override from deepLife */
+  wardrobeStyleId?: string | null;
+  /** Whether to show scars on portrait (defaults true) */
+  showScarsOnPortrait?: boolean;
 }
 
 export interface CharacterVisualProfile {
@@ -433,6 +441,24 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
       hairColor = '#46826A';
       break;
     }
+    case 'droid': {
+      headFeature = 'droid_chassis';
+      skinPrimary = '#94A3B8';
+      skinShadow = '#475569';
+      accentFeatureColor = '#38BDF8';
+      eyeColor = '#38BDF8';
+      hairColor = '#334155';
+      break;
+    }
+    case 'clone': {
+      headFeature = 'clone_lineage';
+      skinPrimary = '#C9956B';
+      skinShadow = '#986B49';
+      accentFeatureColor = '#38BDF8';
+      eyeColor = '#271C15';
+      hairColor = ageStage === 'elder' ? '#CBD5E1' : '#1E1A17';
+      break;
+    }
     default: {
       headFeature = 'human_hair';
       break;
@@ -509,29 +535,47 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     portraitEvolutionSummary.push(`Command Rank Plaque (${rankInsigniaBars} bars)`);
   }
 
+  const showScars = input.showScarsOnPortrait !== false;
+  const resolvedHasBattleScar = showScars && hasBattleScar;
+  const customWardrobe =
+    input.wardrobeStyleId && input.wardrobeStyleId !== 'faction_default'
+      ? getWardrobeStyleById(input.wardrobeStyleId)
+      : null;
+  const effectiveAttireStyle: CharacterAttireStyle =
+    (customWardrobe?.attireOverride as CharacterAttireStyle | undefined) ?? attire.attireStyle;
+  const effectiveWearsMandoHelmet =
+    !input.showFaceInPreview &&
+    (effectiveAttireStyle === 'mandalorian_armor' ||
+      attire.wearsMandoHelmet ||
+      Boolean(input.beskarPlateHex && input.factionId === 'mandalorians'));
+
   const resolvedEyeColor = hasSithEyes ? '#F59E0B' : eyeColor;
   const resolvedOutfitPrimary = isIncarcerated
     ? '#7C4324'
-    : input.beskarPlateHex && (attire.wearsMandoHelmet || attire.attireStyle === 'mandalorian_armor')
-      ? input.beskarPlateHex
-      : hasVigoMantle
-        ? '#2B171D'
-        : attire.outfitPrimary;
+    : customWardrobe?.outfitPrimary
+      ? customWardrobe.outfitPrimary
+      : input.beskarPlateHex && (attire.wearsMandoHelmet || attire.attireStyle === 'mandalorian_armor')
+        ? input.beskarPlateHex
+        : hasVigoMantle
+          ? '#2B171D'
+          : attire.outfitPrimary;
   const resolvedOutfitTrim = isIncarcerated
     ? '#D97736'
-    : input.beskarAccentHex && (attire.wearsMandoHelmet || attire.attireStyle === 'mandalorian_armor')
-      ? input.beskarAccentHex
-      : hasVigoMantle
-        ? '#E0A43E'
-        : attire.outfitTrim;
+    : customWardrobe?.outfitTrim
+      ? customWardrobe.outfitTrim
+      : input.beskarAccentHex && (attire.wearsMandoHelmet || attire.attireStyle === 'mandalorian_armor')
+        ? input.beskarAccentHex
+        : hasVigoMantle
+          ? '#E0A43E'
+          : attire.outfitTrim;
 
   return {
     speciesId: input.speciesId,
     gender,
     headFeature,
     ageStage,
-    attireStyle: attire.attireStyle,
-    wearsMandoHelmet: attire.wearsMandoHelmet || Boolean(input.beskarPlateHex && !input.showFaceInPreview && input.factionId === 'mandalorians'),
+    attireStyle: effectiveAttireStyle,
+    wearsMandoHelmet: effectiveWearsMandoHelmet,
     skinPrimary,
     skinShadow,
     accentFeatureColor,
@@ -551,7 +595,7 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     isIncarcerated,
     hasSithEyes,
     hasVigoMantle,
-    hasBattleScar,
+    hasBattleScar: resolvedHasBattleScar,
     hasCyberneticOptic,
     hasSilveredTemples,
     darkSideCorruptionLevel,

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Compass,
   Crown,
   Dice5,
   Download,
@@ -13,7 +14,9 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Search,
   Shuffle,
+  Sliders,
   Trash2,
   Trophy,
   Upload,
@@ -31,6 +34,8 @@ import type {
   GameCatalog,
   HallOfFameEntry,
   OriginCategoryId,
+  SandboxRulesConfig,
+  ScenarioDef,
 } from '../engine/types';
 import {
   TOTAL_CHARTED_WORLDS,
@@ -50,6 +55,7 @@ import {
   getGenderLabel,
   getOriginCategories,
   getOriginTraits,
+  getSpeciesHeritageProfile,
   getUnlockedHeirlooms,
   importGameStateFromJson,
   listSaveSlots,
@@ -61,7 +67,11 @@ import {
   resolveOriginEraFlavor,
   setActiveSaveSlotId,
 } from '../engine/engine';
-import type { SaveSlotId } from '../engine/saveSlots';
+import {
+  exportAllSlotsBundleJson,
+  importSaveBundleOrSingleSlot,
+  type SaveSlotId,
+} from '../engine/saveSlots';
 import { downloadTextFile } from '../engine/fileDownload';
 import { FactionDossierView } from './FactionDossierView';
 import {
@@ -88,6 +98,9 @@ const HolocronGuideModal = lazy(() =>
 );
 const ReleaseBriefingModal = lazy(() =>
   import('./ReleaseBriefingModal').then((m) => ({ default: m.ReleaseBriefingModal }))
+);
+const ChallengesAndFeatsModal = lazy(() =>
+  import('./ChallengesAndFeatsModal').then((m) => ({ default: m.ChallengesAndFeatsModal }))
 );
 
 const TITLE_BG_SRC = CINEMATIC_SCENES.titleOverlook;
@@ -172,6 +185,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   );
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [scenariosOpen, setScenariosOpen] = useState(false);
+  const [scenariosInitialTab, setScenariosInitialTab] = useState<'scenarios' | 'achievements'>('scenarios');
+  const [homeworldQuery, setHomeworldQuery] = useState('');
+  const [sandboxRules, setSandboxRules] = useState<SandboxRulesConfig>({
+    ironman: false,
+    noAgeLimit: false,
+    startingCreditsOverride: 0,
+    forceLock: 'default',
+  });
   const [bgFailed, setBgFailed] = useState(false);
   const [activeSlotId, setActiveSlotId] = useState<SaveSlotId>(() => getActiveSaveSlotId());
   const [slotTick, setSlotTick] = useState(0);
@@ -337,6 +359,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   }, [speciesId, factionId, selectedEra.id, nameStyle]);
 
   useEffect(() => {
+    if (!slotsOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSlotsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [slotsOpen]);
+
+  useEffect(() => {
     if (isFamilyCustomEdited) return;
     setFamilySeed(
       generateFamilyBackgroundSeed(catalog, {
@@ -410,17 +441,94 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     }
   };
 
+  const handleExportAllSlots = async () => {
+    const json = exportAllSlotsBundleJson();
+    const filename = `galactic-chronicle-all-slots-backup.json`;
+    const result = await downloadTextFile(filename, json, 'application/json;charset=utf-8');
+    if (result.success) {
+      setBackupFeedback(`Downloaded full multi-slot backup (${filename}).`);
+    } else {
+      setImportText(json);
+      setBackupFeedback('Full bundle JSON placed below for copying.');
+    }
+  };
+
   const handleImportJson = () => {
-    const res = importGameStateFromJson(importText, activeSlotId);
-    setBackupFeedback(res.message);
-    if (res.success && res.state) {
+    const res = importSaveBundleOrSingleSlot(importText, activeSlotId);
+    if (res.success && res.primaryState) {
       playDatapadTone('promote');
+      setBackupFeedback(`Restored ${res.importedCount} save slot${res.importedCount === 1 ? '' : 's'} successfully.`);
       setImportText('');
       setSlotTick((n) => n + 1);
-      onSaveSlotChanged?.(res.state);
+      onSaveSlotChanged?.(res.primaryState);
     } else {
-      playDatapadTone('alert');
+      const legacy = importGameStateFromJson(importText, activeSlotId);
+      setBackupFeedback(legacy.message);
+      if (legacy.success && legacy.state) {
+        playDatapadTone('promote');
+        setImportText('');
+        setSlotTick((n) => n + 1);
+        onSaveSlotChanged?.(legacy.state);
+      } else {
+        playDatapadTone('alert');
+      }
     }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = importSaveBundleOrSingleSlot(text, activeSlotId);
+      if (res.success && res.primaryState) {
+        playDatapadTone('promote');
+        setBackupFeedback(`Imported ${res.importedCount} slot${res.importedCount === 1 ? '' : 's'} from ${file.name}.`);
+        setSlotTick((n) => n + 1);
+        onSaveSlotChanged?.(res.primaryState);
+      } else {
+        playDatapadTone('alert');
+        setBackupFeedback(res.error ?? 'Could not import backup file.');
+      }
+    } catch {
+      playDatapadTone('alert');
+      setBackupFeedback('Failed to read backup file.');
+    }
+    e.target.value = '';
+  };
+
+  const handleLaunchScenario = (scenario: ScenarioDef) => {
+    setScenariosOpen(false);
+    const charName = generateRandomCitizenName(undefined, Math.random, {
+      speciesId: scenario.speciesId,
+      factionId: scenario.factionId,
+      eraId: scenario.eraId,
+      style: 'species_era',
+    });
+    const seed = generateFamilyBackgroundSeed(catalog, {
+      characterName: charName,
+      eraId: scenario.eraId,
+      speciesId: scenario.speciesId,
+      homeworld: scenario.homeworld,
+      factionId: scenario.factionId,
+      originId: scenario.originId,
+      startingAge: scenario.startingAge,
+      forceSensitive: scenario.forceSensitive,
+    });
+    onStartNew({
+      name: charName,
+      gender: 'male',
+      eraId: scenario.eraId,
+      startingYear: scenario.startingYear,
+      speciesId: scenario.speciesId,
+      homeworld: scenario.homeworld,
+      factionId: scenario.factionId,
+      originId: scenario.originId,
+      startingAge: scenario.startingAge,
+      forceSensitive: scenario.forceSensitive,
+      familySeed: seed,
+      scenarioId: scenario.id,
+    });
   };
 
   const handleSelectEra = (eraId: string) => {
@@ -610,6 +718,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       return;
     }
     playDatapadTone('confirm');
+    const hasCustomSandbox = Boolean(
+      sandboxRules.ironman ||
+        sandboxRules.noAgeLimit ||
+        (sandboxRules.startingCreditsOverride ?? 0) > 0 ||
+        (sandboxRules.forceLock && sandboxRules.forceLock !== 'default')
+    );
     onStartNew({
       name: name.trim() || 'Kaelen Vey',
       gender,
@@ -622,6 +736,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       heirloomId: selectedHeirloomId || undefined,
       forceSensitive: forceMode === 'random' ? undefined : forceMode === 'yes',
       familySeed,
+      sandboxRules: hasCustomSandbox ? sandboxRules : undefined,
     });
   };
 
@@ -777,6 +892,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       forceLevel={savedState.forceLevel}
                       currentJobId={savedState.currentJobId}
                       alive={savedState.alive}
+                      wardrobeStyleId={savedState.deepLife?.equippedWardrobeId}
+                      showScarsOnPortrait={savedState.deepLife?.showScarsOnPortrait}
                       size="md"
                     />
                     <div className="min-w-0 space-y-0.5">
@@ -809,7 +926,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               )}
 
               {/* Primary Launch Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button
                   type="button"
                   data-testid="title-new-life-btn"
@@ -827,12 +944,26 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
                 <button
                   type="button"
+                  data-testid="title-scenarios-btn"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setScenariosInitialTab('scenarios');
+                    setScenariosOpen(true);
+                  }}
+                  className="aaa-cta-secondary min-h-[52px] px-5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  <Compass className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />
+                  <span>Scenarios & Feats</span>
+                </button>
+
+                <button
+                  type="button"
                   data-testid="title-quick-start-btn"
                   onClick={handleQuickRandomStart}
                   className="aaa-cta-secondary min-h-[52px] px-5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
-                  <span>Quick Random Start</span>
+                  <span>Quick Random</span>
                 </button>
               </div>
 
@@ -1525,30 +1656,71 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   })}
                 </div>
 
-                {selectedSpecies && selectedSpecies.homeworlds.length > 0 && (
-                  <div className="pt-2 border-t border-white/[0.07] space-y-2">
-                    <div className="text-xs font-semibold text-[#96A3B3]">Birth Homeworld</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selectedSpecies.homeworlds.map((hw) => (
-                        <button
-                          key={hw}
-                          type="button"
-                          onClick={() => {
-                            playDatapadTone('nav');
-                            setHomeworld(hw);
-                          }}
-                          className={`min-h-[38px] px-3 rounded-md border text-xs font-semibold ${
-                            homeworld === hw
-                              ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
-                              : 'border-white/[0.1] bg-[#090B0E] text-[#96A3B3]'
-                          }`}
-                        >
-                          {hw}
-                        </button>
-                      ))}
-                    </div>
+                {selectedSpecies && (
+                  <div className="rounded-md border border-white/[0.08] bg-[#0B0F14] px-3 py-2 text-[11px] text-[#A3B2C5]">
+                    <span className="font-semibold text-[#F4D18C]">
+                      {getSpeciesHeritageProfile(selectedSpecies.id).title}:
+                    </span>{' '}
+                    {getSpeciesHeritageProfile(selectedSpecies.id).passiveNote}
                   </div>
                 )}
+
+                {selectedSpecies && selectedSpecies.homeworlds.length > 0 && (() => {
+                  const q = homeworldQuery.trim().toLowerCase();
+                  const filteredHomeworlds = q
+                    ? selectedSpecies.homeworlds.filter((hw) => hw.toLowerCase().includes(q))
+                    : selectedSpecies.homeworlds;
+                  return (
+                    <div className="pt-2 border-t border-white/[0.07] space-y-2.5" data-testid="birth-homeworld-picker">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-xs font-semibold text-[#96A3B3]">
+                          Birth Homeworld ({selectedSpecies.homeworlds.length} charted worlds)
+                        </div>
+                        {selectedSpecies.homeworlds.length > 8 && (
+                          <div className="relative w-full sm:w-56">
+                            <Search
+                              className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                              aria-hidden="true"
+                            />
+                            <input
+                              type="text"
+                              value={homeworldQuery}
+                              onChange={(e) => setHomeworldQuery(e.target.value)}
+                              placeholder={`Filter ${selectedSpecies.homeworlds.length} worlds...`}
+                              aria-label="Filter birth homeworlds"
+                              data-testid="homeworld-search-input"
+                              className="w-full min-h-[38px] rounded-md border border-white/[0.12] bg-[#090B0E] pl-8 pr-2.5 text-xs text-[#ECEFF4] placeholder:text-[#64748B]"
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <div className="max-h-48 overflow-y-auto pr-1 flex flex-wrap gap-1.5">
+                        {filteredHomeworlds.map((hw) => (
+                          <button
+                            key={hw}
+                            type="button"
+                            onClick={() => {
+                              playDatapadTone('nav');
+                              setHomeworld(hw);
+                            }}
+                            className={`min-h-[38px] px-3 rounded-md border text-xs font-semibold ${
+                              homeworld === hw
+                                ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                                : 'border-white/[0.1] bg-[#090B0E] text-[#96A3B3] hover:text-white'
+                            }`}
+                          >
+                            {hw}
+                          </button>
+                        ))}
+                        {filteredHomeworlds.length === 0 && (
+                          <div className="text-xs text-[#64748B] py-1">
+                            No matching birth worlds for &ldquo;{homeworldQuery}&rdquo;.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               </section>
             </div>
           )}
@@ -1692,6 +1864,68 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </div>
                 </section>
               )}
+
+              {/* Custom Sandbox & Challenge Rules */}
+              <section
+                data-testid="sandbox-rules-section"
+                className="rounded-lg border border-white/[0.12] bg-[#11151B] p-4 space-y-3"
+              >
+                <div className="text-sm font-bold text-[#ECEFF4] inline-flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />
+                  <span>Sandbox & Challenge Rules</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label className="min-h-[44px] flex items-center gap-2.5 rounded-md border border-white/[0.1] bg-[#0B0F14] px-3 py-2 text-xs text-[#CBD5E1] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(sandboxRules.ironman)}
+                      onChange={(e) =>
+                        setSandboxRules((prev) => ({ ...prev, ironman: e.target.checked }))
+                      }
+                      className="w-4 h-4 accent-[#D98A2B]"
+                    />
+                    <span>Ironman Mode (high-stakes permadeath badge)</span>
+                  </label>
+                  <label className="min-h-[44px] flex items-center gap-2.5 rounded-md border border-white/[0.1] bg-[#0B0F14] px-3 py-2 text-xs text-[#CBD5E1] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(sandboxRules.noAgeLimit)}
+                      onChange={(e) =>
+                        setSandboxRules((prev) => ({ ...prev, noAgeLimit: e.target.checked }))
+                      }
+                      className="w-4 h-4 accent-[#D98A2B]"
+                    />
+                    <span>No Age Limit (disable natural old-age death)</span>
+                  </label>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="text-xs text-[#96A3B3]">Starting Credits Preset</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { label: 'Standard', value: 0 },
+                      { label: '5,000 cr', value: 5000 },
+                      { label: '25,000 cr', value: 25000 },
+                      { label: '100,000 cr', value: 100000 },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          setSandboxRules((prev) => ({ ...prev, startingCreditsOverride: opt.value }));
+                        }}
+                        className={`min-h-[40px] px-3 rounded-md border font-mono-tabular text-xs font-semibold ${
+                          (sandboxRules.startingCreditsOverride ?? 0) === opt.value
+                            ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                            : 'border-white/[0.1] bg-[#090B0E] text-[#96A3B3]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
 
               {/* Final Launch Dossier Summary */}
               <section className="rounded-lg border border-[#D98A2B]/40 bg-[#14181F] p-4">
@@ -1881,22 +2115,41 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
               {/* JSON Backup Toggle */}
               <div className="border-t border-white/[0.08] pt-3 space-y-2.5">
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={handleExportActiveSlot}
-                    className="flex-1 min-h-[42px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
+                    className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5 text-[#D98A2B]" />
-                    <span>Export Active Save</span>
+                    <span>Export Active Slot</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowBackupBox((v) => !v)}
-                    className="flex-1 min-h-[42px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
+                    data-testid="export-all-slots-btn"
+                    onClick={handleExportAllSlots}
+                    className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
                   >
+                    <Download className="w-3.5 h-3.5 text-[#6EE7B7]" />
+                    <span>Backup All 5 Slots (.json)</span>
+                  </button>
+                  <label className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5 cursor-pointer hover:border-[#6BA8D9]">
                     <Upload className="w-3.5 h-3.5 text-[#6BA8D9]" />
-                    <span>Import JSON</span>
+                    <span>Import Backup File (.json)</span>
+                    <input
+                      type="file"
+                      accept=".json,application/json"
+                      onChange={handleImportFile}
+                      className="sr-only"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowBackupBox((v) => !v)}
+                    className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-[#96A3B3]" />
+                    <span>Paste JSON Backup</span>
                   </button>
                 </div>
 
@@ -1955,6 +2208,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <ReleaseBriefingModal
             open={releaseNotesOpen}
             onClose={() => setReleaseNotesOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {scenariosOpen && (
+        <Suspense fallback={null}>
+          <ChallengesAndFeatsModal
+            open={scenariosOpen}
+            initialTab={scenariosInitialTab}
+            state={savedState}
+            onClose={() => setScenariosOpen(false)}
+            onLaunchScenario={handleLaunchScenario}
           />
         </Suspense>
       )}

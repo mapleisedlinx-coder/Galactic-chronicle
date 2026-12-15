@@ -27,6 +27,12 @@ import {
   resolvePlanetFromCatalog,
   resolveWorldProfile,
 } from './worldStoryEngine';
+import {
+  ensureDeepLifeState,
+  getDeepLifeCatalog,
+  getEpithetById,
+  getSpeciesHeritageProfile,
+} from './deepLifeEngine';
 
 export interface AuthoredChapter {
   id: string;
@@ -993,13 +999,29 @@ function buildPrologue(
     Math.max(state.highestRankTier ?? 1, ...(state.careerHistory ?? []).map((h) => h.rankTier ?? 1)),
     report.currentCareerTitle
   );
+  const deepLife = ensureDeepLifeState(state);
+  const equippedEpithet = getEpithetById(deepLife.equippedEpithetId);
+  const heritage = getSpeciesHeritageProfile(state.speciesId);
+  const langCatalog = getDeepLifeCatalog().languages;
+  const nonBasicLangs = deepLife.knownLanguages
+    .filter((id) => id !== 'basic')
+    .map((id) => langCatalog.find((l) => l.id === id)?.name)
+    .filter((n): n is string => Boolean(n));
+  const epithetClause = equippedEpithet
+    ? ` Along the trade lanes and garrison briefings, ${p.subject} came to be spoken of as "${equippedEpithet.title}."`
+    : '';
+  const languageClause =
+    nonBasicLangs.length > 0
+      ? ` Comfortable switching from Basic into ${nonBasicLangs.slice(0, 3).join(', ')}, ${p.subject} carried the unmistakable stamp of ${heritage.title}.`
+      : '';
+
   const destinyParagraph = hasEstablishedStation
     ? `${originClause}${originClause ? p.subject : capFirst(p.subject)} grew into a name woven through the fortunes of the ${
         currentFaction?.name ?? state.factionId
-      }, rising at last to walk as ${stationDesc}.${dynastySentence}${forceSparkSentence}`
+      }, rising at last to walk as ${stationDesc}.${epithetClause}${languageClause}${dynastySentence}${forceSparkSentence}`
     : `${originClause}${originClause ? p.subject : capFirst(p.subject)} stood only at the edge of the ${
         currentFaction?.name ?? state.factionId
-      }, with every vow still unwritten and the whole sky waiting ahead.${dynastySentence}${forceSparkSentence}`;
+      }, with every vow still unwritten and the whole sky waiting ahead.${epithetClause}${languageClause}${dynastySentence}${forceSparkSentence}`;
 
   return [introParagraph.trim(), destinyParagraph.trim(), ARCHIVAL_FRAMING_NOTE]
     .filter(Boolean)

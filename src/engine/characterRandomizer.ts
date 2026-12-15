@@ -331,6 +331,37 @@ export const SPECIES_NAME_PROFILES: Record<string, SpeciesNameProfile> = {
     lastPrefixes: ['Fist', 'Vand', 'Ans', 'Reef', 'Tid', 'Cor', 'Sol', 'Kes', 'Nal', 'Vor'],
     lastSuffixes: ['o', 'da', 'elm', 'walker', 'al', 'on', 'trel', 'ar', 'is', 'en'],
   },
+  droid: {
+    firstNames: [
+      'HK-47', 'K-2SO', 'IG-11', 'AP-5', 'L3-37', 'T3-M4', 'C1-10P', 'R2-D9', 'BB-9', 'ND-5',
+      'PROXY', '4-LOM', '0-0-0', 'BT-1', 'AZI-3', 'EV-9D9', 'KX-7', 'R5-K6', 'TC-14', 'V1-X',
+    ],
+    lastNames: [
+      'Unit', 'Prime', 'Vanguard', 'Core', 'Mark-IV', 'Protocol', 'Slicer', 'Sentinel', 'Automaton', 'Chassis',
+      'Series-9', 'Directive', 'Module', 'Vectra', 'Kuat-Spec', 'Cybot', 'Industrial', 'Arakyd', 'Holowan', 'Free',
+    ],
+    firstPrefixes: ['HK', 'IG', 'KX', 'R4', 'L3', 'T7', 'C2', 'ND', 'EV', 'AZ'],
+    firstMiddles: ['-'],
+    firstSuffixes: ['47', '11', '88', '2S', '37', 'M4', '5D', '9X', '07', 'K9'],
+    lastPrefixes: ['Mark', 'Unit', 'Spec', 'Core', 'Dir', 'Mod', 'Sys', 'Vec', 'Opt', 'Arc'],
+    lastSuffixes: ['-II', '-IV', '-IX', 'Prime', 'Free', 'Zero', 'One', 'Ops', 'Net', 'Bot'],
+  },
+  clone: {
+    firstNames: [
+      'Rex', 'Cody', 'Fives', 'Echo', 'Wolffe', 'Gregor', 'Bly', 'Ponds', 'Gree', 'Fox',
+      'Jesse', 'Kix', 'Hardcase', 'Tup', 'Dogma', 'Waxer', 'Boil', 'Howzer', 'Mayday', 'Crosshair',
+      'Hunter', 'Tech', 'Wrecker', 'Omega', 'Fordo', 'Sev', 'Scorch', 'Fixer', 'Boss', 'Thorn',
+    ],
+    lastNames: [
+      'CT-7567', 'CC-2224', 'ARC-5555', 'CT-1409', 'CC-3636', 'CC-5576', 'CC-5052', 'CT-5597', 'CT-6116', 'CT-9904',
+      '501st', '212th', '104th', '327th', '41st', '99th', 'Kamino', 'Fett-Line', 'Vanguard', 'Brotherhood',
+    ],
+    firstPrefixes: ['CT', 'CC', 'ARC', 'RC'],
+    firstMiddles: ['-'],
+    firstSuffixes: ['7567', '2224', '5555', '3636', '1409', '8821', '4410', '9901', '6116', '3042'],
+    lastPrefixes: ['501', '212', '104', '327', '91', '41', '99', '187', '21', '7th'],
+    lastSuffixes: ['st', 'nd', 'th', ' Corps', ' Legion', ' Guard', ' Squad', ' Recon', ' Line', ' Unit'],
+  },
 };
 
 export const FACTION_SURNAME_POOLS: Record<string, readonly string[]> = {
@@ -386,6 +417,7 @@ function capitalizeNameToken(raw: string): string {
     .split(/(['’-])/)
     .map((segment, idx) => {
       if (segment === "'" || segment === '’' || segment === '-') return segment;
+      if (/^[A-Z0-9]+$/.test(segment)) return segment;
       if (idx === 0) return segment.charAt(0).toUpperCase() + segment.slice(1);
       return segment.length > 2
         ? segment.charAt(0).toUpperCase() + segment.slice(1)

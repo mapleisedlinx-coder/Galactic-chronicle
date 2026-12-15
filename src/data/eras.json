@@ -36,7 +36,23 @@
           "Tython",
           "Coruscant",
           "Corellia",
-          "Alderaan"
+          "Alderaan",
+          "Empress Teta",
+          "Byss",
+          "Alsakan",
+          "Anaxes",
+          "Rendili",
+          "Brentaal IV",
+          "Humbarine",
+          "Chandrila",
+          "Kuat",
+          "Ossus",
+          "Onderon",
+          "Naboo",
+          "Commenor",
+          "Manaan",
+          "Tepasi",
+          "Metellos"
         ]
       },
       {
@@ -52,7 +68,20 @@
         "homeworlds": [
           "Ryloth",
           "Tython",
-          "Kaleth"
+          "Kaleth",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -68,7 +97,12 @@
         "homeworlds": [
           "Korriban",
           "Tython",
-          "Ziost"
+          "Ziost",
+          "Dromund Kaas",
+          "Malachor",
+          "Byss",
+          "Exegol",
+          "Vjun"
         ]
       },
       {
@@ -85,7 +119,16 @@
         "homeworlds": [
           "Iridonia",
           "Tython",
-          "Corellia"
+          "Corellia",
+          "Dathomir",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -100,7 +143,14 @@
         },
         "homeworlds": [
           "Alpheridies",
-          "Tython"
+          "Tython",
+          "Coruscant",
+          "Ossus",
+          "Dantooine",
+          "Naboo",
+          "Jedha",
+          "Corellia",
+          "Chandrila"
         ]
       },
       {
@@ -116,7 +166,14 @@
         "homeworlds": [
           "Dorin",
           "Tython",
-          "Coruscant"
+          "Coruscant",
+          "Corellia",
+          "Naboo",
+          "Chandrila",
+          "Jedha",
+          "Ossus",
+          "Ord Mantell",
+          "Commenor"
         ]
       }
     ],
@@ -188,7 +245,25 @@
           "Coruscant",
           "Koros Major",
           "Corellia",
-          "Ossus"
+          "Ossus",
+          "Empress Teta",
+          "Alderaan",
+          "Tython",
+          "Anaxes",
+          "Alsakan",
+          "Brentaal IV",
+          "Rendili",
+          "Kuat",
+          "Chandrila",
+          "Onderon",
+          "Dantooine",
+          "Naboo",
+          "Commenor",
+          "Balmorra",
+          "Taris",
+          "Manaan",
+          "Dromund Kaas",
+          "Ziost"
         ]
       },
       {
@@ -204,7 +279,12 @@
         "homeworlds": [
           "Korriban",
           "Ziost",
-          "Khar Delba"
+          "Khar Delba",
+          "Dromund Kaas",
+          "Malachor",
+          "Byss",
+          "Exegol",
+          "Vjun"
         ]
       },
       {
@@ -220,7 +300,19 @@
         "homeworlds": [
           "Ryloth",
           "Coruscant",
-          "Ossus"
+          "Ossus",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -236,7 +328,16 @@
         },
         "homeworlds": [
           "Iridonia",
-          "Corellia"
+          "Corellia",
+          "Dathomir",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -251,7 +352,14 @@
         },
         "homeworlds": [
           "Alpheridies",
-          "Ossus"
+          "Ossus",
+          "Coruscant",
+          "Dantooine",
+          "Tython",
+          "Naboo",
+          "Jedha",
+          "Corellia",
+          "Chandrila"
         ]
       },
       {
@@ -267,7 +375,42 @@
         "homeworlds": [
           "Dorin",
           "Ossus",
-          "Coruscant"
+          "Coruscant",
+          "Corellia",
+          "Naboo",
+          "Chandrila",
+          "Jedha",
+          "Ord Mantell",
+          "Commenor"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],
@@ -342,7 +485,27 @@
           "Taris",
           "Dantooine",
           "Corellia",
-          "Onderon"
+          "Onderon",
+          "Alderaan",
+          "Telos IV",
+          "Kuat",
+          "Chandrila",
+          "Anaxes",
+          "Brentaal IV",
+          "Balmorra",
+          "Commenor",
+          "Tatooine",
+          "Nar Shaddaa",
+          "Mandalore",
+          "Concord Dawn",
+          "Ord Mantell",
+          "Naboo",
+          "Eriadu",
+          "Manaan",
+          "Carida",
+          "Fondor",
+          "Dxun",
+          "Tython"
         ]
       },
       {
@@ -359,7 +522,17 @@
         "homeworlds": [
           "Iridonia",
           "Dxun",
-          "Taris"
+          "Taris",
+          "Dathomir",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -375,7 +548,19 @@
         "homeworlds": [
           "Ryloth",
           "Taris",
-          "Nar Shaddaa"
+          "Nar Shaddaa",
+          "Coruscant",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -391,7 +576,14 @@
         "homeworlds": [
           "Mirial",
           "Dantooine",
-          "Coruscant"
+          "Coruscant",
+          "Naboo",
+          "Corellia",
+          "Lothal",
+          "Chandrila",
+          "Jedha",
+          "Batuu",
+          "Takodana"
         ]
       },
       {
@@ -406,7 +598,14 @@
         },
         "homeworlds": [
           "Alpheridies",
-          "Dantooine"
+          "Dantooine",
+          "Coruscant",
+          "Ossus",
+          "Tython",
+          "Naboo",
+          "Jedha",
+          "Corellia",
+          "Chandrila"
         ]
       },
       {
@@ -423,7 +622,45 @@
         "homeworlds": [
           "Rodia",
           "Nar Shaddaa",
-          "Taris"
+          "Taris",
+          "Tatooine",
+          "Coruscant",
+          "Corellia",
+          "Ord Mantell",
+          "Bespin",
+          "Nevarro",
+          "Florrum",
+          "Batuu",
+          "Nal Hutta"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],
@@ -498,7 +735,27 @@
           "Taris",
           "Coruscant",
           "Corellia",
-          "Telos"
+          "Telos",
+          "Alderaan",
+          "Onderon",
+          "Kuat",
+          "Chandrila",
+          "Manaan",
+          "Tatooine",
+          "Nar Shaddaa",
+          "Mandalore",
+          "Ord Mantell",
+          "Naboo",
+          "Anaxes",
+          "Brentaal IV",
+          "Balmorra",
+          "Commenor",
+          "Carida",
+          "Fondor",
+          "Eriadu",
+          "Dromund Kaas",
+          "Ossus",
+          "Tython"
         ]
       },
       {
@@ -514,7 +771,19 @@
         "homeworlds": [
           "Ryloth",
           "Taris",
-          "Nar Shaddaa"
+          "Nar Shaddaa",
+          "Coruscant",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -531,7 +800,17 @@
         "homeworlds": [
           "Iridonia",
           "Dxun",
-          "Korriban"
+          "Korriban",
+          "Dathomir",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -546,7 +825,14 @@
         },
         "homeworlds": [
           "Alpheridies",
-          "Dantooine"
+          "Dantooine",
+          "Coruscant",
+          "Ossus",
+          "Tython",
+          "Naboo",
+          "Jedha",
+          "Corellia",
+          "Chandrila"
         ]
       },
       {
@@ -561,7 +847,12 @@
         },
         "homeworlds": [
           "Korriban",
-          "Ziost"
+          "Ziost",
+          "Dromund Kaas",
+          "Malachor",
+          "Byss",
+          "Exegol",
+          "Vjun"
         ]
       },
       {
@@ -578,7 +869,44 @@
         "homeworlds": [
           "Rodia",
           "Nar Shaddaa",
-          "Tatooine"
+          "Tatooine",
+          "Coruscant",
+          "Corellia",
+          "Ord Mantell",
+          "Bespin",
+          "Nevarro",
+          "Florrum",
+          "Batuu",
+          "Nal Hutta"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],
@@ -656,7 +984,28 @@
           "Corellia",
           "Dromund Kaas",
           "Alderaan",
-          "Tython"
+          "Tython",
+          "Taris",
+          "Dantooine",
+          "Onderon",
+          "Balmorra",
+          "Kuat",
+          "Chandrila",
+          "Naboo",
+          "Tatooine",
+          "Nar Shaddaa",
+          "Mandalore",
+          "Ord Mantell",
+          "Manaan",
+          "Anaxes",
+          "Brentaal IV",
+          "Rendili",
+          "Commenor",
+          "Fondor",
+          "Carida",
+          "Zakuul",
+          "Odessen",
+          "Rishi"
         ]
       },
       {
@@ -672,7 +1021,11 @@
         "homeworlds": [
           "Korriban",
           "Dromund Kaas",
-          "Ziost"
+          "Ziost",
+          "Malachor",
+          "Byss",
+          "Exegol",
+          "Vjun"
         ]
       },
       {
@@ -689,7 +1042,13 @@
         "homeworlds": [
           "Csilla",
           "Dromund Kaas",
-          "Nar Shaddaa"
+          "Nar Shaddaa",
+          "Nirauan",
+          "Coruscant",
+          "Corellia",
+          "Lothal",
+          "Eriadu",
+          "Ord Mantell"
         ]
       },
       {
@@ -705,7 +1064,19 @@
         "homeworlds": [
           "Ryloth",
           "Tython",
-          "Nar Shaddaa"
+          "Nar Shaddaa",
+          "Coruscant",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -722,7 +1093,15 @@
         "homeworlds": [
           "Iridonia",
           "Dathomir",
-          "Coruscant"
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -738,7 +1117,42 @@
         "homeworlds": [
           "Alpheridies",
           "Tython",
-          "Coruscant"
+          "Coruscant",
+          "Ossus",
+          "Dantooine",
+          "Naboo",
+          "Jedha",
+          "Corellia",
+          "Chandrila"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],
@@ -818,7 +1232,28 @@
           "Ruusan",
           "Apatros",
           "Corellia",
-          "Onderon"
+          "Onderon",
+          "Alderaan",
+          "Tython",
+          "Ossus",
+          "Dantooine",
+          "Kuat",
+          "Chandrila",
+          "Naboo",
+          "Tatooine",
+          "Nar Shaddaa",
+          "Mandalore",
+          "Ord Mantell",
+          "Anaxes",
+          "Brentaal IV",
+          "Balmorra",
+          "Commenor",
+          "Eriadu",
+          "Serenno",
+          "Carida",
+          "Fondor",
+          "Jedha",
+          "Ambria"
         ]
       },
       {
@@ -835,7 +1270,17 @@
         "homeworlds": [
           "Iridonia",
           "Korriban",
-          "Ruusan"
+          "Ruusan",
+          "Dathomir",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -851,7 +1296,19 @@
         "homeworlds": [
           "Ryloth",
           "Ruusan",
-          "Nar Shaddaa"
+          "Nar Shaddaa",
+          "Coruscant",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -866,7 +1323,15 @@
         },
         "homeworlds": [
           "Mirial",
-          "Coruscant"
+          "Coruscant",
+          "Naboo",
+          "Dantooine",
+          "Corellia",
+          "Lothal",
+          "Chandrila",
+          "Jedha",
+          "Batuu",
+          "Takodana"
         ]
       },
       {
@@ -881,7 +1346,15 @@
         },
         "homeworlds": [
           "Shili",
-          "Coruscant"
+          "Coruscant",
+          "Naboo",
+          "Kiros",
+          "Corellia",
+          "Chandrila",
+          "Lothal",
+          "Dantooine",
+          "Jedha",
+          "Ossus"
         ]
       },
       {
@@ -896,7 +1369,43 @@
         },
         "homeworlds": [
           "Dorin",
-          "Coruscant"
+          "Coruscant",
+          "Corellia",
+          "Naboo",
+          "Chandrila",
+          "Jedha",
+          "Ossus",
+          "Ord Mantell",
+          "Commenor"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],
@@ -974,7 +1483,31 @@
           "Corellia",
           "Naboo",
           "Hetzel",
-          "Valo"
+          "Valo",
+          "Alderaan",
+          "Chandrila",
+          "Kuat",
+          "Tatooine",
+          "Lothal",
+          "Eriadu",
+          "Onderon",
+          "Jedha",
+          "Nar Shaddaa",
+          "Bespin",
+          "Mandalore",
+          "Ord Mantell",
+          "Anaxes",
+          "Brentaal IV",
+          "Commenor",
+          "Fondor",
+          "Carida",
+          "Hapes",
+          "Koboh",
+          "Batuu",
+          "Christophsis",
+          "Rishi",
+          "Taanab",
+          "Denon"
         ]
       },
       {
@@ -990,7 +1523,15 @@
         "homeworlds": [
           "Mirial",
           "Coruscant",
-          "Starlight Sector"
+          "Starlight Sector",
+          "Naboo",
+          "Dantooine",
+          "Corellia",
+          "Lothal",
+          "Chandrila",
+          "Jedha",
+          "Batuu",
+          "Takodana"
         ]
       },
       {
@@ -1007,7 +1548,15 @@
         "homeworlds": [
           "Kashyyyk",
           "Batuu",
-          "Coruscant"
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Bespin",
+          "Ord Mantell",
+          "Lothal",
+          "Kessel",
+          "Sullust"
         ]
       },
       {
@@ -1023,7 +1572,19 @@
         "homeworlds": [
           "Ryloth",
           "Valo",
-          "Coruscant"
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -1039,7 +1600,68 @@
         "homeworlds": [
           "Shili",
           "Coruscant",
-          "Eiram"
+          "Eiram",
+          "Naboo",
+          "Kiros",
+          "Corellia",
+          "Chandrila",
+          "Lothal",
+          "Dantooine",
+          "Jedha",
+          "Ossus"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
+        ]
+      },
+      {
+        "id": "chiss",
+        "name": "Chiss",
+        "lifespanMin": 78,
+        "lifespanMax": 98,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 3,
+          "charisma": -2
+        },
+        "homeworlds": [
+          "Csilla",
+          "Coruscant",
+          "Eiram",
+          "Batuu",
+          "Corellia",
+          "Nar Shaddaa",
+          "Lothal",
+          "Kuat",
+          "Naboo",
+          "Tatooine"
         ]
       }
     ],
@@ -1119,7 +1741,31 @@
           "Naboo",
           "Corellia",
           "Alderaan",
-          "Eriadu"
+          "Eriadu",
+          "Chandrila",
+          "Kuat",
+          "Tatooine",
+          "Lothal",
+          "Onderon",
+          "Christophsis",
+          "Mandalore",
+          "Serenno",
+          "Bespin",
+          "Nar Shaddaa",
+          "Jedha",
+          "Ord Mantell",
+          "Anaxes",
+          "Brentaal IV",
+          "Commenor",
+          "Fondor",
+          "Carida",
+          "Hapes",
+          "Ferrix",
+          "Dantooine",
+          "Taanab",
+          "Denon",
+          "Sullust",
+          "Nubia"
         ]
       },
       {
@@ -1135,7 +1781,18 @@
         "homeworlds": [
           "Ryloth",
           "Coruscant",
-          "Nar Shaddaa"
+          "Nar Shaddaa",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -1151,7 +1808,14 @@
         "homeworlds": [
           "Shili",
           "Coruscant",
-          "Kiros"
+          "Kiros",
+          "Naboo",
+          "Corellia",
+          "Chandrila",
+          "Lothal",
+          "Dantooine",
+          "Jedha",
+          "Ossus"
         ]
       },
       {
@@ -1168,7 +1832,15 @@
         "homeworlds": [
           "Iridonia",
           "Dathomir",
-          "Corellia"
+          "Corellia",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -1184,7 +1856,14 @@
         "homeworlds": [
           "Mirial",
           "Coruscant",
-          "Naboo"
+          "Naboo",
+          "Dantooine",
+          "Corellia",
+          "Lothal",
+          "Chandrila",
+          "Jedha",
+          "Batuu",
+          "Takodana"
         ]
       },
       {
@@ -1200,6 +1879,41 @@
         "homeworlds": [
           "Dorin",
           "Coruscant",
+          "Naboo",
+          "Corellia",
+          "Chandrila",
+          "Jedha",
+          "Ossus",
+          "Ord Mantell",
+          "Commenor"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
           "Naboo"
         ]
       }
@@ -1307,7 +2021,34 @@
           "Corellia",
           "Naboo",
           "Alderaan",
-          "Kuat"
+          "Kuat",
+          "Tatooine",
+          "Chandrila",
+          "Mandalore",
+          "Lothal",
+          "Onderon",
+          "Christophsis",
+          "Eriadu",
+          "Serenno",
+          "Bespin",
+          "Nar Shaddaa",
+          "Jedha",
+          "Ord Mantell",
+          "Anaxes",
+          "Brentaal IV",
+          "Carida",
+          "Fondor",
+          "Commenor",
+          "Hapes",
+          "Ferrix",
+          "Concord Dawn",
+          "Kalevala",
+          "Bracca",
+          "Saleucami",
+          "Sullust",
+          "Taanab",
+          "Denon",
+          "Jabiim"
         ]
       },
       {
@@ -1323,7 +2064,18 @@
         "homeworlds": [
           "Ryloth",
           "Nar Shaddaa",
-          "Coruscant"
+          "Coruscant",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -1339,7 +2091,14 @@
         "homeworlds": [
           "Shili",
           "Coruscant",
-          "Kiros"
+          "Kiros",
+          "Naboo",
+          "Corellia",
+          "Chandrila",
+          "Lothal",
+          "Dantooine",
+          "Jedha",
+          "Ossus"
         ]
       },
       {
@@ -1356,7 +2115,15 @@
         "homeworlds": [
           "Iridonia",
           "Dathomir",
-          "Corellia"
+          "Corellia",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -1372,7 +2139,14 @@
         "homeworlds": [
           "Mirial",
           "Coruscant",
-          "Lothal"
+          "Lothal",
+          "Naboo",
+          "Dantooine",
+          "Corellia",
+          "Chandrila",
+          "Jedha",
+          "Batuu",
+          "Takodana"
         ]
       },
       {
@@ -1389,7 +2163,71 @@
         "homeworlds": [
           "Rodia",
           "Tatooine",
-          "Nar Shaddaa"
+          "Nar Shaddaa",
+          "Coruscant",
+          "Corellia",
+          "Ord Mantell",
+          "Bespin",
+          "Nevarro",
+          "Florrum",
+          "Batuu",
+          "Nal Hutta"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
+        ]
+      },
+      {
+        "id": "clone",
+        "name": "Clone Trooper",
+        "lifespanMin": 36,
+        "lifespanMax": 52,
+        "forceAffinityBonus": -0.5,
+        "statModifiers": {
+          "combat": 10,
+          "health": 6,
+          "intellect": 2,
+          "charisma": 1
+        },
+        "homeworlds": [
+          "Kamino",
+          "Coruscant",
+          "Anaxes",
+          "Geonosis",
+          "Christophsis",
+          "Saleucami",
+          "Ryloth",
+          "Mandalore",
+          "Lothal",
+          "Bracca",
+          "Ord Mantell",
+          "Tatooine"
         ]
       }
     ],
@@ -1469,7 +2307,35 @@
           "Corellia",
           "Lothal",
           "Ferrix",
-          "Tatooine"
+          "Tatooine",
+          "Alderaan",
+          "Naboo",
+          "Chandrila",
+          "Kuat",
+          "Eriadu",
+          "Bespin",
+          "Nar Shaddaa",
+          "Jedha",
+          "Mandalore",
+          "Aldhani",
+          "Bracca",
+          "Koboh",
+          "Ord Mantell",
+          "Onderon",
+          "Fondor",
+          "Carida",
+          "Commenor",
+          "Anaxes",
+          "Brentaal IV",
+          "Daiyu",
+          "Mapuzo",
+          "Lahmu",
+          "Sorgan",
+          "Kessel",
+          "Sullust",
+          "Nevarro",
+          "Hapes",
+          "Denon"
         ]
       },
       {
@@ -1485,7 +2351,18 @@
         "homeworlds": [
           "Ryloth",
           "Lothal",
-          "Nar Shaddaa"
+          "Nar Shaddaa",
+          "Coruscant",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -1502,7 +2379,14 @@
         "homeworlds": [
           "Lasan",
           "Lothal",
-          "Outer Rim"
+          "Outer Rim",
+          "Lira San",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Ord Mantell",
+          "Batuu",
+          "Tatooine"
         ]
       },
       {
@@ -1519,7 +2403,14 @@
         "homeworlds": [
           "Csilla",
           "Imperial Center",
-          "Lothal"
+          "Lothal",
+          "Nirauan",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Corellia",
+          "Eriadu",
+          "Dromund Kaas",
+          "Ord Mantell"
         ]
       },
       {
@@ -1535,6 +2426,70 @@
         "homeworlds": [
           "Rodia",
           "Nar Shaddaa",
+          "Tatooine",
+          "Coruscant",
+          "Corellia",
+          "Ord Mantell",
+          "Bespin",
+          "Nevarro",
+          "Florrum",
+          "Batuu",
+          "Nal Hutta"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
+        ]
+      },
+      {
+        "id": "clone",
+        "name": "Clone Trooper",
+        "lifespanMin": 36,
+        "lifespanMax": 52,
+        "forceAffinityBonus": -0.5,
+        "statModifiers": {
+          "combat": 10,
+          "health": 6,
+          "intellect": 2,
+          "charisma": 1
+        },
+        "homeworlds": [
+          "Kamino",
+          "Coruscant",
+          "Anaxes",
+          "Geonosis",
+          "Christophsis",
+          "Saleucami",
+          "Ryloth",
+          "Mandalore",
+          "Lothal",
+          "Bracca",
+          "Ord Mantell",
           "Tatooine"
         ]
       }
@@ -1635,7 +2590,34 @@
           "Corellia",
           "Tatooine",
           "Lothal",
-          "Chandrila"
+          "Chandrila",
+          "Naboo",
+          "Bespin",
+          "Nar Shaddaa",
+          "Kuat",
+          "Eriadu",
+          "Mandalore",
+          "Ferrix",
+          "Aldhani",
+          "Jedha",
+          "Ord Mantell",
+          "Onderon",
+          "Fondor",
+          "Carida",
+          "Commenor",
+          "Anaxes",
+          "Brentaal IV",
+          "Sullust",
+          "Yavin 4",
+          "Dantooine",
+          "Taanab",
+          "Hapes",
+          "Denon",
+          "Nevarro",
+          "Sorgan",
+          "Batuu",
+          "Bestine IV",
+          "Bakura"
         ]
       },
       {
@@ -1651,7 +2633,15 @@
         "homeworlds": [
           "Mon Cala",
           "Dac",
-          "Chandrila"
+          "Chandrila",
+          "Coruscant",
+          "Corellia",
+          "Naboo",
+          "Manaan",
+          "Glee Anselm",
+          "Sullust",
+          "Ord Mantell",
+          "Batuu"
         ]
       },
       {
@@ -1668,7 +2658,14 @@
         "homeworlds": [
           "Bothawui",
           "Kothlis",
-          "Coruscant"
+          "Coruscant",
+          "Corellia",
+          "Chandrila",
+          "Nar Shaddaa",
+          "Naboo",
+          "Commenor",
+          "Bespin",
+          "Denon"
         ]
       },
       {
@@ -1684,7 +2681,18 @@
         "homeworlds": [
           "Ryloth",
           "Tatooine",
-          "Lothal"
+          "Lothal",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Corellia",
+          "Naboo",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -1700,6 +2708,70 @@
         "homeworlds": [
           "Rodia",
           "Nar Shaddaa",
+          "Tatooine",
+          "Coruscant",
+          "Corellia",
+          "Ord Mantell",
+          "Bespin",
+          "Nevarro",
+          "Florrum",
+          "Batuu",
+          "Nal Hutta"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
+        ]
+      },
+      {
+        "id": "clone",
+        "name": "Clone Trooper",
+        "lifespanMin": 36,
+        "lifespanMax": 52,
+        "forceAffinityBonus": -0.5,
+        "statModifiers": {
+          "combat": 10,
+          "health": 6,
+          "intellect": 2,
+          "charisma": 1
+        },
+        "homeworlds": [
+          "Kamino",
+          "Coruscant",
+          "Anaxes",
+          "Geonosis",
+          "Christophsis",
+          "Saleucami",
+          "Ryloth",
+          "Mandalore",
+          "Lothal",
+          "Bracca",
+          "Ord Mantell",
           "Tatooine"
         ]
       }
@@ -1778,7 +2850,33 @@
           "Hosnian Prime",
           "Corellia",
           "Nevarro",
-          "Naboo"
+          "Naboo",
+          "Coruscant",
+          "Tatooine",
+          "Lothal",
+          "Bespin",
+          "Nar Shaddaa",
+          "Mandalore",
+          "Kuat",
+          "Eriadu",
+          "Ord Mantell",
+          "Onderon",
+          "Commenor",
+          "Fondor",
+          "Brentaal IV",
+          "Anaxes",
+          "Hapes",
+          "Sorgan",
+          "Batuu",
+          "Jakku",
+          "Takodana",
+          "Sullust",
+          "Taanab",
+          "Bakura",
+          "Dantooine",
+          "Denon",
+          "At Attin",
+          "Arvala-7"
         ]
       },
       {
@@ -1794,7 +2892,15 @@
         "homeworlds": [
           "Mon Cala",
           "Chandrila",
-          "Hosnian Prime"
+          "Hosnian Prime",
+          "Coruscant",
+          "Corellia",
+          "Naboo",
+          "Manaan",
+          "Glee Anselm",
+          "Sullust",
+          "Ord Mantell",
+          "Batuu"
         ]
       },
       {
@@ -1810,7 +2916,18 @@
         "homeworlds": [
           "Ryloth",
           "Nevarro",
-          "Tatooine"
+          "Tatooine",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Batuu"
         ]
       },
       {
@@ -1827,7 +2944,15 @@
         "homeworlds": [
           "Iridonia",
           "Nevarro",
-          "Corellia"
+          "Corellia",
+          "Dathomir",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak"
         ]
       },
       {
@@ -1843,7 +2968,44 @@
         "homeworlds": [
           "Mirial",
           "Chandrila",
-          "Hosnian Prime"
+          "Hosnian Prime",
+          "Coruscant",
+          "Naboo",
+          "Dantooine",
+          "Corellia",
+          "Lothal",
+          "Jedha",
+          "Batuu",
+          "Takodana"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],
@@ -1930,7 +3092,29 @@
           "Corellia",
           "Canto Bight",
           "Takodana",
-          "D'Qar"
+          "D'Qar",
+          "Coruscant",
+          "Chandrila",
+          "Hosnian Prime",
+          "Naboo",
+          "Tatooine",
+          "Lothal",
+          "Bespin",
+          "Nar Shaddaa",
+          "Nevarro",
+          "Batuu",
+          "Kijimi",
+          "Pasaana",
+          "Kef Bir",
+          "Ord Mantell",
+          "Commenor",
+          "Kuat",
+          "Fondor",
+          "Mandalore",
+          "Sullust",
+          "Denon",
+          "Ajan Kloss",
+          "Hapes"
         ]
       },
       {
@@ -1946,7 +3130,16 @@
         "homeworlds": [
           "Mon Cala",
           "D'Qar",
-          "Ajan Kloss"
+          "Ajan Kloss",
+          "Coruscant",
+          "Corellia",
+          "Chandrila",
+          "Naboo",
+          "Manaan",
+          "Glee Anselm",
+          "Sullust",
+          "Ord Mantell",
+          "Batuu"
         ]
       },
       {
@@ -1962,7 +3155,15 @@
         "homeworlds": [
           "Mirial",
           "Takodana",
-          "Canto Bight"
+          "Canto Bight",
+          "Coruscant",
+          "Naboo",
+          "Dantooine",
+          "Corellia",
+          "Lothal",
+          "Chandrila",
+          "Jedha",
+          "Batuu"
         ]
       },
       {
@@ -1978,7 +3179,20 @@
         "homeworlds": [
           "Ryloth",
           "Canto Bight",
-          "Kijimi"
+          "Kijimi",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -1995,7 +3209,46 @@
         "homeworlds": [
           "Rodia",
           "Takodana",
-          "Kijimi"
+          "Kijimi",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Coruscant",
+          "Corellia",
+          "Ord Mantell",
+          "Bespin",
+          "Nevarro",
+          "Florrum",
+          "Batuu",
+          "Nal Hutta"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],
@@ -2064,7 +3317,29 @@
           "Corellia",
           "Naboo",
           "Takodana",
-          "Jakku"
+          "Jakku",
+          "Coruscant",
+          "Tatooine",
+          "Lothal",
+          "Bespin",
+          "Nar Shaddaa",
+          "Kuat",
+          "Mandalore",
+          "Ossus",
+          "Yavin 4",
+          "Dantooine",
+          "Onderon",
+          "Commenor",
+          "Fondor",
+          "Brentaal IV",
+          "Hapes",
+          "Bakura",
+          "Sernpidal",
+          "Ord Mantell",
+          "Nevarro",
+          "Batuu",
+          "Denon",
+          "Sullust"
         ]
       },
       {
@@ -2080,7 +3355,20 @@
         "homeworlds": [
           "Ryloth",
           "Canto Bight",
-          "Chandrila"
+          "Chandrila",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -2096,7 +3384,14 @@
         "homeworlds": [
           "Mon Cala",
           "Chandrila",
-          "Corellia"
+          "Corellia",
+          "Coruscant",
+          "Naboo",
+          "Manaan",
+          "Glee Anselm",
+          "Sullust",
+          "Ord Mantell",
+          "Batuu"
         ]
       },
       {
@@ -2112,7 +3407,14 @@
         "homeworlds": [
           "Mirial",
           "Naboo",
-          "Takodana"
+          "Takodana",
+          "Coruscant",
+          "Dantooine",
+          "Corellia",
+          "Lothal",
+          "Chandrila",
+          "Jedha",
+          "Batuu"
         ]
       },
       {
@@ -2128,7 +3430,14 @@
         "homeworlds": [
           "Shili",
           "Chandrila",
-          "Naboo"
+          "Naboo",
+          "Coruscant",
+          "Kiros",
+          "Corellia",
+          "Lothal",
+          "Dantooine",
+          "Jedha",
+          "Ossus"
         ]
       },
       {
@@ -2144,7 +3453,42 @@
         "homeworlds": [
           "Glee Anselm",
           "Mon Cala",
-          "Corellia"
+          "Corellia",
+          "Coruscant",
+          "Naboo",
+          "Manaan",
+          "Nar Shaddaa",
+          "Chandrila",
+          "Batuu"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],
@@ -2220,7 +3564,28 @@
           "Bastion",
           "Ossus",
           "Corellia",
-          "Socorro"
+          "Socorro",
+          "Naboo",
+          "Chandrila",
+          "Tatooine",
+          "Lothal",
+          "Bespin",
+          "Nar Shaddaa",
+          "Kuat",
+          "Mandalore",
+          "Dantooine",
+          "Onderon",
+          "Commenor",
+          "Fondor",
+          "Anaxes",
+          "Brentaal IV",
+          "Hapes",
+          "Ord Mantell",
+          "Eriadu",
+          "Denon",
+          "Sullust",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -2236,7 +3601,20 @@
         "homeworlds": [
           "Ryloth",
           "Korriban",
-          "Ossus"
+          "Ossus",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Corellia",
+          "Naboo",
+          "Lothal",
+          "Ord Mantell",
+          "Bespin",
+          "Christophsis",
+          "Saleucami",
+          "Daiyu",
+          "Nevarro",
+          "Batuu"
         ]
       },
       {
@@ -2252,7 +3630,15 @@
         },
         "homeworlds": [
           "Csilla",
-          "Bastion"
+          "Bastion",
+          "Nirauan",
+          "Coruscant",
+          "Nar Shaddaa",
+          "Corellia",
+          "Lothal",
+          "Eriadu",
+          "Dromund Kaas",
+          "Ord Mantell"
         ]
       },
       {
@@ -2267,7 +3653,15 @@
         },
         "homeworlds": [
           "Mon Cala",
-          "Corellia"
+          "Corellia",
+          "Coruscant",
+          "Chandrila",
+          "Naboo",
+          "Manaan",
+          "Glee Anselm",
+          "Sullust",
+          "Ord Mantell",
+          "Batuu"
         ]
       },
       {
@@ -2284,7 +3678,17 @@
         "homeworlds": [
           "Iridonia",
           "Korriban",
-          "Bastion"
+          "Bastion",
+          "Dathomir",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Ord Mantell",
+          "Mandalore",
+          "Onderon",
+          "Rattatak",
+          "Nevarro"
         ]
       },
       {
@@ -2300,7 +3704,43 @@
         "homeworlds": [
           "Shili",
           "Ossus",
-          "Coruscant"
+          "Coruscant",
+          "Naboo",
+          "Kiros",
+          "Corellia",
+          "Chandrila",
+          "Lothal",
+          "Dantooine",
+          "Jedha"
+        ]
+      },
+      {
+        "id": "droid",
+        "name": "Sentient Droid",
+        "lifespanMin": 120,
+        "lifespanMax": 240,
+        "forceAffinityBonus": -1,
+        "statModifiers": {
+          "intellect": 8,
+          "combat": 4,
+          "health": 6,
+          "charisma": -3
+        },
+        "homeworlds": [
+          "Coruscant",
+          "Corellia",
+          "Kuat",
+          "Nar Shaddaa",
+          "Tatooine",
+          "Geonosis",
+          "Fondor",
+          "Balmorra",
+          "Ord Mantell",
+          "Bespin",
+          "Lothal",
+          "Bracca",
+          "Nevarro",
+          "Naboo"
         ]
       }
     ],

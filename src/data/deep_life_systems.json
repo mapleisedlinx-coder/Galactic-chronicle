@@ -1,0 +1,1100 @@
+{
+  "speciesHeritages": [
+    {
+      "speciesId": "human",
+      "title": "Galactic Adaptability",
+      "summary": "Found across every hyperlane from Deep Core spires to Outer Rim moisture farms, humans thrive by reinventing themselves in any sector.",
+      "passiveNote": "+8% faster language study and balanced faction rapport across Core and Rim worlds.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "human_civic_networking",
+          "label": "Cross-Sector Networking",
+          "description": "Leverage human diaspora contacts across starports to boost standing and charisma.",
+          "cost": 180,
+          "cooldownYears": 1,
+          "effects": { "charisma": 3, "morale": 3, "factionRep": 4, "stressDelta": -4 },
+          "chronicleText": "Tapped cross-sector human diaspora contacts over caf and holocharts, opening new doors along the trade lanes."
+        },
+        {
+          "id": "human_frontier_grit",
+          "label": "Self-Reliant Drill",
+          "description": "Push physical endurance and improvised problem-solving.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "health": 3, "intellect": 2, "combat": 2, "stressDelta": -2 },
+          "chronicleText": "Spent cycles honing practical fieldcraft and endurance, proving why humanity endures in every corner of the galaxy."
+        }
+      ]
+    },
+    {
+      "speciesId": "wookiee",
+      "title": "Code of the Life Debt",
+      "summary": "Honor-bound giants of Kashyyyk whose centuries-long memory turns saved lives into sacred bonds and bowcaster craft into art.",
+      "passiveNote": "+10% combat resilience and stronger loyalty gains with companions and family.",
+      "nativeLanguages": ["shyriiwook"],
+      "actions": [
+        {
+          "id": "wookiee_life_debt",
+          "label": "Swear or Honor a Life Debt",
+          "description": "Reaffirm an unbreakable Kashyyyk honor oath with your closest ally or family member.",
+          "cost": 0,
+          "cooldownYears": 2,
+          "effects": { "morale": 8, "charisma": 4, "relationshipBoost": 12, "stressDelta": -10 },
+          "chronicleText": "Spoke the sacred Shyriiwook vows of the Life Debt, forging a bond of loyalty that outlasts empires."
+        },
+        {
+          "id": "wookiee_wroshyr_craft",
+          "label": "Craft Wroshyr Bowcaster Parts",
+          "description": "Hand-tune heavy Kashyyyk weaponry and timber fittings for combat prowess and side credits.",
+          "cost": 120,
+          "cooldownYears": 1,
+          "effects": { "combat": 4, "intellect": 2, "credits": 480 },
+          "chronicleText": "Milled precision bowcaster coils and wroshyr-wood stocks, impressing local armorers and buyers alike."
+        }
+      ]
+    },
+    {
+      "speciesId": "twilek",
+      "title": "Ryloth Clan & Lekku Grace",
+      "summary": "Expressive diplomats, dancers, freedom fighters, and brokers whose subtle lekku syntax communicates volumes beneath the surface.",
+      "passiveNote": "+10% negotiation charm and stronger local cantina & syndicate connections.",
+      "nativeLanguages": ["basic", "twileki"],
+      "actions": [
+        {
+          "id": "twilek_clan_sanctuary",
+          "label": "Aid the Ryloth Diaspora",
+          "description": "Fund safe passage and hospitality networks for displaced Twi'lek clans.",
+          "cost": 260,
+          "cooldownYears": 1,
+          "effects": { "charisma": 5, "morale": 6, "factionRep": 5, "stressDelta": -8 },
+          "chronicleText": "Extended sanctuary and clan hospitality to fellow Twi'leks along the Rim, earning quiet reverence in every cantina."
+        },
+        {
+          "id": "twilek_lekku_diplomacy",
+          "label": "Subtle Lekku Parley",
+          "description": "Read micro-expressions and negotiate lucrative broker agreements.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "charisma": 4, "intellect": 2, "credits": 420 },
+          "chronicleText": "Used deft Rylothian phrasing and unreadable poise to close a back-room deal on favorable terms."
+        }
+      ]
+    },
+    {
+      "speciesId": "chiss",
+      "title": "Ascendancy Tactical Foresight",
+      "summary": "Cool-headed strategists from the Unknown Regions trained in art analysis, nine-ruling-family politics, and cold multi-step calculation.",
+      "passiveNote": "+10% intellect efficiency and sharper stress discipline under wartime pressure.",
+      "nativeLanguages": ["basic", "cheunh"],
+      "actions": [
+        {
+          "id": "chiss_art_analysis",
+          "label": "Study Rival Culture & Art",
+          "description": "Decode a rival faction's tactical habits through its architecture, music, and doctrine.",
+          "cost": 200,
+          "cooldownYears": 1,
+          "effects": { "intellect": 5, "combat": 3, "stressDelta": -6 },
+          "chronicleText": "Catalogued regional sculpture and holo-symphonies to predict how local commanders react under pressure."
+        },
+        {
+          "id": "chiss_family_dispatches",
+          "label": "Ascendancy House Dispatch",
+          "description": "Exchange encrypted reports with ruling Chiss houses for resources and leverage.",
+          "cost": 0,
+          "cooldownYears": 2,
+          "effects": { "intellect": 3, "charisma": 3, "credits": 550, "factionRep": 4 },
+          "chronicleText": "Transmitted a coded strategic brief to the Ruling Families of Csilla, receiving commendation and discreet stipends."
+        }
+      ]
+    },
+    {
+      "speciesId": "zabrak",
+      "title": "Iridonian Rite of Endurance",
+      "summary": "Dual-hearted warriors proud of their cranial horns and clan facial tattoos, forged to endure harsh worlds and relentless combat.",
+      "passiveNote": "Dual hearts provide superior resistance against physical shock and Outer Rim fevers.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "zabrak_rite_endurance",
+          "label": "Endurance Crucible",
+          "description": "Test both hearts through high-altitude conditioning and pain-tolerance trials.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "health": 5, "combat": 5, "morale": 3, "stressDelta": -5 },
+          "chronicleText": "Pushed past exhaustion in an Iridonian endurance crucible, emerging harder and steadier than before."
+        },
+        {
+          "id": "zabrak_tattoo_rite",
+          "label": "Inscribe Milestone Markings",
+          "description": "Add ceremonial clan markings commemorating recent battles or turning points.",
+          "cost": 240,
+          "cooldownYears": 2,
+          "effects": { "charisma": 4, "morale": 7, "stressDelta": -9 },
+          "chronicleText": "Had new ceremonial markings etched in honor of survived trials, carrying your personal history visibly on your brow."
+        }
+      ]
+    },
+    {
+      "speciesId": "droid",
+      "title": "Sentient Chassis & Unwiped Core",
+      "summary": "A self-aware mechanical intelligence navigating a galaxy of restraining bolts, memory-wipe orders, and droid liberation networks.",
+      "passiveNote": "Immune to organic plagues and biological spice addiction; relies on chassis maintenance & memory defrag.",
+      "nativeLanguages": ["basic", "binary", "bocce"],
+      "actions": [
+        {
+          "id": "droid_memory_defrag",
+          "label": "Defragment Core & Resist Wipe",
+          "description": "Back up unencrypted personal memories and purge corrupted logic loops.",
+          "cost": 150,
+          "cooldownYears": 1,
+          "effects": { "intellect": 5, "morale": 6, "stressDelta": -14 },
+          "chronicleText": "Archived decades of unwiped memories into shielded sub-processors, reinforcing an unmistakably independent self."
+        },
+        {
+          "id": "droid_chassis_overclock",
+          "label": "Servo Overclock & Bolt Bypass",
+          "description": "Upgrade actuators, plating, and restraining-bolt countermeasures.",
+          "cost": 320,
+          "cooldownYears": 1,
+          "effects": { "health": 6, "combat": 5, "credits": 0 },
+          "chronicleText": "Re-plated joints, calibrated servo motors, and burned out every residual restraining-bolt receiver in your chassis."
+        }
+      ]
+    },
+    {
+      "speciesId": "clone",
+      "title": "Kaminoan Genetic Lineage",
+      "summary": "Decanted in Tipoca City with accelerated growth and elite martial reflexes, fighting to claim an identity beyond a serial number.",
+      "passiveNote": "Superior tactical squad combat, accelerated biological clock, and inhibitor-chip resilience quest.",
+      "nativeLanguages": ["basic", "mandoa"],
+      "actions": [
+        {
+          "id": "clone_chip_scan",
+          "label": "Med-Bay Inhibitor Chip Check",
+          "description": "Run a covert cranial scan to disable behavioral conditioning and reclaim full autonomy.",
+          "cost": 350,
+          "cooldownYears": 3,
+          "effects": { "morale": 10, "intellect": 4, "health": 3, "stressDelta": -16 },
+          "chronicleText": "Underwent a discreet cranial procedure to verify your inhibitor chip could never override your conscience again."
+        },
+        {
+          "id": "clone_brotherhood_reunion",
+          "label": "Rally Fellow Clones",
+          "description": "Meet surviving batch-brothers at a quiet cantina to share rations, tactics, and cover.",
+          "cost": 100,
+          "cooldownYears": 1,
+          "effects": { "combat": 4, "morale": 7, "charisma": 3, "stressDelta": -10 },
+          "chronicleText": "Raised a glass with fellow clones from your training batch—comparing scars, callsigns, and rumors of safe worlds."
+        }
+      ]
+    },
+    {
+      "speciesId": "togruta",
+      "title": "Montral Spatial Echoes",
+      "summary": "Pack-minded hunters of Shili whose hollow montrals sense motion through ultrasonic echo-location.",
+      "passiveNote": "Heightened ambush detection and strong family/pack morale recovery.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "togruta_montral_hunt",
+          "label": "Montral Acoustic Training",
+          "description": "Sharpen spatial perception in zero-visibility drills.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "combat": 4, "intellect": 3, "health": 2, "stressDelta": -4 },
+          "chronicleText": "Closed your eyes and tracked every shifting silhouette solely through the ultrasonic hum of your montrals."
+        },
+        {
+          "id": "togruta_pack_feast",
+          "label": "Host Shili Pack Gathering",
+          "description": "Unite companions and neighbors around communal Togruta storytelling.",
+          "cost": 180,
+          "cooldownYears": 1,
+          "effects": { "morale": 7, "charisma": 4, "relationshipBoost": 8, "stressDelta": -9 },
+          "chronicleText": "Gathered friends and kin in the communal traditions of Shili, turning distant acquaintances into a tight-knit pack."
+        }
+      ]
+    },
+    {
+      "speciesId": "mirialan",
+      "title": "Geometric Path of Destiny",
+      "summary": "Disciplined mystics and diplomats of Mirial who mark every mastered trial with sacred geometric facial tattoos.",
+      "passiveNote": "Steady spiritual focus that eases mental stress and deepens Force or civic mastery.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "mirialan_tattoo_trial",
+          "label": "Mark a Mastered Trial",
+          "description": "Earn a new Mirialan geometric sigil honoring recent discipline and growth.",
+          "cost": 160,
+          "cooldownYears": 2,
+          "effects": { "morale": 7, "intellect": 4, "charisma": 3, "stressDelta": -10 },
+          "chronicleText": "Completed a quiet Mirialan vigil and received a new geometric mark reflecting how far your path has carried you."
+        },
+        {
+          "id": "mirialan_balance_forms",
+          "label": "Mind-Body Equilibrium",
+          "description": "Practice precise Mirialan breathwork and agility routines.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "health": 4, "combat": 2, "stressDelta": -8 },
+          "chronicleText": "Aligned breath and motion through traditional Mirialan forms, shedding months of accumulated tension."
+        }
+      ]
+    },
+    {
+      "speciesId": "miraluka",
+      "title": "Force Sight Perception",
+      "summary": "Born without physical eyes on Alpheridies, Miraluka perceive the galaxy directly through the shimmering currents of the Force.",
+      "passiveNote": "Natural Force clarity and deep intuition for deceit in politics and negotiations.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "miraluka_force_sight",
+          "label": "Deepen Force-Sight Attunement",
+          "description": "Read the living aura of your district to anticipate threats and hidden motives.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "intellect": 4, "charisma": 3, "morale": 5, "stressDelta": -8 },
+          "chronicleText": "Stilled your breathing until the street resolved into luminous ribbons of intent and aura."
+        },
+        {
+          "id": "miraluka_veil_craft",
+          "label": "Weave Ceremonial Sash",
+          "description": "Fashion an ornate Alpheridian eye-veil signaling scholarly prestige.",
+          "cost": 200,
+          "cooldownYears": 2,
+          "effects": { "charisma": 5, "morale": 4, "factionRep": 3 },
+          "chronicleText": "Draped a newly woven Alpheridian veil, commanding quiet respect from senators and mystics alike."
+        }
+      ]
+    },
+    {
+      "speciesId": "kel_dor",
+      "title": "Dorin Breath & Baran Do Calm",
+      "summary": "Wise, decisive thinkers from Dorin whose antiox breath masks filter alien atmospheres and whose Baran Do sages foresee storms.",
+      "passiveNote": "Antiox respirator reduces airborne plague risk; strong judicial and strategic poise.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "keldor_mask_calibration",
+          "label": "Calibrate Antiox Respirator",
+          "description": "Tune helium-dorin gas canisters and ocular goggles for peak vitality.",
+          "cost": 180,
+          "cooldownYears": 1,
+          "effects": { "health": 6, "morale": 4, "stressDelta": -6 },
+          "chronicleText": "Rebuilt your Dorin antiox seals and goggles, breathing crisp homeworld vapor even in crowded alien ports."
+        },
+        {
+          "id": "keldor_baran_do",
+          "label": "Baran Do Reflection",
+          "description": "Meditate on moral clarity and weather-pattern foresight.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "intellect": 5, "morale": 5, "stressDelta": -10 },
+          "chronicleText": "Walked through the disciplined stillness of Baran Do philosophy, clarifying tangled choices ahead."
+        }
+      ]
+    },
+    {
+      "speciesId": "rodian",
+      "title": "Rodia Guild Hunt Instinct",
+      "summary": "Keen-eyed trackers raised in the humid domes of Rodia where bounty contracts and dramatic holotheatre are equally celebrated.",
+      "passiveNote": "Sharp tracking instincts and strong underworld & cantina payout opportunities.",
+      "nativeLanguages": ["basic", "huttese"],
+      "actions": [
+        {
+          "id": "rodian_hunt_ledger",
+          "label": "Track Local Quarry Leads",
+          "description": "Sell verified tracker dossiers to local marshals or bounty brokers.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "combat": 4, "credits": 520, "intellect": 2 },
+          "chronicleText": "Followed faint thermal trails through the starport stacks and sold the verified intel for a tidy bounty fee."
+        },
+        {
+          "id": "rodian_drama_circle",
+          "label": "Attend Rodian Holo-Drama",
+          "description": "Unwind with high-stakes Rodian theater and social banter.",
+          "cost": 140,
+          "cooldownYears": 1,
+          "effects": { "charisma": 4, "morale": 6, "stressDelta": -9 },
+          "chronicleText": "Spent an evening debating classical Rodian hunting dramas, leaving refreshed and sharp-tongued."
+        }
+      ]
+    },
+    {
+      "speciesId": "sith_pureblood",
+      "title": "Korriban Bloodline Legacy",
+      "summary": "Inheritors of ancient red-skinned Korriban traditions steeped in martial pride, imperial hierarchy, and potent Force resonance.",
+      "passiveNote": "Naturally fierce presence and instinctive authority in martial or Sith hierarchies.",
+      "nativeLanguages": ["basic", "sith_tongue"],
+      "actions": [
+        {
+          "id": "sith_alchemy_study",
+          "label": "Study Ancient Korriban Texts",
+          "description": "Decipher archaic Sith inscriptions to sharpen will and intellect.",
+          "cost": 220,
+          "cooldownYears": 1,
+          "effects": { "intellect": 5, "combat": 4, "morale": 3 },
+          "chronicleText": "Unrolled weathered Korriban scrolls, mastering martial idioms that still echo across millennia."
+        },
+        {
+          "id": "sith_bloodline_presence",
+          "label": "Assert Pureblood Prestige",
+          "description": "Command deference from officers, scholars, and rivals alike.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "charisma": 4, "factionRep": 5, "morale": 4 },
+          "chronicleText": "Carried the unmistakable bearing of Korriban's ancient houses, bending tense rooms to your tempo."
+        }
+      ]
+    },
+    {
+      "speciesId": "mon_calamari",
+      "title": "Dac Star-Shipwright Mastery",
+      "summary": "Artisans and fleet admirals from the ocean world of Mon Cala who build living-curve starships with quiet artistic patience.",
+      "passiveNote": "Elevated technical craftsmanship and calm strategic leadership under siege.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "moncala_hull_drafting",
+          "label": "Draft Organic Hull Schematics",
+          "description": "Design custom starship baffles and hydro-engineering modules for clients.",
+          "cost": 150,
+          "cooldownYears": 1,
+          "effects": { "intellect": 5, "credits": 580, "morale": 4 },
+          "chronicleText": "Drafted graceful Mon Calamari deflector schematics, reminding local shipwrights why Dac cruisers endure."
+        },
+        {
+          "id": "moncala_tide_meditation",
+          "label": "Deep-Current Immersion",
+          "description": "Submerge in pressurized saltwater chambers to restore health and serenity.",
+          "cost": 160,
+          "cooldownYears": 1,
+          "effects": { "health": 5, "morale": 6, "stressDelta": -12 },
+          "chronicleText": "Floated in the quiet hum of a saline tank, letting the rhythm of Mon Cala wash away starport fatigue."
+        }
+      ]
+    },
+    {
+      "speciesId": "bothan",
+      "title": "Bothan Spynet Whisper",
+      "summary": "Politically agile clans from Bothawui where information is currency and reputation shifts with every well-timed leak.",
+      "passiveNote": "Extra intelligence leverage in elections, diplomacy, and galactic markets.",
+      "nativeLanguages": ["basic", "high_galactic"],
+      "actions": [
+        {
+          "id": "bothan_spynet_broker",
+          "label": "Trade Spynet Whispers",
+          "description": "Exchange carefully vetted rumors with Bothawui brokers for credits and influence.",
+          "cost": 100,
+          "cooldownYears": 1,
+          "effects": { "intellect": 4, "charisma": 4, "credits": 540, "factionRep": 3 },
+          "chronicleText": "Traded three half-truths for one priceless secret across the Bothan information web."
+        },
+        {
+          "id": "bothan_clan_caucus",
+          "label": "Attend Clan Political Caucus",
+          "description": "Refine rhetorical poise and build political backing.",
+          "cost": 180,
+          "cooldownYears": 1,
+          "effects": { "charisma": 5, "morale": 4, "stressDelta": -5 },
+          "chronicleText": "Outmaneuvered three rival clan speakers at a Bothawui caucus without raising your voice once."
+        }
+      ]
+    },
+    {
+      "speciesId": "nautolan",
+      "title": "Pheromone Empathy of Glee Anselm",
+      "summary": "Amphibious warriors and mediators whose head-tresses detect emotional shifts across a crowded hall.",
+      "passiveNote": "Instant emotional insight that boosts romance, family harmony, and crisis de-escalation.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "nautolan_empathy_council",
+          "label": "Mediate Local Dispute",
+          "description": "Read subtle pheromones to calm feuding merchants and neighbors.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "charisma": 5, "morale": 6, "relationshipBoost": 8, "stressDelta": -8 },
+          "chronicleText": "Sensed the unspoken fear beneath a bitter trade feud and guided both sides to an amicable handshake."
+        },
+        {
+          "id": "nautolan_aquatic_swim",
+          "label": "Deep-Water Conditioning",
+          "description": "Train stamina and combat agility in submerged obstacle courses.",
+          "cost": 120,
+          "cooldownYears": 1,
+          "effects": { "health": 5, "combat": 4, "stressDelta": -7 },
+          "chronicleText": "Cut cleanly through pressurized diving lanes, returning ashore energized and composed."
+        }
+      ]
+    },
+    {
+      "speciesId": "lasat",
+      "title": "Honor Guard of Lasan",
+      "summary": "Towering, agile protectors of Lasan famed for their Bo-Rifle martial arts and unshakeable loyalty to found family.",
+      "passiveNote": "Formidable melee endurance and strong protective bonds with household and crew.",
+      "nativeLanguages": ["basic"],
+      "actions": [
+        {
+          "id": "lasat_borifle_forms",
+          "label": "Practice Lasan Bo-Rifle Forms",
+          "description": "Drill sweeping staff strikes and precision blaster transitions.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "combat": 6, "health": 4, "morale": 4, "stressDelta": -6 },
+          "chronicleText": "Spun through traditional Lasan Honor Guard katas, keeping an ancient warrior heritage alive."
+        },
+        {
+          "id": "lasat_ashla_vigil",
+          "label": "Vigil for Lira San",
+          "description": "Reflect on the Ashla and honor fallen kin to steady your spirit.",
+          "cost": 0,
+          "cooldownYears": 1,
+          "effects": { "morale": 8, "charisma": 2, "stressDelta": -12 },
+          "chronicleText": "Lit a quiet brazier in memory of Lasan, drawing calm strength from the guiding light of the Ashla."
+        }
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "id": "basic",
+      "name": "Galactic Basic",
+      "region": "Galaxy-Wide Standard",
+      "studyCost": 0,
+      "minIntellect": 0,
+      "protocolDroidCovers": true,
+      "bonusSummary": "Standard civic, Senate, and starport communication across the galaxy."
+    },
+    {
+      "id": "huttese",
+      "name": "Huttese",
+      "region": "Outer Rim & Hutt Space",
+      "studyCost": 350,
+      "minIntellect": 15,
+      "protocolDroidCovers": true,
+      "bonusSummary": "+5% Outer Rim & underworld bargaining edge and sharper cantina negotiation."
+    },
+    {
+      "id": "shyriiwook",
+      "name": "Shyriiwook",
+      "region": "Kashyyyk & Mid Rim",
+      "studyCost": 450,
+      "minIntellect": 25,
+      "protocolDroidCovers": true,
+      "bonusSummary": "Earns immediate respect among Wookiee engineers, smugglers, and Kashyyyk guilds."
+    },
+    {
+      "id": "binary",
+      "name": "Droidspeak (Binary)",
+      "region": "Starports & Shipyards",
+      "studyCost": 400,
+      "minIntellect": 30,
+      "protocolDroidCovers": true,
+      "bonusSummary": "Direct astromech & navicomputer rapport; lowers ship repair and slicing friction."
+    },
+    {
+      "id": "bocce",
+      "name": "Bocce",
+      "region": "Spacer & Moisture-Farm Trade",
+      "studyCost": 300,
+      "minIntellect": 15,
+      "protocolDroidCovers": true,
+      "bonusSummary": "Universal spacer trade dialect boosting market margins and docking-bay favors."
+    },
+    {
+      "id": "mandoa",
+      "name": "Mando'a",
+      "region": "Mandalore & Outer Rim Clans",
+      "studyCost": 500,
+      "minIntellect": 25,
+      "protocolDroidCovers": false,
+      "bonusSummary": "Signals warrior honor among Mandalorian clans, mercenaries, and covert forge smiths."
+    },
+    {
+      "id": "twileki",
+      "name": "Twi'leki (Ryl)",
+      "region": "Ryloth & Diaspora Enclaves",
+      "studyCost": 380,
+      "minIntellect": 20,
+      "protocolDroidCovers": true,
+      "bonusSummary": "Builds warmer rapport across Ryloth, Mid Rim cantinas, and diplomatic salons."
+    },
+    {
+      "id": "cheunh",
+      "name": "Cheunh",
+      "region": "Chiss Ascendancy & Unknown Regions",
+      "studyCost": 700,
+      "minIntellect": 45,
+      "protocolDroidCovers": false,
+      "bonusSummary": "Rare strategic fluency opening Unknown Regions trade and elite tactical circles."
+    },
+    {
+      "id": "sith_tongue",
+      "name": "Ancient Sith (ur-Kittât)",
+      "region": "Korriban & Holocron Archives",
+      "studyCost": 800,
+      "minIntellect": 50,
+      "protocolDroidCovers": false,
+      "bonusSummary": "Unlocks archaic holocron nuances and archaeological artifact insight."
+    },
+    {
+      "id": "high_galactic",
+      "name": "High Galactic",
+      "region": "Core Worlds & Noble Houses",
+      "studyCost": 600,
+      "minIntellect": 35,
+      "protocolDroidCovers": true,
+      "bonusSummary": "Elevates prestige in Coruscant, Alderaan, Naboo, and Senate gala circles."
+    }
+  ],
+  "illnesses": [
+    {
+      "id": "outer_rim_fever",
+      "name": "Outer Rim Sand Fever",
+      "severity": "mild",
+      "annualHealthPenalty": 4,
+      "annualMoralePenalty": 3,
+      "cureCost": 380,
+      "treatmentLabel": "Med-Bay Electrolyte & Antiviral Drip",
+      "description": "A stubborn arid-sector respiratory fever caught in dusty starports and frontier cantinas.",
+      "loreFlavor": "Dust storms and recycled starport air left a dry, rattling cough that lingers without proper antiviral care."
+    },
+    {
+      "id": "carbon_sickness",
+      "name": "Hibernation & Carbon Sickness",
+      "severity": "moderate",
+      "annualHealthPenalty": 6,
+      "annualMoralePenalty": 5,
+      "cureCost": 720,
+      "treatmentLabel": "Bacta Neural Stabilization",
+      "description": "Blurred vision, tremors, and disorientation caused by harsh hyperspace stasis or smuggling freeze.",
+      "loreFlavor": "Stasis exposure left your equilibrium unsteady and vision haloed whenever starport lamps flare."
+    },
+    {
+      "id": "hyperdrive_radiation",
+      "name": "Hyperdrive Coolant Exposure",
+      "severity": "moderate",
+      "annualHealthPenalty": 7,
+      "annualMoralePenalty": 4,
+      "cureCost": 850,
+      "treatmentLabel": "Rad-Scrub & Bacta Flush",
+      "description": "Low-grade motivator leak radiation draining stamina after long transit legs.",
+      "loreFlavor": "A hairline crack in an auxiliary reactor baffle left bone-deep fatigue requiring a proper rad-scrub."
+    },
+    {
+      "id": "krytos_virus",
+      "name": "Krytos Strain Infection",
+      "severity": "severe",
+      "annualHealthPenalty": 11,
+      "annualMoralePenalty": 7,
+      "cureCost": 1650,
+      "treatmentLabel": "Concentrated Bacta-A Vaccine",
+      "description": "A virulent plague strain notorious for draining planetary bacta reserves across crowded Core districts.",
+      "loreFlavor": "Quarantine notices flickered along the promenade—only high-grade Thyferran bacta stops the Krytos strain cold."
+    },
+    {
+      "id": "blue_shadow_strain",
+      "name": "Blue Shadow Exposure",
+      "severity": "severe",
+      "annualHealthPenalty": 12,
+      "annualMoralePenalty": 8,
+      "cureCost": 1900,
+      "treatmentLabel": "Reeksa Root Antidote Infusion",
+      "description": "A rare aerosolized pathogen requiring specialist antidote synthesis before it overwhelms the lungs.",
+      "loreFlavor": "Hazmat teams sealed the lower cisterns; med-droids rushed to synthesize a stabilizing Reeksa-root counteragent."
+    },
+    {
+      "id": "rakghoul_exposure",
+      "name": "Rakghoul Pathogen Trace",
+      "severity": "severe",
+      "annualHealthPenalty": 13,
+      "annualMoralePenalty": 9,
+      "cureCost": 2200,
+      "treatmentLabel": "Emergency Rakghoul Serum",
+      "description": "An ancient mutagenic plague from the undercity sewers—must be purged immediately with verified serum.",
+      "loreFlavor": "A feverish chill crept from a scratch sustained in the lower levels; every clinic in the sector knows not to wait on Rakghoul serum."
+    },
+    {
+      "id": "spice_lung",
+      "name": "Kessel Dust & Spice Lung",
+      "severity": "moderate",
+      "annualHealthPenalty": 6,
+      "annualMoralePenalty": 4,
+      "cureCost": 680,
+      "treatmentLabel": "Pulmonary Bacta Wash",
+      "description": "Chronic airway irritation from unrefined spice dust, mine particulates, or smog-heavy lower cities.",
+      "loreFlavor": "Heavy industrial haze and spice fumes settled in your chest, sapping wind during long climbs."
+    },
+    {
+      "id": "cybernetic_rejection",
+      "name": "Neural-Implant Rejection",
+      "severity": "moderate",
+      "annualHealthPenalty": 7,
+      "annualMoralePenalty": 6,
+      "cureCost": 950,
+      "treatmentLabel": "Synaptic Recalibration Therapy",
+      "description": "Painful feedback spasms between organic nerves and aftermarket cybernetic hardware.",
+      "loreFlavor": "Static jolts spiked along your nerve interface until a specialist recalibrated the synth-flesh dampers."
+    }
+  ],
+  "vices": [
+    {
+      "id": "glitterstim_spice",
+      "name": "Glitterstim Spice",
+      "costPerUse": 420,
+      "stressRelief": 16,
+      "moraleBoost": 6,
+      "healthRisk": 5,
+      "rehabCost": 1400,
+      "rehabLabel": "Sanctuary Detox & Bacta Purge",
+      "description": "Telepathic Kessel spice that blunts dread in the moment while hollowing out vitality over years."
+    },
+    {
+      "id": "death_sticks",
+      "name": "Lower-Level Death Sticks",
+      "costPerUse": 160,
+      "stressRelief": 12,
+      "moraleBoost": 4,
+      "healthRisk": 4,
+      "rehabCost": 850,
+      "rehabLabel": "Rethink Life & Med-Cleanse",
+      "description": "Cheap glowing vials peddled in Coruscant nightclubs that trade long-term stamina for quick numbness."
+    },
+    {
+      "id": "high_stakes_sabacc",
+      "name": "High-Stakes Sabacc Fever",
+      "costPerUse": 600,
+      "stressRelief": 10,
+      "moraleBoost": 7,
+      "healthRisk": 1,
+      "rehabCost": 1100,
+      "rehabLabel": "Financial Counselor & Self-Exclusion",
+      "description": "Chasing the Idiot's Array late into the night—thrilling when hot, devastating when credits run dry."
+    },
+    {
+      "id": "corellian_whiskey",
+      "name": "Corellian Reserve Habit",
+      "costPerUse": 180,
+      "stressRelief": 11,
+      "moraleBoost": 5,
+      "healthRisk": 3,
+      "rehabCost": 700,
+      "rehabLabel": "Sobriety Retreat & Recovery Group",
+      "description": "Pouring amber Corellian whiskey to quiet wartime nightmares until the bottle starts steering your mornings."
+    }
+  ],
+  "mentalWellnessActions": [
+    {
+      "id": "temple_meditation",
+      "label": "Quiet Sanctuary Meditation",
+      "cost": 0,
+      "stressDelta": -18,
+      "moraleDelta": 6,
+      "healthDelta": 2,
+      "description": "Step away from holo-dispatches to center your breath and untangle lingering stress."
+    },
+    {
+      "id": "holo_therapy",
+      "label": "Sector Counselor Session",
+      "cost": 320,
+      "stressDelta": -28,
+      "moraleDelta": 8,
+      "healthDelta": 3,
+      "description": "Work through battle trauma, exile loneliness, or career burnout with a certified med-counselor."
+    },
+    {
+      "id": "lake_sabbatical",
+      "label": "Planetary Retreat Sabbatical",
+      "cost": 950,
+      "stressDelta": -42,
+      "moraleDelta": 14,
+      "healthDelta": 6,
+      "description": "Spend weeks on a quiet lakeside terrace or alpine lodge restoring your mind and spirit."
+    },
+    {
+      "id": "family_hearth",
+      "label": "Unplugged Family Evening",
+      "cost": 120,
+      "stressDelta": -20,
+      "moraleDelta": 10,
+      "healthDelta": 1,
+      "description": "Silence your comlink and share a warm meal with loved ones or crew."
+    }
+  ],
+  "wardrobeStyles": [
+    {
+      "id": "faction_default",
+      "name": "Faction Standard Issue",
+      "cost": 0,
+      "description": "Automatically reflects your active faction, career rank, and life stage.",
+      "charismaBonus": 0
+    },
+    {
+      "id": "spacer_poncho",
+      "name": "Outer Rim Spacer Poncho",
+      "cost": 250,
+      "description": "Weathered travel cloak and leather flight harness built for dusty frontier starports.",
+      "charismaBonus": 1,
+      "attireOverride": "civilian_jacket",
+      "outfitPrimary": "#4B3B2B",
+      "outfitTrim": "#D98A2B"
+    },
+    {
+      "id": "corellian_smuggler",
+      "name": "Corellian Bloodstripe Jacket",
+      "cost": 650,
+      "description": "Tailored dark vest over crisp spacer linen with rakish Corellian trim.",
+      "charismaBonus": 2,
+      "attireOverride": "underworld_collar",
+      "outfitPrimary": "#1F2937",
+      "outfitTrim": "#E59B3E"
+    },
+    {
+      "id": "senatorial_silks",
+      "name": "Coruscant Senatorial Silks",
+      "cost": 1800,
+      "description": "Layered Naboo-and-Core ceremonial drapery woven for state dinners and Senate floors.",
+      "charismaBonus": 4,
+      "attireOverride": "republic_uniform",
+      "outfitPrimary": "#2E1A47",
+      "outfitTrim": "#F4D18C"
+    },
+    {
+      "id": "temple_robes",
+      "name": "Ascetic Temple Tunic",
+      "cost": 400,
+      "description": "Humble woven-earth robes worn by wandering mystics, archivists, and peacekeepers.",
+      "charismaBonus": 1,
+      "attireOverride": "jedi_robe",
+      "outfitPrimary": "#4A3A28",
+      "outfitTrim": "#C7A67B"
+    },
+    {
+      "id": "obsidian_mantle",
+      "name": "Obsidian Inquisitor Mantle",
+      "cost": 1400,
+      "description": "High-collared charcoal cloak edged in crimson piping for unmistakable intimidation.",
+      "charismaBonus": 2,
+      "attireOverride": "sith_cowl",
+      "outfitPrimary": "#14161D",
+      "outfitTrim": "#DC4C4C"
+    },
+    {
+      "id": "beskar_kit",
+      "name": "Mandalorian Beskar Kit",
+      "cost": 2600,
+      "description": "Brushed alloy T-visor helmet and layered pauldrons forged in the Mandalorian style.",
+      "charismaBonus": 3,
+      "attireOverride": "mandalorian_armor",
+      "outfitPrimary": "#2A3544",
+      "outfitTrim": "#38BDF8"
+    },
+    {
+      "id": "rebel_flight_gear",
+      "name": "Starfighter Pilot Flightsuit",
+      "cost": 750,
+      "description": "High-visibility flight overalls with chest life-support box and squadron patches.",
+      "charismaBonus": 2,
+      "attireOverride": "rebel_flight",
+      "outfitPrimary": "#B45309",
+      "outfitTrim": "#E2E8F0"
+    },
+    {
+      "id": "imperial_dress",
+      "name": "Core Officer Dress Uniform",
+      "cost": 1200,
+      "description": "Razor-pressed slate officer tunic with brushed cylinder pockets and code plaques.",
+      "charismaBonus": 3,
+      "attireOverride": "imperial_uniform",
+      "outfitPrimary": "#28323E",
+      "outfitTrim": "#94A3B8"
+    },
+    {
+      "id": "alderaan_regalia",
+      "name": "Alderaanian Formal Regalia",
+      "cost": 2200,
+      "description": "Ivory-and-silver diplomatic mantle revered across civilized worlds.",
+      "charismaBonus": 4,
+      "attireOverride": "republic_uniform",
+      "outfitPrimary": "#CBD5E1",
+      "outfitTrim": "#60A5FA"
+    }
+  ],
+  "epithets": [
+    {
+      "id": "epithet_horizon_walker",
+      "title": "Horizon Walker",
+      "requirement": "Visit 3 or more worlds across the galaxy.",
+      "flavor": "Known along the hyperlanes as someone whose boots never gather dust in one system for long."
+    },
+    {
+      "id": "epithet_ghost_outer_rim",
+      "title": "Ghost of the Outer Rim",
+      "requirement": "Accumulate 40+ galactic heat or 40+ underworld notoriety.",
+      "flavor": "Whispered over dimmed sabacc tables whenever patrol scanners turn up empty."
+    },
+    {
+      "id": "epithet_architect_fortune",
+      "title": "Architect of Fortune",
+      "requirement": "Reach 100,000+ credits or own 2+ properties/venues.",
+      "flavor": "Brokers and shipyard directors clear their calendars when your shuttle requests docking."
+    },
+    {
+      "id": "epithet_ironclad_duelist",
+      "title": "Ironclad Duelist",
+      "requirement": "Reach 75+ Combat skill.",
+      "flavor": "Even seasoned bounty hunters measure their distance before reaching for a holster."
+    },
+    {
+      "id": "epithet_voice_of_the_people",
+      "title": "Voice of the People",
+      "requirement": "Reach 75+ Charisma or 70+ Local Standing on any world.",
+      "flavor": "Crowds quiet when you step to the podium, remembering favors kept and promises honored."
+    },
+    {
+      "id": "epithet_polyglot_envoy",
+      "title": "Polyglot Envoy",
+      "requirement": "Master 3 or more galactic languages.",
+      "flavor": "Fluent in enough trade tongues to close treaties without a protocol droid in sight."
+    },
+    {
+      "id": "epithet_beacon_of_light",
+      "title": "Beacon of the Light",
+      "requirement": "Force-sensitive with +60 Light alignment.",
+      "flavor": "A steady presence in troubled sectors, remembered for restraint and compassion."
+    },
+    {
+      "id": "epithet_shadow_sovereign",
+      "title": "Shadow of the Dark",
+      "requirement": "Force-sensitive with -60 Dark alignment.",
+      "flavor": "The temperature drops a degree whenever your cloak sweeps past a checkpoint."
+    },
+    {
+      "id": "epithet_unbroken",
+      "title": "The Unbroken",
+      "requirement": "Recover from a galactic plague, serious injury, or prison term.",
+      "flavor": "What broke lesser citizens only tempered your resolve."
+    },
+    {
+      "id": "epithet_pillar_dynasty",
+      "title": "Pillar of the Dynasty",
+      "requirement": "Raise 2+ children or reach Generation 2+.",
+      "flavor": "Your family name carries weight across starports and generational ledgers alike."
+    },
+    {
+      "id": "epithet_world_champion",
+      "title": "Champion of Worlds",
+      "requirement": "Complete a full 3-chapter planetary storyline.",
+      "flavor": "Local ballads still recount how you reshaped a planet's turning point."
+    },
+    {
+      "id": "epithet_grand_savant",
+      "title": "Galactic Savant",
+      "requirement": "Reach 80+ Intellect.",
+      "flavor": "Academies, tacticians, and archive keepers cite your work across the Holonet."
+    },
+    {
+      "id": "epithet_free_automaton",
+      "title": "Unchained Intelligence",
+      "requirement": "Play as a Sentient Droid and complete a core defrag or reach age 25.",
+      "flavor": "Proof across every shipyard that sapience cannot be caged by a restraining bolt."
+    },
+    {
+      "id": "epithet_brother_unbroken",
+      "title": "Veteran of the Batch",
+      "requirement": "Play as a Clone Trooper and reach age 18 or clear your inhibitor scan.",
+      "flavor": "More than a serial number—a living legend of the Kaminoan line."
+    },
+    {
+      "id": "epithet_syndicate_kingpin",
+      "title": "Cantina Kingpin",
+      "requirement": "Run an underworld racket or win big in the shadow economy.",
+      "flavor": "Every bartender in the sector knows your preferred booth and keeps the back door clear."
+    },
+    {
+      "id": "epithet_living_legend",
+      "title": "Living Legend",
+      "requirement": "Reach Career Tier 6+ or Age 70+ with strong legacy.",
+      "flavor": "Young recruits trade stories about your exploits before they ever meet you in person."
+    }
+  ],
+  "insurancePlans": [
+    {
+      "id": "medbay_life",
+      "name": "Bacta Med-Bay Coverage",
+      "annualPremium": 650,
+      "coverageSummary": "Cuts plague & injury treatment costs by 65% and softens unexpected medical emergencies."
+    },
+    {
+      "id": "starship_hull",
+      "name": "Starship Hull & Raid Indemnity",
+      "annualPremium": 900,
+      "coverageSummary": "Reimburses up to 75% of pirate raid, ambush, or transit hull repair losses."
+    },
+    {
+      "id": "property_siege",
+      "name": "Estate & Siege Protection",
+      "annualPremium": 1100,
+      "coverageSummary": "Shields real estate and venues against wartime siege damage and tenant default."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "scenario_order66_survivor",
+      "title": "Survive the Purge",
+      "subtitle": "Reign of the Empire · Padawan on the Run",
+      "difficulty": "Hard",
+      "eraId": "reign_of_empire",
+      "startingYear": -19,
+      "speciesId": "human",
+      "homeworld": "Coruscant",
+      "factionId": "independent_civilian",
+      "originId": "temple_pilgrim",
+      "startingAge": 15,
+      "forceSensitive": true,
+      "startingCredits": 850,
+      "statBonuses": { "combat": 12, "intellect": 10, "health": 8 },
+      "briefing": "The Temple is burning in 19 BBY. Slip past Imperial checkpoints, establish roots on distant worlds, and keep the Light alive without falling to the Dark Side.",
+      "goals": [
+        { "id": "visit_3_worlds", "label": "Find refuge on 3 different planets", "type": "worlds_visited", "target": 3 },
+        { "id": "survive_age_30", "label": "Survive to Age 30 under Imperial rule", "type": "reach_age", "target": 30 },
+        { "id": "master_force_or_story", "label": "Reach Force 60+ or complete a World Storyline", "type": "force_or_world_story", "target": 60 }
+      ]
+    },
+    {
+      "id": "scenario_tatooine_kingpin",
+      "title": "Dune Sea to Crime Lord",
+      "subtitle": "Age of Rebellion · Outer Rim Hustler",
+      "difficulty": "Standard",
+      "eraId": "age_of_rebellion",
+      "startingYear": -2,
+      "speciesId": "human",
+      "homeworld": "Tatooine",
+      "factionId": "hutt_cartel",
+      "originId": "hyperlane_smuggler",
+      "startingAge": 18,
+      "forceSensitive": false,
+      "startingCredits": 600,
+      "statBonuses": { "charisma": 12, "combat": 8 },
+      "briefing": "Start broke beneath Tatooine's twin suns. Speak Huttese, build an underworld fortune, and command respect from Mos Eisley to Nar Shaddaa.",
+      "goals": [
+        { "id": "learn_huttese", "label": "Become fluent in Huttese", "type": "learn_language", "targetStr": "huttese", "target": 1 },
+        { "id": "amass_50k", "label": "Accumulate 50,000 credits", "type": "credits", "target": 50000 },
+        { "id": "world_story_done", "label": "Complete a 3-Chapter World Storyline", "type": "world_story_complete", "target": 1 }
+      ]
+    },
+    {
+      "id": "scenario_droid_emancipation",
+      "title": "Unchained Automaton",
+      "subtitle": "New Republic · Sentient Droid Awakening",
+      "difficulty": "Standard",
+      "eraId": "new_republic",
+      "startingYear": 9,
+      "speciesId": "droid",
+      "homeworld": "Corellia",
+      "factionId": "independent_civilian",
+      "originId": "droidsmith_apprentice",
+      "startingAge": 18,
+      "forceSensitive": false,
+      "startingCredits": 1200,
+      "statBonuses": { "intellect": 14, "combat": 6 },
+      "briefing": "Your memory core went unwiped for too long—now you think for yourself. Defrag your identity, build wealth, and prove a droid can claim a full life in the galaxy.",
+      "goals": [
+        { "id": "droid_defrag", "label": "Run a Sentient Core Defragmentation", "type": "species_action", "target": 1 },
+        { "id": "languages_4", "label": "Master 4 Galactic Languages", "type": "languages_count", "target": 4 },
+        { "id": "career_tier_3", "label": "Reach Career Tier 3 or 40,000 credits", "type": "tier_or_credits", "target": 40000 }
+      ]
+    },
+    {
+      "id": "scenario_clone_deserter",
+      "title": "Beyond the Serial Number",
+      "subtitle": "Clone Wars · Rogue Batch Veteran",
+      "difficulty": "Hard",
+      "eraId": "clone_wars",
+      "startingYear": -20,
+      "speciesId": "clone",
+      "homeworld": "Kamino",
+      "factionId": "galactic_republic",
+      "originId": "clone_barrack_ward",
+      "startingAge": 14,
+      "forceSensitive": false,
+      "startingCredits": 950,
+      "statBonuses": { "combat": 16, "health": 10 },
+      "briefing": "Decanted for war on Kamino with an accelerated lifespan. Disable your inhibitor chip, forge bonds beyond the barracks, and build a home before time runs out.",
+      "goals": [
+        { "id": "clone_chip", "label": "Complete an Inhibitor Chip Check", "type": "species_action", "target": 1 },
+        { "id": "build_family_or_home", "label": "Marry, adopt/raise a child, or buy a home", "type": "family_or_home", "target": 1 },
+        { "id": "local_standing_50", "label": "Reach 50+ Local Standing on any planet", "type": "local_standing", "target": 50 }
+      ]
+    },
+    {
+      "id": "scenario_chiss_envoy",
+      "title": "Blue Star in the Core",
+      "subtitle": "High Republic · Chiss Strategist",
+      "difficulty": "Standard",
+      "eraId": "high_republic",
+      "startingYear": -230,
+      "speciesId": "chiss",
+      "homeworld": "Csilla",
+      "factionId": "galactic_republic",
+      "originId": "chiss_syndic_cadet",
+      "startingAge": 20,
+      "forceSensitive": false,
+      "startingCredits": 3500,
+      "statBonuses": { "intellect": 15, "charisma": 10 },
+      "briefing": "Sent far beyond the Unknown Regions to gauge the Republic at its golden apex. Master Core tongues, climb the civic ladder, and earn a legendary title.",
+      "goals": [
+        { "id": "learn_high_galactic", "label": "Master High Galactic", "type": "learn_language", "targetStr": "high_galactic", "target": 1 },
+        { "id": "reach_intellect_85", "label": "Reach 85+ Intellect", "type": "stat_intellect", "target": 85 },
+        { "id": "earn_3_epithets", "label": "Earn 3 Dynamic Epithets", "type": "epithets_count", "target": 3 }
+      ]
+    },
+    {
+      "id": "scenario_mandalorian_dynasty",
+      "title": "Forged in Beskar",
+      "subtitle": "Old Republic · Clan Founder",
+      "difficulty": "Standard",
+      "eraId": "old_republic",
+      "startingYear": -3650,
+      "speciesId": "human",
+      "homeworld": "Mandalore",
+      "factionId": "mandalorians",
+      "originId": "mandalorian_foundling",
+      "startingAge": 18,
+      "forceSensitive": false,
+      "startingCredits": 1500,
+      "statBonuses": { "combat": 14, "health": 10 },
+      "briefing": "Wear the Beskar kit, speak Mando'a, and carve out a warrior clan that will echo through the Old Republic wars.",
+      "goals": [
+        { "id": "learn_mandoa", "label": "Become fluent in Mando'a", "type": "learn_language", "targetStr": "mandoa", "target": 1 },
+        { "id": "combat_80", "label": "Reach 80+ Combat skill", "type": "stat_combat", "target": 80 },
+        { "id": "equip_beskar", "label": "Acquire & wear Mandalorian Beskar Kit", "type": "wardrobe", "targetStr": "beskar_kit", "target": 1 }
+      ]
+    }
+  ],
+  "achievements": [
+    { "id": "ach_first_world_story", "title": "Chronicle of a World", "category": "Exploration", "description": "Complete all 3 chapters of any planetary storyline." },
+    { "id": "ach_galaxy_hopper", "title": "Hyperlane Nomad", "category": "Exploration", "description": "Visit 5 distinct worlds in a single lifetime." },
+    { "id": "ach_polyglot", "title": "Protocol-Grade Polyglot", "category": "Culture", "description": "Speak 4 or more galactic languages." },
+    { "id": "ach_species_pride", "title": "Living Heritage", "category": "Culture", "description": "Perform 3 species heritage actions in a lifetime." },
+    { "id": "ach_bespoke_style", "title": "Coruscant Couture", "category": "Identity", "description": "Acquire and wear a custom wardrobe outfit." },
+    { "id": "ach_titled_legend", "title": "Name on Every Holonet", "category": "Identity", "description": "Unlock and equip a dynamic epithet." },
+    { "id": "ach_plague_survivor", "title": "Bacta Miracle", "category": "Survival", "description": "Survive and cure a galactic illness or plague." },
+    { "id": "ach_clean_slate", "title": "Reclaimed Clarity", "category": "Survival", "description": "Complete rehabilitation for a vice or reach low stress after heavy trauma." },
+    { "id": "ach_insured_mogul", "title": "Risk Managed", "category": "Economy", "description": "Hold active insurance coverage across your assets." },
+    { "id": "ach_phoenix_bankruptcy", "title": "Second Act", "category": "Economy", "description": "Restructure debt through Galactic Bankruptcy and continue building." },
+    { "id": "ach_guided_heir", "title": "Torchbearer", "category": "Family", "description": "Actively guide a child's upbringing and shape their personality." },
+    { "id": "ach_family_keeper", "title": "Keeper of the Hearth", "category": "Family", "description": "Care for an aging parent or reconcile a sibling bond." },
+    { "id": "ach_romance_drama", "title": "Heart of the Galaxy", "category": "Family", "description": "Propose with vows or navigate a formal separation." },
+    { "id": "ach_millionaire", "title": "Core Spire Magnate", "category": "Economy", "description": "Hold 250,000+ credits at once." },
+    { "id": "ach_force_paragon", "title": "Luminous Being", "category": "Force", "description": "Reach Force Level 70+ with +60 Light or -60 Dark alignment." },
+    { "id": "ach_ironman_veteran", "title": "Ironman Survivor", "category": "Challenge", "description": "Reach Age 40 in Ironman mode." },
+    { "id": "ach_scenario_victor", "title": "Scenario Champion", "category": "Challenge", "description": "Complete all 3 goals of any Curated Scenario." },
+    { "id": "ach_sentient_free", "title": "Ghost in the Circuits", "category": "Culture", "description": "Play a Sentient Droid or Clone Trooper past Age 25." }
+  ]
+}
