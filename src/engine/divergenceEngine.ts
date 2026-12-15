@@ -7,6 +7,7 @@ import {
   getDecisionImpactScope,
 } from './livingHistory';
 import type {
+  ActiveDivergenceWorldEffects,
   CharacterState,
   DecisionRippleScope,
   DivergenceCausalThread,
@@ -273,7 +274,449 @@ export function ensureReactiveDivergenceState(state: CharacterState): ReactiveDi
     inputLog: Array.isArray(existing?.inputLog) ? existing.inputLog : [],
     lastAftermathYear: existing?.lastAftermathYear ?? null,
     aftermathCount: existing?.aftermathCount ?? 0,
+    promptedTurningPointYears:
+      existing?.promptedTurningPointYears && typeof existing.promptedTurningPointYears === 'object'
+        ? { ...existing.promptedTurningPointYears }
+        : {},
+    autoResolvedCount: existing?.autoResolvedCount ?? 0,
   };
+}
+
+export function computeActiveDivergenceWorldEffects(
+  state: CharacterState
+): ActiveDivergenceWorldEffects {
+  const current = ensureReactiveDivergenceState(state);
+  const activeRipples = current.ripples.filter((r) => r.active !== false);
+  const openFractures = activeRipples.filter((r) => r.forkChoice === 'fracture_open');
+  const compromises = activeRipples.filter((r) => r.forkChoice === 'shadow_compromise');
+  const stabilized = activeRipples.filter((r) => r.forkChoice === 'stabilize_canon');
+
+  const annualRippleDividend = Math.min(
+    6000,
+    openFractures.length * 900 + compromises.length * 550
+  );
+
+  let annualHeatDrift = 0;
+  let stabilityAnnualDrift = 0;
+  let repSwayBonus = 0;
+
+  for (const r of activeRipples) {
+    if (r.forkChoice === 'stabilize_canon') {
+      stabilityAnnualDrift += 2;
+      annualHeatDrift -= 1;
+      repSwayBonus += 1;
+    } else if (r.forkChoice === 'shadow_compromise') {
+      repSwayBonus += 1;
+    } else if (r.forkChoice === 'fracture_open') {
+      if (
+        r.threadId === 'diplomatic_reform' ||
+        r.threadId === 'order_survival' ||
+        r.threadId === 'clone_emancipation'
+      ) {
+        stabilityAnnualDrift += 1;
+        annualHeatDrift -= 1;
+        repSwayBonus += 2;
+      } else if (
+        r.threadId === 'syndicate_dominance' ||
+        r.threadId === 'fringe_corsair_armadas' ||
+        r.threadId === 'warlord_splinter_factions'
+      ) {
+        annualHeatDrift += 1;
+        stabilityAnnualDrift -= 1;
+        repSwayBonus += 1;
+      } else {
+        repSwayBonus += 1;
+      }
+    }
+  }
+
+  annualHeatDrift = clamp(annualHeatDrift, -4, 3);
+  stabilityAnnualDrift = clamp(stabilityAnnualDrift, -3, 4);
+  repSwayBonus = clamp(repSwayBonus, 0, 5);
+
+  const activeModifiers: string[] = [];
+  if (annualRippleDividend > 0) {
+    activeModifiers.push(`+${annualRippleDividend.toLocaleString()} cr/yr Timeline Network Dividend`);
+  }
+  if (annualHeatDrift < 0) {
+    activeModifiers.push(`${annualHeatDrift} Galactic Heat/yr (Institutional Stabilization)`);
+  } else if (annualHeatDrift > 0) {
+    activeModifiers.push(`+${annualHeatDrift} Galactic Heat/yr (Frontier Turbulence)`);
+  }
+  if (stabilityAnnualDrift > 0) {
+    activeModifiers.push(`+${stabilityAnnualDrift} Galactic Stability/yr`);
+  } else if (stabilityAnnualDrift < 0) {
+    activeModifiers.push(`${stabilityAnnualDrift} Galactic Stability/yr (Era Upheaval)`);
+  }
+  if (repSwayBonus > 0) {
+    activeModifiers.push(`+${repSwayBonus} Annual Faction Standing Sway`);
+  }
+
+  return {
+    annualRippleDividend,
+    annualHeatDrift,
+    stabilityAnnualDrift,
+    repSwayBonus,
+    activeFractureCount: openFractures.length,
+    activeCompromiseCount: compromises.length,
+    activeStabilizedCount: stabilized.length,
+    dominantBranchSummary: current.timelineBranchTitle,
+    activeModifiers,
+  };
+}
+
+export type GameplayDivergenceSignal =
+  | {
+      kind: 'election_win';
+      officeTitle: string;
+      tierNumber: number;
+      regimeMode: string;
+    }
+  | {
+      kind: 'legislation_enacted';
+      lawTitle: string;
+      lawKey?: string;
+    }
+  | {
+      kind: 'conquest_victory';
+      planetName: string;
+      attackerFactionId: string;
+    }
+  | {
+      kind: 'heist_complete';
+      heistTitle: string;
+      targetSyndicate: string;
+      payout: number;
+    }
+  | {
+      kind: 'darksaber_claimed';
+    }
+  | {
+      kind: 'mandalorian_clan_rallied';
+      clanName: string;
+    }
+  | {
+      kind: 'force_milestone';
+      actionLabel: string;
+      alignmentTilt?: 'light' | 'dark' | 'neutral';
+    }
+  | {
+      kind: 'career_milestone';
+      title: string;
+      rankTier: number;
+      isPromotion?: boolean;
+    }
+  | {
+      kind: 'story_event_choice';
+      eventTitle: string;
+      choiceLabel: string;
+      category: string;
+    };
+
+export function inferDivergenceThreadForText(
+  text: string,
+  state: CharacterState
+): DivergenceThreadId {
+  const lower = text.toLowerCase();
+  let bestId: DivergenceThreadId | null = null;
+  let bestScore = 0;
+
+  for (const meta of DIVERGENCE_THREAD_META) {
+    let score = 0;
+    for (const kw of meta.keywords) {
+      if (lower.includes(kw.toLowerCase())) {
+        score += kw.length >= 6 ? 2 : 1;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestId = meta.id;
+    }
+  }
+  if (bestId && bestScore >= 2) return bestId;
+
+  // Fallback to current faction/alignment current
+  if (state.factionId === 'jedi_order') return 'order_survival';
+  if (state.factionId === 'sith_empire') return 'sith_ascendancy';
+  if (state.factionId === 'mandalorians') return 'beskar_ascendancy';
+  if (state.factionId === 'chiss_ascendancy') return 'unknown_regions';
+  if (state.factionId === 'corporate_sector_authority') return 'corporate_hegemony';
+  if (state.factionId === 'cis_separatists') return 'droid_liberation';
+  if (state.factionId === 'galactic_empire' || state.factionId === 'first_order') {
+    return state.eraId === 'new_republic' || state.eraId === 'rise_of_first_order' || state.eraId === 'legacy_era'
+      ? 'warlord_splinter_factions'
+      : 'imperial_doctrine';
+  }
+  if (
+    state.factionId === 'hutt_cartel' ||
+    state.factionId === 'crimson_dawn' ||
+    state.factionId === 'pyke_syndicate' ||
+    state.factionId === 'black_sun'
+  ) {
+    return 'syndicate_dominance';
+  }
+  if (state.factionId === 'bounty_hunters_guild') return 'fringe_corsair_armadas';
+  if (state.factionId === 'galactic_republic' || state.factionId === 'new_republic') {
+    return 'diplomatic_reform';
+  }
+  if (state.factionId === 'rebel_alliance' || state.factionId === 'resistance') {
+    return 'rim_independence';
+  }
+  return state.forceSensitive ? 'force_mysticism' : 'rim_independence';
+}
+
+export function recordGameplayDivergenceSignal(
+  state: CharacterState,
+  signal: GameplayDivergenceSignal,
+  catalog?: GameCatalog | null
+): CharacterState {
+  if (!state.alive || state.prison) return state;
+
+  switch (signal.kind) {
+    case 'election_win': {
+      let threadId: DivergenceThreadId = 'diplomatic_reform';
+      let secondaryThreadId: DivergenceThreadId | null = 'rim_independence';
+      if (signal.regimeMode === 'authoritarian_lobbying') {
+        threadId = 'imperial_doctrine';
+        secondaryThreadId = 'warlord_splinter_factions';
+      } else if (signal.regimeMode === 'syndicate_patronage') {
+        threadId = 'syndicate_dominance';
+        secondaryThreadId = 'corporate_hegemony';
+      } else if (signal.regimeMode === 'council_convocation') {
+        threadId =
+          state.factionId === 'sith_empire'
+            ? 'sith_ascendancy'
+            : state.factionId === 'mandalorians'
+              ? 'beskar_ascendancy'
+              : 'order_survival';
+        secondaryThreadId = 'force_mysticism';
+      }
+      const pressureDelta = clamp(8 + signal.tierNumber * 3, 10, 26);
+      const divergenceDelta = clamp(2 + signal.tierNumber, 3, 9);
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'election',
+          threadId,
+          secondaryThreadId,
+          pressureDelta,
+          divergenceDelta,
+          summary: `Won Tier ${signal.tierNumber} election as ${signal.officeTitle}.`,
+        },
+        catalog
+      );
+    }
+
+    case 'legislation_enacted': {
+      const lower = `${signal.lawTitle} ${signal.lawKey ?? ''}`.toLowerCase();
+      let threadId: DivergenceThreadId = 'diplomatic_reform';
+      let secondaryThreadId: DivergenceThreadId | null = null;
+      if (lower.includes('clone') || lower.includes('veteran') || lower.includes('emancipat')) {
+        threadId = 'clone_emancipation';
+        secondaryThreadId = 'diplomatic_reform';
+      } else if (lower.includes('droid') || lower.includes('automaton')) {
+        threadId = 'droid_liberation';
+        secondaryThreadId = 'corporate_hegemony';
+      } else if (
+        lower.includes('security') ||
+        lower.includes('emergency') ||
+        lower.includes('defense') ||
+        lower.includes('military') ||
+        lower.includes('naval') ||
+        lower.includes('central')
+      ) {
+        threadId = 'imperial_doctrine';
+        secondaryThreadId = 'diplomatic_reform';
+      } else if (
+        lower.includes('trade') ||
+        lower.includes('tariff') ||
+        lower.includes('bank') ||
+        lower.includes('guild') ||
+        lower.includes('commerce') ||
+        lower.includes('tax')
+      ) {
+        threadId = 'corporate_hegemony';
+        secondaryThreadId = 'diplomatic_reform';
+      } else if (lower.includes('rim') || lower.includes('frontier') || lower.includes('autonom')) {
+        threadId = 'rim_independence';
+        secondaryThreadId = 'diplomatic_reform';
+      } else if (lower.includes('jedi') || lower.includes('temple') || lower.includes('force')) {
+        threadId = 'order_survival';
+        secondaryThreadId = 'diplomatic_reform';
+      }
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'legislation',
+          threadId,
+          secondaryThreadId,
+          pressureDelta: 12,
+          divergenceDelta: 5,
+          summary: `Enacted galactic statute: ${signal.lawTitle}.`,
+        },
+        catalog
+      );
+    }
+
+    case 'conquest_victory': {
+      let threadId: DivergenceThreadId = 'warlord_splinter_factions';
+      let secondaryThreadId: DivergenceThreadId | null = 'rim_independence';
+      if (signal.attackerFactionId === 'mandalorians') {
+        threadId = 'beskar_ascendancy';
+      } else if (
+        signal.attackerFactionId === 'galactic_empire' ||
+        signal.attackerFactionId === 'first_order'
+      ) {
+        threadId = 'imperial_doctrine';
+      } else if (
+        signal.attackerFactionId === 'rebel_alliance' ||
+        signal.attackerFactionId === 'new_republic' ||
+        signal.attackerFactionId === 'resistance'
+      ) {
+        threadId = 'rim_independence';
+        secondaryThreadId = 'diplomatic_reform';
+      } else if (
+        signal.attackerFactionId === 'hutt_cartel' ||
+        signal.attackerFactionId === 'black_sun' ||
+        signal.attackerFactionId === 'crimson_dawn' ||
+        signal.attackerFactionId === 'pyke_syndicate'
+      ) {
+        threadId = 'syndicate_dominance';
+      } else if (signal.attackerFactionId === 'sith_empire') {
+        threadId = 'sith_ascendancy';
+      }
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'conquest',
+          threadId,
+          secondaryThreadId,
+          pressureDelta: 16,
+          divergenceDelta: 7,
+          summary: `Conquered ${signal.planetName}, shifting planetary control.`,
+        },
+        catalog
+      );
+    }
+
+    case 'heist_complete':
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'heist',
+          threadId: 'syndicate_dominance',
+          secondaryThreadId: 'fringe_corsair_armadas',
+          pressureDelta: 12,
+          divergenceDelta: 4,
+          summary: `Executed "${signal.heistTitle}" against ${signal.targetSyndicate} (${signal.payout.toLocaleString()} cr).`,
+        },
+        catalog
+      );
+
+    case 'darksaber_claimed':
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'career',
+          threadId: 'beskar_ascendancy',
+          secondaryThreadId: 'rim_independence',
+          pressureDelta: 22,
+          divergenceDelta: 9,
+          summary: "Claimed the Darksaber in Trial by Combat as Mand'alor.",
+        },
+        catalog
+      );
+
+    case 'mandalorian_clan_rallied':
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'career',
+          threadId: 'beskar_ascendancy',
+          secondaryThreadId: null,
+          pressureDelta: 10,
+          divergenceDelta: 4,
+          summary: `Rallied ${signal.clanName} under the Mandalorian banner.`,
+        },
+        catalog
+      );
+
+    case 'force_milestone': {
+      const tilt =
+        signal.alignmentTilt ??
+        (state.forceAlignment >= 20
+          ? 'light'
+          : state.forceAlignment <= -20
+            ? 'dark'
+            : 'neutral');
+      const threadId: DivergenceThreadId =
+        tilt === 'light'
+          ? 'order_survival'
+          : tilt === 'dark'
+            ? 'sith_ascendancy'
+            : 'force_mysticism';
+      const secondaryThreadId: DivergenceThreadId =
+        tilt === 'light'
+          ? 'lost_jedi_archives'
+          : tilt === 'dark'
+            ? 'forbidden_sith_archives'
+            : 'ancient_fringe_enclaves';
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'force_trial',
+          threadId,
+          secondaryThreadId,
+          pressureDelta: 11,
+          divergenceDelta: 4,
+          summary: `Force milestone achieved: ${signal.actionLabel}.`,
+        },
+        catalog
+      );
+    }
+
+    case 'career_milestone': {
+      if (signal.rankTier < 4 && !signal.isPromotion) return state;
+      const threadId = inferDivergenceThreadForText(signal.title, state);
+      const pressureDelta = signal.isPromotion
+        ? clamp(5 + Math.floor(signal.rankTier / 2), 6, 14)
+        : clamp(4 + Math.floor(signal.rankTier / 3), 5, 10);
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'career',
+          threadId,
+          pressureDelta,
+          divergenceDelta: signal.rankTier >= 8 ? 3 : 1,
+          summary: signal.isPromotion
+            ? `Promoted to Tier ${signal.rankTier}: ${signal.title}.`
+            : `Completed high-stakes operation as ${signal.title}.`,
+        },
+        catalog
+      );
+    }
+
+    case 'story_event_choice': {
+      if (signal.category !== 'galactic' && signal.category !== 'faction') {
+        return state;
+      }
+      const threadId = inferDivergenceThreadForText(
+        `${signal.eventTitle} ${signal.choiceLabel}`,
+        state
+      );
+      return recordDivergenceInput(
+        state,
+        {
+          source: 'event',
+          threadId,
+          pressureDelta: 6,
+          divergenceDelta: 2,
+          summary: `Decision in "${signal.eventTitle}": ${signal.choiceLabel.slice(0, 90)}.`,
+        },
+        catalog
+      );
+    }
+  }
 }
 
 export function recordDivergenceInput(
@@ -650,7 +1093,7 @@ export function advanceReactiveDivergenceOnAgeUp(
   const rankTier = getEffectiveDivergenceRankTier(state, catalog);
   const pressure = state.age >= 18 && rankTier >= 4 ? 2 : 1;
 
-  const stepped = recordDivergenceInput(
+  let stepped = recordDivergenceInput(
     state,
     {
       source: 'age_pulse',
@@ -662,14 +1105,176 @@ export function advanceReactiveDivergenceOnAgeUp(
     catalog
   );
 
-  // Active open fractures yield a modest timeline network stipend
-  const openFractures = current.ripples.filter((r) => r.forkChoice === 'fracture_open').length;
-  if (openFractures > 0) {
-    const bonus = Math.min(4500, openFractures * 900);
-    return {
+  // Autonomous 100% Tipping-Point Auto-Resolution:
+  // If any un-forked causal thread hits 100% pressure, galactic momentum tips on its own
+  // without requiring the player to ever open the Divergence modal.
+  const steppedDiv = ensureReactiveDivergenceState(stepped);
+  const tippingThreads = steppedDiv.threads.filter(
+    (t) => t.progress >= 100 && t.forkChoice === null
+  );
+  if (tippingThreads.length > 0) {
+    const stability = stepped.galacticState?.galacticStability ?? 55;
+    let updatedThreads = [...steppedDiv.threads];
+    let updatedRipples = [...steppedDiv.ripples];
+    let updatedDivIndex = steppedDiv.divergenceIndex;
+    let updatedAutoCount = steppedDiv.autoResolvedCount ?? 0;
+    const autoNews: HoloNetNewsItem[] = [];
+    const autoChronicle: CharacterState['chronicle'] = [];
+    let flippedDivergent = false;
+
+    const era = catalog.eras.find((e) => e.id === stepped.eraId);
+    const planet = catalog.planets.find((p) => p.id === stepped.currentPlanetId);
+
+    for (const tipped of tippingThreads) {
+      const meta = getThreadMeta(tipped.id);
+      const chosenFork: DivergenceForkChoice =
+        stability <= 48 || updatedDivIndex >= 45 || tipped.id === driftThread
+          ? 'fracture_open'
+          : stability >= 72
+            ? 'stabilize_canon'
+            : 'shadow_compromise';
+
+      const title =
+        chosenFork === 'fracture_open'
+          ? meta.fractureTitle
+          : chosenFork === 'shadow_compromise'
+            ? meta.compromiseTitle
+            : meta.stabilizeTitle;
+      const summary =
+        chosenFork === 'fracture_open'
+          ? meta.fractureSummary
+          : chosenFork === 'shadow_compromise'
+            ? meta.compromiseSummary
+            : meta.stabilizeSummary;
+
+      const ripple: ReactiveDivergenceRipple = {
+        id: `rip_auto_${tipped.id}_${stepped.currentYear}_${updatedRipples.length + 1}`,
+        threadId: tipped.id,
+        forkChoice: chosenFork,
+        title,
+        summary,
+        enactedYear: stepped.currentYear,
+        enactedByGeneration: stepped.generation ?? 1,
+        active: true,
+        automated: true,
+      };
+      updatedRipples = [ripple, ...updatedRipples].slice(0, 24);
+      updatedAutoCount += 1;
+
+      const divBoost =
+        chosenFork === 'fracture_open' ? 14 : chosenFork === 'shadow_compromise' ? 8 : -6;
+      updatedDivIndex = clamp(updatedDivIndex + divBoost, 0, 100);
+      if (chosenFork === 'fracture_open' || chosenFork === 'shadow_compromise') {
+        flippedDivergent = true;
+      }
+
+      updatedThreads = updatedThreads.map((t) =>
+        t.id === tipped.id
+          ? {
+              ...t,
+              progress: chosenFork === 'stabilize_canon' ? 60 : 100,
+              stage: deriveThreadStage(chosenFork === 'stabilize_canon' ? 60 : 100, chosenFork),
+              forkChoice: chosenFork,
+              forkYear: stepped.currentYear,
+              keynoteShift: `Autonomous tipping point: ${summary}`,
+            }
+          : t
+      );
+
+      autoNews.push({
+        id: `hn_autofork_${tipped.id}_${stepped.currentYear}`,
+        year: stepped.currentYear,
+        eraId: stepped.eraId,
+        category: 'politics',
+        headline: `GALACTIC TIPPING POINT: ${title}`,
+        summary: `Accumulated sector events pushed ${meta.label} past 100% pressure. ${summary} [${era?.name ?? stepped.eraId}]`,
+        bureau: `${planet?.name ?? stepped.homeworld} Chrono-Dispatch`,
+        planetId: stepped.currentPlanetId,
+        planetName: planet?.name ?? stepped.homeworld,
+        relatedLoreId: tipped.id,
+      });
+
+      autoChronicle.push({
+        id: makeMonotonicChronicleId(
+          'div_auto',
+          stepped.currentYear,
+          stepped.age,
+          stepped.chronicle.length + 1 + autoChronicle.length
+        ),
+        year: stepped.currentYear,
+        age: stepped.age,
+        type: 'milestone',
+        title: `Galactic Tipping Point: ${title}`,
+        body: `Events across the galaxy pushed ${meta.label} to 100% pressure, triggering an autonomous shift: ${summary} (Timeline Index ${updatedDivIndex}%).`,
+      });
+    }
+
+    const nextBranch = deriveBranchTitle(updatedThreads, updatedDivIndex, stepped);
+    const nextGalacticState =
+      flippedDivergent && stepped.galacticState
+        ? {
+            ...stepped.galacticState,
+            timelineMode: 'divergent' as const,
+            divergenceCount: (stepped.galacticState.divergenceCount ?? 0) + tippingThreads.length,
+          }
+        : stepped.galacticState;
+
+    stepped = {
       ...stepped,
-      credits: stepped.credits + bonus,
-      peakCredits: Math.max(stepped.peakCredits, stepped.credits + bonus),
+      ...(nextGalacticState ? { galacticState: nextGalacticState } : {}),
+      divergenceEngine: {
+        ...steppedDiv,
+        divergenceIndex: updatedDivIndex,
+        timelineBranchTitle: nextBranch,
+        threads: updatedThreads,
+        ripples: updatedRipples,
+        autoResolvedCount: updatedAutoCount,
+      },
+      holoNetNews: [...autoNews, ...(stepped.holoNetNews ?? [])].slice(0, 28),
+      chronicle: [...autoChronicle, ...stepped.chronicle].slice(0, 150),
+    };
+  }
+
+  // Apply live world effects from active divergence ripples (dividends, heat drift, stability drift, standing sway)
+  const worldFx = computeActiveDivergenceWorldEffects(stepped);
+  if (
+    worldFx.annualRippleDividend > 0 ||
+    worldFx.annualHeatDrift !== 0 ||
+    worldFx.stabilityAnnualDrift !== 0 ||
+    worldFx.repSwayBonus > 0
+  ) {
+    const nextCredits = stepped.credits + worldFx.annualRippleDividend;
+    const nextHeat = clamp((stepped.galactic_heat ?? 0) + worldFx.annualHeatDrift, 0, 100);
+    const nextGalacticState =
+      stepped.galacticState && worldFx.stabilityAnnualDrift !== 0
+        ? {
+            ...stepped.galacticState,
+            galacticStability: clamp(
+              stepped.galacticState.galacticStability + worldFx.stabilityAnnualDrift,
+              0,
+              100
+            ),
+          }
+        : stepped.galacticState;
+    const nextFactionRep =
+      worldFx.repSwayBonus > 0 && stepped.factionId !== 'independent_civilian'
+        ? {
+            ...stepped.factionRep,
+            [stepped.factionId]: clamp(
+              (stepped.factionRep[stepped.factionId] ?? 0) + worldFx.repSwayBonus,
+              -100,
+              100
+            ),
+          }
+        : stepped.factionRep;
+
+    stepped = {
+      ...stepped,
+      credits: nextCredits,
+      peakCredits: Math.max(stepped.peakCredits, nextCredits),
+      galactic_heat: nextHeat,
+      factionRep: nextFactionRep,
+      ...(nextGalacticState ? { galacticState: nextGalacticState } : {}),
     };
   }
   return stepped;
@@ -783,5 +1388,7 @@ export function inheritDivergenceEngineForHeir(
     inputLog: prev.inputLog.slice(0, 20),
     lastAftermathYear: null,
     aftermathCount: prev.aftermathCount,
+    promptedTurningPointYears: {},
+    autoResolvedCount: prev.autoResolvedCount ?? 0,
   };
 }

@@ -1,18 +1,12 @@
 import type {
-  AutonomousNpcSchemeRecord,
   CharacterGender,
   CharacterState,
   ChronicleEntry,
-  CountdownClockRecord,
   EraData,
   GameCatalog,
-  LeverageHookRecord,
   LivingMemoryRecord,
-  PersonalityTraitId,
   RivalRecord,
   StoryEngineState,
-  StorytellerDirectorId,
-  StorytellerPacingPhase,
 } from './types';
 import {
   composeApexAscensionSummary,
@@ -23,10 +17,7 @@ import {
 import type { HoloBiographyReport } from './galacticExpansion';
 import {
   ensureStoryEngineState,
-  getStorytellerDirector,
-  getStressStatusInfo,
   loadHallOfLegends,
-  PERSONALITY_TRAITS,
 } from './storyEngine';
 import type { AnimatedSceneKey } from './animatedEventScenes';
 
@@ -52,7 +43,7 @@ export interface AuthoredAppendixSection {
 export interface AuthoredLifeStory {
   title: string;
   subtitle: string;
-  directorLabel: string;
+  chronicleStyleLabel: string;
   epigraph: string;
   openingCrawl: string;
   prologue: string;
@@ -223,48 +214,10 @@ function weaveLogBodyIntoClause(body: string, subjectNameOrPronoun: string): str
   return trimmed;
 }
 
-const DIRECTOR_VOICE_PROFILES: Record<
-  StorytellerDirectorId,
-  { chronicleStyle: string; framingNote: string; closingNote: string; toneAdj: string }
-> = {
-  archivist_classic: {
-    chronicleStyle: 'Classical Three-Act Holocron',
-    framingNote:
-      'Recorded in the Classical Three-Act Tradition, where quiet seasons gather toward decisive turning points that echo across generations.',
-    closingNote:
-      'Sealed in the Holocron Archives as a balanced testament of rise, crucible, and legacy.',
-    toneAdj: 'measured',
-  },
-  outer_rim_chaos: {
-    chronicleStyle: 'Fringe Sector Wildcard Chronicle',
-    framingNote:
-      'Compiled from Fringe Sector Transmissions — an unforgiving saga of sudden windfalls, rival conspiracies, and razor-edge survival.',
-    closingNote:
-      'Logged in the Rimward Cantina Annals as proof that fortune favors only those who endure the storm.',
-    toneAdj: 'unsparing',
-  },
-  core_relaxed: {
-    chronicleStyle: 'Core Worlds Salon Memoir',
-    framingNote:
-      'Inscribed in the Measured Salon Style, lingering upon enduring bonds, hard-won craft, and the quieter currents of galactic life.',
-    closingNote:
-      'Preserved in Core Worlds libraries as an intimate portrait of a life richly lived among the stars.',
-    toneAdj: 'reflective',
-  },
-};
-
-function formatPacingPhaseLabel(phase: StorytellerPacingPhase): string {
-  switch (phase) {
-    case 'calm':
-      return 'Quiet Prelude';
-    case 'rising':
-      return 'Rising Tension';
-    case 'climax':
-      return 'Crucible Climax';
-    case 'recovery':
-      return 'Aftermath & Recovery';
-  }
-}
+const ARCHIVAL_FRAMING_NOTE =
+  'Compiled for the Galactic Holocron Archives, preserving every campaign, alliance, scar, and turning point across the stars.';
+const ARCHIVAL_CLOSING_NOTE =
+  'Sealed in the Holocron Archives as an enduring testament of deeds, bonds, and legacy across the galaxy.';
 
 function hashSeed(input: string): number {
   let h = 2166136261;
@@ -313,95 +266,14 @@ function formatNameList(names: string[]): string {
   return `${filtered.slice(0, -1).join(', ')}, and ${filtered[filtered.length - 1]}`;
 }
 
-const TRAIT_PROSE_MAP: Record<PersonalityTraitId, { adjective: string; clause: string; maxim: string }> = {
-  honorable: {
-    adjective: 'unbendingly honorable',
-    clause: 'refused to break an oath even when treachery offered the easier road',
-    maxim: 'A vow kept in the dark outlasts every empire built in daylight.',
-  },
-  ruthless: {
-    adjective: 'calculatingly ruthless',
-    clause: 'measured every alliance in leverage and never hesitated when rivals showed weakness',
-    maxim: 'Mercy is a luxury reserved for those who already command the high ground.',
-  },
-  compassionate: {
-    adjective: 'deeply compassionate',
-    clause: 'carried the suffering of ordinary spacers and civilians alike as a personal duty',
-    maxim: 'No fleet victory is worth the ruin of the people standing beneath its shadow.',
-  },
-  ambitious: {
-    adjective: 'relentlessly ambitious',
-    clause: 'looked past modest stations toward seats of real galactic authority',
-    maxim: 'The stars belong to those willing to reach beyond the horizon assigned to them.',
-  },
-  stoic: {
-    adjective: 'iron-willed',
-    clause: 'met disaster and betrayal with a calm, unyielding stillness',
-    maxim: 'When the hull groans and alarms shriek, stillness is the sharpest weapon aboard.',
-  },
-  paranoid: {
-    adjective: 'ever-vigilant',
-    clause: 'scanned every shadow and encrypted channel for knives waiting in the dark',
-    maxim: 'Trust is a docking clamp—always inspect the bolts before cutting thrusters.',
-  },
-  reckless: {
-    adjective: 'daringly reckless',
-    clause: 'thrived in long-odds gambits where safer minds turned back',
-    maxim: 'Never quote the odds to someone already lining up the jump vector.',
-  },
-  scholarly: {
-    adjective: 'quietly scholarly',
-    clause: 'studied ancient records, tactical treatises, and forgotten archives before acting',
-    maxim: 'Every crisis in the present was rehearsed a thousand years ago in some dusty holocron.',
-  },
-  charismatic: {
-    adjective: 'silver-tongued',
-    clause: 'could sway crowded council chambers and suspicious cantina booths alike',
-    maxim: 'A well-chosen sentence can disarm a battalion before a single blaster clears leather.',
-  },
-  defiant: {
-    adjective: 'fiercely defiant',
-    clause: 'bristled at imposed chains and answered tyranny with stubborn resistance',
-    maxim: 'Empires mistake silence for surrender until the first beacon lights across the Rim.',
-  },
-};
-
-function resolveTraitTone(traits: PersonalityTraitId[] | undefined): {
-  summaryClause: string;
-  adjectives: string[];
-  primaryMaxim: string;
-} {
-  if (!traits || traits.length === 0) {
-    return {
-      summaryClause: '',
-      adjectives: [],
-      primaryMaxim: 'Every hyperspace jump begins with a single step beyond the familiar sky.',
-    };
+function resolveCharacterMaxim(state: CharacterState): string {
+  if (state.forceSensitive && state.forceAlignment <= -25) {
+    return 'Power answers those who seize the helm when the storm breaks.';
   }
-  const defs = traits
-    .map((id) => ({
-      id,
-      def: PERSONALITY_TRAITS.find((t) => t.id === id),
-      prose: TRAIT_PROSE_MAP[id],
-    }))
-    .filter((x) => Boolean(x.prose));
-
-  if (defs.length === 0) {
-    return {
-      summaryClause: '',
-      adjectives: [],
-      primaryMaxim: 'Every hyperspace jump begins with a single step beyond the familiar sky.',
-    };
+  if (state.forceSensitive && state.forceAlignment >= 25) {
+    return 'A vow kept in the dark outlasts every empire built in daylight.';
   }
-
-  const adjectives = defs.map((d) => d.prose.adjective);
-  const firstClause = defs[0]!.prose.clause;
-  const secondClause = defs[1] ? ` and ${defs[1].prose.clause}` : '';
-  return {
-    summaryClause: `${firstClause}${secondClause}`,
-    adjectives,
-    primaryMaxim: defs[0]!.prose.maxim,
-  };
+  return 'Every hyperspace jump begins with a single step beyond the familiar sky.';
 }
 
 function getEraForYear(year: number, catalog: GameCatalog, fallbackEraId: string): EraData | undefined {
@@ -502,7 +374,7 @@ function buildChapterEpigraph(
   bucket: PhaseBucket,
   state: CharacterState,
   factionName: string,
-  traitTone: { primaryMaxim: string }
+  primaryMaxim: string
 ): string {
   const seed = `${state.id}:${bucket.id}:${bucket.title}`;
   if (bucket.id === 'youth') {
@@ -515,7 +387,7 @@ function buildChapterEpigraph(
   if (bucket.id.startsWith('early_')) {
     return pickDeterministic(seed, [
       '"To leave one\'s birthworld is to discover how vast the night truly is—and how small a single oath can feel against it." — Spacer\'s Compendium',
-      `"${traitTone.primaryMaxim}" — Attributed to ${state.name}`,
+      `"${primaryMaxim}" — Attributed to ${state.name}`,
       '"Ambition takes wing the moment the landing clamps release." — Anaxes Naval Cadets Ledger',
     ]);
   }
@@ -540,7 +412,7 @@ function buildChapterEpigraph(
   }
   return pickDeterministic(seed, [
     '"Wars redraw star-charts overnight, yet it is ordinary resolve that decides who survives the dawn." — Rimward War Dispatches',
-    `"${traitTone.primaryMaxim}" — Margin note from ${state.name}'s personal datapad`,
+    `"${primaryMaxim}" — Margin note from ${state.name}'s personal datapad`,
     '"History rarely asks permission before knocking at the airlock." — Coruscant Diplomatic Annals',
   ]);
 }
@@ -900,8 +772,7 @@ function buildPrologue(
   state: CharacterState,
   catalog: GameCatalog,
   report: HoloBiographyReport,
-  p: PronounSet,
-  storyEngine: StoryEngineState
+  p: PronounSet
 ): string {
   const era = catalog.eras.find((e) => e.id === state.eraId);
   const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
@@ -909,9 +780,6 @@ function buildPrologue(
   const homeworld = state.homeworld || 'Coruscant';
   const birthYear = state.currentYear - state.age;
   const birthYearStr = formatGalacticYear(birthYear);
-  const director = getStorytellerDirector(storyEngine.directorId);
-  const directorVoice =
-    DIRECTOR_VOICE_PROFILES[director.id] ?? DIRECTOR_VOICE_PROFILES.archivist_classic;
   const sensoryBackdrop = describeWorldSensoryBackdrop(homeworld);
 
   const eraSummary = era?.summary
@@ -939,21 +807,6 @@ function buildPrologue(
   }
 
   const originClause = state.originName ? `Known among peers as a ${state.originName}, ` : '';
-
-  const traitTone = resolveTraitTone(storyEngine.traits);
-  const traitSentence =
-    traitTone.adjectives.length > 0
-      ? ` Those who crossed paths with ${p.object} quickly recognized a soul ${formatNameList(
-          traitTone.adjectives
-        )}—someone who ${traitTone.summaryClause}.`
-      : '';
-
-  const stressBreaksSentence =
-    storyEngine.stressBreaksCount > 0
-      ? ` Across years of relentless galactic pressure, ${p.subject} weathered ${storyEngine.stressBreaksCount} harrowing stress break${
-          storyEngine.stressBreaksCount === 1 ? '' : 's'
-        } yet refused to vanish into obscurity.`
-      : '';
 
   let dynastySentence = '';
   if (report.generation > 1 && report.ancestors.length > 0) {
@@ -983,11 +836,9 @@ function buildPrologue(
   const destinyParagraph =
     `${originClause}${originClause ? p.subject : capFirst(p.subject)} grew into a figure bound to the ${
       currentFaction?.name ?? state.factionId
-    }, eventually rising to the standing of ${report.currentCareerTitle}.${traitSentence}${stressBreaksSentence}${dynastySentence}${forceSparkSentence}`;
+    }, eventually rising to the standing of ${report.currentCareerTitle}.${dynastySentence}${forceSparkSentence}`;
 
-  const archivalNote = `${directorVoice.framingNote}`;
-
-  return [introParagraph.trim(), destinyParagraph.trim(), archivalNote.trim()]
+  return [introParagraph.trim(), destinyParagraph.trim(), ARCHIVAL_FRAMING_NOTE]
     .filter(Boolean)
     .join('\n\n');
 }
@@ -997,9 +848,6 @@ interface SupplementTracker {
   usedScarIds: Set<string>;
   usedMemoryIds: Set<string>;
   usedRivalIds: Set<string>;
-  usedClockIds: Set<string>;
-  usedSchemeIds: Set<string>;
-  usedHookIds: Set<string>;
   mentionedCompanionBlock: boolean;
   mentionedForceBlock: boolean;
   mentionedFleetBlock: boolean;
@@ -1013,9 +861,6 @@ function createSupplementTracker(): SupplementTracker {
     usedScarIds: new Set<string>(),
     usedMemoryIds: new Set<string>(),
     usedRivalIds: new Set<string>(),
-    usedClockIds: new Set<string>(),
-    usedSchemeIds: new Set<string>(),
-    usedHookIds: new Set<string>(),
     mentionedCompanionBlock: false,
     mentionedForceBlock: false,
     mentionedFleetBlock: false,
@@ -1120,94 +965,6 @@ function buildChapterSupplements(
         '; '
       )}.`
     );
-  }
-
-  // 3b. Story Engine Countdown Clocks in this timeframe
-  const matchingClocks = (storyEngine.clocks ?? []).filter((c: CountdownClockRecord) => {
-    if (tracker.usedClockIds.has(c.id)) return false;
-    const anchorYear = c.resolvedYear ?? c.startedYear;
-    if (c.status === 'active') return isLastChapter;
-    return anchorYear <= maxY + 1 || isLastChapter;
-  });
-
-  if (matchingClocks.length > 0) {
-    for (const c of matchingClocks) tracker.usedClockIds.add(c.id);
-    const clockClauses = matchingClocks.slice(0, 4).map((c) => {
-      const title = stripMarkdownAndNoise(c.title);
-      if (c.status === 'defused') {
-        const note = sanitizeThirdPerson(c.defuseSummary || c.summary, p, state.name).replace(/\.+$/, '');
-        return `the ticking ${c.kind} known as "${title}" was defused before disaster could strike—${lowerFirst(
-          weaveLogBodyIntoClause(note, state.name)
-        )}`;
-      }
-      if (c.status === 'completed') {
-        const note = sanitizeThirdPerson(c.completionSummary || c.summary, p, state.name).replace(/\.+$/, '');
-        return `the slow countdown of "${title}" finally broke open—${lowerFirst(
-          weaveLogBodyIntoClause(note, state.name)
-        )}`;
-      }
-      const note = sanitizeThirdPerson(c.summary, p, state.name).replace(/\.+$/, '');
-      return `"${title}" hung over the sector as an unresolved ${c.kind} (${c.segments}/${c.maxSegments} segments: ${cleanTrim(
-        note
-      )})`;
-    });
-    extraParagraphs.push(
-      `Beneath the surface of daily operations, urgent clocks ticked toward zero: ${clockClauses.join('; ')}.`
-    );
-  }
-
-  // 3c. Autonomous NPC Schemes & Leverage Hooks
-  const matchingSchemes = (storyEngine.npcSchemes ?? []).filter((sc: AutonomousNpcSchemeRecord) => {
-    if (tracker.usedSchemeIds.has(sc.id)) return false;
-    return sc.startedYear <= maxY + 2 || isLastChapter;
-  });
-  const matchingHooks = (storyEngine.hooks ?? []).filter((hk: LeverageHookRecord) => {
-    if (tracker.usedHookIds.has(hk.id)) return false;
-    return hk.acquiredYear <= maxY + 2 || isLastChapter;
-  });
-
-  if (matchingSchemes.length > 0 || matchingHooks.length > 0) {
-    for (const sc of matchingSchemes) tracker.usedSchemeIds.add(sc.id);
-    for (const hk of matchingHooks) tracker.usedHookIds.add(hk.id);
-    const intrigueParts: string[] = [];
-
-    if (matchingSchemes.length > 0) {
-      const schemeDescriptions = matchingSchemes.slice(0, 3).map((sc) => {
-        const outcome =
-          sc.status === 'foiled'
-            ? 'until careful counter-moves foiled the plot'
-            : sc.status === 'completed'
-              ? 'carrying the scheme all the way to completion'
-              : `pressing the plot forward (${sc.progress}/${sc.maxProgress})`;
-        return `${sc.actorName}, ${sc.actorRole}, advanced "${stripMarkdownAndNoise(
-          sc.agendaTitle
-        )}" on ${sc.planetName}, ${outcome}`;
-      });
-      intrigueParts.push(
-        `In the dimmer corridors of sector politics, unseen hands were at work: ${formatNameList(
-          schemeDescriptions
-        )}`
-      );
-    }
-
-    if (matchingHooks.length > 0) {
-      const hookDescriptions = matchingHooks.slice(0, 3).map((hk) => {
-        const reason = sanitizeThirdPerson(hk.reason, p, state.name).replace(/\.+$/, '');
-        const stateTag = hk.used ? 'eventually spent at a decisive hour' : 'kept quietly in reserve';
-        return `${hk.strength} leverage over ${hk.targetName} (${lowerFirst(
-          weaveLogBodyIntoClause(reason, state.name)
-        )}, ${stateTag})`;
-      });
-      intrigueParts.push(
-        `${state.name} answered intrigue in kind, trading in secrets through ${formatNameList(
-          hookDescriptions
-        )}`
-      );
-    }
-
-    if (intrigueParts.length > 0) {
-      extraParagraphs.push(`${intrigueParts.join('. ')}.`);
-    }
   }
 
   // 4. Companions, romance, children & rivals
@@ -1408,28 +1165,9 @@ function buildChapterSupplements(
     }
   }
 
-  // 6. Secrets, Pending Ripples, Defections & Canon Divergence in late/last chapters
+  // 6. Pending Ripples, Defections & Canon Divergence in late/last chapters
   if (isLastChapter && !tracker.mentionedCanonBlock) {
     tracker.mentionedCanonBlock = true;
-
-    const secrets = storyEngine.secrets ?? [];
-    if (secrets.length > 0) {
-      const exposed = secrets.filter((s) => s.exposed);
-      const buried = secrets.filter((s) => !s.exposed);
-      if (exposed.length > 0) {
-        extraParagraphs.push(
-          `Not every shadow stayed buried beneath encrypted seals: the exposure of ${formatNameList(
-            exposed.map((s) => `"${stripMarkdownAndNoise(s.title)}"`)
-          )} sent shockwaves through ${p.possessive} standing across the sector.`
-        );
-      } else if (buried.length > 0) {
-        extraParagraphs.push(
-          `Even at the close of the record, ${state.name} kept certain truths locked behind private ciphers, chief among them ${formatNameList(
-            buried.slice(0, 2).map((s) => `"${stripMarkdownAndNoise(s.title)}"`)
-          )}.`
-        );
-      }
-    }
 
     const pendingRipples = storyEngine.pendingRipples ?? [];
     if (pendingRipples.length > 0) {
@@ -1486,10 +1224,6 @@ function buildChapterSupplements(
   return extraParagraphs;
 }
 
-function cleanTrim(text: string): string {
-  return text.replace(/\.+$/, '').trim();
-}
-
 function buildFallbackMainChapter(
   state: CharacterState,
   catalog: GameCatalog,
@@ -1500,7 +1234,7 @@ function buildFallbackMainChapter(
   const faction = catalog.factions.find((f) => f.id === state.factionId)?.name ?? state.factionId;
   const planet = catalog.planets.find((pl) => pl.id === state.currentPlanetId)?.name ?? state.homeworld;
   const sensory = describeWorldSensoryBackdrop(planet || state.homeworld || 'Coruscant');
-  const traitTone = resolveTraitTone(storyEngine.traits);
+  const primaryMaxim = resolveCharacterMaxim(state);
 
   const paras: string[] = [
     `Beneath ${sensory}, the chronicle of ${state.name} stood at its threshold. At age ${state.age} in ${formatGalacticYear(
@@ -1534,7 +1268,7 @@ function buildFallbackMainChapter(
     title: 'The Opening Horizon',
     spanLabel: `${formatGalacticYear(state.currentYear)} · Age ${state.age}`,
     eraLabel: report.eraName,
-    epigraph: `"${traitTone.primaryMaxim}" — Opening Marginalia`,
+    epigraph: `"${primaryMaxim}" — Opening Marginalia`,
     locationCue: `${planet} · ${report.eraName}`,
     sceneKey: 'frontier_homestead',
     paragraphs: paras,
@@ -1657,11 +1391,8 @@ function buildEpilogue(
     dramatis.push(`${off.name} — ${off.roleLabel} (${off.species}, Rank ${off.rank}, ${off.traitName})`);
   }
 
-  // Storyteller closing note & Hall of Legends echoes
+  // Hall of Legends echoes & archival closing note
   const storyEngine = ensureStoryEngineState(state);
-  const director = getStorytellerDirector(storyEngine.directorId);
-  const directorVoice =
-    DIRECTOR_VOICE_PROFILES[director.id] ?? DIRECTOR_VOICE_PROFILES.archivist_classic;
   const hallLegends = loadHallOfLegends();
   if (storyEngine.lastLegendCameoId) {
     const matchedLegend = hallLegends.find((l) => l.id === storyEngine.lastLegendCameoId);
@@ -1671,7 +1402,7 @@ function buildEpilogue(
       );
     }
   }
-  paragraphs.push(directorVoice.closingNote);
+  paragraphs.push(ARCHIVAL_CLOSING_NOTE);
 
   return {
     epilogue: paragraphs.join('\n\n'),
@@ -1679,7 +1410,7 @@ function buildEpilogue(
   };
 }
 
-function buildStoryEngineAppendix(
+function buildChronicleAppendix(
   state: CharacterState,
   catalog: GameCatalog,
   report: HoloBiographyReport,
@@ -1688,14 +1419,10 @@ function buildStoryEngineAppendix(
   chronologicalEntries: ChronicleEntry[]
 ): AuthoredAppendixSection[] {
   const sections: AuthoredAppendixSection[] = [];
-  const director = getStorytellerDirector(storyEngine.directorId);
-  const directorVoice =
-    DIRECTOR_VOICE_PROFILES[director.id] ?? DIRECTOR_VOICE_PROFILES.archivist_classic;
-  const stressInfo = getStressStatusInfo(storyEngine.stress);
   const factionName = catalog.factions.find((f) => f.id === state.factionId)?.name ?? state.factionId;
   const currentPlanet = catalog.planets.find((pl) => pl.id === state.currentPlanetId)?.name ?? state.homeworld;
 
-  // 1. Character Dossier & Storyteller Profile
+  // 1. Character Dossier
   const dossierLines: string[] = [
     `Subject: ${report.characterName} (House ${report.dynastyName}, Generation ${report.generation})`,
     `Species & Origin: ${report.speciesName} from ${state.homeworld || 'Coruscant'}${state.originName ? ` · ${state.originName}` : ''}`,
@@ -1703,37 +1430,27 @@ function buildStoryEngineAppendix(
     `Allegiance & Title: ${factionName} — ${report.currentCareerTitle} · Stationed on ${currentPlanet}`,
     `Force Profile: ${state.forceSensitive ? `${getForceAlignmentLabel(state.forceAlignment)} (Level ${state.forceLevel}/100)` : 'Non-Force Sensitive'}`,
     `Treasury: ${state.credits.toLocaleString()} credits (Peak: ${(state.peakCredits ?? state.credits).toLocaleString()} credits)`,
-    `Storyteller Director: ${director.name} (${directorVoice.chronicleStyle}) · Pacing: ${formatPacingPhaseLabel(storyEngine.pacingPhase)} (Tension ${storyEngine.dramaticTension}/100)`,
-    `Psychological Profile: ${stressInfo.label} (Stress ${storyEngine.stress}/100 · Stress Breaks Endured: ${storyEngine.stressBreaksCount})`,
   ];
   sections.push({
     id: 'appendix_dossier',
-    title: 'Character Dossier & Storyteller Profile',
+    title: 'Character Dossier',
     lines: dossierLines,
   });
 
-  // 2. Personality Traits & Battle Scars
-  const traitScarLines: string[] = [];
-  for (const tid of storyEngine.traits ?? []) {
-    const def = PERSONALITY_TRAITS.find((t) => t.id === tid);
-    if (def) {
-      traitScarLines.push(
-        `Trait — ${def.name}: ${sanitizeThirdPerson(def.summary, p, state.name)}`
-      );
-    }
-  }
+  // 2. Battle Scars & Marks
+  const scarLines: string[] = [];
   for (const scar of storyEngine.scars ?? []) {
     const kindLabel = scar.kind === 'physical_scar' ? 'Battle Scar' : 'Reputation Mark';
     const note = scar.originNote ? ` — ${sanitizeThirdPerson(scar.originNote, p, state.name)}` : '';
-    traitScarLines.push(
+    scarLines.push(
       `${kindLabel} — ${scar.name} (${formatGalacticYear(scar.acquiredYear)}, Age ${scar.acquiredAge}, ${scar.planetName})${note}`
     );
   }
-  if (traitScarLines.length > 0) {
+  if (scarLines.length > 0) {
     sections.push({
-      id: 'appendix_traits_scars',
-      title: 'Personality Traits & Battle Scars',
-      lines: traitScarLines,
+      id: 'appendix_scars',
+      title: 'Battle Scars & Reputation Marks',
+      lines: scarLines,
     });
   }
 
@@ -1752,45 +1469,18 @@ function buildStoryEngineAppendix(
     });
   }
 
-  // 4. Countdown Clocks, Autonomous Schemes, Hooks, Secrets & Ripples
-  const intrigueLines: string[] = [];
-  for (const clock of storyEngine.clocks ?? []) {
-    const statusLabel = clock.status.toUpperCase();
-    const detail =
-      clock.status === 'defused'
-        ? clock.defuseSummary || clock.summary
-        : clock.status === 'completed'
-          ? clock.completionSummary || clock.summary
-          : clock.summary;
-    intrigueLines.push(
-      `Clock [${statusLabel} · ${clock.segments}/${clock.maxSegments}] ${stripMarkdownAndNoise(clock.title)} (${clock.kind}, started ${formatGalacticYear(clock.startedYear)}) — ${sanitizeThirdPerson(detail, p, state.name)}`
-    );
-  }
-  for (const scheme of storyEngine.npcSchemes ?? []) {
-    intrigueLines.push(
-      `NPC Scheme [${scheme.status.toUpperCase()} · ${scheme.progress}/${scheme.maxProgress}] ${scheme.actorName} (${scheme.actorRole}, ${scheme.stance}): ${stripMarkdownAndNoise(scheme.agendaTitle)} on ${scheme.planetName}`
-    );
-  }
-  for (const hook of storyEngine.hooks ?? []) {
-    intrigueLines.push(
-      `Leverage Hook [${hook.strength.toUpperCase()} · ${hook.used ? 'USED' : 'HELD'}] Over ${hook.targetName} (${formatGalacticYear(hook.acquiredYear)}) — ${sanitizeThirdPerson(hook.reason, p, state.name)}`
-    );
-  }
-  for (const secret of storyEngine.secrets ?? []) {
-    intrigueLines.push(
-      `Secret [${secret.exposed ? 'EXPOSED' : 'CONCEALED'} · ${secret.severity.toUpperCase()}] ${stripMarkdownAndNoise(secret.title)} (${formatGalacticYear(secret.discoveredYear)}) — ${sanitizeThirdPerson(secret.summary, p, state.name)}`
-    );
-  }
+  // 4. Delayed Consequences & Pending Ripples
+  const rippleLines: string[] = [];
   for (const ripple of storyEngine.pendingRipples ?? []) {
-    intrigueLines.push(
+    rippleLines.push(
       `Pending Ripple [Due ~${formatGalacticYear(ripple.triggerYear)}] ${stripMarkdownAndNoise(ripple.title)} (from ${stripMarkdownAndNoise(ripple.originTitle)}) — ${sanitizeThirdPerson(ripple.narrative, p, state.name)}`
     );
   }
-  if (intrigueLines.length > 0) {
+  if (rippleLines.length > 0) {
     sections.push({
-      id: 'appendix_clocks_schemes',
-      title: 'Countdown Clocks, Schemes, Hooks & Secrets',
-      lines: intrigueLines,
+      id: 'appendix_ripples',
+      title: 'Delayed Consequences & Ripples',
+      lines: rippleLines,
     });
   }
 
@@ -1961,15 +1651,14 @@ export function composeLifeStory(
   const report = reportArg ?? buildFallbackReport(state, catalog);
   const p = getPronouns(state.gender);
   const storyEngine = ensureStoryEngineState(state);
-  const director = getStorytellerDirector(storyEngine.directorId);
-  const traitTone = resolveTraitTone(storyEngine.traits);
+  const primaryMaxim = resolveCharacterMaxim(state);
   const factionName = catalog.factions.find((f) => f.id === state.factionId)?.name ?? state.factionId;
   const homeworld = state.homeworld || 'Coruscant';
   const chronologicalEntries = normalizeChronologicalEntries(state);
   const buckets = segmentEntriesIntoChapters(state, catalog, chronologicalEntries);
 
   const openingCrawl = buildOpeningCrawl(state, catalog, report, p);
-  const prologue = buildPrologue(state, catalog, report, p, storyEngine);
+  const prologue = buildPrologue(state, catalog, report, p);
   const tracker = createSupplementTracker();
 
   let chapters: AuthoredChapter[];
@@ -2025,7 +1714,7 @@ export function composeLifeStory(
       const minYStr = formatGalacticYear(bucket.minYear);
       const maxYStr = formatGalacticYear(bucket.maxYear);
       const spanLabel = minYStr === maxYStr ? minYStr : `${minYStr} – ${maxYStr}`;
-      const epigraph = buildChapterEpigraph(bucket, state, factionName, traitTone);
+      const epigraph = buildChapterEpigraph(bucket, state, factionName, primaryMaxim);
       const sceneKey = resolveChapterSceneKey(bucket, state);
       const bodyText = paragraphs.join('\n\n');
 
@@ -2045,7 +1734,7 @@ export function composeLifeStory(
   }
 
   const { epilogue, dramatisPersonae } = buildEpilogue(state, catalog, report);
-  const appendixSections = buildStoryEngineAppendix(
+  const appendixSections = buildChronicleAppendix(
     state,
     catalog,
     report,
@@ -2058,7 +1747,7 @@ export function composeLifeStory(
     p,
     state.name
   );
-  const directorLabel = `${director.name} (${director.shortLabel})`;
+  const chronicleStyleLabel = 'Galactic Holocron Edition';
 
   const rulerLine = '==================================';
   const sectionLine = '----------------------------------';
@@ -2069,7 +1758,7 @@ export function composeLifeStory(
     rulerLine,
     title,
     subtitle,
-    `Story Engine Director: ${directorLabel}`,
+    chronicleStyleLabel,
     rulerLine,
     '',
     sagaEpigraph,
@@ -2107,7 +1796,7 @@ export function composeLifeStory(
   }
 
   if (appendixSections.length > 0) {
-    lines.push('', rulerLine, 'STORY ENGINE & ARCHIVE APPENDIX', rulerLine);
+    lines.push('', rulerLine, 'CHRONICLE & ARCHIVE APPENDIX', rulerLine);
     for (const section of appendixSections) {
       lines.push('', section.title.toUpperCase(), sectionLine);
       for (const line of section.lines) {
@@ -2130,7 +1819,7 @@ export function composeLifeStory(
     `# ${report.characterName} — Galactic Chronicle`,
     '',
     `*${subtitle}*  `,
-    `*Story Engine Director: ${directorLabel}*`,
+    `*${chronicleStyleLabel}*`,
     '',
     `> ${sagaEpigraph}`,
     '',
@@ -2167,7 +1856,7 @@ export function composeLifeStory(
   }
 
   if (appendixSections.length > 0) {
-    mdLines.push('---', '', '## Story Engine & Archive Appendix', '');
+    mdLines.push('---', '', '## Chronicle & Archive Appendix', '');
     for (const section of appendixSections) {
       mdLines.push(`### ${section.title}`, '');
       for (const line of section.lines) {
@@ -2186,7 +1875,7 @@ export function composeLifeStory(
   return {
     title,
     subtitle,
-    directorLabel,
+    chronicleStyleLabel,
     epigraph: sagaEpigraph,
     openingCrawl,
     prologue,

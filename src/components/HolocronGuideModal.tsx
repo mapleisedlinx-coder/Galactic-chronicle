@@ -51,7 +51,7 @@ const GUIDE_CATEGORIES: Array<{
   { id: 'quickstart', label: 'Quick-Start & Controls', shortLabel: 'Quick-Start', icon: Sparkles },
   { id: 'eras_careers', label: '15 Eras & Careers', shortLabel: '15 Eras & Jobs', icon: Compass },
   { id: 'combat_conquest', label: 'Force, Duels & Conquest', shortLabel: 'Combat & Force', icon: Swords },
-  { id: 'story_engine', label: 'Story Engine & Clocks', shortLabel: 'Story Engine', icon: BookOpen },
+  { id: 'story_engine', label: 'Chronicle & Legends', shortLabel: 'Chronicle', icon: BookOpen },
   { id: 'economy_dynasty', label: 'Shop, Ships & Dynasty', shortLabel: 'Shop & Dynasty', icon: Crown },
 ];
 
@@ -61,7 +61,7 @@ const GUIDE_TOPICS: GuideTopicCard[] = [
     category: 'quickstart',
     title: 'The Annual Turn Loop (2 Actions + Advance Year)',
     subtitle: 'Core Gameplay Rhythm · Ages 0 to 100+',
-    body: 'Every Galactic Year gives you 2 Actions to shape your character before advancing time. When you tap Advance 1 Year (+1 Year), your salary, estate dividends, ship upkeep, faction warfronts, and story clocks all tick forward.',
+    body: 'Every Galactic Year gives you 2 Actions to shape your character before advancing time. When you tap Advance 1 Year (+1 Year), your salary, estate dividends, ship upkeep, faction warfronts, and story arcs all tick forward.',
     bullets: [
       'Ages 0–15 (Youth): Choose a Childhood Focus in the Life tab, bond with parents, or induct into the Jedi Order as an Age 4 Youngling.',
       'Age 16+ (Adulthood): Apply for Tier 1 careers, enroll in Academy degrees, travel across 178 planets, or join underworld syndicates.',
@@ -137,15 +137,15 @@ const GUIDE_TOPICS: GuideTopicCard[] = [
   {
     id: 'topic_living_story_engine',
     category: 'story_engine',
-    title: 'The 5-Pillar Living Story Engine',
-    subtitle: 'Storyteller AI · Clocks · Stress · NPC Schemes · Hall of Legends',
-    body: 'Inspired by RimWorld, Citizen Sleeper, Crusader Kings III, Starsector, and Wildermyth, the offline procedural Story Engine weaves reactive emergent narratives around your choices.',
+    title: 'Chronicle Archive, Scars & Hall of Legends',
+    subtitle: 'Living Memories · Battle Scars · Delayed Ripples · Hall of Legends',
+    body: 'Your choices weave a persistent Star Wars saga across generations, recording defining memories, physical battle scars, and cross-run legends.',
     bullets: [
-      '3 Storyteller AI Directors: Switch anytime between Holocron Archivist (Classic balanced pacing), Maelstrom of the Force (Chaos high-stakes drama), and Outer Rim Wayfarer (Relaxed slice-of-life).',
-      'Countdown Clocks & Delayed Ripples: Threat and Opportunity clocks tick each year. Spend 1 Action to defuse threats (-1 segment) or advance opportunities (+1 segment).',
-      'Stress, Secrets & NPC Schemes: Decisions against your Personality Traits build Stress (risking a Catharsis or Breakdown at 100). Use Hooks & Secrets to foil autonomous NPC Rival Schemes.',
+      'Living Memory Graph & Callbacks: Triumphs, bonds, betrayals, and losses are remembered and referenced in future events and your authored Life Story.',
+      'Battle Scars & Delayed Ripples: High-stakes duels and crises leave lasting marks, while major decisions trigger 2–6 year delayed consequences across the galaxy.',
+      'Hall of Legends: Archive legendary heroes so future playthroughs can encounter their Holocron relics, cantina ballads, and historical echoes.',
     ],
-    keywords: 'story engine storyteller director clocks countdown stress traits secrets hooks npc schemes memories hall of legends',
+    keywords: 'chronicle archive scars memories ripples blue options fail forward hall of legends',
   },
   {
     id: 'topic_shop_ships_dynasty',
@@ -328,7 +328,7 @@ export const HolocronGuideModal: React.FC<HolocronGuideModalProps> = ({
                 data-testid="holocron-guide-search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search mechanics (e.g., Youngling, Star Forge, Clocks, Conquest, Beskar, Heirlooms)..."
+                placeholder="Search mechanics (e.g., Youngling, Star Forge, Blue Options, Conquest, Beskar, Heirlooms)..."
                 className="w-full min-h-[42px] rounded-xl border border-[#283548] bg-[#080D14] pl-10 pr-4 text-xs sm:text-sm text-white placeholder:text-[#64748B] focus:border-[#38BDF8] focus:outline-none"
               />
             </div>

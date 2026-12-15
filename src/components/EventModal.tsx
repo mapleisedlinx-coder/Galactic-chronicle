@@ -32,7 +32,6 @@ import { GraphicsSettingsPanel } from './GraphicsSettingsPanel';
 import {
   calculateChildInheritance,
   checkEventChoiceAvailable,
-  evaluateChoiceStressPreview,
   evaluateStatCheck,
   formatGalacticYear,
   formatStatCheckLabel,
@@ -52,7 +51,6 @@ import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from './FactionAndRankSvg';
 import {
-  evaluateChoiceCreedImpact,
   getBlueOptionsForEvent,
   type BlueOptionMatch,
 } from '../engine/chronicleSystems';
@@ -358,14 +356,6 @@ export const EventModal: React.FC<EventModalProps> = ({
                 <span className="text-sky-400/80 whitespace-nowrap">Deterministic Payoff</span>
               </div>
               {blueOptions.map((blue) => {
-                const clockLabel =
-                  blue.clockBreakthrough === 'threat'
-                    ? 'Threat Clock (-2)'
-                    : blue.clockBreakthrough === 'galactic'
-                      ? 'Galactic Clock (+2)'
-                      : blue.clockBreakthrough === 'project'
-                        ? 'Project Clock (+2)'
-                        : 'Personal Arc (+2)';
                 return (
                   <button
                     key={blue.id}
@@ -390,12 +380,12 @@ export const EventModal: React.FC<EventModalProps> = ({
                       <span>+{blue.creditsBonus.toLocaleString()} cr</span>
                       <span className="text-slate-500">·</span>
                       <span>+{blue.repBonus} Faction Rep</span>
-                      <span className="text-slate-500">·</span>
-                      <span className="text-sky-300">{clockLabel}</span>
-                      <span className="text-slate-500">·</span>
-                      <span>
-                        {blue.stressDelta > 0 ? `+${blue.stressDelta}` : blue.stressDelta} Creed Stress
-                      </span>
+                      {blue.moraleBonus > 0 && (
+                        <>
+                          <span className="text-slate-500">·</span>
+                          <span className="text-sky-300">+{blue.moraleBonus} Morale</span>
+                        </>
+                      )}
                     </div>
                   </button>
                 );
@@ -411,11 +401,6 @@ export const EventModal: React.FC<EventModalProps> = ({
               : choice.stat_check
                 ? evaluateStatCheck(state, choice.stat_check, catalog)
                 : null;
-            const stressPreview = evaluateChoiceStressPreview(state, event, choice);
-            const creedImpact = evaluateChoiceCreedImpact(
-              state,
-              `${choice.label} ${choice.risk_hint ?? choice.riskHint ?? ''}`
-            );
             const hint = choice.risk_hint ?? choice.riskHint ?? '';
 
             const previewTokens: Array<{ text: string; tone: string }> = [];
@@ -423,17 +408,6 @@ export const EventModal: React.FC<EventModalProps> = ({
               previewTokens.push({
                 text: preview.loreBonusLabel,
                 tone: 'text-[#56CCF2]',
-              });
-            }
-            if (creedImpact.stressDelta !== 0 && creedImpact.matchingTraitName) {
-              previewTokens.push({
-                text: `${creedImpact.stressDelta > 0 ? '+' : ''}${creedImpact.stressDelta} Creed Stress (${creedImpact.matchingTraitName})${creedImpact.willTriggerBreakingPoint ? ' · Breaking Point!' : ''}`,
-                tone: creedImpact.stressDelta > 0 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]',
-              });
-            } else if (stressPreview.stressDelta !== 0 && stressPreview.label) {
-              previewTokens.push({
-                text: stressPreview.label,
-                tone: stressPreview.stressDelta > 0 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]',
               });
             }
             if (preview.creditsDelta !== null) {

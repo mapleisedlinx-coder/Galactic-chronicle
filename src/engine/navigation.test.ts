@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
 import { createCharacter } from './engine';
-import { ensureStoryEngineState } from './storyEngine';
 import { ensureLivingCompanionState, getAllLivingCompanions } from './livingCompanions';
 import {
   PRIMARY_TAB_ORDER,
@@ -187,33 +186,12 @@ test('computeTabBadges surfaces unread story, path actions, and prison cell badg
   assert.equal(prisonBadges.self.alert, true);
   assert.equal(prisonBadges.self.label, 'Cell');
 
-  // Urgent clock and companion quest-ready alerts surface cleanly
-  const baseStoryEngine = ensureStoryEngineState(char);
+  // Companion quest-ready alerts surface cleanly on Self tab and unread galactic event alerts on Chronicle tab
   const baseCompanions = ensureLivingCompanionState(char);
   const realCompanionId = getAllLivingCompanions()[0]?.id ?? 'comp_test_1';
-  const withClockAndCompanion = {
+  const withCompanionQuest = {
     ...char,
     prison: null,
-    storyEngine: {
-      ...baseStoryEngine,
-      clocks: [
-        {
-          id: 'clock_urgent_1',
-          templateId: 'inquisitor_sweep',
-          title: 'Inquisitor Sweep',
-          kind: 'threat' as const,
-          segments: 3,
-          maxSegments: 4,
-          tickPerYear: 1,
-          actionLabel: 'Evade Sweep',
-          summary: 'Imperial sweep closing in',
-          completionSummary: 'Ambushed in orbit',
-          defuseSummary: 'Evaded the patrol grid',
-          startedYear: char.currentYear,
-          status: 'active' as const,
-        },
-      ],
-    },
     livingCompanions: {
       ...baseCompanions,
       roster: [
@@ -229,10 +207,10 @@ test('computeTabBadges surfaces unread story, path actions, and prison cell badg
       featuredCompanionId: realCompanionId,
     },
   };
-  const urgentBadges = computeTabBadges(withClockAndCompanion, catalog, null);
-  assert.equal(urgentBadges.chronicle.alert, true);
-  assert.equal(urgentBadges.chronicle.count, 1);
-  assert.equal(urgentBadges.self.count, 1);
+  const activeBadges = computeTabBadges(withCompanionQuest, catalog, 'galactic');
+  assert.equal(activeBadges.chronicle.alert, true);
+  assert.equal(activeBadges.chronicle.label, 'New');
+  assert.equal(activeBadges.self.count, 1);
 
   // Deceased character with living child shows Heir badge
   const deadWithHeir = {

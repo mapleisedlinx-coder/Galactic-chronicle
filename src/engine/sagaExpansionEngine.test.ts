@@ -501,6 +501,6 @@ test('Space RTS 3 tactical fleet abilities & XCOM 2 Veteran Squad + Sworn Ally H
   assert.ok(alliedUnits.some((u) => u.isSwornAllyHero));
 
   // Verify ageUpYear integrates tickSagaExpansionYear cleanly without crashing
-  const aged = ageUpYear(makeTestCharacter(), TEST_CATALOG);
+  const aged = ageUpYear(makeTestCharacter(), TEST_CATALOG, () => 0.5);
   assert.ok(aged.sagaExpansion?.lastYearDigest);
 });

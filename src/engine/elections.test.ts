@@ -28,12 +28,15 @@ import {
   performPoliticalAction,
   resignFromJob,
   resolveElectionDay,
+  resolveEventChoice,
   resolveElectionRegimeMode,
   resolveLocalizedOfficeTitle,
+  retireFromCareer,
   runCampaignAction,
   tickElectionsOnAgeUp,
   withdrawFromCampaign,
 } from './engine';
+import { performMilitaryLifeAction } from './livingGalaxyOverhaul';
 import {
   checkDiplomaticSummitAccess,
   checkSenateFloorDutyAccess,
@@ -866,4 +869,132 @@ test('Enacted Senate floor bills and Draft Legislation statutes live-modify play
     state.chronicle.some((c) => c.title.includes('Statute Sunset')),
     'Sunsetting statute should emit a Chronicle notice'
   );
+});
+
+test('Retiring, event firing/impeachment, and AWOL vacate heldOffice cleanly', async () => {
+  const catalog = await loadCatalogWithEraJobs('clone_wars');
+  let base = createCharacter(
+    catalog,
+    {
+      name: 'Bail Retire-Test',
+      eraId: 'clone_wars',
+      speciesId: 'human',
+      factionId: 'galactic_republic',
+      startingAge: 62,
+    },
+    () => 0.5
+  );
+  base.age = 62;
+  base.credits = 60000;
+  base.stats.charisma = 85;
+  base.stats.intellect = 82;
+  base.actionsRemaining = 5;
+
+  const filed = declareCandidacy(
+    base,
+    'municipal',
+    ['hyperlane_prosperity', 'civic_relief'],
+    catalog,
+    () => 0.5
+  );
+  assert.equal(filed.success, true);
+  let campaigning = runCampaignAction(filed.state, 'rally', catalog, () => 0.9).state;
+  campaigning = runCampaignAction(campaigning, 'debate', catalog, () => 0.95).state;
+  const won = resolveElectionDay(campaigning, catalog, () => 0.9);
+  assert.equal(won.won, true);
+
+  const officeHolder = dismissPendingElectionResolution({
+    ...won.state,
+    careerHistory: [
+      ...won.state.careerHistory.slice(0, -1),
+      { ...won.state.careerHistory[won.state.careerHistory.length - 1]!, yearsServed: 12 },
+    ],
+  });
+  assert.ok(officeHolder.electionState?.heldOffice);
+
+  // 1) Retiring from career vacates heldOffice
+  const retired = retireFromCareer(officeHolder, catalog);
+  assert.equal(retired.success, true, retired.message);
+  assert.equal(retired.state.currentJobId, null);
+  assert.equal(retired.state.electionState?.heldOffice, null);
+
+  // 2) Event outcome fire_from_job vacates heldOffice
+  const fireEvtId = 'test_fire_from_office_evt';
+  const impeachEvtId = 'test_impeach_office_evt';
+  const testCatalog: GameCatalog = {
+    ...catalog,
+    events: [
+      ...catalog.events,
+      {
+        id: fireEvtId,
+        title: 'Senate Ethics Removal',
+        prompt: 'Ethics committee votes to strip your seat.',
+        eras: ['clone_wars'],
+        category: 'career',
+        weight: 1,
+        choices: [
+          {
+            id: 'step_down',
+            label: 'Accept removal',
+            success_outcome: {
+              text: 'Stripped of your seat.',
+              stat_changes: {},
+              credits_delta: 0,
+              reputation_delta: {},
+              death_chance: 0,
+              fire_from_job: true,
+            },
+          },
+        ],
+      },
+      {
+        id: impeachEvtId,
+        title: 'Impeachment Trial',
+        prompt: 'High tribunal forces removal or demotion.',
+        eras: ['clone_wars'],
+        category: 'career',
+        weight: 1,
+        choices: [
+          {
+            id: 'submit_ruling',
+            label: 'Accept tribunal verdict',
+            success_outcome: {
+              text: 'Removed from elected office.',
+              stat_changes: {},
+              credits_delta: 0,
+              reputation_delta: {},
+              death_chance: 0,
+              impeach_or_demote: true,
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+  const firedRes = resolveEventChoice(
+    { ...officeHolder, pendingEventId: fireEvtId },
+    'step_down',
+    testCatalog,
+    () => 0.5
+  );
+  assert.equal(firedRes.success, true);
+  assert.equal(firedRes.state.currentJobId, null);
+  assert.equal(firedRes.state.electionState?.heldOffice, null);
+
+  // 3) Event outcome impeach_or_demote vacates heldOffice
+  const impeachedRes = resolveEventChoice(
+    { ...officeHolder, pendingEventId: impeachEvtId },
+    'submit_ruling',
+    testCatalog,
+    () => 0.5
+  );
+  assert.equal(impeachedRes.success, true);
+  assert.equal(impeachedRes.state.electionState?.heldOffice, null);
+
+  // 4) Going AWOL clears heldOffice when currentJobId is dropped
+  const awolRes = performMilitaryLifeAction(officeHolder, 'go_awol', () => 0.1);
+  assert.equal(awolRes.ok, true);
+  assert.equal(awolRes.state.currentJobId, null);
+  assert.equal(awolRes.state.electionState?.heldOffice, null);
 });

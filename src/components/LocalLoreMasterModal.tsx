@@ -710,7 +710,7 @@ export const LocalLoreMasterModal: React.FC<LocalLoreMasterModalProps> = ({
                 Historical Thread Resonance ({divState.threads.length})
               </h3>
               <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                65%+ unlocks Historical Fork
+                65%+ Story Turning Point · 100% Auto-Tip
               </span>
             </div>
 
@@ -751,7 +751,7 @@ export const LocalLoreMasterModal: React.FC<LocalLoreMasterModalProps> = ({
                       </span>
                     </div>
                     <div className="text-[10px] font-mono-tabular text-[#94A3B8] mt-0.5 truncate">
-                      Pinned · {ready ? 'Fork Ready' : t.stage}
+                      Pinned · {ready ? 'Turning Point Pending' : t.stage}
                     </div>
                   </button>
                 );

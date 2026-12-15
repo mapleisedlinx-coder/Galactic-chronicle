@@ -279,7 +279,7 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
               {characterName} — Galactic Novelization
             </h2>
             <div className="text-[11px] text-[#96A3B3] truncate">
-              Story Engine: {story.directorLabel}
+              {story.chronicleStyleLabel}
             </div>
           </div>
           <button
@@ -567,10 +567,10 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
                 >
                   <div className="space-y-0.5">
                     <div className="font-mono-tabular text-[11px] uppercase tracking-[0.16em] text-[#D98A2B]">
-                      Story Engine &amp; Archive Appendix
+                      Chronicle &amp; Archive Appendix
                     </div>
                     <p className="text-xs text-[#8D9EB3]">
-                      Complete structured record of director profile, traits, scars, memories, clocks, schemes, and armada assets included in both your .txt and .md exports.
+                      Complete structured record of character dossier, battle scars, living memories, delayed ripples, and armada assets included in both your .txt and .md exports.
                     </p>
                   </div>
                   <div className="space-y-4">

@@ -4,7 +4,6 @@ import {
   getPlayableChildren,
   MEDBAY_PATCH_COST,
 } from './engine';
-import { ensureStoryEngineState } from './storyEngine';
 import { ensureSagaExpansionState } from './sagaExpansionEngine';
 import {
   ensureLivingCompanionState,
@@ -426,8 +425,8 @@ export interface PriorityActionSuggestion {
 
 /**
  * Surfaces up to 3 high-relevance secondary actions across deep game systems
- * (urgent Story Engine clocks, companion quests, strained family bonds, canon
- * flashpoints, Temple training, active sieges) so mobile players never miss key arcs.
+ * (companion quests, strained family bonds, canon flashpoints, Temple training,
+ * active sieges) so mobile players never miss key arcs.
  */
 export function computePrioritySuggestions(
   state: CharacterState,
@@ -444,32 +443,7 @@ export function computePrioritySuggestions(
     out.push(item);
   };
 
-  // 1. Urgent Story Engine countdown clock
-  const se = ensureStoryEngineState(state);
-  const urgentClock = se.clocks.find(
-    (c) => c.status === 'active' && c.maxSegments - c.segments <= 2
-  );
-  if (urgentClock) {
-    const left = Math.max(0, urgentClock.maxSegments - urgentClock.segments);
-    push({
-      id: 'urgent_story_clock',
-      label: `Clock: ${urgentClock.title}`,
-      meta: `${left} seg left`,
-      tone: 'red',
-      directive: {
-        id: 'urgent_story_clock',
-        kicker: 'STORY ENGINE',
-        title: urgentClock.title,
-        detail: urgentClock.summary,
-        ctaLabel: 'Address Clock',
-        tone: 'red',
-        actionKind: 'switch_tab',
-        targetTab: 'chronicle',
-      },
-    });
-  }
-
-  // 2. Active Jedi Youngling Temple drills
+  // 1. Active Jedi Youngling Temple drills
   if (isActiveJediYoungling(state) && state.actionsRemaining > 0) {
     push({
       id: 'temple_youngling_drills',
@@ -490,28 +464,7 @@ export function computePrioritySuggestions(
     });
   }
 
-  // 3. High stress recovery warning
-  if (se.stress >= 72) {
-    push({
-      id: 'high_stress_warning',
-      label: 'Ease High Stress',
-      meta: `${se.stress}% strain`,
-      tone: 'amber',
-      directive: {
-        id: 'high_stress_warning',
-        kicker: 'WELLBEING',
-        title: 'Stress Approaching Breaking Point',
-        detail: 'Rest, unwind, or spend time with loved ones before burnout strikes.',
-        ctaLabel: 'Open Self',
-        tone: 'amber',
-        actionKind: 'switch_tab',
-        targetTab: 'self',
-        targetSubTab: 'family_daily',
-      },
-    });
-  }
-
-  // 4. Living Companion personal quest ready
+  // 2. Living Companion personal quest ready
   const companions = ensureLivingCompanionState(state);
   const readyCompanion = companions.roster.find(
     (c) =>
@@ -802,10 +755,6 @@ export function computeTabBadges(
     };
   }
 
-  const storyEngine = ensureStoryEngineState(state);
-  const urgentClocks = storyEngine.clocks.filter(
-    (c) => c.status === 'active' && c.maxSegments - c.segments <= 2
-  ).length;
   let youthReady = 0;
   if (state.age <= 16) {
     const journey = ensureYouthJourneyState(state);
@@ -814,8 +763,8 @@ export function computeTabBadges(
     if (journey.caperPlayedAge !== state.age) youthReady += 1;
     if (state.age >= 15 && !journey.riteCompletedId) youthReady += 1;
   }
-  const chronicleCount = (unreadEventNotice ? 1 : 0) + urgentClocks + youthReady;
-  const chronicleAlert = unreadEventNotice === 'galactic' || urgentClocks > 0;
+  const chronicleCount = (unreadEventNotice ? 1 : 0) + youthReady;
+  const chronicleAlert = unreadEventNotice === 'galactic';
 
   const promoEligible = state.currentJobId
     ? checkPromotionEligibility(state, catalog).eligible

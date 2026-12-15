@@ -31,7 +31,7 @@ export const TUTORIAL_STEPS: TutorialStepDef[] = [
     title: 'Dossier, Aptitude & Vitals',
     shortLabel: 'Vitals',
     summary:
-      'Inspect your character vitals, Aptitude Archetype growth multipliers (0.45x–1.85x), and active Storyteller AI Director. Keep Health and Morale high to prevent injuries and stress breaks.',
+      'Inspect your character vitals, Aptitude Archetype growth multipliers (0.45x–1.85x), and Galactic Heat. Keep Health and Morale high to prevent injuries and stay sharp on missions.',
     actionButtonLabel: 'Confirm Vitals',
     targetHint: 'Check your Vitals sidebar or top command strip',
   },
@@ -51,7 +51,7 @@ export const TUTORIAL_STEPS: TutorialStepDef[] = [
     title: 'Turn Progression & Encounters',
     shortLabel: '+1 Year',
     summary:
-      'Tap Advance 1 Year (+1 Year) to age up, collect annual career and estate income, advance countdown clocks, and resolve branching Star Wars story events.',
+      'Tap Advance 1 Year (+1 Year) to age up, collect annual career and estate income, update galactic warfronts, and resolve branching Star Wars story events.',
     actionButtonLabel: 'Advance +1 Year Now',
     targetHint: 'Advances your character by 1 Galactic Year',
   },
@@ -78,12 +78,12 @@ export const TUTORIAL_STEPS: TutorialStepDef[] = [
   {
     id: 'step_story_ops',
     stepNumber: 6,
-    title: 'Living Story Engine & Operations',
-    shortLabel: 'Story Engine',
+    title: 'Chronicle Archive & Operations',
+    shortLabel: 'Archive',
     summary:
-      'Open the Living Story Engine to switch Storyteller AI Directors, defuse Threat Clocks, foil NPC Schemes, or launch Planetary Conquests, Underworld Heists, and Lightsaber Duels.',
-    actionButtonLabel: 'Open Story Engine',
-    targetHint: 'Opens the Living Story Engine modal',
+      'Open Chronicle Archive & Legends to review Living Memories, Battle Scars, and Hall of Legends heroes—or launch Planetary Conquests, Underworld Heists, and Lightsaber Duels.',
+    actionButtonLabel: 'Open Archive',
+    targetHint: 'Opens the Chronicle Archive & Hall of Legends modal',
   },
 ];
 

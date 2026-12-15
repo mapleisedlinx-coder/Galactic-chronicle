@@ -31,7 +31,6 @@ import type {
   GameCatalog,
   HallOfFameEntry,
   OriginCategoryId,
-  StorytellerDirectorId,
 } from '../engine/types';
 import {
   TOTAL_CHARTED_WORLDS,
@@ -56,7 +55,6 @@ import {
   listSaveSlots,
   loadGameState,
   loadHallOfFame,
-  STORYTELLER_DIRECTORS,
   rebuildFamilyPrologue,
   resolveFactionDossier,
   resolveOriginActiveRepDeltas,
@@ -153,7 +151,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [gender, setGender] = useState<CharacterGender>('male');
   const [originId, setOriginId] = useState<CharacterOriginId>('core_aristocrat');
   const [originCategoryFilter, setOriginCategoryFilter] = useState<'all' | OriginCategoryId>('all');
-  const [storytellerId, setStorytellerId] = useState<StorytellerDirectorId>('archivist_classic');
   const [selectedHeirloomId, setSelectedHeirloomId] = useState<string>('');
   const [isFamilyCustomEdited, setIsFamilyCustomEdited] = useState<boolean>(false);
   const [editFamilyOpen, setEditFamilyOpen] = useState<boolean>(false);
@@ -597,7 +594,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       originId: next.originId,
       forceSensitive: next.forceMode === 'random' ? undefined : next.forceMode === 'yes',
       familySeed: seed,
-      storytellerId,
     });
   };
 
@@ -626,7 +622,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       heirloomId: selectedHeirloomId || undefined,
       forceSensitive: forceMode === 'random' ? undefined : forceMode === 'yes',
       familySeed,
-      storytellerId,
     });
   };
 
@@ -1659,36 +1654,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     ))}
                   </div>
                 )}
-              </section>
-
-              {/* Storyteller Director */}
-              <section className="rounded-lg border border-white/[0.12] bg-[#11151B] p-4 space-y-2.5">
-                <div className="text-sm font-bold text-[#ECEFF4]">Storyteller Director</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {STORYTELLER_DIRECTORS.map((dir) => {
-                    const active = dir.id === storytellerId;
-                    return (
-                      <button
-                        key={dir.id}
-                        type="button"
-                        onClick={() => {
-                          playDatapadTone('nav');
-                          setStorytellerId(dir.id);
-                        }}
-                        className={`text-left rounded-md border p-3 ${
-                          active
-                            ? 'border-[#D98A2B] bg-[#171D26]'
-                            : 'border-white/[0.08] bg-[#090B0E] hover:border-white/[0.2]'
-                        }`}
-                      >
-                        <div className="text-xs font-bold text-[#ECEFF4]">{dir.name}</div>
-                        <div className="text-[11px] text-[#96A3B3] mt-0.5 leading-snug">
-                          {dir.tagline}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
               </section>
 
               {/* Dynasty Heirlooms (if unlocked) */}

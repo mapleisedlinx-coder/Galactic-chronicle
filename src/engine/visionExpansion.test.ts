@@ -116,7 +116,7 @@ test('Canon Divergence: triggers flashpoint, injects HoloNet headline, pays age-
   assert.equal(summary.showdownCloutBonus, 4);
 
   // Age up preserves divergence record cleanly
-  const aged = ageUpYear(res.state, catalog);
+  const aged = ageUpYear(res.state, catalog, () => 0.5);
   assert.equal(aged.canonDivergences?.length, 1);
 
   // Heir inherits parent's canon divergences permanently

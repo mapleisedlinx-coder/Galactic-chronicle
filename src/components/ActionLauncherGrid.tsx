@@ -58,7 +58,6 @@ import {
   ensureStoryEngineState,
   getCurrentPlanet,
   getLegacyScore,
-  getStorytellerDirector,
 } from '../engine/engine';
 import { ensureSagaExpansionState } from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
@@ -493,18 +492,16 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
   story_engine: {
     id: 'story_engine',
     category: 'legacy',
-    title: 'Living Story Engine',
-    hint: 'Storyteller AI, Countdown Clocks, Traits, Secrets, NPC Schemes & Hall of Legends',
-    keywords: 'story engine storyteller director clocks stress traits scars secrets hooks schemes memories legends',
+    title: 'Chronicle Archive & Legends',
+    hint: 'Living Memories, Battle Scars, Consequence Ripples & Cross-Run Hall of Legends',
+    keywords: 'chronicle archive living memories scars legends callbacks ripples history',
     icon: BookOpen,
     iconColorClass: 'text-[#E0A43E]',
     hoverBorderClass: 'hover:border-[#E0A43E]',
     drawerTestId: 'hub-card-story-engine',
     getLiveStat: (state) => {
       const se = ensureStoryEngineState(state);
-      const activeClocks = se.clocks.filter((c) => c.status === 'active').length;
-      if (activeClocks > 0) return `${activeClocks} clock${activeClocks === 1 ? '' : 's'} · ${se.stress} stress`;
-      return getStorytellerDirector(se.directorId).shortLabel;
+      return `${se.memories.length} memories · ${se.scars.length} scars`;
     },
   },
   holocron_guide: {
@@ -539,15 +536,19 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
   canon_divergence: {
     id: 'canon_divergence',
     category: 'galaxy',
-    title: 'Canon Divergence Flashpoints',
-    hint: 'Stop Order 66, save Alderaan, crown Black Sun & permanently rewrite Star Wars eras',
-    keywords: 'canon divergence butterfly effect order 66 alderaan mandalore rewrite history timeline',
+    title: 'Timeline & Divergence Observatory',
+    hint: 'Track how your elections, laws, wars & story turning points automatically rewrite Star Wars history',
+    keywords: 'canon divergence butterfly effect observatory timeline history ripples automatic turning points',
     icon: GitBranch,
     iconColorClass: 'text-[#38BDF8]',
     hoverBorderClass: 'hover:border-[#38BDF8]',
     highlight: true,
     drawerTestId: 'hub-card-canon-divergence',
-    getLiveStat: (state) => `${(state.canonDivergences ?? []).length} rewritten`,
+    getLiveStat: (state) => {
+      const idx = state.divergenceEngine?.divergenceIndex ?? 0;
+      const ripples = (state.divergenceEngine?.ripples.length ?? 0) + (state.canonDivergences?.length ?? 0);
+      return `${idx}% shift · ${ripples} ripples`;
+    },
   },
   living_companions: {
     id: 'living_companions',

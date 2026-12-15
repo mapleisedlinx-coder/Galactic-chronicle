@@ -26,11 +26,9 @@ import { dedupeChronicleEntries } from '../engine/chronicleIds';
 import type { EventImpactSignal } from '../engine/eventSignals';
 import {
   ADULT_AGE,
-  actOnCountdownClock,
   checkPromotionEligibility,
   compileSagaHolocron,
   computeLoreMasterySummary,
-  ensureStoryEngineState,
   formatGalacticYear,
   formatTempEraEventEffectSummary,
   getCargoHoldCapacity,
@@ -47,9 +45,6 @@ import {
   getLoreForEra,
   getLoreForPlanet,
   getLoreForSpecies,
-  getPersonalityTrait,
-  getStorytellerDirector,
-  getStressStatusInfo,
   getTurnAdvisorHint,
   getYearlyGalacticOpportunity,
   getYouthTrackById,
@@ -70,7 +65,6 @@ import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
-import { ChronicleStatusBoard } from './ChronicleStatusBoard';
 
 const StoryExportReaderModal = lazy(() =>
   import('./StoryExportReaderModal').then((m) => ({ default: m.StoryExportReaderModal }))
@@ -299,30 +293,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const housing = useMemo(() => getHousingTierById(state.housingTierId), [state.housingTierId]);
     const youthTrack = useMemo(() => getYouthTrackById(state.youthTrackId), [state.youthTrackId]);
     const eraForecast = useMemo(() => getEraHorizonForecast(state, catalog), [state, catalog]);
-    const storyEngine = useMemo(() => ensureStoryEngineState(state), [state]);
-    const storyDirector = useMemo(
-      () => getStorytellerDirector(storyEngine.directorId),
-      [storyEngine.directorId]
-    );
-    const stressInfo = useMemo(
-      () => getStressStatusInfo(storyEngine.stress),
-      [storyEngine.stress]
-    );
     const sagaHolocron = useMemo(() => compileSagaHolocron(state, catalog), [state, catalog]);
     const companionBanter = useMemo(() => pickCompanionBanter(state), [state]);
     const cargoHold = useMemo(() => getCargoHoldCapacity(state), [state]);
-    const activeClocks = useMemo(
-      () => storyEngine.clocks.filter((c) => c.status === 'active').slice(0, 3),
-      [storyEngine.clocks]
-    );
-    const urgentClockCount = useMemo(
-      () => activeClocks.filter((c) => c.maxSegments - c.segments <= 2).length,
-      [activeClocks]
-    );
-    const activeSchemeCount = useMemo(
-      () => storyEngine.npcSchemes.filter((s) => s.status === 'active').length,
-      [storyEngine.npcSchemes]
-    );
     const activeOpsCount =
       (state.sagaExpansion?.activeConquest ? 1 : 0) +
       (state.sagaExpansion?.underworldEmpire?.activeHeist ? 1 : 0) +
@@ -368,7 +341,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
       return map;
     }, [visibleEntries, state, catalog]);
 
-    const dispatchCount = activeClocks.length + activeOpsCount;
+    const dispatchCount = activeOpsCount;
     const isYouth = state.age <= 16;
 
     const storyTiles: Array<TabActionTile<ChronicleSubTabId>> = [
@@ -383,7 +356,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         label: 'Dispatch',
         icon: Radio,
         badge: dispatchCount > 0 ? dispatchCount : undefined,
-        alert: urgentClockCount > 0 || Boolean(state.activeTempEvent),
+        alert: Boolean(state.activeTempEvent),
       },
       {
         id: 'pulse',
@@ -458,17 +431,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 }
                 onRunRoutineAndAdvance={onRunRoutineAndAdvance}
                 onCommitExpansionState={onCommitExpansionState}
-              />
-            )}
-
-            {/* Unified Chronicle Status Board: Fate Dice, 4-Slot Progress Clocks, Creed Stress, Galactic Director & Star NPCs */}
-            {state.alive && !state.prison && onCommitExpansionState && (
-              <ChronicleStatusBoard
-                state={state}
-                catalog={catalog}
-                onCommitState={(next, msg) =>
-                  onCommitExpansionState(next, msg ?? 'Chronicle updated.')
-                }
               />
             )}
 
@@ -601,49 +563,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 </div>
               </CollapsibleSection>
             )}
-
-            {/* Compact Active Story Threads Strip (Clocks, Schemes & Arcs) */}
-            {state.alive &&
-              (activeClocks.length > 0 || activeSchemeCount > 0 || (state.activeStoryArcs?.length ?? 0) > 0) && (
-                <div
-                  data-testid="chronicle-story-threads-strip"
-                  className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#6BA8D9]">
-                      Living Story Threads · {storyDirector.name} ({storyEngine.pacingPhase})
-                    </div>
-                    <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      {activeClocks.length > 0 && (
-                        <span className={urgentClockCount > 0 ? 'text-[#FCA5A5] font-semibold' : 'text-[#F4D18C]'}>
-                          {activeClocks[0].title} ({activeClocks[0].segments}/{activeClocks[0].maxSegments})
-                          {activeClocks.length > 1 ? ` +${activeClocks.length - 1} more` : ''}
-                        </span>
-                      )}
-                      {activeSchemeCount > 0 && (
-                        <span className="text-[#96A3B3]">
-                          · {activeSchemeCount} NPC Scheme{activeSchemeCount === 1 ? '' : 's'}
-                        </span>
-                      )}
-                      {(state.activeStoryArcs?.length ?? 0) > 0 && (
-                        <span className="text-[#7DD3FC]">
-                          · {state.activeStoryArcs!.length} Story Arc{state.activeStoryArcs!.length === 1 ? '' : 's'}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  {onSelectAction && (
-                    <button
-                      type="button"
-                      data-testid="chronicle-open-story-threads-btn"
-                      onClick={() => onSelectAction('story_engine')}
-                      className="min-h-[38px] px-3 rounded-md border border-[#6BA8D9]/45 bg-[#101822] text-xs font-semibold text-[#A8D8FF] hover:border-[#6BA8D9] whitespace-nowrap shrink-0"
-                    >
-                      Story Engine
-                    </button>
-                  )}
-                </div>
-              )}
 
             {/* Compact Active Era / Faction Condition Strip (only when active) */}
             {state.alive &&
@@ -839,7 +758,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               {/* Export Row */}
               <div className="px-3.5 py-2 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-[var(--theme-surface-alt,#0D1117)]">
                 <span className="font-mono-tabular text-[11px] text-[#7D8B9D] truncate">
-                  Story Engine: {storyDirector.name}
+                  Galactic Chronicle · Export Full Biography
                 </span>
                 <button
                   type="button"
@@ -1169,123 +1088,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                   </div>
                 </CollapsibleSection>
               )}
-
-            {/* Storyteller & Countdown Clocks (Collapsible) */}
-            {state.alive && (
-              <CollapsibleSection
-                id="story-director-clocks"
-                sectionKey="story_director_clocks"
-                defaultOpen
-                testId="story-director-clocks-strip"
-                title="Storyteller & Clocks"
-                subtitle={`${storyDirector.name} · ${storyEngine.pacingPhase.toUpperCase()} · Tension ${storyEngine.dramaticTension}/100`}
-                meta={`Stress ${storyEngine.stress}/100`}
-                metaAccentClass="text-[#D98A2B]"
-                borderClass="border-white/[0.11]"
-                bgClass="bg-[#11151B]"
-              >
-                {onSelectAction && (
-                  <div className="px-3.5 py-2 border-b border-white/[0.08] bg-[#0D1117] flex justify-end">
-                    <button
-                      type="button"
-                      data-testid="open-story-engine-strip-btn"
-                      onClick={() => onSelectAction('story_engine')}
-                      className="min-h-[36px] inline-flex items-center gap-1 rounded border border-white/[0.14] bg-[#11151B] px-2.5 text-xs font-semibold text-[#F4D18C] hover:border-[#D98A2B] whitespace-nowrap"
-                    >
-                      <span>Story Engine</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-
-                <div className="px-3.5 py-3 space-y-3">
-                  {/* Stress bar + traits */}
-                  <div className="space-y-1">
-                    <div className="flex items-baseline justify-between gap-2 font-mono-tabular text-[11px]">
-                      <span className="text-[#96A3B3]">
-                        Traits:{' '}
-                        <span className="text-[#ECEFF4]">
-                          {storyEngine.traits
-                            .map((id) => getPersonalityTrait(id)?.name ?? id)
-                            .join(' · ')}
-                        </span>
-                        {activeSchemeCount > 0 && ` · ${activeSchemeCount} Schemes`}
-                      </span>
-                      <span
-                        className={
-                          stressInfo.level === 'critical'
-                            ? 'text-[#F5A3A3] font-semibold'
-                            : stressInfo.level === 'strained'
-                              ? 'text-[#F4D18C] font-semibold'
-                              : 'text-[#CBD5E1]'
-                        }
-                      >
-                        Stress {storyEngine.stress}/100
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{
-                          width: `${Math.min(100, Math.max(3, storyEngine.stress))}%`,
-                          background:
-                            storyEngine.stress >= 80
-                              ? '#DC4C4C'
-                              : storyEngine.stress >= 55
-                                ? '#D98A2B'
-                                : '#3FA372',
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Active Countdown Clocks as flat hairline rows */}
-                  {activeClocks.length > 0 && (
-                    <div className="border-t border-white/[0.08] divide-y divide-white/[0.07]">
-                      {activeClocks.map((clock) => {
-                        const isThreat = clock.kind === 'threat';
-                        return (
-                          <div
-                            key={clock.id}
-                            className="py-2.5 flex items-center justify-between gap-3"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="font-mono-tabular text-[10px]">
-                                <span className={isThreat ? 'text-[#F5A3A3]' : 'text-[#6BA8D9]'}>
-                                  {isThreat ? 'THREAT' : 'OPPORTUNITY'}
-                                </span>{' '}
-                                ·{' '}
-                                <span className="text-[#ECEFF4] font-semibold">
-                                  {clock.segments}/{clock.maxSegments}
-                                </span>
-                              </div>
-                              <div className="text-xs font-semibold text-[#ECEFF4] truncate">
-                                {clock.title}
-                              </div>
-                            </div>
-                            {onCommitExpansionState && (
-                              <button
-                                type="button"
-                                disabled={Boolean(state.prison) || state.actionsRemaining <= 0}
-                                onClick={() => {
-                                  const res = actOnCountdownClock(state, clock.id);
-                                  if (res.success) {
-                                    onCommitExpansionState(res.state, res.message, 'confirm');
-                                  }
-                                }}
-                                className="min-h-[36px] rounded border border-white/[0.14] bg-[#0D1117] px-3 text-[11px] font-semibold text-[#ECEFF4] hover:border-[#D98A2B] disabled:opacity-40 whitespace-nowrap shrink-0"
-                              >
-                                {isThreat ? 'Defuse (-1)' : 'Advance (+1)'}
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </CollapsibleSection>
-            )}
 
             {/* Era Horizon Forecast (when approaching shift or divergent) */}
             {state.alive &&

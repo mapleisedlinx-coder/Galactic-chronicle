@@ -395,7 +395,7 @@ test('Regression: Crew bonding & safe-house once-per-year cooldown, non-Force du
   assert.equal(sh2.success, false);
 
   // Advancing a year resets crew interactedThisYear and safe-house cover
-  const aged = ageUpYear(sh1.state, TEST_CATALOG);
+  const aged = ageUpYear(sh1.state, TEST_CATALOG, () => 0.5);
   assert.equal(aged.expansionState?.crew[0].interactedThisYear, false);
   assert.equal(aged.expansionState?.strongholdSafeHouseActive, false);
 

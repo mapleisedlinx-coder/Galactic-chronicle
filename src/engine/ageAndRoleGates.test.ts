@@ -85,11 +85,9 @@ import {
 } from './sandboxFeatures';
 import {
   adoptTransformationArc,
-  assignFateDie,
   ensureChronicleSystems,
   getBlueOptionsForEvent,
   getFleetLogisticsReport,
-  resolveBreakingPoint,
   restoreFleetCombatReadiness,
   toggleFleetMothball,
 } from './chronicleSystems';
@@ -130,12 +128,6 @@ import {
   selectMilitarySpecialization,
   toggleEstateSteward,
 } from './livingGalaxyOverhaul';
-import {
-  addSecretAndHook,
-  ensureStoryEngineState,
-  executeCopingMechanism,
-  executeSecretOrHookAction,
-} from './storyEngine';
 import {
   executeRegimeStabilityAction,
   performPoliticalAction,
@@ -1173,15 +1165,12 @@ test('comprehensive age locks enforce canonical thresholds across Chronicle, Exc
     },
   };
 
-  // 1. Chronicle Systems (Age 16+ Fate Dice, Arcs; Age 18+ Cantina Breaking Point & Fleet Logistics)
+  // 1. Chronicle Systems (Age 16+ Transformation Arcs; Age 18+ Fleet Logistics)
   const childSys = ensureChronicleSystems(baseChild, catalog);
   const childWithSys = {
     ...baseChild,
-    chronicleSystems: { ...childSys, stress: 100, stressTier: 3 as const },
+    chronicleSystems: childSys,
   };
-  const firstDie = childWithSys.chronicleSystems.fateDice[0]!;
-  assert.equal(assignFateDie(childWithSys, firstDie.id, 'slot_focus_skill', catalog).success, false);
-  assert.equal(resolveBreakingPoint(childWithSys, 'bp_cantina_excess').success, false);
   assert.equal(adoptTransformationArc(childWithSys, 'arc_rebel_cell').success, false);
   assert.equal(
     getBlueOptionsForEvent(
@@ -1285,25 +1274,6 @@ test('comprehensive age locks enforce canonical thresholds across Chronicle, Exc
 
   assert.equal(selectMilitarySpecialization(teen16, 'starfighter_ace').ok, true);
   assert.equal(relocatePlanetaryDistrict(teen16, 'upper_spire').ok, true);
-
-  // 8. Story Engine (Adult coping 18+, Secret/Hook leverage 14+)
-  const stressedChild = {
-    ...baseChild,
-    storyEngine: {
-      ...ensureStoryEngineState(baseChild),
-      stress: 85,
-    },
-  };
-  assert.equal(executeCopingMechanism(stressedChild, 'cantina_spice_binge').success, false);
-  assert.equal(executeCopingMechanism(stressedChild, 'high_stakes_sabacc').success, false);
-  assert.equal(executeCopingMechanism({ ...stressedChild, age: 16 }, 'cantina_spice_binge').success, false);
-  assert.equal(executeCopingMechanism({ ...stressedChild, age: 18 }, 'cantina_spice_binge').success, true);
-
-  const withSecret = addSecretAndHook(stressedChild, 'Moff Tarkin', () => 0.5, false);
-  assert.equal(
-    executeSecretOrHookAction(withSecret.state, withSecret.secret.id, 'blackmail', catalog).success,
-    false
-  );
 });
 
 

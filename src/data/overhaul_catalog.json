@@ -8,7 +8,10 @@
       "minAge": 4,
       "maxAge": 16,
       "requiresForceSensitive": true,
-      "statBonuses": { "forceLevel": 6, "intellect": 3 },
+      "statBonuses": {
+        "forceLevel": 6,
+        "intellect": 3
+      },
       "perkLabel": "Force Prodigy (+Force & Intellect)"
     },
     {
@@ -19,7 +22,10 @@
       "minAge": 6,
       "maxAge": 16,
       "requiresForceSensitive": false,
-      "statBonuses": { "combat": 5, "intellect": 3 },
+      "statBonuses": {
+        "combat": 5,
+        "intellect": 3
+      },
       "perkLabel": "Born Ace (+Combat & Astrogation)"
     },
     {
@@ -30,7 +36,10 @@
       "minAge": 6,
       "maxAge": 16,
       "requiresForceSensitive": false,
-      "statBonuses": { "combat": 7, "charisma": 1 },
+      "statBonuses": {
+        "combat": 7,
+        "charisma": 1
+      },
       "perkLabel": "Battle-Tempered (+Combat)"
     },
     {
@@ -41,7 +50,10 @@
       "minAge": 5,
       "maxAge": 16,
       "requiresForceSensitive": false,
-      "statBonuses": { "charisma": 7, "intellect": 2 },
+      "statBonuses": {
+        "charisma": 7,
+        "intellect": 2
+      },
       "perkLabel": "Silver-Tongued Orator (+Charisma)"
     },
     {
@@ -52,7 +64,10 @@
       "minAge": 6,
       "maxAge": 16,
       "requiresForceSensitive": false,
-      "statBonuses": { "intellect": 7, "combat": 1 },
+      "statBonuses": {
+        "intellect": 7,
+        "combat": 1
+      },
       "perkLabel": "Chief Mechanic (+Intellect)"
     },
     {
@@ -63,7 +78,10 @@
       "minAge": 7,
       "maxAge": 16,
       "requiresForceSensitive": false,
-      "statBonuses": { "combat": 5, "charisma": 4 },
+      "statBonuses": {
+        "combat": 5,
+        "charisma": 4
+      },
       "perkLabel": "Officer Cadet (+Combat & Leadership)"
     },
     {
@@ -74,7 +92,10 @@
       "minAge": 6,
       "maxAge": 16,
       "requiresForceSensitive": false,
-      "statBonuses": { "intellect": 6, "charisma": 3 },
+      "statBonuses": {
+        "intellect": 6,
+        "charisma": 3
+      },
       "perkLabel": "Relic Scholar (+Intellect & Charisma)"
     }
   ],
@@ -84,9 +105,11 @@
       "name": "Night Holo-MBA: Galactic Commerce & Finance",
       "yearsRequired": 3,
       "tuitionCost": 3800,
-      "annualStress": 9,
       "salaryBonusPct": 16,
-      "statRewards": { "intellect": 6, "charisma": 5 },
+      "statRewards": {
+        "intellect": 6,
+        "charisma": 5
+      },
       "description": "Study InterGalactic Banking Clan trade law after shifts without quitting your job."
     },
     {
@@ -94,9 +117,11 @@
       "name": "Night Holo-Degree: Hyperdrive & Naval Engineering",
       "yearsRequired": 3,
       "tuitionCost": 4200,
-      "annualStress": 10,
       "salaryBonusPct": 18,
-      "statRewards": { "intellect": 9, "combat": 2 },
+      "statRewards": {
+        "intellect": 9,
+        "combat": 2
+      },
       "description": "Evening Kuat & Corellian engineering coursework while maintaining your active career."
     },
     {
@@ -104,9 +129,11 @@
       "name": "Night Holo-Degree: Senatorial Law & Statecraft",
       "yearsRequired": 3,
       "tuitionCost": 4000,
-      "annualStress": 8,
       "salaryBonusPct": 16,
-      "statRewards": { "charisma": 9, "intellect": 4 },
+      "statRewards": {
+        "charisma": 9,
+        "intellect": 4
+      },
       "description": "Master galactic treaties and high-council procedure in evening holo-seminars."
     },
     {
@@ -114,9 +141,11 @@
       "name": "Night War College: Fleet & Ground Strategy",
       "yearsRequired": 4,
       "tuitionCost": 5200,
-      "annualStress": 12,
       "salaryBonusPct": 22,
-      "statRewards": { "combat": 8, "intellect": 6 },
+      "statRewards": {
+        "combat": 8,
+        "intellect": 6
+      },
       "description": "Advanced command-staff certification studied off-duty for rapid promotion ceilings."
     },
     {
@@ -124,9 +153,11 @@
       "name": "Night Holo-Degree: Cybernetics & Droid Architecture",
       "yearsRequired": 3,
       "tuitionCost": 4500,
-      "annualStress": 10,
       "salaryBonusPct": 19,
-      "statRewards": { "intellect": 10, "health": 4 },
+      "statRewards": {
+        "intellect": 10,
+        "health": 4
+      },
       "description": "Master heuristic droid cores, bionic interfacing, and precision repulsor systems."
     },
     {
@@ -134,9 +165,12 @@
       "name": "Night Defense Institute: Signals & Electronic Warfare",
       "yearsRequired": 3,
       "tuitionCost": 4600,
-      "annualStress": 11,
       "salaryBonusPct": 20,
-      "statRewards": { "intellect": 7, "combat": 6, "charisma": 3 },
+      "statRewards": {
+        "intellect": 7,
+        "combat": 6,
+        "charisma": 3
+      },
       "description": "Cryptographic warfare, orbital sensor jamming, and covert counter-insurgency doctrine."
     }
   ],
@@ -171,7 +205,7 @@
       "spaceDefenseBonus": 2,
       "groundAttackBonus": 10,
       "groundDefenseBonus": 6,
-      "ionCooldownScale": 1.0,
+      "ionCooldownScale": 1,
       "summary": "+10 Ground Firepower · +6 Ground Mitigation"
     },
     {
@@ -323,7 +357,7 @@
       "id": "civic_plaza",
       "name": "Mid-Level Civic Concourse",
       "moveCost": 650,
-      "livingCostMult": 1.0,
+      "livingCostMult": 1,
       "crimeRiskDelta": 0,
       "annualMoraleDelta": 1,
       "annualCharismaDelta": 0,
@@ -383,23 +417,72 @@
     }
   ],
   "colleagueFirstNames": [
-    "Kaelen", "Sora", "Dax", "Talia", "Brenn", "Vexa", "Orin", "Lyra",
-    "Torin", "Mira", "Renn", "Zara", "Cade", "Nyla", "Garik", "Serra",
-    "Jarek", "Fenn", "Kira", "Marek"
+    "Kaelen",
+    "Sora",
+    "Dax",
+    "Talia",
+    "Brenn",
+    "Vexa",
+    "Orin",
+    "Lyra",
+    "Torin",
+    "Mira",
+    "Renn",
+    "Zara",
+    "Cade",
+    "Nyla",
+    "Garik",
+    "Serra",
+    "Jarek",
+    "Fenn",
+    "Kira",
+    "Marek"
   ],
   "colleagueLastNames": [
-    "Voss", "Korr", "Tano", "Dameron", "Syndulla", "Kryze", "Pellaeon", "Antilles",
-    "Sloan", "Bane", "Drallig", "Ordo", "Hux", "Rieekan", "Krennic", "Fett",
-    "Organa-Vane", "Valorum", "Motti", "Calrissian"
+    "Voss",
+    "Korr",
+    "Tano",
+    "Dameron",
+    "Syndulla",
+    "Kryze",
+    "Pellaeon",
+    "Antilles",
+    "Sloan",
+    "Bane",
+    "Drallig",
+    "Ordo",
+    "Hux",
+    "Rieekan",
+    "Krennic",
+    "Fett",
+    "Organa-Vane",
+    "Valorum",
+    "Motti",
+    "Calrissian"
   ],
   "colleaguePersonalities": [
-    "Ambitious", "Loyal", "By-the-Book", "Reckless", "Cunning", "Warmhearted"
+    "Ambitious",
+    "Loyal",
+    "By-the-Book",
+    "Reckless",
+    "Cunning",
+    "Warmhearted"
   ],
   "npcAutonomousCareers": [
-    "Freighter Navigator", "HoloNet Producer", "Sector Med-Tech", "Cantina Bartender",
-    "Droid Repair Specialist", "Customs Inspector", "Starport Traffic Controller",
-    "Hyperdrive Machinist", "Diplomatic Attaché", "Corellian Broker", "Bounty Spotter",
-    "Archive Scholar", "Swoop Mechanic", "Orbital Dock Foreman"
+    "Freighter Navigator",
+    "HoloNet Producer",
+    "Sector Med-Tech",
+    "Cantina Bartender",
+    "Droid Repair Specialist",
+    "Customs Inspector",
+    "Starport Traffic Controller",
+    "Hyperdrive Machinist",
+    "Diplomatic Attaché",
+    "Corellian Broker",
+    "Bounty Spotter",
+    "Archive Scholar",
+    "Swoop Mechanic",
+    "Orbital Dock Foreman"
   ],
   "npcDetentionReasons": [
     "Unpaid customs docking tariffs",

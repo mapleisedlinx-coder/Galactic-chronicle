@@ -1,0 +1,303 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { BASE_CATALOG } from './catalog';
+import {
+  ageUpYear,
+  computeActiveDivergenceWorldEffects,
+  createCharacter,
+  declareCandidacy,
+  evaluateAutomatedDivergenceTurningPointEvent,
+  performPoliticalAction,
+  recordGameplayDivergenceSignal,
+  resolveElectionDay,
+  resolveEventChoice,
+} from './engine';
+import {
+  advanceReactiveDivergenceOnAgeUp,
+  ensureReactiveDivergenceState,
+  recordDivergenceInput,
+} from './divergenceEngine';
+import {
+  SAGA_EXPANSION_CATALOG,
+  challengeForDarksaber,
+  completeConquestGroundStage,
+  completeConquestOrbitalStage,
+  rallyMandalorianClan,
+  startPlanetaryConquest,
+  swearMandalorianCreed,
+} from './sagaExpansionEngine';
+import { ensureForcePathState, executeForcePathAction } from './forceAndSenate';
+import type { CharacterState, PlanetData } from './types';
+
+const loadedPlanets: PlanetData[] = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/data/planets.json'), 'utf8')
+);
+const TEST_CATALOG = {
+  ...BASE_CATALOG,
+  planets: loadedPlanets,
+};
+
+function makeLeader(eraId: string, factionId: string, name: string, rankTier = 15): CharacterState {
+  const base = createCharacter(
+    BASE_CATALOG,
+    {
+      name,
+      speciesId: 'human',
+      gender: 'female',
+      eraId,
+      factionId,
+      forceSensitive: true,
+      startingAge: 34,
+    },
+    () => 0.45
+  );
+  return {
+    ...base,
+    credits: 250000,
+    actionsRemaining: 6,
+    highestRankTier: rankTier,
+    stats: {
+      ...base.stats,
+      intellect: 92,
+      charisma: 92,
+      combat: 90,
+      morale: 85,
+      health: 95,
+    },
+    forceLevel: 85,
+    forceAlignment: 65,
+    factionRep: {
+      ...base.factionRep,
+      [factionId]: 85,
+    },
+  };
+}
+
+describe('Automated Hands-Free Divergence Engine', () => {
+  it('wires elections, legislation, conquests, Mandalorian deeds, and Force rites automatically into causal threads', () => {
+    // 1. Election Victory -> diplomatic_reform
+    let senator = makeLeader('clone_wars', 'galactic_republic', 'Padme Amidala', 14);
+    const run = declareCandidacy(
+      senator,
+      'municipal',
+      ['hyperlane_prosperity', 'civic_relief'],
+      BASE_CATALOG,
+      () => 0.2
+    );
+    assert.equal(run.success, true);
+    let campaigned = run.state;
+    campaigned = {
+      ...campaigned,
+      electionState: {
+        ...campaigned.electionState!,
+        activeCampaign: {
+          ...campaigned.electionState!.activeCampaign!,
+          playerPollPct: 78,
+          rivalPollPct: 16,
+          electionYear: campaigned.currentYear,
+        },
+      },
+    };
+    const elecRes = resolveElectionDay(campaigned, BASE_CATALOG, () => 0.5);
+    assert.equal(elecRes.won, true);
+    const elecDiv = ensureReactiveDivergenceState(elecRes.state);
+    const diploThread = elecDiv.threads.find((t) => t.id === 'diplomatic_reform');
+    assert.ok((diploThread?.progress ?? 0) >= 10, 'Winning election pushes diplomatic_reform thread');
+    assert.equal(
+      elecDiv.inputLog.some((l) => l.source === 'election'),
+      true,
+      'Election victory logs an automated election deed'
+    );
+
+    // 2. Draft Legislation -> matching statute thread
+    const drafted = performPoliticalAction(
+      { ...elecRes.state, actionsRemaining: 4 },
+      'draft_legislation',
+      BASE_CATALOG,
+      () => 0.5,
+      'sector_defense_appropriation'
+    );
+    assert.equal(drafted.success, true);
+    const legDiv = ensureReactiveDivergenceState(drafted.state);
+    assert.equal(
+      legDiv.inputLog.some((l) => l.source === 'legislation'),
+      true,
+      'Passing Draft Legislation logs an automated legislation deed'
+    );
+
+    // 3. Planetary Conquest + Darksaber + Clan Rally -> beskar_ascendancy
+    let mando = makeLeader('age_of_rebellion', 'mandalorians', 'Bo-Katan Kryze', 14);
+    const sworn = swearMandalorianCreed(mando, 'nite_owls');
+    assert.equal(sworn.success, true);
+    mando = sworn.state;
+    for (const clan of SAGA_EXPANSION_CATALOG.mandalorianClans.slice(0, 3)) {
+      const rallied = rallyMandalorianClan(mando, clan.id);
+      assert.equal(rallied.success, true);
+      mando = rallied.state;
+    }
+    const ds = challengeForDarksaber(mando, BASE_CATALOG, () => 0.9);
+    assert.equal(ds.success, true);
+    mando = ds.state;
+    const targetPlanet = TEST_CATALOG.planets.find(
+      (p) => p.controlling_faction_by_era[mando.eraId] !== mando.factionId
+    )!;
+    const conqStart = startPlanetaryConquest(mando, TEST_CATALOG, targetPlanet.id);
+    assert.equal(conqStart.success, true, conqStart.message);
+    const orb = completeConquestOrbitalStage(conqStart.state, TEST_CATALOG, true);
+    const grd = completeConquestGroundStage(orb.state, TEST_CATALOG, true);
+    assert.equal(grd.success, true);
+    const mandoDiv = ensureReactiveDivergenceState(grd.state);
+    const beskar = mandoDiv.threads.find((t) => t.id === 'beskar_ascendancy');
+    assert.ok((beskar?.progress ?? 0) >= 40, 'Mandalorian conquests & Darksaber surge beskar_ascendancy');
+    assert.equal(
+      mandoDiv.inputLog.some((l) => l.source === 'conquest'),
+      true,
+      'Conquest logs an automated conquest deed'
+    );
+
+    // 4. Force Path Trial -> order_survival
+    let jedi = makeLeader('clone_wars', 'jedi_order', 'Obi-Wan Kenobi', 14);
+    jedi = {
+      ...jedi,
+      forcePathState: {
+        ...ensureForcePathState(jedi),
+        jediOrderTitle: 'Padawan',
+      },
+    };
+    const trialRes = executeForcePathAction(jedi, 'attempt_jedi_trial', BASE_CATALOG, () => 0.9, {
+      trialId: 'trial_of_skill',
+    });
+    assert.equal(trialRes.success, true, trialRes.message);
+    const jediDiv = ensureReactiveDivergenceState(trialRes.state);
+    assert.equal(
+      jediDiv.inputLog.some((l) => l.source === 'force_trial'),
+      true,
+      'Completing Force trial logs an automated force_trial deed'
+    );
+  });
+
+  it('auto-fires Turning-Point Story Events for eligible Era Flashpoints and Critical 65%+ Threads, and resolves them in resolveEventChoice', () => {
+    // 1. Eligible Era Canon Flashpoint erupts naturally on ageUpYear
+    let leader = makeLeader('clone_wars', 'galactic_republic', 'Bail Organa', 15);
+    const aged = ageUpYear(leader, BASE_CATALOG, () => 0.99);
+    assert.ok(
+      aged.pendingEventId?.startsWith('proc_div_flashpoint_'),
+      `Expected Canon Turning Point story event, got: ${aged.pendingEventId}`
+    );
+    const enactChoice = aged.pendingProceduralEvent?.choices.find((c) =>
+      c.id.startsWith('div_fp_enact::')
+    );
+    assert.ok(enactChoice, 'Turning Point offers direct Rewrite Galactic Canon choice');
+
+    const resolvedFp = resolveEventChoice(aged, enactChoice!.id, BASE_CATALOG, () => 0.5);
+    assert.equal(resolvedFp.success, true);
+    assert.ok(
+      (resolvedFp.state.canonDivergences?.length ?? 0) >= 1,
+      'Choosing Rewrite Galactic Canon inside the Story Event permanently enacts the flashpoint'
+    );
+    assert.equal(resolvedFp.state.galacticState?.timelineMode, 'divergent');
+
+    // 2. Critical (65%+) Causal Thread erupts as a Turning-Point Story Event
+    let commander = makeLeader('high_republic', 'jedi_order', 'Avar Kriss', 15);
+    commander = { ...commander, credits: 100 }; // Too poor for costly flashpoints so Thread Turning Point takes priority
+    commander = recordDivergenceInput(
+      commander,
+      {
+        source: 'force_trial',
+        threadId: 'order_survival',
+        pressureDelta: 72,
+        divergenceDelta: 20,
+        summary: 'Consolidated Jedi Frontier Beacons',
+      },
+      BASE_CATALOG
+    );
+    const tp = evaluateAutomatedDivergenceTurningPointEvent(commander, BASE_CATALOG);
+    assert.ok(tp, 'Critical 65%+ thread produces an organic Turning-Point Story Event');
+    assert.ok(tp!.event.id.startsWith('proc_div_fork_order_survival_'));
+
+    const primed: CharacterState = {
+      ...tp!.stateWithCooldown,
+      pendingEventId: tp!.event.id,
+      pendingProceduralEvent: tp!.event,
+    };
+    const fractureChoice = tp!.event.choices.find((c) =>
+      c.id.startsWith('div_fork_fracture::')
+    );
+    assert.ok(fractureChoice);
+    const forked = resolveEventChoice(primed, fractureChoice!.id, BASE_CATALOG, () => 0.5);
+    assert.equal(forked.success, true);
+    const forkedDiv = ensureReactiveDivergenceState(forked.state);
+    const orderThread = forkedDiv.threads.find((t) => t.id === 'order_survival');
+    assert.equal(orderThread?.forkChoice, 'fracture_open');
+    assert.ok(forkedDiv.ripples.length >= 1, 'Resolving Story Turning Point locks ripple');
+
+    // Cooldown prevents immediate re-trigger on same year
+    const repeatTp = evaluateAutomatedDivergenceTurningPointEvent(tp!.stateWithCooldown, BASE_CATALOG);
+    assert.equal(repeatTp, null, 'Turning Point cooldown prevents spamming the same thread');
+  });
+
+  it('autonomously resolves threads hitting 100% pressure and applies live world effects without opening any modal', () => {
+    let citizen = makeLeader('age_of_rebellion', 'rebel_alliance', 'Cassian Andor', 14);
+    citizen = recordGameplayDivergenceSignal(
+      citizen,
+      {
+        kind: 'heist_complete',
+        heistTitle: 'Aldhani Imperial Garrison Vault',
+        targetSyndicate: 'Imperial Treasury',
+        payout: 45000,
+      },
+      BASE_CATALOG
+    );
+    // Push syndicate_dominance to 100% pressure without ever calling enactReactiveDivergenceFork
+    citizen = recordDivergenceInput(
+      citizen,
+      {
+        source: 'heist',
+        threadId: 'syndicate_dominance',
+        pressureDelta: 80,
+        divergenceDelta: 25,
+        summary: 'Outer Rim smuggling network eclipsed Imperial customs',
+      },
+      BASE_CATALOG
+    );
+    citizen = recordDivergenceInput(
+      citizen,
+      {
+        source: 'heist',
+        threadId: 'syndicate_dominance',
+        pressureDelta: 30,
+        divergenceDelta: 10,
+        summary: 'Shadow cartels seized hyperspace chokepoints',
+      },
+      BASE_CATALOG
+    );
+
+    const beforeCredits = citizen.credits;
+    const stepped = advanceReactiveDivergenceOnAgeUp(citizen, BASE_CATALOG);
+    const div = ensureReactiveDivergenceState(stepped);
+    const synThread = div.threads.find((t) => t.id === 'syndicate_dominance');
+
+    assert.ok(synThread?.forkChoice !== null, 'Thread at 100% auto-resolves without manual clicks');
+    assert.equal(div.autoResolvedCount, 1);
+    assert.equal(
+      div.ripples.some((r) => r.threadId === 'syndicate_dominance' && r.automated === true),
+      true,
+      'Autonomous tipping point records an automated ripple'
+    );
+    assert.equal(
+      (stepped.holoNetNews ?? []).some((n) => n.headline.startsWith('GALACTIC TIPPING POINT:')),
+      true,
+      'Autonomous tipping point broadcasts breaking HoloNet News'
+    );
+
+    const worldFx = computeActiveDivergenceWorldEffects(stepped);
+    assert.ok(worldFx.activeModifiers.length >= 1, 'Active ripples produce visible live world modifiers');
+    assert.ok(
+      stepped.credits >= beforeCredits + worldFx.annualRippleDividend,
+      'Annual ripple dividend is paid automatically on age-up'
+    );
+  });
+});

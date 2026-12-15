@@ -1,6 +1,7 @@
 import sagaCatalog from '../data/saga_expansion.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { recordGameplayDivergenceSignal } from './divergenceEngine';
 import { applyAttributeModPatch } from './statGrowth';
 import type {
   ActiveHeistPlan,
@@ -700,6 +701,15 @@ export function completeConquestGroundStage(
     `${conq.planetName} Conquered for ${attackerName}!`,
     `Combined Space RTS & XCOM 2 assault succeeded! ${conq.planetName} has flipped to ${attackerName} on the Galactic Holomap (+${conquestPayout.toLocaleString()} cr war spoils, +14 Rep).`,
     'milestone'
+  );
+  next = recordGameplayDivergenceSignal(
+    next,
+    {
+      kind: 'conquest_victory',
+      planetName: conq.planetName,
+      attackerFactionId: conq.attackerFactionId,
+    },
+    catalog
   );
   return {
     state: next,
@@ -1410,6 +1420,10 @@ export function rallyMandalorianClan(state: CharacterState, clanId: string): Sag
     `${clan.summary} Their ships reinforce your Space RTS fleet defense (+3%).`,
     'faction'
   );
+  next = recordGameplayDivergenceSignal(next, {
+    kind: 'mandalorian_clan_rallied',
+    clanName: clan.name,
+  });
   return { state: next, success: true, message: `${clan.name} swore fealty to your banner!` };
 }
 
@@ -1482,6 +1496,7 @@ export function challengeForDarksaber(
     'You disarmed the reigning holder in honorable Trial by Combat! The black-bladed Darksaber hums in your fist as the clans kneel.',
     'milestone'
   );
+  next = recordGameplayDivergenceSignal(next, { kind: 'darksaber_claimed' }, catalog);
   return {
     state: next,
     success: true,
@@ -1715,6 +1730,12 @@ export function advanceHeistPhase(
       `Hit ${def.targetSyndicate} on ${def.planetName} for ${finalPayout.toLocaleString()} cr${alarmTripped ? ' amid blazing alarms' : ' like ghosts'}.`,
       'milestone'
     );
+    next = recordGameplayDivergenceSignal(next, {
+      kind: 'heist_complete',
+      heistTitle: def.title,
+      targetSyndicate: def.targetSyndicate,
+      payout: finalPayout,
+    });
     return { state: next, success: true, message: `Heist succeeded! +${finalPayout.toLocaleString()} cr!` };
   }
 

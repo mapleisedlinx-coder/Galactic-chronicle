@@ -1,13 +1,26 @@
 import canonDivergenceJson from '../data/canon_divergence.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
-import { recordDivergenceInput } from './divergenceEngine';
-import { GALACTIC_CANON_IMPACT_MIN_TIER } from './livingHistory';
+import {
+  DIVERGENCE_THREAD_META,
+  enactReactiveDivergenceFork,
+  ensureReactiveDivergenceState,
+  getEffectiveDivergenceRankTier,
+  recordDivergenceInput,
+  recordGameplayDivergenceSignal,
+} from './divergenceEngine';
+import {
+  GALACTIC_CANON_IMPACT_MIN_TIER,
+  GALACTIC_SECTOR_IMPACT_MIN_TIER,
+} from './livingHistory';
 import type {
   CanonDivergenceFlashpointDef,
   CanonDivergenceRecord,
   CharacterState,
+  DivergenceForkChoice,
   DivergenceThreadId,
+  EventChoice,
+  EventData,
   GameCatalog,
   HoloNetNewsItem,
 } from './types';
@@ -287,4 +300,332 @@ export function inheritCanonDivergencesForHeir(
   parentState: CharacterState
 ): CanonDivergenceRecord[] {
   return (parentState.canonDivergences ?? []).map((r) => ({ ...r, butterflyEffects: [...r.butterflyEffects] }));
+}
+
+const TURNING_POINT_COOLDOWN_YEARS = 4;
+
+/**
+ * Automatically checks whether an Era Canon Flashpoint or Critical (65%+) Causal Thread
+ * should erupt as an organic Turning-Point Story Event during normal age-up play.
+ * Players resolve forks directly inside regular story events—never needing to open
+ * the Divergence modal to steer or rewrite history.
+ */
+export function evaluateAutomatedDivergenceTurningPointEvent(
+  state: CharacterState,
+  catalog: GameCatalog
+): { event: EventData; stateWithCooldown: CharacterState } | null {
+  if (!state.alive || state.prison || state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return null;
+  }
+
+  const divState = ensureReactiveDivergenceState(state);
+  const prompted = divState.promptedTurningPointYears ?? {};
+  const canPromptKey = (key: string) => {
+    const lastYear = prompted[key];
+    return typeof lastYear !== 'number' || state.currentYear - lastYear >= TURNING_POINT_COOLDOWN_YEARS;
+  };
+
+  // Priority 1: Eligible Era Canon Flashpoint Turning Point
+  const statuses = getCanonFlashpointsForCharacter(state, catalog);
+  const readyFlashpoint = statuses.find(
+    (s) => s.eligible && s.eraMatches && canPromptKey(`fp:${s.def.id}`)
+  );
+
+  if (readyFlashpoint) {
+    const def = readyFlashpoint.def;
+    const threadId = mapFlashpointToThread(def);
+    const linkedThread = divState.threads.find((t) => t.id === threadId);
+    const era = catalog.eras.find((e) => e.id === state.eraId);
+    const event: EventData = {
+      id: `proc_div_flashpoint_${def.id}_${state.currentYear}`,
+      title: `Canon Turning Point: ${def.shortLabel}`,
+      prompt: `Your standing in ${era?.name ?? state.eraId} has placed you at the fulcrum of galactic history (${linkedThread ? `${linkedThread.label} at ${linkedThread.progress}%` : 'critical historical juncture'}). ${def.summary} Will you commit ${def.costCredits.toLocaleString()} cr to permanently rewrite canon, broker a shadow compromise, or hold the canonical line?`,
+      category: 'galactic',
+      eras: [state.eraId],
+      minAge: AGE_GATES.SENATE_FLOOR_POLITICS,
+      maxAge: 120,
+      weight: 10,
+      unique: false,
+      choices: [
+        {
+          id: `div_fp_enact::${def.id}`,
+          label: `Rewrite Galactic Canon: ${def.title} (-${def.costCredits.toLocaleString()} cr, +${def.annualCreditDividend.toLocaleString()} cr/yr)`,
+          outcomeText: `You seized the turning point and enacted "${def.title}", permanently branching galactic history!`,
+          effects: {},
+        },
+        {
+          id: `div_fp_shadow::${def.id}`,
+          label: `Broker a Shadow Compromise (+2,500 cr, Push ${linkedThread?.label ?? 'Timeline'} Momentum)`,
+          outcomeText: `You worked behind closed doors to reshape ${def.shortLabel} without open upheaval (+2,500 cr, +18% timeline pressure).`,
+          effects: {
+            credits: 2500,
+            intellect: 1,
+          },
+        },
+        {
+          id: `div_fp_canon::${def.id}`,
+          label: 'Uphold Prime Canon (+3 Galactic Stability, +4 Morale)',
+          outcomeText: `You held back from fracturing the established historical course, calming sector markets (+4 Morale, +3 Stability).`,
+          effects: {
+            morale: 4,
+            charisma: 1,
+          },
+        },
+      ],
+    };
+
+    return {
+      event,
+      stateWithCooldown: {
+        ...state,
+        divergenceEngine: {
+          ...divState,
+          promptedTurningPointYears: {
+            ...prompted,
+            [`fp:${def.id}`]: state.currentYear,
+          },
+        },
+      },
+    };
+  }
+
+  // Priority 2: Critical Causal Thread (65%+) Fork Turning Point for Sector/Apex leaders
+  const rankTier = getEffectiveDivergenceRankTier(state, catalog);
+  if (rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER) {
+    return null;
+  }
+
+  const criticalThread = [...divState.threads]
+    .filter(
+      (t) =>
+        t.progress >= 65 &&
+        t.forkChoice === null &&
+        canPromptKey(`th:${t.id}`)
+    )
+    .sort((a, b) => b.progress - a.progress)[0];
+
+  if (!criticalThread) return null;
+
+  const meta = DIVERGENCE_THREAD_META.find((m) => m.id === criticalThread.id);
+  if (!meta) return null;
+
+  const canFracture = rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER;
+  const choices: EventChoice[] = canFracture
+    ? [
+        {
+          id: `div_fork_fracture::${criticalThread.id}`,
+          label: `Fracture Canon: ${meta.fractureTitle}`,
+          outcomeText: `${meta.fractureSummary}`,
+          effects: {},
+        },
+        {
+          id: `div_fork_compromise::${criticalThread.id}`,
+          label: `Shadow Accord: ${meta.compromiseTitle}`,
+          outcomeText: `${meta.compromiseSummary}`,
+          effects: {},
+        },
+        {
+          id: `div_fork_stabilize::${criticalThread.id}`,
+          label: `Stabilize Canon: ${meta.stabilizeTitle}`,
+          outcomeText: `${meta.stabilizeSummary}`,
+          effects: {},
+        },
+      ]
+    : [
+        {
+          id: `div_fork_stabilize::${criticalThread.id}`,
+          label: `Stabilize Sector Canon: ${meta.stabilizeTitle}`,
+          outcomeText: `${meta.stabilizeSummary}`,
+          effects: {},
+        },
+        {
+          id: `div_fork_defer::${criticalThread.id}`,
+          label: 'Let Galactic Momentum Build Toward Tipping Point (+15% Pressure)',
+          outcomeText: `You let ${meta.label} gather unchecked momentum across the sector (+15% causal pressure toward autonomous tipping point).`,
+          effects: {
+            intellect: 1,
+          },
+        },
+      ];
+
+  const event: EventData = {
+    id: `proc_div_fork_${criticalThread.id}_${state.currentYear}`,
+    title: `Timeline Turning Point: ${meta.label}`,
+    prompt: `Accumulated events have pushed "${meta.label}" to ${criticalThread.progress}% causal pressure ("${criticalThread.keynoteShift}"). Sector leadership now turns to you to decide how this historical current breaks.`,
+    category: 'galactic',
+    eras: [state.eraId],
+    minAge: AGE_GATES.SENATE_FLOOR_POLITICS,
+    maxAge: 120,
+    weight: 10,
+    unique: false,
+    choices,
+  };
+
+  return {
+    event,
+    stateWithCooldown: {
+      ...state,
+      divergenceEngine: {
+        ...divState,
+        promptedTurningPointYears: {
+          ...prompted,
+          [`th:${criticalThread.id}`]: state.currentYear,
+        },
+      },
+    },
+  };
+}
+
+/**
+ * Post-choice hook called inside resolveEventChoice so Turning-Point Story Events
+ * directly enact Canon Flashpoints, 3-Way Forks, Aftermath shifts, and organic
+ * story-choice causal signals without ever needing the Divergence modal.
+ */
+export function applyAutomatedDivergenceEventChoice(
+  state: CharacterState,
+  event: EventData,
+  choice: EventChoice,
+  catalog: GameCatalog
+): { state: CharacterState; overrideMessage?: string } {
+  // 1. Era Canon Flashpoint Turning-Point choices
+  if (choice.id.startsWith('div_fp_enact::')) {
+    const flashpointId = choice.id.slice('div_fp_enact::'.length);
+    const res = triggerCanonDivergence(state, catalog, flashpointId);
+    if (res.success) {
+      return { state: res.state, overrideMessage: res.message };
+    }
+    return { state, overrideMessage: res.message };
+  }
+
+  if (choice.id.startsWith('div_fp_shadow::')) {
+    const flashpointId = choice.id.slice('div_fp_shadow::'.length);
+    const def = FLASHPOINTS.find((f) => f.id === flashpointId);
+    if (def) {
+      const next = recordDivergenceInput(
+        state,
+        {
+          source: 'event',
+          threadId: mapFlashpointToThread(def),
+          pressureDelta: 18,
+          divergenceDelta: 6,
+          summary: `Brokered shadow compromise during ${def.shortLabel}.`,
+        },
+        catalog
+      );
+      return { state: next };
+    }
+    return { state };
+  }
+
+  if (choice.id.startsWith('div_fp_canon::')) {
+    const nextGalacticState = state.galacticState
+      ? {
+          ...state.galacticState,
+          galacticStability: clamp(state.galacticState.galacticStability + 3, 0, 100),
+        }
+      : state.galacticState;
+    return {
+      state: {
+        ...state,
+        ...(nextGalacticState ? { galacticState: nextGalacticState } : {}),
+      },
+    };
+  }
+
+  // 2. Critical Causal Thread Fork Turning-Point choices
+  if (
+    choice.id.startsWith('div_fork_fracture::') ||
+    choice.id.startsWith('div_fork_compromise::') ||
+    choice.id.startsWith('div_fork_stabilize::')
+  ) {
+    const [prefix, threadIdRaw] = choice.id.split('::');
+    const threadId = threadIdRaw as DivergenceThreadId;
+    const forkChoice: DivergenceForkChoice =
+      prefix === 'div_fork_fracture'
+        ? 'fracture_open'
+        : prefix === 'div_fork_compromise'
+          ? 'shadow_compromise'
+          : 'stabilize_canon';
+    const res = enactReactiveDivergenceFork(state, catalog, threadId, forkChoice);
+    if (res.success) {
+      return { state: res.state, overrideMessage: res.message };
+    }
+    return { state, overrideMessage: res.message };
+  }
+
+  if (choice.id.startsWith('div_fork_defer::')) {
+    const threadId = choice.id.slice('div_fork_defer::'.length) as DivergenceThreadId;
+    const next = recordDivergenceInput(
+      state,
+      {
+        source: 'event',
+        threadId,
+        pressureDelta: 15,
+        divergenceDelta: 4,
+        summary: `Allowed ${threadId.replaceAll('_', ' ')} momentum to build toward tipping point.`,
+      },
+      catalog
+    );
+    return { state: next };
+  }
+
+  // 3. Divergence Aftermath event choices also feed back into the engine
+  if (event.id.startsWith('proc_div_aftermath_')) {
+    const parts = event.id.replace('proc_div_aftermath_', '').split('_');
+    parts.pop(); // strip year suffix
+    const threadId = parts.join('_') as DivergenceThreadId;
+    if (choice.id === 'div_aftermath_accelerate') {
+      return {
+        state: recordDivergenceInput(
+          state,
+          {
+            source: 'event',
+            threadId,
+            pressureDelta: 10,
+            divergenceDelta: 4,
+            summary: `Accelerated divergence aftermath in "${event.title}".`,
+          },
+          catalog
+        ),
+      };
+    }
+    if (choice.id === 'div_aftermath_covert') {
+      return {
+        state: {
+          ...state,
+          galactic_heat: clamp((state.galactic_heat ?? 0) - 5, 0, 100),
+        },
+      };
+    }
+    if (choice.id === 'div_aftermath_audit' && state.galacticState) {
+      return {
+        state: {
+          ...state,
+          galacticState: {
+            ...state.galacticState,
+            galacticStability: clamp(state.galacticState.galacticStability + 2, 0, 100),
+          },
+        },
+      };
+    }
+    return { state };
+  }
+
+  // 4. Organic gameplay feedback: all galactic & faction story event choices gently steer matching threads
+  if (event.category === 'galactic' || event.category === 'faction') {
+    return {
+      state: recordGameplayDivergenceSignal(
+        state,
+        {
+          kind: 'story_event_choice',
+          eventTitle: event.title,
+          choiceLabel: choice.label,
+          category: event.category,
+        },
+        catalog
+      ),
+    };
+  }
+
+  return { state };
 }

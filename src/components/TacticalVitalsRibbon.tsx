@@ -32,7 +32,6 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
     const health = state.stats.health;
     const morale = state.stats.morale;
     const heat = Math.max(state.galactic_heat ?? 0, state.crimeNotoriety ?? 0);
-    const stress = state.storyEngine?.stress ?? 0;
     const ap = state.actionsRemaining;
 
     const healthLow = health <= 35 || Boolean(state.activeInjury);
@@ -96,28 +95,26 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
                 </div>
               </div>
 
-              {/* Stage / Stress or Heat */}
+              {/* Stage or Galactic Heat */}
               <div className="min-w-0">
                 <div className="text-[9px] text-[#64748B] leading-none">
-                  {stage.isYouth ? 'STAGE' : heat > 10 ? 'HEAT' : 'STRS'}
+                  {stage.isYouth ? 'STAGE' : 'HEAT'}
                 </div>
                 <div
                   className={`text-xs font-bold leading-tight mt-0.5 truncate ${
-                    !stage.isYouth && (heat >= 50 || stress >= 70)
-                      ? 'text-[#F5A3A3]'
-                      : 'text-[#ECEFF4]'
+                    !stage.isYouth && heat >= 50 ? 'text-[#F5A3A3]' : 'text-[#ECEFF4]'
                   }`}
                 >
-                  {stage.isYouth ? stage.shortLabel : heat > 10 ? `${heat}%` : `${stress}%`}
+                  {stage.isYouth ? stage.shortLabel : `${heat}%`}
                 </div>
                 <div className="mt-1 h-1 w-full rounded-full bg-[var(--theme-canvas,#090B0E)] overflow-hidden">
                   <div
-                    className="h-full bg-[var(--theme-accent,#D98A2B)]"
+                    className={`h-full ${!stage.isYouth && heat >= 50 ? 'bg-[#DC4C4C]' : 'bg-[var(--theme-accent,#D98A2B)]'}`}
                     style={{
                       width: `${
                         stage.isYouth
                           ? Math.min(100, Math.round(((state.age + 1) / 17) * 100))
-                          : Math.max(0, Math.min(100, heat > 10 ? heat : stress))
+                          : Math.max(0, Math.min(100, heat))
                       }%`,
                     }}
                   />

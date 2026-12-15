@@ -225,7 +225,10 @@ export const CareerLifeDeskCard: React.FC<CareerOverhaulProps> = ({
                     </span>
                   </div>
                   <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5">
-                    {prog.yearsRequired} yrs · +{prog.salaryBonusPct}% Salary · +{prog.annualStress} Stress/yr
+                    {prog.yearsRequired} yrs · +{prog.salaryBonusPct}% Salary ·{' '}
+                    {Object.entries(prog.statRewards)
+                      .map(([k, v]) => `+${v} ${k.slice(0, 3).toUpperCase()}`)
+                      .join(' · ')}
                   </div>
                 </button>
               );

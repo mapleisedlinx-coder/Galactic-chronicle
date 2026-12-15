@@ -19,11 +19,8 @@ import {
 import { BASE_CATALOG } from './engine/catalog';
 import { dedupeChronicleEntries } from './engine/chronicleIds';
 import {
-  applyCreedStress,
   applyFailForwardComplication,
-  evaluateChoiceCreedImpact,
   resolveBlueOption,
-  triggerClockBreakthrough,
   type BlueOptionMatch,
 } from './engine/chronicleSystems';
 import { HolocronConceptSheet } from './components/HolocronConceptPopover';
@@ -645,16 +642,6 @@ export default function App() {
     },
     [catalog]
   );
-
-  // Hydrate full dynasty saves from IndexedDB on boot & surface storage quota warnings
-  useEffect(() => {
-    void hydrateSaveSlotsFromIndexedDb();
-    return subscribeStorageHealth((status) => {
-      if (status.message && (status.mode === 'compacted' || status.mode === 'idb_only')) {
-        setFeedback(status.message);
-      }
-    });
-  }, []);
 
   // Hydrate full dynasty saves from IndexedDB on boot & surface storage quota warnings
   useEffect(() => {
@@ -1382,7 +1369,14 @@ export default function App() {
   const handleFastForward = useCallback(
     (years: number) => {
       if (!state || !state.alive) return;
-      if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
+      if (
+        state.pendingEventId ||
+        state.pendingTransitionId ||
+        state.pendingCareerMilestoneId ||
+        state.electionState?.pendingResolution
+      ) {
+        return;
+      }
       const ff = fastForwardYears(state, years, catalog);
       const ageSignal = detectAgeUpEventSignal(state, ff.state, catalog);
       if (ageSignal) {
@@ -1564,37 +1558,18 @@ export default function App() {
         let nextState = result.state;
         let finalSummary = result.message;
 
-        // Apply Creed Stress impact transparently previewed on choice
-        if (chosenOption) {
-          const creedImpact = evaluateChoiceCreedImpact(
-            state,
-            `${chosenOption.label} ${chosenOption.risk_hint ?? chosenOption.riskHint ?? ''}`
+        // Fail-Forward complication on missed stat check
+        if (
+          chosenOption?.stat_check &&
+          /fail|missed|fell short|caught|ambush/i.test(result.message)
+        ) {
+          const ff = applyFailForwardComplication(
+            nextState,
+            eventObj?.title ?? 'Galactic Incident',
+            chosenOption.stat_check.stat
           );
-          if (creedImpact.stressDelta !== 0) {
-            nextState = applyCreedStress(
-              nextState,
-              creedImpact.stressDelta,
-              eventObj?.title ?? chosenOption.label
-            ).state;
-          }
-          // Fail-Forward complication on missed stat check vs Breakthrough Accelerator on strong success
-          if (chosenOption.stat_check && /fail|missed|fell short|caught|ambush/i.test(result.message)) {
-            const ff = applyFailForwardComplication(
-              nextState,
-              eventObj?.title ?? 'Galactic Incident',
-              chosenOption.stat_check.stat
-            );
-            nextState = ff.state;
-            finalSummary = `${finalSummary} ${ff.note}`;
-          } else {
-            const bt = triggerClockBreakthrough(
-              nextState,
-              `${eventObj?.title ?? ''} ${chosenOption.label}`
-            );
-            if (bt.triggered) {
-              nextState = bt.state;
-            }
-          }
+          nextState = ff.state;
+          finalSummary = `${finalSummary} ${ff.note}`;
         }
 
         const isJediTempleInduction =
@@ -2626,7 +2601,8 @@ export default function App() {
         activeCinematicTransition ||
         state.pendingEventId ||
         state.pendingTransitionId ||
-        state.pendingCareerMilestoneId
+        state.pendingCareerMilestoneId ||
+        state.electionState?.pendingResolution
       ) {
         return;
       }
@@ -3560,12 +3536,6 @@ export default function App() {
       <div className="datapad-corner-bracket datapad-corner-tr z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-bl z-20" aria-hidden="true" />
       <div className="datapad-corner-bracket datapad-corner-br z-20" aria-hidden="true" />
-      <div className="datapad-holo-scan" aria-hidden="true">
-        <div className="datapad-holo-scan-stage">
-          <div className="datapad-holo-scan-beam" />
-          <div className="datapad-holo-scan-echo" />
-        </div>
-      </div>
       <div className="datapad-holo-scan" aria-hidden="true">
         <div className="datapad-holo-scan-stage">
           <div className="datapad-holo-scan-beam" />
@@ -4635,6 +4605,7 @@ export default function App() {
         {!pendingTransition &&
           !pendingCareerMilestone &&
           !pendingEvent &&
+          !activeCinematicTransition &&
           !pendingPromotionShowcase &&
           state.pendingPromotionOffer &&
           phase === 'playing' && (
@@ -4786,7 +4757,6 @@ export default function App() {
             open={canonDivergenceModalOpen}
             state={state}
             catalog={catalog}
-            onCommitState={handleExpansionCommit}
             onOpenLocalLoreMaster={() => {
               const gate = checkLocalLoreMasterAccess(state);
               if (!gate.allowed) {
@@ -4985,7 +4955,7 @@ export default function App() {
             state={state}
             catalog={catalog}
             onCommitState={handleExpansionCommit}
-            breadcrumbBar={renderModalBreadcrumb('Living Story Engine')}
+            breadcrumbBar={renderModalBreadcrumb('Chronicle Archive & Legends')}
             onClose={() => closeAllNavigationModals(true)}
           />
         )}

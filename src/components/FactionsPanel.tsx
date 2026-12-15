@@ -1071,9 +1071,6 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               inline
               state={state}
               catalog={catalog}
-              onCommitState={(next, msg) => {
-                onCommitState?.(next, msg ?? 'Canon timeline diverged.', 'hyperspace');
-              }}
               onOpenLocalLoreMaster={
                 onSelectAction ? () => onSelectAction('local_lore_master') : undefined
               }

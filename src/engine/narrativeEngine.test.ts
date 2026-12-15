@@ -124,7 +124,6 @@ function makeRichTestCharacter(): CharacterState {
     ],
     storyEngine: {
       ...(base.storyEngine!),
-      traits: ['honorable', 'defiant'],
       scars: [
         {
           id: 'scar_1',
@@ -151,20 +150,6 @@ function makeRichTestCharacter(): CharacterState {
           npcName: 'Brenn Marek',
           emotionalWeight: 9,
           callbackUsedCount: 0,
-        },
-      ],
-      secrets: [
-        {
-          id: 'sec_1',
-          templateId: 'fulcrum_cipher',
-          title: 'Encrypted Fulcrum Passcodes',
-          subjectName: 'Sora Ren',
-          isPlayerSecret: true,
-          severity: 'major',
-          summary: 'Passed Imperial fleet timetables to Rebel cells.',
-          discoveredYear: -12,
-          exposed: false,
-          exposureRisk: 30,
         },
       ],
     },
@@ -333,11 +318,9 @@ test('composeLifeStory structures saga into prologue, life-phase/war chapters, a
   assert.ok(!story.text.includes('##'));
   assert.ok(!/\{[a-zA-Z0-9_]+\}/.test(story.text));
 
-  // All 4 character detail pillars woven in
-  assert.ok(story.text.includes('unbendingly honorable'));
+  // Character detail pillars woven in
   assert.ok(story.text.includes('Plasma Blade Scar'));
   assert.ok(story.text.includes('Holding the Corellian Run'));
-  assert.ok(story.text.includes('Encrypted Fulcrum Passcodes'));
   assert.ok(story.text.includes('Tavin Karr'));
   assert.ok(story.text.includes('Cade Ren'));
   assert.ok(story.text.includes('Moff Tarkus'));
@@ -431,7 +414,7 @@ test('composeLifeStory strips mechanical bracket tags, deduplicates Era Shift bl
   assert.equal(matches.length, 1);
 });
 
-test('composeLifeStory weaves Story Engine clocks, schemes, hooks, ripples, fleet armada, and structured appendix without second-person leaks', () => {
+test('composeLifeStory weaves Chronicle memories, scars, ripples, fleet armada, and structured appendix without second-person leaks', () => {
   const base = makeRichTestCharacter();
   const state: CharacterState = {
     ...base,
@@ -497,57 +480,6 @@ test('composeLifeStory weaves Story Engine clocks, schemes, hooks, ripples, flee
     },
     storyEngine: {
       ...(base.storyEngine!),
-      directorId: 'outer_rim_chaos',
-      pacingPhase: 'climax',
-      dramaticTension: 84,
-      stress: 62,
-      stressBreaksCount: 2,
-      clocks: [
-        {
-          id: 'clk_1',
-          templateId: 'isb_manhunt',
-          title: 'ISB Sector Manhunt',
-          kind: 'threat',
-          segments: 3,
-          maxSegments: 6,
-          tickPerYear: 1,
-          actionLabel: 'Scramble beacons',
-          summary: 'Imperial Security agents tighten your trail across core hyperlanes.',
-          completionSummary: 'Your cover collapsed under Imperial scrutiny.',
-          defuseSummary: 'Planted false transponder logs that sent Imperial cruisers to the Outer Rim.',
-          startedYear: -14,
-          status: 'defused',
-          resolvedYear: -11,
-        },
-      ],
-      npcSchemes: [
-        {
-          id: 'sch_1',
-          templateId: 'syndicate_squeeze',
-          actorName: 'Vigo Zarek',
-          actorRole: 'Black Sun Sub-Vigo',
-          factionId: 'hutt_cartel',
-          planetName: 'Nar Shaddaa',
-          agendaTitle: 'Dockyard Extortion Ring',
-          stance: 'hostile',
-          progress: 4,
-          maxProgress: 6,
-          summary: 'Squeezing Rebel supply freighters at Nar Shaddaa.',
-          completionEffect: 'Supply lines choked.',
-          startedYear: -15,
-          status: 'foiled',
-        },
-      ],
-      hooks: [
-        {
-          id: 'hk_1',
-          targetName: 'Captain Merrick',
-          strength: 'strong',
-          reason: 'Intercepted your sector customs ledger with Imperial kickbacks.',
-          acquiredYear: -13,
-          used: false,
-        },
-      ],
       pendingRipples: [
         {
           id: 'rip_1',
@@ -563,14 +495,9 @@ test('composeLifeStory weaves Story Engine clocks, schemes, hooks, ripples, flee
 
   const story = composeLifeStory(state, BASE_CATALOG);
 
-  assert.ok(story.directorLabel.includes('Outer Rim Wildcard'));
-  assert.ok(story.appendixSections.length >= 5);
-  assert.ok(story.text.includes('STORY ENGINE & ARCHIVE APPENDIX'));
-  assert.ok(story.text.includes('Outer Rim Wildcard'));
-  assert.ok(story.text.includes('ISB Sector Manhunt'));
-  assert.ok(story.text.includes('Vigo Zarek'));
-  assert.ok(story.text.includes('Dockyard Extortion Ring'));
-  assert.ok(story.text.includes('Captain Merrick'));
+  assert.ok(story.chronicleStyleLabel.includes('Galactic Holocron Edition'));
+  assert.ok(story.appendixSections.length >= 4);
+  assert.ok(story.text.includes('CHRONICLE & ARCHIVE APPENDIX'));
   assert.ok(story.text.includes('Bounty Syndicate Retaliation'));
   assert.ok(story.text.includes('Home One'));
   assert.ok(story.text.includes('Redemption'));

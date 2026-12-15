@@ -1,63 +1,15 @@
 import chronicleSystemsData from '../data/chronicle_systems.json';
 import { AGE_GATES, checkFleetCommandAccess } from './ageAndRoleGates';
 import type {
-  ArchivedClockRecord,
   CharacterScarRecord,
   CharacterState,
   ChronicleEntry,
   ChronicleSystemsState,
   EventData,
-  FateDie,
-  GalacticDirectorProfileId,
   GameCatalog,
-  NemesisMemoryEntry,
-  ProgressClock,
-  ProgressClockSlotType,
 } from './types';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { computeFleetAggregateModifiers } from './fleetExpansion';
-
-export interface FateDieSlotDef {
-  id: string;
-  label: string;
-  shortLabel: string;
-  description: string;
-  primaryStat: 'health' | 'morale' | 'intellect' | 'combat' | 'charisma';
-  clockSlot: ProgressClockSlotType;
-}
-
-export interface CreedTraitDef {
-  id: string;
-  name: string;
-  shortLabel: string;
-  description: string;
-  resonantTags: string[];
-  dissonantTags: string[];
-  factions: string[];
-}
-
-export interface BreakingPointChoiceDef {
-  id: string;
-  title: string;
-  costLabel: string;
-  effectSummary: string;
-  stressDelta: number;
-  fateDieCost: number;
-  creditsCost: number;
-  heatDelta: number;
-  alignmentDelta: number;
-  permanentTrait: string | null;
-}
-
-export interface GalacticDirectorProfileDef {
-  id: GalacticDirectorProfileId;
-  name: string;
-  tagline: string;
-  description: string;
-  pressureYearsBeforeRelief: number;
-  reliefDurationYears: number;
-  threatMultiplier: number;
-}
 
 export type BlueEventContext =
   | 'combat_blockade'
@@ -75,8 +27,7 @@ export interface BlueOptionMatch {
   sourceName: string;
   creditsBonus: number;
   repBonus: number;
-  clockBreakthrough: ProgressClockSlotType;
-  stressDelta: number;
+  moraleBonus: number;
   context?: BlueEventContext;
   contextLabel?: string;
   outcomeSummary?: string;
@@ -113,28 +64,7 @@ export interface StarNpcProfile {
   tags: string[];
 }
 
-export interface CreedImpactPreview {
-  stressDelta: number;
-  matchingTraitName: string | null;
-  polarity: 'resonant' | 'dissonant' | 'neutral';
-  willTriggerBreakingPoint: boolean;
-}
-
 const DATA = chronicleSystemsData as {
-  fateDieSlots: FateDieSlotDef[];
-  clockTemplates: Record<
-    ProgressClockSlotType,
-    Array<{
-      id: string;
-      title: string;
-      segments: number;
-      breakthroughKeywords: string[];
-      rewardSummary: string;
-    }>
-  >;
-  creedTraits: CreedTraitDef[];
-  breakingPointChoices: BreakingPointChoiceDef[];
-  directorProfiles: GalacticDirectorProfileDef[];
   blueOptionTemplates: Array<{
     id: string;
     badge: string;
@@ -150,8 +80,6 @@ const DATA = chronicleSystemsData as {
     description: string;
     creditsBonus: number;
     repBonus: number;
-    clockBreakthrough: ProgressClockSlotType;
-    stressDelta: number;
     variants?: Partial<
       Record<
         BlueEventContext,
@@ -160,10 +88,8 @@ const DATA = chronicleSystemsData as {
           label: string;
           description: string;
           outcomeSummary?: string;
-          clockBreakthrough: ProgressClockSlotType;
           creditsMult?: number;
           repMult?: number;
-          stressOffset?: number;
           relevanceBoost?: number;
         }
       >
@@ -178,10 +104,6 @@ const DATA = chronicleSystemsData as {
   }>;
   concepts: Record<string, HolocronConceptDef>;
 };
-
-const CLOCK_SLOT_ORDER: ProgressClockSlotType[] = ['short_arc', 'project', 'threat', 'galactic'];
-const MAX_ACTIVE_CLOCKS = 4;
-const STRESS_TIER_THRESHOLDS = [35, 65, 90] as const;
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -209,30 +131,6 @@ function makeChronicleEntry(
   };
 }
 
-export function getFateDieSlots(): FateDieSlotDef[] {
-  return DATA.fateDieSlots;
-}
-
-export function getCreedTraitDefs(): CreedTraitDef[] {
-  return DATA.creedTraits;
-}
-
-export function getBreakingPointChoices(): BreakingPointChoiceDef[] {
-  return DATA.breakingPointChoices;
-}
-
-export function getGalacticDirectorProfiles(): GalacticDirectorProfileDef[] {
-  return DATA.directorProfiles;
-}
-
-export function getGalacticDirectorProfile(
-  profileId?: GalacticDirectorProfileId | null
-): GalacticDirectorProfileDef {
-  return (
-    DATA.directorProfiles.find((p) => p.id === profileId) ?? DATA.directorProfiles[0]
-  );
-}
-
 export function getHolocronConcept(termId: string): HolocronConceptDef | null {
   return DATA.concepts[termId] ?? null;
 }
@@ -241,154 +139,17 @@ export function getAllHolocronConcepts(): HolocronConceptDef[] {
   return Object.values(DATA.concepts);
 }
 
-export function computeStressTier(stress: number): 0 | 1 | 2 | 3 {
-  if (stress >= STRESS_TIER_THRESHOLDS[2]) return 3;
-  if (stress >= STRESS_TIER_THRESHOLDS[1]) return 2;
-  if (stress >= STRESS_TIER_THRESHOLDS[0]) return 1;
-  return 0;
-}
-
-function pickInitialCreedTraits(character: CharacterState): string[] {
-  const matched = DATA.creedTraits.filter((t) => t.factions.includes(character.factionId));
-  const selected: string[] = [];
-  for (const trait of matched) {
-    if (selected.length < 2) selected.push(trait.id);
-  }
-  if (selected.length < 2) {
-    const fallback = character.forceSensitive
-      ? character.forceAlignment < -15
-        ? 'sith_ambition'
-        : 'jedi_compassionate'
-      : 'pragmatic_mercenary';
-    if (!selected.includes(fallback)) selected.push(fallback);
-  }
-  if (selected.length < 2) {
-    const second = selected.includes('republic_duty') ? 'smugglers_code' : 'republic_duty';
-    selected.push(second);
-  }
-  return selected.slice(0, 3);
-}
-
-function createClockFromSlot(
-  slot: ProgressClockSlotType,
-  year: number,
-  seedOffset = 0
-): ProgressClock {
-  const templates = DATA.clockTemplates[slot] ?? [];
-  const tpl = templates[Math.abs(seedOffset) % Math.max(1, templates.length)] ?? {
-    id: `clk_${slot}_default`,
-    title: 'Active Galactic Arc',
-    segments: 4,
-    breakthroughKeywords: [],
-    rewardSummary: '+2,500 cr and +5 Faction Standing',
-  };
-  return {
-    id: `${tpl.id}_${year}_${Math.abs(seedOffset) % 97}`,
-    templateId: tpl.id,
-    slot,
-    title: tpl.title,
-    filled: slot === 'galactic' ? 1 : 0,
-    segments: tpl.segments,
-    breakthroughKeywords: tpl.breakthroughKeywords,
-    rewardSummary: tpl.rewardSummary,
-    startedYear: year,
-    lastUpdatedYear: year,
-  };
-}
-
-/**
- * Citizen Sleeper-inspired Annual Fate Dice roll.
- * Guardrail: strictly floored at 2 dice so low-health characters face tense scarcity
- * without entering an unwinnable death spiral.
- */
-export function rollAnnualFateDice(
-  character: Pick<CharacterState, 'stats' | 'currentYear'>,
-  rng: () => number = Math.random
-): FateDie[] {
-  const health = character.stats.health ?? 70;
-  const morale = character.stats.morale ?? 70;
-  const vitality = Math.round(health * 0.65 + morale * 0.35);
-
-  let diceCount = 2;
-  if (vitality >= 85) diceCount = 5;
-  else if (vitality >= 65) diceCount = 4;
-  else if (vitality >= 42) diceCount = 3;
-  else diceCount = 2; // Hard minimum floor
-
-  const dice: FateDie[] = [];
-  for (let i = 0; i < diceCount; i++) {
-    const roll = clamp(Math.floor(rng() * 6) + 1, 1, 6);
-    dice.push({
-      id: `die_${character.currentYear}_${i}_${roll}`,
-      value: roll,
-      used: false,
-      assignedSlotId: null,
-      outcomeTier: null,
-    });
-  }
-  // Sort descending so high-value tactical dice are immediately scannable
-  return dice.sort((a, b) => b.value - a.value);
-}
-
-function makeSeededRng(seedStr: string): () => number {
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < seedStr.length; i++) {
-    h ^= seedStr.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return () => {
-    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
-    return h / 4294967296;
-  };
-}
-
 /**
  * Safely initializes or migrates ChronicleSystemsState on any new or legacy CharacterState.
  */
 export function ensureChronicleSystems(
   character: CharacterState,
   _catalog?: GameCatalog,
-  rng?: () => number
+  _rng?: () => number
 ): ChronicleSystemsState {
-  const effectiveRng =
-    rng ??
-    makeSeededRng(
-      `${character.name || 'traveler'}|${character.currentYear}|${character.age}|${character.factionId}`
-    );
-  const existing = character.chronicleSystems;
+  const existing = character.chronicleSystems as Partial<ChronicleSystemsState> | undefined;
   if (existing) {
-    const clampedClocks = CLOCK_SLOT_ORDER.map((slot, idx) => {
-      const found = existing.clocks.find((c) => c.slot === slot);
-      return found ?? createClockFromSlot(slot, character.currentYear, idx + character.age);
-    }).slice(0, MAX_ACTIVE_CLOCKS);
-
-    const dice =
-      Array.isArray(existing.fateDice) && existing.fateDice.length >= 2
-        ? existing.fateDice
-        : rollAnnualFateDice(character, effectiveRng);
-
-    const stress = clamp(existing.creedStress ?? 0, 0, 100);
     return {
-      ...existing,
-      fateDice: dice,
-      fateDiceRolledYear: existing.fateDiceRolledYear ?? character.currentYear,
-      clocks: clampedClocks,
-      archivedClocks: Array.isArray(existing.archivedClocks) ? existing.archivedClocks : [],
-      creedTraitIds:
-        Array.isArray(existing.creedTraitIds) && existing.creedTraitIds.length > 0
-          ? existing.creedTraitIds.slice(0, 3)
-          : pickInitialCreedTraits(character),
-      creedStress: stress,
-      stressTier: computeStressTier(stress),
-      pendingBreakingPoint: Boolean(existing.pendingBreakingPoint),
-      permanentStressTraits: Array.isArray(existing.permanentStressTraits)
-        ? existing.permanentStressTraits
-        : [],
-      directorProfileId: existing.directorProfileId ?? 'chronicle_classic',
-      directorPhase: existing.directorPhase ?? 'pressure',
-      consecutivePressureYears: existing.consecutivePressureYears ?? 0,
-      reliefYearsRemaining: existing.reliefYearsRemaining ?? 0,
-      threatBudget: clamp(existing.threatBudget ?? 20, 0, 100),
       nemesisLedger: Array.isArray(existing.nemesisLedger) ? existing.nemesisLedger : [],
       scarsAndTransformations: Array.isArray(existing.scarsAndTransformations)
         ? existing.scarsAndTransformations
@@ -404,25 +165,7 @@ export function ensureChronicleSystems(
     };
   }
 
-  const initialClocks = CLOCK_SLOT_ORDER.map((slot, idx) =>
-    createClockFromSlot(slot, character.currentYear, idx + character.age)
-  );
-
   return {
-    fateDice: rollAnnualFateDice(character, effectiveRng),
-    fateDiceRolledYear: character.currentYear,
-    clocks: initialClocks,
-    archivedClocks: [],
-    creedTraitIds: pickInitialCreedTraits(character),
-    creedStress: 0,
-    stressTier: 0,
-    pendingBreakingPoint: false,
-    permanentStressTraits: [],
-    directorProfileId: 'chronicle_classic',
-    directorPhase: 'pressure',
-    consecutivePressureYears: 1,
-    reliefYearsRemaining: 0,
-    threatBudget: 18,
     nemesisLedger: [],
     scarsAndTransformations: [],
     fleetLogistics: {
@@ -433,531 +176,6 @@ export function ensureChronicleSystems(
     },
     blueOptionsUsedCount: 0,
     failForwardCount: 0,
-  };
-}
-
-/**
- * Advances one of the 4 active Progress Clocks, auto-resolving rewards/complications
- * and archiving completed threads to keep the HUD locked at 4 clocks (Cowan's 4-chunk cap).
- */
-export function advanceProgressClock(
-  character: CharacterState,
-  slotOrClockId: ProgressClockSlotType | string,
-  wedges: number,
-  sourceNote: string
-): { state: CharacterState; completedClock: ArchivedClockRecord | null; summary: string } {
-  const sys = ensureChronicleSystems(character);
-  const idx = sys.clocks.findIndex((c) => c.id === slotOrClockId || c.slot === slotOrClockId);
-  if (idx === -1) {
-    return { state: character, completedClock: null, summary: 'No matching active clock.' };
-  }
-
-  const target = sys.clocks[idx];
-  const nextFilled = clamp(target.filled + wedges, 0, target.segments);
-  const clocks = [...sys.clocks];
-  let archivedClocks = [...sys.archivedClocks];
-  let nextStats = { ...character.stats };
-  let nextCredits = character.credits;
-  let nextMerit = character.promotionMerit ?? 0;
-  let nextRep = { ...character.factionRep };
-  let nextStress = sys.creedStress;
-  let nextHeat = character.galactic_heat ?? 0;
-  let completedClock: ArchivedClockRecord | null = null;
-  let summary = `${target.title} (${nextFilled}/${target.segments})`;
-
-  if (nextFilled >= target.segments && wedges > 0) {
-    // Clock completed or Threat triggered!
-    if (target.slot === 'threat') {
-      const fine = Math.min(3500, Math.round(character.credits * 0.12));
-      nextCredits = Math.max(0, nextCredits - fine);
-      nextStress = clamp(nextStress + 12, 0, 100);
-      nextHeat = clamp(nextHeat + 8, 0, 100);
-      completedClock = {
-        id: target.id,
-        title: target.title,
-        slot: target.slot,
-        completedYear: character.currentYear,
-        outcome: 'triggered',
-        summary: `Threat Escalated: ${target.title} caught up with you (-${fine.toLocaleString()} cr containment, +12 Creed Stress).`,
-      };
-    } else if (target.slot === 'short_arc') {
-      nextStats.combat = clamp(nextStats.combat + 6, 0, 100);
-      nextStats.intellect = clamp(nextStats.intellect + 4, 0, 100);
-      nextStats.morale = clamp(nextStats.morale + 5, 0, 100);
-      nextCredits += 2400;
-      completedClock = {
-        id: target.id,
-        title: target.title,
-        slot: target.slot,
-        completedYear: character.currentYear,
-        outcome: 'completed',
-        summary: `Arc Completed: ${target.title} (+6 Combat, +4 Intellect, +2,400 cr).`,
-      };
-    } else if (target.slot === 'project') {
-      nextMerit = clamp(nextMerit + 24, 0, 100);
-      nextCredits += 7500;
-      nextRep[character.factionId] = clamp((nextRep[character.factionId] ?? 0) + 10, -100, 100);
-      completedClock = {
-        id: target.id,
-        title: target.title,
-        slot: target.slot,
-        completedYear: character.currentYear,
-        outcome: 'completed',
-        summary: `Project Complete: ${target.title} (+24 Duty Merit, +10 Faction Rep, +7,500 cr).`,
-      };
-    } else {
-      nextRep[character.factionId] = clamp((nextRep[character.factionId] ?? 0) + 14, -100, 100);
-      nextCredits += 9000;
-      nextStress = clamp(nextStress - 8, 0, 100);
-      completedClock = {
-        id: target.id,
-        title: target.title,
-        slot: target.slot,
-        completedYear: character.currentYear,
-        outcome: 'completed',
-        summary: `Galactic Flashpoint Resolved: ${target.title} (+14 Faction Rep, +9,000 cr, -8 Stress).`,
-      };
-    }
-
-    archivedClocks = [completedClock, ...archivedClocks].slice(0, 24);
-    // Rotate in a fresh staggered clock for this slot
-    clocks[idx] = createClockFromSlot(
-      target.slot,
-      character.currentYear,
-      archivedClocks.length + character.age + 1
-    );
-    summary = completedClock.summary;
-  } else {
-    clocks[idx] = {
-      ...target,
-      filled: nextFilled,
-      lastUpdatedYear: character.currentYear,
-    };
-    const sign = wedges >= 0 ? `+${wedges}` : `${wedges}`;
-    summary = `${target.title} ${sign} (${nextFilled}/${target.segments}) via ${sourceNote}`;
-  }
-
-  const prevTier = sys.stressTier;
-  const newTier = computeStressTier(nextStress);
-  const triggeredBp = newTier > prevTier && newTier >= 1;
-
-  const updatedState: CharacterState = {
-    ...character,
-    credits: nextCredits,
-    stats: nextStats,
-    promotionMerit: nextMerit,
-    factionRep: nextRep,
-    galactic_heat: nextHeat,
-    chronicleSystems: {
-      ...sys,
-      clocks,
-      archivedClocks,
-      creedStress: nextStress,
-      stressTier: newTier,
-      pendingBreakingPoint: sys.pendingBreakingPoint || triggeredBp,
-    },
-    chronicle: completedClock
-      ? [
-          makeChronicleEntry(
-            character,
-            'clock',
-            target.slot === 'threat' ? 'warning' : target.slot === 'galactic' ? 'faction' : 'milestone',
-            completedClock.title,
-            completedClock.summary
-          ),
-          ...character.chronicle,
-        ].slice(0, 220)
-      : character.chronicle,
-  };
-
-  return { state: updatedState, completedClock, summary };
-}
-
-/**
- * Civilization VI-style Breakthrough Accelerator: when a resonant world action occurs,
- * jump the linked clock forward by +2 wedges immediately.
- */
-export function triggerClockBreakthrough(
-  character: CharacterState,
-  actionText: string,
-  preferredSlot?: ProgressClockSlotType
-): { state: CharacterState; triggered: boolean; summary: string } {
-  const sys = ensureChronicleSystems(character);
-  const lower = actionText.toLowerCase();
-  const matched =
-    (preferredSlot ? sys.clocks.find((c) => c.slot === preferredSlot) : undefined) ??
-    sys.clocks.find(
-      (c) =>
-        c.slot !== 'threat' &&
-        c.breakthroughKeywords.some((kw) => lower.includes(kw.toLowerCase()))
-    );
-
-  if (!matched) {
-    return { state: character, triggered: false, summary: '' };
-  }
-
-  const res = advanceProgressClock(
-    character,
-    matched.id,
-    matched.slot === 'threat' ? -2 : 2,
-    'Breakthrough Accelerator'
-  );
-  return { state: res.state, triggered: true, summary: `Breakthrough! ${res.summary}` };
-}
-
-/**
- * Assign an unused Annual Fate Die to a tactical slot.
- * 5-6: Clean Success (+2 clock wedges, high reward)
- * 3-4: Success-at-a-Cost (+1 clock wedge, moderate reward + slight stress/cost)
- * 1-2: Dramatic Complication (fail-forward insight/partial progress + Threat Clock tick)
- */
-export function assignFateDie(
-  character: CharacterState,
-  dieId: string,
-  slotId: string,
-  _catalog?: GameCatalog
-): {
-  state: CharacterState;
-  success: boolean;
-  outcomeTier: 'clean_success' | 'cost_success' | 'complication';
-  message: string;
-} {
-  if (!character.alive) {
-    return {
-      state: character,
-      success: false,
-      outcomeTier: 'complication',
-      message: 'Deceased characters cannot assign Fate Dice.',
-    };
-  }
-  if (character.prison) {
-    return {
-      state: character,
-      success: false,
-      outcomeTier: 'complication',
-      message: 'Annual Fate Dice operations are suspended while incarcerated.',
-    };
-  }
-  if (character.age < AGE_GATES.ADULT_ROUTINES) {
-    return {
-      state: character,
-      success: false,
-      outcomeTier: 'complication',
-      message: `Annual Fate Dice tactical operations unlock at Age ${AGE_GATES.ADULT_ROUTINES}+ (currently Age ${character.age}).`,
-    };
-  }
-  const sys = ensureChronicleSystems(character);
-  const dieIdx = sys.fateDice.findIndex((d) => d.id === dieId && !d.used);
-  const slot = DATA.fateDieSlots.find((s) => s.id === slotId);
-  if (dieIdx === -1 || !slot) {
-    return {
-      state: character,
-      success: false,
-      outcomeTier: 'complication',
-      message: 'Selected Fate Die is already spent or invalid.',
-    };
-  }
-
-  const die = sys.fateDice[dieIdx];
-  const outcomeTier: 'clean_success' | 'cost_success' | 'complication' =
-    die.value >= 5 ? 'clean_success' : die.value >= 3 ? 'cost_success' : 'complication';
-
-  const updatedDice = sys.fateDice.map((d, idx) =>
-    idx === dieIdx ? { ...d, used: true, assignedSlotId: slotId, outcomeTier } : d
-  );
-
-  const director = getGalacticDirectorProfile(sys.directorProfileId);
-  const rewardScale = sys.directorProfileId === 'outer_rim_chaos' ? 1.25 : 1.0;
-
-  let nextStats = { ...character.stats };
-  let nextCredits = character.credits;
-  let nextMerit = character.promotionMerit ?? 0;
-  let nextRep = { ...character.factionRep };
-  let nextHeat = character.galactic_heat ?? 0;
-  let stressDelta = 0;
-  let clockSlotToTick: ProgressClockSlotType = slot.clockSlot;
-  let clockDelta = 0;
-  let message = '';
-
-  if (outcomeTier === 'clean_success') {
-    clockDelta = slot.clockSlot === 'threat' ? -2 : 2;
-    if (slot.id === 'career_thrust') {
-      nextMerit = clamp(nextMerit + 16, 0, 100);
-      nextCredits += Math.round(1800 * rewardScale);
-      nextStats.intellect = clamp(nextStats.intellect + 2, 0, 100);
-      message = `Die [${die.value}] Clean Success on Career Thrust: +16 Duty Merit, +${Math.round(1800 * rewardScale).toLocaleString()} cr, and +2 Project wedges!`;
-    } else if (slot.id === 'mastery_drill') {
-      nextStats.combat = clamp(nextStats.combat + 3, 0, 100);
-      nextStats.morale = clamp(nextStats.morale + 3, 0, 100);
-      stressDelta = -5;
-      message = `Die [${die.value}] Clean Success on Mastery Drill: +3 Combat, +3 Morale, -5 Stress, and +2 Short Arc wedges!`;
-    } else if (slot.id === 'faction_leverage') {
-      nextRep[character.factionId] = clamp((nextRep[character.factionId] ?? 0) + 8, -100, 100);
-      nextStats.charisma = clamp(nextStats.charisma + 2, 0, 100);
-      stressDelta = -4;
-      message = `Die [${die.value}] Clean Success with Star Allies: +8 Faction Standing, +2 Charisma, and +2 Galactic Clock wedges!`;
-    } else if (slot.id === 'counter_threat') {
-      nextHeat = clamp(nextHeat - 12, 0, 100);
-      stressDelta = -6;
-      message = `Die [${die.value}] Clean Counter-Threat Sweep: -12 Galactic Heat, -6 Stress, and burned -2 wedges off your Threat Clock!`;
-    } else {
-      const gain = Math.round(3600 * rewardScale);
-      nextCredits += gain;
-      message = `Die [${die.value}] Clean Convoy Run: +${gain.toLocaleString()} cr profit and +2 Project wedges!`;
-    }
-  } else if (outcomeTier === 'cost_success') {
-    clockDelta = slot.clockSlot === 'threat' ? -1 : 1;
-    stressDelta = 5;
-    if (slot.id === 'career_thrust') {
-      nextMerit = clamp(nextMerit + 9, 0, 100);
-      nextCredits += Math.round(900 * rewardScale);
-      message = `Die [${die.value}] Success-at-a-Cost on Career Thrust: +9 Merit, +1 Project wedge, but +5 Creed Stress from long hours.`;
-    } else if (slot.id === 'mastery_drill') {
-      nextStats.combat = clamp(nextStats.combat + 2, 0, 100);
-      nextStats.health = clamp(nextStats.health - 2, 10, 100);
-      message = `Die [${die.value}] Success-at-a-Cost on Mastery Drill: +2 Combat & +1 Short Arc wedge, at the cost of bruising fatigue (-2 Health, +5 Stress).`;
-    } else if (slot.id === 'faction_leverage') {
-      nextRep[character.factionId] = clamp((nextRep[character.factionId] ?? 0) + 4, -100, 100);
-      nextCredits = Math.max(0, nextCredits - 450);
-      message = `Die [${die.value}] Success-at-a-Cost with Allies: +4 Faction Rep & +1 Galactic wedge, costing 450 cr in hospitality.`;
-    } else if (slot.id === 'counter_threat') {
-      nextHeat = clamp(nextHeat - 6, 0, 100);
-      nextCredits = Math.max(0, nextCredits - 600);
-      message = `Die [${die.value}] Success-at-a-Cost Sweep: -6 Heat & -1 Threat wedge, costing 600 cr to bribe informants.`;
-    } else {
-      const gain = Math.round(2100 * rewardScale);
-      nextCredits += gain;
-      nextHeat = clamp(nextHeat + 5, 0, 100);
-      message = `Die [${die.value}] Success-at-a-Cost Convoy: +${gain.toLocaleString()} cr & +1 Project wedge, drawing +5 Sector Heat.`;
-    }
-  } else {
-    // 1-2: Fail-Forward Dramatic Complication (never dead-ends; never destroys core gear)
-    clockSlotToTick = 'threat';
-    clockDelta = director.threatMultiplier >= 1.2 ? 2 : 1;
-    stressDelta = 8;
-    nextStats.intellect = clamp(nextStats.intellect + 1, 0, 100);
-    nextCredits += Math.round(500 * rewardScale);
-    message = `Die [${die.value}] Dramatic Complication on ${slot.label}: You salvage a risky lead (+1 Intellect, +${Math.round(500 * rewardScale)} cr), but Threat Clock ticks +${clockDelta} and +8 Stress.`;
-  }
-
-  let nextState: CharacterState = {
-    ...character,
-    credits: nextCredits,
-    stats: nextStats,
-    promotionMerit: nextMerit,
-    factionRep: nextRep,
-    galactic_heat: nextHeat,
-    chronicleSystems: {
-      ...sys,
-      fateDice: updatedDice,
-      failForwardCount:
-        outcomeTier === 'complication' ? sys.failForwardCount + 1 : sys.failForwardCount,
-    },
-  };
-
-  if (stressDelta !== 0) {
-    nextState = applyCreedStress(nextState, stressDelta, `Fate Die (${slot.label})`).state;
-  }
-
-  if (clockDelta !== 0) {
-    const clockRes = advanceProgressClock(nextState, clockSlotToTick, clockDelta, slot.label);
-    nextState = clockRes.state;
-    if (clockRes.completedClock) {
-      message += ` ${clockRes.completedClock.summary}`;
-    }
-  }
-
-  return { state: nextState, success: true, outcomeTier, message };
-}
-
-/**
- * Preview Creed Stress impact before clicking an event choice so players consciously
- * weigh roleplay identity against strategic expediency (CK3 + SDT volitional autonomy).
- */
-export function evaluateChoiceCreedImpact(
-  character: CharacterState,
-  choiceText: string
-): CreedImpactPreview {
-  const sys = ensureChronicleSystems(character);
-  const lower = choiceText.toLowerCase();
-  const activeTraits = DATA.creedTraits.filter((t) => sys.creedTraitIds.includes(t.id));
-
-  for (const trait of activeTraits) {
-    if (trait.dissonantTags.some((tag) => lower.includes(tag))) {
-      const resist = sys.permanentStressTraits.includes('Hardened') ? 0.85 : 1.0;
-      const gain = Math.round(14 * resist);
-      const nextTier = computeStressTier(clamp(sys.creedStress + gain, 0, 100));
-      return {
-        stressDelta: gain,
-        matchingTraitName: trait.shortLabel,
-        polarity: 'dissonant',
-        willTriggerBreakingPoint: nextTier > sys.stressTier,
-      };
-    }
-  }
-
-  for (const trait of activeTraits) {
-    if (trait.resonantTags.some((tag) => lower.includes(tag))) {
-      return {
-        stressDelta: -6,
-        matchingTraitName: trait.shortLabel,
-        polarity: 'resonant',
-        willTriggerBreakingPoint: false,
-      };
-    }
-  }
-
-  return {
-    stressDelta: 0,
-    matchingTraitName: null,
-    polarity: 'neutral',
-    willTriggerBreakingPoint: false,
-  };
-}
-
-export function applyCreedStress(
-  character: CharacterState,
-  delta: number,
-  reason: string
-): { state: CharacterState; triggeredBreakingPoint: boolean; newStress: number } {
-  const sys = ensureChronicleSystems(character);
-  const hasHardened = sys.permanentStressTraits.includes('Hardened');
-  const adjustedDelta = delta > 0 && hasHardened ? Math.max(1, Math.round(delta * 0.85)) : delta;
-  const newStress = clamp(sys.creedStress + adjustedDelta, 0, 100);
-  const newTier = computeStressTier(newStress);
-  const triggeredBreakingPoint = newTier > sys.stressTier && newTier >= 1;
-
-  const updated: CharacterState = {
-    ...character,
-    chronicleSystems: {
-      ...sys,
-      creedStress: newStress,
-      stressTier: newTier,
-      pendingBreakingPoint: sys.pendingBreakingPoint || triggeredBreakingPoint,
-    },
-    chronicle: triggeredBreakingPoint
-      ? [
-          makeChronicleEntry(
-            character,
-            'bp',
-            'warning',
-            `Creed Breaking Point (Tier ${newTier})`,
-            `Triggered by ${reason}. Resolve a Breaking Point choice to regain composure.`
-          ),
-          ...character.chronicle,
-        ].slice(0, 220)
-      : character.chronicle,
-  };
-
-  return { state: updated, triggeredBreakingPoint, newStress };
-}
-
-/**
- * Resolves a Creed Breaking Point using high-friction strategic trade-offs
- * (never allows free zero-cost stress dumping).
- */
-export function resolveBreakingPoint(
-  character: CharacterState,
-  optionId: string
-): { state: CharacterState; success: boolean; message: string } {
-  const sys = ensureChronicleSystems(character);
-  const choice = DATA.breakingPointChoices.find((c) => c.id === optionId);
-  if (!choice) {
-    return { state: character, success: false, message: 'Invalid Breaking Point coping choice.' };
-  }
-  const requiredAge =
-    choice.id === 'bp_cantina_excess'
-      ? AGE_GATES.SABACC_GAMBLING
-      : choice.id === 'bp_temple_meditation'
-        ? AGE_GATES.JEDI_PADAWAN
-        : AGE_GATES.ADULT_ROUTINES;
-  if (character.age < requiredAge) {
-    return {
-      state: character,
-      success: false,
-      message: `${choice.title} requires Age ${requiredAge}+ (currently Age ${character.age}).`,
-    };
-  }
-
-  if (choice.creditsCost > 0 && character.credits < choice.creditsCost) {
-    return {
-      state: character,
-      success: false,
-      message: `Requires ${choice.creditsCost.toLocaleString()} cr for ${choice.title}.`,
-    };
-  }
-
-  let nextDice = [...sys.fateDice];
-  let nextStats = { ...character.stats };
-  if (choice.fateDieCost > 0) {
-    const unusedIdx = nextDice.findIndex((d) => !d.used);
-    if (unusedIdx !== -1) {
-      nextDice[unusedIdx] = {
-        ...nextDice[unusedIdx],
-        used: true,
-        assignedSlotId: 'breaking_point_meditation',
-        outcomeTier: 'cost_success',
-      };
-    } else {
-      nextStats.morale = clamp(nextStats.morale - 6, 5, 100);
-    }
-  }
-
-  if (choice.id === 'bp_temple_meditation') {
-    nextStats.intellect = clamp(nextStats.intellect + 4, 0, 100);
-  } else if (choice.id === 'bp_cantina_excess') {
-    nextStats.morale = clamp(nextStats.morale + 6, 0, 100);
-  } else if (choice.id === 'bp_dark_catharsis') {
-    nextStats.combat = clamp(nextStats.combat + 5, 0, 100);
-  } else if (choice.id === 'bp_hardened_resolve') {
-    nextStats.charisma = clamp(nextStats.charisma - 3, 5, 100);
-  }
-
-  const newStress = clamp(sys.creedStress + choice.stressDelta, 0, 100);
-  const newTier = computeStressTier(newStress);
-  const permanentTraits =
-    choice.permanentTrait && !sys.permanentStressTraits.includes(choice.permanentTrait)
-      ? [...sys.permanentStressTraits, choice.permanentTrait]
-      : sys.permanentStressTraits;
-
-  let nextState: CharacterState = {
-    ...character,
-    credits: Math.max(0, character.credits - choice.creditsCost),
-    stats: nextStats,
-    galactic_heat: clamp((character.galactic_heat ?? 0) + choice.heatDelta, 0, 100),
-    forceAlignment: clamp(character.forceAlignment + choice.alignmentDelta, -100, 100),
-    forceLevel:
-      choice.id === 'bp_dark_catharsis' && character.forceSensitive
-        ? clamp(character.forceLevel + 4, 0, 100)
-        : character.forceLevel,
-    chronicleSystems: {
-      ...sys,
-      fateDice: nextDice,
-      creedStress: newStress,
-      stressTier: newTier,
-      pendingBreakingPoint: false,
-      permanentStressTraits: permanentTraits,
-    },
-    chronicle: [
-      makeChronicleEntry(
-        character,
-        'bpres',
-        'life',
-        `Breaking Point — ${choice.title}`,
-        choice.effectSummary
-      ),
-      ...character.chronicle,
-    ].slice(0, 220),
-  };
-
-  if (choice.id === 'bp_dark_catharsis') {
-    nextState = advanceProgressClock(nextState, 'threat', 1, 'Dark Catharsis').state;
-  }
-
-  return {
-    state: nextState,
-    success: true,
-    message: `${choice.title} enacted. Creed Stress is now ${newStress}/100.`,
   };
 }
 
@@ -1047,7 +265,6 @@ export function classifyBlueEventContext(
     personal_civic: 0,
   };
 
-  // Category priors (mild unless specialist category)
   if (event.category === 'galactic') {
     scores.combat_blockade += 3;
     scores.political_diplomacy += 2;
@@ -1304,7 +521,6 @@ function resolveBlueCapabilitySource(
       return null;
     }
 
-    // Prefer crew companions for high-risk missions; prefer highest non-parent/spouse/mentor or contextual ally
     const isCrewOrCombatRole = (role: string) =>
       /spouse|partner|friend|companion|crew|padawan|apprentice|mentor|master|sibling/i.test(role);
 
@@ -1352,7 +568,6 @@ function resolveBlueCapabilitySource(
       (bondStrength >= 85 ? 1.8 : bondStrength >= 70 ? 1.0 : 0.4) +
       (roster.some((r) => r.bloodOathActive) ? 1.2 : 0);
 
-    // Prevent starting-year parents from overshadowing specialized combat/tech/Force gear
     const contextFitBonus =
       context === 'personal_civic'
         ? 14
@@ -1442,7 +657,7 @@ export function getBlueOptionsForEvent(
     force_mystic: Math.max(character.forceLevel ?? 0, character.stats.intellect ?? 50),
     personal_civic: Math.round(((character.stats.morale ?? 50) + (character.stats.charisma ?? 50)) / 2),
   };
-  const contextStatBonus = Math.max(0, relevantStatByContext[context] - 40) / 160; // up to ~+0.375
+  const contextStatBonus = Math.max(0, relevantStatByContext[context] - 40) / 160;
   const rankBonusMult = Math.min(0.45, (rankTier - 1) * 0.035);
 
   const scoredMatches: Array<{ match: BlueOptionMatch; score: number }> = [];
@@ -1453,7 +668,7 @@ export function getBlueOptionsForEvent(
 
     const variant = tpl.variants?.[context];
     const seed = hashSeedValue(`${event.id}|${event.title}|${tpl.id}|${context}`);
-    const eventCreditsVariance = 0.9 + ((seed % 21) / 100); // 0.90 .. 1.10 deterministic spread per event
+    const eventCreditsVariance = 0.9 + ((seed % 21) / 100);
     const eventRepVariance = seed % 3 === 0 ? 1 : 0;
 
     const buildScaleMult = 1 + contextStatBonus + rankBonusMult + Math.min(0.45, resolved.buildPower * 0.08);
@@ -1470,14 +685,7 @@ export function getBlueOptionsForEvent(
       2,
       Math.round(tpl.repBonus * (variant?.repMult ?? 1.0) * repScale) + eventRepVariance
     );
-
-    const stressDelta = clamp(
-      tpl.stressDelta +
-        (variant?.stressOffset ?? 0) -
-        (resolved.buildPower >= 3 ? 1 : 0),
-      -12,
-      -1
-    );
+    const moraleBonus = clamp(Math.round(4 + resolved.buildPower * 0.6), 3, 8);
 
     const tokens = {
       source: resolved.sourceName,
@@ -1493,7 +701,6 @@ export function getBlueOptionsForEvent(
     const outcomeSummary = variant?.outcomeSummary
       ? interpolateBlueTemplate(variant.outcomeSummary, tokens)
       : description;
-    const clockBreakthrough = variant?.clockBreakthrough ?? tpl.clockBreakthrough;
 
     const relevanceScore =
       (variant?.relevanceBoost ?? 15) +
@@ -1511,8 +718,7 @@ export function getBlueOptionsForEvent(
         sourceName: resolved.sourceName,
         creditsBonus,
         repBonus,
-        clockBreakthrough,
-        stressDelta,
+        moraleBonus,
         context,
         contextLabel: BLUE_CONTEXT_LABELS[context],
         outcomeSummary,
@@ -1531,10 +737,15 @@ export function resolveBlueOption(
 ): { state: CharacterState; outcomeMessage: string } {
   const sys = ensureChronicleSystems(character);
   const nextCredits = character.credits + blueOption.creditsBonus;
+  const moraleGain = blueOption.moraleBonus ?? 4;
   let nextState: CharacterState = {
     ...character,
     credits: nextCredits,
     peakCredits: Math.max(character.peakCredits, nextCredits),
+    stats: {
+      ...character.stats,
+      morale: clamp(character.stats.morale + moraleGain, 0, 100),
+    },
     factionRep: {
       ...character.factionRep,
       [character.factionId]: clamp(
@@ -1551,17 +762,8 @@ export function resolveBlueOption(
     },
   };
 
-  nextState = applyCreedStress(nextState, blueOption.stressDelta, `Blue Option (${blueOption.badge})`).state;
-  const clockRes = advanceProgressClock(
-    nextState,
-    blueOption.clockBreakthrough,
-    blueOption.clockBreakthrough === 'threat' ? -2 : 2,
-    `Blue Option: ${blueOption.badge}`
-  );
-  nextState = clockRes.state;
-
   const narrative = blueOption.outcomeSummary ?? blueOption.description;
-  const outcomeMessage = `[${blueOption.badge} · ${blueOption.sourceName}] ${narrative} (+${blueOption.creditsBonus.toLocaleString()} cr, +${blueOption.repBonus} Rep, ${clockRes.summary}).`;
+  const outcomeMessage = `[${blueOption.badge} · ${blueOption.sourceName}] ${narrative} (+${blueOption.creditsBonus.toLocaleString()} cr, +${blueOption.repBonus} Rep, +${moraleGain} Morale).`;
   nextState = {
     ...nextState,
     chronicle: [
@@ -1580,9 +782,9 @@ export function resolveBlueOption(
 }
 
 /**
- * Blades in the Dark / Disco Elysium Fail-Forward complication handler:
+ * Fail-Forward complication handler:
  * When a standard event stat check fails, convert a flat dead-end into a meaningful
- * dramatic complication that advances the story without destroying core player gear.
+ * Star Wars complication (+1 Intellect tactical insight, +4 Sector Heat) without destroying core gear.
  */
 export function applyFailForwardComplication(
   character: CharacterState,
@@ -1590,8 +792,10 @@ export function applyFailForwardComplication(
   failedStat: string
 ): { state: CharacterState; note: string } {
   const sys = ensureChronicleSystems(character);
-  let nextState: CharacterState = {
+  const nextHeat = clamp((character.galactic_heat ?? 0) + 4, 0, 100);
+  const nextState: CharacterState = {
     ...character,
+    galactic_heat: nextHeat,
     stats: {
       ...character.stats,
       intellect: clamp(character.stats.intellect + 1, 0, 100),
@@ -1602,24 +806,8 @@ export function applyFailForwardComplication(
     },
   };
 
-  const clockRes = advanceProgressClock(nextState, 'threat', 1, `Fail-Forward (${eventTitle})`);
-  nextState = clockRes.state;
-  const note = `Fail-Forward Complication (${failedStat}): You still salvage vital leverage (+1 Intellect), while ${clockRes.summary}.`;
+  const note = `Fail-Forward Complication (${failedStat} on "${eventTitle}"): You salvage crucial intel (+1 Intellect), though Galactic Heat rises +4.`;
   return { state: nextState, note };
-}
-
-export function setGalacticDirectorProfile(
-  character: CharacterState,
-  profileId: GalacticDirectorProfileId
-): CharacterState {
-  const sys = ensureChronicleSystems(character);
-  return {
-    ...character,
-    chronicleSystems: {
-      ...sys,
-      directorProfileId: profileId,
-    },
-  };
 }
 
 /**
@@ -1815,7 +1003,7 @@ export function restoreFleetCombatReadiness(character: CharacterState): {
 }
 
 /**
- * Wildermyth-inspired Nemesis & Companion Memory Ledger (4-6 prominent Star NPCs).
+ * Nemesis & Companion Memory Ledger (up to 6 prominent Star NPCs).
  */
 export function recordNemesisEncounter(
   character: CharacterState,
@@ -1946,7 +1134,6 @@ export function getStarNpcsSummary(character: CharacterState): StarNpcProfile[] 
   const sys = ensureChronicleSystems(character);
   const stars: StarNpcProfile[] = [];
 
-  // Pull up to 3 top living companions / close allies (non-decaying synergy tiers)
   const living = character.livingCompanions?.roster ?? [];
   for (const c of living.slice(0, 3)) {
     const label = c.companionId
@@ -1982,7 +1169,6 @@ export function getStarNpcsSummary(character: CharacterState): StarNpcProfile[] 
     }
   }
 
-  // Pull up to 3 persistent Nemeses from Memory Ledger or Shadow Rivals
   for (const nem of sys.nemesisLedger.slice(0, 3)) {
     stars.push({
       id: nem.id,
@@ -2015,10 +1201,7 @@ export function getStarNpcsSummary(character: CharacterState): StarNpcProfile[] 
 
 /**
  * Annual turn hook executed inside ageUpYear:
- * 1. Rolls fresh Annual Fate Dice (minimum floor of 2 dice)
- * 2. Advances the Galactic Director sawtooth pressure/relief curve
- * 3. Processes Fleet Logistics upkeep & Combat Readiness drift
- * 4. During Relief Years, cools Creed Stress & Threat pressure deliberately
+ * Processes Fleet Logistics upkeep & Combat Readiness drift.
  */
 export function tickChronicleSystemsOnAgeUp(
   character: CharacterState,
@@ -2026,79 +1209,26 @@ export function tickChronicleSystemsOnAgeUp(
   rng: () => number = Math.random
 ): CharacterState {
   const sys = ensureChronicleSystems(character, catalog, rng);
-  const profile = getGalacticDirectorProfile(sys.directorProfileId);
-
-  // 1. Roll new Annual Fate Dice for the incoming year
-  const freshDice = rollAnnualFateDice(character, rng);
-
-  // 2. Compute Threat & Drama Budget from wealth, fleet power, heat, and active threat clock
-  const wealthFactor = Math.min(25, Math.floor(character.credits / 18000));
   const fleetReport = getFleetLogisticsReport(character);
-  const fleetFactor = fleetReport.mothballed ? 4 : Math.min(25, fleetReport.activeWarships * 7);
-  const heatFactor = Math.round((character.galactic_heat ?? 0) * 0.35);
-  const rawBudget = clamp(
-    Math.round((15 + wealthFactor + fleetFactor + heatFactor) * profile.threatMultiplier),
-    10,
-    100
-  );
 
-  // Sawtooth cadence: 3-6 pressure years followed by 1-2 guaranteed Relief Years
-  let nextPhase = sys.directorPhase;
-  let nextConsecutivePressure = sys.consecutivePressureYears;
-  let nextReliefRemaining = sys.reliefYearsRemaining;
-  let stressCooling = 0;
-
-  if (sys.directorPhase === 'relief') {
-    nextReliefRemaining = Math.max(0, sys.reliefYearsRemaining - 1);
-    stressCooling = -8;
-    if (nextReliefRemaining === 0) {
-      nextPhase = 'pressure';
-      nextConsecutivePressure = 1;
-    }
-  } else {
-    nextConsecutivePressure += 1;
-    if (nextConsecutivePressure > profile.pressureYearsBeforeRelief) {
-      nextPhase = 'relief';
-      nextReliefRemaining = profile.reliefDurationYears;
-      nextConsecutivePressure = 0;
-      stressCooling = -6;
-    }
-  }
-
-  // 3. Fleet Logistics annual upkeep & CR drift:
-  // When character.fleetCommand exists, getAnnualSystems2To7Economy already deducted the mothball-aware
-  // fleetUpkeep during ageUpYear — never double-charge here! Only record lastUpkeepPaid and drift CR.
   const inFamilyTrust = character.age < AGE_GATES.FLEET_COMMAND;
   const upkeepPaid = inFamilyTrust ? 0 : fleetReport.effectiveAnnualUpkeep;
   const extraUpkeepToDeduct =
     inFamilyTrust || character.fleetCommand ? 0 : Math.min(character.credits, upkeepPaid);
   const nextCredits = Math.max(0, character.credits - extraUpkeepToDeduct);
-  const crDelta = inFamilyTrust || fleetReport.mothballed
-    ? 0
-    : nextPhase === 'relief'
-      ? 6
+  const crDelta =
+    inFamilyTrust || fleetReport.mothballed
+      ? 0
       : fleetReport.activeWarships > 0
-        ? -4
+        ? -3
         : 0;
   const nextCr = clamp(sys.fleetLogistics.combatReadiness + crDelta, 20, 100);
 
-  // 4. Gently advance the Galactic era clock every other pressure year so eras feel alive
-  const nextStress = clamp(sys.creedStress + stressCooling, 0, 100);
-  const nextStressTier = computeStressTier(nextStress);
-
-  let nextState: CharacterState = {
+  return {
     ...character,
     credits: nextCredits,
     chronicleSystems: {
       ...sys,
-      fateDice: freshDice,
-      fateDiceRolledYear: character.currentYear,
-      creedStress: nextStress,
-      stressTier: nextStressTier,
-      directorPhase: nextPhase,
-      consecutivePressureYears: nextConsecutivePressure,
-      reliefYearsRemaining: nextReliefRemaining,
-      threatBudget: rawBudget,
       fleetLogistics: {
         ...sys.fleetLogistics,
         combatReadiness: nextCr,
@@ -2106,35 +1236,11 @@ export function tickChronicleSystemsOnAgeUp(
       },
     },
   };
-
-  if (nextPhase === 'pressure' && character.currentYear % 2 === 0) {
-    nextState = advanceProgressClock(nextState, 'galactic', 1, 'Galactic Director Cycle').state;
-  }
-
-  // If entering a Relief Year, log a clean Chronicle beat so the player feels the breathing room
-  if (sys.directorPhase === 'pressure' && nextPhase === 'relief') {
-    nextState = {
-      ...nextState,
-      chronicle: [
-        makeChronicleEntry(
-          nextState,
-          'relief',
-          'milestone',
-          `Relief Year — ${profile.name}`,
-          'A calmer Relief Year opens across the sector (-6 Stress). Ideal time to train, bond with Star Allies, or mothball heavy fleets.'
-        ),
-        ...nextState.chronicle,
-      ].slice(0, 220),
-    };
-  }
-
-  return nextState;
 }
 
 /**
  * Dynasty Succession helper called by continueAsChild:
- * Preserves the player's chosen Galactic Director profile while giving the heir a fresh
- * personal chronicle state (0 Creed Stress, no Breaking Point, no inherited scars/nemeses,
+ * Gives the heir a fresh personal chronicle systems state (no inherited scars/nemeses,
  * and fresh un-mothballed fleet drydock readiness).
  */
 export function buildInheritedChronicleSystemsForChild(
@@ -2155,13 +1261,8 @@ export function buildInheritedChronicleSystemsForChild(
     catalog,
     rng
   );
-  const preservedDirector = parentState.chronicleSystems?.directorProfileId ?? fresh.directorProfileId;
   return {
     ...fresh,
-    directorProfileId: preservedDirector,
-    creedStress: 0,
-    stressTier: 0,
-    pendingBreakingPoint: false,
     scarsAndTransformations: [],
     nemesisLedger: [],
     blueOptionsUsedCount: 0,
@@ -2174,4 +1275,3 @@ export function buildInheritedChronicleSystemsForChild(
     },
   };
 }
-

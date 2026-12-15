@@ -21,6 +21,7 @@ import {
   checkForcePathActionAccess,
   checkSenateFloorDutyAccess,
 } from './ageAndRoleGates';
+import { recordGameplayDivergenceSignal } from './divergenceEngine';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 
@@ -306,6 +307,35 @@ export interface ForcePathActionResult {
 }
 
 export function executeForcePathAction(
+  state: CharacterState,
+  actionId: ForcePathActionId,
+  catalog: GameCatalog,
+  rng: () => number = Math.random,
+  options?: { trialId?: JediTrialId }
+): ForcePathActionResult {
+  const result = executeForcePathActionCore(state, actionId, catalog, rng, options);
+  if (!result.success) return result;
+  const tilt: 'light' | 'dark' | 'neutral' =
+    actionId.startsWith('jedi_') || actionId.includes('hidden_path')
+      ? 'light'
+      : actionId.startsWith('sith_') || actionId.includes('rule_of_two') || actionId.includes('apprentice')
+        ? 'dark'
+        : 'neutral';
+  return {
+    ...result,
+    state: recordGameplayDivergenceSignal(
+      result.state,
+      {
+        kind: 'force_milestone',
+        actionLabel: actionId.replaceAll('_', ' '),
+        alignmentTilt: tilt,
+      },
+      catalog
+    ),
+  };
+}
+
+function executeForcePathActionCore(
   state: CharacterState,
   actionId: ForcePathActionId,
   catalog: GameCatalog,
@@ -1801,33 +1831,47 @@ export function executeSenateLobbyAction(
       ? `Roll Call Vote Complete: "${bill.title}" ${outcomeVerb} (${finalSupport}% Aye)! Your floor coalition triumphed (+8,000–12,000 cr grant, +600 cr/yr Senate stipend, +12 Faction Rep, +14 Promotion Merit).${lawClause}`
       : `Roll Call Vote Complete: "${bill.title}" ${outcomeVerb} (${finalSupport}% Aye), going against your ${bill.playerStance.toUpperCase()} whip position.${lawClause}`;
 
-    return {
-      state: {
-        ...state,
-        credits: nextCredits,
-        peakCredits: Math.max(state.peakCredits, nextCredits),
-        galactic_heat: nextHeat,
-        promotionMerit: nextMerit,
-        stats: nextStats,
-        factionRep: {
-          ...state.factionRep,
-          [state.factionId]: nextRep,
-        },
-        forcePathState: nextFp ?? state.forcePathState,
-        actionsRemaining: state.actionsRemaining - 1,
-        senateChamberState: nextChamber,
-        chronicle: [
-          {
-            id: `chr_sen_vote_${state.currentYear}_${bill.id}`,
-            year: state.currentYear,
-            age: state.age,
-            type: playerWon ? 'milestone' : 'faction',
-            title: `Senate Roll Call: ${bill.title} (${passed ? 'Passed' : 'Defeated'})`,
-            body: msg,
-          },
-          ...state.chronicle,
-        ],
+    let nextState: CharacterState = {
+      ...state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      galactic_heat: nextHeat,
+      promotionMerit: nextMerit,
+      stats: nextStats,
+      factionRep: {
+        ...state.factionRep,
+        [state.factionId]: nextRep,
       },
+      forcePathState: nextFp ?? state.forcePathState,
+      actionsRemaining: state.actionsRemaining - 1,
+      senateChamberState: nextChamber,
+      chronicle: [
+        {
+          id: `chr_sen_vote_${state.currentYear}_${bill.id}`,
+          year: state.currentYear,
+          age: state.age,
+          type: playerWon ? 'milestone' : 'faction',
+          title: `Senate Roll Call: ${bill.title} (${passed ? 'Passed' : 'Defeated'})`,
+          body: msg,
+        },
+        ...state.chronicle,
+      ],
+    };
+
+    if (enactedLaw) {
+      nextState = recordGameplayDivergenceSignal(
+        nextState,
+        {
+          kind: 'legislation_enacted',
+          lawTitle: enactedLaw.title,
+          lawKey: enactedLaw.lawKey,
+        },
+        catalog
+      );
+    }
+
+    return {
+      state: nextState,
       success: playerWon,
       message: msg,
     };

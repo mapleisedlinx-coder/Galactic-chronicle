@@ -35,9 +35,8 @@ export interface NightUniversityProgramDef {
   name: string;
   yearsRequired: number;
   tuitionCost: number;
-  annualStress: number;
   salaryBonusPct: number;
-  statRewards: { intellect?: number; combat?: number; charisma?: number };
+  statRewards: { intellect?: number; combat?: number; charisma?: number; health?: number };
   description: string;
 }
 
@@ -839,8 +838,7 @@ export function performMilitaryLifeAction(
     if (state.credits < cost) {
       return { state, ok: false, message: `Need ${cost} cr for Post-Deployment Bacta & Mind Therapy.` };
     }
-    const nextStress = Math.max(0, (state.storyEngine?.stress ?? 0) - 24);
-    const msg = `Completed Post-Deployment Combat Therapy (-24 Stress, +12 Morale, +8 Health).`;
+    const msg = `Completed Post-Deployment Combat Therapy (+12 Morale, +8 Health).`;
     return {
       ok: true,
       message: msg,
@@ -852,9 +850,6 @@ export function performMilitaryLifeAction(
           morale: clamp(state.stats.morale + 12, 0, 100),
           health: clamp(state.stats.health + 8, 0, 100),
         },
-        storyEngine: state.storyEngine
-          ? { ...state.storyEngine, stress: nextStress }
-          : state.storyEngine,
         livingOverhaul: {
           ...ovh,
           lastCombatTherapyYear: state.currentYear,
@@ -868,6 +863,9 @@ export function performMilitaryLifeAction(
   if (!state.currentJobId) {
     return { state, ok: false, message: 'No active military post to desert.' };
   }
+  const nextElectionState = state.electionState?.heldOffice
+    ? { ...state.electionState, heldOffice: null }
+    : state.electionState;
   const escaped = rng() < 0.58;
   if (escaped) {
     const msg = `Went AWOL from active service and vanished into the Outer Rim lanes! Discharged from post (+14 Morale, +15 Galactic Heat).`;
@@ -877,6 +875,7 @@ export function performMilitaryLifeAction(
       state: {
         ...state,
         currentJobId: null,
+        electionState: nextElectionState,
         stats: {
           ...state.stats,
           morale: clamp(state.stats.morale + 14, 0, 100),
@@ -902,6 +901,7 @@ export function performMilitaryLifeAction(
       ...state,
       credits: state.credits - fine,
       currentJobId: null,
+      electionState: nextElectionState,
       stats: {
         ...state.stats,
         morale: clamp(state.stats.morale - 14, 0, 100),
@@ -1200,15 +1200,6 @@ export function tickLivingGalaxyOverhaulYear(
       (p) => p.id === ovh.activeNightUniversity?.programId
     );
     const completedYears = ovh.activeNightUniversity.yearsCompleted + 1;
-    if (next.storyEngine) {
-      next = {
-        ...next,
-        storyEngine: {
-          ...next.storyEngine,
-          stress: clamp((next.storyEngine.stress ?? 0) + (prog?.annualStress ?? 8), 0, 100),
-        },
-      };
-    }
     if (completedYears >= ovh.activeNightUniversity.yearsRequired) {
       if (prog) {
         nextStats.intellect = clamp(nextStats.intellect + (prog.statRewards.intellect ?? 0), 0, 100);

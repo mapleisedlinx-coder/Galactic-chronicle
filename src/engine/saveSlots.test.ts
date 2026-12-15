@@ -71,7 +71,7 @@ test('saveSlots supports multi-slot save/load/delete, active slot tracking, and 
 
     const loaded2 = loadRawStateFromSlot('slot_2');
     assert.ok(loaded2);
-    assert.equal(loaded2!.chronicleSystems?.clocks.length, 4);
+    assert.equal(loaded2!.chronicleSystems?.fleetLogistics.combatReadiness, 100);
 
     // Deleting active slot removes it cleanly
     deleteSaveSlot('slot_2');

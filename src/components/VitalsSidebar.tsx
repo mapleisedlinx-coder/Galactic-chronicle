@@ -799,7 +799,8 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             state.alive &&
             !state.pendingEventId &&
             !state.pendingTransitionId &&
-            !state.pendingCareerMilestoneId;
+            !state.pendingCareerMilestoneId &&
+            !state.electionState?.pendingResolution;
           return (
             <div className="hidden lg:block pt-0.5 space-y-2">
               <div className="flex items-stretch gap-2">

@@ -96,7 +96,7 @@ test('all 18 origins across 6 categories load with full 15-era flavor and family
   for (const origin of origins) {
     assert.ok(categoryIds.has(origin.category), `Origin ${origin.id} has valid category`);
     assert.ok(origin.name.length > 0 && origin.summary.length > 0);
-    assert.ok(origin.startingTraits.length >= 1, `Origin ${origin.id} defines starting traits`);
+    assert.ok((origin.startingTraits?.length ?? 0) >= 1, `Origin ${origin.id} defines starting traits`);
     assert.ok(
       origin.parentOccupations.length >= 3,
       `Origin ${origin.id} defines parent occupation templates`

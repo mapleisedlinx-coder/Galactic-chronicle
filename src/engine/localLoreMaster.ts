@@ -321,14 +321,14 @@ export function getLoreMasterStrategicForecast(
     recommendedNextStep = `Advance career promotions to Sector Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ (currently Tier ${gate.rankTier}) to push causal threads past ${PERSONAL_THREAD_PRESSURE_CAP}%.`;
   } else if (!gate.canEnactCanonFork) {
     if (topThread.progress >= 65 && topThread.forkChoice === null) {
-      recommendedNextStep = `${topThread.label} reached ${topThread.progress}%—Stabilize Canon now or reach Apex Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ to fracture history.`;
+      recommendedNextStep = `${topThread.label} reached ${topThread.progress}%—a Turning-Point Story Event will surface on age-up, and 100% triggers autonomously.`;
     } else {
       recommendedNextStep = `Steer ${topThread.label} toward 65%+ (${gate.eraDivergenceReady ? 'Era-Transition Divergence Ready' : gate.eraReadinessSummary}).`;
     }
   } else if (nearestFlashpoint?.eligible) {
-    recommendedNextStep = `Execute "${nearestFlashpoint.title}" at the Divergence Engine to rewrite era canon.`;
+    recommendedNextStep = `"${nearestFlashpoint.title}" conditions are met—it will surface automatically as a Turning-Point Story Event on age-up.`;
   } else if (topThread.progress >= 65 && topThread.forkChoice === null) {
-    recommendedNextStep = `Open the Divergence Engine to enact a permanent Fracture Open or Shadow Accord fork on ${topThread.label}.`;
+    recommendedNextStep = `${topThread.label} reached ${topThread.progress}%—its Turning-Point Story Event is primed for age-up, or 100% will tip autonomously.`;
   } else {
     recommendedNextStep = `Build ${topThread.label} (${topThread.progress}%/65%) or meet ${nearestFlashpoint?.title ?? 'era flashpoint'} triggers.`;
   }

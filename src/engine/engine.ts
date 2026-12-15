@@ -211,6 +211,8 @@ import {
   getCanonDivergenceBonusSummary,
   advanceCanonDivergencesOnAgeUp,
   inheritCanonDivergencesForHeir,
+  evaluateAutomatedDivergenceTurningPointEvent,
+  applyAutomatedDivergenceEventChoice,
 } from './canonDivergence';
 import {
   getAnnualTreatyDividendTotal,
@@ -227,9 +229,11 @@ import {
 } from './shadowGalaxyRivals';
 import {
   advanceReactiveDivergenceOnAgeUp,
+  computeActiveDivergenceWorldEffects,
   evaluateDivergenceAftermathEvent,
   inheritDivergenceEngineForHeir,
   recordDivergenceInput,
+  recordGameplayDivergenceSignal,
 } from './divergenceEngine';
 import {
   crystallizeAncestralEchoOnDeath,
@@ -3135,10 +3139,7 @@ export function createCharacter(
 
   const createdCharacter: CharacterState = {
     ...baseCharacter,
-    storyEngine: createInitialStoryEngineState(
-      baseCharacter,
-      options.storytellerId ?? 'archivist_classic'
-    ),
+    storyEngine: createInitialStoryEngineState(baseCharacter),
   };
 
   return enforceAttributeHardCaps(createdCharacter);
@@ -3648,6 +3649,14 @@ export function retireFromCareer(
     body: `After ${check.totalYearsServed} year${check.totalYearsServed === 1 ? '' : 's'} of service, you retired with honors, receiving a ${retirementBonus.toLocaleString()} cr commendation bonus and an annual pension of ${annualPension.toLocaleString()} cr/yr.`,
   };
 
+  const prevHeldOffice = state.electionState?.heldOffice ?? null;
+  const nextElectionState = prevHeldOffice
+    ? {
+        ...ensureElectionState(state),
+        heldOffice: null,
+      }
+    : state.electionState;
+
   const retiredState: CharacterState = {
     ...state,
     currentJobId: null,
@@ -3656,6 +3665,7 @@ export function retireFromCareer(
     retirement,
     politicalPromotionBoost: 0,
     pendingPromotionOffer: null,
+    electionState: nextElectionState,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     stats: {
@@ -4713,26 +4723,37 @@ export function performPoliticalAction(
         body: `[Intellect ${effectiveThreshold}+ Passed (${check.current})] ${selectedBill?.passBody ?? 'Your hyperspace trade and defense charter passed the chamber floor by a wide margin.'} ${facName} Rep +${repGain}${creditNote}${intNote}, Promotion Leverage +${nextBoost}%${heatNote}${synergyNote}.${ongoingLawNote}`,
       };
 
+      let enactedState: CharacterState = {
+        ...state,
+        credits: nextCredits,
+        peakCredits: Math.max(state.peakCredits, nextCredits),
+        galactic_heat: nextHeat,
+        factionRep: nextRep,
+        politicalPromotionBoost: nextBoost,
+        politicalCorruption: nextCorruption,
+        electionState: nextElectionState,
+        senateChamberState: nextSenateChamberState,
+        stats: scaled.stats,
+        statProgress: scaled.statProgress,
+        actionsRemaining: state.actionsRemaining - 1,
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      };
+      enactedState = recordGameplayDivergenceSignal(
+        enactedState,
+        {
+          kind: 'legislation_enacted',
+          lawTitle: billTitle,
+          lawKey: selectedBill?.ongoingLaw?.lawKey ?? selectedBill?.id,
+        },
+        catalog
+      );
+
       return {
         success: true,
         outcome: 'success',
         billId: selectedBill?.id,
         message: `${billTitle} passed! ${facName} Rep +${repGain}${creditNote}${intNote}${synergyNote}.${ongoingLawNote}`,
-        state: {
-          ...state,
-          credits: nextCredits,
-          peakCredits: Math.max(state.peakCredits, nextCredits),
-          galactic_heat: nextHeat,
-          factionRep: nextRep,
-          politicalPromotionBoost: nextBoost,
-          politicalCorruption: nextCorruption,
-          electionState: nextElectionState,
-          senateChamberState: nextSenateChamberState,
-          stats: scaled.stats,
-          statProgress: scaled.statProgress,
-          actionsRemaining: state.actionsRemaining - 1,
-          chronicle: [entry, ...state.chronicle].slice(0, 120),
-        },
+        state: enactedState,
       };
     }
 
@@ -7808,12 +7829,22 @@ export function ageUpYear(
       nextState.pendingProceduralEvent =
         getRegisteredProceduralEvent(procStep.triggeredAnnualCrisisEventId) ?? null;
     } else {
-      const eventChance = nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE;
-      if (rng() < eventChance) {
-        const picked = selectWeightedEvent(nextState, catalog, rng);
-        if (picked) {
-          nextState.pendingEventId = picked.id;
-          nextState.pendingProceduralEvent = getRegisteredProceduralEvent(picked.id) ?? null;
+      const turningPoint = evaluateAutomatedDivergenceTurningPointEvent(nextState, catalog);
+      if (turningPoint) {
+        registerProceduralJobsAndEvents([], [turningPoint.event]);
+        nextState = {
+          ...turningPoint.stateWithCooldown,
+          pendingEventId: turningPoint.event.id,
+          pendingProceduralEvent: turningPoint.event,
+        };
+      } else {
+        const eventChance = nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE;
+        if (rng() < eventChance) {
+          const picked = selectWeightedEvent(nextState, catalog, rng);
+          if (picked) {
+            nextState.pendingEventId = picked.id;
+            nextState.pendingProceduralEvent = getRegisteredProceduralEvent(picked.id) ?? null;
+          }
         }
       }
     }
@@ -8664,6 +8695,7 @@ export function resolveEventChoice(
     let galacticHeat = clamp((state.galactic_heat ?? 0) + adjustedHeatDelta, 0, 100);
     let promotionMerit = state.promotionMerit ?? 0;
 
+    let nextElectionState = state.electionState;
     if (outcome.grant_faction && getFactionById(catalog, outcome.grant_faction)) {
       const oldFactionId = factionId;
       factionId = outcome.grant_faction;
@@ -8672,6 +8704,9 @@ export function resolveEventChoice(
         careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
         currentJobId = null;
         yearsInCurrentJob = 0;
+        if (nextElectionState?.heldOffice && nextElectionState.heldOffice.factionId === oldFactionId) {
+          nextElectionState = { ...ensureElectionState({ electionState: nextElectionState }), heldOffice: null };
+        }
       }
     }
 
@@ -8679,6 +8714,9 @@ export function resolveEventChoice(
       careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
       currentJobId = null;
       yearsInCurrentJob = 0;
+      if (nextElectionState?.heldOffice) {
+        nextElectionState = { ...ensureElectionState({ electionState: nextElectionState }), heldOffice: null };
+      }
     }
 
     let nextPlanetId = state.currentPlanetId;
@@ -8735,6 +8773,12 @@ export function resolveEventChoice(
         nextHighestRankTier = Math.max(nextHighestRankTier, assignedJob.rankTier);
         nextRetirement = null;
         nextPendingPromotionOffer = null;
+        if (
+          nextElectionState?.heldOffice &&
+          nextElectionState.heldOffice.linkedJobId !== assignedJob.id
+        ) {
+          nextElectionState = { ...ensureElectionState({ electionState: nextElectionState }), heldOffice: null };
+        }
         nextForcePathState =
           syncJediOrderTitleForJob(
             {
@@ -8771,6 +8815,9 @@ export function resolveEventChoice(
       const curJob = findJobInStateOrCatalog(state, catalog, currentJobId);
       careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
       promotionMerit = 0;
+      if (nextElectionState?.heldOffice) {
+        nextElectionState = { ...ensureElectionState({ electionState: nextElectionState }), heldOffice: null };
+      }
       const demotionCandidates = catalog.jobs
         .filter(
           (j) =>
@@ -9002,6 +9049,7 @@ export function resolveEventChoice(
       highestRankTier: nextHighestRankTier,
       retirement: nextRetirement,
       pendingPromotionOffer: nextPendingPromotionOffer,
+      electionState: nextElectionState,
       careerHistory,
       relationships: nextRelationships,
       galacticState: nextGalacticState,
@@ -9046,6 +9094,14 @@ export function resolveEventChoice(
       rng
     );
 
+    const divBranchOutcome = applyAutomatedDivergenceEventChoice(
+      nextState,
+      event,
+      choice,
+      catalog
+    );
+    nextState = divBranchOutcome.state;
+
     if (state.alive && !nextState.alive) {
       nextState = tryConsumeBloodOathShield(nextState);
     }
@@ -9056,7 +9112,7 @@ export function resolveEventChoice(
     return {
       success: true,
       checkPassed: statEval.passed,
-      message: `${checkPrefix}${outcome.text}`,
+      message: divBranchOutcome.overrideMessage ?? `${checkPrefix}${outcome.text}`,
       state: nextState,
     };
   }
@@ -9079,6 +9135,7 @@ export function resolveEventChoice(
   let yearsInCurrentJob = state.yearsInCurrentJob;
   let careerHistory = [...state.careerHistory];
 
+  let legacyElectionState = state.electionState;
   if (eff.defectToFaction && getFactionById(catalog, eff.defectToFaction)) {
     const oldFactionId = factionId;
     factionId = eff.defectToFaction;
@@ -9087,12 +9144,18 @@ export function resolveEventChoice(
       careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
       currentJobId = null;
       yearsInCurrentJob = 0;
+      if (legacyElectionState?.heldOffice && legacyElectionState.heldOffice.factionId === oldFactionId) {
+        legacyElectionState = { ...ensureElectionState({ electionState: legacyElectionState }), heldOffice: null };
+      }
     }
   }
   if (eff.loseJob && currentJobId) {
     careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
     currentJobId = null;
     yearsInCurrentJob = 0;
+    if (legacyElectionState?.heldOffice) {
+      legacyElectionState = { ...ensureElectionState({ electionState: legacyElectionState }), heldOffice: null };
+    }
   }
 
   const relationships = [...state.relationships];
@@ -9147,6 +9210,7 @@ export function resolveEventChoice(
     forceAlignment: legacyVitals.forceAlignment,
     currentJobId,
     yearsInCurrentJob,
+    electionState: legacyElectionState,
     careerHistory,
     relationships,
     triggeredUniqueEvents,
@@ -9164,6 +9228,14 @@ export function resolveEventChoice(
     rng
   );
 
+  const divLegacyOutcome = applyAutomatedDivergenceEventChoice(
+    legacyNextState,
+    event,
+    choice,
+    catalog
+  );
+  legacyNextState = divLegacyOutcome.state;
+
   if (state.alive && !legacyNextState.alive) {
     legacyNextState = tryConsumeBloodOathShield(legacyNextState);
   }
@@ -9177,7 +9249,7 @@ export function resolveEventChoice(
 
   return {
     success: true,
-    message: outcomeText,
+    message: divLegacyOutcome.overrideMessage ?? outcomeText,
     state: legacyNextState,
   };
 }
@@ -9383,7 +9455,6 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   };
   restored.spouseCareer = getSpouseCareerInfo(restored);
   registerProceduralStateContent(restored);
-  registerElectedOfficeJobFromState(restored);
   registerElectedOfficeJobFromState(restored);
   // Defensive recovery: if a legacy save has a pending procedural event ID that no longer exists
   // in the in-memory registry (e.g. saved before pendingProceduralEvent persistence), clear it so
@@ -10820,10 +10891,9 @@ export function continueAsChild(
   recordCharacterToHallOfLegends(parentState, catalog, getLegacyScore(parentState, catalog));
 
   let hydratedChildState = inheritSagaExpansionForHeir(parentState, childState, catalog);
-  const inheritedDirector = parentState.storyEngine?.directorId ?? 'archivist_classic';
   hydratedChildState = {
     ...hydratedChildState,
-    storyEngine: createInitialStoryEngineState(hydratedChildState, inheritedDirector),
+    storyEngine: createInitialStoryEngineState(hydratedChildState),
     chronicleSystems: buildInheritedChronicleSystemsForChild(
       parentState,
       hydratedChildState,
@@ -11777,11 +11847,7 @@ export function evaluateLifeRibbons(
         return Boolean(ship && ship.hyperdrive_rating !== null && ship.hyperdrive_rating <= 1.0);
       }) && (state.shipCrew?.length ?? 0) >= 2,
     rib_storyteller_conqueror:
-      (state.storyEngine?.clocks ?? []).filter((c) => c.status === 'defused' || c.status === 'completed')
-        .length +
-        (state.storyEngine?.npcSchemes ?? []).filter((s) => s.status === 'completed' || s.status === 'foiled')
-          .length >=
-        2 ||
+      (state.storyEngine?.scars?.length ?? 0) >= 1 ||
       (state.storyEngine?.memories?.length ?? 0) >= 4,
     rib_cyber_transcendent:
       (state.ownedAssetIds ?? []).filter((id) => id.startsWith('cyber_') || id.startsWith('gear_')).length >= 3,
@@ -12405,26 +12471,6 @@ export function getTurnAdvisorHint(
       title: `Saga Chapter Ready: ${readySaga.title}`,
       detail: `Chapter ${readySaga.currentChapter}/3 is ready to resolve in Personal & Family Stories.`,
       targetAction: 'personal_stories',
-    };
-  }
-  const storyEngine = state.storyEngine ? ensureStoryEngineState(state) : null;
-  const urgentClock = storyEngine?.clocks.find(
-    (c) => c.status === 'active' && c.kind === 'threat' && c.segments >= c.maxSegments - 1
-  );
-  if (urgentClock) {
-    return {
-      tone: 'red',
-      title: `Urgent Clock: ${urgentClock.title} (${urgentClock.segments}/${urgentClock.maxSegments})`,
-      detail: 'One segment away from triggering! Open Story Engine to defuse it or spend a Leverage Hook.',
-      targetAction: 'story_engine',
-    };
-  }
-  if (storyEngine && storyEngine.stress >= 75) {
-    return {
-      tone: 'amber',
-      title: `High Stress (${storyEngine.stress}/100)`,
-      detail: 'Approaching a Stress Break. Open Story Engine → Psyche & Scars to use a Coping Mechanism.',
-      targetAction: 'story_engine',
     };
   }
   if (state.actionsRemaining > 0 && (state.minigameStats?.played ?? 0) === 0 && state.age >= 10) {
@@ -13082,7 +13128,7 @@ export function executeJobOperation(
         : `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${heatNote}.`,
     };
 
-    const nextState: CharacterState = {
+    let nextState: CharacterState = {
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
@@ -13096,6 +13142,19 @@ export function executeJobOperation(
       actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     };
+
+    if (!younglingDrill && job.rankTier >= 4) {
+      nextState = recordGameplayDivergenceSignal(
+        nextState,
+        {
+          kind: 'career_milestone',
+          title: job.title,
+          rankTier: job.rankTier,
+          isPromotion: false,
+        },
+        catalog
+      );
+    }
 
     return {
       success: true,
@@ -14915,18 +14974,9 @@ export function getEventChoiceOutcomePreview(
 }
 
 export {
-  STORYTELLER_DIRECTORS,
-  PERSONALITY_TRAITS,
-  COPING_MECHANISMS,
   BATTLE_SCARS_CATALOG,
-  SECRET_TEMPLATES,
-  CLOCK_TEMPLATES,
-  NPC_SCHEME_TEMPLATES,
   QBN_STORYLETS,
   HALL_OF_LEGENDS_STORAGE_KEY,
-  getStorytellerDirector,
-  getPersonalityTrait,
-  getStressStatusInfo,
   loadHallOfLegends,
   saveHallOfLegends,
   clearHallOfLegendsForTests,
@@ -14936,22 +14986,11 @@ export {
   createInitialStoryEngineState,
   ensureStoryEngineState,
   getStoryEngineStatBonuses,
-  setStorytellerDirector,
   awardBattleScarOrMark,
   inferChoiceTags,
-  evaluateChoiceStressPreview,
-  grantPersonalityTrait,
-  executeCopingMechanism,
-  addSecretAndHook,
-  investigateNpcSecret,
-  executeSecretOrHookAction,
   recordLivingMemory,
   tryGenerateEmergentStorylet,
-  spawnCountdownClock,
-  actOnCountdownClock,
   queueDelayedRipple,
-  spawnAutonomousNpcScheme,
-  interveneInNpcScheme,
   tickStoryEngineYear,
   applyStoryEnginePostChoice,
 } from './storyEngine';
@@ -14988,4 +15027,14 @@ export {
   registerEnactedSenateLaw,
   tickActiveSenateLawsOnAgeUp,
 } from './forceAndSenate';
+
+export {
+  computeActiveDivergenceWorldEffects,
+  recordGameplayDivergenceSignal,
+} from './divergenceEngine';
+
+export {
+  evaluateAutomatedDivergenceTurningPointEvent,
+  applyAutomatedDivergenceEventChoice,
+} from './canonDivergence';
 

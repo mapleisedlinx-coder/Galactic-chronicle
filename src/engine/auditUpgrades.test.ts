@@ -9,6 +9,7 @@ import {
   evaluateReactiveConsequenceEvent,
 } from './reactiveConsequences';
 import { computePrioritySuggestions } from './navigation';
+import { getAllLivingCompanions } from './livingCompanions';
 import { buildOfflineAssetManifest } from './offlinePrecache';
 import {
   compactCharacterForLocalStorage,
@@ -171,13 +172,13 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
   assert.ok(launchEv && launchEv.id === 'reactive_child_launch_rel_kid');
 });
 
-test('computePrioritySuggestions surfaces urgent clocks, high stress, and strained family bonds (max 3)', () => {
+test('computePrioritySuggestions surfaces companion quests, strained family bonds, and active sieges (max 3)', () => {
   const base = createCharacter(
     BASE_CATALOG,
     { name: 'Vex Mara', eraId: 'age_of_rebellion', factionId: 'rebel_alliance', startingAge: 28 },
     () => 0.5
   );
-  const stressedState = {
+  const activeState = {
     ...base,
     relationships: [
       {
@@ -191,34 +192,39 @@ test('computePrioritySuggestions surfaces urgent clocks, high stress, and strain
         age: 27,
       },
     ],
-    storyEngine: {
-      ...base.storyEngine!,
-      stress: 82,
-      clocks: [
+    livingCompanions: {
+      roster: [
         {
-          id: 'clk_urg',
-          templateId: 'isb_manhunt',
-          title: 'ISB Sweep',
-          kind: 'threat' as const,
-          segments: 5,
-          maxSegments: 6,
-          tickPerYear: 1,
-          actionLabel: 'Evade',
-          summary: 'Imperial agents closing in.',
-          completionSummary: 'Captured.',
-          defuseSummary: 'Evaded.',
-          startedYear: -4,
-          status: 'active' as const,
+          companionId: getAllLivingCompanions()[0]!.id,
+          loyalty: 40,
+          stageOneCompleted: false,
+          stageTwoCompleted: false,
+          recruitedYear: -4,
         },
       ],
+      totalQuestsCompleted: 0,
+      lastBanterYear: null,
     },
+    activeSieges: [
+      {
+        id: 'siege_test',
+        planetId: 'tatooine',
+        planetName: 'Tatooine',
+        attackerFactionId: 'galactic_empire',
+        defenderFactionId: 'rebel_alliance',
+        attackerName: 'Galactic Empire',
+        defenderName: 'Rebel Alliance',
+        startedYear: -4,
+        progress: 2,
+      },
+    ],
   };
 
-  const suggestions = computePrioritySuggestions(stressedState, BASE_CATALOG);
-  assert.ok(suggestions.length >= 3 && suggestions.length <= 3);
-  assert.equal(suggestions[0].id, 'urgent_story_clock');
-  assert.equal(suggestions[1].id, 'high_stress_warning');
-  assert.equal(suggestions[2].id, 'strained_family_bond');
+  const suggestions = computePrioritySuggestions(activeState as unknown as typeof base, BASE_CATALOG);
+  assert.ok(suggestions.length >= 2 && suggestions.length <= 3);
+  assert.equal(suggestions[0].id, 'companion_quest_ready');
+  assert.equal(suggestions[1].id, 'strained_family_bond');
+  assert.equal(suggestions[2].id, 'active_galactic_siege');
 });
 
 test('offlinePrecache manifest covers all 15 eras jobs, events, banners, and shared data', () => {

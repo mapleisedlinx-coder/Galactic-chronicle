@@ -1,5 +1,6 @@
 import electionsJson from '../data/elections.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
+import { recordGameplayDivergenceSignal } from './divergenceEngine';
 import { computeActiveSenateLawEffects } from './forceAndSenate';
 import type {
   ActiveElectionCampaign,
@@ -1166,7 +1167,7 @@ export function resolveElectionDay(
     body: summary,
   };
 
-  const nextState: CharacterState = {
+  let nextState: CharacterState = {
     ...state,
     currentJobId: nextJobId,
     yearsInCurrentJob: nextYearsInJob,
@@ -1190,6 +1191,19 @@ export function resolveElectionDay(
     },
     chronicle: [chronicleEntry, ...state.chronicle].slice(0, 120),
   };
+
+  if (won) {
+    nextState = recordGameplayDivergenceSignal(
+      nextState,
+      {
+        kind: 'election_win',
+        officeTitle: campaign.officeTitle,
+        tierNumber: campaign.tierNumber,
+        regimeMode: campaign.regimeMode,
+      },
+      catalog
+    );
+  }
 
   return { state: nextState, won, resolution: pendingResolution };
 }
