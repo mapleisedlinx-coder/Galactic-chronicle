@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   BookMarked,
@@ -39,6 +40,7 @@ interface StatusNotice {
 }
 
 type ReaderViewMode = 'book' | 'raw' | 'markdown';
+type ReaderFontMode = 'serif' | 'sans';
 
 export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
   open,
@@ -49,6 +51,7 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
   onClose,
 }) => {
   const [viewMode, setViewMode] = useState<ReaderViewMode>('book');
+  const [fontMode, setFontMode] = useState<ReaderFontMode>('serif');
   const [saving, setSaving] = useState(false);
   const [savingMd, setSavingMd] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -251,13 +254,13 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
         ? 'border-[#6BA8D9]/35 bg-[#0E1722] text-[#A8D8FF]'
         : 'border-[#D98A2B]/40 bg-[#1A140C] text-[#F4D18C]';
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Full Galactic Saga Reader and Export"
       data-testid="story-export-reader-modal"
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#04060A]/90 sm:p-4"
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-[#04060A]/90 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -394,13 +397,71 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
               data-testid="story-reader-book-view"
               className="max-w-prose mx-auto space-y-8 pb-6 select-text"
             >
-              {/* Title Block & Saga Epigraph */}
-              <div className="border-b border-white/[0.1] pb-5 space-y-3">
-                <div className="font-mono-tabular text-[11px] uppercase tracking-[0.14em] text-[#D98A2B]">
-                  {story.subtitle}
+              {/* Cover / Title Page Block & Typography Toggle */}
+              <div className="border-b border-white/[0.1] pb-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-mono-tabular text-[11px] uppercase tracking-[0.14em] text-[#D98A2B]">
+                    {story.subtitle}
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Reader typography"
+                    className="inline-flex items-center rounded-md border border-white/[0.12] bg-[#0D1117] p-0.5 shrink-0"
+                  >
+                    <button
+                      type="button"
+                      data-testid="story-reader-font-serif"
+                      onClick={() => setFontMode('serif')}
+                      className={`min-h-[40px] px-2.5 rounded text-[11px] font-semibold transition-colors ${
+                        fontMode === 'serif'
+                          ? 'bg-[#D98A2B] text-[#090B0E]'
+                          : 'text-[#96A3B3] hover:text-[#ECEFF4]'
+                      }`}
+                    >
+                      Book Serif
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="story-reader-font-sans"
+                      onClick={() => setFontMode('sans')}
+                      className={`min-h-[40px] px-2.5 rounded text-[11px] font-semibold transition-colors ${
+                        fontMode === 'sans'
+                          ? 'bg-[#D98A2B] text-[#090B0E]'
+                          : 'text-[#96A3B3] hover:text-[#ECEFF4]'
+                      }`}
+                    >
+                      Datapad Sans
+                    </button>
+                  </div>
                 </div>
+
+                <div className="space-y-1.5 pt-1">
+                  <h1
+                    data-testid="story-reader-novel-title"
+                    className={`${
+                      fontMode === 'serif' ? 'font-novel-serif' : ''
+                    } text-2xl sm:text-3xl font-bold tracking-tight text-[#F6EFE2] leading-tight`}
+                  >
+                    {story.novelTitle || `${characterName}: A Galactic Chronicle`}
+                  </h1>
+                  {story.novelSubtitle && (
+                    <p
+                      data-testid="story-reader-novel-subtitle"
+                      className={`${
+                        fontMode === 'serif' ? 'font-novel-serif' : ''
+                      } text-sm sm:text-base italic text-[#D9A24B]`}
+                    >
+                      {story.novelSubtitle}
+                    </p>
+                  )}
+                </div>
+
                 {story.epigraph && (
-                  <blockquote className="rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-xs italic text-[#B6C3D4] leading-relaxed">
+                  <blockquote
+                    className={`${
+                      fontMode === 'serif' ? 'font-novel-serif text-[13.5px]' : 'text-xs'
+                    } border-t border-b border-white/[0.08] py-3 italic text-[#B6C3D4] leading-relaxed`}
+                  >
                     {story.epigraph}
                   </blockquote>
                 )}
@@ -416,7 +477,7 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
                   <div className="font-mono-tabular text-[11px] tracking-[0.06em] text-[#7EC4F8]">
                     {crawlParagraphs[0]}
                   </div>
-                  <div className="space-y-3 text-[13.5px] leading-[1.72] font-medium text-[#F3D184] tracking-[0.01em]">
+                  <div className="space-y-3 text-[14px] leading-[1.74] font-medium text-[#F3D184] tracking-[0.01em]">
                     {crawlParagraphs.slice(1).map((para, idx) => (
                       <p key={idx}>{para}</p>
                     ))}
@@ -425,14 +486,28 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
               )}
 
               {/* Prologue */}
-              <section data-story-anchor="prologue" className="space-y-3 scroll-mt-4">
+              <section data-story-anchor="prologue" className="space-y-3.5 scroll-mt-4">
                 <div className="font-mono-tabular text-[11px] uppercase tracking-[0.15em] text-[#D98A2B]">
                   Prologue
                 </div>
-                <div className="space-y-3.5 text-[14.5px] leading-[1.76] text-[#DCE4EE]">
-                  {story.prologue.split('\n\n').map((para, idx) => (
-                    <p key={idx}>{para}</p>
-                  ))}
+                <div
+                  className={
+                    fontMode === 'serif'
+                      ? 'font-novel-serif space-y-4 text-[15.5px] sm:text-[16px] leading-[1.82] text-[#E6E0D4]'
+                      : 'space-y-3.5 text-[14.5px] leading-[1.76] text-[#DCE4EE]'
+                  }
+                >
+                  {story.prologue.split('\n\n').map((para, idx) =>
+                    para.trim() === '* * *' ? (
+                      <div key={idx} className="novel-scene-break" aria-hidden="true">
+                        * * *
+                      </div>
+                    ) : (
+                      <p key={idx} className={idx === 0 && fontMode === 'serif' ? 'novel-dropcap' : undefined}>
+                        {para}
+                      </p>
+                    )
+                  )}
                 </div>
               </section>
 
@@ -440,17 +515,24 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
               {story.chapters.map((ch, chapterIdx) => {
                 const illustration = chapterIllustrations[chapterIdx];
                 const imgBroken = Boolean(failedImages[ch.id]);
+                const firstProseIdx = ch.paragraphs.findIndex((p) => p.trim() !== '* * *');
                 return (
                   <section
                     key={ch.id}
                     data-story-anchor={`chapter_${ch.id}`}
-                    className="border-t border-white/[0.08] pt-6 space-y-4 scroll-mt-4"
+                    className="border-t border-white/[0.08] pt-7 space-y-4 scroll-mt-4"
                   >
                     <div className="space-y-1">
                       <div className="font-mono-tabular text-[11px] uppercase tracking-[0.14em] text-[#D98A2B]">
                         Chapter {ch.romanNumeral} · {ch.spanLabel}
                       </div>
-                      <h3 className="text-base sm:text-lg font-bold text-[#ECEFF4]">{ch.title}</h3>
+                      <h3
+                        className={`${
+                          fontMode === 'serif' ? 'font-novel-serif text-xl sm:text-2xl' : 'text-base sm:text-lg'
+                        } font-bold text-[#F6EFE2]`}
+                      >
+                        {ch.title}
+                      </h3>
                       {ch.locationCue && (
                         <div className="font-mono-tabular text-[11px] text-[#8D9EB3]">
                           {ch.locationCue}
@@ -506,15 +588,36 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
 
                     {/* Chapter Epigraph */}
                     {ch.epigraph && (
-                      <blockquote className="rounded-lg border border-white/[0.07] bg-[#0E131B] px-3.5 py-2.5 text-[12px] italic text-[#A8B6C8] leading-relaxed">
+                      <blockquote
+                        className={`${
+                          fontMode === 'serif' ? 'font-novel-serif text-[13px]' : 'text-[12px]'
+                        } border-t border-b border-white/[0.07] py-2.5 italic text-[#A8B6C8] leading-relaxed`}
+                      >
                         {ch.epigraph}
                       </blockquote>
                     )}
 
-                    <div className="space-y-3.5 text-[14.5px] leading-[1.76] text-[#DCE4EE]">
-                      {ch.paragraphs.map((para, idx) => (
-                        <p key={idx}>{para}</p>
-                      ))}
+                    <div
+                      className={
+                        fontMode === 'serif'
+                          ? 'font-novel-serif space-y-4 text-[15.5px] sm:text-[16px] leading-[1.82] text-[#E6E0D4]'
+                          : 'space-y-3.5 text-[14.5px] leading-[1.76] text-[#DCE4EE]'
+                      }
+                    >
+                      {ch.paragraphs.map((para, idx) =>
+                        para.trim() === '* * *' ? (
+                          <div key={idx} className="novel-scene-break" aria-hidden="true">
+                            * * *
+                          </div>
+                        ) : (
+                          <p
+                            key={idx}
+                            className={idx === firstProseIdx && fontMode === 'serif' ? 'novel-dropcap' : undefined}
+                          >
+                            {para}
+                          </p>
+                        )
+                      )}
                     </div>
                   </section>
                 );
@@ -523,20 +626,36 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
               {/* Epilogue */}
               <section
                 data-story-anchor="epilogue"
-                className="border-t border-white/[0.1] pt-6 space-y-3 scroll-mt-4"
+                className="border-t border-white/[0.1] pt-7 space-y-3.5 scroll-mt-4"
               >
                 <div className="space-y-0.5">
                   <div className="font-mono-tabular text-[11px] uppercase tracking-[0.14em] text-[#D98A2B]">
                     Epilogue
                   </div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#ECEFF4]">
+                  <h3
+                    className={`${
+                      fontMode === 'serif' ? 'font-novel-serif text-xl sm:text-2xl' : 'text-base sm:text-lg'
+                    } font-bold text-[#F6EFE2]`}
+                  >
                     Bloodline, Relics &amp; Galactic Echo
                   </h3>
                 </div>
-                <div className="space-y-3.5 text-[14.5px] leading-[1.76] text-[#DCE4EE]">
-                  {story.epilogue.split('\n\n').map((para, idx) => (
-                    <p key={idx}>{para}</p>
-                  ))}
+                <div
+                  className={
+                    fontMode === 'serif'
+                      ? 'font-novel-serif space-y-4 text-[15.5px] sm:text-[16px] leading-[1.82] text-[#E6E0D4]'
+                      : 'space-y-3.5 text-[14.5px] leading-[1.76] text-[#DCE4EE]'
+                  }
+                >
+                  {story.epilogue.split('\n\n').map((para, idx) =>
+                    para.trim() === '* * *' ? (
+                      <div key={idx} className="novel-scene-break" aria-hidden="true">
+                        * * *
+                      </div>
+                    ) : (
+                      <p key={idx}>{para}</p>
+                    )
+                  )}
                 </div>
               </section>
 
@@ -677,4 +796,6 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };

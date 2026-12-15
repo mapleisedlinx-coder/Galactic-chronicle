@@ -47,14 +47,18 @@ describe('annualRoutine', () => {
 
   it('prioritizes pinned career goal stat gap when autoTrainFocus is weakest', async () => {
     const catalog = await loadTestCatalogWithActivities();
-    const char = createCharacter(catalog, {
-      eraId: 'clone_wars',
-      name: 'Mace Pin',
-      speciesId: 'human',
-      homeworld: 'Haruun Kal',
-      factionId: 'galactic_republic',
-      startingAge: 22,
-    });
+    const char = createCharacter(
+      catalog,
+      {
+        eraId: 'clone_wars',
+        name: 'Mace Pin',
+        speciesId: 'human',
+        homeworld: 'Haruun Kal',
+        factionId: 'galactic_republic',
+        startingAge: 22,
+      },
+      () => 0.5
+    );
     const highCharismaJob: JobData = {
       id: 'goal_diplomat',
       title: 'Sector Envoy',
@@ -88,19 +92,36 @@ describe('annualRoutine', () => {
 
   it('executes Medbay, Family Check-In, and Training using annual action points', async () => {
     const catalog = await loadTestCatalogWithActivities();
-    const base = createCharacter(catalog, {
-      eraId: 'clone_wars',
-      name: 'Routine Walker',
-      speciesId: 'human',
-      homeworld: 'Naboo',
-      factionId: 'galactic_republic',
-      startingAge: 21,
-    });
+    const base = createCharacter(
+      catalog,
+      {
+        eraId: 'clone_wars',
+        name: 'Routine Walker',
+        speciesId: 'human',
+        homeworld: 'Naboo',
+        factionId: 'galactic_republic',
+        startingAge: 21,
+      },
+      () => 0.5
+    );
     const injured = {
       ...base,
       credits: 2000,
       actionsRemaining: 3,
       maxActionsPerYear: 3,
+      relationships:
+        base.relationships.some((r) => r.alive !== false)
+          ? base.relationships
+          : [
+              {
+                id: 'rel_kin',
+                name: 'Sola Walker',
+                role: 'Sibling',
+                species: 'Human',
+                affinity: 65,
+                alive: true,
+              },
+            ],
       stats: { ...base.stats, health: 40, intellect: 20, combat: 60, charisma: 60 },
     };
 

@@ -758,7 +758,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               {/* Export Row */}
               <div className="px-3.5 py-2 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 bg-[var(--theme-surface-alt,#0D1117)]">
                 <span className="font-mono-tabular text-[11px] text-[#7D8B9D] truncate">
-                  Galactic Chronicle · Export Full Biography
+                  Galactic Novelization · Read &amp; Export
                 </span>
                 <button
                   type="button"
@@ -767,7 +767,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                   className="min-h-[36px] inline-flex items-center gap-1.5 rounded border border-[#D98A2B]/45 bg-[#19150E] px-3 text-[11px] font-semibold text-[#F4D18C] hover:border-[#D98A2B] hover:text-white whitespace-nowrap transition-colors"
                 >
                   <Download className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
-                  <span>Download .txt</span>
+                  <span>Read &amp; Export (.txt)</span>
                 </button>
               </div>
 

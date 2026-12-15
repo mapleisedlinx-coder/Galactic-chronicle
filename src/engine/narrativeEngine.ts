@@ -43,6 +43,8 @@ export interface AuthoredAppendixSection {
 export interface AuthoredLifeStory {
   title: string;
   subtitle: string;
+  novelTitle?: string;
+  novelSubtitle?: string;
   chronicleStyleLabel: string;
   epigraph: string;
   openingCrawl: string;
@@ -198,12 +200,24 @@ function sanitizeThirdPerson(text: string, p: PronounSet, name: string): string 
 }
 
 /**
+ * Strips parenthetical RPG telemetry (e.g., "(Tier 12)", "(88/100)", "(Mark 3)", "(Rank 3)")
+ * from literary chapter prose while leaving exact numbers intact in Dramatis Personae & Appendix.
+ */
+function stripNovelTelemetry(text: string): string {
+  return text
+    .replace(/\s*\((?:Tier\s+[IVX0-9]+|Rank\s+\d+|\d+\/100|Weight\s+\d+\/10)\)/gi, '')
+    .replace(/\s*\(Mark\s+(\d+)\)/gi, (_m, mk: string) => (Number(mk) > 1 ? `, Refit ${toRoman(Number(mk))}` : ''))
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/**
  * Detects terse chronicle log fragments that begin with an implicit past-tense verb
  * (e.g., "Survived orbital bombardment", "Graduated near the top", "Hoisted Alliance banners")
  * and restores a smooth literary subject ("she survived...", "Sora graduated...").
  */
 const BARE_PAST_VERB_RE =
-  /^(Survived|Graduated|Hoisted|Rebuilt|Held|Escorted|Claimed|Defeated|Won|Lost|Forged|Joined|Entered|Fled|Saved|Secured|Led|Commanded|Completed|Discovered|Uncovered|Shattered|Rallied|Negotiated|Brokered|Survived|Captured|Sabotaged|Outmaneuvered|Trained|Mastered|Broke|Swore|Defected|Stepped|Fought|Built|Earned|Paid|Signed|Accepted|Refused|Chose|Tracked|Hunted|Rescued|Escaped|Traveled|Journeyed|Arrived|Departed|Left|Returned|Invested|Purchased|Acquired|Adopted|Married|Passed|Failed|Weathered|Endured|Confronted|Exposed|Foiled|Defused|Took|Gave|Found|Made|Built|Sent|Kept|Ran|Flew|Struck|Drew|Wore|Bore|Stood|Met|Crossed|Navigated|Charted|Repaired|Upgraded|Promoted|Retired|Resigned|Unlocked)\b/;
+  /^(Survived|Graduated|Hoisted|Rebuilt|Held|Escorted|Claimed|Defeated|Won|Lost|Forged|Joined|Entered|Fled|Saved|Secured|Led|Commanded|Completed|Discovered|Uncovered|Shattered|Rallied|Negotiated|Brokered|Captured|Sabotaged|Outmaneuvered|Trained|Mastered|Broke|Swore|Defected|Stepped|Fought|Built|Earned|Paid|Signed|Accepted|Refused|Chose|Tracked|Hunted|Rescued|Escaped|Traveled|Journeyed|Arrived|Departed|Left|Returned|Invested|Purchased|Acquired|Adopted|Married|Passed|Failed|Weathered|Endured|Confronted|Exposed|Foiled|Defused|Took|Gave|Found|Made|Sent|Kept|Ran|Flew|Struck|Drew|Wore|Bore|Stood|Met|Crossed|Navigated|Charted|Repaired|Upgraded|Promoted|Retired|Resigned|Unlocked|Reshaped|Repelled|Began|Started|Witnessed|Opened|Learned|Grew|Faced|Tasted|Heard|Watched|Walked)\b/;
 
 function weaveLogBodyIntoClause(body: string, subjectNameOrPronoun: string): string {
   const trimmed = body.trim();
@@ -268,12 +282,15 @@ function formatNameList(names: string[]): string {
 
 function resolveCharacterMaxim(state: CharacterState): string {
   if (state.forceSensitive && state.forceAlignment <= -25) {
-    return 'Power answers those who seize the helm when the storm breaks.';
+    return 'A throne only stays standing when its builder refuses to blink first.';
   }
   if (state.forceSensitive && state.forceAlignment >= 25) {
-    return 'A vow kept in the dark outlasts every empire built in daylight.';
+    return 'A promise kept in the dark outlasts every monument raised in daylight.';
   }
-  return 'Every hyperspace jump begins with a single step beyond the familiar sky.';
+  if ((state.underworldNetwork?.routesControlledCount ?? 0) > 0) {
+    return 'Empires write the laws; spacers decide which cargo actually arrives.';
+  }
+  return 'Every jump into the black begins with one hand willing to pull the hyperdrive lever.';
 }
 
 function getEraForYear(year: number, catalog: GameCatalog, fallbackEraId: string): EraData | undefined {
@@ -307,30 +324,129 @@ function detectWarTitleForEra(era: EraData | undefined): string {
 function describeWorldSensoryBackdrop(homeworld: string): string {
   const w = homeworld.toLowerCase();
   if (w.includes('coruscant') || w.includes('hosnian') || w.includes('taris')) {
-    return 'endless rivers of speeder light and towering durasteel spires that pierced the upper cloud-deck';
+    return 'steel-ribbed canyons, copper-bright sky-lanes, and a kilometer-deep haze where sunlight never quite reached the lower levels';
   }
   if (w.includes('corellia') || w.includes('kuat') || w.includes('fondor')) {
-    return 'the ozone tang of orbital drydocks, humming hyperdrive test-beds, and shipwright yards glowing through dusk';
+    return 'the sharp ozone tang of orbital drydocks, arc-welder flashes across dry-dock scaffolding, and sublight hulls shuddering on test-beds at dusk';
   }
   if (w.includes('tatooine') || w.includes('jakku') || w.includes('geonosis') || w.includes('jedha')) {
-    return 'sun-bleached canyon walls, dry desert winds, and moisture vaporators trembling under relentless heat';
+    return 'alkali wind whistling across blistered limestone canyons, twin-sun glare, and moisture vaporators ticking through the dry twilight';
   }
   if (w.includes('naboo') || w.includes('alderaan') || w.includes('chandrila') || w.includes('lothal')) {
-    return 'mist-veiled valley lakes, sunlit stone terraces, and wide skies crossed by silver courier contrails';
+    return 'copper-roofed terraces veiled in morning lake mist, wind-combed meadowland, and quiet skies scored by diplomatic courier contrails';
   }
   if (w.includes('kamino') || w.includes('mon cala') || w.includes('hoth') || w.includes('ilum')) {
-    return 'salt-laced squalls, crystalline horizons, and the relentless rhythm of storm-tossed worlds';
+    return 'salt-stung gale spray, black-glass swells hammering stilt pilings, and horizons bruised blue by endless storm fronts';
   }
   if (w.includes('korriban') || w.includes('mustafar') || w.includes('dathomir') || w.includes('exegol')) {
-    return 'cinder-choked skies, obsidian ridges, and ancient echoes humming beneath storm-lit stone';
+    return 'basalt ridges stained with furnace ash, static-heavy storm clouds, and tombs that hummed against the soles of a boot';
   }
   if (w.includes('mandalore') || w.includes('concord')) {
-    return 'forged beskar hearths, iron-grey domes, and banners tempered by centuries of martial pride';
+    return 'soot-darkened domes, the ring of hammers against white-hot beskar, and banners stiffened by high-altitude grit';
   }
   if (w.includes('nar shaddaa') || w.includes('nal hutta') || w.includes('cantonica')) {
-    return 'neon-drenched landing pads, rain-slicked trade alleys, and whispered deals struck behind cantina smoke';
+    return 'rain-slicked landing aprons swimming in neon reflection, spice-stale vents, and whispered bargains cut behind bolted shutters';
   }
-  return 'bustling starport beacons, weathered landing aprons, and distant hyperspace lanes shimmering across the night';
+  return 'weathered ferrocrete pads, sodium beacon towers blinking through evening fog, and freighters climbing out toward the hyperlanes';
+}
+
+function describeEraSensoryTension(era: EraData | undefined): string {
+  if (!era) return 'every hyperspace buoy carried rumors of mobilization';
+  const id = era.id.toLowerCase();
+  if (id.includes('clone_wars') || id.includes('fall_of_the_jedi')) {
+    return 'white-armored legions marched through marble concourses while encrypted Separatist recon probes tested the outer buoys';
+  }
+  if (id.includes('reign_of') || id.includes('dark_times')) {
+    return 'Imperial patrol wedges hung like grey knives above civilian traffic and comm-relays scrubbed every dissent';
+  }
+  if (id.includes('rebellion') || id.includes('galactic_civil_war')) {
+    return 'borrowed transponders, burnt fuel lines, and midnight sector jumps separated survival from an Imperial prison barge';
+  }
+  if (id.includes('new_republic') || id.includes('new_jedi')) {
+    return 'scarred worlds tried to stitch shattered trade lanes back together beneath the shadow of lingering warlords';
+  }
+  if (id.includes('old_republic') || id.includes('mandalorian') || id.includes('sith')) {
+    return 'ancient star-empires measured diplomacy in orbital bombardments and broken armistices';
+  }
+  if (id.includes('high_republic')) {
+    return 'pioneer beacon-ships pushed into unmapped dark space while frontier raiders waited along the fringes';
+  }
+  return 'border garrisons doubled their watches and old treaties began to fray at the seams';
+}
+
+function describeRankAsLiteraryStation(tier: number, title: string): string {
+  if (tier >= 20) return `${title}, sovereign architect of an entire galactic age`;
+  if (tier >= 18) return `${title}, whose dynastic seal bent fleets and cabinets alike`;
+  if (tier >= 16) return `${title}, commanding whole tributary sectors from the high war rooms`;
+  if (tier >= 12) return `${title}, seated at the inner table where strategy became law`;
+  if (tier >= 8) return `${title}, entrusted with lives, starships, and bitter compromises`;
+  if (tier >= 5) return `${title}, seasoned in the quiet friction between orders and survival`;
+  return `${title}`;
+}
+
+function describeForceResonance(state: CharacterState): string {
+  const alignLabel = getForceAlignmentLabel(state.forceAlignment);
+  if (state.forceLevel >= 80) {
+    return `commanded an incandescent mastery of the ${alignLabel}`;
+  }
+  if (state.forceLevel >= 50) {
+    return `walked in disciplined communion with the ${alignLabel}`;
+  }
+  return `carried an awakening, untamed current of the ${alignLabel}`;
+}
+
+function generateBestsellerNovelTitle(
+  state: CharacterState,
+  report: HoloBiographyReport
+): { novelTitle: string; novelSubtitle: string } {
+  const home = (state.homeworld || 'Coruscant').trim();
+  const dynasty = report.dynastyName || state.name.split(/\s+/).slice(-1)[0] || 'Voss';
+  const seed = `${state.id}:${state.eraId}:${home}:${report.canonDivergenceCount}`;
+
+  let novelTitle: string;
+  if (report.canonDivergenceCount > 0) {
+    novelTitle = pickDeterministic(seed, [
+      `THE SHATTERED CHART OF ${home.toUpperCase()}`,
+      `ASHES OF THE CANON`,
+      `STARFIRE BEYOND ${home.toUpperCase()}`,
+    ]);
+  } else if ((state.highestRankTier ?? 1) >= 16) {
+    novelTitle = pickDeterministic(seed, [
+      `SOVEREIGN OF THE HYPERLANES`,
+      `CROWN OF HOUSE ${dynasty.toUpperCase()}`,
+      `THE IRON CONSTELLATION`,
+    ]);
+  } else if (state.forceSensitive && state.forceAlignment <= -25) {
+    novelTitle = pickDeterministic(seed, [
+      `WHERE THE KYBER BLEEDS`,
+      `SHADOW OF ${home.toUpperCase()}`,
+      `THE CRIMSON MERIDIAN`,
+    ]);
+  } else if (state.forceSensitive && state.forceAlignment >= 25) {
+    novelTitle = pickDeterministic(seed, [
+      `BEACON IN THE OUTER DARK`,
+      `THE KYBER PROMISE`,
+      `DAWN OVER ${home.toUpperCase()}`,
+    ]);
+  } else if ((state.underworldNetwork?.routesControlledCount ?? 0) > 0) {
+    novelTitle = pickDeterministic(seed, [
+      `CONTRABAND & STARLIGHT`,
+      `GHOSTS OF THE RIMWARD RUN`,
+      `THE SMUGGLER'S MERIDIAN`,
+    ]);
+  } else {
+    novelTitle = pickDeterministic(seed, [
+      `THE STARS REMEMBER ${dynasty.toUpperCase()}`,
+      `FIRE ON THE HYPERLANES`,
+      `TWILIGHT OVER ${home.toUpperCase()}`,
+    ]);
+  }
+
+  const novelSubtitle = `A Star Wars Saga of ${report.characterName} · Book ${toRoman(
+    Math.max(1, report.generation)
+  )} of House ${dynasty}`;
+
+  return { novelTitle, novelSubtitle };
 }
 
 function resolveChapterSceneKey(
@@ -379,41 +495,41 @@ function buildChapterEpigraph(
   const seed = `${state.id}:${bucket.id}:${bucket.title}`;
   if (bucket.id === 'youth') {
     return pickDeterministic(seed, [
-      '"Every star-chart begins at the threshold of a childhood doorway." — Corellian Navigators Almanac',
-      '"Before a name is carved into history, it is first spoken softly beneath a homeworld sky." — Holocron Keeper\'s Preface',
-      '"The Force—and fate alike—listens closest to those who have not yet learned to fear the dark." — Jedi Archival Marginalia',
+      '"Every star-chart begins at the threshold of a childhood doorway—never the edge of space." — Corellian Navigators Almanac',
+      '"Before a name is cut into durasteel, it is whispered first beneath a familiar sky." — Jedi Archival Marginalia',
+      '"Children notice the engines warming long before their elders admit the peace is over." — Rimward Letters',
     ]);
   }
   if (bucket.id.startsWith('early_')) {
     return pickDeterministic(seed, [
-      '"To leave one\'s birthworld is to discover how vast the night truly is—and how small a single oath can feel against it." — Spacer\'s Compendium',
-      `"${primaryMaxim}" — Attributed to ${state.name}`,
-      '"Ambition takes wing the moment the landing clamps release." — Anaxes Naval Cadets Ledger',
+      '"Gravity lets go in a single heartbeat; everything a cadet swore to be stays on the tarmac to watch the ship burn upward." — Anaxes Flight Cadets Ledger',
+      `"${primaryMaxim}" — Scribbled inside ${state.name}'s flight-case`,
+      '"First commissions teach two lessons: how thin bulkheads are, and how far a bad order carries." — Fleet Primer',
     ]);
   }
   if (bucket.id === 'twilight') {
     return pickDeterministic(seed, [
-      '"No star burns forever, yet its light crosses the void long after the furnace falls silent." — Jedi Temple Epitaphs',
-      '"What endures is not the crown or the ship, but the shadow a life casts across the eras to come." — Galactic Historical Registry',
-      `"When the final ledger closes, only deeds remain to answer for the ${factionName}." — Sector Chronicler's Note`,
+      '"No star outlives its fuel, yet its light crosses black parsecs long after the furnace goes cold." — Temple Epitaphs',
+      '"In the end, empires do not remember who stood tallest—only who refused to yield when the hull gave way." — Sector Chronicle',
+      `"When the ledger closes at last, let the ${factionName} answer for what it asked of its best." — Old Warrant Officer's Notebook`,
     ]);
   }
   if (state.forceSensitive && state.forceAlignment <= -25) {
     return pickDeterministic(seed, [
-      '"Peace is a fragile truce; only will forged in fire bends the galaxy to order." — Korriban Tablet Fragment',
-      '"Power answers those who refuse to kneel when the storm breaks." — Dark Holocron Inscription',
+      '"Mercy is only a pause between knives. Will is the only armor that does not crack." — Korriban Shard',
+      '"The storm does not negotiate with the ship; become the storm." — Dark Holocron Fragment',
     ]);
   }
   if (state.forceSensitive && state.forceAlignment >= 25) {
     return pickDeterministic(seed, [
-      '"Even in the darkest hyperlane, a single steady beacon can guide a fleet home." — High Republic Wayseeker Maxims',
-      '"Luminous beings are we—measured not by the weight of armor, but by the courage to stand." — Temple Reflections',
+      '"Even along the darkest vector, one steady lantern keeps the squadron together." — High Republic Wayseeker Maxims',
+      '"Hold fast to mercy when blades are drawn; victory without it is merely louder defeat." — Temple Reflections',
     ]);
   }
   return pickDeterministic(seed, [
-    '"Wars redraw star-charts overnight, yet it is ordinary resolve that decides who survives the dawn." — Rimward War Dispatches',
-    `"${primaryMaxim}" — Margin note from ${state.name}'s personal datapad`,
-    '"History rarely asks permission before knocking at the airlock." — Coruscant Diplomatic Annals',
+    '"Wars redraw star-charts overnight, yet it is quiet nerve in a dark cockpit that decides who lives to read them." — Rimward War Dispatches',
+    `"${primaryMaxim}" — Margin note from ${state.name}'s encrypted datapad`,
+    '"History rarely knocks at the airlock; it cycles the hatch and steps inside uninvited." — Coruscant Diplomatic Annals',
   ]);
 }
 
@@ -430,32 +546,33 @@ function buildChapterOpeningScene(
   const firstAge = bucket.entries[0]?.age ?? state.age;
   const seed = `${state.id}:open:${bucket.id}`;
   const era = getEraForYear(bucket.minYear, catalog, state.eraId);
+  const eraTension = describeEraSensoryTension(era);
 
   if (bucket.id === 'youth') {
     return pickDeterministic(seed, [
-      `Long before fleets, titles, or bounties entered the reckoning, ${state.name}'s world was bounded by ${sensory}. Through those formative years around ${minYearLabel}, every overheard broadcast and departing freighter hinted at a wider galaxy waiting just beyond the atmosphere.`,
-      `Childhood in the age of ${bucket.eraLabel} passed beneath ${sensory}. Even as early as ${minYearLabel}, ${state.name} watched the sky with restless curiosity, absorbing the unspoken lessons of ${homeworld} long before adulthood demanded a side.`,
+      `Long before callsigns, warrants, or orbital fire entered the reckoning, ${state.name}'s horizon was drawn in ${sensory}. In ${minYearLabel}, while ${eraTension}, ${p.subject} spent long evenings listening to freighters climb out past the clouds—learning early that every quiet street on ${homeworld} was connected to a much sharper universe.`,
+      `Childhood during ${bucket.eraLabel} smelled of ${sensory}. By ${minYearLabel}, even as ${eraTension}, ${state.name} watched the evening sky with restless, sharp-eyed patience, storing away every half-heard dispatch before the wider galaxy came looking for ${p.object}.`,
     ]);
   }
 
   if (bucket.id.startsWith('early_')) {
     return pickDeterministic(seed, [
-      `By ${minYearLabel}, the shelter of youth lay behind ${p.object}. Stepping into the wider currents of ${bucket.eraLabel} at age ${firstAge}, ${state.name} traded familiar streets for docking bays, duty rosters, and the unforgiving tempo of galactic affairs.`,
-      `Adulthood arrived with the hum of ion engines and the weight of real consequence. In ${minYearLabel}, ${state.name} stepped out from the quiet margins of ${homeworld} to test ${p.possessive} mettle beneath the banners of the ${factionName}.`,
+      `At age ${firstAge} in ${minYearLabel}, the shelter of ${homeworld} fell away behind ${p.object} in a wash of blue ion exhaust. While ${eraTension}, ${state.name} stepped onto steel docking aprons and duty rosters where hesitation cost blood—determined to prove ${p.possessive} worth beneath the colors of the ${factionName}.`,
+      `Adulthood arrived not with ceremony, but with the hum of deck plates and cold caf in a briefing alcove. Entering ${bucket.eraLabel} in ${minYearLabel}, ${state.name} traded familiar horizons for encrypted orders, scarred boots, and the unforgiving tempo of the ${factionName}.`,
     ]);
   }
 
   if (bucket.id === 'twilight') {
     return pickDeterministic(seed, [
-      `Years of campaigning and hard choices had silvered the edges of ${state.name}'s legend by ${minYearLabel}. Across the hyperlanes of ${bucket.eraLabel}, old rivals had grown wary and younger officers watched ${p.possessive} every move, sensing that the decisive reckoning was drawing near.`,
-      `Every long saga bends at last toward its closing movement. Entering the twilight of ${p.possessive} career in ${minYearLabel}, ${state.name} carried decades of victories, scars, and unspoken vows into the final crucible of ${bucket.eraLabel}.`,
+      `By ${minYearLabel}, decades of campaigning had etched themselves into ${state.name}'s posture and into the hush that followed ${p.object} down any corridor. Across ${bucket.eraLabel}, while ${eraTension}, younger officers watched ${p.possessive} hands for a tremor they never saw—and old rivals began calculating what it would cost to cross ${p.object} one last time.`,
+      `Every long war narrows toward a final reckoning. Stepping into the late years of ${bucket.eraLabel} around ${minYearLabel}, ${state.name} carried a lifetime of vows, scars, and vanished comrades into the closing storm—knowing the bills of half a century were coming due.`,
     ]);
   }
 
   const eraCue = era?.name ?? bucket.eraLabel;
   return pickDeterministic(seed, [
-    `Across the star lanes of ${eraCue}, rumor gave way to open mobilization. By ${minYearLabel}, the calm between crises had worn paper-thin, pulling ${state.name} squarely into the storm that defined ${p.possessive} generation.`,
-    `No corner of the galaxy escaped the pull of ${eraCue}. In ${minYearLabel}, with borders shifting and transmissions crackling across every comm-array, ${state.name} found ${p.reflexive} standing at the hinge of events larger than any single world.`,
+    `Across the star lanes of ${eraCue}, rumor gave way to open mobilization. By ${minYearLabel}, while ${eraTension}, the calm between crises had burned down to bare wire, pulling ${state.name} squarely into the furnace that forged ${p.possessive} generation.`,
+    `No corner of Known Space escaped the gravitational pull of ${eraCue}. In ${minYearLabel}, as borders fractured and emergency beacons lit up the dark, ${state.name} stood squarely at the hinge where private choices turned into public history.`,
   ]);
 }
 
@@ -548,23 +665,23 @@ function buildTemporalLeadIn(
   if (!isFirstInParagraph && yearGap !== null) {
     if (yearGap === 0) {
       return pickDeterministic(seed, [
-        'That same year',
-        'Before that year had run its course',
-        `Later in ${yearLabel}`,
+        'That same season',
+        'Before the year had even burned out',
+        `Months later in ${yearLabel}`,
       ]);
     }
     if (yearGap === 1) {
       return pickDeterministic(seed, [
-        `The following year, in ${yearLabel}`,
-        `A single rotation later in ${yearLabel}`,
-        `When ${yearLabel} dawned`,
+        `The following rotation, in ${yearLabel}`,
+        `A single year later in ${yearLabel}`,
+        `When ${yearLabel} broke across the sector`,
       ]);
     }
     if (yearGap > 1 && yearGap <= 4) {
       return pickDeterministic(seed, [
         `${yearGap} years later, in ${yearLabel}`,
         `By ${yearLabel}`,
-        `Not long afterward, in ${yearLabel}`,
+        `Not long after, in ${yearLabel}`,
       ]);
     }
   }
@@ -574,16 +691,22 @@ function buildTemporalLeadIn(
       `In ${yearLabel}, at age ${entry.age}`,
       `By ${yearLabel}, in ${p.possessive} ${ordinal(entry.age)} year`,
       `When ${yearLabel} arrived`,
-      `As ${yearLabel} unfolded across the sector`,
+      `As ${yearLabel} unfolded`,
     ]);
   }
 
   return pickDeterministic(seed, [
     `In ${yearLabel}`,
-    `By ${yearLabel} (age ${entry.age})`,
-    `As the seasons turned to ${yearLabel}`,
-    `History pressed closer in ${yearLabel}`,
+    `By ${yearLabel}`,
+    `As the hyperlanes shifted in ${yearLabel}`,
+    `History closed in during ${yearLabel}`,
   ]);
+}
+
+function formatTitleClause(title: string): string {
+  const clean = title.trim();
+  if (!clean) return 'an unexpected turn';
+  return clean;
 }
 
 function formatChronicleBeatAsProse(
@@ -599,7 +722,7 @@ function formatChronicleBeatAsProse(
     ''
   );
   const rawBody = stripMarkdownAndNoise(entry.body);
-  const body = convertSecondPersonToThirdPerson(rawBody, p, state.name);
+  const body = stripNovelTelemetry(convertSecondPersonToThirdPerson(rawBody, p, state.name));
 
   const hasDistinctBody =
     body.length > 0 &&
@@ -610,10 +733,11 @@ function formatChronicleBeatAsProse(
   const leadIn = buildTemporalLeadIn(entry, prevEntry, p, seed, isFirstInParagraph);
   const actorRef = seedIdx % 2 === 0 ? state.name : p.subject;
   const wovenBody = hasDistinctBody ? ensureSentenceEnding(weaveLogBodyIntoClause(body, actorRef)) : '';
+  const titleClause = formatTitleClause(title);
 
   if (entry.type === 'death') {
     const bodySentence = wovenBody ? ` ${capFirst(wovenBody)}` : '';
-    return `${leadIn}, the final curtain fell upon ${state.name} in "${title}."${bodySentence}`;
+    return `${leadIn}, at the edge of everything ${p.subject} had fought to preserve, came the ${titleClause}.${bodySentence} When the static cleared, only silence answered on the open channel.`;
   }
 
   const combinedLower = `${title} ${body}`.toLowerCase();
@@ -626,9 +750,9 @@ function formatChronicleBeatAsProse(
       )
     ) {
       return pickDeterministic(`${seed}:career`, [
-        `${leadIn}, ${title} reshaped ${p.possessive} station—${lowerFirst(wovenBody)}`,
-        `${leadIn}, the path forward opened with ${title}: ${capFirst(wovenBody)}`,
-        `${leadIn}, ${state.name} stepped into a new chapter through ${title}. ${capFirst(wovenBody)}`,
+        `${leadIn}, ${titleClause} raised the ceiling of ${p.possessive} world. ${capFirst(wovenBody)}`,
+        `${leadIn}, orders came down—${titleClause}. ${capFirst(wovenBody)} The insignia felt heavier on the collar than anyone back home would have guessed.`,
+        `${leadIn}, ${state.name} crossed a new threshold with ${titleClause}. ${capFirst(wovenBody)}`,
       ]);
     }
 
@@ -639,35 +763,49 @@ function formatChronicleBeatAsProse(
       )
     ) {
       return pickDeterministic(`${seed}:war`, [
-        `${leadIn}, amid the storm of ${title}, ${lowerFirst(wovenBody)}`,
-        `${leadIn}, conflict converged upon ${title}. ${capFirst(wovenBody)}`,
-        `${leadIn}, the banners flew over ${title}—${lowerFirst(wovenBody)}`,
+        `${leadIn}, fire broke across the void at ${titleClause}. ${capFirst(wovenBody)} Afterward, the air aboard ship never quite lost the smell of ozone.`,
+        `${leadIn}, the war sharpened to a single blade: ${titleClause}. ${capFirst(wovenBody)}`,
+        `${leadIn}, the lines converged on ${titleClause}. ${capFirst(wovenBody)} Nobody walked away the same person who had stepped into the hatch.`,
       ]);
     }
 
     if (/(jedi|sith|force|kyber|holocron|vision|temple|saber|duel)/i.test(combinedLower)) {
       return pickDeterministic(`${seed}:force`, [
-        `${leadIn}, the Force stirred around ${title}. ${capFirst(wovenBody)}`,
-        `${leadIn}, ${title} tested ${p.possessive} spirit: ${capFirst(wovenBody)}`,
+        `${leadIn}, the Force drew taut like a struck string around ${titleClause}. ${capFirst(wovenBody)}`,
+        `${leadIn}, ${titleClause} peeled back the surface of things: ${lowerFirst(wovenBody)}`,
       ]);
     }
 
-    if (/(marriage|wedding|child|born|family|spouse|friend|love|romance|mentor)/i.test(combinedLower)) {
+    if (/(senate|chancellor|election|treaty|summit|decree|law|diplom|council)/i.test(combinedLower)) {
+      return pickDeterministic(`${seed}:politics`, [
+        `${leadIn}, the marble halls tested ${p.possessive} nerve just as fiercely as any cockpit during ${titleClause}. ${capFirst(wovenBody)}`,
+        `${leadIn}, power shifted hands beneath polite applause at ${titleClause}—${lowerFirst(wovenBody)}`,
+      ]);
+    }
+
+    if (/(smuggl|bounty|heist|syndicate|espionage|sabotage|undercover|bribe|cantina)/i.test(combinedLower)) {
+      return pickDeterministic(`${seed}:shadow`, [
+        `${leadIn}, in the blind spots of official star-charts, ${titleClause} demanded steady hands and quiet nerves. ${capFirst(wovenBody)}`,
+        `${leadIn}, shadows lengthened around ${titleClause}. ${capFirst(wovenBody)}`,
+      ]);
+    }
+
+    if (/(marriage|wedding|child|born|family|spouse|friend|love|romance|mentor|festival)/i.test(combinedLower)) {
       return pickDeterministic(`${seed}:bond`, [
-        `${leadIn}, a quieter memory took root in ${title}. ${capFirst(wovenBody)}`,
-        `${leadIn}, ${title} drew ${p.possessive} circle closer: ${capFirst(wovenBody)}`,
+        `${leadIn}, away from the war-rooms, ${titleClause} anchored ${p.object} to something worth surviving for. ${capFirst(wovenBody)}`,
+        `${leadIn}, ${titleClause} drew ${p.possessive} circle closer against the cold dark: ${lowerFirst(wovenBody)}`,
       ]);
     }
 
     return pickDeterministic(`${seed}:gen`, [
-      `${leadIn}, ${title} interrupted the routine of the season. ${capFirst(wovenBody)}`,
-      `${leadIn}, fate arrived under the banner of ${title}—${lowerFirst(wovenBody)}`,
-      `${leadIn}, ${title} left an indelible imprint: ${capFirst(wovenBody)}`,
-      `${leadIn}, the moment centered on ${title}. ${capFirst(wovenBody)}`,
+      `${leadIn}, routine broke cleanly in two with ${titleClause}. ${capFirst(wovenBody)}`,
+      `${leadIn}, trouble wore a deceptively ordinary name—${titleClause}. ${capFirst(wovenBody)}`,
+      `${leadIn}, ${titleClause} carved its mark deep into the season. ${capFirst(wovenBody)}`,
+      `${leadIn}, fate caught up under the quiet guise of ${titleClause}—${lowerFirst(wovenBody)}`,
     ]);
   }
 
-  return `${leadIn}, ${ensureSentenceEnding(weaveLogBodyIntoClause(title, actorRef))}`;
+  return `${leadIn}, ${ensureSentenceEnding(weaveLogBodyIntoClause(titleClause, actorRef))}`;
 }
 
 interface PhaseBucket {
@@ -781,10 +919,7 @@ function buildPrologue(
   const birthYear = state.currentYear - state.age;
   const birthYearStr = formatGalacticYear(birthYear);
   const sensoryBackdrop = describeWorldSensoryBackdrop(homeworld);
-
-  const eraSummary = era?.summary
-    ? ` ${ensureSentenceEnding(sanitizeThirdPerson(era.summary, p, state.name))}`
-    : '';
+  const eraTension = describeEraSensoryTension(era);
 
   const parents = state.relationships.filter(
     (r) =>
@@ -798,45 +933,57 @@ function buildPrologue(
 
   let familySentence = '';
   if (state.familyPrologue) {
-    familySentence = ` ${ensureSentenceEnding(sanitizeThirdPerson(state.familyPrologue, p, state.name))}`;
+    const polishedFamily = stripNovelTelemetry(sanitizeThirdPerson(state.familyPrologue, p, state.name))
+      .replace(/\bsteps onto the stage\b/gi, 'stepped into the wider galaxy')
+      .replace(/\bgrows up\b/gi, 'grew up');
+    familySentence = ` ${ensureSentenceEnding(polishedFamily)}`;
   } else if (parents.length > 0) {
     const parentDesc = parents
       .map((par) => `${par.name}${par.occupation ? `, ${par.occupation.toLowerCase()}` : ''}`)
       .join(' and ');
-    familySentence = ` Raised beneath the watchful roof of ${parentDesc}, ${report.characterName} learned early how fragile peace could be beneath hyperlane skylines.`;
+    familySentence = ` Beneath the roof of ${parentDesc}, ${report.characterName} learned before ten seasons had passed how thin the veneer of peace truly was along the skylines.`;
   }
 
-  const originClause = state.originName ? `Known among peers as a ${state.originName}, ` : '';
+  const originClause = state.originName ? `Whispered of early as a ${state.originName}, ` : '';
 
   let dynastySentence = '';
   if (report.generation > 1 && report.ancestors.length > 0) {
     const founder = report.ancestors[0]!;
     const latest = report.ancestors[report.ancestors.length - 1]!;
-    dynastySentence = ` As Generation ${report.generation} of House ${report.dynastyName}, ${report.characterName} carried a surname forged by ancestors like ${founder.name}${
+    dynastySentence = ` As Generation ${report.generation} of House ${report.dynastyName}, ${report.characterName} inherited a name already tempered by ${founder.name}${
       latest.name !== founder.name ? ` and ${latest.name}` : ''
-    }, whose deeds still echoed through family vaults.`;
+    }, whose triumphs and compromises still slept inside sealed family vaults.`;
   } else if (state.parentSummary) {
-    dynastySentence = ` Bearing the legacy of ${state.parentSummary.name} (${state.parentSummary.highestTitle}), ${report.characterName} stepped onto a stage already scarred by family history.`;
+    dynastySentence = ` Carrying the shadow of ${state.parentSummary.name}—remembered as ${state.parentSummary.highestTitle}—${report.characterName} stepped onto a board where every faction already remembered the family surname.`;
   }
 
   const forceSparkSentence = state.forceSensitive
-    ? ` Even in infancy, a quiet tremor in the Force stirred within ${p.object}—an unseen tide that would eventually deepen into ${getForceAlignmentLabel(
-        state.forceAlignment
-      )} (${state.forceLevel}/100).`
+    ? ` Even before language came cleanly, a quiet pressure lived behind ${p.possessive} ribs—a current in the Force that would deepen across the years until ${p.subject} ${describeForceResonance(
+        state
+      )}.`
     : '';
 
   const worldClause =
     currentPlanet && currentPlanet.name !== homeworld
-      ? `born on ${homeworld} amid ${sensoryBackdrop}, before carrying ${p.possessive} name across worlds like ${currentPlanet.name}`
-      : `born beneath the skies of ${homeworld}, amid ${sensoryBackdrop}`;
+      ? `first drew breath on ${homeworld} amid ${sensoryBackdrop}, before carrying ${p.possessive} name outward to worlds like ${currentPlanet.name}`
+      : `first drew breath beneath the sky of ${homeworld}, amid ${sensoryBackdrop}`;
 
   const introParagraph =
-    `It was the era of ${report.eraName} when ${report.characterName} of House ${report.dynastyName}, a ${report.speciesName} ${p.kinTerm} of the galaxy, was ${worldClause} in ${birthYearStr}.${eraSummary}${familySentence}`;
+    `It began in ${birthYearStr}, in the crucible of ${report.eraName}, when ${eraTension}. Into that uneasy world came ${report.characterName} of House ${report.dynastyName}, a ${report.speciesName} ${p.kinTerm} of the rim and core alike, who ${worldClause}.${familySentence}`;
 
-  const destinyParagraph =
-    `${originClause}${originClause ? p.subject : capFirst(p.subject)} grew into a figure bound to the ${
-      currentFaction?.name ?? state.factionId
-    }, eventually rising to the standing of ${report.currentCareerTitle}.${dynastySentence}${forceSparkSentence}`;
+  const hasEstablishedStation =
+    Boolean(state.currentJobId) || (state.careerHistory ?? []).length > 0 || state.age >= 16;
+  const stationDesc = describeRankAsLiteraryStation(
+    Math.max(state.highestRankTier ?? 1, ...(state.careerHistory ?? []).map((h) => h.rankTier ?? 1)),
+    report.currentCareerTitle
+  );
+  const destinyParagraph = hasEstablishedStation
+    ? `${originClause}${originClause ? p.subject : capFirst(p.subject)} grew into a name woven through the fortunes of the ${
+        currentFaction?.name ?? state.factionId
+      }, rising at last to walk as ${stationDesc}.${dynastySentence}${forceSparkSentence}`
+    : `${originClause}${originClause ? p.subject : capFirst(p.subject)} stood only at the edge of the ${
+        currentFaction?.name ?? state.factionId
+      }, with every vow still unwritten and the whole sky waiting ahead.${dynastySentence}${forceSparkSentence}`;
 
   return [introParagraph.trim(), destinyParagraph.trim(), ARCHIVAL_FRAMING_NOTE]
     .filter(Boolean)
@@ -882,8 +1029,15 @@ function buildChapterSupplements(
 ): string[] {
   const extraParagraphs: string[] = [];
   const maxY = bucket.maxYear;
+  let addedDramaticBreak = false;
+  const ensureSceneBreak = () => {
+    if (!addedDramaticBreak && bucket.entries.length > 0) {
+      extraParagraphs.push('* * *');
+      addedDramaticBreak = true;
+    }
+  };
 
-  // 1. Career progression in this timeframe — woven into narrative prose
+  // 1. Career progression in this timeframe — literary station & command weight
   const matchingJobs = [...state.careerHistory]
     .sort((a, b) => a.startYear - b.startYear)
     .filter((job) => {
@@ -901,8 +1055,9 @@ function buildChapterSupplements(
         j.endYear !== null
           ? `from ${formatGalacticYear(j.startYear)} through ${formatGalacticYear(j.endYear)}`
           : `from ${formatGalacticYear(j.startYear)} onward`;
+      const station = describeRankAsLiteraryStation(j.rankTier, j.title);
       extraParagraphs.push(
-        `Duty anchored these years: ${span}, ${state.name} wore the credentials of ${j.title} (Tier ${j.rankTier}) in service of the ${fac}, earning the quiet respect of subordinates and superiors alike.`
+        `Duty anchored those seasons: ${span}, ${state.name} served the ${fac} as ${station}, learning how much silence and steady nerve it took to make subordinates follow without flinching.`
       );
     } else {
       const jobSegments = matchingJobs.map((j) => {
@@ -911,38 +1066,41 @@ function buildChapterSupplements(
           j.endYear !== null
             ? `${formatGalacticYear(j.startYear)} to ${formatGalacticYear(j.endYear)}`
             : `beginning in ${formatGalacticYear(j.startYear)}`;
-        return `${j.title} (Tier ${j.rankTier}, ${fac}, ${span})`;
+        return `${j.title} for the ${fac} (${span})`;
       });
       extraParagraphs.push(
-        `Promotion followed hard-won results across this chapter of service, carrying ${state.name} from one station to the next as ${formatNameList(
+        `Merit was written in ink and scar tissue alike. Advancement carried ${state.name} from billet to billet, serving as ${formatNameList(
           jobSegments
-        )}.`
+        )}—each new rank tightening the circle of trust and the margin for error.`
       );
     }
   }
 
-  // 2. Scars & reputation marks acquired in this timeframe
+  // 2. Scars & reputation marks — felt cost rather than catalog dump
   const matchingScars = (storyEngine.scars ?? []).filter((scar) => {
     if (tracker.usedScarIds.has(scar.id)) return false;
     return scar.acquiredYear <= maxY + 1 || isLastChapter;
   });
 
   if (matchingScars.length > 0) {
+    ensureSceneBreak();
     for (const s of matchingScars) tracker.usedScarIds.add(s.id);
     const scarSentences = matchingScars.map((s) => {
       const origin = s.originNote
-        ? `—born when ${lowerFirst(weaveLogBodyIntoClause(sanitizeThirdPerson(s.originNote, p, state.name), p.subject))}`
+        ? `—caught the day ${lowerFirst(
+            weaveLogBodyIntoClause(stripNovelTelemetry(sanitizeThirdPerson(s.originNote, p, state.name)), p.subject)
+          )}`
         : '';
-      return `${s.name}, earned on ${s.planetName} in ${formatGalacticYear(s.acquiredYear)}${origin}`;
+      return `the ${s.name} won on ${s.planetName} in ${formatGalacticYear(s.acquiredYear)}${origin}`;
     });
     extraParagraphs.push(
-      `Survival exacted its price in flesh and reputation alike. From that season forward, ${state.name} bore ${formatNameList(
+      `The war wrote its receipts where no uniform could hide them. From that campaign forward, ${state.name} carried ${formatNameList(
         scarSentences
-      )}, a reminder that legends are rarely forged without cost.`
+      )}—proof that survival never came without an invoice.`
     );
   }
 
-  // 3. Living memories from this timeframe (prioritize highest emotional weight)
+  // 3. Living memories from this timeframe — intimate sensory vignettes
   const matchingMemories = (storyEngine.memories ?? [])
     .filter((m: LivingMemoryRecord) => {
       if (tracker.usedMemoryIds.has(m.id)) return false;
@@ -952,22 +1110,32 @@ function buildChapterSupplements(
     .sort((a, b) => (b.emotionalWeight ?? 5) - (a.emotionalWeight ?? 5));
 
   if (matchingMemories.length > 0) {
-    const picked = matchingMemories.slice(0, 5);
+    ensureSceneBreak();
+    const picked = matchingMemories.slice(0, 4);
     for (const m of matchingMemories) tracker.usedMemoryIds.add(m.id);
-    const memorySentences = picked.map((m) => {
-      const npcClause = m.npcName ? ` alongside ${m.npcName}` : '';
-      const cleanSummary = sanitizeThirdPerson(m.summary, p, state.name).replace(/\.+$/, '');
+    const vignetteClauses = picked.map((m, idx) => {
+      const npcClause = m.npcName ? ` beside ${m.npcName}` : '';
+      const cleanSummary = stripNovelTelemetry(
+        sanitizeThirdPerson(m.summary, p, state.name).replace(/\.+$/, '')
+      );
       const woven = weaveLogBodyIntoClause(cleanSummary, p.subject);
-      return `"${stripMarkdownAndNoise(m.title)}" on ${m.planetName}${npcClause}, where ${lowerFirst(woven)}`;
+      const cleanTitle = stripMarkdownAndNoise(m.title);
+      if (m.kind === 'origin' || /^born on /i.test(cleanTitle)) {
+        return `In those earliest seasons on ${m.planetName}${npcClause}, the shape of the years ahead was already quietly taking hold as ${lowerFirst(
+          woven
+        )}.`;
+      }
+      if (idx === 0) {
+        return `In quiet hours after engines powered down, one scene returned sharpest of all: ${cleanTitle} on ${m.planetName}${npcClause}, when ${lowerFirst(
+          woven
+        )}.`;
+      }
+      return `Equally indelible was ${cleanTitle} on ${m.planetName}${npcClause}, where ${lowerFirst(woven)}.`;
     });
-    extraParagraphs.push(
-      `Long after the HoloNet broadcasts faded, quieter memories stayed vivid in ${p.possessive} mind: ${memorySentences.join(
-        '; '
-      )}.`
-    );
+    extraParagraphs.push(vignetteClauses.join(' '));
   }
 
-  // 4. Companions, romance, children & rivals
+  // 4. Love, blood, and companions in the black
   if ((isFirstAdultChapter || isLastChapter) && !tracker.mentionedCompanionBlock) {
     const spouse = state.relationships.find((r) => r.married || r.role === 'Spouse');
     const children = state.relationships.filter((r) => r.isChild);
@@ -979,32 +1147,32 @@ function buildChapterSupplements(
         r.role !== 'Guardian' &&
         r.affinity >= 45
     );
-    const crewNames = (state.shipCrew ?? []).map((c) => `${c.name}, ${c.role}`);
+    const crewNames = (state.shipCrew ?? []).map((c) => `${c.name}, ${c.role.toLowerCase()}`);
     const squadNames = (state.sagaExpansion?.veteranSquad ?? []).map(
-      (t) => `${t.callsign} (${t.rankLabel})`
+      (t) => `${t.callsign}, ${t.rankLabel.toLowerCase()}`
     );
     const livingCompanionNames = (state.livingCompanions?.roster ?? []).map(
       (c) =>
         `${c.companionId
           .split('_')
           .map((part) => capFirst(part))
-          .join(' ')} (${c.bloodOathActive ? 'Blood-Oath Companion' : 'Companion'})`
+          .join(' ')}${c.bloodOathActive ? ', bound by blood oath' : ''}`
     );
 
     const heartSentences: string[] = [];
     if (spouse) {
       const spouseJob = state.spouseCareer?.occupation
-        ? `, who served with distinction as ${state.spouseCareer.occupation}`
+        ? `, who held the line as ${state.spouseCareer.occupation}`
         : '';
       heartSentences.push(
-        `Even amidst shifting battlefronts, ${state.name} found an anchor in marriage to ${spouse.name} (${spouse.species}${spouseJob}).`
+        `Even while entire sectors burned, ${state.name} found home inside the quiet vow shared with ${spouse.name}, a ${spouse.species}${spouseJob}.`
       );
     }
     if (children.length > 0) {
       heartSentences.push(
-        `Together they raised the next generation through ${formatNameList(
+        `Through ${formatNameList(
           children.map((c) => c.name)
-        )}, giving every sacrifice a living future.`
+        )}, tomorrow gained actual names and faces—raising the stakes of every jump into contested space.`
       );
     }
     if (
@@ -1014,53 +1182,56 @@ function buildChapterSupplements(
       livingCompanionNames.length > 0
     ) {
       const roster = [
-        ...allies.slice(0, 3).map((a) => `${a.name} (${a.relationTitle || a.role})`),
+        ...allies.slice(0, 3).map((a) => `${a.name}`),
         ...livingCompanionNames.slice(0, 2),
         ...crewNames.slice(0, 2),
         ...squadNames.slice(0, 2),
       ];
       heartSentences.push(
-        `Out along the lanes, ${p.subject} ${verb(p, 'was', 'were')} backed by steadfast companions including ${formatNameList(
+        `When docking clamps parted in the dark, ${p.subject} never flew entirely alone; ${formatNameList(
           roster
-        )}.`
+        )} stood watch along the corridor and wing.`
       );
     }
 
     if (heartSentences.length > 0) {
+      ensureSceneBreak();
       tracker.mentionedCompanionBlock = true;
       extraParagraphs.push(heartSentences.join(' '));
     }
   }
 
-  // Rivals in this window (with dramatic archival dossier feel)
+  // 4b. Rivals & antagonists
   const activeRivals = (state.rivals ?? []).filter((riv: RivalRecord) => {
     if (tracker.usedRivalIds.has(riv.id)) return false;
     return riv.spawnYear <= maxY + 2 || isLastChapter;
   });
   if (activeRivals.length > 0) {
+    ensureSceneBreak();
     for (const r of activeRivals) tracker.usedRivalIds.add(r.id);
     const leadRival = activeRivals[0]!;
-    const rivalLines = activeRivals.slice(0, 3).map((r) => {
-      const outcome =
-        r.status === 'defeated'
-          ? 'ultimately brought down'
-          : r.status === 'allied'
-            ? 'eventually won over as an uneasy ally'
-            : 'still watching from the shadows';
-      return `${r.name} (${r.reason || r.kind.replace('_', ' ')}, ${outcome})`;
+    const rivalDescriptions = activeRivals.slice(0, 3).map((r) => {
+      const cause = r.reason ? ` over the ${r.reason.toLowerCase()}` : '';
+      if (r.status === 'defeated') {
+        return `${r.name}${cause}, whom ${p.subject} outlasted and broke`;
+      }
+      if (r.status === 'allied') {
+        return `${r.name}${cause}, forged at last into a wary ally`;
+      }
+      return `${r.name}${cause}, still circling just beyond sensor range`;
     });
-    const dossierNote =
+    const coda =
       leadRival.status === 'defeated'
-        ? ` As one surviving intelligence brief noted after ${leadRival.name}'s fall, crossing ${state.name} rarely ended well for the ambitious.`
-        : ` Across encrypted channels, ${leadRival.name}'s name remained a constant warning whenever new orders arrived.`;
+        ? ` Even surviving enemy briefs conceded that crossing ${state.name} carried a fatal price.`
+        : ` On encrypted HoloNet frequencies, ${leadRival.name}'s callsign remained a cold reminder not to blink first.`;
     extraParagraphs.push(
-      `Danger wore unmistakable faces: ${state.name} matched blades and strategy against rivals including ${formatNameList(
-        rivalLines
-      )}.${dossierNote}`
+      `Every ascent bred shadows sharp enough to bleed: ${state.name} traded moves with ${formatNameList(
+        rivalDescriptions
+      )}.${coda}`
     );
   }
 
-  // 5. Force powers, lightsaber duels & medals
+  // 5. Force mastery, lightsaber duels & battlefield commendations
   if ((bucket.id.startsWith('war_') || isLastChapter) && !tracker.mentionedForceBlock) {
     const learnedPowers = (state.learnedForcePowerIds ?? [])
       .map((pid) => catalog.forcePowers.find((fp) => fp.id === pid)?.name ?? pid)
@@ -1073,14 +1244,16 @@ function buildChapterSupplements(
     if (state.forceSensitive && (learnedPowers.length > 0 || report.duelsFought > 0)) {
       const powerClause =
         learnedPowers.length > 0
-          ? `${p.subject} honed rare disciplines including ${formatNameList(learnedPowers)}`
+          ? `, mastering disciplines such as ${formatNameList(learnedPowers)}`
           : '';
       const duelClause =
         report.duelsFought > 0
-          ? `${powerClause ? ', and ' : `${p.subject} `}prevailed in ${report.duelsWon} of ${report.duelsFought} lightsaber and Force duels`
-          : '';
+          ? ` When blades ignited at arm's length, ${p.subject} walked away victorious from ${report.duelsWon} of ${report.duelsFought} lightsaber encounters.`
+          : '.';
       forceParts.push(
-        `Attuned to the ${getForceAlignmentLabel(state.forceAlignment)} (${state.forceLevel}/100), ${powerClause}${duelClause}.`
+        `Beneath the noise of thrusters and war rooms, ${state.name} ${describeForceResonance(
+          state
+        )}${powerClause}${duelClause}`
       );
     }
 
@@ -1092,24 +1265,31 @@ function buildChapterSupplements(
       const medalNames = (state.militaryCombat?.medals ?? []).map((m) => m.name);
       const combatStr =
         report.militaryBattles > 0
-          ? `claimed victory in ${report.militaryWins} of ${report.militaryBattles} military campaigns`
+          ? `carried ${report.militaryWins} of ${report.militaryBattles} hard-fought engagements`
           : '';
       const honorsList = [...ribbonNames.slice(0, 4), ...medalNames.slice(0, 4)];
-      const honorStr = honorsList.length > 0 ? `earned decorations including ${formatNameList(honorsList)}` : '';
+      const honorStr =
+        honorsList.length > 0
+          ? `wore hard-won citations including ${formatNameList(honorsList)}`
+          : '';
       const joined = [combatStr, honorStr].filter(Boolean).join(' and ');
       if (joined) {
-        forceParts.push(`On the battlefield and in ceremonial halls alike, ${state.name} ${joined}.`);
+        forceParts.push(
+          `From smoke-blackened landing zones to quiet parade decks, ${state.name} ${joined}.`
+        );
       }
     }
 
     if (forceParts.length > 0) {
+      ensureSceneBreak();
       tracker.mentionedForceBlock = true;
       extraParagraphs.push(forceParts.join(' '));
     }
   }
 
-  // 5a. Naval Fleet Command, Armada Escorts, Bridge Officers & Captures
+  // 5a. Naval Fleet Command, Armada Escorts & Bridge Staff
   if ((bucket.id.startsWith('war_') || isLastChapter) && !tracker.mentionedFleetBlock && state.fleetCommand) {
+    ensureSceneBreak();
     tracker.mentionedFleetBlock = true;
     const fc = state.fleetCommand;
     const escorts = fc.escortShips ?? [];
@@ -1118,54 +1298,58 @@ function buildChapterSupplements(
     const capturedEscorts = escorts.filter((s) => s.acquiredVia === 'captured');
 
     const fleetSentences: string[] = [];
+    const refitNote = fc.upgradeLevel > 1 ? `, Refit ${toRoman(fc.upgradeLevel)}` : '';
     const escortTail =
       escorts.length > 0
-        ? `, flanked by ${escorts.length} escort vessel${escorts.length === 1 ? '' : 's'} including ${formatNameList(
-            escorts.slice(0, 3).map((e) => `${e.name} (${e.hullName})`)
+        ? `, screened through black space by ${escorts.length} escort${
+            escorts.length === 1 ? '' : 's'
+          }—foremost the ${formatNameList(
+            escorts.slice(0, 3).map((e) => `${e.hullName} ${e.name}`)
           )}${
             capturedEscorts.length > 0
-              ? `—${capturedEscorts.length} seized in battle as a Captured Prize`
+              ? `, including ${capturedEscorts.length === 1 ? 'a vessel' : `${capturedEscorts.length} hulls`} wrested from enemy fire as a Captured Prize`
               : ''
           }`
         : '';
     fleetSentences.push(
-      `Above contested worlds, ${state.name} stood upon the command bridge of the ${fc.hullName} "${fc.callsign}" (Mark ${fc.upgradeLevel})${escortTail}.`
+      `High above contested gravity wells, ${state.name} kept watch from the forward viewport of the ${fc.hullName} "${fc.callsign}"${refitNote}${escortTail}.`
     );
 
     if (officers.length > 0) {
       fleetSentences.push(
-        `On the deck beside ${p.object} served a veteran bridge staff—${formatNameList(
-          officers.slice(0, 3).map((o) => `${o.name} (${o.roleLabel})`)
-        )}.`
+        `Along the tactical pit stood trusted bridge officers—${formatNameList(
+          officers.slice(0, 3).map((o) => `${o.name}, ${o.roleLabel.toLowerCase()}`)
+        )}—whose calm voices cut cleanly through battle-deck static.`
       );
     }
 
     const fleetRecordBits: string[] = [];
-    if (fc.missionsCompleted > 0) fleetRecordBits.push(`${fc.missionsCompleted} naval sorties`);
-    if (stats?.majorBattlesWon) fleetRecordBits.push(`${stats.majorBattlesWon} major fleet battles won`);
-    if (stats?.shipsCaptured) fleetRecordBits.push(`${stats.shipsCaptured} enemy hulls captured`);
+    if (fc.missionsCompleted > 0) fleetRecordBits.push(`${fc.missionsCompleted} combat sorties`);
+    if (stats?.majorBattlesWon) fleetRecordBits.push(`${stats.majorBattlesWon} major fleet engagements`);
+    if (stats?.shipsCaptured) fleetRecordBits.push(`${stats.shipsCaptured} enemy warships taken`);
     if (fc.patrol?.sectorName && fc.patrol.directiveId !== 'standby_reserve') {
-      fleetRecordBits.push(`active patrols across the ${fc.patrol.sectorName}`);
+      fleetRecordBits.push(`relentless pickets across the ${fc.patrol.sectorName}`);
     }
     if (fleetRecordBits.length > 0) {
       fleetSentences.push(
-        `Shipboard logs preserved an austere tally: ${formatNameList(fleetRecordBits)}.`
+        `The flagship's navigation logs bore quiet witness to ${formatNameList(fleetRecordBits)}.`
       );
     }
 
     extraParagraphs.push(fleetSentences.join(' '));
   }
 
-  // 5b. Leadership Council, Doctrines & Tier 16–20 Cosmic Supremacy Ascendancy
+  // 5b. Leadership Council, Doctrines & Apex Supremacy
   if ((bucket.id.startsWith('war_') || isLastChapter) && !tracker.mentionedSupremacyBlock) {
     const apexProse = composeApexAscensionSummary(state, catalog);
     if (apexProse) {
+      ensureSceneBreak();
       tracker.mentionedSupremacyBlock = true;
-      extraParagraphs.push(sanitizeThirdPerson(apexProse, p, state.name));
+      extraParagraphs.push(stripNovelTelemetry(sanitizeThirdPerson(apexProse, p, state.name)));
     }
   }
 
-  // 6. Pending Ripples, Defections & Canon Divergence in late/last chapters
+  // 6. Ripples, Defections, Canon Divergence & Final Horizon
   if (isLastChapter && !tracker.mentionedCanonBlock) {
     tracker.mentionedCanonBlock = true;
 
@@ -1173,12 +1357,12 @@ function buildChapterSupplements(
     if (pendingRipples.length > 0) {
       const rippleList = pendingRipples.slice(0, 3).map((rp) => {
         const origin = stripMarkdownAndNoise(rp.originTitle);
-        return `"${stripMarkdownAndNoise(rp.title)}" (set in motion by ${origin}, bound to surface near ${formatGalacticYear(
+        return `"${stripMarkdownAndNoise(rp.title)}"—a storm set loose at ${origin}, still hurtling toward ${formatGalacticYear(
           rp.triggerYear
-        )})`;
+        )}`;
       });
       extraParagraphs.push(
-        `Farther down the hyperlanes, the delayed consequences of earlier choices were still gathering speed: ${formatNameList(
+        `Even then, the past refused to stay buried; along distant lanes, older choices still gathered momentum as ${formatNameList(
           rippleList
         )}.`
       );
@@ -1186,9 +1370,9 @@ function buildChapterSupplements(
 
     if (report.factionsBetrayed.length > 0) {
       extraParagraphs.push(
-        `Loyalty was never blind obedience. Having broken cleanly with ${formatNameList(
+        `Oaths meant nothing once conscience turned. Having broken cleanly with ${formatNameList(
           report.factionsBetrayed
-        )}, ${p.subject} carved an unmistakable independent course through shifting galactic regimes.`
+        )}, ${p.subject} answered only to ${p.possessive} own compass across shifting regimes.`
       );
     }
 
@@ -1197,26 +1381,32 @@ function buildChapterSupplements(
         (w) => `${w.planetName} (brought under ${w.newController} banners)`
       );
       extraParagraphs.push(
-        `Star-charts themselves had to be redrawn in ${p.possessive} wake. Rather than yielding to established canon borders, ${formatNameList(
+        `Entire star-charts tore along the seams in ${p.possessive} wake. Worlds once thought settled by fate—${formatNameList(
           worldList
-        )} stood transformed—a ${report.canonDivergencePct}% divergence in galactic balance.`
+        )}—stood remade, bending galactic history ${report.canonDivergencePct}% off its charted course.`
       );
     }
 
     if (!state.alive) {
       const deathText = state.causeOfDeath
-        ? sanitizeThirdPerson(state.causeOfDeath, p, state.name)
-        : 'the natural turning of years';
+        ? stripNovelTelemetry(sanitizeThirdPerson(state.causeOfDeath, p, state.name))
+        : 'the quiet accumulation of years';
       extraParagraphs.push(
         `In ${formatGalacticYear(state.currentYear)}, at age ${state.age}, ${
           state.name
-        }'s mortal journey came to rest through ${deathText}. Behind ${p.object} remained a fortune of ${state.credits.toLocaleString()} credits, a circle forever changed, and an echo the galaxy would not soon silence.`
+        }'s final watch ended through ${deathText}. A fortune of ${state.credits.toLocaleString()} credits lingered behind in the vaults, along with a circle forever altered—and a silence no broadcast could quite fill.`
+      );
+    } else if (state.age < 16 && !state.currentJobId && state.careerHistory.length === 0) {
+      extraParagraphs.push(
+        `By ${formatGalacticYear(state.currentYear)}, at age ${state.age}, the ink remained barely dry upon ${
+          state.name
+        }'s chronicle—a young witness looking out toward whatever storm waited beyond the rim.`
       );
     } else {
       extraParagraphs.push(
-        `As of ${formatGalacticYear(state.currentYear)} at age ${state.age}, ${
+        `By ${formatGalacticYear(state.currentYear)}, at age ${state.age}, the ink remained wet upon ${
           state.name
-        }'s story remains an open page—still active as ${report.currentCareerTitle}, holding ${state.credits.toLocaleString()} credits in liquid reserve while new horizons gather ahead.`
+        }'s chronicle. Still moving through the galaxy as ${report.currentCareerTitle}, with ${state.credits.toLocaleString()} credits backing the next jump, ${p.subject} looked out toward whatever waited beyond the rim.`
       );
     }
   }
@@ -1234,13 +1424,22 @@ function buildFallbackMainChapter(
   const faction = catalog.factions.find((f) => f.id === state.factionId)?.name ?? state.factionId;
   const planet = catalog.planets.find((pl) => pl.id === state.currentPlanetId)?.name ?? state.homeworld;
   const sensory = describeWorldSensoryBackdrop(planet || state.homeworld || 'Coruscant');
+  const era = catalog.eras.find((e) => e.id === state.eraId);
+  const eraTension = describeEraSensoryTension(era);
   const primaryMaxim = resolveCharacterMaxim(state);
 
+  const openingLead =
+    state.age < 16 && !state.currentJobId && state.careerHistory.length === 0
+      ? `Beneath ${sensory}, the world felt small only to those who had never heard a starship jump. At age ${state.age} in ${formatGalacticYear(
+          state.currentYear
+        )}, while ${eraTension}, ${state.name} watched the sky above ${planet} as rumors of the ${faction} crossed every spaceport lane.`
+      : `Beneath ${sensory}, the world felt small only to those who had never heard a starship jump. At age ${state.age} in ${formatGalacticYear(
+          state.currentYear
+        )}, while ${eraTension}, ${state.name} crossed the docking aprons of ${planet} as ${report.currentCareerTitle} in the orbit of the ${faction}.`;
+
   const paras: string[] = [
-    `Beneath ${sensory}, the chronicle of ${state.name} stood at its threshold. At age ${state.age} in ${formatGalacticYear(
-      state.currentYear
-    )}, ${p.subject} walked the landing decks of ${planet} as ${report.currentCareerTitle} aligned with the ${faction}.`,
-    `Though the defining campaigns of this life have only just begun to stir along the Rim and Core, every glance toward the hyperlanes already marked ${p.object} as a name the galaxy would soon learn to recognize.`,
+    openingLead,
+    `Nothing had yet set ${p.possessive} course in durasteel, yet every signal crackling over the spaceport relays carried the quiet premonition of a life that would not stay ordinary for long.`,
   ];
   const supplements = buildChapterSupplements(
     {
@@ -1261,7 +1460,7 @@ function buildFallbackMainChapter(
     createSupplementTracker()
   );
   paras.push(...supplements);
-  const fullText = paras.join(' ');
+  const fullText = paras.filter((line) => line !== '* * *').join(' ');
   return {
     id: 'chapter_1',
     romanNumeral: 'I',
@@ -1287,19 +1486,17 @@ function buildEpilogue(
   // Living & Forged Heirlooms
   const forgedNames = report.forgedHeirlooms.map(
     (item) =>
-      `${item.customName} (${item.category.replace('_', ' ')}${
-        item.vaultedAsHeirloom ? ', vaulted Dynasty Heirloom' : ''
-      })`
+      `${item.customName}${item.vaultedAsHeirloom ? ', sealed inside the family vault' : ''}`
   );
   const livingHeirloomNames = (state.sagaExpansion?.livingHeirlooms ?? []).map(
-    (h) => `${h.customName} (${h.renownXp} Renown)`
+    (h) => `${h.customName}`
   );
   const relicNames = (state.archaeology?.ownedRelics ?? []).map((r) => r.name);
   const combinedRelics = [...forgedNames, ...livingHeirloomNames, ...relicNames];
 
   if (combinedRelics.length > 0) {
     paragraphs.push(
-      `Long after the engines cooled, tangible relics preserved ${state.name}'s signature across the vaults: ${formatNameList(
+      `Long after the last engines cooled and the briefing tables went dark, physical relics kept ${state.name}'s handprint alive in metal and kyber: ${formatNameList(
         combinedRelics
       )}.`
     );
@@ -1307,42 +1504,25 @@ function buildEpilogue(
 
   // Multi-generation Dynasty Bloodline & Ancestors
   if (report.ancestors.length > 0) {
-    const ancestorNotes = report.ancestors.map((anc) => {
-      const bWord = anc.battlesWon === 1 ? 'battle' : 'battles';
-      const dWord = anc.duelsWon === 1 ? 'duel' : 'duels';
-      const hWord = anc.bountiesCompleted === 1 ? 'bounty' : 'bounties';
-      return `Gen ${anc.generation} ${anc.name} (${anc.eraName}, ${anc.careerTitle} — ${anc.battlesWon} ${bWord}, ${anc.duelsWon} ${dWord}, ${anc.bountiesCompleted} ${hWord})`;
-    });
+    const ancestorNotes = report.ancestors.map(
+      (anc) => `${anc.name} of the ${anc.eraName}, who walked as ${anc.careerTitle}`
+    );
     paragraphs.push(
-      `Within the quiet vaults of House ${report.dynastyName}, ${state.name}'s holocron now rests beside forebears ${formatNameList(
+      `Down in the quiet stone of House ${report.dynastyName}'s vault, ${state.name}'s holocron now rests beside ${formatNameList(
         ancestorNotes
-      )}, binding multiple generations into one unbroken starfaring bloodline.`
+      )}—different centuries, one unbroken starfaring bloodline.`
     );
   } else {
     paragraphs.push(
-      `Standing as Generation ${report.generation} of House ${report.dynastyName}, ${state.name} laid the cornerstone of a lineage spanning ${
+      `Standing as Generation ${report.generation} of House ${report.dynastyName}, ${state.name} laid the first stone of a lineage stretching across ${
         report.visitedPlanets.length
-      } visited world${report.visitedPlanets.length === 1 ? '' : 's'}—among them ${formatNameList(
+      } world${report.visitedPlanets.length === 1 ? '' : 's'}—from ${formatNameList(
         report.visitedPlanets.slice(0, 6).map((w) => w.name)
       )}.`
     );
   }
 
-  // Operations tally closing note
-  const opsFragments: string[] = [];
-  if (report.militaryBattles > 0) opsFragments.push(`${report.militaryWins}/${report.militaryBattles} battles won`);
-  if (report.duelsFought > 0) opsFragments.push(`${report.duelsWon}/${report.duelsFought} lightsaber duels won`);
-  if (report.bountiesCompleted > 0)
-    opsFragments.push(`${report.bountiesCompleted} bounties claimed (${report.bountiesAlive} captured alive)`);
-  if (report.convoysCompleted > 0) opsFragments.push(`${report.convoysCompleted} hyperlane convoys`);
-  if (report.sabaccWins > 0) opsFragments.push(`${report.sabaccWins} sabacc victories`);
-  if (report.coupsExecuted > 0) opsFragments.push(`${report.coupsExecuted} proxy coups`);
-
-  if (opsFragments.length > 0) {
-    paragraphs.push(`Archived service totals across the sector record ${formatNameList(opsFragments)}.`);
-  }
-
-  // Dramatis Personae
+  // Dramatis Personae (factual cast list preserved for reader & exports)
   for (const rel of state.relationships) {
     const role = rel.relationTitle || rel.role;
     const status =
@@ -1365,7 +1545,11 @@ function buildEpilogue(
     .map((id) => catalog.life?.ribbons?.find((r) => r.id === id)?.name)
     .filter((x): x is string => Boolean(x));
   if (ribbons.length > 0) {
-    paragraphs.push(`Honors inscribed in the family ledger include ${formatNameList(ribbons)}.`);
+    paragraphs.push(
+      `Years afterward, historians still cited the honors etched beneath ${state.name}'s seal: ${formatNameList(
+        ribbons
+      )}.`
+    );
   }
 
   const peakTier = Math.max(
@@ -1376,12 +1560,12 @@ function buildEpilogue(
     peakTier >= 20
       ? `Archivists across the Core and Unknown Regions closed the record with a single verdict: ${state.name} reached Tier XX Eternal Cosmic Sovereignty, leaving an age forever measured by their name.`
       : peakTier >= 18
-        ? `In the dynastic ledgers of the high capitals, ${state.name} is remembered as a Tier ${peakTier} Sovereign Regent whose house shaped galactic succession.`
+        ? `In the quiet marble halls of the high capitals, chroniclers closed the final page with reverence: ${state.name} stood among the rare sovereign regents whose word altered the course of galactic succession.`
         : peakTier >= 16
-          ? `Historians recorded ${state.name} among the rare Tier ${peakTier} Hegemons whose fleets and decrees redrew entire sectors.`
+          ? `Historians recorded ${state.name} among the few sector hegemons whose fleets, treaties, and resolve redrew whole expanses of the star-map.`
           : peakTier >= 12
-            ? `Chroniclers remembered ${state.name} as a Tier ${peakTier} Supreme Officeholder whose hand steadied—or shattered—the balance of the era.`
-            : '';
+            ? `Across the Outer Rim and Core alike, ${state.name} was remembered as one of the supreme stewards who steadied—or shattered—the balance of the age.`
+            : `Not every legend is carved into marble; some live wherever two pilots share a quiet watch along the hyperlanes and whisper a familiar name.`;
   if (epitaphLine) {
     paragraphs.push(epitaphLine);
   }
@@ -1398,7 +1582,7 @@ function buildEpilogue(
     const matchedLegend = hallLegends.find((l) => l.id === storyEngine.lastLegendCameoId);
     if (matchedLegend) {
       paragraphs.push(
-        `In the wider tapestry of the Hall of Legends, ${state.name}'s story crossed echoes left behind by ${matchedLegend.name} (${matchedLegend.finalTitle}, ${matchedLegend.eraLabel}).`
+        `Somewhere in the wider echo of the Hall of Legends, ${state.name}'s footsteps crossed the long shadow left behind by ${matchedLegend.name}—${matchedLegend.finalTitle} of the ${matchedLegend.eraLabel}.`
       );
     }
   }
@@ -1656,6 +1840,7 @@ export function composeLifeStory(
   const homeworld = state.homeworld || 'Coruscant';
   const chronologicalEntries = normalizeChronologicalEntries(state);
   const buckets = segmentEntriesIntoChapters(state, catalog, chronologicalEntries);
+  const { novelTitle, novelSubtitle } = generateBestsellerNovelTitle(state, report);
 
   const openingCrawl = buildOpeningCrawl(state, catalog, report, p);
   const prologue = buildPrologue(state, catalog, report, p);
@@ -1673,10 +1858,13 @@ export function composeLifeStory(
       // Atmospheric opening scene-setter for every chapter
       paragraphs.push(buildChapterOpeningScene(bucket, state, catalog, p, homeworld, factionName));
 
-      // Group every 2-3 chronicle beats into cohesive narrative paragraphs with smooth temporal flow
+      // Group every 2-3 chronicle beats into cohesive narrative scenes with smooth temporal flow
       const chunkSize = 3;
       let prevBeat: ChronicleEntry | null = null;
       for (let i = 0; i < bucket.entries.length; i += chunkSize) {
+        if (i > 0 && bucket.entries.length >= 6 && i % 6 === 0) {
+          paragraphs.push('* * *');
+        }
         const chunk = bucket.entries.slice(i, i + chunkSize);
         const sentences = chunk.map((entry, idxInChunk) => {
           const prose = formatChronicleBeatAsProse(
@@ -1716,7 +1904,7 @@ export function composeLifeStory(
       const spanLabel = minYStr === maxYStr ? minYStr : `${minYStr} – ${maxYStr}`;
       const epigraph = buildChapterEpigraph(bucket, state, factionName, primaryMaxim);
       const sceneKey = resolveChapterSceneKey(bucket, state);
-      const bodyText = paragraphs.join('\n\n');
+      const bodyText = paragraphs.filter((line) => line !== '* * *').join('\n\n');
 
       return {
         id: bucket.id,
@@ -1747,7 +1935,7 @@ export function composeLifeStory(
     p,
     state.name
   );
-  const chronicleStyleLabel = 'Galactic Holocron Edition';
+  const chronicleStyleLabel = 'Galactic Holocron Edition · Novelization';
 
   const rulerLine = '==================================';
   const sectionLine = '----------------------------------';
@@ -1757,6 +1945,8 @@ export function composeLifeStory(
   const lines: string[] = [
     rulerLine,
     title,
+    novelTitle,
+    novelSubtitle,
     subtitle,
     chronicleStyleLabel,
     rulerLine,
@@ -1816,8 +2006,9 @@ export function composeLifeStory(
 
   // Rich Markdown edition for book readers / Notion / Obsidian / e-book compilers
   const mdLines: string[] = [
-    `# ${report.characterName} — Galactic Chronicle`,
+    `# ${novelTitle}`,
     '',
+    `**${novelSubtitle}**  `,
     `*${subtitle}*  `,
     `*${chronicleStyleLabel}*`,
     '',
@@ -1875,6 +2066,8 @@ export function composeLifeStory(
   return {
     title,
     subtitle,
+    novelTitle,
+    novelSubtitle,
     chronicleStyleLabel,
     epigraph: sagaEpigraph,
     openingCrawl,

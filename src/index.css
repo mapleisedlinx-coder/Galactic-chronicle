@@ -2557,5 +2557,30 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
+/* ============================================================================
+   EDITORIAL NOVELIZATION TYPOGRAPHY (OFFLINE-SAFE BOOK SERIF & DROP CAPS)
+   ============================================================================ */
 
+.font-novel-serif {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Noto Serif", serif;
+}
 
+.novel-dropcap::first-letter {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Noto Serif", serif;
+  float: left;
+  font-size: 3.1rem;
+  line-height: 0.84;
+  font-weight: 700;
+  color: #E2A138;
+  padding-right: 0.55rem;
+  padding-top: 0.14rem;
+}
+
+.novel-scene-break {
+  text-align: center;
+  letter-spacing: 0.55em;
+  font-size: 0.875rem;
+  color: rgba(226, 161, 56, 0.72);
+  padding: 0.35rem 0;
+  user-select: none;
+}

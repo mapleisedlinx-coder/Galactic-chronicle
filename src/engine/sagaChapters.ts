@@ -127,33 +127,54 @@ export function compileSagaHolocron(
 
   // Compile numbered Star Wars Saga Chapters
   const chapters: SagaChapterSummary[] = [];
+  const eraTitle = era?.name ?? 'Galactic Era';
+  const factionTitle = faction?.name ?? 'competing powers across the hyperlanes';
+  const worldTitle = planet?.name ?? state.homeworld;
+  const stationTone =
+    rankTier >= 16
+      ? 'Commanding authority that shook entire sectors'
+      : rankTier >= 10
+        ? 'Stepping into the inner ring of high command'
+        : rankTier >= 5
+          ? 'Hardened by years along contested star lanes'
+          : 'Cutting a first, unmistakable edge out of raw ambition';
 
   chapters.push({
     episodeRoman: ROMAN[0],
     episodeNumber: 1,
     title: `Origins on ${state.homeworld}`,
-    eraTag: era?.name ?? 'Galactic Era',
+    eraTag: eraTitle,
     ageRange: `Age 0–${Math.min(18, state.age)}`,
     highlights: [
       `Allegiance: ${faction?.name ?? 'Independent'}`,
       state.forceSensitive ? `Force-Sensitive (${state.forceAlignment >= 0 ? 'Light' : 'Dark'} leaning)` : 'Self-Made Non-Force Path',
     ],
-    prose: `${state.name} came of age on ${state.homeworld} under the shadow of the ${era?.name ?? 'galactic conflict'}, carving a first foothold among ${faction?.name ?? 'the Outer Rim'}.`,
+    prose: state.forceSensitive
+      ? `Long before war beacons crossed the zenith, ${state.name} grew up listening to the restless pulse of ${state.homeworld} under the lengthening shadow of the ${eraTitle}—carrying a quiet, unmistakable current in the Force that drew ${faction?.name ?? 'the wider galaxy'} closer with every passing season.`
+      : `Beneath the open skies of ${state.homeworld}, while the ${eraTitle} tightened its grip on the hyperlanes, ${state.name} learned the cold arithmetic of survival early—staking a first claim among ${faction?.name ?? 'the hard-eyed travelers of the Outer Rim'}.`,
   });
 
   if (state.age >= 18 || currentJob) {
+    const careerClause = currentJob
+      ? ` as ${currentJob.title}`
+      : ' through corridors where every hand hovered near a holster';
+    const domainClause =
+      routesControlled > 0
+        ? `${routesControlled} contested smuggling hyperlane${routesControlled === 1 ? '' : 's'} pulsing beneath encrypted manifests`
+        : `the unforgiving trade floors and garrison decks of ${worldTitle}`;
+
     chapters.push({
       episodeRoman: ROMAN[1],
       episodeNumber: 2,
       title: currentJob ? `Ascent of the ${currentJob.title}` : 'The Crucible of Ambition',
-      eraTag: planet?.name ?? state.homeworld,
+      eraTag: worldTitle,
       ageRange: `Age 18–${Math.min(40, Math.max(18, state.age))}`,
       highlights: [
         `Peak Rank Tier: ${rankTier} / 20`,
         `Peak Fortune: ${state.peakCredits.toLocaleString()} cr`,
         routesControlled > 0 ? `Syndicate Control: ${routesControlled} Smuggling Corridors` : `Exchange Trades: ${market.tradesCompleted}`,
       ],
-      prose: `Rising to Tier ${rankTier}${currentJob ? ` as ${currentJob.title}` : ''}, ${state.name} navigated sector politics, personal rivalries, and ${routesControlled > 0 ? `${routesControlled} contested smuggling hyperlanes` : `the frontier markets of ${planet?.name ?? state.homeworld}`}.`,
+      prose: `${stationTone}${careerClause}, ${state.name} outlasted whispered intrigues, blood feuds, and broken truces across ${domainClause}.`,
     });
   }
 
@@ -175,15 +196,15 @@ export function compileSagaHolocron(
         divergences.length > 0
           ? `Shatterer of Canon`
           : rankTier >= 16
-            ? `Sovereign of the ${era?.name ?? 'Galaxy'}`
+            ? `Sovereign of the ${eraTitle}`
             : `Forged in Starfire`,
       eraTag: formatGalacticYear(state.currentYear),
       ageRange: `Age ${Math.min(state.age, 28)}–${state.age}`,
       highlights: ep3Highlights,
       prose:
         divergences.length > 0
-          ? `Refusing to accept destiny as written, ${state.name} altered galactic history forever (${divergences[0].shortLabel}), sending permanent shockwaves across the HoloNet.`
-          : `Backed by forged gear, hardened allies, and tactical mastery, ${state.name} forged a legend whispered from Coruscant spires to Outer Rim cantinas.`,
+          ? `Refusing to kneel before an already-written timeline, ${state.name} drove a blade straight through the hinge of history—triggering ${divergences[0].shortLabel} and sending shockwaves across every relay from the Core to the Rim.`
+          : `Flanked by forged steel, sworn crewmates, and nerve tested under heavy orbital fire, ${state.name} turned survival into legend—a name spoken low in Core war rooms and carved into cantina tables alike.`,
     });
   }
 
@@ -194,13 +215,13 @@ export function compileSagaHolocron(
   const openingCrawlTitle = `EPISODE ${latestChapter.episodeRoman}`;
   const openingCrawlSubtitle = latestChapter.title.toUpperCase();
   const openingCrawlParagraphs = [
-    `It is ${formatGalacticYear(state.currentYear)} in the ${era?.name ?? 'Galactic Era'}. Across the hyperlanes from ${state.homeworld} to ${planet?.name ?? 'the Core'}, the fate of trillions hangs in a delicate balance between ${faction?.name ?? 'competing powers'} and the shadows beyond.`,
-    `${state.name}${currentJob ? `, bearing the title of ${currentJob.title} (Tier ${rankTier}),` : ''} has carved an unmistakable path through the stars${state.beskarArmorForge ? ` clad in ${state.beskarArmorForge.customName}` : ''}${companions.roster.length > 0 ? ` alongside ${companions.roster.length} devoted shipboard companion${companions.roster.length === 1 ? '' : 's'}` : ''}.`,
+    `It is ${formatGalacticYear(state.currentYear)}, and the ${eraTitle} burns across the hyperlanes. From the sky-lanes of ${state.homeworld} to ${planet?.name ?? 'the Core'}, the fate of whole sectors rests on a razor edge between ${factionTitle} and the encroaching dark.`,
+    `${state.name}${currentJob ? `, standing tall as ${currentJob.title},` : ''} has cut an unforgettable wake through the stars${state.beskarArmorForge ? ` clad in the gleaming plates of ${state.beskarArmorForge.customName}` : ''}${companions.roster.length > 0 ? ` with ${companions.roster.length} sworn companion${companions.roster.length === 1 ? '' : 's'} holding the line beside them` : ''}.`,
     divergences.length > 0
-      ? `Having already shattered canonical history with "${divergences[0].shortLabel}", the dynasty of House ${state.dynastyName ?? state.name} now stands at the precipice of a new galactic order...`
+      ? `Having already fractured destiny itself through ${divergences[0].shortLabel}, House ${state.dynastyName ?? state.name} now faces a galaxy knocked off its axis—where every jump may rewrite what tomorrow becomes....`
       : routesControlled > 0
-        ? `Controlling ${routesControlled} major smuggling corridor${routesControlled === 1 ? '' : 's'} and commanding a peak treasury of ${state.peakCredits.toLocaleString()} credits, House ${state.dynastyName ?? state.name} prepares its next decisive strike...`
-        : `With ${state.credits.toLocaleString()} credits in the vault and ambition burning brighter than twin suns, ${state.name} plots the next bold chapter of a generational saga...`,
+        ? `Commanding ${routesControlled} shadowed smuggling corridor${routesControlled === 1 ? '' : 's'} and an armada war-chest unmatched along the Rim, House ${state.dynastyName ?? state.name} prepares to strike before its enemies realize the board has moved....`
+        : `With seasoned grit, old scars, and ambition burning brighter than twin suns, ${state.name} enters the decisive storm of a generational saga....`,
   ];
 
   const shareableMarkdown = [

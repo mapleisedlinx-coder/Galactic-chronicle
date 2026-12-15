@@ -4,6 +4,7 @@ import { BASE_CATALOG } from './catalog';
 import { createCharacter } from './engine';
 import { exportLifeStoryText } from './galacticExpansion';
 import { composeLifeStory } from './narrativeEngine';
+import { compileSagaHolocron } from './sagaChapters';
 import type { CharacterState } from './types';
 
 function makeRichTestCharacter(): CharacterState {
@@ -534,5 +535,79 @@ test('composeLifeStory generates Star Wars Opening Crawl, chapter epigraphs, sce
   assert.ok(!/\byour\b/i.test(story.markdownText), 'Expected zero second-person "your" leaks in Markdown export');
 });
 
+test('composeLifeStory generates novel cover title/subtitle, strips parenthetical RPG telemetry from chapters, and formats scene breaks cleanly', () => {
+  const base = makeRichTestCharacter();
+  const state: CharacterState = {
+    ...base,
+    fleetCommand: {
+      hullId: 'mc80_liberty',
+      hullName: 'MC80 Liberty Star Cruiser',
+      callsign: 'Home One',
+      category: 'capital_flagship',
+      wingmenCount: 4,
+      maxWingmen: 6,
+      upgradeLevel: 3,
+      readiness: 92,
+      annualUpkeep: 4200,
+      missionsCompleted: 7,
+      eraCommissioned: 'age_of_rebellion',
+      escortShips: [],
+      officers: [],
+      patrol: {
+        directiveId: 'trade_guard',
+        sectorName: 'Corellian Run',
+      },
+      battleStats: {
+        sortiesWon: 7,
+        majorBattlesWon: 3,
+        shipsCaptured: 1,
+      },
+    },
+  };
 
+  const story = composeLifeStory(state, BASE_CATALOG);
 
+  assert.ok(story.novelTitle && story.novelTitle.length > 6, 'Expected a populated novelTitle');
+  assert.ok(story.novelSubtitle && story.novelSubtitle.length > 10, 'Expected a populated novelSubtitle');
+  assert.ok(!/undefined/i.test(story.novelTitle));
+  assert.ok(story.markdownText.startsWith(`# ${story.novelTitle}`));
+  assert.ok(story.text.includes(story.novelTitle));
+
+  const literaryBody = [
+    story.prologue,
+    ...story.chapters.flatMap((c) => c.paragraphs),
+    story.epilogue,
+  ].join('\n\n');
+
+  // Literary prose must never read like raw RPG stat dumps
+  assert.ok(!/\((?:Tier\s+[IVX0-9]+|Rank\s+\d+|\d+\/100|Weight\s+\d+\/10|Mark\s+\d+)\)/i.test(literaryBody));
+  assert.ok(!/\bin liquid reserve\b/i.test(literaryBody));
+  assert.ok(!story.chapters[0]?.paragraphs.some((p) => p.includes('Entered the galaxy.')));
+
+  // Multi-paragraph supplemented chapters should weave clean scene breaks
+  assert.ok(
+    story.chapters.some((c) => c.paragraphs.includes('* * *')),
+    'Expected ornamental * * * scene breaks inside supplemented chapters'
+  );
+
+  // Word counts remain positive and consistent after filtering scene break tokens
+  for (const ch of story.chapters) {
+    assert.ok(ch.wordCount > 20, `Expected non-trivial prose wordCount for chapter ${ch.romanNumeral}`);
+  }
+});
+
+test('compileSagaHolocron uses atmospheric literary prose without tier telemetry boilerplate', () => {
+  const state = makeRichTestCharacter();
+  const holocron = compileSagaHolocron(state, BASE_CATALOG);
+
+  assert.equal(holocron.openingCrawlParagraphs.length, 3);
+  const allCrawlAndProse = [
+    ...holocron.openingCrawlParagraphs,
+    ...holocron.chapters.map((c) => c.prose),
+  ].join(' ');
+
+  assert.ok(!/Rising to Tier\s+\d+/i.test(allCrawlAndProse));
+  assert.ok(!/\(Tier\s+\d+\)/i.test(allCrawlAndProse));
+  assert.ok(!/navigated sector politics/i.test(allCrawlAndProse));
+  assert.ok(allCrawlAndProse.includes(state.name));
+});
