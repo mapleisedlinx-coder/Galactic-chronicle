@@ -50,6 +50,44 @@ import { tickAnnualRealEstate } from './realEstateHousehold';
 import { tickAnnualShipOperations } from './shipInteriorEngine';
 import { tickAnnualRacketsAndCantina } from './underworldRackets';
 import {
+  advanceWorldStoryChapter,
+  assessWorldRegime,
+  computeWorldChoiceChance,
+  ensureWorldStoryState,
+  formatWorldLandmarkProse,
+  getActiveWorldStandingInfo,
+  getActiveWorldStoryChapter,
+  getCombinedWorldCostDiscounts,
+  getHomeworldRootTrait,
+  getPlanetTravelPreview,
+  getStandingTierForScore,
+  getWorldFootprintsSummary,
+  inheritWorldStoryForHeir,
+  recordWorldArrivalOnTravel,
+  resolveWorldArrivalChoice,
+  resolveWorldProfile,
+  tickAnnualWorldStory,
+} from './worldStoryEngine';
+export {
+  advanceWorldStoryChapter,
+  assessWorldRegime,
+  computeWorldChoiceChance,
+  ensureWorldStoryState,
+  formatWorldLandmarkProse,
+  getActiveWorldStandingInfo,
+  getActiveWorldStoryChapter,
+  getCombinedWorldCostDiscounts,
+  getHomeworldRootTrait,
+  getPlanetTravelPreview,
+  getStandingTierForScore,
+  getWorldFootprintsSummary,
+  inheritWorldStoryForHeir,
+  recordWorldArrivalOnTravel,
+  resolveWorldArrivalChoice,
+  resolveWorldProfile,
+  tickAnnualWorldStory,
+};
+import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
   GALACTIC_SECTOR_IMPACT_MIN_TIER,
   buildDecisionRippleForChoice,
@@ -3143,8 +3181,34 @@ export function createCharacter(
     chronicle: initialChronicle,
   };
 
+  const hydratedWorldStory = ensureWorldStoryState(baseCharacter, catalog);
+  const homeRoot = getHomeworldRootTrait({ ...baseCharacter, worldStory: hydratedWorldStory }, catalog);
+  const rootBonuses = homeRoot.trait.bonuses;
+  const birthWorldLine = formatWorldLandmarkProse(
+    { ...baseCharacter, worldStory: hydratedWorldStory },
+    catalog,
+    'birth'
+  );
+  const enrichedChronicle = baseCharacter.chronicle.map((entry, idx) =>
+    idx === targetChronicleIdx
+      ? { ...entry, body: `${entry.body} ${birthWorldLine}` }
+      : entry
+  );
+
   const createdCharacter: CharacterState = {
     ...baseCharacter,
+    stats: {
+      ...baseCharacter.stats,
+      intellect: clamp(baseCharacter.stats.intellect + (rootBonuses.intellect ?? 0), 0, 100),
+      combat: clamp(baseCharacter.stats.combat + (rootBonuses.combat ?? 0), 0, 100),
+      charisma: clamp(baseCharacter.stats.charisma + (rootBonuses.charisma ?? 0), 0, 100),
+      morale: clamp(baseCharacter.stats.morale + (rootBonuses.morale ?? 0), 0, 100),
+    },
+    forceLevel: baseCharacter.forceSensitive
+      ? clamp(baseCharacter.forceLevel + (rootBonuses.forceLevel ?? 0), 0, 100)
+      : baseCharacter.forceLevel,
+    worldStory: hydratedWorldStory,
+    chronicle: enrichedChronicle,
     storyEngine: createInitialStoryEngineState(baseCharacter),
   };
 
@@ -6212,7 +6276,14 @@ export function getTravelCost(
   const baseFare = hasHyperdriveShip ? 150 : 650;
   const eraFare = getEraAdjustedTravelCost(baseFare, state.eraId);
   const senateLawFx = computeActiveSenateLawEffects(state, catalog);
-  return Math.max(25, Math.round(eraFare * (1 + senateLawFx.travelFarePct)));
+  const worldDiscounts = getCombinedWorldCostDiscounts(state, targetPlanetId, catalog);
+  const regime = assessWorldRegime(state, targetPlanetId, catalog);
+  const regimeFactor = 1 + regime.travelFareModifierPct / 100;
+  const homeDiscountFactor = 1 - worldDiscounts.travelDiscountPct / 100;
+  return Math.max(
+    25,
+    Math.round(eraFare * (1 + senateLawFx.travelFarePct) * regimeFactor * homeDiscountFactor)
+  );
 }
 
 export function travelToPlanet(
@@ -6262,13 +6333,14 @@ export function travelToPlanet(
   const transitMode = bestShip
     ? `aboard your ${bestShip.name} (Class ${bestShipEff?.hyperdriveRating ?? bestShip.hyperdrive_rating})`
     : 'via commercial starliner';
+  const worldArrival = recordWorldArrivalOnTravel(state, planet.id, catalog);
   const entry: ChronicleEntry = {
     id: makeLogId('travel', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: 'life',
     title: `Relocated to ${planet.name} (${planet.region})`,
-    body: `Jumped along the hyperlanes ${transitMode} to ${planet.name}, currently under ${controller?.shortName ?? controllerId} influence.${
+    body: `Jumped along the hyperlanes ${transitMode} to ${planet.name}, currently under ${controller?.shortName ?? controllerId} influence. ${worldArrival.returnProse}${
       planet.force_nexus ? ' A potent Force Nexus resonates across this world.' : ''
     }`,
   };
@@ -6313,6 +6385,7 @@ export function travelToPlanet(
     currentPlanetId: planet.id,
     credits: state.credits - cost,
     stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
+    worldStory: worldArrival.worldStory,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
     expansionState: prevExp
       ? {
@@ -7762,6 +7835,7 @@ export function ageUpYear(
     nextState = tickAnnualRealEstate(nextState, rng);
     nextState = tickAnnualShipOperations(nextState);
     nextState = tickAnnualRacketsAndCantina(nextState, rng);
+    nextState = tickAnnualWorldStory(nextState, catalog).state;
     if (nextAge <= 16) {
       nextState = applyAnnualYouthFocusGrowth(nextState, nextAge);
     }
@@ -10905,6 +10979,7 @@ export function continueAsChild(
   let hydratedChildState = inheritSagaExpansionForHeir(parentState, childState, catalog);
   hydratedChildState = {
     ...hydratedChildState,
+    worldStory: inheritWorldStoryForHeir(parentState, hydratedChildState, catalog),
     storyEngine: createInitialStoryEngineState(hydratedChildState),
     chronicleSystems: buildInheritedChronicleSystemsForChild(
       parentState,

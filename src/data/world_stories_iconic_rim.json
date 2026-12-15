@@ -1,0 +1,1816 @@
+{
+  "worlds": {
+    "korriban": {
+      "id": "korriban",
+      "landmarks": ["Valley of the Dark Lords", "Dreshdae Settlement", "Sith Academy Ruins"],
+      "sensoryFlavor": "red canyon grit, cold dry wind echoing down tomb monoliths, and a faint static prickle",
+      "homeworldTrait": {
+        "id": "root_korriban",
+        "name": "Tomb-Born Will",
+        "tagline": "Weathered by Korriban's red sands where hesitation invites ruin and resolve conquers all.",
+        "bonusSummary": "+6 Force · +5 Combat · 10% faster Local Standing gains",
+        "bonuses": { "forceLevel": 6, "combat": 5, "standingGainBonus": 10 }
+      },
+      "arrivalIntro": "Colossal sandstone statues frown over the Valley of the Dark Lords as red dust whips across Dreshdae's landing pads. Every relic here carries a shadow.",
+      "storylineTitle": "Ashes of the Dark Lords",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Dreshdae Dig-Site",
+          "landmark": "Dreshdae Settlement",
+          "memoryTag": "settled an excavation crisis in Dreshdae",
+          "prompt": "In Dreshdae Settlement, a mercenary archaeological crew has cracked open a sealed tomb chamber, unleashing tuk'ata hounds onto the supply camp.",
+          "choices": [
+            {
+              "id": "kor_c1_hold",
+              "label": "Stand the perimeter and drive the hounds back into the gorge",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 18,
+              "creditsDelta": 560,
+              "moraleDelta": 7,
+              "repDelta": 7,
+              "heatDelta": -2,
+              "outcomeSuccess": "Your steady fire saves the camp; Dreshdae's quartermaster grants you first pick of safe docking bays.",
+              "outcomeFail": "A torn cloak and frantic retreat still buy time for the workers to seal the blast doors."
+            },
+            {
+              "id": "kor_c1_ward",
+              "label": "Seal the tomb threshold using ancient ward-runes",
+              "statCheck": { "stat": "forceLevel", "difficulty": 48 },
+              "standingDelta": 22,
+              "creditsDelta": 480,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -3,
+              "outcomeSuccess": "A tremor runs through the sandstone as the ancient slab slides shut, silencing the valley.",
+              "outcomeFail": "The seal catches halfway—narrow enough to keep the predators penned below."
+            },
+            {
+              "id": "kor_c1_evac",
+              "label": "Charter emergency skiffs to evacuate the dig team",
+              "costCredits": 500,
+              "standingDelta": 15,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 5,
+              "heatDelta": -3,
+              "outcomeSuccess": "Every researcher lifts off intact, swearing gratitude across the settlement.",
+              "outcomeFail": "Steep charter fees, yet no lives are lost in the red dust."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Whispers in the Valley",
+          "landmark": "Valley of the Dark Lords",
+          "memoryTag": "resisted an ancient echo inside the Valley of the Dark Lords",
+          "prompt": "Deep in the Valley of the Dark Lords, a fractured holocron whispers promises of dominion to anyone approaching its obsidian altar while rival scavengers close in.",
+          "choices": [
+            {
+              "id": "kor_c2_master",
+              "label": "Confront the holocron's trial of will without yielding",
+              "statCheck": { "stat": "forceLevel", "difficulty": 54 },
+              "standingDelta": 24,
+              "creditsDelta": 680,
+              "moraleDelta": 10,
+              "repDelta": 10,
+              "heatDelta": -2,
+              "outcomeSuccess": "You silence the phantom's taunts and claim its historical star-maps uncorrupted.",
+              "outcomeFail": "Cold sweat beads on your brow, yet you walk out with your mind intact."
+            },
+            {
+              "id": "kor_c2_study",
+              "label": "Extract the astronomical data safely via shielded droid probes",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 20,
+              "creditsDelta": 820,
+              "moraleDelta": 8,
+              "repDelta": 8,
+              "heatDelta": -3,
+              "outcomeSuccess": "Clean telemetry captures lost hyperspace coordinates without waking a single curse.",
+              "outcomeFail": "Static fries one probe, yet yields valuable fragments."
+            },
+            {
+              "id": "kor_c2_duel",
+              "label": "Repel the rival scavengers at the tomb archway",
+              "statCheck": { "stat": "combat", "difficulty": 54 },
+              "standingDelta": 18,
+              "creditsDelta": 950,
+              "moraleDelta": 7,
+              "repDelta": 8,
+              "heatDelta": 4,
+              "outcomeSuccess": "Echoes fade as the rivals flee down the scree, leaving their salvage packs behind.",
+              "outcomeFail": "A grueling standoff ends with the chamber still under your control."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Reckoning at the Academy Ruins",
+          "landmark": "Sith Academy Ruins",
+          "memoryTag": "set the fate of Korriban's ancient Academy Ruins",
+          "prompt": "Beneath the monolithic facade of the Sith Academy Ruins, scholars and mercenaries await your verdict on who should control access to Korriban's deepest vaults.",
+          "choices": [
+            {
+              "id": "kor_c3_lock",
+              "label": "Seal the darkest vaults and open only safe historical galleries",
+              "statCheck": { "stat": "intellect", "difficulty": 56 },
+              "standingDelta": 26,
+              "creditsDelta": 1150,
+              "moraleDelta": 12,
+              "repDelta": 11,
+              "heatDelta": -6,
+              "outcomeSuccess": "Your balanced protocol protects Dreshdae from tomb horrors while funding legitimate research.",
+              "outcomeFail": "Tighter access gates still curb the worst treasure hunters."
+            },
+            {
+              "id": "kor_c3_claim",
+              "label": "Assert personal authority over the expedition charter",
+              "statCheck": { "stat": "charisma", "difficulty": 58 },
+              "standingDelta": 22,
+              "creditsDelta": 1900,
+              "moraleDelta": 9,
+              "repDelta": 10,
+              "heatDelta": 4,
+              "outcomeSuccess": "Every crew on Korriban bends to your charter, paying steep fees for safe excavation.",
+              "outcomeFail": "Dreshdae's captains accept a trimmed concession."
+            },
+            {
+              "id": "kor_c3_beacon",
+              "label": "Build a fortified refuge tower overlooking the canyon",
+              "costCredits": 850,
+              "standingDelta": 27,
+              "creditsDelta": 500,
+              "moraleDelta": 12,
+              "repDelta": 10,
+              "heatDelta": -6,
+              "outcomeSuccess": "Shielded beacons guard travelers against sandstorms and valley beasts alike.",
+              "outcomeFail": "A rugged watchpost becomes Dreshdae's safest landmark."
+            }
+          ]
+        }
+      ]
+    },
+    "ryloth": {
+      "id": "ryloth",
+      "landmarks": ["Lessu Capital Mesa", "Equatorial Canyons", "Ryll Mines"],
+      "sensoryFlavor": "warm canyon updrafts, glowing bioluminescent cavern moss, and defiant Twi'lek folk songs",
+      "homeworldTrait": {
+        "id": "root_ryloth",
+        "name": "Canyon Grace",
+        "tagline": "Raised in Ryloth's sun-baked mesas where resilience and solidarity outlast every tyrant.",
+        "bonusSummary": "+5 Charisma · +5 Morale · 10% lower local housing rent",
+        "bonuses": { "charisma": 5, "morale": 5, "rentDiscountPct": 10 }
+      },
+      "arrivalIntro": "Ochre spires rise out of sweeping canyons toward the plateau city of Lessu. Along the terraced galleries, clans guard their freedom and their precious ryll veins fiercely.",
+      "storylineTitle": "Lanterns of Lessu",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Blockade of the Ryll Mines",
+          "landmark": "Ryll Mines",
+          "memoryTag": "broke an unfair syndicate toll outside Ryloth's Ryll Mines",
+          "prompt": "Off-world cartel overseers slap a punitive toll on clan-run Ryll Mines, threatening to starve three canyon towns before the harvest auction.",
+          "choices": [
+            {
+              "id": "ryl_c1_escort",
+              "label": "Guide the ryll caravan through hidden canyon switchbacks",
+              "statCheck": { "stat": "intellect", "difficulty": 45 },
+              "standingDelta": 18,
+              "creditsDelta": 480,
+              "moraleDelta": 9,
+              "repDelta": 6,
+              "heatDelta": 2,
+              "outcomeSuccess": "Every hover-sled reaches Lessu's market untouched, earning fierce cheers from the miners.",
+              "outcomeFail": "A narrow ledge slows the column, yet the full harvest sells cleanly."
+            },
+            {
+              "id": "ryl_c1_break",
+              "label": "Dismantle the cartel toll-gate at dusk",
+              "statCheck": { "stat": "combat", "difficulty": 47 },
+              "standingDelta": 19,
+              "creditsDelta": 540,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": 4,
+              "outcomeSuccess": "The stunned mercenaries drop their rifles and retreat off-plateau before midnight.",
+              "outcomeFail": "A quick firefight still opens the canyon road by morning."
+            },
+            {
+              "id": "ryl_c1_advance",
+              "label": "Advance fair credits to the clans so they can wait out the blockade",
+              "costCredits": 450,
+              "standingDelta": 16,
+              "creditsDelta": 200,
+              "moraleDelta": 8,
+              "repDelta": 5,
+              "heatDelta": -3,
+              "outcomeSuccess": "Refusing to blink, the clans force the cartel to lift the toll within days.",
+              "outcomeFail": "The loans stretch tight, yet every town holds firm."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Echoes of the Equatorial Canyons",
+          "landmark": "Equatorial Canyons",
+          "memoryTag": "rescued trapped blurrg herders in Ryloth's Equatorial Canyons",
+          "prompt": "A flash heat-storm sweeps the Equatorial Canyons, cutting off a clan convoy carrying medical ryll extracts to Lessu's clinic.",
+          "choices": [
+            {
+              "id": "ryl_c2_ride",
+              "label": "Ride a swift canyon skiff into the dust wall to haul them out",
+              "statCheck": { "stat": "combat", "difficulty": 52 },
+              "standingDelta": 22,
+              "creditsDelta": 560,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -4,
+              "outcomeSuccess": "Navigating blind by terrain radar, you tow the stranded sled and all twelve travelers into shelter.",
+              "outcomeFail": "Sand strips your paint, yet every herder reaches Lessu alive."
+            },
+            {
+              "id": "ryl_c2_comms",
+              "label": "Deploy weather-balloon relays to guide them to a limestone cave",
+              "statCheck": { "stat": "intellect", "difficulty": 50 },
+              "standingDelta": 20,
+              "creditsDelta": 520,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -4,
+              "outcomeSuccess": "Your voice leads them straight to cool underground springs before the gale peaks.",
+              "outcomeFail": "Static cracks the channel, yet they spot the cave flare in time."
+            },
+            {
+              "id": "ryl_c2_clan",
+              "label": "Unite rival clan outriders for a coordinated rescue sweep",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 21,
+              "creditsDelta": 480,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -5,
+              "outcomeSuccess": "Old rivalries melt in the storm as riders return singing side by side.",
+              "outcomeFail": "A grudging alliance still succeeds before nightfall."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Voice of Lessu Capital Mesa",
+          "landmark": "Lessu Capital Mesa",
+          "memoryTag": "helped secure a Free Ryll Export Charter atop Lessu",
+          "prompt": "Atop the plasma-bridged plateau of Lessu, clan headmen gather to sign a direct medical-ryll trade pact that cuts out predatory off-world syndicates forever.",
+          "choices": [
+            {
+              "id": "ryl_c3_pact",
+              "label": "Guarantee direct Core-world buyers for clan-run clinics",
+              "statCheck": { "stat": "charisma", "difficulty": 56 },
+              "standingDelta": 28,
+              "creditsDelta": 1250,
+              "moraleDelta": 14,
+              "repDelta": 12,
+              "heatDelta": -6,
+              "outcomeSuccess": "Lanterns blaze along the mesa walls as Lessu celebrates true economic independence.",
+              "outcomeFail": "A smaller buyer consortium still breaks the cartel's grip."
+            },
+            {
+              "id": "ryl_c3_broker",
+              "label": "Operate a licensed medical-ryll freight line with the clans",
+              "statCheck": { "stat": "intellect", "difficulty": 55 },
+              "standingDelta": 22,
+              "creditsDelta": 1800,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -3,
+              "outcomeSuccess": "Clean manifests and fast hulls turn the route into a goldmine for both Ryloth and you.",
+              "outcomeFail": "Steady voyages bring reliable profit and respect."
+            },
+            {
+              "id": "ryl_c3_clinic",
+              "label": "Fund a cavern water-purification and clinic hub in Lessu",
+              "costCredits": 800,
+              "standingDelta": 27,
+              "creditsDelta": 0,
+              "moraleDelta": 15,
+              "repDelta": 11,
+              "heatDelta": -8,
+              "outcomeSuccess": "Cool fountains flow in the lower galleries, and your name is blessed in every clan hall.",
+              "outcomeFail": "A modest clinic still saves countless canyon travelers."
+            }
+          ]
+        }
+      ]
+    },
+    "mon_cala": {
+      "id": "mon_cala",
+      "landmarks": ["Dac Floating City", "Coral Depths", "Orbital Shipyards"],
+      "sensoryFlavor": "salt ocean spray, glowing coral reefs below floating decks, and sleek cruiser hulls overhead",
+      "homeworldTrait": {
+        "id": "root_mon_cala",
+        "name": "Deep-Tide Architect",
+        "tagline": "Born to an ocean world of master shipbuilders and resilient underwater diplomacy.",
+        "bonusSummary": "+6 Intellect · +4 Charisma · 15% cheaper starship travel",
+        "bonuses": { "intellect": 6, "charisma": 4, "travelDiscountPct": 15 }
+      },
+      "arrivalIntro": "Endless turquoise seas glitter beneath floating white spires and soaring orbital shipyards. Beneath the surface waves, Mon Calamari and Quarren councils navigate ancient currents of pride and craftsmanship.",
+      "storylineTitle": "Currents of the Coral Crown",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Sabotage at the Orbital Shipyards",
+          "landmark": "Orbital Shipyards",
+          "memoryTag": "saved a flagship cruiser frame at Mon Cala's Orbital Shipyards",
+          "prompt": "A faulty shield-capacitor threatens to shear an organic star-cruiser hull in Mon Cala's Orbital Shipyards unless someone stabilizes the drydock grid.",
+          "choices": [
+            {
+              "id": "mon_c1_grid",
+              "label": "Reroute the drydock power bus manually",
+              "statCheck": { "stat": "intellect", "difficulty": 46 },
+              "standingDelta": 18,
+              "creditsDelta": 520,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "The hull settles cleanly in its tractor cradle; master shipwrights invite you to inspect their drafting halls.",
+              "outcomeFail": "A scorched relay costs time, yet the prized cruiser frame survives unscathed."
+            },
+            {
+              "id": "mon_c1_hunt",
+              "label": "Track the saboteur across the zero-G catwalks",
+              "statCheck": { "stat": "combat", "difficulty": 47 },
+              "standingDelta": 17,
+              "creditsDelta": 580,
+              "moraleDelta": 7,
+              "repDelta": 7,
+              "heatDelta": -2,
+              "outcomeSuccess": "You corner a corporate spy near the airlock and hand over their detonator codes intact.",
+              "outcomeFail": "The spy escapes in a pod, leaving behind proof of who hired them."
+            },
+            {
+              "id": "mon_c1_parts",
+              "label": "Sponsor emergency shield-stabilizer modules",
+              "costCredits": 500,
+              "standingDelta": 15,
+              "creditsDelta": 0,
+              "moraleDelta": 7,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Fresh capacitors snap online, winning warm gratitude from the yard guild.",
+              "outcomeFail": "Costly parts, yet the hull launches right on schedule."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Parley in the Coral Depths",
+          "landmark": "Coral Depths",
+          "memoryTag": "mediated a deep-sea harvest accord in Mon Cala's Coral Depths",
+          "prompt": "Down in the luminescent Coral Depths, Quarren miners and Mon Calamari reef-keepers clash over deep-trench ore beds vital to shipyard steel.",
+          "choices": [
+            {
+              "id": "mon_c2_accord",
+              "label": "Draft a rotational harvest pact preserving the living reefs",
+              "statCheck": { "stat": "charisma", "difficulty": 53 },
+              "standingDelta": 23,
+              "creditsDelta": 620,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -5,
+              "outcomeSuccess": "Both councils sign beneath glowing coral arches, opening rich ore lanes without harming the sea.",
+              "outcomeFail": "Minor zones remain disputed, yet mining resumes peacefully."
+            },
+            {
+              "id": "mon_c2_tech",
+              "label": "Design low-impact acoustic extractors for the trench",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 22,
+              "creditsDelta": 780,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -4,
+              "outcomeSuccess": "Quiet sonic drills double yield while leaving the reef untouched.",
+              "outcomeFail": "Prototypes run slow, yet prove the concept works."
+            },
+            {
+              "id": "mon_c2_guard",
+              "label": "Patrol the neutral boundary against pirate dredgers",
+              "statCheck": { "stat": "combat", "difficulty": 52 },
+              "standingDelta": 19,
+              "creditsDelta": 680,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -2,
+              "outcomeSuccess": "You sink an unlicensed pirate submersible, uniting both peoples in applause.",
+              "outcomeFail": "The pirates retreat into deep water before causing damage."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Launch at Dac Floating City",
+          "landmark": "Dac Floating City",
+          "memoryTag": "christened a historic star-vessel above Dac Floating City",
+          "prompt": "Thousands line the sea-terraces of Dac Floating City as a joint Mon Calamari–Quarren flagship prepares for launch—and you are invited to shape its mission.",
+          "choices": [
+            {
+              "id": "mon_c3_flagship",
+              "label": "Dedicate the vessel as a deep-space relief and defense cruiser",
+              "statCheck": { "stat": "charisma", "difficulty": 56 },
+              "standingDelta": 28,
+              "creditsDelta": 1100,
+              "moraleDelta": 14,
+              "repDelta": 12,
+              "heatDelta": -7,
+              "outcomeSuccess": "Sea-spray erupts as the gleaming hull rises into orbit; your name is stamped onto its keel plate.",
+              "outcomeFail": "The ceremony draws warm acclaim across every floating district."
+            },
+            {
+              "id": "mon_c3_charter",
+              "label": "Secure preferred shipyard upgrade rights for your voyages",
+              "statCheck": { "stat": "intellect", "difficulty": 55 },
+              "standingDelta": 20,
+              "creditsDelta": 1850,
+              "moraleDelta": 9,
+              "repDelta": 9,
+              "heatDelta": -3,
+              "outcomeSuccess": "Mon Cala's finest engineers grant you lucrative brokerage rights on civilian refits.",
+              "outcomeFail": "A modest share still rewards your craft handsomely."
+            },
+            {
+              "id": "mon_c3_academy",
+              "label": "Endow a joint youth shipbuilding fellowship on Dac",
+              "costCredits": 800,
+              "standingDelta": 27,
+              "creditsDelta": 400,
+              "moraleDelta": 14,
+              "repDelta": 11,
+              "heatDelta": -8,
+              "outcomeSuccess": "Young Quarren and Mon Calamari apprentices draft tomorrow's fleets in your hall.",
+              "outcomeFail": "A tight cohort nevertheless produces brilliant hulls."
+            }
+          ]
+        }
+      ]
+    },
+    "kamino": {
+      "id": "kamino",
+      "landmarks": ["Tipoca City Stilts", "Cloning Galleries", "Storm Landing Platform"],
+      "sensoryFlavor": "driving ocean rain, sterile white corridors, and thunder echoing off towering sea-stilts",
+      "homeworldTrait": {
+        "id": "root_kamino",
+        "name": "Tipoca Precision",
+        "tagline": "Raised in rain-lashed laboratories where discipline and exacting craft define survival.",
+        "bonusSummary": "+7 Intellect · +4 Combat · 10% faster Local Standing gains",
+        "bonuses": { "intellect": 7, "combat": 4, "standingGainBonus": 10 }
+      },
+      "arrivalIntro": "Sheets of black rain slash across Tipoca City's landing stilts as lightning illuminates endless white corridors. Inside, tall cloners measure every guest by precision and utility.",
+      "storylineTitle": "The Storm-Born Blueprint",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Surge on the Storm Landing Platform",
+          "landmark": "Storm Landing Platform",
+          "memoryTag": "saved a medical cargo shuttle on Tipoca's Storm Landing Platform",
+          "prompt": "Gale-force gusts snap the tether cables of a biotech shuttle arriving at Tipoca City, leaving its crew hanging over boiling waves.",
+          "choices": [
+            {
+              "id": "kam_c1_winch",
+              "label": "Recalibrate the magnetic docking clamps from the control blister",
+              "statCheck": { "stat": "intellect", "difficulty": 46 },
+              "standingDelta": 18,
+              "creditsDelta": 520,
+              "moraleDelta": 8,
+              "repDelta": 6,
+              "heatDelta": -3,
+              "outcomeSuccess": "The clamps lock with surgical precision; Tipoca's chief administrator inclines their head in rare praise.",
+              "outcomeFail": "Sparks fly as the ship bumps hard, yet every crewman steps inside dry."
+            },
+            {
+              "id": "kam_c1_cable",
+              "label": "Brave the sleet on deck to hook the emergency tow line",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 19,
+              "creditsDelta": 480,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "Soaked to the bone, you latch the winch seconds before a rogue wave crests the platform.",
+              "outcomeFail": "A bruising slip leaves you chilled, yet the shuttle holds fast."
+            },
+            {
+              "id": "kam_c1_droids",
+              "label": "Pay for rapid-response recovery droids to haul the hull in",
+              "costCredits": 480,
+              "standingDelta": 15,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Heavy labor droids reel the craft home without risking a single life.",
+              "outcomeFail": "Costly rental, yet efficient by Kaminoan standards."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Breach in the Cloning Galleries",
+          "landmark": "Cloning Galleries",
+          "memoryTag": "prevented a genetic data theft inside Kamino's Cloning Galleries",
+          "prompt": "A silent cyber-intrusion threatens to corrupt medical tissue archives inside Tipoca's sterile Cloning Galleries, risking treatments bound for frontier plagues.",
+          "choices": [
+            {
+              "id": "kam_c2_firewall",
+              "label": "Isolate the rogue code and purge the backdoor clean",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 24,
+              "creditsDelta": 760,
+              "moraleDelta": 9,
+              "repDelta": 9,
+              "heatDelta": -4,
+              "outcomeSuccess": "Your counter-routine traps the slicer's signal and preserves every medical strain untouched.",
+              "outcomeFail": "One minor sector resets, yet the critical plague serums survive."
+            },
+            {
+              "id": "kam_c2_intercept",
+              "label": "Sweep the perimeter corridors for the physical tap",
+              "statCheck": { "stat": "combat", "difficulty": 52 },
+              "standingDelta": 20,
+              "creditsDelta": 680,
+              "moraleDelta": 8,
+              "repDelta": 8,
+              "heatDelta": -2,
+              "outcomeSuccess": "You stun an infiltrated courier before they reach the turbolift, reclaiming the stolen drive.",
+              "outcomeFail": "The courier dives into a storm chute, dropping the drive behind."
+            },
+            {
+              "id": "kam_c2_audit",
+              "label": "Persuade rival labs to share redundant backups immediately",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 19,
+              "creditsDelta": 540,
+              "moraleDelta": 8,
+              "repDelta": 8,
+              "heatDelta": -5,
+              "outcomeSuccess": "Your measured diplomacy cuts through Kaminoan pride and restores the archives within the hour.",
+              "outcomeFail": "Grudging cooperation still fills the missing gaps."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Council Atop Tipoca Stilts",
+          "landmark": "Tipoca City Stilts",
+          "memoryTag": "shaped a medical biotech charter aboard Tipoca City",
+          "prompt": "High above the churning sea, Kamino's directors invite you to steer a civilian bio-medical export initiative—choosing between open humanitarian relief or elite contracts.",
+          "choices": [
+            {
+              "id": "kam_c3_relief",
+              "label": "Channel the serums to Outer Rim medical clinics at cost",
+              "statCheck": { "stat": "charisma", "difficulty": 56 },
+              "standingDelta": 27,
+              "creditsDelta": 950,
+              "moraleDelta": 14,
+              "repDelta": 12,
+              "heatDelta": -7,
+              "outcomeSuccess": "White relief pods launch through the storm clouds, giving Kamino a brighter reputation across the galaxy.",
+              "outcomeFail": "A limited relief quota still saves thousands of lives."
+            },
+            {
+              "id": "kam_c3_patent",
+              "label": "License high-margin longevity treatments to Core houses",
+              "statCheck": { "stat": "intellect", "difficulty": 56 },
+              "standingDelta": 22,
+              "creditsDelta": 2050,
+              "moraleDelta": 9,
+              "repDelta": 9,
+              "heatDelta": -2,
+              "outcomeSuccess": "Kamino's directors applaud your clinical efficiency as royalty payments pour in.",
+              "outcomeFail": "Modest royalties still fund your next venture cleanly."
+            },
+            {
+              "id": "kam_c3_shield",
+              "label": "Fund reinforced storm-break pylons for Tipoca's workers",
+              "costCredits": 800,
+              "standingDelta": 26,
+              "creditsDelta": 400,
+              "moraleDelta": 12,
+              "repDelta": 10,
+              "heatDelta": -7,
+              "outcomeSuccess": "Tipoca's stilts ride out the worst tempests effortlessly, cementing your standing in the city.",
+              "outcomeFail": "Key landing decks gain welcome stability."
+            }
+          ]
+        }
+      ]
+    },
+    "mustafar": {
+      "id": "mustafar",
+      "landmarks": ["Lava Collector Rig", "Obsidian Ridge", "Gahenn Plains"],
+      "sensoryFlavor": "sulfurous ash drifting through fiery skies, roaring magma rivers, and humming heat-shields",
+      "homeworldTrait": {
+        "id": "root_mustafar",
+        "name": "Forge-Tempered",
+        "tagline": "Hardened beside Mustafar's magma rivers where one slip means ash.",
+        "bonusSummary": "+7 Combat · +4 Intellect · 10% lower local housing rent",
+        "bonuses": { "combat": 7, "intellect": 4, "rentDiscountPct": 10 }
+      },
+      "arrivalIntro": "Molten rivers carve glowing veins across black basalt beneath ash-choked clouds. Only reinforced mining rigs and grim Mustafarian clan-workers thrive in this furnace.",
+      "storylineTitle": "Cinders of the Obsidian Ridge",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Meltdown on the Collector Rig",
+          "landmark": "Lava Collector Rig",
+          "memoryTag": "stabilized a failing heat-shield aboard Mustafar's Lava Collector Rig",
+          "prompt": "A magma surge buckles the lower deflector array on Collector Rig Seven, trapping a crew of Mustafarian miners behind superheated blast doors.",
+          "choices": [
+            {
+              "id": "mus_c1_coolant",
+              "label": "Flush the cryo-coolant lines and reinforce the shield emitters",
+              "statCheck": { "stat": "intellect", "difficulty": 47 },
+              "standingDelta": 19,
+              "creditsDelta": 560,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "Blue deflector fields snap back to full power; the miners salute you with glowing ore-rods.",
+              "outcomeFail": "Scorched boots and blistering heat still end with every miner safely pulled clear."
+            },
+            {
+              "id": "mus_c1_rescue",
+              "label": "Cut through the jammed maintenance hatch in a thermal suit",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 20,
+              "creditsDelta": 520,
+              "moraleDelta": 9,
+              "repDelta": 7,
+              "heatDelta": -2,
+              "outcomeSuccess": "You wrench the red-hot door open and haul the trapped shift onto the upper catwalk.",
+              "outcomeFail": "Your suit alarms wail red, yet everyone makes it across the bridge."
+            },
+            {
+              "id": "mus_c1_tug",
+              "label": "Hire a heavy shielded ore-tug to pull the rig off-channel",
+              "costCredits": 520,
+              "standingDelta": 15,
+              "creditsDelta": 0,
+              "moraleDelta": 7,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "The tug drags the collector clear of the lava shelf without a single casualty.",
+              "outcomeFail": "Expensive tow, yet the crew lives to mine another year."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Raid on the Gahenn Plains",
+          "landmark": "Gahenn Plains",
+          "memoryTag": "broke a pirate ore-heist on Mustafar's Gahenn Plains",
+          "prompt": "Black Sun corsairs descend through the ash clouds to hijack refined duranium ingots crossing the Gahenn Plains.",
+          "choices": [
+            {
+              "id": "mus_c2_fight",
+              "label": "Lead the mining skiffs in a volcanic-ridge counterattack",
+              "statCheck": { "stat": "combat", "difficulty": 55 },
+              "standingDelta": 23,
+              "creditsDelta": 850,
+              "moraleDelta": 9,
+              "repDelta": 9,
+              "heatDelta": 2,
+              "outcomeSuccess": "Caught between lava vents and your crossfire, the pirates dump their loot and scatter into orbit.",
+              "outcomeFail": "A fierce skirmish saves eighty percent of the ingots."
+            },
+            {
+              "id": "mus_c2_trap",
+              "label": "Trigger controlled thermal vents to blind their targeting sensors",
+              "statCheck": { "stat": "intellect", "difficulty": 53 },
+              "standingDelta": 21,
+              "creditsDelta": 760,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -2,
+              "outcomeSuccess": "Blinding steam plumes send the raiders crashing clear of the convoy route.",
+              "outcomeFail": "The smokescreen buys the convoy clean passage to the fortress gates."
+            },
+            {
+              "id": "mus_c2_parley",
+              "label": "Out-bluff the corsair captain over open comlinks",
+              "statCheck": { "stat": "charisma", "difficulty": 54 },
+              "standingDelta": 18,
+              "creditsDelta": 640,
+              "moraleDelta": 8,
+              "repDelta": 8,
+              "heatDelta": -3,
+              "outcomeSuccess": "Convinced a sector patrol is seconds out, the corsairs burn hard for hyperspace.",
+              "outcomeFail": "They peel off after taking one stray crate."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Compact of Obsidian Ridge",
+          "landmark": "Obsidian Ridge",
+          "memoryTag": "forged a rare mineral pact atop Mustafar's Obsidian Ridge",
+          "prompt": "Above the fiery caldera of Obsidian Ridge, Mustafarian clan foremen offer you a stake in a newly exposed rare-mineral seam—if you decide how the wealth is shared.",
+          "choices": [
+            {
+              "id": "mus_c3_workers",
+              "label": "Build shielded clan habitats and fair ore-profit splits",
+              "statCheck": { "stat": "charisma", "difficulty": 56 },
+              "standingDelta": 28,
+              "creditsDelta": 1200,
+              "moraleDelta": 13,
+              "repDelta": 11,
+              "heatDelta": -6,
+              "outcomeSuccess": "Cool domed halls rise along the basalt ridge; Mustafar's clans name you a trusted partner.",
+              "outcomeFail": "Modest habitats still vastly improve life above the lava."
+            },
+            {
+              "id": "mus_c3_foundry",
+              "label": "Corner the high-grade starship alloy contracts",
+              "statCheck": { "stat": "intellect", "difficulty": 56 },
+              "standingDelta": 20,
+              "creditsDelta": 2100,
+              "moraleDelta": 8,
+              "repDelta": 9,
+              "heatDelta": 2,
+              "outcomeSuccess": "Shipyards across the Rim clamor for your volcanic-forged plating.",
+              "outcomeFail": "A steady contract fills your vault over the season."
+            },
+            {
+              "id": "mus_c3_force",
+              "label": "Investigate the eerie volcanic nexus humming beneath the ridge",
+              "statCheck": { "stat": "forceLevel", "difficulty": 54 },
+              "standingDelta": 25,
+              "creditsDelta": 1000,
+              "moraleDelta": 12,
+              "repDelta": 11,
+              "heatDelta": -3,
+              "outcomeSuccess": "You calm an ancient rift in the basalt, turning ash-storms gentler across the ridge.",
+              "outcomeFail": "The dark heat tests your focus, yet leaves you sharper than before."
+            }
+          ]
+        }
+      ]
+    },
+    "geonosis": {
+      "id": "geonosis",
+      "landmarks": ["Stalgasin Hive", "Petranaki Arena", "Droid Foundry Spires"],
+      "sensoryFlavor": "ochre rock dust, ringing foundry hammers, and the clicking chorus of hive-builders",
+      "homeworldTrait": {
+        "id": "root_geonosis",
+        "name": "Hive-Craft Engineer",
+        "tagline": "Born amid colossal sandstone spires where industrial engineering reaches dizzying scale.",
+        "bonusSummary": "+7 Intellect · +3 Combat · 10% lower local housing rent",
+        "bonuses": { "intellect": 7, "combat": 3, "rentDiscountPct": 10 }
+      },
+      "arrivalIntro": "Red mesas and jagged termite-like spires thrust into an amber ring-lit sky. Beneath the arid crust of Geonosis, cavernous foundries never truly go cold.",
+      "storylineTitle": "Gears Beneath Stalgasin",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Runaway Line in the Foundry Spires",
+          "landmark": "Droid Foundry Spires",
+          "memoryTag": "halted a runaway automation surge in Geonosis's Foundry Spires",
+          "prompt": "An obsolete manufacturing AI wakes inside a mothballed Geonosian foundry, churning out erratic loader droids that threaten nearby salvage crews.",
+          "choices": [
+            {
+              "id": "geo_c1_code",
+              "label": "Reprogram the central assembly spindle cleanly",
+              "statCheck": { "stat": "intellect", "difficulty": 47 },
+              "standingDelta": 19,
+              "creditsDelta": 580,
+              "moraleDelta": 7,
+              "repDelta": 6,
+              "heatDelta": -2,
+              "outcomeSuccess": "The clanking lines fall orderly and calm, yielding salvaged servo-parts worth a tidy sum.",
+              "outcomeFail": "You pull the emergency breaker just in time, saving the main furnace."
+            },
+            {
+              "id": "geo_c1_scrap",
+              "label": "Blast your way to the core relay through rogue droids",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 17,
+              "creditsDelta": 620,
+              "moraleDelta": 7,
+              "repDelta": 7,
+              "heatDelta": 2,
+              "outcomeSuccess": "Sparks shower the catwalk as the last loader drops and the foundry doors unlock.",
+              "outcomeFail": "A scorched gauntlet is small toll for shutting down the line."
+            },
+            {
+              "id": "geo_c1_emp",
+              "label": "Buy an industrial ion pulse charge to wipe the chamber",
+              "costCredits": 480,
+              "standingDelta": 15,
+              "creditsDelta": 200,
+              "moraleDelta": 6,
+              "repDelta": 5,
+              "heatDelta": -3,
+              "outcomeSuccess": "One blue flash silences every runaway servo cleanly.",
+              "outcomeFail": "Costly charge, yet the workers breathe easy."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Trial of Petranaki Arena",
+          "landmark": "Petranaki Arena",
+          "memoryTag": "settled a hive-guild dispute inside Petranaki Arena",
+          "prompt": "Rival salvage syndicates and local hive-artisans lock horns in the echoing dust of Petranaki Arena over mineral rights to an ancient subterranean quarry.",
+          "choices": [
+            {
+              "id": "geo_c2_duel",
+              "label": "Answer the arena challenge and tame a loose acklay-drone",
+              "statCheck": { "stat": "combat", "difficulty": 55 },
+              "standingDelta": 23,
+              "creditsDelta": 820,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": 0,
+              "outcomeSuccess": "Cheers echo off the red stone tiers as you disable the rampaging walker with a single leaping strike.",
+              "outcomeFail": "Dusted and breathless, you pin the machine long enough for crews to cut its power."
+            },
+            {
+              "id": "geo_c2_broker",
+              "label": "Negotiate a joint quarry charter from the observation box",
+              "statCheck": { "stat": "charisma", "difficulty": 53 },
+              "standingDelta": 21,
+              "creditsDelta": 740,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -4,
+              "outcomeSuccess": "Both guilds sign on the stone rail, splitting yields without wasting blood.",
+              "outcomeFail": "Tense concessions still keep the quarry open."
+            },
+            {
+              "id": "geo_c2_survey",
+              "label": "Prove the quarry's richest seam lies outside contested zones",
+              "statCheck": { "stat": "intellect", "difficulty": 52 },
+              "standingDelta": 20,
+              "creditsDelta": 680,
+              "moraleDelta": 8,
+              "repDelta": 8,
+              "heatDelta": -3,
+              "outcomeSuccess": "Orbital scans settle the argument on the spot, winning respect from every engineer present.",
+              "outcomeFail": "Partial maps still cool tempers enough to split the dig."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Architects of Stalgasin Hive",
+          "landmark": "Stalgasin Hive",
+          "memoryTag": "revitalized civilian engineering across Geonosis's Stalgasin Hive",
+          "prompt": "Inside the soaring sandstone galleries of Stalgasin Hive, master builders invite you to convert old war-foundries into peaceful galactic manufacturing lines.",
+          "choices": [
+            {
+              "id": "geo_c3_civilian",
+              "label": "Retool the spires for agricultural and medical droids",
+              "statCheck": { "stat": "intellect", "difficulty": 56 },
+              "standingDelta": 28,
+              "creditsDelta": 1450,
+              "moraleDelta": 13,
+              "repDelta": 11,
+              "heatDelta": -7,
+              "outcomeSuccess": "Geonosis sheds its grim past as sturdy utility droids roll onto Rim freighters by the hundred.",
+              "outcomeFail": "Initial batches sell briskly across nearby sectors."
+            },
+            {
+              "id": "geo_c3_contract",
+              "label": "Broker heavy starship-frame contracts with Outer Rim yards",
+              "statCheck": { "stat": "charisma", "difficulty": 56 },
+              "standingDelta": 22,
+              "creditsDelta": 1950,
+              "moraleDelta": 9,
+              "repDelta": 9,
+              "heatDelta": -2,
+              "outcomeSuccess": "Bulk freighters queue beneath Geonosis's rings, showering the hive—and your purse—with credits.",
+              "outcomeFail": "A smaller fleet order still brings steady work."
+            },
+            {
+              "id": "geo_c3_water",
+              "label": "Fund deep-crust moisture condensers for hive workers",
+              "costCredits": 800,
+              "standingDelta": 26,
+              "creditsDelta": 400,
+              "moraleDelta": 13,
+              "repDelta": 10,
+              "heatDelta": -6,
+              "outcomeSuccess": "Cool reservoirs transform daily life inside Stalgasin's sun-baked spires.",
+              "outcomeFail": "Workers greet the fresh water towers with lasting gratitude."
+            }
+          ]
+        }
+      ]
+    },
+    "dantooine": {
+      "id": "dantooine",
+      "landmarks": ["Khoonda Plains", "Crystal Caves", "Enclave Courtyard"],
+      "sensoryFlavor": "lavender-tinted plains grass, soft warm breezes, and crystalline chimes echoing from hillside caves",
+      "homeworldTrait": {
+        "id": "root_dantooine",
+        "name": "Homestead Calm",
+        "tagline": "Raised on quiet frontier plains where clear heads and steady hands keep communities whole.",
+        "bonusSummary": "+5 Force · +5 Morale · 10% lower local housing rent",
+        "bonuses": { "forceLevel": 5, "morale": 5, "rentDiscountPct": 10 }
+      },
+      "arrivalIntro": "Rolling violet-green meadows stretch between quiet stone homesteads and ancient courtyard ruins. Dantooine feels miles from galactic wars—until trouble rides over the ridge.",
+      "storylineTitle": "Keepers of Khoonda",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Raiders on the Khoonda Plains",
+          "landmark": "Khoonda Plains",
+          "memoryTag": "defended frontier farms across Dantooine's Khoonda Plains",
+          "prompt": "Mercenary swoop gangs are shaking down outlying homesteads on the Khoonda Plains for protection fees before harvest.",
+          "choices": [
+            {
+              "id": "dan_c1_militia",
+              "label": "Train the homesteaders and repel the swoop riders at dusk",
+              "statCheck": { "stat": "combat", "difficulty": 46 },
+              "standingDelta": 19,
+              "creditsDelta": 460,
+              "moraleDelta": 9,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "Disciplined volleys from the stone fences scatter the gang across the hills.",
+              "outcomeFail": "A few barns take scorch marks, yet the raiders abandon the valley."
+            },
+            {
+              "id": "dan_c1_sensors",
+              "label": "Rig an early-warning perimeter around every farmstead",
+              "statCheck": { "stat": "intellect", "difficulty": 45 },
+              "standingDelta": 18,
+              "creditsDelta": 420,
+              "moraleDelta": 8,
+              "repDelta": 6,
+              "heatDelta": -4,
+              "outcomeSuccess": "Unable to strike by surprise, the gang gives up and rides off-world.",
+              "outcomeFail": "Most ridges are covered, sharply cutting raids."
+            },
+            {
+              "id": "dan_c1_hire",
+              "label": "Fund licensed sector rangers to patrol the harvest roads",
+              "costCredits": 450,
+              "standingDelta": 16,
+              "creditsDelta": 0,
+              "moraleDelta": 8,
+              "repDelta": 5,
+              "heatDelta": -5,
+              "outcomeSuccess": "Peaceful harvests roll into Khoonda under steady ranger escort.",
+              "outcomeFail": "The patrols keep roads clear through autumn."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Song of the Crystal Caves",
+          "landmark": "Crystal Caves",
+          "memoryTag": "protected Dantooine's fragile Crystal Caves from strip-mining",
+          "prompt": "Kinrath swarms grow agitated inside Dantooine's Crystal Caves after off-world blast-miners begin fracturing luminous cave formations.",
+          "choices": [
+            {
+              "id": "dan_c2_force",
+              "label": "Attune to the crystal resonance and calm the subterranean hive",
+              "statCheck": { "stat": "forceLevel", "difficulty": 50 },
+              "standingDelta": 24,
+              "creditsDelta": 560,
+              "moraleDelta": 11,
+              "repDelta": 9,
+              "heatDelta": -5,
+              "outcomeSuccess": "Soft chimes ripple through the cavern as the swarms retreat and the miners drop their detonators in awe.",
+              "outcomeFail": "Your calm presence slows the swarm long enough to seal the blasting shafts."
+            },
+            {
+              "id": "dan_c2_evict",
+              "label": "Serve the miners a provincial injunction backed by local militia",
+              "statCheck": { "stat": "charisma", "difficulty": 50 },
+              "standingDelta": 20,
+              "creditsDelta": 520,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -4,
+              "outcomeSuccess": "Outnumbered and out-argued, the company packs its drills by morning.",
+              "outcomeFail": "They delay a week before yielding the claim."
+            },
+            {
+              "id": "dan_c2_clear",
+              "label": "Clear the collapsed gallery and rescue two trapped spelunkers",
+              "statCheck": { "stat": "combat", "difficulty": 52 },
+              "standingDelta": 21,
+              "creditsDelta": 600,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -3,
+              "outcomeSuccess": "Shielding the spelunkers from angry kinrath, you lead them safely out into the plains sunlight.",
+              "outcomeFail": "Scraped and weary, you still bring both explorers back alive."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Vigil at the Enclave Courtyard",
+          "landmark": "Enclave Courtyard",
+          "memoryTag": "restored a peaceful civic assembly at Dantooine's Enclave Courtyard",
+          "prompt": "Beneath the sunlit stone arches of the old Enclave Courtyard, Dantooine's settlements convene to establish a lasting charter of frontier independence and sanctuary.",
+          "choices": [
+            {
+              "id": "dan_c3_sanctuary",
+              "label": "Dedicate the courtyard as a neutral hall of mediation and learning",
+              "statCheck": { "stat": "charisma", "difficulty": 55 },
+              "standingDelta": 28,
+              "creditsDelta": 950,
+              "moraleDelta": 15,
+              "repDelta": 12,
+              "heatDelta": -8,
+              "outcomeSuccess": "Wildflowers bloom along repaired flagstones; Dantooine's families remember your name with deep affection.",
+              "outcomeFail": "A quiet opening still brings all four townships together."
+            },
+            {
+              "id": "dan_c3_coop",
+              "label": "Establish a frontier grain and crystal-optics export house",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 22,
+              "creditsDelta": 1700,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -4,
+              "outcomeSuccess": "Honest trade enriches every farmstead without spoiling the quiet plains.",
+              "outcomeFail": "A modest trading post delivers steady income."
+            },
+            {
+              "id": "dan_c3_endow",
+              "label": "Restore the courtyard gardens and guest lodgings yourself",
+              "costCredits": 750,
+              "standingDelta": 27,
+              "creditsDelta": 0,
+              "moraleDelta": 15,
+              "repDelta": 10,
+              "heatDelta": -8,
+              "outcomeSuccess": "Travelers rest beneath restored sandstone arches bearing a quiet bronze plaque in your honor.",
+              "outcomeFail": "Simple stone benches still welcome every weary passerby."
+            }
+          ]
+        }
+      ]
+    },
+    "kuat": {
+      "id": "kuat",
+      "landmarks": ["Orbital Drive Yards", "Kuat City Gardens", "Executive Ring"],
+      "sensoryFlavor": "gleaming orbital drydock rings, manicured aristocratic terraces, and the hum of capital-ship reactors",
+      "homeworldTrait": {
+        "id": "root_kuat",
+        "name": "Orbital Pedigree",
+        "tagline": "Raised beneath the galaxy's greatest shipyards where precision and ambition rule.",
+        "bonusSummary": "+6 Intellect · +5 Charisma · 10% faster Local Standing gains",
+        "bonuses": { "intellect": 6, "charisma": 5, "standingGainBonus": 10 }
+      },
+      "arrivalIntro": "A colossal ring of glowing shipyards encircles Kuat like a steel halo. Below, sculpted emerald estates contrast sharply with the tireless rhythm of the orbital assembly lines.",
+      "storylineTitle": "The Orbital Ring Mandate",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Blueprint Leak at the Drive Yards",
+          "landmark": "Orbital Drive Yards",
+          "memoryTag": "recovered a stolen reactor schematic at Kuat's Orbital Drive Yards",
+          "prompt": "A missing ion-reactor schematic threatens to stall an entire orbital dockyard shift and trigger harsh lockdowns across worker quarters.",
+          "choices": [
+            {
+              "id": "kua_c1_trace",
+              "label": "Trace the encrypted datapad bounce through dockyard relays",
+              "statCheck": { "stat": "intellect", "difficulty": 47 },
+              "standingDelta": 19,
+              "creditsDelta": 580,
+              "moraleDelta": 7,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "You pinpoint the courier before launch and clear the innocent dock crew on the spot.",
+              "outcomeFail": "The schematic is recovered battered, yet the lockdown lifts immediately."
+            },
+            {
+              "id": "kua_c1_board",
+              "label": "Intercept the spy shuttle in the docking tube",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 18,
+              "creditsDelta": 640,
+              "moraleDelta": 7,
+              "repDelta": 7,
+              "heatDelta": -2,
+              "outcomeSuccess": "Mag-boots clanging, you subdue the saboteur and hand the drive to yard security.",
+              "outcomeFail": "The courier escapes, leaving the schematic sealed in a locker."
+            },
+            {
+              "id": "kua_c1_bail",
+              "label": "Quietly post bond for the detained union engineers",
+              "costCredits": 500,
+              "standingDelta": 16,
+              "creditsDelta": 0,
+              "moraleDelta": 7,
+              "repDelta": 6,
+              "heatDelta": -4,
+              "outcomeSuccess": "Grateful engineers track the leak themselves and remember who trusted them.",
+              "outcomeFail": "Steep bond, yet the yard shifts resume smoothly."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Intrigues in Kuat City Gardens",
+          "landmark": "Kuat City Gardens",
+          "memoryTag": "outmaneuvered a hostile buyout inside Kuat City Gardens",
+          "prompt": "At a twilight reception in Kuat City Gardens, two aristocratic ship-houses maneuver to absorb an independent mid-tier shipyard—and its thousands of workers.",
+          "choices": [
+            {
+              "id": "kua_c2_broker",
+              "label": "Orchestrate a rival consortium that preserves worker autonomy",
+              "statCheck": { "stat": "charisma", "difficulty": 54 },
+              "standingDelta": 23,
+              "creditsDelta": 880,
+              "moraleDelta": 10,
+              "repDelta": 10,
+              "heatDelta": -4,
+              "outcomeSuccess": "Over crystal goblets, you flip two wavering directors and save the independent yard intact.",
+              "outcomeFail": "A merger proceeds on gentler terms that protect every veteran technician."
+            },
+            {
+              "id": "kua_c2_audit",
+              "label": "Expose hidden debt in the hostile bidder's ledger",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 22,
+              "creditsDelta": 920,
+              "moraleDelta": 9,
+              "repDelta": 9,
+              "heatDelta": -3,
+              "outcomeSuccess": "Your crisp financial brief collapses the takeover before dessert is served.",
+              "outcomeFail": "Regulators stall the buyout long enough for the yard to refinance."
+            },
+            {
+              "id": "kua_c2_invest",
+              "label": "Co-fund a bridge loan to keep the yard solvent",
+              "costCredits": 700,
+              "standingDelta": 20,
+              "creditsDelta": 500,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -4,
+              "outcomeSuccess": "Fresh capital steadies the drydocks and earns you a respected board seat.",
+              "outcomeFail": "Tight returns, yet lasting allies across the ring."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Summit on the Executive Ring",
+          "landmark": "Executive Ring",
+          "memoryTag": "left a mark on ship-building policy atop Kuat's Executive Ring",
+          "prompt": "High above the planet in the glass salons of the Executive Ring, Kuat's ship-lords invite you to draft the next decade's civilian-freighter standards.",
+          "choices": [
+            {
+              "id": "kua_c3_standard",
+              "label": "Mandate safer life-support and fair crew quarters on every hull",
+              "statCheck": { "stat": "charisma", "difficulty": 58 },
+              "standingDelta": 28,
+              "creditsDelta": 1300,
+              "moraleDelta": 13,
+              "repDelta": 12,
+              "heatDelta": -6,
+              "outcomeSuccess": "Both noble houses and orbital technicians hail your reforms as a golden standard.",
+              "outcomeFail": "Core safety upgrades pass into permanent Kuati spec."
+            },
+            {
+              "id": "kua_c3_royalty",
+              "label": "Patent a modular hyperdrive mount across every yard",
+              "statCheck": { "stat": "intellect", "difficulty": 56 },
+              "standingDelta": 22,
+              "creditsDelta": 2200,
+              "moraleDelta": 10,
+              "repDelta": 10,
+              "heatDelta": -2,
+              "outcomeSuccess": "Royalties stream in with every cruiser launched from the great orbital ring.",
+              "outcomeFail": "A narrower license still yields handsome dividends."
+            },
+            {
+              "id": "kua_c3_guild",
+              "label": "Endow a zero-G safety academy for young Kuati apprentices",
+              "costCredits": 850,
+              "standingDelta": 27,
+              "creditsDelta": 400,
+              "moraleDelta": 14,
+              "repDelta": 10,
+              "heatDelta": -8,
+              "outcomeSuccess": "Your academy crest shines beside Bay One, earning lifelong deference on Kuat.",
+              "outcomeFail": "Apprentices graduate sharper and safer under your banner."
+            }
+          ]
+        }
+      ]
+    },
+    "tython": {
+      "id": "tython",
+      "landmarks": ["Gnarls Valley", "Kaleth Ruins", "Forge Remnant"],
+      "sensoryFlavor": "wild mountain winds, sudden Force-charged electrical squalls, and mossy ancient stone",
+      "homeworldTrait": {
+        "id": "root_tython",
+        "name": "Deep Core Harmony",
+        "tagline": "Rooted in the ancient cradle of Force philosophy where balance tempers every storm.",
+        "bonusSummary": "+7 Force · +4 Intellect · +3 Morale",
+        "bonuses": { "forceLevel": 7, "intellect": 4, "morale": 3 }
+      },
+      "arrivalIntro": "Twin moons—Ashla and Bogan—drift above misty forested crags and vine-draped temple ruins. On Tython, even the weather answers the balance of those who walk its valleys.",
+      "storylineTitle": "Echoes of Ashla and Bogan",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Tempest in Gnarls Valley",
+          "landmark": "Gnarls Valley",
+          "memoryTag": "calmed a Force-storm survey crisis in Tython's Gnarls Valley",
+          "prompt": "A sudden electrical Force-squall strands an archaeological camp in Gnarls Valley, driving wild flesh-raider packs toward their supply tents.",
+          "choices": [
+            {
+              "id": "tyt_c1_calm",
+              "label": "Center yourself between the standing stones to steady the squall",
+              "statCheck": { "stat": "forceLevel", "difficulty": 46 },
+              "standingDelta": 22,
+              "creditsDelta": 440,
+              "moraleDelta": 11,
+              "repDelta": 8,
+              "heatDelta": -4,
+              "outcomeSuccess": "Thunder softens to cool rain; the stunned researchers watch the sky clear overhead.",
+              "outcomeFail": "The storm eases enough for everyone to break camp safely."
+            },
+            {
+              "id": "tyt_c1_guard",
+              "label": "Hold the valley ridge until the evacuation skiff lifts",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 18,
+              "creditsDelta": 520,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -2,
+              "outcomeSuccess": "Your steady defense buys clean liftoff for every scholar and crate.",
+              "outcomeFail": "Muddy and bruised, you sprint aboard the last ramp."
+            },
+            {
+              "id": "tyt_c1_beacon",
+              "label": "Rig lightning-rod transponders to guide rescue shuttles",
+              "statCheck": { "stat": "intellect", "difficulty": 46 },
+              "standingDelta": 18,
+              "creditsDelta": 480,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "Shuttle pilots lock straight onto your clean signal through the clouds.",
+              "outcomeFail": "Static flickers, yet every tent is evacuated."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Stones of Kaleth Ruins",
+          "landmark": "Kaleth Ruins",
+          "memoryTag": "decoded an ancient star-pillar inside Tython's Kaleth Ruins",
+          "prompt": "Inside the mossy terraces of Kaleth Ruins, two rival expeditions argue over a humming stone obelisk whose inscriptions predate the Republic itself.",
+          "choices": [
+            {
+              "id": "tyt_c2_read",
+              "label": "Decode the phonetic star-glyphs for both teams openly",
+              "statCheck": { "stat": "intellect", "difficulty": 53 },
+              "standingDelta": 22,
+              "creditsDelta": 680,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -4,
+              "outcomeSuccess": "The glyphs reveal an ancient navigation hymn; both camps drop their rivalry to record it together.",
+              "outcomeFail": "Half the lines translate cleanly, cooling tempers around the ruins."
+            },
+            {
+              "id": "tyt_c2_meditate",
+              "label": "Meditate beside the pillar to unlock its quiet holo-record",
+              "statCheck": { "stat": "forceLevel", "difficulty": 53 },
+              "standingDelta": 24,
+              "creditsDelta": 580,
+              "moraleDelta": 12,
+              "repDelta": 10,
+              "heatDelta": -5,
+              "outcomeSuccess": "Golden light projects ancient star-maps above the valley, leaving every witness hushed.",
+              "outcomeFail": "A brief shimmer confirms the pillar's sanctity and halts any looting."
+            },
+            {
+              "id": "tyt_c2_broker",
+              "label": "Mediate a shared stewardship charter between the camps",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 20,
+              "creditsDelta": 540,
+              "moraleDelta": 9,
+              "repDelta": 9,
+              "heatDelta": -5,
+              "outcomeSuccess": "Hands clasp beside the ancient wall; Tython's scholars remember your peacemaking.",
+              "outcomeFail": "A seasonal access split keeps peace intact."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Vigil at the Forge Remnant",
+          "landmark": "Forge Remnant",
+          "memoryTag": "completed a pilgrim ascent to Tython's ancient Forge Remnant",
+          "prompt": "High atop the cloud-wrapped mountain of the Forge Remnant, pilgrims and explorers gather beneath twin moons to establish a lasting sanctuary of balance.",
+          "choices": [
+            {
+              "id": "tyt_c3_balance",
+              "label": "Consecrate the mountain trail as an open sanctuary for seekers",
+              "statCheck": { "stat": "forceLevel", "difficulty": 56 },
+              "standingDelta": 28,
+              "creditsDelta": 950,
+              "moraleDelta": 15,
+              "repDelta": 12,
+              "heatDelta": -8,
+              "outcomeSuccess": "Under Ashla and Bogan, a profound calm settles across the ridge; your name joins Tython's living lore.",
+              "outcomeFail": "Quiet lanterns line the ascent, marking a place of refuge."
+            },
+            {
+              "id": "tyt_c3_archive",
+              "label": "Publish the Deep Core star-maps to galactic universities",
+              "statCheck": { "stat": "intellect", "difficulty": 55 },
+              "standingDelta": 23,
+              "creditsDelta": 1650,
+              "moraleDelta": 11,
+              "repDelta": 10,
+              "heatDelta": -5,
+              "outcomeSuccess": "Academies across the Core reward your scholarship while funding Tython's preservation.",
+              "outcomeFail": "Modest grants still preserve the ruins for future visitors."
+            },
+            {
+              "id": "tyt_c3_shelter",
+              "label": "Fund weatherproof stone waystations along the pilgrim climb",
+              "costCredits": 800,
+              "standingDelta": 26,
+              "creditsDelta": 0,
+              "moraleDelta": 14,
+              "repDelta": 10,
+              "heatDelta": -8,
+              "outcomeSuccess": "Every future traveler who outwaits a Tython squall blesses the builder of those warm stone huts.",
+              "outcomeFail": "Two sturdy shelters guard the steepest switchbacks."
+            }
+          ]
+        }
+      ]
+    },
+    "nevarro": {
+      "id": "nevarro",
+      "landmarks": ["Nevarro City Square", "Lava Flats", "Guild Cantina"],
+      "sensoryFlavor": "basalt dust, sizzling street skewers, and the clink of bounty pucks in dim cantinas",
+      "homeworldTrait": {
+        "id": "root_nevarro",
+        "name": "Frontier Magistrate",
+        "tagline": "Raised on volcanic borderlands where grit, sharp bargains, and fair law turn dust into gold.",
+        "bonusSummary": "+5 Combat · +5 Charisma · 10% cheaper starship travel",
+        "bonuses": { "combat": 5, "charisma": 5, "travelDiscountPct": 10 }
+      },
+      "arrivalIntro": "Black volcanic rock surrounds Nevarro City's bustling stone plaza. Where bounty hunters once ruled every corner, traders, guild brokers, and independent settlers now carve out a thriving frontier hub.",
+      "storylineTitle": "Charter of the Lava Flats",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Standoff at the Guild Cantina",
+          "landmark": "Guild Cantina",
+          "memoryTag": "cooled a bounty-hunter standoff inside Nevarro's Guild Cantina",
+          "prompt": "Two rival bounty crews draw blasters inside Nevarro's Guild Cantina over a disputed freighter lien while terrified shopkeepers duck behind tables.",
+          "choices": [
+            {
+              "id": "nev_c1_talk",
+              "label": "Settle the lien with a fair split before a bolt is fired",
+              "statCheck": { "stat": "charisma", "difficulty": 46 },
+              "standingDelta": 18,
+              "creditsDelta": 480,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "Holsters click shut over a round of spotchka; the magistrate sends word of thanks.",
+              "outcomeFail": "One table gets overturned, yet both crews leave intact."
+            },
+            {
+              "id": "nev_c1_disarm",
+              "label": "Step between them and disarm the aggressor cold",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 19,
+              "creditsDelta": 560,
+              "moraleDelta": 8,
+              "repDelta": 8,
+              "heatDelta": -1,
+              "outcomeSuccess": "The room falls dead quiet as you slide the dropped blaster onto the bar; nobody tests Nevarro's peace tonight.",
+              "outcomeFail": "A bruised knuckle buys calm until marshals arrive."
+            },
+            {
+              "id": "nev_c1_cover",
+              "label": "Buy out the contested debt and keep the street calm",
+              "costCredits": 450,
+              "standingDelta": 16,
+              "creditsDelta": 200,
+              "moraleDelta": 7,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Merchants cheer your pragmatism and cover your meals all week.",
+              "outcomeFail": "Costly peace, yet the plaza stays open."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Corsairs Over the Lava Flats",
+          "landmark": "Lava Flats",
+          "memoryTag": "drove pirate raiders off Nevarro's Lava Flats",
+          "prompt": "Pirate snubfighters buzz the black-rock Lava Flats, demanding tribute from incoming merchant shuttles bound for Nevarro's open-air market.",
+          "choices": [
+            {
+              "id": "nev_c2_turret",
+              "label": "Man the ridge defense battery and drive the raiders off-world",
+              "statCheck": { "stat": "combat", "difficulty": 54 },
+              "standingDelta": 23,
+              "creditsDelta": 780,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -3,
+              "outcomeSuccess": "Flak bursts blossom across the smoke sky; the pirates flee orbit and commerce floods back into town.",
+              "outcomeFail": "One shuttle takes scorched shields, yet every merchant lands safely."
+            },
+            {
+              "id": "nev_c2_spoof",
+              "label": "Broadcast a spoofed sector-fleet transponder sweep",
+              "statCheck": { "stat": "intellect", "difficulty": 52 },
+              "standingDelta": 21,
+              "creditsDelta": 680,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -4,
+              "outcomeSuccess": "Thinking heavy cruisers just dropped from hyperspace, the pirates scatter in seconds.",
+              "outcomeFail": "The bluff buys enough time for local gunships to scramble."
+            },
+            {
+              "id": "nev_c2_rally",
+              "label": "Rally off-duty bounty pilots into a temporary defense wing",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 22,
+              "creditsDelta": 640,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -3,
+              "outcomeSuccess": "Six battered gunships rise together from the flats, turning Nevarro into an untouchable free port.",
+              "outcomeFail": "Three ships answer the call—just enough to tip the sky."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Trade Boom in Nevarro City Square",
+          "landmark": "Nevarro City Square",
+          "memoryTag": "helped crown Nevarro City Square as a free Outer Rim trade hub",
+          "prompt": "Sunlight gleams off newly paved arches in Nevarro City Square. The council invites you to shape the planet's Independent Trade Charter.",
+          "choices": [
+            {
+              "id": "nev_c3_freeport",
+              "label": "Open low-tariff bays for independent Rim captains",
+              "statCheck": { "stat": "charisma", "difficulty": 56 },
+              "standingDelta": 28,
+              "creditsDelta": 1350,
+              "moraleDelta": 14,
+              "repDelta": 12,
+              "heatDelta": -6,
+              "outcomeSuccess": "Merchant banners flutter from every stone archway; Nevarro thrives as the jewel of the sector.",
+              "outcomeFail": "Steady traffic grows across every docking pad."
+            },
+            {
+              "id": "nev_c3_exchange",
+              "label": "Co-own a licensed starship refit and salvage exchange",
+              "statCheck": { "stat": "intellect", "difficulty": 55 },
+              "standingDelta": 22,
+              "creditsDelta": 1950,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -2,
+              "outcomeSuccess": "Captains from ten sectors line up at your bays, filling your accounts cleanly.",
+              "outcomeFail": "A reliable trade yard brings steady quarterly returns."
+            },
+            {
+              "id": "nev_c3_school",
+              "label": "Fund a public schoolhouse and civic water fountain on the square",
+              "costCredits": 800,
+              "standingDelta": 27,
+              "creditsDelta": 400,
+              "moraleDelta": 15,
+              "repDelta": 11,
+              "heatDelta": -8,
+              "outcomeSuccess": "Children laugh beside cool basalt arches where bounty hunters once traded blaster fire.",
+              "outcomeFail": "A modest civic hall becomes the pride of Nevarro."
+            }
+          ]
+        }
+      ]
+    },
+    "yavin_4": {
+      "id": "yavin_4",
+      "landmarks": ["Great Temple Ziggurat", "Jungle Canopy", "Massassi River"],
+      "sensoryFlavor": "humid emerald jungle mist, scarlet gas-giant twilight, and calls of distant tree-beasts",
+      "homeworldTrait": {
+        "id": "root_yavin_4",
+        "name": "Jungle Pathfinder",
+        "tagline": "Raised beneath Yavin's crimson giant where vigilance, stealth, and solidarity keep camps alive.",
+        "bonusSummary": "+5 Combat · +5 Force · +4 Morale",
+        "bonuses": { "combat": 5, "forceLevel": 5, "morale": 4 }
+      },
+      "arrivalIntro": "A colossal orange gas giant dominates the sky above mossy stone ziggurats rising from steam-wreathed jungle canopy. Every ancient stone on Yavin 4 hums with quiet history.",
+      "storylineTitle": "Watchtowers of the Massassi",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Flood on the Massassi River",
+          "landmark": "Massassi River",
+          "memoryTag": "saved a jungle outpost from monsoon floods along the Massassi River",
+          "prompt": "Seasonal rains swell the Massassi River, threatening to wash out a supply depot and medical cache tucked beneath the ancient terraces.",
+          "choices": [
+            {
+              "id": "yav_c1_channel",
+              "label": "Clear ancient stone drainage sluices to divert the crest",
+              "statCheck": { "stat": "intellect", "difficulty": 45 },
+              "standingDelta": 18,
+              "creditsDelta": 440,
+              "moraleDelta": 8,
+              "repDelta": 6,
+              "heatDelta": -3,
+              "outcomeSuccess": "Centuries-old channels roar back to life, draining the floodwaters cleanly past the camp.",
+              "outcomeFail": "Mud rises ankle-deep, yet every medical crate stays dry."
+            },
+            {
+              "id": "yav_c1_haul",
+              "label": "Lead a rapid airlift of the caches up to the high terraces",
+              "statCheck": { "stat": "combat", "difficulty": 46 },
+              "standingDelta": 17,
+              "creditsDelta": 480,
+              "moraleDelta": 8,
+              "repDelta": 6,
+              "heatDelta": -3,
+              "outcomeSuccess": "Through sheets of warm rain, your team hauls every crate above the waterline.",
+              "outcomeFail": "Two ration packs wash away, yet the precious medicine survives."
+            },
+            {
+              "id": "yav_c1_supply",
+              "label": "Sponsor waterproof shelter domes for the river camp",
+              "costCredits": 450,
+              "standingDelta": 16,
+              "creditsDelta": 0,
+              "moraleDelta": 8,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Sealed domes keep the outpost warm and dry through the entire wet moon.",
+              "outcomeFail": "Sturdy tarps and pumps hold the river at bay."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Signals Above the Jungle Canopy",
+          "landmark": "Jungle Canopy",
+          "memoryTag": "silenced an unauthorized spy-beacon hidden in Yavin 4's Jungle Canopy",
+          "prompt": "A concealed orbital probe perches atop a towering massassi tree, transmitting hidden landing coordinates off-moon without the locals' consent.",
+          "choices": [
+            {
+              "id": "yav_c2_climb",
+              "label": "Scale the lookout towers and spoof the probe's telemetry",
+              "statCheck": { "stat": "intellect", "difficulty": 52 },
+              "standingDelta": 22,
+              "creditsDelta": 640,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": -4,
+              "outcomeSuccess": "The probe beams back harmless canopy weather while keeping the moon's sanctuaries invisible.",
+              "outcomeFail": "You pull the transmitter core before a second burst goes out."
+            },
+            {
+              "id": "yav_c2_track",
+              "label": "Hunt down the scout team hiding along the river bend",
+              "statCheck": { "stat": "combat", "difficulty": 53 },
+              "standingDelta": 21,
+              "creditsDelta": 700,
+              "moraleDelta": 9,
+              "repDelta": 8,
+              "heatDelta": 2,
+              "outcomeSuccess": "Caught off guard in the ferns, the scouts surrender their datapads and lift off empty-handed.",
+              "outcomeFail": "They flee hastily in their shuttle, abandoning their relay rig."
+            },
+            {
+              "id": "yav_c2_sense",
+              "label": "Use quiet Force-awareness to trace the hidden relay network",
+              "statCheck": { "stat": "forceLevel", "difficulty": 50 },
+              "standingDelta": 23,
+              "creditsDelta": 560,
+              "moraleDelta": 11,
+              "repDelta": 9,
+              "heatDelta": -5,
+              "outcomeSuccess": "You uncover not one but three camouflaged relays beneath the vines, earning amazed gratitude.",
+              "outcomeFail": "Your instincts lead straight to the primary tower before nightfall."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Dawn Atop the Great Temple Ziggurat",
+          "landmark": "Great Temple Ziggurat",
+          "memoryTag": "stood watch at dawn atop Yavin 4's Great Temple Ziggurat",
+          "prompt": "As Yavin's crimson crescent rises above the Great Temple Ziggurat, explorers, pilots, and mystics gather to decide the moon's future stewardship.",
+          "choices": [
+            {
+              "id": "yav_c3_sanctuary",
+              "label": "Establish a quiet joint refuge for scholars and starpilots",
+              "statCheck": { "stat": "charisma", "difficulty": 56 },
+              "standingDelta": 28,
+              "creditsDelta": 1000,
+              "moraleDelta": 15,
+              "repDelta": 12,
+              "heatDelta": -8,
+              "outcomeSuccess": "Torches glow along the stone steps as Yavin 4 becomes a beacon of quiet courage across the Rim.",
+              "outcomeFail": "A small dedicated watch keeps the Great Temple welcoming."
+            },
+            {
+              "id": "yav_c3_archive",
+              "label": "Catalog the Massassi ruins for Core historical institutes",
+              "statCheck": { "stat": "intellect", "difficulty": 55 },
+              "standingDelta": 22,
+              "creditsDelta": 1700,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -4,
+              "outcomeSuccess": "Respectful holo-surveys bring research grants that fund local conservation.",
+              "outcomeFail": "Modest stipends keep the site preserved and clean."
+            },
+            {
+              "id": "yav_c3_hangar",
+              "label": "Upgrade the temple's hidden landing pads and sensor masts",
+              "costCredits": 800,
+              "standingDelta": 26,
+              "creditsDelta": 400,
+              "moraleDelta": 13,
+              "repDelta": 10,
+              "heatDelta": -6,
+              "outcomeSuccess": "Clean bays and sharp canopy scanners make Yavin 4 the safest harbor in the sector.",
+              "outcomeFail": "Key pads receive much-needed lighting and shelter."
+            }
+          ]
+        }
+      ]
+    },
+    "csilla": {
+      "id": "csilla",
+      "landmarks": ["Csaplar Ice Dome", "House Syndicure Hall", "Glacier Transit Tunnels"],
+      "sensoryFlavor": "crystalline sub-zero air, serene blue-lit ice caverns, and clipped strategic discipline",
+      "homeworldTrait": {
+        "id": "root_csilla",
+        "name": "Ascendancy Tactician",
+        "tagline": "Disciplined beneath Csilla's glaciers where foresight and cool logic outlast panic.",
+        "bonusSummary": "+7 Intellect · +4 Charisma · 10% cheaper starship travel",
+        "bonuses": { "intellect": 7, "charisma": 4, "travelDiscountPct": 10 }
+      },
+      "arrivalIntro": "Blinding glacial plains stretch toward violet horizons while warm geothermal cities gleam beneath thick ice domes. In Csaplar, every word is weighed with quiet tactical precision.",
+      "storylineTitle": "The Glacier Protocol",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Freeze in the Glacier Transit Tunnels",
+          "landmark": "Glacier Transit Tunnels",
+          "memoryTag": "restored a stalled geothermal rail inside Csilla's Glacier Transit Tunnels",
+          "prompt": "A seismic ice-shift cuts geothermal power to a deep mag-rail line beneath Csaplar, trapping a civilian commuter car as cabin heat drops fast.",
+          "choices": [
+            {
+              "id": "csi_c1_reroute",
+              "label": "Calculate an emergency thermal shunt from the adjacent grid",
+              "statCheck": { "stat": "intellect", "difficulty": 47 },
+              "standingDelta": 19,
+              "creditsDelta": 520,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "Warm air sighs back through the vents within minutes; Ascendancy engineers note your precision.",
+              "outcomeFail": "Auxiliary heaters flicker on just in time to avert frostbite."
+            },
+            {
+              "id": "csi_c1_breach",
+              "label": "Cut an ice-rescue passage with a thermal crawler",
+              "statCheck": { "stat": "combat", "difficulty": 47 },
+              "standingDelta": 18,
+              "creditsDelta": 480,
+              "moraleDelta": 8,
+              "repDelta": 7,
+              "heatDelta": -3,
+              "outcomeSuccess": "Blue ice shards fly as you reach the stalled car and escort every passenger safely to Csaplar.",
+              "outcomeFail": "Brutal cold slows the drill, yet everyone steps onto the warm platform."
+            },
+            {
+              "id": "csi_c1_fund",
+              "label": "Provide high-output portable fusion heaters to rescue teams",
+              "costCredits": 480,
+              "standingDelta": 16,
+              "creditsDelta": 0,
+              "moraleDelta": 7,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Rescue crews stabilize the line swiftly and credit your readiness.",
+              "outcomeFail": "Costly hardware, yet zero casualties."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Debate in House Syndicure Hall",
+          "landmark": "House Syndicure Hall",
+          "memoryTag": "earned quiet respect inside Csilla's House Syndicure Hall",
+          "prompt": "Rival Ruling Families clash in House Syndicure Hall over whether to share Unknown Regions hyperlane charts with a trusted merchant guild—or seal the borders tighter.",
+          "choices": [
+            {
+              "id": "csi_c2_strategy",
+              "label": "Present a layered security-and-trade corridor blueprint",
+              "statCheck": { "stat": "intellect", "difficulty": 55 },
+              "standingDelta": 24,
+              "creditsDelta": 760,
+              "moraleDelta": 10,
+              "repDelta": 10,
+              "heatDelta": -4,
+              "outcomeSuccess": "Glowing crimson eyes narrow in rare approval; the Syndicure adopts your corridor model verbatim.",
+              "outcomeFail": "A pilot lane opens under strict Ascendancy escort."
+            },
+            {
+              "id": "csi_c2_diplomacy",
+              "label": "Bridge two proud Aristocras with measured cultural insight",
+              "statCheck": { "stat": "charisma", "difficulty": 54 },
+              "standingDelta": 22,
+              "creditsDelta": 680,
+              "moraleDelta": 9,
+              "repDelta": 9,
+              "heatDelta": -5,
+              "outcomeSuccess": "Both families sign a joint border accord, naming you an esteemed foreign counselor.",
+              "outcomeFail": "Cool politeness replaces open hostility on the chamber floor."
+            },
+            {
+              "id": "csi_c2_scout",
+              "label": "Volunteer to test-run an uncharted Chaos hyperlane yourself",
+              "statCheck": { "stat": "forceLevel", "difficulty": 50 },
+              "standingDelta": 23,
+              "creditsDelta": 720,
+              "moraleDelta": 10,
+              "repDelta": 9,
+              "heatDelta": -2,
+              "outcomeSuccess": "Threading shifting gravity wells with uncanny poise, you return with flawless jump logs.",
+              "outcomeFail": "A bumpy jump still proves the corridor navigable."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Accord Beneath Csaplar Ice Dome",
+          "landmark": "Csaplar Ice Dome",
+          "memoryTag": "received an Ascendancy Envoy Medal beneath Csaplar Ice Dome",
+          "prompt": "Beneath the sapphire vaulted ceiling of Csaplar Ice Dome, the Ascendancy extends a rare invitation to formalize lasting navigational and cultural ties.",
+          "choices": [
+            {
+              "id": "csi_c3_envoy",
+              "label": "Accept the Envoy Charter for peaceful Unknown Regions exchange",
+              "statCheck": { "stat": "charisma", "difficulty": 57 },
+              "standingDelta": 28,
+              "creditsDelta": 1250,
+              "moraleDelta": 14,
+              "repDelta": 12,
+              "heatDelta": -7,
+              "outcomeSuccess": "Blue light shimmers across the ice gallery as Csaplar grants you rare permanent transit clearance.",
+              "outcomeFail": "Formal credentials open Csaplar's docks to you whenever you return."
+            },
+            {
+              "id": "csi_c3_charts",
+              "label": "License safe trade-lane buoy telemetry to vetted captains",
+              "statCheck": { "stat": "intellect", "difficulty": 56 },
+              "standingDelta": 22,
+              "creditsDelta": 1950,
+              "moraleDelta": 10,
+              "repDelta": 10,
+              "heatDelta": -3,
+              "outcomeSuccess": "Your navigation royalties grow with every peaceful convoy crossing the frontier.",
+              "outcomeFail": "Modest licensing income pairs with lasting Ascendancy trust."
+            },
+            {
+              "id": "csi_c3_archive",
+              "label": "Donate an inter-galactic art and tactics library to Csaplar",
+              "costCredits": 800,
+              "standingDelta": 27,
+              "creditsDelta": 400,
+              "moraleDelta": 14,
+              "repDelta": 11,
+              "heatDelta": -8,
+              "outcomeSuccess": "Chiss scholars pore over your donated holo-works, honoring your mind across the ice dome.",
+              "outcomeFail": "The curated archive wins quiet admiration from the Ruling Families."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

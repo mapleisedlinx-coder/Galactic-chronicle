@@ -38,6 +38,7 @@ import {
 import { InteractiveGalaxyHolomap } from './InteractiveGalaxyHolomap';
 import { SceneBackdropBanner } from './SceneBackdropBanner';
 import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
+import { getPlanetTravelPreview } from '../engine/worldStoryEngine';
 
 interface QuickTravelPanelProps {
   state: CharacterState;
@@ -559,6 +560,41 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 {activeSelectedEntry.planet.cost_of_living.toLocaleString()} cr/yr · Crime{' '}
                 {activeSelectedEntry.planet.crime_rate}%
               </div>
+              {(() => {
+                const travelPreview = getPlanetTravelPreview(
+                  state,
+                  activeSelectedEntry.planet.id,
+                  catalog
+                );
+                const frictionTone =
+                  travelPreview.frictionLevel === 'allied'
+                    ? 'text-[#4EBA87]'
+                    : travelPreview.frictionLevel === 'hostile'
+                      ? 'text-[#F07171]'
+                      : travelPreview.frictionLevel === 'tense'
+                        ? 'text-[#E0A43E]'
+                        : 'text-[#7DD3FC]';
+                return (
+                  <div
+                    data-testid="quick-travel-selected-world-preview"
+                    className="font-mono-tabular text-[11px] flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[#94A3B8]"
+                  >
+                    <span className={`font-semibold ${frictionTone}`}>
+                      {travelPreview.frictionLabel} · {travelPreview.curfewLabel}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {travelPreview.tierLabel} (
+                      {travelPreview.standing >= 0
+                        ? `+${travelPreview.standing}`
+                        : travelPreview.standing}
+                      )
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#E0A43E]">{travelPreview.storyBadgeLabel}</span>
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
@@ -856,6 +892,26 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                     Living {entry.planet.cost_of_living.toLocaleString()} cr · Crime{' '}
                     {entry.planet.crime_rate}%
                   </div>
+                  {(() => {
+                    const rowPreview = getPlanetTravelPreview(state, entry.planet.id, catalog);
+                    const rowTone =
+                      rowPreview.frictionLevel === 'allied'
+                        ? 'text-[#4EBA87]'
+                        : rowPreview.frictionLevel === 'hostile'
+                          ? 'text-[#F07171]'
+                          : rowPreview.frictionLevel === 'tense'
+                            ? 'text-[#E0A43E]'
+                            : 'text-[#7DD3FC]';
+                    return (
+                      <div className="font-mono-tabular text-[10px] truncate text-[#8FA0B5]">
+                        <span className={rowTone}>{rowPreview.frictionLabel}</span>
+                        {' · '}
+                        <span>{rowPreview.tierLabel}</span>
+                        {' · '}
+                        <span className="text-[#E0A43E]">{rowPreview.storyBadgeLabel}</span>
+                      </div>
+                    );
+                  })()}
                   {cardMarket && (
                     <div
                       className="font-mono-tabular text-[10px] truncate"

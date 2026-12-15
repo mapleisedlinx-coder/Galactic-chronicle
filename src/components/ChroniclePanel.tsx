@@ -1313,6 +1313,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 catalog={catalog}
                 onCommitExpansionState={onCommitExpansionState}
                 onOpenDailyLife={onSelectTab ? () => onSelectTab('life') : undefined}
+                onTravelPlanet={onTravelPlanet}
                 open={openAlmanac}
                 onToggle={toggleAlmanac}
               />

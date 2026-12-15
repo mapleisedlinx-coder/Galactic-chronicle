@@ -612,6 +612,26 @@ export function runSmartYears(
         lastRoutineSteps,
       };
     }
+    if (cur.worldStory?.pendingArrival) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Planetary arrival on ${cur.worldStory.pendingArrival.planetName} awaits your decision.`,
+        totalStepsExecuted,
+        lastRoutineSteps,
+      };
+    }
+    if (cur.worldStory?.lastRegimeAlertYear === cur.currentYear) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Controlling regime changed on your current world!`,
+        totalStepsExecuted,
+        lastRoutineSteps,
+      };
+    }
     if (!prevWasInPrison && cur.prison) {
       return {
         state: cur,

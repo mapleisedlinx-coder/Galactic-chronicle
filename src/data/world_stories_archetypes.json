@@ -1,0 +1,1632 @@
+{
+  "standingTiers": [
+    {
+      "id": "pariah",
+      "label": "Local Pariah",
+      "minScore": -100,
+      "maxScore": -35,
+      "rentDiscountPct": 0,
+      "mealDiscountPct": 0,
+      "checkpointProtection": false,
+      "annualMoraleDelta": -2,
+      "perkSummary": "Locals close doors; customs patrols watch every docking bay."
+    },
+    {
+      "id": "wary_stranger",
+      "label": "Wary Stranger",
+      "minScore": -34,
+      "maxScore": -10,
+      "rentDiscountPct": 0,
+      "mealDiscountPct": 0,
+      "checkpointProtection": false,
+      "annualMoraleDelta": -1,
+      "perkSummary": "Merchants keep hands near stunners and charge full off-world rates."
+    },
+    {
+      "id": "outsider",
+      "label": "Outsider",
+      "minScore": -9,
+      "maxScore": 14,
+      "rentDiscountPct": 0,
+      "mealDiscountPct": 0,
+      "checkpointProtection": false,
+      "annualMoraleDelta": 0,
+      "perkSummary": "Unremarkable visitor passing through local skylanes."
+    },
+    {
+      "id": "known_face",
+      "label": "Known Face",
+      "minScore": 15,
+      "maxScore": 39,
+      "rentDiscountPct": 6,
+      "mealDiscountPct": 10,
+      "checkpointProtection": false,
+      "annualMoraleDelta": 1,
+      "perkSummary": "-6% local housing rent, -10% cantina meals, +1 annual morale."
+    },
+    {
+      "id": "local_fixture",
+      "label": "Local Fixture",
+      "minScore": 40,
+      "maxScore": 69,
+      "rentDiscountPct": 12,
+      "mealDiscountPct": 18,
+      "checkpointProtection": true,
+      "annualMoraleDelta": 2,
+      "perkSummary": "-12% local rent, -18% cantina meals, local tip-offs blunt hostile checkpoints."
+    },
+    {
+      "id": "pillar",
+      "label": "Pillar of the World",
+      "minScore": 70,
+      "maxScore": 89,
+      "rentDiscountPct": 18,
+      "mealDiscountPct": 25,
+      "checkpointProtection": true,
+      "annualMoraleDelta": 3,
+      "perkSummary": "-18% local rent, -25% cantina meals, safe houses shield you under curfew."
+    },
+    {
+      "id": "legend",
+      "label": "Planetary Legend",
+      "minScore": 90,
+      "maxScore": 100,
+      "rentDiscountPct": 25,
+      "mealDiscountPct": 35,
+      "checkpointProtection": true,
+      "annualMoraleDelta": 4,
+      "perkSummary": "-25% local rent, -35% cantina meals, civic prestige & heir family-name bonus."
+    }
+  ],
+  "biomeArchetypes": {
+    "core_ecumenopolis": {
+      "id": "core_ecumenopolis",
+      "landmarks": [
+        "{planet} High-Spire Promenade",
+        "{planet} Transit Concourse",
+        "{planet} Undercity Concourse"
+      ],
+      "sensoryFlavor": "layered skylanes, ozone-scented lifts, and illuminated spire towers rising above {planet}",
+      "homeworldTrait": {
+        "id": "trait_core_spireborn",
+        "name": "Spire-Born Poise",
+        "tagline": "Raised among skylanes, protocols, and crowded coreworld concourses.",
+        "bonusSummary": "+4 Charisma cap comfort · +15% local standing gains on Core worlds",
+        "bonuses": { "charisma": 3, "intellect": 2, "standingGainBonus": 2 }
+      },
+      "arrivalIntro": "Air-traffic droids slot your descent into the glittering skylanes of {planet}. Banners of the {controller} drape the upper concourses above {landmark}, while lift-shaft markets hum below.",
+      "storylineTitle": "Shadows of the {planet} Spires",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Concourse Ledger",
+          "landmark": "{planet} Transit Concourse",
+          "memoryTag": "Decoded civic trade ledgers on {planet}",
+          "prompt": "A dockyard clerk near {landmark} slips you an encrypted cargo manifest tying {controller} customs officers to diverted civic rations.",
+          "choices": [
+            {
+              "id": "expose_council",
+              "label": "Deliver the manifest to local civic guild elders",
+              "statCheck": { "stat": "charisma", "difficulty": 35 },
+              "standingDelta": 16,
+              "creditsDelta": 450,
+              "moraleDelta": 5,
+              "repDelta": 2,
+              "heatDelta": 4,
+              "outcomeSuccess": "Guild speakers applaud your civic nerve at {landmark}, cementing your name across the district.",
+              "outcomeFail": "Bureaucrats stall the hearing, though word of your honesty spreads quietly through the lower levels."
+            },
+            {
+              "id": "audit_quietly",
+              "label": "Trace the shell accounts and skim a finder's fee",
+              "statCheck": { "stat": "intellect", "difficulty": 40 },
+              "standingDelta": 6,
+              "creditsDelta": 1150,
+              "moraleDelta": 2,
+              "repDelta": 0,
+              "heatDelta": 8,
+              "outcomeSuccess": "You unravel three shell brokers without tripping a single alarm and pocket a clean brokerage fee.",
+              "outcomeFail": "A sliced relay flags your datapad—you walk away with half the cut and heightened scrutiny."
+            },
+            {
+              "id": "return_to_authorities",
+              "label": "Hand the datachip straight to {controller} marshals",
+              "standingDelta": 9,
+              "creditsDelta": 350,
+              "moraleDelta": 1,
+              "repDelta": 5,
+              "heatDelta": -5,
+              "outcomeSuccess": "{controller} officers log your cooperation and issue a clean transit commendation on {planet}.",
+              "outcomeFail": "The marshals accept the chip curtly, clearing your docket."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Night Curfew on the Promenade",
+          "landmark": "{planet} High-Spire Promenade",
+          "memoryTag": "Weathered a transit lockdown on {planet}",
+          "prompt": "Emergency shutters slam across {landmark} after an orbital freighter drops unlicensed medicine pods over the lower tiers of {planet}.",
+          "choices": [
+            {
+              "id": "organize_relief",
+              "label": "Fund and coordinate neighborhood med-runners (400 cr)",
+              "costCredits": 400,
+              "standingDelta": 22,
+              "creditsDelta": 0,
+              "moraleDelta": 8,
+              "repDelta": 3,
+              "heatDelta": -3,
+              "outcomeSuccess": "Clinics across {planet} remember who kept the bacta flowing before sunrise.",
+              "outcomeFail": "Supplies stretch thin, yet families still toast your name."
+            },
+            {
+              "id": "escort_courier",
+              "label": "Escort a stranded courier past the patrol cordon",
+              "statCheck": { "stat": "combat", "difficulty": 45 },
+              "standingDelta": 14,
+              "creditsDelta": 950,
+              "moraleDelta": 4,
+              "repDelta": 1,
+              "heatDelta": 6,
+              "outcomeSuccess": "You thread the maintenance catwalks beneath {landmark} and deliver the courier untouched.",
+              "outcomeFail": "A probe droid clips your flank during the sprint, forcing a costly detour."
+            },
+            {
+              "id": "broker_truce",
+              "label": "Negotiate a temporary safe-passage window with patrol leads",
+              "statCheck": { "stat": "charisma", "difficulty": 48 },
+              "standingDelta": 16,
+              "creditsDelta": 500,
+              "moraleDelta": 5,
+              "repDelta": 4,
+              "heatDelta": -4,
+              "outcomeSuccess": "Your calm bargaining opens two hours of peaceful transit for everyone stranded on {landmark}.",
+              "outcomeFail": "Patrols grant only a narrow corridor, though merchants appreciate the attempt."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Voice of {planet}",
+          "landmark": "{planet} Undercity Concourse",
+          "memoryTag": "Became a storied voice of {planet}",
+          "prompt": "Local guilds, dockworkers, and spire delegates convene beneath {landmark} to decide how {planet} will answer {controller} levies for the decade ahead.",
+          "choices": [
+            {
+              "id": "champion_charter",
+              "label": "Draft a balanced mutual-aid charter for all tiers",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 26,
+              "creditsDelta": 1400,
+              "moraleDelta": 10,
+              "repDelta": 6,
+              "heatDelta": -6,
+              "outcomeSuccess": "Your charter wins overwhelming acclaim, engraving your name into {planet}'s civic chronicle.",
+              "outcomeFail": "Compromises dilute the pact, yet every ward recognizes you as a tireless advocate."
+            },
+            {
+              "id": "back_shadow_syndicate",
+              "label": "Anchor an off-books free-trade corridor beneath the spire",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 18,
+              "creditsDelta": 2800,
+              "moraleDelta": 5,
+              "repDelta": -2,
+              "heatDelta": 10,
+              "outcomeSuccess": "Smugglers and independent traders toast you as the silent patron of {planet}'s lower tiers.",
+              "outcomeFail": "Customs raids squeeze margins, though your network survives."
+            },
+            {
+              "id": "endow_monument",
+              "label": "Endow a permanent community hall on {landmark} (900 cr)",
+              "costCredits": 900,
+              "standingDelta": 30,
+              "creditsDelta": 0,
+              "moraleDelta": 12,
+              "repDelta": 5,
+              "heatDelta": -8,
+              "outcomeSuccess": "A bronze plaque on {landmark} honors your stewardship for generations to come.",
+              "outcomeFail": "Construction runs over budget, yet the doors open to cheers."
+            }
+          ]
+        }
+      ]
+    },
+    "desert_frontier": {
+      "id": "desert_frontier",
+      "landmarks": [
+        "{planet} Sun-Bleached Spaceport",
+        "{planet} Canyon Vaporator Ridge",
+        "{planet} Oasis Bazaar"
+      ],
+      "sensoryFlavor": "alkali wind, twin-glare horizons, and sandstone trading posts across {planet}",
+      "homeworldTrait": {
+        "id": "trait_desert_grit",
+        "name": "Dune-Forged Grit",
+        "tagline": "Nothing breaks someone raised where water costs more than plasma.",
+        "bonusSummary": "+3 Combat · +2 Health resilience · -10% planetary travel fares",
+        "bonuses": { "combat": 3, "morale": 2, "travelDiscountPct": 10 }
+      },
+      "arrivalIntro": "Heat shimmer ripples off the permacrete landing pads of {planet}. Dust-caked scouts under {controller} watch eye every ramp lowering near {landmark}.",
+      "storylineTitle": "Water & Dust on {planet}",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Dry Well Dispute",
+          "landmark": "{planet} Canyon Vaporator Ridge",
+          "memoryTag": "Settled a frontier water feud on {planet}",
+          "prompt": "Moisture farmers along {landmark} accuse a syndicate convoy of tapping their aquifer beneath {controller} indifference.",
+          "choices": [
+            {
+              "id": "repair_condensers",
+              "label": "Re-calibrate the community vaporator array yourself",
+              "statCheck": { "stat": "intellect", "difficulty": 34 },
+              "standingDelta": 18,
+              "creditsDelta": 400,
+              "moraleDelta": 6,
+              "repDelta": 2,
+              "heatDelta": -2,
+              "outcomeSuccess": "Fresh condensation spills into the cisterns of {landmark}, winning lifelong homestead allies.",
+              "outcomeFail": "The seals hold only partially, though the farmers thank you for getting your hands dusty."
+            },
+            {
+              "id": "confront_raiders",
+              "label": "Stand on the ridge and face down the water-tappers",
+              "statCheck": { "stat": "combat", "difficulty": 40 },
+              "standingDelta": 20,
+              "creditsDelta": 850,
+              "moraleDelta": 5,
+              "repDelta": 1,
+              "heatDelta": 6,
+              "outcomeSuccess": "The raiders back down before a single blaster clears leather—stories echo across {planet}.",
+              "outcomeFail": "A tense standoff leaves you bruised, though the convoy retreats empty-handed."
+            },
+            {
+              "id": "broker_water_share",
+              "label": "Buy out the debt and split the spring fairly (300 cr)",
+              "costCredits": 300,
+              "standingDelta": 15,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 3,
+              "heatDelta": -4,
+              "outcomeSuccess": "Both camps seal the treaty over spiced blue milk at {landmark}.",
+              "outcomeFail": "Grudges linger, yet the water flows peacefully."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Sandstorm Caravan",
+          "landmark": "{planet} Oasis Bazaar",
+          "memoryTag": "Guided a caravan through a sandstorm on {planet}",
+          "prompt": "A wall of ochre dust swallows the trade road outside {landmark}, stranding a spice-and-parts caravan bound for {planet}'s spaceport.",
+          "choices": [
+            {
+              "id": "lead_beacon",
+              "label": "Ride a swoop ahead with flare beacons to guide them home",
+              "statCheck": { "stat": "combat", "difficulty": 46 },
+              "standingDelta": 22,
+              "creditsDelta": 1100,
+              "moraleDelta": 8,
+              "repDelta": 2,
+              "heatDelta": -2,
+              "outcomeSuccess": "Every repulsor-sled reaches {landmark} intact; bazaar elders hail your grit.",
+              "outcomeFail": "Sand fouls your repulsor vanes, yet the caravan follows your signal to safety."
+            },
+            {
+              "id": "shelter_bazaar",
+              "label": "Rally {landmark} merchants to open underground storm vaults",
+              "statCheck": { "stat": "charisma", "difficulty": 42 },
+              "standingDelta": 18,
+              "creditsDelta": 650,
+              "moraleDelta": 7,
+              "repDelta": 3,
+              "heatDelta": -3,
+              "outcomeSuccess": "Dozens shelter safely until dawn, singing frontier ballads in your honor.",
+              "outcomeFail": "Vault space runs tight, though no lives are lost."
+            },
+            {
+              "id": "salvage_wreck",
+              "label": "Track a downed smuggler skiff uncovered by the gale",
+              "statCheck": { "stat": "intellect", "difficulty": 48 },
+              "standingDelta": 8,
+              "creditsDelta": 2200,
+              "moraleDelta": 3,
+              "repDelta": 0,
+              "heatDelta": 9,
+              "outcomeSuccess": "You strip intact hyperdrive coils from the dunes before {controller} scanners clear.",
+              "outcomeFail": "Sand ruined half the crates, leaving a modest salvage haul."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Oath of the Twin Horizons",
+          "landmark": "{planet} Sun-Bleached Spaceport",
+          "memoryTag": "Forged a lasting frontier pact on {planet}",
+          "prompt": "With {controller} patrols tightening docking tariffs at {landmark}, frontier towns look to you to anchor their survival.",
+          "choices": [
+            {
+              "id": "free_harbor_compact",
+              "label": "Unite the oasis towns into a mutual defense compact",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 28,
+              "creditsDelta": 1200,
+              "moraleDelta": 11,
+              "repDelta": 4,
+              "heatDelta": -4,
+              "outcomeSuccess": "Every homestead on {planet} keeps a lamp lit and a bay open whenever your ship returns.",
+              "outcomeFail": "Half the settlements sign on, making you a respected frontier broker."
+            },
+            {
+              "id": "smugglers_canyon",
+              "label": "Chart an unmarked canyon approach to bypass customs forever",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 20,
+              "creditsDelta": 2600,
+              "moraleDelta": 6,
+              "repDelta": -2,
+              "heatDelta": 8,
+              "outcomeSuccess": "Pilots name the canyon run after you, paying tribute whenever they land on {planet}.",
+              "outcomeFail": "The route is perilous, yet free traders cherish the chart."
+            },
+            {
+              "id": "sponsor_wellhead",
+              "label": "Fund a deep-core solar wellhead for {landmark} (850 cr)",
+              "costCredits": 850,
+              "standingDelta": 30,
+              "creditsDelta": 0,
+              "moraleDelta": 12,
+              "repDelta": 5,
+              "heatDelta": -8,
+              "outcomeSuccess": "Cool water pours into {landmark}'s central square; locals call you a savior of {planet}.",
+              "outcomeFail": "The bore-rig takes extra days, yet water flows freely by dusk."
+            }
+          ]
+        }
+      ]
+    },
+    "forest_wilds": {
+      "id": "forest_wilds",
+      "landmarks": [
+        "{planet} Canopy Landing Deck",
+        "{planet} Moss-Stone Trail",
+        "{planet} High-Bough Council Ring"
+      ],
+      "sensoryFlavor": "towering emerald canopies, mist-veiled ridges, and resonant wilds across {planet}",
+      "homeworldTrait": {
+        "id": "trait_canopy_tracker",
+        "name": "Canopy Instinct",
+        "tagline": "Raised reading wind currents, canopy shadows, and living trails.",
+        "bonusSummary": "+3 Combat · +2 Force attunement · +15% standing on frontier worlds",
+        "bonuses": { "combat": 3, "forceLevel": 2, "standingGainBonus": 2 }
+      },
+      "arrivalIntro": "Your repulsors scatter dew across the timber decks of {landmark}. Above the ancient canopy of {planet}, {controller} sensor relays blink through drifting fog.",
+      "storylineTitle": "Roots & Canopy of {planet}",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Poacher's Snare",
+          "landmark": "{planet} Moss-Stone Trail",
+          "memoryTag": "Defended the wilds along {planet}'s trails",
+          "prompt": "Off-world harvesters have strung illegal stun-nets across {landmark}, threatening native herds and village scouts.",
+          "choices": [
+            {
+              "id": "disable_nets",
+              "label": "Slip through the undergrowth and disarm the snare grid",
+              "statCheck": { "stat": "intellect", "difficulty": 36 },
+              "standingDelta": 18,
+              "creditsDelta": 500,
+              "moraleDelta": 7,
+              "repDelta": 2,
+              "heatDelta": -2,
+              "outcomeSuccess": "Village rangers witness the herds pass unharmed and share ancient trail-signs with you.",
+              "outcomeFail": "One alarm trips, forcing a quick retreat, yet the trail clears."
+            },
+            {
+              "id": "ambush_camp",
+              "label": "Drive the poaching crew back to their shuttle",
+              "statCheck": { "stat": "combat", "difficulty": 42 },
+              "standingDelta": 20,
+              "creditsDelta": 950,
+              "moraleDelta": 6,
+              "repDelta": 1,
+              "heatDelta": 5,
+              "outcomeSuccess": "The harvesters lift off in haste, leaving their confiscated gear to the rangers of {planet}.",
+              "outcomeFail": "A brief skirmish bruises your shoulder before the poachers scatter."
+            },
+            {
+              "id": "buy_out_contract",
+              "label": "Compensate the local scouts to post permanent wardens (350 cr)",
+              "costCredits": 350,
+              "standingDelta": 16,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 3,
+              "heatDelta": -4,
+              "outcomeSuccess": "Rangers establish a watchtower overlooking {landmark}.",
+              "outcomeFail": "Supplies arrive late, yet the patrol holds."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Whispers in the High Boughs",
+          "landmark": "{planet} High-Bough Council Ring",
+          "memoryTag": "Walked the high-bough council of {planet}",
+          "prompt": "Elders gather at {landmark} as {controller} surveyors press to clear a sacred grove for an orbital relay.",
+          "choices": [
+            {
+              "id": "plead_sanctuary",
+              "label": "Speak before the surveyors to reroute the relay",
+              "statCheck": { "stat": "charisma", "difficulty": 46 },
+              "standingDelta": 24,
+              "creditsDelta": 600,
+              "moraleDelta": 9,
+              "repDelta": 4,
+              "heatDelta": -3,
+              "outcomeSuccess": "The relay shifts to a barren crag, saving the grove and earning the elders' gratitude.",
+              "outcomeFail": "Only half the grove is spared, yet the council honors your courage."
+            },
+            {
+              "id": "chart_alt_site",
+              "label": "Survey a superior ridge-line telemetry site yourself",
+              "statCheck": { "stat": "intellect", "difficulty": 48 },
+              "standingDelta": 20,
+              "creditsDelta": 1350,
+              "moraleDelta": 6,
+              "repDelta": 3,
+              "heatDelta": -2,
+              "outcomeSuccess": "Engineers praise your cleaner signal calculations and cancel the clearing.",
+              "outcomeFail": "Your survey requires revisions, buying precious seasons for the grove."
+            },
+            {
+              "id": "sabotage_drills",
+              "label": "Quietly disable the clearing walkers under moonless canopy",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 18,
+              "creditsDelta": 700,
+              "moraleDelta": 5,
+              "repDelta": -3,
+              "heatDelta": 10,
+              "outcomeSuccess": "The walkers sit silent in the mist; elders leave a carved token at your doorstep.",
+              "outcomeFail": "Droids spot your retreat, raising {controller} alerts across {planet}."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Keeper of the Living Canopy",
+          "landmark": "{planet} Canopy Landing Deck",
+          "memoryTag": "Named a trusted guardian of {planet}",
+          "prompt": "A once-in-a-generation canopy bloom illuminates {planet}, drawing pilgrims, scientists, and rival factions to {landmark}.",
+          "choices": [
+            {
+              "id": "host_accord",
+              "label": "Preside over the Canopy Accord between locals and off-worlders",
+              "statCheck": { "stat": "charisma", "difficulty": 54 },
+              "standingDelta": 28,
+              "creditsDelta": 1500,
+              "moraleDelta": 12,
+              "repDelta": 6,
+              "heatDelta": -6,
+              "outcomeSuccess": "Lanterns drift across {landmark} as every tribe names you kin of {planet}.",
+              "outcomeFail": "Debates grow fiery, yet peace holds through the bloom."
+            },
+            {
+              "id": "harvest_rare_resin",
+              "label": "Collect ethically shed medicinal resin for galactic clinics",
+              "statCheck": { "stat": "intellect", "difficulty": 52 },
+              "standingDelta": 22,
+              "creditsDelta": 2400,
+              "moraleDelta": 8,
+              "repDelta": 3,
+              "heatDelta": -2,
+              "outcomeSuccess": "The bloom harvest fetches a fortune while funding village healers across {planet}.",
+              "outcomeFail": "Storms trim the yield, yet the healers share their thanks."
+            },
+            {
+              "id": "gift_seed_vault",
+              "label": "Establish a preserved canopy archive at {landmark} (800 cr)",
+              "costCredits": 800,
+              "standingDelta": 30,
+              "creditsDelta": 0,
+              "moraleDelta": 11,
+              "repDelta": 5,
+              "heatDelta": -7,
+              "outcomeSuccess": "Keepers carve your name onto the oldest bough overlooking {landmark}.",
+              "outcomeFail": "The archive starts small, yet blossoms with local support."
+            }
+          ]
+        }
+      ]
+    },
+    "ocean_archipelago": {
+      "id": "ocean_archipelago",
+      "landmarks": [
+        "{planet} Floating Harbor",
+        "{planet} Tidal Spire Docks",
+        "{planet} Deep-Current Observatory"
+      ],
+      "sensoryFlavor": "salt spray, bioluminescent swells, and storm-braced sea platforms across {planet}",
+      "homeworldTrait": {
+        "id": "trait_tidal_navigator",
+        "name": "Tidal Calm",
+        "tagline": "Steady under gale-force skies and crushing ocean depths.",
+        "bonusSummary": "+3 Intellect · +2 Morale poise · -10% local housing upkeep",
+        "bonuses": { "intellect": 3, "morale": 2, "rentDiscountPct": 10 }
+      },
+      "arrivalIntro": "Salt mist lashes your viewport as you settle onto the wave-damped deck of {landmark}. {controller} patrol hydrofoils circle the storm-lit waters of {planet}.",
+      "storylineTitle": "Currents of {planet}",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Drifting Submersible",
+          "landmark": "{planet} Tidal Spire Docks",
+          "memoryTag": "Rescued deep-sea divers on {planet}",
+          "prompt": "A civic diving bell loses ballast beneath {landmark} as a squall cuts off {controller} harbor launches.",
+          "choices": [
+            {
+              "id": "pilot_rescue_skiff",
+              "label": "Take the winch-skiff out into the breakers yourself",
+              "statCheck": { "stat": "combat", "difficulty": 38 },
+              "standingDelta": 20,
+              "creditsDelta": 650,
+              "moraleDelta": 8,
+              "repDelta": 2,
+              "heatDelta": -3,
+              "outcomeSuccess": "You haul the bell clear of the reef; dock crews raise a tidal cheer at {landmark}.",
+              "outcomeFail": "Heavy swells batter the hull, yet every diver returns alive."
+            },
+            {
+              "id": "reroute_buoys",
+              "label": "Slice the harbor beacon network to lift the bell by remote",
+              "statCheck": { "stat": "intellect", "difficulty": 38 },
+              "standingDelta": 18,
+              "creditsDelta": 500,
+              "moraleDelta": 6,
+              "repDelta": 2,
+              "heatDelta": -2,
+              "outcomeSuccess": "Your telemetry override brings the bell cleanly to the surface.",
+              "outcomeFail": "Static slows the sequence, though the ballast fires in time."
+            },
+            {
+              "id": "hire_salvage_tug",
+              "label": "Charter the heavy sea-tug immediately (350 cr)",
+              "costCredits": 350,
+              "standingDelta": 16,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 3,
+              "heatDelta": -4,
+              "outcomeSuccess": "The tug stabilizes the bell within minutes; families remember your generosity.",
+              "outcomeFail": "The tug arrives late, yet secures the crew."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Reef Tribute",
+          "landmark": "{planet} Deep-Current Observatory",
+          "memoryTag": "Solved a deep-sea mystery on {planet}",
+          "prompt": "Marine archivists at {landmark} uncover an ancient sunken freighter claimed simultaneously by local guilds and {controller} naval officers.",
+          "choices": [
+            {
+              "id": "mediate_split",
+              "label": "Broker a maritime heritage accord between both sides",
+              "statCheck": { "stat": "charisma", "difficulty": 46 },
+              "standingDelta": 22,
+              "creditsDelta": 1100,
+              "moraleDelta": 7,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Artifacts stay on {planet} while trade cargo funds harbor repairs.",
+              "outcomeFail": "Both sides grumble, yet avoid bloodshed."
+            },
+            {
+              "id": "dive_vault",
+              "label": "Recover the ship's sealed navigation core first",
+              "statCheck": { "stat": "intellect", "difficulty": 48 },
+              "standingDelta": 12,
+              "creditsDelta": 2100,
+              "moraleDelta": 5,
+              "repDelta": 1,
+              "heatDelta": 6,
+              "outcomeSuccess": "The pristine star-charts pay handsomely at {planet}'s exchanges.",
+              "outcomeFail": "Water damage limits the haul, though the find is still notable."
+            },
+            {
+              "id": "donate_exhibit",
+              "label": "Preserve the wreck as a protected local shrine (500 cr)",
+              "costCredits": 500,
+              "standingDelta": 26,
+              "creditsDelta": 0,
+              "moraleDelta": 9,
+              "repDelta": 3,
+              "heatDelta": -5,
+              "outcomeSuccess": "Scholars and divers toast your reverence for {planet}'s deep past.",
+              "outcomeFail": "Funding stretches tight, yet preservation begins."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Beacon Above the Gale",
+          "landmark": "{planet} Floating Harbor",
+          "memoryTag": "Lit the storm-beacon of {planet}",
+          "prompt": "A century-storm threatens the floating trusses of {landmark}, testing whether {planet}'s platforms hold together.",
+          "choices": [
+            {
+              "id": "command_breakwater",
+              "label": "Direct the harbor shield-pumps through the eye of the storm",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 28,
+              "creditsDelta": 1500,
+              "moraleDelta": 12,
+              "repDelta": 6,
+              "heatDelta": -6,
+              "outcomeSuccess": "Dawn breaks over intact piers; {landmark} names its main quay after you.",
+              "outcomeFail": "Outer pontoons buckle, yet the core harbor survives thanks to your watch."
+            },
+            {
+              "id": "rally_fleet",
+              "label": "Rally every docked freighter to shield the inner docks",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 26,
+              "creditsDelta": 1200,
+              "moraleDelta": 11,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Captains lock hulls against the waves in an unforgettable display of solidarity.",
+              "outcomeFail": "Half the captains answer the call—just enough to save the docks."
+            },
+            {
+              "id": "rebuild_fund",
+              "label": "Underwrite storm-proof stabilizers for the harbor (900 cr)",
+              "costCredits": 900,
+              "standingDelta": 30,
+              "creditsDelta": 0,
+              "moraleDelta": 12,
+              "repDelta": 5,
+              "heatDelta": -7,
+              "outcomeSuccess": "The new sea-wall stands as a monument to your devotion to {planet}.",
+              "outcomeFail": "Work continues for months, earning enduring gratitude."
+            }
+          ]
+        }
+      ]
+    },
+    "ice_tundra": {
+      "id": "ice_tundra",
+      "landmarks": [
+        "{planet} Glacial Landing Cavern",
+        "{planet} Thermal Conduit Market",
+        "{planet} Aurora Listening Ridge"
+      ],
+      "sensoryFlavor": "crystalline frost, howling sub-zero gales, and warm geothermal vaults across {planet}",
+      "homeworldTrait": {
+        "id": "trait_frost_endurance",
+        "name": "Glacial Resolve",
+        "tagline": "Tempered in sub-zero silence where every breath is discipline.",
+        "bonusSummary": "+3 Combat · +2 Intellect · Steadfast under harsh planetary conditions",
+        "bonuses": { "combat": 3, "intellect": 2, "morale": 2 }
+      },
+      "arrivalIntro": "Ice crystals hiss across your landing struts inside {landmark}. {controller} thermal-troopers check breath-masks along the heated walkways of {planet}.",
+      "storylineTitle": "Embers Beneath {planet}'s Ice",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Frozen Conduit",
+          "landmark": "{planet} Thermal Conduit Market",
+          "memoryTag": "Restored geothermal heat to {planet}'s market",
+          "prompt": "A cracked geothermal valve chills {landmark}, forcing merchants to choose between fleeing {planet} or paying gouged fuel fees.",
+          "choices": [
+            {
+              "id": "weld_conduit",
+              "label": "Descend the frost-shaft and weld the thermal seam yourself",
+              "statCheck": { "stat": "intellect", "difficulty": 36 },
+              "standingDelta": 20,
+              "creditsDelta": 550,
+              "moraleDelta": 7,
+              "repDelta": 2,
+              "heatDelta": -2,
+              "outcomeSuccess": "Steam surges back through {landmark}; tavern keepers pour hot spiced cider on the house.",
+              "outcomeFail": "Frostbite nips your gloves, yet the pressure stabilizes."
+            },
+            {
+              "id": "escort_fuel_sled",
+              "label": "Run emergency fuel cells across the whiteout ridge",
+              "statCheck": { "stat": "combat", "difficulty": 40 },
+              "standingDelta": 18,
+              "creditsDelta": 850,
+              "moraleDelta": 6,
+              "repDelta": 2,
+              "heatDelta": 2,
+              "outcomeSuccess": "You outrun a glacier slide and deliver every cell intact.",
+              "outcomeFail": "One sled tips into a drift, though the remainder heats the market."
+            },
+            {
+              "id": "subsidize_fuel",
+              "label": "Buy reserve fusion heaters for the quarter (350 cr)",
+              "costCredits": 350,
+              "standingDelta": 16,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 3,
+              "heatDelta": -4,
+              "outcomeSuccess": "Warm amber light fills the ice-vaults of {landmark}.",
+              "outcomeFail": "Fuel runs lean, yet everyone stays warm."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Signal in the Aurora",
+          "landmark": "{planet} Aurora Listening Ridge",
+          "memoryTag": "Tracked an ancient aurora beacon on {planet}",
+          "prompt": "A century-old distress transponder pulses from the glacier above {landmark}, drawing competing salvage teams under {controller} watch.",
+          "choices": [
+            {
+              "id": "decode_vault",
+              "label": "Triangulate the beacon and recover its historical logs",
+              "statCheck": { "stat": "intellect", "difficulty": 48 },
+              "standingDelta": 20,
+              "creditsDelta": 1600,
+              "moraleDelta": 7,
+              "repDelta": 3,
+              "heatDelta": -1,
+              "outcomeSuccess": "The recovered ship's black box resolves a decades-old mystery cherished by {planet}'s families.",
+              "outcomeFail": "Ice sheared part of the core, yet the surviving entries move the cavern elders."
+            },
+            {
+              "id": "claim_salvage",
+              "label": "Beat rival salvagers to the cryo-cargo vault",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 12,
+              "creditsDelta": 2200,
+              "moraleDelta": 4,
+              "repDelta": 0,
+              "heatDelta": 7,
+              "outcomeSuccess": "You secure rare alloys before the rivals crest the glacier.",
+              "outcomeFail": "A tense clash splits the spoils between both crews."
+            },
+            {
+              "id": "share_discovery",
+              "label": "Invite local archivists to oversee the expedition",
+              "statCheck": { "stat": "charisma", "difficulty": 44 },
+              "standingDelta": 24,
+              "creditsDelta": 700,
+              "moraleDelta": 9,
+              "repDelta": 4,
+              "heatDelta": -4,
+              "outcomeSuccess": "The joint expedition becomes a proud milestone in {planet}'s modern chronicle.",
+              "outcomeFail": "Harsh winds cut the dig short, though goodwill lasts."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Hearth of the Glacier",
+          "landmark": "{planet} Glacial Landing Cavern",
+          "memoryTag": "Secured the winter hearth of {planet}",
+          "prompt": "Deep winter locks {planet} in polar night as {controller} supply convoys thin out along the ice lanes.",
+          "choices": [
+            {
+              "id": "organize_winter_run",
+              "label": "Coordinate a free-trader supply relay into {landmark}",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 28,
+              "creditsDelta": 1400,
+              "moraleDelta": 12,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Freighters touch down beneath green auroras; {planet} celebrates your leadership.",
+              "outcomeFail": "Fewer ships arrive than hoped, yet winter rations hold."
+            },
+            {
+              "id": "upgrade_dome_grid",
+              "label": "Overhaul the cavern thermal core for a decade of warmth (850 cr)",
+              "costCredits": 850,
+              "standingDelta": 30,
+              "creditsDelta": 0,
+              "moraleDelta": 12,
+              "repDelta": 5,
+              "heatDelta": -8,
+              "outcomeSuccess": "Locals call the main hall your hearth whenever froststorms howl outside {landmark}.",
+              "outcomeFail": "Installations take weeks, yet the core hums steadily."
+            },
+            {
+              "id": "defend_supply_line",
+              "label": "Clear pirate raiders ambushing incoming thermal shuttles",
+              "statCheck": { "stat": "combat", "difficulty": 54 },
+              "standingDelta": 24,
+              "creditsDelta": 2100,
+              "moraleDelta": 8,
+              "repDelta": 4,
+              "heatDelta": 3,
+              "outcomeSuccess": "The ice-lanes clear overnight, making you a folk hero across {planet}.",
+              "outcomeFail": "Raiders scatter after a fierce exchange, leaving the corridor open."
+            }
+          ]
+        }
+      ]
+    },
+    "volcanic_foundry": {
+      "id": "volcanic_foundry",
+      "landmarks": [
+        "{planet} Magma-Shield Foundry",
+        "{planet} Basalt Ore Docks",
+        "{planet} Obsidian Ridge Overlook"
+      ],
+      "sensoryFlavor": "ember-lit skies, sulfurous vents, and roaring durasteel foundries across {planet}",
+      "homeworldTrait": {
+        "id": "trait_foundry_temper",
+        "name": "Forge-Tempered Will",
+        "tagline": "Born where ore flows like fire and shields never fail twice.",
+        "bonusSummary": "+3 Combat · +2 Intellect · Lower repair & forge fatigue",
+        "bonuses": { "combat": 3, "intellect": 2, "standingGainBonus": 1 }
+      },
+      "arrivalIntro": "Ash sparks dance across your deflector shields as you dock at {landmark}. Heavy ore haulers bear {controller} markings above the glowing rifts of {planet}.",
+      "storylineTitle": "Crucible of {planet}",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Slag-Line Surge",
+          "landmark": "{planet} Magma-Shield Foundry",
+          "memoryTag": "Prevented a foundry meltdown on {planet}",
+          "prompt": "Shield-emitters falter on a smelter platform at {landmark}, threatening dozens of shift workers.",
+          "choices": [
+            {
+              "id": "override_emitters",
+              "label": "Reroute power from the crane grid to stabilize the shields",
+              "statCheck": { "stat": "intellect", "difficulty": 38 },
+              "standingDelta": 22,
+              "creditsDelta": 650,
+              "moraleDelta": 7,
+              "repDelta": 2,
+              "heatDelta": -3,
+              "outcomeSuccess": "The plasma barrier snaps back to full glow; foundry crews hammer their tongs in salute.",
+              "outcomeFail": "Heat scorches the catwalk before the backup relays kick in."
+            },
+            {
+              "id": "pull_workers_clear",
+              "label": "Lead the trapped shift crew across the ember bridge",
+              "statCheck": { "stat": "combat", "difficulty": 40 },
+              "standingDelta": 20,
+              "creditsDelta": 450,
+              "moraleDelta": 8,
+              "repDelta": 2,
+              "heatDelta": -2,
+              "outcomeSuccess": "Every worker clears the blast doors; your name echoes through every canteen on {planet}.",
+              "outcomeFail": "Soot and minor burns mark the rescue, yet all survive."
+            },
+            {
+              "id": "fund_vent_parts",
+              "label": "Purchase emergency coolant coils from the dockyard (400 cr)",
+              "costCredits": 400,
+              "standingDelta": 18,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 3,
+              "heatDelta": -4,
+              "outcomeSuccess": "Engineers install the coils before the surge reaches critical pressure.",
+              "outcomeFail": "The coils arrive just in time to save the main furnace."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Strike at the Ore Docks",
+          "landmark": "{planet} Basalt Ore Docks",
+          "memoryTag": "Resolved a foundry guild standoff on {planet}",
+          "prompt": "Smelter guilds halt shipments at {landmark} after {controller} overseers double quotas without raising hazard pay.",
+          "choices": [
+            {
+              "id": "arbitrate_contract",
+              "label": "Arbitrate a fairer hazard-pay charter at the bargaining table",
+              "statCheck": { "stat": "charisma", "difficulty": 46 },
+              "standingDelta": 24,
+              "creditsDelta": 950,
+              "moraleDelta": 8,
+              "repDelta": 4,
+              "heatDelta": -4,
+              "outcomeSuccess": "Both overseers and guilds sign your compact; smelters resume with higher wages.",
+              "outcomeFail": "Concessions are modest, yet bloodshed is averted."
+            },
+            {
+              "id": "expose_skimming",
+              "label": "Audit the overseers' alloy manifests to prove waste",
+              "statCheck": { "stat": "intellect", "difficulty": 48 },
+              "standingDelta": 20,
+              "creditsDelta": 1500,
+              "moraleDelta": 7,
+              "repDelta": 3,
+              "heatDelta": 4,
+              "outcomeSuccess": "Exposing the diverted shipments forces an immediate rollback of the harsh quotas.",
+              "outcomeFail": "The audit stirs anger upstairs, though workers applaud your nerve."
+            },
+            {
+              "id": "smuggle_ingots",
+              "label": "Move a hidden shipment of rare ore off-world for the union",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 16,
+              "creditsDelta": 2300,
+              "moraleDelta": 5,
+              "repDelta": -3,
+              "heatDelta": 10,
+              "outcomeSuccess": "The strike fund swells overnight, buying leverage across {planet}.",
+              "outcomeFail": "Patrols intercept a crate, leaving a slimmer payout."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Masterwork of the Rift",
+          "landmark": "{planet} Obsidian Ridge Overlook",
+          "memoryTag": "Forged an enduring legend above {planet}'s lava rifts",
+          "prompt": "Master smiths invite you to {landmark} as {planet} unveils a new generation of starship hull plating.",
+          "choices": [
+            {
+              "id": "dedicate_forge",
+              "label": "Co-sponsor an apprentice forge guild on {landmark} (900 cr)",
+              "costCredits": 900,
+              "standingDelta": 30,
+              "creditsDelta": 0,
+              "moraleDelta": 12,
+              "repDelta": 5,
+              "heatDelta": -7,
+              "outcomeSuccess": "Every hull stamped at {landmark} carries a subtle maker's mark honoring your patronage.",
+              "outcomeFail": "The guild opens lean, yet thrives with fierce loyalty."
+            },
+            {
+              "id": "win_crucible_trial",
+              "label": "Stand the traditional foundry heat-trial before the elders",
+              "statCheck": { "stat": "combat", "difficulty": 54 },
+              "standingDelta": 26,
+              "creditsDelta": 1600,
+              "moraleDelta": 10,
+              "repDelta": 4,
+              "heatDelta": -2,
+              "outcomeSuccess": "You emerge unbowed from the glowing rift; smiths name you Iron-Kin of {planet}.",
+              "outcomeFail": "Heat forces you back early, yet the crowd respects your grit."
+            },
+            {
+              "id": "broker_galactic_orders",
+              "label": "Secure independent shipyard contracts for {planet}'s smiths",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 26,
+              "creditsDelta": 2200,
+              "moraleDelta": 9,
+              "repDelta": 5,
+              "heatDelta": -3,
+              "outcomeSuccess": "Orders pour in from three sectors, transforming {planet}'s prosperity.",
+              "outcomeFail": "A single shipyard signs on—still enough to keep the forges roaring."
+            }
+          ]
+        }
+      ]
+    },
+    "urban_underworld": {
+      "id": "urban_underworld",
+      "landmarks": [
+        "{planet} Neon Promenade",
+        "{planet} Smuggler's Lower Docks",
+        "{planet} Shadow Bazaar"
+      ],
+      "sensoryFlavor": "neon holo-signs, spiced synth-smoke, and shadowed docking alleys across {planet}",
+      "homeworldTrait": {
+        "id": "trait_street_hustler",
+        "name": "Neon Street-Smarts",
+        "tagline": "You learned to read a bluff before you learned to read Basic.",
+        "bonusSummary": "+3 Charisma · +2 Intellect · -10% cantina & underworld costs",
+        "bonuses": { "charisma": 3, "intellect": 2, "standingGainBonus": 2 }
+      },
+      "arrivalIntro": "Holo-billboards paint your hull in amber and cyan as you drop into {landmark}. Under {controller} rule, credits speak louder than permits on {planet}.",
+      "storylineTitle": "Neon Deals of {planet}",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Rigged Sabacc Debt",
+          "landmark": "{planet} Neon Promenade",
+          "memoryTag": "Turned the tables on a syndicate fixer on {planet}",
+          "prompt": "A local cantina keeper on {landmark} faces foreclosure after a crooked broker loaded the holo-deck against her.",
+          "choices": [
+            {
+              "id": "expose_rigged_deck",
+              "label": "Spot the magnetic shift-chip and expose the broker live",
+              "statCheck": { "stat": "intellect", "difficulty": 38 },
+              "standingDelta": 20,
+              "creditsDelta": 850,
+              "moraleDelta": 7,
+              "repDelta": 1,
+              "heatDelta": 4,
+              "outcomeSuccess": "The crowd erupts as the cheater flees; your drinks are forever discounted on {landmark}.",
+              "outcomeFail": "The broker pockets the evidence in time, though the locals note who stood up."
+            },
+            {
+              "id": "outbluff_fixer",
+              "label": "Sit down at the table and win the deed back cleanly",
+              "statCheck": { "stat": "charisma", "difficulty": 40 },
+              "standingDelta": 22,
+              "creditsDelta": 1100,
+              "moraleDelta": 8,
+              "repDelta": 1,
+              "heatDelta": 2,
+              "outcomeSuccess": "An Idiot's Array seals the pot; the whole promenade whispers your name.",
+              "outcomeFail": "You break even after tense hands, buying the keeper another season."
+            },
+            {
+              "id": "pay_debt_off",
+              "label": "Cover the balance quietly and earn a loyal contact (450 cr)",
+              "costCredits": 450,
+              "standingDelta": 18,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 2,
+              "heatDelta": -3,
+              "outcomeSuccess": "The keeper hands you a back-room keycard for whenever {controller} heat rises.",
+              "outcomeFail": "The fixer grumbles, yet stamps the debt cleared."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Contraband Lockout",
+          "landmark": "{planet} Smuggler's Lower Docks",
+          "memoryTag": "Navigated a dockyard sweep on {planet}",
+          "prompt": "{controller} patrol cutters seal {landmark} looking for a stolen transponder ledger—trapping dozens of honest freighter crews alongside syndicates.",
+          "choices": [
+            {
+              "id": "slice_dock_clamps",
+              "label": "Spoof the customs grid to let civilian haulers slip free",
+              "statCheck": { "stat": "intellect", "difficulty": 46 },
+              "standingDelta": 22,
+              "creditsDelta": 1350,
+              "moraleDelta": 7,
+              "repDelta": -1,
+              "heatDelta": 7,
+              "outcomeSuccess": "Six merchant ships clear orbit cleanly; captains pool a grateful purse for you.",
+              "outcomeFail": "Security traces half the override, though two ships escape."
+            },
+            {
+              "id": "parley_inspector",
+              "label": "Smooth-talk the chief customs officer into lifting the freeze",
+              "statCheck": { "stat": "charisma", "difficulty": 48 },
+              "standingDelta": 20,
+              "creditsDelta": 800,
+              "moraleDelta": 6,
+              "repDelta": 4,
+              "heatDelta": -5,
+              "outcomeSuccess": "The lockdown lifts within the hour, earning respect from both docks and patrols.",
+              "outcomeFail": "Inspections drag on, yet penalties are waived."
+            },
+            {
+              "id": "run_intercept",
+              "label": "Track the real thief through the alleys and turn over the ledger",
+              "statCheck": { "stat": "combat", "difficulty": 48 },
+              "standingDelta": 18,
+              "creditsDelta": 1600,
+              "moraleDelta": 6,
+              "repDelta": 5,
+              "heatDelta": -6,
+              "outcomeSuccess": "You corner the thief above {landmark}, ending the sweep cleanly.",
+              "outcomeFail": "The thief bolts into the fog, dropping half the ledger."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Crown of the Shadow Bazaar",
+          "landmark": "{planet} Shadow Bazaar",
+          "memoryTag": "Claimed legendary street standing on {planet}",
+          "prompt": "Rival ward bosses meet under lantern light at {landmark} to choose a neutral arbiter for {planet}'s shadow markets.",
+          "choices": [
+            {
+              "id": "become_arbiter",
+              "label": "Claim the arbiter's chair and enforce a no-bloodshed code",
+              "statCheck": { "stat": "charisma", "difficulty": 54 },
+              "standingDelta": 28,
+              "creditsDelta": 2400,
+              "moraleDelta": 11,
+              "repDelta": 3,
+              "heatDelta": -4,
+              "outcomeSuccess": "Every booth in {landmark} bows to your word—peace and profits rise together.",
+              "outcomeFail": "One gang walks out, yet the majority accept your mediation."
+            },
+            {
+              "id": "outmaneuver_bosses",
+              "label": "Corner the auction through superior street intelligence",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 22,
+              "creditsDelta": 3100,
+              "moraleDelta": 8,
+              "repDelta": -1,
+              "heatDelta": 6,
+              "outcomeSuccess": "You outplay three syndicates at once, walking away rich and untouchable on {planet}.",
+              "outcomeFail": "Margins narrow, yet you secure a lucrative slice of the bazaar."
+            },
+            {
+              "id": "fund_free_clinic",
+              "label": "Turn an abandoned spice warehouse into a ward sanctuary (900 cr)",
+              "costCredits": 900,
+              "standingDelta": 32,
+              "creditsDelta": 0,
+              "moraleDelta": 13,
+              "repDelta": 5,
+              "heatDelta": -9,
+              "outcomeSuccess": "The lower wards revere you as a living protector of {planet}.",
+              "outcomeFail": "Word spreads slowly, yet the sanctuary becomes a beacon."
+            }
+          ]
+        }
+      ]
+    },
+    "ancient_nexus": {
+      "id": "ancient_nexus",
+      "landmarks": [
+        "{planet} Monolith Steps",
+        "{planet} Whispering Cairn",
+        "{planet} Star-Carved Sanctuary"
+      ],
+      "sensoryFlavor": "ancient carved monoliths, humming kyber winds, and timeless Force echoes across {planet}",
+      "homeworldTrait": {
+        "id": "trait_nexus_attuned",
+        "name": "Nexus-Touched",
+        "tagline": "The Force hums differently when you grow up beside ancient stone.",
+        "bonusSummary": "+4 Force sensitivity growth · +2 Intellect · Deeper mystic insight",
+        "bonuses": { "forceLevel": 4, "intellect": 2, "morale": 2 }
+      },
+      "arrivalIntro": "Static crackles over your ship's chronometer as {landmark} rises from the mist of {planet}. Even {controller} scouts speak in hushed tones near these stones.",
+      "storylineTitle": "Echoes of {planet}'s Vergence",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Whispering Relief",
+          "landmark": "{planet} Monolith Steps",
+          "memoryTag": "Deciphered ancient carvings at {planet}",
+          "prompt": "Weathered star-glyphs along {landmark} begin glowing softly as your shadow crosses the stone.",
+          "choices": [
+            {
+              "id": "study_inscriptions",
+              "label": "Translate the archaic glyphs with patient scholarship",
+              "statCheck": { "stat": "intellect", "difficulty": 38 },
+              "standingDelta": 18,
+              "creditsDelta": 700,
+              "moraleDelta": 8,
+              "repDelta": 3,
+              "heatDelta": -2,
+              "outcomeSuccess": "Keepers marvel at your translation, revealing a forgotten star-chart carved into {landmark}.",
+              "outcomeFail": "Half the glyphs remain cryptic, yet the study sharpens your focus."
+            },
+            {
+              "id": "meditate_vergence",
+              "label": "Still your mind and listen to the living echo",
+              "statCheck": { "stat": "charisma", "difficulty": 36 },
+              "standingDelta": 20,
+              "creditsDelta": 250,
+              "moraleDelta": 10,
+              "repDelta": 2,
+              "heatDelta": -3,
+              "outcomeSuccess": "A luminous calm settles over the steps; pilgrims recognize your quiet resonance.",
+              "outcomeFail": "Visions flicker and fade, leaving a haunting sense of purpose."
+            },
+            {
+              "id": "guard_relic_hunters",
+              "label": "Turn away armed relic-looters prying at the masonry",
+              "statCheck": { "stat": "combat", "difficulty": 42 },
+              "standingDelta": 22,
+              "creditsDelta": 950,
+              "moraleDelta": 6,
+              "repDelta": 3,
+              "heatDelta": 3,
+              "outcomeSuccess": "The looters retreat to their shuttle; local caretakers bless your shield.",
+              "outcomeFail": "A scuffle chips the outer wall before the looters flee."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Trial of the Cairn",
+          "landmark": "{planet} Whispering Cairn",
+          "memoryTag": "Endured the vergence trial of {planet}",
+          "prompt": "A geomagnetic storm awakens ancient sentinel mechanisms around {landmark}, trapping visiting scholars inside.",
+          "choices": [
+            {
+              "id": "harmonize_relays",
+              "label": "Realign the crystal resonators to calm the sentinels",
+              "statCheck": { "stat": "intellect", "difficulty": 48 },
+              "standingDelta": 24,
+              "creditsDelta": 1100,
+              "moraleDelta": 9,
+              "repDelta": 4,
+              "heatDelta": -3,
+              "outcomeSuccess": "The ancient chamber powers down in a chime of pure light; the scholars emerge in awe.",
+              "outcomeFail": "Sparks fly before the pulse subsides, freeing everyone safely."
+            },
+            {
+              "id": "hold_threshold",
+              "label": "Hold the archway against the guardian constructs while others escape",
+              "statCheck": { "stat": "combat", "difficulty": 50 },
+              "standingDelta": 22,
+              "creditsDelta": 900,
+              "moraleDelta": 8,
+              "repDelta": 3,
+              "heatDelta": 1,
+              "outcomeSuccess": "You deflect every arc-bolt until the last scholar reaches the sunlit ridge.",
+              "outcomeFail": "An energy arc grazes your arm, yet your stand saves every life."
+            },
+            {
+              "id": "guide_by_voice",
+              "label": "Steady the panicked expedition and lead them through the side vault",
+              "statCheck": { "stat": "charisma", "difficulty": 46 },
+              "standingDelta": 22,
+              "creditsDelta": 750,
+              "moraleDelta": 10,
+              "repDelta": 4,
+              "heatDelta": -4,
+              "outcomeSuccess": "Your steady cadence guides the group safely past every snare.",
+              "outcomeFail": "Fear slows the climb, yet all reach the open sky."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Steward of the Sanctuary",
+          "landmark": "{planet} Star-Carved Sanctuary",
+          "memoryTag": "Walked the star-carved sanctuary of {planet}",
+          "prompt": "The inner doors of {landmark} part under a rare celestial alignment, while {controller} delegates debate who should hold the keys.",
+          "choices": [
+            {
+              "id": "open_to_pilgrims",
+              "label": "Declare {landmark} an open sanctuary for seekers of all eras",
+              "statCheck": { "stat": "charisma", "difficulty": 54 },
+              "standingDelta": 30,
+              "creditsDelta": 1300,
+              "moraleDelta": 14,
+              "repDelta": 6,
+              "heatDelta": -6,
+              "outcomeSuccess": "The sanctuary remains peaceful and revered—chronicles remember your wisdom on {planet}.",
+              "outcomeFail": "Factions still watch from afar, yet pilgrims walk in safety."
+            },
+            {
+              "id": "archive_holocron",
+              "label": "Copy the sanctuary's star-lore for galactic universities",
+              "statCheck": { "stat": "intellect", "difficulty": 54 },
+              "standingDelta": 24,
+              "creditsDelta": 2400,
+              "moraleDelta": 10,
+              "repDelta": 5,
+              "heatDelta": -3,
+              "outcomeSuccess": "Your monograph becomes a landmark work across the galaxy.",
+              "outcomeFail": "Partial transcriptions still draw generous academic stipends."
+            },
+            {
+              "id": "restore_steps",
+              "label": "Endow the sanctuary caretakers for generations (850 cr)",
+              "costCredits": 850,
+              "standingDelta": 32,
+              "creditsDelta": 0,
+              "moraleDelta": 13,
+              "repDelta": 5,
+              "heatDelta": -8,
+              "outcomeSuccess": "Keepers inscribe your name among the timeless patrons of {planet}.",
+              "outcomeFail": "Restoration begins slowly, buoyed by local devotion."
+            }
+          ]
+        }
+      ]
+    },
+    "mid_rim_haven": {
+      "id": "mid_rim_haven",
+      "landmarks": [
+        "{planet} Starport Commons",
+        "{planet} Guildhall Terrace",
+        "{planet} Verdant Overlook"
+      ],
+      "sensoryFlavor": "sunlit civic plazas, bustling trade fairs, and rolling {region} skies above {planet}",
+      "homeworldTrait": {
+        "id": "trait_mid_rim_diplomat",
+        "name": "Crossroads Charm",
+        "tagline": "Raised where Core elegance meets Rim pragmatism.",
+        "bonusSummary": "+3 Charisma · +2 Intellect · Faster local standing on every world",
+        "bonuses": { "charisma": 3, "intellect": 2, "standingGainBonus": 3 }
+      },
+      "arrivalIntro": "Merchant shuttles glide past the sunlit towers of {landmark}. Under {controller} banners, {planet}'s markets hum with travelers from across the {region}.",
+      "storylineTitle": "Crossroads of {planet}",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "The Trade Fair Dispute",
+          "landmark": "{planet} Starport Commons",
+          "memoryTag": "Saved the seasonal trade fair on {planet}",
+          "prompt": "A shipping boycott threatens to cancel {planet}'s annual fair at {landmark}, putting local artisans at risk.",
+          "choices": [
+            {
+              "id": "mediate_merchants",
+              "label": "Bring the shipping guilds and artisans to one table",
+              "statCheck": { "stat": "charisma", "difficulty": 36 },
+              "standingDelta": 20,
+              "creditsDelta": 600,
+              "moraleDelta": 7,
+              "repDelta": 3,
+              "heatDelta": -3,
+              "outcomeSuccess": "Banners unfurl on schedule; the fair becomes the richest in a decade.",
+              "outcomeFail": "Stalls open late, yet traders credit you with keeping the peace."
+            },
+            {
+              "id": "reroute_logistics",
+              "label": "Optimize shuttle manifests to slash dock delays",
+              "statCheck": { "stat": "intellect", "difficulty": 38 },
+              "standingDelta": 18,
+              "creditsDelta": 950,
+              "moraleDelta": 6,
+              "repDelta": 2,
+              "heatDelta": -2,
+              "outcomeSuccess": "Cargo clears twice as fast, winning praise across {landmark}.",
+              "outcomeFail": "Minor bottlenecks remain, though the fair opens."
+            },
+            {
+              "id": "sponsor_pavilion",
+              "label": "Sponsor the local artisans' pavilion yourself (350 cr)",
+              "costCredits": 350,
+              "standingDelta": 20,
+              "creditsDelta": 0,
+              "moraleDelta": 8,
+              "repDelta": 3,
+              "heatDelta": -4,
+              "outcomeSuccess": "Craftspeople hang your crest above the main entrance of {landmark}.",
+              "outcomeFail": "Crowds start modest, yet spirits soar."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Shadows Over Guildhall",
+          "landmark": "{planet} Guildhall Terrace",
+          "memoryTag": "Defended {planet}'s guildhall from extortion",
+          "prompt": "Off-world extortionists threaten councilors leaving {landmark} while {controller} garrisons look the other way.",
+          "choices": [
+            {
+              "id": "expose_extortion",
+              "label": "Gather holo-evidence and broadcast the scheme planetwide",
+              "statCheck": { "stat": "intellect", "difficulty": 46 },
+              "standingDelta": 24,
+              "creditsDelta": 1100,
+              "moraleDelta": 8,
+              "repDelta": 4,
+              "heatDelta": 2,
+              "outcomeSuccess": "Public outcry forces the syndicate off {planet} by morning.",
+              "outcomeFail": "Broadcasts get jammed early, yet enough footage leaks to protect the council."
+            },
+            {
+              "id": "stand_bodyguard",
+              "label": "Intercept the enforcers on the terrace steps",
+              "statCheck": { "stat": "combat", "difficulty": 46 },
+              "standingDelta": 22,
+              "creditsDelta": 1200,
+              "moraleDelta": 7,
+              "repDelta": 2,
+              "heatDelta": 5,
+              "outcomeSuccess": "You disarm the ring-leader in plain sight of {landmark}; citizens cheer from the balconies.",
+              "outcomeFail": "A bruising brawl drives the enforcers away."
+            },
+            {
+              "id": "rally_civic_watch",
+              "label": "Organize a neighborhood civic watch with respected elders",
+              "statCheck": { "stat": "charisma", "difficulty": 44 },
+              "standingDelta": 22,
+              "creditsDelta": 550,
+              "moraleDelta": 9,
+              "repDelta": 4,
+              "heatDelta": -4,
+              "outcomeSuccess": "United neighborhoods deter the extortionists without a single shot fired.",
+              "outcomeFail": "Patrols take time to form, yet calm returns."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Charter of the Overlook",
+          "landmark": "{planet} Verdant Overlook",
+          "memoryTag": "Celebrated at {planet}'s civic overlook",
+          "prompt": "Citizens gather at {landmark} to honor the stewards who guided {planet} through turbulent galactic tides.",
+          "choices": [
+            {
+              "id": "deliver_address",
+              "label": "Deliver a unifying civic address for {planet}'s future",
+              "statCheck": { "stat": "charisma", "difficulty": 52 },
+              "standingDelta": 28,
+              "creditsDelta": 1400,
+              "moraleDelta": 12,
+              "repDelta": 6,
+              "heatDelta": -6,
+              "outcomeSuccess": "Standing ovations echo across {landmark}; {planet} claims you as one of its own.",
+              "outcomeFail": "Your words inspire thoughtful resolve across the crowd."
+            },
+            {
+              "id": "establish_trade_corridor",
+              "label": "Sign a multi-system free-commerce accord for local docks",
+              "statCheck": { "stat": "intellect", "difficulty": 52 },
+              "standingDelta": 24,
+              "creditsDelta": 2300,
+              "moraleDelta": 9,
+              "repDelta": 5,
+              "heatDelta": -4,
+              "outcomeSuccess": "Prosperity lifts every ward of {planet}, rewarding your vision.",
+              "outcomeFail": "Modest gains steady the local economy."
+            },
+            {
+              "id": "fund_library",
+              "label": "Endow a public holo-library overlooking {landmark} (850 cr)",
+              "costCredits": 850,
+              "standingDelta": 30,
+              "creditsDelta": 0,
+              "moraleDelta": 12,
+              "repDelta": 5,
+              "heatDelta": -8,
+              "outcomeSuccess": "Students study beneath your portrait in the sunlit halls of {planet}.",
+              "outcomeFail": "The first wing opens to warm local acclaim."
+            }
+          ]
+        }
+      ]
+    },
+    "outer_rim_outpost": {
+      "id": "outer_rim_outpost",
+      "landmarks": [
+        "{planet} Frontier Landing Pad",
+        "{planet} Rim-Runner Cantina",
+        "{planet} Scrapyard Ridge"
+      ],
+      "sensoryFlavor": "weathered durasteel hangars, frontier grit, and wide {region} starfields above {planet}",
+      "homeworldTrait": {
+        "id": "trait_rim_survivor",
+        "name": "Outer Rim Resourcefulness",
+        "tagline": "When no rescue fleet is coming, you fix the hyperdrive yourself.",
+        "bonusSummary": "+2 Combat · +2 Intellect · -12% travel fares across the galaxy",
+        "bonuses": { "combat": 2, "intellect": 2, "travelDiscountPct": 12 }
+      },
+      "arrivalIntro": "Beacon lights flicker along the scarred tarmac of {landmark}. Out on {planet}, {controller} patrols are thin and reputation travels faster than holo-mail.",
+      "storylineTitle": "Frontier Law on {planet}",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Parts for a Stranded Hauler",
+          "landmark": "{planet} Scrapyard Ridge",
+          "memoryTag": "Helped stranded spacers on {planet}",
+          "prompt": "A family freighter blew its motivator limping into {planet}, and scrap barons on {landmark} are holding the spare part hostage.",
+          "choices": [
+            {
+              "id": "jerry_rig_motivator",
+              "label": "Rebuild a working motivator from salvaged yard coils",
+              "statCheck": { "stat": "intellect", "difficulty": 36 },
+              "standingDelta": 20,
+              "creditsDelta": 550,
+              "moraleDelta": 8,
+              "repDelta": 2,
+              "heatDelta": -2,
+              "outcomeSuccess": "The freighter's engines roar back to life; spacers across {planet} remember your craft.",
+              "outcomeFail": "The patch runs rough, yet gets the family safely to the next relay."
+            },
+            {
+              "id": "haggle_baron",
+              "label": "Talk the scrap baron down in front of the whole yard",
+              "statCheck": { "stat": "charisma", "difficulty": 38 },
+              "standingDelta": 18,
+              "creditsDelta": 450,
+              "moraleDelta": 7,
+              "repDelta": 2,
+              "heatDelta": -1,
+              "outcomeSuccess": "The baron laughs, shakes your hand, and sells the motivator at fair Rim cost.",
+              "outcomeFail": "You shave a third off the price—enough to save the voyage."
+            },
+            {
+              "id": "buy_part_outright",
+              "label": "Pay the baron's tab and wave the crew off (350 cr)",
+              "costCredits": 350,
+              "standingDelta": 18,
+              "creditsDelta": 0,
+              "moraleDelta": 8,
+              "repDelta": 2,
+              "heatDelta": -3,
+              "outcomeSuccess": "The captain promises free word-of-mouth across every Outer Rim dock.",
+              "outcomeFail": "The baron pockets your credits and hands over the crate."
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Showdown at the Cantina",
+          "landmark": "{planet} Rim-Runner Cantina",
+          "memoryTag": "Stood tall at {planet}'s frontier cantina",
+          "prompt": "A bounty crew corners a local mechanic inside {landmark}, claiming {controller} authority without a valid puck.",
+          "choices": [
+            {
+              "id": "draw_line",
+              "label": "Step between the hunters and the mechanic",
+              "statCheck": { "stat": "combat", "difficulty": 46 },
+              "standingDelta": 24,
+              "creditsDelta": 1000,
+              "moraleDelta": 8,
+              "repDelta": 2,
+              "heatDelta": 4,
+              "outcomeSuccess": "Your steady stance sends the frauds out the swinging doors; the cantina erupts.",
+              "outcomeFail": "A blaster bolt scorches the bar before the hunters retreat."
+            },
+            {
+              "id": "verify_puck",
+              "label": "Expose the forged guild cipher on their holo-puck",
+              "statCheck": { "stat": "intellect", "difficulty": 44 },
+              "standingDelta": 20,
+              "creditsDelta": 850,
+              "moraleDelta": 7,
+              "repDelta": 3,
+              "heatDelta": -3,
+              "outcomeSuccess": "Caught red-handed, the bounty crew bolts before real guild marshals arrive.",
+              "outcomeFail": "Doubt stalls the arrest long enough for the mechanic to vanish out back."
+            },
+            {
+              "id": "buy_quiet_exit",
+              "label": "Distract the hunters with a round while the mechanic slips free (300 cr)",
+              "costCredits": 300,
+              "standingDelta": 18,
+              "creditsDelta": 0,
+              "moraleDelta": 6,
+              "repDelta": 1,
+              "heatDelta": -2,
+              "outcomeSuccess": "By the time the glasses empty, the mechanic is safely across town.",
+              "outcomeFail": "The hunters catch on late, cursing into the night."
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Lantern of the Rim",
+          "landmark": "{planet} Frontier Landing Pad",
+          "memoryTag": "Became a frontier legend of {planet}",
+          "prompt": "Pirate raiders eye {planet}'s harvest convoy lifting from {landmark}, and the outpost marshals ask you to lead the defense.",
+          "choices": [
+            {
+              "id": "lead_defense",
+              "label": "Lead the militia repulsor-skiffs to scatter the raiders",
+              "statCheck": { "stat": "combat", "difficulty": 52 },
+              "standingDelta": 28,
+              "creditsDelta": 1900,
+              "moraleDelta": 11,
+              "repDelta": 5,
+              "heatDelta": -3,
+              "outcomeSuccess": "The raiders flee into hyperspace; {planet} toasts you as its frontier champion.",
+              "outcomeFail": "The convoy suffers dents, yet lifts off safely under your cover fire."
+            },
+            {
+              "id": "set_decoy_trap",
+              "label": "Rig an automated transponder decoy to lure pirates into patrol range",
+              "statCheck": { "stat": "intellect", "difficulty": 52 },
+              "standingDelta": 26,
+              "creditsDelta": 1700,
+              "moraleDelta": 10,
+              "repDelta": 4,
+              "heatDelta": -4,
+              "outcomeSuccess": "The trap snaps shut without losing a single local pilot.",
+              "outcomeFail": "Half the pirate wing dodges the net, yet abandons the raid."
+            },
+            {
+              "id": "fund_pad_turrets",
+              "label": "Finance permanent perimeter shield-beacons for {landmark} (850 cr)",
+              "costCredits": 850,
+              "standingDelta": 30,
+              "creditsDelta": 0,
+              "moraleDelta": 12,
+              "repDelta": 5,
+              "heatDelta": -7,
+              "outcomeSuccess": "The frontier outpost finally sleeps safe behind beacons bearing your name.",
+              "outcomeFail": "Installation stretches over months, securing lasting peace."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

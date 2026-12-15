@@ -1457,6 +1457,8 @@ export interface CharacterState {
   realEstate?: RealEstateState;
   /** Persistent underworld syndicate rackets & local cantina life */
   underworldCantina?: UnderworldCantinaState;
+  /** Persistent planetary standing, homeworld root trait, arrival vignettes, and multi-chapter world storylines */
+  worldStory?: WorldStoryState;
   chronicle: ChronicleEntry[];
 }
 
@@ -5968,6 +5970,149 @@ export interface UnderworldCantinaState {
   bondedRegularIds: string[];
   totalRacketRevenue: number;
 }
+
+export type WorldStandingTierId =
+  | 'pariah'
+  | 'wary_stranger'
+  | 'outsider'
+  | 'known_face'
+  | 'local_fixture'
+  | 'pillar'
+  | 'legend';
+
+export interface WorldStandingTierDef {
+  id: WorldStandingTierId;
+  label: string;
+  minScore: number;
+  maxScore: number;
+  rentDiscountPct: number;
+  mealDiscountPct: number;
+  checkpointProtection: boolean;
+  annualMoraleDelta: number;
+  perkSummary: string;
+}
+
+export interface HomeworldRootTraitDef {
+  id: string;
+  name: string;
+  tagline: string;
+  bonusSummary: string;
+  bonuses: {
+    intellect?: number;
+    combat?: number;
+    charisma?: number;
+    forceLevel?: number;
+    morale?: number;
+    travelDiscountPct?: number;
+    rentDiscountPct?: number;
+    standingGainBonus?: number;
+  };
+}
+
+export interface WorldStoryChoiceDef {
+  id: string;
+  label: string;
+  statCheck?: {
+    stat: 'intellect' | 'combat' | 'charisma' | 'forceLevel';
+    difficulty: number;
+  };
+  costCredits?: number;
+  standingDelta: number;
+  creditsDelta: number;
+  moraleDelta: number;
+  repDelta: number;
+  heatDelta: number;
+  outcomeSuccess: string;
+  outcomeFail: string;
+}
+
+export interface WorldStoryChapterDef {
+  chapter: 1 | 2 | 3;
+  title: string;
+  landmark: string;
+  memoryTag: string;
+  prompt: string;
+  choices: WorldStoryChoiceDef[];
+}
+
+export interface WorldNarrativeProfileDef {
+  id: string;
+  landmarks: string[];
+  sensoryFlavor: string;
+  homeworldTrait: HomeworldRootTraitDef;
+  arrivalIntro: string;
+  storylineTitle: string;
+  chapters: WorldStoryChapterDef[];
+}
+
+export interface PlanetWorldRecord {
+  planetId: string;
+  planetName: string;
+  standing: number;
+  yearsLived: number;
+  visits: number;
+  lastSeenControllerId: string;
+  storyChapter: 0 | 1 | 2 | 3;
+  storyCompleted: boolean;
+  notableMemories: string[];
+  firstVisitYear: number;
+  lastVisitYear: number;
+}
+
+export interface PendingWorldArrivalChoice {
+  id: string;
+  label: string;
+  hint: string;
+  costCredits?: number;
+  statCheck?: { stat: 'intellect' | 'combat' | 'charisma'; difficulty: number };
+  standingDelta: number;
+  creditsDelta: number;
+  moraleDelta: number;
+  repDelta: number;
+  heatDelta: number;
+  outcomeText: string;
+}
+
+export interface PendingWorldArrival {
+  planetId: string;
+  planetName: string;
+  region: string;
+  controllerId: string;
+  controllerName: string;
+  landmark: string;
+  reason: 'first_visit' | 'regime_change';
+  previousControllerName?: string;
+  frictionLevel: 'allied' | 'neutral' | 'tense' | 'hostile';
+  curfewLabel: string;
+  introProse: string;
+  checkpointNote: string;
+  choices: PendingWorldArrivalChoice[];
+}
+
+export interface WorldRegimeAssessment {
+  controllerId: string;
+  controllerName: string;
+  frictionLevel: 'allied' | 'neutral' | 'tense' | 'hostile';
+  frictionLabel: string;
+  curfewLevel: 'open' | 'cautious' | 'curfew' | 'martial';
+  curfewLabel: string;
+  travelFareModifierPct: number;
+  checkpointRiskPct: number;
+  heatGainModifier: number;
+  summary: string;
+}
+
+export interface WorldStoryState {
+  homeworldPlanetId: string;
+  homeworldName: string;
+  homeworldTraitId: string;
+  homeworldTraitName: string;
+  worldRecords: Record<string, PlanetWorldRecord>;
+  pendingArrival: PendingWorldArrival | null;
+  lastStoryStepYear: number | null;
+  lastRegimeAlertYear: number | null;
+}
+
 
 
 

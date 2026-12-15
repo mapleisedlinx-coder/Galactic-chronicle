@@ -1,5 +1,6 @@
 import frontierContentJson from '../data/frontier_content.json';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { recordWorldArrivalOnTravel } from './worldStoryEngine';
 import type {
   ActiveModularShipBonuses,
   ActivePersonalArcRecord,
@@ -1277,6 +1278,7 @@ export function initiateHyperspaceVoyage(
   }
 
   // Smooth jump -> arrive immediately & settle any contracts
+  const worldArrival = recordWorldArrivalOnTravel(state, dest.id, catalog);
   let nextState: CharacterState = {
     ...state,
     currentPlanetId: dest.id,
@@ -1290,6 +1292,7 @@ export function initiateHyperspaceVoyage(
       100
     ),
     stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
+    worldStory: worldArrival.worldStory,
     frontier: {
       ...frontier,
       selectedRouteId: routeId,
@@ -1301,7 +1304,7 @@ export function initiateHyperspaceVoyage(
         'travel_route',
         'life',
         `Hyperspace Arrival: ${dest.name}`,
-        `Flew ${frontier.flagshipName} along the ${route?.name ?? 'hyperlanes'} to ${dest.name} (-${fare.toLocaleString()} cr).`
+        `Flew ${frontier.flagshipName} along the ${route?.name ?? 'hyperlanes'} to ${dest.name} (-${fare.toLocaleString()} cr). ${worldArrival.returnProse}`
       ),
       ...state.chronicle,
     ].slice(0, 120),
@@ -1537,9 +1540,11 @@ export function resolveHyperspaceEncounter(
   const deltaStr = applied.deltaTags.length > 0 ? ` (${applied.deltaTags.join(' · ')})` : '';
   const encounterSummary = `${narrative}${deltaStr}`;
 
+  const worldArrival = recordWorldArrivalOnTravel(workingState, pending.destinationPlanetId, catalog);
   workingState = {
     ...workingState,
     currentPlanetId: pending.destinationPlanetId,
+    worldStory: worldArrival.worldStory,
     frontier: {
       ...ensureFrontierState(workingState),
       pendingTransit: null,
@@ -1550,7 +1555,7 @@ export function resolveHyperspaceEncounter(
         'hyperspace_enc',
         passed ? 'life' : 'career',
         `In Transit to ${pending.destinationPlanetName}: ${view.title}`,
-        encounterSummary
+        `${encounterSummary} ${worldArrival.returnProse}`
       ),
       ...workingState.chronicle,
     ].slice(0, 120),

@@ -24,6 +24,7 @@ import type {
   WeddingStyleId,
 } from './types';
 import { getHousingTierById } from './everydayLife';
+import { getCombinedWorldCostDiscounts } from './worldStoryEngine';
 import {
   AGE_GATES,
   checkHobbyAccess,
@@ -357,7 +358,10 @@ export function getActiveRoommate(state: CharacterState): RelationshipRecord | n
   return rel;
 }
 
-export function getEffectiveAnnualHousingCost(state: CharacterState): {
+export function getEffectiveAnnualHousingCost(
+  state: CharacterState,
+  catalog?: GameCatalog
+): {
   baseCost: number;
   effectiveCost: number;
   rentSavings: number;
@@ -369,20 +373,16 @@ export function getEffectiveAnnualHousingCost(state: CharacterState): {
     Boolean(roommate) &&
     ROOMMATE_ELIGIBLE_HOUSING.has(tier.id) &&
     tier.annualCost > 0;
-  if (!eligible) {
-    return {
-      baseCost: tier.annualCost,
-      effectiveCost: tier.annualCost,
-      rentSavings: 0,
-      hasRoommateSplit: false,
-    };
-  }
-  const rentSavings = Math.round(tier.annualCost * ROOMMATE_RENT_DISCOUNT_RATIO);
+  const worldDiscounts = getCombinedWorldCostDiscounts(state, state.currentPlanetId, catalog);
+  const worldDiscountRatio = Math.min(0.4, (worldDiscounts.rentDiscountPct ?? 0) / 100);
+  const roommateRatio = eligible ? ROOMMATE_RENT_DISCOUNT_RATIO : 0;
+  const totalDiscountRatio = Math.min(0.55, roommateRatio + worldDiscountRatio);
+  const rentSavings = Math.round(tier.annualCost * totalDiscountRatio);
   return {
     baseCost: tier.annualCost,
     effectiveCost: Math.max(0, tier.annualCost - rentSavings),
     rentSavings,
-    hasRoommateSplit: true,
+    hasRoommateSplit: eligible,
   };
 }
 
@@ -395,7 +395,7 @@ export function getPlanetaryLivingAlmanac(
   const eraCivic = getEraCivicProfile(state.eraId, catalog);
   const data = getDailyLifeData(catalog);
   const housing = getHousingTierById(state.housingTierId);
-  const rentInfo = getEffectiveAnnualHousingCost(state);
+  const rentInfo = getEffectiveAnnualHousingCost(state, catalog);
   const roommate = getActiveRoommate(state);
   const activeFestival = getActivePlanetFestival(planet, state, catalog);
 
@@ -422,6 +422,15 @@ export function getPlanetaryLivingAlmanac(
     ? `${housingView} Outside, ${weather.toLowerCase()} frames ${activeFestival.name} banners across ${planet?.name ?? state.homeworld}—${streetSight}`
     : `${housingView} ${streetSight}`;
 
+  const worldDiscounts = getCombinedWorldCostDiscounts(state, planet?.id ?? state.currentPlanetId, catalog);
+  const discountedLocalDish =
+    worldDiscounts.mealDiscountPct > 0
+      ? {
+          ...profile.localDish,
+          price: Math.max(5, Math.round(profile.localDish.price * (1 - worldDiscounts.mealDiscountPct / 100))),
+        }
+      : profile.localDish;
+
   return {
     planetId: planet?.id ?? state.currentPlanetId,
     planetName: planet?.name ?? state.homeworld,
@@ -437,7 +446,7 @@ export function getPlanetaryLivingAlmanac(
     streetMood: eraCivic.streetMood,
     cantinaName: profile.cantinaName,
     localCustoms: profile.localCustoms,
-    localDish: profile.localDish,
+    localDish: discountedLocalDish,
     dateSpot: profile.dateSpot,
     weddingTradition: profile.weddingTradition,
     activeFestival,
@@ -765,6 +774,8 @@ export function enjoyLocalPlanetaryMeal(
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const dish = almanac.localDish;
   const isChildFamilyMeal = state.age < AGE_GATES.ADULT_ROUTINES;
+  const worldDiscounts = getCombinedWorldCostDiscounts(state, state.currentPlanetId, catalog);
+  const mealDiscountPct = worldDiscounts.mealDiscountPct ?? 0;
   const cost = dish.price;
 
   if (state.credits < cost) {
@@ -780,9 +791,10 @@ export function enjoyLocalPlanetaryMeal(
     health: clamp(state.stats.health + dish.healthDelta, 1, 100),
     morale: clamp(state.stats.morale + dish.moraleDelta, 0, 100),
   };
+  const regularNote = mealDiscountPct > 0 ? ` (${mealDiscountPct}% local-standing discount)` : '';
   const body = isChildFamilyMeal
-    ? `Shared a warm family meal of ${dish.name} from ${almanac.cantinaName} on ${almanac.planetName} (-${cost} cr, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`
-    : `Stopped by ${almanac.cantinaName} on ${almanac.planetName} for ${dish.name} (-${cost} cr, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`;
+    ? `Shared a warm family meal of ${dish.name} from ${almanac.cantinaName} on ${almanac.planetName} (-${cost} cr${regularNote}, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`
+    : `Stopped by ${almanac.cantinaName} on ${almanac.planetName} for ${dish.name} (-${cost} cr${regularNote}, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`;
   const title = isChildFamilyMeal
     ? `Family Table: ${dish.name}`
     : `Local Table: ${almanac.cantinaName}`;

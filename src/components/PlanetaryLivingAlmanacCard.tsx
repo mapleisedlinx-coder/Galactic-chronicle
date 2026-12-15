@@ -14,12 +14,15 @@ import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CollapsibleSection } from './CollapsibleSection';
 import { SceneBackdropBanner } from './SceneBackdropBanner';
 import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
+import { getActiveWorldStoryChapter } from '../engine/worldStoryEngine';
+import { WorldTiesAndStorylineSection } from './WorldTiesAndStorylineSection';
 
 interface PlanetaryLivingAlmanacCardProps {
   state: CharacterState;
   catalog: GameCatalog;
   onCommitExpansionState?: ExpansionCommitFn;
   onOpenDailyLife?: () => void;
+  onTravelPlanet?: (planetId: string) => void;
   open?: boolean;
   onToggle?: () => void;
   defaultOpen?: boolean;
@@ -37,6 +40,7 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
   catalog,
   onCommitExpansionState,
   onOpenDailyLife,
+  onTravelPlanet,
   open: controlledOpen,
   onToggle,
   defaultOpen = false,
@@ -49,6 +53,10 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
   const daily = useMemo(() => ensureDailyLifeState(state), [state]);
   const activeScene = useMemo(
     () => getAnnualSliceOfLifeScene(state, catalog),
+    [state, catalog]
+  );
+  const worldStoryStatus = useMemo(
+    () => getActiveWorldStoryChapter(state, catalog),
     [state, catalog]
   );
 
@@ -95,8 +103,18 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
       testId="planetary-living-almanac"
       title={`Living on ${almanac.planetName}`}
       subtitle={`${almanac.weather} · ${almanac.curfewLabel} · ${almanac.housingName}`}
-      meta={activeScene ? 'Scene Ready' : almanac.curfewLabel}
-      metaAccentClass={activeScene ? 'text-[var(--theme-accent,#E0A43E)]' : curfewTone}
+      meta={
+        worldStoryStatus.canAdvanceThisYear
+          ? `Story Ch. ${worldStoryStatus.chapterNumber}/3`
+          : activeScene
+            ? 'Scene Ready'
+            : almanac.curfewLabel
+      }
+      metaAccentClass={
+        worldStoryStatus.canAdvanceThisYear || activeScene
+          ? 'text-[var(--theme-accent,#E0A43E)]'
+          : curfewTone
+      }
       icon={<CloudSun className="w-5 h-5 text-[#7DD3FC]" aria-hidden="true" />}
       open={isOpen}
       onToggle={handleToggle}
@@ -293,6 +311,14 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
           {daily.lastSceneSummary}
         </div>
       ) : null}
+
+      {/* Homeworld Roots, Local Standing, 3-Chapter World Storyline & Galaxy Footprints */}
+      <WorldTiesAndStorylineSection
+        state={state}
+        catalog={catalog}
+        onCommitExpansionState={onCommitExpansionState}
+        onTravelPlanet={onTravelPlanet}
+      />
       </div>
     </CollapsibleSection>
   );

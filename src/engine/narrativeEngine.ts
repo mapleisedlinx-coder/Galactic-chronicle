@@ -20,6 +20,13 @@ import {
   loadHallOfLegends,
 } from './storyEngine';
 import type { AnimatedSceneKey } from './animatedEventScenes';
+import {
+  formatWorldLandmarkProse,
+  getHomeworldRootTrait,
+  getWorldFootprintsSummary,
+  resolvePlanetFromCatalog,
+  resolveWorldProfile,
+} from './worldStoryEngine';
 
 export interface AuthoredChapter {
   id: string;
@@ -548,10 +555,15 @@ function buildChapterOpeningScene(
   const era = getEraForYear(bucket.minYear, catalog, state.eraId);
   const eraTension = describeEraSensoryTension(era);
 
+  const homeRoot = getHomeworldRootTrait(state, catalog);
+  const currentPlanet = resolvePlanetFromCatalog(state.currentPlanetId, catalog);
+  const currentProfile = resolveWorldProfile(currentPlanet, factionName);
+  const currentLandmark = currentProfile.landmarks[0] ?? `${currentPlanet?.name ?? homeworld} Plaza`;
+
   if (bucket.id === 'youth') {
     return pickDeterministic(seed, [
-      `Long before callsigns, warrants, or orbital fire entered the reckoning, ${state.name}'s horizon was drawn in ${sensory}. In ${minYearLabel}, while ${eraTension}, ${p.subject} spent long evenings listening to freighters climb out past the clouds—learning early that every quiet street on ${homeworld} was connected to a much sharper universe.`,
-      `Childhood during ${bucket.eraLabel} smelled of ${sensory}. By ${minYearLabel}, even as ${eraTension}, ${state.name} watched the evening sky with restless, sharp-eyed patience, storing away every half-heard dispatch before the wider galaxy came looking for ${p.object}.`,
+      `Long before callsigns, warrants, or orbital fire entered the reckoning, ${state.name}'s horizon was drawn in ${sensory}. In ${minYearLabel}, while ${eraTension}, ${p.subject} spent long evenings near ${currentLandmark} listening to freighters climb out past the clouds—carrying the quiet mark of ${homeRoot.trait.name} before the wider galaxy came calling.`,
+      `Childhood during ${bucket.eraLabel} smelled of ${sensory}. By ${minYearLabel}, even as ${eraTension}, ${state.name} watched the evening sky above ${currentLandmark} with restless, sharp-eyed patience, storing away every half-heard dispatch before ${homeworld} gave way to the stars.`,
     ]);
   }
 
@@ -963,10 +975,14 @@ function buildPrologue(
       )}.`
     : '';
 
+  const homeRoot = getHomeworldRootTrait(state, catalog);
+  const homePlanetDef = resolvePlanetFromCatalog(homeRoot.homeworldPlanetId, catalog);
+  const homeProfile = resolveWorldProfile(homePlanetDef, currentFaction?.name ?? 'Local Authority');
+  const homeLandmark = homeProfile.landmarks[0] ?? `${homeworld} Plaza`;
   const worldClause =
     currentPlanet && currentPlanet.name !== homeworld
-      ? `first drew breath on ${homeworld} amid ${sensoryBackdrop}, before carrying ${p.possessive} name outward to worlds like ${currentPlanet.name}`
-      : `first drew breath beneath the sky of ${homeworld}, amid ${sensoryBackdrop}`;
+      ? `first drew breath near ${homeLandmark} on ${homeworld} amid ${homeProfile.sensoryFlavor}—shaped early by ${homeRoot.trait.name}—before carrying ${p.possessive} name outward to worlds like ${currentPlanet.name}`
+      : `first drew breath near ${homeLandmark} beneath the sky of ${homeworld}, amid ${homeProfile.sensoryFlavor}, shaped early by ${homeRoot.trait.name}`;
 
   const introParagraph =
     `It began in ${birthYearStr}, in the crucible of ${report.eraName}, when ${eraTension}. Into that uneasy world came ${report.characterName} of House ${report.dynastyName}, a ${report.speciesName} ${p.kinTerm} of the rim and core alike, who ${worldClause}.${familySentence}`;
@@ -1898,6 +1914,27 @@ export function composeLifeStory(
         tracker
       );
       paragraphs.push(...supplements);
+
+      if (isLastChapter) {
+        const footprints = getWorldFootprintsSummary(state, catalog);
+        const storiedWorlds = footprints.filter(
+          (fp) => fp.notableMemories.length > 0 || fp.yearsLived >= 2 || fp.storyStepsDone > 0
+        );
+        if (storiedWorlds.length > 0) {
+          const highlights = storiedWorlds
+            .slice(0, 3)
+            .map((fp) => {
+              const mem = fp.notableMemories[fp.notableMemories.length - 1];
+              return mem
+                ? `${fp.planetName} (${fp.tierLabel}, where ${p.subject} ${mem.charAt(0).toLowerCase() + mem.slice(1)})`
+                : `${fp.planetName} (${fp.tierLabel})`;
+            })
+            .join('; ');
+          paragraphs.push(
+            `${formatWorldLandmarkProse(state, catalog, 'novel')} Across the star lanes, the worlds that remembered ${state.name} best were ${highlights}.`
+          );
+        }
+      }
 
       const minYStr = formatGalacticYear(bucket.minYear);
       const maxYStr = formatGalacticYear(bucket.maxYear);

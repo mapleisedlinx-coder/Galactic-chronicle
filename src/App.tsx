@@ -25,6 +25,7 @@ import {
 } from './engine/chronicleSystems';
 import { HolocronConceptSheet } from './components/HolocronConceptPopover';
 import { GalacticCinematicTransitionModal } from './components/GalacticCinematicTransitionModal';
+import { WorldArrivalVignetteModal } from './components/WorldArrivalVignetteModal';
 import {
   adoptFoundling,
   ageUpYear,
@@ -4943,6 +4944,14 @@ export default function App() {
             catalog={catalog}
             breadcrumbBar={renderModalBreadcrumb('Saga Holocron Crawl')}
             onClose={() => closeAllNavigationModals(true)}
+          />
+        )}
+
+        {state.worldStory?.pendingArrival && !activeCinematicTransition && (
+          <WorldArrivalVignetteModal
+            state={state}
+            catalog={catalog}
+            onCommitState={handleExpansionCommit}
           />
         )}
 
