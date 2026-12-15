@@ -1000,7 +1000,7 @@ function buildPrologue(
     report.currentCareerTitle
   );
   const deepLife = ensureDeepLifeState(state);
-  const equippedEpithet = getEpithetById(deepLife.equippedEpithetId);
+  const equippedEpithet = state.age >= 18 ? getEpithetById(deepLife.equippedEpithetId) : null;
   const heritage = getSpeciesHeritageProfile(state.speciesId);
   const langCatalog = getDeepLifeCatalog().languages;
   const nonBasicLangs = deepLife.knownLanguages

@@ -1096,5 +1096,157 @@
     { "id": "ach_ironman_veteran", "title": "Ironman Survivor", "category": "Challenge", "description": "Reach Age 40 in Ironman mode." },
     { "id": "ach_scenario_victor", "title": "Scenario Champion", "category": "Challenge", "description": "Complete all 3 goals of any Curated Scenario." },
     { "id": "ach_sentient_free", "title": "Ghost in the Circuits", "category": "Culture", "description": "Play a Sentient Droid or Clone Trooper past Age 25." }
+  ],
+  "adultActivities": [
+    {
+      "id": "cantina_fling",
+      "name": "After-Hours Cantina Fling",
+      "category": "romance",
+      "cost": 180,
+      "summary": "Share late-night Corellian pours with a magnetic stranger and vanish into the neon skyline until dawn.",
+      "moraleDelta": 10,
+      "stressDelta": -12,
+      "charismaDelta": 1,
+      "healthRisk": 2,
+      "scandalChance": 0.35
+    },
+    {
+      "id": "secret_affair",
+      "name": "Clandestine Holo-Suite Affair",
+      "category": "romance",
+      "cost": 450,
+      "requiresPartnerOrSpouse": true,
+      "summary": "Book an off-registry spire suite behind your partner's back. Thrilling escape—devastating if exposed.",
+      "moraleDelta": 14,
+      "stressDelta": -10,
+      "charismaDelta": 1,
+      "scandalChance": 0.42
+    },
+    {
+      "id": "canto_bight_vip",
+      "name": "Canto Bight Midnight VIP Tables",
+      "category": "high_stakes",
+      "cost": 1400,
+      "summary": "Play high-limit Sabaac and champagne rounds beside syndicate financiers and war profiteers.",
+      "moraleDelta": 8,
+      "stressDelta": -6,
+      "charismaDelta": 2,
+      "gambleWinChance": 0.44,
+      "gambleWinMin": 2400,
+      "gambleWinMax": 5200,
+      "viceRiskId": "high_stakes_sabacc"
+    },
+    {
+      "id": "hutt_barge_soiree",
+      "name": "Hutt Sail-Barge VIP Soirée",
+      "category": "nightlife",
+      "cost": 600,
+      "summary": "Spend the night on an Outer Rim pleasure barge amid spice lounges, bounty brokers, and whispered alliances.",
+      "moraleDelta": 12,
+      "stressDelta": -14,
+      "charismaDelta": 3,
+      "heatDelta": 8,
+      "viceRiskId": "glitterstim_spice"
+    },
+    {
+      "id": "pit_bloodsport_wager",
+      "name": "Underground Pit-Fight Wagering",
+      "category": "high_stakes",
+      "cost": 800,
+      "summary": "Place back-alley bets on brutal lower-level arena bouts away from sector patrol eyes.",
+      "moraleDelta": 6,
+      "stressDelta": 4,
+      "heatDelta": 6,
+      "gambleWinChance": 0.46,
+      "gambleWinMin": 1550,
+      "gambleWinMax": 2600
+    },
+    {
+      "id": "holo_blackmail_leverage",
+      "name": "Broker Holo-Scandal Blackmail",
+      "category": "underbelly",
+      "cost": 250,
+      "summary": "Sell compromising surveillance recordings on a corrupt magistrate for quiet hush credits—or eat the fallout.",
+      "moraleDelta": 4,
+      "stressDelta": 8,
+      "heatDelta": 12,
+      "gambleWinChance": 0.56,
+      "gambleWinMin": 1400,
+      "gambleWinMax": 2900
+    },
+    {
+      "id": "back_alley_cantina_brawl",
+      "name": "Back-Alley Cantina Brawl",
+      "category": "underbelly",
+      "cost": 0,
+      "summary": "Step outside the docking bay airlock to settle an ugly insult with bare knuckles and grit.",
+      "moraleDelta": 5,
+      "stressDelta": -10,
+      "combatDelta": 3,
+      "healthRisk": 8,
+      "heatDelta": 6
+    },
+    {
+      "id": "penthouse_afterparty",
+      "name": "Private Spire After-Party",
+      "category": "nightlife",
+      "cost": 950,
+      "summary": "Host an invite-only midnight salon for smugglers, envoys, and off-duty officers high above the smog.",
+      "moraleDelta": 12,
+      "stressDelta": -14,
+      "charismaDelta": 4,
+      "viceRiskId": "corellian_whiskey"
+    }
+  ],
+  "bodyMods": [
+    {
+      "id": "ink_mythosaur",
+      "name": "Mandalorian Mythosaur Ink",
+      "kind": "tattoo",
+      "cost": 380,
+      "description": "Bold dark-ink skull crest etched across the shoulder in Outer Rim warrior tradition.",
+      "statBonuses": { "combat": 2, "charisma": 1 }
+    },
+    {
+      "id": "ink_corellian_sleeve",
+      "name": "Corellian Star-Chart Sleeve",
+      "kind": "tattoo",
+      "cost": 320,
+      "description": "Intricate hyperspace trade-lane coordinates inked from wrist to collarbone.",
+      "statBonuses": { "charisma": 2, "morale": 4 }
+    },
+    {
+      "id": "ink_korriban_runes",
+      "name": "Ancient Korriban Sigils",
+      "kind": "tattoo",
+      "cost": 460,
+      "description": "Razor-sharp crimson-black geometric script drawn from forbidden Sith archives.",
+      "statBonuses": { "combat": 3, "intellect": 1 },
+      "alignmentDelta": -8
+    },
+    {
+      "id": "ink_aurebesh_vow",
+      "name": "Aurebesh Oath & Kin Script",
+      "kind": "tattoo",
+      "cost": 220,
+      "description": "Hand-lettered Aurebesh motto honoring your homeworld and chosen path.",
+      "statBonuses": { "charisma": 2, "morale": 6 }
+    },
+    {
+      "id": "mod_cyber_optic_trim",
+      "name": "Chrome Cyber-Optic Trim",
+      "kind": "cyber_aesthetic",
+      "cost": 950,
+      "description": "Brushed titanium ocular framing with subtle HUD glint installed at an adult clinic.",
+      "statBonuses": { "intellect": 3, "combat": 2 }
+    },
+    {
+      "id": "mod_naboo_filigree",
+      "name": "Naboo Gold Subdermal Filigree",
+      "kind": "cyber_aesthetic",
+      "cost": 1100,
+      "description": "Luminous gold-alloy dermal inlay prized in high-society Core lounges.",
+      "statBonuses": { "charisma": 4, "morale": 5 }
+    }
   ]
 }

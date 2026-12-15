@@ -2,6 +2,8 @@ import deepLifeCatalogJson from '../data/deep_life_systems.json';
 import type {
   ActiveIllnessRecord,
   ActiveScenarioProgress,
+  AdultActivityDef,
+  BodyModDef,
   CharacterState,
   ChildUpbringingRecord,
   ChronicleEntry,
@@ -17,6 +19,7 @@ import type {
   StarWarsIllnessDef,
   ViceDef,
   WardrobeStyleDef,
+  WillDirectiveId,
 } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
 
@@ -31,11 +34,14 @@ interface DeepLifeCatalog {
   insurancePlans: InsurancePlanDef[];
   scenarios: ScenarioDef[];
   achievements: LifetimeAchievementDef[];
+  adultActivities: AdultActivityDef[];
+  bodyMods: BodyModDef[];
 }
 
 const CATALOG = deepLifeCatalogJson as unknown as DeepLifeCatalog;
 
 export const ACHIEVEMENTS_STORAGE_KEY = 'galactic_chronicle_achievements_v1';
+export const MIN_EPITHET_AGE = 18;
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(v)));
@@ -124,6 +130,12 @@ export function createInitialDeepLifeState(speciesId: string): DeepLifeState {
     parentCareCount: 0,
     siblingReconcileCount: 0,
     lastFamilyActionYear: null,
+    matureContentEnabled: true,
+    ownedBodyModIds: [],
+    willDirective: 'primary_heir',
+    adultNightsCount: 0,
+    scandalsSurvived: 0,
+    lastAdultActivityYear: null,
   };
 }
 
@@ -131,6 +143,7 @@ export function ensureDeepLifeState(state: CharacterState): DeepLifeState {
   const base = createInitialDeepLifeState(state.speciesId);
   const existing = state.deepLife;
   if (!existing) return base;
+  const isMinor = state.age < MIN_EPITHET_AGE;
   return {
     ...base,
     ...existing,
@@ -143,12 +156,23 @@ export function ensureDeepLifeState(state: CharacterState): DeepLifeState {
         ? Array.from(new Set(['faction_default', ...existing.ownedWardrobeIds]))
         : base.ownedWardrobeIds,
     activeIllnesses: Array.isArray(existing.activeIllnesses) ? existing.activeIllnesses : [],
-    unlockedEpithetIds: Array.isArray(existing.unlockedEpithetIds) ? existing.unlockedEpithetIds : [],
+    unlockedEpithetIds: isMinor
+      ? []
+      : Array.isArray(existing.unlockedEpithetIds)
+        ? existing.unlockedEpithetIds
+        : [],
+    equippedEpithetId: isMinor ? null : existing.equippedEpithetId ?? null,
     activeInsuranceIds: Array.isArray(existing.activeInsuranceIds) ? existing.activeInsuranceIds : [],
     vices: existing.vices ?? {},
     speciesActionCooldowns: existing.speciesActionCooldowns ?? {},
     childFocusById: existing.childFocusById ?? {},
     stress: clamp(existing.stress ?? 8, 0, 100),
+    matureContentEnabled: existing.matureContentEnabled ?? true,
+    ownedBodyModIds: Array.isArray(existing.ownedBodyModIds) ? Array.from(new Set(existing.ownedBodyModIds)) : [],
+    willDirective: existing.willDirective ?? 'primary_heir',
+    adultNightsCount: existing.adultNightsCount ?? 0,
+    scandalsSurvived: existing.scandalsSurvived ?? 0,
+    lastAdultActivityYear: existing.lastAdultActivityYear ?? null,
   };
 }
 
@@ -359,6 +383,9 @@ export function indulgeVice(
   state: CharacterState,
   viceId: string
 ): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < MIN_EPITHET_AGE) {
+    return { state, ok: false, message: 'Cantina vices and adult indulgences unlock at Age 18.' };
+  }
   const dl = ensureDeepLifeState(state);
   const vice = CATALOG.vices.find((v) => v.id === viceId);
   if (!vice) return { state, ok: false, message: 'Unknown habit.' };
@@ -539,6 +566,9 @@ export function togglePortraitScarsVisibility(state: CharacterState): CharacterS
 }
 
 export function evaluateUnlockedEpithets(state: CharacterState): string[] {
+  if (state.age < MIN_EPITHET_AGE) {
+    return [];
+  }
   const dl = ensureDeepLifeState(state);
   const unlocked = new Set<string>(dl.unlockedEpithetIds);
   const worldsVisited = Object.keys(state.worldStory?.worldRecords ?? {}).length;
@@ -580,6 +610,13 @@ export function equipEpithet(
   state: CharacterState,
   epithetId: string | null
 ): { state: CharacterState; ok: boolean; message: string } {
+  if (epithetId && state.age < MIN_EPITHET_AGE) {
+    return {
+      state,
+      ok: false,
+      message: 'Public titles and epithets unlock once you reach adulthood (Age 18).',
+    };
+  }
   const dl = ensureDeepLifeState(state);
   const unlocked = evaluateUnlockedEpithets(state);
   if (epithetId && !unlocked.includes(epithetId)) {
@@ -661,6 +698,9 @@ export function getAnnualInsurancePremiumTotal(state: CharacterState): number {
 export function fileGalacticBankruptcy(
   state: CharacterState
 ): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < MIN_EPITHET_AGE) {
+    return { state, ok: false, message: 'Galactic Bankruptcy restructuring requires Age 18+.' };
+  }
   const dl = ensureDeepLifeState(state);
   const activeLoans = state.debtState?.activeLoans ?? [];
   const totalDebt = activeLoans.reduce((s, l) => s + l.principalRemaining, 0);
@@ -716,6 +756,9 @@ export function proposeWithVows(
   partnerId: string,
   withPrenup: boolean
 ): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < MIN_EPITHET_AGE) {
+    return { state, ok: false, message: 'Marriage proposals and prenuptial contracts require Age 18+.' };
+  }
   const dl = ensureDeepLifeState(state);
   const partner = state.relationships.find((r) => r.id === partnerId && r.alive);
   if (!partner) return { state, ok: false, message: 'Partner not found.' };
@@ -1224,6 +1267,7 @@ export function syncDeepLifeMilestones(state: CharacterState): CharacterState {
   const nextDl: DeepLifeState = {
     ...dl,
     unlockedEpithetIds,
+    equippedEpithetId: state.age < MIN_EPITHET_AGE ? null : dl.equippedEpithetId,
   };
   const withEpithets: CharacterState = {
     ...state,
@@ -1262,4 +1306,217 @@ export function buildSandboxRulesSummary(rules: SandboxRulesConfig | undefined):
   if (rules.forceLock === 'always') notes.push('Force Locked On');
   if (rules.forceLock === 'never') notes.push('Non-Force Locked');
   return notes;
+}
+
+/** 18+ Adult Life, Nightlife, Romance Drama, Body Mods & Last Will */
+export function toggleMatureContentMode(state: CharacterState): CharacterState {
+  const dl = ensureDeepLifeState(state);
+  return {
+    ...state,
+    deepLife: {
+      ...dl,
+      matureContentEnabled: !dl.matureContentEnabled,
+    },
+  };
+}
+
+export function performAdultActivity(
+  state: CharacterState,
+  activityId: string,
+  rng: () => number = Math.random
+): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < MIN_EPITHET_AGE) {
+    return { state, ok: false, message: 'Adult nightlife and 18+ activities unlock at Age 18.' };
+  }
+  const dl = ensureDeepLifeState(state);
+  if (!dl.matureContentEnabled) {
+    return { state, ok: false, message: 'Enable 18+ Mature Content to access adult nightlife & drama.' };
+  }
+  const act = CATALOG.adultActivities.find((a) => a.id === activityId);
+  if (!act) return { state, ok: false, message: 'Adult activity not found.' };
+  if (dl.lastAdultActivityYear === state.currentYear) {
+    return { state, ok: false, message: 'You already had a major late-night outing this year.' };
+  }
+  if (state.credits < act.cost) {
+    return { state, ok: false, message: `Requires ${act.cost.toLocaleString()} credits.` };
+  }
+
+  const activeSpouseOrPartner = state.relationships.find(
+    (r) => r.alive && (r.married || /\b(spouse|husband|wife|partner|lover)\b/i.test(r.role))
+  );
+  if (act.requiresPartnerOrSpouse && !activeSpouseOrPartner) {
+    return { state, ok: false, message: 'Requires an active spouse or romantic partner.' };
+  }
+
+  let nextCredits = state.credits - act.cost;
+  let nextMorale = clamp(state.stats.morale + act.moraleDelta, 0, 100);
+  let nextHealth = clamp(state.stats.health - (act.healthRisk ?? 0), 0, 100);
+  let nextCharisma = clamp(state.stats.charisma + (act.charismaDelta ?? 0), 0, 100);
+  let nextCombat = clamp(state.stats.combat + (act.combatDelta ?? 0), 0, 100);
+  let nextStress = clamp(dl.stress + act.stressDelta, 0, 100);
+  let nextHeat = clamp(state.galactic_heat + (act.heatDelta ?? 0), 0, 100);
+  let scandalsSurvived = dl.scandalsSurvived;
+  let traumaNote = dl.traumaNote;
+  let nextRels = state.relationships;
+  const nextVices = { ...dl.vices };
+
+  const outcomeParts: string[] = [];
+
+  if (act.gambleWinChance !== undefined && act.gambleWinMin !== undefined && act.gambleWinMax !== undefined) {
+    const won = rng() < act.gambleWinChance;
+    if (won) {
+      const span = Math.max(1, act.gambleWinMax - act.gambleWinMin);
+      const payout = act.gambleWinMin + Math.round(rng() * span);
+      nextCredits += payout;
+      nextMorale = clamp(nextMorale + 6, 0, 100);
+      outcomeParts.push(`walked away with +${payout.toLocaleString()} cr`);
+    } else {
+      nextStress = clamp(nextStress + 10, 0, 100);
+      nextMorale = clamp(nextMorale - 8, 0, 100);
+      if (act.id === 'holo_blackmail_leverage') {
+        nextHeat = clamp(nextHeat + 14, 0, 100);
+        nextCharisma = clamp(nextCharisma - 4, 0, 100);
+        scandalsSurvived += 1;
+        outcomeParts.push('the mark burned your cover—sector heat spiked');
+      } else {
+        outcomeParts.push('the house took your buy-in');
+      }
+    }
+  }
+
+  if (act.scandalChance && activeSpouseOrPartner && rng() < act.scandalChance) {
+    scandalsSurvived += 1;
+    nextStress = clamp(nextStress + 20, 0, 100);
+    nextMorale = clamp(nextMorale - 14, 0, 100);
+    traumaNote = `Domestic scandal with ${activeSpouseOrPartner.name}`;
+    nextRels = state.relationships.map((r) =>
+      r.id === activeSpouseOrPartner.id
+        ? { ...r, affinity: clamp(r.affinity - 38, 5, 100) }
+        : r
+    );
+    outcomeParts.push(`${activeSpouseOrPartner.name} caught wind of the rendezvous (-38 bond)`);
+  }
+
+  if (act.viceRiskId) {
+    const isOrganicVice = act.viceRiskId !== 'high_stakes_sabacc';
+    if (!(state.speciesId === 'droid' && isOrganicVice) && rng() < 0.35) {
+      const prev = nextVices[act.viceRiskId] ?? { id: act.viceRiskId, severity: 0, lastIndulgedYear: null };
+      nextVices[act.viceRiskId] = {
+        id: act.viceRiskId,
+        severity: clamp(prev.severity + 12, 0, 100),
+        lastIndulgedYear: state.currentYear,
+      };
+    }
+  }
+
+  const summarySuffix = outcomeParts.length > 0 ? ` — ${outcomeParts.join('; ')}.` : '.';
+  const chronicleMsg = `${act.name}${summarySuffix}`;
+
+  let updated: CharacterState = {
+    ...state,
+    credits: nextCredits,
+    peakCredits: Math.max(state.peakCredits, nextCredits),
+    galactic_heat: nextHeat,
+    stats: {
+      ...state.stats,
+      health: nextHealth,
+      morale: nextMorale,
+      charisma: nextCharisma,
+      combat: nextCombat,
+    },
+    relationships: nextRels,
+    deepLife: {
+      ...dl,
+      stress: nextStress,
+      traumaNote,
+      vices: nextVices,
+      adultNightsCount: dl.adultNightsCount + 1,
+      scandalsSurvived,
+      lastAdultActivityYear: state.currentYear,
+    },
+    chronicle: appendChronicle(state, 'life', chronicleMsg),
+  };
+  updated = syncDeepLifeMilestones(updated);
+  return { state: updated, ok: true, message: chronicleMsg };
+}
+
+export function getBodyModOrTattoo(
+  state: CharacterState,
+  modId: string
+): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < MIN_EPITHET_AGE) {
+    return { state, ok: false, message: 'Tattoos and cosmetic body modifications require Age 18+.' };
+  }
+  const dl = ensureDeepLifeState(state);
+  const mod = CATALOG.bodyMods.find((m) => m.id === modId);
+  if (!mod) return { state, ok: false, message: 'Body modification not found.' };
+  if (dl.ownedBodyModIds.includes(mod.id)) {
+    return { state, ok: false, message: `You already bear ${mod.name}.` };
+  }
+  if (state.credits < mod.cost) {
+    return { state, ok: false, message: `Requires ${mod.cost.toLocaleString()} credits.` };
+  }
+
+  const b = mod.statBonuses;
+  const nextForceAlignment =
+    state.forceSensitive && mod.alignmentDelta
+      ? clamp(state.forceAlignment + mod.alignmentDelta, -100, 100)
+      : state.forceAlignment;
+
+  let updated: CharacterState = {
+    ...state,
+    credits: state.credits - mod.cost,
+    forceAlignment: nextForceAlignment,
+    stats: {
+      ...state.stats,
+      morale: clamp(state.stats.morale + (b.morale ?? 0), 0, 100),
+      intellect: clamp(state.stats.intellect + (b.intellect ?? 0), 0, 100),
+      combat: clamp(state.stats.combat + (b.combat ?? 0), 0, 100),
+      charisma: clamp(state.stats.charisma + (b.charisma ?? 0), 0, 100),
+    },
+    deepLife: {
+      ...dl,
+      ownedBodyModIds: [...dl.ownedBodyModIds, mod.id],
+    },
+    chronicle: appendChronicle(
+      state,
+      'life',
+      `Visited an 18+ parlor for ${mod.name} (${mod.kind === 'tattoo' ? 'permanent ink' : 'aesthetic cyber-mod'}).`
+    ),
+  };
+  updated = syncDeepLifeMilestones(updated);
+  return { state: updated, ok: true, message: `Acquired ${mod.name}.` };
+}
+
+export function updateWillDirective(
+  state: CharacterState,
+  directive: WillDirectiveId
+): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < MIN_EPITHET_AGE) {
+    return { state, ok: false, message: 'Filing a formal Last Will & Testament requires Age 18+.' };
+  }
+  const dl = ensureDeepLifeState(state);
+  const labelMap: Record<WillDirectiveId, string> = {
+    primary_heir: 'Primary Heir (100% Estate)',
+    equal_children: 'Equal Split Among Living Children',
+    spouse_and_heirs: '50% Spouse / 50% Heirs',
+    galactic_charity: 'Galactic Relief Endowment (Charity)',
+  };
+  const updated: CharacterState = {
+    ...state,
+    deepLife: {
+      ...dl,
+      willDirective: directive,
+    },
+    chronicle: appendChronicle(
+      state,
+      'finance',
+      `Updated notarized Last Will & Testament directive: ${labelMap[directive]}.`
+    ),
+  };
+  return {
+    state: updated,
+    ok: true,
+    message: `Will updated: ${labelMap[directive]}.`,
+  };
 }

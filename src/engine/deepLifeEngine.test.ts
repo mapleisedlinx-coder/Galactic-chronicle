@@ -14,11 +14,13 @@ import {
   evaluateScenarioProgress,
   evaluateUnlockedEpithets,
   fileGalacticBankruptcy,
+  getBodyModOrTattoo,
   getDeepLifeCatalog,
   getEffectiveLanguagesInfo,
   getSpeciesHeritageProfile,
   guideChildUpbringing,
   indulgeVice,
+  performAdultActivity,
   performSpeciesHeritageAction,
   proposeWithVows,
   selectOrBuyWardrobeStyle,
@@ -26,7 +28,9 @@ import {
   takeMentalWellnessAction,
   tickAnnualDeepLife,
   toggleInsurancePlan,
+  toggleMatureContentMode,
   treatActiveIllness,
+  updateWillDirective,
 } from './deepLifeEngine';
 import type { CharacterState, EraData, GameCatalog, PlanetData } from './types';
 
@@ -354,4 +358,114 @@ test('All 6 curated scenarios resolve exact era, species, faction, origin, and c
     assert.equal(launched.homeworld, sc.homeworld, `Scenario ${sc.id} homeworld mismatch`);
     assert.equal(launched.activeScenario?.scenarioId, sc.id, `Scenario ${sc.id} activeScenario mismatch`);
   }
+});
+
+test('Children under Age 18 cannot unlock, retain, or equip public titles/epithets', async () => {
+  const catalog = await loadFullEraCatalog('clone_wars');
+  let child = createCharacter(
+    catalog,
+    {
+      name: 'Mira Sol',
+      eraId: 'clone_wars',
+      speciesId: 'droid',
+      homeworld: 'Corellia',
+      factionId: 'independent_civilian',
+      startingAge: 8,
+      sandboxRules: { startingCreditsOverride: 150000 },
+    },
+    () => 0.5
+  );
+  child = {
+    ...child,
+    generation: 2,
+    stats: { ...child.stats, combat: 90, intellect: 90, charisma: 90 },
+    deepLife: {
+      ...ensureDeepLifeState(child),
+      unlockedEpithetIds: ['epithet_ironclad_duelist'],
+      equippedEpithetId: 'epithet_ironclad_duelist',
+    },
+  };
+
+  // Children cannot unlock or retain any titles
+  assert.deepEqual(evaluateUnlockedEpithets(child), []);
+  assert.equal(ensureDeepLifeState(child).equippedEpithetId, null);
+  assert.deepEqual(ensureDeepLifeState(child).unlockedEpithetIds, []);
+
+  // Attempting to equip a title as a child fails cleanly
+  const attempt = equipEpithet(child, 'epithet_ironclad_duelist');
+  assert.equal(attempt.ok, false);
+  assert.equal(ensureDeepLifeState(attempt.state).equippedEpithetId, null);
+
+  // Once the character reaches Age 18, eligible titles unlock and can be equipped
+  const adult = { ...child, age: 18 };
+  const adultUnlocked = evaluateUnlockedEpithets(adult);
+  assert.ok(adultUnlocked.includes('epithet_ironclad_duelist'));
+  const adultEquip = equipEpithet(adult, 'epithet_ironclad_duelist');
+  assert.equal(adultEquip.ok, true);
+  assert.equal(ensureDeepLifeState(adultEquip.state).equippedEpithetId, 'epithet_ironclad_duelist');
+});
+
+test('18+ Adult nightlife, secret affairs, high-stakes wagering, tattoos, Last Will, and strict Age 18+ gates', async () => {
+  const catalog = await loadFullEraCatalog('age_of_rebellion');
+  const minor = createCharacter(
+    catalog,
+    {
+      name: 'Kira Sol',
+      eraId: 'age_of_rebellion',
+      speciesId: 'human',
+      homeworld: 'Corellia',
+      factionId: 'independent_civilian',
+      startingAge: 15,
+      sandboxRules: { startingCreditsOverride: 10000 },
+    },
+    () => 0.5
+  );
+
+  // Strict 18+ gates block minors from adult nightlife, vices, tattoos, and wills
+  assert.equal(performAdultActivity(minor, 'cantina_fling', () => 0.5).ok, false);
+  assert.equal(indulgeVice(minor, 'corellian_whiskey').ok, false);
+  assert.equal(getBodyModOrTattoo(minor, 'ink_mythosaur').ok, false);
+  assert.equal(updateWillDirective(minor, 'equal_children').ok, false);
+
+  // At Age 18+, adult systems unlock cleanly
+  let adult: CharacterState = {
+    ...minor,
+    age: 22,
+    relationships: [
+      { id: 'rel_sp', name: 'Dax Vane', role: 'Spouse', married: true, species: 'Human', affinity: 80, alive: true },
+    ],
+  };
+
+  // High-stakes Canto Bight VIP win path
+  const winRun = performAdultActivity(adult, 'canto_bight_vip', () => 0.1);
+  assert.equal(winRun.ok, true);
+  assert.ok(winRun.state.credits > adult.credits);
+  assert.equal(ensureDeepLifeState(winRun.state).adultNightsCount, 1);
+
+  // Secret affair scandal caught by spouse (next year)
+  const nextYearAdult: CharacterState = { ...winRun.state, currentYear: winRun.state.currentYear + 1 };
+  const affair = performAdultActivity(nextYearAdult, 'secret_affair', () => 0.1);
+  assert.equal(affair.ok, true);
+  assert.equal(ensureDeepLifeState(affair.state).scandalsSurvived, 1);
+  const spouseAfter = affair.state.relationships.find((r) => r.id === 'rel_sp');
+  assert.ok((spouseAfter?.affinity ?? 80) < 60);
+
+  // Permanent tattoo & cyber mod
+  const inked = getBodyModOrTattoo(affair.state, 'ink_mythosaur');
+  assert.equal(inked.ok, true);
+  assert.ok(ensureDeepLifeState(inked.state).ownedBodyModIds.includes('ink_mythosaur'));
+  assert.equal(getBodyModOrTattoo(inked.state, 'ink_mythosaur').ok, false);
+
+  // Last Will & Testament
+  const willed = updateWillDirective(inked.state, 'spouse_and_heirs');
+  assert.equal(willed.ok, true);
+  assert.equal(ensureDeepLifeState(willed.state).willDirective, 'spouse_and_heirs');
+
+  // Toggle mature mode off pauses nightlife cleanly
+  const paused = toggleMatureContentMode(willed.state);
+  assert.equal(ensureDeepLifeState(paused).matureContentEnabled, false);
+  assert.equal(
+    performAdultActivity({ ...paused, currentYear: paused.currentYear + 1 }, 'cantina_fling').ok,
+    false
+  );
 });

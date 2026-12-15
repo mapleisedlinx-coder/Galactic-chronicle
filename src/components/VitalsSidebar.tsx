@@ -279,7 +279,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             </span>
           </div>
           {(() => {
-            const ep = getEpithetById(state.deepLife?.equippedEpithetId);
+            const ep = state.age >= ADULT_AGE ? getEpithetById(state.deepLife?.equippedEpithetId) : null;
             const scen = evaluateScenarioProgress(state);
             const sbNotes = buildSandboxRulesSummary(state.sandboxRules);
             return (

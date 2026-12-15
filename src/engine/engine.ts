@@ -101,6 +101,7 @@ import {
   evaluateUnlockedEpithets,
   fileGalacticBankruptcy,
   getAnnualInsurancePremiumTotal,
+  getBodyModOrTattoo,
   getDeepLifeCatalog,
   getEffectiveLanguagesInfo,
   getEpithetById,
@@ -111,6 +112,7 @@ import {
   hasProtocolDroidTranslator,
   indulgeVice,
   loadUnlockedAchievements,
+  performAdultActivity,
   performSpeciesHeritageAction,
   proposeWithVows,
   saveUnlockedAchievements,
@@ -120,8 +122,10 @@ import {
   takeMentalWellnessAction,
   tickAnnualDeepLife,
   toggleInsurancePlan,
+  toggleMatureContentMode,
   togglePortraitScarsVisibility,
   treatActiveIllness,
+  updateWillDirective,
 } from './deepLifeEngine';
 export {
   attendRehabForVice,
@@ -137,6 +141,7 @@ export {
   evaluateUnlockedEpithets,
   fileGalacticBankruptcy,
   getAnnualInsurancePremiumTotal,
+  getBodyModOrTattoo,
   getDeepLifeCatalog,
   getEffectiveLanguagesInfo,
   getEpithetById,
@@ -147,6 +152,7 @@ export {
   hasProtocolDroidTranslator,
   indulgeVice,
   loadUnlockedAchievements,
+  performAdultActivity,
   performSpeciesHeritageAction,
   proposeWithVows,
   saveUnlockedAchievements,
@@ -156,8 +162,10 @@ export {
   takeMentalWellnessAction,
   tickAnnualDeepLife,
   toggleInsurancePlan,
+  toggleMatureContentMode,
   togglePortraitScarsVisibility,
   treatActiveIllness,
+  updateWillDirective,
 };
 import {
   GALACTIC_CANON_IMPACT_MIN_TIER,

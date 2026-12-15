@@ -2,16 +2,19 @@ import React, { useMemo, useState } from 'react';
 import {
   Award,
   Brain,
+  FileText,
+  Flame,
   Heart,
   HeartPulse,
   Languages,
+  Moon,
   Scale,
   ShieldCheck,
   Shirt,
   Sparkles,
   Users,
 } from 'lucide-react';
-import type { CharacterState, ChildUpbringingRecord } from '../engine/types';
+import type { CharacterState, ChildUpbringingRecord, WillDirectiveId } from '../engine/types';
 import {
   attendRehabForVice,
   careForAgingParentOrSibling,
@@ -21,6 +24,7 @@ import {
   evaluateUnlockedEpithets,
   fileGalacticBankruptcy,
   getAnnualInsurancePremiumTotal,
+  getBodyModOrTattoo,
   getDeepLifeCatalog,
   getEffectiveLanguagesInfo,
   getEpithetById,
@@ -28,14 +32,17 @@ import {
   guideChildUpbringing,
   hasProtocolDroidTranslator,
   indulgeVice,
+  performAdultActivity,
   performSpeciesHeritageAction,
   proposeWithVows,
   selectOrBuyWardrobeStyle,
   studyGalacticLanguage,
   takeMentalWellnessAction,
   toggleInsurancePlan,
+  toggleMatureContentMode,
   togglePortraitScarsVisibility,
   treatActiveIllness,
+  updateWillDirective,
 } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
 import { playDatapadTone } from '../engine/sound';
@@ -67,6 +74,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   const [activeIdentityTab, setActiveIdentityTab] = useState<
     'heritage' | 'languages' | 'wardrobe' | 'epithets'
   >('heritage');
+  const [activeAdultTab, setActiveAdultTab] = useState<'nightlife' | 'ink' | 'will'>('nightlife');
   const [prenupChecked, setPrenupChecked] = useState(true);
 
   const catalog = useMemo(() => getDeepLifeCatalog(), []);
@@ -74,8 +82,12 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   const heritage = useMemo(() => getSpeciesHeritageProfile(state.speciesId), [state.speciesId]);
   const langInfo = useMemo(() => getEffectiveLanguagesInfo(state), [state]);
   const hasProtocolDroid = useMemo(() => hasProtocolDroidTranslator(state), [state]);
+  const isChild = state.age < 18;
   const unlockedEpithets = useMemo(() => evaluateUnlockedEpithets(state), [state]);
-  const equippedEpithet = useMemo(() => getEpithetById(dl.equippedEpithetId), [dl.equippedEpithetId]);
+  const equippedEpithet = useMemo(
+    () => (isChild ? null : getEpithetById(dl.equippedEpithetId)),
+    [isChild, dl.equippedEpithetId]
+  );
   const annualPremium = useMemo(() => getAnnualInsurancePremiumTotal(state), [state]);
 
   const spouse = useMemo(
@@ -152,10 +164,12 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
     .filter(Boolean)
     .join(' · ');
 
-  const identityMeta = [
-    `${langInfo.knownIds.length} tongues`,
-    equippedEpithet ? `"${equippedEpithet.title}"` : `${unlockedEpithets.length} titles`,
-  ].join(' · ');
+  const identityMeta = isChild
+    ? `${langInfo.knownIds.length} tongues`
+    : [
+        `${langInfo.knownIds.length} tongues`,
+        equippedEpithet ? `"${equippedEpithet.title}"` : `${unlockedEpithets.length} titles`,
+      ].join(' · ');
 
   const familyDepthMeta = [
     spouse ? `Married (${dl.prenupSigned ? 'Prenup' : 'Joint'})` : 'Unmarried',
@@ -196,7 +210,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                 { id: 'heritage', label: 'Heritage', icon: Sparkles },
                 { id: 'languages', label: `Tongues (${langInfo.knownIds.length})`, icon: Languages },
                 { id: 'wardrobe', label: 'Wardrobe', icon: Shirt },
-                { id: 'epithets', label: `Titles (${unlockedEpithets.length})`, icon: Award },
+                { id: 'epithets', label: isChild ? 'Titles (18+)' : `Titles (${unlockedEpithets.length})`, icon: Award },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -388,10 +402,16 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
             <div className="space-y-3" data-testid="epithets-panel">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs text-[#A3B2C5]">
-                  Active Title:{' '}
-                  <strong className="text-[#F4D18C]">
-                    {equippedEpithet ? equippedEpithet.title : 'None equipped'}
-                  </strong>
+                  {isChild ? (
+                    <span>Public titles &amp; epithets unlock upon reaching adulthood (Age 18).</span>
+                  ) : (
+                    <>
+                      Active Title:{' '}
+                      <strong className="text-[#F4D18C]">
+                        {equippedEpithet ? equippedEpithet.title : 'None equipped'}
+                      </strong>
+                    </>
+                  )}
                 </div>
                 {onOpenFeatsModal && (
                   <button
@@ -408,8 +428,8 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
               </div>
               <div className="divide-y divide-white/[0.07] border-t border-white/[0.07]">
                 {catalog.epithets.map((ep) => {
-                  const unlocked = unlockedEpithets.includes(ep.id);
-                  const equipped = dl.equippedEpithetId === ep.id;
+                  const unlocked = !isChild && unlockedEpithets.includes(ep.id);
+                  const equipped = !isChild && dl.equippedEpithetId === ep.id;
                   return (
                     <div
                       key={ep.id}
@@ -437,7 +457,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                         </button>
                       ) : (
                         <span className="font-mono-tabular text-[11px] text-[#64748B] whitespace-nowrap shrink-0">
-                          Locked
+                          {isChild ? 'Age 18+' : 'Locked'}
                         </span>
                       )}
                     </div>
@@ -545,56 +565,64 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
             </div>
           </div>
 
-          {/* Vices & Rehabilitation */}
+          {/* Vices & Rehabilitation (18+) */}
           <div className="border-t border-white/[0.07] pt-3 space-y-2.5">
-            <div className="text-xs font-bold text-[#ECEFF4]">Cantina Vices & Recovery</div>
-            {activeVices.length > 0 && (
-              <div className="space-y-2">
-                {activeVices.map((av) => {
-                  const def = catalog.vices.find((v) => v.id === av.id);
-                  if (!def) return null;
-                  const rehabCost = dl.activeInsuranceIds.includes('medbay_life')
-                    ? Math.round(def.rehabCost * 0.5)
-                    : def.rehabCost;
-                  return (
-                    <div
-                      key={av.id}
-                      className="rounded-lg border border-[#D98A2B]/35 bg-[#171512] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                    >
-                      <div>
-                        <div className="text-xs font-bold text-[#F4D18C]">
-                          {def.name} · Dependence {av.severity}%
-                        </div>
-                        <div className="text-[11px] text-[#96A3B3]">{def.rehabLabel}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleActionResult(attendRehabForVice(state, av.id))}
-                        className="min-h-[44px] px-3 rounded-md bg-[#6EE7B7] text-[#090B0E] text-xs font-bold whitespace-nowrap shrink-0"
-                      >
-                        Enter Rehab · {rehabCost.toLocaleString()} cr
-                      </button>
-                    </div>
-                  );
-                })}
+            <div className="text-xs font-bold text-[#ECEFF4]">Cantina Vices &amp; Recovery (18+)</div>
+            {isChild ? (
+              <div className="text-xs text-[#8FA0B5]">
+                Cantina drinks, spice, and high-stakes vices unlock at Age 18.
               </div>
-            )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {catalog.vices.map((vice) => (
-                <button
-                  key={vice.id}
-                  type="button"
-                  disabled={!state.alive}
-                  onClick={() => handleActionResult(indulgeVice(state, vice.id))}
-                  className="min-h-[46px] text-left rounded-lg border border-white/[0.08] bg-[#0B0F14] px-3 py-2 hover:border-[#D98A2B]/50"
-                >
-                  <div className="text-xs font-semibold text-[#CBD5E1]">{vice.name}</div>
-                  <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
-                    {vice.costPerUse} cr · Stress -{vice.stressRelief}% · Health risk -{vice.healthRisk}
+            ) : (
+              <>
+                {activeVices.length > 0 && (
+                  <div className="space-y-2">
+                    {activeVices.map((av) => {
+                      const def = catalog.vices.find((v) => v.id === av.id);
+                      if (!def) return null;
+                      const rehabCost = dl.activeInsuranceIds.includes('medbay_life')
+                        ? Math.round(def.rehabCost * 0.5)
+                        : def.rehabCost;
+                      return (
+                        <div
+                          key={av.id}
+                          className="rounded-lg border border-[#D98A2B]/35 bg-[#171512] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                        >
+                          <div>
+                            <div className="text-xs font-bold text-[#F4D18C]">
+                              {def.name} · Dependence {av.severity}%
+                            </div>
+                            <div className="text-[11px] text-[#96A3B3]">{def.rehabLabel}</div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleActionResult(attendRehabForVice(state, av.id))}
+                            className="min-h-[44px] px-3 rounded-md bg-[#6EE7B7] text-[#090B0E] text-xs font-bold whitespace-nowrap shrink-0"
+                          >
+                            Enter Rehab · {rehabCost.toLocaleString()} cr
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
-                </button>
-              ))}
-            </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {catalog.vices.map((vice) => (
+                    <button
+                      key={vice.id}
+                      type="button"
+                      disabled={!state.alive}
+                      onClick={() => handleActionResult(indulgeVice(state, vice.id))}
+                      className="min-h-[46px] text-left rounded-lg border border-white/[0.08] bg-[#0B0F14] px-3 py-2 hover:border-[#D98A2B]/50"
+                    >
+                      <div className="text-xs font-semibold text-[#CBD5E1]">{vice.name}</div>
+                      <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                        {vice.costPerUse} cr · Stress -{vice.stressRelief}% · Health risk -{vice.healthRisk}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Insurance Plans & Galactic Bankruptcy */}
@@ -646,19 +674,21 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
               <div className="space-y-0.5">
                 <div className="text-xs font-bold text-[#ECEFF4] inline-flex items-center gap-1.5">
                   <Scale className="w-3.5 h-3.5 text-[#F4D18C]" aria-hidden="true" />
-                  <span>Galactic Bankruptcy Restructuring</span>
+                  <span>Galactic Bankruptcy Restructuring (18+)</span>
                 </div>
                 <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                  Active Loans: {totalDebt.toLocaleString()} cr · Filings: {dl.bankruptciesFiled}
+                  {isChild
+                    ? 'Available once you reach Age 18.'
+                    : `Active Loans: ${totalDebt.toLocaleString()} cr · Filings: ${dl.bankruptciesFiled}`}
                 </div>
               </div>
               <button
                 type="button"
-                disabled={!state.alive || (totalDebt <= 0 && state.credits >= 500)}
+                disabled={isChild || !state.alive || (totalDebt <= 0 && state.credits >= 500)}
                 onClick={() => handleActionResult(fileGalacticBankruptcy(state))}
                 className="min-h-[44px] px-3.5 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-bold text-[#FCA5A5] disabled:opacity-40 whitespace-nowrap shrink-0"
               >
-                File Restructuring
+                {isChild ? 'Age 18+' : 'File Restructuring'}
               </button>
             </div>
           </div>
@@ -675,10 +705,14 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
         defaultOpen={false}
       >
         <div className="p-4 space-y-4" data-testid="deep-family-panel">
-          {/* Marriage / Proposal / Divorce */}
+          {/* Marriage / Proposal / Divorce (18+) */}
           <div className="space-y-2">
-            <div className="text-xs font-bold text-[#ECEFF4]">Marriage & Domestic Contracts</div>
-            {spouse ? (
+            <div className="text-xs font-bold text-[#ECEFF4]">Marriage &amp; Domestic Contracts (18+)</div>
+            {isChild ? (
+              <div className="text-xs text-[#8FA0B5]">
+                Marriage proposals, prenups, and domestic contracts unlock at Age 18.
+              </div>
+            ) : spouse ? (
               <div className="rounded-lg border border-white/[0.1] bg-[#0B0F14] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-[#ECEFF4]">
@@ -840,6 +874,262 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
               </div>
             )}
           </div>
+        </div>
+      </CollapsibleSection>
+
+      {/* 4. 18+ Adult Life, After-Hours Nightlife, Tattoos & Last Will */}
+      <CollapsibleSection
+        id="deep-life-adult"
+        title="After Hours, Nightlife & Ink (18+)"
+        subtitle="Mature nightlife, romance drama, high-stakes tables, tattoos, and estate will"
+        meta={
+          isChild
+            ? 'Age 18+'
+            : dl.matureContentEnabled
+              ? `${dl.adultNightsCount} nights · ${dl.ownedBodyModIds.length} ink`
+              : '18+ Paused'
+        }
+        icon={<Moon className="w-4 h-4 text-[#E879F9]" aria-hidden="true" />}
+        defaultOpen={false}
+      >
+        <div className="p-4 space-y-4" data-testid="deep-adult-panel">
+          {isChild ? (
+            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-4 space-y-1.5">
+              <div className="text-xs font-bold text-[#ECEFF4]">Restricted to Adults (Age 18+)</div>
+              <p className="text-xs text-[#96A3B3] leading-relaxed">
+                After-hours cantina flings, clandestine affairs, Canto Bight high-roller tables, underworld pit wagers, permanent tattoos, and Last Will directives unlock once your character turns 18.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                  {dl.adultNightsCount} nights out · {dl.scandalsSurvived} scandals · {dl.ownedBodyModIds.length} permanent ink/mods
+                </div>
+                <button
+                  type="button"
+                  data-testid="toggle-mature-mode"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    const next = toggleMatureContentMode(state);
+                    onCommitState(
+                      next,
+                      next.deepLife?.matureContentEnabled
+                        ? '18+ Mature Nightlife enabled.'
+                        : '18+ Mature Nightlife paused.'
+                    );
+                  }}
+                  className={`min-h-[40px] px-3 rounded-md border text-xs font-semibold whitespace-nowrap ${
+                    dl.matureContentEnabled
+                      ? 'border-[#E879F9]/50 bg-[#E879F9]/10 text-[#F5D0FE]'
+                      : 'border-white/[0.12] bg-[#0B0F14] text-[#96A3B3]'
+                  }`}
+                >
+                  18+ Mature Mode: {dl.matureContentEnabled ? 'On' : 'Off'}
+                </button>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Adult life sections"
+                className="grid grid-cols-3 gap-1.5"
+              >
+                {(
+                  [
+                    { id: 'nightlife', label: 'Nightlife (18+)', icon: Flame },
+                    { id: 'ink', label: `Ink & Mods (${dl.ownedBodyModIds.length})`, icon: Sparkles },
+                    { id: 'will', label: 'Last Will', icon: FileText },
+                  ] as const
+                ).map((t) => {
+                  const Icon = t.icon;
+                  const active = activeAdultTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      data-testid={`adult-tab-${t.id}`}
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        setActiveAdultTab(t.id);
+                      }}
+                      className={`min-h-[44px] px-2.5 rounded-md border text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
+                        active
+                          ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                          : 'border-white/[0.1] bg-[#0B0F14] text-[#96A3B3] hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeAdultTab === 'nightlife' && (
+                <div className="space-y-2.5" data-testid="adult-nightlife-panel">
+                  {!dl.matureContentEnabled ? (
+                    <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3.5 text-xs text-[#96A3B3]">
+                      18+ Mature Nightlife is currently turned off. Toggle it back on above to access cantina flings, affairs, high-stakes wagering, and underworld nightlife.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {(catalog.adultActivities ?? []).map((act) => {
+                        const usedThisYear = dl.lastAdultActivityYear === state.currentYear;
+                        const hasPartner = Boolean(
+                          spouse ||
+                            state.relationships.some(
+                              (r) => r.alive && /\b(partner|lover)\b/i.test(r.role)
+                            )
+                        );
+                        const lockedPartner = Boolean(act.requiresPartnerOrSpouse && !hasPartner);
+                        const catLabel =
+                          act.category === 'romance'
+                            ? '18+ Romance'
+                            : act.category === 'high_stakes'
+                              ? '18+ High-Stakes'
+                              : act.category === 'underbelly'
+                                ? '18+ Underbelly'
+                                : '18+ Nightlife';
+                        return (
+                          <div
+                            key={act.id}
+                            className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 flex flex-col justify-between gap-2.5"
+                          >
+                            <div className="space-y-1">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <div className="text-xs font-bold text-[#ECEFF4]">{act.name}</div>
+                                <span className="font-mono-tabular text-[10px] text-[#E879F9] whitespace-nowrap shrink-0">
+                                  {catLabel}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#96A3B3] leading-relaxed">{act.summary}</p>
+                              <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                                {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                                {act.gambleWinMax ? ` · Up to +${act.gambleWinMax.toLocaleString()} cr` : ''}
+                                {act.heatDelta ? ` · Heat +${act.heatDelta}` : ''}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={usedThisYear || lockedPartner || !state.alive}
+                              data-testid={`adult-act-${act.id}`}
+                              onClick={() => handleActionResult(performAdultActivity(state, act.id))}
+                              className="w-full min-h-[44px] rounded-md border border-[#E879F9]/40 bg-[#E879F9]/10 text-xs font-bold text-[#F5D0FE] hover:bg-[#E879F9]/20 disabled:opacity-45"
+                            >
+                              {lockedPartner
+                                ? 'Requires Partner / Spouse'
+                                : usedThisYear
+                                  ? 'Done This Year'
+                                  : act.cost > 0
+                                    ? `Go · ${act.cost.toLocaleString()} cr`
+                                    : 'Step Outside'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeAdultTab === 'ink' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-testid="adult-ink-panel">
+                  {(catalog.bodyMods ?? []).map((mod) => {
+                    const owned = dl.ownedBodyModIds.includes(mod.id);
+                    const bonusSummary = Object.entries(mod.statBonuses)
+                      .map(([k, v]) => `+${v} ${k.charAt(0).toUpperCase() + k.slice(1)}`)
+                      .join(' · ');
+                    return (
+                      <div
+                        key={mod.id}
+                        className={`rounded-lg border p-3 flex flex-col justify-between gap-2.5 ${
+                          owned ? 'border-[#6EE7B7]/40 bg-[#111B19]' : 'border-white/[0.08] bg-[#0B0F14]'
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <div className="text-xs font-bold text-[#ECEFF4]">{mod.name}</div>
+                          <p className="text-[11px] text-[#96A3B3] leading-relaxed">{mod.description}</p>
+                          <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                            {owned ? 'Permanent' : `${mod.cost.toLocaleString()} cr`} · {bonusSummary}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={owned || !state.alive}
+                          data-testid={`bodymod-${mod.id}`}
+                          onClick={() => handleActionResult(getBodyModOrTattoo(state, mod.id))}
+                          className="w-full min-h-[44px] rounded-md border border-white/[0.14] bg-[#11151B] text-xs font-semibold text-[#ECEFF4] hover:border-[#D98A2B] disabled:opacity-50"
+                        >
+                          {owned
+                            ? mod.kind === 'tattoo'
+                              ? 'Inked'
+                              : 'Installed'
+                            : `${mod.kind === 'tattoo' ? 'Get Inked' : 'Install Mod'} · ${mod.cost.toLocaleString()} cr`}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {activeAdultTab === 'will' && (
+                <div className="space-y-2.5" data-testid="adult-will-panel">
+                  <div className="text-xs text-[#A3B2C5]">
+                    Notarize how your credits and holdings are distributed when your character&apos;s story concludes.
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {(
+                      [
+                        {
+                          id: 'primary_heir',
+                          title: 'Primary Heir (100%)',
+                          desc: 'Leave your entire fortune and dynasty estate to your chosen heir.',
+                        },
+                        {
+                          id: 'equal_children',
+                          title: 'Equal Split Among Children',
+                          desc: 'Divide assets evenly across all living sons and daughters.',
+                        },
+                        {
+                          id: 'spouse_and_heirs',
+                          title: '50% Spouse · 50% Heirs',
+                          desc: 'Protect your surviving spouse while passing half to the next generation.',
+                        },
+                        {
+                          id: 'galactic_charity',
+                          title: 'Galactic Relief Endowment',
+                          desc: 'Donate your wealth to planetary hospitals and refugee aid for lasting renown.',
+                        },
+                      ] as Array<{ id: WillDirectiveId; title: string; desc: string }>
+                    ).map((opt) => {
+                      const selected = dl.willDirective === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={!state.alive}
+                          data-testid={`will-${opt.id}`}
+                          onClick={() => handleActionResult(updateWillDirective(state, opt.id))}
+                          className={`min-h-[60px] text-left rounded-lg border p-3 transition-colors ${
+                            selected
+                              ? 'border-[#D98A2B] bg-[#171D26]'
+                              : 'border-white/[0.08] bg-[#0B0F14] hover:border-white/25'
+                          }`}
+                        >
+                          <div className={`text-xs font-bold ${selected ? 'text-[#F4D18C]' : 'text-[#ECEFF4]'}`}>
+                            {opt.title}
+                          </div>
+                          <div className="text-[11px] text-[#96A3B3] mt-0.5">{opt.desc}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </CollapsibleSection>
     </div>

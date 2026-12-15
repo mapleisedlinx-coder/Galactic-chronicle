@@ -6291,6 +6291,42 @@ export interface LifetimeAchievementDef {
   description: string;
 }
 
+export type WillDirectiveId =
+  | 'primary_heir'
+  | 'equal_children'
+  | 'spouse_and_heirs'
+  | 'galactic_charity';
+
+export interface AdultActivityDef {
+  id: string;
+  name: string;
+  category: 'nightlife' | 'romance' | 'high_stakes' | 'underbelly';
+  cost: number;
+  summary: string;
+  requiresPartnerOrSpouse?: boolean;
+  moraleDelta: number;
+  stressDelta: number;
+  charismaDelta?: number;
+  combatDelta?: number;
+  healthRisk?: number;
+  heatDelta?: number;
+  scandalChance?: number;
+  gambleWinMin?: number;
+  gambleWinMax?: number;
+  gambleWinChance?: number;
+  viceRiskId?: string;
+}
+
+export interface BodyModDef {
+  id: string;
+  name: string;
+  kind: 'tattoo' | 'cyber_aesthetic';
+  cost: number;
+  description: string;
+  statBonuses: Partial<Record<'morale' | 'intellect' | 'combat' | 'charisma', number>>;
+  alignmentDelta?: number;
+}
+
 export interface DeepLifeState {
   knownLanguages: string[];
   speciesActionCooldowns: Record<string, number>;
@@ -6316,6 +6352,13 @@ export interface DeepLifeState {
   parentCareCount: number;
   siblingReconcileCount: number;
   lastFamilyActionYear: number | null;
+  /** 18+ Adult life systems */
+  matureContentEnabled: boolean;
+  ownedBodyModIds: string[];
+  willDirective: WillDirectiveId;
+  adultNightsCount: number;
+  scandalsSurvived: number;
+  lastAdultActivityYear: number | null;
 }
 
 
