@@ -145,6 +145,7 @@ import {
 } from './engine/eventAnimations';
 import { resolveGalacticAtmosphere } from './engine/visualAtmosphere';
 import { applyCombatLootToCharacter, type CombatLootDrop } from './engine/combatOverhaul';
+import { awardCombatProgression, getActiveAcePerkModifiers } from './engine/acePerksEngine';
 import {
   applyGraphicsPrefsToDocument,
   buildEffectiveAtmosphere,
@@ -1090,20 +1091,33 @@ export default function App() {
       }
       const prevState = latestStateRef.current ?? state;
       const res = applyMilitaryBattleOutcome(prevState, finalSession, catalog);
+      const activeAce = getActiveAcePerkModifiers(prevState);
+      const scaledLoot =
+        lootDrops && lootDrops.length > 0 && activeAce.lootCreditsBonusPct > 0
+          ? lootDrops.map((d) => ({
+              ...d,
+              credits: Math.round(d.credits * (1 + activeAce.lootCreditsBonusPct / 100)),
+            }))
+          : lootDrops;
       const lootApplied =
-        lootDrops && lootDrops.length > 0
-          ? applyCombatLootToCharacter(res.state, lootDrops)
+        scaledLoot && scaledLoot.length > 0
+          ? applyCombatLootToCharacter(res.state, scaledLoot)
           : { state: res.state, summary: '' };
-      triggerBurstFromDiff(prevState, lootApplied.state, {
+      const aceProg = awardCombatProgression(lootApplied.state, {
+        won: finalSession.outcome === 'victory',
+        theater: finalSession.theater === 'space' ? 'space' : 'ground',
+        hardpointsDestroyed: finalSession.theater === 'space' ? finalSession.stats.countersLanded : 0,
+        difficulty: finalSession.deployment.difficulty,
+      });
+      triggerBurstFromDiff(prevState, aceProg.state, {
         source: 'military',
         passed: finalSession.outcome === 'victory',
         labelOverride: res.summary.headline,
       });
-      commitState(lootApplied.state);
+      commitState(aceProg.state);
+      const extraNotes = [lootApplied.summary, aceProg.summary].filter(Boolean).join(' · ');
       showFeedback(
-        lootApplied.summary
-          ? `${res.summary.headline} · ${lootApplied.summary}`
-          : res.summary.headline
+        extraNotes ? `${res.summary.headline} · ${extraNotes}` : res.summary.headline
       );
       return res.summary;
     },

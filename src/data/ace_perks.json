@@ -1,0 +1,111 @@
+{
+  "maxEquippedPerks": 3,
+  "perks": [
+    {
+      "id": "rogue_wing_precision",
+      "name": "Rogue Wing Precision",
+      "branch": "strike_wing",
+      "xpCost": 60,
+      "salvageCost": 2,
+      "summary": "+15% fleet weapons damage and +10% live capture accuracy on Guild bounties.",
+      "loreNote": "Drilled on split-S attack runs inspired by the galaxy's elite starfighter wings.",
+      "modifiers": {
+        "damagePct": 15,
+        "bountyCaptureBonusPct": 10
+      }
+    },
+    {
+      "id": "hardpoint_buster",
+      "name": "Proton Trench Buster",
+      "branch": "strike_wing",
+      "xpCost": 90,
+      "salvageCost": 3,
+      "summary": "+30% damage to enemy capital ship Hardpoints and -12% fleet ability cooldowns.",
+      "loreNote": "Proton torpedo warheads calibrated for shield domes, reactor necks, and hangar baffles.",
+      "modifiers": {
+        "hardpointDamagePct": 30,
+        "cooldownReductionPct": 12
+      }
+    },
+    {
+      "id": "ion_capacitor_surge",
+      "name": "Ion Capacitor Surge",
+      "branch": "capital_command",
+      "xpCost": 80,
+      "salvageCost": 3,
+      "summary": "-20% Ion Overload, Torpedo Run & Barrage cooldowns plus +1.4 Command Points/sec.",
+      "loreNote": "Overvolted auxiliary banks borrowed from Mon Calamari and Kuat cruiser refits.",
+      "modifiers": {
+        "cooldownReductionPct": 20,
+        "cpRateBonus": 1.4
+      }
+    },
+    {
+      "id": "grand_admiral_doctrine",
+      "name": "Fleet Doctrine Mastery",
+      "branch": "capital_command",
+      "xpCost": 130,
+      "salvageCost": 4,
+      "summary": "+18% fleet damage, +15% hardpoint breach damage, and +1.8 Command Points/sec.",
+      "loreNote": "Coordinated hyperspace micro-jumps and synchronized turbolaser broadside timing.",
+      "modifiers": {
+        "damagePct": 18,
+        "hardpointDamagePct": 15,
+        "cpRateBonus": 1.8
+      }
+    },
+    {
+      "id": "deflector_overclock",
+      "name": "Deflector Grid Overclock",
+      "branch": "defense_salvage",
+      "xpCost": 70,
+      "salvageCost": 2,
+      "summary": "+22% allied fleet shield capacity and +25% shield regeneration rate.",
+      "loreNote": "Layered dual-generator baffle matrices keep your flagship standing through heavy broadsides.",
+      "modifiers": {
+        "shieldCapacityPct": 22,
+        "shieldRegenPct": 25
+      }
+    },
+    {
+      "id": "outer_rim_scavenger",
+      "name": "Outer Rim Salvage Crew",
+      "branch": "defense_salvage",
+      "xpCost": 75,
+      "salvageCost": 2,
+      "summary": "+2 bonus Salvage Parts per battle victory, +20% combat loot credits, and +12% bounty capture odds.",
+      "loreNote": "Dedicated recovery tugs strip intact hyperdrives and Beskar plates before sector patrols arrive.",
+      "modifiers": {
+        "salvageBonusParts": 2,
+        "lootCreditsBonusPct": 20,
+        "bountyCaptureBonusPct": 12
+      }
+    }
+  ],
+  "salvageRefits": [
+    {
+      "id": "hull_reinforce",
+      "name": "Durasteel Hull Plating Refit",
+      "maxLevel": 4,
+      "baseSalvageCost": 2,
+      "baseCreditCost": 1200,
+      "bonusPerLevelSummary": "+8% Fleet Hull & Shield Capacity"
+    },
+    {
+      "id": "shield_capacitor",
+      "name": "Mon Cal Shield Capacitor Bank",
+      "maxLevel": 4,
+      "baseSalvageCost": 2,
+      "baseCreditCost": 1400,
+      "bonusPerLevelSummary": "+10% Shield Regen & -6% Shield Overcharge Cooldown"
+    },
+    {
+      "id": "targeting_computer",
+      "name": "Kuat Holo-Targeting Computer",
+      "maxLevel": 4,
+      "baseSalvageCost": 2,
+      "baseCreditCost": 1500,
+      "bonusPerLevelSummary": "+7% Fleet Weapons & +10% Hardpoint Damage"
+    }
+  ]
+}

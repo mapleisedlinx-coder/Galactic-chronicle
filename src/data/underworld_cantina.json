@@ -132,5 +132,278 @@
       "giftCost": 420,
       "perkSummary": "Improves cantina table payouts and sharpens composure."
     }
+  ],
+  "nightOutEncounters": [
+    {
+      "id": "night_coded_datapad",
+      "title": "Encrypted Guild Datapad in Booth 7",
+      "subtitle": "A Rodian bounty tracker hurried out and left a blinking holopuck cipher beneath the booth bench.",
+      "choices": [
+        {
+          "id": "slice_puck",
+          "label": "Slice the Encryption & Copy Target Route",
+          "hint": "Intellect check · Grants Bounty Intel Hot Lead (+20% payout) + credits",
+          "stat": "intellect",
+          "threshold": 42,
+          "costCredits": 0,
+          "successText": "You crack the Guild cipher cleanly, pulling fresh hyperspace beacon logs for your next bounty hunt!",
+          "failText": "The datapad wipes its primary cache, though you salvage a few hundred credits' worth of nav-codes.",
+          "successCredits": 650,
+          "failCredits": 220,
+          "heatDelta": 2,
+          "moraleDelta": 5,
+          "statBonus": { "intellect": 2, "cunning": 1 },
+          "grantHotLead": {
+            "kind": "bounty_intel",
+            "title": "Guild Beacon Intercept",
+            "summary": "Unlocks +20% bonus payout on your next Bounty Hunt contract.",
+            "bonusPct": 20
+          }
+        },
+        {
+          "id": "sell_to_fixer",
+          "label": "Fence It Unopened to the Backroom Fixer",
+          "hint": "Guaranteed fast credits · +4 Galactic Heat",
+          "costCredits": 0,
+          "successText": "A Kubaz information broker pays cash on the barrel without asking whose prints are on the casing.",
+          "failText": "The broker lowballs you, but credits are credits.",
+          "successCredits": 950,
+          "failCredits": 950,
+          "heatDelta": 4,
+          "moraleDelta": 2,
+          "statBonus": { "cunning": 1 }
+        },
+        {
+          "id": "return_to_marshals",
+          "label": "Hand It to Sector Marshals on Patrol",
+          "hint": "Cools Galactic Heat (-6) · +4 Morale",
+          "costCredits": 0,
+          "successText": "The sector deputy nods appreciatively and quietly scrubs your ship's name off the dock watchlist.",
+          "failText": "The deputy pockets the slate and clears your dock pass.",
+          "successCredits": 300,
+          "failCredits": 300,
+          "heatDelta": -6,
+          "moraleDelta": 4,
+          "statBonus": { "charisma": 1 }
+        }
+      ]
+    },
+    {
+      "id": "night_sabacc_shark",
+      "title": "Corellian High-Roller's Side Wager",
+      "subtitle": "A slick freighter captain flashes a deck of Coruscant Shift Sabacc cards and bets you can't read a single tell.",
+      "choices": [
+        {
+          "id": "read_tells",
+          "label": "Call Their Sylop Bluff (250 cr Ante)",
+          "hint": "Charisma/Cunning check · Wins big + Sabacc Tell Hot Lead",
+          "stat": "charisma",
+          "threshold": 45,
+          "costCredits": 250,
+          "successText": "You spot the micro-twitch on their shift draw, sweep the table pot, and pocket their betting pattern!",
+          "failText": "They flip an Idiot's Array at the buzzer, though you still learn their deck habits for later.",
+          "successCredits": 1150,
+          "failCredits": 100,
+          "heatDelta": 0,
+          "moraleDelta": 7,
+          "statBonus": { "charisma": 2 },
+          "grantHotLead": {
+            "kind": "sabacc_tell",
+            "title": "Corellian Shift Tell",
+            "summary": "Edge on high-stakes cantina hustles & Sabacc nights (+25% bonus).",
+            "bonusPct": 25
+          }
+        },
+        {
+          "id": "toast_and_network",
+          "label": "Decline the Bet & Buy Corellian Reserve Instead",
+          "hint": "Low risk (120 cr) · +6 Morale · +2 Charisma · -3 Heat",
+          "costCredits": 120,
+          "successText": "The captain laughs, shares hyperlane gossip all night, and introduces you to three harbor pilots.",
+          "failText": "A warm round of drinks leaves the whole booth in high spirits.",
+          "successCredits": 0,
+          "failCredits": 0,
+          "heatDelta": -3,
+          "moraleDelta": 6,
+          "statBonus": { "charisma": 2 }
+        }
+      ]
+    },
+    {
+      "id": "night_dockside_brawl",
+      "title": "Trandoshan Bruiser Cornering a Courier",
+      "subtitle": "Near the jukebox, a scarred Trandoshan enforcer shoves a terrified Rim courier over a missing cargo chit.",
+      "choices": [
+        {
+          "id": "step_in_fight",
+          "label": "Intervene & Floor the Enforcer",
+          "hint": "Combat check · Earns Salvage tip + Bounty Intel Hot Lead",
+          "stat": "combat",
+          "threshold": 44,
+          "costCredits": 0,
+          "successText": "One crisp stun-elbow ends the scuffle before security arrives. The grateful courier slips you a Guild tip!",
+          "failText": "You trade bruising blows before the barkeep's stun-baton breaks it up—still earned the room's respect.",
+          "successCredits": 750,
+          "failCredits": 250,
+          "heatDelta": 1,
+          "moraleDelta": 6,
+          "statBonus": { "combat": 2 },
+          "grantHotLead": {
+            "kind": "bounty_intel",
+            "title": "Dockside Informant Lead",
+            "summary": "Unlocks +20% bonus payout on your next Bounty Hunt contract.",
+            "bonusPct": 20
+          }
+        },
+        {
+          "id": "talk_down",
+          "label": "De-escalate Over a Fresh Pitcher of Spotchka",
+          "hint": "Charisma check · Cool heat & win local respect",
+          "stat": "charisma",
+          "threshold": 40,
+          "costCredits": 100,
+          "successText": "You talk both sides down with dry Rim humor; the courier pays your tab and shares customs shift times.",
+          "failText": "The Trandoshan grumbles out the airlock, leaving the courier unharmed and grateful.",
+          "successCredits": 450,
+          "failCredits": 150,
+          "heatDelta": -4,
+          "moraleDelta": 5,
+          "statBonus": { "charisma": 2 },
+          "grantHotLead": {
+            "kind": "customs_bribe",
+            "title": "Dockside Shift Pass",
+            "summary": "Waives cost & boosts heat reduction on your next Customs Log Scrub hustle.",
+            "bonusPct": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "night_smuggler_chart",
+      "title": "Retired Blockade-Runner's Astrogation Slate",
+      "subtitle": "An old Mirialan freighter captain sketches dark-side moon slingshots on a napkin between sips of lum.",
+      "choices": [
+        {
+          "id": "buy_corridor_chart",
+          "label": "Purchase the Cold-Drift Nav Chart (280 cr)",
+          "hint": "Guaranteed Smuggle Corridor Hot Lead (+35% hustle payout)",
+          "costCredits": 280,
+          "successText": "You lock the uncharted moon-shadow drift vectors into your navicomputer—customs sensors won't see a blink.",
+          "failText": "You secure the drift vectors cleanly.",
+          "successCredits": 0,
+          "failCredits": 0,
+          "heatDelta": -2,
+          "moraleDelta": 5,
+          "statBonus": { "piloting": 2, "cunning": 1 },
+          "grantHotLead": {
+            "kind": "smuggle_corridor",
+            "title": "Moon-Shadow Drift Corridor",
+            "summary": "Boosts your next Flash Contraband Drop payout by +35% with half the heat.",
+            "bonusPct": 35
+          }
+        },
+        {
+          "id": "trade_flight_stories",
+          "label": "Swap Astrogation Stories at the Bar",
+          "hint": "Free · +2 Piloting · +5 Morale · +250 cr bar tab tip",
+          "costCredits": 0,
+          "successText": "The old captain loves your flying stories, picks up your tab, and drills you on gravity-well exits.",
+          "failText": "Good company and sharp astrogation tips make for a memorable night.",
+          "successCredits": 250,
+          "failCredits": 250,
+          "heatDelta": 0,
+          "moraleDelta": 5,
+          "statBonus": { "piloting": 2 }
+        }
+      ]
+    },
+    {
+      "id": "night_pit_droid_race",
+      "title": "Midnight Pit-Droid Relay Behind the Cantina",
+      "subtitle": "Spacers have strung glow-rods across the cargo alley for an illegal DUM-series pit-droid obstacle sprint.",
+      "choices": [
+        {
+          "id": "tune_and_bet",
+          "label": "Calibrate Servo #4 & Place a Side Bet (200 cr)",
+          "hint": "Intellect check · Big credit pot + Customs Pass Hot Lead",
+          "stat": "intellect",
+          "threshold": 40,
+          "costCredits": 200,
+          "successText": "Your servo calibration turns a wobbling scrap droid into a blur—the alley erupts as you collect the pot!",
+          "failText": "Your droid trips over a hydrospanner near the finish, though the pit boss slides you a consolation chit.",
+          "successCredits": 1050,
+          "failCredits": 120,
+          "heatDelta": 1,
+          "moraleDelta": 7,
+          "statBonus": { "intellect": 2 },
+          "grantHotLead": {
+            "kind": "customs_bribe",
+            "title": "Alley Dock Pass",
+            "summary": "Waives cost & boosts heat reduction on your next Customs Log Scrub hustle.",
+            "bonusPct": 30
+          }
+        },
+        {
+          "id": "cheer_crowd",
+          "label": "Work the Crowd & Collect Side Tips",
+          "hint": "Safe fun · +400 cr · +6 Morale · +1 Charisma",
+          "costCredits": 0,
+          "successText": "Calling play-by-play over the cantina comm wins cheers and a shower of credit chits.",
+          "failText": "The crowd loves the energy and passes the hat.",
+          "successCredits": 400,
+          "failCredits": 400,
+          "heatDelta": 0,
+          "moraleDelta": 6,
+          "statBonus": { "charisma": 1 }
+        }
+      ]
+    }
+  ],
+  "underworldHustles": [
+    {
+      "id": "hustle_flash_drop",
+      "name": "Flash Contraband Drop",
+      "subtitle": "Sprint an off-manifest crate through orbital customs before patrol shift change.",
+      "costCredits": 0,
+      "basePayout": 1650,
+      "heatDelta": 7,
+      "salvageParts": 0,
+      "leadSynergyKind": "smuggle_corridor",
+      "statKey": "piloting"
+    },
+    {
+      "id": "hustle_salvage_flip",
+      "name": "Orbital Chop-Shop Salvage Flip",
+      "subtitle": "Strip derelict starfighter wreckage in the boneyard for credits and +1 Salvage Part.",
+      "costCredits": 150,
+      "basePayout": 900,
+      "heatDelta": 4,
+      "salvageParts": 1,
+      "leadSynergyKind": null,
+      "statKey": "intellect"
+    },
+    {
+      "id": "hustle_customs_scrub",
+      "name": "Transponder & Customs Log Scrub",
+      "subtitle": "Grease harbor slicers to purge pursuit flags (-10 Galactic Heat & -12 Racket Heat).",
+      "costCredits": 450,
+      "basePayout": 0,
+      "heatDelta": -10,
+      "salvageParts": 0,
+      "leadSynergyKind": "customs_bribe",
+      "statKey": "cunning"
+    },
+    {
+      "id": "hustle_shadow_fence",
+      "name": "Black-Market Intel Fence",
+      "subtitle": "Broker overheard syndicate manifests for credits and a fresh Bounty Intel Hot Lead.",
+      "costCredits": 200,
+      "basePayout": 1350,
+      "heatDelta": 5,
+      "salvageParts": 0,
+      "leadSynergyKind": "sabacc_tell",
+      "statKey": "charisma"
+    }
   ]
 }
+

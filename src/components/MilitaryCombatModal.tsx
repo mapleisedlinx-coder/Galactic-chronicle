@@ -27,8 +27,10 @@ import {
 } from '../engine/sagaExpansionEngine';
 import {
   getFlagshipUnit,
+  type SpaceRtsSpeedMultiplier,
   type SpaceRtsState,
 } from '../engine/spaceRtsEngine';
+import { getActiveAcePerkModifiers } from '../engine/acePerksEngine';
 import type {
   CharacterState,
   MilitaryBattleCommitSummary,
@@ -101,6 +103,11 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     [characterState]
   );
 
+  const acePerkBonuses = useMemo(
+    () => (characterState ? getActiveAcePerkModifiers(characterState) : null),
+    [characterState]
+  );
+
   const veteranDeployment = useMemo<VeteranDeploymentSpec[]>(() => {
     if (!characterState) return [];
     const saga = ensureSagaExpansionState(characterState);
@@ -128,6 +135,9 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   }, [characterState, conquestStage]);
 
   const [phase, setPhase] = useState<'briefing' | 'playing' | 'aar'>('briefing');
+  const [spaceInitialSpeed, setSpaceInitialSpeed] = useState<SpaceRtsSpeedMultiplier>(0.5);
+  const [spaceStartPaused, setSpaceStartPaused] = useState<boolean>(true);
+  const [spaceAutoPauseAlerts, setSpaceAutoPauseAlerts] = useState<boolean>(true);
   const [session, setSession] = useState<MilitaryBattleSession>(initialSession);
   const [commitSummary, setCommitSummary] = useState<MilitaryBattleCommitSummary | null>(null);
   const [xcomLiveState, setXcomLiveState] = useState<XcomSquadState | null>(null);
@@ -425,7 +435,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   type="button"
                   data-testid="military-quick-play-btn"
                   onClick={handleQuickAutoResolve}
-                  className="min-h-[38px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#102233] text-[#7DD3FC] text-[11px] font-semibold hover:bg-[#173047] inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-lg border border-[#38BDF8]/50 bg-[#102233] text-[#7DD3FC] text-xs font-semibold hover:bg-[#173047] inline-flex items-center gap-1.5"
                 >
                   <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Quick Play</span>
@@ -511,18 +521,145 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 testIdPrefix="military-combat-map"
               />
 
-              <div className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] p-3.5 text-xs text-[#9FB0C3] space-y-1.5">
-                <div className="font-semibold text-white">
-                  {isSpace
-                    ? 'Star Wars: Empire at War — Real-Time Space Fleet RTS'
-                    : 'XCOM 2 Tactical Ground Assault — Cover, Flanking & Overwatch'}
+              {isSpace && (
+                <div
+                  data-testid="space-briefing-tactical-setup"
+                  className="rounded-xl border border-[#243B54] bg-[#0C1624] p-3.5 space-y-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-white">
+                      Fleet Pacing &amp; Tactical Pause Preferences
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#86EFAC]">
+                      Adjustable anytime mid-battle
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="space-y-1">
+                      <div className="text-[11px] text-[#94A3B8]">Starting Speed</div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          data-testid="briefing-speed-0.5x"
+                          onClick={() => setSpaceInitialSpeed(0.5)}
+                          className={`min-h-[44px] px-2.5 rounded-lg border text-xs font-semibold transition-colors ${
+                            spaceInitialSpeed === 0.5
+                              ? 'border-[#86EFAC] bg-[#0F271E] text-[#86EFAC]'
+                              : 'border-[#233246] bg-[#101824] text-[#CBD5E1]'
+                          }`}
+                        >
+                          0.5× Tactical (Recommended)
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="briefing-speed-1x"
+                          onClick={() => setSpaceInitialSpeed(1)}
+                          className={`min-h-[44px] px-2.5 rounded-lg border text-xs font-semibold transition-colors ${
+                            spaceInitialSpeed === 1
+                              ? 'border-[#38BDF8] bg-[#102840] text-white'
+                              : 'border-[#233246] bg-[#101824] text-[#CBD5E1]'
+                          }`}
+                        >
+                          1× Standard
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="text-[11px] text-[#94A3B8]">Tactical Pause Assists</div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          data-testid="briefing-start-paused-toggle"
+                          aria-pressed={spaceStartPaused}
+                          onClick={() => setSpaceStartPaused((v) => !v)}
+                          className={`min-h-[44px] px-2.5 rounded-lg border text-xs font-semibold transition-colors ${
+                            spaceStartPaused
+                              ? 'border-[#E0A43E] bg-[#241C0D] text-[#FDE68A]'
+                              : 'border-[#233246] bg-[#101824] text-[#94A3B8]'
+                          }`}
+                        >
+                          Start Paused: {spaceStartPaused ? 'ON' : 'OFF'}
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="briefing-autopause-toggle"
+                          aria-pressed={spaceAutoPauseAlerts}
+                          onClick={() => setSpaceAutoPauseAlerts((v) => !v)}
+                          className={`min-h-[44px] px-2.5 rounded-lg border text-xs font-semibold transition-colors ${
+                            spaceAutoPauseAlerts
+                              ? 'border-[#E0A43E] bg-[#241C0D] text-[#FDE68A]'
+                              : 'border-[#233246] bg-[#101824] text-[#94A3B8]'
+                          }`}
+                        >
+                          Auto-Pause Alerts: {spaceAutoPauseAlerts ? 'ON' : 'OFF'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {acePerkBonuses &&
+                    (acePerkBonuses.activePerkNames.length > 0 ||
+                      acePerkBonuses.damagePct > 0 ||
+                      acePerkBonuses.shieldCapacityPct > 0) &&
+                    (() => {
+                      const bonusParts = [
+                        acePerkBonuses.damagePct > 0 ? `+${acePerkBonuses.damagePct}% Wpn` : '',
+                        acePerkBonuses.hardpointDamagePct > 0
+                          ? `+${acePerkBonuses.hardpointDamagePct}% Hardpoints`
+                          : '',
+                        acePerkBonuses.shieldCapacityPct > 0
+                          ? `+${acePerkBonuses.shieldCapacityPct}% Shld`
+                          : '',
+                        acePerkBonuses.cooldownReductionPct > 0
+                          ? `-${acePerkBonuses.cooldownReductionPct}% CD`
+                          : '',
+                      ].filter(Boolean);
+                      return (
+                        <div className="rounded-lg border border-[#244438] bg-[#0B1D17] px-3 py-2 font-mono-tabular text-[11px] text-[#86EFAC]">
+                          Active Ace Perks &amp; Salvage Refits:{' '}
+                          {acePerkBonuses.activePerkNames.length > 0
+                            ? acePerkBonuses.activePerkNames.join(' · ')
+                            : 'Ship Refits Active'}
+                          {bonusParts.length > 0 ? ` (${bonusParts.join(' · ')})` : ''}
+                        </div>
+                      );
+                    })()}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] text-[#CBD5E1]">
+                    <div className="rounded-lg border border-[#1E2E42] bg-[#0E1724] p-2">
+                      <strong className="text-[#7DD3FC]">1. Orient in Pause</strong>
+                      <p className="text-[#94A3B8] mt-0.5">
+                        Blue ships on the left are yours; Red ships on the right are enemy. Queue moves before hitting Resume.
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-[#1E2E42] bg-[#0E1724] p-2">
+                      <strong className="text-[#FDE68A]">2. Break Hardpoints</strong>
+                      <p className="text-[#94A3B8] mt-0.5">
+                        Tap <strong>Shield Generator</strong> first so Bombers &amp; Torpedo Runs tear through enemy armor.
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-[#1E2E42] bg-[#0E1724] p-2">
+                      <strong className="text-[#86EFAC]">3. Watch Warnings</strong>
+                      <p className="text-[#94A3B8] mt-0.5">
+                        Orange rings warn 3s before enemy broadsides or drops. Use <strong>Shield Overcharge</strong> or <strong>Ion Overload</strong>!
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <p className="leading-relaxed">
-                  {isSpace
-                    ? `Command your ${lore.allied.capitalShip}, ${lore.allied.starfighter}, ${lore.allied.bomber}, and ${lore.allied.corvette} battle group in real time with Tactical Pause. Tap space to maneuver selected ships, tap enemy hardpoints (Shields, Turbolasers, Hangar, Engines) to focus fire, jump ${lore.allied.frigate} reinforcements from hyperspace, and fire Concentrate All Fire ion barrages!`
-                    : `Command your ${lore.allied.squadUnit} fireteam on an 8×6 tactical cover grid with 2-AP turns. Tap Blue (1 AP) or Gold (2 AP Dash) tiles to take Half (+20%) or Full (+40%) cover, flank exposed ${lore.enemy.squadUnit} for +45% Crit, set Overwatch reaction cones, shatter cover with Thermal Detonators, or call in a ${lore.allied.starfighter} Orbital Air Strike!`}
-                </p>
-              </div>
+              )}
+
+              {!isSpace && (
+                <div className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] p-3.5 text-xs text-[#9FB0C3] space-y-1.5">
+                  <div className="font-semibold text-white">
+                    XCOM 2 Tactical Ground Assault — Cover, Flanking &amp; Overwatch
+                  </div>
+                  <p className="leading-relaxed">
+                    Command your {lore.allied.squadUnit} fireteam on an 8×6 tactical cover grid with 2-AP turns. Tap Blue (1 AP) or Gold (2 AP Dash) tiles to take Half (+20%) or Full (+40%) cover, flank exposed {lore.enemy.squadUnit} for +45% Crit, set Overwatch reaction cones, shatter cover with Thermal Detonators, or call in a {lore.allied.starfighter} Orbital Air Strike!
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -538,6 +675,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 defenseBonus={session.playerDefenseBonus + (sagaBonuses?.rtsFleetDefensePct ?? 0)}
                 ionCooldownScale={sagaBonuses?.rtsIonCooldownScale ?? 1}
                 shipModuleModifiers={modularShipBonuses ?? undefined}
+                acePerkModifiers={acePerkBonuses ?? undefined}
+                startPaused={spaceStartPaused}
+                initialSpeed={spaceInitialSpeed}
+                autoPauseOnAlerts={spaceAutoPauseAlerts}
                 mapId={selectedMapId}
                 planetName={mapPlanetContext}
                 locationName={session.deployment.locationName}

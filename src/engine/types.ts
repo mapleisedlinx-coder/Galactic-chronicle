@@ -1467,7 +1467,49 @@ export interface CharacterState {
   activeScenario?: ActiveScenarioProgress | null;
   /** Persistent cross-decade NPC favors, debts, betrayals, spared targets, and alliances */
   npcMemoryLedger?: NpcMemoryEntry[];
+  /** Star Wars Ace Pilot & Fleet Commander progression, salvage parts, and equipped combat perks */
+  combatProgression?: CombatProgressionState;
   chronicle: ChronicleEntry[];
+}
+
+export type AcePerkBranch = 'strike_wing' | 'capital_command' | 'defense_salvage';
+
+export interface AcePerkModifiers {
+  damagePct?: number;
+  hardpointDamagePct?: number;
+  shieldCapacityPct?: number;
+  shieldRegenPct?: number;
+  cooldownReductionPct?: number;
+  cpRateBonus?: number;
+  salvageBonusParts?: number;
+  bountyCaptureBonusPct?: number;
+  lootCreditsBonusPct?: number;
+}
+
+export interface AcePerkDef {
+  id: string;
+  name: string;
+  branch: AcePerkBranch;
+  xpCost: number;
+  salvageCost: number;
+  summary: string;
+  loreNote: string;
+  modifiers: AcePerkModifiers;
+}
+
+export interface CombatProgressionState {
+  aceXp: number;
+  salvageParts: number;
+  unlockedPerkIds: string[];
+  equippedPerkIds: string[];
+  salvageRefits: {
+    hullReinforceLevel: number;
+    shieldCapacitorLevel: number;
+    targetingComputerLevel: number;
+  };
+  battlesWon: number;
+  hardpointsDestroyedTotal: number;
+  bountiesCapturedAlive: number;
 }
 
 export type NpcMemoryKind = 'favor' | 'debt' | 'betrayal' | 'spared' | 'rivalry' | 'alliance';
@@ -5988,6 +6030,16 @@ export interface CantinaRegularDef {
   perkSummary: string;
 }
 
+export interface CantinaHotLead {
+  id: string;
+  kind: 'bounty_intel' | 'sabacc_tell' | 'smuggle_corridor' | 'customs_bribe';
+  title: string;
+  summary: string;
+  yearFound: number;
+  bonusPct: number;
+  used: boolean;
+}
+
 export interface UnderworldCantinaState {
   rackets: ActiveRacketRecord[];
   lastCantinaYear: number | null;
@@ -5996,6 +6048,9 @@ export interface UnderworldCantinaState {
   activeRumors: CantinaRumorLead[];
   bondedRegularIds: string[];
   totalRacketRevenue: number;
+  hotLeads?: CantinaHotLead[];
+  lastNightOutYear?: number | null;
+  lastHustleYear?: number | null;
 }
 
 export type WorldStandingTierId =

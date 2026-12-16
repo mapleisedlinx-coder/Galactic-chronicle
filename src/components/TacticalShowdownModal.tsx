@@ -31,6 +31,7 @@ import {
 } from '../engine/engine';
 import type { TacticalShowdownSession } from '../engine/forgeAndShowdowns';
 import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
+import { awardCombatProgression } from '../engine/acePerksEngine';
 import {
   advanceMomentum,
   applyCombatLootToCharacter,
@@ -228,6 +229,14 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
       setLootDrops([]);
       playDatapadTone('alert');
     }
+
+    const progRes = awardCombatProgression(finalState, {
+      won: Boolean(completed.won),
+      theater: 'showdown',
+      difficulty: 'standard',
+    });
+    finalState = progRes.state;
+    finalSummary = `${finalSummary} ${progRes.summary}`;
 
     setNotice(finalSummary);
     onCommitState(finalState, finalSummary);

@@ -113,7 +113,7 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
               data-testid="military-theater-space-tab"
               aria-selected={activeTheater === 'space'}
               onClick={() => setSelectedTheater('space')}
-              className={`min-h-[36px] rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[44px] rounded-md px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 activeTheater === 'space'
                   ? 'bg-[#38BDF8] text-[#090D12]'
                   : 'text-[#94A3B8] hover:text-white'
@@ -127,7 +127,7 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
               data-testid="military-theater-ground-tab"
               aria-selected={activeTheater === 'ground'}
               onClick={() => setSelectedTheater('ground')}
-              className={`min-h-[36px] rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[44px] rounded-md px-3.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 activeTheater === 'ground'
                   ? 'bg-[#4EBA87] text-[#090D12]'
                   : 'text-[#94A3B8] hover:text-white'

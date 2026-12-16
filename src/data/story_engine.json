@@ -80,6 +80,26 @@
         "charisma": 4,
         "morale": 3
       }
+    },
+    {
+      "id": "scar_zero_g_burn",
+      "name": "Vacuum-Frost Flight Suit Mark",
+      "kind": "physical_scar",
+      "summary": "A pale frost-scar from sealing a blown cockpit canopy mid-dogfight; pilots buy your drinks on sight.",
+      "statBonuses": {
+        "combat": 3,
+        "intellect": 2
+      }
+    },
+    {
+      "id": "mark_rim_kingmaker",
+      "name": "Outer Rim Kingmaker",
+      "kind": "reputation_mark",
+      "summary": "Governors, guild fixers, and syndicate bosses alike quietly seek your blessing before making moves.",
+      "statBonuses": {
+        "charisma": 4,
+        "intellect": 3
+      }
     }
   ],
   "qbnStorylets": [
@@ -659,6 +679,373 @@
             "forceAlignment": -7
           },
           "outcomeText": "Customs awarded you a quiet finder's fee, though the smuggler's syndicate will not forget."
+        }
+      ]
+    },
+    {
+      "id": "qbn_shadow_broker_blackmail",
+      "sourceKind": "qbn_storylet",
+      "category": "faction",
+      "minAge": 18,
+      "title": "The Shadow Broker's Holo-Blackmail",
+      "prompt": "An anonymous encrypted dataspike arrives at your {planetName} quarters. A shadow broker claims to hold doctored holo-recordings tying you to hostile saboteurs—and demands hush credits before tomorrow's {factionName} briefing.",
+      "choices": [
+        {
+          "id": "counter_slice_broker",
+          "label": "Trace the bounce relay and expose the broker's real identity",
+          "tags": [
+            "investigate",
+            "bold"
+          ],
+          "effects": {
+            "intellect": 5,
+            "charisma": 2,
+            "factionRep": 6
+          },
+          "outcomeText": "You back-traced the signal through three Outer Rim buoys and dumped the broker's ledger straight onto local security screens.",
+          "grantScarId": "mark_rim_kingmaker",
+          "spawnRipple": {
+            "delayYears": 2,
+            "title": "Grateful Victims of the Shadow Broker",
+            "narrative": "Merchants and officers freed from the broker you unmasked on {planetName} pooled a quiet thank-you stipend in your name.",
+            "creditsDelta": 4200,
+            "repDelta": 5,
+            "moraleDelta": 6
+          }
+        },
+        {
+          "id": "pay_and_turn_asset",
+          "label": "Pay 1,800 cr—and hire the broker to spy on your rivals instead",
+          "tags": [
+            "cunning",
+            "underworld"
+          ],
+          "effects": {
+            "credits": -1800,
+            "intellect": 3,
+            "forceAlignment": -5
+          },
+          "outcomeText": "The broker pocketed the credits and slid across a fresh whisper-channel covering every rival in the sector.",
+          "spawnRipple": {
+            "delayYears": 2,
+            "title": "Shadow Broker's Rival Dossier",
+            "narrative": "Your shadow contact delivered actionable leverage on rival brokers, letting you corner a lucrative sector bid.",
+            "creditsDelta": 5600,
+            "repDelta": 3
+          }
+        },
+        {
+          "id": "public_defiance",
+          "label": "Release the fake recording yourself and mock it live on HoloNet",
+          "tags": [
+            "defy",
+            "honor"
+          ],
+          "effects": {
+            "charisma": 4,
+            "morale": 6,
+            "factionRep": 3
+          },
+          "outcomeText": "By laughing the forgery off in public, you robbed the blackmailer of all leverage before they could strike."
+        }
+      ]
+    },
+    {
+      "id": "qbn_squadron_mutiny_rim",
+      "sourceKind": "qbn_storylet",
+      "category": "career",
+      "minAge": 19,
+      "title": "Mutiny on the Outer Rim Patrol",
+      "prompt": "Exhausted pilots and deckhands stationed near {planetName} refuse to launch an unescorted sweep into a pirate ion-storm. Their veteran flight leader appeals directly to you before command locks down the hangar.",
+      "choices": [
+        {
+          "id": "fly_point_yourself",
+          "label": "Take point in the lead cockpit and guide them through the storm",
+          "tags": [
+            "heroic",
+            "bold",
+            "honor"
+          ],
+          "effects": {
+            "combat": 5,
+            "charisma": 4,
+            "morale": 8,
+            "factionRep": 7
+          },
+          "outcomeText": "Lightning scorched your canopy as you carved a safe lane through the ion squall. Every single pilot made it home cheering your callsign.",
+          "grantScarId": "scar_zero_g_burn"
+        },
+        {
+          "id": "negotiate_standdown",
+          "label": "Challenge the reckless launch order and demand proper escort cover",
+          "tags": [
+            "diplomatic",
+            "honor"
+          ],
+          "effects": {
+            "intellect": 3,
+            "charisma": 3,
+            "morale": 5,
+            "factionRep": -2
+          },
+          "outcomeText": "Sector command bristled at your pushback, but the hangar crew never forgot who stood up for their lives.",
+          "spawnRipple": {
+            "delayYears": 3,
+            "title": "Veterans Remember Your Stand",
+            "narrative": "Pilots you saved from that reckless Outer Rim patrol now hold senior billets and championed your name across {factionName}.",
+            "repDelta": 10,
+            "moraleDelta": 8
+          }
+        },
+        {
+          "id": "enforce_strict_orders",
+          "label": "Enforce strict fleet discipline and arrest the ringleader",
+          "tags": [
+            "ruthless",
+            "order"
+          ],
+          "effects": {
+            "factionRep": 8,
+            "morale": -4,
+            "forceAlignment": -6
+          },
+          "outcomeText": "The patrol launched on schedule under stony silence. High Command praised your iron nerve."
+        }
+      ]
+    },
+    {
+      "id": "qbn_rival_heir_sabacc_ultimatum",
+      "sourceKind": "qbn_storylet",
+      "category": "personal",
+      "minAge": 18,
+      "title": "The Rival's Public Ultimatum",
+      "prompt": "At a crowded {planetName} gala, {npcName} loudly mocks your career record and tosses a gold-rimmed Sabacc marker at your boots—daring you to put your reputation and 2,000 credits on one public showdown.",
+      "choices": [
+        {
+          "id": "accept_high_stakes",
+          "label": "Match the 2,000 cr wager and play ice-cold in front of the whole room",
+          "tags": [
+            "bold",
+            "gamble"
+          ],
+          "effects": {
+            "credits": 3200,
+            "charisma": 5,
+            "morale": 7
+          },
+          "outcomeText": "You read {npcName}'s tell on the final shift, swept the pot clean, and left the entire hall buzzing about your nerve."
+        },
+        {
+          "id": "buy_rival_debt",
+          "label": "Decline the stunt—and quietly buy up {npcName}'s dockside debts",
+          "tags": [
+            "cunning",
+            "investigate"
+          ],
+          "effects": {
+            "credits": -1500,
+            "intellect": 5,
+            "charisma": 2
+          },
+          "outcomeText": "While {npcName} crowed to the cameras, you acquired the promissory notes on their flagship hangar.",
+          "spawnRipple": {
+            "delayYears": 3,
+            "title": "Calling in the Promissory Note",
+            "narrative": "{npcName} had no choice but to settle the dockside debt you purchased years ago—paying handsomely with interest.",
+            "creditsDelta": 6500,
+            "moraleDelta": 5
+          }
+        },
+        {
+          "id": "disarm_with_wit",
+          "label": "Toast {npcName}'s bluster and turn the crowd's laughter onto them",
+          "tags": [
+            "diplomatic",
+            "calm"
+          ],
+          "effects": {
+            "charisma": 4,
+            "morale": 5
+          },
+          "outcomeText": "A single razor-sharp toast flipped the entire ballroom to your side without risking a single credit."
+        }
+      ]
+    },
+    {
+      "id": "qbn_forbidden_holocron_vault",
+      "sourceKind": "qbn_storylet",
+      "category": "force",
+      "minAge": 15,
+      "requiresForce": true,
+      "title": "The Sealed Holocron Beneath {planetName}",
+      "prompt": "Beneath an abandoned starport trench on {planetName}, your Force sense uncovers a pyramid-shaped holocron humming with an ancient duelist's memories—promising unmatched combat foresight at a spiritual price.",
+      "choices": [
+        {
+          "id": "study_ancient_forms",
+          "label": "Unlock the holocron and absorb its ruthless combat sequences",
+          "tags": [
+            "power",
+            "ruthless"
+          ],
+          "effects": {
+            "forceLevel": 7,
+            "combat": 5,
+            "forceAlignment": -10
+          },
+          "outcomeText": "Centuries-old saber footwork burned into your muscle memory as cold shadow curled around your aura."
+        },
+        {
+          "id": "purify_and_archive",
+          "label": "Cleanse the relic's dark imprint and study only its defensive wisdom",
+          "tags": [
+            "meditate",
+            "honor"
+          ],
+          "effects": {
+            "forceLevel": 5,
+            "intellect": 4,
+            "forceAlignment": 10,
+            "morale": 6
+          },
+          "outcomeText": "Through hours of steady meditation, the holocron's jagged hum softened into a clear harmonic of balance."
+        },
+        {
+          "id": "sell_coordinates",
+          "label": "Seal the trench and trade the coordinates to an antiquities patron",
+          "tags": [
+            "caution",
+            "underworld"
+          ],
+          "effects": {
+            "credits": 4500,
+            "intellect": 2
+          },
+          "outcomeText": "A discreet collector wired a small fortune before sunrise—though whispers say rival hunters now know your name.",
+          "spawnRipple": {
+            "delayYears": 2,
+            "title": "Echoes of the Traded Holocron",
+            "narrative": "The antiquities patron you sold the {planetName} vault to decoded an ancient hyperspace chart and shared a finder's cut.",
+            "creditsDelta": 4800,
+            "repDelta": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "qbn_household_secret_debt",
+      "sourceKind": "qbn_storylet",
+      "category": "personal",
+      "minAge": 17,
+      "title": "A Quiet Debt to the Syndicate",
+      "prompt": "A desperate courier slips a smudged flimsi note under your door: {npcName} lost heavily at an unlicensed sabacc parlor on {planetName}, and cartel enforcers plan to seize their transit skiff by nightfall.",
+      "choices": [
+        {
+          "id": "pay_syndicate_clean",
+          "label": "Step in and buy out the marker in full (1,400 cr)",
+          "tags": [
+            "honor",
+            "diplomatic"
+          ],
+          "effects": {
+            "credits": -1400,
+            "charisma": 4,
+            "morale": 7,
+            "forceAlignment": 8
+          },
+          "outcomeText": "The enforcers stamped the marker paid and backed off. {npcName} swore they would repay your loyalty tenfold.",
+          "spawnRipple": {
+            "delayYears": 2,
+            "title": "Loyalty Repaid in Full",
+            "narrative": "{npcName} turned their life around after you cleared their {planetName} cartel debt and sent back triple what you spent!",
+            "creditsDelta": 4200,
+            "moraleDelta": 8
+          }
+        },
+        {
+          "id": "confront_enforcers",
+          "label": "Meet the enforcers at the dock and force them to tear up the debt",
+          "tags": [
+            "bold",
+            "combat"
+          ],
+          "effects": {
+            "combat": 4,
+            "morale": 6,
+            "factionRep": 2
+          },
+          "outcomeText": "Blaster safeties clicked in the alley, but your icy stare convinced the cartel crew to find softer prey."
+        },
+        {
+          "id": "broker_workoff",
+          "label": "Negotiate a clean freight-hauling contract to work off the tab",
+          "tags": [
+            "caution",
+            "investigate"
+          ],
+          "effects": {
+            "intellect": 3,
+            "charisma": 3,
+            "credits": 600
+          },
+          "outcomeText": "You mediated a legitimate shipping ledger that satisfied the creditor and earned a broker's commission."
+        }
+      ]
+    },
+    {
+      "id": "qbn_defecting_officer_asylum",
+      "sourceKind": "qbn_storylet",
+      "category": "faction",
+      "minAge": 20,
+      "title": "Midnight Defector at Docking Bay 94",
+      "prompt": "Rain lashes {planetName}'s landing pads as a hooded hostile intelligence officer steps from the shadows. They offer live hyperlane patrol codes in exchange for forged transit papers and safe passage.",
+      "choices": [
+        {
+          "id": "grant_sanctuary",
+          "label": "Forge clean papers and smuggle the defector off-world safely",
+          "tags": [
+            "honor",
+            "bold"
+          ],
+          "effects": {
+            "intellect": 4,
+            "forceAlignment": 7,
+            "factionRep": 5
+          },
+          "outcomeText": "Their patrol codes proved genuine—opening secure corridors for months to come.",
+          "spawnRipple": {
+            "delayYears": 2,
+            "title": "Encrypted Dispatch from a Safe Haven",
+            "narrative": "The defector you sheltered at Docking Bay 94 sent coordinates to an abandoned supply cache worth a small fortune.",
+            "creditsDelta": 5400,
+            "repDelta": 6
+          }
+        },
+        {
+          "id": "hand_to_command",
+          "label": "Detain the officer and deliver both prisoner and codes to {factionName}",
+          "tags": [
+            "order",
+            "caution"
+          ],
+          "effects": {
+            "credits": 3400,
+            "factionRep": 9
+          },
+          "outcomeText": "Sector intelligence commended your textbook security response and wired an immediate commendation bonus."
+        },
+        {
+          "id": "keep_codes_personal",
+          "label": "Copy the patrol codes for your own crew before letting them vanish",
+          "tags": [
+            "cunning",
+            "underworld"
+          ],
+          "effects": {
+            "credits": 2200,
+            "intellect": 4,
+            "forceAlignment": -4
+          },
+          "outcomeText": "Both sides walked away smiling—and your ship's navicomputer now knows every blind spot in the sector."
         }
       ]
     }

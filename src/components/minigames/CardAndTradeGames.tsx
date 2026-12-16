@@ -296,7 +296,7 @@ export const SabaccGame: React.FC<{
                 key={tokId}
                 type="button"
                 onClick={() => handleShiftToken(tokId)}
-                className="min-h-[36px] px-2.5 rounded-lg border border-[#E0A43E]/60 bg-[#221A0E] text-[11px] font-bold text-[#F4D18C] hover:border-[#E0A43E]"
+                className="min-h-[44px] px-3 rounded-lg border border-[#E0A43E]/60 bg-[#221A0E] text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E]"
               >
                 Token: {def?.name ?? tokId}
               </button>
@@ -305,21 +305,21 @@ export const SabaccGame: React.FC<{
           <button
             type="button"
             onClick={() => handleQuickCheat('companion_peek')}
-            className="min-h-[36px] px-2.5 rounded-lg border border-[#38BDF8]/60 bg-[#0E2233] text-[11px] font-bold text-[#7DD3FC]"
+            className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/60 bg-[#0E2233] text-xs font-bold text-[#7DD3FC]"
           >
             {eraLore.companionDroid} Peek
           </button>
           <button
             type="button"
             onClick={() => handleQuickCheat('double_draw')}
-            className="min-h-[36px] px-2.5 rounded-lg border border-[#C084FC]/60 bg-[#211333] text-[11px] font-bold text-[#E9D5FF]"
+            className="min-h-[44px] px-3 rounded-lg border border-[#C084FC]/60 bg-[#211333] text-xs font-bold text-[#E9D5FF]"
           >
             Double Draw Cheat
           </button>
           <button
             type="button"
             onClick={handleQuickPlay}
-            className="min-h-[36px] px-2.5 rounded-lg border border-[#2C3A4F] bg-[#131C27] text-[11px] font-semibold text-[#CBD5E1] ml-auto"
+            className="min-h-[44px] px-3 rounded-lg border border-[#2C3A4F] bg-[#131C27] text-xs font-semibold text-[#CBD5E1] ml-auto"
           >
             Quick Play
           </button>
@@ -532,7 +532,7 @@ export const CantinaPazaakGame: React.FC<{
                     type="button"
                     disabled={pazaak.matchFinished || pazaak.sidePlayedThisTurn}
                     onClick={() => handlePlaySide(idx)}
-                    className={`min-h-[42px] rounded-xl border font-mono-tabular text-sm font-bold transition-all disabled:opacity-35 ${
+                    className={`min-h-[44px] rounded-xl border font-mono-tabular text-sm font-bold transition-all disabled:opacity-35 ${
                       card < 0
                         ? 'border-[#F07171]/70 bg-[#271419] text-[#FCA5A5] hover:border-[#F07171]'
                         : 'border-[#38BDF8]/70 bg-[#0F2334] text-[#7DD3FC] hover:border-[#38BDF8]'
@@ -545,7 +545,7 @@ export const CantinaPazaakGame: React.FC<{
                       type="button"
                       disabled={pazaak.matchFinished}
                       onClick={() => handleFlipSide(idx)}
-                      className="min-h-[28px] rounded-lg border border-[#E0A43E]/40 bg-[#1B1710] font-mono-tabular text-[10px] font-semibold text-[#F4D18C] hover:border-[#E0A43E]"
+                      className="min-h-[44px] rounded-lg border border-[#E0A43E]/40 bg-[#1B1710] font-mono-tabular text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E]"
                     >
                       Flip ± Sign [F]
                     </button>

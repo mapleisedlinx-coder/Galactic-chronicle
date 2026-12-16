@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Crosshair,
   FastForward,
+  HelpCircle,
   Pause,
   Play,
   PlusCircle,
   Radio,
   Rocket,
   Shield,
+  Target,
   Users,
   Zap,
 } from 'lucide-react';
@@ -35,10 +38,12 @@ import {
   autoResolveSpaceRts,
   callRtsReinforcement,
   createSpaceRtsState,
+  cycleSpaceRtsSpeed,
   fireConcentratedFleetBarrage,
   fireIonCannonOverload,
   getFlagshipUnit,
   getHardpointWorldPos,
+  getSpaceRtsLiveObjective,
   getSpaceTaskForceCounts,
   issueRtsAttackOrder,
   issueRtsMoveOrder,
@@ -50,9 +55,13 @@ import {
   selectRtsUnits,
   setRtsFormation,
   setRtsPowerMode,
+  setSpaceRtsAutoPause,
+  setSpaceRtsPaused,
   stepSpaceRtsTick,
   type FleetFormationId,
+  type SpaceRtsAcePerkModifiers,
   type SpaceRtsShipModuleModifiers,
+  type SpaceRtsSpeedMultiplier,
   type SpaceRtsState,
   type SpaceRtsUnit,
   type SpaceRtsUnitClass,
@@ -91,6 +100,10 @@ export interface SpaceRtsArenaProps {
   defenseBonus?: number;
   ionCooldownScale?: number;
   shipModuleModifiers?: SpaceRtsShipModuleModifiers;
+  acePerkModifiers?: SpaceRtsAcePerkModifiers;
+  startPaused?: boolean;
+  initialSpeed?: SpaceRtsSpeedMultiplier;
+  autoPauseOnAlerts?: boolean;
   mapId?: string;
   planetName?: string | null;
   locationName?: string | null;
@@ -173,6 +186,10 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   defenseBonus = 0,
   ionCooldownScale = 1,
   shipModuleModifiers,
+  acePerkModifiers,
+  startPaused = true,
+  initialSpeed = 0.5,
+  autoPauseOnAlerts = true,
   mapId,
   planetName,
   locationName,
@@ -194,6 +211,10 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         enemyForceName,
         ionCooldownScale,
         shipModuleModifiers,
+        acePerkModifiers,
+        startPaused,
+        initialSpeed,
+        autoPauseOnAlerts,
         mapId,
         planetName,
         locationName,
@@ -208,6 +229,10 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       enemyForceName,
       ionCooldownScale,
       shipModuleModifiers,
+      acePerkModifiers,
+      startPaused,
+      initialSpeed,
+      autoPauseOnAlerts,
       mapId,
       planetName,
       locationName,
@@ -218,6 +243,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   // Live simulation runs in a ref at 60fps; HUD syncs cleanly at ~10Hz or immediately on commands
   const simRef = useRef<SpaceRtsState>(initialState);
   const [hudState, setHudState] = useState<SpaceRtsState>(initialState);
+  const [showLegend, setShowLegend] = useState(false);
   const [momentum, setMomentum] = useState<CombatMomentumState>(() => createInitialMomentumState());
   const [hazards, setHazards] = useState<CombatArenaHazard[]>(() =>
     generateArenaHazards('space_fleet', lore.eraLabel, Date.now())
@@ -432,6 +458,21 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     }
   }, [externalQuickPlaySignal, lore]);
 
+  // Spacebar Tactical Pause shortcut on desktop keyboards
+  useEffect(() => {
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.code !== 'Space') return;
+      const tag = (ev.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (simRef.current.finished) return;
+      ev.preventDefault();
+      playDatapadTone('nav');
+      syncHudNow(setSpaceRtsPaused(simRef.current, !simRef.current.paused));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   // Main 60fps Real-Time Simulation & Star Wars Space Canvas Loop
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -443,6 +484,8 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     const stars = createStarfield(RTS_WORLD_W, RTS_WORLD_H, 105);
     let lastNow = performance.now();
     let hudSyncAccum = 0;
+    let pausedDrawAccum = 0;
+    let lastDrawnState: SpaceRtsState | null = null;
     let time = 0;
     let rafId = 0;
 
@@ -454,12 +497,26 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         hitstopRef.current = Math.max(0, hitstopRef.current - rawDt);
         dt = rawDt * 0.2;
       }
-      time += dt;
 
       // Advance Real-Time Simulation
       const prev = simRef.current;
+      const isPausedOrDone = prev.paused || prev.finished;
+      if (isPausedOrDone) {
+        pausedDrawAccum += rawDt;
+        const needsDraw = lastDrawnState !== prev || pausedDrawAccum >= 0.25;
+        if (!needsDraw) {
+          rafId = window.requestAnimationFrame(loop);
+          return;
+        }
+        pausedDrawAccum = 0;
+        lastDrawnState = prev;
+      } else {
+        time += dt;
+      }
+
       const next = stepSpaceRtsTick(prev, dt, lore);
       simRef.current = next;
+      const stateChanged = next !== prev;
 
       // Check Mid-Battle Fleet Twist when enemy flagship <= 60% HP
       if (!fleetTwistFiredRef.current && !next.finished) {
@@ -570,12 +627,14 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         setMomentum((m) => advanceMomentum(m, momentumGainThisTick, true));
       }
 
-      // Sync React HUD cleanly at ~10Hz or immediately on finish
-      hudSyncAccum += dt;
-      if (hudSyncAccum >= 0.1 || next.finished) {
-        hudSyncAccum = 0;
-        setHudState(simRef.current);
-        onStateChange?.(simRef.current);
+      // Sync React HUD cleanly at ~10Hz ONLY when simulation actually progressed (or auto-paused / finished)
+      if (stateChanged) {
+        hudSyncAccum += dt;
+        if (hudSyncAccum >= 0.1 || next.finished || next.paused) {
+          hudSyncAccum = 0;
+          setHudState(simRef.current);
+          onStateChange?.(simRef.current);
+        }
       }
       if (next.finished) {
         triggerFinishIfNeeded(next);
@@ -989,6 +1048,35 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             ctx.fillRect(u.x - bw / 2, by + 3.2, bw * Math.max(0, u.shield / u.maxShield), 2.2);
           }
         }
+
+        // Clear Tactical Side & Role Callout Tags (always know who is yours!)
+        if (u.isFlagship || u.unitClass === 'capital' || u.unitClass === 'bomber' || u.unitClass === 'frigate') {
+          ctx.save();
+          ctx.font = u.isFlagship ? 'bold 9.5px monospace' : 'bold 8px monospace';
+          ctx.textAlign = 'center';
+          const roleTag = u.isFlagship
+            ? u.side === 'allied'
+              ? '★ YOUR FLAGSHIP'
+              : '✕ ENEMY FLAGSHIP'
+            : u.unitClass === 'capital'
+              ? u.side === 'allied'
+                ? 'ALLY CRUISER'
+                : 'HOSTILE CRUISER'
+              : u.unitClass === 'bomber'
+                ? u.side === 'allied'
+                  ? 'BOMBER'
+                  : 'E-BOMBER'
+                : u.side === 'allied'
+                  ? 'FRIGATE'
+                  : 'E-FRIGATE';
+          const tagY = u.unitClass === 'capital' ? u.y - u.radius - 12 : u.y + u.radius + 12;
+          const textW = ctx.measureText(roleTag).width + 8;
+          ctx.fillStyle = u.side === 'allied' ? 'rgba(7, 25, 42, 0.84)' : 'rgba(42, 12, 18, 0.84)';
+          ctx.fillRect(u.x - textW / 2, tagY - 8, textW, 11);
+          ctx.fillStyle = u.side === 'allied' ? '#7DD3FC' : '#FCA5A5';
+          ctx.fillText(roleTag, u.x, tagY);
+          ctx.restore();
+        }
       }
 
       // 3b. Render Directional Shield Impact Ripples
@@ -1081,21 +1169,53 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         );
       }
 
+      // 5c. Draw 3-Second Advance Incoming Threat Telegraph Rings on Canvas
+      for (const alert of next.incomingAlerts ?? []) {
+        ctx.save();
+        const pulse = 26 + Math.sin(time * 9) * 6;
+        ctx.strokeStyle = alert.color;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(alert.x, alert.y, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const badgeText = `⚠ ${alert.kind === 'broadside' ? 'BROADSIDE' : 'DROP-IN'} ${Math.ceil(alert.countdownSec)}s`;
+        ctx.font = 'bold 9.5px monospace';
+        ctx.textAlign = 'center';
+        const bw = ctx.measureText(badgeText).width + 12;
+        const by = Math.max(24, alert.y - 38);
+        ctx.fillStyle = 'rgba(28, 12, 12, 0.9)';
+        ctx.fillRect(alert.x - bw / 2, by - 10, bw, 15);
+        ctx.strokeStyle = alert.color;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(alert.x - bw / 2, by - 10, bw, 15);
+        ctx.fillStyle = '#FDE68A';
+        ctx.fillText(badgeText, alert.x, by + 1);
+        ctx.restore();
+      }
+
       updateAndDrawCombatVfx(ctx, dt, vfx.particles, vfx.shockwaves, vfx.callouts);
-      drawHoloScanlinesAndBrackets(ctx, RTS_WORLD_W, RTS_WORLD_H, 'rgba(56, 189, 248, 0.4)');
+      drawHoloScanlinesAndBrackets(
+        ctx,
+        RTS_WORLD_W,
+        RTS_WORLD_H,
+        next.paused ? 'rgba(224, 164, 62, 0.75)' : 'rgba(56, 189, 248, 0.4)'
+      );
 
       // Tactical Pause Watermark Banner
       if (next.paused && !next.finished) {
         ctx.save();
-        ctx.fillStyle = 'rgba(8, 13, 22, 0.62)';
-        ctx.fillRect(RTS_WORLD_W / 2 - 138, 12, 276, 26);
+        ctx.fillStyle = 'rgba(12, 16, 26, 0.86)';
+        ctx.fillRect(RTS_WORLD_W / 2 - 205, 10, 410, 28);
         ctx.strokeStyle = '#E0A43E';
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(RTS_WORLD_W / 2 - 138, 12, 276, 26);
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(RTS_WORLD_W / 2 - 205, 10, 410, 28);
         ctx.fillStyle = '#FDE68A';
         ctx.font = 'bold 11px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('TACTICAL PAUSE — ISSUE ORDERS', RTS_WORLD_W / 2, 29);
+        ctx.fillText('TACTICAL PAUSE — TAP SHIPS OR HARDPOINTS TO QUEUE ORDERS', RTS_WORLD_W / 2, 28);
         ctx.restore();
       }
 
@@ -1167,13 +1287,19 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   const handleTogglePause = () => {
     const cur = simRef.current;
     playDatapadTone('nav');
-    syncHudNow({ ...cur, paused: !cur.paused });
+    syncHudNow(setSpaceRtsPaused(cur, !cur.paused));
   };
 
   const handleToggleSpeed = () => {
     const cur = simRef.current;
     playDatapadTone('nav');
-    syncHudNow({ ...cur, speedMultiplier: cur.speedMultiplier === 1 ? 2 : 1 });
+    syncHudNow({ ...cur, speedMultiplier: cycleSpaceRtsSpeed(cur.speedMultiplier) });
+  };
+
+  const handleToggleAutoPause = () => {
+    const cur = simRef.current;
+    playDatapadTone('nav');
+    syncHudNow(setSpaceRtsAutoPause(cur, !cur.autoPauseOnAlerts));
   };
 
   const handleSelectHardpoint = (hpId: EawHardpointId) => {
@@ -1219,6 +1345,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   const enemyCap = getFlagshipUnit(hudState.units, 'enemy');
   const alliedFleet = hudState.units.filter((u) => u.side === 'allied' && u.alive);
   const enemyCount = hudState.units.filter((u) => u.side === 'enemy' && u.alive).length;
+  const liveObjective = getSpaceRtsLiveObjective(hudState);
 
   const allyHullPct = alliedCap ? Math.max(0, Math.round((alliedCap.hp / alliedCap.maxHp) * 100)) : 0;
   const allyShieldPct = alliedCap && alliedCap.maxShield > 0
@@ -1229,35 +1356,163 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
     ? Math.max(0, Math.round((enemyCap.shield / enemyCap.maxShield) * 100))
     : 0;
 
+  const speedLabel =
+    hudState.speedMultiplier === 0.5
+      ? '0.5× SLOW'
+      : hudState.speedMultiplier === 2
+        ? '2× FAST'
+        : '1× NORM';
+
+  const powerOptions: Array<{ id: EawPowerMode; label: string; effect: string }> = [
+    { id: 'balanced', label: 'Balanced', effect: 'Standard Grid' },
+    { id: 'weapons', label: 'Weapons', effect: '+25% Damage' },
+    { id: 'shields', label: 'Shields', effect: '2× Regen' },
+    { id: 'engines', label: 'Engines', effect: '+30% Speed' },
+  ];
+
   return (
-    <div className="space-y-2.5 w-full" data-testid="space-rts-arena" data-map-id={hudState.mapId}>
+    <div
+      className="space-y-2.5 w-full"
+      data-testid="space-rts-arena"
+      data-map-id={hudState.mapId}
+      data-paused={String(hudState.paused)}
+      data-speed={String(hudState.speedMultiplier)}
+    >
       <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#22344A] bg-[#0B1421] px-3 py-2 text-[11px] font-mono-tabular">
-        <div className="min-w-0 flex flex-wrap items-center gap-x-2">
-          <span className="text-[#7DD3FC] font-bold">{hudState.echelonLabel}</span>
-          <span aria-hidden="true" className="text-[#475569]">·</span>
-          <span className="text-[#E0A43E] font-semibold">{hudState.mapName}</span>
-          <span aria-hidden="true" className="text-[#475569]">·</span>
-          <span className="text-[#94A3B8]">{hudState.mapBiome}</span>
+
+      {/* Live Tactical Objective & Pause Banner */}
+      <div
+        data-testid="space-rts-objective-bar"
+        className={`rounded-xl border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+          liveObjective.urgency === 'warning'
+            ? 'border-[#FB923C]/70 bg-[#26140D]'
+            : hudState.paused
+              ? 'border-[#E0A43E]/70 bg-[#1F180B]'
+              : 'border-[#253B54] bg-[#0B1523]'
+        }`}
+      >
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+            {liveObjective.urgency === 'warning' ? (
+              <AlertTriangle className="w-4 h-4 text-[#FB923C] shrink-0" aria-hidden="true" />
+            ) : (
+              <Target className="w-4 h-4 text-[#38BDF8] shrink-0" aria-hidden="true" />
+            )}
+            <span className="truncate">
+              {hudState.paused && hudState.pauseReason ? hudState.pauseReason : liveObjective.step}
+            </span>
+          </div>
+          <p className="text-[11px] text-[#CBD5E1] leading-snug">
+            {liveObjective.detail}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1">
-          {(['wedge', 'screen', 'broadside', 'swarm'] as FleetFormationId[]).map((form) => (
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {hudState.paused && !hudState.finished && (
             <button
-              key={form}
               type="button"
-              data-testid={`space-rts-formation-${form}`}
-              onClick={() => handleSetFormation(form)}
-              className={`min-h-[30px] px-2.5 rounded border text-[10px] font-bold uppercase ${
-                hudState.formation === form
+              data-testid="space-rts-resume-primary-btn"
+              onClick={handleTogglePause}
+              className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-[#090C12] text-xs font-bold hover:bg-[#F1B752] inline-flex items-center gap-1.5 shrink-0"
+            >
+              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+              <span>Resume ({hudState.speedMultiplier}×)</span>
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="space-rts-legend-btn"
+            aria-expanded={showLegend}
+            onClick={() => setShowLegend((v) => !v)}
+            className="min-h-[44px] px-3 rounded-lg border border-[#2C4059] bg-[#101C2C] text-xs font-semibold text-[#CBD5E1] hover:text-white inline-flex items-center gap-1.5 shrink-0"
+          >
+            <HelpCircle className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
+            <span>Guide</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Collapsible Inline Battlefield Guide & Visual Legend */}
+      {showLegend && (
+        <div
+          data-testid="space-rts-legend-panel"
+          className="rounded-xl border border-[#2C4663] bg-[#0B1626] p-3 text-xs text-[#CBD5E1] space-y-2"
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-white">Tactical Battle Guide &amp; Unit Counters</span>
+            <button
+              type="button"
+              onClick={() => setShowLegend(false)}
+              className="min-h-[44px] px-3 rounded-lg border border-[#2A3F57] bg-[#101D2D] text-[11px] font-semibold text-[#94A3B8] hover:text-white"
+            >
+              Close
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+            <div className="rounded-lg border border-[#1E3147] bg-[#0E1929] p-2.5 space-y-1">
+              <div className="font-semibold text-[#7DD3FC]">1. Reading the Map</div>
+              <p className="text-[#94A3B8]">
+                <strong className="text-[#7DD3FC]">Blue/Cyan</strong> ships on the left are yours.{' '}
+                <strong className="text-[#FCA5A5]">Red</strong> ships on the right are hostiles. Dashed lines show active orders.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#1E3147] bg-[#0E1929] p-2.5 space-y-1">
+              <div className="font-semibold text-[#FDE68A]">2. Tactical Pause &amp; 0.5×</div>
+              <p className="text-[#94A3B8]">
+                Tap <strong>Pause</strong> anytime (or Spacebar) to issue moves, switch hardpoints, and call reinforcements with zero rush.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#1E3147] bg-[#0E1929] p-2.5 space-y-1">
+              <div className="font-semibold text-[#86EFAC]">3. Ship Counters</div>
+              <p className="text-[#94A3B8]">
+                <strong>Bombers</strong> pierce shields (2× vs Hardpoints). <strong>Corvettes</strong> shred Fighters. Destroy <strong>Shields</strong> hardpoint first!
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Echelon Info + Mobile-Friendly Formations Row */}
+      <div className="rounded-xl border border-[#22344A] bg-[#0B1421] px-3 py-2.5 space-y-2 text-[11px] font-mono-tabular">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="text-[#7DD3FC] font-bold">{hudState.echelonLabel}</span>
+            <span aria-hidden="true" className="text-[#475569]">·</span>
+            <span className="text-[#E0A43E] font-semibold">{hudState.mapName}</span>
+            <span aria-hidden="true" className="text-[#475569]">·</span>
+            <span className="text-[#94A3B8]">{hudState.mapBiome}</span>
+          </div>
+          {hudState.activeAcePerkNames.length > 0 && (
+            <span className="text-[11px] text-[#86EFAC]">
+              Ace Perks: {hudState.activeAcePerkNames.join(' · ')}
+            </span>
+          )}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          {([
+            { id: 'wedge', label: 'Wedge', hint: '+15% Wpn' },
+            { id: 'screen', label: 'Screen', hint: '+18% Shld' },
+            { id: 'broadside', label: 'Broadside', hint: '+22% Cap' },
+            { id: 'swarm', label: 'Swarm', hint: '+25% Wing' },
+          ] as Array<{ id: FleetFormationId; label: string; hint: string }>).map((form) => (
+            <button
+              key={form.id}
+              type="button"
+              data-testid={`space-rts-formation-${form.id}`}
+              onClick={() => handleSetFormation(form.id)}
+              className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-semibold flex items-center justify-between gap-1 transition-colors ${
+                hudState.formation === form.id
                   ? 'border-[#38BDF8] bg-[#112A42] text-white'
-                  : 'border-[#233246] bg-[#0E1622] text-[#94A3B8]'
+                  : 'border-[#233246] bg-[#0E1622] text-[#94A3B8] hover:text-white'
               }`}
             >
-              {form}
+              <span>{form.label}</span>
+              <span className="text-[10px] opacity-80">{form.hint}</span>
             </button>
           ))}
         </div>
       </div>
+
       {/* Live Dual Flagship Hull/Shield Telemetry */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div
@@ -1351,18 +1606,22 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       </div>
 
       {/* Main 60fps Star Wars: Empire at War RTS Space Sector Canvas */}
-      <div className="rounded-xl border border-[#28394E] bg-[#070C14] p-2 space-y-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-0.5">
+      <div
+        className={`rounded-xl border p-2 space-y-2 transition-colors ${
+          hudState.paused ? 'border-[#E0A43E]/70 bg-[#0A0E17]' : 'border-[#28394E] bg-[#070C14]'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs px-0.5">
           <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-[#CBD5E1]">
             <Radio className="h-3.5 w-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
             <span className="truncate">{hudState.lastCallout}</span>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="grid grid-cols-3 sm:flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               data-testid="space-rts-pause-btn"
               onClick={handleTogglePause}
-              className={`min-h-[32px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 ${
+              className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${
                 hudState.paused
                   ? 'border-[#E0A43E] bg-[#291F0C] text-[#FDE68A]'
                   : 'border-[#2B3D54] bg-[#101926] text-[#CBD5E1]'
@@ -1370,12 +1629,12 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             >
               {hudState.paused ? (
                 <>
-                  <Play className="w-3 h-3" aria-hidden="true" />
+                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Resume</span>
                 </>
               ) : (
                 <>
-                  <Pause className="w-3 h-3" aria-hidden="true" />
+                  <Pause className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Pause</span>
                 </>
               )}
@@ -1384,14 +1643,29 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
               type="button"
               data-testid="space-rts-speed-btn"
               onClick={handleToggleSpeed}
-              className={`min-h-[32px] px-2.5 rounded-lg border font-mono-tabular text-[11px] font-bold inline-flex items-center gap-1 ${
-                hudState.speedMultiplier === 2
-                  ? 'border-[#38BDF8] bg-[#0F2436] text-[#7DD3FC]'
-                  : 'border-[#2B3D54] bg-[#101926] text-[#CBD5E1]'
+              className={`min-h-[44px] px-3 rounded-lg border font-mono-tabular text-xs font-bold inline-flex items-center justify-center gap-1.5 ${
+                hudState.speedMultiplier === 0.5
+                  ? 'border-[#86EFAC]/70 bg-[#0D231B] text-[#86EFAC]'
+                  : hudState.speedMultiplier === 2
+                    ? 'border-[#38BDF8] bg-[#0F2436] text-[#7DD3FC]'
+                    : 'border-[#2B3D54] bg-[#101926] text-[#CBD5E1]'
               }`}
             >
-              <FastForward className="w-3 h-3" aria-hidden="true" />
-              <span>{hudState.speedMultiplier}×</span>
+              <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{speedLabel}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="space-rts-autopause-btn"
+              aria-pressed={hudState.autoPauseOnAlerts}
+              onClick={handleToggleAutoPause}
+              className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center justify-center gap-1 ${
+                hudState.autoPauseOnAlerts
+                  ? 'border-[#E0A43E]/65 bg-[#1F180D] text-[#FDE68A]'
+                  : 'border-[#2B3D54] bg-[#101926] text-[#94A3B8]'
+              }`}
+            >
+              <span>Auto-Pause {hudState.autoPauseOnAlerts ? 'ON' : 'OFF'}</span>
             </button>
           </div>
         </div>
@@ -1479,13 +1753,13 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
                         playDatapadTone('nav');
                         syncHudNow(selectRtsUnits(simRef.current, [ship.id]));
                       }}
-                      className={`min-h-[34px] px-2 py-1 rounded-lg border text-[10px] font-mono-tabular inline-flex items-center gap-1.5 ${
+                      className={`min-h-[44px] px-2.5 py-1 rounded-lg border text-[11px] font-mono-tabular inline-flex items-center gap-1.5 ${
                         isSel
                           ? 'border-[#38BDF8] bg-[#102438] text-white'
                           : 'border-[#1E2C3E] bg-[#0D1522] text-[#94A3B8]'
                       }`}
                     >
-                      <span className="font-semibold truncate max-w-[92px]">
+                      <span className="font-semibold truncate max-w-[96px]">
                         {ship.isDreadnought ? 'Dreadnought' : ship.isFlagship ? 'Flagship' : ship.name.split(' ')[0]}
                       </span>
                       <span className={pct < 35 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>{pct}%</span>
@@ -1493,7 +1767,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
                   );
                 })}
                 {extraShips > 0 && (
-                  <span className="font-mono-tabular text-[10px] text-[#94A3B8] px-1">
+                  <span className="font-mono-tabular text-[11px] text-[#94A3B8] px-1">
                     +{extraShips} more in Task Forces
                   </span>
                 )}
@@ -1518,62 +1792,76 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         />
       </div>
 
-      {/* RTS Tactical Command Deck: Hardpoints + Power + Barrage | Hyperspace Reinforcements */}
+      {/* RTS Tactical Command Deck: Hardpoints + Reactor Power + Abilities | Hyperspace Reinforcements */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-        {/* Left: Target Hardpoints, Reactor Power & Concentrate Fire */}
-        <div className="rounded-xl border border-[#1E2C3E] bg-[#0D1522] p-2.5 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-mono-tabular">
-            <span className="font-semibold text-[#7DD3FC] inline-flex items-center gap-1">
-              <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Focus Hardpoint</span>
-            </span>
-            <div className="flex items-center gap-1">
-              {(['balanced', 'weapons', 'shields', 'engines'] as EawPowerMode[]).map((m) => (
+        {/* Left: Target Hardpoints, Plain-English Reactor Power & Fleet Abilities */}
+        <div className="rounded-xl border border-[#1E2C3E] bg-[#0D1522] p-3 space-y-2.5">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular">
+              <span className="font-semibold text-[#7DD3FC] inline-flex items-center gap-1">
+                <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Target Enemy Hardpoint</span>
+              </span>
+              <span className="text-[#94A3B8]">Tap to Focus Fire</span>
+            </div>
+
+            {hudState.enemyHardpoints.length > 0 ? (
+              <div className="grid grid-cols-2 gap-1.5">
+                {hudState.enemyHardpoints.map((hp) => {
+                  const active = hudState.focusedHardpointId === hp.id && !hp.destroyed;
+                  return (
+                    <button
+                      key={hp.id}
+                      type="button"
+                      disabled={hp.destroyed}
+                      onClick={() => handleSelectHardpoint(hp.id)}
+                      className={`min-h-[48px] px-2.5 py-1.5 rounded-lg border text-left font-mono-tabular text-[11px] ${
+                        hp.destroyed
+                          ? 'border-[#1B2534] bg-[#0A0F18] text-[#475569] line-through'
+                          : active
+                            ? 'border-[#FDE047] bg-[#241D0C] text-[#FDE68A]'
+                            : 'border-[#253549] bg-[#101824] text-[#CBD5E1]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 font-bold">
+                        <span className="truncate">{hp.label}</span>
+                        <span className="shrink-0">{hp.destroyed ? 'OUT' : `${Math.ceil(hp.hp)}/${hp.maxHp}`}</span>
+                      </div>
+                      <div className="text-[10px] opacity-80 truncate">{hp.effectText}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-lg border border-[#1E2C3E] bg-[#101824] px-3 py-2 text-[11px] text-[#94A3B8]">
+                Skirmish engagement — tap hostile ships directly on the radar to concentrate fire.
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-mono-tabular text-[#94A3B8]">
+              Reactor Power Grid
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              {powerOptions.map((opt) => (
                 <button
-                  key={m}
+                  key={opt.id}
                   type="button"
-                  onClick={() => handlePowerMode(m)}
-                  className={`min-h-[28px] px-2 rounded text-[10px] font-bold uppercase border ${
-                    hudState.powerMode === m
+                  data-testid={`space-rts-power-${opt.id}`}
+                  onClick={() => handlePowerMode(opt.id)}
+                  className={`min-h-[44px] px-2 py-1 rounded-lg text-left border transition-colors ${
+                    hudState.powerMode === opt.id
                       ? 'border-[#E0A43E] bg-[#261D0E] text-[#FDE68A]'
-                      : 'border-[#233246] bg-[#101824] text-[#94A3B8]'
+                      : 'border-[#233246] bg-[#101824] text-[#CBD5E1]'
                   }`}
                 >
-                  {m.slice(0, 3)}
+                  <div className="text-[11px] font-bold leading-tight">{opt.label}</div>
+                  <div className="font-mono-tabular text-[10px] opacity-80">{opt.effect}</div>
                 </button>
               ))}
             </div>
           </div>
-
-          {hudState.enemyHardpoints.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              {hudState.enemyHardpoints.map((hp) => {
-                const active = hudState.focusedHardpointId === hp.id && !hp.destroyed;
-                return (
-                  <button
-                    key={hp.id}
-                    type="button"
-                    disabled={hp.destroyed}
-                    onClick={() => handleSelectHardpoint(hp.id)}
-                    className={`min-h-[42px] px-2 py-1 rounded-lg border text-left font-mono-tabular text-[10px] ${
-                      hp.destroyed
-                        ? 'border-[#1B2534] bg-[#0A0F18] text-[#475569] line-through'
-                        : active
-                          ? 'border-[#FDE047] bg-[#241D0C] text-[#FDE68A]'
-                          : 'border-[#253549] bg-[#101824] text-[#CBD5E1]'
-                    }`}
-                  >
-                    <div className="font-bold truncate">{hp.label}</div>
-                    <div>{hp.destroyed ? 'DESTROYED' : `${Math.ceil(hp.hp)}/${hp.maxHp}`}</div>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-lg border border-[#1E2C3E] bg-[#101824] px-3 py-2 text-[11px] text-[#94A3B8]">
-              Skirmish engagement — destroy all hostile craft or tap ships directly to focus fire. Promote to Tier 9+ to command &amp; besiege multi-hardpoint Capital Warships.
-            </div>
-          )}
 
           <div className="grid grid-cols-2 gap-1.5">
             <button
@@ -1673,7 +1961,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         </div>
 
         {/* Right: Hyperspace Reinforcements Call-In */}
-        <div className="rounded-xl border border-[#1E2C3E] bg-[#0D1522] p-2.5 space-y-2">
+        <div className="rounded-xl border border-[#1E2C3E] bg-[#0D1522] p-3 space-y-2">
           <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
             <span className="font-semibold text-[#E0A43E] inline-flex items-center gap-1">
               <Rocket className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1697,7 +1985,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
                   data-testid={`space-rts-reinforce-${opt.unitClass}`}
                   disabled={!affordable}
                   onClick={() => handleCallReinforcement(opt.unitClass)}
-                  className={`min-h-[46px] px-2.5 py-1.5 rounded-lg border text-left transition-colors ${
+                  className={`min-h-[48px] px-2.5 py-1.5 rounded-lg border text-left transition-colors ${
                     affordable
                       ? 'border-[#38BDF8]/65 bg-[#0F2235] text-white hover:bg-[#15314B]'
                       : 'border-[#1B2534] bg-[#0A0F18] text-[#64748B]'
@@ -1720,7 +2008,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
               );
             })}
           </div>
-          <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#64748B]">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono-tabular text-[#64748B]">
             <span className="inline-flex items-center gap-1">
               <Shield className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
               Bombers pierce Shields (2× Hardpoints)

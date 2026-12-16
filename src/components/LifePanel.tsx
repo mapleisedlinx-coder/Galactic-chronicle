@@ -133,6 +133,7 @@ import { SandboxSystemsPanel, type SandboxSectionId } from './SandboxSystemsPane
 import { LifeCelebrityAndHeirloomSection } from './GalacticSystems2To7Panels';
 import { EverydayLifeHubSection } from './EverydayLifeHubSection';
 import { StarshipQuartersSection } from './StarshipQuartersAndTransitPanel';
+import { AcePerksAndSalvagePanel } from './AcePerksAndSalvagePanel';
 import { SmugglingAndAuctionSection } from './SmugglingAndAuctionSection';
 import { PersonalStoryArcsSection } from './PersonalStoryArcsSection';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
@@ -759,11 +760,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
       {/* 1.9 Starship Home Quarters, Crew Banter & Hyperlane Routes */}
       {isSectionVisible('shipyard') && onCommitExpansionState && (
-        <StarshipQuartersSection
-          state={state}
-          catalog={catalog}
-          onRunExpansion={runExpansion}
-        />
+        <>
+          <StarshipQuartersSection
+            state={state}
+            catalog={catalog}
+            onRunExpansion={runExpansion}
+          />
+          <AcePerksAndSalvagePanel
+            state={state}
+            onRunExpansion={runExpansion}
+          />
+        </>
       )}
 
       {/* 2. Quick-Travel Astrogation & Holomap */}

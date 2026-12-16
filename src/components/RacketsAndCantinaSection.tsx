@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Beer,
   Coins,
+  Crosshair,
   Dices,
   Flame,
   Music,
@@ -9,16 +10,23 @@ import {
   Sparkles,
   TrendingUp,
   Users,
+  Wrench,
+  Zap,
 } from 'lucide-react';
 import type { CharacterState } from '../engine/types';
 import {
   CANTINA_REGULARS,
   SYNDICATE_RACKETS,
+  UNDERWORLD_HUSTLES,
   computeRacketAnnualPayout,
   ensureUnderworldCantinaState,
+  executeUnderworldHustle,
+  getCantinaNightOutEncounter,
+  getUnusedHotLeads,
   interactCantinaLife,
   openSyndicateRacket,
   operateSyndicateRacket,
+  resolveCantinaNightOutChoice,
   upgradeSyndicateRacket,
 } from '../engine/underworldRackets';
 import { AGE_GATES } from '../engine/ageAndRoleGates';
@@ -47,12 +55,16 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
   const locked = !state.alive || Boolean(state.prison);
   const actionsLocked = locked || state.actionsRemaining <= 0;
   const cantinaDone = uc.lastCantinaYear === state.currentYear;
+  const nightOutDone = uc.lastNightOutYear === state.currentYear;
+  const hustleDone = uc.lastHustleYear === state.currentYear;
   const openRumors = uc.activeRumors.filter((r) => !r.claimed);
+  const activeHotLeads = useMemo(() => getUnusedHotLeads(state), [state]);
+  const nightEncounter = useMemo(() => getCantinaNightOutEncounter(state), [state]);
 
   const metaSummary =
     uc.rackets.length > 0
-      ? `${uc.rackets.length} Racket${uc.rackets.length === 1 ? '' : 's'} · ${openRumors.length} Rumor${openRumors.length === 1 ? '' : 's'}`
-      : `${openRumors.length} Rumor${openRumors.length === 1 ? '' : 's'} · ${uc.bondedRegularIds.length} Regulars`;
+      ? `${uc.rackets.length} Racket${uc.rackets.length === 1 ? '' : 's'} · ${activeHotLeads.length} Hot Lead${activeHotLeads.length === 1 ? '' : 's'}`
+      : `${activeHotLeads.length} Hot Lead${activeHotLeads.length === 1 ? '' : 's'} · ${openRumors.length} Rumor${openRumors.length === 1 ? '' : 's'}`;
 
   return (
     <CollapsibleSection
@@ -61,7 +73,7 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
       defaultOpen
       testId="rackets-cantina-section"
       title="Cantina Life & Underworld Rackets"
-      subtitle="Work cantina rumors, live sets, regulars, Sabacc tables, and persistent Tier I–III planetary rackets"
+      subtitle="Interactive Cantina Nights Out, Hot Leads for Bounty & Sabacc, Underworld Side-Hustles, and Tier I–III rackets"
       meta={metaSummary}
       metaAccentClass="text-[#E0A43E]"
       icon={<Beer className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />}
@@ -69,7 +81,7 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
       bgClass="bg-[#12141A]"
     >
       <div className="p-4 sm:p-5 space-y-4">
-        {/* Top Switcher + Sabacc Quick Launch */}
+        {/* Top Switcher + Quick Launchers */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div
             className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#0A0E14] border border-[#1E2937] flex-1"
@@ -88,7 +100,7 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
                   : 'text-[#CBD5E1] hover:text-white'
               }`}
             >
-              Cantina Floor ({openRumors.length} Leads)
+              Cantina Floor ({openRumors.length + activeHotLeads.length})
             </button>
             <button
               type="button"
@@ -102,27 +114,141 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
                   : 'text-[#CBD5E1] hover:text-white'
               }`}
             >
-              Syndicate Rackets ({uc.rackets.length})
+              Hustles &amp; Rackets ({uc.rackets.length})
             </button>
           </div>
 
           {onSelectAction && (
-            <button
-              type="button"
-              data-testid="open-sabacc-from-cantina"
-              disabled={locked}
-              onClick={() => onSelectAction('cantina_sabacc')}
-              className="min-h-[44px] px-3.5 rounded-lg border border-[#E0A43E]/55 bg-[#1E170D] text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              <Dices className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Sabacc &amp; Fathier</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-testid="open-sabacc-from-cantina"
+                disabled={locked}
+                onClick={() => onSelectAction('cantina_sabacc')}
+                className="min-h-[44px] px-3.5 rounded-lg border border-[#E0A43E]/55 bg-[#1E170D] text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <Dices className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Sabacc</span>
+              </button>
+              <button
+                type="button"
+                data-testid="open-bounty-from-cantina"
+                disabled={locked}
+                onClick={() => onSelectAction('bounty_hunt')}
+                className="min-h-[44px] px-3.5 rounded-lg border border-[#38BDF8]/50 bg-[#0D1E2E] text-xs font-bold text-[#93D5FF] hover:border-[#38BDF8] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              >
+                <Crosshair className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Bounties</span>
+              </button>
+            </div>
           )}
         </div>
 
-        {/* 1. Cantina Floor: Buy Round, Live Set, Active Rumors, Regulars */}
+        {/* Active Cantina Hot Leads Strip (cross-system tokens) */}
+        {activeHotLeads.length > 0 && (
+          <div
+            data-testid="cantina-hot-leads-strip"
+            className="rounded-xl border border-[#38BDF8]/40 bg-[#0A1826] p-3 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#93D5FF] inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                Active Hot Leads ({activeHotLeads.length})
+              </span>
+              <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                Auto-applied on matching Bounty or Hustle
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {activeHotLeads.slice(0, 4).map((lead) => (
+                <div
+                  key={lead.id}
+                  className="rounded-lg border border-[#1E3A54] bg-[#0D1E2F] px-2.5 py-2 flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-white truncate">
+                      {lead.title} (+{lead.bonusPct}%)
+                    </div>
+                    <div className="text-[10px] text-[#94A3B8] leading-snug">{lead.summary}</div>
+                  </div>
+                  {lead.kind === 'bounty_intel' && onSelectAction ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectAction('bounty_hunt')}
+                      className="min-h-[44px] px-2.5 rounded-lg bg-[#38BDF8] text-[#04101B] text-[11px] font-bold whitespace-nowrap shrink-0"
+                    >
+                      Hunt
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setTab('rackets')}
+                      className="min-h-[44px] px-2.5 rounded-lg border border-[#E0A43E]/50 bg-[#1F170C] text-[#F4D18C] text-[11px] font-bold whitespace-nowrap shrink-0"
+                    >
+                      Use
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 1. Cantina Floor: Night Out Encounter, Buy Round, Live Set, Active Rumors, Regulars */}
         {tab === 'cantina' && (
           <div className="space-y-4" data-testid="cantina-life-panel">
+            {/* Interactive Tonight's Cantina Night Out Encounter */}
+            {nightEncounter && (
+              <div
+                data-testid="cantina-night-out-card"
+                className="rounded-xl border border-[#473822] bg-[#16120B] p-3.5 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E] font-bold">
+                      Cantina Night Out · Interactive Vignette
+                    </div>
+                    <div className="text-sm font-bold text-white mt-0.5">{nightEncounter.title}</div>
+                  </div>
+                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {nightOutDone ? 'Resolved This Year' : '1× / Year'}
+                  </span>
+                </div>
+                <p className="text-xs text-[#CBD5E1] leading-relaxed">{nightEncounter.subtitle}</p>
+                <div className="grid grid-cols-1 gap-2">
+                  {nightEncounter.choices.map((choice) => {
+                    const cantAfford = state.credits < choice.costCredits;
+                    return (
+                      <button
+                        key={choice.id}
+                        type="button"
+                        data-testid={`night-out-choice-${choice.id}`}
+                        disabled={locked || nightOutDone || cantAfford}
+                        onClick={() =>
+                          onRunExpansion(
+                            resolveCantinaNightOutChoice(state, nightEncounter.id, choice.id),
+                            'confirm',
+                            'alert'
+                          )
+                        }
+                        className="min-h-[48px] w-full rounded-xl border border-[#3B3020] bg-[#1D170E] px-3 py-2.5 text-left hover:border-[#E0A43E] disabled:opacity-45 transition-colors space-y-0.5"
+                      >
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-xs font-bold text-white">{choice.label}</span>
+                          {choice.costCredits > 0 && (
+                            <span className="font-mono-tabular text-[11px] text-[#E0A43E] shrink-0">
+                              {choice.costCredits} cr
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-[#94A3B8] leading-snug">{choice.hint}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -261,12 +387,89 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
           </div>
         )}
 
-        {/* 2. Syndicate Rackets */}
+        {/* 2. Underworld Side-Hustles & Syndicate Rackets */}
         {tab === 'rackets' && (
           <div className="space-y-4" data-testid="syndicate-rackets-panel">
             {state.age < AGE_GATES.ADULT_ROUTINES && (
               <div className="rounded-xl border border-[#3B301E] bg-[#17130D] p-3 text-xs text-[#F4D18C]">
-                Persistent syndicate rackets unlock at Age {AGE_GATES.ADULT_ROUTINES}+.
+                Underworld side-hustles &amp; syndicate rackets unlock at Age {AGE_GATES.ADULT_ROUTINES}+.
+              </div>
+            )}
+
+            {/* Underworld Side-Hustles (1×/yr, synergizes with Hot Leads & awards Salvage Parts!) */}
+            {UNDERWORLD_HUSTLES.length > 0 && (
+              <div className="space-y-2" data-testid="underworld-hustles-panel">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xs font-bold text-[#ECEFF4] inline-flex items-center gap-1.5">
+                    <Wrench className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                    Underworld Side-Hustles
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {hustleDone ? 'Done This Year' : '1× / Year · No Action Cost'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {UNDERWORLD_HUSTLES.map((hustle) => {
+                    const hasSynergyLead = hustle.leadSynergyKind
+                      ? activeHotLeads.some((l) => l.kind === hustle.leadSynergyKind)
+                      : false;
+                    const effectiveCost =
+                      hustle.id === 'hustle_customs_scrub' && hasSynergyLead ? 0 : hustle.costCredits;
+                    const disabled =
+                      locked ||
+                      hustleDone ||
+                      state.age < AGE_GATES.ADULT_ROUTINES ||
+                      state.credits < effectiveCost;
+                    return (
+                      <div
+                        key={hustle.id}
+                        className="rounded-xl border border-[#2A3342] bg-[#0D131C] p-3 flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-xs font-bold text-white">{hustle.name}</span>
+                            <span className="font-mono-tabular text-[11px] text-[#4EBA87] shrink-0">
+                              {hustle.basePayout > 0
+                                ? `~${hustle.basePayout.toLocaleString()} cr`
+                                : `${hustle.heatDelta} Heat`}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                            {hustle.subtitle}
+                          </p>
+                          <div className="font-mono-tabular text-[10px] text-[#CBD5E1] mt-1">
+                            {effectiveCost > 0 ? `Cost ${effectiveCost} cr` : 'Free'}
+                            {hustle.salvageParts > 0 ? ` · +${hustle.salvageParts} Salvage Part` : ''}
+                            {hasSynergyLead ? ' · ★ Hot Lead Ready!' : ''}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid={`run-hustle-${hustle.id}`}
+                          disabled={disabled}
+                          onClick={() =>
+                            onRunExpansion(
+                              executeUnderworldHustle(state, hustle.id),
+                              hustle.heatDelta < 0 ? 'confirm' : 'credits',
+                              'alert'
+                            )
+                          }
+                          className={`min-h-[44px] w-full rounded-lg px-3 text-xs font-bold transition-colors disabled:opacity-40 ${
+                            hasSynergyLead
+                              ? 'bg-[#38BDF8] text-[#04101B] hover:bg-[#7DD3FC]'
+                              : 'border border-[#E0A43E]/55 bg-[#1F170C] text-[#F4D18C] hover:border-[#E0A43E]'
+                          }`}
+                        >
+                          {hustleDone
+                            ? 'Hustle Done'
+                            : hasSynergyLead
+                              ? 'Run With Hot Lead Bonus'
+                              : `Run Hustle${effectiveCost > 0 ? ` (${effectiveCost} cr)` : ''}`}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
 

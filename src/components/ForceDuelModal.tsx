@@ -16,6 +16,7 @@ import {
   resolveForceDuelRound,
 } from '../engine/galacticExpansion';
 import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
+import { awardCombatProgression } from '../engine/acePerksEngine';
 import {
   advanceMomentum,
   applyCombatLootToCharacter,
@@ -233,7 +234,8 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
     let finalState = committed.state;
     let finalMsg = committed.message;
 
-    if (completed.outcome === 'victory') {
+    const won = completed.outcome === 'victory';
+    if (won) {
       const drops = rollCombatLoot({
         mode: 'force_duel',
         eraId: state.eraId,
@@ -253,6 +255,14 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
       setLootDrops([]);
       playDatapadTone('alert');
     }
+
+    const progRes = awardCombatProgression(finalState, {
+      won,
+      theater: 'duel',
+      difficulty: 'veteran',
+    });
+    finalState = progRes.state;
+    finalMsg = `${finalMsg} ${progRes.summary}`;
 
     setCommittedResultMsg(finalMsg);
     onCommitState(finalState, finalMsg);

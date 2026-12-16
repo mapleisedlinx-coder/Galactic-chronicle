@@ -23,6 +23,8 @@ import {
   submitBountyLocationGuess,
   unlockBountyClue,
 } from '../engine/galacticExpansion';
+import { awardCombatProgression, getActiveAcePerkModifiers } from '../engine/acePerksEngine';
+import { consumeCantinaHotLead, getUnusedHotLeads } from '../engine/underworldRackets';
 import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
 import {
   applyCombatLootToCharacter,
@@ -144,12 +146,39 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
   const radarNodesRef = useRef(radarNodes);
   radarNodesRef.current = radarNodes;
 
+  const aceMods = useMemo(() => getActiveAcePerkModifiers(state), [state]);
+  const bountyHotLeads = useMemo(() => getUnusedHotLeads(state, 'bounty_intel'), [state]);
+
   const commitFinalHunt = (resolved: BountyHuntSession, perfectDraw = false) => {
     const committed = commitBountyHuntOutcome(state, resolved);
     let finalState = committed.state;
-    let finalMsg = committed.message;
+    const msgParts: string[] = [committed.message];
 
     if (committed.success) {
+      // Consume active Cantina Bounty Intel Hot Lead if held
+      const leadRes = consumeCantinaHotLead(finalState, 'bounty_intel');
+      if (leadRes.consumedLead) {
+        const leadBonusCredits = Math.round(
+          resolved.basePayout * (leadRes.consumedLead.bonusPct / 100)
+        );
+        finalState = {
+          ...leadRes.state,
+          credits: leadRes.state.credits + leadBonusCredits,
+        };
+        msgParts.push(
+          `[${leadRes.consumedLead.title} +${leadBonusCredits.toLocaleString()} cr]`
+        );
+      }
+
+      // Apply Ace Perk bounty capture bonus for live Carbonite captures
+      if (resolved.outcome === 'captured_alive' && aceMods.bountyCaptureBonusPct > 0) {
+        const perkBonus = Math.round(
+          resolved.basePayout * (aceMods.bountyCaptureBonusPct / 100)
+        );
+        finalState = { ...finalState, credits: finalState.credits + perkBonus };
+        msgParts.push(`[Ace Capture Bonus +${perkBonus.toLocaleString()} cr]`);
+      }
+
       const drops = rollCombatLoot({
         mode: 'bounty_hunt',
         eraId: state.eraId,
@@ -160,16 +189,43 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
       });
       const lootRes = applyCombatLootToCharacter(finalState, drops);
       finalState = lootRes.state;
+      if (aceMods.lootCreditsBonusPct > 0) {
+        const extraLoot = Math.round(
+          drops.reduce((acc, d) => acc + (d.credits ?? 0), 0) *
+            (aceMods.lootCreditsBonusPct / 100)
+        );
+        if (extraLoot > 0) {
+          finalState = { ...finalState, credits: finalState.credits + extraLoot };
+        }
+      }
       setLootDrops(drops);
       if (lootRes.summary) {
-        finalMsg = `${committed.message} ${lootRes.summary}`;
+        msgParts.push(lootRes.summary);
       }
+
+      const progRes = awardCombatProgression(finalState, {
+        won: true,
+        theater: 'bounty',
+        capturedAlive: resolved.outcome === 'captured_alive',
+        difficulty:
+          resolved.difficulty >= 4 ? 'elite' : resolved.difficulty >= 3 ? 'veteran' : 'standard',
+      });
+      finalState = progRes.state;
+      msgParts.push(progRes.summary);
       playEraCombatSfx('loot_drop', state.eraId);
     } else {
+      const progRes = awardCombatProgression(finalState, {
+        won: false,
+        theater: 'bounty',
+        difficulty: 'standard',
+      });
+      finalState = progRes.state;
+      msgParts.push(progRes.summary);
       setLootDrops([]);
       playDatapadTone('alert');
     }
 
+    const finalMsg = msgParts.join(' ');
     setNotice(finalMsg);
     onCommitState(finalState, finalMsg);
   };
@@ -459,7 +515,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                 type="button"
                 data-testid="bounty-quick-play-btn"
                 onClick={handleQuickHunt}
-                className="min-h-[38px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#102233] text-[#7DD3FC] text-[11px] font-semibold hover:bg-[#173047] inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#102233] text-[#7DD3FC] text-xs font-semibold hover:bg-[#173047] inline-flex items-center gap-1.5"
               >
                 <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Quick Hunt</span>
@@ -472,7 +528,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                 onClose();
               }}
               aria-label="Close Bounty Contracts"
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#243449] bg-[#101824] text-[#94A3B8] hover:text-white"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -499,10 +555,30 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                 </div>
               )}
 
+              {(bountyHotLeads.length > 0 || aceMods.bountyCaptureBonusPct > 0) && (
+                <div
+                  data-testid="bounty-active-bonuses"
+                  className="rounded-xl border border-[#38BDF8]/40 bg-[#0A1826] px-3.5 py-2.5 text-xs text-[#CBD5E1] flex flex-wrap items-center gap-2"
+                >
+                  <span className="font-bold text-[#7DD3FC]">Active Guild Edge:</span>
+                  {bountyHotLeads.length > 0 && (
+                    <span className="font-mono-tabular text-[11px] text-[#4EBA87]">
+                      Cantina Hot Lead ({bountyHotLeads[0].title}: +{bountyHotLeads[0].bonusPct}% Payout)
+                    </span>
+                  )}
+                  {aceMods.bountyCaptureBonusPct > 0 && (
+                    <span className="font-mono-tabular text-[11px] text-[#F4D18C]">
+                      Ace Perks (+{aceMods.bountyCaptureBonusPct}% Live Capture Bonus)
+                    </span>
+                  )}
+                </div>
+              )}
+
               <p className="text-xs text-[#9FB0C3]">
                 Accept a holopuck, triangulate the target world on the Astrogation Radar, then breach their hideout in a full{' '}
                 <strong className="text-white">XCOM 2-style 8×6 Squad Cover Takedown</strong> to freeze them in{' '}
-                <strong className="text-[#7DD3FC]">Carbonite (+40% Payout)</strong> or eliminate them.
+                <strong className="text-[#7DD3FC]">Carbonite (+40% Payout)</strong> or eliminate them. Every completed hunt awards{' '}
+                <strong className="text-[#E0A43E]">Ace XP &amp; Salvage Parts</strong>.
               </p>
 
               {EXPANSION_CATALOG.bountyContracts.map((contract) => (
@@ -571,7 +647,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                           type="button"
                           data-testid="bounty-scan-clue-btn"
                           onClick={handleScanClue}
-                          className="min-h-[36px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#0E2030] text-[11px] font-semibold text-[#9ED8FF] inline-flex items-center gap-1.5"
+                          className="min-h-[44px] px-3.5 rounded-lg border border-[#38BDF8]/50 bg-[#0E2030] text-xs font-semibold text-[#9ED8FF] inline-flex items-center gap-1.5"
                         >
                           <Radar className="w-3.5 h-3.5" aria-hidden="true" />
                           Run Sector Ping
@@ -652,11 +728,11 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                     <span className="font-mono-tabular text-[11px] text-[#E0A43E] font-semibold">
                       STAGE 2/2 · XCOM SQUAD BREACH ({session.targetPlanetName})
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => setConfrontTool('carbonite')}
-                        className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1 ${
+                        className={`min-h-[44px] px-3 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 ${
                           confrontTool === 'carbonite'
                             ? 'border-[#38BDF8] bg-[#102638] text-[#7DD3FC]'
                             : 'border-[#253142] bg-[#111924] text-[#94A3B8]'
@@ -668,7 +744,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfrontTool('eliminate')}
-                        className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1 ${
+                        className={`min-h-[44px] px-3 rounded-lg text-xs font-bold border inline-flex items-center gap-1.5 ${
                           confrontTool === 'eliminate'
                             ? 'border-[#E0A43E] bg-[#261D10] text-[#FDE68A]'
                             : 'border-[#253142] bg-[#111924] text-[#94A3B8]'
@@ -720,7 +796,7 @@ export const BountyHuntModal: React.FC<BountyHuntModalProps> = ({
                         type="button"
                         data-testid="bounty-counter-rival-btn"
                         onClick={() => handleConfront('counter_rival')}
-                        className="min-h-[40px] px-4 rounded-lg bg-[#F87171] text-[#1A080C] text-xs font-bold whitespace-nowrap shrink-0"
+                        className="min-h-[44px] px-4 rounded-lg bg-[#F87171] text-[#1A080C] text-xs font-bold whitespace-nowrap shrink-0"
                       >
                         Direct Outdraw Rival
                       </button>

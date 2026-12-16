@@ -19,6 +19,17 @@ import {
 
 export type SpaceRtsUnitClass = 'capital' | 'frigate' | 'corvette' | 'bomber' | 'fighter';
 export type FleetFormationId = 'wedge' | 'screen' | 'broadside' | 'swarm';
+export type SpaceRtsSpeedMultiplier = 0.5 | 1 | 2;
+
+export interface SpaceRtsIncomingAlert {
+  id: string;
+  kind: 'broadside' | 'reinforcement' | 'hangar';
+  label: string;
+  countdownSec: number;
+  x: number;
+  y: number;
+  color: string;
+}
 
 export interface SpaceRtsUnit {
   id: string;
@@ -121,7 +132,15 @@ export interface SpaceRtsState {
   formation: FleetFormationId;
   elapsed: number;
   paused: boolean;
-  speedMultiplier: 1 | 2;
+  pauseReason: string | null;
+  autoPauseOnAlerts: boolean;
+  flagshipLowShieldAlerted: boolean;
+  speedMultiplier: SpaceRtsSpeedMultiplier;
+  incomingAlerts: SpaceRtsIncomingAlert[];
+  activeAcePerkNames: string[];
+  aceDamageMult: number;
+  aceHardpointMult: number;
+  aceCpRateBonus: number;
   powerMode: EawPowerMode;
   commandPoints: number;
   maxCommandPoints: number;
@@ -276,53 +295,53 @@ function makeFleetUnit(
   > = {
     capital: {
       name: opts?.isDreadnought ? `Super ${profile.capitalShip}` : profile.capitalShip,
-      speed: 14,
+      speed: 10,
       radius: opts?.isDreadnought ? 52 : 44,
       hp: Math.round(280 * statScale * dreadMult),
       shield: Math.round(130 * statScale * dreadMult),
       range: 340,
       damage: Math.round(16 * statScale * (opts?.isDreadnought ? 1.25 : 1)),
-      fireInterval: 1.55,
+      fireInterval: 2.05,
     },
     frigate: {
       name: profile.frigate,
-      speed: 34,
+      speed: 24,
       radius: 22,
       hp: Math.round(92 * statScale),
       shield: Math.round(52 * statScale),
       range: 255,
       damage: Math.round(11 * statScale),
-      fireInterval: 1.25,
+      fireInterval: 1.65,
     },
     corvette: {
       name: profile.corvette,
-      speed: 52,
+      speed: 36,
       radius: 17,
       hp: Math.round(64 * statScale),
       shield: Math.round(34 * statScale),
       range: 205,
       damage: Math.round(7 * statScale),
-      fireInterval: 0.55,
+      fireInterval: 0.82,
     },
     bomber: {
       name: profile.bomber,
-      speed: 58,
+      speed: 40,
       radius: 13,
       hp: Math.round(42 * statScale),
       shield: Math.round(16 * statScale),
       range: 175,
       damage: Math.round(15 * statScale),
-      fireInterval: 1.65,
+      fireInterval: 2.15,
     },
     fighter: {
       name: profile.starfighter,
-      speed: 78,
+      speed: 52,
       radius: 11,
       hp: Math.round(34 * statScale),
       shield: Math.round(14 * statScale),
       range: 155,
       damage: Math.round(6 * statScale),
-      fireInterval: 0.58,
+      fireInterval: 0.85,
     },
   };
 
@@ -456,6 +475,16 @@ export interface SpaceRtsShipModuleModifiers {
   hardpointBreachPct?: number;
 }
 
+export interface SpaceRtsAcePerkModifiers {
+  damagePct?: number;
+  hardpointDamagePct?: number;
+  shieldCapacityPct?: number;
+  shieldRegenPct?: number;
+  cooldownReductionPct?: number;
+  cpRateBonus?: number;
+  activePerkNames?: string[];
+}
+
 export function createSpaceRtsState(
   lore: ResolvedEraCombatLore,
   options?: {
@@ -466,6 +495,10 @@ export function createSpaceRtsState(
     enemyForceName?: string;
     ionCooldownScale?: number;
     shipModuleModifiers?: SpaceRtsShipModuleModifiers;
+    acePerkModifiers?: SpaceRtsAcePerkModifiers;
+    startPaused?: boolean;
+    initialSpeed?: SpaceRtsSpeedMultiplier;
+    autoPauseOnAlerts?: boolean;
     mapId?: string;
     planetName?: string | null;
     locationName?: string | null;
@@ -486,6 +519,7 @@ export function createSpaceRtsState(
   const allyScale = 1 + Math.min(0.35, ((options?.attackBonus ?? 0) + (options?.defenseBonus ?? 0)) * 0.012);
   const enemyScale = diffCfg.enemyStatScale;
   const mods = options?.shipModuleModifiers;
+  const ace = options?.acePerkModifiers;
 
   const alliedUnitsRaw = buildFormationSlots(
     oob.alliedClasses,
@@ -494,8 +528,13 @@ export function createSpaceRtsState(
     allyScale,
     oob.hasDreadnought
   );
-  const dmgMult = 1 + Math.min(0.45, (mods?.firepowerBonus ?? 0) * 0.014);
-  const shdMult = 1 + Math.min(0.55, (mods?.shieldCapacityBonus ?? 0) * 0.0075);
+  const aceDmgMult = 1 + Math.min(0.55, (ace?.damagePct ?? 0) * 0.01);
+  const aceShdMult = 1 + Math.min(0.55, (ace?.shieldCapacityPct ?? 0) * 0.01);
+  const aceHardpointMult = 1 + Math.min(0.65, (ace?.hardpointDamagePct ?? 0) * 0.01);
+  const aceCooldownScale = Math.max(0.55, 1 - Math.min(45, ace?.cooldownReductionPct ?? 0) * 0.01);
+
+  const dmgMult = (1 + Math.min(0.45, (mods?.firepowerBonus ?? 0) * 0.014)) * aceDmgMult;
+  const shdMult = (1 + Math.min(0.55, (mods?.shieldCapacityBonus ?? 0) * 0.0075)) * aceShdMult;
   const hullMult = 1 + Math.min(0.35, ((mods?.hullIntegrityBonus ?? 0) + (mods?.mitigationPct ?? 0) * 0.5) * 0.01);
   const alliedUnits = alliedUnitsRaw.map((u) => {
     const nextMaxHp = Math.round(u.maxHp * hullMult);
@@ -633,8 +672,18 @@ export function createSpaceRtsState(
     echelonLabel: oob.echelonLabel,
     formation: 'wedge',
     elapsed: 0,
-    paused: false,
-    speedMultiplier: 1,
+    paused: Boolean(options?.startPaused),
+    pauseReason: options?.startPaused
+      ? 'OPENING TACTICAL PAUSE — Review fleet positions, lock targets, then tap Resume.'
+      : null,
+    autoPauseOnAlerts: Boolean(options?.autoPauseOnAlerts),
+    flagshipLowShieldAlerted: false,
+    speedMultiplier: options?.initialSpeed ?? 1,
+    incomingAlerts: [],
+    activeAcePerkNames: ace?.activePerkNames ? [...ace.activePerkNames] : [],
+    aceDamageMult: aceDmgMult,
+    aceHardpointMult: aceHardpointMult,
+    aceCpRateBonus: ace?.cpRateBonus ?? 0,
     powerMode: 'balanced',
     commandPoints: oob.startingCommandPoints,
     maxCommandPoints: oob.maxCommandPoints,
@@ -646,33 +695,39 @@ export function createSpaceRtsState(
     selectedUnitIds: initialSelected,
     focusedHardpointId: 'shields',
     barrageCooldown: 0,
-    barrageMaxCooldown: 14,
+    barrageMaxCooldown: Math.max(8, Math.round(14 * aceCooldownScale)),
     ionCooldown: 0,
     ionMaxCooldown: Math.max(
       7,
       Math.round(
         18 *
           (options?.ionCooldownScale ?? 1) *
-          (1 - Math.min(0.35, (mods?.ionDisableBonusPct ?? 0) * 0.01))
+          (1 - Math.min(0.35, (mods?.ionDisableBonusPct ?? 0) * 0.01)) *
+          aceCooldownScale
       )
     ),
     torpedoRunCooldown: 0,
     torpedoRunMaxCooldown: Math.max(
-      9,
-      Math.round(16 * (1 - Math.min(0.35, (mods?.hardpointBreachPct ?? 0) * 0.01)))
+      8,
+      Math.round(
+        16 *
+          (1 - Math.min(0.35, (mods?.hardpointBreachPct ?? 0) * 0.01)) *
+          aceCooldownScale
+      )
     ),
     shieldOverchargeCooldown: 0,
     shieldOverchargeMaxCooldown: Math.max(
-      14,
+      12,
       Math.round(
         diffCfg.shieldOverchargeBaseCooldown *
-          (1 - Math.min(0.35, (mods?.shieldRegenBonusPct ?? 0) * 0.008))
+          (1 - Math.min(0.35, ((mods?.shieldRegenBonusPct ?? 0) + (ace?.shieldRegenPct ?? 0)) * 0.008)) *
+          aceCooldownScale
       )
     ),
-    enemyHangarTimer: diffCfg.enemyHangarInterval * 0.85,
-    enemyReinforceTimer: 14.5,
+    enemyHangarTimer: diffCfg.enemyHangarInterval * 1.15,
+    enemyReinforceTimer: 21.0,
     enemyReinforcementsLeft: diffCfg.enemyReinforceCount,
-    enemyBroadsideTimer: diffCfg.enemyBroadsideCooldown * 0.85,
+    enemyBroadsideTimer: diffCfg.enemyBroadsideCooldown * 1.25,
     finished: false,
     won: false,
     totalDamageDealt: 0,
@@ -682,9 +737,104 @@ export function createSpaceRtsState(
     enemyShipsDestroyed: 0,
     alliedShipsLost: 0,
     highestSingleHit: 0,
-    lastCallout: `${oob.echelonLabel} deployed! Use Task-Force groups or tap space to maneuver.`,
+    lastCallout: options?.startPaused
+      ? `${oob.echelonLabel} ready in Tactical Pause — select a hardpoint or plot moves, then Resume!`
+      : `${oob.echelonLabel} deployed! Use Task-Force groups or tap space to maneuver.`,
     pendingEvents: [],
     reinforcementCatalog,
+  };
+}
+
+export function cycleSpaceRtsSpeed(current: SpaceRtsSpeedMultiplier): SpaceRtsSpeedMultiplier {
+  if (current === 0.5) return 1;
+  if (current === 1) return 2;
+  return 0.5;
+}
+
+export function setSpaceRtsPaused(
+  state: SpaceRtsState,
+  paused: boolean,
+  pauseReason: string | null = null
+): SpaceRtsState {
+  return {
+    ...state,
+    paused,
+    pauseReason: paused ? pauseReason ?? 'TACTICAL PAUSE — Issue orders now, then Resume.' : null,
+  };
+}
+
+export function setSpaceRtsAutoPause(state: SpaceRtsState, enabled: boolean): SpaceRtsState {
+  return {
+    ...state,
+    autoPauseOnAlerts: enabled,
+    lastCallout: enabled
+      ? 'Auto-Pause on Tactical Alerts enabled — battle pauses when major threats occur.'
+      : 'Auto-Pause on Alerts disabled — continuous real-time flow.',
+  };
+}
+
+export function getSpaceRtsLiveObjective(state: SpaceRtsState): {
+  step: string;
+  detail: string;
+  urgency: 'normal' | 'warning' | 'victory';
+} {
+  if (state.finished) {
+    return {
+      step: state.won ? 'Orbital Supremacy Achieved' : 'Task Force Forced to Withdraw',
+      detail: state.lastCallout,
+      urgency: state.won ? 'victory' : 'warning',
+    };
+  }
+  const urgentAlert = state.incomingAlerts?.[0];
+  if (urgentAlert && urgentAlert.countdownSec <= 3.0) {
+    return {
+      step: `ALERT (${Math.ceil(urgentAlert.countdownSec)}s): ${urgentAlert.label}`,
+      detail:
+        urgentAlert.kind === 'broadside'
+          ? 'Shift Reactor to Shields or fire Shield Overcharge to absorb the incoming salvo!'
+          : 'Hostile ships jumping in on the right flank — prepare escorts or Ion Overload!',
+      urgency: 'warning',
+    };
+  }
+  const shieldsHp = state.enemyHardpoints.find((h) => h.id === 'shields' && !h.destroyed);
+  if (shieldsHp) {
+    return {
+      step: 'Step 1: Destroy Enemy Shield Generator',
+      detail: 'Tap SHIELDS below (or on enemy capital) so Bombers & Fleet strip enemy deflectors.',
+      urgency: 'normal',
+    };
+  }
+  const turboOrHangar = state.enemyHardpoints.find(
+    (h) => (h.id === 'turbolasers' || h.id === 'hangar') && !h.destroyed
+  );
+  if (turboOrHangar) {
+    return {
+      step: `Step 2: Neutralize Enemy ${turboOrHangar.label}`,
+      detail: `${turboOrHangar.effectText}. Fire Torpedo Run or Concentrate Fire when ready.`,
+      urgency: 'normal',
+    };
+  }
+  const hasHardpoints = state.enemyHardpoints.length > 0;
+  const enemyCap = getFlagshipUnit(state.units, 'enemy');
+  if (enemyCap && enemyCap.alive) {
+    if (!hasHardpoints) {
+      return {
+        step: `Skirmish Objective: Intercept ${enemyCap.name} & Escorts`,
+        detail:
+          'Focus fire on hostile squadrons and hold Sensor Relays (+2 CP/s) to deploy reinforcements.',
+        urgency: 'normal',
+      };
+    }
+    return {
+      step: `Final Objective: Destroy ${enemyCap.name}`,
+      detail: 'Enemy shields are down — focus all ships & trigger Overdrive Salvo for victory!',
+      urgency: 'normal',
+    };
+  }
+  return {
+    step: 'Clear Remaining Hostile Craft',
+    detail: 'Select All Fleet and tap the closest red enemy icon to finish the engagement.',
+    urgency: 'normal',
   };
 }
 
@@ -1108,7 +1258,8 @@ export function stepSpaceRtsTick(
           const hpId = p.targetHardpointId ?? focusedHardpointId;
           const hp = hardpoints.find((h) => h.id === hpId && !h.destroyed);
           if (hp) {
-            const hpDmg = p.kind === 'torpedo' || p.kind === 'ion' ? Math.round(p.damage * 1.15) : Math.round(p.damage * 0.72);
+            const baseHpFactor = p.kind === 'torpedo' || p.kind === 'ion' ? 1.15 : 0.72;
+            const hpDmg = Math.round(p.damage * baseHpFactor * (state.aceHardpointMult ?? 1));
             hp.hp = Math.max(0, hp.hp - hpDmg);
             if (hp.hp <= 0) {
               hp.destroyed = true;
@@ -1414,7 +1565,7 @@ export function stepSpaceRtsTick(
         u.fireCooldown = u.fireInterval * (0.9 + Math.random() * 0.2);
         const dmg = getEffectiveDamage(u, target, state.powerMode, state.formation, shieldsDestroyed);
         const isTorpedo = u.unitClass === 'bomber';
-        const projSpeed = isTorpedo ? 230 : u.unitClass === 'capital' ? 300 : 370;
+        const projSpeed = isTorpedo ? 175 : u.unitClass === 'capital' ? 230 : 280;
         const dx = aimX - u.x;
         const dy = aimY - u.y;
         const norm = Math.max(1, Math.hypot(dx, dy));
@@ -1463,9 +1614,11 @@ export function stepSpaceRtsTick(
 
   let enemyReinforceTimer = state.enemyReinforceTimer - dt;
   let enemyReinforcementsLeft = state.enemyReinforcementsLeft;
+  let reinforcementArrivedNow = false;
   if (enemyReinforcementsLeft > 0 && enemyReinforceTimer <= 0 && units.some((u) => u.side === 'enemy' && u.alive)) {
     enemyReinforcementsLeft -= 1;
-    enemyReinforceTimer = 15.5;
+    enemyReinforceTimer = 22.0;
+    reinforcementArrivedNow = true;
     const rx = state.width - 78;
     const ry = 76 + Math.random() * (state.height - 152);
     const reinforceClass: SpaceRtsUnitClass =
@@ -1482,9 +1635,9 @@ export function stepSpaceRtsTick(
     lastCallout = `Warning: Hostile ${escort.name} dropped out of hyperspace!`;
   }
 
-  let enemyBroadsideTimer = (state.enemyBroadsideTimer ?? diffCfg.enemyBroadsideCooldown) - dt;
+  let enemyBroadsideTimer = (state.enemyBroadsideTimer ?? diffCfg.enemyBroadsideCooldown * 1.25) - dt;
   if (enemyCap && !turboDestroyed && enemyBroadsideTimer <= 0) {
-    enemyBroadsideTimer = diffCfg.enemyBroadsideCooldown;
+    enemyBroadsideTimer = diffCfg.enemyBroadsideCooldown * 1.25;
     const alliedTargets = units.filter((u) => u.side === 'allied' && u.alive);
     const flagshipTarget =
       alliedTargets.find((u) => u.isFlagship || u.unitClass === 'capital') ?? alliedTargets[0];
@@ -1495,7 +1648,7 @@ export function stepSpaceRtsTick(
         const dx = tgt.x - enemyCap.x;
         const dy = tgt.y - enemyCap.y;
         const norm = Math.max(1, Math.hypot(dx, dy));
-        const speed = 315;
+        const speed = 235;
         projectiles.push({
           id: nextId('enemy_salvo'),
           side: 'enemy',
@@ -1526,6 +1679,31 @@ export function stepSpaceRtsTick(
     }
   }
 
+  // 3b. Build 3-second advance tactical threat telegraphs so the player always sees attacks coming
+  const incomingAlerts: SpaceRtsIncomingAlert[] = [];
+  if (enemyCap && !turboDestroyed && enemyBroadsideTimer > 0 && enemyBroadsideTimer <= 3.0) {
+    incomingAlerts.push({
+      id: 'alert_broadside',
+      kind: 'broadside',
+      label: `${enemyCap.name} Broadside Salvo`,
+      countdownSec: enemyBroadsideTimer,
+      x: enemyCap.x,
+      y: enemyCap.y,
+      color: '#FB923C',
+    });
+  }
+  if (enemyReinforcementsLeft > 0 && enemyReinforceTimer > 0 && enemyReinforceTimer <= 3.0) {
+    incomingAlerts.push({
+      id: 'alert_reinforce',
+      kind: 'reinforcement',
+      label: 'Hostile Hyperspace Reinforcements',
+      countdownSec: enemyReinforceTimer,
+      x: state.width - 78,
+      y: state.height * 0.5,
+      color: '#F87171',
+    });
+  }
+
   // 4. Victory / Defeat Check (supports single-ship Tiers 1-8 and Multi-Capital Grand Armadas)
   const hadAlliedCapital = units.some((u) => u.side === 'allied' && u.unitClass === 'capital');
   const hadEnemyCapital = units.some((u) => u.side === 'enemy' && u.unitClass === 'capital');
@@ -1553,6 +1731,28 @@ export function stepSpaceRtsTick(
     lastCallout = `${state.echelonLabel} LOST! Surviving squadrons jumping to emergency rally point.`;
   }
 
+  // 4b. Auto-Pause on Major Tactical Shifts (if enabled & battle still active)
+  let nextPaused: boolean = state.paused;
+  let nextPauseReason = state.pauseReason;
+  let flagshipLowShieldAlerted = state.flagshipLowShieldAlerted ?? false;
+  if (!finished && state.autoPauseOnAlerts) {
+    const allyLeadNow = getFlagshipUnit(units, 'allied');
+    const shieldLowNow =
+      Boolean(allyLeadNow && allyLeadNow.alive && allyLeadNow.maxShield > 0 && allyLeadNow.shield <= allyLeadNow.maxShield * 0.25);
+
+    if (hardpointsDestroyed > state.hardpointsDestroyed) {
+      nextPaused = true;
+      nextPauseReason = 'HARDPOINT DESTROYED — Redirect your fleet to the next target, then Resume.';
+    } else if (reinforcementArrivedNow) {
+      nextPaused = true;
+      nextPauseReason = 'HOSTILE REINFORCEMENTS ARRIVED — Re-assign escorts or focus fire, then Resume.';
+    } else if (shieldLowNow && !flagshipLowShieldAlerted) {
+      flagshipLowShieldAlerted = true;
+      nextPaused = true;
+      nextPauseReason = 'FLAGSHIP SHIELDS BELOW 25% — Shift Power to Shields or trigger Shield Overcharge!';
+    }
+  }
+
   const liveSelected = state.selectedUnitIds.filter((id) =>
     units.some((u) => u.id === id && u.alive)
   );
@@ -1560,9 +1760,13 @@ export function stepSpaceRtsTick(
   return {
     ...state,
     elapsed: state.elapsed + dt,
+    paused: nextPaused,
+    pauseReason: nextPauseReason,
+    flagshipLowShieldAlerted,
+    incomingAlerts,
     commandPoints: Math.min(
       state.maxCommandPoints,
-      state.commandPoints + dt * (5.2 + bonusAlliedCpRate)
+      state.commandPoints + dt * (5.2 + bonusAlliedCpRate + (state.aceCpRateBonus ?? 0))
     ),
     relayOwners: nextRelayOwners,
     pylonCooldowns: nextPylonCooldowns,
@@ -1601,7 +1805,13 @@ export function autoResolveSpaceRts(
   state: SpaceRtsState,
   lore: ResolvedEraCombatLore
 ): SpaceRtsState {
-  let cur: SpaceRtsState = { ...state, paused: false, speedMultiplier: 2 };
+  let cur: SpaceRtsState = {
+    ...state,
+    paused: false,
+    pauseReason: null,
+    autoPauseOnAlerts: false,
+    speedMultiplier: 2,
+  };
   let guard = 0;
   while (!cur.finished && guard < 1200) {
     if (cur.barrageCooldown <= 0) {

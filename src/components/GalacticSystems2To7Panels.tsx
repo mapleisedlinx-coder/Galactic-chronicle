@@ -53,6 +53,7 @@ import {
 import type { DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { FleetCommandDeck } from './FleetCommandDeck';
+import { AcePerksAndSalvagePanel } from './AcePerksAndSalvagePanel';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
 export type Systems2To7CommitFn = (
@@ -133,6 +134,16 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
           onCommitState={onCommitState}
           defaultOpen={defaultOpen}
         />
+
+        {onCommitState && (
+          <AcePerksAndSalvagePanel
+            state={state}
+            defaultOpen={false}
+            onRunExpansion={(res, winTone = 'confirm', failTone = 'alert') =>
+              onCommitState(res.state, res.message, res.success ? winTone : failTone)
+            }
+          />
+        )}
 
         {/* #5 SECRET IDENTITY, DOUBLE-AGENT ESPIONAGE & FULCRUM NETWORK */}
         <CollapsibleSection

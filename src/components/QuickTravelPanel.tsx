@@ -365,7 +365,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 <button
                   type="button"
                   onClick={onScrollToShipyard}
-                  className="min-h-[38px] px-2.5 rounded-lg border border-[#E0A43E]/50 bg-[#231A0F] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] whitespace-nowrap shrink-0"
+                  className="min-h-[44px] px-3 rounded-lg border border-[#E0A43E]/50 bg-[#231A0F] text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] whitespace-nowrap shrink-0"
                 >
                   Open Shipyard
                 </button>
@@ -375,7 +375,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 type="button"
                 data-testid="quick-travel-open-galaxy-map-btn"
                 onClick={onOpenGalaxyMap}
-                className="min-h-[38px] px-2.5 rounded-lg border border-[#284863] bg-[#0F1D2C] text-[11px] font-semibold text-[#9ED8FF] hover:border-[#4EA8DE] whitespace-nowrap shrink-0"
+                className="min-h-[44px] px-3 rounded-lg border border-[#284863] bg-[#0F1D2C] text-xs font-semibold text-[#9ED8FF] hover:border-[#4EA8DE] whitespace-nowrap shrink-0"
               >
                 Tactical Galaxy Map
               </button>
@@ -422,7 +422,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                     setSelectedPlanetId(pin.id);
                     setShowPlanetLore(false);
                   }}
-                  className={`min-h-[34px] px-2.5 rounded-md border text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[44px] px-3 rounded-md border text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
                     isSelected
                       ? 'border-[#D98A2B] bg-[#211A10] text-[#F4D18C]'
                       : 'border-white/[0.1] bg-[#0B111B] text-[#CBD5E1] hover:border-[#4EA8DE]'
@@ -775,7 +775,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 type="button"
                 onClick={() => setShowPlanetLore((v) => !v)}
                 aria-expanded={showPlanetLore}
-                className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#4EA8DE] hover:text-[#7CC4EE]"
+                className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#4EA8DE] hover:text-[#7CC4EE]"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>
@@ -831,14 +831,14 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
             data-testid="quick-travel-search-input"
             aria-label="Filter destination worlds"
             placeholder={`Filter ${summary.entries.length} destination worlds by name, region, faction, or grid...`}
-            className="w-full min-h-[40px] rounded-xl border border-[#233246] bg-[#0B111A] pl-9 pr-8 text-xs text-white placeholder-[#64748B] focus:border-[#4EA8DE] focus:outline-none"
+            className="w-full min-h-[44px] rounded-xl border border-[#233246] bg-[#0B111A] pl-9 pr-11 text-xs text-white placeholder-[#64748B] focus:border-[#4EA8DE] focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear destination filter"
-              className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[28px] min-w-[28px] inline-flex items-center justify-center text-[#94A3B8] hover:text-white"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#94A3B8] hover:text-white"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>

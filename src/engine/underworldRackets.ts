@@ -1,9 +1,11 @@
 import underworldCantinaJson from '../data/underworld_cantina.json';
 import { AGE_GATES } from './ageAndRoleGates';
+import { ensureCombatProgression } from './acePerksEngine';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
   ActiveRacketRecord,
+  CantinaHotLead,
   CantinaRegularDef,
   CantinaRumorLead,
   CharacterState,
@@ -21,10 +23,53 @@ interface RumorTemplateDef {
   heatDelta: number;
 }
 
+export interface CantinaNightOutChoiceDef {
+  id: string;
+  label: string;
+  hint: string;
+  stat?: 'intellect' | 'charisma' | 'combat' | 'piloting' | 'cunning';
+  threshold?: number;
+  costCredits: number;
+  successText: string;
+  failText: string;
+  successCredits: number;
+  failCredits: number;
+  heatDelta: number;
+  moraleDelta: number;
+  statBonus?: Partial<Record<'intellect' | 'charisma' | 'combat' | 'piloting' | 'cunning', number>>;
+  grantHotLead?: {
+    kind: CantinaHotLead['kind'];
+    title: string;
+    summary: string;
+    bonusPct: number;
+  };
+}
+
+export interface CantinaNightOutEncounterDef {
+  id: string;
+  title: string;
+  subtitle: string;
+  choices: CantinaNightOutChoiceDef[];
+}
+
+export interface UnderworldHustleDef {
+  id: string;
+  name: string;
+  subtitle: string;
+  costCredits: number;
+  basePayout: number;
+  heatDelta: number;
+  salvageParts: number;
+  leadSynergyKind: CantinaHotLead['kind'] | null;
+  statKey: 'piloting' | 'intellect' | 'cunning' | 'charisma';
+}
+
 interface UnderworldCantinaFile {
   rackets: SyndicateRacketDef[];
   cantinaRumors: RumorTemplateDef[];
   cantinaRegulars: CantinaRegularDef[];
+  nightOutEncounters?: CantinaNightOutEncounterDef[];
+  underworldHustles?: UnderworldHustleDef[];
 }
 
 const CATALOG = underworldCantinaJson as UnderworldCantinaFile;
@@ -32,6 +77,9 @@ const CATALOG = underworldCantinaJson as UnderworldCantinaFile;
 export const SYNDICATE_RACKETS: SyndicateRacketDef[] = CATALOG.rackets;
 export const CANTINA_RUMOR_TEMPLATES: RumorTemplateDef[] = CATALOG.cantinaRumors;
 export const CANTINA_REGULARS: CantinaRegularDef[] = CATALOG.cantinaRegulars;
+export const CANTINA_NIGHT_OUT_ENCOUNTERS: CantinaNightOutEncounterDef[] =
+  CATALOG.nightOutEncounters ?? [];
+export const UNDERWORLD_HUSTLES: UnderworldHustleDef[] = CATALOG.underworldHustles ?? [];
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(v)));
@@ -73,6 +121,9 @@ export function ensureUnderworldCantinaState(state: CharacterState): UnderworldC
       activeRumors: [],
       bondedRegularIds: [],
       totalRacketRevenue: 0,
+      hotLeads: [],
+      lastNightOutYear: null,
+      lastHustleYear: null,
     };
   }
   return {
@@ -80,6 +131,9 @@ export function ensureUnderworldCantinaState(state: CharacterState): UnderworldC
     rackets: cur.rackets.map((r) => ({ ...r })),
     activeRumors: cur.activeRumors.map((l) => ({ ...l })),
     bondedRegularIds: [...cur.bondedRegularIds],
+    hotLeads: Array.isArray(cur.hotLeads) ? cur.hotLeads.map((h) => ({ ...h })) : [],
+    lastNightOutYear: cur.lastNightOutYear ?? null,
+    lastHustleYear: cur.lastHustleYear ?? null,
   };
 }
 
@@ -516,3 +570,301 @@ export function tickAnnualRacketsAndCantina(
     chronicle,
   };
 }
+
+export function getUnusedHotLeads(
+  state: CharacterState,
+  kind?: CantinaHotLead['kind']
+): CantinaHotLead[] {
+  const uc = ensureUnderworldCantinaState(state);
+  const leads = (uc.hotLeads ?? []).filter((l) => !l.used);
+  return kind ? leads.filter((l) => l.kind === kind) : leads;
+}
+
+export function consumeCantinaHotLead(
+  state: CharacterState,
+  kind: CantinaHotLead['kind']
+): { state: CharacterState; consumedLead: CantinaHotLead | null } {
+  const uc = ensureUnderworldCantinaState(state);
+  const leads = uc.hotLeads ?? [];
+  const target = leads.find((l) => !l.used && l.kind === kind);
+  if (!target) return { state, consumedLead: null };
+
+  return {
+    consumedLead: target,
+    state: {
+      ...state,
+      underworldCantina: {
+        ...uc,
+        hotLeads: leads.map((l) => (l.id === target.id ? { ...l, used: true } : l)),
+      },
+    },
+  };
+}
+
+export function getCantinaNightOutEncounter(
+  state: CharacterState
+): CantinaNightOutEncounterDef | null {
+  if (CANTINA_NIGHT_OUT_ENCOUNTERS.length === 0) return null;
+  const uc = ensureUnderworldCantinaState(state);
+  let hash = Math.abs(state.currentYear * 17 + state.age * 31 + uc.cantinaVisits * 13);
+  for (let i = 0; i < state.currentPlanetId.length; i += 1) {
+    hash = (hash + state.currentPlanetId.charCodeAt(i) * (i + 3)) % 997;
+  }
+  return CANTINA_NIGHT_OUT_ENCOUNTERS[hash % CANTINA_NIGHT_OUT_ENCOUNTERS.length];
+}
+
+export function resolveCantinaNightOutChoice(
+  state: CharacterState,
+  encounterId: string,
+  choiceId: string,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string; grantedLead?: CantinaHotLead } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Cannot visit cantinas while detained.' };
+
+  const uc = ensureUnderworldCantinaState(state);
+  if (uc.lastNightOutYear === state.currentYear) {
+    return {
+      state,
+      success: false,
+      message: 'Already finished tonight’s Cantina Night Out encounter this year.',
+    };
+  }
+
+  const encounter = CANTINA_NIGHT_OUT_ENCOUNTERS.find((e) => e.id === encounterId);
+  const choice = encounter?.choices.find((c) => c.id === choiceId);
+  if (!encounter || !choice) {
+    return { state, success: false, message: 'Cantina encounter choice not found.' };
+  }
+
+  if (state.credits < choice.costCredits) {
+    return {
+      state,
+      success: false,
+      message: `Need ${choice.costCredits.toLocaleString()} cr to take this cantina move.`,
+    };
+  }
+
+  const resolveUnderworldCheckStat = (
+    target: CharacterState,
+    key: 'intellect' | 'charisma' | 'combat' | 'piloting' | 'cunning'
+  ): number => {
+    if (key === 'cunning') return Math.round((target.stats.intellect + target.stats.charisma) / 2);
+    if (key === 'piloting') {
+      return (
+        Math.round((target.stats.combat + target.stats.intellect) / 2) +
+        ((target.ownedStarshipIds?.length ?? 0) > 0 ? 8 : 0)
+      );
+    }
+    return target.stats[key];
+  };
+
+  let passed = true;
+  if (choice.stat && typeof choice.threshold === 'number') {
+    const statVal = resolveUnderworldCheckStat(state, choice.stat);
+    const hasShark = uc.bondedRegularIds.includes('sabacc_zara') ? 6 : 0;
+    const roll = statVal + hasShark + Math.round((rng() - 0.35) * 26);
+    passed = roll >= choice.threshold;
+  }
+
+  const creditGain = passed ? choice.successCredits : choice.failCredits;
+  const netCredits = creditGain - choice.costCredits;
+  const outcomeText = passed ? choice.successText : choice.failText;
+  const planetName = formatPlanetName(state.currentPlanetId);
+
+  const statMods: Record<string, number> = { morale: choice.moraleDelta };
+  if (choice.statBonus) {
+    for (const [k, v] of Object.entries(choice.statBonus)) {
+      if (k === 'cunning') {
+        statMods.intellect = (statMods.intellect ?? 0) + (v ?? 0);
+      } else if (k === 'piloting') {
+        statMods.combat = (statMods.combat ?? 0) + (v ?? 0);
+      } else if (typeof v === 'number') {
+        statMods[k] = (statMods[k] ?? 0) + v;
+      }
+    }
+  }
+  const scaled = applyScaledStatMods(state, statMods);
+
+  let grantedLead: CantinaHotLead | undefined;
+  const existingLeads = uc.hotLeads ?? [];
+  let nextLeads = existingLeads;
+  if (passed && choice.grantHotLead) {
+    grantedLead = {
+      id: `hot_${state.currentYear}_${existingLeads.length + 1}_${choice.grantHotLead.kind}`,
+      kind: choice.grantHotLead.kind,
+      title: choice.grantHotLead.title,
+      summary: choice.grantHotLead.summary,
+      yearFound: state.currentYear,
+      bonusPct: choice.grantHotLead.bonusPct,
+      used: false,
+    };
+    nextLeads = [grantedLead, ...existingLeads].slice(0, 8);
+  }
+
+  const leadNote = grantedLead ? ` Hot Lead gained: ${grantedLead.title}!` : '';
+  const creditNote =
+    netCredits > 0
+      ? ` (+${netCredits.toLocaleString()} cr)`
+      : netCredits < 0
+        ? ` (${netCredits.toLocaleString()} cr)`
+        : '';
+
+  return {
+    success: true,
+    grantedLead,
+    message: `${outcomeText}${creditNote}${leadNote}`,
+    state: enforceAttributeHardCaps({
+      ...state,
+      credits: Math.max(0, state.credits + netCredits),
+      galactic_heat: clamp((state.galactic_heat ?? 0) + choice.heatDelta, 0, 100),
+      stats: scaled.stats,
+      statProgress: scaled.statProgress,
+      underworldCantina: {
+        ...uc,
+        lastNightOutYear: state.currentYear,
+        cantinaVisits: uc.cantinaVisits + 1,
+        hotLeads: nextLeads,
+      },
+      chronicle: appendUnderworldChronicle(
+        state,
+        'cantina_night',
+        `Cantina Night Out (${planetName}): ${encounter.title}`,
+        `${outcomeText}${creditNote}${leadNote}`,
+        'life'
+      ),
+    }),
+  };
+}
+
+export function executeUnderworldHustle(
+  state: CharacterState,
+  hustleId: string,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };
+  if (state.age < AGE_GATES.ADULT_ROUTINES) {
+    return {
+      state,
+      success: false,
+      message: `Requires Age ${AGE_GATES.ADULT_ROUTINES}+ for underworld side-hustles.`,
+    };
+  }
+
+  const uc = ensureUnderworldCantinaState(state);
+  if (uc.lastHustleYear === state.currentYear) {
+    return {
+      state,
+      success: false,
+      message: 'Already completed an Underworld Side-Hustle this year.',
+    };
+  }
+
+  const hustle = UNDERWORLD_HUSTLES.find((h) => h.id === hustleId);
+  if (!hustle) return { state, success: false, message: 'Side-hustle not found.' };
+
+  let workingState = state;
+  let consumedLead: CantinaHotLead | null = null;
+  if (hustle.leadSynergyKind) {
+    const consumed = consumeCantinaHotLead(workingState, hustle.leadSynergyKind);
+    workingState = consumed.state;
+    consumedLead = consumed.consumedLead;
+  }
+
+  const effectiveCost =
+    hustle.id === 'hustle_customs_scrub' && consumedLead ? 0 : hustle.costCredits;
+  if (workingState.credits < effectiveCost) {
+    return {
+      state,
+      success: false,
+      message: `Need ${effectiveCost.toLocaleString()} cr to fund ${hustle.name}.`,
+    };
+  }
+
+  const statVal =
+    hustle.statKey === 'cunning'
+      ? Math.round((workingState.stats.intellect + workingState.stats.charisma) / 2)
+      : hustle.statKey === 'piloting'
+        ? Math.round((workingState.stats.combat + workingState.stats.intellect) / 2) +
+          ((workingState.ownedStarshipIds?.length ?? 0) > 0 ? 8 : 0)
+        : workingState.stats[hustle.statKey];
+  const skillMult = 0.85 + Math.min(0.55, statVal / 160) + rng() * 0.18;
+  const leadBonusMult = consumedLead ? 1 + consumedLead.bonusPct / 100 : 1;
+  const payout = Math.round(hustle.basePayout * skillMult * leadBonusMult);
+
+  let heatDelta = hustle.heatDelta;
+  if (consumedLead && hustle.id === 'hustle_flash_drop') {
+    heatDelta = Math.max(1, Math.round(heatDelta * 0.5));
+  } else if (consumedLead && hustle.id === 'hustle_customs_scrub') {
+    heatDelta = Math.round(heatDelta * 1.6);
+  }
+
+  const nextUc = ensureUnderworldCantinaState(workingState);
+  const cooledRackets =
+    hustle.id === 'hustle_customs_scrub'
+      ? nextUc.rackets.map((r) => ({
+          ...r,
+          heatLevel: Math.max(0, r.heatLevel - (consumedLead ? 18 : 12)),
+        }))
+      : nextUc.rackets;
+
+  let nextHotLeads = nextUc.hotLeads ?? [];
+  let extraNote = '';
+  if (hustle.id === 'hustle_shadow_fence') {
+    const bountyLead: CantinaHotLead = {
+      id: `hot_${workingState.currentYear}_${nextHotLeads.length + 1}_bounty_intel`,
+      kind: 'bounty_intel',
+      title: 'Shadow-Broker Bounty Dossier',
+      summary: 'Unlocks +20% bonus payout on your next Bounty Hunt contract.',
+      yearFound: workingState.currentYear,
+      bonusPct: 20,
+      used: false,
+    };
+    nextHotLeads = [bountyLead, ...nextHotLeads].slice(0, 8);
+    extraNote = ' · +Bounty Intel Hot Lead';
+  }
+
+  let nextCombatProg = workingState.combatProgression;
+  if (hustle.salvageParts > 0) {
+    const prog = ensureCombatProgression(workingState);
+    nextCombatProg = {
+      ...prog,
+      salvageParts: prog.salvageParts + hustle.salvageParts,
+    };
+    extraNote += ` · +${hustle.salvageParts} Salvage Part`;
+  }
+
+  const leadPrefix = consumedLead ? `[Used ${consumedLead.title}] ` : '';
+  const summaryParts: string[] = [];
+  if (payout > 0) summaryParts.push(`+${payout.toLocaleString()} cr`);
+  if (effectiveCost > 0) summaryParts.push(`-${effectiveCost.toLocaleString()} cr`);
+  if (heatDelta !== 0) summaryParts.push(`${heatDelta > 0 ? '+' : ''}${heatDelta} Heat`);
+
+  const message = `${leadPrefix}${hustle.name} complete (${summaryParts.join(' · ')})${extraNote}.`;
+
+  return {
+    success: true,
+    message,
+    state: {
+      ...workingState,
+      credits: Math.max(0, workingState.credits - effectiveCost + payout),
+      galactic_heat: clamp((workingState.galactic_heat ?? 0) + heatDelta, 0, 100),
+      combatProgression: nextCombatProg,
+      underworldCantina: {
+        ...nextUc,
+        rackets: cooledRackets,
+        hotLeads: nextHotLeads,
+        lastHustleYear: workingState.currentYear,
+      },
+      chronicle: appendUnderworldChronicle(
+        workingState,
+        'uw_hustle',
+        `Underworld Hustle: ${hustle.name}`,
+        message,
+        heatDelta < 0 ? 'life' : 'faction'
+      ),
+    },
+  };
+}
+
