@@ -848,7 +848,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           >
             <div className="p-3.5 space-y-3">
               <div className="flex justify-center">
-                <PWAInstallButton />
+                <PWAInstallButton updater={updater} />
               </div>
 
               <DynastyBackupSection

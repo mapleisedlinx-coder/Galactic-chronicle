@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+  pull_request:
+    branches: [main, master]
 
 permissions:
   contents: write
@@ -27,12 +29,14 @@ jobs:
           package-manager-cache: false
 
       - name: Set up Java 21
+        if: github.event_name != 'pull_request'
         uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Set up Android SDK
+        if: github.event_name != 'pull_request'
         uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
@@ -41,14 +45,21 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
+      - name: Type-check & run core engine tests
+        run: |
+          npm run lint
+          npx tsx --test src/engine/appUpdater.test.ts src/engine/combatAndFunOverhaul.test.ts
+
       - name: Resolve release metadata
         id: meta
         run: |
-          APP_VERSION=$(node -p "require('./package.json').version || '2.0.0'")
+          APP_VERSION=$(node -p "require('./package.json').version || '3.1.4'")
+          NATIVE_VERSION=$(node -e "const s=require('fs').readFileSync('src/engine/appUpdater.ts','utf8'); const m=s.match(/APP_NATIVE_VERSION\s*=\s*(\d+)/); console.log(m ? m[1] : '1');")
           BUILD_NUMBER="${{ github.run_number }}"
           SHORT_SHA="${GITHUB_SHA::7}"
           COMMIT_MSG=$(git log -1 --pretty=%s | tr '\r\n' '  ' | cut -c1-140)
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
           {
@@ -66,8 +77,10 @@ jobs:
         run: npm run build
 
       - name: Package OTA web bundle zip & manifest
+        if: github.event_name != 'pull_request'
         env:
           APP_VERSION: ${{ steps.meta.outputs.app_version }}
+          NATIVE_VERSION: ${{ steps.meta.outputs.native_version }}
           BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
           COMMIT_MSG: ${{ steps.meta.outputs.commit_msg }}
           REPO: ${{ github.repository }}
@@ -80,9 +93,9 @@ jobs:
             const zipBytes = fs.readFileSync("dist-apk/galactic-chronicle-bundle.zip");
             const bundleChecksum = crypto.createHash("sha256").update(zipBytes).digest("hex");
             const manifest = {
-              version: process.env.APP_VERSION || "2.0.0",
+              version: process.env.APP_VERSION || "3.1.4",
               buildNumber: Number(process.env.BUILD_NUMBER) || 1,
-              minNativeVersion: 1,
+              minNativeVersion: Number(process.env.NATIVE_VERSION) || 1,
               publishedAt: new Date().toISOString(),
               notes: process.env.COMMIT_MSG || "Latest Galactic Chronicle update.",
               bundleUrl: `https://github.com/${process.env.REPO}/releases/download/ota-latest/galactic-chronicle-bundle.zip`,
@@ -106,6 +119,7 @@ jobs:
           ls -lh dist-apk/galactic-chronicle-bundle.zip dist-apk/update-manifest.json
 
       - name: Set up Capacitor Android project
+        if: github.event_name != 'pull_request'
         run: |
           CAP_VER=$(node -p "(require('./package.json').dependencies['@capacitor/core'] || '7').replace(/^[^0-9]*/, '')")
           npm install --no-save --legacy-peer-deps "@capacitor/cli@${CAP_VER}" "@capacitor/android@${CAP_VER}" @capacitor/status-bar@7
@@ -115,6 +129,7 @@ jobs:
           npx cap sync android
 
       - name: Configure Gradle & Android versioning
+        if: github.event_name != 'pull_request'
         env:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
@@ -126,7 +141,7 @@ jobs:
             const fs = require("fs");
             const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
             const versionCode = Number(process.env.BUILD_NUMBER) || 1;
-            const versionName = pkg.version || "2.0.0";
+            const versionName = pkg.version || "3.1.4";
 
             const gradlePath = "android/app/build.gradle";
             let gradle = fs.readFileSync(gradlePath, "utf8");
@@ -192,12 +207,14 @@ jobs:
           '
 
       - name: Build debug APK
+        if: github.event_name != 'pull_request'
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace || ./gradlew assembleDebug --no-daemon --refresh-dependencies --stacktrace
 
       - name: Verify and stage APK
+        if: github.event_name != 'pull_request'
         run: |
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
           if [ ! -s "$APK_PATH" ]; then
@@ -208,6 +225,7 @@ jobs:
           ls -lh dist-apk/galactic-chronicle-debug.apk
 
       - name: Publish rolling OTA GitHub Release (ota-latest)
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_VERSION: ${{ steps.meta.outputs.app_version }}
@@ -240,6 +258,7 @@ jobs:
           fi
 
       - name: Upload APK artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           path: dist-apk/galactic-chronicle-debug.apk

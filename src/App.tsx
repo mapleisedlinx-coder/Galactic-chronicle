@@ -3489,7 +3489,7 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             <div className="hidden lg:flex items-center gap-2">
               <MusicPlayerControl variant="compact" />
-              <PWAInstallButton compact />
+              <PWAInstallButton compact updater={appUpdater} />
               <button
                 type="button"
                 onClick={handleToggleMute}

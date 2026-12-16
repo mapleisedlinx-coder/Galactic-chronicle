@@ -9,6 +9,7 @@ import {
   Settings2,
   X,
 } from 'lucide-react';
+import { getGitHubReleasesUrl, getLatestApkDownloadUrl } from '../engine/appUpdater';
 import type { AppUpdaterController } from '../hooks/useAppUpdater';
 
 function formatShortCheckedTime(iso: string | null): string {
@@ -162,6 +163,12 @@ export const AppUpdatesSettingsPanel: React.FC<{
   const installedBuildText = updater.localBuild.buildNumber > 0
     ? `v${updater.localBuild.appVersion} · Build ${updater.localBuild.buildNumber}`
     : `v${updater.localBuild.appVersion} · Local Build`;
+  const githubReleaseUrl =
+    updater.remoteRelease?.releasePageUrl ||
+    (updater.effectiveRepo ? getGitHubReleasesUrl(updater.effectiveRepo) : null);
+  const directApkUrl =
+    updater.remoteRelease?.apkUrl ||
+    (updater.effectiveRepo ? getLatestApkDownloadUrl(updater.effectiveRepo) : null);
 
   const handleSaveRepo = (e: React.FormEvent) => {
     e.preventDefault();
@@ -328,7 +335,7 @@ export const AppUpdatesSettingsPanel: React.FC<{
             setShowRepoEditor((v) => !v);
             setRepoFeedback(null);
           }}
-          className="w-full min-h-[38px] flex items-center justify-between gap-2 text-left text-[#9FB0C3] hover:text-white"
+          className="w-full min-h-[44px] flex items-center justify-between gap-2 text-left text-[#9FB0C3] hover:text-white"
         >
           <span className="inline-flex items-center gap-1.5 font-medium">
             <Settings2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -338,6 +345,35 @@ export const AppUpdatesSettingsPanel: React.FC<{
             {updater.effectiveRepo || 'Auto (on GitHub build)'}
           </span>
         </button>
+
+        {(directApkUrl || githubReleaseUrl) && updater.status !== 'native_required' && (
+          <div className="flex flex-col sm:flex-row gap-2">
+            {directApkUrl && (
+              <a
+                href={directApkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="update-direct-apk-link"
+                className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-[#0A1019]/75 px-3 text-xs font-medium text-[#E6EDF5] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                Android APK
+              </a>
+            )}
+            {githubReleaseUrl && (
+              <a
+                href={githubReleaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="update-github-release-link"
+                className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-[#0A1019]/75 px-3 text-xs font-medium text-[#CBD5E1] hover:border-[var(--theme-accent,#E0A43E)] hover:text-white whitespace-nowrap"
+              >
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                GitHub Release
+              </a>
+            )}
+          </div>
+        )}
 
         {showRepoEditor && (
           <form onSubmit={handleSaveRepo} className="space-y-2 pt-0.5">
@@ -355,12 +391,12 @@ export const AppUpdatesSettingsPanel: React.FC<{
                   setRepoFeedback(null);
                 }}
                 placeholder="username/galactic-chronicle"
-                className="min-w-0 flex-1 min-h-[42px] rounded-lg border border-white/15 bg-[#080D14] px-3 text-xs text-white placeholder:text-[#64748B] focus:border-[var(--theme-accent,#E0A43E)] focus:outline-none"
+                className="min-w-0 flex-1 min-h-[44px] rounded-lg border border-white/15 bg-[#080D14] px-3 text-xs text-white placeholder:text-[#64748B] focus:border-[var(--theme-accent,#E0A43E)] focus:outline-none"
               />
               <button
                 type="submit"
                 data-testid="ota-repo-save-btn"
-                className="min-h-[42px] rounded-lg border border-white/15 bg-[#141F2E] px-3.5 text-xs font-semibold text-white hover:border-[var(--theme-accent,#E0A43E)] whitespace-nowrap shrink-0"
+                className="min-h-[44px] rounded-lg border border-white/15 bg-[#141F2E] px-3.5 text-xs font-semibold text-white hover:border-[var(--theme-accent,#E0A43E)] whitespace-nowrap shrink-0"
               >
                 Save
               </button>
@@ -383,7 +419,7 @@ export const AppUpdatesSettingsPanel: React.FC<{
             data-testid="revert-ota-builtin-btn"
             disabled={isBusy}
             onClick={() => void updater.revertToBuiltin()}
-            className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0A1019]/75 text-xs font-medium text-[#CBD5E1] hover:border-[#F2A0A5]/50 hover:text-white disabled:opacity-60"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0A1019]/75 text-xs font-medium text-[#CBD5E1] hover:border-[#F2A0A5]/50 hover:text-white disabled:opacity-60"
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             Revert to Built-In App Version

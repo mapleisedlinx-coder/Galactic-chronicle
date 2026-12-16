@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Download, Smartphone, WifiOff, X } from 'lucide-react';
+import { CheckCircle2, Download, ExternalLink, Smartphone, WifiOff, X } from 'lucide-react';
 import {
   BASE_CATALOG,
   TOTAL_CHARTED_WORLDS,
@@ -7,6 +7,14 @@ import {
   TOTAL_PLAYABLE_EVENTS,
   TOTAL_PLAYABLE_JOBS,
 } from '../engine/catalog';
+import {
+  getGitHubReleasesUrl,
+  getLatestApkDownloadUrl,
+  getLocalBuildInfo,
+  loadUpdaterPrefs,
+  resolveEffectiveUpdateRepo,
+} from '../engine/appUpdater';
+import type { AppUpdaterController } from '../hooks/useAppUpdater';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -64,12 +72,23 @@ export function usePWAInstall() {
   };
 }
 
-export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+export const PWAInstallButton: React.FC<{
+  compact?: boolean;
+  updater?: AppUpdaterController;
+}> = ({ compact = false, updater }) => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [showAndroidModal, setShowAndroidModal] = useState(false);
   const hasServiceWorker =
     typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+  const effectiveRepo =
+    updater?.effectiveRepo || resolveEffectiveUpdateRepo(getLocalBuildInfo(), loadUpdaterPrefs());
+  const apkDownloadUrl =
+    updater?.remoteRelease?.apkUrl ||
+    (effectiveRepo ? getLatestApkDownloadUrl(effectiveRepo) : null);
+  const releasesPageUrl =
+    updater?.remoteRelease?.releasePageUrl ||
+    (effectiveRepo ? getGitHubReleasesUrl(effectiveRepo) : null);
 
   return (
     <div className="flex items-center gap-2">
@@ -186,9 +205,38 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               <p className="leading-relaxed">
                 Install the Android APK once from GitHub Releases (<code className="text-[#CBD5E1]">ota-latest</code>)—future gameplay, lore, and UI updates download automatically inside the app without redownloading the APK.
               </p>
+              {effectiveRepo && (
+                <p className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                  Connected Source: {effectiveRepo}
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-2.5">
+              {apkDownloadUrl && (
+                <a
+                  href={apkDownloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="pwa-modal-apk-link"
+                  className="flex items-center justify-center gap-2 min-h-[48px] rounded-lg border border-[#E0A43E]/60 bg-[#1E1A11] px-4 text-sm font-semibold text-[#F4D18C] hover:bg-[#2A2315]"
+                >
+                  <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  Download Android APK (GitHub)
+                </a>
+              )}
+              {releasesPageUrl && (
+                <a
+                  href={releasesPageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="pwa-modal-releases-link"
+                  className="flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#131C27] px-4 text-xs font-medium text-[#CBD5E1] hover:text-white"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Open GitHub Releases (ota-latest)
+                </a>
+              )}
               {isInstallable ? (
                 <button
                   type="button"
@@ -211,7 +259,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
             <button
               type="button"
               onClick={() => setShowAndroidModal(false)}
-              className="w-full min-h-[42px] rounded-lg bg-[#1F2A38] text-xs font-medium text-[#E6EDF5] hover:bg-[#273547] text-center"
+              className="w-full min-h-[44px] rounded-lg bg-[#1F2A38] text-xs font-medium text-[#E6EDF5] hover:bg-[#273547] text-center"
             >
               Close
             </button>

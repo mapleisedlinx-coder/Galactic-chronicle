@@ -127,6 +127,18 @@ export function isTrustedGitHubAssetUrl(rawUrl: string): boolean {
   }
 }
 
+export function getGitHubReleasesUrl(repoSlug: string): string | null {
+  const cleanRepo = normalizeGitHubRepoSlug(repoSlug);
+  if (!cleanRepo) return null;
+  return `https://github.com/${cleanRepo}/releases/tag/${OTA_RELEASE_TAG}`;
+}
+
+export function getLatestApkDownloadUrl(repoSlug: string): string | null {
+  const cleanRepo = normalizeGitHubRepoSlug(repoSlug);
+  if (!cleanRepo) return null;
+  return `https://github.com/${cleanRepo}/releases/download/${OTA_RELEASE_TAG}/galactic-chronicle-debug.apk`;
+}
+
 export function normalizeSha256Checksum(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const cleaned = raw.trim().replace(/^sha256:/i, '').trim().toLowerCase();
@@ -200,7 +212,7 @@ export function parseGitHubReleaseResponse(payload: unknown): RemoteReleaseInfo 
       ? embedded.version.trim()
       : typeof rec.name === 'string' && rec.name.match(/\d+\.\d+\.\d+/)
         ? rec.name.match(/\d+\.\d+\.\d+/)![0]
-        : '2.0.0';
+        : APP_VERSION;
 
   const rawBuild =
     typeof embedded.buildNumber === 'number'
