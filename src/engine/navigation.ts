@@ -494,7 +494,7 @@ export function computePrioritySuggestions(
 
   // 5. Strained spouse or child relationship
   const strainedFamily = (state.relationships ?? []).find(
-    (r) => r.alive && (r.married || r.isChild) && r.affinity < 45
+    (r) => r.alive !== false && (r.married || r.isChild) && r.affinity < 45
   );
   if (strainedFamily) {
     push({

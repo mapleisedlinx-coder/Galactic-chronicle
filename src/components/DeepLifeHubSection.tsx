@@ -14,24 +14,36 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import type { CharacterState, ChildUpbringingRecord, WillDirectiveId } from '../engine/types';
+import type {
+  CharacterState,
+  ChildUpbringingRecord,
+  GameCatalog,
+  WillDirectiveId,
+} from '../engine/types';
 import {
+  WEDDING_STYLE_OPTIONS,
   attendRehabForVice,
   careForAgingParentOrSibling,
   divorceSpouse,
+  ensureDailyLifeState,
   ensureDeepLifeState,
   equipEpithet,
   evaluateUnlockedEpithets,
   fileGalacticBankruptcy,
+  getActiveLivingSpouse,
   getAnnualInsurancePremiumTotal,
   getBodyModOrTattoo,
   getDeepLifeCatalog,
   getEffectiveLanguagesInfo,
   getEpithetById,
+  getPlanetaryLivingAlmanac,
   getSpeciesHeritageProfile,
   guideChildUpbringing,
   hasProtocolDroidTranslator,
+  hostCulturalWedding,
   indulgeVice,
+  isKinIneligibleForRomance,
+  isLivingSpouseRelationship,
   performAdultActivity,
   performSpeciesHeritageAction,
   proposeWithVows,
@@ -49,6 +61,7 @@ import { playDatapadTone } from '../engine/sound';
 
 interface DeepLifeHubSectionProps {
   state: CharacterState;
+  catalog?: GameCatalog;
   onCommitState: (next: CharacterState, toastMsg?: string) => void;
   onOpenFeatsModal?: () => void;
 }
@@ -67,6 +80,7 @@ const CHILD_FOCUS_OPTIONS: Array<{
 
 export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   state,
+  catalog: gameCatalog,
   onCommitState,
   onOpenFeatsModal,
 }) => {
@@ -76,9 +90,15 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   >('heritage');
   const [activeAdultTab, setActiveAdultTab] = useState<'nightlife' | 'ink' | 'will'>('nightlife');
   const [prenupChecked, setPrenupChecked] = useState(true);
+  const [openCeremonyPartnerId, setOpenCeremonyPartnerId] = useState<string | null>(null);
 
   const catalog = useMemo(() => getDeepLifeCatalog(), []);
   const dl = useMemo(() => ensureDeepLifeState(state), [state]);
+  const dailyLife = useMemo(() => ensureDailyLifeState(state), [state]);
+  const livingAlmanac = useMemo(
+    () => getPlanetaryLivingAlmanac(state, gameCatalog),
+    [state, gameCatalog]
+  );
   const heritage = useMemo(() => getSpeciesHeritageProfile(state.speciesId), [state.speciesId]);
   const langInfo = useMemo(() => getEffectiveLanguagesInfo(state), [state]);
   const hasProtocolDroid = useMemo(() => hasProtocolDroidTranslator(state), [state]);
@@ -90,43 +110,42 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   );
   const annualPremium = useMemo(() => getAnnualInsurancePremiumTotal(state), [state]);
 
-  const spouse = useMemo(
-    () =>
-      state.relationships.find(
-        (r) => r.alive && (r.married || /\b(spouse|husband|wife)\b/i.test(r.role))
-      ) ?? null,
-    [state.relationships]
-  );
+  const spouse = useMemo(() => getActiveLivingSpouse(state), [state]);
   const courtingPartners = useMemo(
     () =>
-      state.relationships.filter(
-        (r) =>
-          r.alive &&
-          !r.isChild &&
-          !r.married &&
-          !/parent|mother|father|guardian|sibling|former|spouse|husband|wife/i.test(r.role) &&
-          r.affinity >= 40
-      ),
+      state.relationships
+        .filter(
+          (r) =>
+            r.alive !== false &&
+            !isKinIneligibleForRomance(r) &&
+            !isLivingSpouseRelationship(r)
+        )
+        .sort((a, b) => {
+          const aPartner = a.role === 'Partner' ? 1 : 0;
+          const bPartner = b.role === 'Partner' ? 1 : 0;
+          if (aPartner !== bPartner) return bPartner - aPartner;
+          return b.affinity - a.affinity;
+        }),
     [state.relationships]
   );
   const livingChildren = useMemo(
     () =>
       state.relationships.filter(
-        (r) => r.alive && (r.isChild || /\b(child|son|daughter|heir)\b/i.test(r.role))
+        (r) => r.alive !== false && (r.isChild || /\b(child|son|daughter|heir)\b/i.test(r.role))
       ),
     [state.relationships]
   );
   const agingParents = useMemo(
     () =>
       state.relationships.filter(
-        (r) => r.alive && /\b(parent|mother|father|guardian)\b/i.test(r.role)
+        (r) => r.alive !== false && /\b(parent|mother|father|guardian)\b/i.test(r.role)
       ),
     [state.relationships]
   );
   const livingSiblings = useMemo(
     () =>
       state.relationships.filter(
-        (r) => r.alive && /\b(sibling|brother|sister)\b/i.test(r.role)
+        (r) => r.alive !== false && /\b(sibling|brother|sister)\b/i.test(r.role)
       ),
     [state.relationships]
   );
@@ -705,67 +724,212 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
         defaultOpen={false}
       >
         <div className="p-4 space-y-4" data-testid="deep-family-panel">
-          {/* Marriage / Proposal / Divorce (18+) */}
-          <div className="space-y-2">
+          {/* Marriage / Proposal / Cultural Wedding / Divorce (18+) */}
+          <div className="space-y-2.5">
             <div className="text-xs font-bold text-[#ECEFF4]">Marriage &amp; Domestic Contracts (18+)</div>
             {isChild ? (
               <div className="text-xs text-[#8FA0B5]">
                 Marriage proposals, prenups, and domestic contracts unlock at Age 18.
               </div>
             ) : spouse ? (
-              <div className="rounded-lg border border-white/[0.1] bg-[#0B0F14] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="space-y-0.5">
-                  <div className="text-xs font-bold text-[#ECEFF4]">
-                    Spouse: {spouse.name}{' '}
-                    <span className="font-mono-tabular font-normal text-[#8FA0B5]">
-                      · Bond {spouse.affinity}% · {dl.prenupSigned ? 'Prenup Protected (10%)' : 'Joint Assets (35%)'}
-                    </span>
+              <div
+                data-testid="deep-marriage-spouse-card"
+                className="rounded-lg border border-white/[0.1] bg-[#0B0F14] p-3 space-y-2.5"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="space-y-0.5">
+                    <div className="text-xs font-bold text-[#ECEFF4]">
+                      Spouse: {spouse.name}{' '}
+                      <span className="font-mono-tabular font-normal text-[#8FA0B5]">
+                        · Bond {spouse.affinity}% · {dl.prenupSigned ? 'Prenup Protected (10%)' : 'Joint Assets (35%)'}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#96A3B3]">
+                      {dailyLife.weddingHistory.length > 0
+                        ? `Last ceremony: ${dailyLife.weddingHistory[dailyLife.weddingHistory.length - 1].traditionName} on ${dailyLife.weddingHistory[dailyLife.weddingHistory.length - 1].planetName}.`
+                        : 'Renew vows under local planetary traditions or file for formal divorce.'}
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[#96A3B3]">
-                    Ending the marriage triggers a formal settlement and emotional strain.
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      data-testid="deep-marriage-renew-toggle"
+                      disabled={!state.alive || Boolean(state.prison)}
+                      onClick={() =>
+                        setOpenCeremonyPartnerId((prev) => (prev === spouse.id ? null : spouse.id))
+                      }
+                      className="min-h-[44px] px-3 rounded-md border border-[#E0A43E]/55 bg-[#1F180D] text-xs font-semibold text-[#F6C86E] disabled:opacity-45 whitespace-nowrap"
+                    >
+                      {openCeremonyPartnerId === spouse.id ? 'Close Ceremony' : 'Renew Vows'}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="deep-marriage-divorce-btn"
+                      disabled={!state.alive}
+                      onClick={() => {
+                        setOpenCeremonyPartnerId(null);
+                        handleActionResult(divorceSpouse(state, spouse.id));
+                      }}
+                      className="min-h-[44px] px-3 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-semibold text-[#FCA5A5] disabled:opacity-45 whitespace-nowrap"
+                    >
+                      File for Divorce
+                    </button>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={!state.alive}
-                  onClick={() => handleActionResult(divorceSpouse(state, spouse.id))}
-                  className="min-h-[44px] px-3 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-semibold text-[#FCA5A5] whitespace-nowrap shrink-0"
-                >
-                  File for Divorce
-                </button>
+
+                {openCeremonyPartnerId === spouse.id && (
+                  <div
+                    data-testid="deep-marriage-ceremony-panel"
+                    className="rounded-lg border border-[#E0A43E]/35 bg-[#15130E] p-3 space-y-2"
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-[#F6C86E]">
+                        {livingAlmanac.weddingTradition.name} on {livingAlmanac.planetName}
+                      </div>
+                      <p className="text-[11px] text-[#D5E0EC] italic mt-0.5">
+                        &ldquo;{livingAlmanac.weddingTradition.vowSnippet}&rdquo;
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {WEDDING_STYLE_OPTIONS.map((style) => (
+                        <button
+                          key={style.id}
+                          type="button"
+                          data-testid={`deep-host-wedding-${style.id}`}
+                          disabled={!state.alive || Boolean(state.prison) || state.credits < style.cost}
+                          onClick={() => {
+                            const res = hostCulturalWedding(state, spouse.id, style.id, gameCatalog);
+                            handleActionResult({ state: res.state, ok: res.success, message: res.message });
+                            if (res.success) setOpenCeremonyPartnerId(null);
+                          }}
+                          className="min-h-[44px] rounded-md border border-[#3B3322] bg-[#1C1810] p-2.5 text-left hover:border-[#E0A43E] disabled:opacity-40"
+                        >
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-xs font-semibold text-white">{style.name}</span>
+                            <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                              {style.cost.toLocaleString()} cr
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-[#9FB0C3] mt-0.5">
+                            +{style.moraleDelta} Morale · +{style.repDelta} Rep
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : courtingPartners.length > 0 ? (
               <div className="space-y-2">
                 <label className="inline-flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
                   <input
                     type="checkbox"
+                    data-testid="deep-marriage-prenup-checkbox"
                     checked={prenupChecked}
                     onChange={(e) => setPrenupChecked(e.target.checked)}
                     className="w-4 h-4 accent-[#D98A2B]"
                   />
                   <span>Register Galactic Asset Prenuptial Agreement (+250 cr, caps settlement at 10%)</span>
                 </label>
-                {courtingPartners.slice(0, 3).map((partner) => (
-                  <div
-                    key={partner.id}
-                    className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 flex items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-[#ECEFF4]">{partner.name}</div>
-                      <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                        {partner.role} · Bond {partner.affinity}%
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={!state.alive}
-                      onClick={() => handleActionResult(proposeWithVows(state, partner.id, prenupChecked))}
-                      className="min-h-[44px] px-3 rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold whitespace-nowrap shrink-0"
+                {courtingPartners.map((partner) => {
+                  const ringCost = prenupChecked ? 650 : 400;
+                  const meetsBond = partner.affinity >= 55;
+                  const meetsCredits = state.credits >= ringCost;
+                  const canCulturalWedding = partner.affinity >= 75;
+                  return (
+                    <div
+                      key={partner.id}
+                      data-testid={`deep-marriage-candidate-${partner.id}`}
+                      className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 space-y-2"
                     >
-                      Propose ({prenupChecked ? '650' : '400'} cr)
-                    </button>
-                  </div>
-                ))}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-bold text-[#ECEFF4]">{partner.name}</div>
+                          <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                            {partner.role} · Bond {partner.affinity}%{meetsBond ? '' : ' (Need 55+ to propose)'}
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            data-testid={`deep-marriage-propose-${partner.id}`}
+                            disabled={!state.alive || Boolean(state.prison) || !meetsBond || !meetsCredits}
+                            onClick={() => {
+                              setOpenCeremonyPartnerId(null);
+                              handleActionResult(proposeWithVows(state, partner.id, prenupChecked));
+                            }}
+                            className="min-h-[44px] px-3 rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold disabled:opacity-45 whitespace-nowrap"
+                          >
+                            {!meetsBond
+                              ? `Need 55+ Bond (${partner.affinity}%)`
+                              : `Propose (${ringCost} cr)`}
+                          </button>
+                          {canCulturalWedding && (
+                            <button
+                              type="button"
+                              data-testid={`deep-marriage-wedding-toggle-${partner.id}`}
+                              disabled={!state.alive || Boolean(state.prison)}
+                              onClick={() =>
+                                setOpenCeremonyPartnerId((prev) =>
+                                  prev === partner.id ? null : partner.id
+                                )
+                              }
+                              className="min-h-[44px] px-3 rounded-md border border-[#E0A43E]/55 bg-[#1F180D] text-xs font-semibold text-[#F6C86E] disabled:opacity-45 whitespace-nowrap"
+                            >
+                              {openCeremonyPartnerId === partner.id ? 'Close Wedding' : 'Cultural Wedding'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {openCeremonyPartnerId === partner.id && canCulturalWedding && (
+                        <div
+                          data-testid={`deep-marriage-ceremony-${partner.id}`}
+                          className="rounded-lg border border-[#E0A43E]/35 bg-[#15130E] p-3 space-y-2"
+                        >
+                          <div className="text-xs font-bold text-[#F6C86E]">
+                            {livingAlmanac.weddingTradition.name} on {livingAlmanac.planetName}
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            {WEDDING_STYLE_OPTIONS.map((style) => (
+                              <button
+                                key={style.id}
+                                type="button"
+                                data-testid={`deep-host-wedding-${style.id}`}
+                                disabled={!state.alive || Boolean(state.prison) || state.credits < style.cost}
+                                onClick={() => {
+                                  const res = hostCulturalWedding(
+                                    state,
+                                    partner.id,
+                                    style.id,
+                                    gameCatalog
+                                  );
+                                  handleActionResult({
+                                    state: res.state,
+                                    ok: res.success,
+                                    message: res.message,
+                                  });
+                                  if (res.success) setOpenCeremonyPartnerId(null);
+                                }}
+                                className="min-h-[44px] rounded-md border border-[#3B3322] bg-[#1C1810] p-2.5 text-left hover:border-[#E0A43E] disabled:opacity-40"
+                              >
+                                <div className="flex items-baseline justify-between gap-2">
+                                  <span className="text-xs font-semibold text-white">{style.name}</span>
+                                  <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                                    {style.cost.toLocaleString()} cr
+                                  </span>
+                                </div>
+                                <div className="text-[10px] text-[#9FB0C3] mt-0.5">
+                                  +{style.moraleDelta} Morale · +{style.repDelta} Rep
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <div className="text-xs text-[#8FA0B5]">
@@ -980,7 +1144,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                         const hasPartner = Boolean(
                           spouse ||
                             state.relationships.some(
-                              (r) => r.alive && /\b(partner|lover)\b/i.test(r.role)
+                              (r) => r.alive !== false && /\b(partner|lover)\b/i.test(r.role)
                             )
                         );
                         const lockedPartner = Boolean(act.requiresPartnerOrSpouse && !hasPartner);

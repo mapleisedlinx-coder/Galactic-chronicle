@@ -501,7 +501,7 @@ export function tickAnnualShipOperations(state: CharacterState): CharacterState 
 
 export function getShipRoomCompanionVignette(state: CharacterState, roomId: ShipRoomId): string {
   const crew = state.expansionState?.crew ?? [];
-  const spouse = (state.relationships ?? []).find((r) => r.married && r.alive);
+  const spouse = (state.relationships ?? []).find((r) => r.married && r.alive !== false);
   const companionName = crew[0]?.name ?? spouse?.name ?? 'your astromech droid';
   const planetName = formatPlanetLabel(state.currentPlanetId);
   const branch = state.divergenceEngine?.timelineBranchTitle ?? 'the shifting galaxy';

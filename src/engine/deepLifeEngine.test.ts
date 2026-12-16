@@ -3,7 +3,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
-import { createCharacter, ageUpYear, resolveHomeworldPlanet } from './engine';
+import {
+  createCharacter,
+  ageUpYear,
+  resolveHomeworldPlanet,
+  canCourtRelationship,
+  interactWithRelationship,
+  hostCulturalWedding,
+  goOnPlanetaryDate,
+  meetLocalNeighbor,
+} from './engine';
 import {
   attendRehabForVice,
   careForAgingParentOrSibling,
@@ -14,6 +23,7 @@ import {
   evaluateScenarioProgress,
   evaluateUnlockedEpithets,
   fileGalacticBankruptcy,
+  getActiveLivingSpouse,
   getBodyModOrTattoo,
   getDeepLifeCatalog,
   getEffectiveLanguagesInfo,
@@ -469,3 +479,96 @@ test('18+ Adult nightlife, secret affairs, high-stakes wagering, tattoos, Last W
     false
   );
 });
+
+test('Marriage tab and Friends list stay synchronized across undefined alive flags, prenups, cultural weddings, kin guards, and divorce', async () => {
+  const catalog = await loadFullEraCatalog('age_of_rebellion');
+  let char = createCharacter(
+    catalog,
+    {
+      name: 'Corran Hale',
+      eraId: 'age_of_rebellion',
+      speciesId: 'human',
+      homeworld: 'Corellia',
+      factionId: 'independent_civilian',
+      startingAge: 22,
+      sandboxRules: { startingCreditsOverride: 25000 },
+    },
+    () => 0.5
+  );
+
+  // Meet a local neighbor (whose RelationshipRecord has alive: undefined by default)
+  const met = meetLocalNeighbor(char, catalog, () => 0.25);
+  assert.equal(met.success, true);
+  const neighbor = met.state.relationships[met.state.relationships.length - 1];
+  assert.ok(neighbor);
+
+  // Add a second adult friend (with alive explicitly omitted), plus kin (sibling & in-law)
+  char = {
+    ...met.state,
+    relationships: [
+      ...met.state.relationships.map((r) =>
+        r.id === neighbor.id ? { ...r, affinity: 80 } : r
+      ),
+      { id: 'rel_friend_2', name: 'Rina Tahl', role: 'Friend', species: 'Human', affinity: 85 },
+      { id: 'rel_sibling', name: 'Daro Hale', role: 'Sibling', species: 'Human', affinity: 90 },
+      { id: 'rel_parent', name: 'Lira Hale', role: 'Mother', species: 'Human', affinity: 90 },
+    ],
+  };
+
+  // Kin cannot be courted, dated, proposed to, or culturally wed
+  assert.equal(
+    canCourtRelationship(char, char.relationships.find((r) => r.id === 'rel_sibling')!),
+    false
+  );
+  assert.equal(goOnPlanetaryDate(char, 'rel_sibling', catalog).success, false);
+  assert.equal(proposeWithVows(char, 'rel_sibling', true).ok, false);
+  assert.equal(hostCulturalWedding(char, 'rel_sibling', 'cantina_banquet', catalog).success, false);
+  assert.equal(proposeWithVows(char, 'rel_parent', false).ok, false);
+
+  // Proposing with prenup works even when neighbor.alive was undefined
+  const proposed = proposeWithVows(char, neighbor.id, true);
+  assert.equal(proposed.ok, true);
+  assert.equal(ensureDeepLifeState(proposed.state).prenupSigned, true);
+  const activeSpouse = getActiveLivingSpouse(proposed.state);
+  assert.equal(activeSpouse?.id, neighbor.id);
+  assert.equal(activeSpouse?.married, true);
+  assert.equal(activeSpouse?.role, 'Spouse');
+
+  // Cannot marry a second living friend via either Marriage tab or Friends list cultural wedding
+  const secondProp = proposeWithVows(proposed.state, 'rel_friend_2', false);
+  assert.equal(secondProp.ok, false);
+  const secondWed = hostCulturalWedding(proposed.state, 'rel_friend_2', 'cantina_banquet', catalog);
+  assert.equal(secondWed.success, false);
+
+  // Vow renewal via Friends list cultural wedding succeeds on existing spouse
+  const renewal = hostCulturalWedding(proposed.state, neighbor.id, 'intimate_rite', catalog);
+  assert.equal(renewal.success, true);
+  assert.equal(getActiveLivingSpouse(renewal.state)?.id, neighbor.id);
+  assert.equal(renewal.state.dailyLife?.weddingHistory.length, 1);
+
+  // Divorcing via Friends list breakup action routes through formal divorceSpouse (10% prenup settlement)
+  const creditsBeforeDiv = renewal.state.credits;
+  const divorced = interactWithRelationship(renewal.state, neighbor.id, 'breakup');
+  assert.equal(divorced.success, true);
+  assert.equal(getActiveLivingSpouse(divorced.state), null);
+  assert.equal(ensureDeepLifeState(divorced.state).prenupSigned, false);
+  assert.equal(ensureDeepLifeState(divorced.state).divorceCount, 1);
+  assert.equal(creditsBeforeDiv - divorced.state.credits, Math.round(creditsBeforeDiv * 0.1));
+  const former = divorced.state.relationships.find((r) => r.id === neighbor.id);
+  assert.equal(former?.role, 'Former Spouse');
+  assert.equal(former?.married, false);
+
+  // After divorce, marrying the second friend via Cultural Wedding (Friends list) syncs with Marriage tab
+  const wedSecond = hostCulturalWedding(divorced.state, 'rel_friend_2', 'cantina_banquet', catalog);
+  assert.equal(wedSecond.success, true);
+  assert.equal(getActiveLivingSpouse(wedSecond.state)?.id, 'rel_friend_2');
+  assert.equal(ensureDeepLifeState(wedSecond.state).prenupSigned, false);
+
+  // Formal divorce from Marriage tab works cleanly on cultural-wedding spouse (35% joint settlement)
+  const beforeJointDiv = wedSecond.state.credits;
+  const jointDiv = divorceSpouse(wedSecond.state, 'rel_friend_2');
+  assert.equal(jointDiv.ok, true);
+  assert.equal(getActiveLivingSpouse(jointDiv.state), null);
+  assert.equal(beforeJointDiv - jointDiv.state.credits, Math.round(beforeJointDiv * 0.35));
+});
+

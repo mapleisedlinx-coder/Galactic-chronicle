@@ -13,7 +13,7 @@ function clampVal(n: number, min: number, max: number): number {
 }
 
 function findPrimaryHouseholdConfidant(state: CharacterState): RelationshipRecord | null {
-  const living = (state.relationships ?? []).filter((r) => r.alive);
+  const living = (state.relationships ?? []).filter((r) => r.alive !== false);
   if (living.length === 0) return null;
   const spouse = living.find((r) => r.married || r.role === 'Spouse');
   if (spouse) return spouse;
@@ -45,7 +45,7 @@ export function applyDefectionRelationshipRipples(
 
   let strainedName: string | null = null;
   const nextRelationships = (state.relationships ?? []).map((rel) => {
-    if (!rel.alive || rel.isChild) return rel;
+    if (rel.alive === false || rel.isChild) return rel;
     const isPartnerOrMentor =
       rel.married || rel.role === 'Spouse' || rel.role === 'Mentor' || rel.role === 'Parent';
     if (!isPartnerOrMentor) return rel;
@@ -286,7 +286,7 @@ export function evaluateReactiveConsequenceEvent(
   }
 
   // 4. Growing Child Milestone Mini-Arcs (Age 10–14 Calling & Age 18–22 Launch)
-  const livingChildren = (state.relationships ?? []).filter((r) => r.alive && r.isChild);
+  const livingChildren = (state.relationships ?? []).filter((r) => r.alive !== false && r.isChild);
   for (const child of livingChildren) {
     const childAge = child.age ?? 0;
 

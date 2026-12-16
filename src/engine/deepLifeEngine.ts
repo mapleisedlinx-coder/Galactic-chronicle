@@ -13,6 +13,7 @@ import type {
   InsurancePlanDef,
   LifetimeAchievementDef,
   MentalWellnessActionDef,
+  RelationshipRecord,
   SandboxRulesConfig,
   ScenarioDef,
   SpeciesHeritageDef,
@@ -22,6 +23,7 @@ import type {
   WillDirectiveId,
 } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { generateInLawsForSpouse } from './livingGalaxyOverhaul';
 import {
   computeChallengeLegacyScoreEstimate,
   getWeeklyChallengeByScenarioId,
@@ -272,7 +274,7 @@ export function performSpeciesHeritageAction(
 
   const nextRelationships = eff.relationshipBoost
     ? state.relationships.map((r) =>
-        r.alive ? { ...r, affinity: clamp(r.affinity + eff.relationshipBoost!, 0, 100) } : r
+        r.alive !== false ? { ...r, affinity: clamp(r.affinity + eff.relationshipBoost!, 0, 100) } : r
       )
     : state.relationships;
 
@@ -757,6 +759,27 @@ export function fileGalacticBankruptcy(
   };
 }
 
+/** Shared living-spouse & romance-eligibility predicates */
+export function isLivingSpouseRelationship(rel: RelationshipRecord): boolean {
+  if (rel.alive === false) return false;
+  if (/\bformer\b/i.test(rel.role) && !rel.married) return false;
+  return Boolean(rel.married) || /^\s*(spouse|husband|wife)\s*$/i.test(rel.role);
+}
+
+export function isKinIneligibleForRomance(rel: RelationshipRecord): boolean {
+  return Boolean(
+    rel.isChild ||
+      rel.isInLaw ||
+      /\b(child|son|daughter|heir|parent|mother|father|guardian|sibling|brother|sister|in-law)\b/i.test(
+        rel.role
+      )
+  );
+}
+
+export function getActiveLivingSpouse(state: CharacterState): RelationshipRecord | null {
+  return (state.relationships ?? []).find(isLivingSpouseRelationship) ?? null;
+}
+
 /** Deep Romance & Family Actions */
 export function proposeWithVows(
   state: CharacterState,
@@ -766,11 +789,25 @@ export function proposeWithVows(
   if (state.age < MIN_EPITHET_AGE) {
     return { state, ok: false, message: 'Marriage proposals and prenuptial contracts require Age 18+.' };
   }
+  if (!state.alive || state.prison) {
+    return { state, ok: false, message: 'Cannot propose marriage right now.' };
+  }
   const dl = ensureDeepLifeState(state);
-  const partner = state.relationships.find((r) => r.id === partnerId && r.alive);
+  const partner = state.relationships.find((r) => r.id === partnerId && r.alive !== false);
   if (!partner) return { state, ok: false, message: 'Partner not found.' };
-  if (/spouse|married/i.test(partner.role)) {
+  if (isKinIneligibleForRomance(partner)) {
+    return { state, ok: false, message: 'Cannot propose marriage to immediate family or in-laws.' };
+  }
+  if (isLivingSpouseRelationship(partner)) {
     return { state, ok: false, message: `You are already married to ${partner.name}.` };
+  }
+  const existingSpouse = getActiveLivingSpouse(state);
+  if (existingSpouse && existingSpouse.id !== partnerId) {
+    return {
+      state,
+      ok: false,
+      message: `You are already married to ${existingSpouse.name}. File for divorce first before proposing again.`,
+    };
   }
   if (partner.affinity < 55) {
     return { state, ok: false, message: `Build affinity with ${partner.name} to 55+ before proposing.` };
@@ -782,9 +819,23 @@ export function proposeWithVows(
 
   const nextRels = state.relationships.map((r) =>
     r.id === partnerId
-      ? { ...r, role: 'Spouse', married: true, affinity: clamp(r.affinity + (withPrenup ? 6 : 12), 0, 100) }
+      ? {
+          ...r,
+          role: 'Spouse',
+          married: true,
+          alive: true,
+          affinity: clamp(r.affinity + (withPrenup ? 6 : 12), 0, 100),
+        }
       : r
   );
+  const weddedSpouse = nextRels.find((r) => r.id === partnerId);
+  if (weddedSpouse) {
+    const inLaws = generateInLawsForSpouse({ ...state, relationships: nextRels }, weddedSpouse);
+    if (inLaws.length > 0) {
+      nextRels.push(...inLaws);
+    }
+  }
+
   let updated: CharacterState = {
     ...state,
     credits: state.credits - ringCost,
@@ -818,7 +869,7 @@ export function divorceSpouse(
 ): { state: CharacterState; ok: boolean; message: string } {
   const dl = ensureDeepLifeState(state);
   const spouse = state.relationships.find(
-    (r) => r.id === spouseId && r.alive && (r.married || /spouse|husband|wife|partner/i.test(r.role))
+    (r) => r.id === spouseId && isLivingSpouseRelationship(r)
   );
   if (!spouse) return { state, ok: false, message: 'No active spouse found.' };
 
@@ -826,7 +877,7 @@ export function divorceSpouse(
   const settlement = Math.round(state.credits * settlementPct);
   const nextRels = state.relationships.map((r) =>
     r.id === spouseId
-      ? { ...r, role: 'Former Spouse', married: false, affinity: clamp(r.affinity - 45, 5, 100) }
+      ? { ...r, role: 'Former Spouse', married: false, alive: true, affinity: clamp(r.affinity - 45, 5, 100) }
       : r
   );
 
@@ -895,7 +946,7 @@ export function guideChildUpbringing(
 ): { state: CharacterState; ok: boolean; message: string } {
   const dl = ensureDeepLifeState(state);
   const child = state.relationships.find(
-    (r) => r.id === childId && r.alive && (r.isChild || /child|son|daughter|heir/i.test(r.role))
+    (r) => r.id === childId && r.alive !== false && (r.isChild || /child|son|daughter|heir/i.test(r.role))
   );
   if (!child) return { state, ok: false, message: 'Living child not found.' };
 
@@ -956,7 +1007,7 @@ export function careForAgingParentOrSibling(
   mode: 'care_parent' | 'reconcile_sibling'
 ): { state: CharacterState; ok: boolean; message: string } {
   const dl = ensureDeepLifeState(state);
-  const rel = state.relationships.find((r) => r.id === relativeId && r.alive);
+  const rel = state.relationships.find((r) => r.id === relativeId && r.alive !== false);
   if (!rel) return { state, ok: false, message: 'Family member not found.' };
   if (dl.lastFamilyActionYear === state.currentYear) {
     return { state, ok: false, message: 'You already dedicated a major family visit this year.' };
@@ -1136,7 +1187,7 @@ export function evaluateScenarioProgress(state: CharacterState): ActiveScenarioP
     0
   );
   const hasFamilyOrHome =
-    state.relationships.some((r) => r.alive && (r.isChild || /spouse/i.test(r.role))) ||
+    state.relationships.some((r) => (r.alive !== false && r.isChild) || isLivingSpouseRelationship(r)) ||
     (state.realEstate?.properties?.length ?? 0) > 0;
 
   const completedGoalIds = new Set<string>(active.completedGoalIds);
@@ -1374,7 +1425,9 @@ export function performAdultActivity(
   }
 
   const activeSpouseOrPartner = state.relationships.find(
-    (r) => r.alive && (r.married || /\b(spouse|husband|wife|partner|lover)\b/i.test(r.role))
+    (r) =>
+      isLivingSpouseRelationship(r) ||
+      (r.alive !== false && /\b(partner|lover)\b/i.test(r.role))
   );
   if (act.requiresPartnerOrSpouse && !activeSpouseOrPartner) {
     return { state, ok: false, message: 'Requires an active spouse or romantic partner.' };

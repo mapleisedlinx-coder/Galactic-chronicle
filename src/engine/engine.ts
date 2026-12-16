@@ -101,6 +101,7 @@ import {
   evaluateScenarioProgress,
   evaluateUnlockedEpithets,
   fileGalacticBankruptcy,
+  getActiveLivingSpouse,
   getAnnualInsurancePremiumTotal,
   getBodyModOrTattoo,
   getDeepLifeCatalog,
@@ -112,6 +113,8 @@ import {
   guideChildUpbringing,
   hasProtocolDroidTranslator,
   indulgeVice,
+  isKinIneligibleForRomance,
+  isLivingSpouseRelationship,
   loadUnlockedAchievements,
   performAdultActivity,
   performSpeciesHeritageAction,
@@ -141,6 +144,7 @@ export {
   evaluateScenarioProgress,
   evaluateUnlockedEpithets,
   fileGalacticBankruptcy,
+  getActiveLivingSpouse,
   getAnnualInsurancePremiumTotal,
   getBodyModOrTattoo,
   getDeepLifeCatalog,
@@ -152,6 +156,8 @@ export {
   guideChildUpbringing,
   hasProtocolDroidTranslator,
   indulgeVice,
+  isKinIneligibleForRomance,
+  isLivingSpouseRelationship,
   loadUnlockedAchievements,
   performAdultActivity,
   performSpeciesHeritageAction,
@@ -6197,10 +6203,13 @@ export function bondWithRelationship(
 
   const rel = state.relationships[idx];
   const nextAffinity = clamp(rel.affinity + 12, 0, 100);
+  const existingSpouse = getActiveLivingSpouse(state);
   const canMarryNow =
     state.age >= MIN_MARRIAGE_AGE &&
     rel.role === 'Partner' &&
     !rel.married &&
+    !existingSpouse &&
+    !isKinIneligibleForRomance(rel) &&
     nextAffinity >= 88;
 
   const updatedRel = {
@@ -6208,6 +6217,7 @@ export function bondWithRelationship(
     affinity: nextAffinity,
     role: canMarryNow ? 'Spouse' : rel.role,
     married: canMarryNow ? true : rel.married,
+    alive: canMarryNow ? true : rel.alive,
   };
 
   const relationships = [...state.relationships];
@@ -6230,16 +6240,18 @@ export function bondWithRelationship(
       : `Shared a quiet evening with ${rel.name} (${rel.role}), strengthening your bond.`,
   };
 
+  const nextState: CharacterState = {
+    ...state,
+    relationships,
+    stats: { ...state.stats, morale: clamp(state.stats.morale + (canMarryNow ? 15 : 6), 0, 100) },
+    actionsRemaining: state.actionsRemaining - 1,
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+
   return {
     success: true,
     message: canMarryNow ? `You married ${rel.name}!` : `Bond with ${rel.name} strengthened.`,
-    state: {
-      ...state,
-      relationships,
-      stats: { ...state.stats, morale: clamp(state.stats.morale + (canMarryNow ? 15 : 6), 0, 100) },
-      actionsRemaining: state.actionsRemaining - 1,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    state: canMarryNow ? syncDeepLifeMilestones(nextState) : nextState,
   };
 }
 
@@ -10373,13 +10385,8 @@ export function canCourtRelationship(state: CharacterState, rel: RelationshipRec
   if (!state.alive || state.prison || state.age < MIN_PARENT_AGE) return false;
   if (isChildRelationship(rel)) return false;
   if (rel.alive === false) return false;
-  if (
-    rel.role === 'Partner' ||
-    rel.role === 'Spouse' ||
-    rel.role === 'Parent' ||
-    rel.role === 'Guardian' ||
-    rel.role === 'Sibling'
-  ) {
+  if (isKinIneligibleForRomance(rel) || isLivingSpouseRelationship(rel)) return false;
+  if (rel.role === 'Partner') {
     return false;
   }
   if (rel.species.toLowerCase() === 'droid') return false;
@@ -11480,17 +11487,31 @@ export function interactWithRelationship(
         message: 'Family parent bonds cannot be dissolved via Break Up.',
       };
     }
+    if (isLivingSpouseRelationship(rel)) {
+      const divRes = divorceSpouse(state, relId);
+      if (!divRes.ok) {
+        return { state, success: false, message: divRes.message };
+      }
+      return {
+        success: true,
+        message: divRes.message,
+        state: {
+          ...divRes.state,
+          actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+        },
+      };
+    }
     const entry: ChronicleEntry = {
       id: makeLogId('breakup', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
       age: state.age,
       type: 'life',
-      title: rel.married ? `Divorced ${rel.name}` : `Parted Ways with ${rel.name}`,
+      title: `Parted Ways with ${rel.name}`,
       body: `You ended your relationship with ${rel.name}.`,
     };
     return {
       success: true,
-      message: rel.married ? `Divorced ${rel.name}.` : `Parted ways with ${rel.name}.`,
+      message: `Parted ways with ${rel.name}.`,
       state: {
         ...state,
         actionsRemaining: state.actionsRemaining - 1,

@@ -1,6 +1,11 @@
 import { makeUniqueChronicleId } from './chronicleIds';
 import { generateInLawsForSpouse } from './livingGalaxyOverhaul';
 import { enforceAttributeHardCaps } from './statGrowth';
+import {
+  getActiveLivingSpouse,
+  isKinIneligibleForRomance,
+  syncDeepLifeMilestones,
+} from './deepLifeEngine';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -1179,7 +1184,7 @@ export function goOnPlanetaryDate(
     return { state, success: false, message: dateGate.reason! };
   }
   const rel = state.relationships.find((r) => r.id === relationshipId);
-  if (!rel || rel.isChild || isParentRel(rel) || rel.alive === false) {
+  if (!rel || isKinIneligibleForRomance(rel) || rel.alive === false) {
     return { state, success: false, message: 'Select a friend, partner, or spouse for an outing.' };
   }
   const daily = ensureDailyLifeState(state);
@@ -1244,8 +1249,16 @@ export function hostCulturalWedding(
     return { state, success: false, message: 'Must be at least Age 18 to host a wedding ceremony.' };
   }
   const rel = state.relationships.find((r) => r.id === relationshipId);
-  if (!rel || rel.isChild || isParentRel(rel) || rel.alive === false) {
+  if (!rel || isKinIneligibleForRomance(rel) || rel.alive === false) {
     return { state, success: false, message: 'Select an eligible partner or spouse.' };
+  }
+  const activeSpouse = getActiveLivingSpouse(state);
+  if (!rel.married && activeSpouse && activeSpouse.id !== relationshipId) {
+    return {
+      state,
+      success: false,
+      message: `You are already married to ${activeSpouse.name}. Divorce first before celebrating a wedding with another partner.`,
+    };
   }
   if (!rel.married && rel.affinity < 75) {
     return {
@@ -1287,6 +1300,7 @@ export function hostCulturalWedding(
         ...r,
         married: true,
         role: 'Spouse',
+        alive: true,
         affinity: clamp(r.affinity + style.affinityDelta, 0, 100),
       };
     }
@@ -1303,34 +1317,36 @@ export function hostCulturalWedding(
     }
   }
 
-  return {
-    state: {
-      ...state,
-      credits: state.credits - style.cost,
-      factionRep: applyFactionRepDelta(state.factionRep, state.factionId, style.repDelta),
-      stats: {
-        ...state.stats,
-        morale: clamp(state.stats.morale + style.moraleDelta, 0, 100),
-      },
-      relationships: nextRelationships,
-      dailyLife: {
-        ...daily,
-        weddingHistory: [
-          ...daily.weddingHistory,
-          {
-            year: state.currentYear,
-            partnerName: rel.name,
-            planetName: almanac.planetName,
-            traditionName: tradition.name,
-            styleId,
-          },
-        ],
-      },
-      chronicle: [
-        makeChronicle(state, 'cultural_wedding', 'milestone', headline, body),
-        ...state.chronicle,
+  const updated = syncDeepLifeMilestones({
+    ...state,
+    credits: state.credits - style.cost,
+    factionRep: applyFactionRepDelta(state.factionRep, state.factionId, style.repDelta),
+    stats: {
+      ...state.stats,
+      morale: clamp(state.stats.morale + style.moraleDelta, 0, 100),
+    },
+    relationships: nextRelationships,
+    dailyLife: {
+      ...daily,
+      weddingHistory: [
+        ...daily.weddingHistory,
+        {
+          year: state.currentYear,
+          partnerName: rel.name,
+          planetName: almanac.planetName,
+          traditionName: tradition.name,
+          styleId,
+        },
       ],
     },
+    chronicle: [
+      makeChronicle(state, 'cultural_wedding', 'milestone', headline, body),
+      ...state.chronicle,
+    ],
+  });
+
+  return {
+    state: updated,
     success: true,
     message: body,
   };

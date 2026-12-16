@@ -99,12 +99,18 @@ import {
   MEET_NEIGHBOR_COST,
   WEDDING_STYLE_OPTIONS,
   ensureDailyLifeState,
+  ensureDeepLifeState,
+  getActiveLivingSpouse,
   getActiveRoommate,
   getEffectiveAnnualHousingCost,
   getPlanetaryLivingAlmanac,
   goOnPlanetaryDate,
   hostCulturalWedding,
+  isKinIneligibleForRomance,
+  isLivingSpouseRelationship,
   meetLocalNeighbor,
+  proposeWithVows,
+  divorceSpouse,
   toggleRoommate,
   ensureDebtState,
   executeCreditSinkAction,
@@ -366,7 +372,11 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const [forceFilter, setForceFilter] = useState<'all' | ForceAlignmentTag>('all');
   const [confirmSwitchChildId, setConfirmSwitchChildId] = useState<string | null>(null);
   const [openWeddingRelId, setOpenWeddingRelId] = useState<string | null>(null);
+  const [friendPrenupChecked, setFriendPrenupChecked] = useState(true);
   const [featsModalOpen, setFeatsModalOpen] = useState(false);
+
+  const activeLivingSpouse = useMemo(() => getActiveLivingSpouse(state), [state]);
+  const deepLifeState = useMemo(() => ensureDeepLifeState(state), [state]);
 
   const handleSelectTile = (tile: SelfTileId, autoExpandPrimary = false) => {
     setLocalTile(tile);
@@ -604,6 +614,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           />
           <DeepLifeHubSection
             state={state}
+            catalog={catalog}
             onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
             onOpenFeatsModal={() => setFeatsModalOpen(true)}
           />
@@ -1594,9 +1605,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 {state.relationships.map((rel) => {
                   const isChild = isChildRelationship(rel);
                   const isParent = rel.role === 'Parent' || rel.role === 'Guardian';
+                  const isRomanceKin = isKinIneligibleForRomance(rel);
+                  const isThisSpouse = isLivingSpouseRelationship(rel);
+                  const isMarriedToSomeoneElse = Boolean(
+                    activeLivingSpouse && activeLivingSpouse.id !== rel.id
+                  );
                   const isDeceased = rel.alive === false;
                   const canCourt = canCourtRelationship(state, rel);
-                  const isPartnerOrSpouse = rel.role === 'Partner' || rel.role === 'Spouse';
+                  const isPartnerOrSpouse = rel.role === 'Partner' || isThisSpouse;
                   const canHaveChild =
                     !actionsLocked &&
                     isPartnerOrSpouse &&
@@ -1615,8 +1631,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           ? [{ id: 'mentor_child' as const, label: 'Mentor Child' }]
                           : [{ id: 'ask_loan' as const, label: isParent ? 'Ask Support' : 'Ask Loan' }]),
                         { id: 'argue', label: 'Argue' },
-                        ...(!isChild && !isParent
-                          ? [{ id: 'breakup' as const, label: rel.married ? 'Divorce' : 'Break Up' }]
+                        ...(!isChild && !isParent && !isRomanceKin
+                          ? [{ id: 'breakup' as const, label: isThisSpouse ? 'Divorce' : 'Break Up' }]
                           : []),
                       ];
 
@@ -1657,6 +1673,12 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                               : ''}
                             {rel.forceSensitive ? (
                               <span className="text-[#4EA8DE]"> · Force-Attuned</span>
+                            ) : null}
+                            {isThisSpouse ? (
+                              <span className="text-[#F6C86E]">
+                                {' '}
+                                · {deepLifeState.prenupSigned ? 'Prenup (10%)' : 'Joint Assets (35%)'}
+                              </span>
                             ) : null}
                             {activeRoommate?.id === rel.id ? (
                               <span className="text-[#4EBA87]"> · Roommate</span>
@@ -1838,32 +1860,53 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       {onCommitExpansionState && (
                         <div className="space-y-2">
                           <div className="flex flex-wrap gap-1.5">
-                            {deepActions.map((act) => (
-                              <button
-                                key={act.id}
-                                type="button"
-                                disabled={state.actionsRemaining <= 0 || !state.alive}
-                                onClick={() =>
-                                  runExpansion(
-                                    interactWithRelationship(state, rel.id, act.id),
+                            {deepActions.map((act) => {
+                              const isFormalDivorce = act.id === 'breakup' && isThisSpouse;
+                              return (
+                                <button
+                                  key={act.id}
+                                  type="button"
+                                  data-testid={
+                                    isFormalDivorce
+                                      ? `friend-divorce-${rel.id}`
+                                      : `rel-action-${act.id}-${rel.id}`
+                                  }
+                                  disabled={
+                                    isFormalDivorce
+                                      ? !state.alive
+                                      : state.actionsRemaining <= 0 || !state.alive
+                                  }
+                                  onClick={() => {
+                                    if (isFormalDivorce) {
+                                      const res = divorceSpouse(state, rel.id);
+                                      runExpansion(
+                                        { state: res.state, success: res.ok, message: res.message },
+                                        'defect'
+                                      );
+                                      setOpenWeddingRelId(null);
+                                      return;
+                                    }
+                                    runExpansion(
+                                      interactWithRelationship(state, rel.id, act.id),
+                                      act.id === 'argue' || act.id === 'breakup'
+                                        ? 'defect'
+                                        : act.id === 'ask_loan' || act.id === 'gift'
+                                          ? 'credits'
+                                          : 'heal'
+                                    );
+                                  }}
+                                  className={`min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border disabled:opacity-40 ${
                                     act.id === 'argue' || act.id === 'breakup'
-                                      ? 'defect'
-                                      : act.id === 'ask_loan' || act.id === 'gift'
-                                        ? 'credits'
-                                        : 'heal'
-                                  )
-                                }
-                                className={`min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border disabled:opacity-40 ${
-                                  act.id === 'argue' || act.id === 'breakup'
-                                    ? 'border-[#5A2D35] bg-[#221316] text-[#F4A6A6]'
-                                    : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E]'
-                                }`}
-                              >
-                                {act.label}
-                              </button>
-                            ))}
+                                      ? 'border-[#5A2D35] bg-[#221316] text-[#F4A6A6]'
+                                      : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E]'
+                                  }`}
+                                >
+                                  {act.label}
+                                </button>
+                              );
+                            })}
 
-                            {/* Roommate, Planetary Date & Cultural Wedding Actions (Adult 18+) */}
+                            {/* Roommate, Planetary Date & Unified Marriage / Wedding Actions (Adult 18+) */}
                             {state.age >= 18 && !isDeceased && !isChild && !isParent && (
                               <>
                                 <button
@@ -1884,26 +1927,28 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                     : 'Invite Roommate'}
                                 </button>
 
-                                <button
-                                  type="button"
-                                  data-testid={`planet-date-${rel.id}`}
-                                  disabled={
-                                    !state.alive ||
-                                    Boolean(state.prison) ||
-                                    dailyLifeState.lastDateYear === state.currentYear ||
-                                    state.credits < livingAlmanac.dateSpot.cost
-                                  }
-                                  onClick={() =>
-                                    runExpansion(goOnPlanetaryDate(state, rel.id, catalog), 'heal')
-                                  }
-                                  className="min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border border-[#3B2E42] bg-[#1B1422] text-[#F0C6E8] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
-                                >
-                                  {dailyLifeState.lastDateYear === state.currentYear
-                                    ? 'Date Done This Year'
-                                    : `Date: ${livingAlmanac.dateSpot.title} (${livingAlmanac.dateSpot.cost} cr)`}
-                                </button>
+                                {!isRomanceKin && (
+                                  <button
+                                    type="button"
+                                    data-testid={`planet-date-${rel.id}`}
+                                    disabled={
+                                      !state.alive ||
+                                      Boolean(state.prison) ||
+                                      dailyLifeState.lastDateYear === state.currentYear ||
+                                      state.credits < livingAlmanac.dateSpot.cost
+                                    }
+                                    onClick={() =>
+                                      runExpansion(goOnPlanetaryDate(state, rel.id, catalog), 'heal')
+                                    }
+                                    className="min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border border-[#3B2E42] bg-[#1B1422] text-[#F0C6E8] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+                                  >
+                                    {dailyLifeState.lastDateYear === state.currentYear
+                                      ? 'Date Done This Year'
+                                      : `Date: ${livingAlmanac.dateSpot.title} (${livingAlmanac.dateSpot.cost} cr)`}
+                                  </button>
+                                )}
 
-                                {state.age >= 18 && (rel.married || rel.affinity >= 75) && (
+                                {!isRomanceKin && (isThisSpouse || !isMarriedToSomeoneElse) && (
                                   <button
                                     type="button"
                                     data-testid={`open-wedding-planner-${rel.id}`}
@@ -1914,70 +1959,137 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                     className="min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border border-[#E0A43E]/55 bg-[#1F180D] text-[#F6C86E] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
                                   >
                                     {openWeddingRelId === rel.id
-                                      ? 'Close Ceremony'
-                                      : rel.married
+                                      ? 'Close Marriage Options'
+                                      : isThisSpouse
                                         ? 'Renew Vows'
-                                        : 'Plan Cultural Wedding'}
+                                        : 'Propose / Marry'}
                                   </button>
                                 )}
                               </>
                             )}
                           </div>
 
-                          {/* Expandable Planetary Cultural Wedding Planner */}
+                          {/* Expandable Unified Marriage Proposal & Cultural Wedding Planner */}
                           {state.age >= 18 &&
                             !isDeceased &&
-                            !isChild &&
-                            !isParent &&
+                            !isRomanceKin &&
+                            (isThisSpouse || !isMarriedToSomeoneElse) &&
                             openWeddingRelId === rel.id && (
                               <div
                                 data-testid={`wedding-planner-${rel.id}`}
-                                className="rounded-xl border border-[#E0A43E]/40 bg-[#15130E] p-3 space-y-2.5"
+                                className="rounded-xl border border-[#E0A43E]/40 bg-[#15130E] p-3 space-y-3"
                               >
-                                <div>
-                                  <div className="text-xs font-bold text-[#F6C86E]">
-                                    {livingAlmanac.weddingTradition.name} on {livingAlmanac.planetName}
-                                  </div>
-                                  <p className="text-[11px] text-[#D5E0EC] italic mt-0.5">
-                                    &ldquo;{livingAlmanac.weddingTradition.vowSnippet}&rdquo;
-                                  </p>
-                                  <p className="text-[11px] text-[#94A3B8] mt-0.5">
-                                    {livingAlmanac.weddingTradition.description}
-                                  </p>
-                                </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                  {WEDDING_STYLE_OPTIONS.map((style) => (
-                                    <button
-                                      key={style.id}
-                                      type="button"
-                                      data-testid={`host-wedding-${style.id}`}
-                                      disabled={
-                                        !state.alive ||
-                                        Boolean(state.prison) ||
-                                        state.credits < style.cost
-                                      }
-                                      onClick={() => {
-                                        runExpansion(
-                                          hostCulturalWedding(state, rel.id, style.id, catalog),
-                                          'victory'
-                                        );
-                                        setOpenWeddingRelId(null);
-                                      }}
-                                      className="min-h-[44px] rounded-lg border border-[#3B3322] bg-[#1C1810] p-2.5 text-left hover:border-[#E0A43E] disabled:opacity-40 transition-colors"
-                                    >
-                                      <div className="flex items-baseline justify-between gap-2">
-                                        <span className="text-xs font-semibold text-white">
-                                          {style.name}
-                                        </span>
-                                        <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                                          {style.cost.toLocaleString()} cr
-                                        </span>
+                                {!isThisSpouse && (
+                                  <div className="space-y-2 pb-2.5 border-b border-[#E0A43E]/20">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                      <div className="text-xs font-bold text-white">
+                                        Formal Proposal &amp; Vows (55+ Bond)
                                       </div>
-                                      <p className="text-[10px] text-[#9FB0C3] mt-0.5 leading-snug">
-                                        +{style.moraleDelta} Morale · +{style.repDelta} Rep
-                                      </p>
-                                    </button>
-                                  ))}
+                                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                                        Bond {rel.affinity}/100
+                                      </span>
+                                    </div>
+                                    <label className="inline-flex items-center gap-2 text-[11px] text-[#CBD5E1] cursor-pointer">
+                                      <input
+                                        type="checkbox"
+                                        data-testid={`friend-prenup-checkbox-${rel.id}`}
+                                        checked={friendPrenupChecked}
+                                        onChange={(e) => setFriendPrenupChecked(e.target.checked)}
+                                        className="w-4 h-4 accent-[#D98A2B]"
+                                      />
+                                      <span>
+                                        Register Galactic Asset Prenup (+250 cr, caps divorce settlement at 10%)
+                                      </span>
+                                    </label>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <button
+                                        type="button"
+                                        data-testid={`friend-propose-vows-${rel.id}`}
+                                        disabled={
+                                          !state.alive ||
+                                          Boolean(state.prison) ||
+                                          rel.affinity < 55 ||
+                                          state.credits < (friendPrenupChecked ? 650 : 400)
+                                        }
+                                        onClick={() => {
+                                          const res = proposeWithVows(
+                                            state,
+                                            rel.id,
+                                            friendPrenupChecked
+                                          );
+                                          runExpansion(
+                                            { state: res.state, success: res.ok, message: res.message },
+                                            'victory'
+                                          );
+                                          if (res.ok) setOpenWeddingRelId(null);
+                                        }}
+                                        className="min-h-[44px] px-3.5 rounded-lg bg-[#D98A2B] text-[#090B0E] text-xs font-bold disabled:opacity-40 whitespace-nowrap"
+                                      >
+                                        {rel.affinity < 55
+                                          ? `Need 55+ Bond (${rel.affinity}%)`
+                                          : `Propose & Marry (${friendPrenupChecked ? '650' : '400'} cr)`}
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+
+                                <div className="space-y-2">
+                                  <div>
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                      <div className="text-xs font-bold text-[#F6C86E]">
+                                        {livingAlmanac.weddingTradition.name} on {livingAlmanac.planetName}
+                                      </div>
+                                      {!isThisSpouse && rel.affinity < 75 && (
+                                        <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                                          Requires 75+ Bond ({rel.affinity}%)
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] text-[#D5E0EC] italic mt-0.5">
+                                      &ldquo;{livingAlmanac.weddingTradition.vowSnippet}&rdquo;
+                                    </p>
+                                    <p className="text-[11px] text-[#94A3B8] mt-0.5">
+                                      {livingAlmanac.weddingTradition.description}
+                                    </p>
+                                  </div>
+                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    {WEDDING_STYLE_OPTIONS.map((style) => (
+                                      <button
+                                        key={style.id}
+                                        type="button"
+                                        data-testid={`host-wedding-${style.id}`}
+                                        disabled={
+                                          !state.alive ||
+                                          Boolean(state.prison) ||
+                                          (!isThisSpouse && rel.affinity < 75) ||
+                                          state.credits < style.cost
+                                        }
+                                        onClick={() => {
+                                          const res = hostCulturalWedding(
+                                            state,
+                                            rel.id,
+                                            style.id,
+                                            catalog
+                                          );
+                                          runExpansion(res, 'victory');
+                                          if (res.success) setOpenWeddingRelId(null);
+                                        }}
+                                        className="min-h-[44px] rounded-lg border border-[#3B3322] bg-[#1C1810] p-2.5 text-left hover:border-[#E0A43E] disabled:opacity-40 transition-colors"
+                                      >
+                                        <div className="flex items-baseline justify-between gap-2">
+                                          <span className="text-xs font-semibold text-white">
+                                            {style.name}
+                                          </span>
+                                          <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                                            {style.cost.toLocaleString()} cr
+                                          </span>
+                                        </div>
+                                        <p className="text-[10px] text-[#9FB0C3] mt-0.5 leading-snug">
+                                          +{style.moraleDelta} Morale · +{style.repDelta} Rep
+                                        </p>
+                                      </button>
+                                    ))}
+                                  </div>
                                 </div>
                               </div>
                             )}
