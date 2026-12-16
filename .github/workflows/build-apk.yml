@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -35,12 +37,53 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Android SDK
+      - name: Verify Android SDK & accept licenses
         if: github.event_name != 'pull_request'
-        uses: android-actions/setup-android@v4
-        with:
-          accept-android-sdk-licenses: true
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "Error: Android SDK not found at $SDK_ROOT"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/bin/sdkmanager"; do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              echo "$(dirname "$candidate")" >> "$GITHUB_PATH"
+              break
+            fi
+          done
+
+          if [ -n "$SDKMANAGER" ]; then
+            set +o pipefail
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+            set -o pipefail
+
+            MISSING_PKGS=()
+            [ -d "$SDK_ROOT/platform-tools" ] || MISSING_PKGS+=("platform-tools")
+            [ -d "$SDK_ROOT/platforms/android-35" ] || MISSING_PKGS+=("platforms;android-35")
+            [ -d "$SDK_ROOT/build-tools/35.0.0" ] || MISSING_PKGS+=("build-tools;35.0.0")
+            if [ "${#MISSING_PKGS[@]}" -gt 0 ]; then
+              echo "Installing missing Android SDK packages: ${MISSING_PKGS[*]}"
+              "$SDKMANAGER" --sdk_root="$SDK_ROOT" "${MISSING_PKGS[@]}"
+            fi
+          else
+            echo "Warning: sdkmanager not found; verifying pre-installed SDK components directly."
+          fi
+
+          for required in "$SDK_ROOT/platform-tools" "$SDK_ROOT/platforms/android-35" "$SDK_ROOT/build-tools/35.0.0"; do
+            if [ ! -d "$required" ]; then
+              echo "Error: Required Android SDK component missing: $required"
+              exit 1
+            fi
+          done
+          echo "Android SDK ready at $SDK_ROOT (android-35 + build-tools 35.0.0)."
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps
@@ -48,7 +91,7 @@ jobs:
       - name: Type-check & run core engine tests
         run: |
           npm run lint
-          npx tsx --test src/engine/appUpdater.test.ts src/engine/combatAndFunOverhaul.test.ts
+          ./node_modules/.bin/tsx --test src/engine/appUpdater.test.ts src/engine/combatAndFunOverhaul.test.ts
 
       - name: Resolve release metadata
         id: meta
@@ -57,7 +100,7 @@ jobs:
           NATIVE_VERSION=$(node -e "const s=require('fs').readFileSync('src/engine/appUpdater.ts','utf8'); const m=s.match(/APP_NATIVE_VERSION\s*=\s*(\d+)/); console.log(m ? m[1] : '1');")
           BUILD_NUMBER="${{ github.run_number }}"
           SHORT_SHA="${GITHUB_SHA::7}"
-          COMMIT_MSG=$(git log -1 --pretty=%s | tr '\r\n' '  ' | cut -c1-140)
+          COMMIT_MSG=$(git log -1 --pretty=%s 2>/dev/null | tr '\r\n' '  ' | cut -c1-140 || echo "Latest Galactic Chronicle update.")
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
@@ -122,11 +165,11 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           CAP_VER=$(node -p "(require('./package.json').dependencies['@capacitor/core'] || '7').replace(/^[^0-9]*/, '')")
-          npm install --no-save --legacy-peer-deps "@capacitor/cli@${CAP_VER}" "@capacitor/android@${CAP_VER}" @capacitor/status-bar@7
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-          npx cap sync android
+          # Save Capacitor packages into package.json in CI so cap sync registers all plugins including @capacitor/status-bar
+          npm install --legacy-peer-deps "@capacitor/cli@${CAP_VER}" "@capacitor/android@${CAP_VER}" @capacitor/status-bar@7
+          rm -rf android
+          ./node_modules/.bin/cap add android
+          ./node_modules/.bin/cap sync android
 
       - name: Configure Gradle & Android versioning
         if: github.event_name != 'pull_request'
@@ -159,8 +202,7 @@ jobs:
               }
             }
 
-            // Add Google Maven Central mirror without invalid gradlePluginPortal() in allprojects,
-            // and pin kotlin-gradle-plugin in buildscript dependencies for subproject consistency.
+            // Add Google Maven Central mirror and pin kotlin-gradle-plugin in buildscript dependencies.
             const rootGradlePath = "android/build.gradle";
             let rootGradle = fs.readFileSync(rootGradlePath, "utf8");
             if (!rootGradle.includes("maven-central.storage-download.googleapis.com")) {
@@ -192,6 +234,9 @@ jobs:
               props += "\norg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m -Djava.net.preferIPv4Stack=true\n";
             }
             const extraProps = [
+              "org.gradle.java.installations.auto-detect=true",
+              "org.gradle.java.installations.fromEnv=JAVA_HOME",
+              "org.gradle.java.installations.auto-download=false",
               "systemProp.org.gradle.internal.http.connectionTimeout=60000",
               "systemProp.org.gradle.internal.http.socketTimeout=60000",
               "systemProp.org.gradle.internal.repository.max.tentatives=5",
@@ -236,8 +281,11 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
               --title "$TITLE" \
               --notes-file dist-apk/release-notes.md \
+              --draft=false \
+              --prerelease=false \
               --latest
             gh release upload "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
