@@ -6,6 +6,8 @@ import {
   completeYouthRiteOfPassage,
   ensureYouthJourneyState,
   evaluateMemoryDrillTier,
+  evaluateReflexPulseAttempt,
+  evaluateReflexPulseSeriesTier,
   evaluateSlicingDrillTier,
   evaluateTargetVolleyTier,
   getAvailableCapersForState,
@@ -14,9 +16,11 @@ import {
   getYouthDrillYearTier,
   getYouthStageForAge,
   joinYouthClub,
+  REFLEX_PULSE_ROUNDS,
   resolveYouthCaperChoice,
   resolveYouthDrillOutcome,
   resolveYouthReflexDrill,
+  resolveYouthReflexPulseSeries,
   selectYouthFirstKeepsake,
   YOUTH_DRILL_GAMES,
 } from './youthEngine';
@@ -90,6 +94,37 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     assert.equal(goldUpgrade.success, true);
     assert.equal(getYouthDrillYearTier(goldUpgrade.state), 'gold');
     assert.equal(ensureYouthJourneyState(goldUpgrade.state).drillWins, 1);
+
+    // Multi-pulse Reflex Pulse series evaluator requires full 3-pulse sequence for Gold
+    assert.equal(REFLEX_PULSE_ROUNDS, 3);
+    assert.equal(evaluateReflexPulseAttempt(0.5, 'cradle').tier, 'gold');
+    assert.equal(evaluateReflexPulseAttempt(0.59, 'cradle').tier, 'silver');
+    assert.equal(evaluateReflexPulseAttempt(0.1, 'cradle').tier, 'standard');
+
+    // A single touch (1 pulse) can never achieve Gold
+    assert.equal(evaluateReflexPulseSeriesTier([0.5], 'cradle').tier, 'silver');
+    // 2 Gold + 1 Silver across 3 pulses earns Gold
+    assert.equal(evaluateReflexPulseSeriesTier([0.5, 0.52, 0.59], 'cradle').tier, 'gold');
+    // 2 Gold + 1 complete miss drops to Silver
+    assert.equal(evaluateReflexPulseSeriesTier([0.5, 0.51, 0.1], 'cradle').tier, 'silver');
+    // 3 misses earns Standard
+    assert.equal(evaluateReflexPulseSeriesTier([0.1, 0.9, 0.12], 'cradle').tier, 'standard');
+
+    // End-to-end 3-pulse series resolution
+    const age0Kid = createCharacter(BASE_CATALOG, {
+      name: 'Pulse Kid',
+      eraId: 'reign_of_empire',
+      speciesId: 'human',
+      factionId: 'independent',
+      startingAge: 0,
+    });
+    const seriesSilver = resolveYouthReflexPulseSeries(age0Kid, [0.5, 0.59, 0.1]);
+    assert.equal(seriesSilver.success, true);
+    assert.equal(getYouthDrillYearTier(seriesSilver.state), 'silver');
+    const seriesGold = resolveYouthReflexPulseSeries(seriesSilver.state, [0.5, 0.51, 0.58]);
+    assert.equal(seriesGold.success, true);
+    assert.equal(getYouthDrillYearTier(seriesGold.state), 'gold');
+    assert.equal(ensureYouthJourneyState(seriesGold.state).drillWins, 1);
   });
 
   it('lets kids pick a first keepsake, join a youth club, and earn annual club growth on ageUpYear', () => {

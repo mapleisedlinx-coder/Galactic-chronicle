@@ -9915,6 +9915,7 @@ export function performActivity(
         morale: fx.morale ?? 6,
         intellect: fx.intellect ?? 0,
         charisma: fx.charisma ?? 0,
+        combat: fx.combat ?? 0,
       });
       if (fx.galactic_heat) {
         galacticHeat = clamp(galacticHeat + fx.galactic_heat, 0, 100);
@@ -10114,13 +10115,26 @@ export function performActivity(
       );
     }
 
+    let clearedCount = 0;
+    if (fx.clear_minor_rivalries) {
+      for (const [fid, repVal] of Object.entries(nextRep)) {
+        if (fid !== state.factionId && repVal < 0 && repVal >= -45) {
+          nextRep[fid] = 0;
+          clearedCount += 1;
+        }
+      }
+    }
+
     let forceNote = '';
     if (state.forceSensitive) {
       if (fx.forceLevel) {
         forceNote += ` Force +${applied.forceLevel}${nexusBonus > 0 ? ` (${planetName} Nexus)` : ''}.`;
       }
       if (fx.forceAlignment) {
-        forceNote += ` Light Side +${fx.forceAlignment}.`;
+        forceNote +=
+          fx.forceAlignment > 0
+            ? ` Light Side +${fx.forceAlignment}.`
+            : ` Dark Side +${Math.abs(fx.forceAlignment)}.`;
       }
     }
 
@@ -10139,6 +10153,9 @@ export function performActivity(
     if (fx.faction_rep) parts.push(`+${fx.faction_rep} ${facName} Rep`);
     if (fx.galactic_heat) {
       parts.push(`${fx.galactic_heat > 0 ? '+' : ''}${fx.galactic_heat} Heat`);
+    }
+    if (clearedCount > 0) {
+      parts.push(`${clearedCount} minor rivalr${clearedCount === 1 ? 'y' : 'ies'} cleared`);
     }
     const effectSummary = parts.join(', ');
     logTitle = `${activity.name} — ${planetName}`;

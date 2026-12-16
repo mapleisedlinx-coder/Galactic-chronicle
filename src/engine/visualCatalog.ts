@@ -930,43 +930,43 @@ export function resolveActivitySceneKey(params: {
   if (/(opera|gala|banquet|holodrama|ballroom|concert|symphony|theater|theatre)/i.test(combined)) {
     return 'opera_gala';
   }
-  if (/(podrace|swoop|fathier|racing|race track|boonta|circuit|speeder race)/i.test(combined)) {
+  if (/(podrace|swoop|fathier|racing|race track|boonta|circuit|speeder race|grav-ball|gravball)/i.test(combined)) {
     return 'podrace_arena';
   }
-  if (/(archive|library|holonet|university|lecture|tutor|scholarship|symposium|study|vlog|broadcast|holo-vlog|research|holocron study)/i.test(combined)) {
+  if (/(archive|library|holonet|university|lecture|tutor|scholarship|symposium|study|vlog|broadcast|holo-vlog|research|holocron study|academy|museum|docent)/i.test(combined)) {
     return 'holonet_archives';
   }
   if (/(bacta|med-bay|medbay|\bspa\b|springs|longevity|infusion|clinic|cybernetic|medical|wellness|heal|massage)/i.test(combined)) {
     return 'medbay_wellness';
   }
-  if (/(sith|dark side|alchemy|korriban|exegol|inquisitor|bleed kyber|dathomir|nightsister|crimson blade)/i.test(combined)) {
+  if (/(sith|dark side|dark crucible|alchemy|korriban|exegol|inquisitor|bleed kyber|dathomir|nightsister|crimson blade)/i.test(combined)) {
     return 'dark_sanctum';
   }
-  if (/(force|jedi|holocron|meditat|sparring|kata|pilgrimage|temple|kyber|youngling)/i.test(combined)) {
+  if (/(force|jedi|holocron|meditat|sparring|kata|pilgrimage|temple|kyber|youngling|ancient_tombs|ancient planetary ruins)/i.test(combined)) {
     return 'force_sanctum';
   }
   if (/(unknown regions|nebula|hyperdrive chart|astrogation|deep space|star chart|uncharted|survey expedition)/i.test(combined)) {
     return 'deep_space_frontier';
   }
-  if (/(family|homestead|dinner|garden|pet|childhood|youth|play|park|festival|picnic|home|retreat|courtyard|mentor visit|romance|date)/i.test(combined)) {
-    return 'homestead_life';
-  }
-  if (/(cantina|sabacc|pazaak|dejarik|lottery|ale|tavern|gambl|wager|high-roller|meal)/i.test(combined)) {
-    return 'cantina_gambling';
-  }
-  if (/(underworld|transponder|forge identity|contraband|fence|bribe|shadow broker|black market|black_market|stim|pit_droid|brawl|smuggl|heat|bounty|slicer)/i.test(combined)) {
+  if (/(underworld|transponder|forge identity|contraband|fence|bribe|shadow broker|black market|black_market|stim|pit_droid|brawl|smuggl|heat|slicer|launder|serial_scrub|black_mods|bounty_board)/i.test(combined)) {
     return 'underworld_ops';
   }
-  if (/(war effort|combat sim|blaster|teras kasi|martial|escort|tactical|patrol|fleet|military|garrison)/i.test(combined)) {
+  if (/(family|homestead|dinner|garden|arboretum|conservatory|pet|childhood|youth|play|park|festival|picnic|home|retreat|courtyard|mentor visit|romance|date)/i.test(combined)) {
+    return 'homestead_life';
+  }
+  if (/(cantina|sabacc|pazaak|dejarik|hintaro|lottery|ale|tavern|gambl|wager|high-roller|meal|food crawl|delicacies|jizz|swap meet)/i.test(combined)) {
+    return 'cantina_gambling';
+  }
+  if (/(war effort|combat sim|blaster|armory|firing range|marksmanship|teras kasi|martial|escort|tactical|patrol|fleet|military|garrison|sector watch)/i.test(combined)) {
     return 'military_ops';
   }
-  if (/(shipyard|hangar|starship|hull|scrap-droid|droid|workshop|dock)/i.test(combined)) {
+  if (/(shipyard|hangar|starship|hull|scrap-droid|scrapyard|droid|workshop|dock|observation deck|speeder-bike)/i.test(combined)) {
     return 'spaceport_hangar';
   }
   if (/(wilderness|survival|trek|badlands|forest|expedition|frontier)/i.test(combined)) {
     return 'wilderness_frontier';
   }
-  if (/(refugee|senate|charity|patronage|social|diplom|council|civic|treaty)/i.test(combined)) {
+  if (/(refugee|senate|charity|patronage|social|diplom|council|civic|treaty|trade_exchange|commendation|guild mixer)/i.test(combined)) {
     return 'diplomatic_senate';
   }
   return 'spaceport_hangar';

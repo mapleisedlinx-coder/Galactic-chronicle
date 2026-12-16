@@ -13,14 +13,16 @@ import {
 import type { CharacterState } from '../engine/types';
 import {
   evaluateMemoryDrillTier,
+  evaluateReflexPulseAttempt,
   evaluateSlicingDrillTier,
   evaluateTargetVolleyTier,
   getReflexDrillZones,
   getYearlyYouthDrill,
   getYouthDrillYearTier,
   getYouthStageForAge,
+  REFLEX_PULSE_ROUNDS,
   resolveYouthDrillOutcome,
-  resolveYouthReflexDrill,
+  resolveYouthReflexPulseSeries,
   YOUTH_DRILL_GAMES,
   type YouthActionResult,
   type YouthDrillGameDef,
@@ -49,6 +51,7 @@ const MEMORY_COLORS = [
 ];
 
 const SLICING_HEX_SYMBOLS = ['0xA7', '0x4F', '0xD2', '0x9C'];
+const TAP_BOUNCE_GUARD_MS = 120;
 
 function renderDrillIcon(gameId: YouthDrillGameDef['id']) {
   switch (gameId) {
@@ -65,8 +68,10 @@ function renderDrillIcon(gameId: YouthDrillGameDef['id']) {
 }
 
 // ============================================================================
-// 1. HARDENED REFLEX PULSE (Surging Velocity + Razor-Tight Gold Gate)
+// 1. MULTI-PULSE REFLEX DRILL (Start + 3 Timed Locks, Surging Velocity)
 // ============================================================================
+type PulseRoundGrade = 'pending' | 'gold' | 'silver' | 'standard';
+
 const ReflexPulseSubgame: React.FC<{
   state: CharacterState;
   stage: YouthStageDef;
@@ -87,23 +92,51 @@ const ReflexPulseSubgame: React.FC<{
   onCommitResult,
 }) => {
   const zones = useMemo(() => getReflexDrillZones(stage.id), [stage.id]);
+  const [phase, setPhase] = useState<'idle' | 'active' | 'done'>('idle');
+  const [roundIndex, setRoundIndex] = useState(0);
+  const [roundGrades, setRoundGrades] = useState<PulseRoundGrade[]>(() =>
+    Array(REFLEX_PULSE_ROUNDS).fill('pending')
+  );
+
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const posRef = useRef(0.16);
   const dirRef = useRef(1);
-  const phaseRef = useRef(0);
+  const phaseSweepRef = useRef(0);
+  const roundIndexRef = useRef(0);
+  const lockedPositionsRef = useRef<number[]>([]);
+  const committedRef = useRef(false);
+  const lastActionTsRef = useRef(0);
   const markerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
+  const resetPulseDrill = () => {
+    setPhase('idle');
+    setRoundIndex(0);
+    roundIndexRef.current = 0;
+    setRoundGrades(Array(REFLEX_PULSE_ROUNDS).fill('pending'));
+    lockedPositionsRef.current = [];
+    committedRef.current = false;
     posRef.current = 0.16;
     dirRef.current = 1;
-    phaseRef.current = 0;
+    phaseSweepRef.current = 0;
     if (markerRef.current) {
       markerRef.current.style.left = '16%';
       markerRef.current.dataset.cursorPos = '0.160';
     }
-  }, [state.age]);
+  };
 
   useEffect(() => {
-    if (!open || goldAchieved || !state.alive) {
+    resetPulseDrill();
+  }, [state.id, state.age]);
+
+  useEffect(() => {
+    if (!open) {
+      resetPulseDrill();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || phase !== 'active' || goldAchieved || !state.alive) {
       if (goldAchieved && markerRef.current) {
         markerRef.current.style.left = `${Math.round(posRef.current * 1000) / 10}%`;
       }
@@ -112,19 +145,19 @@ const ReflexPulseSubgame: React.FC<{
 
     let rafId = 0;
     let prevTs: number | null = null;
-    const baseSpeed = reduceMotion ? stage.drillSpeed * 0.62 : stage.drillSpeed;
+    const roundMultiplier = 1 + roundIndex * 0.14;
+    const baseSpeed = (reduceMotion ? stage.drillSpeed * 0.62 : stage.drillSpeed) * roundMultiplier;
 
     const tick = (now: number) => {
       if (prevTs === null) prevTs = now;
       const dt = Math.max(0, Math.min(0.05, (now - prevTs) / 1000));
       prevTs = now;
 
-      phaseRef.current += dt * 3.1;
-      // Dynamic speed surge near the center so timing demands genuine focus
+      phaseSweepRef.current += dt * 3.1;
       const centerProximity = Math.max(0, 1 - Math.abs(posRef.current - 0.5) * 2.4);
       const surge = reduceMotion
         ? 1
-        : 1 + 0.32 * centerProximity + 0.16 * Math.sin(phaseRef.current);
+        : 1 + 0.32 * centerProximity + 0.16 * Math.sin(phaseSweepRef.current);
 
       let next = posRef.current + dirRef.current * baseSpeed * surge * dt;
       if (next >= 0.96) {
@@ -144,20 +177,115 @@ const ReflexPulseSubgame: React.FC<{
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [open, goldAchieved, state.alive, stage.drillSpeed, reduceMotion]);
+  }, [open, phase, roundIndex, goldAchieved, state.alive, stage.drillSpeed, reduceMotion]);
 
   const silverLeftPct = Math.round((0.5 - zones.silverHalfWidth) * 1000) / 10;
   const silverWidthPct = Math.round(zones.silverHalfWidth * 2000) / 10;
   const goldLeftPct = Math.round((0.5 - zones.goldHalfWidth) * 1000) / 10;
   const goldWidthPct = Math.round(zones.goldHalfWidth * 2000) / 10;
 
-  const handleSnap = () => {
+  const startSeries = () => {
+    if (!stateRef.current.alive || goldAchieved) return;
+    lastActionTsRef.current = performance.now();
+    committedRef.current = false;
+    lockedPositionsRef.current = [];
+    roundIndexRef.current = 0;
+    posRef.current = 0.14;
+    dirRef.current = 1;
+    phaseSweepRef.current = 0;
+    if (markerRef.current) {
+      markerRef.current.style.left = '14%';
+      markerRef.current.dataset.cursorPos = '0.140';
+    }
+    setRoundIndex(0);
+    setRoundGrades(Array(REFLEX_PULSE_ROUNDS).fill('pending'));
+    setPhase('active');
     playDatapadTone('confirm');
-    onCommitResult(resolveYouthReflexDrill(state, posRef.current));
+  };
+
+  const handleAction = () => {
+    if (!stateRef.current.alive || goldAchieved) return;
+    const now = performance.now();
+    if (now - lastActionTsRef.current < TAP_BOUNCE_GUARD_MS) return;
+
+    if (phase !== 'active') {
+      startSeries();
+      return;
+    }
+
+    if (committedRef.current) return;
+    lastActionTsRef.current = now;
+
+    const currentIdx = roundIndexRef.current;
+    const lockedPos = posRef.current;
+    const attempt = evaluateReflexPulseAttempt(lockedPos, stage.id);
+    const nextPositions = [...lockedPositionsRef.current, lockedPos];
+    lockedPositionsRef.current = nextPositions;
+
+    setRoundGrades((prev) => prev.map((g, i) => (i === currentIdx ? attempt.tier : g)));
+    playDatapadTone(attempt.tier === 'standard' ? 'alert' : 'confirm');
+
+    if (currentIdx + 1 >= REFLEX_PULSE_ROUNDS) {
+      committedRef.current = true;
+      setPhase('done');
+      onCommitResult(resolveYouthReflexPulseSeries(stateRef.current, nextPositions));
+    } else {
+      const nextRound = currentIdx + 1;
+      roundIndexRef.current = nextRound;
+      setRoundIndex(nextRound);
+      // Alternate start side and direction on subsequent pulses so timing stays fresh
+      const nextStartPos = nextRound % 2 === 1 ? 0.86 : 0.14;
+      posRef.current = nextStartPos;
+      dirRef.current = nextRound % 2 === 1 ? -1 : 1;
+      if (markerRef.current) {
+        markerRef.current.style.left = `${Math.round(nextStartPos * 1000) / 10}%`;
+        markerRef.current.dataset.cursorPos = nextStartPos.toFixed(3);
+      }
+    }
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2.5" data-testid="youth-reflex-game" data-drill-phase={phase}>
+      <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-[#94A3B8]">
+        <span>
+          {phase === 'active'
+            ? `Pulse ${roundIndex + 1} of ${REFLEX_PULSE_ROUNDS} · 2+ Golds & 0 misses = Gold`
+            : `${REFLEX_PULSE_ROUNDS} pulses · 2+ Golds = Gold`}
+        </span>
+        <div className="flex items-center gap-1" aria-label="Pulse round scores">
+          {roundGrades.map((grade, idx) => {
+            const isCurrent = phase === 'active' && idx === roundIndex;
+            return (
+              <span
+                key={idx}
+                data-testid={`youth-reflex-pip-${idx}`}
+                className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold border ${
+                  grade === 'gold'
+                    ? 'border-amber-300/70 bg-amber-500/25 text-amber-200'
+                    : grade === 'silver'
+                      ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
+                      : grade === 'standard'
+                        ? 'border-rose-400/60 bg-rose-500/20 text-rose-200'
+                        : isCurrent
+                          ? 'border-amber-300 bg-[#1B1710] text-amber-200'
+                          : 'border-[#243449] bg-[#0B121D] text-[#64748B]'
+                }`}
+              >
+                {grade === 'gold'
+                  ? 'GLD'
+                  : grade === 'silver'
+                    ? 'SLV'
+                    : grade === 'standard'
+                      ? 'OUT'
+                      : isCurrent
+                        ? `P${idx + 1}`
+                        : '—'}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="relative h-9 rounded-lg border border-[#243449] bg-[#070B13] overflow-hidden select-none">
         {/* Silver Zone */}
         <div
@@ -178,7 +306,11 @@ const ReflexPulseSubgame: React.FC<{
           ref={markerRef}
           data-testid="youth-drill-marker"
           data-cursor-pos={posRef.current.toFixed(3)}
-          className="absolute top-1 bottom-1 w-2.5 -ml-1.5 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.95)] will-change-[left]"
+          className={`absolute top-1 bottom-1 w-2.5 -ml-1.5 rounded-full will-change-[left] ${
+            phase === 'active'
+              ? 'bg-white shadow-[0_0_12px_rgba(255,255,255,0.95)]'
+              : 'bg-slate-400/70'
+          }`}
           style={{ left: `${Math.round(posRef.current * 1000) / 10}%` }}
         />
       </div>
@@ -187,11 +319,13 @@ const ReflexPulseSubgame: React.FC<{
         type="button"
         data-testid="youth-drill-snap-btn"
         disabled={!state.alive || goldAchieved}
-        onClick={handleSnap}
+        onClick={handleAction}
         className={`w-full min-h-[46px] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
           goldAchieved
             ? 'border border-[#223A32] bg-[#0D1A17] text-[#4EBA87] cursor-default'
-            : 'bg-gradient-to-r from-amber-500 to-amber-400 text-[#090D12] hover:brightness-110 active:scale-[0.99]'
+            : phase === 'active'
+              ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-[#090D12] hover:brightness-110 active:scale-[0.99]'
+              : 'bg-gradient-to-r from-amber-500/90 to-yellow-400/90 text-[#090D12] hover:brightness-110 active:scale-[0.99]'
         }`}
       >
         {goldAchieved ? (
@@ -199,15 +333,20 @@ const ReflexPulseSubgame: React.FC<{
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             <span>Gold Drill Complete for Age {state.age}</span>
           </>
-        ) : drillPlayedThisYear ? (
+        ) : phase === 'active' ? (
           <>
             <Zap className="w-4 h-4" aria-hidden="true" />
+            <span>Lock Pulse {roundIndex + 1} of {REFLEX_PULSE_ROUNDS}</span>
+          </>
+        ) : drillPlayedThisYear ? (
+          <>
+            <Play className="w-4 h-4" aria-hidden="true" />
             <span>Try Again for Gold (Best: {drillYearTier.toUpperCase()})</span>
           </>
         ) : (
           <>
-            <Zap className="w-4 h-4" aria-hidden="true" />
-            <span>Lock Marker in Gold</span>
+            <Play className="w-4 h-4" aria-hidden="true" />
+            <span>Start 3-Pulse Reflex</span>
           </>
         )}
       </button>
@@ -222,6 +361,7 @@ const HolocronMemorySubgame: React.FC<{
   state: CharacterState;
   stage: YouthStageDef;
   drillDef: YouthDrillGameDef;
+  open: boolean;
   goldAchieved: boolean;
   drillPlayedThisYear: boolean;
   drillYearTier: string;
@@ -231,6 +371,7 @@ const HolocronMemorySubgame: React.FC<{
   state,
   stage,
   drillDef,
+  open,
   goldAchieved,
   drillPlayedThisYear,
   drillYearTier,
@@ -248,7 +389,11 @@ const HolocronMemorySubgame: React.FC<{
   const [inputIndex, setInputIndex] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [wrongFlashPad, setWrongFlashPad] = useState<number | null>(null);
+
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const timersRef = useRef<number[]>([]);
+  const committedRef = useRef(false);
 
   const clearAllTimers = () => {
     for (const id of timersRef.current) {
@@ -257,20 +402,34 @@ const HolocronMemorySubgame: React.FC<{
     timersRef.current = [];
   };
 
-  useEffect(() => {
+  const resetMemory = () => {
     clearAllTimers();
+    committedRef.current = false;
     setPhase('idle');
     setSequence([]);
     setLitPad(null);
     setInputIndex(0);
     setMistakes(0);
     setWrongFlashPad(null);
+  };
+
+  useEffect(() => {
+    resetMemory();
     return clearAllTimers;
-  }, [state.age]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.id, state.age]);
+
+  useEffect(() => {
+    if (!open) {
+      resetMemory();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const startRound = () => {
-    if (!state.alive || goldAchieved) return;
+    if (!stateRef.current.alive || goldAchieved) return;
     clearAllTimers();
+    committedRef.current = false;
     const nextSeq: number[] = [];
     for (let i = 0; i < seqLength; i += 1) {
       let pick = Math.floor(Math.random() * padCount);
@@ -312,7 +471,7 @@ const HolocronMemorySubgame: React.FC<{
   };
 
   const handlePadTap = (padIdx: number) => {
-    if (phase !== 'input' || !state.alive || goldAchieved) return;
+    if (phase !== 'input' || !stateRef.current.alive || goldAchieved || committedRef.current) return;
     const expected = sequence[inputIndex];
     if (padIdx === expected) {
       playDatapadTone('confirm');
@@ -320,11 +479,12 @@ const HolocronMemorySubgame: React.FC<{
       timersRef.current.push(window.setTimeout(() => setLitPad(null), 160));
       const nextIdx = inputIndex + 1;
       if (nextIdx >= sequence.length) {
+        committedRef.current = true;
         setPhase('done');
         const tier = evaluateMemoryDrillTier(mistakes, true);
         onCommitResult(
           resolveYouthDrillOutcome(
-            state,
+            stateRef.current,
             'holocron_memory',
             tier,
             mistakes === 0 ? `${sequence.length}/${sequence.length} flawless` : `${mistakes} slip${mistakes === 1 ? '' : 's'}`
@@ -340,11 +500,12 @@ const HolocronMemorySubgame: React.FC<{
       setWrongFlashPad(padIdx);
       timersRef.current.push(window.setTimeout(() => setWrongFlashPad(null), 260));
       if (nextMistakes >= 3) {
+        committedRef.current = true;
         setPhase('done');
         const tier = evaluateMemoryDrillTier(nextMistakes, false);
         onCommitResult(
           resolveYouthDrillOutcome(
-            state,
+            stateRef.current,
             'holocron_memory',
             tier,
             `${inputIndex}/${sequence.length} recalled · 3 slips`
@@ -355,7 +516,7 @@ const HolocronMemorySubgame: React.FC<{
   };
 
   return (
-    <div className="space-y-2.5" data-testid="youth-memory-game">
+    <div className="space-y-2.5" data-testid="youth-memory-game" data-drill-phase={phase}>
       <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
         <span>
           {phase === 'showing'
@@ -449,6 +610,7 @@ const HoloTargetVolleySubgame: React.FC<{
   state: CharacterState;
   stage: YouthStageDef;
   drillDef: YouthDrillGameDef;
+  open: boolean;
   goldAchieved: boolean;
   drillPlayedThisYear: boolean;
   drillYearTier: string;
@@ -458,6 +620,7 @@ const HoloTargetVolleySubgame: React.FC<{
   state,
   stage,
   drillDef,
+  open,
   goldAchieved,
   drillPlayedThisYear,
   drillYearTier,
@@ -475,9 +638,13 @@ const HoloTargetVolleySubgame: React.FC<{
   const [hits, setHits] = useState(0);
   const [decoyHits, setDecoyHits] = useState(0);
 
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const cellsRef = useRef<TargetCellKind[]>(Array(9).fill('empty'));
   const hitsRef = useRef(0);
   const decoyRef = useRef(0);
   const runningRef = useRef(false);
+  const committedRef = useRef(false);
   const spawnTimerRef = useRef<number | null>(null);
   const tickTimerRef = useRef<number | null>(null);
   const endTsRef = useRef(0);
@@ -494,24 +661,38 @@ const HoloTargetVolleySubgame: React.FC<{
     }
   };
 
-  useEffect(() => {
+  const resetVolley = () => {
     stopLoops();
+    committedRef.current = false;
+    const emptyCells: TargetCellKind[] = Array(9).fill('empty');
+    cellsRef.current = emptyCells;
     setRunning(false);
     setTimeLeftMs(durationSec * 1000);
-    setCells(Array(9).fill('empty'));
+    setCells(emptyCells);
     setHits(0);
     setDecoyHits(0);
     hitsRef.current = 0;
     decoyRef.current = 0;
+  };
+
+  useEffect(() => {
+    resetVolley();
     return stopLoops;
-  }, [state.age, durationSec]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.id, state.age, durationSec]);
+
+  useEffect(() => {
+    if (!open) {
+      resetVolley();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const spawnWave = () => {
     const next: TargetCellKind[] = Array(9).fill('empty');
     const targetIdx = Math.floor(Math.random() * 9);
     next[targetIdx] = 'target';
-    // Spawn 1–2 decoy shock mines to punish blind tapping
-    const decoyCount = state.age >= 8 ? 2 : 1;
+    const decoyCount = stateRef.current.age >= 8 ? 2 : 1;
     for (let d = 0; d < decoyCount; d += 1) {
       let decoyIdx = Math.floor(Math.random() * 9);
       let guard = 0;
@@ -521,21 +702,25 @@ const HoloTargetVolleySubgame: React.FC<{
       }
       next[decoyIdx] = 'decoy';
     }
+    cellsRef.current = next;
     setCells(next);
   };
 
   const finishRound = () => {
-    if (!runningRef.current) return;
+    if (!runningRef.current || committedRef.current) return;
+    committedRef.current = true;
     stopLoops();
+    const emptyCells: TargetCellKind[] = Array(9).fill('empty');
+    cellsRef.current = emptyCells;
     setRunning(false);
-    setCells(Array(9).fill('empty'));
+    setCells(emptyCells);
     setTimeLeftMs(0);
     const totalHits = hitsRef.current;
     const totalDecoys = decoyRef.current;
     const tier = evaluateTargetVolleyTier(totalHits, totalDecoys, stage.id);
     onCommitResult(
       resolveYouthDrillOutcome(
-        state,
+        stateRef.current,
         'holo_targets',
         tier,
         `${totalHits} hits${totalDecoys > 0 ? ` · ${totalDecoys} mine${totalDecoys === 1 ? '' : 's'}` : ' · clean sweep'}`
@@ -544,8 +729,9 @@ const HoloTargetVolleySubgame: React.FC<{
   };
 
   const startVolley = () => {
-    if (!state.alive || goldAchieved) return;
+    if (!stateRef.current.alive || goldAchieved) return;
     stopLoops();
+    committedRef.current = false;
     hitsRef.current = 0;
     decoyRef.current = 0;
     setHits(0);
@@ -572,8 +758,8 @@ const HoloTargetVolleySubgame: React.FC<{
   };
 
   const handleCellTap = (idx: number) => {
-    if (!runningRef.current) return;
-    const kind = cells[idx];
+    if (!runningRef.current || committedRef.current) return;
+    const kind = cellsRef.current[idx];
     if (kind === 'target') {
       hitsRef.current += 1;
       setHits(hitsRef.current);
@@ -583,12 +769,14 @@ const HoloTargetVolleySubgame: React.FC<{
       decoyRef.current += 1;
       setDecoyHits(decoyRef.current);
       playDatapadTone('alert');
-      setCells((prev) => prev.map((c, i) => (i === idx ? 'empty' : c)));
+      const next = cellsRef.current.map((c, i) => (i === idx ? 'empty' : c));
+      cellsRef.current = next;
+      setCells(next);
     }
   };
 
   return (
-    <div className="space-y-2.5" data-testid="youth-targets-game">
+    <div className="space-y-2.5" data-testid="youth-targets-game" data-drill-phase={running ? 'active' : 'idle'}>
       <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
         <span>
           Hits: <strong className="text-[#4EBA87]">{hits}/{goldReq}</strong>
@@ -618,7 +806,7 @@ const HoloTargetVolleySubgame: React.FC<{
                   ? `Red shock mine in slot ${idx + 1}`
                   : `Empty slot ${idx + 1}`
             }
-            className={`min-h-[48px] rounded-lg border font-mono-tabular text-[11px] font-bold transition-transform duration-75 flex items-center justify-center gap-1 ${
+            className={`min-h-[48px] rounded-lg border font-mono-tabular text-[11px] font-bold !transition-none flex items-center justify-center gap-1 ${
               kind === 'target'
                 ? 'border-amber-300 bg-amber-500/35 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.4)] active:scale-95'
                 : kind === 'decoy'
@@ -714,6 +902,8 @@ const DatapadSlicingSubgame: React.FC<{
   const [running, setRunning] = useState(false);
   const [timeLeftMs, setTimeLeftMs] = useState(Math.round(timeLimitSec * 1000));
 
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const positionsRef = useRef<number[]>(Array(trackCount).fill(0.18));
   const dirsRef = useRef<number[]>(Array.from({ length: trackCount }, (_, i) => (i % 2 === 0 ? 1 : -1)));
   const markerRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -721,9 +911,12 @@ const DatapadSlicingSubgame: React.FC<{
   const lockedRef = useRef<Array<'pending' | 'hit' | 'miss'>>(Array(trackCount).fill('pending'));
   const endTsRef = useRef(0);
   const runningRef = useRef(false);
+  const committedRef = useRef(false);
+  const lastActionTsRef = useRef(0);
 
   const resetTracks = () => {
     runningRef.current = false;
+    committedRef.current = false;
     setRunning(false);
     setActiveTrack(0);
     activeTrackRef.current = 0;
@@ -745,17 +938,25 @@ const DatapadSlicingSubgame: React.FC<{
   useEffect(() => {
     resetTracks();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.age, trackCount, timeLimitSec]);
+  }, [state.id, state.age, trackCount, timeLimitSec]);
+
+  useEffect(() => {
+    if (!open) {
+      resetTracks();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const finishSlicing = (timedOut: boolean) => {
-    if (!runningRef.current) return;
+    if (!runningRef.current || committedRef.current) return;
+    committedRef.current = true;
     runningRef.current = false;
     setRunning(false);
     const hits = lockedRef.current.filter((r) => r === 'hit').length;
     const tier = evaluateSlicingDrillTier(hits, trackCount, timedOut);
     onCommitResult(
       resolveYouthDrillOutcome(
-        state,
+        stateRef.current,
         'datapad_slicing',
         tier,
         timedOut ? `trace expired · ${hits}/${trackCount} locked` : `${hits}/${trackCount} ciphers aligned`
@@ -812,7 +1013,11 @@ const DatapadSlicingSubgame: React.FC<{
   }, [open, running, goldAchieved, state.alive, reduceMotion]);
 
   const handleStartOrLock = () => {
-    if (!state.alive || goldAchieved) return;
+    if (!stateRef.current.alive || goldAchieved) return;
+    const now = performance.now();
+    if (now - lastActionTsRef.current < TAP_BOUNCE_GUARD_MS) return;
+    lastActionTsRef.current = now;
+
     if (!runningRef.current) {
       resetTracks();
       runningRef.current = true;
@@ -821,6 +1026,8 @@ const DatapadSlicingSubgame: React.FC<{
       playDatapadTone('confirm');
       return;
     }
+
+    if (committedRef.current) return;
 
     const idx = activeTrackRef.current;
     const pos = positionsRef.current[idx];
@@ -843,7 +1050,7 @@ const DatapadSlicingSubgame: React.FC<{
   const gateWidthPct = Math.round(lockHalfWidth * 2000) / 10;
 
   return (
-    <div className="space-y-2.5" data-testid="youth-slicing-game">
+    <div className="space-y-2.5" data-testid="youth-slicing-game" data-drill-phase={running ? 'active' : 'idle'}>
       <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
         <span>
           Cipher {Math.min(activeTrack + 1, trackCount)}/{trackCount} · All locked = Gold
@@ -972,13 +1179,6 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
   const subtitleText =
     activeDrill.id === 'reflex_pulse' ? stage.drillSubtitle : activeDrill.subtitle;
 
-  const handleAccessibleAutoComplete = () => {
-    playDatapadTone('confirm');
-    onCommitResult(
-      resolveYouthDrillOutcome(state, activeDrill.id, 'gold', 'Reduce Motion Assist')
-    );
-  };
-
   return (
     <div
       data-testid="youth-reflex-drill"
@@ -1032,6 +1232,7 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
           state={state}
           stage={stage}
           drillDef={activeDrill}
+          open={open}
           goldAchieved={goldAchievedThisYear}
           drillPlayedThisYear={drillPlayedThisYear}
           drillYearTier={drillYearTier}
@@ -1045,6 +1246,7 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
           state={state}
           stage={stage}
           drillDef={activeDrill}
+          open={open}
           goldAchieved={goldAchievedThisYear}
           drillPlayedThisYear={drillPlayedThisYear}
           drillYearTier={drillYearTier}
@@ -1068,14 +1270,12 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
       )}
 
       {reduceMotion && !goldAchievedThisYear && state.alive && (
-        <button
-          type="button"
-          data-testid="youth-drill-accessible-btn"
-          onClick={handleAccessibleAutoComplete}
-          className="w-full min-h-[44px] rounded-lg border border-[#38BDF8]/40 bg-[#0D1A2B] text-[#BAE6FD] text-[11px] font-semibold hover:border-[#38BDF8]"
+        <div
+          data-testid="youth-drill-reduce-motion-note"
+          className="text-[10.5px] font-mono-tabular text-[#7DD3FC]/80 text-center pt-0.5"
         >
-          Reduce Motion Assist: Auto-Complete Drill
-        </button>
+          Reduced-motion pacing active (slower target cadence)
+        </div>
       )}
     </div>
   );

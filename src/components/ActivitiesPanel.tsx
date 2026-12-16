@@ -122,7 +122,13 @@ function summarizeEffects(act: ActivityData, isForceSensitive: boolean): string 
   if (fx.charisma) parts.push(`+${fx.charisma} Charisma`);
   if (fx.faction_rep) parts.push(`+${fx.faction_rep} Rep`);
   if (isForceSensitive && fx.forceLevel) parts.push(`+${fx.forceLevel} Force`);
-  if (isForceSensitive && fx.forceAlignment) parts.push(`+${fx.forceAlignment} Light Side`);
+  if (isForceSensitive && fx.forceAlignment) {
+    parts.push(
+      fx.forceAlignment > 0
+        ? `+${fx.forceAlignment} Light Side`
+        : `+${Math.abs(fx.forceAlignment)} Dark Side`
+    );
+  }
   if (fx.galactic_heat) {
     parts.push(`${fx.galactic_heat > 0 ? '+' : ''}${fx.galactic_heat} Heat`);
   }

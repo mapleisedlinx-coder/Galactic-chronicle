@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   Backpack,
@@ -72,6 +72,11 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
       success: boolean;
     } | null>(null);
     const [showClubs, setShowClubs] = useState(false);
+
+    useEffect(() => {
+      setLastOutcome(null);
+      setShowClubs(false);
+    }, [state.id, state.age]);
 
     const drillPlayedThisYear = journey.drillPlayedAge === state.age;
     const caperDoneThisYear = journey.caperPlayedAge === state.age;

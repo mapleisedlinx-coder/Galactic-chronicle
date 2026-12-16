@@ -245,7 +245,7 @@ test('hydrateCatalogForEra fetches ONLY the requested era jobs & events plus sha
   assert.equal(cw.starships.length, 46);
   assert.equal(cw.forcePowers.length, 24);
   assert.equal(cw.careerMilestones.length, 33);
-  assert.equal(cw.activities.length, 32);
+  assert.equal(cw.activities.length, 56);
   assert.deepEqual(calls.sort(), [
     './data/activities.json',
     './data/career_milestones.json',
@@ -1323,14 +1323,24 @@ test('Activities Expansion: 15 activities across 4 categories, planet service lo
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
 
-  // 1) Verify all 32 expanded activities load cleanly across all 4 required categories
+  // 1) Verify all 56 expanded activities load cleanly across all 4 required categories
   const directActivities = await loadActivities({ fetcher });
-  assert.equal(directActivities.length, 32);
-  assert.equal(cwCatalog.activities.length, 32);
-  assert.equal(cwCatalog.activities.filter((a) => a.category === 'mind_body').length, 9);
-  assert.equal(cwCatalog.activities.filter((a) => a.category === 'cantina_gambling').length, 8);
-  assert.equal(cwCatalog.activities.filter((a) => a.category === 'underworld_heat').length, 8);
-  assert.equal(cwCatalog.activities.filter((a) => a.category === 'social_status').length, 7);
+  assert.equal(directActivities.length, 56);
+  assert.equal(cwCatalog.activities.length, 56);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'mind_body').length, 15);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'cantina_gambling').length, 14);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'underworld_heat').length, 14);
+  assert.equal(cwCatalog.activities.filter((a) => a.category === 'social_status').length, 13);
+  assert.equal(
+    new Set(cwCatalog.activities.map((a) => a.id)).size,
+    cwCatalog.activities.length,
+    'Every planetary local activity ID must be unique'
+  );
+  assert.equal(
+    new Set(cwCatalog.life.activities.map((a) => a.id)).size,
+    cwCatalog.life.activities.length,
+    'Every daily life activity ID must be unique'
+  );
   assert.deepEqual(validateCatalog(cwCatalog), []);
 
   let citizen = createCharacter(
@@ -1473,6 +1483,42 @@ test('Activities Expansion: 15 activities across 4 categories, planet service lo
   const studyNextYear = performActivity(nextYearState, 'act_holonet_study', cwCatalog, fixedRng(0.5));
   assert.equal(studyNextYear.success, true, 'HoloNet Study must unlock again after ageUpYear()');
   assert.equal(studyNextYear.state.activities_this_year.act_holonet_study, 1);
+
+  // 8) Newly added local activities: botanical stroll, swoop time-trial (combat wager), shell-manifest launder (generic rivalry clear), and Sith crucible (Dark Side note)
+  const stroll = performActivity(studyNextYear.state, 'act_civic_botanical_stroll', cwCatalog, fixedRng(0.5));
+  assert.equal(stroll.success, true);
+  assert.ok(stroll.state.stats.morale >= studyNextYear.state.stats.morale);
+
+  const launderCitizen = {
+    ...stroll.state,
+    currentPlanetId: 'corellia',
+    credits: 10000,
+    galactic_heat: 40,
+    factionRep: { ...stroll.state.factionRep, black_sun: -20 },
+  };
+  const launderRes = performActivity(launderCitizen, 'act_trade_manifest_launder', cwCatalog, fixedRng(0.95));
+  assert.equal(launderRes.success, true);
+  assert.equal(launderRes.state.galactic_heat, 16);
+  assert.equal(launderRes.state.factionRep.black_sun, 0, 'Generic clear_minor_rivalries should clear minor rivalry');
+
+  const sithTarget = {
+    ...launderRes.state,
+    currentPlanetId: 'korriban',
+    forceSensitive: true,
+    forceAlignment: 0,
+  };
+  const crucibleRes = performActivity(sithTarget, 'act_sith_crucible_trial', cwCatalog, fixedRng(0.95));
+  assert.equal(crucibleRes.success, true);
+  assert.ok(crucibleRes.state.forceAlignment < 0, 'Dark Crucible should shift alignment toward Dark Side');
+  assert.match(crucibleRes.message, /Dark Side \+12/);
+
+  const lifeMarket = performLifeActivity(
+    { ...sithTarget, actionsRemaining: 3, credits: 500 },
+    'local_street_food_market',
+    cwCatalog,
+    fixedRng(0.5)
+  );
+  assert.equal(lifeMarket.success, true);
 });
 
 test('Android WebView / APK export audit: relative ./ paths across engine fetch URLs, era banners, and index.html viewport', async () => {

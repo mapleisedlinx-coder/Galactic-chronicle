@@ -588,6 +588,170 @@
         "morale": 4
       },
       "logText": "Ran a weekend astromech oil-and-polish stand with friends, earning generous tips from locals."
+    },
+    {
+      "id": "local_neighborhood_botanic_garden",
+      "name": "Stroll the Planetary Botanic Conservatory",
+      "category": "wellness",
+      "minAge": 2,
+      "maxAge": 140,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Breathe crisp mist beneath bioluminescent alien ferns, cascading fountains, and singing tree-canopies.",
+      "effects": {
+        "morale": 7,
+        "health": 4
+      },
+      "logText": "Spent a peaceful afternoon wandering the planetary botanic conservatory."
+    },
+    {
+      "id": "local_street_food_market",
+      "name": "Sample Local Street-Stall Delicacies",
+      "category": "wellness",
+      "minAge": 5,
+      "maxAge": 140,
+      "cost": 65,
+      "requiresForceSensitive": false,
+      "description": "Follow the savory aroma of spiced shaak skewers, jogan tarts, and warm spiced muja tea through the evening market.",
+      "effects": {
+        "morale": 9,
+        "health": 3,
+        "charisma": 2
+      },
+      "logText": "Feasted on fresh street-market delicacies and chatted with friendly local vendors."
+    },
+    {
+      "id": "local_starport_observation_deck",
+      "name": "Watch Freighters on the Observation Deck",
+      "category": "social",
+      "minAge": 4,
+      "maxAge": 140,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Lean on the skybridge railing as Corellian haulers and sleek starliners descend through golden cloudbanks.",
+      "effects": {
+        "morale": 6,
+        "intellect": 3,
+        "charisma": 2
+      },
+      "canMeetCompanion": true,
+      "logText": "Watched arrivals at the spaceport observation gallery and swapped ship-spotting notes."
+    },
+    {
+      "id": "local_speeder_wash_rally",
+      "name": "Weekend Speeder-Bike Wash & Community Rally",
+      "category": "social",
+      "minAge": 10,
+      "maxAge": 45,
+      "cost": 40,
+      "requiresForceSensitive": false,
+      "description": "Buff repulsor cowlings, tune exhaust stabilizers, and admire custom paint jobs with neighborhood riders.",
+      "effects": {
+        "charisma": 5,
+        "morale": 7,
+        "credits": 120
+      },
+      "canMeetCompanion": true,
+      "logText": "Helped shine speeder bikes at the community rally and earned tips from local riders."
+    },
+    {
+      "id": "local_archive_volunteer_docent",
+      "name": "Volunteer at the Municipal Holo-Library",
+      "category": "growth",
+      "minAge": 11,
+      "maxAge": 140,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Catalog fragile data-tapes, guide visiting students, and study planetary history between shifts.",
+      "effects": {
+        "intellect": 6,
+        "charisma": 4,
+        "morale": 4
+      },
+      "logText": "Volunteered as a municipal holo-library docent and mastered obscure sector histories."
+    },
+    {
+      "id": "local_gravball_league",
+      "name": "Play in the District Grav-Ball League",
+      "category": "wellness",
+      "minAge": 12,
+      "maxAge": 60,
+      "cost": 80,
+      "requiresForceSensitive": false,
+      "description": "Suit up in padded repulsor boots for a spirited neighborhood grav-ball match under stadium glow-lamps.",
+      "effects": {
+        "health": 6,
+        "combat": 5,
+        "morale": 8
+      },
+      "logText": "Scored a winning goal in the neighborhood grav-ball league and celebrated with teammates."
+    },
+    {
+      "id": "local_artisan_swap_meet",
+      "name": "Barter Curios at the Weekend Swap Meet",
+      "category": "income",
+      "minAge": 14,
+      "maxAge": 130,
+      "cost": 90,
+      "requiresForceSensitive": false,
+      "description": "Haggle over antique chronometers, hand-carved krayt trinkets, and vintage datapads at the courtyard bazaar.",
+      "effects": {
+        "credits": 480,
+        "charisma": 5,
+        "morale": 5
+      },
+      "canMeetCompanion": true,
+      "logText": "Turned a clever profit trading collectibles at the neighborhood swap meet."
+    },
+    {
+      "id": "local_jizz_cantina_open_mic",
+      "name": "Join a Cantina Jizz-Band Open Jam",
+      "category": "social",
+      "minAge": 16,
+      "maxAge": 120,
+      "cost": 110,
+      "requiresForceSensitive": false,
+      "description": "Step onto a neighborhood stage with a kloo horn or fizzz flute and win over the late-evening crowd.",
+      "effects": {
+        "charisma": 7,
+        "morale": 9,
+        "credits": 180
+      },
+      "canMeetCompanion": true,
+      "logText": "Played an impromptu cantina jam set that drew roaring applause and a tip jar full of credits."
+    },
+    {
+      "id": "local_neighborhood_watch",
+      "name": "Pull a Neighborhood Sector Watch Shift",
+      "category": "income",
+      "minAge": 17,
+      "maxAge": 75,
+      "cost": 0,
+      "requiresForceSensitive": false,
+      "description": "Walk lantern-lit residential alleys with local volunteers to deter swoop-gang vandals and assist stranded travelers.",
+      "effects": {
+        "credits": 540,
+        "combat": 4,
+        "charisma": 3,
+        "health": -2
+      },
+      "logText": "Patrolled the neighborhood sector peacefully and collected the municipal watch stipend."
+    },
+    {
+      "id": "local_kyber_choir_reflection",
+      "name": "Reflect in a Quiet Sector Memorial Sanctuary",
+      "category": "force",
+      "minAge": 8,
+      "maxAge": 150,
+      "cost": 0,
+      "requiresForceSensitive": true,
+      "description": "Sit silently beside ancient stone chimes and listen to the subtle cadence of the Living Force around your neighborhood.",
+      "effects": {
+        "forceLevel": 5,
+        "forceAlignment": 7,
+        "morale": 8
+      },
+      "logText": "Found deep stillness at the neighborhood memorial sanctuary, feeling the Force echo softly."
     }
   ],
   "assets": [

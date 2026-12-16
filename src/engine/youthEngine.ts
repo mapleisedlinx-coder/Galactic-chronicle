@@ -816,17 +816,87 @@ export function resolveYouthDrillOutcome(
   };
 }
 
+export const REFLEX_PULSE_ROUNDS = 3;
+
+export function evaluateReflexPulseAttempt(
+  cursorPos: number,
+  stageId: YouthStageId
+): { tier: 'gold' | 'silver' | 'standard'; offsetPct: number } {
+  const { goldHalfWidth, silverHalfWidth } = getReflexDrillZones(stageId);
+  const clampedPos = Math.max(0, Math.min(1, Number.isFinite(cursorPos) ? cursorPos : 0.5));
+  const distFromCenter = Math.abs(clampedPos - 0.5);
+  const tier: 'gold' | 'silver' | 'standard' =
+    distFromCenter <= goldHalfWidth ? 'gold' : distFromCenter <= silverHalfWidth ? 'silver' : 'standard';
+  return {
+    tier,
+    offsetPct: Math.round(distFromCenter * 100),
+  };
+}
+
+export function evaluateReflexPulseSeriesTier(
+  positions: number[],
+  stageId: YouthStageId
+): {
+  tier: 'gold' | 'silver' | 'standard';
+  goldCount: number;
+  silverOrBetterCount: number;
+  avgOffsetPct: number;
+} {
+  if (!Array.isArray(positions) || positions.length === 0) {
+    return { tier: 'standard', goldCount: 0, silverOrBetterCount: 0, avgOffsetPct: 50 };
+  }
+  let goldCount = 0;
+  let silverOrBetterCount = 0;
+  let totalOffset = 0;
+
+  for (const pos of positions) {
+    const res = evaluateReflexPulseAttempt(pos, stageId);
+    if (res.tier === 'gold') {
+      goldCount += 1;
+      silverOrBetterCount += 1;
+    } else if (res.tier === 'silver') {
+      silverOrBetterCount += 1;
+    }
+    totalOffset += res.offsetPct;
+  }
+
+  const avgOffsetPct = Math.round(totalOffset / positions.length);
+  const completeSeries = positions.length >= REFLEX_PULSE_ROUNDS;
+  const tier: 'gold' | 'silver' | 'standard' =
+    completeSeries && goldCount >= 2 && silverOrBetterCount >= REFLEX_PULSE_ROUNDS
+      ? 'gold'
+      : silverOrBetterCount >= 2 || goldCount >= 1
+        ? 'silver'
+        : 'standard';
+
+  return {
+    tier,
+    goldCount,
+    silverOrBetterCount,
+    avgOffsetPct,
+  };
+}
+
+export function resolveYouthReflexPulseSeries(
+  state: CharacterState,
+  positions: number[]
+): YouthActionResult {
+  const stage = getYouthStageForAge(state.age);
+  const evaluation = evaluateReflexPulseSeriesTier(positions, stage.id);
+  const total = Math.max(1, positions.length);
+  const detail =
+    evaluation.avgOffsetPct === 0
+      ? `${evaluation.goldCount}/${total} gold · dead center`
+      : `${evaluation.goldCount}/${total} gold · avg ${evaluation.avgOffsetPct}% off`;
+  return resolveYouthDrillOutcome(state, 'reflex_pulse', evaluation.tier, detail);
+}
+
 export function resolveYouthReflexDrill(
   state: CharacterState,
   cursorPos: number
 ): YouthActionResult {
   const stage = getYouthStageForAge(state.age);
-  const { goldHalfWidth, silverHalfWidth } = getReflexDrillZones(stage.id);
-  const clampedPos = Math.max(0, Math.min(1, Number.isFinite(cursorPos) ? cursorPos : 0.5));
-  const distFromCenter = Math.abs(clampedPos - 0.5);
-  const tier: 'gold' | 'silver' | 'standard' =
-    distFromCenter <= goldHalfWidth ? 'gold' : distFromCenter <= silverHalfWidth ? 'silver' : 'standard';
-  const offsetPct = Math.round(distFromCenter * 100);
+  const { tier, offsetPct } = evaluateReflexPulseAttempt(cursorPos, stage.id);
   return resolveYouthDrillOutcome(
     state,
     'reflex_pulse',

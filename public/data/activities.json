@@ -557,5 +557,420 @@
     },
     "risk_chance": 0,
     "description": "Spend a quiet week meditating amid ancient kyber pillars to harmonize body and spirit."
+  },
+  {
+    "id": "act_civic_botanical_stroll",
+    "name": "Planetary Arboretum & Promenade Walk",
+    "category": "mind_body",
+    "cost": 0,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 4,
+    "stat_effects": {
+      "health": 5,
+      "morale": 10
+    },
+    "risk_chance": 0,
+    "description": "Wander tranquil terraced gardens, misted fountains, and open-air promenades to restore calm and steady physical vigor."
+  },
+  {
+    "id": "act_scrapyard_droid_repair",
+    "name": "Scrapyard Astromech Salvage Workshop",
+    "category": "mind_body",
+    "cost": 120,
+    "required_service": "scrapyard",
+    "max_per_year": 1,
+    "min_age": 10,
+    "stat_effects": {
+      "intellect": 8,
+      "morale": 6
+    },
+    "risk_chance": 6,
+    "risk_credits_loss": 80,
+    "description": "Calibrate salvaged droid motivators, hydrospanners, and servo boards alongside grizzled local tinkerers."
+  },
+  {
+    "id": "act_academy_astrogation_lab",
+    "name": "Sector Academy Astrogation Simulator",
+    "category": "mind_body",
+    "cost": 350,
+    "required_service": "academy",
+    "max_per_year": 1,
+    "min_age": 12,
+    "stat_effects": {
+      "intellect": 9,
+      "morale": 3
+    },
+    "risk_chance": 0,
+    "description": "Plot simulated hyperspace jumps through shifting gravity wells inside a planetary academy nav-pod."
+  },
+  {
+    "id": "act_armory_marksmanship_range",
+    "name": "Planetary Armory Firing Range",
+    "category": "mind_body",
+    "cost": 380,
+    "required_service": "armory",
+    "max_per_year": 1,
+    "min_age": 14,
+    "stat_effects": {
+      "combat": 9,
+      "morale": 4
+    },
+    "risk_chance": 8,
+    "risk_credits_loss": 120,
+    "description": "Zero in blaster carbines and run timed holographic target drills at a licensed local armory bay."
+  },
+  {
+    "id": "act_ancient_tombs_expedition",
+    "name": "Explore Ancient Planetary Ruins",
+    "category": "mind_body",
+    "cost": 650,
+    "required_service": "ancient_tombs",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "intellect": 6,
+      "combat": 5,
+      "forceLevel": 9
+    },
+    "risk_chance": 18,
+    "risk_credits_loss": 300,
+    "description": "Survey weathered monoliths and subterranean stonework etched with forgotten Aurebesh and Rakatan glyphs."
+  },
+  {
+    "id": "act_sith_crucible_trial",
+    "name": "Dark Crucible Endurance Rite",
+    "category": "mind_body",
+    "cost": 800,
+    "required_service": "sith_academy",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "combat": 10,
+      "forceLevel": 11,
+      "forceAlignment": -12,
+      "health": -5
+    },
+    "risk_chance": 14,
+    "risk_credits_loss": 250,
+    "description": "Test your threshold inside obsidian sparring vaults steeped in ancient Dark Side discipline and grueling physical strain."
+  },
+  {
+    "id": "act_local_street_food_crawl",
+    "name": "Spaceport Night Market Food Crawl",
+    "category": "cantina_gambling",
+    "cost": 90,
+    "required_service": null,
+    "max_per_year": 2,
+    "min_age": 6,
+    "stat_effects": {
+      "morale": 11,
+      "health": 3,
+      "charisma": 3
+    },
+    "risk_chance": 4,
+    "risk_credits_loss": 40,
+    "description": "Sample sizzling roasted porg skewers, nerf-steak wraps, and blue-milk pastries from bustling neon street carts."
+  },
+  {
+    "id": "act_jizz_band_lounge",
+    "name": "Live Bith Jizz-Wailer Cantina Set",
+    "category": "cantina_gambling",
+    "cost": 160,
+    "required_service": "cantina",
+    "max_per_year": 2,
+    "min_age": 14,
+    "stat_effects": {
+      "morale": 13,
+      "charisma": 5
+    },
+    "risk_chance": 0,
+    "description": "Catch a packed late-night performance of Modal Nodes standards and trade stories with neighborhood regulars."
+  },
+  {
+    "id": "act_gravball_court_match",
+    "name": "District Grav-Ball Pickup Match",
+    "category": "cantina_gambling",
+    "cost": 50,
+    "required_service": null,
+    "max_per_year": 2,
+    "min_age": 8,
+    "stat_effects": {
+      "health": 6,
+      "morale": 9,
+      "combat": 3
+    },
+    "risk_chance": 6,
+    "risk_credits_loss": 30,
+    "description": "Join a fast-paced repulsor-court pickup match under the floodlights with neighborhood athletes and off-duty pilots."
+  },
+  {
+    "id": "act_hintaro_dice_table",
+    "name": "Hintaro & Cu-Pa Cantina Dice",
+    "category": "cantina_gambling",
+    "cost": 400,
+    "required_service": "cantina",
+    "max_per_year": 2,
+    "min_age": 16,
+    "stat_effects": {
+      "morale": 6,
+      "charisma": 3
+    },
+    "risk_chance": 14,
+    "gambling": {
+      "type": "sabacc",
+      "min_payout": 850,
+      "max_payout": 1950,
+      "stat": "charisma"
+    },
+    "description": "Roll weighted chance-cubes and bluff your way through a raucous spacer dice circle for quick pocket winnings."
+  },
+  {
+    "id": "act_trade_exchange_futures",
+    "name": "Trade Exchange Commodity Speculation",
+    "category": "cantina_gambling",
+    "cost": 1500,
+    "required_service": "trade_exchange",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "intellect": 5,
+      "morale": 4
+    },
+    "risk_chance": 15,
+    "gambling": {
+      "type": "dejarik",
+      "min_payout": 2400,
+      "max_payout": 5200,
+      "stat": "intellect"
+    },
+    "description": "Back short-term tibanna and hyperfuel shipping contracts on the local exchange floor using sharp market instincts."
+  },
+  {
+    "id": "act_swoop_garage_time_trial",
+    "name": "Dockyard Swoop Time-Trial Wager",
+    "category": "cantina_gambling",
+    "cost": 700,
+    "required_service": "shipyard",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "morale": 8,
+      "combat": 3
+    },
+    "risk_chance": 18,
+    "gambling": {
+      "type": "podrace",
+      "min_payout": 1500,
+      "max_payout": 3800,
+      "stat": "combat"
+    },
+    "description": "Bet on — or pilot — stripped-down swoop bikes threading the orbital dockyard pylons at breakneck speed."
+  },
+  {
+    "id": "act_bounty_board_tipoff",
+    "name": "Sell Recon at Local Bounty Terminal",
+    "category": "underworld_heat",
+    "cost": 150,
+    "required_service": "bounty_board",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "intellect": 4,
+      "galactic_heat": 8,
+      "faction_rep": 5
+    },
+    "risk_chance": 14,
+    "gambling": {
+      "type": "fence",
+      "min_payout": 900,
+      "max_payout": 2300,
+      "stat": "intellect"
+    },
+    "description": "Trade verified dock sightings and fugitive movement logs to licensed trackers for discreet finder's fees."
+  },
+  {
+    "id": "act_scrapyard_serial_scrub",
+    "name": "File Off Blaster & Droid Serials",
+    "category": "underworld_heat",
+    "cost": 450,
+    "required_service": "scrapyard",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "galactic_heat": -18,
+      "intellect": 3
+    },
+    "risk_chance": 8,
+    "risk_credits_loss": 220,
+    "description": "Slip into a back-lot smelter shack to acid-wash traceable equipment serials and cool off sector scrutiny."
+  },
+  {
+    "id": "act_armory_black_mods",
+    "name": "Custom Overcharged Blaster Mod",
+    "category": "underworld_heat",
+    "cost": 1800,
+    "required_service": "armory",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "combat": 9,
+      "galactic_heat": 7
+    },
+    "risk_chance": 15,
+    "risk_credits_loss": 600,
+    "description": "Commission illegal galvening coils and hair-trigger actuators after hours from a planetary gunsmith."
+  },
+  {
+    "id": "act_cantina_smuggler_booth",
+    "name": "Back-Booth Spice Lane Courier Tip",
+    "category": "underworld_heat",
+    "cost": 500,
+    "required_service": "cantina",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "charisma": 4,
+      "galactic_heat": 10
+    },
+    "risk_chance": 18,
+    "gambling": {
+      "type": "fence",
+      "min_payout": 1400,
+      "max_payout": 3100,
+      "stat": "charisma"
+    },
+    "description": "Quietly broker blind hyperlane coordinates in a dim corner booth for fast off-ledger payouts."
+  },
+  {
+    "id": "act_undercity_slicer_node",
+    "name": "Tap Municipal Traffic Slicer Node",
+    "category": "underworld_heat",
+    "cost": 850,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 15,
+    "stat_effects": {
+      "intellect": 7,
+      "galactic_heat": -16
+    },
+    "risk_chance": 14,
+    "risk_credits_loss": 400,
+    "description": "Spoof local spaceport camera feeds and purge dockside patrol flags using a jury-rigged dataspike."
+  },
+  {
+    "id": "act_trade_manifest_launder",
+    "name": "Launder Credits via Shell Manifests",
+    "category": "underworld_heat",
+    "cost": 1600,
+    "required_service": "trade_exchange",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "galactic_heat": -24,
+      "clear_minor_rivalries": 1,
+      "intellect": 4
+    },
+    "risk_chance": 14,
+    "risk_credits_loss": 700,
+    "description": "Route disputed credit ledgers through off-world freight invoices to erase customs flags and settle minor debts."
+  },
+  {
+    "id": "act_planetary_festival_parade",
+    "name": "Join Local Planetary Harvest Festival",
+    "category": "social_status",
+    "cost": 0,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 4,
+    "stat_effects": {
+      "morale": 12,
+      "charisma": 5,
+      "faction_rep": 4
+    },
+    "risk_chance": 0,
+    "description": "March beneath glowing hover-lanterns, share sweetcakes with neighbors, and celebrate planetary heritage day."
+  },
+  {
+    "id": "act_trade_exchange_guild_mixer",
+    "name": "Merchant Guild & Artisan Bazaar Mixer",
+    "category": "social_status",
+    "cost": 450,
+    "required_service": "trade_exchange",
+    "max_per_year": 1,
+    "min_age": 16,
+    "stat_effects": {
+      "charisma": 7,
+      "intellect": 4,
+      "faction_rep": 7
+    },
+    "risk_chance": 0,
+    "description": "Network with shipping captains, spice-tea importers, and planetary guildmasters in the trade rotunda."
+  },
+  {
+    "id": "act_academy_alumni_forum",
+    "name": "Sector Academy Civic & Science Forum",
+    "category": "social_status",
+    "cost": 300,
+    "required_service": "academy",
+    "max_per_year": 1,
+    "min_age": 14,
+    "stat_effects": {
+      "intellect": 6,
+      "charisma": 6,
+      "faction_rep": 6
+    },
+    "risk_chance": 0,
+    "description": "Panel public debates on terraform policy, droid ethics, and hyperspace safety alongside respected scholars."
+  },
+  {
+    "id": "act_holo_museum_patronage",
+    "name": "Endow Local Planetary Holo-Museum Wing",
+    "category": "social_status",
+    "cost": 1800,
+    "required_service": null,
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "charisma": 8,
+      "morale": 10,
+      "faction_rep": 10,
+      "forceAlignment": 5
+    },
+    "risk_chance": 0,
+    "description": "Fund a preserved wing of local starfighter relics and cultural tapestries, earning lasting civic prestige."
+  },
+  {
+    "id": "act_bounty_guild_honor_toast",
+    "name": "Sponsor Starport Security Commendations",
+    "category": "social_status",
+    "cost": 1400,
+    "required_service": "bounty_board",
+    "max_per_year": 1,
+    "min_age": 18,
+    "stat_effects": {
+      "faction_rep": 11,
+      "charisma": 6,
+      "galactic_heat": -12
+    },
+    "risk_chance": 0,
+    "description": "Underwrite medals and patrol rations for local port marshals, buying public respect and cleaner clearance."
+  },
+  {
+    "id": "act_temple_community_vigil",
+    "name": "Attend Public Temple Lantern Vigil",
+    "category": "social_status",
+    "cost": 0,
+    "required_service": "jedi_temple",
+    "max_per_year": 1,
+    "min_age": 6,
+    "stat_effects": {
+      "morale": 11,
+      "forceAlignment": 8,
+      "forceLevel": 4,
+      "faction_rep": 5
+    },
+    "risk_chance": 0,
+    "description": "Light a floating kyber lantern along the temple steps beside citizens, Padawans, and local elders."
   }
 ]
