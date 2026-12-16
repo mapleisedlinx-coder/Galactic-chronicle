@@ -4,7 +4,6 @@ import {
   AUTOPILOT_PRESETS,
   applyAutopilotPreset,
   getEffectiveRoutineConfig,
-  resolveTrainingTargetStat,
   updateAnnualRoutineConfig,
 } from '../engine/annualRoutine';
 import type {
@@ -13,6 +12,8 @@ import type {
   CharacterState,
   GameCatalog,
 } from '../engine/types';
+import { planTrainingSession, trainOnce, trainingFeesThisYear } from '../engine/training';
+import { AutopilotReport } from './AutopilotReport';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
 interface AnnualRoutineStripProps {
@@ -23,6 +24,13 @@ interface AnnualRoutineStripProps {
   onRunSmartYears?: (years: number) => void;
   onCommitExpansionState?: ExpansionCommitFn;
 }
+
+const TRAINING_BUDGETS = [
+  { amount: 0, label: 'Free only' },
+  { amount: 250, label: '250 cr' },
+  { amount: 1000, label: '1,000 cr' },
+  { amount: null, label: 'No limit' },
+];
 
 const TRAIN_FOCUS_OPTIONS: Array<{ id: AnnualRoutineTrainFocus; label: string }> = [
   { id: 'weakest', label: 'Smart Goal' },
@@ -44,8 +52,8 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
   }) => {
     const [configOpen, setConfigOpen] = useState(false);
     const config = useMemo(() => getEffectiveRoutineConfig(state), [state]);
-    const targetStat = useMemo(
-      () => resolveTrainingTargetStat(state, catalog, config.autoTrainFocus),
+    const session = useMemo(
+      () => planTrainingSession(state, catalog, config.autoTrainFocus),
       [state, catalog, config.autoTrainFocus]
     );
 
@@ -54,7 +62,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
     }
 
     const activeSummaryParts: string[] = [];
-    if (state.age <= 16 && config.autoYouthFocus) activeSummaryParts.push('Youth Drill');
+    if (state.age >= 4 && state.age <= 16 && config.autoYouthFocus) activeSummaryParts.push('Youth Drill');
     if (config.autoMedbay) activeSummaryParts.push('Medbay');
     if (config.autoWorkShift && state.currentJobId) activeSummaryParts.push('Job Shift');
     if (config.autoMentorCheckIn && state.mentorship?.activeMaster) activeSummaryParts.push('Master');
@@ -68,9 +76,13 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
       activeSummaryParts.push('Home');
     }
     if (config.autoFamilyCheckIn) activeSummaryParts.push('Family');
-    if (targetStat) {
-      activeSummaryParts.push(`Train ${targetStat.toUpperCase()}`);
+    if (session) {
+      activeSummaryParts.push(`Train ${session.stat}`);
+    } else if (config.autoTrainFocus !== 'none') {
+      activeSummaryParts.push('Training on hold');
     }
+    const fees = trainingFeesThisYear(state);
+    const budget = config.autoTrainBudget ?? null;
 
     const handlePatchConfig = (patch: Partial<AnnualRoutineConfig>, label: string) => {
       if (!onCommitExpansionState) return;
@@ -166,19 +178,19 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+          <div className="grid grid-cols-4 gap-1.5 w-full sm:w-auto shrink-0">
             <button
               type="button"
               data-testid="annual-routine-configure-btn"
               aria-expanded={configOpen}
               onClick={() => setConfigOpen((v) => !v)}
-              className={`min-h-[44px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[44px] px-1 sm:px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                 configOpen
                   ? 'border-[#E0A43E] bg-[#241B0E] text-[#F4D18C]'
                   : 'border-[#263244] bg-[#0D1219] text-[#CBD5E1] hover:border-[#3A4B63] hover:text-white'
               }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <SlidersHorizontal className="hidden min-[380px]:block w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Setup</span>
             </button>
 
@@ -187,9 +199,9 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
               data-testid="run-annual-routine-btn"
               disabled={disabled}
               onClick={() => handleRunYears(1)}
-              className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-lg bg-[#4EBA87] text-[#07120C] text-xs font-bold hover:bg-[#6EE7B7] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-1 sm:px-3 rounded-lg bg-[#4EBA87] text-[#07120C] text-xs font-bold hover:bg-[#6EE7B7] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
             >
-              <FastForward className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <FastForward className="hidden min-[380px]:block w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>+1 Yr</span>
             </button>
 
@@ -200,7 +212,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
                   data-testid="run-smart-3yr-btn"
                   disabled={disabled}
                   onClick={() => handleRunYears(3)}
-                  className="min-h-[44px] px-2.5 rounded-lg border border-[#4EBA87]/55 bg-[#0F2119] text-[#A7F3D0] text-xs font-bold hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap shrink-0"
+                  className="min-h-[44px] px-1 sm:px-2.5 rounded-lg border border-[#4EBA87]/55 bg-[#0F2119] text-[#A7F3D0] text-xs font-bold hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap shrink-0"
                 >
                   +3 Yrs
                 </button>
@@ -209,7 +221,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
                   data-testid="run-smart-5yr-btn"
                   disabled={disabled}
                   onClick={() => handleRunYears(5)}
-                  className="min-h-[44px] px-2.5 rounded-lg border border-[#E0A43E]/55 bg-[#1D160D] text-[#F4D18C] text-xs font-bold hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap shrink-0"
+                  className="min-h-[44px] px-1 sm:px-2.5 rounded-lg border border-[#E0A43E]/55 bg-[#1D160D] text-[#F4D18C] text-xs font-bold hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap shrink-0"
                 >
                   +5 Yrs
                 </button>
@@ -231,6 +243,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
                 <button
                   key={preset.id}
                   type="button"
+                  aria-pressed={selected}
                   data-testid={`routine-preset-${preset.id}`}
                   onClick={() => {
                     const next = applyAutopilotPreset(state, preset.id);
@@ -249,17 +262,110 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
           </div>
         )}
 
+        <AutopilotReport state={state} />
+
         {configOpen && (
           <div
             data-testid="annual-routine-config-drawer"
             className="border-t border-white/[0.08] pt-2.5 space-y-2.5"
           >
+            <div className="space-y-2">
+              <h4 className="text-xs font-semibold text-[#E2E8F0]">Training focus</h4>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" role="group" aria-label="Training focus">
+                {TRAIN_FOCUS_OPTIONS.map((opt) => {
+                  const selected = config.autoTrainFocus === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-testid={`routine-focus-${opt.id}`}
+                      aria-pressed={selected}
+                      disabled={opt.id === 'force' && !state.forceSensitive}
+                      onClick={() => handlePatchConfig({ autoTrainFocus: opt.id }, opt.label)}
+                      className={`min-h-[44px] rounded-lg border text-xs font-semibold disabled:opacity-40 ${
+                        selected
+                          ? 'border-[#E0A43E] bg-[#261D0E] text-[#F4D18C]'
+                          : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#3A4B63]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-1 pt-1 text-xs">
+                <h4 className="font-semibold text-[#E2E8F0]">Yearly training budget</h4>
+                <span className="font-mono-tabular text-[#A9B7C9]">{fees.toLocaleString()} cr spent</span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Yearly training budget">
+                {TRAINING_BUDGETS.map(({ amount, label }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    data-testid={`routine-budget-${amount ?? 'unlimited'}`}
+                    aria-pressed={budget === amount}
+                    onClick={() => handlePatchConfig({ autoTrainBudget: amount }, `Training budget · ${label}`)}
+                    className={`min-h-[44px] rounded-lg border text-xs font-semibold ${
+                      budget === amount
+                        ? 'border-[#6BA8D9] bg-[#101C2A] text-[#A8D8FF]'
+                        : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#3A4B63]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] leading-relaxed text-[#A9B7C9]">
+                Autopilot and pinned goals share this budget. Other tasks have separate costs.
+              </p>
+              <div
+                data-testid="training-preview"
+                className="flex flex-col gap-2 rounded-lg border border-[#2B435D] bg-[#0C141E] p-3 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 flex-1 space-y-1 text-xs text-[#B7C6D9]" aria-live="polite">
+                  {session ? (
+                    <>
+                      <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#8DC3EB]">
+                        Next session · {session.stat}
+                      </div>
+                      <div className="font-semibold text-white">{session.name}</div>
+                      <div>
+                        1 AP · {session.cost.toLocaleString()} cr
+                        {session.risky && <span className="text-[#F4D18C]"> · Risk of setback</span>}
+                      </div>
+                    </>
+                  ) : config.autoTrainFocus === 'none' ? (
+                    'Autopilot will skip training.'
+                  ) : state.actionsRemaining <= 0 ? (
+                    'Training resumes when your action points refresh.'
+                  ) : (
+                    'No session fits your current age, skill limits and budget. Try Smart Goal or another focus.'
+                  )}
+                </div>
+                {session && onCommitExpansionState && (
+                  <button
+                    type="button"
+                    data-testid="routine-train-once"
+                    disabled={disabled}
+                    onClick={() => {
+                      const result = trainOnce(state, catalog, config.autoTrainFocus);
+                      onCommitExpansionState(result.state, result.message, result.setback ? 'alert' : 'confirm');
+                    }}
+                    className="min-h-[44px] rounded-md bg-[#8DC3EB] px-3 text-xs font-bold text-[#07121E] disabled:opacity-40"
+                  >
+                    Train once
+                  </button>
+                )}
+              </div>
+            </div>
+            <h4 className="text-xs font-semibold text-[#E2E8F0]">Tasks before training</h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               {toggleItems.map((item) => (
                 <button
                   key={item.testId}
                   type="button"
                   data-testid={item.testId}
+                  aria-pressed={item.enabled}
                   onClick={() =>
                     handlePatchConfig(item.patch, `${item.label} ${!item.enabled ? 'ON' : 'OFF'}`)
                   }
@@ -269,41 +375,10 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
                       : 'border-[#253142] bg-[#0D131B] text-[#94A3B8]'
                   }`}
                 >
-                  <span className="truncate">{item.label}</span>
+                  <span className="leading-tight">{item.label}</span>
                   {item.enabled && <Check className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" />}
                 </button>
               ))}
-            </div>
-
-            <div className="space-y-1">
-              <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                Remaining Action Point Training Focus (pauses automatically on events, promotions &amp; hazards):
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {TRAIN_FOCUS_OPTIONS.map((opt) => {
-                  const selected = config.autoTrainFocus === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-testid={`routine-focus-${opt.id}`}
-                      onClick={() =>
-                        handlePatchConfig(
-                          { autoTrainFocus: opt.id },
-                          `Training Focus: ${opt.label}`
-                        )
-                      }
-                      className={`min-h-[40px] px-3 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
-                        selected
-                          ? 'border-[#E0A43E] bg-[#261D0E] text-[#F4D18C]'
-                          : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:text-white'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           </div>
         )}

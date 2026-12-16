@@ -1435,6 +1435,12 @@ export interface CharacterState {
   pinnedCareerGoal?: PinnedCareerGoal | null;
   /** Configurable annual turn automation preferences executed via Run Routine +1 Yr */
   annualRoutine?: AnnualRoutineConfig;
+  trainingFees?: { year: number; credits: number };
+  lastAutopilotRun?: {
+    characterId: string;
+    years: AutopilotYear[];
+    pauseReason?: string;
+  };
   /** Chronicle Systems: Build-Reactive Blue Options, Fail-Forward, Nemesis Memory Ledger, Transformation Arcs, and Fleet Logistics */
   chronicleSystems?: ChronicleSystemsState;
   /** Reactive Butterfly-Effect Divergence Engine state */
@@ -1601,12 +1607,24 @@ export type AnnualRoutinePresetId =
   | 'youth_growth'
   | 'custom';
 
+export interface AutopilotYear {
+  year: number;
+  age: number;
+  steps: string[];
+  actionsSpent: number;
+  trainingFees: number;
+  creditDelta: number;
+  statDeltas: CharacterStats & { forceLevel: number };
+}
+
 export interface AnnualRoutineConfig {
   presetId?: AnnualRoutinePresetId;
   autoMedbay: boolean;
   autoFamilyCheckIn: boolean;
   autoWorkShift: boolean;
   autoTrainFocus: AnnualRoutineTrainFocus;
+  /** Shared by Autopilot and pinned goal training. Null or absent means unlimited. */
+  autoTrainBudget?: number | null;
   autoYouthFocus?: boolean;
   autoHouseholdSteward?: boolean;
   autoShipErrand?: boolean;

@@ -9903,7 +9903,8 @@ export function performActivity(
   state: CharacterState,
   activityId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = Math.random,
+  options: { deferSave?: boolean } = {}
 ): PerformActivityResult {
   const activity = getActivityById(catalog, activityId);
   if (!activity) {
@@ -10319,8 +10320,8 @@ export function performActivity(
     );
   }
 
-  // Auto-save to localStorage when invoked in browser
-  saveGameState(nextState);
+  // Composite turns commit once, after AP and training fees have been applied.
+  if (!options.deferSave) saveGameState(nextState);
 
   return {
     state: nextState,

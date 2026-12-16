@@ -13,7 +13,7 @@ import {
   evaluateCareerGoalProgress,
   type CareerGoalEvaluation,
 } from '../engine/careerGoalPlanner';
-import { executeAnnualRoutine } from '../engine/annualRoutine';
+import { planTrainingSession, trainOnce } from '../engine/training';
 import { getFactionById } from '../engine/engine';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -52,6 +52,11 @@ export const PinnedCareerGoalCard: React.FC<PinnedCareerGoalCardProps> = React.m
       goalEval;
     const fac = getFactionById(catalog, goal.factionId);
 
+    const trainingFocus = nextActionRoute.startsWith('train_') && nextActionRoute !== 'train_force'
+      ? goalEval.primaryStatGap
+      : null;
+    const session = trainingFocus ? planTrainingSession(state, catalog, trainingFocus) : null;
+
     const handleUnpin = () => {
       if (!onCommitExpansionState) return;
       onCommitExpansionState(
@@ -76,22 +81,9 @@ export const PinnedCareerGoalCard: React.FC<PinnedCareerGoalCardProps> = React.m
         case 'train_intellect':
         case 'train_combat':
         case 'train_charisma': {
-          const focusStat =
-            evaluation.nextActionRoute === 'train_intellect'
-              ? 'intellect'
-              : evaluation.nextActionRoute === 'train_combat'
-                ? 'combat'
-                : 'charisma';
-          if (onCommitExpansionState && state.actionsRemaining > 0) {
-            const res = executeAnnualRoutine(state, catalog, {
-              autoMedbay: false,
-              autoWorkShift: false,
-              autoFamilyCheckIn: false,
-              autoTrainFocus: focusStat,
-            });
-            onCommitExpansionState(res.state, res.summary, 'confirm');
-          } else {
-            onSelectAction?.('personal_stories');
+          if (trainingFocus && session && onCommitExpansionState) {
+            const result = trainOnce(state, catalog, trainingFocus);
+            onCommitExpansionState(result.state, result.message, result.setback ? 'alert' : 'confirm');
           }
           break;
         }
@@ -230,15 +222,22 @@ export const PinnedCareerGoalCard: React.FC<PinnedCareerGoalCardProps> = React.m
               ? 'All prerequisites satisfied — claim this commission now.'
               : isCurrentRole
                 ? 'You are currently serving in this pinned role.'
-                : 'Annual Routine Smart Training automatically prioritizes your missing stats.'}
+                : trainingFocus
+                  ? session
+                    ? `${session.name} · 1 AP · ${session.cost.toLocaleString()} cr${session.risky ? ' · Risk of setback' : ''}`
+                    : state.actionsRemaining <= 0
+                      ? 'No action points left this year.'
+                      : 'No eligible session. Check your skill cap and Autopilot training budget.'
+                  : 'Smart Goal training prioritizes your missing skills.'}
           </div>
 
           {canTriggerPrimary && (
             <button
               type="button"
               data-testid="pinned-goal-primary-cta"
+              disabled={Boolean(trainingFocus && (!session || !onCommitExpansionState))}
               onClick={() => handlePrimaryAction(goalEval)}
-              className={`min-h-[44px] px-4 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[44px] px-4 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-45 whitespace-nowrap shrink-0 ${
                 canApplyNow
                   ? 'bg-[#4EBA87] text-[#08120D] hover:bg-[#6EE7B7]'
                   : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#F4D18C]'

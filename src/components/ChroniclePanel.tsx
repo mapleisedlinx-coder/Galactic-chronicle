@@ -63,6 +63,7 @@ import { buildLifeStoryFilename } from '../engine/fileDownload';
 import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { hasPendingRoutineDecision } from '../engine/training';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
 
 const StoryExportReaderModal = lazy(() =>
@@ -408,13 +409,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               <AnnualRoutineStrip
                 state={state}
                 catalog={catalog}
-                disabled={
-                  !state.alive ||
-                  Boolean(state.prison) ||
-                  Boolean(state.pendingEventId) ||
-                  Boolean(state.pendingTransitionId) ||
-                  Boolean(state.pendingCareerMilestoneId)
-                }
+                disabled={hasPendingRoutineDecision(state)}
                 onRunRoutineAndAdvance={onRunRoutineAndAdvance}
                 onRunSmartYears={onRunSmartYears}
                 onCommitExpansionState={onCommitExpansionState}
