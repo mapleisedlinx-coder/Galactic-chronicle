@@ -1,4 +1,5 @@
 import { dedupeChronicleEntries, makeMonotonicChronicleId } from './chronicleIds';
+import { generateRandomCitizenName } from './characterRandomizer';
 import {
   createDefaultMilitaryCombatState,
   ensureMilitaryCombatState,
@@ -166,6 +167,19 @@ export {
   togglePortraitScarsVisibility,
   treatActiveIllness,
   updateWillDirective,
+};
+import {
+  evaluateWeeklyGoalsForState,
+  generateWeeklySeededChallenge,
+  getWeeklyChallengeByScenarioId,
+  loadWeeklyChallengeRecords,
+  saveWeeklyChallengeRecord,
+} from './weeklyChallenge';
+export {
+  evaluateWeeklyGoalsForState,
+  generateWeeklySeededChallenge,
+  loadWeeklyChallengeRecords,
+  saveWeeklyChallengeRecord,
 };
 import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
@@ -612,6 +626,19 @@ import {
   applyDefectionRelationshipRipples,
   evaluateReactiveConsequenceEvent,
 } from './reactiveConsequences';
+import {
+  evaluateMultiDecadeCallbackEvent,
+  getNpcMemoryKindLabel,
+  getUnresolvedNpcMemories,
+  recordNpcMemory,
+  syncNpcMemoryFromEventResolution,
+} from './npcMemory';
+export {
+  evaluateMultiDecadeCallbackEvent,
+  getNpcMemoryKindLabel,
+  getUnresolvedNpcMemories,
+  recordNpcMemory,
+};
 import {
   HALL_OF_FAME_STORAGE_KEY,
   LEGACY_HEIRLOOMS,
@@ -3292,11 +3319,34 @@ export function createCharacter(
         ? Math.max(baseCharacter.credits, scenarioDef.startingCredits)
         : baseCharacter.credits;
 
+  const weeklyMeta = options.scenarioId
+    ? getWeeklyChallengeByScenarioId(options.scenarioId, catalog)
+    : null;
+  const weeklyRepBonus = weeklyMeta
+    ? weeklyMeta.mutators.reduce((sum, m) => sum + (m.startingRepBonus ?? 0), 0)
+    : 0;
+  const weeklyHeatBonus = weeklyMeta
+    ? weeklyMeta.mutators.reduce((sum, m) => sum + (m.startingHeatDelta ?? 0), 0)
+    : 0;
+  const resolvedFactionRep =
+    weeklyRepBonus !== 0
+      ? {
+          ...baseCharacter.factionRep,
+          [baseCharacter.factionId]: clamp(
+            (baseCharacter.factionRep[baseCharacter.factionId] ?? 0) + weeklyRepBonus,
+            -100,
+            100
+          ),
+        }
+      : baseCharacter.factionRep;
+
   const createdCharacter: CharacterState = {
     ...baseCharacter,
     age: scenarioDef && options.startingAge === undefined ? scenarioDef.startingAge : baseCharacter.age,
     credits: resolvedCredits,
     peakCredits: Math.max(baseCharacter.peakCredits, resolvedCredits),
+    factionRep: resolvedFactionRep,
+    galactic_heat: clamp(baseCharacter.galactic_heat + weeklyHeatBonus, 0, 100),
     forceSensitive: resolvedForceSensitive,
     stats: {
       ...baseCharacter.stats,
@@ -5369,6 +5419,23 @@ export function defectToFaction(
     pressureDelta: 10,
     divergenceDelta: 5,
     summary: `${state.name} defected from ${oldFaction.name} to ${newFaction.name}.`,
+  });
+
+  const betrayedHandlerName = generateRandomCitizenName(undefined, rng, {
+    factionId: oldFaction.id,
+    eraId: state.eraId,
+    style: 'species_era',
+  });
+  defectedState = recordNpcMemory(defectedState, {
+    npcName: betrayedHandlerName,
+    role: `${oldFaction.shortName} Sector Commander`,
+    factionId: oldFaction.id,
+    planetId: state.currentPlanetId,
+    kind: 'betrayal',
+    intensity: 82,
+    originAge: state.age,
+    originYear: state.currentYear,
+    summary: `Walked away from ${oldFaction.name} in favor of ${newFaction.shortName}.`,
   });
 
   return {
@@ -9286,6 +9353,15 @@ export function resolveEventChoice(
       rng
     );
 
+    nextState = syncNpcMemoryFromEventResolution(
+      nextState,
+      event,
+      choice,
+      statEval.passed,
+      catalog,
+      rng
+    );
+
     const divBranchOutcome = applyAutomatedDivergenceEventChoice(
       nextState,
       event,
@@ -9412,6 +9488,15 @@ export function resolveEventChoice(
   };
 
   legacyNextState = applyStoryEnginePostChoice(
+    legacyNextState,
+    event,
+    choice,
+    true,
+    catalog,
+    rng
+  );
+
+  legacyNextState = syncNpcMemoryFromEventResolution(
     legacyNextState,
     event,
     choice,

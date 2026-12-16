@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, CheckCircle2, Crown, GitBranch, Lock, RotateCcw, Trophy, X } from 'lucide-react';
+import { Award, CheckCircle2, Crown, GitBranch, Image as ImageIcon, Lock, RotateCcw, Trophy, X } from 'lucide-react';
 import type { HallOfFameEntry } from '../engine/types';
 import {
   clearHallOfFame,
@@ -7,7 +7,9 @@ import {
   getGenderLabel,
   getUnlockedHeirlooms,
 } from '../engine/engine';
+import { buildHoloEpitaphFromHallEntry, type HoloEpitaphData } from '../engine/holoEpitaphCard';
 import { FactionCrestSvg, MedalRibbonSvg } from './FactionAndRankSvg';
+import { HoloEpitaphModal } from './HoloEpitaphModal';
 
 interface HallOfFameModalProps {
   open: boolean;
@@ -32,6 +34,7 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
 }) => {
   const [confirmClear, setConfirmClear] = useState(false);
   const [archiveView, setArchiveView] = useState<'leaderboard' | 'tree'>('leaderboard');
+  const [selectedEpitaph, setSelectedEpitaph] = useState<HoloEpitaphData | null>(null);
 
   const dynastyGroups = useMemo(() => {
     const groups = new Map<string, HallOfFameEntry[]>();
@@ -295,11 +298,22 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                                   Lived {member.ageReached} yrs ({formatGalacticYear(member.finalYear)})
                                 </div>
                               </div>
-                              <div className="text-left sm:text-right font-mono-tabular shrink-0">
-                                <div className="text-sm font-bold text-[#E0A43E]">
-                                  {member.legacyScore.toLocaleString()}
+                              <div className="flex items-center gap-3 sm:flex-col sm:items-end shrink-0">
+                                <div className="text-left sm:text-right font-mono-tabular">
+                                  <div className="text-sm font-bold text-[#E0A43E]">
+                                    {member.legacyScore.toLocaleString()}
+                                  </div>
+                                  <div className="text-[10px] uppercase text-[#7B8BA0]">Legacy</div>
                                 </div>
-                                <div className="text-[10px] uppercase text-[#7B8BA0]">Legacy</div>
+                                <button
+                                  type="button"
+                                  data-testid={`hof-card-btn-${member.id}`}
+                                  onClick={() => setSelectedEpitaph(buildHoloEpitaphFromHallEntry(member))}
+                                  className="min-h-[34px] px-2.5 rounded-md border border-[#E0A43E]/45 bg-[#1B150B] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] inline-flex items-center gap-1"
+                                >
+                                  <ImageIcon className="w-3 h-3" aria-hidden="true" />
+                                  <span>Holo-Card</span>
+                                </button>
                               </div>
                             </div>
                           </div>
@@ -347,13 +361,24 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="text-left sm:text-right font-mono-tabular shrink-0">
-                      <div className="text-base font-bold text-[#E0A43E]">
-                        {entry.legacyScore.toLocaleString()}
+                    <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 font-mono-tabular shrink-0">
+                      <div className="text-left sm:text-right">
+                        <div className="text-base font-bold text-[#E0A43E]">
+                          {entry.legacyScore.toLocaleString()}
+                        </div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#7B8BA0]">
+                          Legacy Score
+                        </div>
                       </div>
-                      <div className="text-[10px] uppercase tracking-wider text-[#7B8BA0]">
-                        Legacy Score
-                      </div>
+                      <button
+                        type="button"
+                        data-testid={`hof-card-btn-${entry.id}`}
+                        onClick={() => setSelectedEpitaph(buildHoloEpitaphFromHallEntry(entry))}
+                        className="min-h-[34px] px-2.5 rounded-md border border-[#E0A43E]/45 bg-[#1B150B] text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] inline-flex items-center gap-1"
+                      >
+                        <ImageIcon className="w-3 h-3" aria-hidden="true" />
+                        <span>Holo-Card</span>
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -370,6 +395,12 @@ export const HallOfFameModal: React.FC<HallOfFameModalProps> = ({
           </button>
         </div>
       </div>
+
+      <HoloEpitaphModal
+        open={Boolean(selectedEpitaph)}
+        data={selectedEpitaph}
+        onClose={() => setSelectedEpitaph(null)}
+      />
     </div>
   );
 };

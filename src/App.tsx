@@ -28,7 +28,6 @@ import { GalacticCinematicTransitionModal } from './components/GalacticCinematic
 import { WorldArrivalVignetteModal } from './components/WorldArrivalVignetteModal';
 import {
   adoptFoundling,
-  ageUpYear,
   applyForJob,
   applyMinigameOutcome,
   attemptPrisonEscape,
@@ -45,7 +44,6 @@ import {
   ensureFrontierState,
   executeGalacticDirective,
   executeJobOperation,
-  fastForwardYears,
   formatGalacticYear,
   getCareerMilestoneById,
   getEffectiveEraData,
@@ -79,7 +77,6 @@ import {
   retireFromCareer,
   resolveEraTransition,
   resolveEventChoice,
-  resolveGalacticOpportunity,
   resolveJobThemeProfile,
   saveGameState,
   saveHallOfFameEntry,
@@ -95,7 +92,6 @@ import {
   dismissPendingElectionResolution,
   getRallyApplausePhrases,
   resolveElectionDay,
-  rollWartimeSurpriseEngagement,
   runCampaignAction,
   withdrawFromCampaign,
 } from './engine/engine';
@@ -132,7 +128,6 @@ import type {
 } from './engine/types';
 import {
   computeStateEventDeltas,
-  detectAgeUpEventSignal,
   getDatapadVisualMode,
   type DatapadVisualMode,
   type EventImpactSignal,
@@ -227,7 +222,7 @@ import {
   type TurnDirective,
 } from './engine/navigation';
 import { formatFeedbackWithDeltas } from './engine/tacticalFeedback';
-import { executeAnnualRoutine, runSmartYears } from './engine/annualRoutine';
+import { useTurnController } from './hooks/useTurnController';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
 import type { PathHubMode } from './components/PathHubPanel';
 import {
@@ -611,11 +606,11 @@ export default function App() {
   );
 
   const triggerBurstFromDiff = useCallback(
-    (prev: CharacterState, next: CharacterState, context: BurstDiffContext) => {
+    (prev: CharacterState, next: CharacterState, context?: BurstDiffContext) => {
       const burst = resolveOutcomeBurstFromDiff(
         prev,
         next,
-        context,
+        context ?? { source: 'activity' },
         burstSeqRef.current + 1
       );
       if (burst) {
@@ -1048,195 +1043,25 @@ export default function App() {
     setPhase(target.alive ? 'playing' : 'gameover');
   }, [savedState, ensureEraDataLoaded]);
 
-  // Step 4C Age-Up Handler: advances year +1 -> checks transitions.json FIRST -> else 65% weighted event
-  const handleAgeUp = useCallback(() => {
-    if (
-      !state ||
-      !state.alive ||
-      state.pendingEventId ||
-      state.pendingTransitionId ||
-      state.pendingCareerMilestoneId ||
-      state.electionState?.pendingResolution
-    ) {
-      return;
-    }
-    const next = ageUpYear(state, catalog);
-    const ageSignal = detectAgeUpEventSignal(state, next, catalog);
-    if (ageSignal) {
-      setActiveEventSignal(ageSignal);
-      setFeedback(null);
-      if (activeTab !== 'chronicle') {
-        setUnreadEventNotice(ageSignal.kind);
-      }
-    } else if (!next.pendingEventId && !next.pendingTransitionId && !next.pendingCareerMilestoneId) {
-      setActiveEventSignal(null);
-    }
-    const surpriseAlert =
-      next.alive &&
-      !next.pendingEventId &&
-      !next.pendingTransitionId &&
-      !next.pendingCareerMilestoneId &&
-      !next.electionState?.pendingResolution
-        ? rollWartimeSurpriseEngagement(next, catalog)
-        : null;
-    if (surpriseAlert) {
-      setPendingSurpriseBattle(surpriseAlert);
-    }
-    playDatapadTone(
-      !next.alive
-        ? 'hazard'
-        : next.pendingTransitionId
-          ? 'hyperspace'
-          : next.pendingCareerMilestoneId
-            ? 'promote'
-            : next.electionState?.pendingResolution
-              ? next.electionState.pendingResolution.won
-                ? 'victory'
-                : 'alert'
-              : next.pendingEventId || surpriseAlert
-                ? 'alert'
-                : next.pendingPromotionOffer
-                  ? 'promote'
-                  : ageSignal?.kind === 'galactic'
-                    ? 'alert'
-                    : 'age'
-    );
-    const ribbonsUnlocked =
-      (next.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0);
-    if (ribbonsUnlocked) {
-      triggerBurstFromDiff(state, next, { source: 'activity' });
-    } else if (ageSignal?.kind === 'galactic' && !next.pendingEventId && !next.pendingTransitionId) {
-      triggerOutcomeBurst({
-        kind: 'hyperspace',
-        title: 'GALACTIC SHIFT',
-        detail: ageSignal.title,
-      });
-    }
-    commitState(next);
-  }, [state, catalog, activeTab, commitState, triggerBurstFromDiff, triggerOutcomeBurst]);
-
-  const handleRunAnnualRoutineAndAdvance = useCallback(() => {
-    if (
-      !state ||
-      !state.alive ||
-      state.prison ||
-      state.pendingEventId ||
-      state.pendingTransitionId ||
-      state.pendingCareerMilestoneId ||
-      state.electionState?.pendingResolution
-    ) {
-      return;
-    }
-
-    const routineRes = executeAnnualRoutine(state, catalog);
-    const afterRoutine = routineRes.state;
-    const next = ageUpYear(afterRoutine, catalog);
-    const ageSignal = detectAgeUpEventSignal(afterRoutine, next, catalog);
-
-    if (ageSignal) {
-      setActiveEventSignal(ageSignal);
-      if (activeTab !== 'chronicle') {
-        setUnreadEventNotice(ageSignal.kind);
-      }
-    } else if (!next.pendingEventId && !next.pendingTransitionId && !next.pendingCareerMilestoneId) {
-      setActiveEventSignal(null);
-    }
-
-    const surpriseAlert =
-      next.alive &&
-      !next.pendingEventId &&
-      !next.pendingTransitionId &&
-      !next.pendingCareerMilestoneId &&
-      !next.electionState?.pendingResolution
-        ? rollWartimeSurpriseEngagement(next, catalog)
-        : null;
-    if (surpriseAlert) {
-      setPendingSurpriseBattle(surpriseAlert);
-    }
-
-    playDatapadTone(
-      !next.alive
-        ? 'hazard'
-        : next.pendingTransitionId
-          ? 'hyperspace'
-          : next.pendingCareerMilestoneId
-            ? 'promote'
-            : next.electionState?.pendingResolution
-              ? next.electionState.pendingResolution.won
-                ? 'victory'
-                : 'alert'
-              : next.pendingEventId || surpriseAlert
-                ? 'alert'
-                : next.pendingPromotionOffer
-                  ? 'promote'
-                  : 'age'
-    );
-
-    if (routineRes.stepsExecuted.length > 0) {
-      setFeedback(`${routineRes.summary} · Advanced +1 Year (Age ${next.age})`);
-    } else {
-      setFeedback(`Advanced +1 Year (Age ${next.age})`);
-    }
-
-    commitState(next);
-  }, [state, catalog, activeTab, commitState]);
-
-  const handleRunSmartYears = useCallback(
-    (years: number) => {
-      if (
-        !state ||
-        !state.alive ||
-        state.pendingEventId ||
-        state.pendingTransitionId ||
-        state.pendingCareerMilestoneId ||
-        state.electionState?.pendingResolution
-      ) {
-        return;
-      }
-      if (years <= 1 && !state.prison) {
-        handleRunAnnualRoutineAndAdvance();
-        return;
-      }
-
-      const sim = runSmartYears(state, years, catalog);
-      const ageSignal = detectAgeUpEventSignal(state, sim.state, catalog);
-      if (ageSignal) {
-        setActiveEventSignal(ageSignal);
-        if (activeTab !== 'chronicle') {
-          setUnreadEventNotice(ageSignal.kind);
-        }
-      } else {
-        setActiveEventSignal(null);
-      }
-
-      playDatapadTone(
-        !sim.state.alive
-          ? 'hazard'
-          : sim.state.pendingTransitionId
-            ? 'hyperspace'
-            : sim.state.pendingCareerMilestoneId || sim.state.pendingPromotionOffer
-              ? 'promote'
-              : sim.stoppedEarly
-                ? 'alert'
-                : 'age'
-      );
-
-      if ((sim.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0)) {
-        triggerBurstFromDiff(state, sim.state, { source: 'activity' });
-      }
-      showFeedback(sim.stopReason);
-      commitState(sim.state);
-    },
-    [
-      state,
-      catalog,
-      activeTab,
-      commitState,
-      handleRunAnnualRoutineAndAdvance,
-      showFeedback,
-      triggerBurstFromDiff,
-    ]
-  );
+  const {
+    handleAgeUp,
+    handleRunAnnualRoutineAndAdvance,
+    handleRunSmartYears,
+    handleFastForward,
+    handleResolveOpportunity,
+  } = useTurnController({
+    state,
+    catalog,
+    activeTab,
+    commitState,
+    setActiveEventSignal,
+    setUnreadEventNotice,
+    setPendingSurpriseBattle,
+    setFeedback,
+    showFeedback,
+    triggerBurstFromDiff,
+    triggerOutcomeBurst,
+  });
 
   const handleLaunchMilitaryDeployment = useCallback(
     (deployment: MilitaryDeploymentOption) => {
@@ -1423,75 +1248,6 @@ export default function App() {
     }
     showFeedback(res.message);
   }, [state, catalog, commitState, showFeedback]);
-
-  const handleFastForward = useCallback(
-    (years: number) => {
-      if (!state || !state.alive) return;
-      if (
-        state.pendingEventId ||
-        state.pendingTransitionId ||
-        state.pendingCareerMilestoneId ||
-        state.electionState?.pendingResolution
-      ) {
-        return;
-      }
-      const ff = fastForwardYears(state, years, catalog);
-      const ageSignal = detectAgeUpEventSignal(state, ff.state, catalog);
-      if (ageSignal) {
-        setActiveEventSignal(ageSignal);
-        if (activeTab !== 'chronicle') {
-          setUnreadEventNotice(ageSignal.kind);
-        }
-      } else {
-        setActiveEventSignal(null);
-      }
-      playDatapadTone(
-        !ff.state.alive
-          ? 'hazard'
-          : ff.state.pendingTransitionId
-            ? 'hyperspace'
-            : ff.state.pendingCareerMilestoneId
-              ? 'promote'
-              : ff.state.pendingPromotionOffer
-                ? 'promote'
-                : ff.stoppedEarly
-                  ? 'alert'
-                  : 'age'
-      );
-      if ((ff.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0)) {
-        triggerBurstFromDiff(state, ff.state, { source: 'activity' });
-      }
-      showFeedback(ff.stopReason);
-      commitState(ff.state);
-    },
-    [state, catalog, activeTab, commitState, showFeedback, triggerBurstFromDiff]
-  );
-
-  const handleResolveOpportunity = useCallback(
-    (opportunityId: string, choiceId: string) => {
-      if (!state) return;
-      const res = resolveGalacticOpportunity(state, opportunityId, choiceId, catalog);
-      playDatapadTone(res.success ? (res.outcome === 'fail' ? 'alert' : 'confirm') : 'alert');
-      if (res.success) {
-        const signal = computeStateEventDeltas(
-          state,
-          res.state,
-          {
-            kind: 'character',
-            source: 'random_event',
-            category: 'personal',
-            title: 'Local Sector Opportunity',
-            summary: res.message,
-          },
-          catalog
-        );
-        setActiveEventSignal(signal);
-        commitState(res.state);
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
 
   // Desktop Space shortcut is combined with tab switcher below handleSwitchTab declaration
 
@@ -4121,6 +3877,8 @@ export default function App() {
                 <LifePanel
                   state={state}
                   catalog={catalog}
+                  showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+                  onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
                   requestedSubTab={lifeSubTabRequest}
                   activeSubTab={navPrefs.lastSubTabs.self as LifeSubTabId | undefined}
                   visibleSubTabs={
@@ -4168,6 +3926,7 @@ export default function App() {
                   state={state}
                   catalog={catalog}
                   showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+                  onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
                   requestedMode={pathModeRequest}
                   careerSubTabRequest={careerSubTabRequest}
                   activitiesSubTabRequest={activitiesSubTabRequest}
@@ -4210,6 +3969,8 @@ export default function App() {
                 <FactionsPanel
                   state={state}
                   catalog={catalog}
+                  showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+                  onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
                   requestedSubTab={factionsSubTabRequest}
                   activeSubTab={navPrefs.lastSubTabs.galaxy as FactionsSubTabId | undefined}
                   visibleSubTabs={
@@ -5158,6 +4919,7 @@ export default function App() {
             open={phase === 'paused'}
             muted={muted}
             reduceMotion={reduceMotion}
+            activeState={state}
             graphicsPrefs={graphicsPrefs}
             activeJobThemeLabel={activeJobTheme.label}
             activePlanetName={
@@ -5177,6 +4939,12 @@ export default function App() {
             onOpenHallOfFame={() => {
               setHallOfFameEntries(loadHallOfFame());
               setHallOfFameOpen(true);
+            }}
+            onBackupRestored={(primaryState) => {
+              setHallOfFameEntries(loadHallOfFame());
+              if (primaryState) {
+                void handleContinue(primaryState);
+              }
             }}
             onResume={() => setPhase('playing')}
             onReturnTitle={() => setPhase('title')}

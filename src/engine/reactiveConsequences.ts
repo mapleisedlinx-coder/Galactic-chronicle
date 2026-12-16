@@ -6,6 +6,7 @@ import type {
   RelationshipRecord,
 } from './types';
 import { ensureGalacticExpansionState } from './galacticExpansion';
+import { evaluateMultiDecadeCallbackEvent } from './npcMemory';
 
 function clampVal(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
@@ -411,6 +412,12 @@ export function evaluateReactiveConsequenceEvent(
         };
       }
     }
+  }
+
+  // 5. Multi-Decade NPC Memory Callbacks (spared foes, betrayals, debts, favors 8–35+ years later)
+  const memoryCallback = evaluateMultiDecadeCallbackEvent(state, catalog, rng);
+  if (memoryCallback) {
+    return memoryCallback;
   }
 
   return null;

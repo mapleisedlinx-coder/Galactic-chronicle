@@ -229,28 +229,26 @@ export const TacticalCommandSheet: React.FC<TacticalCommandSheetProps> = ({
               })}
             </div>
 
-            {stageProfile.isYouth && (
-              <button
-                type="button"
-                data-testid="toggle-upcoming-systems-btn"
-                onClick={() => {
-                  playDatapadTone('nav');
-                  onToggleShowAllUnlocked();
-                }}
-                className={`min-h-[36px] px-2.5 rounded-md border text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
-                  showAllUnlocked
-                    ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
-                    : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3]'
-                }`}
-              >
-                {showAllUnlocked ? (
-                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                ) : (
-                  <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
-                )}
-                <span>{showAllUnlocked ? 'All Shown' : 'Locked Hidden'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              data-testid="toggle-upcoming-systems-btn"
+              onClick={() => {
+                playDatapadTone('nav');
+                onToggleShowAllUnlocked();
+              }}
+              className={`min-h-[38px] px-2.5 rounded-md border text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                showAllUnlocked
+                  ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
+                  : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3]'
+              }`}
+            >
+              {showAllUnlocked ? (
+                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{showAllUnlocked ? 'Sandbox: All Unlocked' : 'Ranked Gates: Auto'}</span>
+            </button>
           </div>
         </div>
 

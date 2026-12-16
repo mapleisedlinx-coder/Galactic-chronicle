@@ -1,3 +1,5 @@
+import { triggerDatapadHaptic, type DatapadHapticKind } from './haptics';
+
 let audioCtx: AudioContext | null = null;
 const MUTE_STORAGE_KEY = 'galactic_chronicle_muted';
 
@@ -164,7 +166,36 @@ function scheduleTone(ctx: AudioContext, baseTime: number, layer: ToneLayer): vo
   osc.stop(stopTime + 0.008);
 }
 
+const TONE_TO_HAPTIC: Partial<Record<DatapadHapticKind | DatapadToneKind, DatapadHapticKind>> = {
+  tap: 'tap',
+  nav: 'nav',
+  confirm: 'confirm',
+  credits: 'confirm',
+  hyperspace: 'age',
+  force: 'confirm',
+  train: 'tap',
+  crime: 'tap',
+  forge: 'heavy',
+  duel: 'hit',
+  heal: 'confirm',
+  hazard: 'alert',
+  age: 'age',
+  promote: 'promote',
+  alert: 'alert',
+  defect: 'heavy',
+  laser: 'tap',
+  hit: 'hit',
+  sabacc: 'tap',
+  holonet: 'confirm',
+  beskar: 'heavy',
+  victory: 'victory',
+};
+
 export function playDatapadTone(kind: DatapadToneKind): void {
+  const hapticKind = TONE_TO_HAPTIC[kind];
+  if (hapticKind) {
+    triggerDatapadHaptic(hapticKind);
+  }
   if (muted) return;
   lastSoundAtMs = nowTimestamp();
 
@@ -751,7 +782,21 @@ export type EraCombatSfxKind =
  * Era-matched procedural Star Wars combat Web Audio synthesizer.
  * Zero external MP3 dependencies (100% offline-ready in PWA/APK) and honors mute state.
  */
+const COMBAT_SFX_TO_HAPTIC: Record<EraCombatSfxKind, DatapadHapticKind> = {
+  saber_ignite: 'confirm',
+  saber_clash: 'hit',
+  saber_lock: 'heavy',
+  blaster: 'tap',
+  turbolaser: 'heavy',
+  force_surge: 'age',
+  crit_finisher: 'victory',
+  hazard_blast: 'alert',
+  timing_perfect: 'promote',
+  loot_drop: 'promote',
+};
+
 export function playEraCombatSfx(kind: EraCombatSfxKind, eraId = 'clone_wars'): void {
+  triggerDatapadHaptic(COMBAT_SFX_TO_HAPTIC[kind] ?? 'hit');
   if (muted) return;
   lastSoundAtMs = nowTimestamp();
 

@@ -1465,7 +1465,26 @@ export interface CharacterState {
   sandboxRules?: SandboxRulesConfig;
   /** Active curated Star Wars scenario progress & victory goals */
   activeScenario?: ActiveScenarioProgress | null;
+  /** Persistent cross-decade NPC favors, debts, betrayals, spared targets, and alliances */
+  npcMemoryLedger?: NpcMemoryEntry[];
   chronicle: ChronicleEntry[];
+}
+
+export type NpcMemoryKind = 'favor' | 'debt' | 'betrayal' | 'spared' | 'rivalry' | 'alliance';
+
+export interface NpcMemoryEntry {
+  id: string;
+  npcName: string;
+  role: string;
+  factionId: string;
+  planetId?: string;
+  kind: NpcMemoryKind;
+  intensity: number;
+  originAge: number;
+  originYear: number;
+  summary: string;
+  resolved: boolean;
+  lastEchoAge?: number;
 }
 
 export interface NemesisMemoryEntry {

@@ -22,6 +22,11 @@ import type {
   WillDirectiveId,
 } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
+import {
+  computeChallengeLegacyScoreEstimate,
+  getWeeklyChallengeByScenarioId,
+  saveWeeklyChallengeRecord,
+} from './weeklyChallenge';
 
 interface DeepLifeCatalog {
   speciesHeritages: SpeciesHeritageDef[];
@@ -99,7 +104,9 @@ export function getEpithetById(epithetId: string | null | undefined): EpithetDef
 
 export function getScenarioById(scenarioId: string | null | undefined): ScenarioDef | null {
   if (!scenarioId) return null;
-  return CATALOG.scenarios.find((s) => s.id === scenarioId) ?? null;
+  const curated = CATALOG.scenarios.find((s) => s.id === scenarioId);
+  if (curated) return curated;
+  return getWeeklyChallengeByScenarioId(scenarioId)?.scenarioDef ?? null;
 }
 
 export function createInitialDeepLifeState(speciesId: string): DeepLifeState {
@@ -1181,6 +1188,17 @@ export function evaluateScenarioProgress(state: CharacterState): ActiveScenarioP
       case 'wardrobe':
         met = Boolean(goal.targetStr && dl.equippedWardrobeId === goal.targetStr);
         break;
+      case 'min_rank_tier': {
+        const histMax = (state.careerHistory ?? []).reduce(
+          (m, e) => Math.max(m, e.rankTier ?? 1),
+          1
+        );
+        met = Math.max(1, histMax, state.highestRankTier ?? 1) >= goal.target;
+        break;
+      }
+      case 'min_legacy_score':
+        met = computeChallengeLegacyScoreEstimate(state) >= goal.target;
+        break;
       default:
         break;
     }
@@ -1274,6 +1292,20 @@ export function syncDeepLifeMilestones(state: CharacterState): CharacterState {
     deepLife: nextDl,
   };
   const nextScenario = evaluateScenarioProgress(withEpithets);
+  if (nextScenario && nextScenario.scenarioId.startsWith('weekly_')) {
+    const def = getScenarioById(nextScenario.scenarioId);
+    const weekId = nextScenario.scenarioId.replace(/^weekly_/, '');
+    saveWeeklyChallengeRecord({
+      weekId,
+      title: def?.title ?? nextScenario.title,
+      completedGoals: nextScenario.completedGoalIds.length,
+      totalGoals: def?.goals.length ?? 3,
+      completed: nextScenario.completed,
+      bestLegacyScore: computeChallengeLegacyScoreEstimate(withEpithets),
+      characterName: withEpithets.name,
+      updatedAt: new Date().toISOString(),
+    });
+  }
   const updated: CharacterState = {
     ...withEpithets,
     activeScenario: nextScenario,

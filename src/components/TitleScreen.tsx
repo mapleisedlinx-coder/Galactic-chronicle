@@ -2,24 +2,22 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Calendar,
   Check,
   Compass,
   Crown,
   Dice5,
-  Download,
   Edit3,
   FolderOpen,
   HelpCircle,
   Minus,
   Play,
   Plus,
-  RotateCcw,
   Search,
   Shuffle,
   Sliders,
   Trash2,
   Trophy,
-  Upload,
   Users,
   X,
   Zap,
@@ -46,7 +44,6 @@ import {
   CHARACTER_GENDERS,
   clampStartYearForEra,
   deleteSaveSlot,
-  exportCharacterSaveJson,
   formatGalacticYear,
   generateFamilyBackgroundSeed,
   getActiveFactionsForEra,
@@ -57,7 +54,6 @@ import {
   getOriginTraits,
   getSpeciesHeritageProfile,
   getUnlockedHeirlooms,
-  importGameStateFromJson,
   listSaveSlots,
   loadGameState,
   loadHallOfFame,
@@ -67,12 +63,8 @@ import {
   resolveOriginEraFlavor,
   setActiveSaveSlotId,
 } from '../engine/engine';
-import {
-  exportAllSlotsBundleJson,
-  importSaveBundleOrSingleSlot,
-  type SaveSlotId,
-} from '../engine/saveSlots';
-import { downloadTextFile } from '../engine/fileDownload';
+import { type SaveSlotId } from '../engine/saveSlots';
+import { DynastyBackupSection } from './DynastyBackupSection';
 import { FactionDossierView } from './FactionDossierView';
 import {
   generateRandomCharacterSetup,
@@ -186,7 +178,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [scenariosOpen, setScenariosOpen] = useState(false);
-  const [scenariosInitialTab, setScenariosInitialTab] = useState<'scenarios' | 'achievements'>('scenarios');
+  const [scenariosInitialTab, setScenariosInitialTab] = useState<'scenarios' | 'weekly' | 'achievements'>('scenarios');
   const [homeworldQuery, setHomeworldQuery] = useState('');
   const [sandboxRules, setSandboxRules] = useState<SandboxRulesConfig>({
     ironman: false,
@@ -197,8 +189,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [bgFailed, setBgFailed] = useState(false);
   const [activeSlotId, setActiveSlotId] = useState<SaveSlotId>(() => getActiveSaveSlotId());
   const [slotTick, setSlotTick] = useState(0);
-  const [showBackupBox, setShowBackupBox] = useState(false);
-  const [importText, setImportText] = useState('');
   const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
 
   const saveSlots = useMemo(() => {
@@ -422,79 +412,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       onSaveSlotChanged?.(null);
     }
     setBackupFeedback(`Cleared ${slotId.replace('_', ' ').toUpperCase()}.`);
-  };
-
-  const handleExportActiveSlot = async () => {
-    const current = loadGameState(activeSlotId) ?? savedState;
-    if (!current) {
-      setBackupFeedback('Select a populated slot to export.');
-      return;
-    }
-    const json = exportCharacterSaveJson(current);
-    const filename = `galactic-chronicle-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'save'}.json`;
-    const result = await downloadTextFile(filename, json, 'application/json;charset=utf-8');
-    if (result.success) {
-      setBackupFeedback(`Exported ${filename}.`);
-    } else {
-      setImportText(json);
-      setBackupFeedback('Save JSON placed below for copying.');
-    }
-  };
-
-  const handleExportAllSlots = async () => {
-    const json = exportAllSlotsBundleJson();
-    const filename = `galactic-chronicle-all-slots-backup.json`;
-    const result = await downloadTextFile(filename, json, 'application/json;charset=utf-8');
-    if (result.success) {
-      setBackupFeedback(`Downloaded full multi-slot backup (${filename}).`);
-    } else {
-      setImportText(json);
-      setBackupFeedback('Full bundle JSON placed below for copying.');
-    }
-  };
-
-  const handleImportJson = () => {
-    const res = importSaveBundleOrSingleSlot(importText, activeSlotId);
-    if (res.success && res.primaryState) {
-      playDatapadTone('promote');
-      setBackupFeedback(`Restored ${res.importedCount} save slot${res.importedCount === 1 ? '' : 's'} successfully.`);
-      setImportText('');
-      setSlotTick((n) => n + 1);
-      onSaveSlotChanged?.(res.primaryState);
-    } else {
-      const legacy = importGameStateFromJson(importText, activeSlotId);
-      setBackupFeedback(legacy.message);
-      if (legacy.success && legacy.state) {
-        playDatapadTone('promote');
-        setImportText('');
-        setSlotTick((n) => n + 1);
-        onSaveSlotChanged?.(legacy.state);
-      } else {
-        playDatapadTone('alert');
-      }
-    }
-  };
-
-  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const res = importSaveBundleOrSingleSlot(text, activeSlotId);
-      if (res.success && res.primaryState) {
-        playDatapadTone('promote');
-        setBackupFeedback(`Imported ${res.importedCount} slot${res.importedCount === 1 ? '' : 's'} from ${file.name}.`);
-        setSlotTick((n) => n + 1);
-        onSaveSlotChanged?.(res.primaryState);
-      } else {
-        playDatapadTone('alert');
-        setBackupFeedback(res.error ?? 'Could not import backup file.');
-      }
-    } catch {
-      playDatapadTone('alert');
-      setBackupFeedback('Failed to read backup file.');
-    }
-    e.target.value = '';
   };
 
   const handleLaunchScenario = (scenario: ScenarioDef) => {
@@ -926,7 +843,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               )}
 
               {/* Primary Launch Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <button
                   type="button"
                   data-testid="title-new-life-btn"
@@ -934,12 +851,26 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     playDatapadTone('confirm');
                     setViewMode('step1');
                   }}
-                  className={`min-h-[52px] px-5 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap ${
+                  className={`min-h-[52px] px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap ${
                     savedState ? 'aaa-cta-secondary' : 'aaa-cta-primary'
                   }`}
                 >
                   <span>Begin New Life</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="title-weekly-seed-btn"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setScenariosInitialTab('weekly');
+                    setScenariosOpen(true);
+                  }}
+                  className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap border-[#6BA8D9]/45"
+                >
+                  <Calendar className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
+                  <span>Weekly Seed</span>
                 </button>
 
                 <button
@@ -950,7 +881,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     setScenariosInitialTab('scenarios');
                     setScenariosOpen(true);
                   }}
-                  className="aaa-cta-secondary min-h-[52px] px-5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Compass className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />
                   <span>Scenarios & Feats</span>
@@ -960,7 +891,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   type="button"
                   data-testid="title-quick-start-btn"
                   onClick={handleQuickRandomStart}
-                  className="aaa-cta-secondary min-h-[52px] px-5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
                   <span>Quick Random</span>
@@ -2113,65 +2044,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 );
               })}
 
-              {/* JSON Backup Toggle */}
+              {/* 1-Click Full Dynasty Backup & Restore */}
               <div className="border-t border-white/[0.08] pt-3 space-y-2.5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={handleExportActiveSlot}
-                    className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
-                  >
-                    <Download className="w-3.5 h-3.5 text-[#D98A2B]" />
-                    <span>Export Active Slot</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="export-all-slots-btn"
-                    onClick={handleExportAllSlots}
-                    className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
-                  >
-                    <Download className="w-3.5 h-3.5 text-[#6EE7B7]" />
-                    <span>Backup All 5 Slots (.json)</span>
-                  </button>
-                  <label className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5 cursor-pointer hover:border-[#6BA8D9]">
-                    <Upload className="w-3.5 h-3.5 text-[#6BA8D9]" />
-                    <span>Import Backup File (.json)</span>
-                    <input
-                      type="file"
-                      accept=".json,application/json"
-                      onChange={handleImportFile}
-                      className="sr-only"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowBackupBox((v) => !v)}
-                    className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#0D1015] text-xs font-semibold text-[#ECEFF4] inline-flex items-center justify-center gap-1.5"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[#96A3B3]" />
-                    <span>Paste JSON Backup</span>
-                  </button>
-                </div>
-
-                {showBackupBox && (
-                  <div className="space-y-2">
-                    <textarea
-                      value={importText}
-                      onChange={(e) => setImportText(e.target.value)}
-                      rows={4}
-                      placeholder="Paste exported Galactic Chronicle save JSON..."
-                      className="w-full rounded-md border border-white/[0.12] bg-[#090B0E] p-2.5 font-mono-tabular text-xs text-[#ECEFF4]"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleImportJson}
-                      className="w-full min-h-[42px] rounded-md bg-[#6BA8D9] text-[#090B0E] text-xs font-bold inline-flex items-center justify-center gap-1.5"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Restore Into Active Slot</span>
-                    </button>
-                  </div>
-                )}
+                <DynastyBackupSection
+                  activeSlotId={activeSlotId}
+                  activeState={loadGameState(activeSlotId) ?? savedState}
+                  onRestored={(primaryState, summary) => {
+                    setActiveSlotId(getActiveSaveSlotId());
+                    setSlotTick((n) => n + 1);
+                    setHallOfFameEntries(loadHallOfFame());
+                    setBackupFeedback(summary);
+                    onSaveSlotChanged?.(primaryState);
+                  }}
+                />
 
                 {backupFeedback && (
                   <div className="font-mono-tabular text-xs text-[#D98A2B]">{backupFeedback}</div>

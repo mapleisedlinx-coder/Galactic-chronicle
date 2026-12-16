@@ -32,10 +32,15 @@ import {
 } from '../engine/engine';
 import { getLifeStageProfile } from '../engine/navigation';
 import { isActiveJediYouthApprentice } from '../engine/jediYounglingRecruitment';
+import {
+  evaluateAllStrategicGates,
+  type StrategicSystemId,
+} from '../engine/progressiveGates';
 import type { CareerSubTabId } from './CareerPanel';
 import type { ActivitiesSubTabId } from './ActivitiesPanel';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
+import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import { YouthHubCard } from './YouthHubCard';
 
@@ -87,6 +92,7 @@ interface PathHubPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
   showAllUnlocked: boolean;
+  onToggleShowAllUnlocked?: () => void;
   requestedMode?: { mode: PathHubMode; subTab?: string; nonce: number } | null;
   careerSubTabRequest?: { tab: CareerSubTabId; nonce: number } | null;
   activitiesSubTabRequest?: { tab: ActivitiesSubTabId; nonce: number } | null;
@@ -209,6 +215,10 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     (state.activeStoryArcs ?? []).length;
   const relicCount = state.archaeology?.ownedRelics?.length ?? 0;
   const fleetSpyCount = (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0);
+  const strategicGates = useMemo(
+    () => evaluateAllStrategicGates(state, catalog, showAllUnlocked),
+    [state, catalog, showAllUnlocked]
+  );
 
   const pathTiles: Array<TabActionTile<PathTileId>> = isEarlyYounglingView
     ? [
@@ -307,29 +317,48 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
           id: 'sovereignty',
           label: 'Command',
           icon: ShieldCheck,
-          badge: playerTier >= 6 ? `T${playerTier}` : undefined,
+          badge: strategicGates.sovereignty.unlocked
+            ? playerTier >= 6
+              ? `T${playerTier}`
+              : undefined
+            : 'T4+',
+          locked: !strategicGates.sovereignty.unlocked,
         },
         {
           id: 'supremacy',
           label: 'Apex',
           icon: Crown,
-          badge: playerTier >= 16 ? `T${playerTier}` : 'T16+',
+          badge: strategicGates.supremacy.unlocked
+            ? playerTier >= 16
+              ? `T${playerTier}`
+              : 'Echelon'
+            : 'T7+',
+          locked: !strategicGates.supremacy.unlocked,
         },
         {
           id: 'syndicate',
           label: 'Syndicate',
           icon: Route,
-          badge:
-            underworldSummary.routesControlledCount > 0
+          badge: strategicGates.syndicate.unlocked
+            ? underworldSummary.routesControlledCount > 0
               ? underworldSummary.routesControlledCount
-              : undefined,
+              : undefined
+            : 'T3+',
+          locked: !strategicGates.syndicate.unlocked,
         },
         {
           id: 'fleet_covert',
           label: 'Fleet',
           icon: Rocket,
-          badge: fleetSpyCount > 0 ? fleetSpyCount : undefined,
-          alert: Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30),
+          badge: strategicGates.fleet_covert.unlocked
+            ? fleetSpyCount > 0
+              ? fleetSpyCount
+              : undefined
+            : 'T3+',
+          alert:
+            strategicGates.fleet_covert.unlocked &&
+            Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30),
+          locked: !strategicGates.fleet_covert.unlocked,
         },
         {
           id: 'racing_guild',
@@ -416,6 +445,23 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                 </span>
               </>
             }
+            rightSlot={
+              props.onToggleShowAllUnlocked ? (
+                <button
+                  type="button"
+                  data-testid="path-sandbox-toggle-btn"
+                  aria-pressed={showAllUnlocked}
+                  onClick={props.onToggleShowAllUnlocked}
+                  className={`min-h-[34px] px-2.5 rounded-md border font-mono-tabular text-[10px] font-bold transition-colors ${
+                    showAllUnlocked
+                      ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
+                      : 'border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white'
+                  }`}
+                >
+                  {showAllUnlocked ? 'Sandbox: ON' : 'Ranked Gates'}
+                </button>
+              ) : undefined
+            }
           />
 
           <Suspense
@@ -425,7 +471,14 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
               </div>
             }
           >
-            {isCareerTile ? (
+            {validTile in strategicGates &&
+            !strategicGates[validTile as StrategicSystemId].unlocked ? (
+              <ProgressiveGateCard
+                gate={strategicGates[validTile as StrategicSystemId]}
+                onEnableSandbox={props.onToggleShowAllUnlocked}
+                onJumpToJobs={() => handleSelectTile('jobs')}
+              />
+            ) : isCareerTile ? (
               <CareerPanel
                 state={state}
                 catalog={catalog}

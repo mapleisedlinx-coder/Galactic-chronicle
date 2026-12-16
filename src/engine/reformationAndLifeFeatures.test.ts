@@ -127,15 +127,15 @@ function installMockLocalStorage(): { restore: () => void; store: Map<string, st
   };
 }
 
-test('Fix 1: metadata.json, index.html, and vite.config.ts all reflect 11 eras', async () => {
+test('Fix 1: metadata.json, index.html, and vite.config.ts all reflect 15 eras', async () => {
   const [metadataRaw, indexRaw, viteRaw] = await Promise.all([
     fs.readFile(path.resolve(process.cwd(), 'metadata.json'), 'utf-8'),
     fs.readFile(path.resolve(process.cwd(), 'index.html'), 'utf-8'),
     fs.readFile(path.resolve(process.cwd(), 'vite.config.ts'), 'utf-8'),
   ]);
-  assert.match(metadataRaw, /11 (?:galactic|Star Wars) eras/i);
-  assert.match(indexRaw, /11 (?:galactic|Star Wars) eras/i);
-  assert.match(viteRaw, /(?:11|15) (?:galactic|Star Wars) eras/i);
+  assert.match(metadataRaw, /15 (?:galactic|Star Wars) eras/i);
+  assert.match(indexRaw, /15 (?:galactic|Star Wars) eras/i);
+  assert.match(viteRaw, /15 (?:galactic|Star Wars) eras/i);
 });
 
 test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era sovereign saves to Tier 15 & >= 85,000 cr salary floor', async () => {

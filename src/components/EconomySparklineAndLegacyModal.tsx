@@ -1,8 +1,10 @@
-import React, { useMemo } from 'react';
-import { Crown, Rocket, Sparkles, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Crown, Image as ImageIcon, Rocket, Sparkles, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { formatGalacticYear, getGenderLabel, getLegacyPosterSummary } from '../engine/engine';
+import { buildHoloEpitaphFromCharacter } from '../engine/holoEpitaphCard';
 import { CharacterAvatar } from './CharacterAvatar';
+import { HoloEpitaphModal } from './HoloEpitaphModal';
 import { buildSparklinePoints } from './NetWorthSparklineCard';
 
 // ============================================================================
@@ -22,7 +24,12 @@ export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps>
   onClose,
   breadcrumbBar,
 }) => {
+  const [epitaphOpen, setEpitaphOpen] = useState(false);
   const summary = useMemo(() => getLegacyPosterSummary(state, catalog), [state, catalog]);
+  const epitaphData = useMemo(
+    () => (epitaphOpen ? buildHoloEpitaphFromCharacter(state, catalog) : null),
+    [epitaphOpen, state, catalog]
+  );
   const { linePath, areaPath } = useMemo(
     () => buildSparklinePoints(summary.economyHistory, 380, 74),
     [summary.economyHistory]
@@ -163,8 +170,24 @@ export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps>
               </p>
             )}
           </div>
+
+          <button
+            type="button"
+            data-testid="legacy-open-holo-epitaph-btn"
+            onClick={() => setEpitaphOpen(true)}
+            className="w-full min-h-[46px] rounded-xl border border-[#E0A43E]/60 bg-[#1B150B] hover:border-[#E0A43E] text-xs font-bold text-[#F5C96B] inline-flex items-center justify-center gap-2"
+          >
+            <ImageIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Generate 9:16 Holo-Epitaph Card (.png)</span>
+          </button>
         </div>
       </div>
+
+      <HoloEpitaphModal
+        open={epitaphOpen}
+        data={epitaphData}
+        onClose={() => setEpitaphOpen(false)}
+      />
     </div>
   );
 };

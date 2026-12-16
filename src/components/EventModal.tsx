@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Globe2,
   Heart,
+  Image as ImageIcon,
   Palette,
   RefreshCw,
   RotateCcw,
@@ -56,6 +57,10 @@ import {
 } from '../engine/chronicleSystems';
 import { ConceptToken } from './HolocronConceptPopover';
 import { LightboxCueBadge, useOptionalLightbox } from './ImageLightbox';
+import { buildHoloEpitaphFromCharacter } from '../engine/holoEpitaphCard';
+import { getActiveSaveSlotId } from '../engine/saveSlots';
+import { DynastyBackupSection } from './DynastyBackupSection';
+import { HoloEpitaphModal } from './HoloEpitaphModal';
 
 interface EventModalProps {
   event: EventData;
@@ -526,6 +531,7 @@ interface PauseModalProps {
   open: boolean;
   muted: boolean;
   reduceMotion: boolean;
+  activeState?: CharacterState | null;
   graphicsPrefs?: GraphicsPreferences;
   activePlanetName?: string;
   activeJobThemeLabel?: string;
@@ -541,6 +547,7 @@ interface PauseModalProps {
   onToggleMute: () => void;
   onToggleReduceMotion: () => void;
   onOpenHallOfFame?: () => void;
+  onBackupRestored?: (primaryState: CharacterState | null) => void;
   onResume: () => void;
   onReturnTitle: () => void;
   onResetSave: () => void;
@@ -550,6 +557,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   open,
   muted,
   reduceMotion,
+  activeState = null,
   graphicsPrefs = DEFAULT_GRAPHICS_PREFS,
   activePlanetName,
   activeJobThemeLabel,
@@ -565,6 +573,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onToggleMute,
   onToggleReduceMotion,
   onOpenHallOfFame,
+  onBackupRestored,
   onResume,
   onReturnTitle,
   onResetSave,
@@ -680,6 +689,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             {onToggleShowAllUnlocked && (
               <button
                 type="button"
+                data-testid="menu-toggle-sandbox-unlock-btn"
                 onClick={onToggleShowAllUnlocked}
                 className={`min-h-[44px] rounded-md border text-xs font-semibold px-2 ${
                   showAllUnlocked
@@ -687,7 +697,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
                 }`}
               >
-                {showAllUnlocked ? 'Stage Filter: Off' : 'Stage Filter: Auto'}
+                {showAllUnlocked ? 'Sandbox Unlock All: On' : 'Sandbox Unlock: Off'}
               </button>
             )}
 
@@ -836,10 +846,19 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             compact
             testId="menu-section-system"
           >
-            <div className="p-3.5 space-y-2.5">
+            <div className="p-3.5 space-y-3">
               <div className="flex justify-center">
                 <PWAInstallButton />
               </div>
+
+              <DynastyBackupSection
+                compact
+                activeSlotId={getActiveSaveSlotId()}
+                activeState={activeState}
+                onRestored={(primaryState) => {
+                  onBackupRestored?.(primaryState);
+                }}
+              />
 
               <button
                 type="button"
@@ -880,6 +899,11 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   onContinueAsChild,
   onOpenHallOfFame,
 }) => {
+  const [epitaphOpen, setEpitaphOpen] = useState(false);
+  const epitaphData = useMemo(
+    () => (epitaphOpen ? buildHoloEpitaphFromCharacter(state, catalog) : null),
+    [epitaphOpen, state, catalog]
+  );
   const faction = getFactionById(catalog, state.factionId);
   const highestRank = state.careerHistory.reduce(
     (best, cur) => (cur.rankTier > best.rankTier ? cur : best),
@@ -1049,8 +1073,19 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
         {/* Fixed Footer Actions */}
         <div className="shrink-0 border-t border-white/[0.1] bg-[#0B0E12] p-4 space-y-2">
-          <div className="font-mono-tabular text-[11px] text-[#7FE0AE]">
-            Recorded in Dynasty Hall of Fame archive.
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-mono-tabular text-[11px] text-[#7FE0AE]">
+              Recorded in Dynasty Hall of Fame archive.
+            </div>
+            <button
+              type="button"
+              data-testid="gameover-holo-epitaph-btn"
+              onClick={() => setEpitaphOpen(true)}
+              className="min-h-[34px] px-3 rounded-md border border-[#E0A43E]/55 bg-[#1B150B] text-[11px] font-bold text-[#F4D18C] hover:border-[#E0A43E] inline-flex items-center gap-1.5"
+            >
+              <ImageIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Holo-Epitaph (.png)</span>
+            </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {onOpenHallOfFame && (
@@ -1081,6 +1116,12 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           </div>
         </div>
       </div>
+
+      <HoloEpitaphModal
+        open={epitaphOpen}
+        data={epitaphData}
+        onClose={() => setEpitaphOpen(false)}
+      />
     </div>
   );
 };

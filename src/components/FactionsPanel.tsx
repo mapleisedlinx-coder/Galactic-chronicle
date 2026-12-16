@@ -58,6 +58,8 @@ import { CanonDivergenceView } from './CanonDivergenceModal';
 import { CollapsibleSection } from './CollapsibleSection';
 import { FactionDossierView } from './FactionDossierView';
 import { FactionCrestSvg } from './FactionAndRankSvg';
+import { ProgressiveGateCard } from './ProgressiveGateCard';
+import { evaluateStrategicGate } from '../engine/progressiveGates';
 
 export type GalaxyTileId =
   | 'holomap'
@@ -76,6 +78,8 @@ export type FactionsSubTabId =
 interface FactionsPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  showAllUnlocked?: boolean;
+  onToggleShowAllUnlocked?: () => void;
   requestedSubTab?: { tab: FactionsSubTabId; nonce: number } | null;
   activeSubTab?: FactionsSubTabId;
   visibleSubTabs?: FactionsSubTabId[];
@@ -122,6 +126,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
   ({
     state,
     catalog,
+    showAllUnlocked = false,
+    onToggleShowAllUnlocked,
     requestedSubTab,
     activeSubTab: controlledSubTab,
     visibleSubTabs,
@@ -212,8 +218,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     const siegeLockTitle = isChild
       ? `Requires Age ${ADULT_AGE}+ to participate in sector conflicts (Current Age: ${state.age})`
       : undefined;
+    const progressiveSenateGate = evaluateStrategicGate(state, catalog, 'senate', showAllUnlocked);
     const senateGate = checkSenateFloorDutyAccess(state, catalog);
     const senateBaseLocked =
+      !progressiveSenateGate.unlocked ||
       !senateGate.allowed ||
       !state.alive ||
       Boolean(state.prison) ||
@@ -278,8 +286,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         id: 'senate',
         label: 'Senate',
         icon: Landmark,
-        badge: `${activeBill.supportPct}%`,
-        locked: !senateGate.allowed,
+        badge: progressiveSenateGate.unlocked ? `${activeBill.supportPct}%` : 'T4+',
+        locked: !progressiveSenateGate.unlocked || !senateGate.allowed,
       },
       {
         id: 'timeline',
@@ -733,7 +741,14 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         {/* ============================================================
             4. SENATE — Active Floor Legislation & Live Galactic Statutes
            ============================================================ */}
-        {activeTile === 'senate' && (() => {
+        {activeTile === 'senate' && !progressiveSenateGate.unlocked && (
+          <ProgressiveGateCard
+            gate={progressiveSenateGate}
+            onEnableSandbox={onToggleShowAllUnlocked}
+          />
+        )}
+
+        {activeTile === 'senate' && progressiveSenateGate.unlocked && (() => {
           const policySummary = computeActiveSenateLawEffects(state, catalog);
           return (
           <CollapsibleSection
@@ -1001,7 +1016,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
           );
         })()}
 
-        {activeTile === 'senate' && onSelectAction && (
+        {activeTile === 'senate' && progressiveSenateGate.unlocked && onSelectAction && (
           <section
             data-testid="senate-diplomatic-summit-card"
             className="rounded-xl border border-[#2A3B52] bg-[#11151B] p-4 space-y-3"

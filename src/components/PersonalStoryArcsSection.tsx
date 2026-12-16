@@ -3,8 +3,11 @@ import { BookMarked, CheckCircle2, Sparkles, Users } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   ensureFrontierState,
+  formatGalacticYear,
   getActivePersonalArcView,
   getEligiblePersonalArcs,
+  getNpcMemoryKindLabel,
+  getUnresolvedNpcMemories,
   resolvePersonalArcChapter,
   startPersonalStoryArc,
 } from '../engine/engine';
@@ -35,6 +38,7 @@ export const PersonalStoryArcsSection: React.FC<PersonalStoryArcsSectionProps> =
   const frontier = useMemo(() => ensureFrontierState(state), [state]);
   const sagaState = useMemo(() => ensureSagaExpansionState(state, catalog), [state, catalog]);
   const eligible = useMemo(() => getEligiblePersonalArcs(state, catalog), [state, catalog]);
+  const unresolvedMemories = useMemo(() => getUnresolvedNpcMemories(state), [state]);
   const activeViews = useMemo(
     () =>
       frontier.activePersonalArcs
@@ -276,6 +280,55 @@ export const PersonalStoryArcsSection: React.FC<PersonalStoryArcsSectionProps> =
                 </div>
               ))}
           </div>
+        </div>
+
+        {/* Unresolved NPC Memory & Multi-Decade Echoes */}
+        <div
+          data-testid="npc-memory-ledger-section"
+          className="border-t border-[#223042] pt-4 space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7DD3FC]">
+              <Users className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
+              <span>NPC Memory &amp; Multi-Decade Echoes</span>
+            </div>
+            <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+              {unresolvedMemories.length} Open Ties
+            </span>
+          </div>
+
+          {unresolvedMemories.length === 0 ? (
+            <div className="rounded-xl border border-[#1E2937] bg-[#0D131B]/70 p-3 text-xs text-[#94A3B8]">
+              No unresolved off-world debts, spared foes, or broken oaths yet. Pivotal faction defections and moral event choices leave echoes that return decades later.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {unresolvedMemories.slice(0, 6).map((mem) => {
+                const elapsed = Math.max(0, state.age - mem.originAge);
+                return (
+                  <div
+                    key={mem.id}
+                    data-testid={`npc-memory-item-${mem.id}`}
+                    className="rounded-xl border border-[#253142] bg-[#0D131B] p-3 space-y-1"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-white truncate">{mem.npcName}</span>
+                      <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">
+                        {getNpcMemoryKindLabel(mem.kind)}
+                      </span>
+                    </div>
+                    <div className="font-mono-tabular text-[10px] text-[#8FA0B5]">
+                      {mem.role} · Age {mem.originAge} ({formatGalacticYear(mem.originYear)})
+                      {elapsed > 0 ? ` · ${elapsed} yr${elapsed === 1 ? '' : 's'} ago` : ''}
+                    </div>
+                    <p className="text-[11px] text-[#C8D4E2] leading-snug line-clamp-2">
+                      {mem.summary}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </CollapsibleSection>
