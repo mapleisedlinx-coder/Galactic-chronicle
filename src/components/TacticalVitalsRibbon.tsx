@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ChevronDown, ChevronUp, HeartPulse } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { EventImpactSignal } from '../engine/eventSignals';
 import { MEDBAY_PATCH_COST } from '../engine/engine';
 import { getLifeStageProfile } from '../engine/navigation';
 import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { VitalsSidebar } from './VitalsSidebar';
 
 interface TacticalVitalsRibbonProps {
@@ -27,7 +28,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
     onMedbayTreat,
     recentEventSignal,
   }) => {
-    const [expanded, setExpanded] = useState(false);
+    const [expanded, toggleExpanded] = useCollapsiblePreference('menu_mobile_vitals_ribbon', false);
     const stage = getLifeStageProfile(state, showAllUnlocked);
     const health = state.stats.health;
     const morale = state.stats.morale;
@@ -56,7 +57,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
             type="button"
             onClick={() => {
               playDatapadTone('nav');
-              setExpanded((v) => !v);
+              toggleExpanded();
             }}
             aria-expanded={expanded}
             className="flex-1 min-h-[48px] px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/[0.03]"

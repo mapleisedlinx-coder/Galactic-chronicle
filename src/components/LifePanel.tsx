@@ -2365,64 +2365,64 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
       {/* 8.9 Combat & Force Readiness Strip (Gear Tile) */}
       {activeTile === 'gear' && (
-        <section
-          data-testid="combat-readiness-strip"
-          className="rounded-xl border border-white/[0.11] bg-[#11151B] p-4 space-y-3"
+        <CollapsibleSection
+          sectionKey="life_combat_readiness"
+          defaultOpen
+          compact
+          testId="combat-readiness-strip"
+          title="Tactical Loadout & Readiness"
+          subtitle={combatReadiness.readinessLabel}
+          meta={`CMB ${combatReadiness.effectiveCombat} · HP ${combatReadiness.health}`}
+          metaAccentClass={
+            combatReadiness.readinessTier === 'critical'
+              ? 'text-[#FCA5A5]'
+              : combatReadiness.readinessTier === 'caution'
+                ? 'text-[#F4D18C]'
+                : 'text-[#86EFAC]'
+          }
+          borderClass="border-white/[0.11]"
+          bgClass="bg-[#11151B]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#D98A2B]">
-                Tactical Loadout &amp; Readiness
-              </div>
-              <div
-                className={`text-sm font-semibold ${
-                  combatReadiness.readinessTier === 'critical'
-                    ? 'text-[#FCA5A5]'
-                    : combatReadiness.readinessTier === 'caution'
-                      ? 'text-[#F4D18C]'
-                      : 'text-[#86EFAC]'
-                }`}
-              >
-                {combatReadiness.readinessLabel}
-              </div>
-            </div>
+          <div className="p-3.5 space-y-3">
             {combatReadiness.needsMedbay && onMedbayTreat && (
-              <button
-                type="button"
-                data-testid="gear-quick-medbay-btn"
-                disabled={!combatReadiness.canAffordMedbay}
-                onClick={onMedbayTreat}
-                className="min-h-[40px] px-3 rounded-lg border border-[#4EBA87]/60 bg-[#12261F] text-xs font-semibold text-[#86EFAC] hover:bg-[#19352B] disabled:opacity-45"
-              >
-                Emergency Bacta ({combatReadiness.medbayPatchCost} cr)
-              </button>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  data-testid="gear-quick-medbay-btn"
+                  disabled={!combatReadiness.canAffordMedbay}
+                  onClick={onMedbayTreat}
+                  className="min-h-[44px] px-3 rounded-lg border border-[#4EBA87]/60 bg-[#12261F] text-xs font-semibold text-[#86EFAC] hover:bg-[#19352B] disabled:opacity-45"
+                >
+                  Emergency Bacta ({combatReadiness.medbayPatchCost} cr)
+                </button>
+              </div>
             )}
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-tabular text-xs">
-            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
-              <div className="text-[10px] text-[#8FA0B5] uppercase">Combat</div>
-              <div className="text-sm font-bold text-white">{combatReadiness.effectiveCombat}</div>
-            </div>
-            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
-              <div className="text-[10px] text-[#8FA0B5] uppercase">Vitals</div>
-              <div className="text-sm font-bold text-white">{combatReadiness.health}/100</div>
-            </div>
-            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
-              <div className="text-[10px] text-[#8FA0B5] uppercase">Weapon</div>
-              <div className="text-[11px] font-semibold text-[#F4D18C] truncate">{combatReadiness.weaponLabel}</div>
-            </div>
-            <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
-              <div className="text-[10px] text-[#8FA0B5] uppercase">
-                {state.forceSensitive ? 'Force' : 'Armor'}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-tabular text-xs">
+              <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
+                <div className="text-[10px] text-[#8FA0B5] uppercase">Combat</div>
+                <div className="text-sm font-bold text-white">{combatReadiness.effectiveCombat}</div>
               </div>
-              <div className="text-[11px] font-semibold text-[#8CD1FF] truncate">
-                {state.forceSensitive
-                  ? `Lv.${combatReadiness.effectiveForce} · ${combatReadiness.forceAlignmentLabel}`
-                  : combatReadiness.armorLabel}
+              <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
+                <div className="text-[10px] text-[#8FA0B5] uppercase">Vitals</div>
+                <div className="text-sm font-bold text-white">{combatReadiness.health}/100</div>
+              </div>
+              <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
+                <div className="text-[10px] text-[#8FA0B5] uppercase">Weapon</div>
+                <div className="text-[11px] font-semibold text-[#F4D18C] truncate">{combatReadiness.weaponLabel}</div>
+              </div>
+              <div className="rounded-lg border border-white/[0.08] bg-[#0B0F14] px-2.5 py-2">
+                <div className="text-[10px] text-[#8FA0B5] uppercase">
+                  {state.forceSensitive ? 'Force' : 'Armor'}
+                </div>
+                <div className="text-[11px] font-semibold text-[#8CD1FF] truncate">
+                  {state.forceSensitive
+                    ? `Lv.${combatReadiness.effectiveForce} · ${combatReadiness.forceAlignmentLabel}`
+                    : combatReadiness.armorLabel}
+                </div>
               </div>
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
       )}
 
       {/* 9. Force Powers Grimoire (Force-Sensitive Characters Only) */}

@@ -983,34 +983,36 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
 
             {/* Turn Advisor Recommendation */}
             {advisor && (
-              <div
-                data-testid="turn-advisor-banner"
-                className={`rounded-lg border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${ADVISOR_TONE_STYLES[advisor.tone]}`}
+              <CollapsibleSection
+                sectionKey="story_turn_advisor"
+                defaultOpen
+                compact
+                testId="turn-advisor-banner"
+                title={advisor.title}
+                meta="Advisor"
+                icon={<Sparkles className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />}
+                bgClass={ADVISOR_TONE_STYLES[advisor.tone]}
               >
-                <div className="min-w-0 space-y-0.5">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold">
-                    <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{advisor.title}</span>
-                  </div>
+                <div className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <p className="text-xs opacity-90 leading-snug">{advisor.detail}</p>
+                  {(advisor.targetAction && onSelectAction) || (onSelectTab && advisor.targetTab) ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (advisor.targetAction && onSelectAction) {
+                          onSelectAction(advisor.targetAction as GameActionId);
+                        } else if (onSelectTab && advisor.targetTab) {
+                          onSelectTab(advisor.targetTab);
+                        }
+                      }}
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1 rounded border border-current/30 bg-black/25 px-3 text-xs font-semibold hover:bg-black/40 whitespace-nowrap shrink-0"
+                    >
+                      <span>Open</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    </button>
+                  ) : null}
                 </div>
-                {(advisor.targetAction && onSelectAction) || (onSelectTab && advisor.targetTab) ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (advisor.targetAction && onSelectAction) {
-                        onSelectAction(advisor.targetAction as GameActionId);
-                      } else if (onSelectTab && advisor.targetTab) {
-                        onSelectTab(advisor.targetTab);
-                      }
-                    }}
-                    className="min-h-[38px] inline-flex items-center justify-center gap-1 rounded border border-current/30 bg-black/25 px-3 text-xs font-semibold hover:bg-black/40 whitespace-nowrap shrink-0"
-                  >
-                    <span>Open</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  </button>
-                ) : null}
-              </div>
+              </CollapsibleSection>
             )}
 
             {/* Active Conquests, Heists & Sagas */}

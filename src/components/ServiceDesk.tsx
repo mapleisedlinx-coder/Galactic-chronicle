@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Award, ChevronRight, ChevronsUp, Star } from 'lucide-react';
+import { Award, ChevronDown, ChevronRight, ChevronsUp, Star } from 'lucide-react';
 import { leads, serviceBrief, serve, staff } from '../engine/serviceRecord';
+import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState, JobData, PromotionBranchOption } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { MAX_MILITARY_DEPLOYMENTS_PER_YEAR } from '../engine/militaryCombat';
@@ -17,6 +19,7 @@ interface Props {
 }
 export function ServiceDesk({ state, job, promotion, commit, openPromotion, deploy }: Props) {
   const [page, select] = useState('Tour');
+  const [isOpen, toggleOpen] = useCollapsiblePreference('menu_service_desk', true);
   const brief = serviceBrief(state, job);
   const log = brief?.log ?? state.serviceRecord;
   if (!log) return null;
@@ -27,31 +30,51 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
   const show = brief ? page : 'Record';
   const tabs = ['Tour', ...(deploy ? ['Deploy'] : []), 'Record'];
   return (
-    <section className="svc" data-testid="service" data-branch={branch}>
+    <section
+      className="svc"
+      data-testid="service"
+      data-branch={branch}
+      data-collapsed={isOpen ? 'false' : 'true'}
+    >
       <header>
-        <div className="svc-crest">
-          <Star size={16} fill="currentColor" />
-          <ChevronsUp size={27} />
-        </div>
-        <div>
-          <small>
-            {brief ? 'Active duty' : 'Veteran'} · {branch === 'combined' ? 'Joint command' : branch}
-          </small>
-          <h2>{brief ? job?.title : 'Service record'}</h2>
-          <div>
-            {brief && `Tier ${job?.rankTier}  ·  ${state.promotionMerit ?? 0} merit  ·  `}
-            {count(
-              log.ribbons.reduce((a, b) => a + b, 0),
-              'ribbon',
-            )}
+        <button
+          type="button"
+          className="svc-header-btn"
+          data-testid="service-collapse-toggle"
+          aria-expanded={isOpen}
+          onClick={() => {
+            playDatapadTone('nav');
+            toggleOpen();
+          }}
+        >
+          <div className="svc-crest">
+            <Star size={16} fill="currentColor" />
+            <ChevronsUp size={27} />
           </div>
-        </div>
+          <div className="svc-header-copy">
+            <small>
+              {brief ? 'Active duty' : 'Veteran'} · {branch === 'combined' ? 'Joint command' : branch}
+            </small>
+            <h2>{brief ? job?.title : 'Service record'}</h2>
+            <div>
+              {brief && `Tier ${job?.rankTier}  ·  ${state.promotionMerit ?? 0} merit  ·  `}
+              {count(
+                log.ribbons.reduce((a, b) => a + b, 0),
+                'ribbon',
+              )}
+            </div>
+          </div>
+          <span className="svc-chevron" aria-hidden="true">
+            <ChevronDown size={16} className={isOpen ? 'svc-chevron-open' : ''} />
+          </span>
+        </button>
       </header>
-      {brief && (
+      {isOpen && brief && (
         <nav aria-label="Military service">
           {tabs.map((t) => (
             <button
               key={t}
+              type="button"
               data-testid={'service-' + t}
               aria-pressed={page === t}
               onClick={() => select(t)}
@@ -62,7 +85,7 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
           ))}
         </nav>
       )}
-      {show === 'Tour' && brief && (
+      {isOpen && show === 'Tour' && brief && (
         <div className="svc-content">
           {brief.used ? (
             <div role="status">
@@ -94,6 +117,7 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
               {brief.choices.map(({ i, label, merit, morale, credits, trusted }) => (
                 <button
                   key={i}
+                  type="button"
                   data-testid={'serve-' + i}
                   disabled={!!brief.blocked}
                   className="svc-option"
@@ -121,7 +145,7 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
             </>
           )}
           {next && (
-            <button className="svc-promo" data-testid="service-board" onClick={openPromotion}>
+            <button type="button" className="svc-promo" data-testid="service-board" onClick={openPromotion}>
               <span>
                 <small>Promotion board</small>
                 <b>{next.targetJob.title}</b>
@@ -132,8 +156,8 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
           )}
         </div>
       )}
-      {show === 'Deploy' && deploy}
-      {show === 'Record' && (
+      {isOpen && show === 'Deploy' && deploy}
+      {isOpen && show === 'Record' && (
         <div className="svc-content">
           <small>Service history</small>
           <h3>

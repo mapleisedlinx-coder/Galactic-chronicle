@@ -274,50 +274,62 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
         />
       )}
 
-      {/* Slim Single-Line World & Heat Strip (Replaces Bulky Banner & Overview Accordion) */}
+      {/* Collapsible World & Heat Overview Strip */}
       {activeSubTab === 'planet' && (
-        <section
-          data-testid="activities-overview-section"
-          className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-2.5 space-y-2"
+        <CollapsibleSection
+          sectionKey="activities_world_overview"
+          defaultOpen
+          compact
+          testId="activities-overview-section"
+          title={currentPlanet?.name ?? state.homeworld}
+          meta={`${completedTotal}/${stageActivities.length} done · Heat ${heat}%`}
+          metaAccentClass={
+            heat >= 65
+              ? 'text-[#F5A3A3]'
+              : heat >= 30
+                ? 'text-[#D98A2B]'
+                : 'text-[#3FA372]'
+          }
+          icon={<MapPin className="w-4 h-4 text-[#3FA372] shrink-0" aria-hidden="true" />}
+          borderClass="border-white/[0.11]"
+          bgClass="bg-[#11151B]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#ECEFF4]">
-                <MapPin className="w-3.5 h-3.5 text-[#3FA372] shrink-0" aria-hidden="true" />
-                {currentPlanet?.name ?? state.homeworld}
-              </span>
-              <span className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                · {completedTotal}/{stageActivities.length} done
-              </span>
-              <span
-                data-testid="galactic-heat-value"
-                className={`font-mono-tabular text-[11px] font-semibold ${
-                  heat >= 65
-                    ? 'text-[#F5A3A3]'
-                    : heat >= 30
-                      ? 'text-[#D98A2B]'
-                      : 'text-[#3FA372]'
-                }`}
+          <div className="px-3.5 py-2.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                <span className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                  {completedTotal}/{stageActivities.length} local ops completed
+                </span>
+                <span
+                  data-testid="galactic-heat-value"
+                  className={`font-mono-tabular text-[11px] font-semibold ${
+                    heat >= 65
+                      ? 'text-[#F5A3A3]'
+                      : heat >= 30
+                        ? 'text-[#D98A2B]'
+                        : 'text-[#3FA372]'
+                  }`}
+                >
+                  · Heat {heat}%
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenTravel}
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#0D1117] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#D98A2B] hover:text-white whitespace-nowrap shrink-0"
               >
-                · Heat {heat}%
-              </span>
+                <Compass className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                <span>Travel</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onOpenTravel}
-              className="min-h-[34px] inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#0D1117] px-2.5 text-xs font-semibold text-[#CBD5E1] hover:border-[#D98A2B] hover:text-white whitespace-nowrap shrink-0"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
-              <span>Travel</span>
-            </button>
+            {state.prison && (
+              <div className="border-t border-white/[0.08] pt-2 text-xs text-[#F5A3A3]">
+                Incarcerated at <strong>{state.prison.facilityName}</strong>. Sector activities are
+                suspended until release or escape.
+              </div>
+            )}
           </div>
-          {state.prison && (
-            <div className="border-t border-white/[0.08] pt-2 text-xs text-[#F5A3A3]">
-              Incarcerated at <strong>{state.prison.facilityName}</strong>. Sector activities are
-              suspended until release or escape.
-            </div>
-          )}
-        </section>
+        </CollapsibleSection>
       )}
 
       {/* Jedi Trials, Sith Rule of Two & Inquisitorius Survival (Force-Sensitive) */}

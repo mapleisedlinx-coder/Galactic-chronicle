@@ -25,6 +25,7 @@ import {
   type BlueOptionMatch,
 } from './engine/chronicleSystems';
 import { HolocronConceptSheet } from './components/HolocronConceptPopover';
+import { useCollapsiblePreference } from './hooks/useCollapsiblePreference';
 import { GalacticCinematicTransitionModal } from './components/GalacticCinematicTransitionModal';
 import { WorldArrivalVignetteModal } from './components/WorldArrivalVignetteModal';
 import {
@@ -485,9 +486,9 @@ export default function App() {
   const [reduceMotion, setReduceMotion] = useState(() => isReduceMotionEnabled());
   const [graphicsPrefs, setGraphicsPrefs] = useState<GraphicsPreferences>(() => loadGraphicsPrefs());
   const appUpdater = useAppUpdater();
-  const [openRightEra, setOpenRightEra] = useState(true);
-  const [openRightLegacy, setOpenRightLegacy] = useState(false);
-  const [openRightLore, setOpenRightLore] = useState(false);
+  const [openRightEra, toggleRightEra] = useCollapsiblePreference('right_rail_era', true);
+  const [openRightLegacy, toggleRightLegacy] = useCollapsiblePreference('right_rail_legacy', false);
+  const [openRightLore, toggleRightLore] = useCollapsiblePreference('right_rail_lore', false);
   const [activeBurst, setActiveBurst] = useState<OutcomeBurstConfig | null>(null);
   const [rallyCelebration, setRallyCelebration] = useState<RallyCelebrationPayload | null>(null);
   const rallyBurstSeqRef = useRef(0);
@@ -4060,7 +4061,7 @@ export default function App() {
                 subtitle={`${formatGalacticYear(state.currentYear)} · ${activeAtmosphere.biomeName}`}
                 meta={currentFaction?.shortName ?? state.factionId}
                 open={openRightEra}
-                onToggle={() => setOpenRightEra((v) => !v)}
+                onToggle={toggleRightEra}
                 compact
               >
                 <div className="relative h-32 w-full">
@@ -4167,7 +4168,7 @@ export default function App() {
               subtitle={`${(state.ownedStarshipIds ?? []).length} ships · ${state.relationships.length} companions`}
               meta={`${legacyScore.toLocaleString()} pts`}
               open={openRightLegacy}
-              onToggle={() => setOpenRightLegacy((v) => !v)}
+              onToggle={toggleRightLegacy}
               compact
             >
               <div className="p-4 space-y-1.5 text-xs text-[#9FB0C3]">
@@ -4255,7 +4256,7 @@ export default function App() {
                 metaAccentClass="text-[#4EA8DE]"
                 icon={<BookOpen className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />}
                 open={openRightLore}
-                onToggle={() => setOpenRightLore((v) => !v)}
+                onToggle={toggleRightLore}
                 compact
               >
                 <div className="p-4 space-y-2.5">

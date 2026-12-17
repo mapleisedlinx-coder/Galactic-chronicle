@@ -137,6 +137,57 @@
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
+.world-box-collapsible {
+  padding: 0;
+  overflow: hidden;
+}
+.world-dialog .world-box-toggle {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  justify-content: space-between;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+.world-dialog .world-box-toggle:hover:enabled {
+  background: rgba(255, 255, 255, 0.035);
+}
+.world-box-body {
+  border-top: 1px solid #203447;
+  padding: 12px 14px 14px;
+}
+.world-box-body > * + * {
+  margin-top: 8px;
+}
+.world-box-chevron {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #2b4258;
+  background: #0a1420;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #a9c1d6;
+  flex-shrink: 0;
+}
+.world-chevron-open {
+  transform: rotate(180deg);
+}
+.world-box-chevron svg,
+.world-nav-toggle svg {
+  transition: transform 0.15s ease;
+}
+.world-dialog .world-nav-toggle {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #293d54;
+  background: #132337;
+  color: #c7dbeb;
+  font-size: 11px;
+}
 .world-scroll > * + * {
   margin-top: 12px;
 }
@@ -162,7 +213,7 @@
   font-size: 14px;
   font-weight: 650;
 }
-.world-box > * + * {
+.world-box:not(.world-box-collapsible) > * + * {
   margin-top: 8px;
 }
 .world-box p,

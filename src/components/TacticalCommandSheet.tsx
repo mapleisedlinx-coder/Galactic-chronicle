@@ -11,6 +11,8 @@ import {
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { getLifeStageProfile } from '../engine/navigation';
 import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { CollapsibleSection } from './CollapsibleSection';
 import {
   ALL_GAME_ACTION_IDS,
   GAME_ACTION_CATALOG,
@@ -48,6 +50,9 @@ export const TacticalCommandSheet: React.FC<TacticalCommandSheetProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<CommandFilterId>('all');
+  const [openAvailable, toggleAvailable] = useCollapsiblePreference('menu_cmd_available', true);
+  const [openHubs, toggleHubs] = useCollapsiblePreference('menu_cmd_hubs', true);
+  const [openLocked, toggleLocked] = useCollapsiblePreference('menu_cmd_locked', true);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const stageProfile = useMemo(
@@ -263,12 +268,15 @@ export const TacticalCommandSheet: React.FC<TacticalCommandSheetProps> = ({
 
           {/* Available Stage-Ready Actions */}
           {filter !== 'sections' && unlockedActions.length > 0 && (
-            <section className="space-y-2">
-              <div className="flex items-center justify-between font-mono-tabular text-[11px] text-[#96A3B3]">
-                <span>AVAILABLE ACTIONS</span>
-                <span>{unlockedActions.length} READY</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <CollapsibleSection
+              title="Available Actions"
+              meta={`${unlockedActions.length} READY`}
+              open={Boolean(normalizedQuery) || openAvailable}
+              onToggle={toggleAvailable}
+              compact
+              testId="cmd-sheet-available-section"
+            >
+              <div className="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {unlockedActions.map((actionId) => {
                   const meta = GAME_ACTION_CATALOG[actionId];
                   const Icon = meta.icon;
@@ -299,17 +307,21 @@ export const TacticalCommandSheet: React.FC<TacticalCommandSheetProps> = ({
                   );
                 })}
               </div>
-            </section>
+            </CollapsibleSection>
           )}
 
           {/* Direct Hub Jumps */}
           {matchingDestinations.length > 0 && (
-            <section className="space-y-2">
-              <div className="flex items-center justify-between font-mono-tabular text-[11px] text-[#96A3B3]">
-                <span>DIRECT HUB SECTIONS</span>
-                <span>{matchingDestinations.length}</span>
-              </div>
-              <div className="divide-y divide-white/[0.07] rounded-md border border-white/[0.1] bg-[#11151B] overflow-hidden">
+            <CollapsibleSection
+              title="Direct Hub Sections"
+              meta={String(matchingDestinations.length)}
+              metaAccentClass="text-[#6BA8D9]"
+              open={Boolean(normalizedQuery) || openHubs}
+              onToggle={toggleHubs}
+              compact
+              testId="cmd-sheet-hubs-section"
+            >
+              <div className="divide-y divide-white/[0.07] bg-[#11151B]">
                 {matchingDestinations.map((dest) => (
                   <button
                     key={dest.id}
@@ -339,19 +351,23 @@ export const TacticalCommandSheet: React.FC<TacticalCommandSheetProps> = ({
                   </button>
                 ))}
               </div>
-            </section>
+            </CollapsibleSection>
           )}
 
           {/* Locked / Upcoming Actions (only shown when explicitly toggled or actively searched) */}
           {filter !== 'sections' &&
             lockedActions.length > 0 &&
             (showAllUnlocked || Boolean(normalizedQuery)) && (
-              <section className="space-y-2">
-                <div className="flex items-center justify-between font-mono-tabular text-[11px] text-[#64748B]">
-                  <span>UPCOMING / LOCKED BY STAGE</span>
-                  <span>{lockedActions.length}</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <CollapsibleSection
+                title="Upcoming / Locked by Stage"
+                meta={String(lockedActions.length)}
+                metaAccentClass="text-[#64748B]"
+                open={Boolean(normalizedQuery) || openLocked}
+                onToggle={toggleLocked}
+                compact
+                testId="cmd-sheet-locked-section"
+              >
+                <div className="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {lockedActions.map(({ id, lockTag }) => {
                     const meta = GAME_ACTION_CATALOG[id];
                     return (
@@ -374,7 +390,7 @@ export const TacticalCommandSheet: React.FC<TacticalCommandSheetProps> = ({
                     );
                   })}
                 </div>
-              </section>
+              </CollapsibleSection>
             )}
 
           {unlockedActions.length === 0 &&

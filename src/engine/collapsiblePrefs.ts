@@ -1,4 +1,5 @@
 export const COLLAPSIBLE_PREFS_STORAGE_KEY = 'sw_lifesim_collapsible_prefs_v1';
+export const GLOBAL_COLLAPSIBLE_STATE_KEY = '__global_menus_open__';
 
 type Listener = () => void;
 
@@ -78,6 +79,9 @@ export function getCollapsiblePref(sectionKey: string, defaultOpen = true): bool
   if (Object.prototype.hasOwnProperty.call(prefs, sectionKey)) {
     return prefs[sectionKey];
   }
+  if (Object.prototype.hasOwnProperty.call(prefs, GLOBAL_COLLAPSIBLE_STATE_KEY)) {
+    return prefs[GLOBAL_COLLAPSIBLE_STATE_KEY];
+  }
   return defaultOpen;
 }
 
@@ -110,6 +114,28 @@ export function setManyCollapsiblePrefs(
   if (!changed) return current;
   persistCollapsiblePrefs(next);
   return next;
+}
+
+export function setAllMenusOpen(open: boolean): Record<string, boolean> {
+  const next: Record<string, boolean> = { [GLOBAL_COLLAPSIBLE_STATE_KEY]: open };
+  persistCollapsiblePrefs(next);
+  return next;
+}
+
+export function getGlobalMenusState(): 'open' | 'collapsed' | 'mixed' {
+  const prefs = loadCollapsiblePrefs();
+  const hasGlobal = Object.prototype.hasOwnProperty.call(prefs, GLOBAL_COLLAPSIBLE_STATE_KEY);
+  const globalVal = hasGlobal ? prefs[GLOBAL_COLLAPSIBLE_STATE_KEY] : null;
+  const individualEntries = Object.entries(prefs).filter(
+    ([key]) => key !== GLOBAL_COLLAPSIBLE_STATE_KEY
+  );
+  if (hasGlobal && globalVal !== null) {
+    const hasDivergent = individualEntries.some(([, value]) => value !== globalVal);
+    if (!hasDivergent) {
+      return globalVal ? 'open' : 'collapsed';
+    }
+  }
+  return 'mixed';
 }
 
 export function forceExpandSection(sectionKey: string): void {

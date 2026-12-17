@@ -18,14 +18,48 @@
   --ink: #453224;
 }
 .svc header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
   color: #c1d3e4;
   background:
     repeating-linear-gradient(118deg, transparent 0 15px, #fff04a06 15px 16px),
     linear-gradient(110deg, var(--ink), #101b2c);
+}
+.svc-header-btn {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.svc-header-btn:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+.svc-header-copy {
+  flex: 1;
+  min-width: 0;
+}
+.svc-chevron {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(7, 9, 13, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c1d3e4;
+  flex-shrink: 0;
+}
+.svc-chevron svg {
+  transition: transform 0.15s ease;
+}
+.svc-chevron-open {
+  transform: rotate(180deg);
 }
 .svc h2,
 .svc h3 {

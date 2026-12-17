@@ -40,6 +40,7 @@ import type { CareerSubTabId } from './CareerPanel';
 import type { ActivitiesSubTabId } from './ActivitiesPanel';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import { YouthHubCard } from './YouthHubCard';
@@ -156,7 +157,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     }
     return defaultTile;
   });
-  const [openYouth, setOpenYouth] = useState(true);
+  const [openYouth, toggleYouth] = useCollapsiblePreference('path_youth_hub', true);
 
   const lastModeNonceRef = useRef<number>(requestedMode?.nonce ?? 0);
   const lastCareerNonceRef = useRef<number>(careerSubTabRequest?.nonce ?? 0);
@@ -415,7 +416,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
             state={state}
             onCommitExpansionState={props.onCommitExpansionState}
             open={openYouth}
-            onToggle={() => setOpenYouth((v) => !v)}
+            onToggle={toggleYouth}
           />
         </>
       ) : (

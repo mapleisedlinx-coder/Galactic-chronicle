@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   ArrowRight,
+  ChevronDown,
   Telescope,
   Users,
   Trophy,
@@ -11,6 +12,8 @@ import {
   X,
   CalendarPlus,
 } from 'lucide-react';
+import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState as Player, GameCatalog } from '../engine/types';
 import { formatGalacticYear } from '../engine/engine';
 import {
@@ -48,10 +51,45 @@ const desks = [
 ] as const;
 const credits = (n: number) => n.toLocaleString() + ' cr';
 
+function CollapsibleWorldBox({
+  sectionKey,
+  title,
+  className = '',
+  children,
+}: {
+  sectionKey: string;
+  title: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const [isOpen, toggleOpen] = useCollapsiblePreference(`world_box_${sectionKey}`, true);
+  return (
+    <section
+      className={`world-box world-box-collapsible ${className}`.trim()}
+      data-collapsed={isOpen ? 'false' : 'true'}
+    >
+      <button
+        type="button"
+        className="world-box-toggle"
+        aria-expanded={isOpen}
+        onClick={() => {
+          playDatapadTone('nav');
+          toggleOpen();
+        }}
+      >
+        <h4>{title}</h4>
+        <span className="world-box-chevron" aria-hidden="true">
+          <ChevronDown size={15} className={isOpen ? 'world-chevron-open' : ''} />
+        </span>
+      </button>
+      {isOpen && <div className="world-box-body">{children}</div>}
+    </section>
+  );
+}
+
 function RouteMap({ v, play }: { v: Survey; play: (id: string) => void }) {
   return (
-    <div className="world-box">
-      <h4>{v.sector}</h4>
+    <CollapsibleWorldBox sectionKey="route_map" title={v.sector}>
       <p>
         {specialists[v.specialist]} · {v.fuel} supplies · {v.hull} hull · {credits(v.cargo)}
       </p>
@@ -84,7 +122,7 @@ function RouteMap({ v, play }: { v: Survey; play: (id: string) => void }) {
           supplies. Relays reveal clues. Reach the vault or return early to keep your cargo.
         </p>
       )}
-    </div>
+    </CollapsibleWorldBox>
   );
 }
 export function CompareLives({ state: s }: { state: Player }) {
@@ -149,19 +187,17 @@ export function CompareLives({ state: s }: { state: Player }) {
 function Archive({ state: s, w }: { state: Player; w: World }) {
   return (
     <>
-      <div className="world-box">
+      <CollapsibleWorldBox sectionKey="legacy_compare" title="Dynasty Score & Comparison">
         <CompareLives state={s} />
-      </div>
-      <div className="world-box">
-        <h4>Lifetime wishes · 500 cr each</h4>
+      </CollapsibleWorldBox>
+      <CollapsibleWorldBox sectionKey="legacy_wishes" title="Lifetime wishes · 500 cr each">
         {w.wishes.map((i) => (
           <p key={i} className={w.completed.includes(i) ? 'world-good' : ''}>
             {w.completed.includes(i) ? '✓' : '○'} {goals[i]}
           </p>
         ))}
-      </div>
-      <div className="world-box">
-        <h4>Museum · {w.finds.length}</h4>
+      </CollapsibleWorldBox>
+      <CollapsibleWorldBox sectionKey="legacy_museum" title={`Museum · ${w.finds.length}`}>
         <p>
           {w.finds.join(' · ') ||
             'Collect childhood keepsakes or return with relics from the frontier.'}
@@ -169,9 +205,8 @@ function Archive({ state: s, w }: { state: Player; w: World }) {
         <p>{w.species.length ? 'First contact · ' + w.species.join(' · ') : ''}</p>
         <h4>Hidden honors</h4>
         <p>{w.badges.join(' · ') || 'Five secret portrait titles remain undiscovered.'}</p>
-      </div>
-      <div className="world-box">
-        <h4>Family album</h4>
+      </CollapsibleWorldBox>
+      <CollapsibleWorldBox sectionKey="legacy_album" title="Family album">
         <div className="world-photos">
           {w.photos
             .slice()
@@ -195,14 +230,13 @@ function Archive({ state: s, w }: { state: Player; w: World }) {
               </div>
             ))}
         </div>
-      </div>
+      </CollapsibleWorldBox>
     </>
   );
 }
 function CharterEditor({ value: v, set }: { value: Charter; set: (c: Charter) => void }) {
   return (
-    <div className="world-box">
-      <h4>Faction charter</h4>
+    <CollapsibleWorldBox sectionKey="council_charter" title="Faction charter">
       <label>
         Faction name
         <input
@@ -266,7 +300,7 @@ function CharterEditor({ value: v, set }: { value: Charter; set: (c: Charter) =>
           ][v.ideology]
         }
       </p>
-    </div>
+    </CollapsibleWorldBox>
   );
 }
 interface Props {
@@ -278,6 +312,7 @@ interface Props {
 function Console({ state: s, catalog: c, commit, advance, close }: Props & { close: () => void }) {
   const w = s.world!;
   const [desk, choose] = useState<Desk | 'News'>(w.survey ? 'Frontier' : 'News');
+  const [navOpen, toggleNavOpen] = useCollapsiblePreference('world_console_nav', true);
   const [charter, setCharter] = useState(exampleCharter);
   const dialog = useRef<HTMLDialogElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -326,24 +361,40 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
           <span>
             Age {s.age} · {formatGalacticYear(s.currentYear)}
           </span>
-          <strong>
-            {credits(s.credits)} · {s.actionsRemaining} AP
-          </strong>
-        </div>
-        <nav>
-          {desks.map(([key, Icon]) => (
+          <div className="world-row">
+            <strong>
+              {credits(s.credits)} · {s.actionsRemaining} AP
+            </strong>
             <button
-              key={key}
               type="button"
-              data-testid={'desk-' + key}
-              aria-pressed={desk === key}
-              onClick={() => navigate(key)}
+              className="world-nav-toggle"
+              aria-expanded={navOpen}
+              onClick={() => {
+                playDatapadTone('nav');
+                toggleNavOpen();
+              }}
             >
-              <Icon size={14} />
-              {key}
+              <span>{desk}</span>
+              <ChevronDown size={14} className={navOpen ? 'world-chevron-open' : ''} />
             </button>
-          ))}
-        </nav>
+          </div>
+        </div>
+        {navOpen && (
+          <nav>
+            {desks.map(([key, Icon]) => (
+              <button
+                key={key}
+                type="button"
+                data-testid={'desk-' + key}
+                aria-pressed={desk === key}
+                onClick={() => navigate(key)}
+              >
+                <Icon size={14} />
+                {key}
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
       <div ref={inner} className="world-scroll">
         {desk === 'News' && (
@@ -361,8 +412,12 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
               </p>
             </div>
             {delta && (
-              <div key={delta.year} className="world-box world-delta">
-                <h4>Year in review · {formatGalacticYear(delta.year)}</h4>
+              <CollapsibleWorldBox
+                key={delta.year}
+                sectionKey="news_delta"
+                className="world-delta"
+                title={`Year in review · ${formatGalacticYear(delta.year)}`}
+              >
                 <div className="world-row">
                   {[credits(delta.credits), delta.health + ' HP', delta.morale + ' morale'].map(
                     (v, i) => (
@@ -373,23 +428,21 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
                     ),
                   )}
                 </div>
-              </div>
+              </CollapsibleWorldBox>
             )}
-            <div className="world-box">
-              <h4>Front page</h4>
+            <CollapsibleWorldBox sectionKey="news_front_page" title="Front page">
               {w.news.map((n, i) => (
                 <div key={i} className="world-news">
                   <small>{formatGalacticYear(n.year)}</small>
                   <p>{n.text}</p>
                 </div>
               ))}
-            </div>
+            </CollapsibleWorldBox>
           </>
         )}
         {desk === 'People' && (
           <>
-            <div className="world-box">
-              <h4>Personality</h4>
+            <CollapsibleWorldBox sectionKey="people_personality" title="Personality">
               {traitNames.map((n, i) => (
                 <div className="world-row" key={n}>
                   <span>
@@ -408,16 +461,18 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
                   {w.split ? '· contested' : ''}
                 </p>
               )}
-            </div>
+            </CollapsibleWorldBox>
           </>
         )}
         {desk === 'Work' && (
-          <div className="world-box">
-            <h4>
-              {role
+          <CollapsibleWorldBox
+            sectionKey="work_holdings"
+            title={
+              role
                 ? role[w.rank ? 2 + w.rank : 0] + ' · ' + w.practice + ' XP'
-                : 'Vocations & holdings'}
-            </h4>
+                : 'Vocations & holdings'
+            }
+          >
             <p>Rank up at 3 and 6 XP. A vocation pays alongside your regular job.</p>
             <p className="world-good">Projected net · {credits(worldIncome(s, w))} per year</p>
             {w.firms.map((f) => (
@@ -432,14 +487,14 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
                 {worldName(id)} · {stages[v - 1]}
               </p>
             ))}
-          </div>
+          </CollapsibleWorldBox>
         )}
         {desk === 'Council' && (
           <>
-            <div className="world-box">
-              <h4>
-                {w.office ? 'Assembly chair' : 'Assembly challenger'} · {w.votes}% support
-              </h4>
+            <CollapsibleWorldBox
+              sectionKey="council_assembly"
+              title={`${w.office ? 'Assembly chair' : 'Assembly challenger'} · ${w.votes}% support`}
+            >
               <meter value={w.votes} max={100} />
               <p>
                 {w.coalition.length} allies · {w.scandal} pieces of evidence
@@ -454,17 +509,17 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
                   {w.collapsed.map((id) => c.factions.find((f) => f.id === id)?.name ?? id).join(', ')}
                 </p>
               )}
-            </div>
+            </CollapsibleWorldBox>
             {chamber ? (
-              <div className="world-box">
-                <h4>
-                  {emblems[chamber.emblem]} {chamber.name}
-                </h4>
+              <CollapsibleWorldBox
+                sectionKey="council_chamber"
+                title={`${emblems[chamber.emblem]} ${chamber.name}`}
+              >
                 <p>
                   {governments[chamber.government]} · {ideologies[chamber.ideology]} · {chamber.leader}
                 </p>
                 <p>{chamber.worlds.map(worldName).join(', ') || 'No territory yet'}</p>
-              </div>
+              </CollapsibleWorldBox>
             ) : (
               <CharterEditor value={charter} set={setCharter} />
             )}
@@ -475,26 +530,29 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
             {w.survey ? (
               <RouteMap v={w.survey} play={perform} />
             ) : (
-              <div className="world-box">
-                <h4>The missing courier</h4>
+              <CollapsibleWorldBox sectionKey="frontier_courier" title="The missing courier">
                 <p>
                   Pick a specialist for a seven-stop voyage or let the crew decide. An automatic survey
                   uses the standard expedition rewards.
                 </p>
-              </div>
+              </CollapsibleWorldBox>
             )}
-            <div className="world-box">
-              <h4>{w.solved ? 'Case closed' : `Signal mystery · ${w.clues.length}/3 clues`}</h4>
+            <CollapsibleWorldBox
+              sectionKey="frontier_signal"
+              title={w.solved ? 'Case closed' : `Signal mystery · ${w.clues.length}/3 clues`}
+            >
               {w.clues.map((clue) => (
                 <p key={clue}>{clue}</p>
               ))}
               {!w.clues.length && <p>Investigate relay stations to trace the missing crew.</p>}
-            </div>
+            </CollapsibleWorldBox>
           </>
         )}
         {desk === 'League' && (
-          <div className="world-box">
-            <h4>Galactic Cup · Round {w.league.round + 1}/4</h4>
+          <CollapsibleWorldBox
+            sectionKey="league_standings"
+            title={`Galactic Cup · Round ${w.league.round + 1}/4`}
+          >
             <p>
               {w.league.titles} titles ·{' '}
               {['Independent', 'Portside Motors', 'Helix Racing'][w.league.sponsor]}
@@ -518,14 +576,13 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
               lead for 8,000 cr.
             </p>
             <p className="world-good">{w.league.last}</p>
-          </div>
+          </CollapsibleWorldBox>
         )}
         {desk === 'Legacy' && <Archive state={s} w={w} />}
         {groups.map((group) => {
           const person = desk === 'People' ? w.people.find((p) => p.name === group) : undefined;
           return (
-            <section key={group} className="world-box">
-              <h4>{group}</h4>
+            <CollapsibleWorldBox key={group} sectionKey={`group_${desk}_${group}`} title={group}>
               {person && (
                 <>
                   <p>
@@ -561,7 +618,7 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
                     </strong>
                   </button>
                 ))}
-            </section>
+            </CollapsibleWorldBox>
           );
         })}
       </div>

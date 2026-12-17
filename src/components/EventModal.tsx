@@ -1,11 +1,13 @@
 import { CompareLives } from './LivingGalaxy';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   ArrowRight,
   BookOpen,
   Briefcase,
   ChevronDown,
   ChevronUp,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Globe2,
   Heart,
   Image as ImageIcon,
@@ -21,6 +23,13 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import {
+  getGlobalMenusState,
+  setAllMenusOpen,
+  subscribeCollapsiblePrefs,
+} from '../engine/collapsiblePrefs';
+import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState, EventCategory, EventData, GameCatalog } from '../engine/types';
 import {
   DEFAULT_GRAPHICS_PREFS,
@@ -579,19 +588,19 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onReturnTitle,
   onResetSave,
 }) => {
-  const [openGraphics, setOpenGraphics] = useState(false);
-  const [openAudio, setOpenAudio] = useState(false);
-  const [openUpdates, setOpenUpdates] = useState(false);
-  const [openSystem, setOpenSystem] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setOpenGraphics(false);
-      setOpenAudio(false);
-      setOpenUpdates(false);
-      setOpenSystem(false);
-    }
-  }, [open]);
+  const [openQuickActions, toggleQuickActions] = useCollapsiblePreference(
+    'menu_pause_quick_actions',
+    true
+  );
+  const [openGraphics, toggleGraphics] = useCollapsiblePreference('menu_pause_graphics', false);
+  const [openAudio, toggleAudio] = useCollapsiblePreference('menu_pause_audio', false);
+  const [openUpdates, toggleUpdates] = useCollapsiblePreference('menu_pause_updates', false);
+  const [openSystem, toggleSystem] = useCollapsiblePreference('menu_pause_system', false);
+  const globalMenusState = useSyncExternalStore(
+    subscribeCollapsiblePrefs,
+    getGlobalMenusState,
+    () => 'mixed'
+  );
 
   if (!open) return null;
 
@@ -639,114 +648,165 @@ export const PauseModal: React.FC<PauseModalProps> = ({
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-4 space-y-3">
-          {/* Top Fast Utility Row */}
-          <div className="grid grid-cols-2 gap-2">
+          {/* Primary Resume + Global Menu Collapse Controls */}
+          <div className="space-y-2">
             <button
               type="button"
               onClick={onResume}
-              className="col-span-2 min-h-[46px] rounded-md bg-[#D98A2B] text-[#090B0E] text-sm font-bold hover:bg-[#E59B3E]"
+              className="w-full min-h-[46px] rounded-md bg-[#D98A2B] text-[#090B0E] text-sm font-bold hover:bg-[#E59B3E]"
             >
               Resume Chronicle
             </button>
 
-            {onOpenCommandSheet && (
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
+                data-testid="menu-collapse-all-btn"
+                aria-pressed={globalMenusState === 'collapsed'}
                 onClick={() => {
-                  onResume();
-                  onOpenCommandSheet();
+                  playDatapadTone('nav');
+                  setAllMenusOpen(false);
                 }}
-                className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#11151B] text-xs font-semibold text-[#ECEFF4] hover:border-[#D98A2B]"
-              >
-                Command Search (/)
-              </button>
-            )}
-
-            {onOpenGuide && (
-              <button
-                type="button"
-                data-testid="menu-open-guide-btn"
-                onClick={() => {
-                  onResume();
-                  onOpenGuide();
-                }}
-                className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#11151B] text-xs font-semibold text-[#6BA8D9] hover:border-[#6BA8D9]"
-              >
-                Holocron Field Guide
-              </button>
-            )}
-
-            {onOpenHallOfFame && (
-              <button
-                type="button"
-                onClick={onOpenHallOfFame}
-                className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#11151B] text-xs font-semibold text-[#F4D18C] inline-flex items-center justify-center gap-1.5 hover:border-[#D98A2B]"
-              >
-                <Trophy className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
-                <span>Hall of Fame</span>
-              </button>
-            )}
-
-            {onToggleShowAllUnlocked && (
-              <button
-                type="button"
-                data-testid="menu-toggle-sandbox-unlock-btn"
-                onClick={onToggleShowAllUnlocked}
-                className={`min-h-[44px] rounded-md border text-xs font-semibold px-2 ${
-                  showAllUnlocked
-                    ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
-                    : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
-                }`}
-              >
-                {showAllUnlocked ? 'Sandbox Unlock All: On' : 'Sandbox Unlock: Off'}
-              </button>
-            )}
-
-            {onChangeGraphicsPrefs && (
-              <button
-                type="button"
-                data-testid="menu-toggle-job-theme-btn"
-                onClick={() => {
-                  const isCurrentlyActive =
-                    graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto';
-                  onChangeGraphicsPrefs(
-                    isCurrentlyActive
-                      ? { ...graphicsPrefs, jobThemeEnabled: false }
-                      : {
-                          ...graphicsPrefs,
-                          jobThemeEnabled: true,
-                          colorScheme: 'auto',
-                          accentOverride: 'scheme',
-                        }
-                  );
-                }}
-                className={`col-span-2 min-h-[44px] rounded-md border text-xs font-semibold px-3 ${
-                  graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto'
-                    ? 'border-[var(--theme-accent,#D98A2B)] bg-[var(--theme-accent-tint,rgba(217,138,43,0.16))] text-white'
-                    : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
-                }`}
-              >
-                {graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto'
-                  ? `Job UI Theme: Auto${activeJobThemeLabel ? ` (${activeJobThemeLabel})` : ''}`
-                  : 'Job UI Theme: Classic Datapad'}
-              </button>
-            )}
-
-            {onToggleDisableTabSwipe && (
-              <button
-                type="button"
-                data-testid="menu-toggle-tab-swipe-btn"
-                onClick={onToggleDisableTabSwipe}
-                className={`col-span-2 min-h-[44px] rounded-md border text-xs font-semibold px-3 ${
-                  disableTabSwipe
+                className={`min-h-[44px] rounded-md border text-xs font-semibold inline-flex items-center justify-center gap-1.5 px-2.5 transition-colors ${
+                  globalMenusState === 'collapsed'
                     ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
-                    : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
+                    : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1] hover:border-[#D98A2B]'
                 }`}
               >
-                {disableTabSwipe ? 'Tab Swipe Gestures: Off (Tap Only)' : 'Tab Swipe Gestures: On'}
+                <ChevronsDownUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Collapse All Menus</span>
               </button>
-            )}
+
+              <button
+                type="button"
+                data-testid="menu-expand-all-btn"
+                aria-pressed={globalMenusState === 'open'}
+                onClick={() => {
+                  playDatapadTone('nav');
+                  setAllMenusOpen(true);
+                }}
+                className={`min-h-[44px] rounded-md border text-xs font-semibold inline-flex items-center justify-center gap-1.5 px-2.5 transition-colors ${
+                  globalMenusState === 'open'
+                    ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
+                    : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1] hover:border-[#6BA8D9]'
+                }`}
+              >
+                <ChevronsUpDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Expand All Menus</span>
+              </button>
+            </div>
           </div>
+
+          {/* Collapsible Quick Commands & Datapad Shortcuts */}
+          <CollapsibleSection
+            title="Quick Commands & Shortcuts"
+            meta="Datapad"
+            metaAccentClass="text-[#6BA8D9]"
+            open={openQuickActions}
+            onToggle={toggleQuickActions}
+            compact
+            testId="menu-section-quick-actions"
+          >
+            <div className="p-3 grid grid-cols-2 gap-2">
+              {onOpenCommandSheet && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResume();
+                    onOpenCommandSheet();
+                  }}
+                  className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#11151B] text-xs font-semibold text-[#ECEFF4] hover:border-[#D98A2B]"
+                >
+                  Command Search (/)
+                </button>
+              )}
+
+              {onOpenGuide && (
+                <button
+                  type="button"
+                  data-testid="menu-open-guide-btn"
+                  onClick={() => {
+                    onResume();
+                    onOpenGuide();
+                  }}
+                  className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#11151B] text-xs font-semibold text-[#6BA8D9] hover:border-[#6BA8D9]"
+                >
+                  Holocron Field Guide
+                </button>
+              )}
+
+              {onOpenHallOfFame && (
+                <button
+                  type="button"
+                  onClick={onOpenHallOfFame}
+                  className="min-h-[44px] rounded-md border border-white/[0.12] bg-[#11151B] text-xs font-semibold text-[#F4D18C] inline-flex items-center justify-center gap-1.5 hover:border-[#D98A2B]"
+                >
+                  <Trophy className="w-3.5 h-3.5 text-[#D98A2B]" aria-hidden="true" />
+                  <span>Hall of Fame</span>
+                </button>
+              )}
+
+              {onToggleShowAllUnlocked && (
+                <button
+                  type="button"
+                  data-testid="menu-toggle-sandbox-unlock-btn"
+                  onClick={onToggleShowAllUnlocked}
+                  className={`min-h-[44px] rounded-md border text-xs font-semibold px-2 ${
+                    showAllUnlocked
+                      ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
+                      : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
+                  }`}
+                >
+                  {showAllUnlocked ? 'Sandbox Unlock All: On' : 'Sandbox Unlock: Off'}
+                </button>
+              )}
+
+              {onChangeGraphicsPrefs && (
+                <button
+                  type="button"
+                  data-testid="menu-toggle-job-theme-btn"
+                  onClick={() => {
+                    const isCurrentlyActive =
+                      graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto';
+                    onChangeGraphicsPrefs(
+                      isCurrentlyActive
+                        ? { ...graphicsPrefs, jobThemeEnabled: false }
+                        : {
+                            ...graphicsPrefs,
+                            jobThemeEnabled: true,
+                            colorScheme: 'auto',
+                            accentOverride: 'scheme',
+                          }
+                    );
+                  }}
+                  className={`col-span-2 min-h-[44px] rounded-md border text-xs font-semibold px-3 ${
+                    graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto'
+                      ? 'border-[var(--theme-accent,#D98A2B)] bg-[var(--theme-accent-tint,rgba(217,138,43,0.16))] text-white'
+                      : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
+                  }`}
+                >
+                  {graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto'
+                    ? `Job UI Theme: Auto${activeJobThemeLabel ? ` (${activeJobThemeLabel})` : ''}`
+                    : 'Job UI Theme: Classic Datapad'}
+                </button>
+              )}
+
+              {onToggleDisableTabSwipe && (
+                <button
+                  type="button"
+                  data-testid="menu-toggle-tab-swipe-btn"
+                  onClick={onToggleDisableTabSwipe}
+                  className={`col-span-2 min-h-[44px] rounded-md border text-xs font-semibold px-3 ${
+                    disableTabSwipe
+                      ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                      : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1]'
+                  }`}
+                >
+                  {disableTabSwipe ? 'Tab Swipe Gestures: Off (Tap Only)' : 'Tab Swipe Gestures: On'}
+                </button>
+              )}
+            </div>
+          </CollapsibleSection>
 
           {/* Display & HUD Settings */}
           <CollapsibleSection
@@ -754,7 +814,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             meta={`${activeScheme.name.split(' ')[0]} · ${densityLabel}`}
             icon={<Palette className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
             open={openGraphics}
-            onToggle={() => setOpenGraphics((prev) => !prev)}
+            onToggle={toggleGraphics}
             compact
             testId="menu-section-graphics"
           >
@@ -782,7 +842,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               )
             }
             open={openAudio}
-            onToggle={() => setOpenAudio((prev) => !prev)}
+            onToggle={toggleAudio}
             compact
             testId="menu-section-audio"
           >
@@ -828,7 +888,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 />
               }
               open={openUpdates}
-              onToggle={() => setOpenUpdates((prev) => !prev)}
+              onToggle={toggleUpdates}
               compact
               testId="menu-section-updates"
             >
@@ -843,7 +903,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             metaAccentClass="text-[#96A3B3]"
             icon={<Save className="w-4 h-4 text-[#96A3B3]" aria-hidden="true" />}
             open={openSystem}
-            onToggle={() => setOpenSystem((prev) => !prev)}
+            onToggle={toggleSystem}
             compact
             testId="menu-section-system"
           >

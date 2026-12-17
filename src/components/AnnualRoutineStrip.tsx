@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Check, FastForward, SlidersHorizontal, Zap } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Check, ChevronDown, FastForward, SlidersHorizontal, Zap } from 'lucide-react';
 import {
   AUTOPILOT_PRESETS,
   applyAutopilotPreset,
@@ -13,6 +13,8 @@ import type {
   GameCatalog,
 } from '../engine/types';
 import { planTrainingSession, trainOnce, trainingFeesThisYear } from '../engine/training';
+import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { AutopilotReport } from './AutopilotReport';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
@@ -50,7 +52,11 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
     onRunSmartYears,
     onCommitExpansionState,
   }) => {
-    const [configOpen, setConfigOpen] = useState(false);
+    const [stripOpen, toggleStripOpen] = useCollapsiblePreference('menu_annual_routine', true);
+    const [configOpen, toggleConfigOpen] = useCollapsiblePreference(
+      'menu_annual_routine_setup',
+      false
+    );
     const config = useMemo(() => getEffectiveRoutineConfig(state), [state]);
     const session = useMemo(
       () => planTrainingSession(state, catalog, config.autoTrainFocus),
@@ -157,81 +163,110 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
     return (
       <section
         data-testid="annual-routine-strip"
+        data-collapsed={stripOpen ? 'false' : 'true'}
         aria-label="Annual Autopilot and Multi-Year Simulation"
         className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-2.5 space-y-2.5"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="min-w-0 flex-1">
-            <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] font-semibold text-[#4EBA87]">
-              <Zap className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
-              <span>
-                Autopilot · {state.sandboxRules?.unlimitedActions?'Unlimited AP':`${state.actionsRemaining} AP Left`}
-                {config.presetId && config.presetId !== 'custom'
-                  ? ` · ${AUTOPILOT_PRESETS.find((p) => p.id === config.presetId)?.shortLabel ?? 'Balanced'}`
-                  : ' · Custom'}
-              </span>
+          <button
+            type="button"
+            data-testid="annual-routine-collapse-toggle"
+            aria-expanded={stripOpen}
+            aria-label={`${stripOpen ? 'Collapse' : 'Expand'} Annual Autopilot menu`}
+            onClick={() => {
+              playDatapadTone('nav');
+              toggleStripOpen();
+            }}
+            className="min-w-0 flex-1 min-h-[44px] py-0.5 pr-1 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.03] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#D98A2B)]"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] font-semibold text-[#4EBA87]">
+                <Zap className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
+                <span>
+                  Autopilot · {state.sandboxRules?.unlimitedActions ? 'Unlimited AP' : `${state.actionsRemaining} AP Left`}
+                  {config.presetId && config.presetId !== 'custom'
+                    ? ` · ${AUTOPILOT_PRESETS.find((p) => p.id === config.presetId)?.shortLabel ?? 'Balanced'}`
+                    : ' · Custom'}
+                </span>
+              </div>
+              <div className="font-mono-tabular text-xs text-[#CBD5E1] truncate">
+                {activeSummaryParts.length > 0
+                  ? activeSummaryParts.join(' · ')
+                  : 'No autopilot tasks selected — tap Setup'}
+              </div>
             </div>
-            <div className="font-mono-tabular text-xs text-[#CBD5E1] truncate">
-              {activeSummaryParts.length > 0
-                ? activeSummaryParts.join(' · ')
-                : 'No autopilot tasks selected — tap Setup'}
+
+            <span
+              className="w-7 h-7 rounded-md border border-white/[0.12] bg-[#07090D] flex items-center justify-center text-[#A3B2C5] shrink-0"
+              aria-hidden="true"
+            >
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  stripOpen ? 'rotate-180' : 'rotate-0'
+                }`}
+              />
+            </span>
+          </button>
+
+          {stripOpen && (
+            <div className="grid grid-cols-4 gap-1.5 w-full sm:w-auto shrink-0">
+              <button
+                type="button"
+                data-testid="annual-routine-configure-btn"
+                aria-expanded={configOpen}
+                onClick={() => {
+                  playDatapadTone('nav');
+                  toggleConfigOpen();
+                }}
+                className={`min-h-[44px] px-1 sm:px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                  configOpen
+                    ? 'border-[#E0A43E] bg-[#241B0E] text-[#F4D18C]'
+                    : 'border-[#263244] bg-[#0D1219] text-[#CBD5E1] hover:border-[#3A4B63] hover:text-white'
+                }`}
+              >
+                <SlidersHorizontal className="hidden min-[380px]:block w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Setup</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="run-annual-routine-btn"
+                disabled={disabled}
+                onClick={() => handleRunYears(1)}
+                className="min-h-[44px] px-1 sm:px-3 rounded-lg bg-[#4EBA87] text-[#07120C] text-xs font-bold hover:bg-[#6EE7B7] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <FastForward className="hidden min-[380px]:block w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>+1 Yr</span>
+              </button>
+
+              {onRunSmartYears && (
+                <>
+                  <button
+                    type="button"
+                    data-testid="run-smart-3yr-btn"
+                    disabled={disabled}
+                    onClick={() => handleRunYears(3)}
+                    className="min-h-[44px] px-1 sm:px-2.5 rounded-lg border border-[#4EBA87]/55 bg-[#0F2119] text-[#A7F3D0] text-xs font-bold hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap shrink-0"
+                  >
+                    +3 Yrs
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="run-smart-5yr-btn"
+                    disabled={disabled}
+                    onClick={() => handleRunYears(5)}
+                    className="min-h-[44px] px-1 sm:px-2.5 rounded-lg border border-[#E0A43E]/55 bg-[#1D160D] text-[#F4D18C] text-xs font-bold hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap shrink-0"
+                  >
+                    +5 Yrs
+                  </button>
+                </>
+              )}
             </div>
-          </div>
-
-          <div className="grid grid-cols-4 gap-1.5 w-full sm:w-auto shrink-0">
-            <button
-              type="button"
-              data-testid="annual-routine-configure-btn"
-              aria-expanded={configOpen}
-              onClick={() => setConfigOpen((v) => !v)}
-              className={`min-h-[44px] px-1 sm:px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                configOpen
-                  ? 'border-[#E0A43E] bg-[#241B0E] text-[#F4D18C]'
-                  : 'border-[#263244] bg-[#0D1219] text-[#CBD5E1] hover:border-[#3A4B63] hover:text-white'
-              }`}
-            >
-              <SlidersHorizontal className="hidden min-[380px]:block w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Setup</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="run-annual-routine-btn"
-              disabled={disabled}
-              onClick={() => handleRunYears(1)}
-              className="min-h-[44px] px-1 sm:px-3 rounded-lg bg-[#4EBA87] text-[#07120C] text-xs font-bold hover:bg-[#6EE7B7] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <FastForward className="hidden min-[380px]:block w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>+1 Yr</span>
-            </button>
-
-            {onRunSmartYears && (
-              <>
-                <button
-                  type="button"
-                  data-testid="run-smart-3yr-btn"
-                  disabled={disabled}
-                  onClick={() => handleRunYears(3)}
-                  className="min-h-[44px] px-1 sm:px-2.5 rounded-lg border border-[#4EBA87]/55 bg-[#0F2119] text-[#A7F3D0] text-xs font-bold hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap shrink-0"
-                >
-                  +3 Yrs
-                </button>
-                <button
-                  type="button"
-                  data-testid="run-smart-5yr-btn"
-                  disabled={disabled}
-                  onClick={() => handleRunYears(5)}
-                  className="min-h-[44px] px-1 sm:px-2.5 rounded-lg border border-[#E0A43E]/55 bg-[#1D160D] text-[#F4D18C] text-xs font-bold hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap shrink-0"
-                >
-                  +5 Yrs
-                </button>
-              </>
-            )}
-          </div>
+          )}
         </div>
 
         {/* 1-Tap Autopilot Presets */}
-        {onCommitExpansionState && (
+        {stripOpen && onCommitExpansionState && (
           <div
             className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"
             role="group"
@@ -262,9 +297,9 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
           </div>
         )}
 
-        <AutopilotReport state={state} />
+        {stripOpen && <AutopilotReport state={state} />}
 
-        {configOpen && (
+        {stripOpen && configOpen && (
           <div
             data-testid="annual-routine-config-drawer"
             className="border-t border-white/[0.08] pt-2.5 space-y-2.5"

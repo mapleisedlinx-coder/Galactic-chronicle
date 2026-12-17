@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
+import { getGlobalMenusState } from '../engine/collapsiblePrefs';
 import { ensureGalacticExpansionState } from '../engine/galacticExpansion';
 import { playDatapadTone } from '../engine/sound';
 import {
@@ -47,7 +48,16 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
   useEffect(() => {
     if (open) {
       setSearchQuery('');
-      setExpandedCategories({ [DEFAULT_HUB_OPEN_CATEGORY]: true });
+      const globalMode = getGlobalMenusState();
+      if (globalMode === 'collapsed') {
+        setExpandedCategories({});
+      } else if (globalMode === 'open') {
+        const allOpen: Record<string, boolean> = {};
+        for (const cat of GAME_ACTION_CATEGORIES) allOpen[cat.id] = true;
+        setExpandedCategories(allOpen);
+      } else {
+        setExpandedCategories({ [DEFAULT_HUB_OPEN_CATEGORY]: true });
+      }
     }
   }, [open]);
 
@@ -76,7 +86,8 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
       ? GAME_ACTION_CATEGORIES
       : GAME_ACTION_CATEGORIES.filter((cat) => cat.id === selectedCategory);
 
-  const allExpandedInAllMode = GAME_ACTION_CATEGORIES.every((cat) => Boolean(expandedCategories[cat.id]));
+  const anyExpandedVisible = visibleCategories.some((cat) => Boolean(expandedCategories[cat.id]));
+  const allExpandedVisible = visibleCategories.every((cat) => Boolean(expandedCategories[cat.id]));
 
   const toggleCategory = (catId: GameActionCategory) => {
     playDatapadTone('nav');
@@ -85,11 +96,13 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
 
   const toggleExpandAllCategories = () => {
     playDatapadTone('nav');
-    if (allExpandedInAllMode) {
-      setExpandedCategories({ [DEFAULT_HUB_OPEN_CATEGORY]: true });
+    if (allExpandedVisible || anyExpandedVisible) {
+      const next: Record<string, boolean> = { ...expandedCategories };
+      for (const cat of visibleCategories) next[cat.id] = false;
+      setExpandedCategories(next);
     } else {
-      const next: Record<string, boolean> = {};
-      for (const cat of GAME_ACTION_CATEGORIES) next[cat.id] = true;
+      const next: Record<string, boolean> = { ...expandedCategories };
+      for (const cat of visibleCategories) next[cat.id] = true;
       setExpandedCategories(next);
     }
   };
@@ -123,14 +136,14 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
             </h2>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {selectedCategory === 'all' && !normalizedQuery && (
+            {!normalizedQuery && (
               <button
                 type="button"
                 data-testid="hub-expand-all-btn"
                 onClick={toggleExpandAllCategories}
                 className="min-h-[40px] px-2.5 rounded-lg border border-white/12 bg-[#101824] text-[11px] font-semibold text-[#CBD5E1] hover:text-white whitespace-nowrap"
               >
-                {allExpandedInAllMode ? 'Collapse Others' : 'Expand All'}
+                {anyExpandedVisible ? 'Collapse All' : 'Expand All'}
               </button>
             )}
             <button
@@ -211,6 +224,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                 onClick={() => {
                   playDatapadTone('nav');
                   setSelectedCategory(cat.id);
+                  setExpandedCategories((prev) => ({ ...prev, [cat.id]: true }));
                 }}
                 className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   active
@@ -264,7 +278,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                 const ids = ALL_GAME_ACTION_IDS.filter(
                   (id) => GAME_ACTION_CATALOG[id].category === cat.id
                 );
-                const isOpen = selectedCategory !== 'all' || Boolean(expandedCategories[cat.id]);
+                const isOpen = Boolean(expandedCategories[cat.id]);
                 return (
                   <section
                     key={cat.id}
@@ -275,9 +289,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                       type="button"
                       aria-expanded={isOpen}
                       data-testid={`hub-category-toggle-${cat.id}`}
-                      onClick={() => {
-                        if (selectedCategory === 'all') toggleCategory(cat.id);
-                      }}
+                      onClick={() => toggleCategory(cat.id)}
                       className="w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03]"
                     >
                       <div className="min-w-0 flex items-baseline gap-2.5">
@@ -288,18 +300,16 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                           {ids.length} actions
                         </span>
                       </div>
-                      {selectedCategory === 'all' && (
-                        <span
-                          aria-hidden="true"
-                          className="w-7 h-7 rounded-lg border border-white/10 bg-[#0A1019]/80 flex items-center justify-center text-[#9FB0C3] shrink-0"
-                        >
-                          {isOpen ? (
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          )}
-                        </span>
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className="w-7 h-7 rounded-lg border border-white/10 bg-[#0A1019]/80 flex items-center justify-center text-[#9FB0C3] shrink-0"
+                      >
+                        {isOpen ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                      </span>
                     </button>
                     {isOpen && (
                       <div className="border-t border-white/[0.07] p-3 grid grid-cols-1 md:grid-cols-2 gap-2">

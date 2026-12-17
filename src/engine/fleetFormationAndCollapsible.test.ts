@@ -23,10 +23,13 @@ import {
 } from './engine';
 import {
   COLLAPSIBLE_PREFS_STORAGE_KEY,
+  GLOBAL_COLLAPSIBLE_STATE_KEY,
   forceExpandSection,
   getCollapsiblePref,
+  getGlobalMenusState,
   loadCollapsiblePrefs,
   resetCollapsiblePrefs,
+  setAllMenusOpen,
   setCollapsiblePref,
   setManyCollapsiblePrefs,
   subscribeCollapsiblePrefs,
@@ -304,9 +307,35 @@ test('Collapsible Preferences: toggle, persist to localStorage, forceExpand, sub
     forceExpandSection('self_ship_quarters');
     assert.equal(getCollapsiblePref('self_ship_quarters', false), true);
 
-    // Reset clears saved preferences
+    // Global collapse-all closes both defaultOpen=true and previously opened menus
+    setAllMenusOpen(false);
+    assert.equal(getGlobalMenusState(), 'collapsed');
+    assert.equal(getCollapsiblePref('self_ship_quarters', true), false);
+    assert.equal(getCollapsiblePref('menu_grid_path-subtab', true), false);
+    assert.equal(loadCollapsiblePrefs()[GLOBAL_COLLAPSIBLE_STATE_KEY], false);
+
+    // Individual menu override works cleanly after global collapse
+    const reopened = toggleCollapsiblePref('menu_grid_path-subtab', true);
+    assert.equal(reopened, true);
+    assert.equal(getCollapsiblePref('menu_grid_path-subtab', true), true);
+    assert.equal(getCollapsiblePref('other_unopened_menu', true), false);
+    assert.equal(getGlobalMenusState(), 'mixed');
+
+    // forceExpandSection works after global collapse
+    forceExpandSection('other_unopened_menu');
+    assert.equal(getCollapsiblePref('other_unopened_menu', true), true);
+
+    // Global expand-all reopens even defaultOpen=false menus
+    setAllMenusOpen(true);
+    assert.equal(getGlobalMenusState(), 'open');
+    assert.equal(getCollapsiblePref('vitals_budget_ledger', false), true);
+    assert.equal(getCollapsiblePref('menu_annual_routine_setup', false), true);
+
+    // Reset clears saved preferences and returns to mixed default state
     resetCollapsiblePrefs();
+    assert.equal(getGlobalMenusState(), 'mixed');
     assert.equal(getCollapsiblePref('self_everyday_rhythm', true), true);
+    assert.equal(getCollapsiblePref('vitals_budget_ledger', false), false);
     assert.equal(backingStore.has(COLLAPSIBLE_PREFS_STORAGE_KEY), false);
 
     unsubscribe();

@@ -22,7 +22,9 @@ import {
   getEpithetById,
 } from '../engine/engine';
 import type { EventImpactSignal } from '../engine/eventSignals';
+import { playDatapadTone } from '../engine/sound';
 import { resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { CharacterAvatar } from './CharacterAvatar';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from './FactionAndRankSvg';
 
@@ -133,10 +135,14 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   showDesktopAgeButton = true,
   recentEventSignal = null,
 }) => {
-  const [budgetOpen, setBudgetOpen] = useState(false);
-  const [aptitudeOpen, setAptitudeOpen] = useState(false);
-  const [attributesOpen, setAttributesOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  const [dossierOpen, toggleDossierOpen] = useCollapsiblePreference('vitals_dossier_body', true);
+  const [budgetOpen, toggleBudgetOpen] = useCollapsiblePreference('vitals_budget_ledger', false);
+  const [aptitudeOpen, toggleAptitudeOpen] = useCollapsiblePreference('vitals_aptitude', false);
+  const defaultAttributesOpen =
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+  const [attributesOpen, toggleAttributesOpen] = useCollapsiblePreference(
+    'vitals_attributes',
+    defaultAttributesOpen
   );
   const [portraitModalOpen, setPortraitModalOpen] = useState(false);
   const deltas = recentEventSignal?.statDeltas;
@@ -360,6 +366,36 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         </div>
       </div>
 
+      {/* Collapsible Dossier Summary Toggle */}
+      <button
+        type="button"
+        data-testid="toggle-vitals-dossier"
+        aria-expanded={dossierOpen}
+        onClick={() => {
+          playDatapadTone('nav');
+          toggleDossierOpen();
+        }}
+        className="relative w-full min-h-[44px] rounded-lg border border-white/[0.08] bg-[#0B111A]/80 px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors"
+      >
+        <div className="min-w-0 font-mono-tabular text-[11px] text-[#CBD5E1] truncate">
+          {dossierOpen
+            ? 'Citizen Dossier & Vitals'
+            : `${state.credits.toLocaleString()} cr · HP ${state.stats.health} · Mor ${state.stats.morale}`}
+        </div>
+        <span
+          className="w-6 h-6 rounded border border-white/[0.12] bg-[#07090D] flex items-center justify-center text-[#A3B2C5] shrink-0"
+          aria-hidden="true"
+        >
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform duration-150 ${
+              dossierOpen ? 'rotate-180' : 'rotate-0'
+            }`}
+          />
+        </span>
+      </button>
+
+      {dossierOpen && (
+        <>
       {/* Economy Summary + Collapsible Budget Ledger */}
       <div className="relative border-b border-white/[0.08] pb-3.5 space-y-2">
         <div className="grid grid-cols-2 gap-3">
@@ -388,24 +424,31 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             </div>
           </div>
           <div className="text-right shrink-0">
-            <div className="text-[11px] text-[#8A9BB0]">Annual Net</div>
             <button
               type="button"
-              onClick={() => setBudgetOpen((v) => !v)}
+              onClick={() => {
+                playDatapadTone('nav');
+                toggleBudgetOpen();
+              }}
               aria-expanded={budgetOpen}
               data-testid="toggle-budget-ledger"
-              className={`inline-flex items-center justify-end gap-1 whitespace-nowrap font-mono-tabular text-base font-semibold hover:underline ${
-                annualNet >= 0 ? 'text-[#4EBA87]' : 'text-[#F07171]'
-              }`}
+              className="min-h-[44px] inline-flex flex-col items-end justify-center text-right group"
             >
-              <span>
-                {annualNet >= 0 ? '+' : ''}
-                {annualNet.toLocaleString()} cr
+              <span className="text-[11px] text-[#8A9BB0] group-hover:text-[#CBD5E1]">Annual Net</span>
+              <span
+                className={`inline-flex items-center justify-end gap-1 whitespace-nowrap font-mono-tabular text-base font-semibold group-hover:underline ${
+                  annualNet >= 0 ? 'text-[#4EBA87]' : 'text-[#F07171]'
+                }`}
+              >
+                <span>
+                  {annualNet >= 0 ? '+' : ''}
+                  {annualNet.toLocaleString()} cr
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#7B8BA0] transition-transform ${budgetOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
               </span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 text-[#7B8BA0] transition-transform ${budgetOpen ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
             </button>
           </div>
         </div>
@@ -587,10 +630,13 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         <div className="border-t border-white/[0.08] pt-2.5 space-y-2.5">
           <button
             type="button"
-            onClick={() => setAttributesOpen((v) => !v)}
+            onClick={() => {
+              playDatapadTone('nav');
+              toggleAttributesOpen();
+            }}
             aria-expanded={attributesOpen}
             data-testid="toggle-vitals-attributes"
-            className="w-full min-h-[36px] flex flex-col gap-1 text-left text-xs hover:text-white group"
+            className="w-full min-h-[44px] flex flex-col justify-center gap-1 text-left text-xs hover:text-white group"
           >
             <div className="w-full flex items-center justify-between gap-2">
               <span className="font-medium text-[#CBD5E1] group-hover:text-white">
@@ -732,10 +778,13 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
       <div className="relative border-t border-white/[0.08] pt-3 space-y-2">
         <button
           type="button"
-          onClick={() => setAptitudeOpen((v) => !v)}
+          onClick={() => {
+            playDatapadTone('nav');
+            toggleAptitudeOpen();
+          }}
           aria-expanded={aptitudeOpen}
           data-testid="toggle-aptitude-profile"
-          className="w-full flex items-center justify-between gap-2 text-left text-xs hover:text-white group"
+          className="w-full min-h-[44px] flex items-center justify-between gap-2 text-left text-xs hover:text-white group"
         >
           <span className="font-medium text-[#CBD5E1] group-hover:text-white">
             Innate Aptitude
@@ -793,6 +842,8 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* Action Pips & Desktop Primary Age-Up CTA */}
       <div className="relative border-t border-white/[0.08] pt-3 space-y-2.5">
