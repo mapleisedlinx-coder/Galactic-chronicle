@@ -1,9 +1,25 @@
 {
-  "version": "3.5.0",
-  "codename": "Letters from Home",
-  "releasedLabel": "Version 3.5.0",
-  "summary": "Open Letters in Story or Self → Home & Kin from age six. Choose who to write back to, make plans and build a family album one memory at a time.",
+  "version": "3.6.0",
+  "codename": "Trade Winds",
+  "releasedLabel": "Version 3.6.0",
+  "summary": "Open Story → Dispatch → Trade Winds to see where supplies are running low. From age 18, send a shipment and advance one year to see its impact.",
   "highlights": [
+    {
+      "id": "v360_map",
+      "category": "events",
+      "title": "Follow the shortages",
+      "metric": "9 regions",
+      "summary": "Check eight years of supply history. Blockades, strikes and trade pacts change cargo prices, wages, living costs and business profits. Independent haulers shift goods to regions in need.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v360_freight",
+      "category": "upgrades",
+      "title": "Choose your next delivery",
+      "metric": "3 freight options",
+      "summary": "Lock in a guild payout, bet on next year’s prices or volunteer for a relief convoy. Each delivery helps build better docks. Check the ledger for your net earnings.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v350_invite",
       "category": "events",

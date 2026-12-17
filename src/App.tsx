@@ -3046,10 +3046,10 @@ export default function App() {
     return [
       {
         id: 'jump-release-314',
-        label: "What's New in v3.5.0",
-        hint: 'Letters, promises, friendships and family keepsakes',
-        category: 'Version 3.5.0',
-        keywords: 'version 3.5.0 changelog patch notes release briefing letters friends family memory',
+        label: "What's New in v3.6.0",
+        hint: 'Regional economies, changing trade routes and freight contracts',
+        category: 'Version 3.6.0',
+        keywords: 'version 3.6.0 changelog patch notes release briefing trade winds regional economy freight',
         action: () => setReleaseBriefingOpen(true),
       },
       {
@@ -3100,6 +3100,14 @@ export default function App() {
         category: 'Main Tabs',
         keywords: 'story log chronicle almanac weather economy history codex lore',
         action: () => handleSwitchTab('chronicle'),
+      },
+      {
+        id: 'jump-trade-winds',
+        label: 'Trade Winds',
+        hint: 'Compare regional markets and send freight in Dispatch',
+        category: 'Main Tabs',
+        keywords: 'trade winds economy freight relief market shipment convoy ledger map',
+        action: () => handleSwitchTab('chronicle', { targetSubTab: 'dispatch' }),
       },
       {
         id: 'jump-service-record',

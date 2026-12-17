@@ -1,3 +1,4 @@
+import { TradeWinds } from './TradeWinds';
 import { Letters } from './Letters';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -605,6 +606,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           </>
         }
       />
+
+      {activeTile === 'shop' && onCommitExpansionState && !state.prison && (
+        <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
+      )}
 
       {/* Real Estate, Homes & Household Life (Home & Kin Hub) */}
       {isSectionVisible('social') && onCommitExpansionState && (

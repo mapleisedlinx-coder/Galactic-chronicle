@@ -1,3 +1,4 @@
+import { inheritedWinds } from './regions';
 import { inheritMail } from './letters';
 import { inheritWorld } from './livingWorld';
 import expansionData from '../data/galactic_expansion.json';
@@ -2168,6 +2169,7 @@ export function createHeirFromDynastyVault(
 
   const heirState: CharacterState = {
     ...parentState,
+    winds: inheritedWinds(parentState),
     mail: inheritMail(parentState),
     serviceRecord: undefined,
     afterlight: undefined,

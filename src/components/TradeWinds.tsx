@@ -1,0 +1,399 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChartNoAxesCombined, ChevronRight, PackageCheck, X } from 'lucide-react';
+import type { CharacterState as Life, GameCatalog } from '../engine/types';
+import {
+  adjustment,
+  liveMarkets,
+  marketLabel,
+  percent,
+  type Region,
+  type FreightMode,
+} from '../engine/regions';
+import { credits, signed, quote, dispatch, loads, names } from '../engine/freight';
+import { getWarAndDiplomacyEconomyModifiers } from '../engine/economyModifiers';
+import { formatGalacticYear } from '../engine/engine';
+import type { ExpansionCommitFn } from './ExpansionPanels';
+import './winds.css';
+
+type Props = { state: Life; catalog: GameCatalog; commit: ExpansionCommitFn };
+const positions: Record<string, [number, number]> = {
+  'Unknown Regions': [18, 15],
+  'Deep Core': [48, 14],
+  'Inner Rim': [82, 15],
+  Colonies: [17, 45],
+  'Core Worlds': [50, 47],
+  'Expansion Region': [83, 45],
+  'Mid Rim': [19, 76],
+  'Outer Rim': [51, 74],
+  'Wild Space': [83, 76],
+};
+const pos = (r: Region) => positions[r.name] ?? [50, 50];
+const color = (v: number) => (v < 44 ? '#ff977b' : v > 60 ? '#58e0bc' : '#87c8ff');
+const products = ['Medicine', 'Hull plating', 'Fuel', 'Bullion'];
+function Chart({ r }: { r: Region }) {
+  const x = (i: number) => 5 + 210 * (i / Math.max(1, r.history.length - 1));
+  return (
+    <div className="tw-chart">
+      <span>Supply · {r.history.length} yr</span>
+      <strong style={{ color: color(r.supply) }}>{r.supply}/100</strong>
+      <svg
+        viewBox="0 0 220 55"
+        role="img"
+        aria-label={'Supply, oldest to newest ' + r.history.join(', ')}
+      >
+        <path d="M4 28 H216" stroke="#466075" strokeDasharray="3 5" />
+        <polyline
+          fill="none"
+          stroke={color(r.supply)}
+          strokeWidth={2}
+          points={r.history.map((v, i) => x(i) + ',' + (52 - v * 0.48)).join(' ')}
+        />
+        {r.history.map((v, i) => (
+          <circle key={i} cx={x(i)} cy={52 - v * 0.48} r={3} fill={color(v)} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+function Atlas({
+  regions,
+  active,
+  local,
+  choose,
+}: {
+  regions: Region[];
+  active: Region;
+  local: Region;
+  choose: (r: Region) => void;
+}) {
+  const [x, y] = pos(local),
+    [dx, dy] = pos(active);
+  return (
+    <div className="tw-atlas" role="group" aria-label="Regional supply map">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {Array.from({ length: 166 }, (_, i) => (
+          <circle
+            key={i}
+            cx={((i * 713) % 991) / 10}
+            cy={(((i + 21) * i * 17) % 997) / 10}
+            r={i % 5 ? 0.16 : 0.28}
+            fill="#aacbf6"
+            opacity={i % 3 ? 0.42 : 0.75}
+          />
+        ))}
+        {[18, 33, 46].map((v) => (
+          <circle key={v} cx="50" cy="48" r={v} fill="none" stroke="#84c7fa28" strokeWidth=".28" />
+        ))}
+        {regions.map((r) => (
+          <path
+            key={r.port}
+            d={`M50 47 L${pos(r)[0]} ${pos(r)[1]}`}
+            stroke="#527997"
+            strokeWidth=".25"
+          />
+        ))}
+        {active !== local && (
+          <path
+            d={`M${x} ${y} Q${(x + dx) / 2 - 7} ${(y + dy) / 2 - 9} ${dx} ${dy}`}
+            fill="none"
+            className="tw-line"
+            stroke="#ffda86"
+            strokeWidth=".85"
+            strokeDasharray="2.1 1.3"
+          />
+        )}
+      </svg>
+      {regions.map((r) => (
+        <button
+          key={r.port}
+          data-testid={'tw-region-' + r.port}
+          aria-pressed={active === r}
+          onClick={() => choose(r)}
+          style={{ left: pos(r)[0] + '%', top: pos(r)[1] + '%', color: color(r.supply) }}
+        >
+          <i />
+          <span>{r.name}</span>
+          <small>
+            {local === r ? 'Here · ' : ''}
+            {r.supply}
+          </small>
+        </button>
+      ))}
+    </div>
+  );
+}
+function Port({ state: s, catalog: c, commit, close }: Props & { close: () => void }) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const w = liveMarkets(s, c),
+    m = w.manifest;
+  const planet = (id: string) => c.planets.find((p) => p.id === id);
+  const local = w.regions.find((r) => r.name === planet(s.currentPlanetId)?.region) ?? w.regions[0];
+  const [tab, setTab] = useState(m ? 'Freight' : 'Map');
+  const [id, setId] = useState(m?.to ?? local.port);
+  const [item, setItem] = useState(m?.item ?? loads[1]);
+  const [mode, setMode] = useState<FreightMode>('fixed');
+  const active = w.regions.find((r) => r.port === id) ?? local;
+  const others = w.regions.filter((r) => r !== local).sort((a, b) => a.supply - b.supply);
+  const dest = active === local ? others[0] : active;
+  const q = dest && quote(s, c, dest.port, item);
+  const a = adjustment(active);
+  const econ = getWarAndDiplomacyEconomyModifiers(s);
+  const current = planet(s.currentPlanetId)?.name ?? s.homeworld;
+  const aid = mode === 'relief',
+    risk = mode === 'open';
+  const due = q && !aid ? q.paidNow : 0;
+  const reason =
+    q?.blocked || (due > 0 && due > s.credits ? 'Need ' + credits(due - s.credits) + ' more' : '');
+  useEffect(() => {
+    const el = modal.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  useEffect(() => {
+    modal.current?.scrollTo(0, 0);
+  }, [tab, m]);
+  function send() {
+    if (!q) return;
+    const next = dispatch(s, c, q.dest.id, item, mode);
+    if (next === s) return;
+    commit(next, 'Freight dispatched · ' + q.dest.name, 'confirm');
+  }
+  return (
+    <dialog
+      ref={modal}
+      aria-label="Trade Winds"
+      className="tw-modal"
+      data-testid="tw-room"
+      onCancel={close}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <header>
+        <div>
+          <small>
+            {formatGalacticYear(s.currentYear)} · {current}
+          </small>
+          <h2>Trade Winds</h2>
+        </div>
+        <button aria-label="Close Trade Winds" data-testid="tw-close" onClick={close}>
+          <X size={20} />
+        </button>
+      </header>
+      <nav>
+        {['Map', 'Freight', 'Ledger'].map((t) => (
+          <button key={t} data-testid={'tw-' + t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+            {t}
+          </button>
+        ))}
+      </nav>
+      {tab === 'Map' ? (
+        <>
+          <Atlas regions={w.regions} local={local} active={active} choose={(r) => setId(r.port)} />
+          <div className="tw-body">
+            <div className="tw-key">
+              <span>Supply</span>
+              <b style={{ color: color(10) }}>Low</b>
+              <b style={{ color: color(50) }}>Balanced</b>
+              <b style={{ color: color(80) }}>High</b>
+            </div>
+            <div>
+              <small>
+                {active.name} · {marketLabel(active.supply)}
+              </small>
+              <h3>
+                {planet(active.port)?.name} · {active.event}
+              </h3>
+              <p>{active.details}</p>
+            </div>
+            <div className="tw-metrics">
+              {[
+                ['Cargo', a.cargo],
+                ['Job pay', a.pay],
+                ['Living costs', a.cost],
+                ['Business', a.business],
+              ].map(([label, n]) => (
+                <div key={label}>
+                  <span>{label}</span>
+                  <b>{percent(Number(n))}</b>
+                </div>
+              ))}
+            </div>
+            <p className="tw-note">
+              Regional effects before other bonuses. Jobs {active.jobs}/100 · Docks {active.docks}/4
+            </p>
+            {dest && (
+              <button
+                className="tw-primary"
+                data-testid="tw-plan"
+                onClick={() => {
+                  setId(dest.port);
+                  setTab('Freight');
+                }}
+              >
+                {m ? 'View shipment' : 'Plan freight to ' + planet(dest.port)?.name}
+                <ArrowRight size={16} />
+              </button>
+            )}
+            <Chart r={active} />
+            <p>{w.lane}</p>
+            <p className="tw-note">
+              {econ.activeWars} wars · {econ.activeSieges} sieges · {econ.activeTradePacts} trade pacts
+              and alliances
+            </p>
+          </div>
+        </>
+      ) : tab === 'Freight' ? (
+        <div className="tw-body">
+          {m ? (
+            <>
+              <PackageCheck color="#65ebc2" size={34} />
+              <small>In transit · {names[m.mode]}</small>
+              <h3>
+                {planet(m.from)?.name} → {planet(m.to)?.name}
+              </h3>
+              <p>{products[loads.indexOf(m.item)]} · One crate</p>
+              <p>
+                {m.mode === 'open'
+                  ? 'Sale price set on arrival. Today’s estimate may change.'
+                  : 'Guaranteed payment of ' + credits(m.quote) + '.'}{' '}
+                {m.mode !== 'relief' ? 'Cost basis including freight ' + credits(m.cost) + '.' : ''}
+              </p>
+              <p>Advance one year to collect. The receipt will appear in your ledger.</p>
+              <button className="tw-primary" onClick={close}>
+                Return to game
+              </button>
+            </>
+          ) : q ? (
+            <>
+              <small>
+                From {current} · {credits(s.credits)} available
+              </small>
+              <select
+                aria-label="Destination"
+                data-testid="tw-dest"
+                value={dest.port}
+                onChange={(e) => setId(e.target.value)}
+              >
+                {others.map((r) => (
+                  <option key={r.port} value={r.port}>
+                    {planet(r.port)?.name} · {r.name} · {r.supply}/100
+                  </option>
+                ))}
+              </select>
+              <div className="tw-loads">
+                {loads.map((v, i) => (
+                  <button
+                    data-testid={'tw-load-' + i}
+                    key={v}
+                    onClick={() => setItem(v)}
+                    aria-pressed={item === v}
+                  >
+                    {products[i]}
+                  </button>
+                ))}
+              </div>
+              <div className="tw-sheet">
+                <b>{q.here.def.name}</b>
+                <p>
+                  {aid
+                    ? 'The guild supplies one crate at no cost.'
+                    : q.held
+                      ? 'Use one owned crate · Cost basis ' + credits(q.here.avgCostBasis)
+                      : 'Buy one crate here · ' + credits(q.here.unitPrice)}
+                </p>
+                <p>
+                  {aid ? (
+                    'Your cargo stays in your hold.'
+                  ) : (
+                    <>
+                      Freight {credits(q.fee)} · Today’s price there {credits(q.open)}
+                    </>
+                  )}
+                </p>
+              </div>
+              {(['fixed', 'open', 'relief'] as const).map((k) => (
+                <button
+                  className="tw-choice"
+                  key={k}
+                  aria-pressed={mode === k}
+                  data-testid={'tw-mode-' + k}
+                  onClick={() => setMode(k)}
+                >
+                  <strong>{names[k]}</strong>
+                  <b>
+                    {k === 'relief'
+                      ? signed(q.relief)
+                      : (k === 'open' ? '≈ ' : '') + signed(q[k] - q.cost)}
+                  </b>
+                  <span>
+                    {k === 'fixed'
+                      ? 'Guaranteed net · +11 supply'
+                      : k === 'open'
+                        ? 'Estimated net · Can lose money · +11 supply'
+                        : 'Free guild cargo and transport · +23 supply · +6 morale'}
+                  </span>
+                </button>
+              ))}
+              <p className="tw-note">
+                {risk
+                  ? 'Next year’s market sets the payout. Your delivery can lower prices.'
+                  : `Pays ${credits(q[mode])} next year.`}{' '}
+                Deliveries upgrade docks up to level 4 and lower future fees.
+              </p>
+              <button className="tw-primary" data-testid="tw-send" disabled={!!reason} onClick={send}>
+                {reason ||
+                  `Send · ${s.sandboxRules?.unlimitedActions ? 'Unlimited AP' : '1 AP'} · ${credits(due)}${!aid && q.held ? ' + 1 crate' : ''}`}
+              </button>
+              <p className="tw-note">One shipment per year. Your character stays at {current}.</p>
+            </>
+          ) : (
+            <p>No interregional routes available here.</p>
+          )}
+        </div>
+      ) : (
+        <div className="tw-body">
+          <small>Lifetime freight net</small>
+          <h2>{signed(w.net)}</h2>
+          <p>Deliveries completed · {w.completed}</p>
+          {!w.reports.length && <p>Completed shipments appear here after you advance a year.</p>}
+          {w.reports.map((r) => (
+            <div className="tw-sheet" key={r.year}>
+              <small>{formatGalacticYear(r.year)}</small>
+              <b>{r.title}</b>
+              <p>{r.text}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </dialog>
+  );
+}
+export function TradeWinds(props: Props) {
+  const { state: s, catalog: c } = props;
+  const [open, setOpen] = useState(false);
+  if (!s.alive || !c.planets.length) return null;
+  const w = liveMarkets(s, c);
+  const r =
+    w.regions.find((v) => v.name === c.planets.find((p) => p.id === s.currentPlanetId)?.region) ??
+    w.regions[0];
+  if (!r) return null;
+  const last = w.reports[0];
+  return (
+    <>
+      <button className="tw-banner" data-testid="trade-winds" onClick={() => setOpen(true)}>
+        <ChartNoAxesCombined size={24} />
+        <div>
+          <b>Trade Winds</b>
+          <span>
+            {w.manifest
+              ? 'Shipment in transit'
+              : last?.year === s.currentYear
+                ? last.title + ' · View receipt'
+                : r.name + ' · ' + r.event}
+          </span>
+        </div>
+        <ChevronRight size={17} />
+      </button>
+      {open && <Port {...props} close={() => setOpen(false)} />}
+    </>
+  );
+}

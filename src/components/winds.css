@@ -1,0 +1,284 @@
+.tw-banner,
+.tw-modal header,
+.tw-modal nav,
+.tw-primary,
+.tw-key,
+.tw-chart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tw-banner {
+  color: #79ead7;
+  background: linear-gradient(116deg, #103b40, #0b1a2b 76%, #163847);
+  border: 1px solid #276361;
+  border-radius: 13px;
+  padding: 12px 15px;
+  width: 100%;
+  text-align: left;
+}
+.tw-banner div {
+  flex: 1;
+  min-width: 0;
+}
+.tw-banner b {
+  font-size: 15px;
+}
+.tw-banner span {
+  display: block;
+  color: #b9d0de;
+  font-size: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tw-modal {
+  color-scheme: dark;
+  color: #eff7ff;
+  background: #0a1421;
+  width: min(490px, 100%);
+  max-width: 100%;
+  max-height: 95dvh;
+  overflow-y: auto;
+  margin: auto;
+  border: 1px solid #33516c;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  padding: 0;
+}
+.tw-modal::backdrop {
+  background: #030911db;
+}
+.tw-modal header {
+  background: #122237;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 12px 12px 8px 18px;
+}
+.tw-modal header button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.tw-modal small {
+  font:
+    650 11px/1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #74e4d1;
+}
+.tw-modal h2 {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.tw-modal h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 3px 0;
+}
+.tw-modal nav {
+  background: #122237;
+  padding: 0 12px;
+}
+.tw-modal nav button {
+  flex: 1;
+  font-weight: 650;
+  color: #b3c9de;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+}
+.tw-modal nav button[aria-pressed='true'] {
+  color: #67efd2;
+  border-bottom-color: currentColor;
+}
+.tw-atlas {
+  position: relative;
+  width: 100%;
+  height: clamp(275px, 69vw, 336px);
+  background:
+    radial-gradient(ellipse at 40% 30%, #32497577, transparent 63%),
+    radial-gradient(ellipse at 65% 68%, #0c716448, transparent 63%), #060e1c;
+  overflow: hidden;
+}
+.tw-atlas svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.tw-atlas button {
+  position: absolute;
+  transform: translate(-50%, -8.5px);
+  width: 32%;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  justify-items: center;
+  min-height: 46px;
+  min-width: 58px;
+  gap: 2px;
+}
+.tw-atlas i {
+  height: 17px;
+  width: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, #f2fbff, currentColor 23%, #0a1424 85%);
+  box-shadow: 0 0 10px currentColor;
+}
+.tw-atlas button[aria-pressed='true'] i {
+  outline: 1.5px solid #ffda86;
+  outline-offset: 4px;
+}
+.tw-atlas span,
+.tw-atlas small {
+  font: 600 11px/1.1 system-ui;
+  color: #e0eefa;
+  background: #071323a8;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.tw-atlas small {
+  color: inherit;
+}
+.tw-atlas span {
+  max-width: min(100%, 80px);
+  white-space: normal;
+  text-align: center;
+  margin-top: 4px;
+}
+.tw-atlas button[aria-pressed='true'] span {
+  color: #ffda86;
+}
+.tw-body {
+  display: grid;
+  gap: 11px;
+  padding: 15px 16px calc(16px + env(safe-area-inset-bottom));
+  grid-template-columns: minmax(0, 1fr);
+}
+.tw-key {
+  font-size: 11px;
+  color: #b8cee4;
+  margin-top: -5px;
+}
+.tw-modal p {
+  font-size: 13px;
+  color: #b7cce1;
+  margin: 0;
+}
+.tw-modal .tw-note {
+  font-size: 12px;
+  color: #adc3da;
+}
+.tw-metrics,
+.tw-loads {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.tw-metrics div,
+.tw-loads button,
+.tw-sheet,
+.tw-choice,
+.tw-modal select,
+.tw-chart {
+  background: #122337;
+  border: 1px solid #263e59;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.tw-loads button,
+.tw-metrics div {
+  padding: 8px 1px;
+  text-align: center;
+  font-size: 11px;
+  color: #b6cde1;
+}
+.tw-metrics b {
+  display: block;
+  color: white;
+  font-size: 15px;
+}
+.tw-loads button {
+  font-weight: 650;
+  min-height: 44px;
+}
+.tw-modal select {
+  width: 100%;
+  min-height: 46px;
+}
+.tw-sheet p {
+  margin-top: 3px;
+}
+.tw-choice {
+  text-align: left;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+}
+.tw-choice b {
+  color: #c6f9eb;
+}
+.tw-choice span {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: #bdcfe1;
+}
+.tw-loads button[aria-pressed='true'],
+.tw-choice[aria-pressed='true'] {
+  background: #12363e;
+  border-color: #5cdec4;
+  color: #8ef6db;
+}
+.tw-primary {
+  color: #081526;
+  background: #6ae6c7;
+  min-height: 47px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 750;
+  justify-content: center;
+}
+.tw-primary:disabled {
+  opacity: 0.6;
+}
+.tw-chart {
+  font-size: 12px;
+}
+.tw-chart svg {
+  width: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tw-line {
+    animation: wind-travel 2s linear infinite;
+  }
+  @keyframes wind-travel {
+    to {
+      stroke-dashoffset: -10.2;
+    }
+  }
+}
+@media (max-width: 500px) {
+  .tw-modal {
+    margin: auto auto 0;
+    border-radius: 18px 18px 0 0;
+  }
+}
+@media (max-width: 365px) {
+  .tw-atlas span,
+  .tw-atlas small {
+    font-size: 10px;
+  }
+  .tw-body {
+    padding-inline: 11px;
+  }
+  .tw-choice {
+    font-size: 13px;
+  }
+}
