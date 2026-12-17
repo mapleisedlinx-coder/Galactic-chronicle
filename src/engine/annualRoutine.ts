@@ -1,3 +1,4 @@
+import { due } from './letters';
 import {
   ADULT_AGE,
   MEDBAY_PATCH_COST,
@@ -476,6 +477,11 @@ export function runSmartYears(
   let pauseReason: string | undefined;
 
   while (reports.length < targetYears) {
+    const waiting = due(cur);
+    if (waiting) {
+      pauseReason = `You promised to meet ${waiting.name}. Open Letters in Story.`;
+      break;
+    }
     if (!cur.alive || hasPendingRoutineDecision(cur)) {
       pauseReason = cur.alive ? 'Resolve the pending decision first.' : 'This life has ended.';
       break;
@@ -485,7 +491,8 @@ export function runSmartYears(
     beforeLastAdvance = routine.state;
     cur = ageUpYear(beforeLastAdvance, catalog, rng);
     reports.push(describeYear(before, routine, cur));
-    pauseReason = getPauseReason(before, cur, config, catalog);
+    const promise = due(cur);
+    pauseReason = promise ? `You promised to meet ${promise.name}. Open Letters in Story.` : getPauseReason(before, cur, config, catalog);
     if (pauseReason) break;
   }
 

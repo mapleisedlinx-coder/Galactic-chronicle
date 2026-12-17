@@ -1,0 +1,227 @@
+.lt-banner,
+.lt-profile,
+.lt-dialog header,
+.lt-dialog nav,
+.lt-dialog b,
+.lt-main,
+.lt-secondary,
+.lt-profile span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lt-banner {
+  width: 100%;
+  padding: 10px 14px;
+  min-height: 58px;
+  background: linear-gradient(115deg, #301e3c, #16192d 70%, #282035);
+  color: #ffc09a;
+  text-align: left;
+  border: 1px solid #66455f;
+  border-radius: 14px;
+}
+.lt-banner[data-due='true'] {
+  border-color: #ffbf83;
+  background: linear-gradient(115deg, #492423, #211728);
+}
+.lt-banner span,
+.lt-profile div {
+  flex: 1;
+  min-width: 0;
+}
+.lt-banner b {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.lt-banner small {
+  display: block;
+  color: #e0cdda;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.lt-dialog {
+  padding: 0;
+  margin: auto;
+  width: min(470px, 100%);
+  max-width: 100%;
+  max-height: 96dvh;
+  overscroll-behavior: contain;
+  background: #141522;
+  color: #f9f3ff;
+  border: 1px solid #4d4056;
+  border-radius: 21px;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  color-scheme: dark;
+}
+.lt-dialog::backdrop {
+  background: #040610de;
+}
+.lt-dialog header,
+.lt-dialog nav,
+.lt-main,
+.lt-secondary,
+.lt-profile {
+  justify-content: space-between;
+}
+.lt-dialog header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #1c1b2e;
+  padding: 5px 9px 5px 17px;
+  color: #ffc8a1;
+  font-size: 16px;
+}
+.lt-dialog header button,
+.lt-dialog nav button {
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.lt-dialog nav {
+  background: #1c1b2e;
+  padding: 0 14px;
+}
+.lt-dialog nav button {
+  flex: 1;
+  font-weight: 650;
+  color: #c4b8d3;
+  border-bottom: 2px solid transparent;
+}
+.lt-dialog nav button[aria-pressed='true'] {
+  color: #ffcaac;
+  border-color: #ffcaac;
+}
+.lt-body {
+  padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.lt-body select {
+  background: #242337;
+  border: 1px solid #554e67;
+  border-radius: 10px;
+  color: #f1eafa;
+  width: 100%;
+  font-size: 14px;
+  padding: 9px;
+  min-height: 44px;
+}
+.lt-profile strong,
+.lt-body h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.lt-profile small,
+.lt-main small,
+.lt-secondary small,
+.lt-echo small {
+  display: block;
+  font-weight: 450;
+  font-size: 12px;
+}
+.lt-profile small,
+.lt-tip,
+.lt-secondary small {
+  color: #c6bfd7;
+}
+.lt-profile span {
+  font-size: 12px;
+  color: #ffb9b6;
+  gap: 4px;
+}
+.lt-post {
+  background: #f7e8d2;
+  color: #392438;
+  overflow: hidden;
+  border-radius: 13px;
+}
+.lt-art {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.lt-post div {
+  padding: 15px 17px 12px;
+  font:
+    16px/1.45 Georgia,
+    serif;
+}
+.lt-post h3 {
+  font:
+    bold 18px/1.2 Georgia,
+    serif;
+  margin-bottom: 7px;
+}
+.lt-post i {
+  display: block;
+  text-align: right;
+  margin-top: 5px;
+}
+.lt-echo {
+  background: #242237;
+  border-left: 3px solid #a886c4;
+  padding: 12px;
+  border-radius: 3px 10px 10px 3px;
+  color: #ede5f6;
+}
+.lt-echo small {
+  color: #d3b5e8;
+  margin-bottom: 4px;
+}
+.lt-echo b {
+  color: #ffca9f;
+  margin-bottom: 4px;
+}
+.lt-main,
+.lt-secondary {
+  font-weight: 700;
+  border-radius: 11px;
+  padding: 10px 14px;
+  text-align: left;
+  min-height: 50px;
+}
+.lt-main {
+  background: #ffc199;
+  color: #301c2d;
+}
+.lt-secondary {
+  border: 1px solid #554d69;
+  background: #29263b;
+}
+.lt-tip {
+  font-size: 12px;
+}
+.lt-dialog button:disabled {
+  opacity: 0.52;
+}
+.lt-dialog button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.lt-dialog svg:not(.lt-art),
+.lt-banner svg {
+  flex: none;
+}
+@media (max-width: 500px) {
+  .lt-dialog {
+    margin: auto auto 0;
+    border-radius: 20px 20px 0 0;
+  }
+}
+@media (max-height: 700px) {
+  .lt-art {
+    height: 65px;
+  }
+  .lt-body {
+    gap: 9px;
+  }
+}

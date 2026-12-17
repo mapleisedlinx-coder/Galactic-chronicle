@@ -1,3 +1,4 @@
+import { advanceMail, due, inheritMail, loadMail } from './letters';
 import { restoreServiceRecord } from './serviceRecord';
 import { bactaRecoveryNote, hasRecordedBactaRecovery } from './bactaRecovery';
 import { activateWorld, applySandboxRules, evolveWorld, inheritWorld, livingCostFactor, worldIncome, worldPay } from './livingWorld';
@@ -8091,7 +8092,7 @@ export function ageUpYear(
 
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
   if (matchedTransition && alive) {
-    return enforceAttributeHardCaps(evolveWorld(state, nextState, catalog));
+    return enforceAttributeHardCaps(advanceMail(evolveWorld(state, nextState, catalog)));
   }
 
   // STEP 3: Trigger Guaranteed Age 4 Jedi Seeker Recruitment, Regime Scrutiny Audit Crisis, or weighted event
@@ -8203,7 +8204,7 @@ export function ageUpYear(
     };
   }
 
-  nextState = evolveWorld(state, applySandboxRules(nextState), catalog);
+  nextState = advanceMail(evolveWorld(state, applySandboxRules(nextState), catalog));
 
   // Crystallize Ancestral Force Echo & archive completed lives into Galactic Hall of Legends
   if (state.alive && !nextState.alive) {
@@ -9737,6 +9738,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       !Array.isArray(parsed.sovereigntyActionCooldowns)
         ? parsed.sovereigntyActionCooldowns
         : {},
+    mail: loadMail(parsed.mail),
     serviceRecord: restoreServiceRecord(parsed.serviceRecord),
     militaryCombat: ensureMilitaryCombatState(parsed.militaryCombat),
     commandState: parsed.commandState
@@ -11216,6 +11218,7 @@ export function continueAsChild(
   // Archive parent into the cross-run Galactic Hall of Legends
   recordCharacterToHallOfLegends(parentState, catalog, getLegacyScore(parentState, catalog));
 
+  childState.mail = inheritMail(parentState);
   let hydratedChildState = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, childState, catalog), childId);
   hydratedChildState = {
     ...hydratedChildState,
@@ -12838,6 +12841,8 @@ export function fastForwardYears(
   let yearsAdvanced = 0;
 
   for (let i = 0; i < targetYears; i += 1) {
+    const promise = due(cur);
+    if (promise) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:`You promised to meet ${promise.name}. Open Letters in Story.`};
     if (
       !cur.alive ||
       cur.pendingTransitionId ||

@@ -1,3 +1,4 @@
+import { Letters } from './Letters';
 import { Afterlight } from './Afterlight';
 import { LivingGalaxy } from './LivingGalaxy';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
@@ -420,6 +421,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           <div className="space-y-3">
             {state.alive && !interruptWorld && onCommitExpansionState && (
               <>
+                <Letters state={state} commit={onCommitExpansionState} />
                 <Afterlight state={state} commit={onCommitExpansionState} />
                 <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
               </>

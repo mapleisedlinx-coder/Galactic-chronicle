@@ -1,3 +1,4 @@
+import { inheritMail } from './letters';
 import { inheritWorld } from './livingWorld';
 import expansionData from '../data/galactic_expansion.json';
 import { GALACTIC_CARTOGRAPHY } from './galaxyTerritories';
@@ -2167,6 +2168,7 @@ export function createHeirFromDynastyVault(
 
   const heirState: CharacterState = {
     ...parentState,
+    mail: inheritMail(parentState),
     serviceRecord: undefined,
     afterlight: undefined,
     id: `char_gen${preview.nextGeneration}_${Date.now()}`,

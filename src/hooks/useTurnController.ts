@@ -163,7 +163,7 @@ export function useTurnController({
     if (!state || state.prison || hasBlockingPendingDecision(state)) return;
 
     const sim = runSmartYears(state, 1, catalog);
-    if (!sim.yearsAdvanced) return;
+    if (!sim.yearsAdvanced) { showFeedback(sim.stopReason); return; }
     const next = sim.state;
     const ageSignal = detectAgeUpEventSignal(sim.beforeLastAdvance, next, catalog);
 

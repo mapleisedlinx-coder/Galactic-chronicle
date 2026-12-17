@@ -1,3 +1,4 @@
+import { Letters } from './Letters';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -608,6 +609,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       {/* Real Estate, Homes & Household Life (Home & Kin Hub) */}
       {isSectionVisible('social') && onCommitExpansionState && (
         <>
+          <Letters state={state} commit={onCommitExpansionState} />
           <RealEstateAndHouseholdSection
             state={state}
             onRunExpansion={runExpansion}
