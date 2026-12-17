@@ -1,3 +1,4 @@
+import { restoreServiceRecord } from './serviceRecord';
 import { bactaRecoveryNote, hasRecordedBactaRecovery } from './bactaRecovery';
 import { activateWorld, applySandboxRules, evolveWorld, inheritWorld, livingCostFactor, worldIncome, worldPay } from './livingWorld';
 import { dedupeChronicleEntries, makeMonotonicChronicleId } from './chronicleIds';
@@ -9736,6 +9737,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       !Array.isArray(parsed.sovereigntyActionCooldowns)
         ? parsed.sovereigntyActionCooldowns
         : {},
+    serviceRecord: restoreServiceRecord(parsed.serviceRecord),
     militaryCombat: ensureMilitaryCombatState(parsed.militaryCombat),
     commandState: parsed.commandState
       ? ensureCommandHierarchyState(parsed as CharacterState)
@@ -12411,6 +12413,24 @@ export function getLoreForEvent(
  * Finds the best matching archive entry for a Life Chronicle entry (milestones, faction shifts,
  * events, or career turning points) so players can open inline historical context.
  */
+// Catalog entries are immutable. Reuse their search terms across feed rows and turns.
+const loreTerms = new WeakMap<LoreEntry, [string, number][]>();
+function getLoreTerms(entry: LoreEntry): [string, number][] {
+  const cached = loreTerms.get(entry);
+  if (cached) return cached;
+  const terms: [string, number][] = [];
+  for (const tag of entry.tags ?? []) if (tag.length >= 4) terms.push([tag.toLowerCase(), 6]);
+  for (const pid of entry.planetIds ?? []) if (pid.length >= 4) terms.push([pid.replace(/_/g, ' '), 6]);
+  for (const fig of entry.keyFigures) if (fig.length >= 5) terms.push([fig.toLowerCase(), 7]);
+  for (const word of entry.title.toLowerCase().split(/[^a-z0-9']+/)) {
+    if (word.length >= 5 && !['galactic', 'order', 'empire', 'republic', 'battle', 'siege'].includes(word)) {
+      terms.push([word, 4]);
+    }
+  }
+  loreTerms.set(entry, terms);
+  return terms;
+}
+
 export function getLoreForChronicleEntry(
   chronicleEntry: ChronicleEntry,
   state: CharacterState,
@@ -12427,29 +12447,8 @@ export function getLoreForChronicleEntry(
   for (const entry of entries) {
     let score = 0;
 
-    // Strong title/tag/planet/key-figure matches in the chronicle text
-    for (const tag of entry.tags ?? []) {
-      if (tag.length >= 4 && haystack.includes(tag.toLowerCase())) {
-        score += 6;
-      }
-    }
-    for (const pid of entry.planetIds ?? []) {
-      const pName = pid.replace(/_/g, ' ');
-      if (pName.length >= 4 && haystack.includes(pName)) {
-        score += 6;
-      }
-    }
-    for (const fig of entry.keyFigures) {
-      if (fig.length >= 5 && haystack.includes(fig.toLowerCase())) {
-        score += 7;
-      }
-    }
-    const titleWords = entry.title
-      .toLowerCase()
-      .split(/[^a-z0-9']+/)
-      .filter((w) => w.length >= 5 && !['galactic', 'order', 'empire', 'republic', 'battle', 'siege'].includes(w));
-    for (const w of titleWords) {
-      if (haystack.includes(w)) score += 4;
+    for (const [term, weight] of getLoreTerms(entry)) {
+      if (haystack.includes(term)) score += weight;
     }
 
     if (chronicleEntry.type === 'milestone' && (entry.category === 'eras' || entry.category === 'battles_legends')) {

@@ -2167,6 +2167,7 @@ export function createHeirFromDynastyVault(
 
   const heirState: CharacterState = {
     ...parentState,
+    serviceRecord: undefined,
     afterlight: undefined,
     id: `char_gen${preview.nextGeneration}_${Date.now()}`,
     name: fullName,

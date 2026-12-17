@@ -1210,6 +1210,7 @@ export interface RallyCelebrationPayload {
 }
 
 export interface CharacterState {
+  serviceRecord?: import('./serviceRecord').ServiceRecord;
   afterlight?: import('./afterlight').FlightLog;
   world?: import('./livingWorld').World;
   version: number;

@@ -398,7 +398,7 @@ export function computeNextTurnDirective(
     return {
       id: 'actions_ready',
       kicker: 'TURN OPERATIONS',
-      title: `${state.actionsRemaining} Action${state.actionsRemaining === 1 ? '' : 's'} Remaining`,
+      title: state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : `${state.actionsRemaining} Action${state.actionsRemaining === 1 ? '' : 's'} Remaining`,
       detail: 'Train skills, run operations, build bonds, or launch a quick action.',
       ctaLabel: 'Quick Actions',
       tone: 'ice',

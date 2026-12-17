@@ -1,0 +1,171 @@
+import React, { useState } from 'react';
+import { Award, ChevronRight, ChevronsUp, Star } from 'lucide-react';
+import { leads, serviceBrief, serve, staff } from '../engine/serviceRecord';
+import type { CharacterState, JobData, PromotionBranchOption } from '../engine/types';
+import type { ExpansionCommitFn } from './ExpansionPanels';
+import { MAX_MILITARY_DEPLOYMENTS_PER_YEAR } from '../engine/militaryCombat';
+import './service.css';
+
+const count = (n: number, label: string) => n + ' ' + label + (n === 1 ? '' : 's');
+interface Props {
+  state: CharacterState;
+  job?: JobData;
+  promotion: { options: PromotionBranchOption[] };
+  commit: ExpansionCommitFn;
+  openPromotion: () => void;
+  deploy: React.ReactNode;
+}
+export function ServiceDesk({ state, job, promotion, commit, openPromotion, deploy }: Props) {
+  const [page, select] = useState('Tour');
+  const brief = serviceBrief(state, job);
+  const log = brief?.log ?? state.serviceRecord;
+  if (!log) return null;
+  const next = promotion.options.find((o) => o.eligible) ?? promotion.options[0];
+  const m = state.militaryCombat;
+  const left = Math.max(0, MAX_MILITARY_DEPLOYMENTS_PER_YEAR - (m?.deploymentsUsedThisYear ?? 0));
+  const branch = brief?.branch ?? log.lastBranch;
+  const show = brief ? page : 'Record';
+  const tabs = ['Tour', ...(deploy ? ['Deploy'] : []), 'Record'];
+  return (
+    <section className="svc" data-testid="service" data-branch={branch}>
+      <header>
+        <div className="svc-crest">
+          <Star size={16} fill="currentColor" />
+          <ChevronsUp size={27} />
+        </div>
+        <div>
+          <small>
+            {brief ? 'Active duty' : 'Veteran'} · {branch === 'combined' ? 'Joint command' : branch}
+          </small>
+          <h2>{brief ? job?.title : 'Service record'}</h2>
+          <div>
+            {brief && `Tier ${job?.rankTier}  ·  ${state.promotionMerit ?? 0} merit  ·  `}
+            {count(
+              log.ribbons.reduce((a, b) => a + b, 0),
+              'ribbon',
+            )}
+          </div>
+        </div>
+      </header>
+      {brief && (
+        <nav aria-label="Military service">
+          {tabs.map((t) => (
+            <button
+              key={t}
+              data-testid={'service-' + t}
+              aria-pressed={page === t}
+              onClick={() => select(t)}
+            >
+              {t}
+              {t === 'Deploy' ? ' · ' + left : ''}
+            </button>
+          ))}
+        </nav>
+      )}
+      {show === 'Tour' && brief && (
+        <div className="svc-content">
+          {brief.used ? (
+            <div role="status">
+              <small>Assignment logged</small>
+              <p>{log.last}</p>
+              <b>Next year · {brief.title}</b>
+            </div>
+          ) : (
+            <>
+              <small>
+                Tour {brief.n + 1} · {brief.tour} · {brief.step + 1}/3
+              </small>
+              <div className="svc-progress">
+                {leads.map((i) => (
+                  <i key={i} className={i <= brief.step ? 'lit' : ''} />
+                ))}
+              </div>
+              <h3>{brief.title}</h3>
+              <p>
+                {brief.location} · {brief.body}
+              </p>
+              {brief.echo && <p className="svc-echo">{brief.echo}</p>}
+              <div className="svc-note">
+                {brief.blocked ||
+                  (state.sandboxRules?.unlimitedActions ? 'Unlimited AP' : '1 AP') +
+                    ' · ' +
+                    (brief.bonus ? 'Deployment bonus applied (+2 merit)' : 'Deploy first for +2 merit')}
+              </div>
+              {brief.choices.map(({ i, label, merit, morale, credits, trusted }) => (
+                <button
+                  key={i}
+                  data-testid={'serve-' + i}
+                  disabled={!!brief.blocked}
+                  className="svc-option"
+                  onClick={() => {
+                    const updated = serve(state, job, i);
+                    if (updated !== state)
+                      commit(
+                        updated,
+                        brief.step === 2 ? 'Tour complete · Ribbon earned' : 'Assignment logged',
+                        brief.step === 2 ? 'victory' : 'confirm',
+                      );
+                  }}
+                >
+                  <span>
+                    <b>{label}</b>
+                    <span>
+                      {staff[i].name}
+                      {trusted ? ' ★' : ''} · +{merit} merit · +{morale} morale
+                      {credits ? ' · +' + credits + ' cr' : ''}
+                    </span>
+                  </span>
+                  <ChevronRight size={16} />
+                </button>
+              ))}
+            </>
+          )}
+          {next && (
+            <button className="svc-promo" data-testid="service-board" onClick={openPromotion}>
+              <span>
+                <small>Promotion board</small>
+                <b>{next.targetJob.title}</b>
+                <span>{next.eligible ? 'Ready to apply' : next.reasons[0]}</span>
+              </span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+        </div>
+      )}
+      {show === 'Deploy' && deploy}
+      {show === 'Record' && (
+        <div className="svc-content">
+          <small>Service history</small>
+          <h3>
+            {count(Math.floor(log.postings / 3), 'tour')} · {count(log.postings, 'assignment')}
+          </h3>
+          <p>
+            Wins {m?.battlesWon ?? 0} · Losses {m?.battlesLost ?? 0} · Withdrawals{' '}
+            {m?.battlesRetreated ?? 0} · Medals {m?.medals.length ?? 0}
+          </p>
+          {log.last && <p className="svc-echo">{log.last}</p>}
+          <small>Unit roster</small>
+          {leads.map((i) => (
+            <div key={i} className="svc-member">
+              <div>
+                <b>{staff[i].name}</b>
+                <span>
+                  {staff[i].role} · Trust {log.trust[i]}/3
+                </span>
+              </div>
+              <div>
+                <Award size={16} />
+                {staff[i].ribbon} ×{log.ribbons[i]}
+              </div>
+            </div>
+          ))}
+          <p>
+            Back an officer twice to earn their trust and +2 merit on future assignments with them. Each
+            tour awards the ribbon of the officer you backed most. The last choice breaks a tie. Each
+            ribbon type adds +1 merit with its officer.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}

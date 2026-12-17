@@ -191,7 +191,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   ];
 
   const healthStatus =
-    state.stats.health <= 25 ? 'Critical' : state.stats.health <= 50 ? 'Wounded' : undefined;
+    state.activeInjury ? 'Injured' : state.stats.health <= 28 ? 'Critical' : state.stats.health <= 50 ? 'Low health' : undefined;
   const showEmergencyMedbay =
     Boolean(onMedbayTreat) &&
     state.alive &&
@@ -815,8 +815,8 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
 
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-[#9FB0C3]">Annual Actions</span>
-          <div className="flex items-center gap-1.5" aria-label={`${state.actionsRemaining} of ${state.maxActionsPerYear} actions left`}>
-            {Array.from({ length: Math.max(1, state.maxActionsPerYear) }, (_, idx) => (
+          <div className="flex items-center gap-1.5" aria-label={state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : `${state.actionsRemaining} of ${state.maxActionsPerYear} actions left`}>
+            {state.sandboxRules?.unlimitedActions ? 'Unlimited' : Array.from({ length: Math.max(1, state.maxActionsPerYear) }, (_, idx) => (
               <span
                 key={idx}
                 className={`h-2 w-4 rounded-sm transition-all ${
@@ -866,7 +866,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 )}
               </div>
               <p className="text-center font-mono-tabular text-[11px] text-[#8A9BB0]">
-                {formatGalacticYear(state.currentYear)} · {state.actionsRemaining}/{state.maxActionsPerYear} actions · [Space] · [1–4] Tabs
+                {formatGalacticYear(state.currentYear)} · {state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : `${state.actionsRemaining}/${state.maxActionsPerYear} actions`} · [Space] · [1–4] Tabs
               </p>
             </div>
           );

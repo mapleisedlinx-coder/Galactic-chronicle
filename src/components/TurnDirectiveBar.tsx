@@ -48,9 +48,9 @@ export const TurnDirectiveBar: React.FC<TurnDirectiveBarProps> = React.memo(
       <section
         data-testid="turn-directive-bar"
         aria-label="Recommended next turn action"
-        className={`rounded-lg border px-3.5 py-3 space-y-2.5 ${style.border}`}
+        className={`turn-card rounded-xl border px-3 py-2.5 space-y-2 ${style.border}`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 space-y-0.5">
             <div className={`font-mono-tabular text-[10px] font-semibold tracking-[0.06em] ${style.kicker}`}>
               {directive.kicker}
@@ -67,7 +67,7 @@ export const TurnDirectiveBar: React.FC<TurnDirectiveBarProps> = React.memo(
               playDatapadTone(directive.actionKind === 'age_up' ? 'confirm' : 'nav');
               onExecute(directive);
             }}
-            className={`min-h-[44px] px-3.5 rounded-md text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-45 ${style.btn}`}
+            className={`min-h-[44px] px-2.5 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1 max-w-[38%] shrink-0 disabled:opacity-45 ${style.btn}`}
           >
             {directive.actionKind === 'age_up' ? (
               <FastForward className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -86,10 +86,10 @@ export const TurnDirectiveBar: React.FC<TurnDirectiveBarProps> = React.memo(
         {suggestions.length > 0 && (
           <div
             data-testid="priority-suggestions-strip"
-            className="border-t border-white/[0.08] pt-2.5 flex flex-wrap items-center gap-1.5"
+            className="flex items-center gap-1.5 overflow-x-auto"
           >
-            <span className="font-mono-tabular text-[10px] uppercase tracking-[0.08em] text-[#8D9EB3] mr-1">
-              Also Active:
+            <span className="hidden sm:block shrink-0 font-mono-tabular text-[10px] uppercase tracking-[0.08em] text-[#8D9EB3] mr-1">
+              Also open
             </span>
             {suggestions.map((item) => (
               <button
@@ -101,7 +101,7 @@ export const TurnDirectiveBar: React.FC<TurnDirectiveBarProps> = React.memo(
                   playDatapadTone('nav');
                   onExecute(item.directive);
                 }}
-                className={`min-h-[38px] px-2.5 rounded-md border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 ${TONE_STYLES[item.tone].chip}`}
+                className={`shrink-0 min-h-[40px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 ${TONE_STYLES[item.tone].chip}`}
               >
                 <span className="truncate max-w-[170px]">{item.label}</span>
                 <span className="font-mono-tabular text-[10px] opacity-80">· {item.meta}</span>

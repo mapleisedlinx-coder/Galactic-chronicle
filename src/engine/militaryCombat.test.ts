@@ -1,3 +1,5 @@
+import { leads, serve, serviceBrief, staff } from './serviceRecord';
+import { ensureMilitaryCombatState } from './militaryCombat';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -305,3 +307,115 @@ describe('Military Combat System (Space Navy & Ground Army)', () => {
   });
 });
 
+describe('Military service tours', () => {
+  const captain = async () => {
+    const { state, catalog } = await makeMilitaryCharacter({ jobId: 'cw_rep_naval_captain' });
+    const job = catalog.jobs.find((j) => j.id === state.currentJobId)!;
+    return { state, catalog, job };
+  };
+  it('handles all three service branches and excludes civilians and stale roles', async () => {
+    const { state, catalog, job } = await captain();
+    for (const [id, branch] of [
+      ['cw_rep_naval_captain', 'navy'],
+      ['cw_rep_clone_trooper', 'army'],
+      ['cw_jedi_knight', 'combined'],
+    ]) {
+      const role = catalog.jobs.find((j) => j.id === id);
+      const s = { ...state, currentJobId: id };
+      assert.equal(serviceBrief(s, role)?.branch, branch);
+      assert.equal(serve(s, role, 0).serviceRecord?.postings, 1);
+    }
+    const civ = catalog.jobs.find((j) => j.id === 'cw_rep_senate_aide')!;
+    const s = { ...state, currentJobId: civ.id };
+    assert.equal(serve(s, civ, 0), s);
+    assert.equal(serve(s, job, 0), s);
+  });
+  it('guards the annual limit across saves and advancement, and skips locked decisions', async () => {
+    const { state, catalog, job } = await captain();
+    for (const s of [
+      { ...state, actionsRemaining: 0 },
+      { ...state, alive: false },
+      { ...state, pendingEventId: 'hold' },
+    ]) {
+      assert.equal(serve(s, job, 1), s);
+    }
+    const initial = structuredClone(state);
+    const after = serve(state, job, 1);
+    assert.deepEqual(state, initial);
+    assert.equal(after.actionsRemaining, state.actionsRemaining - 1);
+    assert.equal(after.credits, state.credits + serviceBrief(state, job)!.choices[1].credits);
+    const loaded = migrateCharacterState(JSON.parse(JSON.stringify(after)))!;
+    assert.deepEqual(loaded.serviceRecord, after.serviceRecord);
+    assert.equal(serve(loaded, job, 2), loaded);
+    const aged = ageUpYear(loaded, catalog, () => 0.99);
+    assert.equal(aged.serviceRecord?.postings, 1);
+    assert.equal(serviceBrief(aged, job)?.used, false);
+    const broken = migrateCharacterState({
+      ...after,
+      serviceRecord: { votes: [] },
+    } as unknown as CharacterState)!;
+    assert.equal(broken.serviceRecord, undefined);
+    assert.equal(broken.credits, after.credits);
+  });
+  it('resolves all 27 first-tour voting patterns and a single ribbon per tour', async () => {
+    const { state, job } = await captain();
+    for (const a of leads)
+      for (const b of leads)
+        for (const c of leads) {
+          let s = state;
+          for (const v of [a, b, c]) {
+            s = serve({ ...s, currentYear: s.currentYear + 1 }, job, v);
+            assert.ok(s.chronicle[0].body.includes(staff[v].name));
+          }
+          const winner = a === b ? a : c;
+          assert.equal(s.serviceRecord!.ribbons[winner], 1);
+          assert.equal(
+            s.serviceRecord!.ribbons.reduce((p, n) => p + n),
+            1,
+          );
+          assert.deepEqual(s.serviceRecord!.votes, []);
+          assert.ok(s.serviceRecord!.last.includes(staff[winner].ribbon));
+        }
+  });
+  it('offers nine distinct assignment decisions with 27 unique replies and repeat tours', async () => {
+    const { state, job } = await captain();
+    let s = state;
+    const replies = new Set(),
+      titles = new Set();
+    for (let i = 0; i < 9; i++) {
+      const brief = serviceBrief(s, job)!;
+      brief.replies.forEach((r) => replies.add(r));
+      titles.add(brief.title);
+      const done = serve(s, job, 0);
+      assert.equal(done.serviceRecord?.postings, i + 1);
+      s = { ...done, currentYear: done.currentYear + 1, actionsRemaining: 3 };
+    }
+    assert.equal(titles.size, 9);
+    assert.equal(replies.size, 27);
+    assert.equal(s.serviceRecord!.ribbons[0], 3);
+    assert.equal(serviceBrief(s, job)!.title, serviceBrief(state, job)!.title);
+    assert.equal(serviceBrief(s, job)!.choices[0].merit, 7);
+  });
+  it('includes deployment credit, caps merit and morale, and respects unlimited actions', async () => {
+    const { state, job } = await captain();
+    const deployed = {
+      ...state,
+      militaryCombat: {
+        ...ensureMilitaryCombatState(state.militaryCombat),
+        deploymentsUsedThisYear: 1,
+      },
+    };
+    assert.equal(serviceBrief(deployed, job)!.choices[2].merit, 10);
+    const s = {
+      ...deployed,
+      promotionMerit: 99,
+      stats: { ...state.stats, morale: 100 },
+      sandboxRules: { unlimitedActions: true },
+    };
+    const after = serve(s, job, 2);
+    assert.equal(after.promotionMerit, 100);
+    assert.equal(after.stats.morale, 100);
+    assert.equal(after.actionsRemaining, s.actionsRemaining);
+    assert.equal(serve(after, job, 0), after);
+  });
+});
