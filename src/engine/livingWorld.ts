@@ -1,3 +1,4 @@
+import { localEconomy } from './regions';
 import type {
   CharacterState as Player,
   GameCatalog,
@@ -387,7 +388,7 @@ export function finishWorld(s: Player, w: World, text: string) {
   return { ...s, world: w, peakCredits: Math.max(s.peakCredits, s.credits) };
 }
 
-export function profit(f: Company, w: World) {
+export function profit(f: Company, w: World, regionalDemand = 0) {
   if (f.crisis) return -200 * f.staff;
   const synergy =
     f.kind === 7
@@ -400,16 +401,16 @@ export function profit(f: Company, w: World) {
   return Math.round(
     (380 + f.staff * 215 + f.product * 450 + synergy * 200) *
       f.sites *
-      climates[w.climate].demand *
+      climates[w.climate].demand * (1 + regionalDemand / 100) *
       (w.faction?.ideology === 1 ? 1.2 : 1) -
       f.staff * 140,
   );
 }
-export function worldIncome(s: Player, w: World) {
+export function worldIncome(s: Player, w: World, regionalDemand = 0) {
   if (s.prison || s.age < 17) return 0;
   return (
     (w.role < 0 ? 0 : Math.round((1200 + 1550 * w.rank) * worldPay(s))) +
-    w.firms.reduce((a, f) => a + profit(f, w), 0) +
+    w.firms.reduce((a, f) => a + profit(f, w, regionalDemand), 0) +
     Object.values(w.land).reduce((a, v) => a + Math.round(v * v * 85 * market(s).demand), 0) +
     (w.office ? 1500 : 0)
   );
@@ -422,13 +423,14 @@ export function evolveWorld(prev: Player, next: Player, c: GameCatalog): Player 
   const roll = seeded(hash(`${w.seed}/${year}`));
   const headline = (text: string) => addNews(w, year, text);
   if (s.alive) {
-    const income = worldIncome(prev, w);
+    const regionalDemand = localEconomy(prev, c).business;
+    const income = worldIncome(prev, w, regionalDemand);
     if (income) {
       s.credits += income;
       headline(`Businesses, land and public work paid ${income.toLocaleString()} cr net.`);
     }
     for (const f of w.firms) {
-      f.lastProfit = prev.prison ? 0 : profit(f, w);
+      f.lastProfit = prev.prison ? 0 : profit(f, w, regionalDemand);
       if (!f.crisis && roll() < 0.12) {
         f.crisis = true;
         headline(`Strike at your ${industries[f.kind]}. Staff want new terms.`);

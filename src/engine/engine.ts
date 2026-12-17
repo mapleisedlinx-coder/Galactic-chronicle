@@ -1,3 +1,5 @@
+import { opening, storedWinds, inheritedWinds, localEconomy } from './regions';
+import { advanceWinds } from './freight';
 import { advanceMail, due, inheritMail, loadMail } from './letters';
 import { restoreServiceRecord } from './serviceRecord';
 import { bactaRecoveryNote, hasRecordedBactaRecovery } from './bactaRecovery';
@@ -3378,7 +3380,8 @@ export function createCharacter(
   };
 
   const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
-  return options.livingGalaxy ? activateWorld(fresh) : fresh;
+  const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
+  return catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
 }
 
 /**
@@ -7214,7 +7217,8 @@ export function ageUpYear(
   const senateLawFx = computeActiveSenateLawEffects(state, catalog);
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
   const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
-  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state) * worldPay(state);
+  const regional = localEconomy(state, catalog);
+  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state) * worldPay(state) * (1 + regional.pay / 100);
   const salaryEarned = activeJob
     ? Math.max(
         0,
@@ -7424,7 +7428,7 @@ export function ageUpYear(
   const districtCostMult = getDistrictLivingCostMultiplier(state);
   const baseLivingCost =
     isNowAdult && !nextPrison
-      ? Math.max(0, Math.round(eraAdjustedLivingCost * livingCostFactor(state) * districtCostMult * (1 + senateLawFx.taxCostPct)))
+      ? Math.max(0, Math.round(eraAdjustedLivingCost * livingCostFactor(state) * (1 + regional.cost / 100) * districtCostMult * (1 + senateLawFx.taxCostPct)))
       : 0;
   const taxAndInterest = calculateAnnualTaxAndInterest(
     { ...state, age: nextAge, credits },
@@ -8092,7 +8096,7 @@ export function ageUpYear(
 
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
   if (matchedTransition && alive) {
-    return enforceAttributeHardCaps(advanceMail(evolveWorld(state, nextState, catalog)));
+    return enforceAttributeHardCaps(advanceWinds(state, advanceMail(evolveWorld(state, nextState, catalog)), catalog));
   }
 
   // STEP 3: Trigger Guaranteed Age 4 Jedi Seeker Recruitment, Regime Scrutiny Audit Crisis, or weighted event
@@ -8204,7 +8208,7 @@ export function ageUpYear(
     };
   }
 
-  nextState = advanceMail(evolveWorld(state, applySandboxRules(nextState), catalog));
+  nextState = advanceWinds(state, advanceMail(evolveWorld(state, applySandboxRules(nextState), catalog)), catalog);
 
   // Crystallize Ancestral Force Echo & archive completed lives into Galactic Hall of Legends
   if (state.alive && !nextState.alive) {
@@ -9738,6 +9742,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       !Array.isArray(parsed.sovereigntyActionCooldowns)
         ? parsed.sovereigntyActionCooldowns
         : {},
+    winds: storedWinds(parsed.winds),
     mail: loadMail(parsed.mail),
     serviceRecord: restoreServiceRecord(parsed.serviceRecord),
     militaryCombat: ensureMilitaryCombatState(parsed.militaryCombat),
@@ -11218,6 +11223,7 @@ export function continueAsChild(
   // Archive parent into the cross-run Galactic Hall of Legends
   recordCharacterToHallOfLegends(parentState, catalog, getLegacyScore(parentState, catalog));
 
+  childState.winds = inheritedWinds(parentState);
   childState.mail = inheritMail(parentState);
   let hydratedChildState = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, childState, catalog), childId);
   hydratedChildState = {
@@ -12516,7 +12522,8 @@ export function getAnnualEconomyBreakdown(
   const currentPlanet = getCurrentPlanet(state, catalog);
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
   const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
-  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state) * worldPay(state);
+  const regional = localEconomy(state, catalog);
+  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state) * worldPay(state) * (1 + regional.pay / 100);
 
   const senateLawFx = computeActiveSenateLawEffects(state, catalog);
   const salary = activeJob
@@ -12619,13 +12626,13 @@ export function getAnnualEconomyBreakdown(
     }
   }
 
-  if (state.world) assetIncome += worldIncome(state, state.world);
+  if (state.world) assetIncome += worldIncome(state, state.world, regional.business);
   const livingCost =
     state.age >= ADULT_AGE && !state.prison
       ? Math.max(
           0,
           Math.round(
-            getEraAdjustedLivingCost(currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200, state.eraId) * livingCostFactor(state) *
+            getEraAdjustedLivingCost(currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200, state.eraId) * livingCostFactor(state) * (1 + regional.cost / 100) *
               getDistrictLivingCostMultiplier(state) *
               (1 + senateLawFx.taxCostPct)
           )

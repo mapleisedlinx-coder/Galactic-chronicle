@@ -1,3 +1,4 @@
+import { TradeWinds } from './TradeWinds';
 import { Letters } from './Letters';
 import { Afterlight } from './Afterlight';
 import { LivingGalaxy } from './LivingGalaxy';
@@ -421,6 +422,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           <div className="space-y-3">
             {state.alive && !interruptWorld && onCommitExpansionState && (
               <>
+                {(state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
+                  <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
+                )}
                 <Letters state={state} commit={onCommitExpansionState} />
                 <Afterlight state={state} commit={onCommitExpansionState} />
                 <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
@@ -972,6 +976,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'dispatch' && (
           <div className="space-y-3">
+            {state.alive && !interruptWorld && onCommitExpansionState && (
+              <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
+            )}
             {/* Tutorial Coach (if active) */}
             {state.alive && onOpenGuideModal && (
               <TutorialCoachStrip

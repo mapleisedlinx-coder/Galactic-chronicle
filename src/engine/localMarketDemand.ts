@@ -1,3 +1,4 @@
+import { adjustment, percent, regionAt } from './regions';
 import type {
   CharacterState,
   GameCatalog,
@@ -328,6 +329,11 @@ export function computePlanetMarketDemand(
   };
 
   drivers.push(eraProfile.label);
+  const demand = adjustment(regionAt(state, planet.region)).business;
+  if (demand) {
+    for (const type of Object.keys(mods) as VenueTypeId[]) mods[type] += demand / 100;
+    drivers.push(`${planet.region} hiring ${percent(demand)}`);
+  }
 
   // 1. Era Regional Focus
   if (eraProfile.regionFocus && planet.region === eraProfile.regionFocus) {

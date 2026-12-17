@@ -1,3 +1,4 @@
+import { adjustment, percent, regionAt } from './regions';
 import { market } from './livingWorld';
 import commoditiesJson from '../data/galactic_commodities.json';
 import { checkGalacticExchangeAccess, checkTradeCargoAccess } from './ageAndRoleGates';
@@ -103,6 +104,7 @@ export function getGalacticMarketQuotes(
 ): CommodityMarketQuote[] {
   const planet = catalog?.planets.find((p) => p.id === state.currentPlanetId);
   const biome = resolvePlanetMarketBiome(state.currentPlanetId, planet?.name);
+  const regional = adjustment(regionAt(state, planet?.region));
   const portfolio = ensureGalacticMarketPortfolio(state);
   const canon = getCanonDivergenceBonusSummary(state);
 
@@ -141,6 +143,10 @@ export function getGalacticMarketQuotes(
     if (state.world && market(state).price !== 1) {
       mult *= market(state).price;
       reason = market(state).name + ' · ' + reason;
+    }
+    if (regional.cargo && !def.illegal) {
+      mult *= 1 + regional.cargo / 100;
+      reason = `${planet?.region} supply ${percent(regional.cargo)} · ${reason}`;
     }
     const wave = (deterministicHash(`${state.currentPlanetId}:${state.currentYear}:${def.id}`) - 0.5) * 0.8 * def.volatility;
     mult = clamp(mult * (1 + wave), 0.52, 2.05);
