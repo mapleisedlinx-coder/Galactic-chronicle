@@ -1,3 +1,5 @@
+import { due } from './engine/letters';
+import { Letters } from './components/Letters';
 import { applySandboxRules, seeded, worldCatalog } from './engine/livingWorld';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
@@ -1068,7 +1070,7 @@ export default function App() {
   }, [savedState, ensureEraDataLoaded]);
 
   const {
-    handleAgeUp,
+    handleAgeUp: advanceOneYear,
     handleRunAnnualRoutineAndAdvance,
     handleRunSmartYears,
     handleFastForward,
@@ -1086,6 +1088,12 @@ export default function App() {
     triggerBurstFromDiff,
     triggerOutcomeBurst,
   });
+
+  const [remind, setRemind] = useState(false);
+  const handleAgeUp = useCallback(() => {
+    if (state && due(state)) setRemind(true);
+    else advanceOneYear();
+  }, [state, advanceOneYear]);
 
   const handleLaunchMilitaryDeployment = useCallback(
     (deployment: MilitaryDeploymentOption) => {
@@ -3038,10 +3046,10 @@ export default function App() {
     return [
       {
         id: 'jump-release-314',
-        label: "What's New in v3.4.0",
-        hint: 'Military tours, a faster Story feed and searchable life history',
-        category: 'Version 3.4.0',
-        keywords: 'version 3.4.0 changelog patch notes release briefing service tour military history',
+        label: "What's New in v3.5.0",
+        hint: 'Letters, promises, friendships and family keepsakes',
+        category: 'Version 3.5.0',
+        keywords: 'version 3.5.0 changelog patch notes release briefing letters friends family memory',
         action: () => setReleaseBriefingOpen(true),
       },
       {
@@ -4300,6 +4308,11 @@ export default function App() {
           </aside>}
         </div>
       </main>
+
+      {remind && <Letters state={state} commit={handleCommitExpansionState} reminder={(skip) => {
+        setRemind(false);
+        if (skip) advanceOneYear();
+      }} />}
 
       {/* Mobile 5-Slot Thumb-Zone Navigation Dock (2 left · Hero +1 Year center · 2 right) */}
       <nav

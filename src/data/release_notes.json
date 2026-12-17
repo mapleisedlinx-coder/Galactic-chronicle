@@ -1,9 +1,25 @@
 {
-  "version": "3.4.0",
-  "codename": "Call to Service",
-  "releasedLabel": "Version 3.4.0",
-  "summary": "Meet your unit in Path → My Role. Build trust across three tours, earn ribbons and track your next promotion. Use Story → History to search your life.",
+  "version": "3.5.0",
+  "codename": "Letters from Home",
+  "releasedLabel": "Version 3.5.0",
+  "summary": "Open Letters in Story or Self → Home & Kin from age six. Choose who to write back to, make plans and build a family album one memory at a time.",
   "highlights": [
+    {
+      "id": "v350_invite",
+      "category": "events",
+      "title": "Keep your word",
+      "metric": "16 stories",
+      "summary": "Friends, family, rivals and officers remember whether you show up. Keep two promises to become confidants and get help when you run out of actions. Autopilot pauses for plans. Cancel honestly or work to rebuild trust after a missed meeting.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v350_album",
+      "category": "upgrades",
+      "title": "Keep a piece of that day",
+      "metric": "Family album",
+      "summary": "Shared days become keepsakes. Watch for a letter three years later. Heirs keep the family album and make their own promises.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v340_service",
       "category": "upgrades",
