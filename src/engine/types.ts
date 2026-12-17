@@ -1210,6 +1210,7 @@ export interface RallyCelebrationPayload {
 }
 
 export interface CharacterState {
+  world?: import('./livingWorld').World;
   version: number;
   id: string;
   name: string;
@@ -1435,6 +1436,12 @@ export interface CharacterState {
   pinnedCareerGoal?: PinnedCareerGoal | null;
   /** Configurable annual turn automation preferences executed via Run Routine +1 Yr */
   annualRoutine?: AnnualRoutineConfig;
+  trainingFees?: { year: number; credits: number };
+  lastAutopilotRun?: {
+    characterId: string;
+    years: AutopilotYear[];
+    pauseReason?: string;
+  };
   /** Chronicle Systems: Build-Reactive Blue Options, Fail-Forward, Nemesis Memory Ledger, Transformation Arcs, and Fleet Logistics */
   chronicleSystems?: ChronicleSystemsState;
   /** Reactive Butterfly-Effect Divergence Engine state */
@@ -1601,12 +1608,24 @@ export type AnnualRoutinePresetId =
   | 'youth_growth'
   | 'custom';
 
+export interface AutopilotYear {
+  year: number;
+  age: number;
+  steps: string[];
+  actionsSpent: number;
+  trainingFees: number;
+  creditDelta: number;
+  statDeltas: CharacterStats & { forceLevel: number };
+}
+
 export interface AnnualRoutineConfig {
   presetId?: AnnualRoutinePresetId;
   autoMedbay: boolean;
   autoFamilyCheckIn: boolean;
   autoWorkShift: boolean;
   autoTrainFocus: AnnualRoutineTrainFocus;
+  /** Shared by Autopilot and pinned goal training. Null or absent means unlimited. */
+  autoTrainBudget?: number | null;
   autoYouthFocus?: boolean;
   autoHouseholdSteward?: boolean;
   autoShipErrand?: boolean;
@@ -2356,6 +2375,7 @@ export interface LegacyHeirloomDef {
 }
 
 export interface CreateCharacterOptions {
+  livingGalaxy?: boolean;
   name: string;
   gender?: CharacterGender;
   eraId: string;
@@ -6316,6 +6336,18 @@ export interface ChildUpbringingRecord {
 }
 
 export interface SandboxRulesConfig {
+  challenge?: number;
+  difficulty?: 'casual' | 'standard' | 'survival';
+  history?: 'fixed' | 'adaptive' | 'free';
+  instability?: number;
+  frequency?: number;
+  startingAge?: number;
+  profession?: number;
+  vocationRank?: number;
+  forcePotential?: number;
+  lifespan?: number;
+  extraLives?: boolean;
+  unlimitedActions?: boolean;
   ironman?: boolean;
   noAgeLimit?: boolean;
   startingCreditsOverride?: number;

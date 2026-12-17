@@ -1,3 +1,4 @@
+import { recordLeague } from './livingWorld';
 import { makeUniqueChronicleId } from './chronicleIds';
 import type {
   ArchaeologyState,
@@ -485,7 +486,7 @@ export function enterCircuitRace(
     ].slice(0, 120),
   };
 
-  return { state: nextState, success: true, message: headline };
+  return { state: recordLeague(nextState, wonFirst, podium), success: true, message: headline };
 }
 
 // ============================================================================
@@ -2069,6 +2070,7 @@ export function launchUnknownRegionsExpedition(
   if (state.actionsRemaining <= 0) {
     return { state, success: false, message: 'No actions remaining this year.' };
   }
+  if (state.world?.survey) return {state, success:false, message:'Return from the active survey first.'};
   const arch = ensureArchaeologyState(state);
   if (arch.lastExpeditionYear === state.currentYear) {
     return { state, success: false, message: 'Already completed an Unknown Regions survey this year.' };

@@ -2,18 +2,13 @@ import {
   ADULT_AGE,
   MEDBAY_PATCH_COST,
   ageUpYear,
-  checkActivityEligibility,
-  checkGalacticActivityEligibility,
   checkPromotionEligibility,
   executeJobOperation,
-  getAvailableActivitiesForCharacter,
   getAvailableJobOperations,
-  performActivity,
-  performLifeActivity,
-  trainForcePower,
   treatWoundsMedbay,
   type RngFn,
 } from './engine';
+import { hasPendingRoutineDecision, trainOnce, trainingFeesThisYear } from './training';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
 import { performFamilyCheckIn } from './tacticalFeedback';
 import { ensureRealEstateState, hostHouseholdActivity } from './realEstateHousehold';
@@ -22,15 +17,15 @@ import { ensureUnderworldCantinaState, operateSyndicateRacket } from './underwor
 import { ensureMentorshipState, trainWithMaster } from './sandboxFeatures';
 import { ensureYouthJourneyState, resolveYouthDrillOutcome, getYearlyYouthDrill } from './youthEngine';
 import type {
-  ActivityData,
+  AutopilotYear,
   AnnualRoutineConfig,
   AnnualRoutinePresetId,
-  AnnualRoutineTrainFocus,
   CharacterState,
   FastForwardResult,
   GameCatalog,
-  LifeActivity,
 } from './types';
+
+export { resolveTrainingTargetStat } from './training';
 
 export interface AutopilotPresetDef {
   id: Exclude<AnnualRoutinePresetId, 'custom'>;
@@ -207,84 +202,6 @@ export function updateAnnualRoutineConfig(
   };
 }
 
-export function resolveTrainingTargetStat(
-  state: CharacterState,
-  catalog: GameCatalog,
-  focus: AnnualRoutineTrainFocus
-): 'intellect' | 'combat' | 'charisma' | 'force' | null {
-  if (focus === 'none') return null;
-  if (focus === 'force') {
-    return state.forceSensitive ? 'force' : 'intellect';
-  }
-  if (focus === 'intellect' || focus === 'combat' || focus === 'charisma') {
-    return focus;
-  }
-
-  // 'weakest' prioritizes any pinned Career Goal stat gap first, else lowest core attribute
-  const goalEval = evaluateCareerGoalProgress(state, catalog);
-  if (goalEval && !goalEval.isCurrentRole && goalEval.primaryStatGap) {
-    if (goalEval.primaryStatGap !== 'force' || state.forceSensitive) {
-      return goalEval.primaryStatGap;
-    }
-  }
-
-  const candidates: Array<{ stat: 'intellect' | 'combat' | 'charisma' | 'force'; val: number }> = [
-    { stat: 'intellect', val: state.stats.intellect },
-    { stat: 'combat', val: state.stats.combat },
-    { stat: 'charisma', val: state.stats.charisma },
-  ];
-  if (state.forceSensitive && state.age >= 6) {
-    candidates.push({ stat: 'force', val: state.forceLevel });
-  }
-  candidates.sort((a, b) => a.val - b.val);
-  return candidates[0]?.stat ?? 'intellect';
-}
-
-function findEligibleGalacticActivityForStat(
-  state: CharacterState,
-  catalog: GameCatalog,
-  stat: 'intellect' | 'combat' | 'charisma'
-): ActivityData | null {
-  const pool = catalog.activities ?? [];
-  const matching = pool.filter((act) => {
-    const gain = Number(act.stat_effects?.[stat] ?? 0);
-    if (gain <= 0) return false;
-    return checkGalacticActivityEligibility(state, act, catalog).eligible;
-  });
-
-  if (matching.length > 0) {
-    matching.sort((a, b) => {
-      const aGain = Number(a.stat_effects?.[stat] ?? 0);
-      const bGain = Number(b.stat_effects?.[stat] ?? 0);
-      if (bGain !== aGain) return bGain - aGain;
-      return (a.cost ?? 0) - (b.cost ?? 0);
-    });
-    return matching[0];
-  }
-  return null;
-}
-
-function findEligibleLifeActivityForStat(
-  state: CharacterState,
-  catalog: GameCatalog,
-  stat: 'intellect' | 'combat' | 'charisma'
-): LifeActivity | null {
-  const available = getAvailableActivitiesForCharacter(state, catalog).filter(
-    (act) => checkActivityEligibility(state, act).eligible
-  );
-  const matching = available.filter((act) => Number(act.effects?.[stat] ?? 0) > 0);
-  if (matching.length > 0) {
-    matching.sort((a, b) => {
-      const aGain = Number(a.effects?.[stat] ?? 0);
-      const bGain = Number(b.effects?.[stat] ?? 0);
-      if (bGain !== aGain) return bGain - aGain;
-      return (a.cost ?? 0) - (b.cost ?? 0);
-    });
-    return matching[0];
-  }
-  return available[0] ?? null;
-}
-
 export interface AnnualRoutineExecutionResult {
   state: CharacterState;
   stepsExecuted: string[];
@@ -297,13 +214,7 @@ export function executeAnnualRoutine(
   configOverride?: Partial<AnnualRoutineConfig>,
   rng: RngFn = Math.random
 ): AnnualRoutineExecutionResult {
-  if (
-    !state.alive ||
-    state.prison ||
-    state.pendingEventId ||
-    state.pendingTransitionId ||
-    state.pendingCareerMilestoneId
-  ) {
+  if (!state.alive || state.prison || hasPendingRoutineDecision(state)) {
     return {
       state,
       stepsExecuted: [],
@@ -355,7 +266,7 @@ export function executeAnnualRoutine(
       const workRes = executeJobOperation(cur, chosenOp.id, catalog, rng);
       if (workRes.success) {
         cur = workRes.state;
-        stepsExecuted.push(chosenOp.title);
+        stepsExecuted.push(workRes.passed ? chosenOp.title : `${chosenOp.title} (setback)`);
       }
     }
   }
@@ -451,51 +362,12 @@ export function executeAnnualRoutine(
   }
 
   // 8. Spend remaining annual actions on targeted training
-  let safetyGuard = 0;
-  while (cur.actionsRemaining > 0 && config.autoTrainFocus !== 'none' && safetyGuard < 4) {
-    safetyGuard += 1;
-    const targetStat = resolveTrainingTargetStat(cur, catalog, config.autoTrainFocus);
-    if (!targetStat) break;
-
-    if (targetStat === 'force' && cur.forceSensitive) {
-      const targetPower =
-        (catalog.forcePowers ?? []).find((p) => cur.forceLevel >= p.min_force_stat) ??
-        catalog.forcePowers?.[0];
-      if (targetPower) {
-        const forceRes = trainForcePower(cur, targetPower.id, catalog);
-        if (forceRes.success) {
-          cur = forceRes.state;
-          stepsExecuted.push(`Force: ${targetPower.name}`);
-          continue;
-        }
-      }
-    }
-
-    const fallbackStat: 'intellect' | 'combat' | 'charisma' =
-      targetStat === 'force' ? 'intellect' : targetStat;
-    const galacticAct = findEligibleGalacticActivityForStat(cur, catalog, fallbackStat);
-    if (galacticAct) {
-      const prevActions = cur.actionsRemaining;
-      const actRes = performActivity(cur, galacticAct.id, catalog, rng);
-      if (actRes.success) {
-        cur = {
-          ...actRes.state,
-          actionsRemaining:
-            actRes.state.actionsRemaining === prevActions
-              ? Math.max(0, prevActions - 1)
-              : actRes.state.actionsRemaining,
-        };
-        stepsExecuted.push(galacticAct.name);
-        continue;
-      }
-    }
-
-    const lifeAct = findEligibleLifeActivityForStat(cur, catalog, fallbackStat);
-    if (!lifeAct) break;
-    const lifeRes = performLifeActivity(cur, lifeAct.id, catalog, rng);
-    if (!lifeRes.success) break;
-    cur = lifeRes.state;
-    stepsExecuted.push(lifeAct.name);
+  for (let i = 0; i < 4 && cur.actionsRemaining > 0 && config.autoTrainFocus !== 'none'; i++) {
+    const attempt = trainOnce(cur, catalog, config.autoTrainFocus, rng, config.autoTrainBudget);
+    if (!attempt.step) break;
+    cur = attempt.state;
+    stepsExecuted.push(attempt.step);
+    if (attempt.setback && config.stopOnLowHealth !== false && cur.stats.health <= 38) break;
   }
 
   const summary =
@@ -513,13 +385,83 @@ export function executeAnnualRoutine(
 export interface SmartSimResult extends FastForwardResult {
   totalStepsExecuted: number;
   lastRoutineSteps: string[];
+  /** Exclude routine log entries when identifying the final year's new events. */
+  beforeLastAdvance: CharacterState;
 }
 
-/**
- * Runs up to `years` (1, 3, or 5) executing the configured Autopilot Routine each year
- * before advancing time, pausing immediately on critical alerts, events, promotions,
- * elections, low health, rival spawns, coming-of-age, or era shifts.
- */
+function describeYear(
+  before: CharacterState,
+  routine: AnnualRoutineExecutionResult,
+  after: CharacterState
+): AutopilotYear {
+  return {
+    year: after.currentYear,
+    age: after.age,
+    steps: routine.stepsExecuted,
+    actionsSpent: before.actionsRemaining - routine.state.actionsRemaining,
+    trainingFees: trainingFeesThisYear(routine.state) - trainingFeesThisYear(before),
+    creditDelta: after.credits - before.credits,
+    statDeltas: {
+      health: after.stats.health - before.stats.health,
+      morale: after.stats.morale - before.stats.morale,
+      intellect: after.stats.intellect - before.stats.intellect,
+      combat: after.stats.combat - before.stats.combat,
+      charisma: after.stats.charisma - before.stats.charisma,
+      forceLevel: after.forceLevel - before.forceLevel,
+    },
+  };
+}
+
+function getPauseReason(
+  before: CharacterState,
+  after: CharacterState,
+  config: AnnualRoutineConfig,
+  catalog: GameCatalog
+): string | undefined {
+  if (!after.alive) return `${after.name} passed away (${after.causeOfDeath ?? 'final chapter'}).`;
+  if (after.world?.finalScore != null && before.world?.finalScore == null) return 'Ten-year challenge complete.';
+  if (after.pendingTransitionId) return 'A new galactic era awaits your decision.';
+  if (after.pendingCareerMilestoneId) return 'A career milestone is ready to claim.';
+  // A branching encounter always needs player input, even in older saves with stopOnEvent off.
+  if (after.pendingEventId) return 'An encounter awaits your choice.';
+  if (after.electionState?.pendingResolution) {
+    return `${after.electionState.pendingResolution.decisionDayLabel} results are in.`;
+  }
+  if (after.worldStory?.pendingArrival) {
+    return `Choose your next move on arrival at ${after.worldStory.pendingArrival.planetName}.`;
+  }
+  if (after.worldStory?.lastRegimeAlertYear === after.currentYear) {
+    return 'Your current world changed hands.';
+  }
+  if (!before.prison && after.prison) return `Detained at ${after.prison.facilityName}.`;
+  if (before.age < 15 && after.age >= 15 && !after.youthJourney?.riteCompletedId) {
+    return 'Your rite of passage is available.';
+  }
+  if (before.age < ADULT_AGE && after.age >= ADULT_AGE) {
+    return 'You reached adulthood. Careers, real estate and starships are now available.';
+  }
+  if (config.stopOnLowHealth !== false) {
+    if (!before.activeInjury && after.activeInjury) return `New injury · ${after.activeInjury.name}.`;
+    if (after.stats.health <= 38) return `Low health · ${after.stats.health}/100 HP.`;
+  }
+  const rivalCount = (s: CharacterState) => (s.rivals ?? []).filter((r) => r.status === 'active').length;
+  if (config.stopOnRival !== false && rivalCount(after) > rivalCount(before)) {
+    return 'A new rival has appeared.';
+  }
+  if (
+    after.pinnedCareerGoal &&
+    evaluateCareerGoalProgress(after, catalog)?.canApplyNow &&
+    !evaluateCareerGoalProgress(before, catalog)?.canApplyNow
+  ) {
+    return `You can now apply for ${after.pinnedCareerGoal.title}.`;
+  }
+  const eligible = (s: CharacterState) => s.currentJobId && checkPromotionEligibility(s, catalog).eligible;
+  if (config.stopOnPromotion !== false && (after.pendingPromotionOffer || (eligible(after) && !eligible(before)))) {
+    return 'You qualify for a promotion.';
+  }
+}
+
+/** Advance one to ten years, keeping a bounded report for just the most recent run. */
 export function runSmartYears(
   state: CharacterState,
   years: number,
@@ -528,183 +470,38 @@ export function runSmartYears(
 ): SmartSimResult {
   const targetYears = Math.max(1, Math.min(10, Math.round(years)));
   const config = getEffectiveRoutineConfig(state);
+  const reports: AutopilotYear[] = [];
   let cur = state;
-  let yearsAdvanced = 0;
-  let totalStepsExecuted = 0;
-  let lastRoutineSteps: string[] = [];
+  let beforeLastAdvance = state;
+  let pauseReason: string | undefined;
 
-  for (let i = 0; i < targetYears; i += 1) {
-    if (
-      !cur.alive ||
-      cur.pendingTransitionId ||
-      cur.pendingEventId ||
-      cur.pendingCareerMilestoneId
-    ) {
+  while (reports.length < targetYears) {
+    if (!cur.alive || hasPendingRoutineDecision(cur)) {
+      pauseReason = cur.alive ? 'Resolve the pending decision first.' : 'This life has ended.';
       break;
     }
-
-    if (!cur.prison) {
-      const routine = executeAnnualRoutine(cur, catalog, config, rng);
-      cur = routine.state;
-      totalStepsExecuted += routine.stepsExecuted.length;
-      if (routine.stepsExecuted.length > 0) {
-        lastRoutineSteps = routine.stepsExecuted;
-      }
-    }
-
-    const prevAge = cur.age;
-    const prevHadInjury = Boolean(cur.activeInjury);
-    const prevActiveRivalCount = (cur.rivals ?? []).filter((r) => r.status === 'active').length;
-    const prevWasPromoReady =
-      Boolean(cur.currentJobId) && checkPromotionEligibility(cur, catalog).eligible;
-    const prevWasInPrison = Boolean(cur.prison);
-
-    cur = ageUpYear(cur, catalog, rng);
-    yearsAdvanced += 1;
-
-    if (!cur.alive) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Stopped after ${yearsAdvanced} yr: ${cur.name} passed away (${cur.causeOfDeath ?? 'final chapter'}).`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (cur.pendingTransitionId) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: Galactic Era Turning Point triggered!`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (cur.pendingCareerMilestoneId) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: Career Milestone unlocked!`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (config.stopOnEvent !== false && cur.pendingEventId) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: Branching Encounter awaits your choice.`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (cur.electionState?.pendingResolution) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: ${cur.electionState.pendingResolution.decisionDayLabel} results arrived!`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (cur.worldStory?.pendingArrival) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: Planetary arrival on ${cur.worldStory.pendingArrival.planetName} awaits your decision.`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (cur.worldStory?.lastRegimeAlertYear === cur.currentYear) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: Controlling regime changed on your current world!`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (!prevWasInPrison && cur.prison) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: Detained at ${cur.prison.facilityName}.`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (prevAge < 15 && cur.age >= 15 && !cur.youthJourney?.riteCompletedId) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused at Age ${cur.age}: Coming-of-Age Rite of Passage unlocked!`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (prevAge < ADULT_AGE && cur.age >= ADULT_AGE) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused at Age ${ADULT_AGE}: Adulthood reached — careers, real estate & starships unlocked!`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    if (config.stopOnLowHealth !== false && ((!prevHadInjury && cur.activeInjury) || cur.stats.health <= 38)) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: cur.activeInjury
-          ? `Paused after ${yearsAdvanced} yr: Sustained injury (${cur.activeInjury.name}).`
-          : `Paused after ${yearsAdvanced} yr: Low Health warning (${cur.stats.health}/100).`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    const nextActiveRivalCount = (cur.rivals ?? []).filter((r) => r.status === 'active').length;
-    if (config.stopOnRival !== false && nextActiveRivalCount > prevActiveRivalCount) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: A new Rival has marked you in the sector!`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
-    const nowPromoReady =
-      Boolean(cur.currentJobId) && checkPromotionEligibility(cur, catalog).eligible;
-    if (config.stopOnPromotion !== false && ((!prevWasPromoReady && nowPromoReady) || cur.pendingPromotionOffer)) {
-      return {
-        state: cur,
-        yearsAdvanced,
-        stoppedEarly: yearsAdvanced < targetYears,
-        stopReason: `Paused after ${yearsAdvanced} yr: Eligible for Career Promotion!`,
-        totalStepsExecuted,
-        lastRoutineSteps,
-      };
-    }
+    const before = cur;
+    const routine = executeAnnualRoutine(before, catalog, config, rng);
+    beforeLastAdvance = routine.state;
+    cur = ageUpYear(beforeLastAdvance, catalog, rng);
+    reports.push(describeYear(before, routine, cur));
+    pauseReason = getPauseReason(before, cur, config, catalog);
+    if (pauseReason) break;
   }
 
+  const yearsAdvanced = reports.length;
+  const totalStepsExecuted = reports.reduce((sum, report) => sum + report.steps.length, 0);
   return {
-    state: cur,
+    state: yearsAdvanced
+      ? { ...cur, lastAutopilotRun: { characterId: cur.id, years: reports, pauseReason } }
+      : cur,
     yearsAdvanced,
-    stoppedEarly: false,
-    stopReason: `Smart Routine advanced ${yearsAdvanced} yr${yearsAdvanced === 1 ? '' : 's'} (${totalStepsExecuted} automated action${totalStepsExecuted === 1 ? '' : 's'}).`,
     totalStepsExecuted,
-    lastRoutineSteps,
+    beforeLastAdvance,
+    lastRoutineSteps: reports.at(-1)?.steps ?? [],
+    stoppedEarly: yearsAdvanced < targetYears,
+    stopReason: pauseReason
+      ? `Age ${cur.age} · ${pauseReason}`
+      : `Advanced ${yearsAdvanced} year${yearsAdvanced === 1 ? '' : 's'} · ${totalStepsExecuted} automated action${totalStepsExecuted === 1 ? '' : 's'}.`,
   };
 }

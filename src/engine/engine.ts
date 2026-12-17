@@ -1,3 +1,4 @@
+import { activateWorld, applySandboxRules, evolveWorld, inheritWorld, livingCostFactor, worldIncome, worldPay } from './livingWorld';
 import { dedupeChronicleEntries, makeMonotonicChronicleId } from './chronicleIds';
 import { generateRandomCitizenName } from './characterRandomizer';
 import {
@@ -3373,7 +3374,8 @@ export function createCharacter(
     storyEngine: createInitialStoryEngineState(baseCharacter),
   };
 
-  return syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
+  const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
+  return options.livingGalaxy ? activateWorld(fresh) : fresh;
 }
 
 /**
@@ -3491,6 +3493,7 @@ export function checkJobEligibility(
 
   if (!state.alive) reasons.push('Character is no longer living');
   if (state.prison) reasons.push('Cannot apply while incarcerated');
+  if (state.world?.collapsed.includes(job.faction)) reasons.push('This government has dissolved');
   if (!job.era.includes(state.eraId)) reasons.push('Unavailable in the current galactic era');
   if (state.currentJobId === job.id) reasons.push('Current active assignment');
 
@@ -7205,7 +7208,7 @@ export function ageUpYear(
   const senateLawFx = computeActiveSenateLawEffects(state, catalog);
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
   const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
-  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state);
+  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state) * worldPay(state);
   const salaryEarned = activeJob
     ? Math.max(
         0,
@@ -7415,7 +7418,7 @@ export function ageUpYear(
   const districtCostMult = getDistrictLivingCostMultiplier(state);
   const baseLivingCost =
     isNowAdult && !nextPrison
-      ? Math.max(0, Math.round(eraAdjustedLivingCost * districtCostMult * (1 + senateLawFx.taxCostPct)))
+      ? Math.max(0, Math.round(eraAdjustedLivingCost * livingCostFactor(state) * districtCostMult * (1 + senateLawFx.taxCostPct)))
       : 0;
   const taxAndInterest = calculateAnnualTaxAndInterest(
     { ...state, age: nextAge, credits },
@@ -8083,7 +8086,7 @@ export function ageUpYear(
 
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
   if (matchedTransition && alive) {
-    return enforceAttributeHardCaps(nextState);
+    return enforceAttributeHardCaps(evolveWorld(state, nextState, catalog));
   }
 
   // STEP 3: Trigger Guaranteed Age 4 Jedi Seeker Recruitment, Regime Scrutiny Audit Crisis, or weighted event
@@ -8109,7 +8112,7 @@ export function ageUpYear(
           pendingProceduralEvent: turningPoint.event,
         };
       } else {
-        const eventChance = nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE;
+        const eventChance = (nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE) * (state.sandboxRules?.frequency ?? 1);
         if (rng() < eventChance) {
           const picked = selectWeightedEvent(nextState, catalog, rng);
           if (picked) {
@@ -8194,6 +8197,8 @@ export function ageUpYear(
       pendingPromotionOffer: null,
     };
   }
+
+  nextState = evolveWorld(state, applySandboxRules(nextState), catalog);
 
   // Crystallize Ancestral Force Echo & archive completed lives into Galactic Hall of Legends
   if (state.alive && !nextState.alive) {
@@ -9903,7 +9908,8 @@ export function performActivity(
   state: CharacterState,
   activityId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = Math.random,
+  options: { deferSave?: boolean } = {}
 ): PerformActivityResult {
   const activity = getActivityById(catalog, activityId);
   if (!activity) {
@@ -10319,8 +10325,8 @@ export function performActivity(
     );
   }
 
-  // Auto-save to localStorage when invoked in browser
-  saveGameState(nextState);
+  // Composite turns commit once, after AP and training fees have been applied.
+  if (!options.deferSave) saveGameState(nextState);
 
   return {
     state: nextState,
@@ -11191,7 +11197,7 @@ export function continueAsChild(
   // Archive parent into the cross-run Galactic Hall of Legends
   recordCharacterToHallOfLegends(parentState, catalog, getLegacyScore(parentState, catalog));
 
-  let hydratedChildState = inheritSagaExpansionForHeir(parentState, childState, catalog);
+  let hydratedChildState = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, childState, catalog), childId);
   hydratedChildState = {
     ...hydratedChildState,
     worldStory: inheritWorldStoryForHeir(parentState, hydratedChildState, catalog),
@@ -12491,7 +12497,7 @@ export function getAnnualEconomyBreakdown(
   const currentPlanet = getCurrentPlanet(state, catalog);
   const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
   const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
-  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state);
+  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state) * worldPay(state);
 
   const senateLawFx = computeActiveSenateLawEffects(state, catalog);
   const salary = activeJob
@@ -12594,12 +12600,13 @@ export function getAnnualEconomyBreakdown(
     }
   }
 
+  if (state.world) assetIncome += worldIncome(state, state.world);
   const livingCost =
     state.age >= ADULT_AGE && !state.prison
       ? Math.max(
           0,
           Math.round(
-            (currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200) *
+            getEraAdjustedLivingCost(currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200, state.eraId) * livingCostFactor(state) *
               getDistrictLivingCostMultiplier(state) *
               (1 + senateLawFx.taxCostPct)
           )

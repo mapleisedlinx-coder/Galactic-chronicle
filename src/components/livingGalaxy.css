@@ -1,0 +1,325 @@
+.world-launch,
+.world-dialog {
+  color: #e4effb;
+  background: #0b131f;
+  border: 1px solid #29415a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.world-launch {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  text-align: left;
+  background: linear-gradient(110deg, #112537, #0c1321);
+  color: #79d3e9;
+}
+.world-launch span {
+  min-width: 0;
+  flex: 1;
+}
+.world-launch small {
+  display: block;
+  color: #aec2d5;
+  font-size: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.world-dialog {
+  padding: 0;
+  margin: auto;
+  width: min(96vw, 640px);
+  height: min(94dvh, 880px);
+  max-width: 100%;
+  max-height: 100dvh;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 80px #000a;
+}
+.world-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.world-dialog::backdrop {
+  background: #030810da;
+  backdrop-filter: blur(5px);
+}
+.world-dialog header,
+.world-dialog footer {
+  padding: 8px 16px 12px;
+  flex: none;
+  background: #0c1726;
+}
+.world-dialog header {
+  border-bottom: 1px solid #243849;
+}
+.world-dialog footer {
+  border-top: 1px solid #243849;
+}
+.world-dialog button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  font-weight: 600;
+}
+.world-dialog button:disabled {
+  opacity: 0.61;
+}
+.world-dialog button:focus-visible,
+.world-launch:focus-visible {
+  outline: 2px solid #85deef;
+  outline-offset: -2px;
+}
+.world-dialog button:hover:enabled {
+  filter: brightness(1.13);
+}
+.world-dialog .world-home {
+  color: #8adeee;
+  font-size: 17px;
+  font-weight: 700;
+}
+.world-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.world-balance {
+  color: #c7dbeb;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 10px;
+}
+.world-balance strong,
+.world-dialog h4 {
+  color: #ffd197;
+}
+.world-dialog nav,
+.world-lanes,
+.world-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.world-dialog nav button,
+.world-emblems button,
+.world-dialog footer button {
+  border-radius: 8px;
+  font-size: 12px;
+  background: #132337;
+  border: 1px solid #293d54;
+}
+.world-dialog button[aria-pressed='true'] {
+  background: #123847;
+  border-color: #57c7d7;
+  color: #a7f5ff;
+}
+.world-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.world-box,
+.world-cover {
+  background: #101e2c;
+  border: 1px solid #263b4e;
+  padding: 14px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.world-scroll > * + * {
+  margin-top: 12px;
+}
+.world-cover {
+  background-size: cover;
+  background-position: center;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-shadow: 0 1px 4px #000;
+}
+.world-cover h3 {
+  font-weight: 700;
+  font-size: 24px;
+}
+.world-cover small {
+  letter-spacing: 0.15em;
+  font-size: 10px;
+  font-weight: 700;
+}
+.world-dialog h4 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.world-box > * + * {
+  margin-top: 8px;
+}
+.world-box p,
+.world-photos span {
+  color: #b6c9dc;
+  font-size: 12px;
+}
+.world-good,
+.world-box .world-good,
+.world-photos .world-good {
+  color: #85e8ba;
+}
+.world-loss {
+  color: #fea6a4;
+}
+.world-dialog .world-option {
+  width: 100%;
+  border-radius: 8px;
+  background: #13273a;
+  text-align: left;
+  justify-content: space-between;
+  border: 1px solid #2a445c;
+  padding: 10px;
+  min-height: 54px;
+}
+.world-option b,
+.world-option small {
+  display: block;
+}
+.world-option small {
+  font-weight: 400;
+  color: #a9c1d6;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.world-option strong {
+  font-size: 11px;
+  color: #8adcec;
+  text-align: right;
+  max-width: 38%;
+  flex: none;
+}
+.world-box input,
+.world-box select {
+  width: 100%;
+  border-radius: 8px;
+  background: #080f19;
+  border: 1px solid #35536d;
+  padding: 10px;
+  display: block;
+  color: white;
+}
+.world-box label {
+  display: block;
+}
+.world-dialog meter {
+  accent-color: #70d2dc;
+  width: 48%;
+}
+.world-lanes span {
+  font-size: 11px;
+  text-align: center;
+  border: 1px solid #2a435c;
+  padding: 5px;
+  border-radius: 5px;
+  color: #859bb2;
+}
+.world-lanes [data-status='next'] {
+  min-height: 44px;
+  font-size: 12px;
+  padding: 4px 1px;
+  border-color: #ffc776;
+  color: #ffdfaa;
+}
+.world-lanes [data-status='visited'] {
+  color: #9fe8f8;
+  background: #135061;
+}
+.world-news {
+  border-top: 1px solid #2c4050;
+  padding-top: 9px;
+}
+.world-news small {
+  font-variant-numeric: tabular-nums;
+  color: #7cc5de;
+}
+.world-photos > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  font-size: 11px;
+  padding-block: 6px;
+}
+.world-emblems {
+  display: flex;
+  gap: 6px;
+}
+.world-emblems button {
+  flex: 1;
+  font-size: 20px;
+}
+.world-dialog footer p {
+  font-size: 12px;
+  margin-bottom: 6px;
+  color: #b7dbf4;
+  max-height: 54px;
+  overflow: auto;
+}
+.world-dialog footer button {
+  flex: 1;
+}
+.world-dialog footer button:last-child {
+  background: #8ce0ec;
+  color: #092233;
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world-delta {
+    animation: world-reveal 0.4s ease-out;
+  }
+  @keyframes world-reveal {
+    from {
+      opacity: 0.1;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+@media (max-width: 650px) {
+  .world-dialog {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .world-dialog header {
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
+  .world-dialog footer {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 550px) {
+  .world-dialog nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .world-dialog nav svg {
+    display: none;
+  }
+  .world-dialog nav button {
+    font-size: 10px;
+  }
+  .world-cover {
+    min-height: 90px;
+  }
+}

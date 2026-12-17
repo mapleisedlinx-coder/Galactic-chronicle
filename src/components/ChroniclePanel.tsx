@@ -1,3 +1,4 @@
+import { LivingGalaxy } from './LivingGalaxy';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Activity,
@@ -63,6 +64,7 @@ import { buildLifeStoryFilename } from '../engine/fileDownload';
 import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { hasPendingRoutineDecision } from '../engine/training';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
 
 const StoryExportReaderModal = lazy(() =>
@@ -84,6 +86,7 @@ interface ChroniclePanelProps {
   activeSubTab?: ChronicleSubTabId;
   onSubTabChange?: (tab: ChronicleSubTabId) => void;
   onAgeUp: () => void;
+  interruptWorld?: boolean;
   onFastForward?: (years: number) => void;
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
   onMedbayTreat?: () => void;
@@ -150,6 +153,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     activeSubTab: controlledSubTab,
     onSubTabChange,
     onAgeUp,
+    interruptWorld,
     onFastForward,
     onResolveOpportunity,
     onSelectTab,
@@ -403,18 +407,15 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
+            {state.alive && !interruptWorld && onCommitExpansionState && (
+              <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
+            )}
             {/* Configurable 1-Tap Annual Routine & Smart Multi-Year Bar */}
             {state.alive && !state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (
               <AnnualRoutineStrip
                 state={state}
                 catalog={catalog}
-                disabled={
-                  !state.alive ||
-                  Boolean(state.prison) ||
-                  Boolean(state.pendingEventId) ||
-                  Boolean(state.pendingTransitionId) ||
-                  Boolean(state.pendingCareerMilestoneId)
-                }
+                disabled={hasPendingRoutineDecision(state)}
                 onRunRoutineAndAdvance={onRunRoutineAndAdvance}
                 onRunSmartYears={onRunSmartYears}
                 onCommitExpansionState={onCommitExpansionState}

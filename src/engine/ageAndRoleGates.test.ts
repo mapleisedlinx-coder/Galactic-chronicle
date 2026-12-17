@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
+import { generateFamilyBackgroundSeed } from './familyLore';
 import {
   createCharacter,
   hydrateCatalogForEra,
@@ -279,6 +280,15 @@ test('child and youth progression unlocks child-safe activities, gentle pets at 
       name: 'Ezra Youth',
       speciesId: 'human',
       startingAge: 0,
+      // The age-eight ledger arc requires a living parent. An orphan cannot trigger it.
+      familySeed: generateFamilyBackgroundSeed(catalog, {
+        characterName: 'Ezra Youth',
+        speciesId: 'human',
+        homeworld: 'Coruscant',
+        factionId: 'independent_civilian',
+        eraId: 'age_of_rebellion',
+        forcedStructure: 'two_parents',
+      }),
     }),
     credits: 5000,
   };

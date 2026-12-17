@@ -1,3 +1,4 @@
+import { WorldSetup, ChallengeStart } from './WorldSetup';
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -367,7 +368,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         homeworld: homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant',
         factionId,
         originId,
-        startingAge: 0,
+        startingAge: sandboxRules.startingAge ?? 0,
         forceSensitive: forceMode === 'yes',
       })
     );
@@ -381,6 +382,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     factionId,
     originId,
     forceMode,
+    sandboxRules.startingAge,
     isFamilyCustomEdited,
   ]);
 
@@ -473,7 +475,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         homeworld: homeworld || selectedSpecies?.homeworlds[0] || 'Coruscant',
         factionId,
         originId,
-        startingAge: 0,
+        startingAge: sandboxRules.startingAge ?? 0,
         forceSensitive: forceMode === 'yes',
         forcedStructure,
       })
@@ -635,12 +637,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       return;
     }
     playDatapadTone('confirm');
-    const hasCustomSandbox = Boolean(
-      sandboxRules.ironman ||
-        sandboxRules.noAgeLimit ||
-        (sandboxRules.startingCreditsOverride ?? 0) > 0 ||
-        (sandboxRules.forceLock && sandboxRules.forceLock !== 'default')
-    );
     onStartNew({
       name: name.trim() || 'Kaelen Vey',
       gender,
@@ -653,7 +649,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       heirloomId: selectedHeirloomId || undefined,
       forceSensitive: forceMode === 'random' ? undefined : forceMode === 'yes',
       familySeed,
-      sandboxRules: hasCustomSandbox ? sandboxRules : undefined,
+      startingAge: sandboxRules.startingAge ?? 0,
+      sandboxRules,
     });
   };
 
@@ -787,7 +784,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   Chart a Life Across a Galaxy at War
                 </h1>
                 <p className="max-w-xl text-sm sm:text-base text-[#BAC7D6] leading-relaxed">
-                  Begin at age zero in any era from the Old Republic to the New Jedi Order. Grow through childhood crews and coming-of-age rites, forge careers or syndicates, pilot starships, and pass your dynasty to the next generation.
+                  Choose your starting age in any era from the Old Republic to the New Jedi Order. Grow through childhood crews and coming-of-age rites, forge careers or syndicates, pilot starships, and pass your dynasty to the next generation.
                 </p>
               </div>
 
@@ -897,6 +894,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   <span>Quick Random</span>
                 </button>
               </div>
+
+              <ChallengeStart catalog={catalog} start={onStartNew} hasSave={!!savedState} />
 
               {/* Clean Mobile Utility Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 md:hidden">
@@ -1805,6 +1804,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   <Sliders className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />
                   <span>Sandbox & Challenge Rules</span>
                 </div>
+                <WorldSetup rules={sandboxRules} set={setSandboxRules}/>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <label className="min-h-[44px] flex items-center gap-2.5 rounded-md border border-white/[0.1] bg-[#0B0F14] px-3 py-2 text-xs text-[#CBD5E1] cursor-pointer">
                     <input
@@ -1815,7 +1815,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       }
                       className="w-4 h-4 accent-[#D98A2B]"
                     />
-                    <span>Ironman Mode (high-stakes permadeath badge)</span>
+                    <span>Ironman · permanent death</span>
                   </label>
                   <label className="min-h-[44px] flex items-center gap-2.5 rounded-md border border-white/[0.1] bg-[#0B0F14] px-3 py-2 text-xs text-[#CBD5E1] cursor-pointer">
                     <input

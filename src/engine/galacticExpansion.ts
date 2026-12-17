@@ -1,3 +1,4 @@
+import { inheritWorld } from './livingWorld';
 import expansionData from '../data/galactic_expansion.json';
 import { GALACTIC_CARTOGRAPHY } from './galaxyTerritories';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -2369,7 +2370,7 @@ export function createHeirFromDynastyVault(
     ],
   };
 
-  return inheritSagaExpansionForHeir(parentState, heirState, catalog);
+  return inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, heirState, catalog));
 }
 
 export function buildHoloBiographyReport(

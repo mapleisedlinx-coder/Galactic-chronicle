@@ -6,7 +6,7 @@ import {
   resolveGalacticOpportunity,
   rollWartimeSurpriseEngagement,
 } from '../engine/engine';
-import { executeAnnualRoutine, runSmartYears } from '../engine/annualRoutine';
+import { runSmartYears } from '../engine/annualRoutine';
 import {
   computeStateEventDeltas,
   detectAgeUpEventSignal,
@@ -162,10 +162,10 @@ export function useTurnController({
   const handleRunAnnualRoutineAndAdvance = useCallback(() => {
     if (!state || state.prison || hasBlockingPendingDecision(state)) return;
 
-    const routineRes = executeAnnualRoutine(state, catalog);
-    const afterRoutine = routineRes.state;
-    const next = ageUpYear(afterRoutine, catalog);
-    const ageSignal = detectAgeUpEventSignal(afterRoutine, next, catalog);
+    const sim = runSmartYears(state, 1, catalog);
+    if (!sim.yearsAdvanced) return;
+    const next = sim.state;
+    const ageSignal = detectAgeUpEventSignal(sim.beforeLastAdvance, next, catalog);
 
     if (ageSignal) {
       setActiveEventSignal(ageSignal);
@@ -217,19 +217,11 @@ export function useTurnController({
       triggerOutcomeBurst({
         kind: next.pendingPromotionOffer ? 'victory' : 'credits',
         title: `ROUTINE +1 YR · AGE ${next.age}`,
-        detail:
-          routineRes.stepsExecuted.length > 0
-            ? `${routineRes.summary} · ${buildAnnualDigestDetail(state, next)}`
-            : buildAnnualDigestDetail(state, next),
+        detail: buildAnnualDigestDetail(state, next),
       });
     }
 
-    if (routineRes.stepsExecuted.length > 0) {
-      setFeedback(`${routineRes.summary} · Advanced +1 Year (Age ${next.age})`);
-    } else {
-      setFeedback(`Advanced +1 Year (Age ${next.age})`);
-    }
-
+    showFeedback(sim.stopReason);
     commitState(next);
   }, [
     state,
@@ -237,7 +229,7 @@ export function useTurnController({
     activeTab,
     commitState,
     setActiveEventSignal,
-    setFeedback,
+    showFeedback,
     setPendingSurpriseBattle,
     setUnreadEventNotice,
     triggerOutcomeBurst,

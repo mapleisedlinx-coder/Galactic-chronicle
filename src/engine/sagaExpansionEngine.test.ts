@@ -73,13 +73,14 @@ function loadTestCatalog(): GameCatalog {
 const TEST_CATALOG = loadTestCatalog();
 
 function makeTestCharacter(overrides: Partial<CharacterState> = {}): CharacterState {
+  // A random Force cap below 70 invalidates the founder's Force ghost prerequisite.
   const base = createCharacter(TEST_CATALOG, {
     name: 'Aryn Vos',
     eraId: 'clone_wars',
     factionId: 'galactic_republic',
     startingAge: 26,
     forceSensitive: true,
-  });
+  }, () => 0.5);
   return {
     ...base,
     credits: 180000,
