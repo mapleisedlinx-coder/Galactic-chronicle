@@ -1,3 +1,4 @@
+import { companies, type Proposal } from './boardActions';
 import type { CharacterState, GameCatalog } from './types';
 import { applyAttributeModPatch } from './statGrowth';
 import {
@@ -7,7 +8,7 @@ import {
   bound,
   changeControl,
   territorialGovernments,
-  industries,
+  climates,
   stages,
   hash,
   type Desk,
@@ -57,6 +58,7 @@ export function worldMenu(
   c: GameCatalog,
   desk: Desk,
   charter: Charter = exampleCharter,
+  proposal?: Proposal,
 ) {
   const s = { ...state };
   const w = forkWorld(s);
@@ -98,7 +100,7 @@ export function worldMenu(
         : reason ||
           (once && w.actions[once] === year
             ? 'Done this year'
-            : ap > s.actionsRemaining
+            : ap > s.actionsRemaining && !s.sandboxRules?.unlimitedActions
               ? 'Out of actions'
               : cost > 0 && cost > s.credits
                 ? 'Need credits'
@@ -114,7 +116,7 @@ export function worldMenu(
       run() {
         if (!native) {
           s.credits -= cost;
-          s.actionsRemaining -= ap;
+          if (!s.sandboxRules?.unlimitedActions) s.actionsRemaining -= ap;
         }
         if (once) w.actions[once] = year;
         if (trait != null) w.traits[trait] = Math.min(10, w.traits[trait] + 1);
@@ -346,74 +348,7 @@ export function worldMenu(
           { age: 17, once: 'job' },
         );
     });
-    for (const f of w.firms) {
-      const group = industries[f.kind];
-      if (f.crisis) {
-        add(
-          group,
-          'settle' + f.kind,
-          'Settle the strike',
-          'Restart production',
-          () => {
-            f.crisis = false;
-            return 'Staff agreed to return.';
-          },
-          { cost: 600 * f.staff, trait: 0, age: 17 },
-        );
-        continue;
-      }
-      const act = { age: 17, once: 'firm' + f.kind };
-      if (f.staff < 8)
-        add(
-          group,
-          'hire' + f.kind,
-          'Hire staff',
-          'Higher output and payroll',
-          () => {
-            f.staff++;
-            return `${group} now employs ${f.staff}.`;
-          },
-          { ...act, cost: 600 },
-        );
-      if (f.product < 4)
-        add(
-          group,
-          'design' + f.kind,
-          'Develop a product',
-          'Improve revenue per site',
-          () => {
-            f.product++;
-            return `Product series ${f.product} launches.`;
-          },
-          { ...act, cost: 2200, trait: 2 },
-        );
-      if (f.sites < 4)
-        add(
-          group,
-          'merge' + f.kind,
-          'Buy a competitor',
-          'Add another site',
-          () => {
-            f.sites++;
-            return `${group} now operates ${f.sites} sites.`;
-          },
-          { ...act, cost: 9000 * f.sites, trait: 1 },
-        );
-    }
-    industries.forEach((title, i) => {
-      if (!w.firms.some((f) => f.kind === i))
-        add(
-          'Start a business',
-          'firm' + i,
-          title,
-          'One employee and one site',
-          () => {
-            w.firms.push({ kind: i, staff: 1, product: 0, sites: 1, crisis: false, lastProfit: 0 });
-            return `${title} opens on ${name}.`;
-          },
-          { age: 18, cost: 2500 + i * 500, trait: 1 },
-        );
-    });
+    companies(s, c, w, add, climates[w.climate].demand, proposal);
     const tier = w.land[planet] ?? 0;
     if (tier < 5)
       add(

@@ -1,3 +1,4 @@
+import { restoreWorld, boardAlert } from './companies';
 import { opening, storedWinds, inheritedWinds, localEconomy } from './regions';
 import { advanceWinds } from './freight';
 import { advanceMail, due, inheritMail, loadMail } from './letters';
@@ -9742,6 +9743,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       !Array.isArray(parsed.sovereigntyActionCooldowns)
         ? parsed.sovereigntyActionCooldowns
         : {},
+    world: restoreWorld(parsed.world),
     winds: storedWinds(parsed.winds),
     mail: loadMail(parsed.mail),
     serviceRecord: restoreServiceRecord(parsed.serviceRecord),
@@ -12848,6 +12850,8 @@ export function fastForwardYears(
   let yearsAdvanced = 0;
 
   for (let i = 0; i < targetYears; i += 1) {
+    const meeting = boardAlert(cur);
+    if (meeting) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:meeting};
     const promise = due(cur);
     if (promise) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:`You promised to meet ${promise.name}. Open Letters in Story.`};
     if (

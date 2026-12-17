@@ -1,0 +1,236 @@
+.br-launch,
+.br-room header,
+.br-choice button,
+.br-line,
+.br-stats,
+.br-room nav,
+.br-term {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.br-launch {
+  width: 100%;
+  border-radius: 12px;
+  padding: 13px 15px;
+  color: #ffcf87;
+  background: linear-gradient(120deg, #372b27, #142335 70%);
+  border: 1px solid #70543c;
+  text-align: left;
+}
+.br-launch span {
+  flex: 1;
+  min-width: 0;
+}
+.br-launch b {
+  font-size: 15px;
+}
+.br-launch small,
+.br-room small {
+  display: block;
+  font: 500 12px/1.42 system-ui;
+  color: #bdd0dc;
+  overflow-wrap: anywhere;
+}
+.br-room {
+  width: min(100%, 490px);
+  max-width: 100%;
+  max-height: 94dvh;
+  overflow-y: auto;
+  margin: auto;
+  color-scheme: dark;
+  color: #eff7ff;
+  background: #0a1623;
+  border: 1px solid #3c5165;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+  padding: 0;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+.br-room::backdrop {
+  background: #040810d9;
+}
+.br-room header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #132539;
+  border-bottom: 1px solid #2c4458;
+  padding: 12px 14px;
+}
+.br-room header strong {
+  font-size: 21px;
+}
+.br-room header button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.br-page,
+.br-alert {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+}
+.br-room p {
+  color: #bdcfde;
+  font-size: 13px;
+  margin: 0;
+}
+.br-room h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 4px 0 0;
+  color: #f4d6a9;
+}
+.br-room input,
+.br-room select,
+.br-counter {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: #14273a;
+  border: 1px solid #34516a;
+  border-radius: 10px;
+  padding: 9px;
+  font: inherit;
+  accent-color: #ffcd88;
+}
+.br-room input[type='range'] {
+  padding: 0;
+}
+.br-room nav,
+.br-term {
+  gap: 3px;
+  background: #101f30;
+  border-radius: 10px;
+  padding: 3px;
+}
+.br-room nav button,
+.br-term button {
+  flex: 1;
+  border-radius: 8px;
+  font-weight: 650;
+  color: #c0d3e6;
+  min-height: 43px;
+  font-size: 13px;
+}
+.br-room button[aria-pressed='true'],
+.br-room .br-counter {
+  background: #f7ce91;
+  color: #1d1b1a;
+  font-weight: 700;
+}
+.br-choice button {
+  width: 100%;
+  background: #13263a;
+  border: 1px solid #294860;
+  border-radius: 11px;
+  padding: 11px;
+  min-height: 46px;
+  text-align: left;
+}
+.br-choice button:disabled {
+  opacity: 0.64;
+}
+.br-choice button:not(:disabled):active {
+  background: #264762;
+}
+.br-choice small {
+  margin-top: 3px;
+}
+.br-choice span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.br-choice span + span {
+  color: #8ce4c9;
+  text-align: right;
+  font-weight: 650;
+  font-size: 12px;
+  flex-shrink: 0;
+  max-width: 39%;
+}
+.br-room .br-result {
+  font-size: 13px;
+  color: #92eed7;
+  border-left: 3px solid;
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+}
+.br-alert {
+  border: 1px solid #93534c;
+  background: #381f25;
+  border-radius: 12px;
+  padding: 12px;
+}
+.br-stats {
+  font: 600 12px system-ui;
+  color: #c9dce8;
+}
+.br-line {
+  border-bottom: 1px solid #233b51;
+  padding-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.br-sky {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(114deg, #163448 35%, #765357 77%, #d7946e);
+  border: 1px solid #3a5065;
+  border-radius: 12px;
+  padding: 17px 12px;
+  min-height: 102px;
+  display: grid;
+  align-items: center;
+}
+.br-city {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 100%;
+  z-index: -2;
+}
+.br-sky:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(95deg, #142e44 10%, #142e44dd 44%, transparent 80%);
+}
+.br-sky small {
+  font-size: 11px;
+  color: #c2dfed;
+  max-width: 78%;
+}
+.br-sky strong {
+  font-size: 23px;
+  letter-spacing: -0.025em;
+  color: #ffdc9e;
+}
+@media (max-width: 500px) {
+  .br-room {
+    margin: auto auto 0;
+    border-radius: 18px 18px 0 0;
+  }
+}
+@media (max-width: 365px) {
+  .br-page {
+    padding-inline: 10px;
+  }
+  .br-room nav button {
+    font-size: 12px;
+  }
+  .br-choice button {
+    padding: 9px;
+  }
+  .br-stats {
+    font-size: 11px;
+  }
+}

@@ -1,9 +1,25 @@
 {
-  "version": "3.6.0",
-  "codename": "Trade Winds",
-  "releasedLabel": "Version 3.6.0",
-  "summary": "Open Story → Dispatch → Trade Winds to see where supplies are running low. From age 18, send a shipment and advance one year to see its impact.",
+  "version": "3.7.0",
+  "codename": "Boardroom",
+  "releasedLabel": "Version 3.7.0",
+  "summary": "Open Path → My Role → Boardroom to start a company at age 18 or take charge of a business you already own in Living Galaxy.",
   "highlights": [
+    {
+      "id": "v370_office",
+      "category": "upgrades",
+      "title": "Build a family business",
+      "metric": "9 industries",
+      "summary": "Name your company, hire executives, develop products and acquire rivals. Establish subsidiaries where upgraded docks give you an advantage. A family trust protects the company in a contested inheritance.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v370_deals",
+      "category": "events",
+      "title": "Negotiate with the government",
+      "metric": "1 or 3 years",
+      "summary": "Set an annual price and weigh the counteroffer. A strike can cost you the contract. Respond to a takeover, share profits with staff or rebuild after two losing years. Autopilot pauses for board decisions.",
+      "jumpTarget": "career"
+    },
     {
       "id": "v360_map",
       "category": "events",

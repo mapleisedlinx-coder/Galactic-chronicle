@@ -1,3 +1,4 @@
+import { Boardroom } from './Boardroom';
 import { localEconomy } from '../engine/regions';
 import React, { useState, useRef, useEffect } from 'react';
 import {
@@ -474,12 +475,13 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
                 : 'Vocations & holdings'
             }
           >
+            <Boardroom state={s} catalog={c} commit={commit} />
             <p>Rank up at 3 and 6 XP. A vocation pays alongside your regular job.</p>
             <p className="world-good">Projected net · {credits(worldIncome(s, w, localEconomy(s, c).business))} per year</p>
             {w.firms.map((f) => (
               <p key={f.kind}>
-                {industries[f.kind]} · {f.staff} staff · {f.sites} sites · product {f.product} ·{' '}
-                {credits(profit(f, w, localEconomy(s, c).business))}
+                {f.board?.name ?? industries[f.kind]} · {f.staff} staff · {f.sites} sites · product {f.product} ·{' '}
+                {credits(profit(f, w, localEconomy(s, c).business, s))}
                 {f.crisis ? ' · Strike' : ''}
               </p>
             ))}

@@ -1,3 +1,4 @@
+import { Boardroom } from './Boardroom';
 import { ServiceDesk } from './ServiceDesk';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -469,6 +470,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             </>
           }
         />
+      )}
+
+      {activeSubTab === 'duty' && onCommitExpansionState && (
+        <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
       )}
 
       {activeSubTab === 'duty' && onCommitExpansionState && (militaryBranch || state.serviceRecord) && (
