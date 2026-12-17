@@ -1,3 +1,4 @@
+import { statement, closeBooks, office, type Board } from './companies';
 import { localEconomy } from './regions';
 import type {
   CharacterState as Player,
@@ -25,17 +26,7 @@ export const careers = [
   ['Explorer', 'Chart a moon', 'Publish a star atlas', 'Pathfinder', 'Expedition chief'],
   ['Chef', 'Cook at the night market', 'Host a tasting menu', 'Head chef', 'Celebrity chef'],
 ] as const;
-export const industries = [
-  'Passenger line',
-  'Luxury resort',
-  'Droid works',
-  'Mining colony',
-  'Film studio',
-  'Credit union',
-  'Cargo carrier',
-  'Racing team',
-  'News network',
-] as const;
+export { industries } from './companies';
 export const stages = ['Land parcel', 'Outpost', 'Settlement', 'Spaceport', 'City'];
 export const climates = [
   { name: 'Open trade', price: 1, demand: 1, pay: 1 },
@@ -63,6 +54,7 @@ export const ideologies = ['Solidarity', 'Commerce', 'Discovery'];
 export const governments = ['Assembly', 'Dynasty', 'Guild'];
 export type Desk = 'People' | 'Work' | 'Council' | 'Frontier' | 'League' | 'Legacy';
 export interface Company {
+  board?: Board;
   kind: number;
   staff: number;
   product: number;
@@ -388,29 +380,14 @@ export function finishWorld(s: Player, w: World, text: string) {
   return { ...s, world: w, peakCredits: Math.max(s.peakCredits, s.credits) };
 }
 
-export function profit(f: Company, w: World, regionalDemand = 0) {
-  if (f.crisis) return -200 * f.staff;
-  const synergy =
-    f.kind === 7
-      ? w.league.titles
-      : f.kind === 8
-        ? w.coalition.length
-        : f.kind === 1
-          ? Object.values(w.land).length
-          : 0;
-  return Math.round(
-    (380 + f.staff * 215 + f.product * 450 + synergy * 200) *
-      f.sites *
-      climates[w.climate].demand * (1 + regionalDemand / 100) *
-      (w.faction?.ideology === 1 ? 1.2 : 1) -
-      f.staff * 140,
-  );
+export function profit(f: Company, w: World, regionalDemand = 0, s?: Player) {
+  return statement(f, w, climates[w.climate].demand, regionalDemand, s).net;
 }
 export function worldIncome(s: Player, w: World, regionalDemand = 0) {
   if (s.prison || s.age < 17) return 0;
   return (
     (w.role < 0 ? 0 : Math.round((1200 + 1550 * w.rank) * worldPay(s))) +
-    w.firms.reduce((a, f) => a + profit(f, w, regionalDemand), 0) +
+    w.firms.reduce((a, f) => a + profit(f, w, regionalDemand, s), 0) +
     Object.values(w.land).reduce((a, v) => a + Math.round(v * v * 85 * market(s).demand), 0) +
     (w.office ? 1500 : 0)
   );
@@ -429,14 +406,19 @@ export function evolveWorld(prev: Player, next: Player, c: GameCatalog): Player 
       s.credits += income;
       headline(`Businesses, land and public work paid ${income.toLocaleString()} cr net.`);
     }
+    const volatility = s.sandboxRules?.instability ?? 1;
     for (const f of w.firms) {
-      f.lastProfit = prev.prison ? 0 : profit(f, w, regionalDemand);
-      if (!f.crisis && roll() < 0.12) {
+      const suspended = prev.prison || prev.age < 17;
+      f.lastProfit = suspended ? 0 : profit(f, w, regionalDemand, prev);
+      if (suspended) continue;
+      const b = f.board ??= office(prev, c, f);
+      const risk = seeded(hash(`${w.seed}/board/${year}/${f.kind}`))();
+      closeBooks(f, b, year, volatility > 0 ? risk / volatility : 1, headline);
+      if (!f.crisis && !b.offer && !b.cooperative && b.losses < 2 && roll() < (b.chief === 0 ? 0.04 : 0.12) * volatility) {
         f.crisis = true;
-        headline(`Strike at your ${industries[f.kind]}. Staff want new terms.`);
+        headline(`Strike at ${b.name}. Staff want new terms.`);
       }
     }
-    const volatility = s.sandboxRules?.instability ?? 1;
     const crisis = roll() < 0.12 * volatility;
     w.climate = volatility === 0 ? 0 : crisis ? 2 : Math.floor(roll() * climates.length);
     const local = c.planets.find((p) => p.id === s.currentPlanetId)?.name ?? s.homeworld;
@@ -598,7 +580,10 @@ export function inheritWorld(parent: Player, child: Player, chosenId?: string): 
   w.photos = [...old.photos.slice(-18), ...w.photos];
   w.finds = [...old.finds];
   w.species = [...old.species];
-  w.firms = old.firms.map((f) => ({ ...f }));
+  w.firms = structuredClone(old.firms);
+  for (const firm of w.firms) {
+    if (firm.board) firm.board.generation++;
+  }
   w.land = { ...old.land };
   w.collapsed = [...old.collapsed];
   w.faction = old.faction
@@ -619,12 +604,15 @@ export function inheritWorld(parent: Player, child: Player, chosenId?: string): 
   const contested = old.split || Boolean(chosenId && old.succession && chosenId !== old.succession);
   if (contested) {
     w.people[0].grudge = 85;
-    w.firms.pop();
-    addNews(
-      w,
-      child.currentYear,
-      'A contested inheritance split the estate. A rival branch claimed first rights to the newest business.',
-    );
+    const newest = w.firms.at(-1);
+    if (newest) {
+      if (newest.board?.trust) {
+        addNews(w, child.currentYear, `The family trust protected ${newest.board.name} from a rival claim.`);
+      } else {
+        w.firms.pop();
+        addNews(w, child.currentYear, 'A rival branch claimed the newest business in a contested inheritance.');
+      }
+    }
   }
   const s = { ...child, world: w };
   if (s.galacticState && parent.galacticState) {

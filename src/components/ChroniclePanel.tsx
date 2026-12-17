@@ -1,3 +1,5 @@
+import { Boardroom } from './Boardroom';
+import { boardAlert } from '../engine/companies';
 import { TradeWinds } from './TradeWinds';
 import { Letters } from './Letters';
 import { Afterlight } from './Afterlight';
@@ -425,6 +427,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 {(state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
                   <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
                 )}
+                {boardAlert(state) && <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />}
                 <Letters state={state} commit={onCommitExpansionState} />
                 <Afterlight state={state} commit={onCommitExpansionState} />
                 <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>

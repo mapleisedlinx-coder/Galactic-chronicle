@@ -3046,10 +3046,10 @@ export default function App() {
     return [
       {
         id: 'jump-release-314',
-        label: "What's New in v3.6.0",
-        hint: 'Regional economies, changing trade routes and freight contracts',
-        category: 'Version 3.6.0',
-        keywords: 'version 3.6.0 changelog patch notes release briefing trade winds regional economy freight',
+        label: "What's New in v3.7.0",
+        hint: 'Build a family company, negotiate contracts and defend it from takeovers',
+        category: 'Version 3.7.0',
+        keywords: 'version 3.7.0 changelog patch notes release briefing boardroom corporations',
         action: () => setReleaseBriefingOpen(true),
       },
       {
@@ -3108,6 +3108,14 @@ export default function App() {
         category: 'Main Tabs',
         keywords: 'trade winds economy freight relief market shipment convoy ledger map',
         action: () => handleSwitchTab('chronicle', { targetSubTab: 'dispatch' }),
+      },
+      {
+        id: 'jump-boardroom',
+        label: 'Boardroom',
+        hint: 'Start and manage companies in My Role',
+        category: 'Main Tabs',
+        keywords: 'business industry company corporate executive subsidiary contracts takeover bankruptcy',
+        action: () => handleSwitchTab('career', { targetSubTab: 'duty' }),
       },
       {
         id: 'jump-service-record',
