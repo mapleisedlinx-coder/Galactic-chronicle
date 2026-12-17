@@ -1210,6 +1210,7 @@ export interface RallyCelebrationPayload {
 }
 
 export interface CharacterState {
+  world?: import('./livingWorld').World;
   version: number;
   id: string;
   name: string;
@@ -2374,6 +2375,7 @@ export interface LegacyHeirloomDef {
 }
 
 export interface CreateCharacterOptions {
+  livingGalaxy?: boolean;
   name: string;
   gender?: CharacterGender;
   eraId: string;
@@ -6334,6 +6336,18 @@ export interface ChildUpbringingRecord {
 }
 
 export interface SandboxRulesConfig {
+  challenge?: number;
+  difficulty?: 'casual' | 'standard' | 'survival';
+  history?: 'fixed' | 'adaptive' | 'free';
+  instability?: number;
+  frequency?: number;
+  startingAge?: number;
+  profession?: number;
+  vocationRank?: number;
+  forcePotential?: number;
+  lifespan?: number;
+  extraLives?: boolean;
+  unlimitedActions?: boolean;
   ironman?: boolean;
   noAgeLimit?: boolean;
   startingCreditsOverride?: number;

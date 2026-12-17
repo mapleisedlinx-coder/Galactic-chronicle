@@ -29,16 +29,16 @@ const RELEASE_DATA = releaseNotesJson as ReleaseNotesData;
 
 const FILTER_TABS: Array<{ id: ReleaseCategory; label: string }> = [
   { id: 'all', label: 'All Updates' },
-  { id: 'careers', label: 'Careers & Military' },
+  { id: 'careers', label: 'Work & Politics' },
   { id: 'upgrades', label: 'Upgrades' },
   { id: 'artwork', label: 'Artwork' },
   { id: 'events', label: 'Events & Perks' },
 ];
 
 const CATEGORY_LABELS: Record<Exclude<ReleaseCategory, 'all'>, string> = {
-  careers: 'Careers & Military',
+  careers: 'Work & Politics',
   upgrades: 'Progression Upgrades',
-  artwork: 'Visuals & Schematics',
+  artwork: 'Family Archive',
   events: 'Events & Commendations',
 };
 

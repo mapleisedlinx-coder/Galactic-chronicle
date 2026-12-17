@@ -1,3 +1,4 @@
+import { LivingGalaxy } from './LivingGalaxy';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Activity,
@@ -85,6 +86,7 @@ interface ChroniclePanelProps {
   activeSubTab?: ChronicleSubTabId;
   onSubTabChange?: (tab: ChronicleSubTabId) => void;
   onAgeUp: () => void;
+  interruptWorld?: boolean;
   onFastForward?: (years: number) => void;
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
   onMedbayTreat?: () => void;
@@ -151,6 +153,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     activeSubTab: controlledSubTab,
     onSubTabChange,
     onAgeUp,
+    interruptWorld,
     onFastForward,
     onResolveOpportunity,
     onSelectTab,
@@ -404,6 +407,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
+            {state.alive && !interruptWorld && onCommitExpansionState && (
+              <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
+            )}
             {/* Configurable 1-Tap Annual Routine & Smart Multi-Year Bar */}
             {state.alive && !state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (
               <AnnualRoutineStrip

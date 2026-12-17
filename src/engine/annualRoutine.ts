@@ -419,6 +419,7 @@ function getPauseReason(
   catalog: GameCatalog
 ): string | undefined {
   if (!after.alive) return `${after.name} passed away (${after.causeOfDeath ?? 'final chapter'}).`;
+  if (after.world?.finalScore != null && before.world?.finalScore == null) return 'Ten-year challenge complete.';
   if (after.pendingTransitionId) return 'A new galactic era awaits your decision.';
   if (after.pendingCareerMilestoneId) return 'A career milestone is ready to claim.';
   // A branching encounter always needs player input, even in older saves with stopOnEvent off.

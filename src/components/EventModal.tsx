@@ -1,3 +1,4 @@
+import { CompareLives } from './LivingGalaxy';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -848,7 +849,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           >
             <div className="p-3.5 space-y-3">
               <div className="flex justify-center">
-                <PWAInstallButton />
+                <PWAInstallButton updater={updater} />
               </div>
 
               <DynastyBackupSection
@@ -976,6 +977,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             </div>
           </div>
 
+          {state.world && <CompareLives state={state} />}
           {/* Service Record Table */}
           <div className="rounded-md border border-white/[0.1] bg-[#11151B] divide-y divide-white/[0.06] text-xs">
             <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">

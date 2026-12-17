@@ -1,3 +1,4 @@
+import { market } from './livingWorld';
 import commoditiesJson from '../data/galactic_commodities.json';
 import { checkGalacticExchangeAccess, checkTradeCargoAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -137,6 +138,10 @@ export function getGalacticMarketQuotes(
       mult *= 1.08;
     }
 
+    if (state.world && market(state).price !== 1) {
+      mult *= market(state).price;
+      reason = market(state).name + ' · ' + reason;
+    }
     const wave = (deterministicHash(`${state.currentPlanetId}:${state.currentYear}:${def.id}`) - 0.5) * 0.8 * def.volatility;
     mult = clamp(mult * (1 + wave), 0.52, 2.05);
 

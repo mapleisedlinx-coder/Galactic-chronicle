@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  APP_VERSION,
   compareUpdateEligibility,
   extractBuildNumberFromVersionKey,
   formatBuildKey,
+  getGitHubReleasesUrl,
+  getLatestApkDownloadUrl,
   isTrustedGitHubAssetUrl,
   normalizeGitHubRepoSlug,
   normalizeSha256Checksum,
@@ -22,6 +25,19 @@ describe('appUpdater', () => {
     assert.equal(normalizeGitHubRepoSlug('just-one-word'), null);
     assert.equal(normalizeGitHubRepoSlug('owner/repo/extra'), null);
     assert.equal(normalizeGitHubRepoSlug(''), null);
+  });
+
+  it('builds trusted GitHub Releases and direct APK download URLs from repo slugs', () => {
+    assert.equal(
+      getGitHubReleasesUrl('https://github.com/MapleisedLinx/galactic-chronicle.git'),
+      'https://github.com/MapleisedLinx/galactic-chronicle/releases/tag/ota-latest'
+    );
+    assert.equal(
+      getLatestApkDownloadUrl('MapleisedLinx/galactic-chronicle'),
+      'https://github.com/MapleisedLinx/galactic-chronicle/releases/download/ota-latest/galactic-chronicle-debug.apk'
+    );
+    assert.equal(getGitHubReleasesUrl('invalid-slug'), null);
+    assert.equal(getLatestApkDownloadUrl(''), null);
   });
 
   it('strictly allowlists HTTPS GitHub asset hosts', () => {
@@ -83,6 +99,21 @@ describe('appUpdater', () => {
       'd981edf76d221bb3651c7dc4f1eaaebf05fb401c8271632074968cd0be494487'
     );
     assert.ok(parsed.apkUrl?.endsWith('galactic-chronicle-debug.apk'));
+  });
+
+  it('falls back to APP_VERSION when release metadata omits an explicit semver', () => {
+    const parsed = parseGitHubReleaseResponse({
+      name: 'Rolling OTA Release',
+      assets: [
+        {
+          name: 'galactic-chronicle-debug.apk',
+          browser_download_url:
+            'https://github.com/user/sw-sim/releases/download/ota-latest/galactic-chronicle-debug.apk',
+        },
+      ],
+    });
+    assert.ok(parsed);
+    assert.equal(parsed.version, APP_VERSION);
   });
 
   it('normalizes SHA-256 checksums and falls back to embedded manifest checksum when asset digest is absent', () => {

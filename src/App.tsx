@@ -1,3 +1,4 @@
+import { applySandboxRules, seeded, worldCatalog } from './engine/livingWorld';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   Activity,
@@ -418,7 +419,8 @@ export default function App() {
   const lightbox = useOptionalLightbox();
   const [savedState, setSavedState] = useState<CharacterState | null>(() => loadGameState());
   const [state, setState] = useState<CharacterState | null>(null);
-  const [catalog, setCatalog] = useState<GameCatalog>(BASE_CATALOG);
+  const [baseCatalog, setCatalog] = useState<GameCatalog>(BASE_CATALOG);
+  const catalog = useMemo(() => worldCatalog(baseCatalog, state?.world?.faction), [baseCatalog, state?.world?.faction]);
   const [loadedEraId, setLoadedEraId] = useState<string | null>(null);
   const [eraLoading, setEraLoading] = useState<boolean>(false);
   const [transitionResolving, setTransitionResolving] = useState<boolean>(false);
@@ -964,7 +966,7 @@ export default function App() {
       const dedupedChronicle = dedupeChronicleEntries(next.chronicle);
       const dedupedNext =
         dedupedChronicle === next.chronicle ? next : { ...next, chronicle: dedupedChronicle };
-      const safeNext = enforceAttributeHardCaps(dedupedNext);
+      const safeNext = enforceAttributeHardCaps(applySandboxRules(dedupedNext));
       if (prev && prev.id === safeNext.id && prev.age === safeNext.age) {
         lastActionDiffRef.current = { before: prev, after: safeNext, ts: Date.now() };
       } else {
@@ -1007,7 +1009,8 @@ export default function App() {
     async (options: CreateCharacterOptions) => {
       playDatapadTone('hyperspace');
       const hydrated = await ensureEraDataLoaded(options.eraId);
-      const fresh = createCharacter(hydrated, options);
+      const challenge = options.sandboxRules?.challenge;
+      const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
       saveGameState(fresh);
       setSavedState(fresh);
       setState(fresh);
@@ -3015,10 +3018,10 @@ export default function App() {
     return [
       {
         id: 'jump-release-314',
-        label: "What's New in v3.1.4",
+        label: "What's New in v3.2.0",
         hint: 'Expanded military branches, 5-pillar upgrades, new artwork, and perks',
-        category: 'Version 3.1.4',
-        keywords: 'version 3.1.4 changelog patch notes release briefing military upgrades artwork',
+        category: 'Version 3.2.0',
+        keywords: 'version 3.2.0 changelog patch notes release briefing living galaxy autopilot',
         action: () => setReleaseBriefingOpen(true),
       },
       {
@@ -3489,7 +3492,7 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             <div className="hidden lg:flex items-center gap-2">
               <MusicPlayerControl variant="compact" />
-              <PWAInstallButton compact />
+              <PWAInstallButton compact updater={appUpdater} />
               <button
                 type="button"
                 onClick={handleToggleMute}
@@ -3863,6 +3866,7 @@ export default function App() {
             >
               {activeTab === 'chronicle' && (
                 <ChroniclePanel
+                  interruptWorld={Boolean(pendingSurpriseBattle || activeCinematicTransition || activeMilitaryBattle)}
                   state={state}
                   catalog={catalog}
                   requestedSubTab={chronicleSubTabRequest}
