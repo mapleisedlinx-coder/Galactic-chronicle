@@ -189,7 +189,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const [openNetWorth, toggleNetWorth] = useCollapsiblePreference('story_net_worth', true);
     const [openHoloNet, toggleHoloNet] = useCollapsiblePreference('story_holonet', true);
     const [logFilter, setLogFilter] = useState<ChronicleFilter>('all');
-    const [showAllChronicleEntries, setShowAllChronicleEntries] = useState(false);
+    const [entryLimit, setEntryLimit] = useState(20);
+    const [query, setQuery] = useState('');
+    const [logOpen, toggleLog, setLogOpen] = useCollapsiblePreference('story_chronicle_feed', true);
     const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
     const [localFocusedLoreId, setLocalFocusedLoreId] = useState<string | null>(null);
     const [localFocusSignal, setLocalFocusSignal] = useState(0);
@@ -298,7 +300,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const housing = useMemo(() => getHousingTierById(state.housingTierId), [state.housingTierId]);
     const youthTrack = useMemo(() => getYouthTrackById(state.youthTrackId), [state.youthTrackId]);
     const eraForecast = useMemo(() => getEraHorizonForecast(state, catalog), [state, catalog]);
-    const sagaHolocron = useMemo(() => compileSagaHolocron(state, catalog), [state, catalog]);
+    const sagaHolocron = useMemo(() => activeSubTab === 'dispatch' ? compileSagaHolocron(state, catalog) : null, [state, catalog, activeSubTab]);
     const companionBanter = useMemo(() => pickCompanionBanter(state), [state]);
     const cargoHold = useMemo(() => getCargoHoldCapacity(state), [state]);
     const activeOpsCount =
@@ -318,21 +320,25 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     );
 
     const filteredEntries = useMemo(() => {
-      if (logFilter === 'all') return safeChronicle;
+      const term = query.trim().toLowerCase();
+      if (!term && logFilter === 'all') return safeChronicle;
       return safeChronicle.filter((entry) => {
+        if (term && !`${entry.title} ${entry.body} ${formatGalacticYear(entry.year)} age ${entry.age}`.toLowerCase().includes(term)) return false;
+        if (logFilter === 'all') return true;
         if (logFilter === 'events') return entry.type === 'event' || entry.type === 'milestone';
         if (logFilter === 'warning') return entry.type === 'warning' || entry.type === 'death';
         return entry.type === logFilter;
       });
-    }, [safeChronicle, logFilter]);
+    }, [safeChronicle, logFilter, query]);
 
     const visibleEntries = useMemo(
-      () => (showAllChronicleEntries ? filteredEntries : filteredEntries.slice(0, 35)),
-      [filteredEntries, showAllChronicleEntries]
+      () => filteredEntries.slice(0, entryLimit),
+      [filteredEntries, entryLimit]
     );
 
     const entryLoreMatches = useMemo(() => {
       const map = new Map<string, ReturnType<typeof getLoreForChronicleEntry>>();
+      if (!logOpen || activeSubTab !== 'feed') return map;
       let prevLoreId: string | null = null;
       for (const entry of visibleEntries) {
         const matched = getLoreForChronicleEntry(entry, state, catalog);
@@ -344,7 +350,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         }
       }
       return map;
-    }, [visibleEntries, state, catalog]);
+    }, [visibleEntries, state, catalog, logOpen, activeSubTab]);
 
     const dispatchCount = activeOpsCount;
     const isYouth = state.age <= 16;
@@ -379,7 +385,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         id: 'saga_crawl',
         label: 'Saga',
         icon: Film,
-        badge: sagaHolocron.timelineNodes.length,
+
       },
     ];
 
@@ -393,11 +399,15 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           activeId={activeSubTab}
           onChange={handleSelectSubTab}
           columns={5}
+          rightSlot={activeSubTab === 'feed' ? <button data-testid="jump-log" className="rounded-md px-2 min-h-[36px] bg-[#172638] text-[#aad9ff] font-bold text-xs" onClick={()=>{
+            setLogOpen(true);
+            requestAnimationFrame(()=>document.getElementById('chronicle-log')?.scrollIntoView({block:'start'}))
+          }}>History ↓</button> : undefined}
           summary={
             <>
               {era?.shortName ?? era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)} ·{' '}
-              <span className="text-[#D98A2B] font-semibold">
-                {state.actionsRemaining}/{state.maxActionsPerYear} actions
+              <span className="text-[#D98A2B] font-semibold max-[359px]:hidden">
+                {state.sandboxRules?.unlimitedActions?'Unlimited actions':`${state.actionsRemaining}/${state.maxActionsPerYear} actions`}
               </span>
             </>
           }
@@ -736,8 +746,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
             {/* Life Chronicle Feed (Collapsible with Persistent State) */}
             <CollapsibleSection
               id="chronicle-log"
-              sectionKey="story_chronicle_feed"
-              defaultOpen
+              open={logOpen}
+              onToggle={toggleLog}
               testId="chronicle-log-section"
               title="Life Chronicle"
               subtitle="Full year-by-year galactic log, decisions, and archive cross-links"
@@ -799,6 +809,11 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 </div>
               )}
 
+              <div className="px-3 pt-3">
+                <input type="search" aria-label="Search life chronicle" placeholder="Search memories, years or people" value={query}
+                  data-testid="log-query" className="w-full min-h-[44px] px-3 rounded-lg border border-[#32475e] bg-[#091320] text-base text-white"
+                  onChange={e => {setQuery(e.target.value);setEntryLimit(20)}}/>
+              </div>
               {/* Slim Text Filter Bar (No Pill Sandwiches) */}
               <div className="px-3.5 py-2 border-b border-white/[0.08] bg-[var(--theme-surface-alt,#0D1117)] flex items-center gap-1 overflow-x-auto">
                 {CHRONICLE_FILTERS.map((f) => {
@@ -807,7 +822,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                     <button
                       key={f.id}
                       type="button"
-                      onClick={() => setLogFilter(f.id)}
+                      onClick={() => {setLogFilter(f.id);setEntryLimit(20)}}
                       data-testid={`chronicle-filter-${f.id}`}
                       className={`min-h-[30px] rounded px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         active
@@ -931,19 +946,17 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                     );
                   })
                 )}
-                {filteredEntries.length > 35 && (
+                {filteredEntries.length > 20 && (
                   <div className="px-3.5 py-2.5 bg-[#0D1117] flex items-center justify-between gap-2">
                     <span className="font-mono-tabular text-[11px] text-[#8A9BB0]">
                       Showing {visibleEntries.length} of {filteredEntries.length}
                     </span>
                     <button
                       type="button"
-                      onClick={() => setShowAllChronicleEntries((v) => !v)}
+                      onClick={() => setEntryLimit(v => v >= filteredEntries.length ? 20 : v + 20)}
                       className="min-h-[32px] rounded border border-white/[0.12] bg-[#11151B] px-3 text-xs font-semibold text-[#D98A2B] hover:border-[#D98A2B]"
                     >
-                      {showAllChronicleEntries
-                        ? 'Show Recent 35'
-                        : `Show All (${filteredEntries.length})`}
+                      {entryLimit >= filteredEntries.length ? 'Show recent 20' : 'Load older entries'}
                     </button>
                   </div>
                 )}
@@ -1140,7 +1153,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 sectionKey="story_companion_pulse"
                 defaultOpen
                 testId="saga-companion-pulse-strip"
-                title={sagaHolocron.currentEpisodeTitle}
+                title={sagaHolocron?.currentEpisodeTitle ?? 'Crew dispatch'}
                 subtitle="Shipboard companion dispatch & episode quick links"
                 meta={`${(state.livingCompanions?.roster ?? []).length}/4 Crew · Cargo ${cargoHold.used}/${cargoHold.capacity}`}
                 metaAccentClass="text-[#96A3B3]"

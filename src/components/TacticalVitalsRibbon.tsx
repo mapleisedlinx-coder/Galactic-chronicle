@@ -33,6 +33,9 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
     const morale = state.stats.morale;
     const heat = Math.max(state.galactic_heat ?? 0, state.crimeNotoriety ?? 0);
     const ap = state.actionsRemaining;
+    const unlimited = state.sandboxRules?.unlimitedActions;
+    const capacity = Math.max(1,state.maxActionsPerYear);
+    const segments = unlimited ? 1 : Math.min(8,capacity);
 
     const healthLow = health <= 35 || Boolean(state.activeInjury);
     const moraleLow = morale <= 30;
@@ -61,7 +64,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
             <div className="grid grid-cols-4 gap-2 flex-1 min-w-0 font-mono-tabular">
               {/* Health */}
               <div className="min-w-0">
-                <div className="text-[9px] text-[#64748B] leading-none">HLTH</div>
+                <div className="text-[10px] text-[#B6C7D9] leading-none">Health</div>
                 <div
                   className={`text-xs font-bold leading-tight mt-0.5 ${
                     healthLow ? 'text-[#F5A3A3]' : 'text-[#7FE0AE]'
@@ -79,7 +82,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
 
               {/* Morale */}
               <div className="min-w-0">
-                <div className="text-[9px] text-[#64748B] leading-none">MORL</div>
+                <div className="text-[10px] text-[#B6C7D9] leading-none">Morale</div>
                 <div
                   className={`text-xs font-bold leading-tight mt-0.5 ${
                     moraleLow ? 'text-[#F5A3A3]' : 'text-[#6BA8D9]'
@@ -97,8 +100,8 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
 
               {/* Stage or Galactic Heat */}
               <div className="min-w-0">
-                <div className="text-[9px] text-[#64748B] leading-none">
-                  {stage.isYouth ? 'STAGE' : 'HEAT'}
+                <div className="text-[10px] text-[#B6C7D9] leading-none">
+                  {stage.isYouth ? 'Stage' : 'Heat'}
                 </div>
                 <div
                   className={`text-xs font-bold leading-tight mt-0.5 truncate ${
@@ -123,16 +126,16 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
 
               {/* Actions Remaining */}
               <div className="min-w-0">
-                <div className="text-[9px] text-[#64748B] leading-none">AP</div>
+                <div className="text-[10px] text-[#B6C7D9] leading-none">Actions</div>
                 <div className="text-xs font-bold leading-tight mt-0.5 text-[var(--theme-accent,#D98A2B)]">
-                  {ap}/3
+                  {unlimited ? '∞' : `${ap}/${capacity}`}
                 </div>
                 <div className="mt-1 flex items-center gap-0.5">
-                  {[0, 1, 2].map((i) => (
+                  {Array.from({length:segments}, (_,i) => (
                     <span
                       key={i}
                       className={`h-1 flex-1 rounded-full ${
-                        i < ap ? 'bg-[var(--theme-accent,#D98A2B)]' : 'bg-[var(--theme-canvas,#090B0E)]'
+                        unlimited || i < Math.round(ap * segments / capacity) ? 'bg-[var(--theme-accent,#D98A2B)]' : 'bg-[var(--theme-canvas,#090B0E)]'
                       }`}
                     />
                   ))}
@@ -156,8 +159,8 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
                 playDatapadTone('confirm');
                 onMedbayTreat?.();
               }}
-              aria-label="Quick Medbay Patch"
-              className="border-l border-white/[0.1] bg-[#241215] px-2.5 inline-flex items-center justify-center text-[#F5A3A3] hover:bg-[#31171B] shrink-0"
+              aria-label={`Quick Medbay Patch for 1 AP and ${MEDBAY_PATCH_COST} credits`}
+              className="min-w-[44px] border-l border-white/[0.1] bg-[#241215] px-2.5 inline-flex items-center justify-center text-[#F5A3A3] hover:bg-[#31171B] shrink-0"
             >
               <HeartPulse className="w-4 h-4" aria-hidden="true" />
             </button>

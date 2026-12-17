@@ -165,7 +165,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
             <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] font-semibold text-[#4EBA87]">
               <Zap className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
               <span>
-                Autopilot · {state.actionsRemaining} AP Left
+                Autopilot · {state.sandboxRules?.unlimitedActions?'Unlimited AP':`${state.actionsRemaining} AP Left`}
                 {config.presetId && config.presetId !== 'custom'
                   ? ` · ${AUTOPILOT_PRESETS.find((p) => p.id === config.presetId)?.shortLabel ?? 'Balanced'}`
                   : ' · Custom'}

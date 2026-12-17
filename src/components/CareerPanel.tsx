@@ -1,3 +1,4 @@
+import { ServiceDesk } from './ServiceDesk';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
@@ -211,7 +212,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const [openCareerPath, toggleCareerPath] = useCollapsiblePreference('path_career_path', false);
   const [selectedMilestoneTier, setSelectedMilestoneTier] =
     useState<CareerPathMilestoneTier | null>(null);
-  const [openAssignment, toggleAssignment] = useCollapsiblePreference('path_career_assignment', true);
+  const [openAssignment, toggleAssignment, setOpenAssignment] = useCollapsiblePreference('path_career_assignment', true);
   const [openElections, toggleElections] = useCollapsiblePreference('path_career_elections', true);
   const [openMilestones, toggleMilestones] = useCollapsiblePreference('path_career_milestones', false);
   const [openRegistry, toggleRegistry] = useCollapsiblePreference('path_career_registry', true);
@@ -224,7 +225,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     () => getBusinessOwnerPortfolioSummary(state, catalog),
     [state, catalog]
   );
-  const promoCheck = checkPromotionEligibility(state, catalog);
+  const promoCheck = useMemo(() => checkPromotionEligibility(state, catalog), [state, catalog]);
   const playerTier = getCharacterCareerTier(state, catalog);
   const retirementCheck = checkRetirementEligibility(state, catalog);
   const electionOverview = useMemo(
@@ -470,6 +471,18 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         />
       )}
 
+      {activeSubTab === 'duty' && onCommitExpansionState && (militaryBranch || state.serviceRecord) && (
+        <ServiceDesk state={state} job={currentJob} promotion={promoCheck} commit={onCommitExpansionState}
+          openPromotion={() => {
+            setOpenAssignment(true);
+            requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="promotion-branches-section"]')?.scrollIntoView({block:'center'}));
+          }}
+          deploy={onLaunchMilitaryDeployment && militaryBranch && currentJob ?
+            <MilitaryOperationsDesk state={state} catalog={catalog} currentJob={currentJob} branch={militaryBranch}
+              disabled={!state.alive || Boolean(state.prison)} onLaunchDeployment={onLaunchMilitaryDeployment}/> : null}
+        />
+      )}
+
       {(activeSubTab === 'duty' || activeSubTab === 'jobs') && state.pinnedCareerGoal && (
         <PinnedCareerGoalCard
           state={state}
@@ -548,7 +561,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       >
         <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
           <span>
-            Actions <strong className="text-[#E0A43E]">{state.actionsRemaining}/{state.maxActionsPerYear}</strong>
+            Actions <strong className="text-[#E0A43E]">{state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`}</strong>
           </span>
           <span className="text-[#475569]" aria-hidden="true">·</span>
           <span>
@@ -1291,20 +1304,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               </p>
             </div>
 
-            {/* Military Space (Navy) & Ground (Army) Tactical Combat Operations Desk */}
-            {militaryBranch && onLaunchMilitaryDeployment && (
-              <div className="border-t border-[#1E2937] pt-3.5">
-                <MilitaryOperationsDesk
-                  state={state}
-                  catalog={catalog}
-                  currentJob={currentJob}
-                  branch={militaryBranch}
-                  disabled={!state.alive || Boolean(state.prison)}
-                  onLaunchDeployment={onLaunchMilitaryDeployment}
-                />
-              </div>
-            )}
-
             {/* Compact Leadership & Supremacy Handoff Strip */}
             <div
               data-testid="duty-sovereignty-handoff"
@@ -1846,7 +1845,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                     Duty Minigames ({jobMinigames.length} Available · +22 Merit, +34 on Mastery)
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                    {state.actionsRemaining}/{state.maxActionsPerYear} actions left
+                    {state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`} actions left
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -2375,7 +2374,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       <CollapsibleSection
         testId="career-registry-section"
         title="Era Career Registry"
-        subtitle={`Unlocked Tier: Tier ${playerTier} · Switch between Clone Wars and Galactic Civil War roles`}
+        subtitle={`Tier ${playerTier} · Filter by service, faction or era`}
         meta={`Tier ${playerTier} Max`}
         icon={<Landmark className="w-5 h-5 text-[#4EA8DE]" aria-hidden="true" />}
         open={openRegistry}

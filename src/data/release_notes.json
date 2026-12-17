@@ -1,9 +1,25 @@
 {
-  "version": "3.3.0",
-  "codename": "Afterlight",
-  "releasedLabel": "Version 3.3.0",
-  "summary": "A lost ferry is calling from the ice. Find Afterlight in the Story feed. Fly one rescue each year, choose who gets your help and follow the consequences home.",
+  "version": "3.4.0",
+  "codename": "Call to Service",
+  "releasedLabel": "Version 3.4.0",
+  "summary": "Meet your unit in Path → My Role. Build trust across three tours, earn ribbons and track your next promotion. Use Story → History to search your life.",
   "highlights": [
+    {
+      "id": "v340_service",
+      "category": "upgrades",
+      "title": "Meet the officers",
+      "metric": "9 assignments",
+      "summary": "Filter jobs by Army, Navy or Joint command. Back officers in yearly decisions and earn a ribbon every three assignments. Deploy first for extra merit.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v340_feed",
+      "category": "upgrades",
+      "title": "Search your history",
+      "metric": "Faster feed",
+      "summary": "Find a person, age or year in your chronicle. The dashboard shows your actual action limit and saves pending changes when you switch apps.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v330_flight",
       "category": "events",

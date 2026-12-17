@@ -1,3 +1,4 @@
+import { classifyMilitaryCareer } from './engine/militaryCombat';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
@@ -364,6 +365,7 @@ export function MobileJobBoardView({
 
   const [selectedEraId, setSelectedEraId] = useState(defaultEraId);
   const [selectedFaction, setSelectedFaction] = useState('all');
+  const [service, setService] = useState('all');
   const [selectedBranch, setSelectedBranch] = useState('all');
   const [selectedTierBand, setSelectedTierBand] = useState('all');
   const [jobSearch, setJobSearch] = useState('');
@@ -465,10 +467,11 @@ export function MobileJobBoardView({
     [effectiveCatalog, selectedEraId]
   );
 
+  const serviceJobs = useMemo(() => service === 'all' ? rawEraJobs : rawEraJobs.filter(job => classifyMilitaryCareer(job) === service), [rawEraJobs, service]);
   const filteredJobs = useMemo(
     () =>
       filterAndSortJobs({
-        jobs: rawEraJobs,
+        jobs: serviceJobs,
         state,
         catalog: effectiveCatalog,
         selectedEraId,
@@ -479,7 +482,7 @@ export function MobileJobBoardView({
         eligibleOnly: eligibleJobsOnly,
       }),
     [
-      rawEraJobs,
+      serviceJobs,
       state,
       effectiveCatalog,
       selectedEraId,
@@ -506,6 +509,7 @@ export function MobileJobBoardView({
 
   const resetAllFilters = () => {
     setSelectedFaction('all');
+    setService('all');
     setSelectedBranch('all');
     setSelectedTierBand('all');
     setJobSearch('');
@@ -515,6 +519,11 @@ export function MobileJobBoardView({
   return h(
     'div',
     { className: 'p-4 sm:p-5 space-y-4', 'data-testid': 'mobile-job-board' },
+    h('div',{className:'grid grid-cols-4 gap-1',role:'group','aria-label':'Service filter'},
+      ...[['all','All jobs'],['army','Army'],['navy','Navy'],['combined','Joint']].map(([id,label])=>
+        h('button',{key:id,type:'button','aria-pressed':service===id,'data-testid':'service-filter-'+id,
+        onClick:()=>{setSelectedBranch('all');setService(id);setVisibleJobsCount(24)},
+        className:'rounded-lg min-h-[44px] text-xs font-bold border '+(id===service?'bg-[#88d8ff] text-[#092036] border-transparent':'bg-[#101c29] text-[#b8cfe0] border-[#2b4152]')},label))),
     // Top Era Filter Control (Clone Wars <-> Galactic Civil War)
     h(
       'div',

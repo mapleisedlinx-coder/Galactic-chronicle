@@ -415,7 +415,21 @@ const PromotionOfferModal = lazy(() =>
 type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 type ActiveTab = PrimaryTabId;
 
+function useLayoutWidth(minWidth: number) {
+  const [matches, setMatches] = useState(() => window.matchMedia(`(min-width: ${minWidth}px)`).matches);
+  useEffect(() => {
+    const media = window.matchMedia(`(min-width: ${minWidth}px)`);
+    const sync = () => setMatches(media.matches);
+    media.addEventListener('change', sync);
+    sync();
+    return () => media.removeEventListener('change', sync);
+  }, [minWidth]);
+  return matches;
+}
+
 export default function App() {
+  const desktop = useLayoutWidth(1024);
+  const wide = useLayoutWidth(1280);
   const lightbox = useOptionalLightbox();
   const [savedState, setSavedState] = useState<CharacterState | null>(() => loadGameState());
   const [state, setState] = useState<CharacterState | null>(null);
@@ -951,9 +965,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const saveOnHide = () => {
+      if (document.hidden) flushPendingSave();
+    };
+    document.addEventListener('visibilitychange', saveOnHide);
     window.addEventListener('pagehide', flushPendingSave);
     window.addEventListener('beforeunload', flushPendingSave);
     return () => {
+      document.removeEventListener('visibilitychange', saveOnHide);
       window.removeEventListener('pagehide', flushPendingSave);
       window.removeEventListener('beforeunload', flushPendingSave);
       flushPendingSave();
@@ -3018,10 +3037,10 @@ export default function App() {
     return [
       {
         id: 'jump-release-314',
-        label: "What's New in v3.3.0",
-        hint: 'Fly Afterlight, rescue pilots and shape the fate of twelve families',
-        category: 'Version 3.3.0',
-        keywords: 'version 3.3.0 changelog patch notes release briefing living galaxy autopilot afterlight flight',
+        label: "What's New in v3.4.0",
+        hint: 'Military tours, a faster Story feed and searchable life history',
+        category: 'Version 3.4.0',
+        keywords: 'version 3.4.0 changelog patch notes release briefing service tour military history',
         action: () => setReleaseBriefingOpen(true),
       },
       {
@@ -3072,6 +3091,22 @@ export default function App() {
         category: 'Main Tabs',
         keywords: 'story log chronicle almanac weather economy history codex lore',
         action: () => handleSwitchTab('chronicle'),
+      },
+      {
+        id: 'jump-service-record',
+        label: 'Military service record',
+        hint: 'Manage tours and deployments from My Role',
+        category: 'Main Tabs',
+        keywords: 'military duty service army navy joint tour assignment deploy officers medals record',
+        action: () => handleSwitchTab('career', { targetSubTab: 'duty' }),
+      },
+      {
+        id: 'jump-enlist',
+        label: 'Find a military career',
+        hint: 'Filter jobs by Army, Navy or Joint command',
+        category: 'Main Tabs',
+        keywords: 'military enlist army navy joint jobs careers',
+        action: () => handleSwitchTab('career', { targetSubTab: 'jobs' }),
       },
       {
         id: 'jump-career',
@@ -3704,7 +3739,7 @@ export default function App() {
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
           {/* Desktop Left Rail */}
-          <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-16">
+          {desktop && <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-16">
             <Suspense fallback={<div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 text-xs font-mono-tabular text-[#96A3B3]">Loading vitals...</div>}>
               <VitalsSidebar
                 state={state}
@@ -3716,12 +3751,12 @@ export default function App() {
                 recentEventSignal={activeEventSignal}
               />
             </Suspense>
-          </aside>
+          </aside>}
 
           {/* Center Primary Workspace */}
           <div className="lg:col-span-8 xl:col-span-6 datapad-stack min-w-0">
             {/* Mobile Compact Collapsible Vitals Ribbon */}
-            <Suspense fallback={null}>
+            {!desktop && <Suspense fallback={null}>
               <TacticalVitalsRibbon
                 state={state}
                 catalog={catalog}
@@ -3731,7 +3766,7 @@ export default function App() {
                 onMedbayTreat={handleMedbayTreat}
                 recentEventSignal={activeEventSignal}
               />
-            </Suspense>
+            </Suspense>}
 
             {/* Desktop 4-Tab Tactical Navigation */}
             <nav
@@ -4017,7 +4052,7 @@ export default function App() {
           </div>
 
           {/* Wide Desktop Right Context Rail */}
-          <aside className="hidden xl:block xl:col-span-3 xl:sticky xl:top-20 datapad-stack">
+          {wide && <aside className="hidden xl:block xl:col-span-3 xl:sticky xl:top-20 datapad-stack">
             {currentEra && (
               <CollapsibleSection
                 testId="right-rail-era-card"
@@ -4261,7 +4296,7 @@ export default function App() {
                 </div>
               </CollapsibleSection>
             )}
-          </aside>
+          </aside>}
         </div>
       </main>
 

@@ -71,7 +71,7 @@ export function TabActionGrid<T extends string>({
       <div
         role="group"
         aria-label={ariaLabel}
-        className={`grid ${GRID_COL_CLASSES[effectiveCols]} gap-1.5`}
+        className={`grid ${GRID_COL_CLASSES[effectiveCols]} gap-1.5 ${testIdPrefix==='path-subtab' && items.length===10 ? 'compact-path' : ''}`}
       >
         {items.map((item) => {
           const Icon = item.icon;

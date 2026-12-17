@@ -311,7 +311,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
           id: 'planet',
           label: 'Local Ops',
           icon: Activity,
-          badge: `${state.actionsRemaining}/${state.maxActionsPerYear}`,
+          badge: state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`,
         },
         {
           id: 'sovereignty',
@@ -441,7 +441,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                 </span>
                 {currentJob ? ` · Tier ${currentJob.rankTier}` : ''} ·{' '}
                 <span className="text-[#D98A2B] font-semibold">
-                  {state.actionsRemaining}/{state.maxActionsPerYear} actions
+                  {state.sandboxRules?.unlimitedActions?'Unlimited actions':`${state.actionsRemaining}/${state.maxActionsPerYear} actions`}
                 </span>
               </>
             }
