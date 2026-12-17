@@ -70,7 +70,7 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
     <CollapsibleSection
       id="life-rackets-cantina"
       sectionKey="self_rackets_cantina"
-      defaultOpen
+      defaultOpen={false}
       testId="rackets-cantina-section"
       title="Cantina Life & Underworld Rackets"
       subtitle="Interactive Cantina Nights Out, Hot Leads for Bounty & Sabacc, Underworld Side-Hustles, and Tier I–III rackets"

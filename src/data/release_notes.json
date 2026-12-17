@@ -1,9 +1,25 @@
 {
-  "version": "3.7.0",
-  "codename": "Boardroom",
-  "releasedLabel": "Version 3.7.0",
-  "summary": "Open Path → My Role → Boardroom to start a company at age 18 or take charge of a business you already own in Living Galaxy.",
+  "version": "3.7.1",
+  "codename": "Wayfinder",
+  "releasedLabel": "Version 3.7.1",
+  "summary": "Tap Find to search for a feature or open a section on the current page. Pin your favorites for one-tap access across all four tabs.",
   "highlights": [
+    {
+      "id": "v371_find",
+      "category": "upgrades",
+      "title": "Find your next move",
+      "metric": "8 pins",
+      "summary": "Browse eight categories, revisit recent choices and see why a feature is locked. Search for bacta when injured to go straight to treatment.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v371_jobs",
+      "category": "upgrades",
+      "title": "Compare jobs at a glance",
+      "metric": "12 per page",
+      "summary": "Scan salaries and eligibility, then tap a job for requirements and application options. Open filters for a specific era, faction or branch.",
+      "jumpTarget": "career"
+    },
     {
       "id": "v370_office",
       "category": "upgrades",

@@ -42,7 +42,7 @@ export const PinnedCareerGoalCard: React.FC<PinnedCareerGoalCardProps> = React.m
     onSelectAction,
     onOpenJobsBoard,
   }) => {
-    const [isOpen, toggleOpen] = useCollapsiblePreference('menu_pinned_career_goal', true);
+    const [isOpen, toggleOpen] = useCollapsiblePreference('menu_pinned_career_goal', false);
     const goalEval = useMemo(
       () => evaluateCareerGoalProgress(state, catalog),
       [state, catalog]

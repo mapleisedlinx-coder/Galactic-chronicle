@@ -356,18 +356,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     trade: getCollapsiblePref('self_sec_trade', false),
     stronghold: getCollapsiblePref('self_sec_stronghold', false),
     loadout: getCollapsiblePref('self_sec_loadout', true),
-    education: getCollapsiblePref('self_sec_education', true),
+    education: getCollapsiblePref('self_sec_education', false),
     exchange: getCollapsiblePref('self_sec_exchange', false),
-    pets: getCollapsiblePref('self_sec_pets', true),
-    social: getCollapsiblePref('self_sec_social', true),
-    daily: getCollapsiblePref('self_sec_daily', true),
+    pets: getCollapsiblePref('self_sec_pets', false),
+    social: getCollapsiblePref('self_sec_social', false),
+    daily: getCollapsiblePref('self_sec_daily', false),
     minigames: getCollapsiblePref('self_sec_minigames', false),
     force: getCollapsiblePref('self_sec_force', true),
-    shipyard: getCollapsiblePref('self_sec_shipyard', true),
-    shop: getCollapsiblePref('self_sec_shop', true),
-    crime: getCollapsiblePref('self_sec_crime', true),
-    celebrity_fame: getCollapsiblePref('self_sec_celebrity_fame', true),
-    endgame: getCollapsiblePref('self_sec_endgame', true),
+    shipyard: getCollapsiblePref('self_sec_shipyard', false),
+    shop: getCollapsiblePref('self_sec_shop', false),
+    crime: getCollapsiblePref('self_sec_crime', false),
+    celebrity_fame: getCollapsiblePref('self_sec_celebrity_fame', false),
+    endgame: getCollapsiblePref('self_sec_endgame', false),
   }));
 
   const [crimeTierFilter, setCrimeTierFilter] = useState<'all' | 'petty' | 'mid' | 'major' | 'legendary'>('all');
@@ -401,7 +401,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     if (requestedSubTab && requestedSubTab.nonce !== lastHandledReqNonceRef.current) {
       lastHandledReqNonceRef.current = requestedSubTab.nonce;
       const mapped = resolveSelfTileId(requestedSubTab.tab, Boolean(state.prison));
-      handleSelectTile(mapped, true);
+      handleSelectTile(mapped);
     }
   }, [requestedSubTab, state.prison]);
 
@@ -446,9 +446,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   };
 
   const visibleActivities = useMemo(
-    () => getVisibleActivitiesForCharacter(state, catalog),
+    () => [...getVisibleActivitiesForCharacter(state, catalog)].sort(
+      (a, b) => state.age < 10 ? 0 : Number(b.id === 'bacta_treatment') - Number(a.id === 'bacta_treatment')
+    ),
     [state, catalog]
   );
+  const clinic = visibleActivities.find(a => a.id === 'bacta_treatment');
+  const clinicCheck = clinic && checkActivityEligibility(state, clinic);
   const children = useMemo(() => getPlayableChildren(state), [state]);
   const liveInheritance = useMemo(() => calculateChildInheritance(state, false), [state]);
   const dailyLifeState = useMemo(() => ensureDailyLifeState(state), [state]);
@@ -539,7 +543,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const allSelfTiles: Array<TabActionTile<SelfTileId>> = [
     {
       id: 'family',
-      label: 'Home & Kin',
+      label: 'Home & family',
       icon: Users,
       badge:
         propertyCount + state.relationships.length + petCompanionCount > 0
@@ -548,19 +552,19 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     },
     {
       id: 'daily',
-      label: isYouth ? 'School' : 'Daily & Edu',
+      label: isYouth ? 'School' : 'Daily life',
       icon: GraduationCap,
       badge: eduPct > 0 ? `+${eduPct}%` : undefined,
     },
     {
       id: 'ships',
-      label: 'Travel & Fleet',
+      label: 'Travel',
       icon: Rocket,
       badge: state.ownedStarshipIds.length > 0 ? state.ownedStarshipIds.length : undefined,
     },
     {
       id: 'shop',
-      label: state.prison ? 'Cell & Market' : 'Market & Cantina',
+      label: state.prison ? 'Cell & Market' : 'Market',
       icon: state.prison ? ShieldAlert : ShoppingBag,
       badge: state.prison
         ? `${state.prison.yearsRemaining}y`
@@ -571,7 +575,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     },
     {
       id: 'gear',
-      label: state.forceSensitive ? 'Force & Gear' : 'Gear & Armory',
+      label: state.forceSensitive ? 'Force & Gear' : 'Gear',
       icon: Sparkles,
       badge:
         (state.learnedForcePowerIds?.length ?? 0) > 0
@@ -614,6 +618,68 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       {/* Real Estate, Homes & Household Life (Home & Kin Hub) */}
       {isSectionVisible('social') && onCommitExpansionState && (
         <>
+          {/* Med-Bay Recovery: Bacta Tank Therapy vs. Cybernetic Prosthetic */}
+          {(state.activeInjury || state.stats.health < 75) && (
+            <div
+              data-testid="medbay-recovery-panel" data-wf-section="Med-bay & recovery"
+              className="rounded-xl border border-[#5A2D35] bg-[#1A1014] p-3.5 space-y-2.5"
+            >
+              <SceneBackdropBanner
+                src={CINEMATIC_SCENES.medbaySanctum}
+                alt="Orbital med-bay bacta tank recovery chamber"
+                title={
+                  state.activeInjury
+                    ? `Med-Bay Care · ${state.activeInjury.name}`
+                    : `Med-Bay Recovery · Health ${state.stats.health}/100`
+                }
+                subtitle="Organic Bacta Tank Immersion or Precision Cybernetic Replacement"
+                accentHex="#5EEAD4"
+                heightClass="h-24"
+              />
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-xs font-bold text-[#FCA5A5]">
+                  Med-Bay Care: {state.activeInjury ? state.activeInjury.name : `Low Health (${state.stats.health}/100)`}
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                  Choose a treatment
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {clinic && clinicCheck && (
+                  <button
+                    type="button"
+                    data-testid="clinic-treatment"
+                    disabled={!clinicCheck.eligible}
+                    onClick={() => onPerformActivity(clinic.id)}
+                    className="min-h-[44px] sm:col-span-2 rounded-lg border border-[#336666] bg-[#0f2227] p-2.5 text-left disabled:opacity-60"
+                  >
+                    <span className="flex flex-wrap items-baseline justify-between gap-2 text-xs font-semibold text-white">
+                      {clinic.name}
+                      <span className="text-[#88ecd9]">{clinic.cost.toLocaleString()} cr · 1 action</span>
+                    </span>
+                    <span className="block text-xs text-[#b4cdd3] mt-1">{clinicCheck.reasons[0] || clinic.description}</span>
+                  </button>
+                )}
+                {getMedicalTreatmentOptions(state).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={!opt.available || Boolean(state.prison) || state.credits < opt.costCredits}
+                    onClick={() => runExpansion(applyMedicalTreatment(state, opt.id), 'heal')}
+                    className="min-h-[44px] rounded-lg border border-[#3B4B61] bg-[#121A24] p-2.5 text-left hover:border-[#4EBA87] disabled:opacity-40"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-semibold text-white">{opt.title}</span>
+                      <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                        {opt.costCredits.toLocaleString()} cr
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#9FB0C3] mt-0.5 leading-snug">{opt.summary}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <Letters state={state} commit={onCommitExpansionState} />
           <RealEstateAndHouseholdSection
             state={state}
@@ -1549,53 +1615,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 </div>
               )}
 
-              {/* Med-Bay Recovery: Bacta Tank Therapy vs. Cybernetic Prosthetic */}
-              {(state.activeInjury || state.stats.health < 75) && (
-                <div
-                  data-testid="medbay-recovery-panel"
-                  className="rounded-xl border border-[#5A2D35] bg-[#1A1014] p-3.5 space-y-2.5"
-                >
-                  <SceneBackdropBanner
-                    src={CINEMATIC_SCENES.medbaySanctum}
-                    alt="Orbital med-bay bacta tank recovery chamber"
-                    title={
-                      state.activeInjury
-                        ? `Med-Bay Care · ${state.activeInjury.name}`
-                        : `Med-Bay Recovery · Health ${state.stats.health}/100`
-                    }
-                    subtitle="Organic Bacta Tank Immersion or Precision Cybernetic Replacement"
-                    accentHex="#5EEAD4"
-                    heightClass="h-24"
-                  />
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-xs font-bold text-[#FCA5A5]">
-                      Med-Bay Care: {state.activeInjury ? state.activeInjury.name : `Low Health (${state.stats.health}/100)`}
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">
-                      Choose Organic Bacta or Cybernetic Replacement
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {getMedicalTreatmentOptions(state).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        disabled={!opt.available || Boolean(state.prison) || state.credits < opt.costCredits}
-                        onClick={() => runExpansion(applyMedicalTreatment(state, opt.id), 'heal')}
-                        className="min-h-[44px] rounded-lg border border-[#3B4B61] bg-[#121A24] p-2.5 text-left hover:border-[#4EBA87] disabled:opacity-40"
-                      >
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-xs font-semibold text-white">{opt.title}</span>
-                          <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                            {opt.costCredits.toLocaleString()} cr
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#9FB0C3] mt-0.5 leading-snug">{opt.summary}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
             {state.familyPrologue && (

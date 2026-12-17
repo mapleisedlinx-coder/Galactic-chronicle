@@ -1,3 +1,4 @@
+import { focusPanel } from './wayfinding';
 import { Boardroom } from './Boardroom';
 import { ServiceDesk } from './ServiceDesk';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -214,7 +215,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const [selectedMilestoneTier, setSelectedMilestoneTier] =
     useState<CareerPathMilestoneTier | null>(null);
   const [openAssignment, toggleAssignment, setOpenAssignment] = useCollapsiblePreference('path_career_assignment', true);
-  const [openElections, toggleElections] = useCollapsiblePreference('path_career_elections', true);
+  const [openElections, toggleElections] = useCollapsiblePreference('path_career_elections', false);
   const [openMilestones, toggleMilestones] = useCollapsiblePreference('path_career_milestones', false);
   const [openRegistry, toggleRegistry] = useCollapsiblePreference('path_career_registry', true);
   const [openHistory, toggleHistory] = useCollapsiblePreference('path_career_history', false);
@@ -2375,7 +2376,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
             onClick={() => {
               setActiveSubTab('duty');
               window.setTimeout(() => {
-                document.getElementById('career-elections')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const panel = document.getElementById('career-elections');
+                if (panel) focusPanel(panel);
               }, 80);
             }}
             className="min-h-[44px] rounded-lg border border-[#E0A43E]/60 bg-[#211A0E] px-3.5 text-xs font-semibold text-[#FDE68A] hover:bg-[#2E2414] whitespace-nowrap"

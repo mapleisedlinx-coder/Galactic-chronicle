@@ -53,7 +53,7 @@ export const PersonalStoryArcsSection: React.FC<PersonalStoryArcsSectionProps> =
     <CollapsibleSection
       id="frontier-personal-arcs"
       sectionKey="self_personal_arcs"
-      defaultOpen
+      defaultOpen={false}
       testId="personal-arcs-section"
       title="Personal & Family Story Arcs"
       subtitle="Multi-year 3-chapter sagas dynamically starring your real parents, partner, roommate, crew, and rivals"

@@ -95,7 +95,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
     <CollapsibleSection
       id="everyday-life-hub"
       sectionKey="self_everyday_rhythm"
-      defaultOpen
+      defaultOpen={false}
       testId="everyday-life-hub"
       title={`Everyday Rhythm & Pastimes on ${almanac.planetName}`}
       subtitle={`${lifeStage.label} (Age ${state.age}) · ${almanac.weather} · ${almanac.curfewLabel}`}

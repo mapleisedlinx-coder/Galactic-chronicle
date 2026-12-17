@@ -44,7 +44,7 @@ const TONE_STYLES: Record<
 export const TurnDirectiveBar: React.FC<TurnDirectiveBarProps> = React.memo(
   ({ directive, suggestions = [], disabled = false, onExecute }) => {
     const style = TONE_STYLES[directive.tone];
-    const [isOpen, toggleOpen] = useCollapsiblePreference('menu_turn_directive', true);
+    const [isOpen, toggleOpen] = useCollapsiblePreference('menu_turn_directive', directive.tone === 'red');
 
     return (
       <section
@@ -69,7 +69,7 @@ export const TurnDirectiveBar: React.FC<TurnDirectiveBarProps> = React.memo(
               <div className={`font-mono-tabular text-[10px] font-semibold tracking-[0.06em] truncate ${style.kicker}`}>
                 {directive.kicker}
               </div>
-              <div className="text-sm font-bold text-[#ECEFF4] leading-snug truncate">
+              <div className="text-sm font-bold text-[#ECEFF4] leading-snug">
                 {directive.title}
               </div>
             </div>

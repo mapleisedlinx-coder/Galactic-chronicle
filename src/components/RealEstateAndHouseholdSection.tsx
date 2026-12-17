@@ -65,7 +65,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
     <CollapsibleSection
       id="life-real-estate"
       sectionKey="self_real_estate_household"
-      defaultOpen
+      defaultOpen={false}
       testId="real-estate-household-section"
       title="Real Estate, Homes & Household"
       subtitle={

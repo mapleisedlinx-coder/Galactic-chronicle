@@ -1,9 +1,13 @@
+import { useDirectory, revealSection } from './components/wayfinding';
+import { readShortcuts, updateShortcuts } from './engine/wayfinder';
 import { due } from './engine/letters';
 import { Letters } from './components/Letters';
 import { applySandboxRules, seeded, worldCatalog } from './engine/livingWorld';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   Activity,
+  ArrowLeft,
+  Pin,
   BookOpen,
   Briefcase,
   Compass,
@@ -189,9 +193,7 @@ import {
 } from './engine/sagaExpansionEngine';
 import type { GalacticHubActionId } from './components/GalacticHubDrawer';
 import {
-  ALL_GAME_ACTION_IDS,
   GAME_ACTION_CATALOG,
-  GAME_ACTION_CATEGORIES,
   getActionLockTag,
 } from './components/ActionLauncherGrid';
 import { AGE_GATES, checkLocalLoreMasterAccess } from './engine/ageAndRoleGates';
@@ -2304,6 +2306,15 @@ export default function App() {
     setNavPrefs((prev) => toggleBookmarkedPlanet(prev, planetId));
   }, []);
 
+  const cancelSeek = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => cancelSeek.current?.(), []);
+  const seek = useCallback((id: string) => {
+    cancelSeek.current?.();
+    cancelSeek.current = revealSection(id, !!state?.world, () => {
+      showFeedback('This feature is unavailable in your current situation.');
+    });
+  }, [state?.world, showFeedback]);
+
   const handleSwitchTab = useCallback(
     (
       tabInput: PrimaryTabId | LegacyTabId,
@@ -2314,6 +2325,7 @@ export default function App() {
         scrollTargetId?: string;
       }
     ) => {
+      cancelSeek.current?.();
       const tab = migrateLegacyTabId(tabInput);
       playDatapadTone('nav');
       if (
@@ -2387,28 +2399,31 @@ export default function App() {
         setUnreadEventNotice(null);
       }
       if (options?.scrollTargetId) {
-        const targetId = options.scrollTargetId;
-        window.setTimeout(() => {
-          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 140);
+        restoreScrollForPosition(0);
+        seek(options.scrollTargetId);
       } else {
         const targetY = options?.scrollY ?? 0;
         restoreScrollForPosition(targetY);
       }
     },
-    [activeTab, navPrefs.lastSubTabs, restoreScrollForPosition]
+    [activeTab, navPrefs.lastSubTabs, restoreScrollForPosition, seek]
   );
 
   const handleSubTabChange = useCallback(
     (tab: PrimaryTabId, nextSubTab: string) => {
       const prevSubTab = navPrefs.lastSubTabs[tab] ?? 'default';
+      if (prevSubTab === nextSubTab) return;
+      if (inlineJumpLabel) {
+        setInlineJumpLabel(null);
+        setNavStack([]);
+      }
       if (typeof window !== 'undefined') {
         scrollCacheRef.current[`${tab}:${prevSubTab}`] = window.scrollY;
       }
       setNavPrefs((prev) => saveLastSubTab(prev, tab, nextSubTab));
       restoreScrollForPosition(0);
     },
-    [navPrefs.lastSubTabs, restoreScrollForPosition]
+    [navPrefs.lastSubTabs, restoreScrollForPosition, inlineJumpLabel]
   );
 
   const handleChronicleSubTabChange = useCallback(
@@ -2466,6 +2481,7 @@ export default function App() {
         return;
       }
       if (
+        tag === 'SUMMARY' ||
         tag === 'BUTTON' ||
         tag === 'A' ||
         el?.getAttribute('role') === 'button' ||
@@ -2630,6 +2646,11 @@ export default function App() {
     closeAllNavigationModals,
   ]);
 
+  // A new save may not have a preference until the player changes the default view.
+  const currentView = useCallback(() =>
+    document.querySelector<HTMLElement>('main .wf-views')?.dataset.currentView ??
+    navPrefs.lastSubTabs[activeTab], [activeTab, navPrefs.lastSubTabs]);
+
   const handleNavBack = useCallback(() => {
     const { popped, nextStack } = popNavFrame(navStack);
     setNavStack(nextStack);
@@ -2685,7 +2706,7 @@ export default function App() {
 
       const wasHubOpen = galacticHubOpen;
       const originScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-      const originSubTab = navPrefs.lastSubTabs[activeTab];
+      const originSubTab = currentView();
       let nextStack = pushNavFrame(navStack, {
         kind: 'tab',
         tab: activeTab,
@@ -2756,11 +2777,11 @@ export default function App() {
           break;
         case 'living_companions':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('family_daily', 'life-living-companions', true);
+          handleJumpToLifeSection('family', 'life-living-companions', true);
           break;
         case 'galactic_exchange':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('trade_market', 'life-galactic-exchange', true);
+          handleJumpToLifeSection('shop', 'life-galactic-exchange', true);
           break;
         case 'saga_crawl':
           setInlineJumpLabel(actionTitle);
@@ -2782,7 +2803,8 @@ export default function App() {
           setInlineJumpLabel(actionTitle);
           handleSwitchTab('factions', {
             preserveNavStack: true,
-            targetSubTab: 'galaxy_sieges',
+            targetSubTab: 'holomap',
+            scrollTargetId: 'factions-holomap',
           });
           break;
         case 'hyperlane_convoy':
@@ -2803,11 +2825,11 @@ export default function App() {
           break;
         case 'smuggling_runs':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('trade_market', 'frontier-smuggling-board', true);
+          handleJumpToLifeSection('shop', 'frontier-smuggling-board', true);
           break;
         case 'black_market_auction':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('trade_market', 'frontier-shadow-auction', true);
+          handleJumpToLifeSection('shop', 'frontier-shadow-auction', true);
           break;
         case 'planet_travel':
           if (state && state.age < AGE_GATES.SOLO_TRAVEL) {
@@ -2818,7 +2840,7 @@ export default function App() {
             break;
           }
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('travel', 'life-travel', true);
+          handleJumpToLifeSection('ships', 'life-travel', true);
           break;
         case 'ship_quarters':
           setInlineJumpLabel(actionTitle);
@@ -2826,7 +2848,7 @@ export default function App() {
           break;
         case 'personal_stories':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('family_daily', 'frontier-personal-arcs', true);
+          handleJumpToLifeSection('daily', 'frontier-personal-arcs', true);
           break;
         case 'swoop_racing':
           setInlineJumpLabel(actionTitle);
@@ -2876,7 +2898,7 @@ export default function App() {
       showFeedback,
       galacticHubOpen,
       activeTab,
-      navPrefs.lastSubTabs,
+      currentView,
       navStack,
       handleSwitchTab,
       handleJumpToLifeSection,
@@ -3025,172 +3047,35 @@ export default function App() {
     [state, catalog, commitState, ensureEraDataLoaded, showFeedback]
   );
 
-  const quickJumpDestinations: QuickJumpDestination[] = useMemo(() => {
-    const categoryLabelById = Object.fromEntries(
-      GAME_ACTION_CATEGORIES.map((c) => [c.id, c.label])
-    ) as Record<string, string>;
-
-    const actionEntries: QuickJumpDestination[] = ALL_GAME_ACTION_IDS.map((actionId) => {
-      const meta = GAME_ACTION_CATALOG[actionId];
-      return {
-        id: `jump-${actionId}`,
-        actionId,
-        label: meta.title,
-        hint: meta.hint,
-        category: categoryLabelById[meta.category] ?? 'All Actions',
-        keywords: `${meta.title} ${meta.hint} ${meta.keywords}`,
-        action: () => handleGalacticHubAction(actionId),
-      };
-    });
-
-    return [
-      {
-        id: 'jump-release-314',
-        label: "What's New in v3.7.0",
-        hint: 'Build a family company, negotiate contracts and defend it from takeovers',
-        category: 'Version 3.7.0',
-        keywords: 'version 3.7.0 changelog patch notes release briefing boardroom corporations',
-        action: () => setReleaseBriefingOpen(true),
-      },
-      {
-        id: 'jump-real-estate',
-        label: 'Real Estate, Homes & Household',
-        hint: 'Buy or lease homes, rent to tenants, furnish rooms & host household nights',
-        category: 'Life & Home',
-        keywords: 'real estate home house apartment estate rent tenant furnish household dinner steward',
-        action: () => handleSwitchTab('self', { targetSubTab: 'family', scrollTargetId: 'life-real-estate' }),
-      },
-      {
-        id: 'jump-ship-operations',
-        label: 'Starship Deck, Duty Stations & Errands',
-        hint: 'Upgrade deck rooms Tier I–III, assign crew stations & run ship errands',
-        category: 'Travel & Fleet',
-        keywords: 'starship ship interior deck room upgrade crew duty station pilot errands cargo',
-        action: () => handleSwitchTab('self', { targetSubTab: 'ships' }),
-      },
-      {
-        id: 'jump-rackets-cantina',
-        label: 'Cantina Life & Underworld Rackets',
-        hint: 'Buy spacer rounds for rumors, bond regulars, play live sets & run syndicate rackets',
-        category: 'Market & Cantina',
-        keywords: 'cantina rumors regulars stage set underworld syndicate rackets skim lay low sabacc',
-        action: () => handleSwitchTab('self', { targetSubTab: 'shop', scrollTargetId: 'life-rackets-cantina' }),
-      },
-      {
-        id: 'jump-mentors-rivals',
-        label: 'Mentors, Apprentices & Rival Arcs',
-        hint: 'Pass 4-stage Master Trials, train Apprentices under doctrines & resolve Rival chapters',
-        category: 'Path & Force',
-        keywords: 'mentor master trial apprentice doctrine joint mission rival nemesis truce showdown',
-        action: () => handleSwitchTab('path', { targetSubTab: 'force_stories', scrollTargetId: 'path-mentorship-rivals' }),
-      },
-      {
-        id: 'jump-galactic-hub',
-        label: 'All Actions Quick Menu',
-        hint: 'Browse all 29 major activities, battles, ships, and legacy options',
-        category: 'Quick Menu',
-        keywords: 'all actions menu hub crew lightsaber forge duel bounty sabacc convoy spy dynasty',
-        action: () => setGalacticHubOpen(true),
-      },
-      ...actionEntries,
-      {
-        id: 'jump-chronicle',
-        label: 'Story & Life Log',
-        hint: 'Read your life history, era guide, lore codex, and net-worth chart',
-        category: 'Main Tabs',
-        keywords: 'story log chronicle almanac weather economy history codex lore',
-        action: () => handleSwitchTab('chronicle'),
-      },
-      {
-        id: 'jump-trade-winds',
-        label: 'Trade Winds',
-        hint: 'Compare regional markets and send freight in Dispatch',
-        category: 'Main Tabs',
-        keywords: 'trade winds economy freight relief market shipment convoy ledger map',
-        action: () => handleSwitchTab('chronicle', { targetSubTab: 'dispatch' }),
-      },
-      {
-        id: 'jump-boardroom',
-        label: 'Boardroom',
-        hint: 'Start and manage companies in My Role',
-        category: 'Main Tabs',
-        keywords: 'business industry company corporate executive subsidiary contracts takeover bankruptcy',
-        action: () => handleSwitchTab('career', { targetSubTab: 'duty' }),
-      },
-      {
-        id: 'jump-service-record',
-        label: 'Military service record',
-        hint: 'Manage tours and deployments from My Role',
-        category: 'Main Tabs',
-        keywords: 'military duty service army navy joint tour assignment deploy officers medals record',
-        action: () => handleSwitchTab('career', { targetSubTab: 'duty' }),
-      },
-      {
-        id: 'jump-enlist',
-        label: 'Find a military career',
-        hint: 'Filter jobs by Army, Navy or Joint command',
-        category: 'Main Tabs',
-        keywords: 'military enlist army navy joint jobs careers',
-        action: () => handleSwitchTab('career', { targetSubTab: 'jobs' }),
-      },
-      {
-        id: 'jump-career',
-        label: 'Jobs, Business & Leadership',
-        hint: 'Apply for jobs, earn promotions, run businesses, and command fleets',
-        category: 'Main Tabs',
-        keywords: 'jobs career business owner venue promotion salary politics senate leadership',
-        action: () => handleSwitchTab('career'),
-      },
-      {
-        id: 'jump-activities',
-        label: 'Daily Actions, Combat & Force',
-        hint: 'Do local planet activities, training, Force paths, and deep space runs',
-        category: 'Main Tabs',
-        keywords: 'actions activities missions stories rivals bounties adventures force training',
-        action: () => handleSwitchTab('activities'),
-      },
-      {
-        id: 'jump-factions',
-        label: 'Galaxy Map, Wars & Factions',
-        hint: 'Check faction standing, defect, vote in the Senate, and track timeline eras',
-        category: 'Main Tabs',
-        keywords: 'galaxy faction allegiance defect reputation jedi sith republic empire senate',
-        action: () => handleSwitchTab('factions'),
-      },
-      {
-        id: 'jump-life',
-        label: 'Life, Family, Ships & Market',
-        hint: 'Manage relationships, housing, starships, trading, gear, and heirs',
-        category: 'Main Tabs',
-        keywords: 'life family ships travel trade market shop gear crime heirs',
-        action: () => handleSwitchTab('life'),
-      },
-      {
-        id: 'jump-graphics-settings',
-        label: 'Graphics Settings & Color Schemes',
-        hint: 'Switch Star Wars color palettes, accents, layout density, card style, and visual effects',
-        category: 'System',
-        keywords: 'graphics display theme color scheme palette sith jedi imperial mandalorian density compact glass solid minimal starfield vfx appearance',
-        action: () => setPhase('paused'),
-      },
-      {
-        id: 'jump-app-updates',
-        label: 'Check for App Updates',
-        hint: 'Download over-the-air updates from GitHub Releases or refresh your PWA',
-        category: 'System',
-        keywords: 'update ota download version github release refresh pwa apk upgrade',
-        action: () => setPhase('paused'),
-      },
-      {
-        id: 'jump-menu-settings',
-        label: 'Save, Load & Settings Menu',
-        hint: 'Manage save slots, audio controls, or start a new character',
-        category: 'System',
-        keywords: 'save load settings pause menu audio mute sound new life',
-        action: () => setPhase('paused'),
-      },
-    ];
-  }, [handleGalacticHubAction, handleSwitchTab]);
+  const [shortcuts, setShortcuts] = useState(readShortcuts);
+  const openNotes = useCallback(() => setReleaseBriefingOpen(true), [setReleaseBriefingOpen]);
+  const visitSection = useCallback((tab: PrimaryTabId | 'menu', view: string, label: string, anchor?: string) => {
+    if (tab === 'menu') {
+      setPhase('paused');
+      if (anchor) seek(anchor);
+      return;
+    }
+    setNavStack(pushNavFrame([], {
+      kind: 'tab', tab: activeTab, subTab: currentView(),
+      scrollY: window.scrollY, label: PRIMARY_TAB_LABELS[activeTab],
+    }));
+    setInlineJumpLabel(label);
+    handleSwitchTab(tab, {targetSubTab:view, preserveNavStack:true, scrollTargetId:anchor});
+  }, [activeTab, currentView, handleSwitchTab, seek]);
+  const quickJumpDestinations = useDirectory(state, catalog, Boolean(navPrefs.showAllUnlocked),
+    handleGalacticHubAction, visitSection, openNotes);
+  const remember = (id: string, pin=false) => setShortcuts(updateShortcuts(shortcuts, id, pin));
+  const visit = (dest: QuickJumpDestination) => {
+    if (dest.locked) return;
+    remember(dest.id);
+    setQuickJumpOpen(false);
+    setGalacticHubOpen(false);
+    dest.action();
+  };
+  const primary = (tab: PrimaryTabId) => {
+    const sub = navPrefs.lastSubTabs[tab] ?? 'default';
+    handleSwitchTab(tab, {scrollY: tab === activeTab ? 0 : scrollCacheRef.current[tab + ':' + sub] ?? 0});
+  };
 
   const currentJob = useMemo(
     () => (state ? getJobById(catalog, state.currentJobId) : undefined),
@@ -3332,6 +3217,7 @@ export default function App() {
       } else if (directive.targetTab) {
         handleSwitchTab(directive.targetTab, {
           targetSubTab: directive.targetSubTab,
+          scrollTargetId: directive.id === 'medical_alert' ? 'medbay-recovery-panel' : undefined,
         });
       }
     },
@@ -3445,7 +3331,7 @@ export default function App() {
       data-color-scheme={graphicsPrefs.colorScheme}
       data-job-theme={isJobThemeActive && effectiveJobTheme ? effectiveJobTheme.id : 'classic'}
       style={themeStyle}
-      className={`relative min-h-[100dvh] w-full text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 sm:m-2 rounded-none sm:rounded-2xl ${datapadModeClass}`}
+      className={`relative min-h-[100dvh] w-full text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 rounded-none ${datapadModeClass}`}
     >
       <Suspense fallback={null}>
         <AtmosphereBackdrop
@@ -3473,13 +3359,18 @@ export default function App() {
             ? { borderTop: `2px solid ${effectiveJobTheme.accentHex}` }
             : undefined
         }
-        className={`relative lg:sticky lg:top-0 z-30 android-top-bar border-b ${
+        className={`sticky top-0 z-30 android-top-bar border-b ${
           isJobThemeActive ? 'border-[var(--theme-accent-border,rgba(217,138,43,0.45))]' : headerBorderClass
         } holo-glass-bar transition-colors`}
       >
         <div className="mx-auto flex h-[52px] w-full max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
-            <DatapadEmblem className="w-6 h-6 shrink-0 hidden sm:block" />
+            {navStack.length > 0 && inlineJumpLabel ? (
+              <button type="button" data-testid="return-from-feature" onClick={handleNavBack}
+                aria-label="Back to previous view" className="grid place-items-center w-11 h-11 shrink-0 border border-white/15">
+                <ArrowLeft size={19} />
+              </button>
+            ) : <DatapadEmblem className="w-6 h-6 shrink-0 hidden sm:block" />}
             <div
               className="shrink-0 rounded-md p-[1px]"
               style={{
@@ -3529,10 +3420,9 @@ export default function App() {
                 </span>
               </div>
               <span className="font-mono-tabular text-[10px] text-[#96A3B3] truncate leading-tight">
-                <span className="text-[var(--theme-accent,#D98A2B)] font-semibold">
-                  {formatGalacticYear(state.currentYear)}
+                <span className="hidden min-[370px]:inline text-[var(--theme-accent,#D98A2B)] font-semibold">
+                  {formatGalacticYear(state.currentYear)}{' · '}
                 </span>
-                {' · '}
                 {state.credits.toLocaleString()} cr
                 <span className="hidden sm:inline"> · {currentEra?.name}</span>
                 {isJobThemeActive && effectiveJobTheme && (
@@ -3568,11 +3458,11 @@ export default function App() {
                   playDatapadTone('nav');
                   setQuickJumpOpen(true);
                 }}
-                aria-label="Open Command Sheet"
+                aria-label="Find a feature"
                 className="min-h-[38px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
               >
                 <Search className="w-3.5 h-3.5 text-[var(--theme-accent,#D98A2B)] shrink-0" aria-hidden="true" />
-                <span>Commands</span>
+                <span>Find features</span>
               </button>
             </div>
 
@@ -3583,11 +3473,11 @@ export default function App() {
                 playDatapadTone('nav');
                 setQuickJumpOpen(true);
               }}
-              aria-label="Open Quick Actions and Search"
+              aria-label="Find a feature"
               className="lg:hidden min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center gap-1 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
             >
               <Search className="w-4 h-4 text-[var(--theme-accent,#D98A2B)] shrink-0" aria-hidden="true" />
-              <span className="hidden xs:inline">Find</span>
+              <span>Find</span>
             </button>
 
             <button
@@ -3597,7 +3487,7 @@ export default function App() {
                 playDatapadTone('nav');
                 setPhase('paused');
               }}
-              aria-label="Open Tactical System Menu"
+              aria-label="Open game menu"
               className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
             >
               <Menu className="w-4 h-4 text-[var(--theme-accent,#D98A2B)] shrink-0" aria-hidden="true" />
@@ -3830,7 +3720,7 @@ export default function App() {
                     key={tab.id}
                     type="button"
                     data-testid={`desktop-tab-${tab.id}`}
-                    onClick={() => handleSwitchTab(tab.id)}
+                    onClick={() => primary(tab.id)}
                     aria-current={active ? 'page' : undefined}
                     className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap ${
                       active
@@ -3859,6 +3749,16 @@ export default function App() {
               })}
             </nav>
 
+            {shortcuts.pinned.length > 0 && (
+              <nav data-no-swipe className="wf-pins" aria-label="Pinned features">
+                {shortcuts.pinned.map(id => {
+                  const d = quickJumpDestinations.find(v=>v.id===id);
+                  return d && <button key={id} data-testid={'shortcut-'+id} onClick={() => d.locked ? setQuickJumpOpen(true) : visit(d)}>
+                    <Pin size={13}/>{d.label}{d.locked && ' · '+d.locked}
+                  </button>;
+                })}
+              </nav>
+            )}
             {/* Cross-tab / Hub Return Breadcrumb */}
             {navStack.length > 0 && inlineJumpLabel && (
               <ModalBreadcrumbBar
@@ -4341,7 +4241,7 @@ export default function App() {
           <button
             type="button"
             data-testid="mobile-tab-chronicle"
-            onClick={() => handleSwitchTab('chronicle')}
+            onClick={() => primary('chronicle')}
             aria-current={activeTab === 'chronicle' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
               activeTab === 'chronicle'
@@ -4373,7 +4273,7 @@ export default function App() {
           <button
             type="button"
             data-testid="mobile-tab-self"
-            onClick={() => handleSwitchTab('self')}
+            onClick={() => primary('self')}
             aria-current={activeTab === 'self' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
               activeTab === 'self' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
@@ -4419,7 +4319,7 @@ export default function App() {
           <button
             type="button"
             data-testid="mobile-tab-path"
-            onClick={() => handleSwitchTab('path')}
+            onClick={() => primary('path')}
             aria-current={activeTab === 'path' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
               activeTab === 'path' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
@@ -4445,7 +4345,7 @@ export default function App() {
           <button
             type="button"
             data-testid="mobile-tab-galaxy"
-            onClick={() => handleSwitchTab('galaxy')}
+            onClick={() => primary('galaxy')}
             aria-current={activeTab === 'galaxy' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
               activeTab === 'galaxy' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
@@ -4630,14 +4530,12 @@ export default function App() {
 
         {(quickJumpOpen || galacticHubOpen) && (
           <TacticalCommandSheet
-            open={quickJumpOpen || galacticHubOpen}
-            state={state}
-            catalog={catalog}
+            shortcuts={shortcuts}
+            onPin={(id) => remember(id,true)}
+            onVisit={visit}
             destinations={quickJumpDestinations}
             showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
             onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
-            onSelectAction={handleGalacticHubAction}
-            onOpenSystemMenu={() => setPhase('paused')}
             onClose={() => {
               setQuickJumpOpen(false);
               setGalacticHubOpen(false);

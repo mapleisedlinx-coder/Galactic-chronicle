@@ -775,16 +775,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:py-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             {/* Left Primary Launch Column */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="wf-welcome lg:col-span-7 space-y-6">
               <div className="space-y-3.5">
                 <div className="font-mono-tabular text-xs font-medium text-[#E2A138] tracking-[0.14em] uppercase">
-                  STAR WARS LIFE SIMULATOR · {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
+                   {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
                 </div>
                 <h1 className="font-display text-5xl sm:text-7xl font-extrabold uppercase tracking-[0.015em] text-[#F4F7FB] leading-[0.96] [text-wrap:balance] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
-                  Chart a Life Across a Galaxy at War
+                  Galactic Chronicle
                 </h1>
                 <p className="max-w-xl text-sm sm:text-base text-[#BAC7D6] leading-relaxed">
-                  Choose your starting age in any era from the Old Republic to the New Jedi Order. Grow through childhood crews and coming-of-age rites, forge careers or syndicates, pilot starships, and pass your dynasty to the next generation.
+                  {savedState ? 'Continue your story or start a new life.' : 'Pick an era. Build a career, command a fleet or raise a family. Your choices carry into the next generation.'}
                 </p>
               </div>
 
@@ -840,7 +840,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               )}
 
               {/* Primary Launch Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="wf-launch grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   data-testid="title-new-life-btn"
@@ -852,7 +852,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     savedState ? 'aaa-cta-secondary' : 'aaa-cta-primary'
                   }`}
                 >
-                  <span>Begin New Life</span>
+                  <span>New life</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
 
@@ -867,7 +867,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap border-[#6BA8D9]/45"
                 >
                   <Calendar className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
-                  <span>Weekly Seed</span>
+                  <span>Weekly challenge</span>
                 </button>
 
                 <button
@@ -881,7 +881,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Compass className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />
-                  <span>Scenarios & Feats</span>
+                  <span>Scenarios</span>
                 </button>
 
                 <button
@@ -891,7 +891,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
-                  <span>Quick Random</span>
+                  <span>Random life</span>
                 </button>
               </div>
 
