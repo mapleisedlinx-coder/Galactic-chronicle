@@ -196,7 +196,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
     Boolean(onMedbayTreat) &&
     state.alive &&
     !state.prison &&
-    state.stats.health <= 60 &&
+    (Boolean(state.activeInjury) || state.stats.health <= 60) &&
     state.actionsRemaining > 0;
 
   return (
@@ -559,7 +559,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               Injury: {state.activeInjury.name}
             </div>
             <div className="text-[10px] text-[#D89A9A]">
-              -{state.activeInjury.combatPenalty} Combat checks · -3 HP/yr · Treat in Life Med-Bay
+              -{state.activeInjury.combatPenalty} Combat checks · -2 HP/yr · Treat in Med-Bay
             </div>
           </div>
         )}
@@ -572,7 +572,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#4EBA87]/50 bg-[#10261F] px-3 text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40"
           >
             <HeartPulse className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Heal at Med-Bay (+24 Health · {MEDBAY_PATCH_COST} cr)</span>
+            <span>{state.activeInjury ? 'Treat injury' : 'Heal at Med-Bay'} · 1 AP · {MEDBAY_PATCH_COST} cr</span>
           </button>
         )}
         <StatBarRow

@@ -106,7 +106,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
     }> = [
       {
         testId: 'routine-toggle-medbay',
-        label: 'Medbay (<60 HP)',
+        label: 'Medbay (injury or <60 HP)',
         enabled: Boolean(config.autoMedbay),
         patch: { autoMedbay: !config.autoMedbay },
       },

@@ -1,3 +1,4 @@
+import { bactaRecoveryNote } from './bactaRecovery';
 import shipOpsJson from '../data/ship_operations.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
@@ -62,8 +63,8 @@ export const SHIP_ROOM_BLUEPRINTS: ShipRoomBlueprint[] = [
     id: 'medbay',
     title: 'Bacta Med-Bay',
     deckLabel: 'Deck 02 · Medical',
-    actionLabel: 'Run Preventive Bacta Diagnostic',
-    description: 'Flush toxins, mend field bruises, and maintain emergency cybernetic calibration rigs.',
+    actionLabel: 'Run Bacta Treatment',
+    description: 'Clear an active injury and restore Health and Morale once per year.',
     accentHex: '#3FA372',
   },
   {
@@ -578,7 +579,7 @@ export function performShipRoomAction(
     case 'medbay': {
       healthDelta = Math.round(8 * tierMult);
       happinessDelta = Math.round(2 * tierMult);
-      summary = `Completed a preventive bacta flush and cellular scan in the onboard med-bay (+${healthDelta} Health, +${happinessDelta} Morale).`;
+      summary = `Completed a bacta flush and cellular scan in the onboard med-bay (+${healthDelta} Health, +${happinessDelta} Morale).${bactaRecoveryNote(state)}`;
       break;
     }
     case 'quarters': {
@@ -608,6 +609,7 @@ export function performShipRoomAction(
 
   const nextState: CharacterState = {
     ...state,
+    activeInjury: roomId === 'medbay' ? null : state.activeInjury,
     credits: state.credits + creditsDelta,
     stats: {
       ...state.stats,

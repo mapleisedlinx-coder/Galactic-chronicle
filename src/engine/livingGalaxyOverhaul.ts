@@ -1,3 +1,4 @@
+import { bactaRecoveryNote } from './bactaRecovery';
 import overhaulCatalogRaw from '../data/overhaul_catalog.json';
 import { AGE_GATES, checkIndependentHousingAccess } from './ageAndRoleGates';
 import type {
@@ -838,12 +839,13 @@ export function performMilitaryLifeAction(
     if (state.credits < cost) {
       return { state, ok: false, message: `Need ${cost} cr for Post-Deployment Bacta & Mind Therapy.` };
     }
-    const msg = `Completed Post-Deployment Combat Therapy (+12 Morale, +8 Health).`;
+    const msg = `Completed Post-Deployment Combat Therapy (+12 Morale, +8 Health).${bactaRecoveryNote(state)}`;
     return {
       ok: true,
       message: msg,
       state: {
         ...state,
+        activeInjury: null,
         credits: state.credits - cost,
         stats: {
           ...state.stats,

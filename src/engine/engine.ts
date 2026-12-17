@@ -1,3 +1,4 @@
+import { bactaRecoveryNote, hasRecordedBactaRecovery } from './bactaRecovery';
 import { activateWorld, applySandboxRules, evolveWorld, inheritWorld, livingCostFactor, worldIncome, worldPay } from './livingWorld';
 import { dedupeChronicleEntries, makeMonotonicChronicleId } from './chronicleIds';
 import { generateRandomCitizenName } from './characterRandomizer';
@@ -6101,6 +6102,8 @@ export function performLifeActivity(
 
   const nextCredits = state.credits - activity.cost + (activity.effects.credits ?? 0);
   const lifeScaled = applyScaledStatMods(state, activity.effects, 0, { minHealth: 1 });
+  const isBacta = activity.id === 'bacta_treatment';
+  const recovery = isBacta ? bactaRecoveryNote(state) : '';
 
   const relationships = [...state.relationships];
   let companionNote = '';
@@ -6170,16 +6173,17 @@ export function performLifeActivity(
     age: state.age,
     type: 'life',
     title: activity.name,
-    body: `${activity.logText}${companionNote}`,
+    body: `${activity.logText}${companionNote}${recovery}`,
   };
 
   return {
     success: true,
-    message: `${activity.name} completed.${companionNote}`,
+    message: `${activity.name} completed.${companionNote}${recovery}`,
     state: enforceAttributeHardCaps({
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
+      activeInjury: isBacta ? null : state.activeInjury,
       stats: lifeScaled.stats,
       statProgress: lifeScaled.statProgress,
       annualStatGains: lifeScaled.annualStatGains,
@@ -9747,6 +9751,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       ? dedupeChronicleEntries(parsed.chronicle)
       : [],
   };
+  if (hasRecordedBactaRecovery(restored)) restored.activeInjury = null;
   restored.spouseCareer = getSpouseCareerInfo(restored);
   registerProceduralStateContent(restored);
   registerElectedOfficeJobFromState(restored);
@@ -10262,8 +10267,19 @@ export function performActivity(
     }
     const effectSummary = parts.join(', ');
     logTitle = `${activity.name} — ${planetName}`;
-    logBody = `${activity.description} (${effectSummary || 'Completed'}.${forceNote})`;
+    const description = activity.id === 'act_medbay_bacta'
+      ? 'Completed a full bacta tank session.'
+      : activity.description;
+    logBody = `${description} (${effectSummary || 'Completed'}.${forceNote})`;
     message = `${activity.name} completed! ${effectSummary}${forceNote}`;
+  }
+
+  const isBacta = activity.id === 'act_medbay_bacta';
+  if (isBacta && state.activeInjury) {
+    const recovery = bactaRecoveryNote(state);
+    logBody += recovery;
+    message += recovery;
+    if (health <= 28) message += ` Health remains critical at ${health}/100.`;
   }
 
   let riskCreditsLoss = 0;
@@ -10305,6 +10321,7 @@ export function performActivity(
     forceLevel,
     forceAlignment,
     galactic_heat: galacticHeat,
+    activeInjury: isBacta ? null : state.activeInjury,
     activities_this_year: nextUsedMap,
     debtState:
       sinkLossIncrement > 0
@@ -12668,7 +12685,7 @@ export function getTurnAdvisorHint(
     return {
       tone: 'red',
       title: `Active Injury: ${state.activeInjury.name}`,
-      detail: `Untreated trauma (-${state.activeInjury.combatPenalty} Combat, -3 HP/yr). Visit the Life Med-Bay for Bacta Therapy or a Cybernetic Prosthetic.`,
+      detail: `Untreated trauma (-${state.activeInjury.combatPenalty} Combat, -2 HP/yr). Visit the Life Med-Bay for Bacta Therapy or a Cybernetic Prosthetic.`,
       targetTab: 'life',
     };
   }
@@ -12970,26 +12987,27 @@ export function treatWoundsMedbay(
       message: `Need ${MEDBAY_PATCH_COST} credits for emergency Med-Bay bacta treatment.`,
     };
   }
-  if (state.stats.health >= 95) {
+  if (state.stats.health >= 95 && !state.activeInjury) {
     return { state, success: false, message: 'Vitals are already at peak condition.' };
   }
 
   const nextHealth = clamp(state.stats.health + 24, 1, 100);
-  const gained = nextHealth - state.stats.health;
+  const recovery = bactaRecoveryNote(state);
   const entry: ChronicleEntry = {
     id: makeLogId('medbay', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: 'life',
     title: 'Emergency Med-Bay Bacta Patch',
-    body: `Checked into an orbital 2-1B surgical clinic for ${MEDBAY_PATCH_COST} credits, restoring +${gained} Health (${nextHealth}/100).`,
+    body: `Checked into an orbital 2-1B surgical clinic for ${MEDBAY_PATCH_COST} credits (${nextHealth}/100 Health).${recovery}`,
   };
 
   return {
     success: true,
-    message: `Bacta treatment complete (+${gained} Health, -${MEDBAY_PATCH_COST} cr).`,
+    message: `Bacta treatment complete (${nextHealth}/100 HP, -${MEDBAY_PATCH_COST} cr).${recovery}`,
     state: {
       ...state,
+      activeInjury: null,
       credits: state.credits - MEDBAY_PATCH_COST,
       stats: {
         ...state.stats,

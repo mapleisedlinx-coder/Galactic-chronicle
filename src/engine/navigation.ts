@@ -267,17 +267,19 @@ export function computeNextTurnDirective(
   }
 
   if (state.activeInjury || state.stats.health <= 28) {
-    const canAffordMed = state.credits >= MEDBAY_PATCH_COST;
+    const canPatch = state.actionsRemaining > 0 && state.credits >= MEDBAY_PATCH_COST;
     return {
       id: 'medical_alert',
       kicker: 'VITALS CRITICAL',
       title: state.activeInjury ? `Injury: ${state.activeInjury.name}` : 'Health Critically Low',
-      detail: canAffordMed
-        ? `Health at ${state.stats.health}/100. Visit Medbay (${MEDBAY_PATCH_COST} cr) before advancing.`
-        : `Health at ${state.stats.health}/100. Rest or recover before taking risky missions.`,
-      ctaLabel: canAffordMed ? 'Medbay Patch' : 'Open Self',
+      detail: canPatch
+        ? `${state.stats.health}/100 HP · ${state.activeInjury ? 'Clear injury' : 'Restore health'} for 1 AP and ${MEDBAY_PATCH_COST} cr.`
+        : state.actionsRemaining <= 0
+          ? 'No actions left. Check Med-Bay Care in Self for treatment without AP.'
+          : `Health at ${state.stats.health}/100. A patch costs ${MEDBAY_PATCH_COST} cr and 1 AP.`,
+      ctaLabel: canPatch ? 'Medbay Patch' : 'Open Self',
       tone: 'red',
-      actionKind: canAffordMed ? 'medbay' : 'switch_tab',
+      actionKind: canPatch ? 'medbay' : 'switch_tab',
       targetTab: 'self',
       targetSubTab: 'family_daily',
     };
