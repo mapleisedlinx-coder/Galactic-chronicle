@@ -1,3 +1,4 @@
+import { alertFarshore } from './farshore';
 import { boardAlert } from './companies';
 import { due } from './letters';
 import {
@@ -478,7 +479,8 @@ export function runSmartYears(
   let pauseReason: string | undefined;
 
   while (reports.length < targetYears) {
-    if (boardAlert(cur)) { pauseReason = boardAlert(cur); break; }
+    const decision = boardAlert(cur) ?? alertFarshore(cur);
+    if (decision) { pauseReason = decision; break; }
     const waiting = due(cur);
     if (waiting) {
       pauseReason = `You promised to meet ${waiting.name}. Open Letters in Story.`;
@@ -494,7 +496,7 @@ export function runSmartYears(
     cur = ageUpYear(beforeLastAdvance, catalog, rng);
     reports.push(describeYear(before, routine, cur));
     const promise = due(cur);
-    pauseReason = promise ? `You promised to meet ${promise.name}. Open Letters in Story.` : boardAlert(cur) ?? getPauseReason(before, cur, config, catalog);
+    pauseReason = promise ? `You promised to meet ${promise.name}. Open Letters in Story.` : boardAlert(cur) ?? alertFarshore(cur) ?? getPauseReason(before, cur, config, catalog);
     if (pauseReason) break;
   }
 

@@ -1,9 +1,25 @@
 {
-  "version": "3.7.2",
-  "codename": "Wayfinder II",
-  "releasedLabel": "Version 3.7.2",
-  "summary": "Find treatment under Self → Health, manage your possessions under Self → Money and play Afterlight or Living Galaxy under Story → Adventures.",
+  "version": "3.8.0",
+  "codename": "Farshore",
+  "releasedLabel": "Version 3.8.0",
+  "summary": "From age 16, open Story → Adventures → Farshore to chart seven worlds. Existing lives welcome. The guild supplies your first shuttle.",
   "highlights": [
+    {
+      "id": "v380_sector",
+      "category": "events",
+      "title": "Follow a 900-year-old signal",
+      "metric": "7 worlds",
+      "summary": "Pick a specialist, restore power aboard abandoned ships and use recovered logs to decide how each mystery ends.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v380_colony",
+      "category": "upgrades",
+      "title": "Build a home beyond the chart",
+      "metric": "3 tiers",
+      "summary": "Connect colonies to stations, answer local calls for help and pass the settlements on to your heir.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v372_items",
       "category": "upgrades",
