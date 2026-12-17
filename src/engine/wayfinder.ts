@@ -86,6 +86,15 @@ export const routes: Route[] = [
     'deep-life-family',
   ],
   [
+    'legends',
+    'Story',
+    'Living Legends',
+    'chronicle',
+    'feed',
+    'Personal stories, NPC ambitions, trust, rivals, betrayal, projects and inherited perks',
+    'legends',
+  ],
+  [
     'letters',
     'Life',
     'Letters from home',

@@ -308,9 +308,10 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
                   </button>
                 ))}
               </div>
-              {(q.hasShip || q.acePerkCount > 0) && (
+              {(q.hasShip || q.acePerkCount > 0 || q.ferrySavings>0) && (
                 <p className="tw-note" data-testid="tw-synergy-note">
                   {[
+                    q.ferrySavings ? 'Family ferry · saved '+credits(q.ferrySavings) : '',
                     q.hasShip ? 'Personal starship: −30% docking fee' : '',
                     q.acePerkCount > 0
                       ? `Fleet Ace perks (${q.acePerkCount}): −${Math.min(20, q.acePerkCount * 10)}% fee · +${q.aceBonusPct}% payout`

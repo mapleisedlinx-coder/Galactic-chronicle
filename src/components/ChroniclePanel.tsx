@@ -1,3 +1,4 @@
+import { unusedFavors } from '../engine/legendStories';
 import { alertFarshore } from '../engine/farshore';
 import { boardAlert } from '../engine/companies';
 import { due as hasDueLetter } from '../engine/letters';
@@ -205,6 +206,11 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const [query, setQuery] = useState('');
     const [logOpen, toggleLog, setLogOpen] = useCollapsiblePreference('story_chronicle_feed', true);
     const [focusMode, , setFocusMode] = useFocusModePreference();
+    // Keep the same dialog mounted when a new project becomes a priority mid-conversation.
+    const [consolesOpen, toggleConsoles] = useCollapsiblePreference('story_focus_consoles', false);
+    const showContacts = !focusMode || consolesOpen || !!hasDueLetter(state) ||
+      state.legends?.history[0]?.ended === state.age || !!state.legends?.active ||
+      (!state.actionsRemaining && !state.sandboxRules?.unlimitedActions && unusedFavors(state).length > 0);
     const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
     const [localFocusedLoreId, setLocalFocusedLoreId] = useState<string | null>(null);
     const [localFocusSignal, setLocalFocusSignal] = useState(0);
@@ -480,22 +486,22 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 )}
                 {alertFarshore(state) && <Farshore state={state} commit={onCommitExpansionState} />}
                 {boardAlert(state) && <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />}
-                {(!focusMode || hasDueLetter(state)) && (
+                {showContacts && (
                   <Letters state={state} commit={onCommitExpansionState} />
                 )}
               </>
             )}
 
-            {/* When Focus Mode is active, tuck routine strip, non-urgent Letters & Era Climate into one collapsible drawer */}
+            {/* In Focus Mode, opening the drawer also reveals non-urgent correspondence above it. */}
             {focusMode && state.alive && (
               <CollapsibleSection
                 id="story-focus-consoles"
-                sectionKey="story_focus_consoles"
-                defaultOpen={false}
+                open={consolesOpen}
+                onToggle={toggleConsoles}
                 compact
                 testId="focus-mode-consoles-drawer"
                 title="Routines & Activity Consoles"
-                subtitle="Annual routine, era climate, letters & side adventures"
+                subtitle="Annual routine, era climate, letters & legends"
                 meta="Focused"
                 metaAccentClass="text-[#6BA8D9]"
                 icon={<Compass className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />}
@@ -503,9 +509,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 bgClass="holo-glass"
               >
                 <div className="p-3 space-y-3">
-                  {!interruptWorld && onCommitExpansionState && !hasDueLetter(state) && (
-                    <Letters state={state} commit={onCommitExpansionState} />
-                  )}
                   {!state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (
                     <AnnualRoutineStrip
                       state={state}

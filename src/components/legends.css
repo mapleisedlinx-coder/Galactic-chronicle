@@ -1,0 +1,367 @@
+.lg39-pair {
+  display: grid;
+  gap: 8px;
+  container-type: inline-size;
+}
+.lg39-pair.both {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lg39-pair button.lt-banner {
+  min-width: 0;
+  overflow: hidden;
+  gap: 8px;
+}
+.lg39-pair .lg39-launch {
+  border-color: #4e596f;
+  background: linear-gradient(117deg, #19354a, #24223e);
+  color: #a9efea;
+}
+.lg39-pair .lg39-launch[data-due='true'] {
+  border-color: #8cf8d6;
+  background: #153938;
+}
+.lg39-pair .lg39-launch small {
+  color: #c4e0ef;
+}
+@container (max-width:460px) {
+  .lg39-pair button.lt-banner {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+  .lg39-pair .lt-banner b {
+    font-size: 13px;
+  }
+  .lg39-pair .lt-banner > svg:first-child {
+    width: 16px;
+  }
+  .lg39-pair .lt-banner > svg:last-child {
+    display: none;
+  }
+}
+@container (max-width:312px) {
+  .lg39-pair button.lt-banner > svg:first-child {
+    display: none;
+  }
+  .lg39-pair .lt-banner b {
+    font-size: 12px;
+  }
+}
+dialog.lt-dialog.lg39-dialog {
+  width: min(100%, 490px);
+  background: linear-gradient(#161d30, #101426);
+  border-color: #384666;
+  max-height: 95dvh;
+  scrollbar-width: thin;
+}
+dialog.lg39-dialog header,
+dialog.lg39-dialog nav {
+  background: #192239;
+  border-color: #465776;
+}
+dialog.lg39-dialog header b,
+dialog.lg39-dialog nav button[aria-pressed='true'] {
+  color: #a9f5e3;
+  border-color: #a9f5e3;
+}
+dialog.lg39-dialog .lt-body {
+  padding-top: 6px;
+}
+.lg39,
+.lg39-project,
+.lg39-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: #e2eafa;
+}
+.lg39 p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lg39 h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #faf9ff;
+}
+.lg39 small,
+.lg39-vista small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+.lg39 button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.lg39-bar,
+.lg39-bar span,
+.lg39-link,
+.lg39-name,
+.lg39-perk,
+.lg39-wait,
+.lg39-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lg39-bar {
+  color: #ffdb9c;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.lg39-bar span {
+  gap: 4px;
+}
+.lg39-link {
+  font-size: 13px;
+  font-weight: 650;
+  color: #98efe3;
+  min-height: 44px;
+  justify-content: center;
+}
+.lg39-vista {
+  border-radius: 13px;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(ellipse at 76% 100%, var(--ink), #5e486c 46%, #182740 83%);
+  isolation: isolate;
+  min-height: 108px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+}
+.lg39-vista > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.lg39-vista:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(93deg, #081128f5, #0f152ebf 38%, transparent 70%);
+  z-index: -1;
+}
+.lg39-vista > div {
+  padding: 14px;
+  max-width: 69%;
+}
+.lg39 .lg39-vista h2 {
+  font:
+    600 23px/1.12 Georgia,
+    serif;
+  letter-spacing: -0.5px;
+  color: #fffaef;
+  margin-top: 7px;
+  text-wrap: balance;
+}
+.lg39-badge {
+  height: 40px;
+  width: 40px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #1f283e;
+  font-weight: 700;
+}
+.lg39-name span,
+.lg39-wait span span,
+.lg39-option span span,
+.lg39 p.lg39-muted {
+  display: block;
+  font-size: 13px;
+  color: #b6c6de;
+  line-height: 1.4;
+  font-weight: 450;
+}
+.lg39 p.lg39-story {
+  font:
+    18px/1.44 Georgia,
+    serif;
+  color: #fff5e7;
+}
+.lg39 p.lg39-quote {
+  border-left: 2px solid var(--ink);
+  padding-left: 11px;
+  color: var(--ink);
+}
+.lg39-wait,
+.lg39-perk,
+.lg39-option,
+.lg39-record,
+.lg39-status {
+  border-radius: 13px;
+  border: 1px solid #384762;
+  background: #1d2941;
+  padding: 12px 13px;
+  text-align: left;
+}
+.lg39-option {
+  justify-content: space-between;
+  min-height: 50px;
+  color: #fff;
+}
+.lg39-option strong {
+  font-size: 15px;
+  display: block;
+  margin-bottom: 3px;
+}
+.lg39-option svg,
+.lg39-perk svg {
+  color: var(--ink);
+}
+.lg39-option:enabled:is(:focus-visible, :hover) {
+  border-color: var(--ink);
+  background: #23314d;
+}
+.lg39-wait,
+.lg39-perk,
+.lg39-status {
+  background: #112a35;
+  color: #cdf0f0;
+  font-size: 14px;
+}
+.lg39-perk {
+  background: #101927;
+  gap: 12px;
+}
+.lg39-perk small {
+  margin-bottom: 3px;
+}
+.lg39-record {
+  gap: 8px;
+}
+.lg39-record .lg39-option {
+  border-color: var(--ink);
+}
+.lg39-record textarea {
+  background: #0c1528;
+  font-size: 16px;
+  padding: 10px;
+  border-radius: 10px;
+  min-height: 120px;
+}
+.lg39 select {
+  background: #151d30;
+  color: #cedff6;
+  border: 1px solid #3c506b;
+  padding-right: 24px;
+}
+.lg39 summary {
+  cursor: pointer;
+  min-height: 44px;
+  color: #b0dbff;
+  margin-top: 5px;
+}
+.lg39 details h3 {
+  margin: 10px 0 4px;
+}
+@media (max-width: 360px) {
+  dialog.lt-dialog.lg39-dialog .lt-body {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .lg39-bar,
+  .lg39-link {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .lg39 .lg39-vista h2 {
+    font-size: 21px;
+  }
+  .lg39-vista small {
+    letter-spacing: 0.07em;
+  }
+  .lt-dialog nav {
+    gap: 3px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+
+.lg39-favor {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lg39-favor label {
+  color: #cdddf2;
+  font-size: 13px;
+}
+.lg39-favor select {
+  display: block;
+  margin-top: 5px;
+}
+.lg39-option:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.lg39-bar {
+  flex-wrap: wrap;
+}
+.lg39-bar span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lg39-goal,
+.lg39-favors {
+  display: grid;
+  gap: 5px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #111a2b;
+  border: 1px solid #384965;
+  font-size: 13px;
+  color: #c4d1e5;
+}
+.lg39-goal.done,
+.lg39-favors {
+  background: #102b33;
+  border-color: #325e64;
+  color: #b6f6dc;
+}
+.lg39-goal strong {
+  font-size: 15px;
+  color: #fff9e6;
+}
+.lg39-go,
+.lg39-favors {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lg39-go {
+  color: #a4f8df;
+  min-height: 44px;
+  font-weight: 650;
+  gap: 5px;
+}
+.lg39-favors button {
+  background: #28535b;
+  border-radius: 10px;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+.lg39-goal button {
+  border-top: 1px solid #304057;
+  padding-top: 5px;
+}
+.lg39 button:focus-visible {
+  outline: 2px solid #a4f8df;
+  outline-offset: 2px;
+}
+.lg39 select {
+  min-width: 0;
+}

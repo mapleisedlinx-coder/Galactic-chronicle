@@ -1,3 +1,4 @@
+import { earned } from '../engine/legendStories';
 import { useEffect, useRef, useState } from 'react';
 import {
   Orbit,
@@ -16,6 +17,7 @@ import type { CharacterState as Life } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import {
+  welcome,
   alloyPrice,
   sectorFor,
   planet,
@@ -238,6 +240,7 @@ function Wreck({ s, f, act }: Context) {
           k,
           !!s.ownedStarshipIds.length,
           (s.combatProgression?.equippedPerkIds ?? []).length,
+          s,
         );
         return (
           <div className="fs-line" key={k}>
@@ -546,6 +549,8 @@ function Console({ state: s, commit, close }: Props & { close: () => void }) {
                     {ap ? 'Board ' + w.story.ship + ' · 1 AP' : 'Age up to refresh AP'}
                   </button>
                   <p>
+                    {earned(s,'map')&&'Family chart · +300 cr · '}
+                    {earned(s,'forge')&&'Workshop · +1 durasteel · '}
                     {s.ownedStarshipIds.length
                       ? `Personal starship · +1 ${resourceLabel.toLowerCase()} on recovery`
                       : 'Guild shuttle · No starship required'}
@@ -598,7 +603,7 @@ function Console({ state: s, commit, close }: Props & { close: () => void }) {
                   onClick={() => act({ do: 'respond', invest: false })}
                 >
                   <b>{crisis(f)[3]}</b>
-                  <span>Free · +10 residents</span>
+                  <span>Free · +{welcome(s)} residents</span>
                 </button>
               </section>
             )}

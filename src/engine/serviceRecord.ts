@@ -1,3 +1,4 @@
+import { earned, markObjective } from './legendStories';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { classifyMilitaryCareer, ensureMilitaryCombatState } from './militaryCombat';
 import type { CharacterState, JobData } from './types';
@@ -235,7 +236,7 @@ export function serviceBrief(s: CharacterState, job: JobData | null | undefined)
       0,
       Math.min(
         100 - (s.promotionMerit ?? 0),
-        (i === 2 ? 8 : 4) + bonus + (trusted ? 2 : 0) + Number(log.ribbons[i] > 0),
+        (i === 2 ? 8 : 4) + bonus + (earned(s, 'rescue') ? 2 : 0) + (trusted ? 2 : 0) + Number(log.ribbons[i] > 0),
       ),
     );
     const morale = Math.max(0, Math.min(100 - s.stats.morale, i === 0 ? 8 : 2));
@@ -295,7 +296,7 @@ export function serve(s: CharacterState, job: JobData | null | undefined, i: Lea
     body: last,
   };
   return {
-    ...s,
+    ...markObjective(s,'rescue'),
     serviceRecord,
     actionsRemaining: s.sandboxRules?.unlimitedActions ? s.actionsRemaining : s.actionsRemaining - 1,
     stats: { ...s.stats, morale: s.stats.morale + morale },

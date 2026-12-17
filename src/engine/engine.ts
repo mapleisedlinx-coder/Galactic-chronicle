@@ -1,3 +1,4 @@
+import { advanceLegends, inheritLegends, legendAlert, restoreLegends } from './legends';
 import { advanceFarshore, alertFarshore, inheritSector, production, restoreSector } from './farshore';
 import { restoreWorld, boardAlert } from './companies';
 import { opening, storedWinds, inheritedWinds, localEconomy } from './regions';
@@ -8098,7 +8099,7 @@ export function ageUpYear(
 
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
   if (matchedTransition && alive) {
-    return enforceAttributeHardCaps(advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, nextState, catalog)), catalog)));
+    return enforceAttributeHardCaps(advanceLegends(advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, nextState, catalog)), catalog))));
   }
 
   // STEP 3: Trigger Guaranteed Age 4 Jedi Seeker Recruitment, Regime Scrutiny Audit Crisis, or weighted event
@@ -8210,7 +8211,7 @@ export function ageUpYear(
     };
   }
 
-  nextState = advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, applySandboxRules(nextState), catalog)), catalog));
+  nextState = advanceLegends(advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, applySandboxRules(nextState), catalog)), catalog)));
 
   // Crystallize Ancestral Force Echo & archive completed lives into Galactic Hall of Legends
   if (state.alive && !nextState.alive) {
@@ -9745,6 +9746,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
         ? parsed.sovereigntyActionCooldowns
         : {},
     world: restoreWorld(parsed.world),
+    legends: restoreLegends(parsed.legends, parsed.age),
     farshore: restoreSector(parsed.farshore),
     winds: storedWinds(parsed.winds),
     mail: loadMail(parsed.mail),
@@ -11229,6 +11231,7 @@ export function continueAsChild(
 
   childState.winds = inheritedWinds(parentState);
   childState.farshore = inheritSector(parentState, childState);
+  childState.legends = inheritLegends(parentState);
   childState.mail = inheritMail(parentState);
   let hydratedChildState = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, childState, catalog), childId);
   hydratedChildState = {
@@ -12854,7 +12857,7 @@ export function fastForwardYears(
   let yearsAdvanced = 0;
 
   for (let i = 0; i < targetYears; i += 1) {
-    const meeting = boardAlert(cur) ?? alertFarshore(cur);
+    const meeting = boardAlert(cur) ?? alertFarshore(cur) ?? legendAlert(cur);
     if (meeting) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:meeting};
     const promise = due(cur);
     if (promise) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:`You promised to meet ${promise.name}. Open Letters in Story.`};

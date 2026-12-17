@@ -29,7 +29,7 @@ function makeTestLife(eraId = 'clone_wars') {
     eraId,
     homeworld: 'Coruscant',
     startingAge: 24,
-  });
+  }, () => 0.5); // Use a household with living correspondents on every run.
 }
 
 describe('Pillar 1 — Star Wars JSON Lore Catalog for Extended Modules', () => {

@@ -1210,6 +1210,7 @@ export interface RallyCelebrationPayload {
 }
 
 export interface CharacterState {
+  legends?: import('./legendStories').Legends;
   farshore?: import('./farshore').Sector;
   winds?: import('./regions').Winds;
   mail?: import('./letters').Mail;

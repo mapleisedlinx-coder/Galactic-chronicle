@@ -1,8 +1,9 @@
 import type { InventoryTarget } from './engine/inventory';
-import { useDirectory, revealSection } from './components/wayfinding';
+import { DirectoryContext, useDirectory, revealSection } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
-import { due } from './engine/letters';
-import { Letters } from './components/Letters';
+import { due, mailLocked } from './engine/letters';
+import { legendAlert } from './engine/legends';
+import { Letters } from './components/LazyConsoles';
 import { applySandboxRules, seeded, worldCatalog } from './engine/livingWorld';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
@@ -1095,7 +1096,7 @@ export default function App() {
 
   const [remind, setRemind] = useState(false);
   const handleAgeUp = useCallback(() => {
-    if (state && due(state)) setRemind(true);
+    if (state && (due(state) || (!mailLocked(state) && legendAlert(state)))) setRemind(true);
     else advanceOneYear();
   }, [state, advanceOneYear]);
 
@@ -1607,9 +1608,11 @@ export default function App() {
 
   const handleCommitExpansionState = useCallback(
     (next: CharacterState, message: string, tone: DatapadToneKind = 'tap') => {
-      playDatapadTone(tone);
+      const before = latestStateRef.current?.legends?.active;
+      const achieved = next.legends?.active?.goalAge != null && before?.goalAge == null;
+      playDatapadTone(achieved ? 'victory' : tone);
       commitState(next);
-      showFeedback(message);
+      showFeedback(achieved ? message + ' · Living Legends goal complete' : message);
     },
     [commitState, showFeedback]
   );
@@ -3334,6 +3337,7 @@ export default function App() {
   };
 
   return (
+    <DirectoryContext.Provider value={quickJumpDestinations}>
     <div
       data-testid="datapad-shell"
       data-datapad-mode={datapadMode}
@@ -4830,7 +4834,11 @@ export default function App() {
             onClose={() => closeAllNavigationModals(true)}
             onJumpToTab={(tab) => {
               closeAllNavigationModals(true);
-              handleSwitchTab(tab);
+              if (tab === 'legends') {
+                const target = quickJumpDestinations.find(item => item.id === 'jump-legends');
+                if (target && !target.locked) visit(target);
+                else showFeedback(target?.locked ?? 'Living Legends opens at age 6.');
+              } else handleSwitchTab(tab);
             }}
           />
         )}
@@ -4970,5 +4978,6 @@ export default function App() {
       {/* Offline Mode Banner */}
       <OfflineIndicator />
     </div>
+    </DirectoryContext.Provider>
   );
 }

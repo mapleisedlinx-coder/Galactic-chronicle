@@ -1,9 +1,33 @@
 {
-  "version": "3.8.0",
-  "codename": "Farshore",
-  "releasedLabel": "Version 3.8.0",
-  "summary": "From age 16, open Story → Adventures → Farshore to chart seven worlds. Existing lives welcome. The guild supplies your first shuttle.",
+  "version": "3.9.0",
+  "codename": "Living Legends",
+  "releasedLabel": "Version 3.9.0",
+  "summary": "Open Story → Today → Living Legends from age 6. Join a project, choose who gets to keep it and see how your decision changes the next generation.",
   "highlights": [
+    {
+      "id": "v390_project",
+      "category": "events",
+      "title": "Who gets the last ferry?",
+      "metric": "8 stories",
+      "summary": "Help someone you know restore a ferry, expose a rigged vote or reopen a kitchen. When the offer comes, back them, take the money or let them decide.",
+      "jumpTarget": "legends"
+    },
+    {
+      "id": "v390_goals",
+      "category": "events",
+      "title": "Unlock a different ending",
+      "metric": "8 goals",
+      "summary": "Start The two shores, then send a relief convoy in Trade Winds. Let the clinic run the ferry to earn a favor. Each project has its own optional goal.",
+      "jumpTarget": "legends"
+    },
+    {
+      "id": "v390_legacy",
+      "category": "upgrades",
+      "title": "Leave a legacy",
+      "metric": "8 perks",
+      "summary": "Ask trusted friends to step in. Make amends after a betrayal. Pass successful projects down to your heir for benefits across service, trade, business, letters and Farshore.",
+      "jumpTarget": "legends"
+    },
     {
       "id": "v380_sector",
       "category": "events",
