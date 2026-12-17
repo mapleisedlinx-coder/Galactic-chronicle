@@ -679,6 +679,7 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
 };
 
 export const ALL_GAME_ACTION_IDS: GameActionId[] = [
+  'run_for_office',
   'diplomatic_summit',
   'local_lore_master',
   'legacy_order_echoes',
@@ -731,6 +732,8 @@ export function getActionLockTag(actionId: GameActionId, state: CharacterState):
   };
 
   switch (actionId) {
+    case 'run_for_office':
+      return state.prison ? 'In prison' : state.age < 18 ? 'Age 18+' : null;
     case 'lightsaber_forge':
       return formatGate(checkGearForgeAccess(state));
     case 'force_duel':

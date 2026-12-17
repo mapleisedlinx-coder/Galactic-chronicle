@@ -47,10 +47,10 @@ test('shortcuts are bounded, deduplicated and stay usable without browser storag
       .map((e) => e.id)
       .reverse(),
   );
-  const next = updateShortcuts(updateShortcuts(state, 'log', true), 'health', false);
+  const next = updateShortcuts(updateShortcuts(state, entries[0].id, true), entries[8].id, false);
   assert.equal(next.pinned.length, 7);
-  assert(!next.pinned.includes('log'));
-  assert.equal(next.recent[0], 'health');
+  assert(!next.pinned.includes(entries[0].id));
+  assert.equal(next.recent[0], entries[8].id);
   assert.equal(new Set(next.recent).size, 6);
   assert.equal(state.pinned.length, 8);
 });

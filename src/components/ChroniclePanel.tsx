@@ -1,3 +1,4 @@
+import { ViewActions } from './ViewActions';
 import { Boardroom } from './Boardroom';
 import { boardAlert } from '../engine/companies';
 import { TradeWinds } from './TradeWinds';
@@ -82,7 +83,7 @@ const SagaHolocronView = lazy(() =>
   import('./SagaHolocronCrawlModal').then((m) => ({ default: m.SagaHolocronView }))
 );
 
-export type ChronicleSubTabId = 'feed' | 'dispatch' | 'pulse' | 'lore_codex' | 'saga_crawl';
+export type ChronicleSubTabId = 'feed' | 'play' | 'dispatch' | 'pulse' | 'lore_codex' | 'saga_crawl';
 
 interface ChroniclePanelProps {
   state: CharacterState;
@@ -96,7 +97,8 @@ interface ChroniclePanelProps {
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
   onMedbayTreat?: () => void;
   onSelectTab?: (
-    tab: 'chronicle' | 'self' | 'path' | 'galaxy' | 'career' | 'activities' | 'factions' | 'life'
+    tab: 'chronicle' | 'self' | 'path' | 'galaxy' | 'career' | 'activities' | 'factions' | 'life',
+    options?: { targetSubTab: string }
   ) => void;
   onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
@@ -176,7 +178,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
   }) => {
     const [localSubTab, setLocalSubTab] = useState<ChronicleSubTabId>('feed');
     const rawSubTab = controlledSubTab ?? localSubTab;
-    const validSubTabs: ChronicleSubTabId[] = ['feed', 'dispatch', 'pulse', 'lore_codex', 'saga_crawl'];
+    const validSubTabs: ChronicleSubTabId[] = ['feed', 'play', 'dispatch', 'pulse', 'lore_codex', 'saga_crawl'];
     const activeSubTab: ChronicleSubTabId = validSubTabs.includes(rawSubTab) ? rawSubTab : 'feed';
 
     const handleSelectSubTab = (tab: ChronicleSubTabId) => {
@@ -362,20 +364,25 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const storyTiles: Array<TabActionTile<ChronicleSubTabId>> = [
       {
         id: 'feed',
-        label: 'Feed',
+        label: 'Today',
         icon: ScrollText,
         badge: safeChronicle.length,
       },
       {
+        id: 'play',
+        label: 'Adventures',
+        icon: Compass,
+      },
+      {
         id: 'dispatch',
-        label: 'Dispatch',
+        label: 'News',
         icon: Radio,
         badge: dispatchCount > 0 ? dispatchCount : undefined,
         alert: Boolean(state.activeTempEvent),
       },
       {
         id: 'pulse',
-        label: isYouth ? 'Youth' : 'Pulse',
+        label: isYouth ? 'Youth' : 'Profile',
         icon: isYouth ? Sparkles : Activity,
         badge: isYouth ? `Age ${state.age}` : undefined,
       },
@@ -402,7 +409,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           items={storyTiles}
           activeId={activeSubTab}
           onChange={handleSelectSubTab}
-          columns={5}
+          columns={3}
           rightSlot={activeSubTab === 'feed' ? <button data-testid="jump-log" className="rounded-md px-2 min-h-[36px] bg-[#172638] text-[#aad9ff] font-bold text-xs" onClick={()=>{
             setLogOpen(true);
             requestAnimationFrame(()=>document.getElementById('chronicle-log')?.scrollIntoView({block:'start'}))
@@ -416,6 +423,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
             </>
           }
         />
+        <ViewActions state={state} view={activeSubTab} onSelect={onSelectAction} />
 
         {/* ============================================================
             1. FEED — Immediately above the fold, zero stacked clutter
@@ -429,8 +437,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 )}
                 {boardAlert(state) && <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />}
                 <Letters state={state} commit={onCommitExpansionState} />
-                <Afterlight state={state} commit={onCommitExpansionState} />
-                <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
               </>
             )}
             {/* Configurable 1-Tap Annual Routine & Smart Multi-Year Bar */}
@@ -977,9 +983,24 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         {/* ============================================================
             2. DISPATCH — Storyteller Clocks, News, Active Ops, Forecast
            ============================================================ */}
+        {activeSubTab === 'play' && (
+          <div className="space-y-3">
+            {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (
+              <>
+                <Afterlight state={state} commit={onCommitExpansionState} />
+                <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
+              </>
+            ) : (
+              <p className="p-4 text-sm text-slate-300">
+                {state.prison ? 'Adventures resume after release.' : 'Finish the current decision to resume adventures.'}
+              </p>
+            )}
+          </div>
+        )}
+
         {activeSubTab === 'dispatch' && (
           <div className="space-y-3">
-            {state.alive && !interruptWorld && onCommitExpansionState && (
+            {state.alive && !state.prison && !interruptWorld && state.age < 13 && onCommitExpansionState && (
               <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
             )}
             {/* Tutorial Coach (if active) */}
@@ -1255,7 +1276,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 sectionKey="story_quick_pulse"
                 defaultOpen
                 testId="chronicle-quick-pulse"
-                title="Character Pulse Overview"
+                title="Character overview"
                 subtitle="Quick jump to role, world, faction standing, and home"
                 meta={planet?.name ?? state.homeworld}
                 metaAccentClass="text-[#D98A2B]"
@@ -1301,7 +1322,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 </button>
                 <button
                   type="button"
-                  onClick={() => onSelectTab('factions')}
+                  onClick={() => onSelectTab('galaxy', {targetSubTab: 'factions'})}
                   className="p-3 text-left hover:bg-white/[0.03] transition-colors"
                 >
                   <div className="font-mono-tabular text-[10px] text-[#96A3B3] flex items-center justify-between">
@@ -1317,7 +1338,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 </button>
                 <button
                   type="button"
-                  onClick={() => onSelectTab('life')}
+                  onClick={() => onSelectTab('self', { targetSubTab: state.activeInjury ? 'health' : isYouth ? 'daily' : 'home' })}
                   className="p-3 text-left hover:bg-white/[0.03] transition-colors"
                 >
                   <div className="font-mono-tabular text-[10px] text-[#96A3B3] flex items-center justify-between">
@@ -1344,7 +1365,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 state={state}
                 catalog={catalog}
                 onCommitExpansionState={onCommitExpansionState}
-                onOpenDailyLife={onSelectTab ? () => onSelectTab('life') : undefined}
+                onOpenDailyLife={onSelectTab ? () => onSelectTab('self', {targetSubTab: 'daily'}) : undefined}
                 onTravelPlanet={onTravelPlanet}
                 open={openAlmanac}
                 onToggle={toggleAlmanac}

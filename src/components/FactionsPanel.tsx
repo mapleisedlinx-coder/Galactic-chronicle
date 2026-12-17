@@ -1,3 +1,4 @@
+import { ViewActions } from './ViewActions';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -265,9 +266,15 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     const allGalaxyTiles: Array<TabActionTile<GalaxyTileId>> = [
       {
         id: 'holomap',
-        label: 'Holomap',
+        label: 'Map',
         icon: Compass,
         badge: catalog.planets.length,
+      },
+      {
+        id: 'factions',
+        label: 'Factions',
+        icon: Shield,
+        badge: activeFactions.length,
       },
       {
         id: 'wars',
@@ -275,12 +282,6 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         icon: Crosshair,
         badge: activeSieges.length > 0 ? activeSieges.length : undefined,
         alert: activeSieges.length > 0,
-      },
-      {
-        id: 'factions',
-        label: 'Factions',
-        icon: Shield,
-        badge: activeFactions.length,
       },
       {
         id: 'senate',
@@ -339,6 +340,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             </>
           }
         />
+        <ViewActions state={state} view={activeTile} onSelect={onSelectAction} />
 
         {/* ============================================================
             1. HOLOMAP — Collapsible Star Chart & Travel Hub

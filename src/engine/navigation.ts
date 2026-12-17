@@ -262,7 +262,7 @@ export function computeNextTurnDirective(
       tone: 'red',
       actionKind: 'switch_tab',
       targetTab: 'self',
-      targetSubTab: 'gear_force_crime',
+      targetSubTab: 'crime',
     };
   }
 
@@ -277,11 +277,11 @@ export function computeNextTurnDirective(
         : state.actionsRemaining <= 0
           ? 'No actions left. Check Med-Bay Care in Self for treatment without AP.'
           : `Health at ${state.stats.health}/100. A patch costs ${MEDBAY_PATCH_COST} cr and 1 AP.`,
-      ctaLabel: canPatch ? 'Medbay Patch' : 'Open Self',
+      ctaLabel: canPatch ? 'Medbay Patch' : 'Open Health',
       tone: 'red',
       actionKind: canPatch ? 'medbay' : 'switch_tab',
       targetTab: 'self',
-      targetSubTab: 'family_daily',
+      targetSubTab: 'health',
     };
   }
 
@@ -311,7 +311,7 @@ export function computeNextTurnDirective(
         tone: 'sage',
         actionKind: 'switch_tab',
         targetTab: 'path',
-        targetSubTab: 'career',
+        targetSubTab: 'jobs',
       };
     }
   }
@@ -461,7 +461,7 @@ export function computePrioritySuggestions(
         tone: 'ice',
         actionKind: 'switch_tab',
         targetTab: 'path',
-        targetSubTab: 'career',
+        targetSubTab: 'duty',
       },
     });
   }
@@ -535,7 +535,7 @@ export function computePrioritySuggestions(
         tone: 'red',
         actionKind: 'switch_tab',
         targetTab: 'galaxy',
-        targetSubTab: 'galaxy_sieges',
+        targetSubTab: 'wars',
       },
     });
   }
@@ -560,7 +560,7 @@ export function computePrioritySuggestions(
           tone: 'ice',
           actionKind: 'switch_tab',
           targetTab: 'galaxy',
-          targetSubTab: 'canon_arcs',
+          targetSubTab: 'timeline',
         },
       });
     }

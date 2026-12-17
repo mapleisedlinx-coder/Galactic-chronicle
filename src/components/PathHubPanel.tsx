@@ -1,3 +1,4 @@
+import { ViewActions } from './ViewActions';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -310,31 +311,28 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
         },
         {
           id: 'planet',
-          label: 'Local Ops',
+          label: 'Missions',
           icon: Activity,
           badge: state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`,
         },
         {
-          id: 'sovereignty',
-          label: 'Command',
-          icon: ShieldCheck,
-          badge: strategicGates.sovereignty.unlocked
-            ? playerTier >= 6
-              ? `T${playerTier}`
-              : undefined
-            : 'T4+',
-          locked: !strategicGates.sovereignty.unlocked,
+          id: 'racing_guild',
+          label: 'Guild',
+          icon: Gauge,
+          badge: state.bountyGuild?.activeContract ? '1' : undefined,
+          alert: Boolean(state.bountyGuild?.activeContract),
         },
         {
-          id: 'supremacy',
-          label: 'Apex',
-          icon: Crown,
-          badge: strategicGates.supremacy.unlocked
-            ? playerTier >= 16
-              ? `T${playerTier}`
-              : 'Echelon'
-            : 'T7+',
-          locked: !strategicGates.supremacy.unlocked,
+          id: 'force_stories',
+          label: 'Mentors',
+          icon: Sparkles,
+          badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
+        },
+        {
+          id: 'unknown_regions',
+          label: 'Explore',
+          icon: Compass,
+          badge: relicCount > 0 ? relicCount : undefined,
         },
         {
           id: 'syndicate',
@@ -362,23 +360,26 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
           locked: !strategicGates.fleet_covert.unlocked,
         },
         {
-          id: 'racing_guild',
-          label: 'Bounties',
-          icon: Gauge,
-          badge: state.bountyGuild?.activeContract ? '1' : undefined,
-          alert: Boolean(state.bountyGuild?.activeContract),
+          id: 'sovereignty',
+          label: 'Command',
+          icon: ShieldCheck,
+          badge: strategicGates.sovereignty.unlocked
+            ? playerTier >= 6
+              ? `T${playerTier}`
+              : undefined
+            : 'T4+',
+          locked: !strategicGates.sovereignty.unlocked,
         },
         {
-          id: 'force_stories',
-          label: 'Mentors',
-          icon: Sparkles,
-          badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
-        },
-        {
-          id: 'unknown_regions',
-          label: 'Explore',
-          icon: Compass,
-          badge: relicCount > 0 ? relicCount : undefined,
+          id: 'supremacy',
+          label: 'Rule',
+          icon: Crown,
+          badge: strategicGates.supremacy.unlocked
+            ? playerTier >= 16
+              ? `T${playerTier}`
+              : 'Echelon'
+            : 'T7+',
+          locked: !strategicGates.supremacy.unlocked,
         },
       ];
 
@@ -464,6 +465,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
               ) : undefined
             }
           />
+          <ViewActions state={state} view={validTile} onSelect={props.onSelectAction} />
 
           <Suspense
             fallback={

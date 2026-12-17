@@ -60,6 +60,7 @@ import { CollapsibleSection } from './CollapsibleSection';
 import { playDatapadTone } from '../engine/sound';
 
 interface DeepLifeHubSectionProps {
+  view: 'home' | 'health' | 'family' | 'daily';
   state: CharacterState;
   catalog?: GameCatalog;
   onCommitState: (next: CharacterState, toastMsg?: string) => void;
@@ -80,6 +81,7 @@ const CHILD_FOCUS_OPTIONS: Array<{
 
 export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   state,
+  view,
   catalog: gameCatalog,
   onCommitState,
   onOpenFeatsModal,
@@ -209,6 +211,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
       )}
 
       {/* 1. Species Heritage, Languages, Wardrobe & Epithets */}
+      {view === 'home' && (
       <CollapsibleSection
         id="deep-life-identity"
         title="Heritage, Languages & Style"
@@ -487,8 +490,10 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
           )}
         </div>
       </CollapsibleSection>
+      )}
 
       {/* 2. Health, Plagues, Mental Wellness, Vices & Insurance */}
+      {view === 'health' && (
       <CollapsibleSection
         id="deep-life-wellness"
         title="Health, Stress, Vices & Insurance"
@@ -713,8 +718,10 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
           </div>
         </div>
       </CollapsibleSection>
+      )}
 
       {/* 3. Deep Romance, Parenting & Extended Kin */}
+      {view === 'family' && (
       <CollapsibleSection
         id="deep-life-family"
         title="Marriage, Parenting & Kin"
@@ -1040,8 +1047,10 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
           </div>
         </div>
       </CollapsibleSection>
+      )}
 
       {/* 4. 18+ Adult Life, After-Hours Nightlife, Tattoos & Last Will */}
+      {view === 'daily' && !isChild && (
       <CollapsibleSection
         id="deep-life-adult"
         title="After Hours, Nightlife & Ink (18+)"
@@ -1296,6 +1305,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
           )}
         </div>
       </CollapsibleSection>
+      )}
     </div>
   );
 };
