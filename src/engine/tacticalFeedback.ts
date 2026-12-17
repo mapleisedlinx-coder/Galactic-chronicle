@@ -275,7 +275,7 @@ export function computeCombatReadinessSummary(
     !state.prison &&
     state.actionsRemaining > 0 &&
     state.credits >= MEDBAY_PATCH_COST &&
-    health < 95;
+    (Boolean(state.activeInjury) || health < 95);
 
   let readinessTier: CombatReadinessSummary['readinessTier'] = 'ready';
   let readinessLabel = 'Combat Ready';

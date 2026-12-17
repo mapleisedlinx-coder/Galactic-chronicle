@@ -12,7 +12,7 @@
       "morale": 6
     },
     "risk_chance": 4,
-    "description": "Undergo a full-immersion bacta suspension cycle under 2-1B surgical droid supervision to rapidly restore physical health."
+    "description": "Clear your active injury and recover up to 30 Health. A mild reaction reduces healing to 12 Health but still clears the injury."
   },
   {
     "id": "act_holonet_study",

@@ -880,6 +880,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
 
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono-tabular text-[11px]">
                         <span className="text-[#3FA372]">
+                          {act.id === 'act_medbay_bacta' && state.activeInjury ? 'Clears injury · ' : ''}
                           {summarizeEffects(act, state.forceSensitive)}
                         </span>
                         {act.risk_chance > 0 && (

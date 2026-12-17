@@ -117,7 +117,7 @@
       "maxAge": 120,
       "cost": 550,
       "requiresForceSensitive": false,
-      "description": "Undergo restorative bacta therapy and cybernetic checkups to recover vitality.",
+      "description": "Clear your active injury and restore up to 18 Health at a bacta clinic.",
       "effects": {
         "health": 18,
         "morale": 3

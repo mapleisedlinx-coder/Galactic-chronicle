@@ -1,9 +1,17 @@
 {
-  "version": "3.2.0",
+  "version": "3.2.1",
   "codename": "Living Galaxy",
-  "releasedLabel": "Version 3.2.0",
-  "summary": "Open Living Galaxy in the Story feed to meet your rivals, build a business, explore the frontier and shape your family's future. Existing lives can enable the expansion there.",
+  "releasedLabel": "Version 3.2.1",
+  "summary": "Bacta treatments clear injuries, even at full health. Open Living Galaxy in the Story feed to meet your rivals, build a business, explore the frontier and shape your family's future. Existing lives can enable the expansion there.",
   "highlights": [
+    {
+      "id": "v321_bacta",
+      "category": "upgrades",
+      "title": "Med-Bay recovery",
+      "metric": "Injury fix",
+      "summary": "Bacta tanks and emergency patches now clear injury penalties. When the chronicle confirms treatment after an injury, loading the save clears the old wound at no additional cost. Health at 28 or below still triggers a separate warning.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v320_autopilot",
       "category": "upgrades",

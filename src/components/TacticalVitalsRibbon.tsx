@@ -40,7 +40,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
       Boolean(onMedbayTreat) &&
       state.alive &&
       !state.prison &&
-      (Boolean(state.activeInjury) || health < 90) &&
+      ap > 0 &&
       state.credits >= MEDBAY_PATCH_COST;
 
     return (
