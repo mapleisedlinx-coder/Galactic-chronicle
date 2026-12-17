@@ -123,7 +123,7 @@ export function TabActionGrid<T extends string>({
         <div
           role="tablist"
           aria-label={ariaLabel}
-          style={{ "--wf-count": items.length > 5 ? Math.ceil(items.length/2) : items.length } as React.CSSProperties}
+          style={{ "--wf-count": items.length > 6 && columns === 3 ? 3 : items.length > 5 ? Math.ceil(items.length/2) : items.length } as React.CSSProperties}
           className={`grid ${GRID_COL_CLASSES[effectiveCols]} gap-1.5 ${testIdPrefix === 'path-subtab' && items.length === 10 ? 'compact-path' : ''}`}
         >
           {items.map((item) => {

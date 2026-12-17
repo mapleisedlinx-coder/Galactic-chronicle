@@ -1,6 +1,8 @@
+import type { InventoryTarget } from '../engine/inventory';
 import { useMemo } from 'react';
+import { actionLocations } from '../engine/locations';
 import type { CharacterState, GameCatalog } from '../engine/types';
-import { routes, type Group } from '../engine/wayfinder';
+import { routes } from '../engine/wayfinder';
 import { getLifeStageProfile, type PrimaryTabId } from '../engine/navigation';
 import { classifyMilitaryCareer, getJobById } from '../engine/engine';
 import { contacts } from '../engine/letters';
@@ -14,15 +16,42 @@ import {
 } from './ActionLauncherGrid';
 import type { QuickJumpDestination } from './DatapadQuickJumpModal';
 
-const categories: Record<string, Group> = {
-  combat: 'Conflict',
-  crew_life: 'Life',
-  galaxy: 'Galaxy',
-  money: 'Money',
-  legacy: 'Story',
+const viewNames: Record<string, string> = {
+  daily: 'Daily life',
+  family: 'Family',
+  health: 'Health',
+  home: 'Home & style',
+  shop: 'Money',
+  ships: 'Travel',
+  gear: 'Gear',
+  crime: 'Crime',
+  legacy: 'Legacy',
+  feed: 'Today',
+  play: 'Adventures',
+  pulse: 'Profile',
+  dispatch: 'News',
+  lore_codex: 'Codex',
+  duty: 'My Role',
+  jobs: 'Jobs',
+  planet: 'Missions',
+  sovereignty: 'Command',
+  supremacy: 'Rule',
+  fleet_covert: 'Fleet',
+  racing_guild: 'Guild',
+  force_stories: 'Mentors',
+  unknown_regions: 'Explore',
+  syndicate: 'Syndicate',
+  wars: 'Wars',
+  factions: 'Factions',
+  senate: 'Senate',
+  timeline: 'Timeline',
+  era_intel: 'Era Intel',
 };
 const selfGroups: Record<string, ReturnType<typeof getLifeStageProfile>['visibleSelfSubTabs'][number]> =
   {
+    home: 'family_daily',
+    health: 'family_daily',
+    crime: 'trade_market',
     family: 'family_daily',
     daily: 'family_daily',
     shop: 'trade_market',
@@ -36,7 +65,13 @@ export function useDirectory(
   c: GameCatalog,
   all: boolean,
   select: (id: GameActionId) => void,
-  visit: (tab: PrimaryTabId | 'menu', view: string, title: string, anchor?: string) => void,
+  visit: (
+    tab: PrimaryTabId | 'menu',
+    view: string,
+    title: string,
+    anchor?: string,
+    inventory?: InventoryTarget,
+  ) => void,
   notes: () => void,
 ) {
   return useMemo<QuickJumpDestination[]>(() => {
@@ -47,16 +82,18 @@ export function useDirectory(
     const military = s.serviceRecord || classifyMilitaryCareer(getJobById(c, s.currentJobId));
     const items: QuickJumpDestination[] = routes.flatMap(
       ([key, category, label, tab, view, hint, anchor]) => {
-        if (key === 'cell' && !s.prison) return [];
+        if ((key === 'cell' && !s.prison) || (key === 'youth' && s.age >= 18)) return [];
+        if (key === 'winds' && !profile.visibleSelfSubTabs.includes('trade_market') && !s.prison) {
+          tab = 'chronicle';
+          view = 'dispatch';
+        }
         if (key === 'bacta' && (s.activeInjury || s.stats.health < 75)) {
-          view = 'family';
-          anchor = 'medbay-recovery-panel';
           hint = 'Treat injuries with bacta therapy or a prosthetic';
         }
         const lock = () => {
           if (
             s.prison &&
-            ((tab === 'self' && view !== 'shop') ||
+            ((tab === 'self' && key !== 'cell') ||
               ['letters', 'board', 'auto', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
@@ -73,9 +110,13 @@ export function useDirectory(
             return s.age < 6 ? 'Age 6+' : 'No contacts yet';
           if (['world', 'afterlight', 'board'].includes(key) && blocked)
             return 'Resolve the current decision first';
-          if (key === 'bacta' && view === 'daily' && s.age < 10) return 'Age 10+';
+          if (key === 'bacta' && s.age < 10 && !s.activeInjury && s.stats.health >= 75)
+            return 'Age 10+';
+          if (key === 'desk' && s.age < 16) return 'Age 16+';
+          if (['residence', 'debt'].includes(key) && s.age < 18) return 'Age 18+';
           if (key === 'night' && s.age < 18) return 'Age 18+';
           if (key === 'powers' && !s.forceSensitive) return 'Requires Force sensitivity';
+          if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';
           if (key === 'service' && !military) return 'Join the military first';
           if (!all) {
             if (
@@ -90,12 +131,26 @@ export function useDirectory(
           }
         };
         const sub = tab === 'menu' ? 'menu' : profile.tabLabels[tab];
+        const caption =
+          view === 'daily' && s.age < 18
+            ? 'School & life'
+            : view === 'pulse' && s.age <= 16
+              ? 'Youth'
+              : view === 'planet' && s.age <= 15 && !all
+                ? 'Youth'
+                : view === 'jobs' && s.age <= 15 && !all
+                  ? 'Careers'
+                  : view === 'force_stories' && s.age <= 15 && !all
+                    ? 'Force'
+                    : key === 'cell'
+                      ? 'Cell'
+                      : (viewNames[view] ?? view);
         return [
           {
             id: 'jump-' + key,
             category,
             label,
-            hint,
+            hint: (tab === 'menu' ? 'Menu' : sub + ' › ' + caption) + ' · ' + hint,
             keywords: [
               sub,
               view,
@@ -113,19 +168,39 @@ export function useDirectory(
         ];
       },
     );
+    const shopLock = items.find((entry) => entry.id === 'jump-market')?.locked;
+    for (const asset of c.life.assets) {
+      const owned = s.ownedAssetIds.includes(asset.id);
+      const price = asset.price.toLocaleString() + ' cr';
+      items.push({
+        id: 'item-' + asset.id,
+        label: asset.name,
+        category: 'Items',
+        keywords: asset.type,
+        hint: asset.type + ' · ' + (owned ? 'Owned' : price) + ' · Self › Money',
+        locked: shopLock,
+        action: () => visit('self', 'shop', asset.name, 'life-shop', { itemId: asset.id }),
+      });
+    }
     for (const id of ALL_GAME_ACTION_IDS) {
       const m = GAME_ACTION_CATALOG[id];
       items.push({
         id: 'jump-' + id,
         actionId: id,
-        category:
-          id === 'planet_travel' || id === 'ship_quarters' || id === 'hyperlane_convoy'
-            ? 'Travel'
-            : categories[m.category],
+        category: actionLocations[id][0],
         label: m.title,
         hint: m.hint,
         keywords: m.keywords,
-        locked: getActionLockTag(id, s) ?? undefined,
+        locked:
+          getActionLockTag(id, s) ??
+          (['planet_travel', 'ship_quarters'].includes(id) &&
+          !profile.visibleSelfSubTabs.includes('travel_fleet')
+            ? 'Age 17+'
+            : ['black_market_auction', 'smuggling_runs', 'galactic_exchange'].includes(id)
+              ? shopLock
+              : id === 'personal_stories' && s.prison
+                ? 'In prison'
+                : undefined),
         action: () => select(id),
       });
     }

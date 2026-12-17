@@ -1,3 +1,4 @@
+import type { InventoryTarget } from './engine/inventory';
 import { useDirectory, revealSection } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
 import { due } from './engine/letters';
@@ -468,6 +469,7 @@ export default function App() {
   } | null>(null);
   const [lifeSubTabRequest, setLifeSubTabRequest] = useState<{
     tab: LifeSubTabId;
+    inventory?: InventoryTarget;
     nonce: number;
   } | null>(null);
   const [activitiesSubTabRequest, setActivitiesSubTabRequest] = useState<{
@@ -2323,6 +2325,7 @@ export default function App() {
         targetSubTab?: string;
         scrollY?: number;
         scrollTargetId?: string;
+        inventory?: InventoryTarget;
       }
     ) => {
       cancelSeek.current?.();
@@ -2391,7 +2394,7 @@ export default function App() {
           setFactionsSubTabRequest({ tab: options.targetSubTab as FactionsSubTabId, nonce: Date.now() });
         } else if (tab === 'self') {
           setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
-          setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, nonce: Date.now() });
+          setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, inventory: options.inventory, nonce: Date.now() });
         }
       }
       setActiveTab(tab);
@@ -2413,6 +2416,7 @@ export default function App() {
     (tab: PrimaryTabId, nextSubTab: string) => {
       const prevSubTab = navPrefs.lastSubTabs[tab] ?? 'default';
       if (prevSubTab === nextSubTab) return;
+      if (tab === 'self') setLifeSubTabRequest(null);
       if (inlineJumpLabel) {
         setInlineJumpLabel(null);
         setNavStack([]);
@@ -2517,7 +2521,7 @@ export default function App() {
   }, [state, navPrefs.showAllUnlocked, handleSwitchTab, showFeedback]);
 
   const handleOpenVenues = useCallback(() => {
-    handleSwitchTab('life', { targetSubTab: 'shop' });
+    handleSwitchTab('life', { targetSubTab: 'shop', scrollTargetId: 'life-venues' });
   }, [handleSwitchTab]);
 
   const handleJumpToLifeSection = useCallback(
@@ -2825,11 +2829,11 @@ export default function App() {
           break;
         case 'smuggling_runs':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('shop', 'frontier-smuggling-board', true);
+          handleJumpToLifeSection('crime', 'frontier-smuggling-board', true);
           break;
         case 'black_market_auction':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('shop', 'frontier-shadow-auction', true);
+          handleJumpToLifeSection('crime', 'frontier-shadow-auction', true);
           break;
         case 'planet_travel':
           if (state && state.age < AGE_GATES.SOLO_TRAVEL) {
@@ -2848,7 +2852,7 @@ export default function App() {
           break;
         case 'personal_stories':
           setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('daily', 'frontier-personal-arcs', true);
+          handleJumpToLifeSection('family', 'frontier-personal-arcs', true);
           break;
         case 'swoop_racing':
           setInlineJumpLabel(actionTitle);
@@ -3049,7 +3053,7 @@ export default function App() {
 
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const openNotes = useCallback(() => setReleaseBriefingOpen(true), [setReleaseBriefingOpen]);
-  const visitSection = useCallback((tab: PrimaryTabId | 'menu', view: string, label: string, anchor?: string) => {
+  const visitSection = useCallback((tab: PrimaryTabId | 'menu', view: string, label: string, anchor?: string, inventory?: InventoryTarget) => {
     if (tab === 'menu') {
       setPhase('paused');
       if (anchor) seek(anchor);
@@ -3060,7 +3064,7 @@ export default function App() {
       scrollY: window.scrollY, label: PRIMARY_TAB_LABELS[activeTab],
     }));
     setInlineJumpLabel(label);
-    handleSwitchTab(tab, {targetSubTab:view, preserveNavStack:true, scrollTargetId:anchor});
+    handleSwitchTab(tab, {targetSubTab:view, preserveNavStack:true, scrollTargetId:anchor, inventory});
   }, [activeTab, currentView, handleSwitchTab, seek]);
   const quickJumpDestinations = useDirectory(state, catalog, Boolean(navPrefs.showAllUnlocked),
     handleGalacticHubAction, visitSection, openNotes);
@@ -3217,7 +3221,13 @@ export default function App() {
       } else if (directive.targetTab) {
         handleSwitchTab(directive.targetTab, {
           targetSubTab: directive.targetSubTab,
-          scrollTargetId: directive.id === 'medical_alert' ? 'medbay-recovery-panel' : undefined,
+          scrollTargetId: ({
+            medical_alert: 'medbay-recovery-panel',
+            detention_lockdown: 'life-prison',
+            companion_quest_ready: 'life-living-companions',
+            strained_family_bond: 'life-social',
+            pinned_goal_ready: 'pinned-career-goal-card',
+          } as Record<string, string>)[directive.id],
         });
       }
     },
@@ -3774,7 +3784,7 @@ export default function App() {
             {state.prison && activeTab !== 'self' && (
               <button
                 type="button"
-                onClick={() => handleSwitchTab('self', { targetSubTab: 'gear_force_crime' })}
+                onClick={() => handleSwitchTab('self', { targetSubTab: 'crime', scrollTargetId: 'life-prison' })}
                 className="w-full text-left rounded-lg border border-[#DC4C4C]/60 bg-[#231215] px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#F5A3A3]"
               >
                 <span className="inline-flex items-center gap-2 font-semibold">
@@ -3857,6 +3867,7 @@ export default function App() {
                   catalog={catalog}
                   showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
                   onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
+                  onBrowseItems={(category, name) => visitSection('self', 'shop', name, 'life-shop', {category})}
                   requestedSubTab={lifeSubTabRequest}
                   activeSubTab={navPrefs.lastSubTabs.self as LifeSubTabId | undefined}
                   visibleSubTabs={

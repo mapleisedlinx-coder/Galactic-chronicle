@@ -1,3 +1,5 @@
+import type { InventoryTarget } from '../engine/inventory';
+import { ViewActions } from './ViewActions';
 import { TradeWinds } from './TradeWinds';
 import { Letters } from './Letters';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -12,6 +14,7 @@ import {
   Dumbbell,
   Gamepad2,
   GraduationCap,
+  House,
   Heart,
   Lock,
   Rocket,
@@ -26,6 +29,7 @@ import {
 } from 'lucide-react';
 import type {
   CharacterState,
+  LifeAssetType,
   CrimeSidegig,
   ForceAlignmentTag,
   FunMinigameDef,
@@ -153,6 +157,8 @@ import { LifePossessionsAndVenuesSection } from './LifePossessionsAndVenuesSecti
 
 export type SelfTileId =
   | 'family'
+  | 'home'
+  | 'health'
   | 'daily'
   | 'travel'
   | 'ships'
@@ -175,7 +181,8 @@ interface LifePanelProps {
   catalog: GameCatalog;
   showAllUnlocked?: boolean;
   onToggleShowAllUnlocked?: () => void;
-  requestedSubTab?: { tab: LifeSubTabId; nonce: number } | null;
+  onBrowseItems?: (category: LifeAssetType, name: string) => void;
+  requestedSubTab?: { tab: LifeSubTabId; nonce: number; inventory?: InventoryTarget } | null;
   activeSubTab?: LifeSubTabId;
   visibleSubTabs?: LifeSubTabId[];
   onSubTabChange?: (tab: LifeSubTabId) => void;
@@ -226,25 +233,15 @@ type LifeSectionId =
   | 'endgame';
 
 const SELF_TILE_SECTIONS: Record<SelfTileId, LifeSectionId[]> = {
-  family: ['social', 'pets'],
+  home: [],
+  health: [],
+  family: ['social','pets'],
   daily: ['daily', 'education', 'minigames'],
   travel: ['travel', 'shipyard', 'stronghold'],
   ships: ['travel', 'shipyard', 'stronghold'],
-  shop: ['prison', 'exchange', 'shop', 'trade', 'crime'],
+  shop: ['exchange', 'shop', 'trade'],
   pets: ['social', 'pets'],
   gear: ['loadout', 'force', 'lineage'],
-  crime: ['prison', 'exchange', 'shop', 'trade', 'crime'],
-  legacy: ['endgame', 'celebrity_fame'],
-};
-
-const SELF_TILE_PRIMARY_OPEN: Record<SelfTileId, LifeSectionId[]> = {
-  family: ['social'],
-  daily: ['daily', 'education'],
-  travel: ['travel', 'shipyard'],
-  ships: ['travel', 'shipyard'],
-  shop: ['prison', 'shop', 'crime'],
-  pets: ['social', 'pets'],
-  gear: ['loadout', 'force'],
   crime: ['prison', 'crime'],
   legacy: ['endgame', 'celebrity_fame'],
 };
@@ -253,6 +250,8 @@ const SELF_TILE_TO_BUCKET: Record<
   SelfTileId,
   'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy'
 > = {
+  home: 'family_daily',
+  health: 'family_daily',
   family: 'family_daily',
   daily: 'family_daily',
   pets: 'family_daily',
@@ -265,20 +264,22 @@ const SELF_TILE_TO_BUCKET: Record<
 };
 
 function resolveSelfTileId(tab: LifeSubTabId | undefined, isPrison: boolean): SelfTileId {
-  if (isPrison) return 'shop';
+  if (isPrison) return 'crime';
   switch (tab) {
     case 'family':
     case 'pets':
     case 'family_daily':
       return 'family';
+    case 'home':
+    case 'health':
+    case 'crime':
     case 'daily':
-      return 'daily';
+      return tab;
     case 'travel':
     case 'ships':
     case 'travel_fleet':
       return 'ships';
     case 'shop':
-    case 'crime':
     case 'trade_market':
       return 'shop';
     case 'gear':
@@ -297,6 +298,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   catalog,
   showAllUnlocked = false,
   onToggleShowAllUnlocked,
+  onBrowseItems,
   requestedSubTab,
   activeSubTab: controlledSubTab,
   visibleSubTabs,
@@ -330,17 +332,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   );
 
   const visibleTileIds = useMemo<SelfTileId[]>(() => {
-    const all: SelfTileId[] = ['family', 'daily', 'ships', 'shop', 'gear', 'legacy'];
+    if (state.prison) return ['crime'];
+    const all: SelfTileId[] = ['daily', 'health', 'family', 'home', 'shop', 'ships', 'gear', 'crime', 'legacy'];
     if (!visibleSubTabs || visibleSubTabs.length === 0) return all;
     const allowedBuckets = new Set<string>(visibleSubTabs);
     return all.filter((tile) => {
-      if (tile === 'shop' && state.prison) return true;
       return allowedBuckets.has(SELF_TILE_TO_BUCKET[tile]) || allowedBuckets.has(tile);
     });
   }, [visibleSubTabs, state.prison]);
 
   const rawTile: SelfTileId = state.prison
-    ? 'shop'
+    ? 'crime'
     : controlledSubTab
       ? resolveSelfTileId(controlledSubTab, false)
       : localTile;
@@ -381,19 +383,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const activeLivingSpouse = useMemo(() => getActiveLivingSpouse(state), [state]);
   const deepLifeState = useMemo(() => ensureDeepLifeState(state), [state]);
 
-  const handleSelectTile = (tile: SelfTileId, autoExpandPrimary = false) => {
+  const handleSelectTile = (tile: SelfTileId) => {
     setLocalTile(tile);
     onSubTabChange?.(tile);
-    if (autoExpandPrimary) {
-      setOpenMap((prev) => {
-        const next = { ...prev };
-        for (const sec of SELF_TILE_PRIMARY_OPEN[tile]) {
-          next[sec] = true;
-          setCollapsiblePref(`self_sec_${sec}`, true);
-        }
-        return next;
-      });
-    }
   };
 
   const lastHandledReqNonceRef = React.useRef<number>(requestedSubTab?.nonce ?? 0);
@@ -408,7 +400,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const isIncarcerated = Boolean(state.prison);
   useEffect(() => {
     if (isIncarcerated) {
-      setLocalTile('shop');
+      setLocalTile('crime');
       setOpenMap((prev) => ({ ...prev, prison: true }));
       setCollapsiblePref('self_sec_prison', true);
     }
@@ -445,13 +437,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     onCommitExpansionState(synced, res.message, res.success ? winTone : failTone);
   };
 
-  const visibleActivities = useMemo(
-    () => [...getVisibleActivitiesForCharacter(state, catalog)].sort(
-      (a, b) => state.age < 10 ? 0 : Number(b.id === 'bacta_treatment') - Number(a.id === 'bacta_treatment')
-    ),
-    [state, catalog]
-  );
-  const clinic = visibleActivities.find(a => a.id === 'bacta_treatment');
+  const availableActivities = useMemo(() => getVisibleActivitiesForCharacter(state, catalog), [state, catalog]);
+  const clinic = availableActivities.find(a => a.id === 'bacta_treatment');
+  const visibleActivities = availableActivities.filter(a => a !== clinic);
   const clinicCheck = clinic && checkActivityEligibility(state, clinic);
   const children = useMemo(() => getPlayableChildren(state), [state]);
   const liveInheritance = useMemo(() => calculateChildInheritance(state, false), [state]);
@@ -541,38 +529,12 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const racketCount = state.underworldCantina?.rackets?.length ?? 0;
 
   const allSelfTiles: Array<TabActionTile<SelfTileId>> = [
-    {
-      id: 'family',
-      label: 'Home & family',
-      icon: Users,
-      badge:
-        propertyCount + state.relationships.length + petCompanionCount > 0
-          ? propertyCount + state.relationships.length + petCompanionCount
-          : undefined,
-    },
-    {
-      id: 'daily',
-      label: isYouth ? 'School' : 'Daily life',
-      icon: GraduationCap,
-      badge: eduPct > 0 ? `+${eduPct}%` : undefined,
-    },
-    {
-      id: 'ships',
-      label: 'Travel',
-      icon: Rocket,
-      badge: state.ownedStarshipIds.length > 0 ? state.ownedStarshipIds.length : undefined,
-    },
-    {
-      id: 'shop',
-      label: state.prison ? 'Cell & Market' : 'Market',
-      icon: state.prison ? ShieldAlert : ShoppingBag,
-      badge: state.prison
-        ? `${state.prison.yearsRemaining}y`
-        : state.ownedAssetIds.length + totalSharesOwned + racketCount > 0
-          ? state.ownedAssetIds.length + totalSharesOwned + racketCount
-          : undefined,
-      alert: Boolean(state.prison),
-    },
+    { id: 'daily', label: isYouth ? 'School & life' : 'Daily life', icon: GraduationCap, badge: eduPct > 0 ? `+${eduPct}%` : undefined },
+    { id: 'health', label: 'Health', icon: Heart, alert: Boolean(state.activeInjury || state.stats.health < 75), badge: state.activeInjury ? '!' : state.stats.health + '%' },
+    { id: 'family', label: 'Family', icon: Users, badge: (state.relationships.length + petCompanionCount) || undefined },
+    { id: 'home', label: 'Home & style', icon: House, badge: propertyCount || undefined },
+    { id: 'shop', label: 'Money', icon: ShoppingBag, badge: (state.ownedAssetIds.length + totalSharesOwned) || undefined },
+    { id: 'ships', label: 'Travel', icon: Rocket, badge: state.ownedStarshipIds.length || undefined },
     {
       id: 'gear',
       label: state.forceSensitive ? 'Force & Gear' : 'Gear',
@@ -582,6 +544,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           ? state.learnedForcePowerIds.length
           : undefined,
     },
+    { id: 'crime', label: state.prison ? 'Cell' : 'Crime', icon: state.prison ? ShieldAlert : Skull,
+      badge: state.prison ? state.prison.yearsRemaining + 'y' : racketCount || undefined, alert: Boolean(state.prison) },
     {
       id: 'legacy',
       label: 'Legacy',
@@ -589,6 +553,22 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       badge: `${unlockedRibbons.size}/${ribbons.length}`,
     },
   ];
+
+  const clinicCard = clinic && clinicCheck && (
+    <button
+      type="button"
+      data-testid="clinic-treatment"
+      disabled={!clinicCheck.eligible}
+      onClick={() => onPerformActivity(clinic.id)}
+      className="min-h-[44px] sm:col-span-2 rounded-lg border border-[#336666] bg-[#0f2227] p-2.5 text-left disabled:opacity-60"
+    >
+      <span className="flex flex-wrap items-baseline justify-between gap-2 text-xs font-semibold text-white">
+        {clinic.name}
+        <span className="text-[#88ecd9]">{clinic.cost.toLocaleString()} cr · 1 action</span>
+      </span>
+      <span className="block text-xs text-[#b4cdd3] mt-1">{clinicCheck.reasons[0] || clinic.description}</span>
+    </button>
+  );
 
   const selfTiles = allSelfTiles.filter((t) => visibleTileIds.includes(t.id));
 
@@ -602,24 +582,28 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         onChange={handleSelectTile}
         columns={3}
         summary={
-          <>
-            {housingTier.name} · Legacy{' '}
-            <span className="text-[#D98A2B] font-semibold">{legacyScore.toLocaleString()}</span> ·{' '}
-            {propertyCount} home{propertyCount === 1 ? '' : 's'} · {state.ownedStarshipIds.length}{' '}
-            ship{state.ownedStarshipIds.length === 1 ? '' : 's'}
-          </>
+          activeTile === 'health' ? (state.activeInjury?.name ?? `${state.stats.health}/100 HP · ${state.stats.morale}% morale`)
+          : activeTile === 'family' ? `${livingRelationshipsCount} relationships · ${petCompanionCount} companions`
+          : activeTile === 'home' ? housingTier.name
+          : activeTile === 'daily' ? `${state.actionsRemaining} actions · ${currentPlanet?.name ?? state.homeworld}`
+          : activeTile === 'shop' ? `${state.credits.toLocaleString()} cr · ${totalSharesOwned} shares`
+          : activeTile === 'crime' ? (state.prison?.facilityName ?? `${crimeRank} · ${state.galactic_heat ?? 0}% heat`)
+          : activeTile === 'gear' ? combatReadiness.readinessLabel
+          : activeTile === 'legacy' ? `${legacyScore.toLocaleString()} legacy points`
+          : `${currentPlanet?.name ?? state.homeworld} · ${state.ownedStarshipIds.length} ships`
         }
       />
+      <ViewActions state={state} view={activeTile} onSelect={onSelectAction}
+        onBrowseItems={visibleTileIds.includes('shop') ? onBrowseItems : undefined} />
 
       {activeTile === 'shop' && onCommitExpansionState && !state.prison && (
         <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
       )}
 
-      {/* Real Estate, Homes & Household Life (Home & Kin Hub) */}
-      {isSectionVisible('social') && onCommitExpansionState && (
+      {activeTile === 'health' && onCommitExpansionState && (
         <>
           {/* Med-Bay Recovery: Bacta Tank Therapy vs. Cybernetic Prosthetic */}
-          {(state.activeInjury || state.stats.health < 75) && (
+          {(state.activeInjury || state.stats.health < 75) ? (
             <div
               data-testid="medbay-recovery-panel" data-wf-section="Med-bay & recovery"
               className="rounded-xl border border-[#5A2D35] bg-[#1A1014] p-3.5 space-y-2.5"
@@ -645,21 +629,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {clinic && clinicCheck && (
-                  <button
-                    type="button"
-                    data-testid="clinic-treatment"
-                    disabled={!clinicCheck.eligible}
-                    onClick={() => onPerformActivity(clinic.id)}
-                    className="min-h-[44px] sm:col-span-2 rounded-lg border border-[#336666] bg-[#0f2227] p-2.5 text-left disabled:opacity-60"
-                  >
-                    <span className="flex flex-wrap items-baseline justify-between gap-2 text-xs font-semibold text-white">
-                      {clinic.name}
-                      <span className="text-[#88ecd9]">{clinic.cost.toLocaleString()} cr · 1 action</span>
-                    </span>
-                    <span className="block text-xs text-[#b4cdd3] mt-1">{clinicCheck.reasons[0] || clinic.description}</span>
-                  </button>
-                )}
+                {clinicCard}
                 {getMedicalTreatmentOptions(state).map((opt) => (
                   <button
                     key={opt.id}
@@ -679,20 +649,196 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 ))}
               </div>
             </div>
+          ) : (
+            <div data-testid="medbay-recovery-panel" data-wf-section="Med-bay & recovery" className="grid gap-2">
+              <h3 className="font-semibold text-sm">Med-bay & recovery</h3>
+              {clinicCard || <p className="text-xs text-slate-300">Specialized care appears here when injured or below 75 health.</p>}
+            </div>
           )}
-          <Letters state={state} commit={onCommitExpansionState} />
+        </>
+      )}
+
+      {activeTile === 'home' && onCommitExpansionState && (
+        <>
           <RealEstateAndHouseholdSection
             state={state}
             onRunExpansion={runExpansion}
             onCommitState={onCommitExpansionState}
           />
-          <DeepLifeHubSection
-            state={state}
-            catalog={catalog}
-            onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
-            onOpenFeatsModal={() => setFeatsModalOpen(true)}
-          />
+          {state.age >= ADULT_AGE && (
+            <CollapsibleSection id="life-residence" title="Residence & household income"
+              meta={housingTier.name} defaultOpen={false}>
+              <div data-testid="everyday-life-household-block" className="p-3 space-y-3">
+              {/* Spouse Career & Shared Household Income */}
+              {(() => {
+                const spouseInfo = getSpouseCareerInfo(state);
+                if (!spouseInfo) return null;
+                return (
+                  <div className="rounded-xl border border-[#243B35] bg-[#0D1716] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs">
+                      <span className="font-semibold text-white">Household Partner: {spouseInfo.spouseName}</span>
+                      <span className="text-[#94A3B8]"> · {spouseInfo.occupation} ({spouseInfo.sector})</span>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
+                      +{spouseInfo.annualIncome.toLocaleString()} cr/yr Shared Income
+                    </span>
+                  </div>
+                );
+              })()}
+
+              {/* Adult Housing & Residence Tiers */}
+              {state.age >= ADULT_AGE && (
+                <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-white">Planetary Housing Tier</span>
+                    <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                      Current: {getHousingTierById(state.housingTierId).name} (
+                      {housingRentInfo.effectiveCost.toLocaleString()} cr/yr
+                      {housingRentInfo.hasRoommateSplit && activeRoommate
+                        ? ` · Roommate Split -${housingRentInfo.rentSavings.toLocaleString()} cr/yr with ${activeRoommate.name}`
+                        : ''}
+                      )
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {HOUSING_TIERS.map((tier) => {
+                      const active = (state.housingTierId ?? 'spacer_berth') === tier.id;
+                      const shortfall = Math.max(0, tier.minCreditsToLease - state.credits);
+                      const disabled = active || Boolean(state.prison) || shortfall > 0;
+                      const rentDelta = tier.annualCost - housingRentInfo.effectiveCost;
+                      return (
+                        <button
+                          key={tier.id}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => runExpansion(selectHousingTier(state, tier.id, catalog), 'credits')}
+                          className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
+                            active
+                              ? 'border-[#E0A43E] bg-[#1D180F] text-white'
+                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-semibold truncate">{tier.name}</span>
+                            {active && (
+                              <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">Active</span>
+                            )}
+                          </div>
+                          <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                            {tier.annualCost === 0 ? 'Included' : `${tier.annualCost.toLocaleString()} cr/yr`} · {tier.annualMoraleDelta >= 0 ? `+${tier.annualMoraleDelta}` : tier.annualMoraleDelta} Morale
+                          </div>
+                          {!active && (
+                            <div className={`font-mono-tabular text-[10px] mt-0.5 ${shortfall > 0 ? 'text-[#FCA5A5]' : rentDelta <= 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}`}>
+                              {shortfall > 0
+                                ? `Need +${shortfall.toLocaleString()} cr to lease`
+                                : rentDelta === 0
+                                  ? 'Same annual upkeep'
+                                  : `${rentDelta > 0 ? '+' : ''}${rentDelta.toLocaleString()} cr/yr upkeep`}
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              </div>
+            </CollapsibleSection>
+          )}
         </>
+      )}
+
+      {activeTile === 'family' && onCommitExpansionState && (
+        <Letters state={state} commit={onCommitExpansionState} />
+      )}
+      {activeTile === 'daily' && state.age < ADULT_AGE && (
+        <CollapsibleSection id="life-youth-study" title="Study focus & allowance" defaultOpen={false}>
+          <div className="p-3 space-y-3">
+              {/* Youth Study & Academy Focus (Ages 6-17) */}
+              {state.age < 18 && (
+                <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-white">Youth & Academy Path (Ages 6–17)</span>
+                    <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
+                      Active: {YOUTH_TRACKS.find((t) => t.id === state.youthTrackId)?.name ?? 'None Selected'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {YOUTH_TRACKS.map((track) => {
+                      const active = state.youthTrackId === track.id;
+                      const locked = Boolean(track.requiresForceSensitive && !state.forceSensitive);
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          disabled={locked || active}
+                          onClick={() => runExpansion(selectYouthTrack(state, track.id), 'promote')}
+                          className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
+                            active
+                              ? 'border-[#38BDF8] bg-[#102436] text-white'
+                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#E0A43E] disabled:opacity-40'
+                          }`}
+                        >
+                          <div className="text-xs font-semibold">{track.name}</div>
+                          <div className="text-[11px] text-[#94A3B8]">{track.subtitle}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Youth Allowance & Pocket-Money Spending (Ages 5-17) */}
+              {state.age >= 5 && state.age < ADULT_AGE && onCommitExpansionState && (
+                <div
+                  data-testid="youth-credit-sinks-panel"
+                  className="rounded-xl border border-[#2A394D] bg-[#0D131B] p-3.5 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-white">
+                      Youth Allowance &amp; Pocket-Money Spending (Ages 5–17)
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                      Cash: {state.credits.toLocaleString()} cr
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {getCreditSinkActionsForCharacter(state).map(
+                      ({ action, eligible, reasons, usedThisYear }) => (
+                        <button
+                          key={action.id}
+                          type="button"
+                          data-testid={`credit-sink-btn-${action.id}`}
+                          disabled={!eligible}
+                          onClick={() =>
+                            runExpansion(executeCreditSinkAction(state, action.id), 'credits')
+                          }
+                          className="min-h-[44px] rounded-lg border border-[#253142] bg-[#111720] p-2.5 text-left hover:border-[#E0A43E] disabled:opacity-40 transition-colors space-y-1"
+                        >
+                          <div className="flex items-baseline justify-between gap-1.5">
+                            <span className="text-xs font-semibold text-white">{action.title}</span>
+                            <span className="font-mono-tabular text-[11px] text-[#F07171] shrink-0">
+                              -{action.cost} cr
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#94A3B8] leading-snug">{action.description}</p>
+                          <div className="font-mono-tabular text-[10px] text-[#E0A43E]">
+                            {usedThisYear
+                              ? 'Done this year'
+                              : eligible
+                                ? `${action.riskChance}% risk of extra -${action.extraLossMin}–${action.extraLossMax} cr`
+                                : reasons[0] ?? 'Unavailable'}
+                          </div>
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+          </div>
+        </CollapsibleSection>
       )}
 
       {/* 1. Detention Lockdown & Prison Operations (Auto-shown when Incarcerated) */}
@@ -831,21 +977,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </CollapsibleSection>
       )}
 
-      {/* 1.9 Starship Home Quarters, Crew Banter & Hyperlane Routes */}
-      {isSectionVisible('shipyard') && onCommitExpansionState && (
-        <>
-          <StarshipQuartersSection
-            state={state}
-            catalog={catalog}
-            onRunExpansion={runExpansion}
-          />
-          <AcePerksAndSalvagePanel
-            state={state}
-            onRunExpansion={runExpansion}
-          />
-        </>
-      )}
-
       {/* 2. Quick-Travel Astrogation & Holomap */}
       {isSectionVisible('travel') && (
         <CollapsibleSection
@@ -931,6 +1062,140 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               </div>
             </div>
           )}
+        </CollapsibleSection>
+      )}
+
+      {/* 1.9 Starship Home Quarters, Crew Banter & Hyperlane Routes */}
+      {isSectionVisible('shipyard') && onCommitExpansionState && (
+        <>
+          <StarshipQuartersSection
+            state={state}
+            catalog={catalog}
+            onRunExpansion={runExpansion}
+          />
+          <AcePerksAndSalvagePanel
+            state={state}
+            onRunExpansion={runExpansion}
+          />
+        </>
+      )}
+
+      {/* 7. Daily & Annual Life Activities */}
+      {isSectionVisible('daily') && (
+        <CollapsibleSection
+          id="life-daily"
+          testId="life-daily-section"
+          title={isYouth ? 'Childhood & Youth Activities' : 'Daily activities'}
+          subtitle={
+            isYouth
+              ? 'Age-appropriate activities unlock as you grow through childhood, adolescence, and adulthood'
+              : 'Train skills, meditate or earn extra credits between cycles'
+          }
+          meta={`${state.actionsRemaining}/${state.maxActionsPerYear} actions`}
+          icon={<Heart className="w-5 h-5 text-[#4EBA87]" aria-hidden="true" />}
+          open={isSectionOpen('daily')}
+          onToggle={() => toggleSection('daily')}
+        >
+          <div className="divide-y divide-[#1E2937]">
+            {visibleActivities.map((act) => {
+              const check = checkActivityEligibility(state, act);
+              const minAge = act.minAge ?? 0;
+              const ageLocked = state.age < minAge;
+              const canAfford = act.cost <= 0 || state.credits >= act.cost;
+              const disabled = !check.eligible;
+
+              const effectSummary = Object.entries(act.effects)
+                .map(([k, v]) => {
+                  if (typeof v !== 'number') return null;
+                  const label =
+                    k === 'forceLevel'
+                      ? 'Force'
+                      : k === 'forceAlignment'
+                        ? v > 0
+                          ? 'Light'
+                          : 'Dark'
+                        : k[0].toUpperCase() + k.slice(1);
+                  return `${v > 0 ? '+' : ''}${v} ${label}`;
+                })
+                .filter(Boolean)
+                .join(' · ');
+
+              const actVisual = resolveActivitySceneVisual({
+                id: act.id,
+                name: act.name,
+                category: act.category,
+                description: act.description,
+              });
+
+              return (
+                <div
+                  key={act.id}
+                  className={`p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    ageLocked ? 'bg-[#0E141C]/70' : ''
+                  }`}
+                >
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <ActivitySceneThumb
+                      src={actVisual.imageUrl}
+                      alt={actVisual.altText}
+                      accentHex={actVisual.accentHex}
+                      lightboxTitle={act.name}
+                      lightboxSubtitle={act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                      className="w-20 h-12 sm:w-24 sm:h-14 mt-0.5"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span
+                          className={`text-sm font-semibold ${
+                            ageLocked ? 'text-[#94A3B8]' : 'text-white'
+                          }`}
+                        >
+                          {act.name}
+                        </span>
+                        <span className="font-mono-tabular text-xs text-[#94A3B8]">
+                          {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                        </span>
+                        {minAge > 0 && (
+                          <span
+                            className={`font-mono-tabular text-[11px] ${
+                              ageLocked ? 'text-[#D68989]' : 'text-[#64748B]'
+                            }`}
+                          >
+                            Age {minAge}+
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#A5B4C6] leading-relaxed">{act.description}</p>
+                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">{effectSummary}</div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onPerformActivity(act.id)}
+                    aria-label={ageLocked ? `${act.name} unlocks at Age ${minAge}` : `Do ${act.name}`}
+                    className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
+                      ageLocked
+                        ? 'bg-[#141C26] border border-[#253142] text-[#8FA0B5] cursor-not-allowed'
+                        : 'bg-[#192331] border border-[#2C3A4F] text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 disabled:cursor-not-allowed'
+                    }`}
+                  >
+                    {ageLocked ? (
+                      <>
+                        <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Unlocks Age {minAge}</span>
+                      </>
+                    ) : !canAfford ? (
+                      'Need Credits'
+                    ) : (
+                      'Do Action'
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </CollapsibleSection>
       )}
 
@@ -1028,8 +1293,175 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </CollapsibleSection>
       )}
 
-      {/* 3.8 Cantina Life & Underworld Rackets (Market & Cantina Hub) */}
-      {isSectionVisible('exchange') && onCommitExpansionState && (
+      {onCommitExpansionState && (activeTile === 'health' || activeTile === 'family' || activeTile === 'home' || (activeTile === 'daily' && !isYouth)) && (
+          <DeepLifeHubSection key={activeTile} view={activeTile}
+            state={state}
+            catalog={catalog}
+            onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
+            onOpenFeatsModal={() => setFeatsModalOpen(true)}
+          />
+      )}
+
+      {/* 11. Quarters, Possessions & Asset Resale (Unified Shop + Portfolio Resale) */}
+      {isSectionVisible('shop') && (
+        <LifePossessionsAndVenuesSection
+          key={requestedSubTab?.nonce}
+          target={requestedSubTab?.tab === 'shop' ? requestedSubTab.inventory : undefined}
+          state={state}
+          catalog={catalog}
+          currentPlanet={currentPlanet}
+          open={isSectionOpen('shop')}
+          onToggle={() => toggleSection('shop')}
+          onPurchaseAsset={onPurchaseAsset}
+          onRunExpansion={runExpansion}
+          onCommitExpansionState={onCommitExpansionState}
+        />
+      )}
+
+      {/* 12. Underworld Operations, Notoriety & Crime Sidegigs (Unified) */}
+      {isSectionVisible('crime') && !state.prison && (
+        <CollapsibleSection
+          id="life-crime"
+          testId="life-crime-section"
+          title="Underworld Operations & Crime"
+          subtitle="Pull illegal heists, track syndicate notoriety, or launder credits to clear galactic heat"
+          meta={`${crimeRank} · Record ${state.criminalRecord}`}
+          metaAccentClass="text-[#F07171]"
+          icon={<Skull className="w-5 h-5 text-[#F07171]" aria-hidden="true" />}
+          open={isSectionOpen('crime')}
+          onToggle={() => toggleSection('crime')}
+          borderClass="border-[#3B262B]"
+          bgClass="bg-[#141218]"
+        >
+          <div className="divide-y divide-[#241A1D]">
+            {/* Underworld Notoriety & Laundering Header */}
+            <div className="p-4 sm:px-5 space-y-3 bg-[#161116]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-[11px] font-mono-tabular uppercase text-[#F07171]">Underworld Standing</div>
+                  <div className="text-base font-display font-bold text-white">{crimeRank}</div>
+                </div>
+                <span className="font-mono-tabular text-xs font-bold text-[#E0A43E]">
+                  Notoriety {notoriety}/100
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-[#24181E] overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-[#E0A43E] to-[#F07171]" style={{ width: `${notoriety}%` }} />
+              </div>
+              {onCommitExpansionState && (
+                <div>
+                  <button
+                    type="button"
+                    disabled={state.age < 18 || state.credits < 2500 || Boolean(state.prison) || !state.alive}
+                    onClick={() => runExpansion(launderCredits(state), 'crime')}
+                    className="min-h-[38px] rounded-lg border border-[#3C3222] bg-[#241D12] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
+                  >
+                    {state.age < 18
+                      ? 'Launder Credits & Scrub Heat (Requires Age 18+)'
+                      : 'Launder Credits & Scrub Heat (-35 Heat · 2,500 cr)'}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Crime Tier Filters */}
+            <div className="flex flex-wrap gap-1.5 px-4 sm:px-5 py-3 bg-[#100D12]">
+              {(['all', 'petty', 'mid', 'major', 'legendary'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setCrimeTierFilter(tier)}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-mono-tabular uppercase ${
+                    crimeTierFilter === tier
+                      ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
+                      : 'bg-[#0D131B] border border-[#3B262B] text-[#D68989]'
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
+
+            {catalog.crimes
+              .filter((crime) => crimeTierFilter === 'all' || (crime.tier ?? 'mid') === crimeTierFilter)
+              .map((crime) => {
+                const check = checkCrimeEligibility(state, crime);
+                const ageLocked = state.age < crime.minAge;
+                return (
+                  <div
+                    key={crime.id}
+                    className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-sm font-semibold text-white">{crime.name}</span>
+                        <span className="font-mono-tabular text-xs text-[#E0A43E]">
+                          {crime.payoutMin.toLocaleString()}–{crime.payoutMax.toLocaleString()} cr
+                        </span>
+                        <span
+                          className={`font-mono-tabular text-[11px] ${
+                            ageLocked ? 'text-[#D68989]' : 'text-[#8FA0B5]'
+                          }`}
+                        >
+                          Age {crime.minAge}+
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#B2A8AD] leading-relaxed">{crime.description}</p>
+                      <div className="font-mono-tabular text-[11px] text-[#9E8B90] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        {(() => {
+                          const curStat = Math.round(state.stats[crime.stat as keyof typeof state.stats] ?? 0);
+                          const statGap = Math.max(0, crime.threshold - curStat);
+                          return (
+                            <span className={statGap === 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}>
+                              {crime.stat[0].toUpperCase() + crime.stat.slice(1)} {curStat}/{crime.threshold}
+                              {statGap > 0 ? ` (-${statGap})` : ' (Met)'}
+                            </span>
+                          );
+                        })()}
+                        <span>· Sentence {crime.sentenceYears} yr{crime.sentenceYears === 1 ? '' : 's'}</span>
+                        <span>· Lethality {Math.round(crime.deathChanceOnFail * 100)}%</span>
+                        {!check.eligible && !ageLocked && check.reasons.length > 0 && (
+                          <span className="text-[#FCA5A5]">· {check.reasons[0]}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {ageLocked ? (
+                        <span className="min-h-[44px] px-3 rounded-lg bg-[#1A1519] border border-[#302227] text-xs font-medium text-[#9A8489] inline-flex items-center gap-1.5 whitespace-nowrap">
+                          <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          Age {crime.minAge}+
+                        </span>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            disabled={!check.eligible}
+                            onClick={() => onLaunchCrimeMinigame(crime)}
+                            className="min-h-[44px] px-3.5 rounded-lg bg-[#8E2B2F] text-xs font-semibold text-white hover:bg-[#AA3439] disabled:opacity-40 whitespace-nowrap"
+                          >
+                            Heist Game
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!check.eligible}
+                            onClick={() => onCommitCrimeQuick(crime.id)}
+                            className="min-h-[44px] px-3 rounded-lg border border-[#4A2B30] bg-[#1F1518] text-xs font-medium text-[#E5B8BC] hover:border-[#D65A5A] disabled:opacity-40 whitespace-nowrap"
+                          >
+                            Quick Run
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </CollapsibleSection>
+      )}
+
+      {/* Cantina and underworld rackets */}
+      {isSectionVisible('crime') && !state.prison && onCommitExpansionState && (
         <RacketsAndCantinaSection
           state={state}
           onRunExpansion={runExpansion}
@@ -1037,34 +1469,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         />
       )}
 
-      {/* 3.85 Live Planetary Commodities & Cargo Exchange */}
-      {isSectionVisible('exchange') && (() => {
-        const exchangeGate = evaluateStrategicGate(state, catalog, 'galactic_exchange', showAllUnlocked);
-        return (
-          <div id="life-galactic-exchange">
-            {exchangeGate.unlocked ? (
-              <GalacticExchangeView
-                inline
-                state={state}
-                catalog={catalog}
-                onCommitState={(next, msg) => {
-                  onCommitExpansionState?.(next, msg ?? 'Commodities transaction completed.', 'credits');
-                }}
-                onTravelPlanet={onTravelPlanet}
-                onOpenGalaxyMap={onOpenGalaxyMap}
-              />
-            ) : (
-              <ProgressiveGateCard
-                gate={exchangeGate}
-                onEnableSandbox={onToggleShowAllUnlocked}
-              />
-            )}
-          </div>
-        );
-      })()}
-
       {/* 3.9 Smuggling Contracts & Shadow Relic Auctions */}
-      {isSectionVisible('exchange') && onCommitExpansionState && (
+      {isSectionVisible('crime') && !state.prison && onCommitExpansionState && (
         <SmugglingAndAuctionSection
           state={state}
           catalog={catalog}
@@ -1082,9 +1488,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           <CollapsibleSection
             id="life-credit-sinks"
             sectionKey="self_igbc_credit_sinks"
-            defaultOpen
+            defaultOpen={activeLoans.length > 0}
             testId="adult-credit-sinks-panel"
-            title="IGBC Credit, Debt & High-Stakes Spending"
+            title="Credit, debt & spending"
             subtitle="Borrow capital from Banking Clan or Hutt syndicates, service existing notes, or risk liquid credits on volatile ventures."
             meta={`Loans: ${activeLoans.length}/3`}
             metaAccentClass="text-[#D98A2B]"
@@ -1348,43 +1754,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </CollapsibleSection>
       )}
 
-      {/* 5. Pets & Companion Droids */}
-      {isSectionVisible('pets') && (
-        <LifePetsAndDroidsSection
-          state={state}
-          catalog={catalog}
-          open={isSectionOpen('pets')}
-          onToggle={() => toggleSection('pets')}
-          onRunExpansion={runExpansion}
-          onCommitExpansionState={onCommitExpansionState}
-        />
-      )}
-
-      {/* 5.8 Shipboard Living Companions & Droids */}
-      {isSectionVisible('social') && (
-        <div id="life-living-companions">
-          <LivingCompanionsView
-            inline
-            state={state}
-            onCommitState={(next, msg) => {
-              onCommitExpansionState?.(next, msg ?? 'Companion roster updated.', 'confirm');
-            }}
-          />
-        </div>
-      )}
-
       {/* 6. Family, Companions & Deep Social (Unified) */}
       {isSectionVisible('social') && (
         <CollapsibleSection
           id="life-social"
           testId="family-companions-panel"
-          title={`Family, Companions & Deep Social`}
+          title="Relationships & family activities"
           subtitle={
             children.length > 0
               ? `${children.length} heir${children.length === 1 ? '' : 's'} · Pass the torch anytime or continue as your child`
               : 'Court companions, adopt foundlings, mentor children, and manage deep social ties'
           }
-          meta={`${state.relationships.length} Circle`}
+          meta={`${livingRelationshipsCount} contacts`}
           icon={<Users className="w-5 h-5 text-[#F0C6E8]" aria-hidden="true" />}
           open={isSectionOpen('social')}
           onToggle={() => toggleSection('social')}
@@ -1457,165 +1838,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               </div>
             </div>
 
-            {/* Everyday Life: Youth Focus (Age < 18), Housing Tiers (Adult), Spouse Income & Med-Bay Recovery */}
-            <div data-testid="everyday-life-household-block" className="space-y-3 border-b border-[#1E2937] pb-4">
-              {/* Spouse Career & Shared Household Income */}
-              {(() => {
-                const spouseInfo = getSpouseCareerInfo(state);
-                if (!spouseInfo) return null;
-                return (
-                  <div className="rounded-xl border border-[#243B35] bg-[#0D1716] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs">
-                      <span className="font-semibold text-white">Household Partner: {spouseInfo.spouseName}</span>
-                      <span className="text-[#94A3B8]"> · {spouseInfo.occupation} ({spouseInfo.sector})</span>
-                    </div>
-                    <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
-                      +{spouseInfo.annualIncome.toLocaleString()} cr/yr Shared Income
-                    </span>
-                  </div>
-                );
-              })()}
-
-              {/* Youth Study & Academy Focus (Ages 6-17) */}
-              {state.age < 18 && (
-                <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-xs font-bold text-white">Youth & Academy Path (Ages 6–17)</span>
-                    <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
-                      Active: {YOUTH_TRACKS.find((t) => t.id === state.youthTrackId)?.name ?? 'None Selected'}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {YOUTH_TRACKS.map((track) => {
-                      const active = state.youthTrackId === track.id;
-                      const locked = Boolean(track.requiresForceSensitive && !state.forceSensitive);
-                      return (
-                        <button
-                          key={track.id}
-                          type="button"
-                          disabled={locked || active}
-                          onClick={() => runExpansion(selectYouthTrack(state, track.id), 'promote')}
-                          className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
-                            active
-                              ? 'border-[#38BDF8] bg-[#102436] text-white'
-                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#E0A43E] disabled:opacity-40'
-                          }`}
-                        >
-                          <div className="text-xs font-semibold">{track.name}</div>
-                          <div className="text-[11px] text-[#94A3B8]">{track.subtitle}</div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Youth Allowance & Pocket-Money Spending (Ages 5-17) */}
-              {state.age >= 5 && state.age < ADULT_AGE && onCommitExpansionState && (
-                <div
-                  data-testid="youth-credit-sinks-panel"
-                  className="rounded-xl border border-[#2A394D] bg-[#0D131B] p-3.5 space-y-2.5"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-xs font-bold text-white">
-                      Youth Allowance &amp; Pocket-Money Spending (Ages 5–17)
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                      Cash: {state.credits.toLocaleString()} cr
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {getCreditSinkActionsForCharacter(state).map(
-                      ({ action, eligible, reasons, usedThisYear }) => (
-                        <button
-                          key={action.id}
-                          type="button"
-                          data-testid={`credit-sink-btn-${action.id}`}
-                          disabled={!eligible}
-                          onClick={() =>
-                            runExpansion(executeCreditSinkAction(state, action.id), 'credits')
-                          }
-                          className="min-h-[44px] rounded-lg border border-[#253142] bg-[#111720] p-2.5 text-left hover:border-[#E0A43E] disabled:opacity-40 transition-colors space-y-1"
-                        >
-                          <div className="flex items-baseline justify-between gap-1.5">
-                            <span className="text-xs font-semibold text-white">{action.title}</span>
-                            <span className="font-mono-tabular text-[11px] text-[#F07171] shrink-0">
-                              -{action.cost} cr
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-[#94A3B8] leading-snug">{action.description}</p>
-                          <div className="font-mono-tabular text-[10px] text-[#E0A43E]">
-                            {usedThisYear
-                              ? 'Done this year'
-                              : eligible
-                                ? `${action.riskChance}% risk of extra -${action.extraLossMin}–${action.extraLossMax} cr`
-                                : reasons[0] ?? 'Unavailable'}
-                          </div>
-                        </button>
-                      )
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Adult Housing & Residence Tiers */}
-              {state.age >= ADULT_AGE && (
-                <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-xs font-bold text-white">Planetary Housing Tier</span>
-                    <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                      Current: {getHousingTierById(state.housingTierId).name} (
-                      {housingRentInfo.effectiveCost.toLocaleString()} cr/yr
-                      {housingRentInfo.hasRoommateSplit && activeRoommate
-                        ? ` · Roommate Split -${housingRentInfo.rentSavings.toLocaleString()} cr/yr with ${activeRoommate.name}`
-                        : ''}
-                      )
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                    {HOUSING_TIERS.map((tier) => {
-                      const active = (state.housingTierId ?? 'spacer_berth') === tier.id;
-                      const shortfall = Math.max(0, tier.minCreditsToLease - state.credits);
-                      const disabled = active || Boolean(state.prison) || shortfall > 0;
-                      const rentDelta = tier.annualCost - housingRentInfo.effectiveCost;
-                      return (
-                        <button
-                          key={tier.id}
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => runExpansion(selectHousingTier(state, tier.id, catalog), 'credits')}
-                          className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
-                            active
-                              ? 'border-[#E0A43E] bg-[#1D180F] text-white'
-                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-semibold truncate">{tier.name}</span>
-                            {active && (
-                              <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">Active</span>
-                            )}
-                          </div>
-                          <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
-                            {tier.annualCost === 0 ? 'Included' : `${tier.annualCost.toLocaleString()} cr/yr`} · {tier.annualMoraleDelta >= 0 ? `+${tier.annualMoraleDelta}` : tier.annualMoraleDelta} Morale
-                          </div>
-                          {!active && (
-                            <div className={`font-mono-tabular text-[10px] mt-0.5 ${shortfall > 0 ? 'text-[#FCA5A5]' : rentDelta <= 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}`}>
-                              {shortfall > 0
-                                ? `Need +${shortfall.toLocaleString()} cr to lease`
-                                : rentDelta === 0
-                                  ? 'Same annual upkeep'
-                                  : `${rentDelta > 0 ? '+' : ''}${rentDelta.toLocaleString()} cr/yr upkeep`}
-                            </div>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-            </div>
 
             {state.familyPrologue && (
               <p
@@ -2173,17 +2395,34 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </CollapsibleSection>
       )}
 
-      {/* 6.5 Everyday Rhythm, Local Table/Festivals & Hobbies Hub */}
-      {isSectionVisible('daily') && onCommitExpansionState && (
-        <EverydayLifeHubSection
-          state={state}
-          catalog={catalog}
-          onRunExpansion={runExpansion}
-        />
-      )}
+      {/* 3.85 Live Planetary Commodities & Cargo Exchange */}
+      {isSectionVisible('exchange') && (() => {
+        const exchangeGate = evaluateStrategicGate(state, catalog, 'galactic_exchange', showAllUnlocked);
+        return (
+          <CollapsibleSection id="life-galactic-exchange" title="Galactic commodities exchange" defaultOpen={false}>
+            {exchangeGate.unlocked ? (
+              <GalacticExchangeView
+                inline
+                state={state}
+                catalog={catalog}
+                onCommitState={(next, msg) => {
+                  onCommitExpansionState?.(next, msg ?? 'Commodities transaction completed.', 'credits');
+                }}
+                onTravelPlanet={onTravelPlanet}
+                onOpenGalaxyMap={onOpenGalaxyMap}
+              />
+            ) : (
+              <ProgressiveGateCard
+                gate={exchangeGate}
+                onEnableSandbox={onToggleShowAllUnlocked}
+              />
+            )}
+          </CollapsibleSection>
+        );
+      })()}
 
       {/* 6.6 Multi-Year Personal & Family Story Arcs */}
-      {isSectionVisible('daily') && onCommitExpansionState && (
+      {isSectionVisible('social') && onCommitExpansionState && (
         <PersonalStoryArcsSection
           state={state}
           catalog={catalog}
@@ -2191,123 +2430,38 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         />
       )}
 
-      {/* 7. Daily & Annual Life Activities */}
-      {isSectionVisible('daily') && (
-        <CollapsibleSection
-          id="life-daily"
-          testId="life-daily-section"
-          title={isYouth ? 'Childhood & Youth Activities' : 'Daily & Annual Life'}
-          subtitle={
-            isYouth
-              ? 'Age-appropriate activities unlock as you grow through childhood, adolescence, and adulthood'
-              : 'Train skills, recover in bacta, meditate on the Force, or earn extra credits between cycles'
-          }
-          meta={`${state.actionsRemaining}/${state.maxActionsPerYear} actions`}
-          icon={<Heart className="w-5 h-5 text-[#4EBA87]" aria-hidden="true" />}
-          open={isSectionOpen('daily')}
-          onToggle={() => toggleSection('daily')}
-        >
-          <div className="divide-y divide-[#1E2937]">
-            {visibleActivities.map((act) => {
-              const check = checkActivityEligibility(state, act);
-              const minAge = act.minAge ?? 0;
-              const ageLocked = state.age < minAge;
-              const canAfford = act.cost <= 0 || state.credits >= act.cost;
-              const disabled = !check.eligible;
+      {/* 5. Pets & Companion Droids */}
+      {isSectionVisible('pets') && (
+        <LifePetsAndDroidsSection
+          state={state}
+          catalog={catalog}
+          open={isSectionOpen('pets')}
+          onToggle={() => toggleSection('pets')}
+          onRunExpansion={runExpansion}
+          onCommitExpansionState={onCommitExpansionState}
+        />
+      )}
 
-              const effectSummary = Object.entries(act.effects)
-                .map(([k, v]) => {
-                  if (typeof v !== 'number') return null;
-                  const label =
-                    k === 'forceLevel'
-                      ? 'Force'
-                      : k === 'forceAlignment'
-                        ? v > 0
-                          ? 'Light'
-                          : 'Dark'
-                        : k[0].toUpperCase() + k.slice(1);
-                  return `${v > 0 ? '+' : ''}${v} ${label}`;
-                })
-                .filter(Boolean)
-                .join(' · ');
-
-              const actVisual = resolveActivitySceneVisual({
-                id: act.id,
-                name: act.name,
-                category: act.category,
-                description: act.description,
-              });
-
-              return (
-                <div
-                  key={act.id}
-                  className={`p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                    ageLocked ? 'bg-[#0E141C]/70' : ''
-                  }`}
-                >
-                  <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <ActivitySceneThumb
-                      src={actVisual.imageUrl}
-                      alt={actVisual.altText}
-                      accentHex={actVisual.accentHex}
-                      lightboxTitle={act.name}
-                      lightboxSubtitle={act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
-                      className="w-20 h-12 sm:w-24 sm:h-14 mt-0.5"
-                    />
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-baseline gap-x-2">
-                        <span
-                          className={`text-sm font-semibold ${
-                            ageLocked ? 'text-[#94A3B8]' : 'text-white'
-                          }`}
-                        >
-                          {act.name}
-                        </span>
-                        <span className="font-mono-tabular text-xs text-[#94A3B8]">
-                          {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
-                        </span>
-                        {minAge > 0 && (
-                          <span
-                            className={`font-mono-tabular text-[11px] ${
-                              ageLocked ? 'text-[#D68989]' : 'text-[#64748B]'
-                            }`}
-                          >
-                            Age {minAge}+
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-[#A5B4C6] leading-relaxed">{act.description}</p>
-                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">{effectSummary}</div>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => onPerformActivity(act.id)}
-                    aria-label={ageLocked ? `${act.name} unlocks at Age ${minAge}` : `Do ${act.name}`}
-                    className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
-                      ageLocked
-                        ? 'bg-[#141C26] border border-[#253142] text-[#8FA0B5] cursor-not-allowed'
-                        : 'bg-[#192331] border border-[#2C3A4F] text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 disabled:cursor-not-allowed'
-                    }`}
-                  >
-                    {ageLocked ? (
-                      <>
-                        <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Unlocks Age {minAge}</span>
-                      </>
-                    ) : !canAfford ? (
-                      'Need Credits'
-                    ) : (
-                      'Do Action'
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+      {/* 5.8 Shipboard Living Companions & Droids */}
+      {isSectionVisible('social') && (
+        <CollapsibleSection id="life-living-companions" title="Shipboard companions" defaultOpen={false}>
+          <LivingCompanionsView
+            inline
+            state={state}
+            onCommitState={(next, msg) => {
+              onCommitExpansionState?.(next, msg ?? 'Companion roster updated.', 'confirm');
+            }}
+          />
         </CollapsibleSection>
+      )}
+
+      {/* 6.5 Everyday Rhythm, Local Table/Festivals & Hobbies Hub */}
+      {isSectionVisible('daily') && onCommitExpansionState && (
+        <EverydayLifeHubSection
+          state={state}
+          catalog={catalog}
+          onRunExpansion={runExpansion}
+        />
       )}
 
       {/* 8. Recreation & Holo-Minigames */}
@@ -2927,162 +3081,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 })()}
               </div>
             )}
-          </div>
-        </CollapsibleSection>
-      )}
-
-      {/* 11. Quarters, Possessions & Asset Resale (Unified Shop + Portfolio Resale) */}
-      {isSectionVisible('shop') && (
-        <LifePossessionsAndVenuesSection
-          state={state}
-          catalog={catalog}
-          currentPlanet={currentPlanet}
-          open={isSectionOpen('shop')}
-          onToggle={() => toggleSection('shop')}
-          onPurchaseAsset={onPurchaseAsset}
-          onRunExpansion={runExpansion}
-          onCommitExpansionState={onCommitExpansionState}
-        />
-      )}
-
-      {/* 12. Underworld Operations, Notoriety & Crime Sidegigs (Unified) */}
-      {isSectionVisible('crime') && (
-        <CollapsibleSection
-          id="life-crime"
-          testId="life-crime-section"
-          title="Underworld Operations & Crime"
-          subtitle="Pull illegal heists, track syndicate notoriety, or launder credits to clear galactic heat"
-          meta={`${crimeRank} · Record ${state.criminalRecord}`}
-          metaAccentClass="text-[#F07171]"
-          icon={<Skull className="w-5 h-5 text-[#F07171]" aria-hidden="true" />}
-          open={isSectionOpen('crime')}
-          onToggle={() => toggleSection('crime')}
-          borderClass="border-[#3B262B]"
-          bgClass="bg-[#141218]"
-        >
-          <div className="divide-y divide-[#241A1D]">
-            {/* Underworld Notoriety & Laundering Header */}
-            <div className="p-4 sm:px-5 space-y-3 bg-[#161116]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-[11px] font-mono-tabular uppercase text-[#F07171]">Underworld Standing</div>
-                  <div className="text-base font-display font-bold text-white">{crimeRank}</div>
-                </div>
-                <span className="font-mono-tabular text-xs font-bold text-[#E0A43E]">
-                  Notoriety {notoriety}/100
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-[#24181E] overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-[#E0A43E] to-[#F07171]" style={{ width: `${notoriety}%` }} />
-              </div>
-              {onCommitExpansionState && (
-                <div>
-                  <button
-                    type="button"
-                    disabled={state.age < 18 || state.credits < 2500 || Boolean(state.prison) || !state.alive}
-                    onClick={() => runExpansion(launderCredits(state), 'crime')}
-                    className="min-h-[38px] rounded-lg border border-[#3C3222] bg-[#241D12] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
-                  >
-                    {state.age < 18
-                      ? 'Launder Credits & Scrub Heat (Requires Age 18+)'
-                      : 'Launder Credits & Scrub Heat (-35 Heat · 2,500 cr)'}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Crime Tier Filters */}
-            <div className="flex flex-wrap gap-1.5 px-4 sm:px-5 py-3 bg-[#100D12]">
-              {(['all', 'petty', 'mid', 'major', 'legendary'] as const).map((tier) => (
-                <button
-                  key={tier}
-                  type="button"
-                  onClick={() => setCrimeTierFilter(tier)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-mono-tabular uppercase ${
-                    crimeTierFilter === tier
-                      ? 'bg-[#E0A43E] text-[#0B0F14] font-bold'
-                      : 'bg-[#0D131B] border border-[#3B262B] text-[#D68989]'
-                  }`}
-                >
-                  {tier}
-                </button>
-              ))}
-            </div>
-
-            {catalog.crimes
-              .filter((crime) => crimeTierFilter === 'all' || (crime.tier ?? 'mid') === crimeTierFilter)
-              .map((crime) => {
-                const check = checkCrimeEligibility(state, crime);
-                const ageLocked = state.age < crime.minAge;
-                return (
-                  <div
-                    key={crime.id}
-                    className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="text-sm font-semibold text-white">{crime.name}</span>
-                        <span className="font-mono-tabular text-xs text-[#E0A43E]">
-                          {crime.payoutMin.toLocaleString()}–{crime.payoutMax.toLocaleString()} cr
-                        </span>
-                        <span
-                          className={`font-mono-tabular text-[11px] ${
-                            ageLocked ? 'text-[#D68989]' : 'text-[#8FA0B5]'
-                          }`}
-                        >
-                          Age {crime.minAge}+
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#B2A8AD] leading-relaxed">{crime.description}</p>
-                      <div className="font-mono-tabular text-[11px] text-[#9E8B90] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        {(() => {
-                          const curStat = Math.round(state.stats[crime.stat as keyof typeof state.stats] ?? 0);
-                          const statGap = Math.max(0, crime.threshold - curStat);
-                          return (
-                            <span className={statGap === 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}>
-                              {crime.stat[0].toUpperCase() + crime.stat.slice(1)} {curStat}/{crime.threshold}
-                              {statGap > 0 ? ` (-${statGap})` : ' (Met)'}
-                            </span>
-                          );
-                        })()}
-                        <span>· Sentence {crime.sentenceYears} yr{crime.sentenceYears === 1 ? '' : 's'}</span>
-                        <span>· Lethality {Math.round(crime.deathChanceOnFail * 100)}%</span>
-                        {!check.eligible && !ageLocked && check.reasons.length > 0 && (
-                          <span className="text-[#FCA5A5]">· {check.reasons[0]}</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {ageLocked ? (
-                        <span className="min-h-[44px] px-3 rounded-lg bg-[#1A1519] border border-[#302227] text-xs font-medium text-[#9A8489] inline-flex items-center gap-1.5 whitespace-nowrap">
-                          <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          Age {crime.minAge}+
-                        </span>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            disabled={!check.eligible}
-                            onClick={() => onLaunchCrimeMinigame(crime)}
-                            className="min-h-[44px] px-3.5 rounded-lg bg-[#8E2B2F] text-xs font-semibold text-white hover:bg-[#AA3439] disabled:opacity-40 whitespace-nowrap"
-                          >
-                            Heist Game
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!check.eligible}
-                            onClick={() => onCommitCrimeQuick(crime.id)}
-                            className="min-h-[44px] px-3 rounded-lg border border-[#4A2B30] bg-[#1F1518] text-xs font-medium text-[#E5B8BC] hover:border-[#D65A5A] disabled:opacity-40 whitespace-nowrap"
-                          >
-                            Quick Run
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
           </div>
         </CollapsibleSection>
       )}

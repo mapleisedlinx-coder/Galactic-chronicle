@@ -22,13 +22,13 @@ import { searchEntries, type Shortcuts } from '../engine/wayfinder';
 import { focusPanel } from './wayfinding';
 
 const groups = [
-  ['Life', 'Health, family, school', Heart, '#91e3c4'],
-  ['Work', 'Jobs, leadership', BriefcaseBusiness, '#ffcc86'],
+  ['Life', 'Health, home, family', Heart, '#91e3c4'],
+  ['Work', 'Jobs, military, ranks', BriefcaseBusiness, '#ffcc86'],
   ['Travel', 'Ships, exploration', Compass, '#94cfff'],
-  ['Money', 'Trade, companies', Landmark, '#a4e1ae'],
+  ['Money', 'Items, trade, business', Landmark, '#a4e1ae'],
   ['Conflict', 'Combat, crime', Swords, '#ffa595'],
   ['Galaxy', 'Map, factions', Orbit, '#93d9ef'],
-  ['Story', 'Missions, history', BookOpen, '#cdbbff'],
+  ['Story', 'Adventures, history', BookOpen, '#cdbbff'],
   ['Settings', 'Saves, updates', Settings2, '#b8c8da'],
 ] as const;
 export function shortcutLinks(ids: string[], links: Link[]) {
@@ -67,6 +67,7 @@ export function TacticalCommandSheet({
   const atLimit = shortcuts.pinned.length >= 8;
   const recent = shortcutLinks(shortcuts.recent, destinations).filter((d) => !pins.includes(d));
   const searching = !!query.trim();
+  const [limit, setLimit] = useState(12);
   const results = searching
     ? searchEntries(destinations, query)
     : destinations
@@ -84,6 +85,7 @@ export function TacticalCommandSheet({
     };
   }, []);
   useEffect(() => {
+    setLimit(12);
     body.current?.scrollTo(0, 0);
   }, [group, query]);
   function back() {
@@ -157,7 +159,7 @@ export function TacticalCommandSheet({
               type="search"
               ref={input}
               data-testid="command-sheet-search"
-              placeholder="Search jobs, bacta, ships…"
+              placeholder="Find features or items…"
               aria-label="Search all features"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -183,7 +185,12 @@ export function TacticalCommandSheet({
               <h3>
                 {results.length} {results.length === 1 ? 'result' : 'results'}
               </h3>
-              {results.map(row)}
+              {results.slice(0, searching ? limit : results.length).map(row)}
+              {searching && results.length > limit && (
+                <button className="wf-wide" onClick={() => setLimit(limit + 12)}>
+                  More matches <ChevronRight size={16} />
+                </button>
+              )}
               {!results.length && (
                 <>
                   <p>No matches. Try a shorter name or browse by category.</p>

@@ -1,9 +1,25 @@
 {
-  "version": "3.7.1",
-  "codename": "Wayfinder",
-  "releasedLabel": "Version 3.7.1",
-  "summary": "Tap Find to search for a feature or open a section on the current page. Pin your favorites for one-tap access across all four tabs.",
+  "version": "3.7.2",
+  "codename": "Wayfinder II",
+  "releasedLabel": "Version 3.7.2",
+  "summary": "Find treatment under Self → Health, manage your possessions under Self → Money and play Afterlight or Living Galaxy under Story → Adventures.",
   "highlights": [
+    {
+      "id": "v372_items",
+      "category": "upgrades",
+      "title": "Search your inventory",
+      "metric": "130 items",
+      "summary": "Find any shop item by name. Filter by type, check what you own or see what you can buy. Manage venues in a separate section.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v372_menu",
+      "category": "upgrades",
+      "title": "New homes for familiar features",
+      "metric": "9 Self views",
+      "summary": "Open Home & style for housing and appearance, Family for relationships and personal stories, or Crime for heists and smuggling. Find keeps your existing pins.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v371_find",
       "category": "upgrades",

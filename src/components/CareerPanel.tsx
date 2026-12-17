@@ -560,678 +560,9 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       {/* Active Assignment Panel, Visual Career Path & Career Milestones */}
       {activeSubTab === 'duty' && (
       <>
-      {/* Career Command Readiness Strip */}
-      <CollapsibleSection
-        sectionKey="career_command_strip"
-        defaultOpen
-        compact
-        testId="career-command-strip"
-        title="Command Readiness"
-        meta={`Tier ${tierAuthority.rankTier} · ${state.sandboxRules?.unlimitedActions ? '∞ AP' : `${state.actionsRemaining}/${state.maxActionsPerYear} AP`}`}
-        borderClass="border-[#223042]"
-        bgClass="bg-[#0D131B]/95"
-      >
-        <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>
-              Actions <strong className="text-[#E0A43E]">{state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`}</strong>
-            </span>
-            <span className="text-[#475569]" aria-hidden="true">·</span>
-            <span>
-              Rank <strong className="text-white">Tier {tierAuthority.rankTier}</strong> ({tierAuthority.impactPct}% Impact)
-            </span>
-            {eraForecast && !eraForecast.isDivergentTimeline && eraForecast.withinWarningWindow && (
-              <>
-                <span className="text-[#475569]" aria-hidden="true">·</span>
-                <span className="text-[#F4D18C] font-semibold">
-                  {eraForecast.transitionTitle} in {eraForecast.yearsRemaining} yr{eraForecast.yearsRemaining === 1 ? '' : 's'}
-                </span>
-              </>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            {promoCheck.eligible && promoCheck.nextJob ? (
-              <button
-                type="button"
-                disabled={Boolean(state.prison) || !state.alive}
-                onClick={() => onPromote(promoCheck.nextJob!.id)}
-                className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg bg-[#4EBA87] text-xs font-bold text-[#0B0F14] hover:bg-[#6EE7B7] disabled:opacity-40 whitespace-nowrap"
-              >
-                Promote Now: {promoCheck.nextJob.title}
-              </button>
-            ) : jobOperations.length > 0 ? (
-              <button
-                type="button"
-                disabled={dutyDisabled}
-                onClick={() => onExecuteJobOperation(jobOperations[0].id)}
-                className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg border border-[#38BDF8]/55 bg-[#0F2233] text-xs font-semibold text-[#7DD3FC] hover:bg-[#16314A] disabled:opacity-40 whitespace-nowrap"
-              >
-                Run Routine Op (+{jobOperations[0].meritReward} Merit)
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setActiveSubTab('jobs')}
-                className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] whitespace-nowrap"
-              >
-                Open Job Board
-              </button>
-            )}
-          </div>
-        </div>
-      </CollapsibleSection>
-
-      {/* BitLife Community Overhaul: Salary Renegotiation, Colleagues, Night Uni, Military 2.0 & Politics 2.0 */}
-      {onCommitExpansionState && state.age >= 16 && (
-        <CollapsibleSection
-          id="career-living-overhaul"
-          sectionKey="path_career_living_overhaul"
-          defaultOpen
-          testId="career-living-overhaul-section"
-          title="Career Desk 2.0 · Colleagues, Night University & Command"
-          subtitle="Renegotiate pay, interact with peers, study nights without quitting, pick Military Specialization, or issue Tier 12+ Regime Decrees"
-          icon={<Briefcase className="w-5 h-5 text-[#38BDF8]" aria-hidden="true" />}
-        >
-          <div className="p-4 sm:p-5 space-y-3">
-            <CareerLifeDeskCard
-              state={state}
-              catalog={catalog}
-              onCommitExpansionState={onCommitExpansionState}
-            />
-            <MilitaryAndRegimeOverhaulCard
-              state={state}
-              catalog={catalog}
-              onCommitExpansionState={onCommitExpansionState}
-            />
-          </div>
-        </CollapsibleSection>
-      )}
-
-      {/* Business Owner Portfolio & Venue Operations Hub */}
-      {businessPortfolio.isBusinessOwner && (
-        <CollapsibleSection
-          id="career-business-portfolio"
-          sectionKey="path_career_business_portfolio"
-          defaultOpen
-          testId="business-owner-portfolio-hub"
-          title={
-            businessPortfolio.isUnderworldFront
-              ? 'Business Owner · Underworld Front Operations'
-              : 'Business Owner · Cantina & Venue Portfolio'
-          }
-          subtitle={
-            businessPortfolio.isUnderworldFront
-              ? 'Your legitimate establishments double as syndicate fronts and unlock ledger heat laundering.'
-              : 'Hands-on proprietorship boosts net profit across your Cantinas, Casinos, Drydocks, and Refineries (15% off new deeds).'
-          }
-          meta={`${businessPortfolio.ownedCount} Venue${businessPortfolio.ownedCount === 1 ? '' : 's'}`}
-          metaAccentClass="text-[#D98A2B]"
-          icon={<Store className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />}
-          borderClass="border-[#3B3021]"
-          bgClass="bg-[#111720]"
-        >
-          <div className="p-4 sm:p-5 space-y-4">
-            {onOpenVenues && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  data-testid="career-open-venues-btn"
-                  onClick={onOpenVenues}
-                  className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-                >
-                  <span>
-                    {businessPortfolio.ownedCount > 0 ? 'Acquire New Venues' : 'Open First Cantina (15% Off)'}
-                  </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                </button>
-              </div>
-            )}
-
-          {/* 4 Tabular KPI Readouts */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
-              <div className="text-[11px] text-[#8C9BAE]">Owned Venues</div>
-              <div className="font-mono-tabular text-base font-bold text-white mt-0.5">
-                {businessPortfolio.ownedCount}
-              </div>
-              <div className="font-mono-tabular text-[11px] text-[#64748B]">
-                {businessPortfolio.shadowFrontCount > 0
-                  ? `${businessPortfolio.shadowFrontCount} Shadow Front${businessPortfolio.shadowFrontCount === 1 ? '' : 's'}`
-                  : 'Legitimate / High-Roller'}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
-              <div className="text-[11px] text-[#8C9BAE]">Annual Venue Profit</div>
-              <div className="font-mono-tabular text-base font-bold text-[#4EBA87] mt-0.5">
-                +{businessPortfolio.totalAnnualVenueProfit.toLocaleString()} cr
-              </div>
-              <div className="font-mono-tabular text-[11px] text-[#64748B]">
-                Paid yearly alongside draw
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
-              <div className="text-[11px] text-[#8C9BAE]">Proprietor Bonus</div>
-              <div className="font-mono-tabular text-base font-bold text-[#E0A43E] mt-0.5">
-                +{businessPortfolio.baseProfitBonusPct}%
-                {businessPortfolio.syndicateFrontBonusPct > 0
-                  ? ` / +${businessPortfolio.baseProfitBonusPct + businessPortfolio.syndicateFrontBonusPct}%`
-                  : ''}
-              </div>
-              <div className="font-mono-tabular text-[11px] text-[#64748B]">
-                {businessPortfolio.syndicateFrontBonusPct > 0
-                  ? 'Base / Syndicate Front'
-                  : 'All owned venues'}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
-              <div className="text-[11px] text-[#8C9BAE]">Expansion Perk</div>
-              <div className="font-mono-tabular text-base font-bold text-[#7DD3FC] mt-0.5">
-                {businessPortfolio.deedDiscountPct}% Off Deeds
-              </div>
-              <div className="font-mono-tabular text-[11px] text-[#64748B]">
-                {businessPortfolio.totalAnnualVenueHeat > 0
-                  ? `+${businessPortfolio.totalAnnualVenueHeat} Heat/yr from fronts`
-                  : '0 Heat/yr exposure'}
-              </div>
-            </div>
-          </div>
-
-          {/* Local Market Demand Impact Strip */}
-          <div
-            data-testid="career-business-local-market-strip"
-            className="rounded-xl border border-[#223347] bg-[#0B121C] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
-          >
-            <div className="font-mono-tabular text-[#CBD5E1]">
-              Local Market ({businessPortfolio.localMarketPlanetName}):{' '}
-              <strong
-                className={
-                  businessPortfolio.localMarketMultiplier >= 1.1
-                    ? 'text-[#4EBA87]'
-                    : businessPortfolio.localMarketMultiplier >= 0.94
-                      ? 'text-[#E0A43E]'
-                      : 'text-[#F07171]'
-                }
-              >
-                {businessPortfolio.localMarketTierLabel} (
-                {formatMarketMultiplierPct(businessPortfolio.localMarketMultiplier)})
-              </strong>
-            </div>
-            <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
-              Business Ledgers &amp; Duty Pay:{' '}
-              <strong className="text-white">
-                ×{businessPortfolio.localMarketMultiplier.toFixed(2)}
-              </strong>{' '}
-              · Check Travel Holomap for booming worlds
-            </div>
-          </div>
-
-          {/* Owned Venues Inline Management or Empty State */}
-          {(state.ownedVenues ?? []).length === 0 ? (
-            <div className="rounded-xl border border-[#253142] bg-[#0C1219] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <div className="text-sm font-semibold text-white">
-                  No Cantinas or Venues Acquired Yet
-                </div>
-                <p className="text-xs text-[#94A3B8]">
-                  Visit the Life tab’s Trade &amp; Venues catalog to open an Outer Rim Spaceport Cantina (2,975 cr with your 15% discount), Sabacc Casino, Orbital Drydock, or Bacta/Spice Refinery on any world you travel to.
-                </p>
-              </div>
-              {onOpenVenues && (
-                <button
-                  type="button"
-                  onClick={onOpenVenues}
-                  className="min-h-[44px] px-4 rounded-lg border border-[#E0A43E]/60 bg-[#1B1710] text-xs font-semibold text-[#F4D18C] hover:bg-[#2A2216] whitespace-nowrap shrink-0"
-                >
-                  Browse Venue Deeds
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {(state.ownedVenues ?? []).map((venue) => {
-                const netProfit = computeVenueAnnualNetProfit(venue, state, catalog);
-                const venueDemandMult = getVenueMarketDemandMultiplier(venue, state, catalog);
-                const eventUsed = venue.lastEventYear === state.currentYear;
-                const secCost = venue.securityTier === 1 ? 1600 : 3200;
-                const policyLabel =
-                  venue.operatingPolicy === 'shadow_front'
-                    ? 'Shadow Front (1.65x · +3 Heat)'
-                    : venue.operatingPolicy === 'high_roller'
-                      ? 'High-Roller (1.3x)'
-                      : 'Legitimate (1.0x · 0 Heat)';
-                return (
-                  <div
-                    key={venue.id}
-                    data-testid={`career-venue-card-${venue.id}`}
-                    className="rounded-xl border border-[#253142] bg-[#0C1219] p-3.5 space-y-2.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-white truncate">{venue.name}</div>
-                        <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                          Security Tier {venue.securityTier}/3 · {policyLabel}
-                        </div>
-                        <div
-                          className={`font-mono-tabular text-[11px] mt-0.5 ${
-                            venueDemandMult >= 1.12
-                              ? 'text-[#4EBA87]'
-                              : venueDemandMult >= 0.95
-                                ? 'text-[#E0A43E]'
-                                : 'text-[#F07171]'
-                          }`}
-                        >
-                          Local Demand: ×{venueDemandMult.toFixed(2)} (
-                          {formatMarketMultiplierPct(venueDemandMult)}) on {venue.planet}
-                        </div>
-                      </div>
-                      <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] whitespace-nowrap shrink-0">
-                        +{netProfit.toLocaleString()} cr/yr
-                      </span>
-                    </div>
-
-                    {onCommitExpansionState && (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                        <button
-                          type="button"
-                          disabled={
-                            venue.securityTier >= 3 ||
-                            state.credits < secCost ||
-                            Boolean(state.prison) ||
-                            !state.alive
-                          }
-                          onClick={() => {
-                            const res = manageVenueBusiness(state, venue.id, 'upgrade_security', catalog);
-                            onCommitExpansionState(
-                              res.state,
-                              res.summary,
-                              res.state !== state ? 'promote' : 'alert'
-                            );
-                          }}
-                          className="min-h-[44px] rounded-lg border border-[#2C3E55] bg-[#152130] px-2 text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40 whitespace-nowrap"
-                        >
-                          {venue.securityTier >= 3
-                            ? 'Max Security'
-                            : `Sec T${venue.securityTier + 1} (${secCost.toLocaleString()} cr)`}
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={Boolean(state.prison) || !state.alive}
-                          onClick={() => {
-                            const res = manageVenueBusiness(state, venue.id, 'cycle_policy', catalog);
-                            onCommitExpansionState(res.state, res.summary, 'nav');
-                          }}
-                          className="min-h-[44px] rounded-lg border border-[#3C3222] bg-[#211B12] px-2 text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
-                        >
-                          Switch Policy
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={
-                            eventUsed ||
-                            state.actionsRemaining <= 0 ||
-                            Boolean(state.prison) ||
-                            !state.alive
-                          }
-                          onClick={() => {
-                            const res = manageVenueBusiness(state, venue.id, 'host_special_event', catalog);
-                            onCommitExpansionState(
-                              res.state,
-                              res.summary,
-                              res.state !== state ? 'credits' : 'alert'
-                            );
-                          }}
-                          className="min-h-[44px] rounded-lg border border-[#284D42] bg-[#122620] px-2 text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap"
-                        >
-                          {eventUsed ? 'Gala Hosted' : 'Host Gala'}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          </div>
-        </CollapsibleSection>
-      )}
-
-      <CollapsibleSection
-        testId="career-path-section"
-        title="Career Path — Road to Tier XX"
-        subtitle={
-          careerPath.isSovereign
-            ? `Crowned Tier ${careerPath.currentTierRoman} Sovereign · ${careerPath.activeAlternateEraName ?? careerPath.factionName}`
-            : `Rank Tier ${careerPath.currentTierRoman} (${careerPath.currentTier}/20) · ${careerPath.currentJobTitle}`
-        }
-        meta={
-          careerPath.currentTier >= 20
-            ? 'Tier 20/20'
-            : `Tier ${careerPath.currentTier}/20 (${careerPath.progressPct}%)`
-        }
-        metaAccentClass={
-          careerPath.isSovereign || careerPath.currentTier >= 12
-            ? 'text-[#38BDF8]'
-            : 'text-[#E0A43E]'
-        }
-        icon={<Crown className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
-        open={openCareerPath}
-        onToggle={toggleCareerPath}
-      >
-        <div className="p-4 sm:p-5 space-y-4" data-testid="career-path-container">
-          {/* Top Progression Summary */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-mono-tabular text-xs text-[#CBD5E1]">
-              <span>
-                Active Tier:{' '}
-                <strong className="text-[#E0A43E]">
-                  {careerPath.currentTier}/20 (Tier {careerPath.currentTierRoman})
-                </strong>
-              </span>
-              <span className="mx-1.5 text-[#475569]" aria-hidden="true">·</span>
-              <span className="text-[#94A3B8]">{careerPath.factionName}</span>
-            </div>
-            <div className="font-mono-tabular text-xs font-semibold">
-              {careerPath.currentTier >= 20 ? (
-                <span className="inline-flex items-center gap-1.5 text-[#38BDF8]">
-                  <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Eternal Galactic Zenith (Tier XX)
-                </span>
-              ) : careerPath.isSovereign ? (
-                <span className="inline-flex items-center gap-1.5 text-[#38BDF8]">
-                  <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Supreme Sovereign · Goal: Tier {careerPath.nextMilestoneTier ?? 20}
-                </span>
-              ) : careerPath.isFactionPreserved ? (
-                <span className="inline-flex items-center gap-1.5 text-[#F4D18C]">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Faction Preserved · Goal: Tier {careerPath.nextMilestoneTier ?? 20}
-                </span>
-              ) : (
-                <span className="text-[#7DD3FC]">
-                  Next Milestone: Tier {careerPath.nextMilestoneTier ?? 20}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Stepped Tier 1 to 20 Progress Track (2x10 on Mobile Portrait, 20-col on Desktop) */}
-          <div className="rounded-xl border border-[#222D3D] bg-[#0B1018] p-3.5 sm:p-4 space-y-2.5">
-            <div
-              role="progressbar"
-              aria-label="Career tier progress toward Tier 20 Galactic Sovereign"
-              aria-valuemin={0}
-              aria-valuemax={20}
-              aria-valuenow={careerPath.currentTier}
-              data-testid="career-path-progressbar"
-              className="grid grid-cols-10 sm:grid-cols-[repeat(20,minmax(0,1fr))] gap-1"
-            >
-              {Array.from({ length: 20 }, (_, idx) => {
-                const stepTier = idx + 1;
-                const filled = careerPath.currentTier >= stepTier;
-                const isCurrent = careerPath.currentTier === stepTier;
-                const isTranscendentZone = stepTier >= 16;
-                const isApexZone = stepTier >= 12;
-                const isMilestone =
-                  stepTier === 1 ||
-                  stepTier === 3 ||
-                  stepTier === 6 ||
-                  stepTier === 10 ||
-                  stepTier === 12 ||
-                  stepTier === 15 ||
-                  stepTier === 18 ||
-                  stepTier === 20;
-                return (
-                  <div key={stepTier} className="flex flex-col items-center gap-1">
-                    <div
-                      title={`Tier ${stepTier}${isMilestone ? ' Milestone' : ''}`}
-                      className={`h-3 w-full rounded-sm transition-colors duration-200 ${
-                        filled
-                          ? isTranscendentZone
-                            ? 'bg-gradient-to-r from-[#38BDF8] to-[#E0A43E]'
-                            : isApexZone
-                              ? 'bg-[#38BDF8]'
-                              : 'bg-[#E0A43E]'
-                          : isMilestone
-                            ? 'bg-[#263448]'
-                            : 'bg-[#17202D]'
-                      } ${isCurrent ? 'ring-2 ring-white/80' : ''}`}
-                    />
-                    <span
-                      className={`font-mono-tabular text-[10px] leading-none ${
-                        isMilestone
-                          ? stepTier >= 12
-                            ? filled
-                              ? 'font-bold text-[#38BDF8]'
-                              : 'font-bold text-[#7DD3FC]'
-                            : filled
-                              ? 'font-bold text-[#F4D18C]'
-                              : 'font-semibold text-[#E0A43E]'
-                          : filled
-                            ? 'text-[#CBD5E1]'
-                            : 'text-[#64748B]'
-                      }`}
-                    >
-                      {stepTier}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* 8 Interactive Milestone Nodes (T1, T3, T6, T10, T12, T15, T18, T20) */}
-            <div className="pt-2 grid grid-cols-4 sm:grid-cols-8 gap-1.5">
-              {careerPath.milestones.map((m) => {
-                const isSelected = activeCareerMilestone.tier === m.tier;
-                const isReached = m.status === 'reached';
-                const isCurrentGoal = m.status === 'current_goal';
-                const statusWord = isReached
-                  ? 'Reached'
-                  : isCurrentGoal
-                    ? 'Next'
-                    : 'Locked';
-
-                return (
-                  <button
-                    key={m.tier}
-                    type="button"
-                    data-testid={`career-path-node-${m.tier}`}
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedMilestoneTier(m.tier)}
-                    className={`min-h-[54px] rounded-lg border px-1.5 py-2 text-center flex flex-col items-center justify-center gap-0.5 transition-all active:scale-[0.98] ${
-                      isSelected
-                        ? m.tier >= 12
-                          ? 'border-[#38BDF8] bg-[#10253A] ring-1 ring-[#38BDF8]/70'
-                          : 'border-[#E0A43E] bg-[#221A0F] ring-1 ring-[#E0A43E]/70'
-                        : isReached
-                          ? 'border-[#2B4E42] bg-[#10201A] hover:border-[#4EBA87]'
-                          : isCurrentGoal
-                            ? 'border-[#3B526E] bg-[#131E2D] hover:border-[#E0A43E]'
-                            : 'border-[#1E2937] bg-[#0E141D] hover:border-[#334155]'
-                    }`}
-                  >
-                    <div className="inline-flex items-center gap-1 font-mono-tabular text-[11px] font-bold text-white">
-                      {isReached ? (
-                        <CheckCircle2
-                          className="w-3 h-3 text-[#4EBA87] shrink-0"
-                          aria-hidden="true"
-                        />
-                      ) : isCurrentGoal ? (
-                        <Sparkles
-                          className="w-3 h-3 text-[#E0A43E] shrink-0"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Lock
-                          className="w-3 h-3 text-[#64748B] shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>T{m.tier}</span>
-                    </div>
-                    <div className="text-[10px] font-medium text-[#CBD5E1] leading-tight truncate max-w-full">
-                      {m.shortLabel.replace(/^T\d+\s+/, '')}
-                    </div>
-                    <div
-                      className={`font-mono-tabular text-[9px] uppercase tracking-wider ${
-                        isReached
-                          ? 'text-[#4EBA87]'
-                          : isCurrentGoal
-                            ? 'text-[#F4D18C]'
-                            : 'text-[#64748B]'
-                      }`}
-                    >
-                      {statusWord}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Interactive Milestone Inspector & Action Shortcut */}
-          <div
-            data-testid="career-path-inspector"
-            className="rounded-xl border border-[#243245] bg-[#111926] p-4 space-y-3"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="space-y-0.5">
-                <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                  <span>Tier {activeCareerMilestone.tierRoman} Milestone</span>
-                  <span className="mx-1.5 text-[#475569]" aria-hidden="true">·</span>
-                  <span
-                    className={
-                      activeCareerMilestone.status === 'reached'
-                        ? 'font-semibold text-[#4EBA87]'
-                        : activeCareerMilestone.status === 'current_goal'
-                          ? 'font-semibold text-[#F4D18C]'
-                          : 'text-[#94A3B8]'
-                    }
-                  >
-                    {activeCareerMilestone.status === 'reached'
-                      ? 'Completed'
-                      : activeCareerMilestone.status === 'current_goal'
-                        ? 'Active Goal'
-                        : 'Upcoming Milestone'}
-                  </span>
-                </div>
-                <h4 className="font-display text-base font-bold text-white">
-                  {activeCareerMilestone.title}
-                </h4>
-              </div>
-              <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                {activeCareerMilestone.unlockSummary}
-              </span>
-            </div>
-
-            <p className="text-xs text-[#B2C0D0] leading-relaxed">
-              {activeCareerMilestone.subtitle}
-            </p>
-
-            {/* Live Requirement Checklist */}
-            <div className="space-y-1.5 border-t border-[#1E2937] pt-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-                Milestone Requirements
-              </div>
-              <ul className="space-y-1.5">
-                {activeCareerMilestone.requirements.map((req) => (
-                  <li
-                    key={req.id}
-                    className="flex flex-wrap items-center justify-between gap-2 text-xs"
-                  >
-                    <span
-                      className={`inline-flex items-center gap-2 ${
-                        req.met ? 'text-[#E2E8F0]' : 'text-[#F4A6A6]'
-                      }`}
-                    >
-                      {req.met ? (
-                        <CheckCircle2
-                          className="w-3.5 h-3.5 text-[#4EBA87] shrink-0"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Circle
-                          className="w-3.5 h-3.5 text-[#F4A6A6] shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>{req.label}</span>
-                    </span>
-                    {req.detail && (
-                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                        {req.detail}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Remaining Faction Career Ladder Preview */}
-            {activeCareerMilestone.ladderPreview.length > 0 && (
-              <div className="border-t border-[#1E2937] pt-3 space-y-1.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-                  Career Ladder Steps Ahead
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 font-mono-tabular text-[11px] text-[#CBD5E1]">
-                  {activeCareerMilestone.ladderPreview.map((step, idx) => (
-                    <React.Fragment key={step.jobId}>
-                      {idx > 0 && (
-                        <ChevronRight
-                          className="w-3.5 h-3.5 text-[#64748B] shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span
-                        className={
-                          step.rankTier >= 12
-                            ? 'font-semibold text-[#38BDF8]'
-                            : 'text-[#F4D18C]'
-                        }
-                      >
-                        {step.title} (T{step.rankTier})
-                      </span>
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Direct Action Shortcut */}
-            {activeCareerMilestone.shortcutLabel && (
-              <div className="border-t border-[#1E2937] pt-3 flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  data-testid="career-path-shortcut-btn"
-                  disabled={Boolean(activeCareerMilestone.shortcutDisabledReason)}
-                  onClick={() => handleCareerPathShortcut(activeCareerMilestone)}
-                  className={`min-h-[44px] px-4 py-2 rounded-lg font-semibold text-xs inline-flex items-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed ${
-                    activeCareerMilestone.tier >= 12
-                      ? 'bg-[#0E3A5C] border border-[#38BDF8] text-[#E0F2FE] hover:bg-[#155180]'
-                      : 'bg-[#2C2010] border border-[#E0A43E] text-[#FFF4DC] hover:bg-[#3D2C14]'
-                  }`}
-                >
-                  <span>{activeCareerMilestone.shortcutLabel}</span>
-                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </button>
-                {activeCareerMilestone.shortcutDisabledReason && (
-                  <span className="font-mono-tabular text-[11px] text-[#F4A6A6]">
-                    {activeCareerMilestone.shortcutDisabledReason}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </CollapsibleSection>
-
       <CollapsibleSection
         testId="career-assignment-section"
-        title="Current Assignment"
+        title="Current assignment & promotion"
         subtitle={
           currentJob
             ? `${currentJob.title} · ${currentJob.rankLabel} (${tierAuthority.impactPct}% Galactic Impact)`
@@ -2213,6 +1544,675 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         </div>
       </CollapsibleSection>
 
+      {/* Career Command Readiness Strip */}
+      <CollapsibleSection
+        sectionKey="career_command_strip"
+        defaultOpen={false}
+        compact
+        testId="career-command-strip"
+        title="Command Readiness"
+        meta={`Tier ${tierAuthority.rankTier} · ${state.sandboxRules?.unlimitedActions ? '∞ AP' : `${state.actionsRemaining}/${state.maxActionsPerYear} AP`}`}
+        borderClass="border-[#223042]"
+        bgClass="bg-[#0D131B]/95"
+      >
+        <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>
+              Actions <strong className="text-[#E0A43E]">{state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`}</strong>
+            </span>
+            <span className="text-[#475569]" aria-hidden="true">·</span>
+            <span>
+              Rank <strong className="text-white">Tier {tierAuthority.rankTier}</strong> ({tierAuthority.impactPct}% Impact)
+            </span>
+            {eraForecast && !eraForecast.isDivergentTimeline && eraForecast.withinWarningWindow && (
+              <>
+                <span className="text-[#475569]" aria-hidden="true">·</span>
+                <span className="text-[#F4D18C] font-semibold">
+                  {eraForecast.transitionTitle} in {eraForecast.yearsRemaining} yr{eraForecast.yearsRemaining === 1 ? '' : 's'}
+                </span>
+              </>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            {promoCheck.eligible && promoCheck.nextJob ? (
+              <button
+                type="button"
+                disabled={Boolean(state.prison) || !state.alive}
+                onClick={() => onPromote(promoCheck.nextJob!.id)}
+                className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg bg-[#4EBA87] text-xs font-bold text-[#0B0F14] hover:bg-[#6EE7B7] disabled:opacity-40 whitespace-nowrap"
+              >
+                Promote Now: {promoCheck.nextJob.title}
+              </button>
+            ) : jobOperations.length > 0 ? (
+              <button
+                type="button"
+                disabled={dutyDisabled}
+                onClick={() => onExecuteJobOperation(jobOperations[0].id)}
+                className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg border border-[#38BDF8]/55 bg-[#0F2233] text-xs font-semibold text-[#7DD3FC] hover:bg-[#16314A] disabled:opacity-40 whitespace-nowrap"
+              >
+                Run Routine Op (+{jobOperations[0].meritReward} Merit)
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActiveSubTab('jobs')}
+                className="min-h-[44px] flex-1 sm:flex-none px-3.5 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] whitespace-nowrap"
+              >
+                Open Job Board
+              </button>
+            )}
+          </div>
+        </div>
+      </CollapsibleSection>
+
+      {/* BitLife Community Overhaul: Salary Renegotiation, Colleagues, Night Uni, Military 2.0 & Politics 2.0 */}
+      {onCommitExpansionState && state.age >= 16 && (
+        <CollapsibleSection
+          id="career-living-overhaul"
+          sectionKey="path_career_living_overhaul"
+          defaultOpen={false}
+          testId="career-living-overhaul-section"
+          title="Pay, colleagues & night school"
+          subtitle="Renegotiate pay, interact with peers, study nights without quitting, pick Military Specialization, or issue Tier 12+ Regime Decrees"
+          icon={<Briefcase className="w-5 h-5 text-[#38BDF8]" aria-hidden="true" />}
+        >
+          <div className="p-4 sm:p-5 space-y-3">
+            <CareerLifeDeskCard
+              state={state}
+              catalog={catalog}
+              onCommitExpansionState={onCommitExpansionState}
+            />
+            <MilitaryAndRegimeOverhaulCard
+              state={state}
+              catalog={catalog}
+              onCommitExpansionState={onCommitExpansionState}
+            />
+          </div>
+        </CollapsibleSection>
+      )}
+
+      {/* Business Owner Portfolio & Venue Operations Hub */}
+      {businessPortfolio.isBusinessOwner && (
+        <CollapsibleSection
+          id="career-business-portfolio"
+          sectionKey="path_career_business_portfolio"
+          defaultOpen
+          testId="business-owner-portfolio-hub"
+          title={
+            businessPortfolio.isUnderworldFront
+              ? 'Business Owner · Underworld Front Operations'
+              : 'Business Owner · Cantina & Venue Portfolio'
+          }
+          subtitle={
+            businessPortfolio.isUnderworldFront
+              ? 'Your legitimate establishments double as syndicate fronts and unlock ledger heat laundering.'
+              : 'Hands-on proprietorship boosts net profit across your Cantinas, Casinos, Drydocks, and Refineries (15% off new deeds).'
+          }
+          meta={`${businessPortfolio.ownedCount} Venue${businessPortfolio.ownedCount === 1 ? '' : 's'}`}
+          metaAccentClass="text-[#D98A2B]"
+          icon={<Store className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />}
+          borderClass="border-[#3B3021]"
+          bgClass="bg-[#111720]"
+        >
+          <div className="p-4 sm:p-5 space-y-4">
+            {onOpenVenues && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  data-testid="career-open-venues-btn"
+                  onClick={onOpenVenues}
+                  className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <span>
+                    {businessPortfolio.ownedCount > 0 ? 'Acquire New Venues' : 'Open First Cantina (15% Off)'}
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+          {/* 4 Tabular KPI Readouts */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
+              <div className="text-[11px] text-[#8C9BAE]">Owned Venues</div>
+              <div className="font-mono-tabular text-base font-bold text-white mt-0.5">
+                {businessPortfolio.ownedCount}
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#64748B]">
+                {businessPortfolio.shadowFrontCount > 0
+                  ? `${businessPortfolio.shadowFrontCount} Shadow Front${businessPortfolio.shadowFrontCount === 1 ? '' : 's'}`
+                  : 'Legitimate / High-Roller'}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
+              <div className="text-[11px] text-[#8C9BAE]">Annual Venue Profit</div>
+              <div className="font-mono-tabular text-base font-bold text-[#4EBA87] mt-0.5">
+                +{businessPortfolio.totalAnnualVenueProfit.toLocaleString()} cr
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#64748B]">
+                Paid yearly alongside draw
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
+              <div className="text-[11px] text-[#8C9BAE]">Proprietor Bonus</div>
+              <div className="font-mono-tabular text-base font-bold text-[#E0A43E] mt-0.5">
+                +{businessPortfolio.baseProfitBonusPct}%
+                {businessPortfolio.syndicateFrontBonusPct > 0
+                  ? ` / +${businessPortfolio.baseProfitBonusPct + businessPortfolio.syndicateFrontBonusPct}%`
+                  : ''}
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#64748B]">
+                {businessPortfolio.syndicateFrontBonusPct > 0
+                  ? 'Base / Syndicate Front'
+                  : 'All owned venues'}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
+              <div className="text-[11px] text-[#8C9BAE]">Expansion Perk</div>
+              <div className="font-mono-tabular text-base font-bold text-[#7DD3FC] mt-0.5">
+                {businessPortfolio.deedDiscountPct}% Off Deeds
+              </div>
+              <div className="font-mono-tabular text-[11px] text-[#64748B]">
+                {businessPortfolio.totalAnnualVenueHeat > 0
+                  ? `+${businessPortfolio.totalAnnualVenueHeat} Heat/yr from fronts`
+                  : '0 Heat/yr exposure'}
+              </div>
+            </div>
+          </div>
+
+          {/* Local Market Demand Impact Strip */}
+          <div
+            data-testid="career-business-local-market-strip"
+            className="rounded-xl border border-[#223347] bg-[#0B121C] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
+            <div className="font-mono-tabular text-[#CBD5E1]">
+              Local Market ({businessPortfolio.localMarketPlanetName}):{' '}
+              <strong
+                className={
+                  businessPortfolio.localMarketMultiplier >= 1.1
+                    ? 'text-[#4EBA87]'
+                    : businessPortfolio.localMarketMultiplier >= 0.94
+                      ? 'text-[#E0A43E]'
+                      : 'text-[#F07171]'
+                }
+              >
+                {businessPortfolio.localMarketTierLabel} (
+                {formatMarketMultiplierPct(businessPortfolio.localMarketMultiplier)})
+              </strong>
+            </div>
+            <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+              Business Ledgers &amp; Duty Pay:{' '}
+              <strong className="text-white">
+                ×{businessPortfolio.localMarketMultiplier.toFixed(2)}
+              </strong>{' '}
+              · Check Travel Holomap for booming worlds
+            </div>
+          </div>
+
+          {/* Owned Venues Inline Management or Empty State */}
+          {(state.ownedVenues ?? []).length === 0 ? (
+            <div className="rounded-xl border border-[#253142] bg-[#0C1219] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-sm font-semibold text-white">
+                  No Cantinas or Venues Acquired Yet
+                </div>
+                <p className="text-xs text-[#94A3B8]">
+                  Visit the Life tab’s Trade &amp; Venues catalog to open an Outer Rim Spaceport Cantina (2,975 cr with your 15% discount), Sabacc Casino, Orbital Drydock, or Bacta/Spice Refinery on any world you travel to.
+                </p>
+              </div>
+              {onOpenVenues && (
+                <button
+                  type="button"
+                  onClick={onOpenVenues}
+                  className="min-h-[44px] px-4 rounded-lg border border-[#E0A43E]/60 bg-[#1B1710] text-xs font-semibold text-[#F4D18C] hover:bg-[#2A2216] whitespace-nowrap shrink-0"
+                >
+                  Browse Venue Deeds
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {(state.ownedVenues ?? []).map((venue) => {
+                const netProfit = computeVenueAnnualNetProfit(venue, state, catalog);
+                const venueDemandMult = getVenueMarketDemandMultiplier(venue, state, catalog);
+                const eventUsed = venue.lastEventYear === state.currentYear;
+                const secCost = venue.securityTier === 1 ? 1600 : 3200;
+                const policyLabel =
+                  venue.operatingPolicy === 'shadow_front'
+                    ? 'Shadow Front (1.65x · +3 Heat)'
+                    : venue.operatingPolicy === 'high_roller'
+                      ? 'High-Roller (1.3x)'
+                      : 'Legitimate (1.0x · 0 Heat)';
+                return (
+                  <div
+                    key={venue.id}
+                    data-testid={`career-venue-card-${venue.id}`}
+                    className="rounded-xl border border-[#253142] bg-[#0C1219] p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-white truncate">{venue.name}</div>
+                        <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                          Security Tier {venue.securityTier}/3 · {policyLabel}
+                        </div>
+                        <div
+                          className={`font-mono-tabular text-[11px] mt-0.5 ${
+                            venueDemandMult >= 1.12
+                              ? 'text-[#4EBA87]'
+                              : venueDemandMult >= 0.95
+                                ? 'text-[#E0A43E]'
+                                : 'text-[#F07171]'
+                          }`}
+                        >
+                          Local Demand: ×{venueDemandMult.toFixed(2)} (
+                          {formatMarketMultiplierPct(venueDemandMult)}) on {venue.planet}
+                        </div>
+                      </div>
+                      <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] whitespace-nowrap shrink-0">
+                        +{netProfit.toLocaleString()} cr/yr
+                      </span>
+                    </div>
+
+                    {onCommitExpansionState && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                        <button
+                          type="button"
+                          disabled={
+                            venue.securityTier >= 3 ||
+                            state.credits < secCost ||
+                            Boolean(state.prison) ||
+                            !state.alive
+                          }
+                          onClick={() => {
+                            const res = manageVenueBusiness(state, venue.id, 'upgrade_security', catalog);
+                            onCommitExpansionState(
+                              res.state,
+                              res.summary,
+                              res.state !== state ? 'promote' : 'alert'
+                            );
+                          }}
+                          className="min-h-[44px] rounded-lg border border-[#2C3E55] bg-[#152130] px-2 text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40 whitespace-nowrap"
+                        >
+                          {venue.securityTier >= 3
+                            ? 'Max Security'
+                            : `Sec T${venue.securityTier + 1} (${secCost.toLocaleString()} cr)`}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={Boolean(state.prison) || !state.alive}
+                          onClick={() => {
+                            const res = manageVenueBusiness(state, venue.id, 'cycle_policy', catalog);
+                            onCommitExpansionState(res.state, res.summary, 'nav');
+                          }}
+                          className="min-h-[44px] rounded-lg border border-[#3C3222] bg-[#211B12] px-2 text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
+                        >
+                          Switch Policy
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={
+                            eventUsed ||
+                            state.actionsRemaining <= 0 ||
+                            Boolean(state.prison) ||
+                            !state.alive
+                          }
+                          onClick={() => {
+                            const res = manageVenueBusiness(state, venue.id, 'host_special_event', catalog);
+                            onCommitExpansionState(
+                              res.state,
+                              res.summary,
+                              res.state !== state ? 'credits' : 'alert'
+                            );
+                          }}
+                          className="min-h-[44px] rounded-lg border border-[#284D42] bg-[#122620] px-2 text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap"
+                        >
+                          {eventUsed ? 'Gala Hosted' : 'Host Gala'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          </div>
+        </CollapsibleSection>
+      )}
+
+      <CollapsibleSection
+        testId="career-path-section"
+        title="Ranks & promotion requirements"
+        subtitle={
+          careerPath.isSovereign
+            ? `Crowned Tier ${careerPath.currentTierRoman} Sovereign · ${careerPath.activeAlternateEraName ?? careerPath.factionName}`
+            : `Rank Tier ${careerPath.currentTierRoman} (${careerPath.currentTier}/20) · ${careerPath.currentJobTitle}`
+        }
+        meta={
+          careerPath.currentTier >= 20
+            ? 'Tier 20/20'
+            : `Tier ${careerPath.currentTier}/20 (${careerPath.progressPct}%)`
+        }
+        metaAccentClass={
+          careerPath.isSovereign || careerPath.currentTier >= 12
+            ? 'text-[#38BDF8]'
+            : 'text-[#E0A43E]'
+        }
+        icon={<Crown className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+        open={openCareerPath}
+        onToggle={toggleCareerPath}
+      >
+        <div className="p-4 sm:p-5 space-y-4" data-testid="career-path-container">
+          {/* Top Progression Summary */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-mono-tabular text-xs text-[#CBD5E1]">
+              <span>
+                Active Tier:{' '}
+                <strong className="text-[#E0A43E]">
+                  {careerPath.currentTier}/20 (Tier {careerPath.currentTierRoman})
+                </strong>
+              </span>
+              <span className="mx-1.5 text-[#475569]" aria-hidden="true">·</span>
+              <span className="text-[#94A3B8]">{careerPath.factionName}</span>
+            </div>
+            <div className="font-mono-tabular text-xs font-semibold">
+              {careerPath.currentTier >= 20 ? (
+                <span className="inline-flex items-center gap-1.5 text-[#38BDF8]">
+                  <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Eternal Galactic Zenith (Tier XX)
+                </span>
+              ) : careerPath.isSovereign ? (
+                <span className="inline-flex items-center gap-1.5 text-[#38BDF8]">
+                  <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Supreme Sovereign · Goal: Tier {careerPath.nextMilestoneTier ?? 20}
+                </span>
+              ) : careerPath.isFactionPreserved ? (
+                <span className="inline-flex items-center gap-1.5 text-[#F4D18C]">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Faction Preserved · Goal: Tier {careerPath.nextMilestoneTier ?? 20}
+                </span>
+              ) : (
+                <span className="text-[#7DD3FC]">
+                  Next Milestone: Tier {careerPath.nextMilestoneTier ?? 20}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Stepped Tier 1 to 20 Progress Track (2x10 on Mobile Portrait, 20-col on Desktop) */}
+          <div className="rounded-xl border border-[#222D3D] bg-[#0B1018] p-3.5 sm:p-4 space-y-2.5">
+            <div
+              role="progressbar"
+              aria-label="Career tier progress toward Tier 20 Galactic Sovereign"
+              aria-valuemin={0}
+              aria-valuemax={20}
+              aria-valuenow={careerPath.currentTier}
+              data-testid="career-path-progressbar"
+              className="grid grid-cols-10 sm:grid-cols-[repeat(20,minmax(0,1fr))] gap-1"
+            >
+              {Array.from({ length: 20 }, (_, idx) => {
+                const stepTier = idx + 1;
+                const filled = careerPath.currentTier >= stepTier;
+                const isCurrent = careerPath.currentTier === stepTier;
+                const isTranscendentZone = stepTier >= 16;
+                const isApexZone = stepTier >= 12;
+                const isMilestone =
+                  stepTier === 1 ||
+                  stepTier === 3 ||
+                  stepTier === 6 ||
+                  stepTier === 10 ||
+                  stepTier === 12 ||
+                  stepTier === 15 ||
+                  stepTier === 18 ||
+                  stepTier === 20;
+                return (
+                  <div key={stepTier} className="flex flex-col items-center gap-1">
+                    <div
+                      title={`Tier ${stepTier}${isMilestone ? ' Milestone' : ''}`}
+                      className={`h-3 w-full rounded-sm transition-colors duration-200 ${
+                        filled
+                          ? isTranscendentZone
+                            ? 'bg-gradient-to-r from-[#38BDF8] to-[#E0A43E]'
+                            : isApexZone
+                              ? 'bg-[#38BDF8]'
+                              : 'bg-[#E0A43E]'
+                          : isMilestone
+                            ? 'bg-[#263448]'
+                            : 'bg-[#17202D]'
+                      } ${isCurrent ? 'ring-2 ring-white/80' : ''}`}
+                    />
+                    <span
+                      className={`font-mono-tabular text-[10px] leading-none ${
+                        isMilestone
+                          ? stepTier >= 12
+                            ? filled
+                              ? 'font-bold text-[#38BDF8]'
+                              : 'font-bold text-[#7DD3FC]'
+                            : filled
+                              ? 'font-bold text-[#F4D18C]'
+                              : 'font-semibold text-[#E0A43E]'
+                          : filled
+                            ? 'text-[#CBD5E1]'
+                            : 'text-[#64748B]'
+                      }`}
+                    >
+                      {stepTier}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* 8 Interactive Milestone Nodes (T1, T3, T6, T10, T12, T15, T18, T20) */}
+            <div className="pt-2 grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+              {careerPath.milestones.map((m) => {
+                const isSelected = activeCareerMilestone.tier === m.tier;
+                const isReached = m.status === 'reached';
+                const isCurrentGoal = m.status === 'current_goal';
+                const statusWord = isReached
+                  ? 'Reached'
+                  : isCurrentGoal
+                    ? 'Next'
+                    : 'Locked';
+
+                return (
+                  <button
+                    key={m.tier}
+                    type="button"
+                    data-testid={`career-path-node-${m.tier}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedMilestoneTier(m.tier)}
+                    className={`min-h-[54px] rounded-lg border px-1.5 py-2 text-center flex flex-col items-center justify-center gap-0.5 transition-all active:scale-[0.98] ${
+                      isSelected
+                        ? m.tier >= 12
+                          ? 'border-[#38BDF8] bg-[#10253A] ring-1 ring-[#38BDF8]/70'
+                          : 'border-[#E0A43E] bg-[#221A0F] ring-1 ring-[#E0A43E]/70'
+                        : isReached
+                          ? 'border-[#2B4E42] bg-[#10201A] hover:border-[#4EBA87]'
+                          : isCurrentGoal
+                            ? 'border-[#3B526E] bg-[#131E2D] hover:border-[#E0A43E]'
+                            : 'border-[#1E2937] bg-[#0E141D] hover:border-[#334155]'
+                    }`}
+                  >
+                    <div className="inline-flex items-center gap-1 font-mono-tabular text-[11px] font-bold text-white">
+                      {isReached ? (
+                        <CheckCircle2
+                          className="w-3 h-3 text-[#4EBA87] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : isCurrentGoal ? (
+                        <Sparkles
+                          className="w-3 h-3 text-[#E0A43E] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Lock
+                          className="w-3 h-3 text-[#64748B] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>T{m.tier}</span>
+                    </div>
+                    <div className="text-[10px] font-medium text-[#CBD5E1] leading-tight truncate max-w-full">
+                      {m.shortLabel.replace(/^T\d+\s+/, '')}
+                    </div>
+                    <div
+                      className={`font-mono-tabular text-[9px] uppercase tracking-wider ${
+                        isReached
+                          ? 'text-[#4EBA87]'
+                          : isCurrentGoal
+                            ? 'text-[#F4D18C]'
+                            : 'text-[#64748B]'
+                      }`}
+                    >
+                      {statusWord}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Interactive Milestone Inspector & Action Shortcut */}
+          <div
+            data-testid="career-path-inspector"
+            className="rounded-xl border border-[#243245] bg-[#111926] p-4 space-y-3"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                  <span>Tier {activeCareerMilestone.tierRoman} Milestone</span>
+                  <span className="mx-1.5 text-[#475569]" aria-hidden="true">·</span>
+                  <span
+                    className={
+                      activeCareerMilestone.status === 'reached'
+                        ? 'font-semibold text-[#4EBA87]'
+                        : activeCareerMilestone.status === 'current_goal'
+                          ? 'font-semibold text-[#F4D18C]'
+                          : 'text-[#94A3B8]'
+                    }
+                  >
+                    {activeCareerMilestone.status === 'reached'
+                      ? 'Completed'
+                      : activeCareerMilestone.status === 'current_goal'
+                        ? 'Active Goal'
+                        : 'Upcoming Milestone'}
+                  </span>
+                </div>
+                <h4 className="font-display text-base font-bold text-white">
+                  {activeCareerMilestone.title}
+                </h4>
+              </div>
+              <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                {activeCareerMilestone.unlockSummary}
+              </span>
+            </div>
+
+            <p className="text-xs text-[#B2C0D0] leading-relaxed">
+              {activeCareerMilestone.subtitle}
+            </p>
+
+            {/* Live Requirement Checklist */}
+            <div className="space-y-1.5 border-t border-[#1E2937] pt-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                Milestone Requirements
+              </div>
+              <ul className="space-y-1.5">
+                {activeCareerMilestone.requirements.map((req) => (
+                  <li
+                    key={req.id}
+                    className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <span
+                      className={`inline-flex items-center gap-2 ${
+                        req.met ? 'text-[#E2E8F0]' : 'text-[#F4A6A6]'
+                      }`}
+                    >
+                      {req.met ? (
+                        <CheckCircle2
+                          className="w-3.5 h-3.5 text-[#4EBA87] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Circle
+                          className="w-3.5 h-3.5 text-[#F4A6A6] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{req.label}</span>
+                    </span>
+                    {req.detail && (
+                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                        {req.detail}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Remaining Faction Career Ladder Preview */}
+            {activeCareerMilestone.ladderPreview.length > 0 && (
+              <div className="border-t border-[#1E2937] pt-3 space-y-1.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                  Career Ladder Steps Ahead
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 font-mono-tabular text-[11px] text-[#CBD5E1]">
+                  {activeCareerMilestone.ladderPreview.map((step, idx) => (
+                    <React.Fragment key={step.jobId}>
+                      {idx > 0 && (
+                        <ChevronRight
+                          className="w-3.5 h-3.5 text-[#64748B] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span
+                        className={
+                          step.rankTier >= 12
+                            ? 'font-semibold text-[#38BDF8]'
+                            : 'text-[#F4D18C]'
+                        }
+                      >
+                        {step.title} (T{step.rankTier})
+                      </span>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Direct Action Shortcut */}
+            {activeCareerMilestone.shortcutLabel && (
+              <div className="border-t border-[#1E2937] pt-3 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-testid="career-path-shortcut-btn"
+                  disabled={Boolean(activeCareerMilestone.shortcutDisabledReason)}
+                  onClick={() => handleCareerPathShortcut(activeCareerMilestone)}
+                  className={`min-h-[44px] px-4 py-2 rounded-lg font-semibold text-xs inline-flex items-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed ${
+                    activeCareerMilestone.tier >= 12
+                      ? 'bg-[#0E3A5C] border border-[#38BDF8] text-[#E0F2FE] hover:bg-[#155180]'
+                      : 'bg-[#2C2010] border border-[#E0A43E] text-[#FFF4DC] hover:bg-[#3D2C14]'
+                  }`}
+                >
+                  <span>{activeCareerMilestone.shortcutLabel}</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+                {activeCareerMilestone.shortcutDisabledReason && (
+                  <span className="font-mono-tabular text-[11px] text-[#F4A6A6]">
+                    {activeCareerMilestone.shortcutDisabledReason}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </CollapsibleSection>
+
       {/* Run for Office — Multi-Tier Galactic Elections & Appointments */}
       {state.age >= ADULT_AGE &&
         onDeclareCandidacy &&
@@ -2359,33 +2359,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       {/* Job Board Filter & Listings */}
       {activeSubTab === 'jobs' && (
       <>
-      {state.age >= ADULT_AGE && (
-        <div className="rounded-xl border border-[#E0A43E]/35 bg-[#12161E] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0 space-y-0.5">
-            <div className="text-xs font-semibold text-[#F4D18C] flex items-center gap-1.5">
-              <Vote className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-              Elected Offices & Appointments ({electionOverview.regime.label})
-            </div>
-            <div className="text-xs text-[#94A3B8]">
-              Any adult citizen can declare candidacy from Municipal Councilor (Tier I) up to Supreme Chancellor (Tier VI).
-            </div>
-          </div>
-          <button
-            type="button"
-            data-testid="jobs-jump-elections-btn"
-            onClick={() => {
-              setActiveSubTab('duty');
-              window.setTimeout(() => {
-                const panel = document.getElementById('career-elections');
-                if (panel) focusPanel(panel);
-              }, 80);
-            }}
-            className="min-h-[44px] rounded-lg border border-[#E0A43E]/60 bg-[#211A0E] px-3.5 text-xs font-semibold text-[#FDE68A] hover:bg-[#2E2414] whitespace-nowrap"
-          >
-            Run for Office →
-          </button>
-        </div>
-      )}
       <CollapsibleSection
         testId="career-registry-section"
         title="Era Career Registry"
@@ -2417,12 +2390,39 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           }}
         />
       </CollapsibleSection>
+      {state.age >= ADULT_AGE && (
+        <div className="rounded-xl border border-[#E0A43E]/35 bg-[#12161E] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <div className="text-xs font-semibold text-[#F4D18C] flex items-center gap-1.5">
+              <Vote className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+              Elected Offices & Appointments ({electionOverview.regime.label})
+            </div>
+            <div className="text-xs text-[#94A3B8]">
+              Any adult citizen can declare candidacy from Municipal Councilor (Tier I) up to Supreme Chancellor (Tier VI).
+            </div>
+          </div>
+          <button
+            type="button"
+            data-testid="jobs-jump-elections-btn"
+            onClick={() => {
+              setActiveSubTab('duty');
+              window.setTimeout(() => {
+                const panel = document.getElementById('career-elections');
+                if (panel) focusPanel(panel);
+              }, 80);
+            }}
+            className="min-h-[44px] rounded-lg border border-[#E0A43E]/60 bg-[#211A0E] px-3.5 text-xs font-semibold text-[#FDE68A] hover:bg-[#2E2414] whitespace-nowrap"
+          >
+            Run for Office →
+          </button>
+        </div>
+      )}
 
       {/* Career History Record */}
       {state.careerHistory.length > 0 && (
         <CollapsibleSection
           testId="career-history-section"
-          title="Service Record"
+          title="Employment history"
           subtitle="Completed terms, commissions, and former posts"
           meta={`${state.careerHistory.length} Roles`}
           icon={<History className="w-5 h-5 text-[#94A3B8]" aria-hidden="true" />}
