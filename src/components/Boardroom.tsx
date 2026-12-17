@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Building2, ChevronRight, X, TriangleAlert } from 'lucide-react';
+import { Building2, ChevronDown, ChevronRight, X, TriangleAlert } from 'lucide-react';
 import { activateWorld, climates, industries } from '../engine/livingWorld';
 import {
   boardAlert,
@@ -15,6 +15,7 @@ import { cash } from '../engine/boardActions';
 import { worldMenu } from '../engine/worldActions';
 import { liveMarkets, localEconomy } from '../engine/regions';
 import { formatGalacticYear } from '../engine/engine';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import './boardroom.css';
@@ -68,6 +69,9 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
   const [name, rename] = useState('');
   const [msg, note] = useState('');
   const [confirm, ask] = useState('');
+  const [summaryOpen, toggleSummaryOpen] = useCollapsiblePreference('boardroom_summary_card', true);
+  const [historyOpen, toggleHistoryOpen] = useCollapsiblePreference('boardroom_books_history', true);
+  const familyHeirs = s.relationships.filter((r) => r.alive !== false && (r.isChild || r.married));
   const f = w.firms.find((v) => v.kind === kind);
   const b = f && office(s, c, f);
   const climate = climates[w.climate];
@@ -190,28 +194,42 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
         )}
         {f && b && books && deal ? (
           <>
-            <div className="br-sky">
-              <Skyline />
-              <div>
-                <small>
-                  {b.hq.name} · {climate.name}
-                </small>
-                <strong style={{ color: books.net < 0 ? '#ffab93' : '#7ee8c8' }}>
-                  {signed(books.net)}
-                </strong>
-                <small>Projected annual profit</small>
-              </div>
-            </div>
-            <div className="br-stats">
-              {[
-                f.staff + ' staff',
-                f.sites === 1 ? '1 site' : f.sites + ' sites',
-                b.branches.length === 1 ? '1 branch' : b.branches.length + ' branches',
-                'Gen ' + b.generation,
-              ].map((x) => (
-                <span key={x}>{x}</span>
-              ))}
-            </div>
+            <button
+              type="button"
+              className="dp-subcollapse"
+              data-testid="br-summary-collapse"
+              aria-expanded={summaryOpen}
+              onClick={toggleSummaryOpen}
+            >
+              <span>{b.name} · Projected {signed(books.net)}/yr</span>
+              <ChevronDown size={16} className={summaryOpen ? 'dp-rot' : ''} aria-hidden="true" />
+            </button>
+            {summaryOpen && (
+              <>
+                <div className="br-sky">
+                  <Skyline />
+                  <div>
+                    <small>
+                      {b.hq.name} · {climate.name}
+                    </small>
+                    <strong style={{ color: books.net < 0 ? '#ffab93' : '#7ee8c8' }}>
+                      {signed(books.net)}
+                    </strong>
+                    <small>Projected annual profit</small>
+                  </div>
+                </div>
+                <div className="br-stats">
+                  {[
+                    f.staff + ' staff',
+                    f.sites === 1 ? '1 site' : f.sites + ' sites',
+                    b.branches.length === 1 ? '1 branch' : b.branches.length + ' branches',
+                    'Gen ' + b.generation,
+                  ].map((x) => (
+                    <span key={x}>{x}</span>
+                  ))}
+                </div>
+              </>
+            )}
             {problem && (
               <section className="br-alert">
                 <h3>{problem}</h3>
@@ -289,7 +307,10 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                 <p>
                   {b.trust
                     ? 'Protected by a family trust.'
-                    : 'Your heir inherits the business. A contested will can cost the family its newest company.'}
+                    : 'Your heir inherits the business. A contested will can cost the family its newest company.'}{' '}
+                  {familyHeirs.length > 0
+                    ? `Family beneficiaries on file: ${familyHeirs.map((r) => r.name).slice(0, 3).join(', ')}.`
+                    : 'No spouse or children on file yet.'}
                 </p>
                 {action('trust')}
               </>
@@ -438,17 +459,30 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                   Investment costs come out of your wallet immediately. Two losing years in a row
                   suspend trading.
                 </p>
-                <h3>Previous results</h3>
-                {!b.history.length && <p>Advance one year to close your first accounts.</p>}
-                {b.history.map((h) => (
-                  <div key={h.year}>
-                    <div className="br-line">
-                      <span>{formatGalacticYear(h.year)}</span>
-                      <b>{signed(h.net)}</b>
-                    </div>
-                    <p>{h.message}</p>
-                  </div>
-                ))}
+                <button
+                  type="button"
+                  className="dp-subcollapse"
+                  data-testid="br-history-collapse"
+                  aria-expanded={historyOpen}
+                  onClick={toggleHistoryOpen}
+                >
+                  <span>Previous results · {b.history.length}</span>
+                  <ChevronDown size={16} className={historyOpen ? 'dp-rot' : ''} aria-hidden="true" />
+                </button>
+                {historyOpen && (
+                  <>
+                    {!b.history.length && <p>Advance one year to close your first accounts.</p>}
+                    {b.history.map((h) => (
+                      <div key={h.year}>
+                        <div className="br-line">
+                          <span>{formatGalacticYear(h.year)}</span>
+                          <b>{signed(h.net)}</b>
+                        </div>
+                        <p>{h.message}</p>
+                      </div>
+                    ))}
+                  </>
+                )}
               </>
             )}
           </>

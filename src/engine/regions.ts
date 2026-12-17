@@ -1,5 +1,6 @@
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
+import modulesLore from '../data/galactic_modules_lore.json';
 
 export type Region = {
   name: string;
@@ -87,18 +88,8 @@ export function marketLabel(n: number) {
   return n < 28 ? 'Shortage' : n < 44 ? 'Tight' : n < 61 ? 'Balanced' : n < 76 ? 'Surplus' : 'Abundant';
 }
 export const percent = (n: number) => (n > 0 ? '+' : '') + n + '%';
-const events: [string, string, number, number][] = [
-  ['Harvest ships arrive', 'Cold stores fill up. The food markets extend their hours.', 16, 5],
-  ['Storm season', 'Solar storms force carriers off the short routes.', -16, -7],
-  ['New drydock', 'A new repair yard cuts the wait for outbound ships.', 8, 16],
-  ['Dock strike', 'Loading crews walk out over unpaid overtime.', -13, -12],
-  ['Factory closures', 'Two manufacturers move their assembly lines off-world.', 4, -16],
-  ['Housing rush', 'A wave of settlers brings work and strains warehouses.', -11, 14],
-  ['Quiet shipping season', 'Regular deliveries keep the markets open.', 3, 1],
-  ['Foundry expansion', 'Factories order more raw materials and hire apprentices.', -8, 11],
-  ['Record salvage', 'A derelict freight station yields a year of spare parts.', 14, -3],
-  ['Transit fair', 'Visitors fill local inns. Stallholders buy up supplies.', -8, 9],
-];
+const events: [string, string, number, number][] =
+  modulesLore.tradeWinds.events as unknown as [string, string, number, number][];
 export function tickRegions(s: Life, c: GameCatalog, w: Winds) {
   const { activeTradePacts, activeWars } = getWarAndDiplomacyEconomyModifiers(s);
   const recovery = Math.min(6, activeTradePacts * 2),

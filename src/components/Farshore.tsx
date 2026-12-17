@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Orbit,
   X,
+  ChevronDown,
   ChevronRight,
   Radio,
   Zap,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { CharacterState as Life } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import {
   alloyPrice,
   sectorFor,
@@ -32,6 +34,7 @@ import {
   names,
   logCount,
   reward,
+  resourceLabel,
   type Sector,
   type Base,
 } from '../engine/farshore';
@@ -41,7 +44,7 @@ import './farshore.css';
 type Props = { state: Life; commit: ExpansionCommitFn };
 type Act = (a: Parameters<typeof perform>[1]) => void;
 const fmt = (n: number) => n.toLocaleString('en-US');
-const benefit = ['+5 residents each year', '+75 cr each year', '+1 alloy each year'];
+const benefit = ['+5 residents each year', '+75 cr each year', `+1 ${resourceLabel.toLowerCase()} each year`];
 const tabs = ['Chart', 'Outposts', 'Crew'] as const;
 type Tab = (typeof tabs)[number];
 function Globe({ f, i }: { f: Sector; i: number }) {
@@ -229,7 +232,13 @@ function Wreck({ s, f, act }: Context) {
               {k + 1} · {names[k]} offline
             </div>
           );
-        const r = reward(f, m, k, !!s.ownedStarshipIds.length);
+        const r = reward(
+          f,
+          m,
+          k,
+          !!s.ownedStarshipIds.length,
+          (s.combatProgression?.equippedPerkIds ?? []).length,
+        );
         return (
           <div className="fs-line" key={k}>
             <small>
@@ -244,7 +253,8 @@ function Wreck({ s, f, act }: Context) {
               >
                 <b>{title} →</b>
                 <span>
-                  +{fmt(r.credits)} cr · +{r.alloy} alloy · +{r.morale} morale
+                  +{fmt(r.credits)} cr{r.aceBonus ? ` (incl. +${r.aceBonus} Ace)` : ''} · +{r.alloy}{' '}
+                  {resourceLabel.toLowerCase()} · +{r.morale} morale
                 </span>
                 <span>Outpost · {benefit[k]}</span>
               </button>
@@ -348,6 +358,7 @@ function Console({ state: s, commit, close }: Props & { close: () => void }) {
     count = surveyed(f),
     pending = f.incident;
   const [tab, setTab] = useState<Tab>(pending != null ? 'Outposts' : 'Chart');
+  const [chartOpen, toggleChartOpen] = useCollapsiblePreference('farshore_chart_map', true);
   const [index, select] = useState(
     m?.site ?? pending ?? f.sites.findIndex((v, i) => !v && canReach(f, i)),
   );
@@ -406,7 +417,7 @@ function Console({ state: s, commit, close }: Props & { close: () => void }) {
               <Orbit size={20} /> Farshore <small>{count}/7</small>
             </div>
             <div className="fs-funds">
-              {fmt(s.credits)} cr · {f.alloy} alloy ·{' '}
+              {fmt(s.credits)} cr · {f.alloy} {resourceLabel.toLowerCase()} ·{' '}
               {s.sandboxRules?.unlimitedActions ? '∞' : s.actionsRemaining} AP
             </div>
           </div>
@@ -441,7 +452,17 @@ function Console({ state: s, commit, close }: Props & { close: () => void }) {
             <Wreck {...ctx} />
           ) : (
             <>
-              <Chart f={f} index={i} select={visit} />
+              <button
+                type="button"
+                className="dp-subcollapse"
+                data-testid="fs-chart-collapse"
+                aria-expanded={chartOpen}
+                onClick={toggleChartOpen}
+              >
+                <span>Sector Star Chart · {count}/7 surveyed</span>
+                <ChevronDown size={16} className={chartOpen ? 'dp-rot' : ''} aria-hidden="true" />
+              </button>
+              {chartOpen && <Chart f={f} index={i} select={visit} />}
               <small>
                 {w.type} · {w.moons} {w.moons === 1 ? 'moon' : 'moons'} · Ore {w.richness}/4
               </small>
@@ -526,8 +547,11 @@ function Console({ state: s, commit, close }: Props & { close: () => void }) {
                   </button>
                   <p>
                     {s.ownedStarshipIds.length
-                      ? 'Personal ship · +1 alloy on recovery'
-                      : 'Guild shuttle · No ship purchase needed'}
+                      ? `Personal starship · +1 ${resourceLabel.toLowerCase()} on recovery`
+                      : 'Guild shuttle · No starship required'}
+                    {(s.combatProgression?.equippedPerkIds ?? []).length > 0
+                      ? ` · Fleet Ace perks: +${Math.min(3, (s.combatProgression?.equippedPerkIds ?? []).length) * 150} cr salvage bonus`
+                      : ''}
                   </p>
                 </>
               ) : (

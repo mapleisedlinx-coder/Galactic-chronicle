@@ -2,45 +2,17 @@ import type { CharacterState as Life, GameCatalog } from './types';
 import type { Company, World } from './livingWorld';
 import { adjustment, regionAt } from './regions';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
+import modulesLore from '../data/galactic_modules_lore.json';
 
-export const industries = [
-  'Passenger line',
-  'Luxury resort',
-  'Droid works',
-  'Mining colony',
-  'Film studio',
-  'Credit union',
-  'Cargo carrier',
-  'Racing team',
-  'News network',
-] as const;
-export const products = [
-  'Sleeper cabin',
-  'Tidal suite',
-  'Repair drone',
-  'Ore sorter',
-  'Projection rig',
-  'Merchant account',
-  'Cold hold',
-  'Vector engine',
-  'Field uplink',
-];
-const orders = [
-  'Evacuate flood victims',
-  'House relief crews',
-  'Fit clinic assistants',
-  'Refine bridge steel',
-  'Produce safety films',
-  'Process pensions',
-  'Supply frontier depots',
-  'Test rescue engines',
-  'Broadcast storm alerts',
-];
-export const directors = [
-  { name: 'Lira Pell', job: 'Operations', benefit: 'Half payroll and fewer strikes', pay: 160 },
-  { name: 'Aven Rook', job: 'Research', benefit: '300 cr per product level at each site', pay: 280 },
-  { name: 'Mira Sol', job: 'Public affairs', benefit: 'Raise the tender ceiling by 600 cr', pay: 200 },
-];
+export const industries = modulesLore.boardroom.industries as readonly string[];
+export const products: string[] = modulesLore.boardroom.products;
+const orders: string[] = modulesLore.boardroom.orders;
+export const directors: ReadonlyArray<{ name: string; job: string; benefit: string; pay: number }> =
+  modulesLore.boardroom.directors;
+const rivalPrefixes: string[] = modulesLore.boardroom.rivalPrefixes;
+const rivalSuffixes: string[] = modulesLore.boardroom.rivalSuffixes;
+const agenciesByEra: Record<string, { normal: string; emergency: string }> =
+  modulesLore.boardroom.agenciesByEra;
 export type Branch = { id: string; name: string; region: string };
 export type Deal = { task: string; price: number; remaining: number; penalty: number };
 export interface Board {
@@ -77,13 +49,9 @@ export function office(s: Life, c: GameCatalog, f: Company): Board {
 
 export function rival(f: Company) {
   return (
-    ['Amber', 'Sable', 'Quartz', 'Cinder', 'Ion', 'Blue', 'Nova', 'Silver', 'River'][
-      (f.kind + f.sites * 2) % 9
-    ] +
+    rivalPrefixes[(f.kind + f.sites * 2) % rivalPrefixes.length] +
     ' ' +
-    ['Transit', 'Shores', 'Machines', 'Metals', 'Pictures', 'Capital', 'Logistics', 'Circuit', 'Press'][
-      f.kind
-    ]
+    rivalSuffixes[f.kind % rivalSuffixes.length]
   );
 }
 export function tender(s: Life, f: Company, board: Board, term: number) {
@@ -99,12 +67,16 @@ export function tender(s: Life, f: Company, board: Board, term: number) {
       (emergency ? 400 : 0) +
       (term === 1 ? 300 : 0),
   );
-  const task = orders[f.kind];
+  const task = orders[f.kind % orders.length];
+  const eraAgency = agenciesByEra[s.eraId] ?? {
+    normal: 'Galactic Public Works',
+    emergency: 'Sector Emergency Command',
+  };
   return {
     limit,
     task,
     waivedAt: limit - 200,
-    agency: emergency ? 'Emergency cabinet' : 'Public works ministry',
+    agency: emergency ? eraAgency.emergency : eraAgency.normal,
   };
 }
 

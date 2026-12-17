@@ -3,13 +3,11 @@ import { liveMarkets, tickRegions, type FreightMode, type Shipment, type Winds }
 import { getGalacticMarketQuotes, ensureGalacticMarketPortfolio } from './galacticMarket';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { addNews } from './livingWorld';
+import modulesLore from '../data/galactic_modules_lore.json';
 
 export const loads = ['bacta_vials', 'doonium_plates', 'coaxium_hyperfuel', 'aurodium_bullion'];
-export const names: Record<FreightMode, string> = {
-  fixed: 'Guild contract',
-  open: 'Open market',
-  relief: 'Relief convoy',
-};
+export const names: Record<FreightMode, string> = modulesLore.tradeWinds.modes as Record<FreightMode, string>;
+export const commodityLabels: Record<string, string> = modulesLore.tradeWinds.commodityLabels;
 export const credits = (n: number) => n.toLocaleString() + ' cr';
 export const signed = (n: number) => (n > 0 ? '+' : '') + credits(n);
 
@@ -28,17 +26,23 @@ export function quote(s: Life, c: GameCatalog, to: string, item: string) {
     (source.mapX ?? 0) - (dest.mapX ?? 0),
     (source.mapY ?? 0) - (dest.mapY ?? 0),
   );
+  const hasShip = s.ownedStarshipIds.length > 0;
+  const acePerkCount = (s.combatProgression?.equippedPerkIds ?? []).length;
+  const shipMult = hasShip ? 0.7 : 1;
+  const aceFeeMult = acePerkCount > 0 ? Math.max(0.8, 1 - Math.min(2, acePerkCount) * 0.1) : 1;
   const fee = Math.max(
-    75,
-    Math.round((160 + distance * 0.5 - region.docks * 30) * (s.ownedStarshipIds.length ? 0.7 : 1)),
+    acePerkCount > 0 ? 60 : 75,
+    Math.round((160 + distance * 0.5 - region.docks * 30) * shipMult * aceFeeMult),
   );
+  const aceBonusPct = Math.min(16, acePerkCount * 8);
   const held = here.ownedUnits > 0;
   const basis = held ? here.avgCostBasis : here.unitPrice;
   const cost = fee + basis;
   const paidNow = held ? fee : cost;
-  const fixed = here.unitPrice + fee + 250 + Math.max(0, 55 - region.supply) * 12;
-  const open = there.unitPrice;
-  const relief = 180;
+  const baseFixed = here.unitPrice + fee + 250 + Math.max(0, 55 - region.supply) * 12;
+  const fixed = aceBonusPct > 0 ? Math.round(baseFixed * (1 + aceBonusPct / 100)) : baseFixed;
+  const open = aceBonusPct > 0 ? Math.round(there.unitPrice * (1 + aceBonusPct / 100)) : there.unitPrice;
+  const relief = 180 + (acePerkCount > 0 ? 40 : 0);
   const blocked =
     !s.alive || s.prison
       ? 'Unavailable while off duty.'
@@ -56,7 +60,23 @@ export function quote(s: Life, c: GameCatalog, to: string, item: string) {
             : s.actionsRemaining < 1 && !s.sandboxRules?.unlimitedActions
               ? 'You need 1 AP.'
               : '';
-  return { here, source, dest, region, fee, held, cost, paidNow, fixed, open, relief, blocked };
+  return {
+    here,
+    source,
+    dest,
+    region,
+    fee,
+    held,
+    cost,
+    paidNow,
+    fixed,
+    open,
+    relief,
+    blocked,
+    hasShip,
+    acePerkCount,
+    aceBonusPct,
+  };
 }
 function entry(s: Life, title: string, body: string) {
   return [
@@ -120,7 +140,14 @@ export function advanceWinds(prev: Life, s: Life, c: GameCatalog): Life {
   const price = getGalacticMarketQuotes({ ...next, currentPlanetId: m.to }, c).find(
     (q) => q.def.id === m.item,
   );
-  const paid = m.mode === 'open' ? (price?.unitPrice ?? m.quote) : m.quote;
+  const aceBonusPct = Math.min(16, (s.combatProgression?.equippedPerkIds ?? []).length * 8);
+  const liveOpenPrice = price?.unitPrice ?? m.quote;
+  const paid =
+    m.mode === 'open'
+      ? aceBonusPct > 0
+        ? Math.round(liveOpenPrice * (1 + aceBonusPct / 100))
+        : liveOpenPrice
+      : m.quote;
   const net = paid - m.cost,
     aid = m.mode === 'relief';
   next.credits += paid;

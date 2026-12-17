@@ -1,7 +1,6 @@
 import type { InventoryTarget } from '../engine/inventory';
 import { ViewActions } from './ViewActions';
-import { TradeWinds } from './TradeWinds';
-import { Letters } from './Letters';
+import { Letters, TradeWinds } from './LazyConsoles';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,

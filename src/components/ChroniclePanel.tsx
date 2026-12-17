@@ -1,12 +1,15 @@
 import { alertFarshore } from '../engine/farshore';
-import { Farshore } from './Farshore';
-import { ViewActions } from './ViewActions';
-import { Boardroom } from './Boardroom';
 import { boardAlert } from '../engine/companies';
-import { TradeWinds } from './TradeWinds';
-import { Letters } from './Letters';
-import { Afterlight } from './Afterlight';
-import { LivingGalaxy } from './LivingGalaxy';
+import { due as hasDueLetter } from '../engine/letters';
+import { ViewActions } from './ViewActions';
+import {
+  Afterlight,
+  Boardroom,
+  Farshore,
+  Letters,
+  LivingGalaxy,
+  TradeWinds,
+} from './LazyConsoles';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Activity,
@@ -72,6 +75,7 @@ import { buildLifeStoryFilename } from '../engine/fileDownload';
 import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { useFocusModePreference } from '../hooks/useFocusModePreference';
 import { hasPendingRoutineDecision } from '../engine/training';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
 
@@ -200,6 +204,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const [entryLimit, setEntryLimit] = useState(20);
     const [query, setQuery] = useState('');
     const [logOpen, toggleLog, setLogOpen] = useCollapsiblePreference('story_chronicle_feed', true);
+    const [focusMode, , setFocusMode] = useFocusModePreference();
     const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
     const [localFocusedLoreId, setLocalFocusedLoreId] = useState<string | null>(null);
     const [localFocusSignal, setLocalFocusSignal] = useState(0);
@@ -432,6 +437,42 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
+            {/* Focus Mode Segmented Toggle: keeps priority alerts & chronicle front-and-center on mobile */}
+            <div className="focus-mode-bar" data-testid="focus-mode-bar">
+              <div className="focus-mode-copy">
+                <strong>{focusMode ? 'Focus Mode' : 'Full Datapad'}</strong>
+                <span>
+                  {focusMode
+                    ? 'Priority alerts & log only'
+                    : 'All routines & consoles inline'}
+                </span>
+              </div>
+              <div className="focus-mode-switch" role="group" aria-label="Story feed view mode">
+                <button
+                  type="button"
+                  data-testid="focus-mode-full"
+                  aria-pressed={!focusMode}
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setFocusMode(false);
+                  }}
+                >
+                  Full
+                </button>
+                <button
+                  type="button"
+                  data-testid="focus-mode-focused"
+                  aria-pressed={focusMode}
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setFocusMode(true);
+                  }}
+                >
+                  Focused
+                </button>
+              </div>
+            </div>
+
             {state.alive && !interruptWorld && onCommitExpansionState && (
               <>
                 {(state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
@@ -439,11 +480,63 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 )}
                 {alertFarshore(state) && <Farshore state={state} commit={onCommitExpansionState} />}
                 {boardAlert(state) && <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />}
-                <Letters state={state} commit={onCommitExpansionState} />
+                {(!focusMode || hasDueLetter(state)) && (
+                  <Letters state={state} commit={onCommitExpansionState} />
+                )}
               </>
             )}
+
+            {/* When Focus Mode is active, tuck routine strip, non-urgent Letters & Era Climate into one collapsible drawer */}
+            {focusMode && state.alive && (
+              <CollapsibleSection
+                id="story-focus-consoles"
+                sectionKey="story_focus_consoles"
+                defaultOpen={false}
+                compact
+                testId="focus-mode-consoles-drawer"
+                title="Routines & Activity Consoles"
+                subtitle="Annual routine, era climate, letters & side adventures"
+                meta="Focused"
+                metaAccentClass="text-[#6BA8D9]"
+                icon={<Compass className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />}
+                borderClass="border-[var(--theme-border,rgba(214,224,236,0.12))]"
+                bgClass="holo-glass"
+              >
+                <div className="p-3 space-y-3">
+                  {!interruptWorld && onCommitExpansionState && !hasDueLetter(state) && (
+                    <Letters state={state} commit={onCommitExpansionState} />
+                  )}
+                  {!state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (
+                    <AnnualRoutineStrip
+                      state={state}
+                      catalog={catalog}
+                      disabled={hasPendingRoutineDecision(state)}
+                      onRunRoutineAndAdvance={onRunRoutineAndAdvance}
+                      onRunSmartYears={onRunSmartYears}
+                      onCommitExpansionState={onCommitExpansionState}
+                    />
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/[0.08] bg-[#0D1117] px-3 py-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[#ECEFF4]">{eraClimate.activeConditionTitle}</div>
+                      <div className="text-[11px] text-[#8FA0B5]">
+                        {eraClimate.shortStatusLine} · {impactScope.label}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSubTab('play')}
+                      className="min-h-[36px] rounded border border-[#6BA8D9]/45 bg-[#101A26] px-2.5 text-[11px] font-semibold text-[#A8D8FF] hover:border-[#6BA8D9] whitespace-nowrap"
+                    >
+                      Open Adventures
+                    </button>
+                  </div>
+                </div>
+              </CollapsibleSection>
+            )}
+
             {/* Configurable 1-Tap Annual Routine & Smart Multi-Year Bar */}
-            {state.alive && !state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (
+            {!focusMode && state.alive && !state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (
               <AnnualRoutineStrip
                 state={state}
                 catalog={catalog}
@@ -455,7 +548,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
             )}
 
             {/* Compact Era Climate, Decision Scope & Pending Consequence Ripples */}
-            {state.alive && (
+            {!focusMode && state.alive && (
               <CollapsibleSection
                 id="story-era-climate"
                 sectionKey="story_era_climate"

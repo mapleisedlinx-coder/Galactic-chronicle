@@ -628,3 +628,131 @@ details[open] > summary:is(.wf-job, .wf-here summary, .wf-filters summary)::afte
 .item-tools span + button {
   flex: 0 0 auto;
 }
+
+/* ============================================================================
+   Unified Datapad Dialog Theme, Collapsible Sub-Sections & Focus Mode Bar
+   ============================================================================ */
+:is(.br-room, .fs-panel, .lt-dialog, .tw-modal, .al-dialog, .world-dialog) {
+  border-color: var(--theme-border, rgba(164, 210, 240, 0.24));
+  background: var(--theme-surface, #0f1620);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:is(.br-room, .fs-panel, .lt-dialog, .tw-modal, .al-dialog, .world-dialog)::backdrop {
+  background: rgba(5, 9, 15, 0.8);
+  backdrop-filter: blur(4px);
+}
+:is(.br-room, .fs-panel, .lt-dialog, .tw-modal, .world-dialog) > header {
+  background: var(--theme-surface-alt, #0b111a);
+  border-bottom: 1px solid var(--theme-border, rgba(214, 224, 236, 0.14));
+}
+:is(.br-room, .fs-panel, .lt-dialog, .tw-modal, .al-dialog, .world-dialog) button:focus-visible {
+  outline: 2px solid var(--theme-accent, #d98a2b);
+  outline-offset: 2px;
+}
+:is(.fs-body, .tw-body, .lt-body, .al-body) {
+  padding-bottom: 24px;
+}
+
+.dp-subcollapse-wrap {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.dp-subcollapse {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--theme-border, rgba(164, 210, 240, 0.2));
+  background: var(--theme-surface-alt, rgba(11, 17, 26, 0.9));
+  color: #dbe8f5;
+  font: 600 12px/1.3 system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.dp-subcollapse:hover {
+  border-color: var(--theme-accent, #d98a2b);
+}
+.dp-subcollapse svg {
+  flex: 0 0 auto;
+  color: var(--theme-accent, #d98a2b);
+  transition: transform 160ms ease;
+}
+.dp-subcollapse svg.dp-rot {
+  transform: rotate(180deg);
+}
+
+.view-actions-shell {
+  display: grid;
+  gap: 6px;
+}
+.view-actions-shell > .dp-subcollapse {
+  min-height: 40px;
+  padding: 6px 11px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #a9c3da;
+}
+
+.focus-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--theme-border, rgba(214, 224, 236, 0.14));
+  background: var(--theme-surface-alt, #0d1219);
+}
+.focus-mode-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.focus-mode-copy strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #eceff4;
+  line-height: 1.25;
+}
+.focus-mode-copy span {
+  font-size: 11px;
+  color: #8fa0b5;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.focus-mode-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #090d13;
+  flex-shrink: 0;
+}
+.focus-mode-switch button {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: #96a3b3;
+  font: 600 11px/1 system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.focus-mode-switch button[aria-pressed='true'] {
+  background: var(--theme-accent, #d98a2b);
+  color: #090b0e;
+}
+

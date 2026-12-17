@@ -30,6 +30,7 @@ import {
 } from '../engine/collapsiblePrefs';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { useFocusModePreference } from '../hooks/useFocusModePreference';
 import type { CharacterState, EventCategory, EventData, GameCatalog } from '../engine/types';
 import {
   DEFAULT_GRAPHICS_PREFS,
@@ -596,6 +597,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   const [openAudio, toggleAudio] = useCollapsiblePreference('menu_pause_audio', false);
   const [openUpdates, toggleUpdates] = useCollapsiblePreference('menu_pause_updates', false);
   const [openSystem, toggleSystem] = useCollapsiblePreference('menu_pause_system', false);
+  const [focusMode, toggleFocusMode] = useFocusModePreference();
   const globalMenusState = useSyncExternalStore(
     subscribeCollapsiblePrefs,
     getGlobalMenusState,
@@ -695,6 +697,26 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 <span>Expand all</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              data-testid="menu-focus-mode-toggle"
+              aria-pressed={focusMode}
+              onClick={() => {
+                playDatapadTone('nav');
+                toggleFocusMode();
+              }}
+              className={`w-full min-h-[44px] rounded-md border text-xs font-semibold inline-flex items-center justify-between gap-2 px-3 transition-colors ${
+                focusMode
+                  ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                  : 'border-white/[0.12] bg-[#11151B] text-[#CBD5E1] hover:border-[#D98A2B]'
+              }`}
+            >
+              <span>Feed Focus Mode</span>
+              <span className="font-mono-tabular text-[11px]">
+                {focusMode ? 'FOCUSED' : 'FULL DATAPAD'}
+              </span>
+            </button>
           </div>
 
           {/* Collapsible Quick Commands & Datapad Shortcuts */}

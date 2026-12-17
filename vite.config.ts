@@ -193,6 +193,9 @@ export default defineConfig(() => {
             ) {
               return 'catalog-factions-eras';
             }
+            if (id.includes('/src/data/galactic_modules_lore.json')) {
+              return 'catalog-modules-lore';
+            }
             if (id.includes('/src/data/') && id.endsWith('.json')) {
               return 'catalog-world';
             }

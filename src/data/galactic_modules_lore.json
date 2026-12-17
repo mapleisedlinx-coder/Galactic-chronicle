@@ -1,0 +1,590 @@
+{
+  "farshore": {
+    "resourceLabel": "Durasteel",
+    "terrain": [
+      ["Mon Cala Reef Sea", "#48cfff", "#113a86", "Luminous coral spires rise from an uncharted equatorial ocean."],
+      ["Mustafarian Rift", "#ff9564", "#8c2541", "Obsidian needles hum above rivers of volcanic durasteel ore."],
+      ["Wroshyr Cloud Canopy", "#7de2a6", "#11545b", "Mile-high boughs drift through luminous hyper-pollen mists."],
+      ["Crait-Style Salt Flats", "#ffd885", "#a55738", "Cool crystal caverns wind beneath red-veined salt dunes."],
+      ["Ilum Kyber Shelf", "#bfe8ff", "#4769af", "Pale kyber refraction glows through fissures in the glacier."],
+      ["Christophsis Crystal Plains", "#daa6ff", "#53278d", "Faceted amethyst monoliths cast twin shadows across the ridge."],
+      ["Felucian Spore Marsh", "#f5c380", "#693549", "Bioluminescent wetlands curl around ancient Republic relay towers."]
+    ],
+    "stems": [
+      "Vey",
+      "Oru",
+      "Nim",
+      "Tal",
+      "Kai",
+      "Myr",
+      "Ari",
+      "Del",
+      "Pha",
+      "Eos",
+      "Rem",
+      "Lun",
+      "Ysa",
+      "Cal"
+    ],
+    "ends": ["ara", "os", "enne", "eth", "ora", "une", "is", "ea", "yr", "ae"],
+    "cases": [
+      {
+        "ship": "Starlight Lark",
+        "question": "A Republic-era relay barge has looped the same eight-second distress tone for 900 standard years. Why has no sector fleet answered?",
+        "tracks": [
+          [
+            "The astromech logged the transmission as a lullaby. Every harmonic lists a colonist birth date.",
+            "Transmit the missing harmonic",
+            "A stasis nursery beneath the ice hears its first reply in nine centuries. The sleeper pods thaw."
+          ],
+          [
+            "The forward hold carries an Alderaanian seed vault. Its cryo-compressor pulses in time with the beacon.",
+            "Plant the agri-vault",
+            "The first terraced grove blooms in rings, each paced to the eight-second beacon pulse."
+          ],
+          [
+            "Every transceiver dish points downward into the crust. The barge was timing tectonic hyper-quakes.",
+            "Restore the seismic net",
+            "The next ridge quake hits at dawn. Early alerts give every frontier dome time to seal."
+          ]
+        ]
+      },
+      {
+        "ship": "Kyber Orchard",
+        "question": "Starlight passes straight through the transparisteel hull, yet its shadow projects a vanished Core-style city.",
+        "tracks": [
+          [
+            "The navigator etched holo-streets onto the viewport panes. One avenue leads past the outer spire.",
+            "Walk the projected avenue",
+            "At the far end lies a sealed Jedi survey archive with your sector coordinates penciled in the margin."
+          ],
+          [
+            "A thousand prism panes preserve different hours of a single bustling market day.",
+            "Realign the holo-prisms",
+            "The market lanterns ignite at dusk. Automated droid bays unlock their spare workbenches for your crew."
+          ],
+          [
+            "Light refracts around tiny crystalline carapace creatures carrying miniature domes on their backs.",
+            "Guide the crystal swarm",
+            "The living colony migrates across the valley floor, charting safe hyperspace skimming corridors behind it."
+          ]
+        ]
+      },
+      {
+        "ship": "Beskar Bellmaker",
+        "question": "A forged alloy resonator chimes through vacuum comms whenever your boarding party speaks.",
+        "tracks": [
+          [
+            "The final watch signed off in Mandalorian marching chords. One voice is missing from the harmony.",
+            "Answer the fourth chord",
+            "A buried clan shelter responds on open band. They kept one hearth-seat open for an ally."
+          ],
+          [
+            "The resonator is an orbital crucible. Its alloy lattice remembers the shape of its original shipyard.",
+            "Reforge the foundry hull",
+            "The derelict unfolds into an automated smelter. Its first cast is a gleaming navigation chime."
+          ],
+          [
+            "Micrometeor dust across the dish forms glyphs in an Old Republic frontier dialect.",
+            "Decode the hyper-warning",
+            "The glyphs chart a rogue gravity-well moon. Your astrogators plot a clean jump corridor around it."
+          ]
+        ]
+      },
+      {
+        "ship": "Corellian Night Ferry",
+        "question": "The passenger manifest lists descendants of Rim miners who have not yet been born.",
+        "tracks": [
+          [
+            "The datapad ledger is a century-old guild vow to ferry stranded mining families off the frontier.",
+            "Honor the transit vouchers",
+            "Frontier families arrive holding creased flimsi chits. Your crew assigns each one a clean berth."
+          ],
+          [
+            "The empty passenger decks conceal automated lifeboat gantries built for orbital evacuations.",
+            "Launch the rescue skiffs",
+            "The newly launched med-skiffs carry the original passenger registry painted along their prows."
+          ],
+          [
+            "A damaged chrono-beacon broadcasts hyperspace window tables centuries ahead of schedule.",
+            "Recalibrate the chrono-relay",
+            "A stable hyperspace lane opens between the moons. For the first time in ages, the ferry runs on time."
+          ]
+        ]
+      },
+      {
+        "ship": "Mon Cala Tide-Ark",
+        "question": "The cruiser's corridors are bone dry, yet an ocean tide rises and ebbs inside its sealed viewports.",
+        "tracks": [
+          [
+            "Amphibious colonists sheltered inside the ballast hull. Their habitat brine is slowly evaporating.",
+            "Replenish the ballast sea",
+            "Bioluminescent harbor lamps flicker awake behind the glass. The reef-keepers hoist your crest."
+          ],
+          [
+            "A compressed ocean reservoir fills the cargo bay. Its customs stamp reads 'Return to Homeworld'.",
+            "Release the tide-vault",
+            "Pure seawater floods an arid canyon basin below. Ancient skiffs float free of the silt."
+          ],
+          [
+            "The internal tide pulls against artificial gravity whenever the sector's twin moons align.",
+            "Chart the grav-pumps",
+            "Your engineers adapt the lunar siphon to draw clean atmospheric water for every outpost."
+          ]
+        ]
+      },
+      {
+        "ship": "Kuat Last Shift",
+        "question": "The organic shift-leads clocked out centuries ago, yet their labor droids still assemble a new monument every night.",
+        "tracks": [
+          [
+            "The final foreman's holo-log ordered one last rest cycle that the central droid brain never received.",
+            "Authorize the rest cycle",
+            "The labor droids power down their arc-welders and sketch portraits of the old shift in slag dust."
+          ],
+          [
+            "Each durasteel monument is actually a prefabricated truss for a canyon hyper-bridge.",
+            "Complete the bridge array",
+            "A cantilevered span locks into place across the rift, carrying the first settlers safely over."
+          ],
+          [
+            "At high noon, the spires align to cast one shadow pointing toward an unmarked spacer cairn.",
+            "Inscribe the builders' names",
+            "Every droid etches its crewmate's name into the plinth. At midday the shadows spell 'Home'."
+          ]
+        ]
+      },
+      {
+        "ship": "Farshore Wayfinder",
+        "question": "Ancient pathfinders charted seven hidden worlds beyond the Unknown Regions. Their final vessel has no hyperdrive—only a threshold.",
+        "tracks": [
+          [
+            "The first six ships are engraved around a council ring. The seventh seat stands vacant.",
+            "Open the wayfinder beacon",
+            "Descendants of the original scouts step through bearing warm ration bread. To them the jump took an afternoon."
+          ],
+          [
+            "Beyond the hatch lies a star-map workshop with a miniature orbital dome suspended from the rafters.",
+            "Complete the star-refuge",
+            "The workshop unfolds into a self-sustaining sanctuary station. Its settlers vote to keep the airlock open."
+          ],
+          [
+            "The threshold is a subspace hyper-comm bridge aligned with every beacon your crew restored.",
+            "Link all seven worlds",
+            "The long Wild Space silence breaks. Across seven worlds, colonists greet one another on clear comms."
+          ]
+        ]
+      }
+    ],
+    "teams": [
+      {
+        "name": "Ila Renn",
+        "role": "Holocron Archivist",
+        "perk": "An extra 450 cr for recovering all three flight logs.",
+        "story": [
+          "My father archived the last transmissions of lost Outer Rim scouts. I want to remember what they said on quiet days.",
+          "I found his stylus note in a flimsi margin—he was sketching a convor owl between star charts.",
+          "I started recording our galley meals on holo-chips. Future archivists deserve to hear spacers laugh.",
+          "The first Wild Space volume is bound. I left the final holo-page blank for whoever inherits this ship."
+        ]
+      },
+      {
+        "name": "Tavi Ro",
+        "role": "Corellian Salvage Engineer",
+        "perk": "One extra durasteel alloy on each successful expedition.",
+        "story": [
+          "I built my first workshop out of a grounded YT-hull. The boarding ramp still makes a sturdy roof.",
+          "My sister sent a holo-sketch of our old berth. She still remembers every hydrospanner rivet.",
+          "We shipped her prefabricated durasteel plates for an upper deck. She turned it into a mechanic school instead.",
+          "The school took our vessel's callsign. Next season her apprentices want to refit their own scout."
+        ]
+      },
+      {
+        "name": "Sol Nemi",
+        "role": "Hyperspace Pathfinder",
+        "perk": "Found a colony or station on this world for 400 cr less.",
+        "story": [
+          "I hauled bulk tibanna along guild lanes for ten years and never once chose my own landing coordinates.",
+          "I marked a calm ridge beyond the Rim where binary dawn lasts half the rotation.",
+          "I staked a modest two-pad landing beacon there—just in case a friendly freighter needs shelter.",
+          "Any crew can touch down for free. The only docking fee is a fresh hyperspace chart or a good story."
+        ]
+      }
+    ],
+    "incidents": [
+      [
+        "Hydroponic dome stalled",
+        "Settler families are bunking inside the botanical bay. The outpost council requests a redundant oxygen loop.",
+        "Build a backup greenhouse",
+        "Deploy portable atmos-scrubbers"
+      ],
+      [
+        "Outpost holo-school is full",
+        "Younglings are learning in rotating shifts. The starport techs offer their spare droid-bay.",
+        "Expand the holo-classroom",
+        "Share the repair bays"
+      ],
+      [
+        "Hyperspace beacon went dark",
+        "Freighters are holding in high orbit outside the approach lane. The veteran orbital tug can escort them down.",
+        "Install a new hyper-beacon",
+        "Dispatch escort tugs"
+      ],
+      [
+        "Rim refugee convoy arrived",
+        "A wandering convoy requests permanent docking berths. Their mechanics offer to train locals in hull-plating.",
+        "Expand the docking ring",
+        "Host the visiting crews"
+      ]
+    ]
+  },
+  "boardroom": {
+    "industries": [
+      "Corellian Starliner",
+      "Naboo-Style Resort",
+      "Industrial Droid Works",
+      "Tibanna & Ore Mining",
+      "HoloNet Cinema Studio",
+      "InterGalactic Credit Union",
+      "Bulk Freight Carrier",
+      "Swoop & Podracing Team",
+      "HoloNet News Syndicate"
+    ],
+    "products": [
+      "Hyper-sleeper berth",
+      "Lakefront sky-suite",
+      "Astromech repair unit",
+      "Plasma ore-refiner",
+      "Holo-projector rig",
+      "Sector merchant vault",
+      "Cryo-bacta cargo hold",
+      "Twin-ion swoop turbine",
+      "Subspace field uplink"
+    ],
+    "orders": [
+      "Evacuate frontier colonists",
+      "Quarter relief detachments",
+      "Outfit med-bay droids",
+      "Refine orbital durasteel",
+      "Produce civic safety holos",
+      "Clear veteran pensions",
+      "Supply Rim garrison depots",
+      "Trial rescue repulsor-drives",
+      "Broadcast ion-storm alerts"
+    ],
+    "directors": [
+      {
+        "name": "Lira Pell",
+        "job": "Fleet Operations",
+        "benefit": "Half payroll and fewer labor strikes",
+        "pay": 160
+      },
+      {
+        "name": "Aven Rook",
+        "job": "Tech Research",
+        "benefit": "300 cr per product level at each site",
+        "pay": 280
+      },
+      {
+        "name": "Mira Sol",
+        "job": "Senate Liaison",
+        "benefit": "Raise the tender ceiling by 600 cr",
+        "pay": 200
+      }
+    ],
+    "rivalPrefixes": [
+      "Czerka",
+      "Kuat",
+      "SoroSuub",
+      "Tagge",
+      "Arakyd",
+      "Baktoid",
+      "Corellian",
+      "Rendili",
+      "Santhe"
+    ],
+    "rivalSuffixes": [
+      "Starlines",
+      "Retreats",
+      "Automata",
+      "Extractions",
+      "Holo-Pictures",
+      "Holdings",
+      "Logistics",
+      "Motorsports",
+      "HoloNet"
+    ],
+    "agenciesByEra": {
+      "dawn_of_jedi": { "normal": "Tython Civic Steward", "emergency": "Je'daii Crisis Council" },
+      "great_hyperspace_war": { "normal": "Republic Public Works", "emergency": "Republic War Procurement" },
+      "mandalorian_wars": { "normal": "Republic Public Works", "emergency": "Republic Fleet Logistics" },
+      "jedi_civil_war": { "normal": "Senate Reconstruction Board", "emergency": "Republic Wartime Command" },
+      "old_republic": { "normal": "Galactic Senate Works", "emergency": "Republic Defense Directorate" },
+      "new_sith_wars": { "normal": "Republic Sector Ministry", "emergency": "Coalition Supply Board" },
+      "high_republic": { "normal": "Republic Frontier Works", "emergency": "Starlight Relief Directorate" },
+      "late_republic": { "normal": "Senate Commerce Ministry", "emergency": "Judicial Emergency Bureau" },
+      "clone_wars": { "normal": "Republic Public Works", "emergency": "GAR Wartime Logistics" },
+      "reign_of_empire": { "normal": "Imperial Infrastructure Bureau", "emergency": "Imperial Military Procurement" },
+      "age_of_rebellion": { "normal": "Imperial Sector Ministry", "emergency": "Imperial Defense Procurement" },
+      "new_republic": { "normal": "New Republic Reconstruction", "emergency": "New Republic Fleet Supply" },
+      "new_jedi_order": { "normal": "Galactic Alliance Works", "emergency": "Alliance Crisis Logistics" },
+      "rise_of_first_order": { "normal": "Hosnian Civic Ministry", "emergency": "Sector Emergency Directorate" },
+      "legacy_era": { "normal": "Galactic Civic Directorate", "emergency": "Allied Emergency Supply" }
+    }
+  },
+  "letters": {
+    "voices": [
+      "I hope you still remember that rotation.",
+      "I almost let another cycle pass before sending this holo.",
+      "An idea crossed my mind on the tram today.",
+      "I wiped and re-recorded this holo-message three times."
+    ],
+    "stories": [
+      [
+        "The old galley",
+        "I found our spiced nerf-stew recipe scribbled on the back of a dock receipt. Cook it together next year?",
+        "Cook together",
+        "We scorched the first kettle and ate the second batch standing beside the galley counter.",
+        "A spice-stained recipe flimsi",
+        "I still cook for two. I always leave a warm mug of caf on your side of the table."
+      ],
+      [
+        "Two mag-lev passes",
+        "I saved two seats on the last coastal sky-rail before they decommission the line. Take the window next year?",
+        "Ride the sky-rail",
+        "We counted the orbital beacon lights until the sea vanished under the clouds.",
+        "A punched mag-lev pass",
+        "They dismantled the pylon track, so I kept both passes tucked inside my flight jacket."
+      ],
+      [
+        "Opening night holo-play",
+        "I landed one spoken line in the sector academy play next year. Will you sit where I can spot you?",
+        "Take the front row",
+        "When I blanked on my line under the glow-lamps, you mouthed the words from the front bench.",
+        "A folded holo-theater program",
+        "I can address a whole concourse now, yet I still scan the front row for you first."
+      ],
+      [
+        "The cargo-bin garden",
+        "I want to turn those dented durasteel cargo bins into a balcony hydroponic garden next year. Help me?",
+        "Plant the garden",
+        "We etched our names on two sealed Naboo blossom seed cylinders.",
+        "A pressed Naboo blossom",
+        "A climbing vine reached the neighbor's landing pad. Half the spire is growing herbs now."
+      ],
+      [
+        "Our first hab-unit",
+        "The mid-level tower where we shared our first apartment is slated for refit next year. Walk the corridor once more?",
+        "Walk the old level",
+        "We traced our old room layout on the permacrete floor in luminous chalk.",
+        "A brass hab-door plaque",
+        "I bolted it beside our threshold. Every home we share carries that old level number."
+      ],
+      [
+        "Just the two of us",
+        "Next year, can we lock out one whole evening? No comlinks, no guild dispatches—just us.",
+        "Make time for two",
+        "We danced across the kitchen to a Rim cantina jizz-wailer band fading in and out on the receiver.",
+        "A saved cantina holo-track",
+        "That Outer Rim station went off-air, but I finally tracked down a clean copy of our song."
+      ],
+      [
+        "A fresh heat",
+        "I am tired of trading barbs over who clocked the faster run. Meet me at the old swoop track next year?",
+        "Meet at the track",
+        "We coasted across the finish beacon side by side—neither of us even glanced at the chrono.",
+        "A faded swoop-track bib",
+        "For the first time in years, I was glad to have company at the finish gate."
+      ],
+      [
+        "The other holo-record",
+        "You know the rumor the cantinas still spin about us. Ready to record our own version next year?",
+        "Record it together",
+        "We agreed on the opening line and spent the whole afternoon laughing over the rest.",
+        "A dual-signed datacard",
+        "I played our joint log at the guild gathering. Not a single skeptic interrupted."
+      ],
+      [
+        "Squadron roll call",
+        "Will you make the unit reunion next year? There are old squadmates I want to toast in person.",
+        "Join the reunion",
+        "We passed a creased unit holo-portrait down the booth and filled in every callsign.",
+        "A signed unit holo-portrait",
+        "I bounced copies to every starport address we could trace. Every single survivor wrote back."
+      ],
+      [
+        "The empty briefing chair",
+        "Next year brings the first cadet intake since we graduated the academy. Welcome them with me?",
+        "Welcome the new class",
+        "A nervous plebe asked if veterans still feel homesick on deep-space watch. We both answered yes.",
+        "An academy brass rank pin",
+        "That same cadet is mentoring the newest Rim transfers this cycle."
+      ],
+      [
+        "Before binary dawn",
+        "The Festival of Light lanterns float over the harbor next year. Save me a spot on the landing roof?",
+        "Watch the lanterns",
+        "We stayed past watch-change to watch the maintenance skiffs catch the last amber glow.",
+        "A Festival of Light lantern",
+        "The glow-cell still flickers warm gold if you twist the bronze base just right."
+      ],
+      [
+        "Half a cantina tune",
+        "I wrote half a balladeer melody and cannot find the final bar. Finish it with me next year?",
+        "Finish the melody",
+        "We recorded it in the turbo-lift stairwell because the durasteel echo rang like a cathedral.",
+        "A pocket audio-rod",
+        "I heard a dockworker whistling our tune on the orbital shuttle this morning."
+      ],
+      [
+        "The Life Day table",
+        "I want to host a Life Day supper for spacers stranded away from home next year. Lend a hand?",
+        "Set the Life Day table",
+        "We borrowed every spare crate and folding stool on the concourse until nobody stood.",
+        "A hand-glazed Life Day bowl",
+        "Word spread across the docks—we have to set up a second long table this year."
+      ],
+      [
+        "A map of hiding spots",
+        "Will you sketch a chart with me next year of every quiet corner we never want to forget?",
+        "Chart our old haunts",
+        "We left off the main skylanes and marked every rooftop ledge, noodle stall, and hidden bench.",
+        "A hand-drawn spacer chart",
+        "I walked back past the lower promenade—that little cobalt bench overlooking the docks is still there."
+      ],
+      [
+        "First snowfall in the dome",
+        "Next year, meet me inside the weather dome on the night they switch the winter precipitation on?",
+        "Meet at the weather dome",
+        "We built a miniature snow starport along the observation rail while passersby cheered.",
+        "A transparisteel snow-prism",
+        "The dome is closed for atmospheric overhaul, so I kept a sliver of winter safe for you."
+      ],
+      [
+        "Dockside time capsule",
+        "Meet me beneath Docking Bay 94 next year? I found a sealed durasteel canister for two letters to our future selves.",
+        "Seal the canister",
+        "We wedged the canister behind a hollow gantry strut and scratched our shared sigil above it.",
+        "A dented durasteel canister",
+        "Our predictions missed almost every galactic upheaval—except the part about staying friends."
+      ]
+    ]
+  },
+  "tradeWinds": {
+    "modes": {
+      "fixed": "Guild Charter",
+      "open": "Open Holo-Market",
+      "relief": "Mercy Relief Convoy"
+    },
+    "commodityLabels": {
+      "bacta_vials": "Bacta Vials",
+      "doonium_plates": "Doonium Plates",
+      "coaxium_hyperfuel": "Coaxium Hyperfuel",
+      "aurodium_bullion": "Aurodium Bullion"
+    },
+    "events": [
+      ["Agri-world bulk convoy", "Refrigerated bulk freighters dock on schedule. Provision markets extend trading hours.", 16, 5],
+      ["Hyperspace ion storm", "Solar flare eddies force carriers off the fast Corellian shortcuts.", -16, -7],
+      ["New orbital drydock", "A freshly commissioned Kuat-pattern repair yard cuts turnaround delays.", 8, 16],
+      ["Spaceport loader strike", "Cargo-droid handlers and dock crews walk out over hazard pay.", -13, -12],
+      ["Foundry relocation", "Two major chassis plants shift assembly lines to lower-tax sectors.", 4, -16],
+      ["Rim settlement rush", "New hyperspace homesteaders bring work and drain local depots.", -11, 14],
+      ["Clear hyperspace lanes", "Steady merchant traffic keeps regional warehouses balanced.", 3, 1],
+      ["Shipyard expansion", "Orbital yards order extra doonium plating and hire apprentice techs.", -8, 11],
+      ["Derelict hulk salvage", "A recovered Clone-era bulk cruiser yields a full cycle of spare components.", 14, -3],
+      ["Sector swoop carnival", "Off-world spectators pack cantinas and buy out local provisions.", -8, 9]
+    ]
+  },
+  "afterlight": {
+    "opening": [
+      {
+        "title": "A voice in the ice",
+        "location": "Ilum Drift • Outer ice rings",
+        "message": "“I caught a child’s voice on a dead subspace band. She asked if the landing beacons on {home} are still lit. The colony shuttle she named vanished nineteen standard years ago.”",
+        "discovery": "The holo-recording ends with a little girl humming her homeworld coordinates. Twelve frontier families are still in carbon-stasis aboard the shuttle Afterlight. Only the nursery comlink still draws power.",
+        "options": ["Broadcast the beacon song", "Sell an exclusive salvage charter"],
+        "perks": ["Volunteer wingmen reinforce your shields", "Marked hyper-beacons earn bonus points"],
+        "replies": [
+          "All night, freighter pilots relay the lullaby across Rim frequencies. Somewhere in the drift, a tiny transmitter hums back.",
+          "The salvage broker wires credits for silence. By dawn a lone survey corvette slips out of the spaceport."
+        ]
+      },
+      {
+        "title": "One power cell left",
+        "location": "Rhen Var Rim • Blue hour",
+        "message": "“We traced their ion wake through {lost}. Their last fusion cell can warm the sleeper pods or ignite the approach lights—not both.”",
+        "discovery": "A recon astromech boards the drifting hull. The children are wrapped in spacer parkas inside the stasis bay. One fusion cell fits either conduit.",
+        "options": ["Power the stasis heaters", "Ignite the approach beacons"],
+        "perks": ["A med-frigate joins you · wider signal lock", "Approach beacons boost gold signals"],
+        "replies": [
+          "Frost melts from the nursery viewport. A small hand traces a twin-sun spiral on the warmed transparisteel.",
+          "An amber runway cuts through the nebula dark. The spaceport authority clears a hero's hazard bonus."
+        ]
+      },
+      {
+        "title": "The thirteenth manifest entry",
+        "location": "Kessel Dust Belt • Deep shadow",
+        "message": "“{heartbeat}. Someone is sealed inside the stern engineering pod—and they were never listed on the passenger manifest.”",
+        "discovery": "The unlisted passenger is the chief flight engineer. She stayed out of stasis for nineteen years to patch the failing hyperdrive coils. She asks only one favor: let her daughter know she never abandoned her post.",
+        "options": ["Locate her daughter", "File her flight recorder with the port"],
+        "perks": ["A family reunion and an escort shield", "A permanent Galactic Registry honor"],
+        "replies": [
+          "Her daughter replies over open comm with the second half of the lullaby—she has a youngling of her own now.",
+          "The port authority plays nineteen years of midnight maintenance logs. A dockmaster quietly removes the old desertion notice."
+        ]
+      },
+      {
+        "title": "Bring them home",
+        "location": "{home} • Final approach",
+        "message": "“{waiting}. The shuttle has visual on the orbital beacons. Guide them through the debris corridor, {playerName}.”",
+        "discovery": "All twelve families touch down safely. {reunion} The grateful crew hands you the flight-key cylinder to Afterlight.",
+        "options": ["Launch a free Rim rescue line", "Charter a scheduled starliner"],
+        "perks": ["A spacer legacy · stronger future shields", "Higher payouts on future rescue runs"],
+        "replies": [
+          "Your first passenger arrives with no credits and a battered satchel. You wave them straight up the boarding ramp.",
+          "You stamp the inaugural boarding chit for a single credit. Under destination, it reads simply: 'Home'."
+        ]
+      }
+    ],
+    "calls": [
+      [
+        "The orchard tug adrift",
+        "Alderaan Sector • Binary dawn",
+        "An agricultural dome-tug is bleeding atmosphere. Its saplings are the last cutting of a vanished highland valley.",
+        "The biosphere freighter touches down with one silver blossom still clinging to the bough.",
+        "Plant a public spire-garden",
+        "Deliver to the planetary vault"
+      ],
+      [
+        "Mirrors for the night-side",
+        "Umbara Verge • Shadow line",
+        "A mining settlement on the dark hemisphere lost its orbital solar mirrors. Their first sunrise in weeks rides on this run.",
+        "Warm golden light sweeps across the durasteel rooftops. A street musician strikes up a cantina hymn.",
+        "Stay for the dawn festival",
+        "Collect the orbital mirror fee"
+      ],
+      [
+        "A singing sea in transit",
+        "Mon Cala Drift • Low orbit",
+        "An ecological survey crew is hauling the last living coral choir from a poisoned reef. Their cryo-coolant is failing.",
+        "The first resonant whale-note vibrates right through your cockpit deckplates.",
+        "Broadcast the reef-song",
+        "License the acoustic study"
+      ],
+      [
+        "The long detour home",
+        "Lothal Fringe • Dust squall",
+        "A homesteading family is marooned beyond an ion squall. Their youngest has never seen an open starfield.",
+        "A wide-eyed face in the shuttle viewport tracks your glowing ion wake all the way to the landing pad.",
+        "Fly them home for free",
+        "Log the standard charter fare"
+      ]
+    ],
+    "endings": {
+      "The open sky": "By dawn, volunteer freighter crews have stenciled the twin-sun emblem onto a dozen hulls.",
+      "A second chance": "You lease the commercial lanes to fund free emergency berths for any spacer in distress.",
+      "A line between worlds": "Every paid starliner ticket automatically sponsors a displaced Rim family's passage home.",
+      "The night express": "Years later, younglings still hum those first beacon coordinates whenever the cabin lights dim."
+    }
+  }
+}

@@ -2,9 +2,11 @@ import type { CharacterState as Life } from './types';
 import { hash, seeded } from './livingWorld';
 import { flightBlocked } from './afterlight';
 import { makeUniqueChronicleId } from './chronicleIds';
-import { cases, incidents, teams } from './farshoreStories';
+import { cases, farshoreResourceLabel, incidents, teams } from './farshoreStories';
+import modulesLore from '../data/galactic_modules_lore.json';
 
 export const alloyPrice = 350;
+export const resourceLabel = farshoreResourceLabel;
 export type Base = 'Colony' | 'Station';
 export interface Settlement {
   kind: Base;
@@ -58,32 +60,10 @@ export const points = [
   [72, 79],
   [88, 41],
 ];
-export const terrain = [
-  ['Tidal ocean', '#48cfff', '#113a86', 'Pearl reefs rise from a dark equatorial sea.'],
-  ['Volcanic rift', '#ff9564', '#8c2541', 'Basalt needles hum above rivers of molten ore.'],
-  ['Cloud forest', '#7de2a6', '#11545b', 'Floating forests shed luminous pollen at dawn.'],
-  ['Salt desert', '#ffd885', '#a55738', 'Cool caves run beneath the dunes for thousands of miles.'],
-  ['Ice shelf', '#bfe8ff', '#4769af', 'Blue light spills from the seams of the ice.'],
-  ['Amethyst plains', '#daa6ff', '#53278d', 'A ring of violet shards casts two moving shadows.'],
-  ['Copper marsh', '#f5c380', '#693549', 'Wetlands stretch between ancient metal towers.'],
-];
-const stems = [
-  'Vey',
-  'Oru',
-  'Nim',
-  'Tal',
-  'Kai',
-  'Myr',
-  'Ari',
-  'Del',
-  'Pha',
-  'Eos',
-  'Rem',
-  'Lun',
-  'Ysa',
-  'Cal',
-];
-const ends = ['ara', 'os', 'enne', 'eth', 'ora', 'une', 'is', 'ea', 'yr', 'ae'];
+export const terrain: [string, string, string, string][] =
+  modulesLore.farshore.terrain as unknown as [string, string, string, string][];
+const stems: string[] = modulesLore.farshore.stems;
+const ends: string[] = modulesLore.farshore.ends;
 const order = (seed: number, n: number) => {
   const draw = seeded(seed);
   const pool = Array.from({ length: n }, (_, i) => i);
@@ -192,17 +172,20 @@ function connect(m: Expedition) {
   });
 }
 export const logCount = (n: number) => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1);
-export function reward(f: Sector, m: Expedition, k: number, ship = false) {
+export function reward(f: Sector, m: Expedition, k: number, ship = false, acePerkCount = 0) {
   const perfect = m.logs === 7;
+  const aceBonus = Math.min(3, Math.max(0, acePerkCount)) * 150;
   return {
     credits:
       1300 +
       (perfect ? 350 : 0) +
       (perfect && m.crew === 0 ? 450 : 0) +
       (k === 1 ? 600 : 0) +
-      100 * crewRank(f, m.crew),
+      100 * crewRank(f, m.crew) +
+      aceBonus,
     alloy: 3 + Number(ship) + Number(m.crew === 1) + Number(k === 2) + Number(perfect),
     morale: k === 0 ? 6 : 2,
+    aceBonus,
   };
 }
 export function price(site: RecordSite, kind: Base) {
@@ -328,7 +311,13 @@ export function perform(s: Life, a: Command): Life {
     case 'resolve': {
       if (!m || !valid(a.choice, 3) || logCount(m.logs) < 2 || !(m.logs & (1 << a.choice))) return s;
       const world = planet(f, m.site),
-        r = reward(f, m, a.choice, s.ownedStarshipIds.length > 0);
+        r = reward(
+          f,
+          m,
+          a.choice,
+          s.ownedStarshipIds.length > 0,
+          (s.combatProgression?.equippedPerkIds ?? []).length,
+        );
       f.sites[m.site] = { crew: m.crew, choice: a.choice, logs: m.logs };
       delete f.mission;
       credits += r.credits;
@@ -379,7 +368,7 @@ export function perform(s: Life, a: Command): Life {
       if (!surveyed(f) || f.alloy >= 999 || credits < alloyPrice) return s;
       credits -= alloyPrice;
       f.alloy++;
-      f.message = 'One alloy delivered to the sector.';
+      f.message = `One unit of ${resourceLabel.toLowerCase()} delivered to the sector.`;
       break;
     }
     case 'respond': {

@@ -1,8 +1,10 @@
 import React from 'react';
-import { ShoppingBag } from 'lucide-react';
+import { ChevronDown, ShoppingBag } from 'lucide-react';
 import { itemTypes } from '../engine/inventory';
 import type { CharacterState, LifeAssetType } from '../engine/types';
 import { actionLocations } from '../engine/locations';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { playDatapadTone } from '../engine/sound';
 import {
   ALL_GAME_ACTION_IDS,
   GAME_ACTION_CATALOG,
@@ -21,6 +23,7 @@ export function ViewActions({
   onSelect?: (action: GameActionId) => void;
   onBrowseItems?: (category: LifeAssetType, name: string) => void;
 }) {
+  const [isOpen, toggleOpen] = useCollapsiblePreference(`menu_view_actions_${view}`, true);
   if (!onSelect || state.prison || !state.alive) return null;
   const buttons = ALL_GAME_ACTION_IDS.flatMap((id) => {
     const [, home, label] = actionLocations[id];
@@ -56,5 +59,27 @@ export function ViewActions({
       );
     }
   }
-  return buttons.length ? <div className="view-actions">{buttons}</div> : null;
+  if (!buttons.length) return null;
+  return (
+    <div
+      className="view-actions-shell"
+      data-testid={`view-actions-shell-${view}`}
+      data-collapsed={isOpen ? 'false' : 'true'}
+    >
+      <button
+        type="button"
+        className="dp-subcollapse"
+        data-testid={`view-actions-collapse-${view}`}
+        aria-expanded={isOpen}
+        onClick={() => {
+          playDatapadTone('nav');
+          toggleOpen();
+        }}
+      >
+        <span>Quick Actions · {buttons.length} available</span>
+        <ChevronDown size={16} className={isOpen ? 'dp-rot' : ''} aria-hidden="true" />
+      </button>
+      {isOpen && <div className="view-actions">{buttons}</div>}
+    </div>
+  );
 }

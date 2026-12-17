@@ -1,5 +1,5 @@
 import { focusPanel } from './wayfinding';
-import { Boardroom } from './Boardroom';
+import { Boardroom } from './LazyConsoles';
 import { ServiceDesk } from './ServiceDesk';
 import React, { useEffect, useMemo, useState } from 'react';
 import {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mail, ChevronRight, X, BookHeart, Heart, Clock, Star } from 'lucide-react';
+import { Mail, ChevronDown, ChevronRight, X, BookHeart, Heart, Clock, Star } from 'lucide-react';
 import {
   answer,
   askForHelp,
@@ -14,6 +14,7 @@ import {
   type Contact,
   type Reply,
 } from '../engine/letters';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import './letters.css';
@@ -102,6 +103,7 @@ function Conversation({
     locked = mailLocked(s);
   const done = m?.lastAge === s.age;
   const isOfficer = p.officer !== undefined;
+  const isSpouse = s.relationships.some((r) => r.id === p.id && r.married);
   const cost = s.sandboxRules?.unlimitedActions ? 'Unlimited AP' : '1 AP';
   const button = (r: Reply, label: string, hint: string, primary = false) => (
     <button
@@ -178,7 +180,8 @@ function Conversation({
                   ' · ' +
                   (isOfficer
                     ? 'Trust +' + Math.min(1, 3 - p.bond)
-                    : 'Bond +' + Math.min(12, 100 - p.bond)) +
+                    : 'Bond +' + Math.min(isSpouse ? 15 : 12, 100 - p.bond)) +
+                  (isSpouse ? ' (Spouse harmony)' : '') +
                   ' · Keepsake',
                 true,
               )}
@@ -229,6 +232,8 @@ export function Letters({ state: s, commit, reminder }: Props) {
   const [id, choose] = useState('');
   const [album, showAlbum] = useState(false);
   const [open, setOpen] = useState(!!reminder);
+  const [memoriesOpen, toggleMemoriesOpen] = useCollapsiblePreference('letters_memories_list', true);
+  const [heirloomsOpen, toggleHeirloomsOpen] = useCollapsiblePreference('letters_heirlooms_list', true);
   const close = () => {
     setOpen(false);
     reminder?.(false);
@@ -315,40 +320,71 @@ export function Letters({ state: s, commit, reminder }: Props) {
           <div className="lt-body">
             {album ? (
               <>
-                <h2>Shared memories</h2>
-                {!m?.history.length && !m?.album.length && (
-                  <p>
-                    Reply to a letter to start your album. Keep a promise to save a keepsake for your
-                    heirs.
-                  </p>
-                )}
-                {m?.history.map((h, i) => (
-                  <div key={i} className="lt-echo">
-                    <small>
-                      {h.name} · {h.role} · Age {h.age} · {labels[h.kind]}
-                    </small>
-                    {h.kind === 'kept' && (
-                      <b>
-                        <Star size={14} />
-                        {keepsake(h.story)}
-                      </b>
+                <button
+                  type="button"
+                  className="dp-subcollapse"
+                  data-testid="lt-memories-collapse"
+                  aria-expanded={memoriesOpen}
+                  onClick={toggleMemoriesOpen}
+                >
+                  <span>Shared memories · {m?.history.length ?? 0}</span>
+                  <ChevronDown size={16} className={memoriesOpen ? 'dp-rot' : ''} aria-hidden="true" />
+                </button>
+                {memoriesOpen && (
+                  <>
+                    {!m?.history.length && !m?.album.length && (
+                      <p>
+                        Reply to a letter to start your album. Keep a promise to save a keepsake for
+                        your heirs.
+                      </p>
                     )}
-                    {h.text}
-                  </div>
-                ))}
-                {!!m?.album.length && <h2>Passed down</h2>}
-                {m?.album.map((a, i) => (
-                  <div className="lt-echo" key={i}>
-                    <small>
-                      {a.owner} · {a.name}
-                    </small>
-                    <b>
-                      <Star size={14} />
-                      {a.item}
-                    </b>
-                    {a.text}
-                  </div>
-                ))}
+                    {m?.history.map((h, i) => (
+                      <div key={i} className="lt-echo">
+                        <small>
+                          {h.name} · {h.role} · Age {h.age} · {labels[h.kind]}
+                        </small>
+                        {h.kind === 'kept' && (
+                          <b>
+                            <Star size={14} />
+                            {keepsake(h.story)}
+                          </b>
+                        )}
+                        {h.text}
+                      </div>
+                    ))}
+                  </>
+                )}
+                {!!m?.album.length && (
+                  <>
+                    <button
+                      type="button"
+                      className="dp-subcollapse"
+                      data-testid="lt-heirlooms-collapse"
+                      aria-expanded={heirloomsOpen}
+                      onClick={toggleHeirloomsOpen}
+                    >
+                      <span>Passed down · {m.album.length}</span>
+                      <ChevronDown
+                        size={16}
+                        className={heirloomsOpen ? 'dp-rot' : ''}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {heirloomsOpen &&
+                      m.album.map((a, i) => (
+                        <div className="lt-echo" key={i}>
+                          <small>
+                            {a.owner} · {a.name}
+                          </small>
+                          <b>
+                            <Star size={14} />
+                            {a.item}
+                          </b>
+                          {a.text}
+                        </div>
+                      ))}
+                  </>
+                )}
               </>
             ) : (
               p && (

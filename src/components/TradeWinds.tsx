@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChartNoAxesCombined, ChevronRight, PackageCheck, X } from 'lucide-react';
+import { ArrowRight, ChartNoAxesCombined, ChevronDown, ChevronRight, PackageCheck, X } from 'lucide-react';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import {
   adjustment,
@@ -9,9 +9,10 @@ import {
   type Region,
   type FreightMode,
 } from '../engine/regions';
-import { credits, signed, quote, dispatch, loads, names } from '../engine/freight';
+import { commodityLabels, credits, signed, quote, dispatch, loads, names } from '../engine/freight';
 import { getWarAndDiplomacyEconomyModifiers } from '../engine/economyModifiers';
 import { formatGalacticYear } from '../engine/engine';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import './winds.css';
 
@@ -29,7 +30,7 @@ const positions: Record<string, [number, number]> = {
 };
 const pos = (r: Region) => positions[r.name] ?? [50, 50];
 const color = (v: number) => (v < 44 ? '#ff977b' : v > 60 ? '#58e0bc' : '#87c8ff');
-const products = ['Medicine', 'Hull plating', 'Fuel', 'Bullion'];
+const productLabel = (id: string) => commodityLabels[id] ?? id;
 function Chart({ r }: { r: Region }) {
   const x = (i: number) => 5 + 210 * (i / Math.max(1, r.history.length - 1));
   return (
@@ -129,6 +130,8 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
   const planet = (id: string) => c.planets.find((p) => p.id === id);
   const local = w.regions.find((r) => r.name === planet(s.currentPlanetId)?.region) ?? w.regions[0];
   const [tab, setTab] = useState(m ? 'Freight' : 'Map');
+  const [atlasOpen, toggleAtlasOpen] = useCollapsiblePreference('trade_winds_atlas', true);
+  const [reportsOpen, toggleReportsOpen] = useCollapsiblePreference('trade_winds_reports', true);
   const [id, setId] = useState(m?.to ?? local.port);
   const [item, setItem] = useState(m?.item ?? loads[1]);
   const [mode, setMode] = useState<FreightMode>('fixed');
@@ -187,7 +190,21 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
       </nav>
       {tab === 'Map' ? (
         <>
-          <Atlas regions={w.regions} local={local} active={active} choose={(r) => setId(r.port)} />
+          <div className="dp-subcollapse-wrap">
+            <button
+              type="button"
+              className="dp-subcollapse"
+              data-testid="tw-atlas-collapse"
+              aria-expanded={atlasOpen}
+              onClick={toggleAtlasOpen}
+            >
+              <span>Regional Supply Atlas · {active.name} ({active.supply}/100)</span>
+              <ChevronDown size={16} className={atlasOpen ? 'dp-rot' : ''} aria-hidden="true" />
+            </button>
+          </div>
+          {atlasOpen && (
+            <Atlas regions={w.regions} local={local} active={active} choose={(r) => setId(r.port)} />
+          )}
           <div className="tw-body">
             <div className="tw-key">
               <span>Supply</span>
@@ -250,7 +267,7 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
               <h3>
                 {planet(m.from)?.name} → {planet(m.to)?.name}
               </h3>
-              <p>{products[loads.indexOf(m.item)]} · One crate</p>
+              <p>{productLabel(m.item)} · One crate</p>
               <p>
                 {m.mode === 'open'
                   ? 'Sale price set on arrival. Today’s estimate may change.'
@@ -287,10 +304,22 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
                     onClick={() => setItem(v)}
                     aria-pressed={item === v}
                   >
-                    {products[i]}
+                    {productLabel(v)}
                   </button>
                 ))}
               </div>
+              {(q.hasShip || q.acePerkCount > 0) && (
+                <p className="tw-note" data-testid="tw-synergy-note">
+                  {[
+                    q.hasShip ? 'Personal starship: −30% docking fee' : '',
+                    q.acePerkCount > 0
+                      ? `Fleet Ace perks (${q.acePerkCount}): −${Math.min(20, q.acePerkCount * 10)}% fee · +${q.aceBonusPct}% payout`
+                      : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
               <div className="tw-sheet">
                 <b>{q.here.def.name}</b>
                 <p>
@@ -354,14 +383,28 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
           <small>Lifetime freight net</small>
           <h2>{signed(w.net)}</h2>
           <p>Deliveries completed · {w.completed}</p>
-          {!w.reports.length && <p>Completed shipments appear here after you advance a year.</p>}
-          {w.reports.map((r) => (
-            <div className="tw-sheet" key={r.year}>
-              <small>{formatGalacticYear(r.year)}</small>
-              <b>{r.title}</b>
-              <p>{r.text}</p>
-            </div>
-          ))}
+          <button
+            type="button"
+            className="dp-subcollapse"
+            data-testid="tw-reports-collapse"
+            aria-expanded={reportsOpen}
+            onClick={toggleReportsOpen}
+          >
+            <span>Delivery Receipts · {w.reports.length}</span>
+            <ChevronDown size={16} className={reportsOpen ? 'dp-rot' : ''} aria-hidden="true" />
+          </button>
+          {reportsOpen && (
+            <>
+              {!w.reports.length && <p>Completed shipments appear here after you advance a year.</p>}
+              {w.reports.map((r) => (
+                <div className="tw-sheet" key={r.year}>
+                  <small>{formatGalacticYear(r.year)}</small>
+                  <b>{r.title}</b>
+                  <p>{r.text}</p>
+                </div>
+              ))}
+            </>
+          )}
         </div>
       )}
     </dialog>

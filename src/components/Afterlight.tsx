@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Diamond,
@@ -32,6 +33,7 @@ import {
   type Paint,
 } from '../engine/afterlight';
 import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { drawCover, renderFlight, sky } from './afterlightArt';
@@ -283,6 +285,7 @@ function FlightRoom({ state: s, commit, close }: { close: () => void } & Props) 
   const [course, setCourse] = useState(() => getCourse(s));
   const [paint, tint] = useState<Paint>(s.afterlight?.paint ?? 'Pearl');
   const [mode, select] = useState<FlightMode>('pilot');
+  const [logOpen, toggleLog] = useCollapsiblePreference('afterlight_flight_log', true);
   const [stage, go] = useState<'brief' | 'play' | 'result' | 'saved'>('brief');
   const [flight, setFlight] = useState<Flight>();
   const [reward, paid] = useState(0);
@@ -433,41 +436,57 @@ function FlightRoom({ state: s, commit, close }: { close: () => void } & Props) 
                       : 'No AP cost · one paid flight per year'}
                 </div>
                 {log && (
-                  <div className="al-log">
-                    <div className="al-label">Flight log</div>
-                    <p>
-                      Flights {log.flights} · {log.best.toLocaleString()} best · {log.streak} longest
-                      chain · {log.gold} gold · Pilots saved {log.rescues}
-                    </p>
-                    {log.ending && <b>✦ {log.ending}</b>}
-                    <p>{log.last}</p>
-                    <p>
-                      {log.rescues < 5
-                        ? log.rescues + '/5 pod rescues for Guardian of the Drift.'
-                        : '✦ Guardian of the Drift'}{' '}
-                      Gold requires 90% of pickups and full shields at the finish.
-                    </p>
-                    <div className="al-label">Hull paint</div>
-                    <div className="al-choice">
-                      {paints.map((v, i) => (
-                        <button
-                          key={v}
-                          disabled={!availability.includes(v)}
-                          onClick={() => tint(v)}
-                          aria-pressed={paint === v}
-                        >
-                          {availability.includes(v) ? v : ['', '1 gold', 'Finale', '3 gold'][i]}
-                        </button>
-                      ))}
-                    </div>
-                    {course.practice && (
-                      <div className="al-replays">
-                        {Array.from({ length: Math.min(4, log.flights) }, (_, i) => (
-                          <button key={i} onClick={() => replay(i)}>
-                            <RotateCcw size={13} />
-                            Ch {i + 1}
-                          </button>
-                        ))}
+                  <div className="dp-subcollapse-wrap">
+                    <button
+                      type="button"
+                      className="dp-subcollapse"
+                      data-testid="al-log-collapse"
+                      aria-expanded={logOpen}
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        toggleLog();
+                      }}
+                    >
+                      <span>Flight log ({log.flights} flights)</span>
+                      <ChevronDown size={15} className={logOpen ? 'dp-rot' : ''} />
+                    </button>
+                    {logOpen && (
+                      <div className="al-log">
+                        <p>
+                          Flights {log.flights} · {log.best.toLocaleString()} best · {log.streak} longest
+                          chain · {log.gold} gold · Pilots saved {log.rescues}
+                        </p>
+                        {log.ending && <b>✦ {log.ending}</b>}
+                        <p>{log.last}</p>
+                        <p>
+                          {log.rescues < 5
+                            ? log.rescues + '/5 pod rescues for Guardian of the Drift.'
+                            : '✦ Guardian of the Drift'}{' '}
+                          Gold requires 90% of pickups and full shields at the finish.
+                        </p>
+                        <div className="al-label">Hull paint</div>
+                        <div className="al-choice">
+                          {paints.map((v, i) => (
+                            <button
+                              key={v}
+                              disabled={!availability.includes(v)}
+                              onClick={() => tint(v)}
+                              aria-pressed={paint === v}
+                            >
+                              {availability.includes(v) ? v : ['', '1 gold', 'Finale', '3 gold'][i]}
+                            </button>
+                          ))}
+                        </div>
+                        {course.practice && (
+                          <div className="al-replays">
+                            {Array.from({ length: Math.min(4, log.flights) }, (_, i) => (
+                              <button key={i} onClick={() => replay(i)}>
+                                <RotateCcw size={13} />
+                                Ch {i + 1}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

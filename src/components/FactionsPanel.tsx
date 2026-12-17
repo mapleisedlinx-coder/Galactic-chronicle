@@ -1,4 +1,4 @@
-import { Farshore } from './Farshore';
+import { Farshore } from './LazyConsoles';
 import { ViewActions } from './ViewActions';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
