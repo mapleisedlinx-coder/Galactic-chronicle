@@ -1,3 +1,4 @@
+import { Farshore } from './Farshore';
 import { ViewActions } from './ViewActions';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -345,6 +346,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         {/* ============================================================
             1. HOLOMAP — Collapsible Star Chart & Travel Hub
            ============================================================ */}
+        {activeTile === 'holomap' && onCommitState && <Farshore state={state} commit={onCommitState} />}
         {activeTile === 'holomap' && (
           <CollapsibleSection
             id="factions-holomap"

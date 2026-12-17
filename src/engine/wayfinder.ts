@@ -352,6 +352,15 @@ export const routes: Route[] = [
     'chronicle-log',
   ],
   [
+    'farshore',
+    'Travel',
+    'Farshore',
+    'chronicle',
+    'play',
+    'Exploration, colony building, colonies, crew, abandoned ships, stations and ancient worlds',
+    'farshore',
+  ],
+  [
     'afterlight',
     'Story',
     'Afterlight',

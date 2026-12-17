@@ -1,3 +1,5 @@
+import { alertFarshore } from '../engine/farshore';
+import { Farshore } from './Farshore';
 import { ViewActions } from './ViewActions';
 import { Boardroom } from './Boardroom';
 import { boardAlert } from '../engine/companies';
@@ -435,6 +437,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 {(state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
                   <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
                 )}
+                {alertFarshore(state) && <Farshore state={state} commit={onCommitExpansionState} />}
                 {boardAlert(state) && <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />}
                 <Letters state={state} commit={onCommitExpansionState} />
               </>
@@ -987,6 +990,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           <div className="space-y-3">
             {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (
               <>
+                <Farshore state={state} commit={onCommitExpansionState} />
                 <Afterlight state={state} commit={onCommitExpansionState} />
                 <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
               </>

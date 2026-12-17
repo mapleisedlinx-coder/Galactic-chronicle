@@ -1,3 +1,4 @@
+import { Farshore } from './Farshore';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -710,6 +711,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
       )}
 
       {/* #7 Unknown Regions Cartography & Ancient Artifact Archaeology */}
+      {activeSubTab === 'unknown_regions' && onCommitState && <Farshore state={state} commit={onCommitState} />}
       {activeSubTab === 'unknown_regions' && (
         <ActivitiesRacingBountyExploreSections
           state={state}
