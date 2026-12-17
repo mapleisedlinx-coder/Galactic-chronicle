@@ -388,7 +388,7 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
     category: 'money',
     title: 'Ship Quarters & Lounge',
     hint: 'Upgrade cabins, bacta tanks, and hang out with crew aboard ship',
-    keywords: 'starship ship quarters cabin lounge upgrade dejarik bacta flagship home',
+    keywords: 'starship ship quarters cabin lounge upgrade dejarik bacta flagship home interior deck room duty station errands',
     icon: Rocket,
     iconColorClass: 'text-[#7DD3FC]',
     hoverBorderClass: 'hover:border-[#38BDF8]',

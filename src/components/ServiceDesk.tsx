@@ -32,7 +32,7 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
   return (
     <section
       className="svc"
-      data-testid="service"
+      data-testid="service" data-wf-section="Military service"
       data-branch={branch}
       data-collapsed={isOpen ? 'false' : 'true'}
     >

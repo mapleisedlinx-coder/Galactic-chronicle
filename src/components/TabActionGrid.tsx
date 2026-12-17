@@ -63,9 +63,10 @@ export function TabActionGrid<T extends string>({
   return (
     <section
       aria-label={ariaLabel}
+      data-current-view={activeId}
       data-testid={`${testIdPrefix}-grid`}
       data-collapsed={isOpen ? 'false' : 'true'}
-      className="rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0D1117)] p-2 space-y-2 transition-colors"
+      className="wf-views rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0D1117)] p-2 space-y-2 transition-colors"
     >
       <div className="flex items-center justify-between gap-2">
         <button
@@ -120,8 +121,9 @@ export function TabActionGrid<T extends string>({
 
       {isOpen && (
         <div
-          role="group"
+          role="tablist"
           aria-label={ariaLabel}
+          style={{ "--wf-count": items.length > 5 ? Math.ceil(items.length/2) : items.length } as React.CSSProperties}
           className={`grid ${GRID_COL_CLASSES[effectiveCols]} gap-1.5 ${testIdPrefix === 'path-subtab' && items.length === 10 ? 'compact-path' : ''}`}
         >
           {items.map((item) => {
@@ -135,6 +137,14 @@ export function TabActionGrid<T extends string>({
                 type="button"
                 role="tab"
                 aria-selected={active}
+                onKeyDown={e=>{
+                  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+                  e.preventDefault();
+                  const nodes=Array.from(e.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+                  const position=nodes.indexOf(e.currentTarget);
+                  const next=e.key==='Home'?0:e.key==='End'?nodes.length-1:(position+(e.key==='ArrowRight'?1:-1)+nodes.length)%nodes.length;
+                  nodes[next].focus();
+                }}
                 title={item.title ?? item.label}
                 data-testid={`${testIdPrefix}-${item.id}`}
                 onClick={() => {
@@ -188,7 +198,7 @@ export function TabActionGrid<T extends string>({
                           : 'text-[#8FA0B5]'
                   }`}
                 />
-                <span className="w-full text-[11px] font-semibold leading-tight truncate">
+                <span className="w-full text-[11px] font-semibold leading-tight">
                   {item.label}
                 </span>
               </button>

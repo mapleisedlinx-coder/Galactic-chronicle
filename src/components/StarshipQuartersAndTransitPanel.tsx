@@ -182,7 +182,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
     <CollapsibleSection
       id="frontier-starship-quarters"
       sectionKey="self_ship_quarters"
-      defaultOpen
+      defaultOpen={false}
       testId="starship-quarters-section"
       title={ownsShip ? `Ship Quarters: ${frontier.flagshipName}` : 'Ship Quarters & Fleet Formation'}
       subtitle={sectionSubtitle}

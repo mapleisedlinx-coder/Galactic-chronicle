@@ -162,7 +162,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
 
     return (
       <section
-        data-testid="annual-routine-strip"
+        data-testid="annual-routine-strip" data-wf-section="Autopilot"
         data-collapsed={stripOpen ? 'false' : 'true'}
         aria-label="Annual Autopilot and Multi-Year Simulation"
         className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-2.5 space-y-2.5"

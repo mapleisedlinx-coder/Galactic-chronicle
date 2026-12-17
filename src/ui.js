@@ -370,7 +370,7 @@ export function MobileJobBoardView({
   const [selectedTierBand, setSelectedTierBand] = useState('all');
   const [jobSearch, setJobSearch] = useState('');
   const [eligibleJobsOnly, setEligibleJobsOnly] = useState(false);
-  const [visibleJobsCount, setVisibleJobsCount] = useState(24);
+  const [visibleJobsCount, setVisibleJobsCount] = useState(12);
   const [eraJobsByEra, setEraJobsByEra] = useState(() =>
     catalog.jobs?.length > 0 ? { [state.eraId]: catalog.jobs } : {}
   );
@@ -397,11 +397,11 @@ export function MobileJobBoardView({
 
   useEffect(() => {
     setSelectedFaction('all');
-    setVisibleJobsCount(24);
+    setVisibleJobsCount(12);
   }, [selectedEraId]);
 
   useEffect(() => {
-    setVisibleJobsCount(24);
+    setVisibleJobsCount(12);
   }, [selectedFaction, selectedBranch, selectedTierBand, jobSearch, eligibleJobsOnly]);
 
   useEffect(() => {
@@ -522,8 +522,45 @@ export function MobileJobBoardView({
     h('div',{className:'grid grid-cols-4 gap-1',role:'group','aria-label':'Service filter'},
       ...[['all','All jobs'],['army','Army'],['navy','Navy'],['combined','Joint']].map(([id,label])=>
         h('button',{key:id,type:'button','aria-pressed':service===id,'data-testid':'service-filter-'+id,
-        onClick:()=>{setSelectedBranch('all');setService(id);setVisibleJobsCount(24)},
+        onClick:()=>{setSelectedBranch('all');setService(id);setVisibleJobsCount(12)},
         className:'rounded-lg min-h-[44px] text-xs font-bold border '+(id===service?'bg-[#88d8ff] text-[#092036] border-transparent':'bg-[#101c29] text-[#b8cfe0] border-[#2b4152]')},label))),
+      h(
+        'div',
+        { className: 'flex flex-col sm:flex-row sm:items-center gap-2' },
+        h(
+          'div',
+          { className: 'relative flex-1 min-w-0' },
+          h(Search, {
+            className:
+              'w-4 h-4 text-[#64748B] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2',
+            'aria-hidden': 'true',
+          }),
+          h('input', {
+            type: 'search',
+            value: jobSearch,
+            onChange: (e) => setJobSearch(e.target.value),
+            placeholder: 'Search jobs or ranks…',
+            'aria-label': 'Search career registry',
+            className:
+              'w-full min-h-[44px] rounded-lg border border-[#253142] bg-[#0D131B] pl-9 pr-3 py-2 text-sm text-white placeholder-[#64748B] focus:border-[#E0A43E] focus:outline-none',
+          })
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            onClick: () => setEligibleJobsOnly((v) => !v),
+            'aria-pressed': eligibleJobsOnly,
+            className: `min-h-[44px] rounded-lg px-3.5 text-xs font-mono-tabular font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              eligibleJobsOnly
+                ? 'bg-[#4EBA87] text-[#0B0F14]'
+                : 'border border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:text-white'
+            }`,
+          },
+          eligibleJobsOnly ? 'Showing Eligible Only' : 'Eligible Only'
+        )),
+    h('details',{className:'wf-filters'},
+      h('summary',null, 'Era, faction, branch & tier',h('span',null, filteredJobs.length+' jobs')),
     // Top Era Filter Control (Clone Wars <-> Galactic Civil War)
     h(
       'div',
@@ -710,43 +747,10 @@ export function MobileJobBoardView({
           )
         )
       ),
-      h(
-        'div',
-        { className: 'flex flex-col sm:flex-row sm:items-center gap-2' },
-        h(
-          'div',
-          { className: 'relative flex-1 min-w-0' },
-          h(Search, {
-            className:
-              'w-4 h-4 text-[#64748B] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2',
-            'aria-hidden': 'true',
-          }),
-          h('input', {
-            type: 'search',
-            value: jobSearch,
-            onChange: (e) => setJobSearch(e.target.value),
-            placeholder: 'Search job titles, ranks, or keywords...',
-            'aria-label': 'Search career registry',
-            className:
-              'w-full min-h-[44px] rounded-lg border border-[#253142] bg-[#0D131B] pl-9 pr-3 py-2 text-sm text-white placeholder-[#64748B] focus:border-[#E0A43E] focus:outline-none',
-          })
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            onClick: () => setEligibleJobsOnly((v) => !v),
-            className: `min-h-[44px] rounded-lg px-3.5 text-xs font-mono-tabular font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              eligibleJobsOnly
-                ? 'bg-[#4EBA87] text-[#0B0F14]'
-                : 'border border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:text-white'
-            }`,
-          },
-          eligibleJobsOnly ? 'Showing Eligible Only' : 'Eligible Only'
-        )
-      )
-    ),
 
+    )),
+    (selectedFaction!=='all'||selectedTierBand!=='all'||selectedBranch!=='all'||!isViewingCurrentEra)&&
+      h('button',{type:'button',className:'wf-wide',onClick:()=>{setSelectedEraId(state.eraId);resetAllFilters()}},'Clear filters and return to current era'),
     // Loading / Error / Empty States
     isLoadingSelectedEra &&
       h(
@@ -819,7 +823,7 @@ export function MobileJobBoardView({
       h(
         'div',
         {
-          className: 'grid grid-cols-1 md:grid-cols-2 gap-3.5',
+          className: 'grid grid-cols-1 items-start gap-2',
           'data-testid': 'job-cards-list',
         },
         displayedJobs.map((job) => {
@@ -849,9 +853,10 @@ export function MobileJobBoardView({
           const salaryDisplay = formatJobSalary(job, selectedEraData);
 
           return h(
-            'article',
+            'details',
             {
               key: job.id,
+              name:'career-preview',
               'data-testid': `job-card-${job.id}`,
               className: `rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-colors ${
                 isCurrent
@@ -861,7 +866,12 @@ export function MobileJobBoardView({
                     : 'border-[#253142] bg-[#0D131B]'
               }`,
             },
-            // Top section: Title, Salary, Metadata, Description
+            h('summary', {className:'wf-job'},
+              h('span',null, h('strong',null,job.title),h('small',null,(fac?.name ?? job.faction)+' · Tier '+job.rankTier)),
+              h('span',null, h('strong',null,Number(job.salary??0).toLocaleString()+' cr/yr'),
+                h('small',{'data-ready':check.eligible&&isViewingCurrentEra},isCurrent?'Active':isPinnedGoal?'Pinned':!isViewingCurrentEra?'Other era':check.eligible?'Eligible':'Requirements')),
+            ),
+            // Role details, requirements and actions
             h(
               'div',
               { className: 'space-y-2.5' },
@@ -1034,7 +1044,7 @@ export function MobileJobBoardView({
                   'button',
                   {
                     type: 'button',
-                    disabled: !check.eligible || isCurrent,
+                    disabled: !isViewingCurrentEra || !check.eligible || isCurrent,
                     onClick: () => onApplyJob(job.id),
                     'aria-label': isCurrent ? `${job.title} active` : `Apply for ${job.title}`,
                     className: `min-h-[44px] w-full sm:w-auto sm:ml-auto px-4 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
@@ -1083,11 +1093,11 @@ export function MobileJobBoardView({
           'button',
           {
             type: 'button',
-            onClick: () => setVisibleJobsCount((c) => c + 24),
+            onClick: () => setVisibleJobsCount((c) => c + 12),
             className:
               'min-h-[44px] w-full sm:w-auto rounded-lg border border-[#253142] bg-[#141D29] px-4 text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E] whitespace-nowrap',
           },
-          `Load ${Math.min(24, filteredJobs.length - displayedJobs.length)} More Roles`
+          `Load ${Math.min(12, filteredJobs.length - displayedJobs.length)} More Roles`
         )
       )
   );

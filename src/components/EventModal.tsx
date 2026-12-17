@@ -590,7 +590,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
 }) => {
   const [openQuickActions, toggleQuickActions] = useCollapsiblePreference(
     'menu_pause_quick_actions',
-    true
+    false
   );
   const [openGraphics, toggleGraphics] = useCollapsiblePreference('menu_pause_graphics', false);
   const [openAudio, toggleAudio] = useCollapsiblePreference('menu_pause_audio', false);
@@ -628,13 +628,13 @@ export const PauseModal: React.FC<PauseModalProps> = ({
         <div className="shrink-0 flex items-center justify-between gap-4 border-b border-white/[0.1] bg-[#0B0E12] px-4 sm:px-5 py-3.5">
           <div className="min-w-0">
             <div className="font-mono-tabular text-[10px] text-[#D98A2B] tracking-[0.06em]">
-              SYSTEM TERMINAL · DATAPAD CONTROLS
+              GALACTIC CHRONICLE
             </div>
             <h2
               id="pause-modal-title"
               className="font-display text-2xl font-bold tracking-wide text-[#ECEFF4] truncate"
             >
-              Tactical Menu
+              Game menu
             </h2>
           </div>
           <button
@@ -674,7 +674,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 }`}
               >
                 <ChevronsDownUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Collapse All Menus</span>
+                <span>Collapse all</span>
               </button>
 
               <button
@@ -692,14 +692,14 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 }`}
               >
                 <ChevronsUpDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Expand All Menus</span>
+                <span>Expand all</span>
               </button>
             </div>
           </div>
 
           {/* Collapsible Quick Commands & Datapad Shortcuts */}
           <CollapsibleSection
-            title="Quick Commands & Shortcuts"
+            title="Shortcuts & controls"
             meta="Datapad"
             metaAccentClass="text-[#6BA8D9]"
             open={openQuickActions}
@@ -810,7 +810,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
 
           {/* Display & HUD Settings */}
           <CollapsibleSection
-            title="Display & Tactical HUD"
+            title="Display & accessibility"
             meta={`${activeScheme.name.split(' ')[0]} · ${densityLabel}`}
             icon={<Palette className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
             open={openGraphics}
@@ -898,7 +898,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
 
           {/* Save & Session */}
           <CollapsibleSection
-            title="Save, Title & Reset"
+            title="Saves, backups & title"
             meta="Session"
             metaAccentClass="text-[#96A3B3]"
             icon={<Save className="w-4 h-4 text-[#96A3B3]" aria-hidden="true" />}

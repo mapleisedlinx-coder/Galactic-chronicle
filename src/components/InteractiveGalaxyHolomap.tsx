@@ -693,6 +693,8 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
   ];
 
   const renderModeAndLayerControls = () => (
+    <details className="wf-filters">
+    <summary>Map layers & colors<span>Customize</span></summary>
     <div className="flex flex-wrap items-center justify-between gap-2">
       {/* Color Mode Segmented Switcher: Travel Reachability vs Faction Control vs Market Demand */}
       <div
@@ -843,6 +845,11 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
           Smuggling Lanes
         </button>
 
+      </div>
+    </div>
+    </details>
+  );
+  const renderSizeControl = () => (
         <button
           type="button"
           data-testid="holomap-fullscreen-btn"
@@ -865,13 +872,12 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
             </>
           )}
         </button>
-      </div>
-    </div>
   );
 
   const renderFilterStrip = () => (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
+        {renderSizeControl()}
         <div className="relative flex-1 min-w-[200px]">
           <Search
             className="w-3.5 h-3.5 text-[#7F92A8] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"

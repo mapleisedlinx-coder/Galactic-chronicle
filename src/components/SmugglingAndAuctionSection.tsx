@@ -203,7 +203,7 @@ export const SmugglingAndAuctionSection: React.FC<SmugglingAndAuctionSectionProp
       <CollapsibleSection
         id="frontier-smuggling-board"
         sectionKey="self_smuggling_contracts"
-        defaultOpen
+        defaultOpen={false}
         testId="smuggling-contracts-section"
         title="Smuggling & Live Freight Contracts"
         subtitle="Payouts scale live with destination Local Market Demand · Deliver via Holomap jump"
@@ -313,7 +313,7 @@ export const SmugglingAndAuctionSection: React.FC<SmugglingAndAuctionSectionProp
       <CollapsibleSection
         id="frontier-shadow-auction"
         sectionKey="self_shadow_auction"
-        defaultOpen
+        defaultOpen={false}
         testId="shadow-auction-section"
         title="Shadow Market Relic Auction"
         subtitle="Outbid syndicate proxies for rare Star Wars relics granting permanent bonuses & Legacy prestige"

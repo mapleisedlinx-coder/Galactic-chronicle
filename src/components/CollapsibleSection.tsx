@@ -62,8 +62,9 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     <section
       id={id}
       data-testid={testId}
+      data-wf-section={title}
       data-collapsed={isOpen ? 'false' : 'true'}
-      className={`aaa-cinema-card rounded-xl border ${borderClass} ${bgClass} overflow-hidden scroll-mt-20 transition-colors`}
+      className={`wf-section aaa-cinema-card rounded-xl border ${borderClass} ${bgClass} overflow-hidden scroll-mt-20 transition-colors`}
     >
       <button
         type="button"
@@ -81,7 +82,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
               } font-bold tracking-[0.025em] text-[#F4F7FB] inline-flex items-center gap-2 min-w-0`}
             >
               {icon && <span className="shrink-0 flex items-center opacity-95">{icon}</span>}
-              <span className="truncate">{title}</span>
+              <span className="wf-heading">{title}</span>
             </h3>
             {meta && (
               <span

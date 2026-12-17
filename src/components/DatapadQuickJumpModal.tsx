@@ -7,6 +7,7 @@ export interface QuickJumpDestination {
   hint?: string;
   category: string;
   keywords: string;
+  locked?: string;
   actionId?: string;
   action: () => void;
 }
