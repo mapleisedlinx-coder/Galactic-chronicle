@@ -1,3 +1,6 @@
+import { earned, emptyLegends, markObjective } from './legendStories';
+import { teams } from './farshoreStories';
+import { directors } from './companies';
 import type { CharacterState as Life } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { staff, leads, type Lead } from './serviceRecord';
@@ -20,6 +23,7 @@ export type Contact = {
   bond: number;
   group: number;
   officer?: Lead;
+  associate?: boolean;
 };
 type Kind =
   'pledge' | 'note' | 'kept' | 'cancel' | 'missed' | 'repair' | 'return' | 'farewell' | 'support';
@@ -137,7 +141,12 @@ export function contacts(s: Life): Contact[] {
   if (s.serviceRecord)
     for (const i of leads) {
       const member = staff[i];
-      if (s.serviceRecord.trust[i] > 0 || s.mail?.ties.some((t) => t.id === 'unit:' + i))
+      if (
+        s.serviceRecord.trust[i] > 0 ||
+        s.mail?.ties.some((t) => t.id === 'unit:' + i) ||
+        s.legends?.active?.id === 'unit:' + i ||
+        s.legends?.history.some((c) => c.id === 'unit:' + i)
+      )
         list.set('unit:' + i, {
           id: 'unit:' + i,
           name: member.name,
@@ -147,6 +156,33 @@ export function contacts(s: Life): Contact[] {
           group: 4,
         });
     }
+  teams.forEach((p, i) => {
+    const missions = s.farshore?.sites.filter((v) => v?.crew === i).length ?? 0;
+    if (!missions) return;
+    const id = 'crew:' + i;
+    list.set(id, {
+      id,
+      name: p.name,
+      role: p.role + ' · Farshore',
+      group: 5,
+      associate: true,
+      bond: bound((s.legends?.rapport[id] ?? 45) + missions * 8),
+    });
+  });
+  for (const f of s.world?.firms ?? []) {
+    const i = f.board?.chief;
+    if (i == null || !directors[i]) continue;
+    const id = 'chief:' + i,
+      d = directors[i];
+    list.set(id, {
+      id,
+      name: d.name,
+      role: d.job + ' · ' + f.board!.name,
+      group: 5,
+      associate: true,
+      bond: s.legends?.rapport[id] ?? 55,
+    });
+  }
   return [...list.values()];
 }
 export function tie(s: Life, id: string) {
@@ -220,7 +256,7 @@ function record(s: Life, m: Mail, h: Memory) {
     chronicle: [entry, ...s.chronicle].slice(0, 120),
   };
 }
-function adjust(s: Life, p: Contact, delta: number, morale: number) {
+export function adjustContact(s: Life, p: Contact, delta: number, morale: number) {
   const officer = p.officer;
   const out = {
     ...s,
@@ -229,6 +265,14 @@ function adjust(s: Life, p: Contact, delta: number, morale: number) {
       r.id === p.id ? { ...r, affinity: bound(r.affinity + delta) } : r,
     ),
   };
+  if (p.associate) {
+    const l = s.legends ?? emptyLegends();
+    // A crew member's mission bonus is already included in the displayed bond.
+    const bonus = p.id.startsWith('crew:')
+      ? 8 * (s.farshore?.sites.filter((v) => v?.crew === Number(p.id.at(-1))).length ?? 0)
+      : 0;
+    out.legends = { ...l, rapport: { ...l.rapport, [p.id]: bound(p.bond + delta) - bonus } };
+  }
   if (s.world?.people.some((v) => v.id === p.id)) {
     out.world = {
       ...s.world,
@@ -254,7 +298,7 @@ export function answer(s: Life, id: string, kind: Reply): Life {
   if (!p || mailLocked(s) || m.lastAge >= s.age) return s;
   const { index, action, t } = letter(s, p);
   const cost = kind === 'kept' || kind === 'repair' ? 1 : 0;
-  if (cost > s.actionsRemaining) return s;
+  if (cost > s.actionsRemaining && !s.sandboxRules?.unlimitedActions) return s;
   const pending = due(s);
   if (
     m.promise
@@ -268,10 +312,10 @@ export function answer(s: Life, id: string, kind: Reply): Life {
     pledge: [0, 0, `You promised to meet next year. ${action} · 1 AP at age ${s.age + 1}.`],
     note: [
       2,
-      2,
+      2 + (earned(s, 'voice') ? 3 : 0),
       'You wrote an honest note instead of making a promise. “Thanks for telling me. I’ll make other plans.”',
     ],
-    kept: [12, 7, stories[index][3]],
+    kept: [12, 7 + (earned(s, 'table') ? 4 : 0), stories[index][3]],
     cancel: [-3, 0, '“I wish you could come. Thank you for letting me know.”'],
     repair: [5, 3, '“I’m glad you came back. Let’s start with something small.”'],
   };
@@ -289,9 +333,14 @@ export function answer(s: Life, id: string, kind: Reply): Life {
   if (kind === 'pledge') m.promise = h;
   else delete m.promise;
   if (kind === 'kept') m.returns = [...m.returns, h];
-  const out = adjust(s, p, delta, morale);
+  const out = adjustContact(s, p, delta, morale);
   if (!s.sandboxRules?.unlimitedActions) out.actionsRemaining -= cost;
-  return record(out, m, h);
+  const replied = record(out, m, h);
+  return kind === 'kept'
+    ? markObjective(replied, 'table')
+    : kind === 'note'
+      ? markObjective(replied, 'voice')
+      : replied;
 }
 export function helpAvailable(s: Life, id: string) {
   const t = tie(s, id);
@@ -315,7 +364,15 @@ export function askForHelp(s: Life, id: string): Life {
   return record(
     { ...s, actionsRemaining: 1 },
     { ...s.mail, lastHelp: s.age },
-    { id, name: p.name, role: p.role, story: memory?.story ?? 0, kind: 'support', age: s.age, text },
+    {
+      id,
+      name: p.name,
+      role: p.role,
+      story: memory?.story ?? 0,
+      kind: 'support',
+      age: s.age,
+      text,
+    },
   );
 }
 export function advanceMail(s: Life): Life {
@@ -331,7 +388,7 @@ export function advanceMail(s: Life): Life {
       delete m.promise;
       if (p && !s.prison) {
         m = updateTie(m, { ...tie(s, p.id), hurt: true });
-        out = record(adjust(out, p, -12, -4), m, {
+        out = record(adjustContact(out, p, -12, -4), m, {
           ...promise,
           age: s.age,
           kind: 'missed',
@@ -360,7 +417,8 @@ export function advanceMail(s: Life): Life {
     const text = present
       ? `“${stories[r.story][5]}” +6 morale${merit ? ' · +' + merit + ' merit' : ''}.`
       : `You rediscover a keepsake from age ${r.age}. ${keepsake(r.story)}.`;
-    if (present) out = { ...adjust(out, p, 3, 6), promotionMerit: (out.promotionMerit ?? 0) + merit };
+    if (present)
+      out = { ...adjustContact(out, p, 3, 6), promotionMerit: (out.promotionMerit ?? 0) + merit };
     out = record(out, m, { ...r, age: s.age, kind: 'return', text });
     m = out.mail!;
   }

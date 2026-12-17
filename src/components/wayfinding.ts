@@ -1,5 +1,5 @@
 import type { InventoryTarget } from '../engine/inventory';
-import { useMemo } from 'react';
+import { createContext, useMemo } from 'react';
 import { actionLocations } from '../engine/locations';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { routes } from '../engine/wayfinder';
@@ -15,6 +15,8 @@ import {
   type GameActionId,
 } from './ActionLauncherGrid';
 import type { QuickJumpDestination } from './DatapadQuickJumpModal';
+
+export const DirectoryContext = createContext<QuickJumpDestination[]>([]);
 
 const viewNames: Record<string, string> = {
   daily: 'Daily life',
@@ -94,7 +96,7 @@ export function useDirectory(
           if (
             s.prison &&
             ((tab === 'self' && key !== 'cell') ||
-              ['letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
+              ['legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
           if (
@@ -103,6 +105,11 @@ export function useDirectory(
             !profile.visibleSelfSubTabs.includes(selfGroups[view])
           )
             return 'Later in life';
+          if (
+            key === 'legends' &&
+            (s.age < 6 || (!contacts(s).length && !s.legends?.active && !s.legends?.history.length && !s.legends?.inherited.length))
+          )
+            return s.age < 6 ? 'Age 6+' : 'No contacts yet';
           if (
             key === 'letters' &&
             (s.age < 6 || (!contacts(s).length && !s.mail?.history.length && !s.mail?.album.length))
@@ -217,7 +224,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;
@@ -226,6 +233,10 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
       document.getElementById(key) ??
       document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
     if (!el || !el.getClientRects().length) {
+      // Focus Mode unmounts the drawer contents. Reveal it before seeking the lazy launcher.
+      if (['legends','letters','annual-routine-strip'].includes(key)) {
+        document.querySelector<HTMLButtonElement>('#story-focus-consoles[data-collapsed="true"] > button[aria-expanded="false"]')?.click();
+      }
       if (performance.now() < deadline) frame = requestAnimationFrame(seek);
       else onMissing();
       return;

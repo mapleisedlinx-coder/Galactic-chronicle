@@ -1,3 +1,4 @@
+import { earned, markObjective } from './legendStories';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { liveMarkets, tickRegions, type FreightMode, type Shipment, type Winds } from './regions';
 import { getGalacticMarketQuotes, ensureGalacticMarketPortfolio } from './galacticMarket';
@@ -30,16 +31,19 @@ export function quote(s: Life, c: GameCatalog, to: string, item: string) {
   const acePerkCount = (s.combatProgression?.equippedPerkIds ?? []).length;
   const shipMult = hasShip ? 0.7 : 1;
   const aceFeeMult = acePerkCount > 0 ? Math.max(0.8, 1 - Math.min(2, acePerkCount) * 0.1) : 1;
-  const fee = Math.max(
-    acePerkCount > 0 ? 60 : 75,
+  const minimum = acePerkCount > 0 ? 60 : 75;
+  const standardFee = Math.max(
+    minimum,
     Math.round((160 + distance * 0.5 - region.docks * 30) * shipMult * aceFeeMult),
   );
   const aceBonusPct = Math.min(16, acePerkCount * 8);
+  // A family ferry lowers the player's cost without reducing the guild's payout.
+  const fee = earned(s, 'route') ? Math.max(minimum, standardFee - 60) : standardFee;
   const held = here.ownedUnits > 0;
   const basis = held ? here.avgCostBasis : here.unitPrice;
   const cost = fee + basis;
   const paidNow = held ? fee : cost;
-  const baseFixed = here.unitPrice + fee + 250 + Math.max(0, 55 - region.supply) * 12;
+  const baseFixed = here.unitPrice + standardFee + 250 + Math.max(0, 55 - region.supply) * 12;
   const fixed = aceBonusPct > 0 ? Math.round(baseFixed * (1 + aceBonusPct / 100)) : baseFixed;
   const open = aceBonusPct > 0 ? Math.round(there.unitPrice * (1 + aceBonusPct / 100)) : there.unitPrice;
   const relief = 180 + (acePerkCount > 0 ? 40 : 0);
@@ -66,6 +70,7 @@ export function quote(s: Life, c: GameCatalog, to: string, item: string) {
     dest,
     region,
     fee,
+    ferrySavings: standardFee - fee,
     held,
     cost,
     paidNow,
@@ -125,7 +130,7 @@ export function dispatch(s: Life, c: GameCatalog, to: string, item: string, mode
       ? 'The guild supplied the cargo. You arranged the relief convoy.'
       : `${q.here.def.name} shipped from ${q.source.name}. Paid ${credits(pay)}${q.held ? ' and loaded one owned crate' : ''}. Due next year.`,
   );
-  return next;
+  return aid?markObjective(next,'route'):next;
 }
 export function advanceWinds(prev: Life, s: Life, c: GameCatalog): Life {
   if (!s.alive || !c.planets.length || s.winds?.year === s.currentYear) return s;

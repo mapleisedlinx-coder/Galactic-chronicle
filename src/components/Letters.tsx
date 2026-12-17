@@ -1,5 +1,18 @@
+import { Legends } from './Legends';
+import { earned, stories, dreams, unusedFavors } from '../engine/legendStories';
+import { pitch, legendAlert } from '../engine/legends';
 import React, { useEffect, useRef, useState } from 'react';
-import { Mail, ChevronDown, ChevronRight, X, BookHeart, Heart, Clock, Star } from 'lucide-react';
+import {
+  Mail,
+  Sparkles,
+  ChevronDown,
+  ChevronRight,
+  X,
+  BookHeart,
+  Heart,
+  Clock,
+  Star,
+} from 'lucide-react';
 import {
   answer,
   askForHelp,
@@ -19,7 +32,11 @@ import type { CharacterState } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import './letters.css';
 
-type Props = { state: CharacterState; commit: ExpansionCommitFn; reminder?: (skip: boolean) => void };
+type Props = {
+  state: CharacterState;
+  commit: ExpansionCommitFn;
+  reminder?: (skip: boolean) => void;
+};
 const labels = {
   support: 'A helping hand',
   pledge: 'Plans made',
@@ -109,7 +126,12 @@ function Conversation({
     <button
       data-testid={'lt-' + r}
       className={primary ? 'lt-main' : 'lt-secondary'}
-      disabled={locked || ((r === 'kept' || r === 'repair') && s.actionsRemaining < 1)}
+      disabled={
+        locked ||
+        (!s.sandboxRules?.unlimitedActions &&
+          (r === 'kept' || r === 'repair') &&
+          s.actionsRemaining < 1)
+      }
       onClick={() => send(r)}
     >
       <span>
@@ -163,7 +185,12 @@ function Conversation({
             <div>
               <h3>{t.hurt ? 'Can we talk?' : title}</h3>
               <p>
-                “{now ? `I’m here. Can you still make it?` : t.hurt ? opening : opening + ' ' + request}
+                “
+                {now
+                  ? `I’m here. Can you still make it?`
+                  : t.hurt
+                    ? opening
+                    : opening + ' ' + request}
                 ”
               </p>
               <i>— {p.name.split(' ')[0]}</i>
@@ -182,7 +209,8 @@ function Conversation({
                     ? 'Trust +' + Math.min(1, 3 - p.bond)
                     : 'Bond +' + Math.min(isSpouse ? 15 : 12, 100 - p.bond)) +
                   (isSpouse ? ' (Spouse harmony)' : '') +
-                  ' · Keepsake',
+                  ' · Keepsake' +
+                  (earned(s, 'table') ? ' · Kitchen bonus' : ''),
                 true,
               )}
               {button(
@@ -191,7 +219,8 @@ function Conversation({
                 isOfficer ? 'Free · Keep their trust' : 'Free · Bond −' + Math.min(3, p.bond),
               )}
               <p className="lt-tip">
-                Advancing a year without answering will hurt your relationship. Autopilot waits for you.
+                Advancing a year without answering will hurt your relationship. Autopilot waits for
+                you.
               </p>
             </>
           ) : t.hurt ? (
@@ -215,13 +244,16 @@ function Conversation({
                 'Free · ' +
                   (isOfficer ? '' : '+' + Math.min(2, 100 - p.bond) + ' bond · ') +
                   '+' +
-                  Math.min(2, 100 - s.stats.morale) +
+                  Math.min(earned(s, 'voice') ? 5 : 2, 100 - s.stats.morale) +
                   ' morale',
               )}
               <p className="lt-tip">One reply each year. Unanswered invitations cost nothing.</p>
             </>
           )}
-          {!locked && (now || t.hurt) && s.actionsRemaining < 1 && <p>No actions left this year.</p>}
+          {!locked &&
+            (now || t.hurt) &&
+            !s.sandboxRules?.unlimitedActions &&
+            s.actionsRemaining < 1 && <p>No actions left this year.</p>}
         </>
       )}
     </>
@@ -231,9 +263,16 @@ export function Letters({ state: s, commit, reminder }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [id, choose] = useState('');
   const [album, showAlbum] = useState(false);
+  const [legends, showLegends] = useState(() => !!reminder && !due(s) && !!legendAlert(s));
   const [open, setOpen] = useState(!!reminder);
-  const [memoriesOpen, toggleMemoriesOpen] = useCollapsiblePreference('letters_memories_list', true);
-  const [heirloomsOpen, toggleHeirloomsOpen] = useCollapsiblePreference('letters_heirlooms_list', true);
+  const [memoriesOpen, toggleMemoriesOpen] = useCollapsiblePreference(
+    'letters_memories_list',
+    true,
+  );
+  const [heirloomsOpen, toggleHeirloomsOpen] = useCollapsiblePreference(
+    'letters_heirlooms_list',
+    true,
+  );
   const close = () => {
     setOpen(false);
     reminder?.(false);
@@ -257,8 +296,35 @@ export function Letters({ state: s, commit, reminder }: Props) {
     el?.showModal();
     return () => el?.close();
   }, [open]);
-  if (!s.alive || s.prison || s.age < 6 || (!people.length && !m?.history.length && !m?.album.length))
-    return null;
+  const lettersAvailable = !!(people.length || m?.history.length || m?.album.length);
+  const story = s.legends?.active;
+  const latest = s.legends?.history[0];
+  const hasLegends = !!(people.length || story || latest || s.legends?.inherited.length);
+  const needsAnswer = !!story && s.age > story.started;
+  const highlight = story ? people.find((v) => v.id === story.id) : active;
+  const last = latest?.ended === s.age || s.legends?.history.length === dreams.length;
+  const favorDue =
+    !s.actionsRemaining && !s.sandboxRules?.unlimitedActions && unusedFavors(s).length > 0;
+  const label =
+    story?.goalAge != null
+      ? needsAnswer
+        ? 'New ending ready'
+        : 'Goal met · Age ' + (story.started + 1)
+      : story
+        ? (needsAnswer ? 'Decision · ' : 'Age ' + (story.started + 1) + ' · ') + story.name
+        : favorDue
+          ? 'Recover 1 AP'
+          : last
+            ? 'View legacy'
+            : highlight
+              ? stories[pitch(s, highlight)].title
+              : 'Family legacy';
+  const switchView = (tab: 'letters' | 'album' | 'legends') => {
+    showLegends(tab === 'legends');
+    showAlbum(tab === 'album');
+    dialog.current?.scrollTo(0, 0);
+  };
+  if (!s.alive || s.prison || s.age < 6 || (!lettersAvailable && !hasLegends)) return null;
   const focus = (v: string) => {
     choose(v);
     showAlbum(false);
@@ -274,51 +340,113 @@ export function Letters({ state: s, commit, reminder }: Props) {
   return (
     <>
       {!reminder && (
-        <button
-          className="lt-banner"
-          data-testid="letters"
-          data-due={!!waiting}
-          onClick={() => {
-            choose(active?.id ?? '');
-            showAlbum(!active);
-            setOpen(true);
-          }}
-        >
-          <Mail size={22} />
-          <span>
-            <b>{tag}</b>
-            <small>{active ? active.name + ' · ' + active.role : 'Family album'}</small>
-          </span>
-          {waiting ? <Clock size={18} /> : <ChevronRight size={18} />}
-        </button>
+        <div className={'lg39-pair' + (hasLegends && lettersAvailable ? ' both' : '')}>
+          {lettersAvailable && (
+            <button
+              className="lt-banner"
+              data-testid="letters"
+              data-due={!!waiting}
+              onClick={() => {
+                choose(active?.id ?? '');
+                switchView(active ? 'letters' : 'album');
+                setOpen(true);
+              }}
+            >
+              <Mail size={22} />
+              <span>
+                <b>{tag}</b>
+                <small>{active ? active.name + ' · ' + active.role : 'Family album'}</small>
+              </span>
+              {waiting ? <Clock size={18} /> : <ChevronRight size={18} />}
+            </button>
+          )}
+          {hasLegends && (
+            <button
+              type="button"
+              data-testid="legends"
+              className="lt-banner lg39-launch"
+              data-due={needsAnswer || favorDue}
+              aria-haspopup="dialog"
+              onClick={() => {
+                choose(highlight?.id ?? '');
+                switchView('legends');
+                setOpen(true);
+              }}
+            >
+              <Sparkles size={20} />
+              <span>
+                <b>Living Legends</b>
+                <small>{label}</small>
+              </span>
+              <ChevronRight size={17} />
+            </button>
+          )}
+        </div>
       )}
       {open && (
         <dialog
-          className="lt-dialog"
+          className={legends ? 'lt-dialog lg39-dialog' : 'lt-dialog'}
           ref={dialog}
-          aria-label="Letters from home"
+          aria-label={legends ? 'Living Legends' : 'Letters from home'}
           data-testid="lt-room"
           onKeyDown={(e) => e.stopPropagation()}
           onCancel={close}
         >
           <header>
             <b>
-              <Mail size={18} /> Letters from home
+              {legends ? (
+                <>
+                  <Sparkles size={18} /> Living Legends
+                </>
+              ) : (
+                <>
+                  <Mail size={18} /> Letters from home
+                </>
+              )}
             </b>
-            <button aria-label="Close letters" data-testid="lt-close" onClick={close}>
+            <button
+              aria-label={legends ? 'Close Living Legends' : 'Close letters'}
+              data-testid="lt-close"
+              onClick={close}
+            >
               <X size={19} />
             </button>
           </header>
           <nav>
-            <button disabled={!p} aria-pressed={!album} onClick={() => showAlbum(false)}>
+            <button
+              disabled={!p}
+              aria-pressed={!album && !legends}
+              onClick={() => switchView('letters')}
+            >
               Letters · {people.length}
             </button>
-            <button data-testid="lt-album" aria-pressed={album} onClick={() => showAlbum(true)}>
+            {hasLegends && (
+              <button
+                data-testid="lt-legends"
+                aria-pressed={legends}
+                onClick={() => switchView('legends')}
+              >
+                Legends{needsAnswer ? ' •' : ''}
+              </button>
+            )}
+            <button data-testid="lt-album" aria-pressed={album} onClick={() => switchView('album')}>
               <BookHeart size={16} /> Album
             </button>
           </nav>
           <div className="lt-body">
-            {album ? (
+            {legends ? (
+              <Legends
+                s={s}
+                close={close}
+                initial={p?.id ?? ''}
+                commit={commit}
+                top={() => dialog.current?.scrollTo(0, 0)}
+                write={(id) => {
+                  choose(id);
+                  switchView('letters');
+                }}
+              />
+            ) : album ? (
               <>
                 <button
                   type="button"
@@ -328,7 +456,11 @@ export function Letters({ state: s, commit, reminder }: Props) {
                   onClick={toggleMemoriesOpen}
                 >
                   <span>Shared memories · {m?.history.length ?? 0}</span>
-                  <ChevronDown size={16} className={memoriesOpen ? 'dp-rot' : ''} aria-hidden="true" />
+                  <ChevronDown
+                    size={16}
+                    className={memoriesOpen ? 'dp-rot' : ''}
+                    aria-hidden="true"
+                  />
                 </button>
                 {memoriesOpen && (
                   <>
@@ -430,7 +562,11 @@ export function Letters({ state: s, commit, reminder }: Props) {
                       onClick={() => reminder(true)}
                     >
                       <span>
-                        Advance without answering<small>Miss the meeting and lose trust</small>
+                        Advance without answering
+                        <small>
+                          Miss the meeting and lose trust
+                          {needsAnswer ? ' · Your project partner will also decide for you.' : ''}
+                        </small>
                       </span>
                     </button>
                   )}

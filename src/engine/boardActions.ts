@@ -1,3 +1,4 @@
+import { markObjective } from './legendStories';
 import { branchNet, directors, industries, office, products, rival, tender } from './companies';
 import type { CharacterState as Life, GameCatalog } from './types';
 import type { World } from './livingWorld';
@@ -248,6 +249,7 @@ export function companies(
           'Sign for ' + cash(price) + '/yr',
           deal.task + ' · ' + term + ' yr',
           () => {
+            s.legends = markObjective(s,'press').legends;
             b.contract = {
               price,
               task: deal.task,

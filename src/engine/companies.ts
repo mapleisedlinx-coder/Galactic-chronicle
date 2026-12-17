@@ -1,3 +1,4 @@
+import { earned } from './legendStories';
 import type { CharacterState as Life, GameCatalog } from './types';
 import type { Company, World } from './livingWorld';
 import { adjustment, regionAt } from './regions';
@@ -60,6 +61,7 @@ export function tender(s: Life, f: Company, board: Board, term: number) {
   const limit = Math.min(
     3600,
     800 +
+      (earned(s, 'press') ? 200 : 0) +
       200 * (f.staff - 1) +
       200 * f.product +
       100 * Math.min(5, board.wins) +

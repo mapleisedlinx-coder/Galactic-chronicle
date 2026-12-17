@@ -259,6 +259,7 @@ export function TacticalCommandSheet({
                     [
                       'jump-jobs',
                       'jump-bacta',
+                      'jump-legends',
                       'jump-board',
                       'jump-winds',
                       'jump-letters',

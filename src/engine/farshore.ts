@@ -1,3 +1,4 @@
+import { earned, markObjective } from './legendStories';
 import type { CharacterState as Life } from './types';
 import { hash, seeded } from './livingWorld';
 import { flightBlocked } from './afterlight';
@@ -172,18 +173,18 @@ function connect(m: Expedition) {
   });
 }
 export const logCount = (n: number) => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1);
-export function reward(f: Sector, m: Expedition, k: number, ship = false, acePerkCount = 0) {
+export function reward(f: Sector, m: Expedition, k: number, ship = false, acePerkCount = 0, s?: Life) {
   const perfect = m.logs === 7;
   const aceBonus = Math.min(3, Math.max(0, acePerkCount)) * 150;
   return {
     credits:
-      1300 +
+      1300 + (earned(s, 'map') ? 300 : 0) +
       (perfect ? 350 : 0) +
       (perfect && m.crew === 0 ? 450 : 0) +
       (k === 1 ? 600 : 0) +
       100 * crewRank(f, m.crew) +
       aceBonus,
-    alloy: 3 + Number(ship) + Number(m.crew === 1) + Number(k === 2) + Number(perfect),
+    alloy: 3 + Number(earned(s, 'forge')) + Number(ship) + Number(m.crew === 1) + Number(k === 2) + Number(perfect),
     morale: k === 0 ? 6 : 2,
     aceBonus,
   };
@@ -233,6 +234,7 @@ export function production(f: Sector) {
   });
   return { credits, alloy, residents, bases };
 }
+export const welcome = (s:Life) => earned(s, 'garden') ? 20 : 10;
 export function alertFarshore(s: Life) {
   const f = s.farshore;
   if (!f || f.incident == null || !s.alive || s.prison || s.age < 16) return;
@@ -317,6 +319,7 @@ export function perform(s: Life, a: Command): Life {
           a.choice,
           s.ownedStarshipIds.length > 0,
           (s.combatProgression?.equippedPerkIds ?? []).length,
+          s,
         );
       f.sites[m.site] = { crew: m.crew, choice: a.choice, logs: m.logs };
       delete f.mission;
@@ -378,11 +381,11 @@ export function perform(s: Life, a: Command): Life {
         if (f.alloy < 2 || b.improvements >= 5) return s;
         f.alloy -= 2;
         b.improvements++;
-      } else b.residents = Math.min(5000, b.residents + 10);
+      } else b.residents = Math.min(5000, b.residents + welcome(s));
       title = b.name + ' · ' + crisis(f)[a.invest ? 2 : 3];
       f.message = a.invest
         ? 'The permanent upgrade adds 60 credits a year.'
-        : 'Ten more people have joined the community.';
+        : welcome(s) + ' more people have joined the community.';
       delete f.incident;
       break;
     }
@@ -390,8 +393,14 @@ export function perform(s: Life, a: Command): Life {
       return s;
   }
   if (cost && !unlimited && s.actionsRemaining < cost) return s;
+  let out=s;
+  if (a.do==='resolve' && m) {
+    if (m.logs===7) out=markObjective(out,'map');
+    if (m.crew===1) out=markObjective(out,'forge');
+  }
+  if (a.do==='build' || a.do==='upgrade') out=markObjective(out,'garden');
   return {
-    ...s,
+    ...out,
     credits,
     peakCredits: Math.max(s.peakCredits, credits),
     stats: morale ? { ...s.stats, morale: Math.min(100, s.stats.morale + morale) } : s.stats,

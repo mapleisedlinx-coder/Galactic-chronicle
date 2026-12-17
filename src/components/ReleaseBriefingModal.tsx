@@ -6,7 +6,7 @@ import { HoloSceneSchematic, type HoloSchematicKey } from './HoloSceneSchematics
 import { playDatapadTone } from '../engine/sound';
 
 type ReleaseCategory = 'all' | 'careers' | 'upgrades' | 'artwork' | 'events';
-export type ReleaseJumpTarget = 'career' | 'life' | 'activities' | 'factions' | 'chronicle';
+export type ReleaseJumpTarget = 'career' | 'life' | 'activities' | 'factions' | 'chronicle' | 'legends';
 
 interface ReleaseHighlight {
   id: string;

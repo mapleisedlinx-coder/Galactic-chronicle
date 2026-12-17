@@ -380,8 +380,14 @@ test('advanceYear ages living parents, keeps deceased ages frozen, and grants ke
     fixedRng(0.5)
   );
 
-  const creditsBefore = hero.credits;
-  const nextYear = ageUpYear(hero, cwCatalog, fixedRng(0.5));
+  // Compare the same market, annual costs and parent passing in both runs.
+  // A cash buffer prevents the zero-credit floor from hiding the difference.
+  const funded = { ...hero, credits: 10000 };
+  const withoutKeepsake = ageUpYear({
+    ...funded,
+    relationships: funded.relationships.map(r => r.id === 'elder_parent' ? { ...r, affinity: 0 } : r),
+  }, cwCatalog, fixedRng(0.5));
+  const nextYear = ageUpYear(funded, cwCatalog, fixedRng(0.5));
 
   const deceasedAfter = nextYear.relationships.find((r) => r.id === 'deceased_parent')!;
   assert.equal(deceasedAfter.age, 42);
@@ -394,7 +400,7 @@ test('advanceYear ages living parents, keeps deceased ages frozen, and grants ke
   const elderAfter = nextYear.relationships.find((r) => r.id === 'elder_parent')!;
   assert.equal(elderAfter.alive, false);
   assert.equal(elderAfter.deceasedYear, nextYear.currentYear);
-  assert.ok(nextYear.credits >= creditsBefore + 1400 - 2000); // elite keepsake 1400 added during ageUpYear
+  assert.equal(nextYear.credits - withoutKeepsake.credits, 1400);
   assert.ok(
     nextYear.chronicle.some((entry) => entry.title.includes('Talia Fenn Passed Away') && entry.body.includes('1,400 credits'))
   );
