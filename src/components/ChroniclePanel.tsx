@@ -1,3 +1,4 @@
+import { Afterlight } from './Afterlight';
 import { LivingGalaxy } from './LivingGalaxy';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
@@ -408,7 +409,10 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
             {state.alive && !interruptWorld && onCommitExpansionState && (
-              <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
+              <>
+                <Afterlight state={state} commit={onCommitExpansionState} />
+                <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
+              </>
             )}
             {/* Configurable 1-Tap Annual Routine & Smart Multi-Year Bar */}
             {state.alive && !state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (

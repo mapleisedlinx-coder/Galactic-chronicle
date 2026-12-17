@@ -3018,10 +3018,10 @@ export default function App() {
     return [
       {
         id: 'jump-release-314',
-        label: "What's New in v3.2.1",
-        hint: 'Expanded military branches, 5-pillar upgrades, new artwork, and perks',
-        category: 'Version 3.2.1',
-        keywords: 'version 3.2.1 changelog patch notes release briefing living galaxy autopilot',
+        label: "What's New in v3.3.0",
+        hint: 'Fly Afterlight, rescue pilots and shape the fate of twelve families',
+        category: 'Version 3.3.0',
+        keywords: 'version 3.3.0 changelog patch notes release briefing living galaxy autopilot afterlight flight',
         action: () => setReleaseBriefingOpen(true),
       },
       {

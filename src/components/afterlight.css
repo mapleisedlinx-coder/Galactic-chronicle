@@ -1,0 +1,442 @@
+.al-banner,
+.al-dialog {
+  --ice: #82f5ea;
+  --stroke: #273b50;
+  --panel: #0c1828;
+  --sub: #b2c7db;
+  --gold: #ffce8d;
+  color: #f5f9ff;
+  background: #08111d;
+  border: 1px solid var(--stroke);
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.45;
+}
+.al-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 112px;
+  padding: 15px 16px;
+  border-radius: 13px;
+  border-color: #34516c;
+}
+.al-art,
+.al-cover:after,
+.al-banner:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -2;
+}
+.al-cover:after,
+.al-banner:after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(90deg, #060f20f5 0%, #091325c9 37%, #0b172200 78%);
+}
+.al-banner span {
+  display: grid;
+  gap: 3px;
+}
+.al-banner strong,
+.al-dialog h2 {
+  font-weight: 730;
+  font-size: clamp(24px, 6vw, 29px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.al-banner small:not(.al-label) {
+  font-size: 12px;
+  color: #d6e5ff;
+}
+.al-label,
+.al-micro,
+.al-instruments small,
+.al-flight-caption {
+  font:
+    600 10px/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.al-label,
+.al-cover header b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ice);
+}
+.al-banner i {
+  display: grid;
+  place-items: center;
+  padding-left: 2px;
+  background: #11304bcc;
+  border: 1px solid #deffff99;
+  border-radius: 50%;
+  width: 39px;
+  height: 39px;
+  color: #fff;
+}
+.al-dialog {
+  border-radius: 23px;
+  margin: auto;
+  padding: 0;
+  width: min(100%, 490px);
+  max-width: 100%;
+  max-height: min(96dvh, 920px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  box-shadow: 0 22px 100px #000b;
+}
+.al-dialog::backdrop {
+  background: #030916f7;
+}
+.al-dialog button,
+.al-banner {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.al-dialog button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 11px;
+  font-weight: 650;
+}
+.al-dialog button:focus-visible,
+.al-banner:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: -3px;
+}
+.al-dialog button:active,
+.al-banner:active {
+  filter: brightness(1.22);
+}
+.al-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.al-dialog svg {
+  flex: none;
+}
+.al-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(174px, 29dvh, 235px);
+  padding: 10px 17px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+}
+.al-cover:after {
+  background:
+    linear-gradient(0deg, #08111d, #07132420 72%, #0003), linear-gradient(90deg, #07142873, transparent);
+}
+.al-cover header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+.al-cover header b {
+  color: #fff;
+}
+.al-cover header button,
+.al-instruments button {
+  width: 44px;
+  background: #06132696;
+  border: 1px solid #bed8ef5c;
+}
+.al-cover h2 {
+  margin: 6px 0;
+}
+.al-cover p {
+  font-size: 12px;
+  color: var(--sub);
+}
+.al-body {
+  padding: 12px 18px 22px;
+  display: grid;
+  gap: 14px;
+}
+.al-call,
+.al-log,
+.al-paused section {
+  display: grid;
+  gap: 9px;
+  padding: 15px;
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+}
+.al-call p,
+.al-story {
+  font-size: 15px;
+  line-height: 1.52;
+  color: #e3edf7;
+  text-wrap: pretty;
+}
+.al-stats,
+.al-choice,
+.al-replays,
+.al-cockpit nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.al-stats {
+  justify-content: space-evenly;
+  font-weight: 600;
+  font-size: 12px;
+}
+.al-stats div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.al-stats svg {
+  color: var(--ice);
+}
+.al-choice {
+  border-radius: 13px;
+  background: var(--panel);
+  padding: 4px;
+}
+.al-choice button,
+.al-replays button,
+.al-cockpit nav button {
+  flex: 1;
+  color: var(--sub);
+  font-size: 13px;
+}
+.al-dialog button[aria-pressed='true'] {
+  color: var(--ice);
+  background: #163443;
+  box-shadow: inset 0 0 0 1px #45878e;
+}
+.al-detail,
+.al-log p {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.45;
+}
+.al-dialog .al-primary,
+.al-dialog .al-alt {
+  width: 100%;
+  font-size: 14px;
+  gap: 9px;
+}
+.al-dialog .al-primary {
+  background: var(--ice);
+  color: #061729;
+  min-height: 50px;
+  font-weight: 750;
+}
+.al-alt {
+  color: var(--sub);
+  border: 1px solid var(--stroke);
+}
+.al-micro {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.055em;
+  color: var(--sub);
+}
+.al-notice {
+  color: var(--gold);
+  background: #2b221c;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.al-dialog .al-decision {
+  background: var(--panel);
+  width: 100%;
+  text-align: left;
+  border: 1px solid #365069;
+  padding: 14px 12px;
+  justify-content: space-between;
+}
+.al-decision span {
+  display: grid;
+  gap: 4px;
+}
+.al-decision small {
+  color: var(--sub);
+  font-weight: 450;
+  font-size: 12px;
+}
+.al-decision small:last-child,
+.al-decision svg {
+  color: var(--ice);
+}
+.al-dialog .al-replays button,
+.al-log .al-choice button {
+  font-size: 11px;
+}
+.al-cockpit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(95dvh, 880px);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.al-air {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.al-air canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.al-flight-caption {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px 40px;
+  background: linear-gradient(#041021c9, transparent);
+  color: #deedfc;
+}
+.al-tip {
+  pointer-events: none;
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #041025e8;
+  white-space: nowrap;
+  color: var(--ice);
+}
+.al-instruments {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 12px 16px;
+}
+.al-instruments b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 17px;
+  color: var(--ice);
+  font-variant-numeric: tabular-nums;
+}
+.al-instruments small {
+  color: var(--sub);
+}
+.al-timeline {
+  height: 3px;
+  background: var(--stroke);
+}
+.al-timeline div {
+  height: 100%;
+  background: var(--ice);
+  transition: width 0.1s linear;
+}
+.al-cockpit nav {
+  padding: 10px;
+}
+.al-cockpit nav button {
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  min-height: 52px;
+}
+.al-paused {
+  position: absolute;
+  inset: 0;
+  background: #03091ddd;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: auto;
+}
+.al-paused section {
+  max-width: 360px;
+  gap: 16px;
+}
+@media (max-width: 540px) {
+  .al-dialog {
+    border: 0;
+    border-radius: 0;
+    max-height: 100dvh;
+    height: 100dvh;
+  }
+  .al-cockpit {
+    height: 100dvh;
+  }
+  .al-cover,
+  .al-instruments {
+    padding-top: calc(10px + var(--safe-top, 0px));
+  }
+  .al-body,
+  .al-cockpit nav {
+    padding-bottom: calc(14px + var(--safe-bottom, 0px));
+  }
+}
+@media (max-width: 600px) {
+  [data-testid='story-subtab-grid'] [role='group'] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  [data-testid='story-subtab-grid'] [role='tab'] {
+    padding: 6px 1px;
+    min-height: 54px;
+  }
+  [data-testid='story-subtab-grid'] [role='tab'] span:last-child {
+    font-size: 10px;
+  }
+  [data-testid='story-subtab-grid'] [role='tab'] > span.absolute {
+    font-size: 8px;
+    top: 3px;
+    right: 3px;
+  }
+}
+@media (max-width: 350px) {
+  [data-testid='story-subtab-grid'] [role='tab'] span:last-child {
+    font-size: 9px;
+  }
+}
+@media (max-height: 500px) {
+  .al-instruments {
+    padding: 4px 10px;
+  }
+  .al-cockpit nav {
+    padding: 3px 10px;
+  }
+  .al-cockpit nav button {
+    min-height: 38px;
+  }
+  .al-cover {
+    min-height: 128px;
+    gap: 14px;
+  }
+}
