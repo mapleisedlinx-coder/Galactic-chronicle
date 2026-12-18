@@ -2,13 +2,8 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import {
   Activity,
   Briefcase,
-  Compass,
   Crown,
-  Gauge,
   Landmark,
-  Rocket,
-  Route,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import type {
@@ -25,23 +20,23 @@ import type {
 } from '../engine/types';
 import {
   checkPromotionEligibility,
-  getCharacterCareerTier,
   getJobById,
   getJobsForEra,
-  getUnderworldSyndicateSummary,
 } from '../engine/engine';
-import { getLifeStageProfile } from '../engine/navigation';
 import { isActiveJediYouthApprentice } from '../engine/jediYounglingRecruitment';
 import {
-  evaluateAllStrategicGates,
-  type StrategicSystemId,
-} from '../engine/progressiveGates';
+  getUnlockedPathOperations,
+  getVisiblePathSubTabs,
+  isPathOperationsUnlocked,
+  resolvePathSubTab,
+  type PathOpsDeskId,
+  type PathSubTab,
+} from '../engine/subTabNavigation';
 import type { CareerSubTabId } from './CareerPanel';
 import type { ActivitiesSubTabId } from './ActivitiesPanel';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
-import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import { YouthHubCard } from './YouthHubCard';
 
@@ -54,39 +49,18 @@ const ActivitiesPanel = lazy(() =>
 
 export type PathHubMode = 'career' | 'ops';
 
-type PathTileId =
-  | CareerSubTabId
-  | ActivitiesSubTabId;
-
-const CAREER_TILE_SET = new Set<string>([
-  'duty',
-  'jobs',
-  'sovereignty',
-  'supremacy',
+const OPS_DESK_IDS: ReadonlySet<string> = new Set([
   'syndicate',
   'fleet_covert',
+  'sovereignty',
+  'supremacy',
 ]);
 
-const OPS_TILE_SET = new Set<string>([
-  'planet',
-  'racing_guild',
-  'force_stories',
-  'unknown_regions',
-]);
-
-function normalizePathTile(
-  subTab: string | undefined,
-  mode: PathHubMode | undefined,
-  fallback: PathTileId
-): PathTileId {
-  if (subTab === 'active') return 'duty';
-  if (subTab === 'market') return 'jobs';
-  if (subTab && (CAREER_TILE_SET.has(subTab) || OPS_TILE_SET.has(subTab))) {
-    return subTab as PathTileId;
+function extractOpsDesk(subTab: string | undefined): PathOpsDeskId | undefined {
+  if (subTab && OPS_DESK_IDS.has(subTab)) {
+    return subTab as PathOpsDeskId;
   }
-  if (mode === 'ops') return 'planet';
-  if (mode === 'career') return 'duty';
-  return fallback;
+  return undefined;
 }
 
 interface PathHubPanelProps {
@@ -133,36 +107,52 @@ interface PathHubPanelProps {
 export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
   const { state, catalog, showAllUnlocked, requestedMode, careerSubTabRequest, activitiesSubTabRequest } =
     props;
-  const stage = getLifeStageProfile(state, showAllUnlocked);
-  const canShowCareer = stage.visiblePathModes.includes('career');
+
   const isJediYouth = isActiveJediYouthApprentice(state, catalog);
   const isEarlyYounglingView = state.age <= 5 && !showAllUnlocked && isJediYouth;
   const isYouthView = state.age <= 15 && !showAllUnlocked;
   const hasActiveElectionOrOffice = Boolean(
     state.electionState?.activeCampaign || state.electionState?.heldOffice
   );
-  const defaultTile: PathTileId = isJediYouth
+
+  const unlockedOps = useMemo(
+    () => getUnlockedPathOperations(state, catalog, showAllUnlocked),
+    [state, catalog, showAllUnlocked]
+  );
+  const opsUnlocked = useMemo(
+    () => isPathOperationsUnlocked(state, catalog, showAllUnlocked),
+    [state, catalog, showAllUnlocked]
+  );
+  const visiblePathIds = useMemo(
+    () => getVisiblePathSubTabs(state, catalog, showAllUnlocked, isJediYouth),
+    [state, catalog, showAllUnlocked, isJediYouth]
+  );
+
+  const defaultTile: PathSubTab = isJediYouth
     ? 'duty'
     : isYouthView
-      ? 'planet'
+      ? 'missions'
       : state.currentJobId || hasActiveElectionOrOffice
         ? 'duty'
         : 'jobs';
 
-  const [activeTile, setActiveTile] = useState<PathTileId>(() => {
+  const [activeTile, setActiveTile] = useState<PathSubTab>(() => {
     if (props.activePathTile) {
-      return normalizePathTile(props.activePathTile, undefined, defaultTile);
+      return resolvePathSubTab(props.activePathTile, opsUnlocked, defaultTile);
     }
     if (requestedMode) {
-      return normalizePathTile(requestedMode.subTab, requestedMode.mode, defaultTile);
+      return resolvePathSubTab(
+        requestedMode.subTab ?? (requestedMode.mode === 'ops' ? 'missions' : 'duty'),
+        opsUnlocked,
+        defaultTile
+      );
     }
     return defaultTile;
   });
-  const [openYouth, toggleYouth] = useCollapsiblePreference('path_youth_hub', true);
-  const [revealLockedPath, toggleRevealLockedPath] = useCollapsiblePreference(
-    'path_reveal_locked_systems',
-    false
+  const [preferredOpsDesk, setPreferredOpsDesk] = useState<PathOpsDeskId | undefined>(() =>
+    extractOpsDesk(props.activePathTile ?? requestedMode?.subTab)
   );
+  const [openYouth, toggleYouth] = useCollapsiblePreference('path_youth_hub', true);
 
   const lastModeNonceRef = useRef<number>(requestedMode?.nonce ?? 0);
   const lastCareerNonceRef = useRef<number>(careerSubTabRequest?.nonce ?? 0);
@@ -171,29 +161,33 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
   useEffect(() => {
     if (requestedMode && requestedMode.nonce !== lastModeNonceRef.current) {
       lastModeNonceRef.current = requestedMode.nonce;
-      setActiveTile(normalizePathTile(requestedMode.subTab, requestedMode.mode, defaultTile));
+      const desk = extractOpsDesk(requestedMode.subTab);
+      if (desk) setPreferredOpsDesk(desk);
+      setActiveTile(
+        resolvePathSubTab(
+          requestedMode.subTab ?? (requestedMode.mode === 'ops' ? 'missions' : 'duty'),
+          opsUnlocked,
+          defaultTile
+        )
+      );
     }
-  }, [requestedMode, defaultTile]);
+  }, [requestedMode, opsUnlocked, defaultTile]);
 
   useEffect(() => {
     if (careerSubTabRequest && careerSubTabRequest.nonce !== lastCareerNonceRef.current) {
       lastCareerNonceRef.current = careerSubTabRequest.nonce;
-      setActiveTile(careerSubTabRequest.tab);
+      const desk = extractOpsDesk(careerSubTabRequest.tab);
+      if (desk) setPreferredOpsDesk(desk);
+      setActiveTile(resolvePathSubTab(careerSubTabRequest.tab, opsUnlocked, defaultTile));
     }
-  }, [careerSubTabRequest]);
+  }, [careerSubTabRequest, opsUnlocked, defaultTile]);
 
   useEffect(() => {
     if (activitiesSubTabRequest && activitiesSubTabRequest.nonce !== lastOpsNonceRef.current) {
       lastOpsNonceRef.current = activitiesSubTabRequest.nonce;
-      setActiveTile(activitiesSubTabRequest.tab);
+      setActiveTile('missions');
     }
   }, [activitiesSubTabRequest]);
-
-  useEffect(() => {
-    if (!canShowCareer && CAREER_TILE_SET.has(activeTile)) {
-      setActiveTile('planet');
-    }
-  }, [canShowCareer, activeTile]);
 
   const currentJob = useMemo(
     () => getJobById(catalog, state.currentJobId),
@@ -203,220 +197,84 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     () => (state.currentJobId ? checkPromotionEligibility(state, catalog).eligible : false),
     [state, catalog]
   );
-  const playerTier = useMemo(
-    () => getCharacterCareerTier(state, catalog),
-    [state, catalog]
-  );
   const eraJobCount = useMemo(
     () => getJobsForEra(catalog, state.eraId).length,
     [catalog, state.eraId]
   );
-  const underworldSummary = useMemo(
-    () => getUnderworldSyndicateSummary(state, catalog),
-    [state, catalog]
-  );
 
-  const activeRivalsStories =
-    (state.rivals ?? []).filter((r) => r.status === 'active').length +
-    (state.activeStoryArcs ?? []).length;
-  const relicCount = state.archaeology?.ownedRelics?.length ?? 0;
-  const fleetSpyCount = (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0);
-  const strategicGates = useMemo(
-    () => evaluateAllStrategicGates(state, catalog, showAllUnlocked),
-    [state, catalog, showAllUnlocked]
-  );
+  const allPathTiles: Array<TabActionTile<PathSubTab>> = [
+    {
+      id: 'duty',
+      label: isJediYouth ? 'Temple' : 'My Role',
+      icon: Briefcase,
+      badge: state.electionState?.activeCampaign
+        ? state.currentYear >= state.electionState.activeCampaign.electionYear
+          ? 'Vote'
+          : 'Run'
+        : state.electionState?.heldOffice?.termYearsLeft === 1
+          ? 'Term'
+          : promoEligible
+            ? 'Promo'
+            : currentJob
+              ? `T${currentJob.rankTier}`
+              : state.electionState?.heldOffice
+                ? `T${state.electionState.heldOffice.tierRoman}`
+                : undefined,
+      alert:
+        promoEligible ||
+        Boolean(
+          state.electionState?.heldOffice?.termYearsLeft === 1 &&
+            !state.electionState?.activeCampaign
+        ) ||
+        Boolean(
+          state.electionState?.activeCampaign &&
+            state.currentYear >= state.electionState.activeCampaign.electionYear
+        ),
+    },
+    {
+      id: 'jobs',
+      label: 'Careers',
+      icon: Landmark,
+      badge: eraJobCount,
+    },
+    {
+      id: 'missions',
+      label: isEarlyYounglingView || isYouthView ? 'Youth' : 'Missions',
+      icon: isEarlyYounglingView || isYouthView ? Sparkles : Activity,
+      badge: state.bountyGuild?.activeContract
+        ? '1'
+        : isYouthView
+          ? `Age ${state.age}`
+          : undefined,
+      alert: Boolean(state.bountyGuild?.activeContract),
+    },
+    {
+      id: 'ops',
+      label: 'Operations',
+      icon: Crown,
+      badge: unlockedOps.length > 1 ? unlockedOps.length : undefined,
+      alert: Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30),
+    },
+  ];
 
-  const pathTiles: Array<TabActionTile<PathTileId>> = isEarlyYounglingView
-    ? [
-        {
-          id: 'duty',
-          label: 'Temple Duty',
-          icon: Briefcase,
-          badge: promoEligible ? 'Promo' : 'T1',
-          alert: promoEligible,
-        },
-        {
-          id: 'planet',
-          label: 'Youth',
-          icon: Sparkles,
-          badge: `Age ${state.age}`,
-        },
-      ]
-    : isYouthView
-      ? [
-          ...(isJediYouth || currentJob
-            ? [
-                {
-                  id: 'duty' as const,
-                  label: isJediYouth ? 'Temple Duty' : 'My Role',
-                  icon: Briefcase,
-                  badge: promoEligible
-                    ? 'Promo'
-                    : currentJob
-                      ? `T${currentJob.rankTier}`
-                      : undefined,
-                  alert: promoEligible,
-                },
-              ]
-            : []),
-          {
-            id: 'planet',
-            label: 'Youth',
-            icon: Sparkles,
-            badge: `Age ${state.age}`,
-          },
-          {
-            id: 'jobs',
-            label: 'Careers',
-            icon: Landmark,
-            badge: eraJobCount,
-          },
-          {
-            id: 'force_stories',
-            label: 'Force',
-            icon: Activity,
-            badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
-          },
-        ]
-    : [
-        {
-          id: 'duty',
-          label: 'My Role',
-          icon: Briefcase,
-          badge: state.electionState?.activeCampaign
-            ? state.currentYear >= state.electionState.activeCampaign.electionYear
-              ? 'Vote'
-              : 'Campaign'
-            : state.electionState?.heldOffice?.termYearsLeft === 1
-              ? 'Re-Run'
-              : promoEligible
-                ? 'Promo'
-                : currentJob
-                  ? `T${currentJob.rankTier}`
-                  : state.electionState?.heldOffice
-                    ? `T${state.electionState.heldOffice.tierRoman}`
-                    : undefined,
-          alert:
-            promoEligible ||
-            Boolean(
-              state.electionState?.heldOffice?.termYearsLeft === 1 &&
-                !state.electionState?.activeCampaign
-            ) ||
-            Boolean(
-              state.electionState?.activeCampaign &&
-                state.currentYear >= state.electionState.activeCampaign.electionYear
-            ),
-        },
-        {
-          id: 'jobs',
-          label: 'Jobs',
-          icon: Landmark,
-          badge: eraJobCount,
-        },
-        {
-          id: 'planet',
-          label: 'Missions',
-          icon: Activity,
-          badge: state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`,
-        },
-        {
-          id: 'racing_guild',
-          label: 'Guild',
-          icon: Gauge,
-          badge: state.bountyGuild?.activeContract ? '1' : undefined,
-          alert: Boolean(state.bountyGuild?.activeContract),
-        },
-        {
-          id: 'force_stories',
-          label: 'Mentors',
-          icon: Sparkles,
-          badge: activeRivalsStories > 0 ? activeRivalsStories : undefined,
-        },
-        {
-          id: 'unknown_regions',
-          label: 'Explore',
-          icon: Compass,
-          badge: relicCount > 0 ? relicCount : undefined,
-        },
-        {
-          id: 'syndicate',
-          label: 'Syndicate',
-          icon: Route,
-          badge: strategicGates.syndicate.unlocked
-            ? underworldSummary.routesControlledCount > 0
-              ? underworldSummary.routesControlledCount
-              : undefined
-            : 'T3+',
-          locked: !strategicGates.syndicate.unlocked,
-        },
-        {
-          id: 'fleet_covert',
-          label: 'Fleet',
-          icon: Rocket,
-          badge: strategicGates.fleet_covert.unlocked
-            ? fleetSpyCount > 0
-              ? fleetSpyCount
-              : undefined
-            : 'T3+',
-          alert:
-            strategicGates.fleet_covert.unlocked &&
-            Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30),
-          locked: !strategicGates.fleet_covert.unlocked,
-        },
-        {
-          id: 'sovereignty',
-          label: 'Command',
-          icon: ShieldCheck,
-          badge: strategicGates.sovereignty.unlocked
-            ? playerTier >= 6
-              ? `T${playerTier}`
-              : undefined
-            : 'T4+',
-          locked: !strategicGates.sovereignty.unlocked,
-        },
-        {
-          id: 'supremacy',
-          label: 'Rule',
-          icon: Crown,
-          badge: strategicGates.supremacy.unlocked
-            ? playerTier >= 16
-              ? `T${playerTier}`
-              : 'Echelon'
-            : 'T7+',
-          locked: !strategicGates.supremacy.unlocked,
-        },
-      ];
+  const visiblePathTiles = allPathTiles.filter((t) => visiblePathIds.includes(t.id));
 
-  const handleSelectTile = (tile: PathTileId) => {
+  const validTile: PathSubTab = visiblePathTiles.some((t) => t.id === activeTile)
+    ? activeTile
+    : visiblePathTiles[0]?.id ?? 'missions';
+
+  const handleSelectTile = (tile: PathSubTab) => {
     setActiveTile(tile);
-    if (CAREER_TILE_SET.has(tile)) {
-      props.onCareerSubTabChange?.(tile as CareerSubTabId);
-    } else if (OPS_TILE_SET.has(tile)) {
-      props.onActivitiesSubTabChange?.(tile as ActivitiesSubTabId);
+    if (tile === 'missions') {
+      props.onActivitiesSubTabChange?.('missions');
+    } else {
+      props.onCareerSubTabChange?.(tile);
     }
   };
 
-  const lockedPathCount = pathTiles.filter((t) => t.locked).length;
-  const visiblePathTiles =
-    showAllUnlocked || revealLockedPath
-      ? pathTiles
-      : pathTiles.filter((t) => !t.locked || t.id === activeTile);
-
-  const validTile: PathTileId = visiblePathTiles.some((t) => t.id === activeTile)
-    ? activeTile
-    : visiblePathTiles[0].id;
-  const isCareerTile = CAREER_TILE_SET.has(validTile);
-  const pathGridCols = isEarlyYounglingView
-    ? 2
-    : isYouthView
-      ? Math.min(4, visiblePathTiles.length)
-      : visiblePathTiles.length <= 6
-        ? 3
-        : 5;
-
   return (
     <div className="datapad-stack" data-testid="path-hub-panel">
-      {/* Ages 0–5: Direct Youth Hub without locked adult operations clutter (unless inducted as a Jedi Youngling) */}
+      {/* Ages 0–5: Direct Youth Hub without adult operations clutter (unless inducted as a Jedi Youngling) */}
       {state.age <= 5 && !showAllUnlocked && !isJediYouth ? (
         <>
           <div className="rounded-lg border border-white/[0.1] bg-[#11151B] px-3.5 py-2.5 flex items-center justify-between gap-2">
@@ -440,69 +298,12 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
         </>
       ) : (
         <>
-          {/* Single Unified Compact Action Grid with Progressive Reveal */}
           <TabActionGrid
             ariaLabel="Path sections"
             testIdPrefix="path-subtab"
             items={visiblePathTiles}
             activeId={validTile}
             onChange={handleSelectTile}
-            columns={pathGridCols as 2 | 3 | 4 | 5}
-            summary={
-              <>
-                <span className="text-[#ECEFF4] font-semibold">
-                  {currentJob
-                    ? currentJob.title
-                    : state.retirement
-                      ? 'Retired'
-                      : isYouthView
-                        ? 'Youth Path'
-                        : 'Unassigned'}
-                </span>
-                {currentJob ? ` · Tier ${currentJob.rankTier}` : ''} ·{' '}
-                <span className="text-[#D98A2B] font-semibold">
-                  {state.sandboxRules?.unlimitedActions?'Unlimited actions':`${state.actionsRemaining}/${state.maxActionsPerYear} actions`}
-                </span>
-              </>
-            }
-            rightSlot={
-              <div className="flex items-center gap-1.5">
-                {!showAllUnlocked && lockedPathCount > 0 && (
-                  <button
-                    type="button"
-                    data-testid="path-reveal-locked-btn"
-                    aria-pressed={revealLockedPath}
-                    onClick={toggleRevealLockedPath}
-                    className={`min-h-[34px] px-2.5 rounded-md border font-mono-tabular text-[10px] font-bold transition-colors ${
-                      revealLockedPath
-                        ? 'border-[#D98A2B]/60 bg-[#D98A2B]/15 text-[#F4D18C]'
-                        : 'border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white'
-                    }`}
-                  >
-                    {revealLockedPath ? 'Hide Locked' : `+${lockedPathCount} Locked`}
-                  </button>
-                )}
-                {props.onToggleShowAllUnlocked && (
-                  <button
-                    type="button"
-                    data-testid="path-sandbox-toggle-btn"
-                    aria-pressed={showAllUnlocked}
-                    onClick={props.onToggleShowAllUnlocked}
-                    className={`min-h-[34px] px-2.5 rounded-md border font-mono-tabular text-[10px] font-bold transition-colors ${
-                      !showAllUnlocked && lockedPathCount > 0 && !revealLockedPath
-                        ? 'hidden sm:inline-flex sm:items-center'
-                        : 'inline-flex items-center'
-                    } ${
-                      showAllUnlocked
-                        ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
-                        : 'border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white'
-                    }`}
-                  >
-                    {showAllUnlocked ? 'Sandbox: ON' : 'Ranked Gates'}
-                  </button>
-                )}
-              </div>
-            }
           />
 
           <Suspense
@@ -512,23 +313,40 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
               </div>
             }
           >
-            {validTile in strategicGates &&
-            !strategicGates[validTile as StrategicSystemId].unlocked ? (
-              <ProgressiveGateCard
-                gate={strategicGates[validTile as StrategicSystemId]}
-                onEnableSandbox={props.onToggleShowAllUnlocked}
-                onJumpToJobs={() => handleSelectTile('jobs')}
+            {validTile === 'missions' ? (
+              <ActivitiesPanel
+                state={state}
+                catalog={catalog}
+                hideHeaderNav
+                requestedSubTab={props.activitiesSubTabRequest}
+                activeSubTab="missions"
+                onSubTabChange={(sub) => {
+                  setActiveTile('missions');
+                  props.onActivitiesSubTabChange?.(sub);
+                }}
+                onPerformGalacticActivity={props.onPerformGalacticActivity}
+                onOpenTravel={props.onOpenTravel}
+                onSelectAction={props.onSelectAction}
+                onCommitState={props.onCommitExpansionState}
+                onFastForwardYears={props.onFastForwardYears}
               />
-            ) : isCareerTile ? (
+            ) : (
               <CareerPanel
                 state={state}
                 catalog={catalog}
                 hideHeaderNav
                 requestedSubTab={props.careerSubTabRequest}
-                activeSubTab={validTile as CareerSubTabId}
+                activeSubTab={validTile}
+                unlockedOps={unlockedOps}
+                initialOpsDesk={preferredOpsDesk}
                 onSubTabChange={(sub) => {
-                  setActiveTile(sub);
-                  props.onCareerSubTabChange?.(sub);
+                  const resolved = resolvePathSubTab(sub, opsUnlocked, 'duty');
+                  const desk = extractOpsDesk(sub);
+                  if (desk) setPreferredOpsDesk(desk);
+                  setActiveTile(resolved);
+                  if (resolved !== 'missions') {
+                    props.onCareerSubTabChange?.(resolved);
+                  }
                 }}
                 jobsLoading={props.jobsLoading}
                 onApplyJob={props.onApplyJob}
@@ -550,23 +368,6 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                 onWithdrawCampaign={props.onWithdrawCampaign}
                 onCallElectionVote={props.onCallElectionVote}
                 rallyCelebration={props.rallyCelebration}
-              />
-            ) : (
-              <ActivitiesPanel
-                state={state}
-                catalog={catalog}
-                hideHeaderNav
-                requestedSubTab={props.activitiesSubTabRequest}
-                activeSubTab={validTile as ActivitiesSubTabId}
-                onSubTabChange={(sub) => {
-                  setActiveTile(sub);
-                  props.onActivitiesSubTabChange?.(sub);
-                }}
-                onPerformGalacticActivity={props.onPerformGalacticActivity}
-                onOpenTravel={props.onOpenTravel}
-                onSelectAction={props.onSelectAction}
-                onCommitState={props.onCommitExpansionState}
-                onFastForwardYears={props.onFastForwardYears}
               />
             )}
           </Suspense>

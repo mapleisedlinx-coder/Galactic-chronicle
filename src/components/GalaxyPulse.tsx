@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { ChevronRight, X, Radio, Users, Orbit, ScrollText } from 'lucide-react';
+import { ChevronDown, ChevronRight, X, Radio, Users, Orbit, ScrollText } from 'lucide-react';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { formatGalacticYear as date } from '../engine/engine';
 import { percent } from '../engine/regions';
@@ -25,6 +26,7 @@ const chapters = ['The last shuttle', 'A school letter', 'The passenger list', '
 const years = [0, 3, 10, 25];
 export function GalaxyPulse({ state: s, catalog: c, commit }: Props) {
   const [open, toggle] = useState(false);
+  const [navOpen, toggleNavOpen] = useCollapsiblePreference('menu_galaxy_pulse_nav', true);
   const [page, pick] = useState<Page>('Story');
   const [confirm, select] = useState('');
   const [message, reply] = useState('');
@@ -162,23 +164,40 @@ export function GalaxyPulse({ state: s, catalog: c, commit }: Props) {
               <X size={22} />
             </button>
           </header>
-          <nav aria-label="Galaxy views">
-            {pages.map((tab, i) => {
-              const Icon = icons[i];
-              return (
-                <button
-                  type="button"
-                  key={tab}
-                  data-testid={'gp-' + tab}
-                  aria-pressed={page === tab}
-                  onClick={() => switchTo(tab)}
-                >
-                  <Icon size={16} />
-                  {tab}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="px-3 pt-2" data-collapsed={navOpen ? 'false' : 'true'}>
+            <button
+              type="button"
+              aria-expanded={navOpen}
+              onClick={toggleNavOpen}
+              className="w-full min-h-[40px] px-2.5 rounded-md border border-white/[0.1] bg-[#0B0F16] flex items-center justify-between gap-2 text-xs font-semibold text-[#E2E8F0] hover:bg-white/[0.04]"
+            >
+              <span>Galaxy Views · {page}</span>
+              <ChevronDown
+                size={15}
+                className={`transition-transform duration-150 ${navOpen ? 'rotate-180' : 'rotate-0'}`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+          {navOpen && (
+            <nav aria-label="Galaxy views">
+              {pages.map((tab, i) => {
+                const Icon = icons[i];
+                return (
+                  <button
+                    type="button"
+                    key={tab}
+                    data-testid={'gp-' + tab}
+                    aria-pressed={page === tab}
+                    onClick={() => switchTo(tab)}
+                  >
+                    <Icon size={16} />
+                    {tab}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
           <div ref={inner} className="gp-body">
             {message && (
               <div className="gp-receipt" data-testid="gp-receipt" role="status">

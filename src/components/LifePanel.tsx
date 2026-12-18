@@ -86,9 +86,7 @@ import {
   dismissShipCrew,
   HOUSING_TIERS,
   YOUTH_TRACKS,
-  applyMedicalTreatment,
   getHousingTierById,
-  getMedicalTreatmentOptions,
   getSpouseCareerInfo,
   getWarAndDiplomacyEconomyModifiers,
   selectHousingTier,
@@ -130,9 +128,13 @@ import {
 } from '../engine/tacticalFeedback';
 import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
-import { getCollapsiblePref, setCollapsiblePref } from '../engine/collapsiblePrefs';
+import {
+  getCollapsiblePref,
+  setCollapsiblePref,
+  toggleCollapsiblePref,
+} from '../engine/collapsiblePrefs';
+import { useCollapsiblePrefsSnapshot } from '../hooks/useCollapsiblePreference';
 import { type ExpansionCommitFn } from './ExpansionPanels';
-import { QuickTravelPanel } from './QuickTravelPanel';
 import { SandboxSystemsPanel, type SandboxSectionId } from './SandboxSystemsPanel';
 import { LifeCelebrityAndHeirloomSection } from './GalacticSystems2To7Panels';
 import { EverydayLifeHubSection } from './EverydayLifeHubSection';
@@ -153,10 +155,17 @@ import { evaluateStrategicGate } from '../engine/progressiveGates';
 import { LifePetsAndDroidsSection } from './LifePetsAndDroidsSection';
 import { LifePossessionsAndVenuesSection } from './LifePossessionsAndVenuesSection';
 import { RecoveryAndAliasPanel } from './RecoveryAndAliasPanel';
+import { LifeHealthSection } from './LifeHealthSection';
 import { MarriagePactAndForceChildCard } from './MarriagePactAndForceChildCard';
+import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
+import {
+  getVisibleSelfSubTabs,
+  resolveSelfSubTab,
+  type SelfSubTab,
+} from '../engine/subTabNavigation';
 
 export type SelfTileId =
-  | 'family'
+  | SelfSubTab
   | 'home'
   | 'health'
   | 'daily'
@@ -164,7 +173,6 @@ export type SelfTileId =
   | 'ships'
   | 'shop'
   | 'pets'
-  | 'gear'
   | 'crime'
   | 'legacy';
 
@@ -233,65 +241,15 @@ type LifeSectionId =
   | 'celebrity_fame'
   | 'endgame';
 
-const SELF_TILE_SECTIONS: Record<SelfTileId, LifeSectionId[]> = {
-  home: [],
-  health: [],
-  family: ['social','pets'],
-  daily: ['daily', 'education', 'minigames'],
-  travel: ['travel', 'shipyard', 'stronghold'],
-  ships: ['travel', 'shipyard', 'stronghold'],
-  shop: ['exchange', 'shop', 'trade'],
-  pets: ['social', 'pets'],
-  gear: ['loadout', 'force', 'lineage'],
-  crime: ['prison', 'crime'],
-  legacy: ['endgame', 'celebrity_fame'],
+const SELF_TILE_SECTIONS: Record<SelfSubTab, LifeSectionId[]> = {
+  living: ['daily', 'education', 'minigames', 'travel'],
+  family: ['social', 'pets', 'endgame', 'celebrity_fame'],
+  wealth: ['exchange', 'shop', 'trade', 'prison', 'crime'],
+  gear: ['loadout', 'force', 'lineage', 'shipyard', 'stronghold'],
 };
 
-const SELF_TILE_TO_BUCKET: Record<
-  SelfTileId,
-  'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy'
-> = {
-  home: 'family_daily',
-  health: 'family_daily',
-  family: 'family_daily',
-  daily: 'family_daily',
-  pets: 'family_daily',
-  travel: 'travel_fleet',
-  ships: 'travel_fleet',
-  shop: 'trade_market',
-  gear: 'gear_force_crime',
-  crime: 'trade_market',
-  legacy: 'fame_legacy',
-};
-
-function resolveSelfTileId(tab: LifeSubTabId | undefined, isPrison: boolean): SelfTileId {
-  if (isPrison) return 'crime';
-  switch (tab) {
-    case 'family':
-    case 'pets':
-    case 'family_daily':
-      return 'family';
-    case 'home':
-    case 'health':
-    case 'crime':
-    case 'daily':
-      return tab;
-    case 'travel':
-    case 'ships':
-    case 'travel_fleet':
-      return 'ships';
-    case 'shop':
-    case 'trade_market':
-      return 'shop';
-    case 'gear':
-    case 'gear_force_crime':
-      return 'gear';
-    case 'legacy':
-    case 'fame_legacy':
-      return 'legacy';
-    default:
-      return 'family';
-  }
+function resolveSelfTileId(tab: LifeSubTabId | undefined, isPrison: boolean): SelfSubTab {
+  return resolveSelfSubTab(tab, isPrison);
 }
 
 export const LifePanel: React.FC<LifePanelProps> = React.memo(({
@@ -329,50 +287,50 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   onCommitExpansionState,
   onOpenSuccessionPreview,
 }) => {
-  const [localTile, setLocalTile] = useState<SelfTileId>(() =>
+  const [localTile, setLocalTile] = useState<SelfSubTab>(() =>
     resolveSelfTileId(controlledSubTab, Boolean(state.prison))
   );
 
-  const visibleTileIds = useMemo<SelfTileId[]>(() => {
-    if (state.prison) return ['crime'];
-    const all: SelfTileId[] = ['daily', 'health', 'family', 'home', 'shop', 'ships', 'gear', 'crime', 'legacy'];
-    if (!visibleSubTabs || visibleSubTabs.length === 0) return all;
-    const allowedBuckets = new Set<string>(visibleSubTabs);
-    return all.filter((tile) => {
-      return allowedBuckets.has(SELF_TILE_TO_BUCKET[tile]) || allowedBuckets.has(tile);
-    });
-  }, [visibleSubTabs, state.prison]);
+  const visibleTileIds = useMemo<SelfSubTab[]>(() => {
+    const base = getVisibleSelfSubTabs(state);
+    if (state.prison) return base;
+    if (!visibleSubTabs || visibleSubTabs.length === 0) return base;
+    const resolvedSet = new Set(visibleSubTabs.map((t) => resolveSelfTileId(t, false)));
+    const filtered = base.filter((tile) => resolvedSet.has(tile));
+    return filtered.length > 0 ? filtered : base;
+  }, [visibleSubTabs, state]);
 
-  const rawTile: SelfTileId = state.prison
-    ? 'crime'
+  const rawTile: SelfSubTab = state.prison
+    ? 'wealth'
     : controlledSubTab
       ? resolveSelfTileId(controlledSubTab, false)
       : localTile;
 
-  const activeTile: SelfTileId =
+  const activeTile: SelfSubTab =
     visibleTileIds.length > 0 && !visibleTileIds.includes(rawTile) ? visibleTileIds[0] : rawTile;
 
-  const [openMap, setOpenMap] = useState<Record<LifeSectionId, boolean>>(() => ({
-    youth: getCollapsiblePref('self_sec_youth', true),
-    prison: getCollapsiblePref('self_sec_prison', true),
-    travel: getCollapsiblePref('self_sec_travel', true),
-    lineage: getCollapsiblePref('self_sec_lineage', false),
-    trade: getCollapsiblePref('self_sec_trade', false),
-    stronghold: getCollapsiblePref('self_sec_stronghold', false),
-    loadout: getCollapsiblePref('self_sec_loadout', true),
-    education: getCollapsiblePref('self_sec_education', false),
-    exchange: getCollapsiblePref('self_sec_exchange', false),
-    pets: getCollapsiblePref('self_sec_pets', false),
-    social: getCollapsiblePref('self_sec_social', false),
-    daily: getCollapsiblePref('self_sec_daily', false),
-    minigames: getCollapsiblePref('self_sec_minigames', false),
-    force: getCollapsiblePref('self_sec_force', true),
-    shipyard: getCollapsiblePref('self_sec_shipyard', false),
-    shop: getCollapsiblePref('self_sec_shop', false),
-    crime: getCollapsiblePref('self_sec_crime', false),
-    celebrity_fame: getCollapsiblePref('self_sec_celebrity_fame', false),
-    endgame: getCollapsiblePref('self_sec_endgame', false),
-  }));
+  const collapsiblePrefs = useCollapsiblePrefsSnapshot();
+  const sectionDefaults: Record<LifeSectionId, boolean> = {
+    youth: true,
+    prison: true,
+    travel: false,
+    lineage: false,
+    trade: false,
+    stronghold: false,
+    loadout: true,
+    education: false,
+    exchange: false,
+    pets: false,
+    social: true,
+    daily: false,
+    minigames: false,
+    force: true,
+    shipyard: false,
+    shop: false,
+    crime: false,
+    celebrity_fame: false,
+    endgame: false,
+  };
 
   const [crimeTierFilter, setCrimeTierFilter] = useState<'all' | 'petty' | 'mid' | 'major' | 'legendary'>('all');
   const [endgameCatFilter, setEndgameCatFilter] = useState<string>('all');
@@ -385,7 +343,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const activeLivingSpouse = useMemo(() => getActiveLivingSpouse(state), [state]);
   const deepLifeState = useMemo(() => ensureDeepLifeState(state), [state]);
 
-  const handleSelectTile = (tile: SelfTileId) => {
+  const handleSelectTile = (tile: SelfSubTab) => {
     setLocalTile(tile);
     onSubTabChange?.(tile);
   };
@@ -402,29 +360,28 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const isIncarcerated = Boolean(state.prison);
   useEffect(() => {
     if (isIncarcerated) {
-      setLocalTile('crime');
-      setOpenMap((prev) => ({ ...prev, prison: true }));
+      setLocalTile('wealth');
       setCollapsiblePref('self_sec_prison', true);
     }
   }, [isIncarcerated]);
 
   const toggleSection = (id: LifeSectionId) => {
-    setOpenMap((prev) => {
-      const nextVal = !prev[id];
-      setCollapsiblePref(`self_sec_${id}`, nextVal);
-      return { ...prev, [id]: nextVal };
-    });
+    toggleCollapsiblePref(`self_sec_${id}`, sectionDefaults[id]);
   };
 
   const isSectionVisible = (id: LifeSectionId) => {
-    if (id === 'prison' && !state.prison) return false;
+    if (state.prison) return id === 'prison';
+    if (id === 'prison') return false;
     if (id === 'youth' && (!state.alive || state.age > 16)) return false;
     return SELF_TILE_SECTIONS[activeTile].includes(id);
   };
 
   const isSectionOpen = (id: LifeSectionId) => {
-    if (id === 'prison' && state.prison) return openMap.prison;
-    return openMap[id];
+    const key = `self_sec_${id}`;
+    if (Object.prototype.hasOwnProperty.call(collapsiblePrefs, key)) {
+      return collapsiblePrefs[key];
+    }
+    return getCollapsiblePref(key, sectionDefaults[id]);
   };
 
   const runExpansion = (
@@ -510,8 +467,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   );
 
   const handleOpenShipyard = () => {
-    handleSelectTile('ships');
-    setOpenMap((prev) => ({ ...prev, shipyard: true }));
+    handleSelectTile('gear');
+    setCollapsiblePref('self_sec_shipyard', true);
     window.setTimeout(() => {
       document.getElementById('era-shipyard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
@@ -521,38 +478,44 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     (state.ownedPets?.length ?? 0) +
     (state.customDroids?.length ?? 0) +
     (state.tamedCreatures?.length ?? 0);
-  const eduPct = Math.round((eduMult - 1) * 100);
   const housingTier = useMemo(
     () => getHousingTierById(state.housingTierId),
     [state.housingTierId]
   );
 
-  const propertyCount = state.realEstate?.properties?.length ?? 0;
-  const racketCount = state.underworldCantina?.rackets?.length ?? 0;
+  const gearBadgeCount =
+    state.ownedStarshipIds.length + (state.learnedForcePowerIds?.length ?? 0);
 
-  const allSelfTiles: Array<TabActionTile<SelfTileId>> = [
-    { id: 'daily', label: isYouth ? 'School & life' : 'Daily life', icon: GraduationCap, badge: eduPct > 0 ? `+${eduPct}%` : undefined },
-    { id: 'health', label: 'Health', icon: Heart, alert: Boolean(state.activeInjury || state.stats.health < 75), badge: state.activeInjury ? '!' : state.stats.health + '%' },
-    { id: 'family', label: 'Family', icon: Users, badge: (state.relationships.length + petCompanionCount) || undefined },
-    { id: 'home', label: 'Home & style', icon: House, badge: propertyCount || undefined },
-    { id: 'shop', label: 'Money', icon: ShoppingBag, badge: (state.ownedAssetIds.length + totalSharesOwned) || undefined },
-    { id: 'ships', label: 'Travel', icon: Rocket, badge: state.ownedStarshipIds.length || undefined },
+  const allSelfTiles: Array<TabActionTile<SelfSubTab>> = [
     {
-      id: 'gear',
-      label: state.forceSensitive ? 'Force & Gear' : 'Gear',
-      icon: Sparkles,
-      badge:
-        (state.learnedForcePowerIds?.length ?? 0) > 0
-          ? state.learnedForcePowerIds.length
+      id: 'living',
+      label: 'Living',
+      icon: Heart,
+      alert: Boolean(state.activeInjury || state.stats.health < 75),
+      badge: state.activeInjury
+        ? '!'
+        : state.stats.health < 75
+          ? `${state.stats.health}%`
           : undefined,
     },
-    { id: 'crime', label: state.prison ? 'Cell' : 'Crime', icon: state.prison ? ShieldAlert : Skull,
-      badge: state.prison ? state.prison.yearsRemaining + 'y' : racketCount || undefined, alert: Boolean(state.prison) },
     {
-      id: 'legacy',
-      label: 'Legacy',
-      icon: Crown,
-      badge: `${unlockedRibbons.size}/${ribbons.length}`,
+      id: 'family',
+      label: 'People',
+      icon: Users,
+      badge: (livingRelationshipsCount + petCompanionCount) || undefined,
+    },
+    {
+      id: 'wealth',
+      label: state.prison ? 'Cell' : 'Wealth',
+      icon: state.prison ? ShieldAlert : Coins,
+      alert: Boolean(state.prison),
+      badge: state.prison ? `${state.prison.yearsRemaining}y` : undefined,
+    },
+    {
+      id: 'gear',
+      label: state.forceSensitive ? 'Gear & Force' : 'Gear',
+      icon: Sparkles,
+      badge: gearBadgeCount > 0 ? gearBadgeCount : undefined,
     },
   ];
 
@@ -582,115 +545,18 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         items={selfTiles}
         activeId={activeTile}
         onChange={handleSelectTile}
-        columns={3}
-        summary={
-          activeTile === 'health' ? (state.activeInjury?.name ?? `${state.stats.health}/100 HP · ${state.stats.morale}% morale`)
-          : activeTile === 'family' ? `${livingRelationshipsCount} relationships · ${petCompanionCount} companions`
-          : activeTile === 'home' ? housingTier.name
-          : activeTile === 'daily' ? `${state.actionsRemaining} actions · ${currentPlanet?.name ?? state.homeworld}`
-          : activeTile === 'shop' ? `${state.credits.toLocaleString()} cr · ${totalSharesOwned} shares`
-          : activeTile === 'crime' ? (state.prison?.facilityName ?? `${crimeRank} · ${state.galactic_heat ?? 0}% heat`)
-          : activeTile === 'gear' ? combatReadiness.readinessLabel
-          : activeTile === 'legacy' ? `${legacyScore.toLocaleString()} legacy points`
-          : `${currentPlanet?.name ?? state.homeworld} · ${state.ownedStarshipIds.length} ships`
-        }
       />
 
-      {activeTile === 'shop' && onCommitExpansionState && !state.prison && (
+      {activeTile === 'wealth' && onCommitExpansionState && !state.prison && (
         <>
           <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
-          {(state.pendingAssetBuybacks?.length ?? 0) > 0 && (
-            <RecoveryAndAliasPanel
-              state={state}
-              catalog={catalog}
-              onCommitState={(next, msg, tone) =>
-                onCommitExpansionState(
-                  next,
-                  msg ?? 'Updated estate recovery.',
-                  tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
-                )
-              }
-            />
-          )}
-        </>
-      )}
-
-      {activeTile === 'crime' && onCommitExpansionState && !state.prison && (
-        <RecoveryAndAliasPanel
-          state={state}
-          catalog={catalog}
-          onCommitState={(next, msg, tone) =>
-            onCommitExpansionState(
-              next,
-              msg ?? 'Updated identity ledger.',
-              tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
-            )
-          }
-        />
-      )}
-
-      {activeTile === 'health' && onCommitExpansionState && (
-        <>
-          {/* Med-Bay Recovery: Bacta Tank Therapy vs. Cybernetic Prosthetic */}
-          {(state.activeInjury || state.stats.health < 75) ? (
-            <div
-              data-testid="medbay-recovery-panel" data-wf-section="Med-bay & recovery"
-              className="rounded-xl border border-[#5A2D35] bg-[#1A1014] p-3.5 space-y-2.5"
-            >
-              <SceneBackdropBanner
-                src={CINEMATIC_SCENES.medbaySanctum}
-                alt="Orbital med-bay bacta tank recovery chamber"
-                title={
-                  state.activeInjury
-                    ? `Med-Bay Care · ${state.activeInjury.name}`
-                    : `Med-Bay Recovery · Health ${state.stats.health}/100`
-                }
-                subtitle="Organic Bacta Tank Immersion or Precision Cybernetic Replacement"
-                accentHex="#5EEAD4"
-                heightClass="h-24"
-              />
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-xs font-bold text-[#FCA5A5]">
-                  Med-Bay Care: {state.activeInjury ? state.activeInjury.name : `Low Health (${state.stats.health}/100)`}
-                </span>
-                <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">
-                  Choose a treatment
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {clinicCard}
-                {getMedicalTreatmentOptions(state).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={!opt.available || Boolean(state.prison) || state.credits < opt.costCredits}
-                    onClick={() => runExpansion(applyMedicalTreatment(state, opt.id), 'heal')}
-                    className="min-h-[44px] rounded-lg border border-[#3B4B61] bg-[#121A24] p-2.5 text-left hover:border-[#4EBA87] disabled:opacity-40"
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs font-semibold text-white">{opt.title}</span>
-                      <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                        {opt.costCredits.toLocaleString()} cr
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#9FB0C3] mt-0.5 leading-snug">{opt.summary}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div data-testid="medbay-recovery-panel" data-wf-section="Med-bay & recovery" className="grid gap-2">
-              <h3 className="font-semibold text-sm">Med-bay & recovery</h3>
-              {clinicCard || <p className="text-xs text-slate-300">Specialized care appears here when injured or below 75 health.</p>}
-            </div>
-          )}
           <RecoveryAndAliasPanel
             state={state}
             catalog={catalog}
             onCommitState={(next, msg, tone) =>
               onCommitExpansionState(
                 next,
-                msg ?? 'Updated recovery status.',
+                msg ?? 'Updated estate and identity ledger.',
                 tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
               )
             }
@@ -698,8 +564,22 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </>
       )}
 
-      {activeTile === 'home' && onCommitExpansionState && (
+      {activeTile === 'living' && onCommitExpansionState && (
         <>
+          <LifeHealthSection
+            state={state}
+            catalog={catalog}
+            clinicCard={clinicCard}
+            runExpansion={runExpansion}
+            onCommitExpansionState={onCommitExpansionState}
+          />
+          <PlanetaryLivingAlmanacCard
+            state={state}
+            catalog={catalog}
+            onCommitExpansionState={onCommitExpansionState}
+            onTravelPlanet={onTravelPlanet}
+            defaultOpen={false}
+          />
           <RealEstateAndHouseholdSection
             state={state}
             onRunExpansion={runExpansion}
@@ -792,7 +672,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       {activeTile === 'family' && onCommitExpansionState && (
         <Letters state={state} commit={onCommitExpansionState} />
       )}
-      {activeTile === 'daily' && state.age < ADULT_AGE && (
+      {activeTile === 'living' && state.age < ADULT_AGE && (
         <CollapsibleSection id="life-youth-study" title="Study focus & allowance" defaultOpen={false}>
           <div className="p-3 space-y-3">
               {/* Youth Study & Academy Focus (Ages 6-17) */}
@@ -1017,36 +897,38 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </CollapsibleSection>
       )}
 
-      {/* 2. Quick-Travel Astrogation & Holomap */}
-      {isSectionVisible('travel') && (
+      {/* 2. Local Surface Districts (Planetary Travel lives in Galaxy > Map) */}
+      {isSectionVisible('travel') && onCommitExpansionState && currentPlanet && (
         <CollapsibleSection
           id="life-travel"
           testId="life-travel-section"
-          title="Quick-Travel Astrogation"
-          subtitle="Tap charted worlds on the holomap or sector list and read planetary lore"
-          meta={`Home Base: ${currentPlanet?.name ?? state.homeworld}`}
+          title={`${currentPlanet.name} Surface Districts`}
+          subtitle="Explore local starports, markets, and Force anomalies without leaving orbit"
+          meta={`${state.actionsRemaining}/${state.maxActionsPerYear} actions`}
           metaAccentClass="text-[#4EA8DE]"
           icon={<Compass className="w-5 h-5 text-[#4EA8DE]" aria-hidden="true" />}
           open={isSectionOpen('travel')}
           onToggle={() => toggleSection('travel')}
           borderClass="border-[#26384E]"
         >
-          <QuickTravelPanel
-            embedded
-            state={state}
-            catalog={catalog}
-            onTravelPlanet={onTravelPlanet}
-            onScrollToShipyard={eraStarships.length > 0 ? handleOpenShipyard : undefined}
-            onOpenGalaxyMap={onOpenGalaxyMap}
-            recentPlanetIds={recentPlanetIds}
-            bookmarkedPlanetIds={bookmarkedPlanetIds}
-            onToggleBookmarkPlanet={onToggleBookmarkPlanet}
-          />
-          {onCommitExpansionState && currentPlanet && (
-            <div
-              data-testid="planet-districts-section"
-              className="border-t border-[#1E2C3E] bg-[#0B121C] px-4 sm:px-5 py-4 space-y-3"
-            >
+          <div
+            data-testid="planet-districts-section"
+            className="bg-[#0B121C] px-4 sm:px-5 py-4 space-y-3"
+          >
+            {onOpenGalaxyMap && (
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
+                <span className="text-[11px] text-[#94A3B8]">
+                  Looking to travel offworld? Interstellar jumps live in Galaxy &rsaquo; Map.
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenGalaxyMap}
+                  className="min-h-[36px] px-3 rounded-lg border border-white/[0.14] bg-[#111824] text-xs font-semibold text-[#93D5FF] hover:border-[#38BDF8] whitespace-nowrap shrink-0"
+                >
+                  Open Map
+                </button>
+              </div>
+            )}
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
@@ -1099,9 +981,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     </div>
                   </div>
                 ))}
-              </div>
             </div>
-          )}
+          </div>
         </CollapsibleSection>
       )}
 
@@ -1333,7 +1214,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </CollapsibleSection>
       )}
 
-      {onCommitExpansionState && (activeTile === 'health' || activeTile === 'family' || activeTile === 'home' || (activeTile === 'daily' && !isYouth)) && (
+      {onCommitExpansionState && (activeTile === 'living' || activeTile === 'family') && (
           <DeepLifeHubSection key={activeTile} view={activeTile}
             state={state}
             catalog={catalog}
@@ -1343,10 +1224,14 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       )}
 
       {/* 11. Quarters, Possessions & Asset Resale (Unified Shop + Portfolio Resale) */}
-      {isSectionVisible('shop') && (
+      {isSectionVisible('shop') && !state.prison && (
         <LifePossessionsAndVenuesSection
           key={requestedSubTab?.nonce}
-          target={requestedSubTab?.tab === 'shop' ? requestedSubTab.inventory : undefined}
+          target={
+            requestedSubTab?.tab === 'shop' || requestedSubTab?.tab === 'wealth'
+              ? requestedSubTab.inventory
+              : undefined
+          }
           state={state}
           catalog={catalog}
           currentPlanet={currentPlanet}

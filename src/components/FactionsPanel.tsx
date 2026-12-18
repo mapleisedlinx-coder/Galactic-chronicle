@@ -71,6 +71,12 @@ import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { evaluateStrategicGate } from '../engine/progressiveGates';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { SenateCoalitionDesk } from './SenateCoalitionDesk';
+import {
+  getVisibleGalaxySubTabs,
+  isGalaxySenateUnlocked,
+  resolveGalaxySubTab,
+  type GalaxySubTab,
+} from '../engine/subTabNavigation';
 
 export type GalaxyTileId =
   | 'holomap'
@@ -116,21 +122,11 @@ const POSTURE_LABELS: Record<DiplomaticPosture, string> = {
   war: 'At War',
 };
 
-function resolveGalaxyTileId(tab: FactionsSubTabId | undefined): GalaxyTileId {
-  switch (tab) {
-    case 'holomap':
-    case 'wars':
-    case 'factions':
-    case 'senate':
-    case 'timeline':
-    case 'era_intel':
-      return tab;
-    case 'senate_factions':
-      return 'factions';
-    case 'galaxy_sieges':
-    default:
-      return 'holomap';
-  }
+function resolveGalaxyTileId(
+  tab: FactionsSubTabId | undefined,
+  senateUnlocked: boolean
+): GalaxySubTab {
+  return resolveGalaxySubTab(tab, senateUnlocked);
 }
 
 export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
@@ -152,46 +148,29 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     onSelectAction,
     onOpenRunForOffice,
   }) => {
-    const [localTile, setLocalTile] = useState<GalaxyTileId>(() =>
-      resolveGalaxyTileId(controlledSubTab)
+    const senateUnlocked = useMemo(
+      () => isGalaxySenateUnlocked(state, catalog, showAllUnlocked),
+      [state, catalog, showAllUnlocked]
+    );
+    const visibleGalaxyIds = useMemo(
+      () => getVisibleGalaxySubTabs(state, catalog, showAllUnlocked),
+      [state, catalog, showAllUnlocked]
+    );
+
+    const [localTile, setLocalTile] = useState<GalaxySubTab>(() =>
+      resolveGalaxyTileId(controlledSubTab, senateUnlocked)
     );
     const [expandedFactionId, setExpandedFactionId] = useState<string | null>(null);
     const [expandedFactionLore, setExpandedFactionLore] = useState<Record<string, boolean>>({});
-    const [revealLockedGalaxy, toggleRevealLockedGalaxy] = useCollapsiblePreference(
-      'galaxy_reveal_locked_systems',
-      false
-    );
 
-    const allowedTileIds = useMemo<GalaxyTileId[]>(() => {
-      const all: GalaxyTileId[] = [
-        'holomap',
-        'wars',
-        'factions',
-        'senate',
-        'timeline',
-        'era_intel',
-      ];
-      if (!visibleSubTabs || visibleSubTabs.length === 0) return all;
-      const set = new Set<string>(visibleSubTabs);
-      return all.filter((tile) => {
-        if (tile === 'holomap' || tile === 'wars' || tile === 'era_intel') {
-          return set.has('galaxy_sieges') || set.has(tile);
-        }
-        if (tile === 'factions' || tile === 'senate') {
-          return set.has('senate_factions') || set.has(tile);
-        }
-        if (tile === 'timeline') {
-          return set.has('timeline');
-        }
-        return true;
-      });
-    }, [visibleSubTabs]);
+    const rawTile = controlledSubTab
+      ? resolveGalaxyTileId(controlledSubTab, senateUnlocked)
+      : localTile;
+    const activeTile: GalaxySubTab = visibleGalaxyIds.includes(rawTile)
+      ? rawTile
+      : visibleGalaxyIds[0];
 
-    const rawTile = controlledSubTab ? resolveGalaxyTileId(controlledSubTab) : localTile;
-    const activeTile: GalaxyTileId =
-      allowedTileIds.length > 0 && !allowedTileIds.includes(rawTile) ? allowedTileIds[0] : rawTile;
-
-    const handleSelectTile = (tile: GalaxyTileId) => {
+    const handleSelectTile = (tile: GalaxySubTab) => {
       setLocalTile(tile);
       onSubTabChange?.(tile);
     };
@@ -200,11 +179,11 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     useEffect(() => {
       if (requestedSubTab?.tab && requestedSubTab.nonce !== lastHandledReqNonceRef.current) {
         lastHandledReqNonceRef.current = requestedSubTab.nonce;
-        const mapped = resolveGalaxyTileId(requestedSubTab.tab);
+        const mapped = resolveGalaxyTileId(requestedSubTab.tab, senateUnlocked);
         setLocalTile(mapped);
         onSubTabChange?.(mapped);
       }
-    }, [requestedSubTab, onSubTabChange]);
+    }, [requestedSubTab, onSubTabChange, senateUnlocked]);
 
     const senateChamber = ensureSenateChamberState(state, catalog);
     const activeBill = senateChamber.activeBill!;
@@ -288,7 +267,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
       [state, catalog]
     );
 
-    const allGalaxyTiles: Array<TabActionTile<GalaxyTileId>> = [
+    const allGalaxyTiles: Array<TabActionTile<GalaxySubTab>> = [
       {
         id: 'holomap',
         label: 'Map',
@@ -299,21 +278,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         id: 'factions',
         label: 'Factions',
         icon: Shield,
-        badge: activeFactions.length,
-      },
-      {
-        id: 'wars',
-        label: 'Wars',
-        icon: Crosshair,
-        badge: warsAlertCount > 0 ? warsAlertCount : undefined,
+        badge: warsAlertCount > 0 ? warsAlertCount : activeFactions.length,
         alert: warsAlertCount > 0,
-      },
-      {
-        id: 'senate',
-        label: 'Senate',
-        icon: Landmark,
-        badge: progressiveSenateGate.unlocked ? `${activeBill.supportPct}%` : 'T4+',
-        locked: !progressiveSenateGate.unlocked || !senateGate.allowed,
       },
       {
         id: 'timeline',
@@ -328,29 +294,24 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         alert: openFlashpointsCount > 0,
       },
       {
-        id: 'era_intel',
-        label: 'Era Intel',
-        icon: BookOpen,
+        id: 'senate',
+        label: 'Senate',
+        icon: Landmark,
+        badge: `${activeBill.supportPct}%`,
       },
     ];
 
-    const allowedGalaxyTiles = allGalaxyTiles.filter((t) => allowedTileIds.includes(t.id));
-    const lockedGalaxyCount = allowedGalaxyTiles.filter((t) => t.locked).length;
-    const galaxyTiles =
-      showAllUnlocked || revealLockedGalaxy
-        ? allowedGalaxyTiles
-        : allowedGalaxyTiles.filter((t) => !t.locked || t.id === activeTile);
+    const galaxyTiles = allGalaxyTiles.filter((t) => visibleGalaxyIds.includes(t.id));
 
     return (
       <div className="datapad-stack">
-        {/* Compact Action Grid with Progressive Reveal */}
+        {/* Single-Row Segmented Bar — Tier-locked Senate hidden until unlocked */}
         <TabActionGrid
           ariaLabel="Galaxy sections"
           testIdPrefix="factions-subtab"
           items={galaxyTiles}
           activeId={activeTile}
           onChange={handleSelectTile}
-          columns={3}
           summary={
             <>
               <span className="text-[#ECEFF4] font-semibold">
@@ -368,23 +329,6 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               </span>{' '}
               · {warEconomy.summaryLabel}
             </>
-          }
-          rightSlot={
-            !showAllUnlocked && lockedGalaxyCount > 0 ? (
-              <button
-                type="button"
-                data-testid="galaxy-reveal-locked-btn"
-                aria-pressed={revealLockedGalaxy}
-                onClick={toggleRevealLockedGalaxy}
-                className={`min-h-[34px] px-2.5 rounded-md border font-mono-tabular text-[10px] font-bold transition-colors ${
-                  revealLockedGalaxy
-                    ? 'border-[#D98A2B]/60 bg-[#D98A2B]/15 text-[#F4D18C]'
-                    : 'border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white'
-                }`}
-              >
-                {revealLockedGalaxy ? 'Hide Locked' : `+${lockedGalaxyCount} Locked`}
-              </button>
-            ) : undefined
           }
         />
 
@@ -420,9 +364,9 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         )}
 
         {/* ============================================================
-            2. WARS — Multi-Year Galactic Crises + Sector Sieges
+            2. FACTIONS — Multi-Year Galactic Crises + Sector Sieges
            ============================================================ */}
-        {activeTile === 'wars' && (
+        {activeTile === 'factions' && (
           <div className="space-y-3">
             <CollapsibleSection
               id="factions-crises"
@@ -1430,15 +1374,15 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         )}
 
         {/* ============================================================
-            6. ERA INTEL — Era Summary, Alternate Timeline & Protocol
+            4. ERA OVERVIEW — Consolidated inside Timeline
            ============================================================ */}
-        {activeTile === 'era_intel' && era && (
+        {activeTile === 'timeline' && era && (
           <CollapsibleSection
             id="factions-era-overview"
             sectionKey="galaxy_era_intel"
-            defaultOpen
+            defaultOpen={false}
             testId="factions-era-overview"
-            title={era.name}
+            title={`${era.name} · Era Intel`}
             subtitle={`${formatGalacticYear(era.startYear)} – ${formatGalacticYear(era.endYear)} · ${era.currencyName}`}
             meta={formatGalacticYear(state.currentYear)}
             metaAccentClass="text-[#D98A2B]"
@@ -1451,7 +1395,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             {galacticState.activeAlternateEra && (
               <div
                 data-testid="factions-alternate-timeline-banner"
-                className="border-l-2 border-[#6BA8D9] pl-3 py-1 space-y-1"
+                className="rounded-lg border border-[#6BA8D9]/35 bg-[#0D1623] p-3 space-y-1"
               >
                 <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold text-[#6BA8D9]">
                   <GitBranch className="w-3.5 h-3.5 shrink-0" />

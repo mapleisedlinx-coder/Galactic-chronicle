@@ -121,18 +121,18 @@
   margin: 0;
 }
 .wf-views [role='tab'] {
-  min-height: 55px;
-  padding: 7px 1px;
+  min-height: 44px;
+  padding: 6px 6px;
   gap: 5px;
-  border-radius: 10px;
+  border-radius: 9px;
   background: none;
   border: 1px solid transparent;
   color: var(--wf-muted);
 }
-.wf-views [role='tab'] span:last-child {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font: 550 12px/1.14 system-ui;
+.wf-views [role='tab'] span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .wf-views [role='tab'] svg:not(.absolute) {
   height: 18px;

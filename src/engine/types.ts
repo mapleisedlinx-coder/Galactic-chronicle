@@ -1392,6 +1392,47 @@ export interface ExpansionPackProgressState {
   }>;
 }
 
+export type EraPrologueCareerLens =
+  | 'jedi_force'
+  | 'senator_diplomat'
+  | 'military_officer'
+  | 'courier_spacer'
+  | 'underworld_intel'
+  | 'civilian';
+
+export interface EraPrologueDecisionRecord {
+  prologueId: string;
+  title: string;
+  resolvedYear: number;
+  carryoverYear: number;
+  carryoverApplied: boolean;
+  careerLens: EraPrologueCareerLens;
+  choiceId: string;
+  choiceLabel: string;
+  carryoverHeadline: string;
+  carryoverBody: string;
+  carryoverCredits: number;
+  carryoverRep: number;
+  carryoverMorale: number;
+  carryoverMerit: number;
+  carryoverHeat: number;
+  npcMemory?: {
+    npcId: string;
+    npcName: string;
+    role: string;
+    kind: NpcMemoryKind;
+    summary: string;
+  };
+}
+
+export type TodayGoalId =
+  | 'earn_promotion'
+  | 'build_reserve'
+  | 'own_starship'
+  | 'hone_skills'
+  | 'family_legacy'
+  | 'galactic_influence';
+
 export interface CharacterState {
   fieldHistory?: {id:string; choice:'aid'|'record';year:number;closed?:boolean}[];
   designatedHeirId?: string;
@@ -1414,6 +1455,8 @@ export interface CharacterState {
   forceChildDecisions?: Record<string, ForceChildDecisionRecord>;
   senateCoalitionMeasures?: ActiveSenateCoalitionMeasure[];
   expansionPackState?: ExpansionPackProgressState;
+  eraPrologueDecisions?: Record<string, EraPrologueDecisionRecord>;
+  pinnedTodayGoalId?: TodayGoalId | null;
   version: number;
   id: string;
   name: string;

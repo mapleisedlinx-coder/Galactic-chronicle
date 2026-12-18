@@ -174,6 +174,16 @@ for (const pack of expansionPacks.packs) {
 assert(Array.isArray(expansionPacks.marriagePacts) && expansionPacks.marriagePacts.length >= 4, 'src/data/expansion_packs.json missing marriagePacts');
 assert(Array.isArray(expansionPacks.senateCoalitionMeasures) && expansionPacks.senateCoalitionMeasures.length >= 4, 'src/data/expansion_packs.json missing senateCoalitionMeasures');
 assert(Array.isArray(expansionPacks.legacyScenarios) && expansionPacks.legacyScenarios.length >= 3, 'src/data/expansion_packs.json missing legacyScenarios');
+const eraPrologues = files.get('src/data/era_prologues.json');
+assert(eraPrologues && Array.isArray(eraPrologues.prologues) && eraPrologues.prologues.length >= 4, 'missing src/data/era_prologues.json prologues');
+for (const p of eraPrologues.prologues) {
+  const where = 'src/data/era_prologues.json ' + p.id;
+  assert(p.id && Number.isInteger(p.year) && p.title && p.careerBriefings?.civilian, where + ' missing required fields');
+  assert(Array.isArray(p.choices) && p.choices.length >= 3, where + ' must have at least 3 choices');
+  for (const ch of p.choices) {
+    assert(ch.id && ch.label && ch.carryover?.headline && ch.carryover?.body, where + ' invalid choice ' + ch?.id);
+  }
+}
 console.log(
   'Checked',
   files.size,

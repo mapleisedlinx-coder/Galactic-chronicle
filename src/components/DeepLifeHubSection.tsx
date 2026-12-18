@@ -60,7 +60,7 @@ import { CollapsibleSection } from './CollapsibleSection';
 import { playDatapadTone } from '../engine/sound';
 
 interface DeepLifeHubSectionProps {
-  view: 'home' | 'health' | 'family' | 'daily';
+  view: 'living' | 'home' | 'health' | 'family' | 'daily';
   state: CharacterState;
   catalog?: GameCatalog;
   onCommitState: (next: CharacterState, toastMsg?: string) => void;
@@ -211,7 +211,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
       )}
 
       {/* 1. Species Heritage, Languages, Wardrobe & Epithets */}
-      {view === 'home' && (
+      {(view === 'home' || view === 'living') && (
       <CollapsibleSection
         id="deep-life-identity"
         title="Heritage, Languages & Style"
@@ -493,7 +493,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
       )}
 
       {/* 2. Health, Plagues, Mental Wellness, Vices & Insurance */}
-      {view === 'health' && (
+      {(view === 'health' || view === 'living') && (
       <CollapsibleSection
         id="deep-life-wellness"
         title="Health, Stress, Vices & Insurance"
@@ -1050,7 +1050,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
       )}
 
       {/* 4. 18+ Adult Life, After-Hours Nightlife, Tattoos & Last Will */}
-      {view === 'daily' && !isChild && (
+      {(view === 'daily' || view === 'living') && !isChild && (
       <CollapsibleSection
         id="deep-life-adult"
         title="After Hours, Nightlife & Ink (18+)"

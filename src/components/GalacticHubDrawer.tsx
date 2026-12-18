@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
-import { getGlobalMenusState } from '../engine/collapsiblePrefs';
+import {
+  getCollapsiblePref,
+  setCollapsiblePref,
+  setManyCollapsiblePrefs,
+  toggleCollapsiblePref,
+} from '../engine/collapsiblePrefs';
+import { useCollapsiblePrefsSnapshot } from '../hooks/useCollapsiblePreference';
 import { ensureGalacticExpansionState } from '../engine/galacticExpansion';
 import { playDatapadTone } from '../engine/sound';
 import {
@@ -40,28 +46,24 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<HubFilterId>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({
-    [DEFAULT_HUB_OPEN_CATEGORY]: true,
-  });
+  const collapsiblePrefs = useCollapsiblePrefsSnapshot();
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
 
   useEffect(() => {
     if (open) {
       setSearchQuery('');
-      const globalMode = getGlobalMenusState();
-      if (globalMode === 'collapsed') {
-        setExpandedCategories({});
-      } else if (globalMode === 'open') {
-        const allOpen: Record<string, boolean> = {};
-        for (const cat of GAME_ACTION_CATEGORIES) allOpen[cat.id] = true;
-        setExpandedCategories(allOpen);
-      } else {
-        setExpandedCategories({ [DEFAULT_HUB_OPEN_CATEGORY]: true });
-      }
     }
   }, [open]);
 
   if (!open) return null;
+
+  const isCategoryOpen = (catId: GameActionCategory): boolean => {
+    const key = `hub_cat_${catId}`;
+    if (Object.prototype.hasOwnProperty.call(collapsiblePrefs, key)) {
+      return collapsiblePrefs[key];
+    }
+    return getCollapsiblePref(key, catId === DEFAULT_HUB_OPEN_CATEGORY);
+  };
 
   const trigger = (action: GalacticHubActionId) => {
     onClose();
@@ -86,25 +88,22 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
       ? GAME_ACTION_CATEGORIES
       : GAME_ACTION_CATEGORIES.filter((cat) => cat.id === selectedCategory);
 
-  const anyExpandedVisible = visibleCategories.some((cat) => Boolean(expandedCategories[cat.id]));
-  const allExpandedVisible = visibleCategories.every((cat) => Boolean(expandedCategories[cat.id]));
+  const anyExpandedVisible = visibleCategories.some((cat) => isCategoryOpen(cat.id));
+  const allExpandedVisible = visibleCategories.every((cat) => isCategoryOpen(cat.id));
 
   const toggleCategory = (catId: GameActionCategory) => {
     playDatapadTone('nav');
-    setExpandedCategories((prev) => ({ ...prev, [catId]: !prev[catId] }));
+    toggleCollapsiblePref(`hub_cat_${catId}`, catId === DEFAULT_HUB_OPEN_CATEGORY);
   };
 
   const toggleExpandAllCategories = () => {
     playDatapadTone('nav');
-    if (allExpandedVisible || anyExpandedVisible) {
-      const next: Record<string, boolean> = { ...expandedCategories };
-      for (const cat of visibleCategories) next[cat.id] = false;
-      setExpandedCategories(next);
-    } else {
-      const next: Record<string, boolean> = { ...expandedCategories };
-      for (const cat of visibleCategories) next[cat.id] = true;
-      setExpandedCategories(next);
+    const nextOpen = !(allExpandedVisible || anyExpandedVisible);
+    const updates: Record<string, boolean> = {};
+    for (const cat of visibleCategories) {
+      updates[`hub_cat_${cat.id}`] = nextOpen;
     }
+    setManyCollapsiblePrefs(updates);
   };
 
   return (
@@ -224,7 +223,7 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                 onClick={() => {
                   playDatapadTone('nav');
                   setSelectedCategory(cat.id);
-                  setExpandedCategories((prev) => ({ ...prev, [cat.id]: true }));
+                  setCollapsiblePref(`hub_cat_${cat.id}`, true);
                 }}
                 className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   active
@@ -278,11 +277,12 @@ export const GalacticHubDrawer: React.FC<GalacticHubDrawerProps> = ({
                 const ids = ALL_GAME_ACTION_IDS.filter(
                   (id) => GAME_ACTION_CATALOG[id].category === cat.id
                 );
-                const isOpen = Boolean(expandedCategories[cat.id]);
+                const isOpen = isCategoryOpen(cat.id);
                 return (
                   <section
                     key={cat.id}
                     data-testid={`hub-category-section-${cat.id}`}
+                    data-collapsed={isOpen ? 'false' : 'true'}
                     className="rounded-xl border border-white/10 bg-[#0D1520]/85 overflow-hidden"
                   >
                     <button

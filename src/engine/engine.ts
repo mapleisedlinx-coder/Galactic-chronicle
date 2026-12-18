@@ -8,6 +8,7 @@ import {
 } from './recoveryArcs';
 import { tickSenateCoalitionMeasuresOnAgeUp } from './senateCoalition';
 import { syncLegacyScenarioBadges } from './expansionPacks';
+import { applyEraPrologueCarryoversOnAgeUp } from './eraPrologues';
 import { inheritDestinies, restoreDestinies } from './destinies';
 import { inheritRescue, restoreRescue } from './lastLight';
 import { advanceLegends, inheritLegends, legendAlert, restoreLegends } from './legends';
@@ -6788,6 +6789,7 @@ export function ageUpYear(
     end = advanceGalaxy(state, end, catalog);
     end = expireOverdueBuybacksOnAgeUp(end, nextYear);
     end = tickSenateCoalitionMeasuresOnAgeUp(end, nextYear);
+    end = applyEraPrologueCarryoversOnAgeUp(end, nextYear);
     end = syncLegacyScenarioBadges(end, catalog);
     const expected = getAnnualEconomyBreakdown(state,catalog,true).net;
     const shipped = state.winds?.manifest && end.winds?.completed === state.winds.completed+1;
@@ -8493,6 +8495,11 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       ? parsed.senateCoalitionMeasures
       : undefined,
     expansionPackState: parsed.expansionPackState,
+    eraPrologueDecisions:
+      parsed.eraPrologueDecisions && typeof parsed.eraPrologueDecisions === 'object'
+        ? parsed.eraPrologueDecisions
+        : undefined,
+    pinnedTodayGoalId: parsed.pinnedTodayGoalId ?? null,
     relationships: Array.isArray(parsed.relationships)
       ? parsed.relationships
           .filter((r): r is NonNullable<typeof r> => Boolean(r) && typeof r === 'object')
@@ -12392,5 +12399,23 @@ export {
   evaluateLegacyScenarioStatuses,
   syncLegacyScenarioBadges,
 } from './expansionPacks';
+
+export {
+  getAllEraPrologues,
+  resolveEraPrologueCareerLens,
+  getActiveEraPrologue,
+  getPendingEraPrologueCarryovers,
+  resolveEraPrologueChoice,
+  applyEraPrologueCarryoversOnAgeUp,
+} from './eraPrologues';
+
+export {
+  TODAY_GOAL_OPTIONS,
+  getTodayGoalOption,
+  setPinnedTodayGoal,
+  evaluatePinnedGoalProgress,
+  buildTodayPriorityDeck,
+} from './todayDeck';
+
 
 

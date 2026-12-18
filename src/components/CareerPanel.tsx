@@ -7,6 +7,7 @@ import {
   Award,
   Briefcase,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Circle,
   Coins,
@@ -116,9 +117,11 @@ import { UnderworldSyndicateTab } from './UnderworldSyndicateTab';
 import { CareerSovereigntySection } from './CareerSovereigntySection';
 import { CareerSupremacySection } from './CareerSupremacySection';
 import type { GameActionId } from './ActionLauncherGrid';
+import type { PathOpsDeskId } from '../engine/subTabNavigation';
 
 export type CareerSubTabId =
   | 'duty'
+  | 'ops'
   | 'sovereignty'
   | 'supremacy'
   | 'syndicate'
@@ -131,6 +134,8 @@ interface CareerPanelProps {
   hideHeaderNav?: boolean;
   requestedSubTab?: { tab: CareerSubTabId; nonce: number } | null;
   activeSubTab?: CareerSubTabId;
+  unlockedOps?: PathOpsDeskId[];
+  initialOpsDesk?: PathOpsDeskId;
   onSubTabChange?: (tab: CareerSubTabId) => void;
   jobsLoading?: boolean;
   onApplyJob: (jobId: string) => void;
@@ -170,6 +175,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   hideHeaderNav = false,
   requestedSubTab,
   activeSubTab: controlledSubTab,
+  unlockedOps,
+  initialOpsDesk,
   onSubTabChange,
   jobsLoading = false,
   onApplyJob,
@@ -193,8 +200,37 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   rallyCelebration = null,
 }) => {
   const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>('duty');
-  const activeSubTab = controlledSubTab ?? localSubTab;
+  const availableOps = useMemo<PathOpsDeskId[]>(
+    () =>
+      unlockedOps && unlockedOps.length > 0
+        ? unlockedOps
+        : ['syndicate', 'fleet_covert', 'sovereignty', 'supremacy'],
+    [unlockedOps]
+  );
+  const [selectedOpsDesk, setSelectedOpsDesk] = useState<PathOpsDeskId>(
+    () => (initialOpsDesk && availableOps.includes(initialOpsDesk) ? initialOpsDesk : availableOps[0])
+  );
+  useEffect(() => {
+    if (initialOpsDesk && availableOps.includes(initialOpsDesk)) {
+      setSelectedOpsDesk(initialOpsDesk);
+    } else if (!availableOps.includes(selectedOpsDesk)) {
+      setSelectedOpsDesk(availableOps[0]);
+    }
+  }, [initialOpsDesk, availableOps, selectedOpsDesk]);
+
+  const rawSubTab = controlledSubTab ?? localSubTab;
+  const activeSubTab: Exclude<CareerSubTabId, 'ops'> =
+    rawSubTab === 'ops' ? selectedOpsDesk : rawSubTab;
   const setActiveSubTab = (tab: CareerSubTabId) => {
+    if (tab === 'syndicate' || tab === 'fleet_covert' || tab === 'sovereignty' || tab === 'supremacy') {
+      if (availableOps.includes(tab)) {
+        setSelectedOpsDesk(tab);
+      }
+      if (controlledSubTab === 'ops') {
+        onSubTabChange?.('ops');
+        return;
+      }
+    }
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
   };
@@ -499,6 +535,14 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           onCommitExpansionState={onCommitExpansionState}
           onSelectAction={onSelectAction}
           onOpenJobsBoard={() => setActiveSubTab('jobs')}
+        />
+      )}
+
+      {rawSubTab === 'ops' && availableOps.length > 1 && (
+        <CareerOpsDeskSwitcher
+          availableOps={availableOps}
+          selectedOpsDesk={selectedOpsDesk}
+          onSelect={setSelectedOpsDesk}
         />
       )}
 
@@ -2469,3 +2513,82 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
     </div>
   );
 });
+
+type OpsDeskId = 'syndicate' | 'fleet_covert' | 'sovereignty' | 'supremacy';
+
+const OPS_DESK_LABELS: Record<OpsDeskId, string> = {
+  syndicate: 'Syndicate',
+  fleet_covert: 'Fleet',
+  sovereignty: 'Command',
+  supremacy: 'Rule',
+};
+
+const CareerOpsDeskSwitcher: React.FC<{
+  availableOps: OpsDeskId[];
+  selectedOpsDesk: OpsDeskId;
+  onSelect: (deskId: OpsDeskId) => void;
+}> = ({ availableOps, selectedOpsDesk, onSelect }) => {
+  const [isOpen, toggleOpen] = useCollapsiblePreference('menu_ops_desk_switcher', true);
+  return (
+    <section
+      aria-label="Unlocked operations switcher"
+      data-testid="career-ops-desk-switcher"
+      data-collapsed={isOpen ? 'false' : 'true'}
+      className="rounded-lg border border-white/[0.1] bg-[#0B0F15] p-1.5 space-y-1.5"
+    >
+      <button
+        type="button"
+        data-testid="career-ops-desk-switcher-toggle"
+        aria-expanded={isOpen}
+        aria-label={`${isOpen ? 'Collapse' : 'Expand'} unlocked operations switcher`}
+        onClick={toggleOpen}
+        className="w-full min-h-[40px] px-2 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors"
+      >
+        <span className="text-xs font-bold text-[#F4F7FB] truncate">
+          Operations · {OPS_DESK_LABELS[selectedOpsDesk]}
+        </span>
+        <span
+          className="w-7 h-7 rounded-md border border-white/[0.12] bg-[#07090D] flex items-center justify-center text-[#A3B2C5] shrink-0"
+          aria-hidden="true"
+        >
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform duration-150 ${
+              isOpen ? 'rotate-180' : 'rotate-0'
+            }`}
+          />
+        </span>
+      </button>
+
+      {isOpen && (
+        <div
+          role="tablist"
+          aria-label="Unlocked operations"
+          className="grid gap-1 pt-1 border-t border-white/[0.07]"
+          style={{ gridTemplateColumns: `repeat(${availableOps.length}, minmax(0, 1fr))` }}
+        >
+          {availableOps.map((deskId) => {
+            const active = selectedOpsDesk === deskId;
+            return (
+              <button
+                key={deskId}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`ops-desk-${deskId}`}
+                onClick={() => onSelect(deskId)}
+                className={`min-h-[40px] rounded-md px-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-[#D98A2B] text-[#090B0E]'
+                    : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
+                }`}
+              >
+                {OPS_DESK_LABELS[deskId]}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+};
+

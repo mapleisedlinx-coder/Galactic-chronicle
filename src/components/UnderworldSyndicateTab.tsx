@@ -11,6 +11,7 @@ import {
   Swords,
 } from 'lucide-react';
 import { CollapsibleSection } from './CollapsibleSection';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import {
   executeSmugglingRouteAction,
   getEffectiveJobSalaryWithTempEvent,
@@ -59,7 +60,7 @@ export const UnderworldSyndicateTab: React.FC<UnderworldSyndicateTabProps> = ({
   onCommitExpansionState,
   onOpenSupremacy,
 }) => {
-  const [openSection, setOpenSection] = useState(true);
+  const [openSection, toggleSection] = useCollapsiblePreference('path_underworld_syndicate', true);
   const [innerView, setInnerView] = useState<'routes' | 'vigo_ladder'>('routes');
   const [expandedRouteId, setExpandedRouteId] = useState<string>('route_kessel_run');
   const [ladderFilter, setLadderFilter] = useState<'vigo_apex' | 'all'>('vigo_apex');
@@ -120,7 +121,7 @@ export const UnderworldSyndicateTab: React.FC<UnderworldSyndicateTabProps> = ({
       meta={`+${summary.totalProjectedAnnualDividend.toLocaleString()} cr/yr`}
       icon={<Route className="h-4 w-4 text-[#E07A3E]" />}
       open={openSection}
-      onToggle={() => setOpenSection((v) => !v)}
+      onToggle={toggleSection}
     >
       <div className="space-y-4">
         {/* Syndicate Standing Overview & 4 Telemetry Readouts */}

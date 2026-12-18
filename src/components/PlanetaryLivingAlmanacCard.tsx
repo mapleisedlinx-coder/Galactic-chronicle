@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { CloudSun, ShieldAlert, Sparkles, Utensils } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
@@ -16,6 +16,7 @@ import { SceneBackdropBanner } from './SceneBackdropBanner';
 import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
 import { getActiveWorldStoryChapter } from '../engine/worldStoryEngine';
 import { WorldTiesAndStorylineSection } from './WorldTiesAndStorylineSection';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
 interface PlanetaryLivingAlmanacCardProps {
   state: CharacterState;
@@ -45,7 +46,10 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
   onToggle,
   defaultOpen = false,
 }) => {
-  const [localOpen, setLocalOpen] = useState(defaultOpen);
+  const [persistedOpen, togglePersistedOpen] = useCollapsiblePreference(
+    'self_planetary_almanac',
+    defaultOpen
+  );
   const almanac = useMemo(
     () => getPlanetaryLivingAlmanac(state, catalog),
     [state, catalog]
@@ -62,10 +66,10 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
 
   if (!state.alive) return null;
 
-  const isOpen = controlledOpen ?? localOpen;
+  const isOpen = controlledOpen ?? persistedOpen;
   const handleToggle = () => {
     if (onToggle) onToggle();
-    else setLocalOpen((prev) => !prev);
+    else togglePersistedOpen();
   };
 
   const isLocked = Boolean(state.prison) || !state.alive;

@@ -12,6 +12,7 @@ import {
   Pin,
   BookOpen,
   Briefcase,
+  ChevronDown,
   Compass,
   FastForward,
   Globe2,
@@ -32,6 +33,8 @@ import {
 } from './engine/chronicleSystems';
 import { useCollapsiblePreference } from './hooks/useCollapsiblePreference';
 import { AppModalHost } from './components/AppModalHost';
+import { AppRightRail } from './components/AppRightRail';
+import { MobileBottomDock } from './components/MobileBottomDock';
 import { GameStateProvider, useGameState, type GamePhase } from './context/GameStateContext';
 import {
   adoptFoundling,
@@ -475,6 +478,8 @@ function AppInner() {
   const [openRightEra, toggleRightEra] = useCollapsiblePreference('right_rail_era', true);
   const [openRightLegacy, toggleRightLegacy] = useCollapsiblePreference('right_rail_legacy', false);
   const [openRightLore, toggleRightLore] = useCollapsiblePreference('right_rail_lore', false);
+  const [openDesktopNav, toggleDesktopNav] = useCollapsiblePreference('menu_desktop_primary_nav', true);
+  const [openPinnedShortcuts, togglePinnedShortcuts] = useCollapsiblePreference('menu_pinned_shortcuts', true);
   const rallyBurstSeqRef = useRef(0);
 
   const hallOfFameOpen = modalFlags.hallOfFame;
@@ -2143,6 +2148,7 @@ function AppInner() {
           (tab === 'path' &&
             (options.targetSubTab === 'duty' ||
               options.targetSubTab === 'jobs' ||
+              options.targetSubTab === 'ops' ||
               options.targetSubTab === 'sovereignty' ||
               options.targetSubTab === 'supremacy' ||
               options.targetSubTab === 'syndicate' ||
@@ -3509,81 +3515,155 @@ function AppInner() {
               />
             </Suspense>}
 
-            {/* Desktop 4-Tab Tactical Navigation */}
+            {/* Desktop 4-Tab Tactical Navigation (Collapsible) */}
             <nav
               aria-label="Primary tactical sections"
-              className="hidden lg:grid grid-cols-4 gap-1 rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0F1319)] p-1 transition-colors"
+              data-testid="desktop-primary-nav"
+              data-collapsed={openDesktopNav ? 'false' : 'true'}
+              className="hidden lg:flex items-center gap-1 rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0F1319)] p-1 transition-colors"
             >
-              {(
-                [
-                  {
-                    id: 'chronicle',
-                    label: stageTabLabels.chronicle,
-                    icon: BookOpen,
-                  },
-                  {
-                    id: 'self',
-                    label: stageTabLabels.self,
-                    icon: Heart,
-                  },
-                  {
-                    id: 'path',
-                    label: stageTabLabels.path,
-                    icon: Briefcase,
-                  },
-                  {
-                    id: 'galaxy',
-                    label: stageTabLabels.galaxy,
-                    icon: Compass,
-                  },
-                ] as Array<{ id: PrimaryTabId; label: string; icon: React.ComponentType<{ className?: string }> }>
-              ).map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                const badge = tabBadges?.[tab.id];
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    data-testid={`desktop-tab-${tab.id}`}
-                    onClick={() => primary(tab.id)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap ${
-                      active
-                        ? 'bg-[var(--theme-accent,#D98A2B)] text-[#090B0E]'
-                        : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{tab.label}</span>
-                    {badge && badge.count > 0 && badge.label && (
-                      <span
-                        data-testid={`desktop-tab-badge-${tab.id}`}
-                        className={`font-mono-tabular text-[11px] font-bold leading-none ${
+              {openDesktopNav ? (
+                <div className="grid grid-cols-4 gap-1 flex-1 min-w-0">
+                  {(
+                    [
+                      {
+                        id: 'chronicle',
+                        label: stageTabLabels.chronicle,
+                        icon: BookOpen,
+                      },
+                      {
+                        id: 'self',
+                        label: stageTabLabels.self,
+                        icon: Heart,
+                      },
+                      {
+                        id: 'path',
+                        label: stageTabLabels.path,
+                        icon: Briefcase,
+                      },
+                      {
+                        id: 'galaxy',
+                        label: stageTabLabels.galaxy,
+                        icon: Compass,
+                      },
+                    ] as Array<{ id: PrimaryTabId; label: string; icon: React.ComponentType<{ className?: string }> }>
+                  ).map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeTab === tab.id;
+                    const badge = tabBadges?.[tab.id];
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        data-testid={`desktop-tab-${tab.id}`}
+                        onClick={() => primary(tab.id)}
+                        aria-current={active ? 'page' : undefined}
+                        className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap ${
                           active
-                            ? 'text-[#090B0E]/75'
-                            : badge.alert
-                              ? 'text-[#F5A3A3]'
-                              : 'text-[var(--theme-accent,#D98A2B)]'
+                            ? 'bg-[var(--theme-accent,#D98A2B)] text-[#090B0E]'
+                            : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
                         }`}
                       >
-                        · {badge.label}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>{tab.label}</span>
+                        {badge && badge.count > 0 && badge.label && (
+                          <span
+                            data-testid={`desktop-tab-badge-${tab.id}`}
+                            className={`font-mono-tabular text-[11px] font-bold leading-none ${
+                              active
+                                ? 'text-[#090B0E]/75'
+                                : badge.alert
+                                  ? 'text-[#F5A3A3]'
+                                  : 'text-[var(--theme-accent,#D98A2B)]'
+                            }`}
+                          >
+                            · {badge.label}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    toggleDesktopNav();
+                  }}
+                  aria-expanded={false}
+                  data-testid="desktop-primary-nav-collapsed-summary"
+                  className="flex-1 min-h-[44px] px-3 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors"
+                >
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F7FB]">
+                    <span>{stageTabLabels[activeTab]}</span>
+                    <span className="font-mono-tabular text-[11px] font-normal text-[#8FA0B5]">
+                      · Primary Navigation
+                    </span>
+                  </span>
+                </button>
+              )}
+              <button
+                type="button"
+                data-testid="desktop-primary-nav-toggle"
+                aria-expanded={openDesktopNav}
+                aria-label={`${openDesktopNav ? 'Collapse' : 'Expand'} primary navigation tabs`}
+                onClick={() => {
+                  playDatapadTone('nav');
+                  toggleDesktopNav();
+                }}
+                className="min-w-[44px] min-h-[44px] rounded-md border border-white/[0.1] bg-[#07090D] hover:border-[var(--theme-accent,#D98A2B)] flex items-center justify-center text-[#A3B2C5] shrink-0 transition-colors"
+              >
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-150 ${
+                    openDesktopNav ? 'rotate-180' : 'rotate-0'
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
             </nav>
 
             {shortcuts.pinned.length > 0 && (
-              <nav data-no-swipe className="wf-pins" aria-label="Pinned features">
-                {shortcuts.pinned.map(id => {
-                  const d = quickJumpDestinations.find(v=>v.id===id);
-                  return d && <button key={id} data-testid={'shortcut-'+id} onClick={() => d.locked ? setQuickJumpOpen(true) : visit(d)}>
-                    <Pin size={13}/>{d.label}{d.locked && ' · '+d.locked}
-                  </button>;
-                })}
-              </nav>
+              <section
+                data-no-swipe
+                data-collapsed={openPinnedShortcuts ? 'false' : 'true'}
+                aria-label="Pinned features"
+                className="rounded-lg border border-white/[0.1] bg-[#0F1319] p-1.5 space-y-1.5"
+              >
+                <button
+                  type="button"
+                  aria-expanded={openPinnedShortcuts}
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    togglePinnedShortcuts();
+                  }}
+                  className="w-full min-h-[38px] px-2 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.04]"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#CBD5E1]">
+                    <Pin className="w-3.5 h-3.5 text-[var(--theme-accent,#D98A2B)]" aria-hidden="true" />
+                    <span>Pinned Shortcuts</span>
+                    <span className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+                      · {shortcuts.pinned.length}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#96A3B3] transition-transform duration-150 ${
+                      openPinnedShortcuts ? 'rotate-180' : 'rotate-0'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {openPinnedShortcuts && (
+                  <nav className="wf-pins" aria-label="Pinned feature buttons">
+                    {shortcuts.pinned.map(id => {
+                      const d = quickJumpDestinations.find(v=>v.id===id);
+                      return d && <button key={id} data-testid={'shortcut-'+id} onClick={() => d.locked ? setQuickJumpOpen(true) : visit(d)}>
+                        <Pin size={13}/>{d.label}{d.locked && ' · '+d.locked}
+                      </button>;
+                    })}
+                  </nav>
+                )}
+              </section>
             )}
             {/* Cross-tab / Hub Return Breadcrumb */}
             {navStack.length > 0 && inlineJumpLabel && (
@@ -3806,251 +3886,32 @@ function AppInner() {
           </div>
 
           {/* Wide Desktop Right Context Rail */}
-          {wide && <aside className="hidden xl:block xl:col-span-3 xl:sticky xl:top-20 datapad-stack">
-            {currentEra && (
-              <CollapsibleSection
-                testId="right-rail-era-card"
-                title={currentEra.name}
-                subtitle={`${formatGalacticYear(state.currentYear)} · ${activeAtmosphere.biomeName}`}
-                meta={currentFaction?.shortName ?? state.factionId}
-                open={openRightEra}
-                onToggle={toggleRightEra}
-                compact
-              >
-                <div className="relative h-32 w-full">
-                  <EraBackdropImage
-                    src={currentEra.bannerImage}
-                    alt={currentEra.name}
-                    title={currentEra.name}
-                    className="h-full w-full"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D141F] via-[#0D141F]/45 to-transparent"
-                  />
-                  {lightbox && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const eraEntries: LightboxEntry[] = catalog.eras.map((era) => ({
-                          kind: 'image',
-                          src: era.bannerImage,
-                          alt: `${era.name} era landscape`,
-                          title: era.name,
-                          subtitle: `Galactic Era · ${formatGalacticYear(era.startYear)}`,
-                          accentHex: era.id === currentEra.id ? activeAtmosphere.accentHex : undefined,
-                        }));
-                        const idx = Math.max(
-                          0,
-                          catalog.eras.findIndex((e) => e.id === currentEra.id)
-                        );
-                        lightbox.openLightbox(eraEntries, idx);
-                      }}
-                      aria-label={`Enlarge era artwork: ${currentEra.name}`}
-                      data-testid="sidebar-era-inspect-btn"
-                      className="group absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E0A43E]"
-                    >
-                      <LightboxCueBadge position="top-right" />
-                    </button>
-                  )}
-                  <div className="pointer-events-none absolute bottom-2.5 left-4 right-4 z-20">
-                    <div
-                      className="font-mono-tabular text-[11px] font-semibold drop-shadow"
-                      style={{ color: activeAtmosphere.accentHex }}
-                    >
-                      {formatGalacticYear(state.currentYear)} · {activeAtmosphere.biomeName}
-                    </div>
-                  </div>
-                </div>
-                <div className="p-4 space-y-2.5 text-xs">
-                  <div className="text-[#94A3B8]">
-                    Allegiance: <span className="text-[#E6EDF5] font-medium">{currentFaction?.name}</span>
-                  </div>
-                  {state.galacticState?.timelineMode === 'divergent' &&
-                  state.galacticState.activeAlternateEra?.crisisCampaign ? (
-                    <div className="border-t border-white/[0.07] pt-2.5 space-y-1.5">
-                      <div className="flex items-center justify-between text-[#94A3B8]">
-                        <span>Era Crisis Campaign</span>
-                        <span className="font-mono-tabular text-[#E0A43E] font-semibold">
-                          {state.galacticState.activeAlternateEra.crisisCampaign.stage}/
-                          {state.galacticState.activeAlternateEra.crisisCampaign.maxStages}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#1C2634] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[#E0A43E] transition-[width] duration-300"
-                          style={{
-                            width: `${Math.round(
-                              (state.galacticState.activeAlternateEra.crisisCampaign.stage /
-                                Math.max(1, state.galacticState.activeAlternateEra.crisisCampaign.maxStages)) *
-                                100
-                            )}%`,
-                          }}
-                        />
-                      </div>
-                      <div className="text-[11px] text-[#7B8BA0]">
-                        {state.galacticState.activeAlternateEra.crisisCampaign.status === 'resolved'
-                          ? `Resolved: ${state.galacticState.activeAlternateEra.crisisCampaign.rewardTitle ?? 'Victorious'}`
-                          : state.galacticState.activeAlternateEra.crisisVector}
-                      </div>
-                    </div>
-                  ) : nextMilestone ? (
-                    <div className="border-t border-white/[0.07] pt-2.5">
-                      <div className="flex items-center justify-between text-[#7B8BA0]">
-                        <span>Approaching Turning Point</span>
-                        <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                          in {Math.max(1, nextMilestone.year - state.currentYear)} yr
-                        </span>
-                      </div>
-                      <div className="font-mono-tabular text-[#E0A43E] font-medium mt-0.5">
-                        {formatGalacticYear(nextMilestone.year)}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="border-t border-white/[0.07] pt-2.5 text-[#7B8BA0]">
-                      Final chapter of this era&apos;s recorded timeline.
-                    </div>
-                  )}
-                </div>
-              </CollapsibleSection>
-            )}
-
-            <CollapsibleSection
-              testId="right-rail-legacy-card"
-              title="Legacy & Circle"
-              subtitle={`${(state.ownedStarshipIds ?? []).length} ships · ${state.relationships.length} companions`}
-              meta={`${legacyScore.toLocaleString()} pts`}
-              open={openRightLegacy}
-              onToggle={toggleRightLegacy}
-              compact
-            >
-              <div className="p-4 space-y-1.5 text-xs text-[#9FB0C3]">
-                <div>
-                  Quarters:{' '}
-                  <span className="text-white font-medium">
-                    {getHousingTierById(state.housingTierId).name}
-                  </span>
-                </div>
-                <div>
-                  Diplomacy:{' '}
-                  <span className="font-mono-tabular text-white font-medium">
-                    {`${diplomacyMod.activeTradePacts} pacts · ${diplomacyMod.activeWars} wars`}
-                  </span>
-                </div>
-                <div>
-                  Starships Owned:{' '}
-                  <span className="font-mono-tabular text-white font-medium">
-                    {(state.ownedStarshipIds ?? []).length}
-                  </span>
-                </div>
-                <div>
-                  Career Honors &amp; Gear:{' '}
-                  <span className="font-mono-tabular text-[#E0A43E] font-medium">
-                    {(state.ownedUniqueGear ?? []).length}
-                  </span>
-                </div>
-                <div>
-                  Force Powers:{' '}
-                  <span className="font-mono-tabular text-white font-medium">
-                    {(state.learnedForcePowerIds ?? []).length}
-                  </span>
-                </div>
-                <div>
-                  Assets Owned:{' '}
-                  <span className="font-mono-tabular text-white font-medium">
-                    {state.ownedAssetIds.length}
-                  </span>
-                </div>
-                <div>
-                  Companions:{' '}
-                  <span className="font-mono-tabular text-white font-medium">
-                    {state.relationships.length}
-                  </span>
-                </div>
-                <div>
-                  Criminal Record:{' '}
-                  <span className="font-mono-tabular text-white font-medium">
-                    {state.criminalRecord}
-                  </span>
-                </div>
-                <div>
-                  Minigame Masteries:{' '}
-                  <span className="font-mono-tabular text-[#E0A43E] font-medium">
-                    {state.minigameStats?.masteries ?? 0} ({state.minigameStats?.won ?? 0} wins)
-                  </span>
-                </div>
-                <div>
-                  Galactic Heat:{' '}
-                  <span
-                    className={`font-mono-tabular font-medium ${
-                      (state.galactic_heat ?? 0) >= 65
-                        ? 'text-[#FF8A8A]'
-                        : (state.galactic_heat ?? 0) >= 30
-                          ? 'text-[#E0A43E]'
-                          : 'text-[#67D69F]'
-                    }`}
-                  >
-                    {state.galactic_heat ?? 0}/100
-                  </span>
-                </div>
-              </div>
-            </CollapsibleSection>
-
-            {topLoreDispatch && (
-              <CollapsibleSection
-                testId="lore-dispatch-card"
-                title="Galactic Lore Dispatch"
-                subtitle={topLoreDispatch.title}
-                meta={
-                  relevantLoreDispatches.length > 1
-                    ? `${activeDispatchIndex + 1}/${relevantLoreDispatches.length}`
-                    : `${catalog.lore?.length ?? 0} Lore`
-                }
-                metaAccentClass="text-[#4EA8DE]"
-                icon={<BookOpen className="w-4 h-4 text-[#4EA8DE] shrink-0" aria-hidden="true" />}
-                open={openRightLore}
-                onToggle={toggleRightLore}
-                compact
-              >
-                <div className="p-4 space-y-2.5">
-                  <div className="space-y-0.5">
-                    <div className="text-sm font-semibold text-white" data-testid="lore-dispatch-title">
-                      {topLoreDispatch.title}
-                    </div>
-                    <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
-                      {topLoreDispatch.subtitle}
-                    </div>
-                  </div>
-                  <p className="text-xs text-[#9FB0C3] leading-relaxed">
-                    {topLoreDispatch.summary}
-                  </p>
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <button
-                      type="button"
-                      data-testid="lore-dispatch-open"
-                      onClick={() => handleOpenLoreInCodex(topLoreDispatch.id)}
-                      className="min-h-[38px] flex-1 rounded-lg border border-white/15 bg-white/[0.05] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#4EA8DE] hover:text-white transition-colors whitespace-nowrap"
-                    >
-                      Read in Codex ({catalog.lore?.length ?? 0})
-                    </button>
-                    {relevantLoreDispatches.length > 1 && (
-                      <button
-                        type="button"
-                        data-testid="lore-dispatch-next"
-                        onClick={() => {
-                          playDatapadTone('nav');
-                          setDispatchIndex((n) => (n + 1) % relevantLoreDispatches.length);
-                        }}
-                        className="min-h-[38px] rounded-lg border border-white/10 bg-[#0A1019]/75 px-3 text-xs font-semibold text-[#94A3B8] hover:border-[#E0A43E] hover:text-white transition-colors whitespace-nowrap shrink-0"
-                      >
-                        Next
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </CollapsibleSection>
-            )}
-          </aside>}
+          {wide && (
+            <AppRightRail
+              state={state}
+              catalog={catalog}
+              currentEra={currentEra}
+              currentFaction={currentFaction}
+              activeAtmosphere={activeAtmosphere}
+              lightbox={lightbox}
+              nextMilestone={nextMilestone}
+              legacyScore={legacyScore}
+              diplomacyMod={diplomacyMod}
+              openRightEra={openRightEra}
+              toggleRightEra={toggleRightEra}
+              openRightLegacy={openRightLegacy}
+              toggleRightLegacy={toggleRightLegacy}
+              openRightLore={openRightLore}
+              toggleRightLore={toggleRightLore}
+              topLoreDispatch={topLoreDispatch}
+              relevantLoreDispatches={relevantLoreDispatches}
+              activeDispatchIndex={activeDispatchIndex}
+              onOpenLoreInCodex={handleOpenLoreInCodex}
+              onNextDispatch={() =>
+                setDispatchIndex((n) => (n + 1) % relevantLoreDispatches.length)
+              }
+            />
+          )}
         </div>
       </main>
 
@@ -4060,143 +3921,16 @@ function AppInner() {
       }} />}
 
       {/* Mobile 5-Slot Thumb-Zone Navigation Dock (2 left · Hero +1 Year center · 2 right) */}
-      <nav
-        aria-label="Mobile navigation and age up"
-        data-testid="mobile-bottom-dock"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-[60px] pb-safe border-t border-[var(--theme-border,rgba(255,255,255,0.12))] holo-glass-bar transition-colors"
-      >
-        <div className="grid h-full grid-cols-5 items-center px-1.5 gap-1">
-          {/* 1. Story / Chronicle */}
-          <button
-            type="button"
-            data-testid="mobile-tab-chronicle"
-            onClick={() => primary('chronicle')}
-            aria-current={activeTab === 'chronicle' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
-              activeTab === 'chronicle'
-                ? 'text-[var(--theme-accent,#D98A2B)]'
-                : unreadEventNotice === 'galactic'
-                  ? 'text-[#F5A3A3]'
-                  : 'text-[#8E9CAD]'
-            }`}
-          >
-            <span className="relative inline-flex items-center justify-center">
-              <BookOpen className="w-[18px] h-[18px]" aria-hidden="true" />
-              {tabBadges?.chronicle && tabBadges.chronicle.count > 0 && (
-                <span
-                  data-testid="mobile-tab-badge-chronicle"
-                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.chronicle.alert ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'
-                  }`}
-                >
-                  {tabBadges.chronicle.count > 9 ? '9+' : tabBadges.chronicle.count}
-                </span>
-              )}
-            </span>
-            <span className="whitespace-nowrap">
-              {unreadEventNotice ? 'New' : stageTabLabels.chronicle}
-            </span>
-          </button>
-
-          {/* 2. Self / Life */}
-          <button
-            type="button"
-            data-testid="mobile-tab-self"
-            onClick={() => primary('self')}
-            aria-current={activeTab === 'self' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
-              activeTab === 'self' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
-            }`}
-          >
-            <span className="relative inline-flex items-center justify-center">
-              <Heart className="w-[18px] h-[18px]" aria-hidden="true" />
-              {tabBadges?.self && tabBadges.self.count > 0 && (
-                <span
-                  data-testid="mobile-tab-badge-self"
-                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.self.alert ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'
-                  }`}
-                >
-                  {tabBadges.self.count > 9 ? '9+' : tabBadges.self.count}
-                </span>
-              )}
-            </span>
-            <span className="whitespace-nowrap">{stageTabLabels.self}</span>
-          </button>
-
-          {/* 3. Center Hero CTA: +1 Year */}
-          <div className="flex items-center justify-center">
-            <button
-              type="button"
-              disabled={!state.alive || turnBlocked}
-              onClick={handleAgeUp}
-              aria-label="Advance 1 Year"
-              data-testid="mobile-ageup-btn"
-              data-eligible-ageup={state.alive && !turnBlocked ? 'true' : 'false'}
-              className={`w-full min-h-[48px] flex flex-col items-center justify-center rounded-md bg-[var(--theme-accent,#D98A2B)] text-[#090B0E] font-bold disabled:opacity-45 ${
-                state.alive && !turnBlocked ? 'btn-age-breathe' : ''
-              }`}
-            >
-              <FastForward className="w-4 h-4 relative z-10" aria-hidden="true" />
-              <span className="text-[10px] leading-tight whitespace-nowrap relative z-10">
-                +1 Year
-              </span>
-            </button>
-          </div>
-
-          {/* 4. Path (Youth / Career & Ops) */}
-          <button
-            type="button"
-            data-testid="mobile-tab-path"
-            onClick={() => primary('path')}
-            aria-current={activeTab === 'path' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
-              activeTab === 'path' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
-            }`}
-          >
-            <span className="relative inline-flex items-center justify-center">
-              <Briefcase className="w-[18px] h-[18px]" aria-hidden="true" />
-              {tabBadges?.path && tabBadges.path.count > 0 && (
-                <span
-                  data-testid="mobile-tab-badge-path"
-                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.path.alert ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'
-                  }`}
-                >
-                  {tabBadges.path.count > 9 ? '9+' : tabBadges.path.count}
-                </span>
-              )}
-            </span>
-            <span className="whitespace-nowrap">{stageTabLabels.path}</span>
-          </button>
-
-          {/* 5. Galaxy / World */}
-          <button
-            type="button"
-            data-testid="mobile-tab-galaxy"
-            onClick={() => primary('galaxy')}
-            aria-current={activeTab === 'galaxy' ? 'page' : undefined}
-            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
-              activeTab === 'galaxy' ? 'text-[var(--theme-accent,#D98A2B)]' : 'text-[#8E9CAD]'
-            }`}
-          >
-            <span className="relative inline-flex items-center justify-center">
-              <Compass className="w-[18px] h-[18px]" aria-hidden="true" />
-              {tabBadges?.galaxy && tabBadges.galaxy.count > 0 && (
-                <span
-                  data-testid="mobile-tab-badge-galaxy"
-                  className={`absolute -top-1.5 -right-3 font-mono-tabular text-[9px] font-bold leading-none ${
-                    tabBadges.galaxy.alert ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'
-                  }`}
-                >
-                  {tabBadges.galaxy.count > 9 ? '9+' : tabBadges.galaxy.count}
-                </span>
-              )}
-            </span>
-            <span className="whitespace-nowrap">{stageTabLabels.galaxy}</span>
-          </button>
-        </div>
-      </nav>
+      <MobileBottomDock
+        activeTab={activeTab}
+        unreadEventNotice={unreadEventNotice}
+        stageTabLabels={stageTabLabels}
+        tabBadges={tabBadges}
+        alive={state.alive}
+        turnBlocked={turnBlocked}
+        onSelectTab={primary}
+        onAgeUp={handleAgeUp}
+      />
 
       {/* Dedicated Visually-Hidden Screen Reader Live Region for Turn & Combat Announcements */}
       <div

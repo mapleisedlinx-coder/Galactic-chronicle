@@ -1,0 +1,268 @@
+import type { CharacterState, GameCatalog } from './types';
+import type { PrimaryTabId } from './navigation';
+import {
+  evaluateAllStrategicGates,
+  evaluateStrategicGate,
+  type StrategicSystemId,
+} from './progressiveGates';
+import { checkSenateFloorDutyAccess } from './ageAndRoleGates';
+import { isActiveJediYoungling } from './jediYounglingRecruitment';
+
+export type StorySubTab = 'feed' | 'play' | 'dispatch' | 'archive';
+export type SelfSubTab = 'living' | 'family' | 'wealth' | 'gear';
+export type PathSubTab = 'duty' | 'jobs' | 'missions' | 'ops';
+export type PathOpsDeskId = 'syndicate' | 'fleet_covert' | 'sovereignty' | 'supremacy';
+export type GalaxySubTab = 'holomap' | 'factions' | 'timeline' | 'senate';
+
+export const STORY_SUBTAB_ORDER: StorySubTab[] = ['feed', 'play', 'dispatch', 'archive'];
+export const SELF_SUBTAB_ORDER: SelfSubTab[] = ['living', 'family', 'wealth', 'gear'];
+export const PATH_SUBTAB_ORDER: PathSubTab[] = ['duty', 'jobs', 'missions', 'ops'];
+export const GALAXY_SUBTAB_ORDER: GalaxySubTab[] = ['holomap', 'factions', 'timeline', 'senate'];
+
+export function resolveStorySubTab(raw: string | null | undefined): StorySubTab {
+  switch (raw) {
+    case 'feed':
+    case 'today':
+      return 'feed';
+    case 'play':
+    case 'adventures':
+      return 'play';
+    case 'dispatch':
+    case 'news':
+      return 'dispatch';
+    case 'archive':
+    case 'lore_codex':
+    case 'codex':
+    case 'saga_crawl':
+    case 'saga':
+    case 'pulse':
+      return 'archive';
+    default:
+      return 'feed';
+  }
+}
+
+export function resolveSelfSubTab(
+  raw: string | null | undefined,
+  isPrison = false
+): SelfSubTab {
+  if (isPrison) return 'wealth';
+  switch (raw) {
+    case 'living':
+    case 'daily':
+    case 'health':
+    case 'home':
+    case 'family_daily':
+      return 'living';
+    case 'family':
+    case 'people':
+    case 'pets':
+    case 'legacy':
+    case 'fame_legacy':
+      return 'family';
+    case 'wealth':
+    case 'shop':
+    case 'money':
+    case 'trade_market':
+    case 'crime':
+    case 'cell':
+      return 'wealth';
+    case 'gear':
+    case 'ships':
+    case 'travel':
+    case 'travel_fleet':
+    case 'gear_force_crime':
+      return 'gear';
+    default:
+      return 'living';
+  }
+}
+
+export function resolvePathSubTab(
+  raw: string | null | undefined,
+  opsUnlocked = false,
+  fallback: PathSubTab = 'duty'
+): PathSubTab {
+  switch (raw) {
+    case 'duty':
+    case 'active':
+    case 'role':
+      return 'duty';
+    case 'jobs':
+    case 'careers':
+    case 'market':
+      return 'jobs';
+    case 'missions':
+    case 'planet':
+    case 'racing_guild':
+    case 'force_stories':
+    case 'unknown_regions':
+    case 'youth':
+      return 'missions';
+    case 'ops':
+    case 'operations':
+    case 'syndicate':
+    case 'fleet_covert':
+    case 'sovereignty':
+    case 'supremacy':
+      return opsUnlocked ? 'ops' : 'duty';
+    default:
+      return fallback;
+  }
+}
+
+export function resolveGalaxySubTab(
+  raw: string | null | undefined,
+  senateUnlocked = false
+): GalaxySubTab {
+  switch (raw) {
+    case 'holomap':
+    case 'map':
+    case 'travel':
+    case 'galaxy_sieges':
+      return 'holomap';
+    case 'factions':
+    case 'wars':
+    case 'senate_factions':
+      return 'factions';
+    case 'timeline':
+    case 'era_intel':
+    case 'canon_arcs':
+      return 'timeline';
+    case 'senate':
+    case 'sovereignty':
+      return senateUnlocked ? 'senate' : 'factions';
+    default:
+      return 'holomap';
+  }
+}
+
+export function getUnlockedPathOperations(
+  state: CharacterState,
+  catalog: GameCatalog,
+  showAllUnlocked = false
+): PathOpsDeskId[] {
+  const gates = evaluateAllStrategicGates(state, catalog, showAllUnlocked);
+  const candidates: PathOpsDeskId[] = [
+    'syndicate',
+    'fleet_covert',
+    'sovereignty',
+    'supremacy',
+  ];
+  return candidates.filter((id) => showAllUnlocked || gates[id].unlocked);
+}
+
+export function isPathOperationsUnlocked(
+  state: CharacterState,
+  catalog: GameCatalog,
+  showAllUnlocked = false
+): boolean {
+  if (!showAllUnlocked && state.age <= 15) return false;
+  return getUnlockedPathOperations(state, catalog, showAllUnlocked).length > 0;
+}
+
+export function getVisiblePathSubTabs(
+  state: CharacterState,
+  catalog: GameCatalog,
+  showAllUnlocked = false,
+  isJediYouth = false
+): PathSubTab[] {
+  if (!showAllUnlocked && state.age <= 5 && isJediYouth) {
+    return ['duty', 'missions'];
+  }
+  if (!showAllUnlocked && state.age <= 15) {
+    const youthTabs: PathSubTab[] = [];
+    if (isJediYouth || state.currentJobId) {
+      youthTabs.push('duty');
+    }
+    youthTabs.push('missions', 'jobs');
+    return youthTabs;
+  }
+  const tabs: PathSubTab[] = ['duty', 'jobs', 'missions'];
+  if (isPathOperationsUnlocked(state, catalog, showAllUnlocked)) {
+    tabs.push('ops');
+  }
+  return tabs;
+}
+
+export function isGalaxySenateUnlocked(
+  state: CharacterState,
+  catalog: GameCatalog,
+  showAllUnlocked = false
+): boolean {
+  if (showAllUnlocked) return true;
+  if (state.age < 17) return false;
+  const progressiveGate = evaluateStrategicGate(state, catalog, 'senate', false);
+  const senateAccess = checkSenateFloorDutyAccess(state, catalog);
+  return progressiveGate.unlocked && senateAccess.allowed;
+}
+
+export function getVisibleGalaxySubTabs(
+  state: CharacterState,
+  catalog: GameCatalog,
+  showAllUnlocked = false
+): GalaxySubTab[] {
+  if (!showAllUnlocked && state.age <= 12) {
+    return ['holomap', 'factions'];
+  }
+  const tabs: GalaxySubTab[] = ['holomap', 'factions', 'timeline'];
+  if (isGalaxySenateUnlocked(state, catalog, showAllUnlocked)) {
+    tabs.push('senate');
+  }
+  return tabs;
+}
+
+export function getVisibleSelfSubTabs(
+  state: CharacterState,
+  showAllUnlocked = false
+): SelfSubTab[] {
+  if (state.prison) return ['wealth'];
+  if (showAllUnlocked || state.age >= 13) {
+    return ['living', 'family', 'wealth', 'gear'];
+  }
+  if (state.age <= 5) {
+    return isActiveJediYoungling(state) ? ['living', 'family', 'gear'] : ['living', 'family'];
+  }
+  // Ages 6–12
+  return ['living', 'family', 'gear'];
+}
+
+export function getCanonicalSubTabLabel(
+  tab: PrimaryTabId,
+  rawView: string,
+  state?: Pick<CharacterState, 'age' | 'prison' | 'forceSensitive'> | null
+): string {
+  const isPrison = Boolean(state?.prison);
+  const isYouth = (state?.age ?? 20) <= 15;
+  switch (tab) {
+    case 'chronicle': {
+      const resolved = resolveStorySubTab(rawView);
+      if (resolved === 'feed') return 'Today';
+      if (resolved === 'play') return 'Adventures';
+      if (resolved === 'dispatch') return 'News';
+      return 'Archive';
+    }
+    case 'self': {
+      const resolved = resolveSelfSubTab(rawView, isPrison);
+      if (isPrison) return 'Cell';
+      if (resolved === 'living') return 'Living';
+      if (resolved === 'family') return 'People';
+      if (resolved === 'wealth') return 'Wealth';
+      return state?.forceSensitive ? 'Gear & Force' : 'Gear';
+    }
+    case 'path': {
+      const resolved = resolvePathSubTab(rawView, true);
+      if (resolved === 'duty') return isYouth ? 'Youth' : 'My Role';
+      if (resolved === 'jobs') return 'Careers';
+      if (resolved === 'missions') return 'Missions';
+      return 'Operations';
+    }
+    case 'galaxy': {
+      const resolved = resolveGalaxySubTab(rawView, true);
+      if (resolved === 'holomap') return 'Map';
+      if (resolved === 'factions') return 'Factions';
+      if (resolved === 'timeline') return 'Timeline';
+      return 'Senate';
+    }
+  }
+}

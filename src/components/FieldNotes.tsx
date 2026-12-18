@@ -1,10 +1,13 @@
 import { schoolOptions, study, respond, turningPoint, schoolFor } from '../engine/fieldNotes';
+import { getActiveEraPrologue } from '../engine/eraPrologues';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
 export function FieldNotes({state:s,catalog:c,commit}:{state:Life;catalog:GameCatalog;commit:ExpansionCommitFn}){
   const studies=schoolOptions(s,c);
-  const event=turningPoint(s);
+  const rawEvent=turningPoint(s);
+  const hasRichPrologue=Boolean(getActiveEraPrologue(s,c));
+  const event=hasRichPrologue ? undefined : rawEvent;
   const school=schoolFor(s);
   const take=(next:Life)=>{if(next!==s)commit(next,next.chronicle[0].title,'confirm')};
   const paid=s.actionsRemaining>0 || s.sandboxRules?.unlimitedActions;

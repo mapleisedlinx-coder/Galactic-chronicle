@@ -1,4 +1,3 @@
-import { Farshore } from './LazyConsoles';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -28,16 +27,14 @@ import {
   checkForcePathActionAccess,
   checkGalacticActivityEligibility,
   ensureForcePathState,
-  ensureHolocronLegacyState,
   executeForcePathAction,
-  executeHolocronLegacyAction,
   formatPlanetServiceLabel,
   getCurrentPlanet,
   getLoreForPlanet,
   getPlanetsWithService,
   isForcePurgeOrHostileContext,
 } from '../engine/engine';
-import type { ForcePathActionId, HolocronActionId, JediTrialId } from '../engine/types';
+import type { ForcePathActionId, JediTrialId } from '../engine/types';
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { RivalsAndStoriesSection, type RivalsStoriesCommitFn } from './RivalsAndStoriesSection';
@@ -49,7 +46,12 @@ import { YouthHubCard } from './YouthHubCard';
 import { ActivitySceneThumb, SceneBackdropBanner } from './SceneBackdropBanner';
 import { CINEMATIC_SCENES, resolveActivitySceneVisual } from '../engine/visualAtmosphere';
 
-export type ActivitiesSubTabId = 'planet' | 'racing_guild' | 'force_stories' | 'unknown_regions';
+export type ActivitiesSubTabId =
+  | 'missions'
+  | 'planet'
+  | 'racing_guild'
+  | 'force_stories'
+  | 'unknown_regions';
 
 interface ActivitiesPanelProps {
   state: CharacterState;
@@ -157,7 +159,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
   };
-  const [openForcePath, toggleForcePath] = useCollapsiblePreference('path_force_trials', true);
+  const [openForcePath, toggleForcePath] = useCollapsiblePreference('path_force_trials', false);
   const [openYouthHub, toggleYouthHub] = useCollapsiblePreference('path_youth_hub', true);
   const [activeCategory, setActiveCategory] = useState<ActivityCategory>('mind_body');
 
@@ -168,17 +170,11 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   }, [requestedSubTab]);
 
   const forcePath = ensureForcePathState(state);
-  const holocronLegacy = ensureHolocronLegacyState(state);
   const purgeContext = isForcePurgeOrHostileContext(state);
   const handleForcePathAction = (actionId: ForcePathActionId, trialId?: JediTrialId) => {
     if (!onCommitState) return;
     const res = executeForcePathAction(state, actionId, catalog, Math.random, { trialId });
     onCommitState(res.state, res.message, res.success ? 'force' : 'alert');
-  };
-  const handleHolocronAction = (actionId: HolocronActionId) => {
-    if (!onCommitState) return;
-    const res = executeHolocronLegacyAction(state, actionId, catalog);
-    onCommitState(res.state, res.summary, res.state !== state ? 'force' : 'alert');
   };
 
   const currentPlanet = getCurrentPlanet(state, catalog);
@@ -268,7 +264,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
         />
       )}
 
-      {activeSubTab === 'planet' && state.alive && state.age <= 16 && (
+      {(activeSubTab === 'planet' || activeSubTab === 'missions') && state.alive && state.age <= 16 && (
         <YouthHubCard
           state={state}
           onCommitExpansionState={onCommitState}
@@ -279,7 +275,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
       )}
 
       {/* Collapsible World & Heat Overview Strip */}
-      {activeSubTab === 'planet' && (
+      {(activeSubTab === 'planet' || activeSubTab === 'missions') && (
         <CollapsibleSection
           sectionKey="activities_world_overview"
           defaultOpen
@@ -337,7 +333,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
       )}
 
       {/* Jedi Trials, Sith Rule of Two & Inquisitorius Survival (Force-Sensitive) */}
-      {activeSubTab === 'force_stories' && state.forceSensitive && (
+      {(activeSubTab === 'force_stories' || activeSubTab === 'missions') && state.forceSensitive && (
         <CollapsibleSection
           testId="force-trials-inquisitor-section"
           title="Jedi Trials, Sith Rule of Two & Inquisitorius"
@@ -595,99 +591,12 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                 })()}
               </div>
             </div>
-
-            {/* Force Ghost & Holocron Legacy (Multi-Generation Dynasty) */}
-            <div className="rounded-xl border border-[#283B54] bg-[#0D131B] p-3.5 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-bold text-[#7DD3FC]">
-                    Force Ghost &amp; Holocron Dynasty Legacy
-                  </div>
-                  <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
-                    {holocronLegacy.personalHolocron
-                      ? `${holocronLegacy.personalHolocron.title} (Ch. ${holocronLegacy.personalHolocron.chaptersRecorded}/3)`
-                      : 'Inscribe a Holocron or attune to Force Ghost consciousness for future heirs'}
-                  </div>
-                </div>
-                {holocronLegacy.ancestorGhost && (
-                  <span className="font-mono-tabular text-[11px] font-semibold text-[#C4B5FD]">
-                    Ancestor Spirit: {holocronLegacy.ancestorGhost.ancestorName}
-                  </span>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <button
-                  type="button"
-                  data-testid="act-holocron-record-btn"
-                  disabled={
-                    state.actionsRemaining <= 0 ||
-                    state.forceLevel < 30 ||
-                    (holocronLegacy.personalHolocron?.chaptersRecorded ?? 0) >= 3 ||
-                    Boolean(state.prison)
-                  }
-                  onClick={() => handleHolocronAction('record_personal_holocron')}
-                  className="min-h-[36px] rounded-lg border border-[#2C4766] bg-[#142233] px-2.5 py-1.5 text-left text-xs font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-45"
-                >
-                  <div>
-                    {holocronLegacy.personalHolocron
-                      ? holocronLegacy.personalHolocron.chaptersRecorded >= 3
-                        ? 'Holocron Complete (Ch. III)'
-                        : `Inscribe Chapter ${holocronLegacy.personalHolocron.chaptersRecorded + 1}/3`
-                      : 'Inscribe Holocron (Force 30+)'}
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="act-holocron-ghost-btn"
-                  disabled={
-                    state.actionsRemaining <= 0 ||
-                    state.forceLevel < 65 ||
-                    holocronLegacy.attunedForceGhost ||
-                    Boolean(state.prison)
-                  }
-                  onClick={() => handleHolocronAction('attune_force_ghost')}
-                  className="min-h-[36px] rounded-lg border border-[#3B2E58] bg-[#191429] px-2.5 py-1.5 text-left text-xs font-semibold text-[#C4B5FD] hover:border-[#A78BFA] disabled:opacity-45"
-                >
-                  <div>
-                    {holocronLegacy.attunedForceGhost
-                      ? 'Force Ghost Attuned'
-                      : 'Attune Force Ghost (Force 65+)'}
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="act-holocron-study-btn"
-                  disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
-                  onClick={() => handleHolocronAction('study_holocron')}
-                  className="min-h-[36px] rounded-lg border border-[#27463E] bg-[#11221F] px-2.5 py-1.5 text-left text-xs font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-45"
-                >
-                  <div>Study Family / Vault Holocron</div>
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="act-holocron-commune-btn"
-                  disabled={
-                    state.actionsRemaining <= 0 ||
-                    holocronLegacy.lastCommuneYear === state.currentYear ||
-                    Boolean(state.prison)
-                  }
-                  onClick={() => handleHolocronAction('commune_ancestor_ghost')}
-                  className="min-h-[36px] rounded-lg border border-[#3C3222] bg-[#221C12] px-2.5 py-1.5 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
-                >
-                  <div>Commune with Force Ghost</div>
-                </button>
-              </div>
-            </div>
           </div>
         </CollapsibleSection>
       )}
 
       {/* Mentors, Apprentices & 4-Chapter Rival Nemesis Arcs */}
-      {activeSubTab === 'force_stories' && (
+      {(activeSubTab === 'force_stories' || activeSubTab === 'missions') && (
         <>
           <MentorshipAndRivalsSection
             state={state}
@@ -703,30 +612,29 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
       )}
 
       {/* #2 Podracing & Swoop Circuit + #4 Bounty Hunters' Guild */}
-      {activeSubTab === 'racing_guild' && (
+      {(activeSubTab === 'racing_guild' || activeSubTab === 'missions') && (
         <ActivitiesRacingBountyExploreSections
           state={state}
           catalog={catalog}
           onCommitState={onCommitState}
           mode="racing_guild"
-          defaultOpen
+          defaultOpen={activeSubTab === 'racing_guild'}
         />
       )}
 
-      {/* #7 Unknown Regions Cartography & Ancient Artifact Archaeology */}
-      {activeSubTab === 'unknown_regions' && onCommitState && <Farshore state={state} commit={onCommitState} />}
-      {activeSubTab === 'unknown_regions' && (
+      {/* #7 Unknown Regions Cartography & Ancient Artifact Archaeology (Farshore lives in Galaxy > Map) */}
+      {(activeSubTab === 'unknown_regions' || activeSubTab === 'missions') && (
         <ActivitiesRacingBountyExploreSections
           state={state}
           catalog={catalog}
           onCommitState={onCommitState}
           mode="unknown_regions"
-          defaultOpen
+          defaultOpen={activeSubTab === 'unknown_regions'}
         />
       )}
 
       {/* Single-Surface Category-Filtered Activity List (Replaces 4 Stacked Accordions) */}
-      {activeSubTab === 'planet' &&
+      {(activeSubTab === 'planet' || activeSubTab === 'missions') &&
         (activities.length === 0 ? (
           <div className="rounded-lg border border-white/[0.11] bg-[#11151B] p-5 text-xs text-[#96A3B3]">
             Loading galactic activities registry...

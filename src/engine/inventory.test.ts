@@ -71,10 +71,10 @@ test('the health warning and bacta search reach treatment before similarly named
 test('existing shortcuts have a single destination after moving sections', () => {
   const targets = new Map(routes.map(([key, , , tab, view]) => [key, tab + '/' + view]));
   for (const [key, view] of Object.entries({
-    homes: 'self/home',
-    bacta: 'self/health',
-    winds: 'self/shop',
-    rackets: 'self/crime',
+    homes: 'self/living',
+    bacta: 'self/living',
+    winds: 'self/wealth',
+    rackets: 'self/wealth',
     afterlight: 'chronicle/play',
     letters: 'self/family',
     service: 'path/duty',

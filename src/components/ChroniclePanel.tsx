@@ -17,12 +17,10 @@ import {
 } from './LazyConsoles';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
   ArrowUpRight,
   Award,
   BookOpen,
-  Briefcase,
   ChevronDown,
   ChevronUp,
   Coins,
@@ -31,10 +29,8 @@ import {
   FastForward,
   Film,
   Globe2,
-  Home,
   Radio,
   ScrollText,
-  Shield,
   Sparkles,
   Zap,
 } from 'lucide-react';
@@ -68,8 +64,6 @@ import {
   pickCompanionBanter,
 } from '../engine/engine';
 import { HoloNetNewsFeed } from './HoloNetNewsFeed';
-import { PlanetaryLivingAlmanacCard } from './PlanetaryLivingAlmanacCard';
-import { NetWorthSparklineCard } from './NetWorthSparklineCard';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
 import { SAGA_EXPANSION_CATALOG } from '../engine/sagaExpansionEngine';
@@ -86,6 +80,10 @@ import { getNpcMemoryKindLabel, getUnresolvedNpcMemories } from '../engine/npcMe
 import { getRelevantActiveCrises } from '../engine/galacticCrises';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
 import { ExpansionPacksDesk } from './ExpansionPacksDesk';
+import { TodayPriorityDeck } from './TodayPriorityDeck';
+import { EraPrologueCard } from './EraPrologueCard';
+import type { TodayCardTarget } from '../engine/todayDeck';
+import { resolveStorySubTab, type StorySubTab } from '../engine/subTabNavigation';
 
 const StoryExportReaderModal = lazy(() =>
   import('./StoryExportReaderModal').then((m) => ({ default: m.StoryExportReaderModal }))
@@ -97,7 +95,11 @@ const SagaHolocronView = lazy(() =>
   import('./SagaHolocronCrawlModal').then((m) => ({ default: m.SagaHolocronView }))
 );
 
-export type ChronicleSubTabId = 'feed' | 'play' | 'dispatch' | 'pulse' | 'lore_codex' | 'saga_crawl';
+export type ChronicleSubTabId =
+  | StorySubTab
+  | 'pulse'
+  | 'lore_codex'
+  | 'saga_crawl';
 
 interface ChroniclePanelProps {
   state: CharacterState;
@@ -190,23 +192,25 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     onRunRoutineAndAdvance,
     onRunSmartYears,
   }) => {
-    const [localSubTab, setLocalSubTab] = useState<ChronicleSubTabId>('feed');
-    const rawSubTab = controlledSubTab ?? localSubTab;
-    const validSubTabs: ChronicleSubTabId[] = ['feed', 'play', 'dispatch', 'pulse', 'lore_codex', 'saga_crawl'];
-    const activeSubTab: ChronicleSubTabId = validSubTabs.includes(rawSubTab) ? rawSubTab : 'feed';
+    const [localSubTab, setLocalSubTab] = useState<StorySubTab>(() =>
+      resolveStorySubTab(controlledSubTab)
+    );
+    const activeSubTab: StorySubTab = resolveStorySubTab(controlledSubTab ?? localSubTab);
 
-    const handleSelectSubTab = (tab: ChronicleSubTabId) => {
+    const handleSelectSubTab = (tab: StorySubTab) => {
       setLocalSubTab(tab);
       onSubTabChange?.(tab);
-      if (tab === 'lore_codex') {
+      if (tab === 'archive') {
         setOpenCodex(true);
       }
     };
 
     const [openCodex, toggleCodex, setOpenCodex] = useCollapsiblePreference('story_codex', true);
+    const [openSagaCrawl, toggleSagaCrawl, setOpenSagaCrawl] = useCollapsiblePreference(
+      'story_saga_crawl',
+      false
+    );
     const [openEraBriefing, toggleEraBriefing] = useCollapsiblePreference('story_era_briefing', false);
-    const [openAlmanac, toggleAlmanac] = useCollapsiblePreference('story_almanac', true);
-    const [openNetWorth, toggleNetWorth] = useCollapsiblePreference('story_net_worth', true);
     const [openHoloNet, toggleHoloNet] = useCollapsiblePreference('story_holonet', true);
     const [logFilter, setLogFilter] = useState<ChronicleFilter>('all');
     const [entryLimit, setEntryLimit] = useState(20);
@@ -251,9 +255,13 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     React.useEffect(() => {
       if (requestedSubTab?.tab && requestedSubTab.nonce !== lastHandledSubTabNonceRef.current) {
         lastHandledSubTabNonceRef.current = requestedSubTab.nonce;
-        setLocalSubTab(requestedSubTab.tab);
-        if (requestedSubTab.tab === 'lore_codex') {
+        const resolved = resolveStorySubTab(requestedSubTab.tab);
+        setLocalSubTab(resolved);
+        if (requestedSubTab.tab === 'lore_codex' || requestedSubTab.tab === 'archive') {
           setOpenCodex(true);
+        }
+        if (requestedSubTab.tab === 'saga_crawl') {
+          setOpenSagaCrawl(true);
         }
       }
     }, [requestedSubTab]);
@@ -261,15 +269,15 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     React.useEffect(() => {
       if (focusCodexSignal > 0 && focusCodexSignal !== lastHandledFocusSignalRef.current) {
         lastHandledFocusSignalRef.current = focusCodexSignal;
-        setLocalSubTab('lore_codex');
-        onSubTabChangeRef.current?.('lore_codex');
+        setLocalSubTab('archive');
+        onSubTabChangeRef.current?.('archive');
         setOpenCodex(true);
       }
     }, [focusCodexSignal]);
 
     const handleJumpToCodex = (loreId: string) => {
-      setLocalSubTab('lore_codex');
-      onSubTabChange?.('lore_codex');
+      setLocalSubTab('archive');
+      onSubTabChange?.('archive');
       setOpenCodex(true);
       if (onOpenLoreInCodex) {
         onOpenLoreInCodex(loreId);
@@ -385,12 +393,11 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const dispatchCount = activeOpsCount;
     const isYouth = state.age <= 16;
 
-    const storyTiles: Array<TabActionTile<ChronicleSubTabId>> = [
+    const storyTiles: Array<TabActionTile<StorySubTab>> = [
       {
         id: 'feed',
         label: 'Today',
         icon: ScrollText,
-        badge: safeChronicle.length,
       },
       {
         id: 'play',
@@ -405,36 +412,23 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         alert: Boolean(state.activeTempEvent),
       },
       {
-        id: 'pulse',
-        label: isYouth ? 'Youth' : 'Profile',
-        icon: isYouth ? Sparkles : Activity,
-        badge: isYouth ? `Age ${state.age}` : undefined,
-      },
-      {
-        id: 'lore_codex',
-        label: 'Codex',
+        id: 'archive',
+        label: 'Archive',
         icon: BookOpen,
         badge: catalog.lore?.length ?? 0,
-      },
-      {
-        id: 'saga_crawl',
-        label: 'Saga',
-        icon: Film,
-
       },
     ];
 
     return (
       <div className="datapad-stack">
-        {/* Compact Action Grid (Top of Story Tab) */}
+        {/* Single-Row Segmented Bar (Top of Story Tab) */}
         <TabActionGrid
           ariaLabel="Story sections"
           testIdPrefix="story-subtab"
           items={storyTiles}
           activeId={activeSubTab}
           onChange={handleSelectSubTab}
-          columns={3}
-          rightSlot={activeSubTab === 'feed' ? <button data-testid="jump-log" className="rounded-md px-2 min-h-[36px] bg-[#172638] text-[#aad9ff] font-bold text-xs" onClick={()=>{
+          rightSlot={activeSubTab === 'feed' ? <button data-testid="jump-log" className="rounded-md px-2.5 min-h-[36px] bg-[#172638] text-[#aad9ff] font-bold text-xs whitespace-nowrap" onClick={()=>{
             setLogOpen(true);
             requestAnimationFrame(()=>document.getElementById('chronicle-log')?.scrollIntoView({block:'start'}))
           }}>History ↓</button> : undefined}
@@ -453,6 +447,45 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'feed' && (
           <div className="space-y-3">
+            {/* Interactive Today Priority Deck (Top 4–6 Priority Cards: Danger -> Decisions -> Story -> Pinned Goal) */}
+            <TodayPriorityDeck
+              state={state}
+              catalog={catalog}
+              onCommitState={onCommitExpansionState}
+              onNavigate={(target: TodayCardTarget) => {
+                if (target.tab === 'chronicle') {
+                  if (target.subTab) {
+                    const mappedStoryTab = resolveStorySubTab(target.subTab);
+                    if (mappedStoryTab !== activeSubTab) {
+                      handleSelectSubTab(mappedStoryTab);
+                    }
+                  }
+                  if (target.scrollToId) {
+                    if (target.scrollToId === 'chronicle-log') setLogOpen(true);
+                    requestAnimationFrame(() =>
+                      document
+                        .getElementById(target.scrollToId!)
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    );
+                  }
+                  return;
+                }
+                onSelectTab?.(
+                  target.tab,
+                  target.subTab ? { targetSubTab: target.subTab } : undefined
+                );
+              }}
+            />
+
+            {/* Career-Specific Era Prologue (Order 66 / Endor / Yuuzhan Vong / Starkiller) */}
+            {state.alive && !interruptWorld && onCommitExpansionState && (
+              <EraPrologueCard
+                state={state}
+                catalog={catalog}
+                onCommitState={onCommitExpansionState}
+              />
+            )}
+
             {/* Focus Mode Segmented Toggle: keeps priority alerts & chronicle front-and-center on mobile */}
             <div className="focus-mode-bar" data-testid="focus-mode-bar">
               {state.alive && !state.prison && !interruptWorld && onCommitExpansionState ? (
@@ -604,8 +637,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               />
             )}
 
-            {/* Progressive Galactic Border Crisis Alert (hidden unless touching player's faction or planet) */}
-            {state.alive &&
+            {/* Progressive Galactic Border Crisis Alert (inline detail in Full mode; surfaced via Today Priority Deck in Focused mode) */}
+            {!focusMode && state.alive &&
               (() => {
                 const relevantCrises = getRelevantActiveCrises(state);
                 if (relevantCrises.length === 0) return null;
@@ -638,8 +671,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 );
               })()}
 
-            {/* Progressive Recurring NPC Ties Strip (hidden until the player forges living rivalries/allies) */}
-            {state.alive &&
+            {/* Progressive Recurring NPC Ties Strip (inline detail in Full mode; surfaced via Today Priority Deck in Focused mode) */}
+            {!focusMode && state.alive &&
               (() => {
                 const unresolvedTies = getUnresolvedNpcMemories(state);
                 if (unresolvedTies.length === 0) return null;
@@ -759,7 +792,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleSelectSubTab('lore_codex')}
+                      onClick={() => handleSelectSubTab('archive')}
                       className="min-h-[34px] px-2.5 rounded border border-[#6BA8D9]/45 bg-[#0E1722] text-[11px] font-semibold text-[#9ED8FF] hover:border-[#6BA8D9] whitespace-nowrap shrink-0"
                     >
                       Lore Perks ({loreMastery.unlockedPerks.length}/5)
@@ -1228,7 +1261,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                     )
                   }
                 />
-                <Farshore state={state} commit={onCommitExpansionState} />
                 <Afterlight state={state} commit={onCommitExpansionState} />
                 <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
               </>
@@ -1486,167 +1518,36 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         )}
 
         {/* ============================================================
-            3. PULSE / YOUTH — Youth Hub (0–16) or World Living & Net Worth
+            4. ARCHIVE — Saga Holocron Crawl, Era Briefing & Lore Codex
            ============================================================ */}
-        {activeSubTab === 'pulse' && (
+        {activeSubTab === 'archive' && (
           <div className="space-y-3">
-            {state.alive && state.age <= 16 && onSelectTab && (
-              <div className="rounded-lg border border-white/[0.11] bg-[#11151B] px-3.5 py-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white">
-                    Youth Progression Hub · Age {state.age}
-                  </div>
-                  <div className="text-[11px] text-[#96A3B3] truncate">
-                    Pick your Yearly Upbringing Focus, drills, keepsakes &amp; coming-of-age rites in Path.
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  data-testid="pulse-open-youth-hub-btn"
-                  onClick={() => onSelectTab('path')}
-                  className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#090B0E] text-xs font-bold whitespace-nowrap shrink-0"
-                >
-                  Open Youth Hub
-                </button>
-              </div>
-            )}
-
-            {/* Quick Status Row (Collapsible) */}
-            {onSelectTab && state.alive && (
-              <CollapsibleSection
-                id="story-quick-pulse"
-                sectionKey="story_quick_pulse"
-                defaultOpen
-                testId="chronicle-quick-pulse"
-                title="Character overview"
-                subtitle="Quick jump to role, world, faction standing, and home"
-                meta={planet?.name ?? state.homeworld}
-                metaAccentClass="text-[#D98A2B]"
-                borderClass="border-white/[0.11]"
-                bgClass="bg-[#11151B]"
-                compact
-              >
-                <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-white/[0.08]">
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('career')}
-                  className="p-3 text-left hover:bg-white/[0.03] transition-colors"
-                >
-                  <div className="font-mono-tabular text-[10px] text-[#96A3B3] flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1">
-                      <Briefcase className="w-3 h-3 text-[#6BA8D9]" aria-hidden="true" />
-                      Role
-                    </span>
-                    {promoEligible && <span className="text-[#3FA372] font-bold">PROMO</span>}
-                  </div>
-                  <div className="mt-1 text-xs font-semibold text-[#ECEFF4] truncate">
-                    {activeJob
-                      ? activeJob.title
-                      : state.retirement
-                        ? 'Retired'
-                        : state.age < ADULT_AGE
-                          ? 'Youth'
-                          : 'Unassigned'}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('activities')}
-                  className="p-3 text-left hover:bg-white/[0.03] transition-colors"
-                >
-                  <div className="font-mono-tabular text-[10px] text-[#96A3B3] inline-flex items-center gap-1">
-                    <Compass className="w-3 h-3 text-[#D98A2B]" aria-hidden="true" />
-                    World
-                  </div>
-                  <div className="mt-1 text-xs font-semibold text-[#ECEFF4] truncate">
-                    {planet?.name ?? state.homeworld}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('galaxy', {targetSubTab: 'factions'})}
-                  className="p-3 text-left hover:bg-white/[0.03] transition-colors"
-                >
-                  <div className="font-mono-tabular text-[10px] text-[#96A3B3] flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1">
-                      <Shield className="w-3 h-3 text-[#E07A3E]" aria-hidden="true" />
-                      Faction
-                    </span>
-                    <span className="text-[#D98A2B]">{state.factionRep[state.factionId] ?? 0}</span>
-                  </div>
-                  <div className="mt-1 text-xs font-semibold text-[#ECEFF4] truncate">
-                    {activeFaction?.shortName ?? state.factionId}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('self', { targetSubTab: state.activeInjury ? 'health' : isYouth ? 'daily' : 'home' })}
-                  className="p-3 text-left hover:bg-white/[0.03] transition-colors"
-                >
-                  <div className="font-mono-tabular text-[10px] text-[#96A3B3] flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1">
-                      <Home className="w-3 h-3 text-[#3FA372]" aria-hidden="true" />
-                      {state.activeInjury ? 'Health' : state.age < ADULT_AGE ? 'Track' : 'Home'}
-                    </span>
-                    {state.activeInjury && <span className="text-[#DC4C4C] font-bold">INJ</span>}
-                  </div>
-                  <div className="mt-1 text-xs font-semibold text-[#ECEFF4] truncate">
-                    {state.activeInjury
-                      ? state.activeInjury.name
-                      : state.age < ADULT_AGE
-                        ? youthTrack?.name ?? 'Pick Focus'
-                        : housing.name}
-                  </div>
-                </button>
-                </div>
-              </CollapsibleSection>
-            )}
-
-            {state.alive && (
-              <PlanetaryLivingAlmanacCard
-                state={state}
-                catalog={catalog}
-                onCommitExpansionState={onCommitExpansionState}
-                onOpenDailyLife={onSelectTab ? () => onSelectTab('self', {targetSubTab: 'daily'}) : undefined}
-                onTravelPlanet={onTravelPlanet}
-                open={openAlmanac}
-                onToggle={toggleAlmanac}
-              />
-            )}
-
-            {onOpenLegacyPoster && (
-              <NetWorthSparklineCard
-                state={state}
-                onOpenLegacyPoster={onOpenLegacyPoster}
-                open={openNetWorth}
-                onToggle={toggleNetWorth}
-              />
-            )}
-          </div>
-        )}
-
-        {/* ============================================================
-            4. SAGA CRAWL
-           ============================================================ */}
-        {activeSubTab === 'saga_crawl' && (
-          <div id="story-saga-holocron" className="space-y-3">
-            <Suspense
-              fallback={
-                <div className="rounded-lg border border-white/[0.11] bg-[#11151B] p-6 text-center text-xs text-[#96A3B3]">
-                  Loading Saga Holocron…
-                </div>
-              }
+            <CollapsibleSection
+              id="story-saga-holocron"
+              sectionKey="story_saga_crawl"
+              open={openSagaCrawl}
+              onToggle={toggleSagaCrawl}
+              title="Saga Holocron Crawl"
+              subtitle="Cinematic opening crawl and milestone chronicle of your life"
+              meta={`${safeChronicle.length} entries`}
+              metaAccentClass="text-[#D98A2B]"
+              icon={<Film className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+              borderClass="border-white/[0.11]"
+              bgClass="bg-[#11151B]"
             >
-              <SagaHolocronView inline state={state} catalog={catalog} />
-            </Suspense>
-          </div>
-        )}
+              <div className="p-3">
+                <Suspense
+                  fallback={
+                    <div className="rounded-lg border border-white/[0.11] bg-[#11151B] p-6 text-center text-xs text-[#96A3B3]">
+                      Loading Saga Holocron…
+                    </div>
+                  }
+                >
+                  <SagaHolocronView inline state={state} catalog={catalog} />
+                </Suspense>
+              </div>
+            </CollapsibleSection>
 
-        {/* ============================================================
-            5. LORE CODEX
-           ============================================================ */}
-        {activeSubTab === 'lore_codex' && (
-          <div className="space-y-3">
             {/* Compact Toggleable Era & Sector Briefing */}
             <section
               id="era-world-briefing"

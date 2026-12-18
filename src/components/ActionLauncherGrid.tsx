@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Award,
   BookOpen,
@@ -61,6 +61,7 @@ import {
 } from '../engine/engine';
 import { ensureSagaExpansionState } from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
 export type GameActionId =
   | 'crew_stronghold'
@@ -946,17 +947,19 @@ export const ActionLauncherGrid: React.FC<ActionLauncherGridProps> = ({
   open: controlledOpen,
   onToggle,
 }) => {
-  const [localOpen, setLocalOpen] = useState(defaultOpen);
+  const resolvedHeading = heading ?? 'Quick Actions';
+  const prefKey = `menu_launcher_${testId ?? resolvedHeading.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+  const [persistedOpen, togglePersistedOpen] = useCollapsiblePreference(prefKey, defaultOpen);
   if (actionIds.length === 0) return null;
 
-  const isCollapsible = collapsible && Boolean(heading);
-  const isOpen = isCollapsible ? (controlledOpen ?? localOpen) : true;
+  const isCollapsible = collapsible;
+  const isOpen = isCollapsible ? (controlledOpen ?? persistedOpen) : true;
   const handleToggle = () => {
     playDatapadTone('nav');
     if (onToggle) {
       onToggle();
     } else {
-      setLocalOpen((prev) => !prev);
+      togglePersistedOpen();
     }
   };
 
@@ -976,7 +979,7 @@ export const ActionLauncherGrid: React.FC<ActionLauncherGridProps> = ({
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <h3 className="text-xs sm:text-sm font-bold text-white leading-snug truncate">
-                {heading}
+                {resolvedHeading}
               </h3>
               <span className="font-mono-tabular text-[11px] font-semibold text-[var(--theme-accent,#E0A43E)] whitespace-nowrap shrink-0">
                 {actionIds.length} {actionIds.length === 1 ? 'Tool' : 'Tools'}

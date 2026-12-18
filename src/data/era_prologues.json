@@ -1,0 +1,473 @@
+{
+  "prologues": [
+    {
+      "id": "order_66_19bby",
+      "year": -19,
+      "windowYears": [-19],
+      "eraIds": ["clone_wars", "reign_of_empire"],
+      "nextEraLabel": "Reign of the Empire",
+      "title": "Order 66 — Night of the Falling Republic",
+      "kicker": "19 BBY · Galactic Turning Point",
+      "summary": "Encrypted clone channels flare across every sector as the Republic dissolves into the First Galactic Empire.",
+      "careerBriefings": {
+        "jedi_force": "The Temple beacon fractures into static. Clones who fought beside you yesterday are locking down the hangar bay while surviving Padawans wait for a signal.",
+        "senator_diplomat": "Emergency martial decrees flood the Senate Rotunda. Clerks are purging Temple census holos and planetary defense ledgers before Imperial Intelligence seals the vault.",
+        "military_officer": "Priority Directive 66 arrives on your command console with Chancellor Palpatine's seal. Your unit awaits orders on a Jedi liaison and two civilian transports.",
+        "courier_spacer": "Imperial patrol corvettes are sealing the hyperlane buoys. Three terrified Temple refugees are offering everything they have for unmarked berths off-world.",
+        "underworld_intel": "Syndicate slicers just intercepted Imperial arrest manifests hours before the sweep. High-value Republic officials and Jedi fugitives are desperate for vanishing routes.",
+        "civilian": "Smoke rises over the skyline while stormtrooper checkpoints lock down your district. A neighbor with a hidden lightsaber knocks quietly at your back door."
+      },
+      "choices": [
+        {
+          "id": "shelter_and_smuggle",
+          "label": "Evacuate Refugees & Mask Transponders",
+          "careerLabels": {
+            "courier_spacer": "Smuggle Temple Refugees Past the Blockade",
+            "senator_diplomat": "Issue Diplomatic Transit Seals for Fugitives",
+            "military_officer": "Delay the Sweep & Let Transports Jump",
+            "jedi_force": "Recalibrate the Beacon & Escort Younglings",
+            "underworld_intel": "Open a Hidden Syndicate Smuggling Tunnel",
+            "civilian": "Shelter Fugitives Behind False Bulkheads"
+          },
+          "detail": "Risk Imperial scrutiny to pull endangered souls out of the dragnet before hyperspace lanes lock.",
+          "costCredits": 200,
+          "immediate": {
+            "morale": 8,
+            "heat": 10,
+            "factionRep": -6,
+            "forceAlignment": 8
+          },
+          "carryover": {
+            "headline": "Order 66 Carryover: The Hidden Path Remembers",
+            "body": "In the opening year of the Imperial era, a coded courier message arrives from the people you pulled out of 19 BBY — along with safe-house coordinates and a gratitude stipend.",
+            "credits": 650,
+            "morale": 8,
+            "factionRep": 6,
+            "promotionMerit": 4,
+            "heat": -4,
+            "npcMemory": {
+              "npcId": "prologue_o66_survivor",
+              "npcName": "Archivist Korr Veln",
+              "role": "Hidden Path Contact",
+              "kind": "favor",
+              "summary": "Owes you their life from the night Order 66 fell in 19 BBY."
+            }
+          }
+        },
+        {
+          "id": "preserve_archives",
+          "label": "Preserve Sealed Records & Historical Proof",
+          "careerLabels": {
+            "senator_diplomat": "Duplicate & Hide the Senate War Archives",
+            "courier_spacer": "Cache Black-Box Flight Logs in an Outer Rim Vault",
+            "military_officer": "Archive Unredacted After-Action Orders",
+            "jedi_force": "Seal Holocron Shards Before Fleeing",
+            "underworld_intel": "Copy the Imperial Arrest Ledgers for Leverage",
+            "civilian": "Record Eyewitness Holo-Testimony & Hide the Drive"
+          },
+          "detail": "Keep proof of who gave the orders and who vanished so the new regime cannot rewrite every ledger.",
+          "costCredits": 0,
+          "immediate": {
+            "intellect": 5,
+            "heat": 5,
+            "promotionMerit": 4
+          },
+          "carryover": {
+            "headline": "Order 66 Carryover: Sealed Archives Surface",
+            "body": "Your preserved 19 BBY records quietly buy influence and credibility as the new Imperial bureaucracy scrambles to reconstruct sector registries.",
+            "credits": 350,
+            "morale": 4,
+            "factionRep": 4,
+            "promotionMerit": 8,
+            "heat": 0,
+            "npcMemory": {
+              "npcId": "prologue_o66_scribe",
+              "npcName": "Liaison Mira Sol",
+              "role": "Imperial-Era Archivist",
+              "kind": "alliance",
+              "summary": "Shares custody of the sealed 19 BBY records you protected."
+            }
+          }
+        },
+        {
+          "id": "comply_for_order",
+          "label": "Comply with the New Imperial Mandate",
+          "careerLabels": {
+            "military_officer": "Enforce Directive 66 & Secure Your Command",
+            "senator_diplomat": "Sign the Emergency Continuity Resolution",
+            "courier_spacer": "Register Under Imperial Charter for Priority Lanes",
+            "jedi_force": "Sever Ties & Go Cold Under Deep Cover",
+            "underworld_intel": "Trade Intelligence to Imperial Security for Immunity",
+            "civilian": "Cooperate with Sector Patrols to Protect Your Household"
+          },
+          "detail": "Prioritize survival, institutional standing, and security under the rising Imperial New Order.",
+          "costCredits": 0,
+          "immediate": {
+            "credits": 350,
+            "factionRep": 10,
+            "morale": -5,
+            "heat": -8,
+            "forceAlignment": -6
+          },
+          "carryover": {
+            "headline": "Order 66 Carryover: Imperial Continuity Dividend",
+            "body": "Your early compliance in 19 BBY grants fast-track clearance and steady stipends in the Imperial opening year — though old friends watch you from across the street.",
+            "credits": 500,
+            "morale": -2,
+            "factionRep": 8,
+            "promotionMerit": 10,
+            "heat": -6,
+            "npcMemory": {
+              "npcId": "prologue_o66_rival",
+              "npcName": "Commander Tarek Varn",
+              "role": "Disillusioned Republic Veteran",
+              "kind": "rivalry",
+              "summary": "Never forgave your alignment with the Imperial sweep of 19 BBY."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "endor_4aby",
+      "year": 4,
+      "windowYears": [4],
+      "eraIds": ["age_of_rebellion", "new_republic"],
+      "nextEraLabel": "New Republic",
+      "title": "Aftermath of Endor — The Fracture of the Empire",
+      "kicker": "4 ABY · Galactic Turning Point",
+      "summary": "Word breaks that the second Death Star has burned above Endor. Imperial governors scramble while Rebel fleets broadcast provisional amnesty.",
+      "careerBriefings": {
+        "jedi_force": "A tremendous ripple clears the dark shroud across the Force. Force-sensitive survivors across the Rim awaken from decades of silence.",
+        "senator_diplomat": "Provisional delegates from Chandrila are drafting the New Republic Charter while sector Moffs threaten to torch planetary treasuries.",
+        "military_officer": "Conflicting Operation Cinder directives and Rebel ceasefire frequencies collide on your bridge. Half the fleet is waiting to see which flag you fly.",
+        "courier_spacer": "Imperial customs blocks are collapsing into chaos. Prison barges and civilian relief shuttles need experienced pilots immediately.",
+        "underworld_intel": "Imperial armories and Moff vaults are suddenly unguarded while warlords bid wildly for mercenaries and forged amnesty papers.",
+        "civilian": "Holo-statues topple in the plaza while garrison walkers hesitate at the barricades. Your neighborhood must choose how to weather the transition."
+      },
+      "choices": [
+        {
+          "id": "liberate_prison_barges",
+          "label": "Intercept Stranded Prison Barges & Civilians",
+          "careerLabels": {
+            "courier_spacer": "Run Relief Shuttles to Imperial Prison Barges",
+            "military_officer": "Countermand Cinder Orders & Escort Evacuees",
+            "senator_diplomat": "Issue Provisional Amnesty Warrants for Detainees",
+            "jedi_force": "Guide Liberated Prisoners & Seek Lost Students",
+            "underworld_intel": "Crack the Prison Barge Transponders for Amnesty",
+            "civilian": "Organize Neighborhood Shelters & Med-Stations"
+          },
+          "detail": "Prevent retaliatory purges and win lasting goodwill from the emerging New Republic.",
+          "costCredits": 250,
+          "immediate": {
+            "morale": 10,
+            "charisma": 4,
+            "factionRep": 6
+          },
+          "carryover": {
+            "headline": "Endor Carryover: Liberated Citizens Vouch for You",
+            "body": "As the New Republic convenes in 5 ABY, freed detainees and civic leaders cite your heroism during the Endor aftermath, opening high-trust doors.",
+            "credits": 550,
+            "morale": 8,
+            "factionRep": 10,
+            "promotionMerit": 8,
+            "heat": -8,
+            "npcMemory": {
+              "npcId": "prologue_endor_freed",
+              "npcName": "Captain Nira Dax",
+              "role": "New Republic Envoy",
+              "kind": "favor",
+              "summary": "Freed from an Imperial prison barge thanks to your 4 ABY intervention."
+            }
+          }
+        },
+        {
+          "id": "secure_sector_transition",
+          "label": "Broker an Orderly Sector Ceasefire & Audit",
+          "careerLabels": {
+            "senator_diplomat": "Preserve Sector Tax & Treaty Ledgers for the Charter",
+            "military_officer": "Negotiate Fleet Surrender Terms Without Bloodshed",
+            "courier_spacer": "Establish Licensed New Republic Supply Corridors",
+            "jedi_force": "Mediate Local Truce Between Garrison & Militia",
+            "underworld_intel": "Broker Safe-Passage Treaties Between Warlords & Ports",
+            "civilian": "Join the Local Transition Council to Keep Utilities Running"
+          },
+          "detail": "Prevent looting and economic collapse by keeping hyperlanes, ledgers, and peacekeepers steady.",
+          "costCredits": 0,
+          "immediate": {
+            "intellect": 4,
+            "charisma": 4,
+            "promotionMerit": 6
+          },
+          "carryover": {
+            "headline": "Endor Carryover: Architect of a Stable Sector",
+            "body": "Because your sector transitioned peacefully after Endor, New Republic trade ministers award you a charter bonus and institutional commendation.",
+            "credits": 750,
+            "morale": 5,
+            "factionRep": 8,
+            "promotionMerit": 10,
+            "heat": -4
+          }
+        },
+        {
+          "id": "claim_imperial_remnant_assets",
+          "label": "Salvage Unclaimed Imperial Assets & War Chests",
+          "careerLabels": {
+            "underworld_intel": "Raid Abandoned Moff Vaults Before Sweeps Arrive",
+            "military_officer": "Consolidate Remnant Supply Depots Under Your Banner",
+            "courier_spacer": "Haul High-Value Imperial Salvage Out of Contested Yards",
+            "senator_diplomat": "Quietly Reassign Frozen Imperial Escrow Accounts",
+            "jedi_force": "Recover Confiscated Artifacts from an Imperial Vault",
+            "civilian": "Buy Surplus Garrison Stock at Fire-Sale Prices"
+          },
+          "detail": "Seize credits and leverage from the collapsing Imperial apparatus, accepting heightened scrutiny.",
+          "costCredits": 0,
+          "immediate": {
+            "credits": 1200,
+            "heat": 12,
+            "factionRep": -4
+          },
+          "carryover": {
+            "headline": "Endor Carryover: Remnant Windfall & Auditors",
+            "body": "Your salvaged 4 ABY reserves fund major expansion in the opening New Republic year — though a New Republic auditor keeps a file open on your name.",
+            "credits": 850,
+            "morale": 2,
+            "factionRep": -3,
+            "promotionMerit": 2,
+            "heat": 6,
+            "npcMemory": {
+              "npcId": "prologue_endor_auditor",
+              "npcName": "Inspector Halden Orso",
+              "role": "New Republic Recovery Auditor",
+              "kind": "rivalry",
+              "summary": "Tracks the missing Imperial depot manifests you cleared in 4 ABY."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "yuuzhan_vong_25aby",
+      "year": 25,
+      "windowYears": [25],
+      "eraIds": ["new_republic"],
+      "nextEraLabel": "Yuuzhan Vong Warfront",
+      "title": "The Extragalactic Storm — Yuuzhan Vong Vanguard",
+      "kicker": "25 ABY · Galactic Turning Point",
+      "summary": "Organic coralskippers shatter the Outer Rim vector at Helska and Sernpidal. Conventional sensors and Force senses struggle to read the invaders.",
+      "careerBriefings": {
+        "jedi_force": "They are an eerie void in the Force. Master Skywalker's Praxeum calls for scouts to warn frontier worlds before Vector Prime falls silent.",
+        "senator_diplomat": "Half the New Republic Senate dismisses Outer Rim distress reports as pirate panic. Evacuation budgets sit stalled in committee.",
+        "military_officer": "Dovins basals strip deflector shields clean. Your command must rapidly adapt tactics and evacuate exposed listening posts.",
+        "courier_spacer": "Refugee convoys from the Outer Rim are running blind with failing hyperdrives and no docking guarantees in the Mid Rim.",
+        "underworld_intel": "Smuggler beacons along the Rim are going dark one by one. Even the Hutts are paying fortunes for verified intelligence on the invaders.",
+        "civilian": "Refugee freighters crowd your orbital lanes with tales of moons pulled from orbit. Local markets panic as supply lines sever."
+      },
+      "choices": [
+        {
+          "id": "fund_rim_evacuation",
+          "label": "Organize Outer Rim Refugee Convoys",
+          "careerLabels": {
+            "courier_spacer": "Lead Scout Escorts for Blind Refugee Convoys",
+            "senator_diplomat": "Push Through Emergency Refugee Berth Charters",
+            "military_officer": "Hold the Jump Point Until Civilian Transports Clear",
+            "jedi_force": "Coordinate Praxeum Rescue Shuttles Along the Rim",
+            "underworld_intel": "Open Black-Market Hyperlanes for Displaced Families",
+            "civilian": "Convert Local Hangars into Emergency Refugee Clinics"
+          },
+          "detail": "Spend credits now to pull frontier colonists out of the invasion corridor before sectors fall.",
+          "costCredits": 400,
+          "immediate": {
+            "morale": 10,
+            "combat": 3,
+            "factionRep": 8
+          },
+          "carryover": {
+            "headline": "25 ABY Carryover: Grateful Rim Convoys Rally",
+            "body": "The refugee pilots and engineers you rescued in 25 ABY reinforce your sector's defenses and trade crews as the war deepens in 26 ABY.",
+            "credits": 700,
+            "morale": 10,
+            "factionRep": 10,
+            "promotionMerit": 8,
+            "heat": -4,
+            "npcMemory": {
+              "npcId": "prologue_vong_scout",
+              "npcName": "Scout Pilot Ryn Tahl",
+              "role": "Rim Evacuation Veteran",
+              "kind": "alliance",
+              "summary": "Flew beside your rescue convoys when Vector Prime burned in 25 ABY."
+            }
+          }
+        },
+        {
+          "id": "publish_tactical_dossiers",
+          "label": "Broadcast Verified Bio-Tech Intelligence",
+          "careerLabels": {
+            "senator_diplomat": "Force Unredacted Rim Casualties onto the Senate Floor",
+            "military_officer": "Distribute Anti-Dovin Basal Stutter-Fire Drills",
+            "jedi_force": "Share Yammosk Coordination Findings with Fleet Command",
+            "courier_spacer": "Relay Live Coralskipper Sensor Logs Across HoloNet",
+            "underworld_intel": "Leak Syndicate Border Recon to Every Sector Fleet",
+            "civilian": "Broadcast Eyewitness Survivor Feeds on Open Channels"
+          },
+          "detail": "Shatter Core World complacency by proving the threat is real and distributing survival tactics.",
+          "costCredits": 0,
+          "immediate": {
+            "intellect": 6,
+            "charisma": 4,
+            "heat": 4
+          },
+          "carryover": {
+            "headline": "25 ABY Carryover: Stutter-Fire Doctrine Adopted",
+            "body": "Your early 25 ABY intelligence briefings save whole squadrons in 26 ABY, earning formal defense honors and priority contract access.",
+            "credits": 450,
+            "morale": 6,
+            "factionRep": 6,
+            "promotionMerit": 12,
+            "heat": -2
+          }
+        },
+        {
+          "id": "fortify_home_sector",
+          "label": "Fortify Local Defenses & Strategic Stockpiles",
+          "careerLabels": {
+            "military_officer": "Harden Sector Shipyards & Ration Reserve Munitions",
+            "senator_diplomat": "Secure Emergency Defense Subsidies for Your Homeworld",
+            "courier_spacer": "Stockpile Bacta, Tibanna & Spare Hyperdrives",
+            "jedi_force": "Prepare Hidden Enclave Bunkers for a Long War",
+            "underworld_intel": "Corner Wartime Medical & Shielding Supply Lines",
+            "civilian": "Reinforce Family Reserves & Local Shield Generators"
+          },
+          "detail": "Prepare your own sector and household to weather prolonged siege and supply shocks.",
+          "costCredits": 150,
+          "immediate": {
+            "combat": 5,
+            "credits": 500,
+            "morale": 2
+          },
+          "carryover": {
+            "headline": "25 ABY Carryover: Fortified Reserves Hold Fast",
+            "body": "While neighboring systems run dry in 26 ABY, your fortified supply caches yield wartime profits and keep your household secure.",
+            "credits": 950,
+            "morale": 4,
+            "factionRep": 2,
+            "promotionMerit": 4,
+            "heat": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "starkiller_34aby",
+      "year": 34,
+      "windowYears": [34],
+      "eraIds": ["rise_of_first_order", "new_jedi_order"],
+      "nextEraLabel": "Resistance & New Jedi Order",
+      "title": "The Starkiller Crisis — Silence Over Hosnian Prime",
+      "kicker": "34 ABY · Galactic Turning Point",
+      "summary": "Crimson beams tear across hyperspace and incinerate the Hosnian system. The New Republic Senate and Home Fleet vanish in a single afternoon.",
+      "careerBriefings": {
+        "jedi_force": "Billions of voices cry out across the Force and vanish in an instant. The galaxy looks to whoever still carries the light.",
+        "senator_diplomat": "The capital is ash and emergency succession protocols are shattered. Surviving sector representatives are scrambling to assemble a Resistance coalition.",
+        "military_officer": "Fleet command relays from Hosnian Prime are dead. First Order Star Destroyers are already moving to occupy headless sectors.",
+        "courier_spacer": "Three stranded civilian crews and a Resistance courier are pinging the same emergency frequency as First Order interdictors close in.",
+        "underworld_intel": "Banking registries on Hosnian Prime just went offline. Every cartel and First Order quartermaster is bidding for unindexed assets and Resistance informants.",
+        "civilian": "Every HoloNet screen freezes on a crimson sky. Local authorities vanish overnight while First Order recruitment broadcasts fill every band."
+      },
+      "choices": [
+        {
+          "id": "rally_resistance_cell",
+          "label": "Relay Distress Calls & Rally Resistance Crews",
+          "careerLabels": {
+            "courier_spacer": "Extract Stranded Crews & Link Up with Resistance Cells",
+            "military_officer": "Refuse First Order Occupation & Form a Free Squadron",
+            "senator_diplomat": "Convene an Underground Emergency Coalition of Worlds",
+            "jedi_force": "Answer the Call & Stand with the Resistance",
+            "underworld_intel": "Feed First Order Patrol Codes to Resistance Pilots",
+            "civilian": "Broadcast Open-Band Distress Relays & Organize Aid"
+          },
+          "detail": "Keep hope alive in the darkest hour by linking stranded allies into a unified front.",
+          "costCredits": 250,
+          "immediate": {
+            "morale": 10,
+            "charisma": 5,
+            "heat": 10,
+            "factionRep": 8
+          },
+          "carryover": {
+            "headline": "Starkiller Carryover: Free Galaxy Coalition Answers",
+            "body": "In the year after Hosnian Prime, the crews and worlds you connected in 34 ABY return as loyal allies carrying supplies, intel, and hard-won renown.",
+            "credits": 700,
+            "morale": 10,
+            "factionRep": 12,
+            "promotionMerit": 10,
+            "heat": -4,
+            "npcMemory": {
+              "npcId": "prologue_sk_captain",
+              "npcName": "Commander Sera Voss",
+              "role": "Resistance Squadron Lead",
+              "kind": "alliance",
+              "summary": "Answered your open-band distress relay after Hosnian Prime fell in 34 ABY."
+            }
+          }
+        },
+        {
+          "id": "preserve_republic_charters",
+          "label": "Back Up Surviving Civic & Banking Registries",
+          "careerLabels": {
+            "senator_diplomat": "Salvage Sector Treaties & Emergency Succession Logs",
+            "courier_spacer": "Ferry Surviving Civic Archives to Neutral Worlds",
+            "military_officer": "Secure Orphaned Sector Defense Codes & Charts",
+            "jedi_force": "Protect Surviving Lore & Civilian Enclaves",
+            "underworld_intel": "Clone Orphaned Hosnian Financial Ledgers for Leverage",
+            "civilian": "Protect Neighborhood Deeds & Med-Registry Backups"
+          },
+          "detail": "Prevent total institutional collapse so local worlds can govern themselves without bowing to occupation.",
+          "costCredits": 0,
+          "immediate": {
+            "intellect": 6,
+            "promotionMerit": 6,
+            "morale": 4
+          },
+          "carryover": {
+            "headline": "Starkiller Carryover: Continuity Ledgers Restored",
+            "body": "Sector councils rely on the civic and financial backups you preserved from 34 ABY, elevating your standing as the New Jedi Order era dawns.",
+            "credits": 600,
+            "morale": 6,
+            "factionRep": 6,
+            "promotionMerit": 10,
+            "heat": -2
+          }
+        },
+        {
+          "id": "cut_neutral_accord",
+          "label": "Negotiate Local Neutrality & Safeguard Assets",
+          "careerLabels": {
+            "senator_diplomat": "Sign a Local Non-Aggression Charter to Spare Your World",
+            "military_officer": "Hold Garrison Neutrality Until the Dust Settles",
+            "courier_spacer": "Secure Neutral Transit Permits for Independent Runs",
+            "jedi_force": "Vanish into the Unknown Regions to Train in Secret",
+            "underworld_intel": "Broker High-Margin Contraband Across Occupation Lines",
+            "civilian": "Keep Your Head Down & Liquidate Exposed Credits"
+          },
+          "detail": "Shield your assets and household from immediate First Order reprisals while conserving strength.",
+          "costCredits": 0,
+          "immediate": {
+            "credits": 900,
+            "heat": -8,
+            "morale": -3
+          },
+          "carryover": {
+            "headline": "Starkiller Carryover: Neutral Harbor Dividend",
+            "body": "Your pragmatic 34 ABY accord spared your operations from early First Order sweeps, leaving your reserves intact for the struggles ahead.",
+            "credits": 800,
+            "morale": 2,
+            "factionRep": 2,
+            "promotionMerit": 4,
+            "heat": -4
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -311,13 +311,25 @@ test('Collapsible Preferences: toggle, persist to localStorage, forceExpand, sub
     setAllMenusOpen(false);
     assert.equal(getGlobalMenusState(), 'collapsed');
     assert.equal(getCollapsiblePref('self_ship_quarters', true), false);
-    assert.equal(getCollapsiblePref('menu_grid_path-subtab', true), false);
+    assert.equal(getCollapsiblePref('menu_subtabs_chronicle-subtab', true), false);
+    assert.equal(getCollapsiblePref('menu_subtabs_self-subtab', true), false);
+    assert.equal(getCollapsiblePref('menu_subtabs_path-subtab', true), false);
+    assert.equal(getCollapsiblePref('menu_subtabs_galaxy-subtab', true), false);
+    assert.equal(getCollapsiblePref('menu_desktop_primary_nav', true), false);
+    assert.equal(getCollapsiblePref('menu_today_priority_deck', true), false);
+    assert.equal(getCollapsiblePref('menu_ops_desk_switcher', true), false);
+    assert.equal(getCollapsiblePref('self_sec_social', true), false);
+    assert.equal(getCollapsiblePref('self_planetary_almanac', true), false);
+    assert.equal(getCollapsiblePref('story_era_prologue', true), false);
+    assert.equal(getCollapsiblePref('story_expansion_packs', true), false);
+    assert.equal(getCollapsiblePref('galaxy_senate_coalition', true), false);
+    assert.equal(getCollapsiblePref('hub_cat_social', true), false);
     assert.equal(loadCollapsiblePrefs()[GLOBAL_COLLAPSIBLE_STATE_KEY], false);
 
     // Individual menu override works cleanly after global collapse
-    const reopened = toggleCollapsiblePref('menu_grid_path-subtab', true);
+    const reopened = toggleCollapsiblePref('menu_subtabs_path-subtab', true);
     assert.equal(reopened, true);
-    assert.equal(getCollapsiblePref('menu_grid_path-subtab', true), true);
+    assert.equal(getCollapsiblePref('menu_subtabs_path-subtab', true), true);
     assert.equal(getCollapsiblePref('other_unopened_menu', true), false);
     assert.equal(getGlobalMenusState(), 'mixed');
 
@@ -330,6 +342,8 @@ test('Collapsible Preferences: toggle, persist to localStorage, forceExpand, sub
     assert.equal(getGlobalMenusState(), 'open');
     assert.equal(getCollapsiblePref('vitals_budget_ledger', false), true);
     assert.equal(getCollapsiblePref('menu_annual_routine_setup', false), true);
+    assert.equal(getCollapsiblePref('self_sec_daily', false), true);
+    assert.equal(getCollapsiblePref('menu_today_priority_deck', false), true);
 
     // Reset clears saved preferences and returns to mixed default state
     resetCollapsiblePrefs();

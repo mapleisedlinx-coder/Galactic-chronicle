@@ -16,43 +16,54 @@ import {
 } from './ActionLauncherGrid';
 import type { QuickJumpDestination } from './DatapadQuickJumpModal';
 
+import { evaluateAllStrategicGates } from '../engine/progressiveGates';
+import { isGalaxySenateUnlocked } from '../engine/subTabNavigation';
+
 export const DirectoryContext = createContext<QuickJumpDestination[]>([]);
 
 const viewNames: Record<string, string> = {
-  daily: 'Daily life',
-  family: 'Family',
-  health: 'Health',
-  home: 'Home & style',
-  shop: 'Money',
-  ships: 'Travel',
-  gear: 'Gear',
-  crime: 'Crime',
-  legacy: 'Legacy',
+  living: 'Living',
+  daily: 'Living',
+  family: 'People',
+  health: 'Living',
+  home: 'Living',
+  wealth: 'Wealth',
+  shop: 'Wealth',
+  ships: 'Gear & Force',
+  gear: 'Gear & Force',
+  crime: 'Wealth',
+  legacy: 'People',
   feed: 'Today',
   play: 'Adventures',
-  pulse: 'Profile',
+  pulse: 'Living',
   dispatch: 'News',
-  lore_codex: 'Codex',
+  archive: 'Archive',
+  lore_codex: 'Archive',
   duty: 'My Role',
-  jobs: 'Jobs',
+  jobs: 'Careers',
+  missions: 'Missions',
+  ops: 'Operations',
   planet: 'Missions',
-  sovereignty: 'Command',
-  supremacy: 'Rule',
-  fleet_covert: 'Fleet',
-  racing_guild: 'Guild',
-  force_stories: 'Mentors',
-  unknown_regions: 'Explore',
-  syndicate: 'Syndicate',
-  wars: 'Wars',
+  sovereignty: 'Operations',
+  supremacy: 'Operations',
+  fleet_covert: 'Operations',
+  racing_guild: 'Missions',
+  force_stories: 'Missions',
+  unknown_regions: 'Missions',
+  syndicate: 'Operations',
+  holomap: 'Map',
+  wars: 'Factions',
   factions: 'Factions',
   senate: 'Senate',
   timeline: 'Timeline',
-  era_intel: 'Era Intel',
+  era_intel: 'Timeline',
 };
 const selfGroups: Record<string, ReturnType<typeof getLifeStageProfile>['visibleSelfSubTabs'][number]> =
   {
+    living: 'family_daily',
     home: 'family_daily',
     health: 'family_daily',
+    wealth: 'trade_market',
     crime: 'trade_market',
     family: 'family_daily',
     daily: 'family_daily',
@@ -128,10 +139,24 @@ export function useDirectory(
           if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';
           if (key === 'service' && !military) return 'Join the military first';
           if (!all) {
+            const gates = evaluateAllStrategicGates(s, c, false);
+            if (
+              (view === 'syndicate' ||
+                view === 'fleet_covert' ||
+                view === 'sovereignty' ||
+                view === 'supremacy') &&
+              !gates[view].unlocked
+            ) {
+              return gates[view].requirementLabel;
+            }
+            if (tab === 'galaxy' && view === 'senate' && !isGalaxySenateUnlocked(s, c, false)) {
+              return 'Tier 4+';
+            }
             if (
               tab === 'path' &&
               s.age <= 15 &&
               view !== 'planet' &&
+              view !== 'missions' &&
               !(view === 'duty' && (jedi || s.currentJobId)) &&
               !(s.age >= 6 && ['jobs', 'force_stories'].includes(view))
             )
@@ -141,19 +166,11 @@ export function useDirectory(
         };
         const sub = tab === 'menu' ? 'menu' : profile.tabLabels[tab];
         const caption =
-          view === 'daily' && s.age < 18
-            ? 'School & life'
-            : view === 'pulse' && s.age <= 16
-              ? 'Youth'
-              : view === 'planet' && s.age <= 15 && !all
-                ? 'Youth'
-                : view === 'jobs' && s.age <= 15 && !all
-                  ? 'Careers'
-                  : view === 'force_stories' && s.age <= 15 && !all
-                    ? 'Force'
-                    : key === 'cell'
-                      ? 'Cell'
-                      : (viewNames[view] ?? view);
+          (view === 'missions' || view === 'planet') && s.age <= 15 && !all
+            ? 'Youth'
+            : key === 'cell'
+              ? 'Cell'
+              : (viewNames[view] ?? view);
         return [
           {
             id: 'jump-' + key,
@@ -186,9 +203,9 @@ export function useDirectory(
         label: asset.name,
         category: 'Items',
         keywords: asset.type,
-        hint: asset.type + ' · ' + (owned ? 'Owned' : price) + ' · Self › Money',
+        hint: asset.type + ' · ' + (owned ? 'Owned' : price) + ' · Self › Wealth',
         locked: shopLock,
-        action: () => visit('self', 'shop', asset.name, 'life-shop', { itemId: asset.id }),
+        action: () => visit('self', 'wealth', asset.name, 'life-shop', { itemId: asset.id }),
       });
     }
     for (const id of ALL_GAME_ACTION_IDS) {
