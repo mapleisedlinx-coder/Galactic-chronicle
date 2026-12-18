@@ -17,6 +17,8 @@ export const routes: Route[] = [
   ['studio', 'Life', 'Portrait studio', 'self', 'overview', 'Preview age, wardrobe, scars and uniforms', 'portrait-studio'],
   ['album', 'Life', 'Family tree', 'self', 'family', 'Illustrated lineage, relatives and ancestors', 'family-album'],
   ['decks', 'Travel', 'Ship interior', 'assets', 'gear', 'Deck tour, cabin lights and trophies', 'starship-quarters-section'],
+  ['redline', 'Work', 'Redline', 'path', 'missions', 'Live racing, time trials and league entry', 'redline'],
+  ['garage', 'Work', 'Racing garage', 'path', 'missions', 'Buy a swoop or podracer, upgrade parts and simulate a race', 'activities-podracing-section'],
   ['beacon', 'Conflict', 'The Ninth Beacon', 'path', 'duty', 'Military campaign, squad training, supplies and memorials', 'beacon-command'],
   ['tribunal', 'Conflict', 'Court-martial', 'assets', 'wealth', 'Answer a summons or appeal your sentence', 'recovery-and-alias-panel'],
   ['recovery', 'Money', 'Asset recovery & aliases', 'assets', 'wealth', 'Buy back seized assets, review scars or adopt an alias', 'recovery-and-alias-panel'],

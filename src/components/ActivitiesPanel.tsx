@@ -1,3 +1,4 @@
+import { Redline } from './Redline';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -249,6 +250,9 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
 
   return (
     <div className="datapad-stack" data-testid="activities-panel">
+      {activeSubTab === 'missions' && state.age >= 6 && !state.prison && onCommitState && (
+        <Redline state={state} commit={onCommitState} />
+      )}
       {!hideHeaderNav && (
         <SubTabBar
           ariaLabel="Action sections"

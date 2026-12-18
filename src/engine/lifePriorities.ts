@@ -59,6 +59,8 @@ export function lifePriorities(
       add(key, goal.label, (progress.completed ? 'Goal complete' : 'Pinned goal') + ' · ' + progress.progressText);
     }
   }
+  if (s.racingState?.liveCircuit && s.racingState.lastRaceYear === s.currentYear)
+    add('redline', 'Return to the grid', 'Entry paid · Finish before aging up');
   if (s.beacon && s.beacon.stage<3 && !s.pendingCourtMartial)
     add('beacon','The Ninth Beacon',s.beacon.place+' · '+s.beacon.rescued+' of 36 rescued');
   else if(s.militaryCombat?.kiaMemorials?.some(m=>!m.honored))

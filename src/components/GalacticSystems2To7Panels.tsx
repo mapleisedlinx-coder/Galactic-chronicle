@@ -1,3 +1,5 @@
+import { DirectoryContext } from './wayfinding';
+import { tune } from '../engine/redline';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
@@ -369,6 +371,8 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
 
   const racing = ensureRacingState(state);
   const racerRating = computeRacerRating(state);
+  const setup = tune(racing.ownedRacer);
+  const redline = React.useContext(DirectoryContext).find(d => d.id === 'jump-redline' && !d.locked);
   const bounty = ensureBountyGuildState(state);
   const arch = ensureArchaeologyState(state);
 
@@ -439,6 +443,15 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                   </div>
                 </div>
 
+                {redline && state.age >= 16 && (
+                  <button type="button" className="w-full rounded-xl border border-orange-400/50 bg-orange-950/40 p-3 text-left text-sm font-semibold text-orange-200"
+                    onClick={redline.action} data-testid="garage-redline">
+                    {racing.lastRaceYear === state.currentYear ? (racing.liveCircuit ? 'Rejoin Redline' : 'Practice in Redline') : 'Race live in Redline'} ↗
+                    <span className="block text-xs font-normal text-slate-200">
+                      {Math.round(setup.top * 3.6)} km/h · +{setup.recharge}% boost per gate
+                    </span>
+                  </button>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {upgradeDefs.map((upg) => {
                     const maxed = upg.level >= 4;
@@ -495,7 +508,7 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-mono-tabular uppercase text-[#94A3B8]">
-                    Sanctioned Circuits (1 Race / Year)
+                    Quick simulation (1 Race / Year)
                   </span>
                   <div className="flex items-center gap-1.5 text-xs font-mono-tabular">
                     <span className="text-[#7B8BA0]">Side Bet:</span>
@@ -560,8 +573,8 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
                           {ageLocked
                             ? 'Requires Age 16+'
                             : racedThisYear
-                              ? 'Raced This Year'
-                              : `Enter Race (${totalUpfront.toLocaleString()} cr)`}
+                              ? racing.liveCircuit ? 'Live entry paid' : 'Raced This Year'
+                              : `Simulate (${totalUpfront.toLocaleString()} cr)`}
                         </button>
                       </div>
                     );

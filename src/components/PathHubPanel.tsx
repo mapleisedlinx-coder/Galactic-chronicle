@@ -303,7 +303,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
             related={state.age < 18 ? [['youth','Study focus'], ['school','Education']] :
               validTile === 'duty' ? [['service','Service'], ['role','Assignment'], ['school','Education']] :
               validTile === 'jobs' ? [['school','Education'], ['history','Past roles']] :
-              [['gear','Armory'], ['atlas','Atlas'], ['wars','Front lines']]}
+              [['redline','Redline'], ['garage','Garage'], ['gear','Armory'], ['atlas','Atlas'], ['wars','Front lines']]}
             testIdPrefix="path-subtab"
             items={visiblePathTiles}
             activeId={validTile}

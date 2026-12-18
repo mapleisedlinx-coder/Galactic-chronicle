@@ -2609,6 +2609,14 @@ export function createCharacter(
   const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const ready = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  if (options.redlineStart) {
+    const starter = RACER_CHASSIS_CATALOG[0];
+    const budget = starter.cost + 6000;
+    return purchaseRacerChassis(
+      { ...ready, credits: budget, peakCredits: Math.max(ready.peakCredits, budget) },
+      starter.id, 'Blue Comet',
+    ).state;
+  }
   if (options.beaconStart) return openBeacon(ready,catalog);
   if (options.refugeeStart) return openingPassage(ready,catalog);
   return options.bactaStart ? openingConvoy(ready,catalog) : ready;

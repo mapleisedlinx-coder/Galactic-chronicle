@@ -1,3 +1,4 @@
+import { Redline } from './Redline';
 import { playerPortrait } from '../engine/starlight';
 import {OpeningSky} from './OpeningSky';
 import { Pause } from 'lucide-react';
@@ -904,6 +905,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </button>
               </div>
 
+              <Redline full={populatedSlotCount === saveSlots.length}
+                startCareer={() => onStartNew({name:'Kira Vale',redlineStart:true,eraId:'clone_wars',startingYear:-22,
+                  startingAge:18,speciesId:'human',homeworld:'Taris',forceSensitive:false,factionId:'independent_civilian'})}/>
               <div className="gp-stories">
               <button type="button" data-testid="beacon-start" disabled={populatedSlotCount===saveSlots.length}
                 className="bl-start gp-poster" style={{gridColumn:'1 / -1', backgroundImage:"linear-gradient(0deg,#040a14f5,#07152822),url(./art/orbit.webp)"}}
