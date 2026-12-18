@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -222,7 +223,9 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, effectiveHigh ? 2 : 1));
+    renderer.setPixelRatio(
+      isSoftwareGl ? 0.75 : Math.min(window.devicePixelRatio || 1, effectiveHigh ? 2 : 1)
+    );
     renderer.shadowMap.enabled = effectiveHigh;
     if (effectiveHigh) {
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -268,7 +271,17 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     rim.position.set(-16, 8, -14);
     scene.add(rim);
 
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 160);
+    const computeResponsiveFov = (w: number, h: number) => {
+      const aspect = w / Math.max(1, h);
+      return aspect < 1 ? Math.min(70, Math.round(44 / Math.max(0.62, aspect))) : 44;
+    };
+
+    const camera = new THREE.PerspectiveCamera(
+      computeResponsiveFov(width, height),
+      width / Math.max(1, height),
+      0.1,
+      160
+    );
     camera.position.set(0, 12.5, 22.5);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -453,7 +466,9 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
 
     const applyQuality = (next: GraphicsHolomap3dQuality) => {
       const high = next === 'high' && !isSoftwareGl;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 2 : 1));
+      renderer.setPixelRatio(
+        isSoftwareGl ? 0.75 : Math.min(window.devicePixelRatio || 1, high ? 2 : 1)
+      );
       renderer.shadowMap.enabled = high;
       keyLight.castShadow = high;
       keyLight.intensity = high ? 2.4 : 1.9;
@@ -505,7 +520,8 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointerNdc, camera);
-      const hits = raycaster.intersectObject(instancedPlanets, false);
+      const mesh = handlesRef.current?.instancedPlanets ?? instancedPlanets;
+      const hits = raycaster.intersectObject(mesh, false);
       if (hits.length === 0 || hits[0].instanceId === undefined) return null;
       return projectedRef.current[hits[0].instanceId] ?? null;
     };
@@ -559,12 +575,15 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     presetTriggerRef.current = moveToPreset;
 
     const onResize = () => {
-      if (!container) return;
+      if (!container || disposed) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      camera.aspect = w / Math.max(1, h);
+      camera.fov = computeResponsiveFov(w, h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+      controls.update();
+      renderer.render(scene, camera);
     };
     const resizeObserver = new ResizeObserver(onResize);
     resizeObserver.observe(container);
@@ -589,21 +608,27 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
           return;
         }
         if (sync && gl2.getSyncParameter(sync, gl2.SYNC_STATUS) === gl2.UNSIGNALED) {
-          timeoutId = window.setTimeout(poll, 24);
+          timeoutId = window.setTimeout(poll, 32);
           return;
         }
         if (sync) gl2.deleteSync(sync);
-        rafId = requestAnimationFrame(cb);
+        // Yield briefly on software WebGL so CPU thread never starves UI or browser events
+        timeoutId = window.setTimeout(() => {
+          if (!disposed && !paused) rafId = requestAnimationFrame(cb);
+        }, 60);
       };
       poll();
     };
 
-    const clock = new THREE.Clock();
+    const startMs = performance.now();
+    let prevMs = startMs;
 
     const tick = () => {
       if (disposed || paused) return;
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+      const nowMs = performance.now();
+      const dt = Math.min((nowMs - prevMs) / 1000, 0.05);
+      prevMs = nowMs;
+      const t = (nowMs - startMs) / 1000;
 
       const shipAngle = t * 0.62;
       shipMesh.position.set(
@@ -642,7 +667,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         cancelAnimationFrame(rafId);
         clearTimeout(timeoutId);
       } else {
-        clock.getDelta();
+        prevMs = performance.now();
         scheduleNext(tick);
       }
     };
@@ -695,10 +720,10 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     handlesRef.current?.updateSelectionRing(selectedId);
   }, [selectedId]);
 
-  return (
+  const modalUi = (
     <div
       data-testid="holomap-3d-modal"
-      className="fixed inset-0 z-[80] overflow-hidden bg-[#050911] text-[#E6EDF5]"
+      className="fixed inset-0 z-[120] overflow-hidden bg-[#050911] text-[#E6EDF5]"
       role="dialog"
       aria-modal="true"
       aria-label="3D Galaxy Holomap"
@@ -782,18 +807,18 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         {dockOpen && (
           <div
             data-testid="holomap-3d-dock"
-            className="w-full rounded-xl border border-[#253549] px-3 py-2.5 space-y-2"
+            className="w-full rounded-xl border border-[#253549] px-2.5 py-2 space-y-1.5"
             style={{ backgroundColor: 'rgba(10, 14, 21, 0.94)' }}
           >
             {/* Row 1: Camera Presets + Quality Toggle */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Camera presets">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-1 min-w-0" role="group" aria-label="Camera presets">
                 {(
                   [
                     { id: 'galaxy', label: 'Galaxy', icon: Compass },
-                    { id: 'ship', label: 'My Ship', icon: Rocket },
+                    { id: 'ship', label: 'Ship', icon: Rocket },
                     { id: 'core', label: 'Core', icon: Home },
-                    { id: 'top', label: 'Top-Down', icon: Navigation },
+                    { id: 'top', label: 'Top', icon: Navigation },
                   ] as const
                 ).map(({ id, label, icon: Icon }) => (
                   <button
@@ -802,20 +827,20 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
                     data-testid={`holomap-preset-${id}`}
                     aria-pressed={preset === id}
                     onClick={() => handlePreset(id)}
-                    className={`min-h-[34px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
+                    className={`min-h-[30px] px-1.5 sm:px-2.5 rounded-lg border text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap ${
                       preset === id
                         ? 'border-[#E0A43E] bg-[#261D0F] text-[#FDE68A]'
                         : 'border-[#253549] bg-[#111926] text-[#B8C7D9] hover:text-white'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
                     {label}
                   </button>
                 ))}
               </div>
 
               <div
-                className="inline-flex rounded-lg border border-[#253549] overflow-hidden"
+                className="inline-flex rounded-lg border border-[#253549] overflow-hidden shrink-0"
                 role="group"
                 aria-label="3D graphics quality"
               >
@@ -826,7 +851,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
                     data-testid={`holomap-dock-quality-${mode}`}
                     aria-pressed={quality === mode}
                     onClick={() => handleQualityChange(mode)}
-                    className={`min-h-[34px] px-2.5 text-[11px] font-bold uppercase tracking-wider ${
+                    className={`min-h-[30px] px-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${
                       quality === mode
                         ? 'bg-[#38BDF8] text-[#071019]'
                         : 'bg-[#111926] text-[#9EB0C5] hover:text-white'
@@ -909,6 +934,8 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalUi, document.body) : modalUi;
 };
 
 export default GalaxyHolomap3DModal;
