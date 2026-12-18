@@ -1040,11 +1040,11 @@ export default function App() {
       const hydrated = await ensureEraDataLoaded(options.eraId);
       const challenge = options.sandboxRules?.challenge;
       const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
-      if (options.bactaStart) {
+      if (options.bactaStart || options.refugeeStart) {
         flushPendingSave();
         await hydrateSaveSlotsFromIndexedDb();
         const empty=SAVE_SLOT_IDS.find(id=>!loadRawStateFromSlot(id));
-        if(!empty || !fresh.galacticState?.activeCrises?.length) {
+        if(!empty || (options.refugeeStart ? fresh.currentPlanetId !== 'ryloth' : !fresh.galacticState?.activeCrises?.length)) {
           setFeedback(empty?'The planetary catalog is still loading.':'All save slots are full.');
           return;
         }

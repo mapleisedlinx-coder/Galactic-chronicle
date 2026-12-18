@@ -282,6 +282,15 @@ export const routes: Route[] = [
     'life-exchange',
   ],
   [
+    'last-seat',
+    'Story',
+    'The Last Seat',
+    'chronicle',
+    'feed',
+    'A Living Galaxy · Ryloth, Seli, friends, diplomacy, news and planetary relief',
+    'galaxy-pulse',
+  ],
+  [
     'winds',
     'Money',
     'Trade Winds',

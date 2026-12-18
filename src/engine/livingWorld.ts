@@ -1,3 +1,4 @@
+import { position, type Pulse } from './pulseModel';
 import { statement, closeBooks, office, type Board } from './companies';
 import { localEconomy } from './regions';
 import type {
@@ -63,6 +64,9 @@ export interface Company {
   lastProfit: number;
 }
 export interface Person {
+  savings?: number;
+  favorYear?: number;
+  port?: string;
   id: string;
   name: string;
   bond: number;
@@ -77,6 +81,7 @@ export interface Person {
   alive: boolean;
 }
 export interface World {
+  pulse?: Pulse;
   seed: number;
   started: number;
   climate: number;
@@ -490,12 +495,7 @@ export function evolveWorld(prev: Player, next: Player, c: GameCatalog): Player 
         (p.age === 6 || p.age === 13 || p.age === 18 || (p.age >= 19 && roll() < 0.24))
       ) {
         p.rank = Math.min(5, p.rank + 1);
-        const title =
-          p.age < 17
-            ? p.age < 12
-              ? 'Class delegate'
-              : 'Academy champion'
-            : ['Intern', 'Apprentice', 'Specialist', 'Director', 'Governor', 'Faction leader'][p.rank];
+        const title = position(p);
         headline(`${p.name} became ${title} in ${p.career}.`);
         if (i === 0 && p.grudge >= 40 && s.currentJobId) {
           s.promotionMerit = bound((s.promotionMerit ?? 0) - 15);
@@ -524,7 +524,7 @@ export function evolveWorld(prev: Player, next: Player, c: GameCatalog): Player 
     });
     s.relationships = s.relationships.map((r) => {
       const person = w.people.find((p) => p.id === r.id);
-      return person ? { ...r, age: person.age, alive: person.alive, occupation: person.career } : r;
+      return person ? { ...r, age: person.age, alive: person.alive, occupation: position(person) } : r;
     });
     w.coalition = w.coalition.filter((id) => w.people.some((p) => p.alive && p.id === id));
     if (s.age >= 17 && w.office && w.votes < 35) {
@@ -573,6 +573,10 @@ export function inheritWorld(parent: Player, child: Player, chosenId?: string): 
     child = { ...child, sandboxRules: { ...child.sandboxRules, challenge: undefined } };
   }
   const w = newWorld(child);
+  if (old.pulse) {
+    const { ports, pacts, story, reports, era } = structuredClone(old.pulse);
+    w.pulse = { year: child.currentYear, era, ports, pacts, story, reports, profiles: {}, outbox: [] };
+  }
   w.ancestors = [
     { name: parent.name, age: parent.age, peak: parent.peakCredits, points: score(parent, old) },
     ...old.ancestors,

@@ -2461,6 +2461,7 @@ export interface LegacyHeirloomDef {
 
 export interface CreateCharacterOptions {
   bactaStart?: boolean;
+  refugeeStart?: boolean;
   livingGalaxy?: boolean;
   name: string;
   gender?: CharacterGender;

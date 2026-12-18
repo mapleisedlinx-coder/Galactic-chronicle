@@ -1,3 +1,4 @@
+import { localShift, shifts } from './pulseModel';
 import { adjustment, percent, regionAt } from './regions';
 import { market } from './livingWorld';
 import commoditiesJson from '../data/galactic_commodities.json';
@@ -143,6 +144,12 @@ export function getGalacticMarketQuotes(
     if (state.world && market(state).price !== 1) {
       mult *= market(state).price;
       reason = market(state).name + ' · ' + reason;
+    }
+    const condition = localShift(state);
+    if (condition && !def.illegal) {
+      const delta = shifts[condition].cargo;
+      mult *= 1 + delta / 100;
+      reason = condition + ' ' + percent(delta) + ' · ' + reason;
     }
     if (regional.cargo && !def.illegal) {
       mult *= 1 + regional.cargo / 100;

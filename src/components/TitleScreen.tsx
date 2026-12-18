@@ -902,14 +902,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </button>
               </div>
 
+              <div className="gp-stories">
+              <button type="button" data-testid="refugee-start" disabled={populatedSlotCount===saveSlots.length}
+                className="bl-start gp-poster" style={{backgroundImage:"linear-gradient(0deg, #060e1bee, #060e1b00 95%), url(./art/pulse-last-seat.webp)"}}
+                onClick={()=>onStartNew({name:'Tavi Oran',refugeeStart:true,eraId:'late_republic',startingYear:-49,
+                  startingAge:21,speciesId:'human',homeworld:'Ryloth',forceSensitive:false,factionId:'independent_civilian'})}>
+                <span>Ryloth · 49 BBY</span>
+                <strong>The Last Seat</strong>
+                <span>{populatedSlotCount===saveSlots.length?'Save slots full':'Start in empty slot →'}</span>
+              </button>
               <button type="button" data-testid="bacta-start" disabled={populatedSlotCount===saveSlots.length}
-                className="bl-start" onClick={()=>onStartNew({name:'Ren Talla',bactaStart:true,eraId:'clone_wars',
+                className="bl-start gp-poster" onClick={()=>onStartNew({name:'Ren Talla',bactaStart:true,eraId:'clone_wars',
                   startingYear:-22,startingAge:21,speciesId:'human',homeworld:'Corellia',forceSensitive:false,
                   factionId:'independent_civilian'})}>
                 <span>Clone Wars · 22 BBY</span>
                 <strong>The Bacta Line</strong>
-                <span>{populatedSlotCount===saveSlots.length?'Needs an empty save slot':'Start in an empty slot →'}</span>
+                <span>{populatedSlotCount===saveSlots.length?'Save slots full':'Start in empty slot →'}</span>
               </button>
+              </div>
               <ChallengeStart catalog={catalog} start={onStartNew} hasSave={!!savedState} />
 
               {/* Clean Mobile Utility Strip */}

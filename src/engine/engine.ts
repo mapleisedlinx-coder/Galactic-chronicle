@@ -1,3 +1,4 @@
+import { advanceGalaxy, invokeSeal, openingPassage } from './galaxyPulse';
 import { openingConvoy } from './bacta';
 import { restoreHistory,schoolFor,redeemReference,followUp } from './fieldNotes';
 import { settleYear } from './annualBudget';
@@ -3402,6 +3403,7 @@ export function createCharacter(
   const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const ready = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  if (options.refugeeStart) return openingPassage(ready,catalog);
   return options.bactaStart ? openingConvoy(ready,catalog) : ready;
 }
 
@@ -5652,6 +5654,8 @@ export function commitCrimeSidegig(
     getMilestonePassiveBonusTotal(state, 'evasion');
   const adjustedArrestChance = Math.max(0.05, crime.arrestChanceOnFail - forceEvasion / 100);
   if (rng() < adjustedArrestChance) {
+    const defended = invokeSeal(baseState, crime.name);
+    if (defended) return { success:false, message:defended.chronicle[0].body, state:defended };
     const jailed = incarcerateCharacter(
       baseState,
       crime.sentenceYears,
@@ -8105,6 +8109,7 @@ export function ageUpYear(
   }
 
   const finishBudget = (end: CharacterState) => {
+    end = advanceGalaxy(state, end, catalog);
     const expected = getAnnualEconomyBreakdown(state,catalog,true).net;
     const shipped = state.winds?.manifest && end.winds?.completed === state.winds.completed+1;
     const shipment = shipped ? end.winds!.net - state.winds!.net + state.winds!.manifest!.cost : 0;

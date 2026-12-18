@@ -1,3 +1,4 @@
+import { localShift, shifts } from './pulseModel';
 import { validOrder, type Memory, type Order } from './bacta';
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
@@ -86,7 +87,11 @@ export function regionAt(s: Life, name?: string) {
   return s.winds?.regions.find((r) => r.name === name);
 }
 export function localEconomy(s: Life, c: GameCatalog) {
-  return adjustment(regionAt(s, c.planets.find((p) => p.id === s.currentPlanetId)?.region));
+  const base = adjustment(regionAt(s, c.planets.find((p) => p.id === s.currentPlanetId)?.region));
+  const kind = localShift(s);
+  if (!kind) return base;
+  const delta = shifts[kind];
+  return {pay:base.pay+delta.pay,cost:base.cost+delta.cost,business:base.business+delta.business,cargo:base.cargo+delta.cargo};
 }
 export function marketLabel(n: number) {
   return n < 28 ? 'Shortage' : n < 44 ? 'Tight' : n < 61 ? 'Balanced' : n < 76 ? 'Surplus' : 'Abundant';

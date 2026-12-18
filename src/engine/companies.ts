@@ -1,3 +1,4 @@
+import { storedPulse } from './pulseModel';
 import { earned } from './legendStories';
 import type { CharacterState as Life, GameCatalog } from './types';
 import type { Company, World } from './livingWorld';
@@ -192,6 +193,7 @@ export function restoreWorld(world?: World): World | undefined {
   const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
   return {
     ...world,
+    pulse: storedPulse(world.pulse),
     firms: world.firms.map((f) => {
       const b = f.board;
       if (!b) return f;

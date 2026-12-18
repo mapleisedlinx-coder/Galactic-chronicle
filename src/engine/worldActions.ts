@@ -1,3 +1,4 @@
+import { position } from './pulseModel';
 import { companies, type Proposal } from './boardActions';
 import type { CharacterState, GameCatalog } from './types';
 import { applyAttributeModPatch } from './statGrowth';
@@ -184,7 +185,7 @@ export function worldMenu(
           species: 'Human',
           age: p.age,
           role: 'Friend',
-          occupation: p.career,
+          occupation: position(p),
           affinity: p.bond,
           alive: true,
         };
