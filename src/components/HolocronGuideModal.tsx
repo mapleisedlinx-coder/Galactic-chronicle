@@ -228,7 +228,7 @@ export const HolocronGuideModal: React.FC<HolocronGuideModalProps> = ({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/85 backdrop-blur-sm sm:p-4"
     >
       <div className="datapad-sheet-card w-full max-w-4xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-3xl sm:rounded-2xl border border-[#2C3F57] bg-[#0B111A] text-[#E6EDF5] shadow-2xl flex flex-col pb-safe-bottom">
-        <SheetGrabHandle className="bg-[#0B111A]" />
+        <SheetGrabHandle className="bg-[#0B111A]" onDismiss={onClose} />
         {breadcrumbBar}
         {/* Top Hero Banner */}
         <div className="relative h-36 sm:h-44 w-full shrink-0 overflow-hidden border-b border-white/10">

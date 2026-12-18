@@ -537,3 +537,81 @@ it('carries named support across postings, bills one extraction, and rests a wou
   assert.equal(supportOptions(transferred)[1].tours,2);
   assert.equal(supportOptions(transferred)[1].rest,0);
 });
+
+it('applies ship bay tier buffs, idempotent 3-phase approach/objective effects, and KIA replacement recruiting', async () => {
+  const {
+    applyMilitaryApproachToSession,
+    applyMilitaryObjectiveToSession,
+    computeMilitaryShipBayBuffs,
+    ensureMilitarySquadmates,
+    recruitReplacementSquadmate,
+  } = await import('./militaryCombat');
+
+  const { state, catalog } = await makeMilitaryCharacter({ jobId: 'cw_rep_naval_captain' });
+  const upgradedState: CharacterState = {
+    ...state,
+    ownedStarshipIds: ['venator_cruiser'],
+    shipInterior: {
+      activeRoomId: 'holotable',
+      lastRoomActionYear: {},
+      trophies: [],
+      dejarikWins: 2,
+      hyperdriveTunedYear: null,
+      roomTiers: {
+        medbay: 3,
+        cargo_hold: 2,
+        holotable: 2,
+      },
+    },
+  };
+
+  const buffs = computeMilitaryShipBayBuffs(upgradedState);
+  assert.equal(buffs.medbayTier, 3);
+  assert.equal(buffs.medbayHealBonus, 22);
+  assert.equal(buffs.armoryAttackBonus, 3);
+  assert.equal(buffs.holoDefenseBonus, 4);
+  assert.equal(buffs.holoStartingMomentum, 10);
+
+  const dep = getAvailableMilitaryDeployments(upgradedState, catalog, 'space')[0];
+  const baseSession = createMilitaryBattleSession(upgradedState, dep, catalog, () => 0.5);
+  assert.equal(baseSession.momentum, 10);
+  assert.ok(baseSession.playerMaxIntegrity >= 122);
+
+  // Switching approaches must replace prior approach deltas cleanly without double stacking
+  const stealth = applyMilitaryApproachToSession(baseSession, 'stealth_spoof');
+  const stealthAgain = applyMilitaryApproachToSession(stealth, 'stealth_spoof');
+  assert.equal(stealthAgain, stealth);
+  assert.equal(stealth.tacticalResource, baseSession.tacticalResource + 1);
+  const spearhead = applyMilitaryApproachToSession(stealth, 'spearhead_assault');
+  assert.equal(spearhead.playerAttackBonus, baseSession.playerAttackBonus + 7);
+  assert.equal(spearhead.momentum, baseSession.momentum + 15);
+  assert.equal(spearhead.tacticalResource, baseSession.tacticalResource);
+
+  // Phase 3 salvage objective grants +25% victory credits
+  const wonBase: typeof baseSession = { ...spearhead, id: 'obj_win_base', outcome: 'victory' };
+  const wonSalvage = applyMilitaryObjectiveToSession(
+    { ...wonBase, id: 'obj_win_salvage' },
+    'salvage_intel'
+  );
+  const baseResult = applyMilitaryBattleOutcome(upgradedState, wonBase, catalog, () => 0.5);
+  const salvageResult = applyMilitaryBattleOutcome(upgradedState, wonSalvage, catalog, () => 0.5);
+  assert.ok(salvageResult.summary.creditsDelta > baseResult.summary.creditsDelta);
+
+  // KIA squadmate replacement clears KIA status and restores billet readiness
+  const kiaState: CharacterState = {
+    ...upgradedState,
+    militaryCombat: {
+      ...ensureMilitaryCombatState(upgradedState.militaryCombat),
+      squadmates: ensureMilitarySquadmates(upgradedState).map((m) =>
+        m.id === 'orin' ? { ...m, status: 'kia', kiaYear: upgradedState.currentYear } : m
+      ),
+    },
+  };
+  assert.equal(supportOptions(kiaState)[1].status, 'kia');
+  const recruited = recruitReplacementSquadmate(kiaState, 'orin', () => 0.3);
+  const replacedOrin = supportOptions(recruited)[1];
+  assert.equal(replacedOrin.status, 'ready');
+  assert.equal(replacedOrin.tours, 0);
+  assert.equal(replacedOrin.trust, 35);
+});
+

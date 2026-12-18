@@ -3,17 +3,33 @@ import {
   AlertTriangle,
   Award,
   BarChart3,
+  CheckCircle2,
   FastForward,
   Flag,
+  HeartPulse,
   Rocket,
+  Shield,
   Swords,
+  Target,
+  Users,
 } from 'lucide-react';
 import { autoResolveMilitaryBattle } from '../engine/combatInteractive';
 import { getEraCombatLore } from '../engine/eraLoreProfile';
 import { getActiveModularShipBonuses } from '../engine/frontier';
+import { triggerDatapadHaptic } from '../engine/haptics';
 import {
-  getCommandScaleLabel, pickSupport, supportOptions, computeMilitaryRetreatCost,
+  applyMilitaryApproachToSession,
+  applyMilitaryObjectiveToSession,
+  computeMilitaryRetreatCost,
+  computeMilitaryShipBayBuffs,
+  getCommandScaleLabel,
+  getMilitaryApproachOptions,
+  getMilitaryObjectiveOptions,
+  pickSupport,
+  recruitReplacementSquadmate,
+  resolveBattleRound,
   retreatFromMilitaryBattle,
+  supportOptions,
 } from '../engine/militaryCombat';
 import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
 import {
@@ -33,8 +49,10 @@ import {
 import { getActiveAcePerkModifiers } from '../engine/acePerksEngine';
 import type {
   CharacterState,
+  MilitaryApproachTacticId,
   MilitaryBattleCommitSummary,
   MilitaryBattleSession,
+  MilitaryObjectiveDirectiveId,
 } from '../engine/types';
 import {
   getGroundForceSummary,
@@ -67,6 +85,8 @@ interface MilitaryCombatModalProps {
     finalSession: MilitaryBattleSession,
     lootDrops?: CombatLootDrop[]
   ) => MilitaryBattleCommitSummary;
+  onCommitState?: (nextState: CharacterState, toastMsg?: string) => void;
+  onAnnounce?: (message: string) => void;
   onSquadBattleReport?: (report: {
     won: boolean;
     deployedVeteranIds: string[];
@@ -78,6 +98,9 @@ interface MilitaryCombatModalProps {
   onClose: () => void;
 }
 
+type OperationPhase = 'approach' | 'engagement' | 'objective' | 'aar';
+type EngagementMode = 'live_arena' | 'tactical_rounds';
+
 export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   initialSession,
   characterState,
@@ -86,6 +109,8 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   conquestStage = null,
   conquestPlanetName = null,
   onFinishBattle,
+  onCommitState,
+  onAnnounce,
   onSquadBattleReport,
   onConquestOutcome,
   onProceedToConquestGround,
@@ -101,6 +126,14 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   const modularShipBonuses = useMemo(
     () => (characterState ? getActiveModularShipBonuses(characterState) : null),
     [characterState]
+  );
+
+  const shipBayBuffs = useMemo(
+    () =>
+      characterState
+        ? computeMilitaryShipBayBuffs(characterState)
+        : initialSession.shipBayBuffs ?? null,
+    [characterState, initialSession.shipBayBuffs]
   );
 
   const acePerkBonuses = useMemo(
@@ -134,11 +167,13 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     return ensureSagaExpansionState(characterState).activeConquest?.orbitalStrikesBonus ?? 0;
   }, [characterState, conquestStage]);
 
-  const [phase, setPhase] = useState<'briefing' | 'playing' | 'aar'>('briefing');
+  const [phase, setPhase] = useState<OperationPhase>('approach');
+  const [engagementMode, setEngagementMode] = useState<EngagementMode>('tactical_rounds');
   const [spaceInitialSpeed, setSpaceInitialSpeed] = useState<SpaceRtsSpeedMultiplier>(0.5);
   const [spaceStartPaused, setSpaceStartPaused] = useState<boolean>(true);
   const [spaceAutoPauseAlerts, setSpaceAutoPauseAlerts] = useState<boolean>(true);
   const [session, setSession] = useState<MilitaryBattleSession>(initialSession);
+  const [selectedObjective, setSelectedObjective] = useState<MilitaryObjectiveDirectiveId>('secure_primary');
   const [commitSummary, setCommitSummary] = useState<MilitaryBattleCommitSummary | null>(null);
   const [xcomLiveState, setXcomLiveState] = useState<XcomSquadState | null>(null);
   const [rtsLiveState, setRtsLiveState] = useState<SpaceRtsState | null>(null);
@@ -157,6 +192,16 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     () => (xcomLiveState ? getGroundForceSummary(xcomLiveState) : null),
     [xcomLiveState]
   );
+
+  const approachOptions = useMemo(
+    () => getMilitaryApproachOptions(session.theater),
+    [session.theater]
+  );
+  const squadOptions = useMemo(
+    () => (characterState ? supportOptions(characterState) : []),
+    [characterState]
+  );
+  const kiaMemorials = characterState?.militaryCombat?.kiaMemorials ?? [];
 
   const mapPlanetContext = conquestPlanetName ?? characterState?.currentPlanetId ?? null;
   const [selectedMapId, setSelectedMapId] = useState<string>(() => {
@@ -188,6 +233,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
   const handleRerollMap = () => {
     playDatapadTone('nav');
+    triggerDatapadHaptic('nav');
     if (isSpace) {
       setSelectedMapId((prev) => rerollSpaceCombatMap(prev).id);
     } else {
@@ -195,10 +241,41 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     }
   };
 
-  const committed=useRef(false);
+  const handleSelectApproach = (approachId: MilitaryApproachTacticId) => {
+    playDatapadTone('nav');
+    triggerDatapadHaptic('confirm');
+    setSession((prev) => applyMilitaryApproachToSession(prev, approachId));
+  };
+
+  const handleToggleSupport = (wingId: 'sol' | 'orin' | 'renn') => {
+    if (!characterState) return;
+    playDatapadTone('nav');
+    triggerDatapadHaptic('confirm');
+    setSession((prev) => {
+      const rebuildWithApproach = (base: MilitaryBattleSession) =>
+        prev.approachId ? applyMilitaryApproachToSession(base, prev.approachId) : base;
+
+      if (prev.wing === wingId) {
+        return rebuildWithApproach(initialSession);
+      }
+      const next = pickSupport(characterState, initialSession, wingId);
+      return rebuildWithApproach(next);
+    });
+  };
+
+  const handleRecruitReplacement = (slotId: 'sol' | 'orin' | 'renn') => {
+    if (!characterState || !onCommitState) return;
+    playDatapadTone('confirm');
+    triggerDatapadHaptic('confirm');
+    const next = recruitReplacementSquadmate(characterState, slotId);
+    onCommitState(next, 'New squadmate officer reported for active duty.');
+    onAnnounce?.('New squadmate assigned to roster.');
+  };
+
+  const committed = useRef(false);
   const finalizeSession = (finalSession: MilitaryBattleSession) => {
-    if(committed.current) return;
-    committed.current=true;
+    if (committed.current) return;
+    committed.current = true;
     const drops =
       finalSession.outcome === 'victory'
         ? rollCombatLoot({
@@ -219,16 +296,62 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     }
     setCommitSummary(summary);
     setPhase('aar');
+    onAnnounce?.(
+      `${summary.headline}. Credits ${summary.creditsDelta >= 0 ? `+${summary.creditsDelta}` : summary.creditsDelta}.`
+    );
     if (finalSession.outcome === 'victory') {
       playEraCombatSfx('loot_drop', eraId ?? 'clone_wars');
+      triggerDatapadHaptic('victory');
     } else {
       playDatapadTone('alert');
+      triggerDatapadHaptic('alert');
     }
   };
 
-  const handleBeginBattle = () => {
+  const enterObjectivePhase = (completedSession: MilitaryBattleSession) => {
+    const resolvedOutcome = completedSession.outcome === 'ongoing' ? 'retreat' : completedSession.outcome;
+    const defaultObj: MilitaryObjectiveDirectiveId =
+      resolvedOutcome === 'victory' ? 'secure_primary' : 'protect_squad';
+    setSelectedObjective(defaultObj);
+    setSession(applyMilitaryObjectiveToSession(completedSession, defaultObj));
+    setPhase('objective');
+    playDatapadTone(resolvedOutcome === 'victory' ? 'confirm' : 'alert');
+    triggerDatapadHaptic(resolvedOutcome === 'victory' ? 'promote' : 'alert');
+    onAnnounce?.(
+      `Phase 3 Objective Directive: ${resolvedOutcome === 'victory' ? 'Operation victorious' : 'Extraction triggered'}. Select final orders.`
+    );
+  };
+
+  const handleBeginBattle = (modeOverride?: EngagementMode) => {
+    const nextMode = modeOverride ?? engagementMode;
+    setEngagementMode(nextMode);
     playDatapadTone('hyperspace');
-    setPhase('playing');
+    triggerDatapadHaptic('confirm');
+    setPhase('engagement');
+    onAnnounce?.(
+      `Phase 2 Engagement started: ${session.deployment.title}.`
+    );
+  };
+
+  const handleExecuteTacticalRound = (orderId: string) => {
+    const cur = sessionRef.current;
+    if (cur.outcome !== 'ongoing') return;
+    const next = resolveBattleRound(cur, orderId);
+    const latest = next.log[0];
+    setSession(next);
+    if (latest?.countered || latest?.playerCritical) {
+      playEraCombatSfx(isSpace ? 'turbolaser' : 'crit_finisher', eraId ?? 'clone_wars');
+      triggerDatapadHaptic('hit');
+    } else {
+      playDatapadTone('confirm');
+      triggerDatapadHaptic('tap');
+    }
+    if (latest) {
+      onAnnounce?.(latest.summary);
+    }
+    if (next.outcome !== 'ongoing') {
+      enterObjectivePhase(next);
+    }
   };
 
   const handleSpaceRtsFinish = (result: {
@@ -286,8 +409,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
       ],
     };
 
-    setSession(finalSession);
-    finalizeSession(finalSession);
+    enterObjectivePhase(finalSession);
   };
 
   const handleGroundXcomFinish = (result: {
@@ -366,15 +488,15 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
       }
     }
 
-    setSession(finalSession);
-    finalizeSession(finalSession);
+    enterObjectivePhase(finalSession);
   };
 
   const handleQuickAutoResolve = () => {
     const cur = sessionRef.current;
     if (cur.outcome !== 'ongoing') return;
     playDatapadTone('hyperspace');
-    if (phase === 'playing') {
+    triggerDatapadHaptic('confirm');
+    if (phase === 'engagement' && engagementMode === 'live_arena') {
       setQuickPlaySignal((n) => n + 1);
       return;
     }
@@ -386,8 +508,13 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   const handleRetreat = () => {
     if (session.outcome !== 'ongoing') return;
     const retreated = retreatFromMilitaryBattle(session);
-    setSession(retreated);
-    finalizeSession(retreated);
+    enterObjectivePhase(retreated);
+  };
+
+  const handleSealObjective = () => {
+    const finalized = applyMilitaryObjectiveToSession(sessionRef.current, selectedObjective);
+    setSession(finalized);
+    finalizeSession(finalized);
   };
 
   const battleStats = commitSummary?.battleStats ?? session.stats;
@@ -395,6 +522,29 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     battleStats.countersAttempted > 0
       ? Math.round((battleStats.countersLanded / battleStats.countersAttempted) * 100)
       : 0;
+
+  const activeWingOfficer = squadOptions.find((o) => o.id === session.wing) ?? null;
+  const resolvedOutcomeForObjective =
+    session.outcome === 'ongoing' ? 'retreat' : session.outcome;
+  const objectiveOptions = useMemo(
+    () => getMilitaryObjectiveOptions(resolvedOutcomeForObjective),
+    [resolvedOutcomeForObjective]
+  );
+
+  const playerIntegrityPct = Math.round(
+    (session.playerIntegrity / Math.max(1, session.playerMaxIntegrity)) * 100
+  );
+  const enemyIntegrityPct = Math.round(
+    (session.enemyIntegrity / Math.max(1, session.enemyMaxIntegrity)) * 100
+  );
+
+  const stepMeta: Array<{ id: OperationPhase; num: string; label: string; shortLabel: string }> = [
+    { id: 'approach', num: '01', label: 'Approach', shortLabel: 'Approach' },
+    { id: 'engagement', num: '02', label: 'Engagement', shortLabel: 'Engage' },
+    { id: 'objective', num: '03', label: 'Objective', shortLabel: 'Objective' },
+    { id: 'aar', num: '04', label: 'Debrief', shortLabel: 'Debrief' },
+  ];
+  const currentStepIdx = stepMeta.findIndex((s) => s.id === phase);
 
   return (
     <div
@@ -410,12 +560,12 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
         className="cinema-enter-galactic w-full max-w-6xl mx-auto h-full flex flex-col bg-[#080D16] sm:border-x sm:border-[#1E2B3D] overflow-hidden"
       >
         {/* Compact Full-Screen Battle Header */}
-        <header className="cinema-header-klaxon shrink-0 border-b border-[#1C2736] bg-[#0C1320] px-3.5 py-2.5 sm:px-5 overflow-hidden">
+        <header className="cinema-header-klaxon shrink-0 border-b border-[#1C2736] bg-[#0C1320] px-3.5 py-2.5 sm:px-5 overflow-hidden space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2">
                 <span className={isSpace ? 'text-[#38BDF8] font-semibold' : 'text-[#4EBA87] font-semibold'}>
-                  {isSpace ? 'Space Fleet RTS Command' : 'Ground Tactical Assault'}
+                  {isSpace ? 'Space Fleet Command' : 'Ground Tactical Assault'}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{lore.eraLabel}</span>
@@ -433,7 +583,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {phase !== 'aar' && session.outcome === 'ongoing' && (
+              {(phase === 'approach' || phase === 'engagement') && session.outcome === 'ongoing' && (
                 <button
                   type="button"
                   data-testid="military-quick-play-btn"
@@ -446,20 +596,52 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
               )}
               <div className="font-mono-tabular text-xs text-[#E0A43E] text-right">
                 {phase === 'aar'
-                  ? `Resolved`
-                  : phase === 'playing' && isSpace && rtsLiveState
-                    ? `${Math.floor(rtsLiveState.elapsed)}s${rtsLiveState.paused ? ' · PAUSED' : ''}`
-                    : phase === 'playing' && !isSpace && xcomLiveState
-                      ? `Turn ${xcomLiveState.turnNumber}`
-                      : `Briefing`}
+                  ? 'Debrief'
+                  : phase === 'objective'
+                    ? 'Phase 3 · Objective'
+                    : phase === 'engagement' && engagementMode === 'live_arena' && isSpace && rtsLiveState
+                      ? `${Math.floor(rtsLiveState.elapsed)}s${rtsLiveState.paused ? ' · PAUSED' : ''}`
+                      : phase === 'engagement' && engagementMode === 'live_arena' && !isSpace && xcomLiveState
+                        ? `Turn ${xcomLiveState.turnNumber}`
+                        : phase === 'engagement'
+                          ? `Round ${session.round}/${session.maxRounds}`
+                          : 'Phase 1 · Approach'}
               </div>
             </div>
           </div>
+
+          {/* 3-Phase Operation Stepper */}
+          <nav
+            aria-label="Combat Operation Phases"
+            data-testid="military-phase-stepper"
+            className="grid grid-cols-4 gap-1 sm:gap-1.5"
+          >
+            {stepMeta.map((step, idx) => {
+              const isActive = idx === currentStepIdx;
+              const isDone = idx < currentStepIdx;
+              return (
+                <div
+                  key={step.id}
+                  className={`rounded-md border px-1 sm:px-2 py-1 text-[10px] sm:text-[11px] font-mono-tabular flex items-center justify-center gap-1 transition-colors ${
+                    isActive
+                      ? 'border-[#E0A43E] bg-[#241C0D] text-[#FDE68A] font-semibold'
+                      : isDone
+                        ? 'border-[#2E6F52] bg-[#0D1E19] text-[#86EFAC]'
+                        : 'border-[#1C2736] bg-[#0B111C] text-[#64748B]'
+                  }`}
+                >
+                  <span className="shrink-0">{step.num}</span>
+                  <span className="sm:hidden">{step.shortLabel}</span>
+                  <span className="hidden sm:inline">{step.label}</span>
+                </div>
+              );
+            })}
+          </nav>
         </header>
 
         {/* Scrollable Full-Viewport Theater Body */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-3.5 py-3 sm:px-5 space-y-3">
-          {phase === 'briefing' && (
+          {phase === 'approach' && (
             <div data-testid="military-combat-briefing" className="max-w-3xl mx-auto space-y-4 py-2">
               <div className="rounded-xl border border-[#2C3B4F] bg-[#101824] overflow-hidden">
                 <AnimatedEventScene
@@ -493,43 +675,257 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                     {session.deployment.briefing}
                   </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#1C2736] pt-3 text-xs">
-                  <div>
-                    <div className="text-[#64748B]">Allied Task Force ({lore.allied.factionName})</div>
-                    <div className="font-semibold text-white mt-0.5">
-                      {isSpace ? lore.allied.capitalShip : lore.allied.squadUnit} · {session.unitDesignation}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#1C2736] pt-3 text-xs">
+                    <div>
+                      <div className="text-[#64748B]">Allied Task Force ({lore.allied.factionName})</div>
+                      <div className="font-semibold text-white mt-0.5">
+                        {isSpace ? lore.allied.capitalShip : lore.allied.squadUnit} · {session.unitDesignation}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#86EFAC] mt-0.5">
+                        {session.statBonusesSummary}
+                      </div>
                     </div>
-                    <div className="font-mono-tabular text-[11px] text-[#86EFAC] mt-0.5">
-                      {session.statBonusesSummary}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[#64748B]">Hostile Force ({lore.enemy.factionName})</div>
-                    <div className="font-semibold text-[#FCA5A5] mt-0.5">
-                      {isSpace ? lore.enemy.capitalShip : lore.enemy.squadUnit} · {session.deployment.enemyForceName}
-                    </div>
-                    <div className="font-mono-tabular text-[11px] text-[#94A3B8] mt-0.5">
-                      {session.deployment.enemyFactionName} · {session.deployment.difficulty.toUpperCase()}
+                    <div>
+                      <div className="text-[#64748B]">Hostile Force ({lore.enemy.factionName})</div>
+                      <div className="font-semibold text-[#FCA5A5] mt-0.5">
+                        {isSpace ? lore.enemy.capitalShip : lore.enemy.squadUnit} · {session.deployment.enemyForceName}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#94A3B8] mt-0.5">
+                        {session.deployment.enemyFactionName} · {session.deployment.difficulty.toUpperCase()} · Pwr {session.deployment.enemyPower}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
               </div>
 
-              {characterState && <fieldset className="rounded-xl bg-[#101d2e] p-3 border border-slate-700">
-                <legend className="px-2 font-semibold text-amber-200">{isSpace?'Wingmate':'Fireteam lead'} · Optional</legend>
-                <div className="grid sm:grid-cols-3 gap-2">
-                  {supportOptions(characterState).map(v=><button type="button" key={v.id}
-                    data-testid={'support-'+v.id} aria-pressed={session.wing===v.id} disabled={v.rest>0}
-                    className="text-left rounded-lg p-3 text-xs border border-slate-600 aria-pressed:border-amber-300 aria-pressed:bg-[#362916] disabled:opacity-60"
-                    onClick={()=>setSession(session.wing===v.id ? initialSession : pickSupport(characterState,initialSession,v.id))}>
-                    <b className="block text-sm">{v.name} · {v.role}</b>
-                    <span className="block">{v.species} · {v.tours} tours {v.post?'· '+v.post:''}</span>
-                    <span className="text-sky-200">{v.rest?'Wounded · return in '+v.rest+' yr':'+'+v.attack+' attack · +'+v.defense+' defense'}</span>
-                  </button>)}
+              {/* Phase 1: Approach Posture Selector */}
+              <fieldset
+                data-testid="military-approach-selector"
+                className="rounded-xl border border-[#243B54] bg-[#0C1624] p-3.5 space-y-2.5"
+              >
+                <legend className="px-2 text-xs font-semibold text-[#7DD3FC]">
+                  Phase 1 · Select Tactical Approach
+                </legend>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {approachOptions.map((opt) => {
+                    const selected = session.approachId === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-testid={`approach-${opt.id}`}
+                        aria-pressed={selected}
+                        onClick={() => handleSelectApproach(opt.id)}
+                        className={`min-h-[48px] text-left rounded-xl border p-3 transition-colors space-y-1 ${
+                          selected
+                            ? 'border-[#38BDF8] bg-[#102840] text-white'
+                            : 'border-[#1E2E42] bg-[#0E1724] text-[#CBD5E1] hover:border-[#334155]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-xs font-semibold text-white leading-snug">
+                            {opt.title}
+                          </span>
+                          {selected && (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[#94A3B8] leading-snug">{opt.subtitle}</p>
+                        <div className="font-mono-tabular text-[10px] text-[#86EFAC] pt-0.5">
+                          {opt.summary}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="mt-2 text-xs text-slate-300">Trust and tours improve support. Defeat costs a year of recovery. Retreat saves your crew but loses the objective.</p>
-              </fieldset>}
+              </fieldset>
+
+              {/* Ship Bays & Modular Refits */}
+              {shipBayBuffs && (
+                <div
+                  data-testid="military-ship-bay-buffs"
+                  className="rounded-xl border border-[#1E2E42] bg-[#0E1724] p-3 text-xs space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#F8D07A] inline-flex items-center gap-1.5">
+                      <Shield className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                      <span>Flagship Bays &amp; Combat Readiness</span>
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                      Integrity {session.playerMaxIntegrity} · Energy {session.tacticalResource}/{session.maxTacticalResource} · Mom {session.momentum}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 font-mono-tabular text-[11px]">
+                    <div className="rounded-lg border border-[#1C2736] bg-[#0B111A] px-2.5 py-1.5">
+                      <div className="text-[#64748B]">Bacta Med-Bay</div>
+                      <div className="text-[#86EFAC] font-semibold">
+                        Tier {shipBayBuffs.medbayTier} {shipBayBuffs.medbayHealBonus > 0 ? `(+${shipBayBuffs.medbayHealBonus} Hull)` : ''}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-[#1C2736] bg-[#0B111A] px-2.5 py-1.5">
+                      <div className="text-[#64748B]">Ship Armory</div>
+                      <div className="text-[#7DD3FC] font-semibold">
+                        Tier {shipBayBuffs.armoryTier} {shipBayBuffs.armoryAttackBonus > 0 ? `(+${shipBayBuffs.armoryAttackBonus} Atk)` : ''}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-[#1C2736] bg-[#0B111A] px-2.5 py-1.5">
+                      <div className="text-[#64748B]">Holo-Table</div>
+                      <div className="text-[#FDE68A] font-semibold">
+                        Tier {shipBayBuffs.holoTableTier} {shipBayBuffs.holoDefenseBonus > 0 ? `(+${shipBayBuffs.holoDefenseBonus}% Mit)` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Persistent Named Squadmate Roster & KIA Memorial */}
+              {characterState && (
+                <fieldset
+                  data-testid="military-squad-roster"
+                  className="rounded-xl bg-[#101d2e] p-3.5 border border-slate-700 space-y-2.5"
+                >
+                  <legend className="px-2 font-semibold text-xs text-amber-200 inline-flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{isSpace ? 'Wingmate' : 'Fireteam Lead'} Roster · Persistent Squadmates</span>
+                  </legend>
+                  <div className="grid sm:grid-cols-3 gap-2">
+                    {squadOptions.map((v) => {
+                      const isKia = v.status === 'kia';
+                      const isWounded = v.status === 'wounded' || (v.rest > 0 && !isKia);
+                      const isSelected = session.wing === v.id;
+                      return (
+                        <div
+                          key={v.id}
+                          className={`rounded-lg border p-2.5 text-xs space-y-1.5 ${
+                            isSelected
+                              ? 'border-amber-300 bg-[#362916]'
+                              : isKia
+                                ? 'border-[#7F2929] bg-[#1F1014]'
+                                : 'border-slate-600 bg-[#0D1726]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            data-testid={'support-' + v.id}
+                            aria-pressed={isSelected}
+                            disabled={isWounded || isKia}
+                            onClick={() => handleToggleSupport(v.id)}
+                            className="w-full text-left disabled:opacity-65 space-y-1"
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <b className="text-sm text-white">
+                                {v.name} · {v.role}
+                              </b>
+                              <span
+                                className={`font-mono-tabular text-[10px] px-1.5 py-0.5 rounded ${
+                                  isKia
+                                    ? 'bg-[#4C1D24] text-[#FCA5A5]'
+                                    : isWounded
+                                      ? 'bg-[#3D2A14] text-[#FDE68A]'
+                                      : 'bg-[#122D21] text-[#86EFAC]'
+                                }`}
+                              >
+                                {isKia ? 'KIA' : isWounded ? `Rest ${v.rest}y` : 'Ready'}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-300">
+                              {v.species} · {v.tours} tour{v.tours === 1 ? '' : 's'}
+                              {v.post ? ` · ${v.post}` : ''}
+                            </div>
+                            <div className="text-[11px] text-[#7DD3FC]">{v.specialtyTrait}</div>
+                            <div className="flex items-center justify-between font-mono-tabular text-[10px] text-slate-300 pt-0.5">
+                              <span>
+                                {isKia
+                                  ? 'Billet Vacant'
+                                  : isWounded
+                                    ? `Returns in ${v.rest} yr`
+                                    : `+${v.attack} Atk · +${v.defense}% Def`}
+                              </span>
+                              <span>Trust {v.trust}%</span>
+                            </div>
+                            <div className="h-1 rounded-full bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full bg-amber-300 transition-all"
+                                style={{ width: `${Math.min(100, Math.max(0, v.trust))}%` }}
+                              />
+                            </div>
+                          </button>
+
+                          {isKia && onCommitState && (
+                            <button
+                              type="button"
+                              data-testid={`recruit-replacement-${v.id}`}
+                              onClick={() => handleRecruitReplacement(v.id)}
+                              className="w-full min-h-[38px] px-2.5 py-1.5 rounded-md border border-[#38BDF8]/50 bg-[#102840] text-[#7DD3FC] text-[11px] font-semibold hover:bg-[#163654]"
+                            >
+                              Recruit Replacement Officer
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {kiaMemorials.length > 0 && (
+                    <div
+                      data-testid="military-kia-memorial-wall"
+                      className="rounded-lg border border-[#4C1D24] bg-[#160D11] px-3 py-2 text-[11px] text-[#FCA5A5]"
+                    >
+                      <strong className="text-white">Fallen Squad Memorial:</strong>{' '}
+                      {kiaMemorials
+                        .slice(0, 3)
+                        .map((k) => `${k.name} (${k.role}, ${k.toursCompleted} tours · ${k.locationName})`)
+                        .join(' · ')}
+                    </div>
+                  )}
+                  <p className="text-xs text-slate-300">
+                    Higher trust &amp; tours amplify passive attack, defense, and squad specialty bonuses.
+                  </p>
+                </fieldset>
+              )}
+
+              {/* Command Mode Selector */}
+              <div className="rounded-xl border border-[#243B54] bg-[#0C1624] p-3.5 space-y-2">
+                <div className="text-xs font-semibold text-white">Engagement Execution Mode</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    data-testid="mode-tactical-rounds"
+                    aria-pressed={engagementMode === 'tactical_rounds'}
+                    onClick={() => setEngagementMode('tactical_rounds')}
+                    className={`min-h-[48px] text-left rounded-lg border p-3 text-xs transition-colors ${
+                      engagementMode === 'tactical_rounds'
+                        ? 'border-[#E0A43E] bg-[#241C0D] text-white'
+                        : 'border-[#1E2E42] bg-[#0E1724] text-[#CBD5E1]'
+                    }`}
+                  >
+                    <div className="font-semibold">Tactical Command Deck (3-Phase Rounds)</div>
+                    <div className="text-[11px] text-[#94A3B8] mt-0.5">
+                      Read Enemy Intent warnings, trigger Tactical Counters, spend Energy &amp; Momentum.
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="mode-live-arena"
+                    aria-pressed={engagementMode === 'live_arena'}
+                    onClick={() => setEngagementMode('live_arena')}
+                    className={`min-h-[48px] text-left rounded-lg border p-3 text-xs transition-colors ${
+                      engagementMode === 'live_arena'
+                        ? 'border-[#38BDF8] bg-[#102840] text-white'
+                        : 'border-[#1E2E42] bg-[#0E1724] text-[#CBD5E1]'
+                    }`}
+                  >
+                    <div className="font-semibold">
+                      {isSpace ? 'Real-Time Fleet RTS Arena' : 'XCOM Tactical Squad Grid'}
+                    </div>
+                    <div className="text-[11px] text-[#94A3B8] mt-0.5">
+                      {isSpace
+                        ? 'Command allied squadrons, destroy ship hardpoints, and time overcharges.'
+                        : 'Maneuver across tactical cover tiles, flank hostiles, and call air strikes.'}
+                    </div>
+                  </button>
+                </div>
+              </div>
+
               <CombatMapBriefingCard
                 theater={isSpace ? 'space' : 'ground'}
                 spaceMap={activeSpaceMap}
@@ -538,7 +934,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 testIdPrefix="military-combat-map"
               />
 
-              {isSpace && (
+              {isSpace && engagementMode === 'live_arena' && (
                 <div
                   data-testid="space-briefing-tactical-setup"
                   className="rounded-xl border border-[#243B54] bg-[#0C1624] p-3.5 space-y-3 text-xs"
@@ -615,72 +1011,202 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                       </div>
                     </div>
                   </div>
-
-                  {acePerkBonuses &&
-                    (acePerkBonuses.activePerkNames.length > 0 ||
-                      acePerkBonuses.damagePct > 0 ||
-                      acePerkBonuses.shieldCapacityPct > 0) &&
-                    (() => {
-                      const bonusParts = [
-                        acePerkBonuses.damagePct > 0 ? `+${acePerkBonuses.damagePct}% Wpn` : '',
-                        acePerkBonuses.hardpointDamagePct > 0
-                          ? `+${acePerkBonuses.hardpointDamagePct}% Hardpoints`
-                          : '',
-                        acePerkBonuses.shieldCapacityPct > 0
-                          ? `+${acePerkBonuses.shieldCapacityPct}% Shld`
-                          : '',
-                        acePerkBonuses.cooldownReductionPct > 0
-                          ? `-${acePerkBonuses.cooldownReductionPct}% CD`
-                          : '',
-                      ].filter(Boolean);
-                      return (
-                        <div className="rounded-lg border border-[#244438] bg-[#0B1D17] px-3 py-2 font-mono-tabular text-[11px] text-[#86EFAC]">
-                          Active Ace Perks &amp; Salvage Refits:{' '}
-                          {acePerkBonuses.activePerkNames.length > 0
-                            ? acePerkBonuses.activePerkNames.join(' · ')
-                            : 'Ship Refits Active'}
-                          {bonusParts.length > 0 ? ` (${bonusParts.join(' · ')})` : ''}
-                        </div>
-                      );
-                    })()}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] text-[#CBD5E1]">
-                    <div className="rounded-lg border border-[#1E2E42] bg-[#0E1724] p-2">
-                      <strong className="text-[#7DD3FC]">1. Orient in Pause</strong>
-                      <p className="text-[#94A3B8] mt-0.5">
-                        Blue ships on the left are yours; Red ships on the right are enemy. Queue moves before hitting Resume.
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-[#1E2E42] bg-[#0E1724] p-2">
-                      <strong className="text-[#FDE68A]">2. Break Hardpoints</strong>
-                      <p className="text-[#94A3B8] mt-0.5">
-                        Tap <strong>Shield Generator</strong> first so Bombers &amp; Torpedo Runs tear through enemy armor.
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-[#1E2E42] bg-[#0E1724] p-2">
-                      <strong className="text-[#86EFAC]">3. Watch Warnings</strong>
-                      <p className="text-[#94A3B8] mt-0.5">
-                        Orange rings warn 3s before enemy broadsides or drops. Use <strong>Shield Overcharge</strong> or <strong>Ion Overload</strong>!
-                      </p>
-                    </div>
-                  </div>
                 </div>
               )}
 
-              {!isSpace && (
-                <div className="rounded-xl border border-[#1E2C3E] bg-[#0F1622] p-3.5 text-xs text-[#9FB0C3] space-y-1.5">
-                  <div className="font-semibold text-white">
-                    XCOM 2 Tactical Ground Assault — Cover, Flanking &amp; Overwatch
+              {acePerkBonuses &&
+                (acePerkBonuses.activePerkNames.length > 0 ||
+                  acePerkBonuses.damagePct > 0 ||
+                  acePerkBonuses.shieldCapacityPct > 0) && (() => {
+                  const bonusParts = [
+                    acePerkBonuses.damagePct > 0 ? `+${acePerkBonuses.damagePct}% Wpn` : '',
+                    acePerkBonuses.hardpointDamagePct > 0
+                      ? `+${acePerkBonuses.hardpointDamagePct}% Hardpoints`
+                      : '',
+                    acePerkBonuses.shieldCapacityPct > 0
+                      ? `+${acePerkBonuses.shieldCapacityPct}% Shld`
+                      : '',
+                    acePerkBonuses.cooldownReductionPct > 0
+                      ? `-${acePerkBonuses.cooldownReductionPct}% CD`
+                      : '',
+                  ].filter(Boolean);
+                  return (
+                    <div className="rounded-lg border border-[#244438] bg-[#0B1D17] px-3 py-2 font-mono-tabular text-[11px] text-[#86EFAC]">
+                      Active Ace Perks &amp; Salvage Refits:{' '}
+                      {acePerkBonuses.activePerkNames.length > 0
+                        ? acePerkBonuses.activePerkNames.join(' · ')
+                        : 'Ship Refits Active'}
+                      {bonusParts.length > 0 ? ` (${bonusParts.join(' · ')})` : ''}
+                    </div>
+                  );
+                })()}
+            </div>
+          )}
+
+          {/* PHASE 2A: Tactical Command Deck Rounds */}
+          {phase === 'engagement' && engagementMode === 'tactical_rounds' && (
+            <div data-testid="military-combat-arena" className="max-w-3xl mx-auto space-y-3 py-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E2E42] bg-[#0C1422] px-3.5 py-2.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2 font-mono-tabular">
+                  <span className="text-[#FDE68A] font-semibold">
+                    Round {session.round} of {session.maxRounds}
+                  </span>
+                  {session.approachLabel && (
+                    <span className="text-[#7DD3FC]">· {session.approachLabel}</span>
+                  )}
+                  {activeWingOfficer && (
+                    <span className="text-[#86EFAC]">
+                      · {activeWingOfficer.name} ({activeWingOfficer.specialtyTrait})
+                    </span>
+                  )}
+                </div>
+                {session.round === 1 && (
+                  <button
+                    type="button"
+                    data-testid="switch-to-live-arena-btn"
+                    onClick={() => handleBeginBattle('live_arena')}
+                    className="min-h-[36px] px-3 rounded-lg border border-[#38BDF8]/50 bg-[#102233] text-[#7DD3FC] text-[11px] font-semibold hover:bg-[#173047]"
+                  >
+                    Switch to {isSpace ? 'Live Fleet RTS' : 'XCOM Grid'}
+                  </button>
+                )}
+              </div>
+
+              {/* Dual Integrity & Resource Readouts */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-[#243B54] bg-[#101824] p-3 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#7DD3FC]">{session.unitDesignation}</span>
+                    <span className="font-mono-tabular text-white font-semibold">
+                      {session.playerIntegrity} / {session.playerMaxIntegrity} ({playerIntegrityPct}%)
+                    </span>
                   </div>
-                  <p className="leading-relaxed">
-                    Command your {lore.allied.squadUnit} fireteam on an 8×6 tactical cover grid with 2-AP turns. Tap Blue (1 AP) or Gold (2 AP Dash) tiles to take Half (+20%) or Full (+40%) cover, flank exposed {lore.enemy.squadUnit} for +45% Crit, set Overwatch reaction cones, shatter cover with Thermal Detonators, or call in a {lore.allied.starfighter} Orbital Air Strike!
-                  </p>
+                  <div className="h-2.5 rounded-full bg-[#1C2736] overflow-hidden">
+                    <div
+                      className="h-full bg-[#38BDF8] transition-all"
+                      style={{ width: `${Math.max(0, Math.min(100, playerIntegrityPct))}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between font-mono-tabular text-[11px] text-[#94A3B8] pt-0.5">
+                    <span>
+                      Energy:{' '}
+                      <strong className="text-[#FDE68A]">
+                        {session.tacticalResource}/{session.maxTacticalResource}
+                      </strong>
+                    </span>
+                    <span>
+                      Momentum: <strong className="text-[#86EFAC]">{session.momentum}%</strong>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[#5A242B] bg-[#1A1016] p-3 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#FCA5A5] truncate">
+                      {session.deployment.enemyForceName}
+                    </span>
+                    <span className="font-mono-tabular text-white font-semibold shrink-0">
+                      {session.enemyIntegrity} / {session.enemyMaxIntegrity} ({enemyIntegrityPct}%)
+                    </span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-[#2E161C] overflow-hidden">
+                    <div
+                      className="h-full bg-[#EF4444] transition-all"
+                      style={{ width: `${Math.max(0, Math.min(100, enemyIntegrityPct))}%` }}
+                    />
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#FCA5A5] pt-0.5">
+                    Power {session.deployment.enemyPower} · {session.deployment.enemyFactionName}
+                  </div>
+                </div>
+              </div>
+
+              {/* Enemy Intent Warning Banner */}
+              <div
+                data-testid="enemy-intent-banner"
+                className="rounded-xl border border-[#8A6525] bg-[#1C160C] px-3.5 py-2.5 space-y-1"
+              >
+                <div className="font-mono-tabular text-[11px] text-[#FDE68A] font-semibold uppercase tracking-wide">
+                  Telegraphed Enemy Intent: {session.enemyIntentLabel}
+                </div>
+                <p className="text-xs text-[#E2E8F0]">{session.enemyIntentWarning}</p>
+              </div>
+
+              {/* Command Order Buttons */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {session.orders.map((order) => {
+                  const isCounter =
+                    order.countersIntent === session.enemyIntent ||
+                    (order.role === 'special' && session.enemyIntent === 'vulnerable_opening');
+                  const affordable = session.tacticalResource >= order.resourceCost;
+                  return (
+                    <button
+                      key={order.id}
+                      type="button"
+                      data-testid={`tactical-order-${order.id}`}
+                      disabled={!affordable || session.outcome !== 'ongoing'}
+                      onClick={() => handleExecuteTacticalRound(order.id)}
+                      className={`min-h-[64px] text-left rounded-xl border p-3 transition-all disabled:opacity-50 space-y-1 ${
+                        isCounter && affordable
+                          ? 'border-[#E0A43E] bg-[#241B0E] hover:bg-[#2F2312]'
+                          : 'border-[#243449] bg-[#101824] hover:border-[#38BDF8]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-semibold text-white">
+                          {order.title}
+                        </span>
+                        {isCounter && (
+                          <span className="font-mono-tabular text-[10px] px-1.5 py-0.5 rounded bg-[#8A6525] text-[#FEF3C7] font-bold shrink-0">
+                            COUNTERS INTENT
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#94A3B8]">{order.subtitle}</p>
+                      <div className="font-mono-tabular text-[10px] text-[#7DD3FC] flex flex-wrap gap-x-2">
+                        <span>Base {order.baseDamage} Dmg</span>
+                        {order.selfRestore > 0 && <span className="text-[#86EFAC]">+{order.selfRestore} Restore</span>}
+                        {order.defensePct > 0 && <span>{Math.round(order.defensePct * 100)}% Mit</span>}
+                        <span className="text-[#FDE68A]">
+                          {order.resourceCost > 0
+                            ? `Cost ${order.resourceCost} Energy`
+                            : `+${order.resourceGain} Energy`}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Round-by-Round Combat Log */}
+              {session.log.length > 0 && (
+                <div
+                  data-testid="tactical-round-log"
+                  className="rounded-xl border border-[#1C2736] bg-[#0B111C] p-3 space-y-1.5"
+                >
+                  <div className="font-mono-tabular text-[11px] text-[#94A3B8] font-semibold">
+                    Tactical Feed
+                  </div>
+                  <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                    {session.log.map((entry, idx) => (
+                      <div
+                        key={`${entry.round}_${idx}`}
+                        className="text-xs border-l-2 border-[#38BDF8] pl-2.5 py-0.5 text-[#CBD5E1]"
+                      >
+                        <span className="font-mono-tabular text-[#7DD3FC] mr-1.5">
+                          R{entry.round}:
+                        </span>
+                        {entry.summary}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
           )}
 
-          {phase === 'playing' && isSpace && (
+          {/* PHASE 2B: Live Space RTS / XCOM Ground Arena */}
+          {phase === 'engagement' && engagementMode === 'live_arena' && isSpace && (
             <div data-testid="military-combat-arena" className="max-w-5xl mx-auto">
               <SpaceRtsArena
                 lore={lore}
@@ -708,9 +1234,8 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
             </div>
           )}
 
-          {phase === 'playing' && !isSpace && (
+          {phase === 'engagement' && engagementMode === 'live_arena' && !isSpace && (
             <div data-testid="military-combat-arena" className="space-y-2.5 max-w-4xl mx-auto">
-              {/* Ground Assault High-Command Echelon & Enemy Garrison Summary Strip */}
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-xl border border-[#243449] bg-[#101824] px-3 py-2 flex items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -777,6 +1302,76 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
             </div>
           )}
 
+          {/* PHASE 3: Objective Directive & Squad Care */}
+          {phase === 'objective' && (
+            <div data-testid="military-combat-objective" className="max-w-3xl mx-auto space-y-4 py-2">
+              <div
+                className={`rounded-xl border p-4 space-y-1.5 ${
+                  resolvedOutcomeForObjective === 'victory'
+                    ? 'border-[#2E6F52] bg-[#0D1E19]'
+                    : resolvedOutcomeForObjective === 'retreat'
+                      ? 'border-[#475569] bg-[#121A26]'
+                      : 'border-[#7F2929] bg-[#211116]'
+                }`}
+              >
+                <div className="font-mono-tabular text-xs font-semibold text-[#FDE68A] inline-flex items-center gap-1.5">
+                  <Target className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    Phase 3 · Final Objective Directive (
+                    {resolvedOutcomeForObjective.toUpperCase()})
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-white">
+                  Issue Post-Engagement Command Orders
+                </h3>
+                <p className="text-xs text-[#CBD5E1]">
+                  {resolvedOutcomeForObjective === 'victory'
+                    ? 'Your forces broke enemy resistance. Direct how command prioritizes the final sweep.'
+                    : 'Forces are disengaging from the combat zone. Choose how to safeguard survivors or recover telemetry.'}
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                {objectiveOptions.map((opt) => {
+                  const chosen = selectedObjective === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-testid={`objective-${opt.id}`}
+                      aria-pressed={chosen}
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        triggerDatapadHaptic('confirm');
+                        setSelectedObjective(opt.id);
+                      }}
+                      className={`w-full min-h-[64px] text-left rounded-xl border p-3.5 transition-colors space-y-1 ${
+                        chosen
+                          ? 'border-[#E0A43E] bg-[#241C0D] text-white'
+                          : 'border-[#243449] bg-[#101824] text-[#CBD5E1] hover:border-[#38BDF8]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-white">{opt.title}</span>
+                        {chosen && (
+                          <CheckCircle2 className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                        )}
+                      </div>
+                      <p className="text-xs text-[#94A3B8]">{opt.subtitle}</p>
+                      <div className="font-mono-tabular text-[11px] text-[#86EFAC] inline-flex items-center gap-1.5 pt-0.5">
+                        {opt.id === 'protect_squad' && (
+                          <HeartPulse className="w-3.5 h-3.5 text-[#86EFAC]" aria-hidden="true" />
+                        )}
+                        <span>{opt.effectsSummary}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* PHASE 4: After-Action Debrief */}
           {phase === 'aar' && commitSummary && (
             <div data-testid="military-combat-aar" className="max-w-3xl mx-auto space-y-4 py-2">
               <div
@@ -824,8 +1419,13 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
               <div className="grid grid-cols-3 gap-2.5 text-center font-mono-tabular">
                 <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-3">
                   <div className="text-[11px] text-[#64748B]">Stipend</div>
-                  <div className="text-sm font-semibold text-[#86EFAC] mt-0.5">
-                    +{commitSummary.creditsDelta.toLocaleString()} cr
+                  <div
+                    className={`text-sm font-semibold mt-0.5 ${
+                      commitSummary.creditsDelta >= 0 ? 'text-[#86EFAC]' : 'text-[#FCA5A5]'
+                    }`}
+                  >
+                    {commitSummary.creditsDelta >= 0 ? '+' : ''}
+                    {commitSummary.creditsDelta.toLocaleString()} cr
                   </div>
                 </div>
                 <div className="rounded-xl border border-[#1E2C3E] bg-[#101824] p-3">
@@ -881,18 +1481,18 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   </div>
                   <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
                     <div className="text-[10px] text-[#64748B]">
-                      {isSpace ? 'Hardpoints Destroyed' : 'Tactical Counters'}
+                      {isSpace && engagementMode === 'live_arena'
+                        ? 'Hardpoints Destroyed'
+                        : 'Tactical Counters'}
                     </div>
                     <div className="text-sm font-semibold text-[#7DD3FC] mt-0.5">
                       {counterRatePct}% ({battleStats.countersLanded}/{battleStats.countersAttempted})
                     </div>
                   </div>
                   <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
-                    <div className="text-[10px] text-[#64748B]">
-                      {isSpace ? 'Targets Neutralized' : 'Critical Hits'}
-                    </div>
+                    <div className="text-[10px] text-[#64748B]">Critical Hits</div>
                     <div className="text-sm font-semibold text-[#E0A43E] mt-0.5">
-                      {battleStats.criticalHitsLanded} Landed · {battleStats.criticalHitsTaken} Lost
+                      {battleStats.criticalHitsLanded} Landed · {battleStats.criticalHitsTaken} Taken
                     </div>
                   </div>
                   <div className="rounded-lg border border-[#1A2636] bg-[#101824] px-3 py-2">
@@ -953,27 +1553,29 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
         {/* Sticky Bottom Action Footer */}
         <footer className="shrink-0 border-t border-[#1C2736] bg-[#0C1320] px-3.5 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
-          {phase === 'briefing' && (
+          {phase === 'approach' && (
             <>
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[#243449] bg-[#101824] text-xs font-medium text-[#CBD5E1] hover:text-white transition-colors"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[#243449] bg-[#101824] text-xs font-medium text-[#CBD5E1] hover:text-white transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 data-testid="military-begin-battle-btn"
-                onClick={handleBeginBattle}
-                className="min-h-[44px] flex-1 sm:flex-none sm:min-w-[220px] px-5 py-2.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs sm:text-sm font-semibold hover:bg-[#EBBA61] active:scale-[0.98] transition-all"
+                onClick={() => handleBeginBattle()}
+                className="min-h-[48px] flex-1 sm:flex-none sm:min-w-[240px] px-5 py-2.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs sm:text-sm font-semibold hover:bg-[#EBBA61] active:scale-[0.98] transition-all"
               >
-                Begin {isSpace ? 'RTS Space Battle' : 'Ground Tactical Assault'}
+                {engagementMode === 'live_arena'
+                  ? `Begin ${isSpace ? 'RTS Space Battle' : 'Ground Tactical Assault'}`
+                  : 'Launch Phase 2: Tactical Command'}
               </button>
             </>
           )}
 
-          {phase === 'playing' && (
+          {phase === 'engagement' && (
             <>
               <span className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
                 {session.unitDesignation} · {isSpace ? lore.allied.capitalShip : lore.allied.squadUnit}
@@ -982,12 +1584,30 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 type="button"
                 data-testid="military-retreat-btn"
                 onClick={handleRetreat}
-                className="min-h-[42px] px-4 py-2 rounded-lg border border-[#3B4D64] bg-[#131D2B] text-xs font-medium text-[#CBD5E1] hover:text-white inline-flex items-center gap-1.5 transition-colors"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[#3B4D64] bg-[#131D2B] text-xs font-medium text-[#CBD5E1] hover:text-white inline-flex items-center gap-1.5 transition-colors"
               >
                 <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Retreat · {Math.min(Math.max(0,characterState?.credits??Infinity),computeMilitaryRetreatCost(resolvedRankTier))} cr</span>
+                <span>
+                  Retreat ·{' '}
+                  {Math.min(
+                    Math.max(0, characterState?.credits ?? Infinity),
+                    computeMilitaryRetreatCost(resolvedRankTier)
+                  )}{' '}
+                  cr
+                </span>
               </button>
             </>
+          )}
+
+          {phase === 'objective' && (
+            <button
+              type="button"
+              data-testid="military-seal-objective-btn"
+              onClick={handleSealObjective}
+              className="w-full min-h-[48px] px-5 py-2.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-sm font-semibold hover:bg-[#EBBA61] active:scale-[0.98] transition-all"
+            >
+              Seal Operation Log &amp; View Debrief
+            </button>
           )}
 
           {phase === 'aar' && (
@@ -1000,9 +1620,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                     data-testid="conquest-proceed-ground-btn"
                     onClick={() => {
                       playDatapadTone('hyperspace');
+                      triggerDatapadHaptic('confirm');
                       onProceedToConquestGround();
                     }}
-                    className="flex-1 min-h-[46px] px-5 py-2.5 rounded-lg bg-[#10B981] text-[#05140E] text-sm font-bold hover:bg-[#34D399] active:scale-[0.98] transition-all"
+                    className="flex-1 min-h-[48px] px-5 py-2.5 rounded-lg bg-[#10B981] text-[#05140E] text-sm font-bold hover:bg-[#34D399] active:scale-[0.98] transition-all"
                   >
                     Launch Stage 2: XCOM 2 Invasion of {conquestPlanetName ?? 'Surface'} (+2 Orbital Strikes) →
                   </button>
@@ -1015,7 +1636,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   conquestStage === 'orbital_blockade' && session.outcome === 'victory'
                     ? 'sm:w-auto px-4 border border-[#2A3A4F] bg-[#101824] text-[#CBD5E1] hover:text-white'
                     : 'w-full bg-[#E0A43E] text-[#090D12] hover:bg-[#EBBA61]'
-                } min-h-[44px] py-2.5 rounded-lg text-sm font-semibold active:scale-[0.98] transition-all`}
+                } min-h-[48px] py-2.5 rounded-lg text-sm font-semibold active:scale-[0.98] transition-all`}
               >
                 {conquestStage === 'orbital_blockade' && session.outcome === 'victory'
                   ? 'Hold Orbit & Return'

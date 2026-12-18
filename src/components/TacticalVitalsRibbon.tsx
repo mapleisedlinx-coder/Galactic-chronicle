@@ -15,6 +15,7 @@ interface TacticalVitalsRibbonProps {
   onAgeUp: () => void;
   onFastForward?: (years: number) => void;
   onMedbayTreat?: () => void;
+  onOpenSuccessionPreview?: () => void;
   recentEventSignal?: EventImpactSignal | null;
 }
 
@@ -26,6 +27,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
     onAgeUp,
     onFastForward,
     onMedbayTreat,
+    onOpenSuccessionPreview,
     recentEventSignal,
   }) => {
     const [expanded, toggleExpanded] = useCollapsiblePreference('menu_mobile_vitals_ribbon', false);
@@ -176,6 +178,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
               onAgeUp={onAgeUp}
               onFastForward={onFastForward}
               onMedbayTreat={onMedbayTreat}
+              onOpenSuccessionPreview={onOpenSuccessionPreview}
               showDesktopAgeButton={false}
               recentEventSignal={recentEventSignal}
             />

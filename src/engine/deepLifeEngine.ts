@@ -1587,6 +1587,12 @@ export function updateWillDirective(
     spouse_and_heirs: '50% Spouse / 50% Heirs',
     galactic_charity: 'Galactic Relief Endowment (Charity)',
   };
+  const mappedPlan =
+    directive === 'primary_heir'
+      ? 'eldest_heir_vault'
+      : directive === 'galactic_charity'
+        ? 'charitable_relief'
+        : 'balanced_family';
   const updated: CharacterState = {
     ...state,
     deepLife: {
@@ -1594,6 +1600,12 @@ export function updateWillDirective(
       willDirective: directive,
       willFiled: true,
     },
+    everydayExpanded: state.everydayExpanded
+      ? {
+          ...state.everydayExpanded,
+          estateWillPlan: mappedPlan,
+        }
+      : undefined,
     chronicle: appendChronicle(
       state,
       'finance',

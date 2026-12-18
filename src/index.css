@@ -27,6 +27,27 @@
   --native-nav-bar-fallback: 0px;
   --safe-top: max(env(safe-area-inset-top, 0px), var(--native-status-bar-fallback, 0px));
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-nav-bar-fallback, 0px));
+
+  /* Unified Datapad Design Tokens */
+  --dp-canvas: var(--theme-canvas, #07090D);
+  --dp-surface: var(--theme-surface, #10151D);
+  --dp-surface-alt: var(--theme-surface-alt, #0B0F16);
+  --dp-surface-elevated: #151D29;
+  --dp-border: var(--theme-border, rgba(203, 218, 236, 0.13));
+  --dp-ink: #ECEFF4;
+  --dp-ink-muted: #96A3B3;
+  --dp-accent: var(--theme-accent, #E2A138);
+  --dp-secondary: var(--theme-secondary, #5EC2F2);
+  --dp-focus-ring: rgba(var(--theme-accent-rgb, 226, 161, 56), 0.85);
+  --dp-gap-xs: 0.375rem;
+  --dp-gap-sm: 0.5rem;
+  --dp-gap-md: var(--layout-gap, 0.75rem);
+  --dp-gap-lg: 1.125rem;
+  --dp-radius-sm: 0.5rem;
+  --dp-radius-md: 0.75rem;
+  --dp-radius-lg: 1rem;
+  --dp-touch-min: 48px;
+  --oled-surface: #000000;
 }
 
 :root[data-layout-density='compact'] {
@@ -2663,11 +2684,71 @@ input:focus-visible {
 .bl-start span:first-child { font: bold 11px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.12em; color:#ffd196; }
 .bl-start:focus-visible, .bl-start:hover { outline:2px solid #ffda95; outline-offset:2px; }
 html[data-oled=true] {
-  --theme-canvas:#000!important; --theme-surface:#060606!important; --theme-surface-rgb:6,6,6!important;
-  --theme-surface-alt:#101010!important; --theme-surface-alt-rgb:16,16,16!important; --theme-bar-rgb:0,0,0!important;
+  --theme-canvas: #000000 !important;
+  --theme-surface: #000000 !important;
+  --theme-surface-rgb: 0, 0, 0 !important;
+  --theme-surface-alt: #050505 !important;
+  --theme-surface-alt-rgb: 5, 5, 5 !important;
+  --theme-bar-rgb: 0, 0, 0 !important;
+  --dp-canvas: var(--oled-surface, #000000) !important;
+  --dp-surface: var(--oled-surface, #000000) !important;
+  --dp-surface-alt: #050505 !important;
+  --dp-surface-elevated: #0A0D12 !important;
+  --dp-border: rgba(185, 206, 232, 0.2) !important;
 }
-html[data-oled=true] :is(body,#root,.datapad-shell, .tw-modal, .datapad-sheet-card,.wf-window) { background:#000!important; }
-html[data-oled=true] * { backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
+html[data-oled=true] :is(
+  body,
+  #root,
+  .datapad-shell,
+  .datapad-sheet-card,
+  .aaa-cinema-card,
+  .holo-glass-bar,
+  .android-top-bar,
+  [data-testid='mobile-bottom-dock'],
+  .wf-window,
+  .wf-sheet,
+  .wf-views,
+  .gp,
+  .tw-modal,
+  .lt-dialog,
+  .lt-modal,
+  dialog.lg39-dialog,
+  dialog.lg-dialog,
+  dialog.rs-dialog,
+  .al-dialog,
+  .al-cover,
+  dialog.fs-panel,
+  .fs-panel,
+  .world-dialog,
+  .ll-bay,
+  .br-room,
+  .svc,
+  [role='dialog'] > div
+) {
+  background: var(--oled-surface, #000000) !important;
+  background-color: var(--oled-surface, #000000) !important;
+}
+html[data-oled=true] :is(
+  .gp header,
+  .gp nav,
+  .tw-modal header,
+  .tw-modal nav,
+  .br-room header,
+  .lt-dialog header,
+  .lt-dialog nav,
+  .fs-panel header,
+  .fs-panel nav,
+  .world-dialog header,
+  .world-dialog footer,
+  .ll-bay > header
+) {
+  background: #040404 !important;
+  border-color: rgba(185, 206, 232, 0.2) !important;
+}
+html[data-oled=true] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 
 .gp-stories {
   display: grid;

@@ -19,7 +19,7 @@ import {
 import { GAME_ACTION_CATALOG, type GameActionId } from './ActionLauncherGrid';
 import type { QuickJumpDestination as Link } from './DatapadQuickJumpModal';
 import { searchEntries, type Shortcuts } from '../engine/wayfinder';
-import { SheetGrabHandle } from './UnifiedSheetModal';
+import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
 import { focusPanel } from './wayfinding';
 
 const groups = [
@@ -55,8 +55,15 @@ export function TacticalCommandSheet({
   onClose,
 }: Props) {
   const modal = useRef<HTMLDialogElement>(null),
+    windowCard = useRef<HTMLDivElement>(null),
     body = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
+  useSheetSwipeDismiss({
+    cardRef: windowCard,
+    scrollRef: body,
+    enabled: true,
+    onDismiss: onClose,
+  });
   const [query, setQuery] = useState(''),
     [group, filter] = useState('');
   const [page] = useState(() =>
@@ -141,7 +148,7 @@ export function TacticalCommandSheet({
       }}
       onKeyDown={(e) => e.stopPropagation()}
     >
-      <div className="wf-window">
+      <div ref={windowCard} className="wf-window">
         <SheetGrabHandle onDismiss={onClose} />
         <header>
           <div>

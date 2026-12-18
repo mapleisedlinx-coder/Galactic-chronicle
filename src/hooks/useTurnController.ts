@@ -14,6 +14,7 @@ import {
 } from '../engine/eventSignals';
 import type { BurstDiffContext, OutcomeBurstConfig } from '../engine/eventAnimations';
 import { playDatapadTone } from '../engine/sound';
+import { triggerDatapadHaptic } from '../engine/haptics';
 import type { CharacterState, GameCatalog, WartimeSurpriseEngagement } from '../engine/types';
 
 export interface UseTurnControllerParams {
@@ -26,6 +27,7 @@ export interface UseTurnControllerParams {
   setPendingSurpriseBattle: (surprise: WartimeSurpriseEngagement | null) => void;
   setFeedback: (msg: string | null) => void;
   showFeedback: (msg: string) => void;
+  announceLive?: (text: string) => void;
   triggerBurstFromDiff: (
     before: CharacterState,
     after: CharacterState,
@@ -60,6 +62,7 @@ export function useTurnController({
   setPendingSurpriseBattle,
   setFeedback,
   showFeedback,
+  announceLive,
   triggerBurstFromDiff,
   triggerOutcomeBurst,
 }: UseTurnControllerParams) {
@@ -145,11 +148,33 @@ export function useTurnController({
       });
     }
 
+    const digest = buildAnnualDigestDetail(state, next);
+    if (!next.alive) {
+      triggerDatapadHaptic('alert');
+      announceLive?.(
+        `${next.name} has died at age ${next.age} in ${formatGalacticYear(next.currentYear)}. ${next.causeOfDeath ?? ''}`
+      );
+    } else {
+      const alertNotice = next.pendingTransitionId
+        ? 'Galactic era transition awaiting decision.'
+        : next.pendingEventId
+          ? 'Critical event awaiting decision.'
+          : surpriseAlert
+            ? 'Wartime surprise engagement incoming.'
+            : next.pendingPromotionOffer
+              ? 'Promotion offer ready.'
+              : '';
+      announceLive?.(
+        `Age ${next.age}, ${formatGalacticYear(next.currentYear)}. Credits ${next.credits.toLocaleString()}, Health ${next.stats.health}%. ${digest}. ${alertNotice}`.trim()
+      );
+    }
+
     commitState(next);
   }, [
     state,
     catalog,
     activeTab,
+    announceLive,
     commitState,
     setActiveEventSignal,
     setFeedback,
@@ -221,12 +246,16 @@ export function useTurnController({
       });
     }
 
+    announceLive?.(
+      `Routine advanced to Age ${next.age}, ${formatGalacticYear(next.currentYear)}. Credits ${next.credits.toLocaleString()}, Health ${next.stats.health}%. ${sim.stopReason}`
+    );
     showFeedback(sim.stopReason);
     commitState(next);
   }, [
     state,
     catalog,
     activeTab,
+    announceLive,
     commitState,
     setActiveEventSignal,
     showFeedback,
@@ -269,6 +298,9 @@ export function useTurnController({
       if ((sim.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0)) {
         triggerBurstFromDiff(state, sim.state, { source: 'activity' });
       }
+      announceLive?.(
+        `Advanced to Age ${sim.state.age}, ${formatGalacticYear(sim.state.currentYear)}. ${sim.stopReason}`
+      );
       showFeedback(sim.stopReason);
       commitState(sim.state);
     },
@@ -276,6 +308,7 @@ export function useTurnController({
       state,
       catalog,
       activeTab,
+      announceLive,
       commitState,
       handleRunAnnualRoutineAndAdvance,
       setActiveEventSignal,
@@ -314,6 +347,9 @@ export function useTurnController({
       if ((ff.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0)) {
         triggerBurstFromDiff(state, ff.state, { source: 'activity' });
       }
+      announceLive?.(
+        `Fast-forwarded to Age ${ff.state.age}, ${formatGalacticYear(ff.state.currentYear)}. ${ff.stopReason}`
+      );
       showFeedback(ff.stopReason);
       commitState(ff.state);
     },
@@ -321,6 +357,7 @@ export function useTurnController({
       state,
       catalog,
       activeTab,
+      announceLive,
       commitState,
       setActiveEventSignal,
       setUnreadEventNotice,
@@ -350,9 +387,10 @@ export function useTurnController({
         setActiveEventSignal(signal);
         commitState(res.state);
       }
+      announceLive?.(res.message);
       showFeedback(res.message);
     },
-    [state, catalog, commitState, setActiveEventSignal, showFeedback]
+    [state, catalog, announceLive, commitState, setActiveEventSignal, showFeedback]
   );
 
   return {

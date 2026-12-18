@@ -1,9 +1,9 @@
 /* Wayfinder · native touch targets, inherited player palette and safe areas */
 .datapad-shell {
-  --wf-ink: #edf5ff;
-  --wf-muted: #aabdd1;
-  --wf-line: var(--theme-border, #29394a);
-  --wf-gold: var(--theme-accent, #f6bc67);
+  --wf-ink: var(--dp-ink, #edf5ff);
+  --wf-muted: var(--dp-ink-muted, #aabdd1);
+  --wf-line: var(--dp-border, var(--theme-border, #29394a));
+  --wf-gold: var(--dp-accent, var(--theme-accent, #f6bc67));
   border: 0;
   border-radius: 0;
 }
@@ -13,7 +13,7 @@
   display: none;
 }
 .datapad-shell :is(button, summary, input, select):focus-visible {
-  outline: 2px solid #91daff;
+  outline: 2px solid var(--dp-focus-ring, #91daff);
   outline-offset: -2px;
 }
 .datapad-shell > .android-top-bar {

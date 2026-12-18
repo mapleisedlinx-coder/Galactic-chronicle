@@ -1,0 +1,639 @@
+import { checkCreditLaunderingAccess } from './ageAndRoleGates';
+import { crystallizeAncestralEchoOnDeath } from './ancestralEchoes';
+import {
+  checkCrimeEligibility,
+  evaluateStatCheck,
+  getForcePowerPassiveBonusTotal,
+  getJobById,
+  getMilestonePassiveBonusTotal,
+} from './catalogIndex';
+import { clamp, closeCurrentCareerEntry, formatGalacticYear, makeLogId, type RngFn } from './enginePrimitives';
+import { invokeSeal } from './galaxyPulse';
+import { evaluateLifeRibbons } from './legacyAndCharity';
+import { applyScaledStatMods } from './statGrowth';
+import type { CharacterState, ChronicleEntry, GameCatalog, PrisonState } from './types';
+
+/**
+ * Sentences a character to the current era's lore-accurate galactic detention facility.
+ */
+export function incarcerateCharacter(
+  state: CharacterState,
+  years: number,
+  reason: string,
+  catalog: GameCatalog
+): CharacterState {
+  const facility = catalog.prisonsByEra[state.eraId] ?? {
+    facilityName: 'Sector Maximum Security Detention',
+    rulingFactionId: state.factionId,
+    securityLevel: 75,
+    flavorText: 'Ray-shielded detention cells deep in the sector core.',
+  };
+
+  const sentence = Math.max(1, Math.round(years));
+  const prison: PrisonState = {
+    facilityName: facility.facilityName,
+    rulingFactionId: facility.rulingFactionId,
+    yearsRemaining: sentence,
+    totalSentence: sentence,
+    securityLevel: facility.securityLevel,
+    crimeReason: reason,
+    escapeAttempts: 0,
+  };
+
+  let currentJobId = state.currentJobId;
+  let yearsInCurrentJob = state.yearsInCurrentJob;
+  let careerHistory = state.careerHistory;
+  const activeJob = getJobById(catalog, currentJobId);
+  if (
+    activeJob &&
+    !['hutt_cartel', 'crimson_dawn', 'pyke_syndicate'].includes(activeJob.faction)
+  ) {
+    careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
+    currentJobId = null;
+    yearsInCurrentJob = 0;
+  }
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('jail', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'warning',
+    title: `Incarcerated — ${facility.facilityName}`,
+    body: `Arrested for ${reason}. Sentenced to ${sentence} year${sentence === 1 ? '' : 's'} in ${facility.facilityName}. ${facility.flavorText}`,
+  };
+
+  return {
+    ...state,
+    prison,
+    criminalRecord: state.criminalRecord + 1,
+    currentJobId,
+    yearsInCurrentJob,
+    careerHistory,
+    stats: { ...state.stats, morale: clamp(state.stats.morale - 14, 0, 100) },
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+}
+
+/**
+ * Executes an underworld crime sidegig (optionally boosted by winning its heist minigame).
+ */
+export function commitCrimeSidegig(
+  state: CharacterState,
+  crimeId: string,
+  catalog: GameCatalog,
+  minigameBonus = 0,
+  rng: RngFn = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  const crime = catalog.crimes.find((c) => c.id === crimeId);
+  if (!crime) return { state, success: false, message: 'Sidegig not found.' };
+
+  const eligibility = checkCrimeEligibility(state, crime);
+  if (!eligibility.eligible) {
+    return { state, success: false, message: eligibility.reasons[0] ?? 'Crime unavailable.' };
+  }
+
+  const statVal = evaluateStatCheck(
+    state,
+    { stat: crime.stat, threshold: crime.threshold },
+    catalog
+  ).current;
+  const effectiveScore = statVal + minigameBonus;
+  const successProb =
+    clamp(52 + (effectiveScore - crime.threshold) * 1.6, 18, 95) / 100;
+
+  const baseState: CharacterState = {
+    ...state,
+    actionsRemaining: state.actionsRemaining - 1,
+  };
+
+  if (rng() < successProb) {
+    const payout =
+      crime.payoutMin +
+      Math.floor(rng() * Math.max(1, crime.payoutMax - crime.payoutMin));
+    const nextCredits = baseState.credits + payout;
+    const nextRep = { ...baseState.factionRep };
+    nextRep.hutt_cartel = clamp((nextRep.hutt_cartel ?? 0) + 6, -100, 100);
+    nextRep.crimson_dawn = clamp((nextRep.crimson_dawn ?? 0) + 5, -100, 100);
+
+    const entry: ChronicleEntry = {
+      id: makeLogId('crime', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'event',
+      title: `Score Pulled: ${crime.name}`,
+      body: `You executed the job cleanly and vanished into the starport traffic with ${payout.toLocaleString()} untraceable credits!`,
+    };
+
+    const scaledCrimeStats = applyScaledStatMods(baseState, {
+      [crime.stat]: 3,
+      morale: 5,
+    });
+    const wonState: CharacterState = {
+      ...baseState,
+      credits: nextCredits,
+      peakCredits: Math.max(baseState.peakCredits, nextCredits),
+      criminalRecord: baseState.criminalRecord + 1,
+      crimeNotoriety: clamp((baseState.crimeNotoriety ?? 0) + (crime.notorietyGain ?? 7), 0, 100),
+      galactic_heat: clamp((baseState.galactic_heat ?? 0) + 14, 0, 100),
+      factionRep: nextRep,
+      stats: scaledCrimeStats.stats,
+      statProgress: scaledCrimeStats.statProgress,
+      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+    };
+    wonState.unlockedRibbonIds = evaluateLifeRibbons(wonState, catalog).unlockedRibbonIds;
+
+    return {
+      success: true,
+      message: `${crime.name} succeeded! +${payout.toLocaleString()} credits (+14 Galactic Heat).`,
+      state: wonState,
+    };
+  }
+
+  // Crime failed -> check premature death, then arrest, else narrow escape
+  if (rng() < crime.deathChanceOnFail) {
+    const cause = `Killed by sector security during a botched ${crime.name} (${formatGalacticYear(state.currentYear)}).`;
+    const entry: ChronicleEntry = {
+      id: makeLogId('death', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'death',
+      title: 'Killed in Botched Heist',
+      body: cause,
+    };
+    return {
+      success: false,
+      message: cause,
+      state: crystallizeAncestralEchoOnDeath(
+        {
+          ...baseState,
+          alive: false,
+          causeOfDeath: cause,
+          stats: { ...baseState.stats, health: 0 },
+          chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+        },
+        catalog
+      ),
+    };
+  }
+
+  const forceEvasion =
+    getForcePowerPassiveBonusTotal(state, catalog, 'evasion') +
+    getMilestonePassiveBonusTotal(state, 'evasion');
+  const adjustedArrestChance = Math.max(0.05, crime.arrestChanceOnFail - forceEvasion / 100);
+  if (rng() < adjustedArrestChance) {
+    const defended = invokeSeal(baseState, crime.name);
+    if (defended) return { success: false, message: defended.chronicle[0].body, state: defended };
+    const jailed = incarcerateCharacter(
+      baseState,
+      crime.sentenceYears,
+      crime.name,
+      catalog
+    );
+    jailed.unlockedRibbonIds = evaluateLifeRibbons(jailed, catalog).unlockedRibbonIds;
+    return {
+      success: false,
+      message: `Busted during ${crime.name}! Sentenced to ${crime.sentenceYears} yr(s) in ${jailed.prison?.facilityName}.`,
+      state: jailed,
+    };
+  }
+
+  const dmg = 8 + Math.floor(rng() * 10);
+  const nextHealth = clamp(baseState.stats.health - dmg, 1, 100);
+  const entry: ChronicleEntry = {
+    id: makeLogId('crime_esc', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'warning',
+    title: `Close Call: ${crime.name}`,
+    body: `Security alarms tripped mid-job. You abandoned the loot and escaped down a maintenance shaft (-${dmg} Health).`,
+  };
+  return {
+    success: false,
+    message: `Alarms tripped during ${crime.name}—you fled empty-handed (-${dmg} Health).`,
+    state: {
+      ...baseState,
+      stats: {
+        ...baseState.stats,
+        health: nextHealth,
+        morale: clamp(baseState.stats.morale - 6, 0, 100),
+      },
+      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Allows incarcerated characters to work prison shifts for a reduced sentence & grit.
+ */
+export function servePrisonLabor(
+  state: CharacterState,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) {
+    return { state, success: false, message: 'Character is not incarcerated.' };
+  }
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No annual actions remaining.' };
+  }
+
+  const remaining = state.prison.yearsRemaining - 1;
+  const released = remaining <= 0;
+  const facilityName = state.prison.facilityName;
+  const rulingRep = { ...state.factionRep };
+  rulingRep[state.prison.rulingFactionId] = clamp(
+    (rulingRep[state.prison.rulingFactionId] ?? 0) + 4,
+    -100,
+    100
+  );
+
+  const laborVitals = applyScaledStatMods(
+    state,
+    { combat: 2, intellect: 2, health: -3, morale: released ? 16 : -2 },
+    0,
+    { minHealth: 1 }
+  );
+  const laborGainParts: string[] = [];
+  if (laborVitals.applied.combat > 0) laborGainParts.push(`+${laborVitals.applied.combat} Combat`);
+  if (laborVitals.applied.intellect > 0) laborGainParts.push(`+${laborVitals.applied.intellect} Intellect`);
+  const laborStatStr = laborGainParts.length > 0 ? ` (${laborGainParts.join(', ')})` : '';
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('labor', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: released ? 'milestone' : 'life',
+    title: released ? `Paroled from ${facilityName}` : `Prison Shift — ${facilityName}`,
+    body: released
+      ? `Good behavior and heavy assembly shifts earned early parole from ${facilityName}. You step back onto a free starport deck.`
+      : `Endured grueling detention shifts inside ${facilityName}, earning good-behavior credit (-1 year remaining${laborStatStr}).`,
+  };
+
+  void catalog;
+  return {
+    success: true,
+    message: released
+      ? `Earned early release from ${facilityName}!`
+      : 'Good-behavior credit applied (-1 year remaining).',
+    state: {
+      ...state,
+      prison: released ? null : { ...state.prison, yearsRemaining: remaining },
+      factionRep: rulingRep,
+      actionsRemaining: state.actionsRemaining - 1,
+      stats: laborVitals.stats,
+      statProgress: laborVitals.statProgress,
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+/**
+ * Attempts a lore-accurate jailbreak via Bribe, Slicer Grid Override (minigame-backed), or Cellblock Riot.
+ */
+export function attemptPrisonEscape(
+  state: CharacterState,
+  method: 'bribe' | 'slice' | 'riot',
+  catalog: GameCatalog,
+  minigameWon = false,
+  rng: RngFn = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) {
+    return { state, success: false, message: 'Character is not incarcerated.' };
+  }
+  if (state.actionsRemaining <= 0) {
+    return { state, success: false, message: 'No annual actions remaining.' };
+  }
+
+  const prison = state.prison;
+  const bribeCost = 1500;
+  if (method === 'bribe' && state.credits < bribeCost) {
+    return {
+      state,
+      success: false,
+      message: `Need ${bribeCost.toLocaleString()} credits to bribe the detention warden.`,
+    };
+  }
+
+  const baseState: CharacterState = {
+    ...state,
+    credits: method === 'bribe' ? state.credits - bribeCost : state.credits,
+    actionsRemaining: state.actionsRemaining - 1,
+  };
+
+  let escapeChance = 0.35;
+  if (method === 'bribe') {
+    const effCharisma = evaluateStatCheck(state, { stat: 'charisma', threshold: 0 }, catalog).current;
+    escapeChance = clamp(50 + (effCharisma - 45) * 0.9, 25, 88) / 100;
+  } else if (method === 'slice') {
+    const effIntellect = evaluateStatCheck(state, { stat: 'intellect', threshold: 0 }, catalog).current;
+    escapeChance = minigameWon
+      ? 0.92
+      : clamp(40 + (effIntellect - prison.securityLevel * 0.65) * 1.1, 20, 82) / 100;
+  } else if (method === 'riot') {
+    const effCombat = evaluateStatCheck(state, { stat: 'combat', threshold: 0 }, catalog).current;
+    escapeChance = clamp(38 + (effCombat - prison.securityLevel * 0.6) * 1.1, 18, 80) / 100;
+  }
+
+  if (rng() < escapeChance) {
+    const nextRep = { ...baseState.factionRep };
+    nextRep[prison.rulingFactionId] = clamp(
+      (nextRep[prison.rulingFactionId] ?? 0) - 20,
+      -100,
+      100
+    );
+    const label =
+      method === 'bribe'
+        ? `Bribed a corrupt guard officer to scrub your detention log and smuggle you out of ${prison.facilityName} inside a laundry freighter.`
+        : method === 'slice'
+          ? `Sliced the ray-shield security grid of ${prison.facilityName}, dropped the cellblock power, and hijacked an orbital shuttle to freedom!`
+          : `Sparked a roaring cellblock uprising inside ${prison.facilityName}—shouting "One Way Out!" as inmates overwhelmed the guards and seized the launch bay!`;
+
+    const entry: ChronicleEntry = {
+      id: makeLogId('escape', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: `Escaped ${prison.facilityName}!`,
+      body: label,
+    };
+
+    const escVitals = applyScaledStatMods(baseState, {
+      morale: 18,
+      combat: method === 'riot' ? 5 : 1,
+      intellect: method === 'slice' ? 5 : 1,
+    });
+
+    void catalog;
+    return {
+      success: true,
+      message: `Jailbreak succeeded! Escaped ${prison.facilityName}.`,
+      state: {
+        ...baseState,
+        prison: null,
+        factionRep: nextRep,
+        stats: escVitals.stats,
+        statProgress: escVitals.statProgress,
+        chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  // Failed escape -> fatal risk on riot, otherwise solitary + sentence extension
+  const fatalChance = method === 'riot' ? 0.22 : method === 'slice' ? 0.04 : 0.01;
+  if (rng() < fatalChance) {
+    const cause = `Gunned down by detention wardens during a failed escape from ${prison.facilityName} (${formatGalacticYear(state.currentYear)}).`;
+    const entry: ChronicleEntry = {
+      id: makeLogId('death', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'death',
+      title: 'Killed in Prison Breakout',
+      body: cause,
+    };
+    return {
+      success: false,
+      message: cause,
+      state: crystallizeAncestralEchoOnDeath(
+        {
+          ...baseState,
+          alive: false,
+          causeOfDeath: cause,
+          stats: { ...baseState.stats, health: 0 },
+          chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+        },
+        catalog
+      ),
+    };
+  }
+
+  const dmg = method === 'riot' ? 20 : 10;
+  const extended: PrisonState = {
+    ...prison,
+    yearsRemaining: prison.yearsRemaining + 1,
+    totalSentence: prison.totalSentence + 1,
+    escapeAttempts: prison.escapeAttempts + 1,
+  };
+  const entry: ChronicleEntry = {
+    id: makeLogId('esc_fail', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'warning',
+    title: 'Escape Attempt Foiled',
+    body: `Guards locked down ${prison.facilityName} before you reached the airlock. Solitary confinement added +1 year to your sentence (-${dmg} Health).`,
+  };
+  return {
+    success: false,
+    message: `Escape foiled! +1 year added to sentence (-${dmg} Health).`,
+    state: {
+      ...baseState,
+      prison: extended,
+      stats: {
+        ...baseState.stats,
+        health: clamp(baseState.stats.health - dmg, 5, 100),
+        morale: clamp(baseState.stats.morale - 10, 0, 100),
+      },
+      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function getCrimeRankLabel(notoriety: number): string {
+  if (notoriety >= 90) return 'Galactic Kingpin';
+  if (notoriety >= 70) return 'Syndicate Boss';
+  if (notoriety >= 50) return 'Underworld Captain';
+  if (notoriety >= 30) return 'Notorious Fixer';
+  if (notoriety >= 15) return 'Rim Smuggler';
+  if (notoriety >= 5) return 'Street Hustler';
+  return 'Clean Citizen';
+}
+
+export function launderCredits(
+  state: CharacterState,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Unavailable right now.' };
+  }
+  const launderGate = checkCreditLaunderingAccess(state.age);
+  if (!launderGate.allowed) {
+    return { state, success: false, message: launderGate.reason! };
+  }
+  const cost = 2500;
+  if (state.credits < cost) {
+    return { state, success: false, message: 'Requires 2,500 cr to launder & scrub records.' };
+  }
+  const success = rng() < 0.78;
+  const heatDrop = success ? 35 : 10;
+  const entry: ChronicleEntry = {
+    id: makeLogId('launder', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'event',
+    title: success ? 'Syndicate Ledger Scrubbed' : 'Partial Record Scrub',
+    body: success
+      ? 'A Canto Bight shell broker washed your trail and dropped your Galactic Heat by 35.'
+      : 'Imperial auditors caught part of the transfer—heat reduced by only 10.',
+  };
+  return {
+    success,
+    message: success ? 'Heat reduced by -35!' : 'Partial scrub: Heat reduced by -10.',
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      galactic_heat: clamp((state.galactic_heat ?? 0) - heatDrop, 0, 100),
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}
+
+export function bribePrisonGuard(
+  state: CharacterState,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  const cost = 3500;
+  if (state.credits < cost) return { state, success: false, message: 'Bribe requires 3,500 credits.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const chance = clamp(0.45 + state.stats.charisma / 220 - state.prison.securityLevel / 250, 0.15, 0.75);
+  const ok = rng() < chance;
+  if (ok) {
+    const newRem = Math.max(0, state.prison.yearsRemaining - 2);
+    const freed = newRem === 0;
+    return {
+      success: true,
+      message: freed ? 'Bribed the cellblock warden—you walked out free!' : 'Guard shaved 2 years off your sentence!',
+      state: {
+        ...state,
+        credits: state.credits - cost,
+        actionsRemaining: state.actionsRemaining - 1,
+        prison: freed ? null : { ...state.prison, yearsRemaining: newRem },
+      },
+    };
+  }
+  return {
+    success: false,
+    message: 'Guard pocketed your credits and added +1 year for bribery!',
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      actionsRemaining: state.actionsRemaining - 1,
+      prison: { ...state.prison, yearsRemaining: state.prison.yearsRemaining + 1 },
+    },
+  };
+}
+
+export function hirePrisonLawyer(
+  state: CharacterState,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  const cost = 6000;
+  if (state.credits < cost) return { state, success: false, message: 'Holo-Attorney requires 6,000 credits.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const ok = rng() < clamp(0.42 + state.stats.intellect / 250, 0.25, 0.78);
+  if (ok) {
+    return {
+      success: true,
+      message: 'Your Core Worlds Holo-Attorney overturned your conviction—you are FREE!',
+      state: {
+        ...state,
+        credits: state.credits - cost,
+        actionsRemaining: state.actionsRemaining - 1,
+        prison: null,
+        galactic_heat: clamp((state.galactic_heat ?? 0) - 20, 0, 100),
+      },
+    };
+  }
+  return {
+    success: false,
+    message: 'Appeal denied by the sector tribunal.',
+    state: {
+      ...state,
+      credits: state.credits - cost,
+      actionsRemaining: state.actionsRemaining - 1,
+    },
+  };
+}
+
+export function prisonYardWorkout(state: CharacterState): {
+  state: CharacterState;
+  success: boolean;
+  message: string;
+} {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const v = applyScaledStatMods(state, { combat: 5, health: 4, morale: 3 });
+  return {
+    success: true,
+    message: `Trained hard in the detention yard (+${v.applied.combat} Combat, +${v.applied.health} Health, +${v.applied.morale} Morale).`,
+    state: {
+      ...state,
+      actionsRemaining: state.actionsRemaining - 1,
+      stats: v.stats,
+      statProgress: v.statProgress,
+    },
+  };
+}
+
+export function joinPrisonGang(
+  state: CharacterState,
+  gangName: string
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const v = applyScaledStatMods(state, { combat: 6, morale: 5 });
+  return {
+    success: true,
+    message: `Joined ${gangName}! (+${v.applied.combat} Combat, +8 Crime Notoriety, +5 Morale).`,
+    state: {
+      ...state,
+      actionsRemaining: state.actionsRemaining - 1,
+      prisonGang: gangName,
+      crimeNotoriety: clamp((state.crimeNotoriety ?? 0) + 8, 0, 100),
+      stats: v.stats,
+      statProgress: v.statProgress,
+    },
+  };
+}
+
+export function startPrisonRiot(
+  state: CharacterState,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
+  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining.' };
+  const gangBonus = state.prisonGang ? 0.14 : 0;
+  const chance = clamp(0.24 + state.stats.combat / 220 + gangBonus, 0.15, 0.7);
+  if (rng() < chance) {
+    const entry: ChronicleEntry = {
+      id: makeLogId('riot_win', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: 'Prison Riot Breakout!',
+      body: `One Way Out! You led a roaring cellblock uprising at ${state.prison.facilityName} and escaped in a stolen shuttle!`,
+    };
+    return {
+      success: true,
+      message: 'ONE WAY OUT! The riot overwhelmed the guards—you escaped!',
+      state: {
+        ...state,
+        actionsRemaining: state.actionsRemaining - 1,
+        prison: null,
+        crimeNotoriety: clamp((state.crimeNotoriety ?? 0) + 18, 0, 100),
+        galactic_heat: clamp((state.galactic_heat ?? 0) + 25, 0, 100),
+        stats: { ...state.stats, morale: clamp(state.stats.morale + 20, 0, 100) },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+  return {
+    success: false,
+    message: 'Security droids crushed the riot! -15 Health, +2 years added.',
+    state: {
+      ...state,
+      actionsRemaining: state.actionsRemaining - 1,
+      prison: { ...state.prison, yearsRemaining: state.prison.yearsRemaining + 2 },
+      stats: { ...state.stats, health: clamp(state.stats.health - 15, 5, 100), morale: clamp(state.stats.morale - 10, 0, 100) },
+    },
+  };
+}

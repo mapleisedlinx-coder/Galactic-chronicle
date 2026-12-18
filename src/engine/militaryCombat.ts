@@ -9,6 +9,7 @@ import { getMilitarySpecializationCombatBonus } from './livingGalaxyOverhaul';
 import { getUnresolvedNpcMemories, recordNpcMemory } from './npcMemory';
 import { ensureGalacticTimelineState } from './proceduralLoreEngine';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { getShipRoomTier } from './shipInteriorEngine';
 import { applyScaledStatMods } from './statGrowth';
 import type {
   ActiveInjuryState,
@@ -16,6 +17,7 @@ import type {
   ChronicleEntry,
   GameCatalog,
   JobData,
+  MilitaryApproachTacticId,
   MilitaryBattleCommitResult,
   MilitaryBattleSession,
   MilitaryBattleStats,
@@ -24,10 +26,14 @@ import type {
   MilitaryCommandScale,
   MilitaryDeploymentOption,
   MilitaryEnemyIntentId,
+  MilitaryKiaMemorial,
   MilitaryMedalRecord,
+  MilitaryObjectiveDirectiveId,
   MilitaryOrderOption,
   MilitaryOrderRole,
   MilitaryRoundLogEntry,
+  MilitaryShipBayBuffs,
+  MilitarySquadmateRecord,
   MilitaryTheater,
   SectorSiegeRecord,
   WartimeSurpriseEngagement,
@@ -185,15 +191,45 @@ export function ensureMilitaryCombatState(
 ): MilitaryCombatState {
   const base = createDefaultMilitaryCombatState();
   if (!raw || typeof raw !== 'object') return base;
-  const wingRecord:MilitaryCombatState['wingRecord']={};
-  for(const {id} of partners){
-    const v=raw.wingRecord?.[id];
-    if(v && Number.isSafeInteger(v.tours) && v.tours>=0 && Number.isInteger(v.readyYear) && typeof v.lastPost==='string')
-      wingRecord[id]=v;
+  const wingRecord: MilitaryCombatState['wingRecord'] = {};
+  for (const { id } of partners) {
+    const v = raw.wingRecord?.[id];
+    if (
+      v &&
+      Number.isSafeInteger(v.tours) &&
+      v.tours >= 0 &&
+      Number.isInteger(v.readyYear) &&
+      typeof v.lastPost === 'string'
+    ) {
+      wingRecord[id] = v;
+    }
   }
+  const squadmates: MilitarySquadmateRecord[] | undefined = Array.isArray(raw.squadmates)
+    ? raw.squadmates.filter(
+        (m): m is MilitarySquadmateRecord =>
+          Boolean(
+            m &&
+              typeof m.id === 'string' &&
+              typeof m.name === 'string' &&
+              typeof m.role === 'string' &&
+              typeof m.tours === 'number' &&
+              typeof m.trust === 'number'
+          )
+      )
+    : undefined;
+  const kiaMemorials: MilitaryKiaMemorial[] | undefined = Array.isArray(raw.kiaMemorials)
+    ? raw.kiaMemorials.filter(
+        (k): k is MilitaryKiaMemorial =>
+          Boolean(k && typeof k.name === 'string' && typeof k.battleTitle === 'string')
+      )
+    : undefined;
   return {
-    ...(Object.keys(wingRecord).length ? {wingRecord}:{}),
-    ...(Array.isArray(raw.receipts)?{receipts:raw.receipts.filter(v=>typeof v==='string').slice(0,40)}:{}),
+    ...(Object.keys(wingRecord).length ? { wingRecord } : {}),
+    ...(squadmates && squadmates.length > 0 ? { squadmates } : {}),
+    ...(kiaMemorials && kiaMemorials.length > 0 ? { kiaMemorials } : {}),
+    ...(Array.isArray(raw.receipts)
+      ? { receipts: raw.receipts.filter((v) => typeof v === 'string').slice(0, 40) }
+      : {}),
     battlesWon: typeof raw.battlesWon === 'number' ? raw.battlesWon : 0,
     battlesLost: typeof raw.battlesLost === 'number' ? raw.battlesLost : 0,
     battlesRetreated: typeof raw.battlesRetreated === 'number' ? raw.battlesRetreated : 0,
@@ -433,31 +469,405 @@ function pickEnemyIntent(
 }
 
 /**
- * Initializes an immutable multi-round Space or Ground tactical battle session.
+ * Persistent squadmate templates, traits, ship bay buffs, and 3-phase tactical hooks.
  */
 export const partners = [
-  {id:'sol',name:'Nia Sol',species:'Human',role:'Guard',attack:0,defense:6},
-  {id:'orin',name:'Tev Orin',species:'Duros',role:'Flank',attack:6,defense:0},
-  {id:'renn',name:'Ivo Renn',species:'Zabrak',role:'Escort',attack:3,defense:3},
+  { id: 'sol', name: 'Nia Sol', species: 'Human', role: 'Guard', attack: 0, defense: 6 },
+  { id: 'orin', name: 'Tev Orin', species: 'Duros', role: 'Flank', attack: 6, defense: 0 },
+  { id: 'renn', name: 'Ivo Renn', species: 'Zabrak', role: 'Escort', attack: 3, defense: 3 },
 ] as const;
 
-export function supportOptions(s: CharacterState) {
-  const roster=ensureMilitaryCombatState(s.militaryCombat).wingRecord;
-  return partners.map((member,i)=>{
-    const prev=roster?.[member.id];
-    const tours=prev?.tours??0;
-    const skill=Math.min(4,Math.floor(tours/2)+(s.serviceRecord?.trust[i]??0));
-    return {...member,tours,post:prev?.lastPost,rest:Math.max(0,(prev?.readyYear??s.currentYear)-s.currentYear),
-      attack:member.attack+(member.attack?skill:0),defense:member.defense+(member.defense?skill:0)};
+const PARTNER_TRAITS: Record<'sol' | 'orin' | 'renn', string> = {
+  sol: 'Shield Wall · -6% incoming dmg',
+  orin: 'Sensor Spoofer · +12% counter crit',
+  renn: 'Breach Specialist · +5 opening volley',
+};
+
+const REPLACEMENT_SPECIES = ['Twi\'lek', 'Mirialan', 'Rodian', 'Chiss', 'Zabrak', 'Kel Dor'] as const;
+
+export function computeMilitaryShipBayBuffs(state: CharacterState): MilitaryShipBayBuffs {
+  const ownsShip = (state.ownedStarshipIds ?? []).length > 0;
+  const medbayTier: 1 | 2 | 3 = ownsShip ? getShipRoomTier(state, 'medbay') : 1;
+  const armoryTier: 1 | 2 | 3 = ownsShip ? getShipRoomTier(state, 'cargo_hold') : 1;
+  const holoTableTier: 1 | 2 | 3 = ownsShip ? getShipRoomTier(state, 'holotable') : 1;
+
+  const medbayHealBonus = medbayTier === 3 ? 22 : medbayTier === 2 ? 10 : 0;
+  const armoryAttackBonus = armoryTier === 3 ? 6 : armoryTier === 2 ? 3 : 0;
+  const holoDefenseBonus = holoTableTier === 3 ? 8 : holoTableTier === 2 ? 4 : 0;
+  const holoStartingMomentum = holoTableTier === 3 ? 20 : holoTableTier === 2 ? 10 : 0;
+
+  const summaryParts: string[] = [];
+  if (medbayHealBonus > 0) summaryParts.push(`Med-Bay T${medbayTier} (+${medbayHealBonus} Hull)`);
+  if (armoryAttackBonus > 0) summaryParts.push(`Armory T${armoryTier} (+${armoryAttackBonus} Atk)`);
+  if (holoDefenseBonus > 0) {
+    summaryParts.push(`Holo-Table T${holoTableTier} (+${holoDefenseBonus}% Mit, +${holoStartingMomentum} Mom)`);
+  }
+
+  return {
+    medbayTier,
+    armoryTier,
+    holoTableTier,
+    medbayHealBonus,
+    armoryAttackBonus,
+    holoDefenseBonus,
+    holoStartingMomentum,
+    summaryParts,
+  };
+}
+
+export function ensureMilitarySquadmates(state: CharacterState): MilitarySquadmateRecord[] {
+  const mc = ensureMilitaryCombatState(state.militaryCombat);
+  const existingById = new Map((mc.squadmates ?? []).map((m) => [m.id, m]));
+
+  return partners.map((member, i) => {
+    const existing = existingById.get(member.id);
+    const prevWing = mc.wingRecord?.[member.id];
+    const trustSeed = clamp(45 + (sTrustValue(state, i) * 12), 20, 100);
+    if (existing) {
+      const readyYear = prevWing ? Math.max(existing.readyYear, prevWing.readyYear) : existing.readyYear;
+      const status: MilitarySquadmateRecord['status'] =
+        existing.status === 'kia' ? 'kia' : readyYear > state.currentYear ? 'wounded' : 'ready';
+      return {
+        ...existing,
+        tours: prevWing ? Math.max(existing.tours, prevWing.tours) : existing.tours,
+        readyYear,
+        lastPost: prevWing?.lastPost ?? existing.lastPost,
+        status,
+      };
+    }
+    const readyYear = prevWing?.readyYear ?? state.currentYear;
+    return {
+      id: member.id,
+      name: member.name,
+      species: member.species,
+      role: member.role,
+      specialtyTrait: PARTNER_TRAITS[member.id],
+      trust: clamp(trustSeed + (prevWing?.tours ?? 0) * 5, 25, 100),
+      tours: prevWing?.tours ?? 0,
+      readyYear,
+      lastPost: prevWing?.lastPost ?? '',
+      status: readyYear > state.currentYear ? 'wounded' : 'ready',
+    };
   });
 }
 
-export function pickSupport(s: CharacterState, base:MilitaryBattleSession, wing:MilitaryBattleSession['wing']) {
-  const officer=supportOptions(s).find(v=>v.id===wing);
-  if(!officer || officer.rest || base.wing || base.round!==1 || base.outcome!=='ongoing') return base;
-  return {...base,wing,playerAttackBonus:base.playerAttackBonus+officer.attack,
-    playerDefenseBonus:base.playerDefenseBonus+officer.defense,
-    statBonusesSummary:base.statBonusesSummary+' · '+officer.name+' (+'+officer.attack+' attack, +'+officer.defense+' defense)'};
+function sTrustValue(state: CharacterState, idx: number): number {
+  return state.serviceRecord?.trust?.[idx] ?? 0;
+}
+
+export function recruitReplacementSquadmate(
+  state: CharacterState,
+  slotId: 'sol' | 'orin' | 'renn',
+  rng: RngFn = Math.random
+): CharacterState {
+  const mc = ensureMilitaryCombatState(state.militaryCombat);
+  const squad = ensureMilitarySquadmates(state);
+  const targetIdx = squad.findIndex((m) => m.id === slotId);
+  if (targetIdx < 0) return state;
+  const template = partners[targetIdx];
+  const recruitName = generateRandomCitizenName(undefined, rng, {
+    factionId: state.factionId,
+    eraId: state.eraId,
+    style: 'species_era',
+  });
+  const species = REPLACEMENT_SPECIES[Math.floor(rng() * REPLACEMENT_SPECIES.length)] ?? 'Human';
+  const updatedMember: MilitarySquadmateRecord = {
+    id: template.id,
+    name: recruitName,
+    species,
+    role: template.role,
+    specialtyTrait: PARTNER_TRAITS[template.id],
+    trust: 35,
+    tours: 0,
+    readyYear: state.currentYear,
+    lastPost: 'Fresh Replacement',
+    status: 'ready',
+  };
+  const nextSquad = squad.map((m, idx) => (idx === targetIdx ? updatedMember : m));
+  const nextWingRecord = { ...(mc.wingRecord ?? {}) };
+  delete nextWingRecord[slotId];
+
+  const entry: ChronicleEntry = {
+    id: makeUniqueChronicleId('chron_mil_recruit', state.currentYear, state.chronicle),
+    year: state.currentYear,
+    age: state.age,
+    type: 'career',
+    title: `New ${template.role} Officer Assigned — ${recruitName}`,
+    body: `[${formatYear(state.currentYear)}] ${recruitName} (${species} · ${PARTNER_TRAITS[template.id]}) reported for duty to fill the vacant ${template.role} billet.`,
+  };
+
+  return {
+    ...state,
+    militaryCombat: {
+      ...mc,
+      wingRecord: nextWingRecord,
+      squadmates: nextSquad,
+    },
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+}
+
+export function supportOptions(s: CharacterState) {
+  const mc = ensureMilitaryCombatState(s.militaryCombat);
+  const roster = mc.wingRecord;
+  const squad = ensureMilitarySquadmates(s);
+  return partners.map((member, i) => {
+    const prev = roster?.[member.id];
+    const sq = squad[i];
+    const isKia = sq?.status === 'kia';
+    const tours = prev?.tours ?? sq?.tours ?? 0;
+    const trustBonus = Math.floor(Math.max(0, (sq?.trust ?? 45) - 45) / 20);
+    const skill = Math.min(4, Math.floor(tours / 2) + (s.serviceRecord?.trust[i] ?? 0) + trustBonus);
+    const readyYear = prev?.readyYear ?? sq?.readyYear ?? s.currentYear;
+    const rest = isKia ? 99 : Math.max(0, readyYear - s.currentYear);
+    return {
+      ...member,
+      name: sq?.name ?? member.name,
+      species: sq?.species ?? member.species,
+      specialtyTrait: sq?.specialtyTrait ?? PARTNER_TRAITS[member.id],
+      trust: sq?.trust ?? 45,
+      status: sq?.status ?? (rest > 0 ? 'wounded' : 'ready'),
+      tours,
+      post: prev?.lastPost ?? (sq?.lastPost || undefined),
+      rest,
+      attack: member.attack + (member.attack ? skill : 0),
+      defense: member.defense + (member.defense ? skill : 0),
+    };
+  });
+}
+
+export function pickSupport(
+  s: CharacterState,
+  base: MilitaryBattleSession,
+  wing: MilitaryBattleSession['wing']
+) {
+  const officer = supportOptions(s).find((v) => v.id === wing);
+  if (
+    !officer ||
+    officer.rest > 0 ||
+    officer.status === 'kia' ||
+    base.wing ||
+    base.round !== 1 ||
+    base.outcome !== 'ongoing'
+  ) {
+    return base;
+  }
+  return {
+    ...base,
+    wing,
+    playerAttackBonus: base.playerAttackBonus + officer.attack,
+    playerDefenseBonus: base.playerDefenseBonus + officer.defense,
+    statBonusesSummary:
+      base.statBonusesSummary +
+      ' · ' +
+      officer.name +
+      ' (+' +
+      officer.attack +
+      ' attack, +' +
+      officer.defense +
+      ' defense)',
+  };
+}
+
+export interface MilitaryApproachOption {
+  id: MilitaryApproachTacticId;
+  title: string;
+  subtitle: string;
+  summary: string;
+  attackDelta: number;
+  defenseDelta: number;
+  momentumBonus: number;
+  resourceDelta: number;
+  enemyPowerMult: number;
+}
+
+export function getMilitaryApproachOptions(theater: MilitaryTheater): MilitaryApproachOption[] {
+  if (theater === 'space') {
+    return [
+      {
+        id: 'stealth_spoof',
+        title: 'Transponder Spoof & Cold Drift',
+        subtitle: 'Suppress sensor signatures and open from ambush angles.',
+        summary: '+2 Atk · +6% Mitigation · +1 Tactical Energy · -10% Enemy Firepower',
+        attackDelta: 2,
+        defenseDelta: 6,
+        momentumBonus: 0,
+        resourceDelta: 1,
+        enemyPowerMult: 0.9,
+      },
+      {
+        id: 'spearhead_assault',
+        title: 'Wedge Spearhead Charge',
+        subtitle: 'Full sublight burn straight into the hostile formation center.',
+        summary: '+7 Atk · -4% Mitigation · +15 Opening Momentum',
+        attackDelta: 7,
+        defenseDelta: -4,
+        momentumBonus: 15,
+        resourceDelta: 0,
+        enemyPowerMult: 1,
+      },
+      {
+        id: 'recon_lock',
+        title: 'Telemetry Overmatch & Sensor Lock',
+        subtitle: 'Map enemy firing arcs before committing main turbolasers.',
+        summary: '+4 Atk · +3% Mitigation · +10 Opening Momentum',
+        attackDelta: 4,
+        defenseDelta: 3,
+        momentumBonus: 10,
+        resourceDelta: 0,
+        enemyPowerMult: 0.95,
+      },
+    ];
+  }
+  return [
+    {
+      id: 'stealth_spoof',
+      title: 'Night Infiltration & Comms Jamming',
+      subtitle: 'Mask squad beacons and slip inside hostile perimeter arcs.',
+      summary: '+2 Atk · +6% Cover Mitigation · +1 Command Energy · -10% Enemy Firepower',
+      attackDelta: 2,
+      defenseDelta: 6,
+      momentumBonus: 0,
+      resourceDelta: 1,
+      enemyPowerMult: 0.9,
+    },
+    {
+      id: 'spearhead_assault',
+      title: 'Armored Spearhead Breach',
+      subtitle: 'Shock-assault forward firing lanes under concentrated suppression.',
+      summary: '+7 Atk · -4% Cover Mitigation · +15 Opening Momentum',
+      attackDelta: 7,
+      defenseDelta: -4,
+      momentumBonus: 15,
+      resourceDelta: 0,
+      enemyPowerMult: 1,
+    },
+    {
+      id: 'recon_lock',
+      title: 'Forward Recon & Kill-Zone Overmatch',
+      subtitle: 'Designate priority targets and stagger crossfire angles.',
+      summary: '+4 Atk · +3% Cover Mitigation · +10 Opening Momentum',
+      attackDelta: 4,
+      defenseDelta: 3,
+      momentumBonus: 10,
+      resourceDelta: 0,
+      enemyPowerMult: 0.95,
+    },
+  ];
+}
+
+export function applyMilitaryApproachToSession(
+  session: MilitaryBattleSession,
+  approachId: MilitaryApproachTacticId
+): MilitaryBattleSession {
+  if (session.round !== 1 || session.outcome !== 'ongoing') return session;
+  if (session.approachId === approachId) return session;
+  const options = getMilitaryApproachOptions(session.theater);
+  const next = options.find((o) => o.id === approachId);
+  if (!next) return session;
+
+  const prev = session.approachId ? options.find((o) => o.id === session.approachId) : undefined;
+  const prevPowerMult = prev?.enemyPowerMult ?? 1;
+  const baseEnemyPower = Math.max(1, Math.round(session.deployment.enemyPower / prevPowerMult));
+
+  const nextAttackBonus = clamp(
+    session.playerAttackBonus - (prev?.attackDelta ?? 0) + next.attackDelta,
+    -12,
+    56
+  );
+  const nextDefenseBonus = clamp(
+    session.playerDefenseBonus - (prev?.defenseDelta ?? 0) + next.defenseDelta,
+    -10,
+    44
+  );
+  const nextMomentum = clamp(
+    session.momentum - (prev?.momentumBonus ?? 0) + next.momentumBonus,
+    0,
+    100
+  );
+  const nextResource = clamp(
+    session.tacticalResource - (prev?.resourceDelta ?? 0) + next.resourceDelta,
+    0,
+    session.maxTacticalResource
+  );
+
+  return {
+    ...session,
+    approachId: next.id,
+    approachLabel: next.title,
+    playerAttackBonus: nextAttackBonus,
+    playerDefenseBonus: nextDefenseBonus,
+    momentum: nextMomentum,
+    tacticalResource: nextResource,
+    deployment: {
+      ...session.deployment,
+      enemyPower: Math.max(6, Math.round(baseEnemyPower * next.enemyPowerMult)),
+    },
+  };
+}
+
+export interface MilitaryObjectiveOption {
+  id: MilitaryObjectiveDirectiveId;
+  title: string;
+  subtitle: string;
+  effectsSummary: string;
+}
+
+export function getMilitaryObjectiveOptions(
+  outcome: Exclude<MilitaryBattleSession['outcome'], 'ongoing'>
+): MilitaryObjectiveOption[] {
+  if (outcome === 'victory') {
+    return [
+      {
+        id: 'secure_primary',
+        title: 'Consolidate Strategic Objective',
+        subtitle: 'Lock down command uplinks and hand sector control to faction command.',
+        effectsSummary: '+20% Faction Standing · +2 Duty Merit',
+      },
+      {
+        id: 'salvage_intel',
+        title: 'Extract War Salvage & Encrypted Intel',
+        subtitle: 'Strip derelict hulls and cipher cores before allied quartermasters arrive.',
+        effectsSummary: '+25% Combat Stipend Credits · Standard Merit',
+      },
+      {
+        id: 'protect_squad',
+        title: 'Prioritize Medevac & Squad Commendations',
+        subtitle: 'Dedicate transports to wounded crews and cite your wingman personally.',
+        effectsSummary: '+12 Squad Trust · +6 Health · Clears wound risk',
+      },
+    ];
+  }
+  return [
+    {
+      id: 'protect_squad',
+      title: 'Cover Squad Evacuation',
+      subtitle: 'Hold the rear ramp so every trooper and pilot makes extraction alive.',
+      effectsSummary: 'Prevents Squadmate KIA · Halves injury risk · +8 Squad Trust',
+    },
+    {
+      id: 'salvage_intel',
+      title: 'Snatch Black-Box Telemetry',
+      subtitle: 'Grab damaged sensor cores and salvage canisters on the way out.',
+      effectsSummary: '+140 cr salvage offset against repair/extraction bills',
+    },
+    {
+      id: 'secure_primary',
+      title: 'Scorched-Earth Denial Protocol',
+      subtitle: 'Scuttle tactical caches so hostile forces gain minimal strategic footing.',
+      effectsSummary: 'Standard withdrawal log · Mitigates faction backlash (+1 Standing)',
+    },
+  ];
+}
+
+export function applyMilitaryObjectiveToSession(
+  session: MilitaryBattleSession,
+  objectiveId: MilitaryObjectiveDirectiveId
+): MilitaryBattleSession {
+  return {
+    ...session,
+    objectiveId,
+  };
 }
 
 export function createMilitaryBattleSession(
@@ -500,6 +910,7 @@ export function createMilitaryBattleSession(
     0
   );
   const shipBonus = deployment.theater === 'space' ? Math.min(12, ownedShipCount * 2 + refitCount * 2) : 0;
+  const shipBayBuffs = computeMilitaryShipBayBuffs(state);
   const forceBonus = state.forceSensitive && state.forceLevel >= 25 ? Math.min(8, Math.floor(state.forceLevel / 15)) : 0;
   const rankBonus = Math.min(14, Math.floor(rankTier * 0.7));
 
@@ -533,6 +944,7 @@ export function createMilitaryBattleSession(
         rankBonus * 0.5 +
         specAtk +
         modularSpaceAtk +
+        shipBayBuffs.armoryAttackBonus +
         destinyAtk +
         lastLightEscortBonus +
         pilotingSpaceBonus
@@ -548,6 +960,7 @@ export function createMilitaryBattleSession(
         forceBonus * 0.5 +
         specDef +
         modularSpaceDef +
+        shipBayBuffs.holoDefenseBonus +
         Math.floor(destinyAtk * 0.5) +
         lastLightEscortBonus
     ),
@@ -557,6 +970,7 @@ export function createMilitaryBattleSession(
 
   const playerMaxIntegrity =
     100 +
+    shipBayBuffs.medbayHealBonus +
     (deployment.theater === 'space'
       ? shipBonus + modularSpaceHull + lastLightEscortBonus * 3
       : Math.min(12, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4 + lastLightEscortBonus * 2)));
@@ -567,6 +981,7 @@ export function createMilitaryBattleSession(
   if (playerAttackBonus > 0) bonusParts.push(`+${playerAttackBonus} Firepower`);
   if (playerDefenseBonus > 0) bonusParts.push(`+${playerDefenseBonus}% Mitigation`);
   if (shipBonus > 0) bonusParts.push(`Ship & Refits +${shipBonus}`);
+  if (shipBayBuffs.summaryParts.length > 0) bonusParts.push(...shipBayBuffs.summaryParts);
   if (pilotingSpaceBonus > 0) bonusParts.push(`Ace Piloting +${pilotingSpaceBonus}`);
   if (modularBonuses && (modularBonuses.weaponModules.length > 0 || modularBonuses.shieldModules.length > 0)) {
     bonusParts.push(`Ship Bays +${modularSpaceAtk} Atk / +${modularBonuses.shieldCapacityBonus} Shd`);
@@ -584,6 +999,7 @@ export function createMilitaryBattleSession(
     scale,
     rankTier,
     deployment,
+    shipBayBuffs,
     unitDesignation,
     round: 1,
     maxRounds: deployment.maxRounds,
@@ -591,9 +1007,9 @@ export function createMilitaryBattleSession(
     playerMaxIntegrity,
     enemyIntegrity: deployment.enemyIntegrity,
     enemyMaxIntegrity: deployment.enemyIntegrity,
-    tacticalResource: 1,
+    tacticalResource: 1 + (shipBayBuffs.armoryTier >= 3 ? 1 : 0),
     maxTacticalResource: 4,
-    momentum: 0,
+    momentum: shipBayBuffs.holoStartingMomentum,
     enemyIntent: firstIntent.intent,
     enemyIntentLabel: firstIntent.label,
     enemyIntentWarning: firstIntent.warning,
@@ -627,15 +1043,17 @@ export function resolveBattleRound(
     (order.role === 'special' && session.enemyIntent === 'vulnerable_opening');
 
   // Critical hit determination (player crits reward tactical counters, momentum & decisive finishers)
-  const playerCritChance = countered
-    ? order.role === 'special'
-      ? 0.65
-      : session.momentum >= 25
-        ? 0.52
-        : 0.36
-    : order.role === 'special'
-      ? 0.3
-      : 0.08;
+  const orinCritBonus = countered && session.wing === 'orin' ? 0.12 : 0;
+  const playerCritChance =
+    (countered
+      ? order.role === 'special'
+        ? 0.65
+        : session.momentum >= 25
+          ? 0.52
+          : 0.36
+      : order.role === 'special'
+        ? 0.3
+        : 0.08) + orinCritBonus;
   const playerCritical = rng() < playerCritChance;
 
   // Player damage calculation
@@ -646,9 +1064,10 @@ export function resolveBattleRound(
   const enemyMitigationMult = countered && session.enemyIntent === 'defensive_brace'
     ? 1.15
     : intentDef.incomingDamageMult;
+  const rennOpeningBonus = session.wing === 'renn' && session.round === 1 ? 5 : 0;
 
   const rawPlayerDamage =
-    (order.baseDamage + session.playerAttackBonus) *
+    (order.baseDamage + session.playerAttackBonus + rennOpeningBonus) *
     variance *
     momentumMult *
     counterDamageMult *
@@ -667,9 +1086,10 @@ export function resolveBattleRound(
   // Enemy damage calculation
   const enemyVariance = 0.88 + rng() * 0.24;
   const counterDefenseBonus = countered ? 0.32 : 0;
+  const solShieldBonus = session.wing === 'sol' ? 0.06 : 0;
   const totalDefense = Math.min(
     0.82,
-    order.defensePct + session.playerDefenseBonus / 100 + counterDefenseBonus
+    order.defensePct + session.playerDefenseBonus / 100 + counterDefenseBonus + solShieldBonus
   );
   const rawEnemyDamage =
     session.deployment.enemyPower *
@@ -897,18 +1317,37 @@ export function applyMilitaryBattleOutcome(
 
   if (outcome === 'victory') {
     const surpriseBonusMult = isSurprise ? 1.25 : 1.0;
+    const objectiveSalvageMult = session.objectiveId === 'salvage_intel' ? 1.25 : 1.0;
     const nextStreak = mc.currentStreak + 1;
     const streakSteps = Math.min(3, Math.max(0, nextStreak - 1));
-    const baseCredits = Math.round(session.deployment.rewardCredits * surpriseBonusMult);
+    const baseCredits = Math.round(session.deployment.rewardCredits * surpriseBonusMult * objectiveSalvageMult);
     streakBonusCredits = streakSteps > 0 ? Math.round(baseCredits * streakSteps * 0.15) : 0;
     creditsDelta = baseCredits + streakBonusCredits;
     meritDelta =
-      Math.round(session.deployment.rewardMerit * surpriseBonusMult) + (nextStreak >= 3 ? 1 : 0);
-    repDelta = Math.round(session.deployment.rewardRep * surpriseBonusMult);
+      Math.round(session.deployment.rewardMerit * surpriseBonusMult) +
+      (nextStreak >= 3 ? 1 : 0) +
+      (session.objectiveId === 'secure_primary' ? 2 : 0);
+    repDelta = Math.round(
+      session.deployment.rewardRep *
+        surpriseBonusMult *
+        (session.objectiveId === 'secure_primary' ? 1.2 : 1.0)
+    );
     statMods =
       session.theater === 'space'
-        ? { intellect: 3, combat: 2, charisma: 2, morale: 5 }
-        : { combat: 3, intellect: 2, charisma: 2, morale: 5 };
+        ? {
+            intellect: 3,
+            combat: 2,
+            charisma: 2,
+            morale: 5,
+            ...(session.objectiveId === 'protect_squad' ? { health: 6 } : {}),
+          }
+        : {
+            combat: 3,
+            intellect: 2,
+            charisma: 2,
+            morale: 5,
+            ...(session.objectiveId === 'protect_squad' ? { health: 6 } : {}),
+          };
 
     const nextSpaceWins = mc.spaceWins + (session.theater === 'space' ? 1 : 0);
     const nextGroundWins = mc.groundWins + (session.theater === 'ground' ? 1 : 0);
@@ -987,11 +1426,16 @@ export function applyMilitaryBattleOutcome(
     }
   } else if (outcome === 'defeat') {
     const rawRepairCost = computeMilitaryDefeatRepairCost(session.deployment.difficulty, rankTier);
-    repairCost = Math.min(Math.max(0, state.credits), rawRepairCost);
+    const salvageOffset = session.objectiveId === 'salvage_intel' ? 140 : 0;
+    repairCost = Math.max(0, Math.min(Math.max(0, state.credits), rawRepairCost) - salvageOffset);
     creditsDelta = -repairCost;
     meritDelta = -5;
-    repDelta = -5;
-    statMods = { combat: 1, morale: -9, health: -8 };
+    repDelta = session.objectiveId === 'secure_primary' ? -4 : -5;
+    statMods = {
+      combat: 1,
+      morale: -9,
+      health: session.objectiveId === 'protect_squad' ? -3 : -8,
+    };
 
     nextMilitary = {
       ...nextMilitary,
@@ -1003,7 +1447,9 @@ export function applyMilitaryBattleOutcome(
     warfrontNote = 'Enemy forces seized local initiative (-2% Faction Hegemony).';
 
     // Bounded combat injury check (only if not already injured)
-    const injuryChance = session.deployment.difficulty === 'elite' ? 0.5 : 0.35;
+    const medbayReduction = session.shipBayBuffs?.medbayTier === 3 ? 0.12 : session.shipBayBuffs?.medbayTier === 2 ? 0.05 : 0;
+    const baseInjuryChance = Math.max(0.08, (session.deployment.difficulty === 'elite' ? 0.5 : 0.35) - medbayReduction);
+    const injuryChance = session.objectiveId === 'protect_squad' ? baseInjuryChance * 0.5 : baseInjuryChance;
     if (!state.activeInjury && rng() < injuryChance) {
       const pool = COMBAT_CATALOG.injuries[session.theater];
       const chosen = pool[Math.floor(rng() * pool.length)] ?? pool[0];
@@ -1022,11 +1468,15 @@ export function applyMilitaryBattleOutcome(
   } else {
     // Tactical Retreat — preserves life & avoids combat injury, but incurs extraction & refuel costs
     const rawRetreatCost = computeMilitaryRetreatCost(rankTier);
-    repairCost = Math.min(Math.max(0, state.credits), rawRetreatCost);
+    const salvageOffset = session.objectiveId === 'salvage_intel' ? 140 : 0;
+    repairCost = Math.max(0, Math.min(Math.max(0, state.credits), rawRetreatCost) - salvageOffset);
     creditsDelta = -repairCost;
     meritDelta = -2;
-    repDelta = -3;
-    statMods = { morale: -3 };
+    repDelta = session.objectiveId === 'secure_primary' ? -2 : -3;
+    statMods = {
+      morale: -3,
+      ...(session.objectiveId === 'protect_squad' ? { health: 4 } : {}),
+    };
 
     nextMilitary = {
       ...nextMilitary,
@@ -1111,17 +1561,81 @@ export function applyMilitaryBattleOutcome(
   if (newMedal) bodyParts.push(`Awarded ${newMedal.name}!`);
   if (injurySustained) bodyParts.push(`Sustained ${injurySustained.name} — seek Bacta therapy.`);
   if (forgedNpcSummary) bodyParts.push(forgedNpcSummary);
-  nextMilitary.receipts=[session.id,...(mc.receipts??[])].slice(0,40);
-  const partner=supportOptions(state).find(v=>v.id===session.wing);
-  if(partner && !partner.rest) {
-    const wounded=outcome==='defeat';
-    const tours=partner.tours+1;
-    const lastPost=session.deployment.locationName;
-    nextMilitary.wingRecord={...mc.wingRecord,[partner.id]:{
-      tours,lastPost,readyYear:state.currentYear+(wounded?1:0)
-    }};
-    bodyParts.push(partner.name+' · '+lastPost+' · '+tours+' deployments. '+
-      (wounded?'Wounded. Returns next year.':outcome==='retreat'?'Extracted alive. Objective lost.':'Returned to duty.'));
+  nextMilitary.receipts = [session.id, ...(mc.receipts ?? [])].slice(0, 40);
+  const squadSnapshot = ensureMilitarySquadmates(state);
+  const partner = supportOptions(state).find((v) => v.id === session.wing);
+  if (partner && partner.rest === 0 && partner.status !== 'kia') {
+    const wounded = outcome === 'defeat';
+    const tours = partner.tours + 1;
+    const lastPost = session.deployment.locationName;
+    const isKia =
+      wounded &&
+      session.deployment.difficulty === 'elite' &&
+      session.objectiveId !== 'protect_squad' &&
+      rng() < 0.14;
+    const trustDelta =
+      (outcome === 'victory' ? 6 : outcome === 'retreat' ? 2 : -4) +
+      (session.objectiveId === 'protect_squad' ? 10 : 0);
+    const stabilizedByMedbay =
+      wounded && session.objectiveId === 'protect_squad' && session.shipBayBuffs?.medbayTier === 3;
+    const readyYear = state.currentYear + (wounded && !stabilizedByMedbay ? 1 : 0);
+
+    nextMilitary.wingRecord = {
+      ...mc.wingRecord,
+      [partner.id]: {
+        tours,
+        lastPost,
+        readyYear,
+      },
+    };
+    nextMilitary.squadmates = squadSnapshot.map((sq) =>
+      sq.id === partner.id
+        ? {
+            ...sq,
+            tours,
+            lastPost,
+            readyYear,
+            trust: clamp(sq.trust + trustDelta, 0, 100),
+            status: isKia ? 'kia' : wounded && !stabilizedByMedbay ? 'wounded' : 'ready',
+            ...(isKia ? { kiaYear: state.currentYear, kiaLocation: lastPost } : {}),
+          }
+        : sq
+    );
+
+    if (isKia) {
+      const memorial: MilitaryKiaMemorial = {
+        squadmateId: partner.id,
+        name: partner.name,
+        species: partner.species,
+        role: partner.role,
+        toursCompleted: tours,
+        year: state.currentYear,
+        locationName: lastPost,
+        battleTitle: session.deployment.title,
+      };
+      nextMilitary.kiaMemorials = [memorial, ...(mc.kiaMemorials ?? [])].slice(0, 20);
+      bodyParts.push(
+        `${partner.name} fell in action at ${lastPost} after ${tours} tour${tours === 1 ? '' : 's'} — remembered on the Squad Memorial Wall.`
+      );
+    } else {
+      bodyParts.push(
+        partner.name +
+          ' · ' +
+          lastPost +
+          ' · ' +
+          tours +
+          ' deployments. ' +
+          (wounded
+            ? stabilizedByMedbay
+              ? 'Stabilized in Tier-3 Bacta Med-Bay.'
+              : 'Wounded. Returns next year.'
+            : outcome === 'retreat'
+              ? 'Extracted alive. Objective lost.'
+              : 'Returned to duty.')
+      );
+    }
+  } else {
+    nextMilitary.squadmates = squadSnapshot;
   }
 
   const entry: ChronicleEntry = {

@@ -118,7 +118,7 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
       }}
     >
       <div className="datapad-sheet-card w-full sm:max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-white/[0.14] bg-[#0B0F16] text-[#ECEFF4] overflow-hidden shadow-2xl pb-safe-bottom">
-        <SheetGrabHandle className="bg-[#0E1624]" />
+        <SheetGrabHandle className="bg-[#0E1624]" onDismiss={onClose} />
         {/* Hero Art Header with Measured Dark Contrast Scrim */}
         <div className="relative shrink-0 h-44 sm:h-52 w-full overflow-hidden border-b border-white/[0.1] bg-[#0E1624]">
           {!heroImgFailed ? (

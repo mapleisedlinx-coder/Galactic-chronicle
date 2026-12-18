@@ -118,7 +118,7 @@ export const StoryEngineModal: React.FC<StoryEngineModalProps> = ({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070D]/82 backdrop-blur-md sm:p-4"
     >
       <div className="datapad-sheet-card w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-[#E6EDF5] shadow-2xl pb-safe-bottom">
-        <SheetGrabHandle className="bg-[#0E1622]" />
+        <SheetGrabHandle className="bg-[#0E1622]" onDismiss={onClose} />
         {breadcrumbBar}
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[#1E2B3D] bg-[#0E1622] px-4 py-3.5 sm:px-5">

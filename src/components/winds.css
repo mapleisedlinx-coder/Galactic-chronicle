@@ -35,15 +35,15 @@
 }
 .tw-modal {
   color-scheme: dark;
-  color: #eff7ff;
-  background: #0a1421;
+  color: var(--dp-ink, #eff7ff);
+  background: var(--dp-surface, #0a1421);
   width: min(490px, 100%);
   max-width: 100%;
   max-height: 95dvh;
   overflow-y: auto;
   margin: auto;
-  border: 1px solid #33516c;
-  border-radius: 18px;
+  border: 1px solid var(--dp-border, #33516c);
+  border-radius: var(--dp-radius-lg, 18px);
   overscroll-behavior: contain;
   font:
     14px/1.4 system-ui,
@@ -54,7 +54,7 @@
   background: #030911db;
 }
 .tw-modal header {
-  background: #122237;
+  background: var(--dp-surface-elevated, #122237);
   position: sticky;
   top: 0;
   z-index: 2;
@@ -63,8 +63,8 @@
 .tw-modal header button {
   display: grid;
   place-items: center;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--dp-touch-min, 48px);
+  min-width: var(--dp-touch-min, 48px);
 }
 .tw-modal small {
   font:

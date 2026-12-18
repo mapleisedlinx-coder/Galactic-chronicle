@@ -40,10 +40,10 @@
   overflow-y: auto;
   margin: auto;
   color-scheme: dark;
-  color: #eff7ff;
-  background: #0a1623;
-  border: 1px solid #3c5165;
-  border-radius: 18px;
+  color: var(--dp-ink, #eff7ff);
+  background: var(--dp-surface, #0a1623);
+  border: 1px solid var(--dp-border, #3c5165);
+  border-radius: var(--dp-radius-lg, 18px);
   overscroll-behavior: contain;
   padding: 0;
   font:
@@ -57,16 +57,16 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #132539;
-  border-bottom: 1px solid #2c4458;
+  background: var(--dp-surface-elevated, #132539);
+  border-bottom: 1px solid var(--dp-border, #2c4458);
   padding: 12px 14px;
 }
 .br-room header strong {
   font-size: 21px;
 }
 .br-room header button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--dp-touch-min, 48px);
+  min-height: var(--dp-touch-min, 48px);
   display: grid;
   place-items: center;
 }

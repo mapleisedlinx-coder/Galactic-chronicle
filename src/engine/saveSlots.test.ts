@@ -10,6 +10,7 @@ import {
   deleteSaveSlot,
   exportCharacterSaveJson,
   getActiveSaveSlotId,
+  getStorageQuotaHealth,
   listSaveSlots,
   loadRawStateFromSlot,
   parseImportedSaveJson,
@@ -123,3 +124,58 @@ test('saveSlots export/import round-trips intact saves and rejects corrupted or 
   assert.equal(parseImportedSaveJson('{bad json').success, false);
   assert.equal(parseImportedSaveJson(JSON.stringify({ name: '', age: -5 })).success, false);
 });
+
+test('saveSlots enforces numeric sanitization bounds on import and reports storage quota health', () => {
+  const env = installMockLocalStorage();
+  try {
+    const hero = createCharacter(
+      BASE_CATALOG,
+      { name: 'Jaina Solo', eraId: 'new_republic', factionId: 'new_republic', startingAge: 24 },
+      () => 0.5
+    );
+    const healthy = getStorageQuotaHealth();
+    assert.equal(healthy.needsBackupWarning, false);
+    assert.ok(healthy.usagePct >= 0 && healthy.usagePct <= 100);
+
+    // Extreme/out-of-bounds imported numbers should be safely clamped
+    const extremePayload = JSON.stringify({
+      format: 'galactic-chronicle-save',
+      state: {
+        ...hero,
+        age: 999,
+        credits: 999_999_999_999,
+        galactic_heat: 250,
+        forceLevel: 500,
+        forceAlignment: -400,
+        stats: {
+          health: 220,
+          morale: -30,
+          intellect: 150,
+          combat: -5,
+          charisma: 105,
+        },
+        factionRep: {
+          new_republic: 999,
+          imperial_remnant: -999,
+        },
+      },
+    });
+    const clamped = parseImportedSaveJson(extremePayload);
+    assert.equal(clamped.success, true);
+    assert.equal(clamped.state!.age, 200);
+    assert.equal(clamped.state!.credits, 1_000_000_000);
+    assert.equal(clamped.state!.galactic_heat, 100);
+    assert.equal(clamped.state!.forceLevel, 100);
+    assert.equal(clamped.state!.forceAlignment, -100);
+    assert.equal(clamped.state!.stats.health, 100);
+    assert.equal(clamped.state!.stats.morale, 0);
+    assert.equal(clamped.state!.stats.intellect, 100);
+    assert.equal(clamped.state!.stats.combat, 0);
+    assert.equal(clamped.state!.stats.charisma, 100);
+    assert.equal(clamped.state!.factionRep.new_republic, 100);
+    assert.equal(clamped.state!.factionRep.imperial_remnant, -100);
+  } finally {
+    env.restore();
+  }
+});
+

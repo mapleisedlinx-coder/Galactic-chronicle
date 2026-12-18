@@ -45,7 +45,7 @@ export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps>
       aria-label="Holocron Legacy Poster"
     >
       <div className="datapad-sheet-card w-full sm:max-w-xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-3xl sm:rounded-2xl border border-[#E0A43E]/50 bg-[#0D131C] shadow-2xl pb-safe-bottom">
-        <SheetGrabHandle className="bg-[#14151B]" />
+        <SheetGrabHandle className="bg-[#14151B]" onDismiss={onClose} />
         {breadcrumbBar}
         {/* Top Banner */}
         <div className="px-5 py-4 border-b border-[#253244] bg-gradient-to-r from-[#1A160D] via-[#121A26] to-[#0E1824] flex items-center justify-between gap-3">

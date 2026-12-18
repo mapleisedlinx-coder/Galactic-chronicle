@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, ChevronRight, FastForward, HeartPulse, Maximize2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Crown, FastForward, HeartPulse, Maximize2, X } from 'lucide-react';
 import type { CharacterState, GameCatalog, TrainableStatKey } from '../engine/types';
 import {
   ADULT_AGE,
@@ -15,6 +15,7 @@ import {
   getForceAlignmentLabel,
   getGenderLabel,
   getJobById,
+  getPlayableChildren,
   getStatGrowthEfficiency,
   MEDBAY_PATCH_COST,
   buildSandboxRulesSummary,
@@ -35,6 +36,7 @@ interface VitalsSidebarProps {
   onAgeUp: () => void;
   onFastForward?: (years: number) => void;
   onMedbayTreat?: () => void;
+  onOpenSuccessionPreview?: () => void;
   showDesktopAgeButton?: boolean;
   recentEventSignal?: EventImpactSignal | null;
 }
@@ -133,6 +135,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   onAgeUp,
   onFastForward,
   onMedbayTreat,
+  onOpenSuccessionPreview,
   showDesktopAgeButton = true,
   recentEventSignal = null,
 }) => {
@@ -910,6 +913,34 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             ))}
           </div>
         </div>
+
+        {onOpenSuccessionPreview &&
+          state.alive &&
+          (state.age >= 50 || getPlayableChildren(state).length > 0) && (
+            <button
+              type="button"
+              data-testid="vitals-succession-preview-btn"
+              onClick={() => {
+                playDatapadTone('nav');
+                onOpenSuccessionPreview();
+              }}
+              className={`w-full min-h-[44px] inline-flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                state.age >= 50
+                  ? 'border-[#E0A43E]/65 bg-[#20190D] text-[#FDE68A] hover:border-[#E0A43E]'
+                  : 'border-[#2B3D54] bg-[#101824] text-[#CBD5E1] hover:border-[#38BDF8]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Crown className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                <span>
+                  {state.age >= 50 ? 'Age 50+ Succession & Will' : 'Dynasty Succession & Will'}
+                </span>
+              </span>
+              <span className="font-mono-tabular text-[10px] text-[#86EFAC]">
+                {getPlayableChildren(state).length} Heir{getPlayableChildren(state).length === 1 ? '' : 's'}
+              </span>
+            </button>
+          )}
 
         {showDesktopAgeButton && (() => {
           const canAgeUp =

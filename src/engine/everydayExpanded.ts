@@ -362,6 +362,14 @@ export function setEstateWillPlan(
     institution_endowment: 'Order / Guild Endowment (Directs vault share to your founded institution)',
     charitable_relief: 'Outer Rim Refugee Relief Trust (+Light legacy & public honor)',
   };
+  const mappedDirective =
+    plan === 'eldest_heir_vault'
+      ? 'primary_heir'
+      : plan === 'charitable_relief'
+        ? 'galactic_charity'
+        : state.deepLife?.willDirective === 'spouse_and_heirs' && plan === 'balanced_family'
+          ? 'spouse_and_heirs'
+          : 'equal_children';
   return {
     state: {
       ...state,
@@ -369,6 +377,13 @@ export function setEstateWillPlan(
         ...cur,
         estateWillPlan: plan,
       },
+      deepLife: state.deepLife
+        ? {
+            ...state.deepLife,
+            willDirective: mappedDirective,
+            willFiled: true,
+          }
+        : undefined,
     },
     success: true,
     message: `Updated Holo-Notarized Estate Will: ${labels[plan]}.`,

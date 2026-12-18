@@ -1,10 +1,10 @@
 .svc {
   --svc: #83dafe;
   --ink: #163b57;
-  color: #edf5fc;
-  background: #0b1320;
-  border: 1px solid #34485d;
-  border-radius: 16px;
+  color: var(--dp-ink, #edf5fc);
+  background: var(--dp-surface, #0b1320);
+  border: 1px solid var(--dp-border, #34485d);
+  border-radius: var(--dp-radius-lg, 16px);
   overflow: hidden;
   font-size: 13px;
   line-height: 1.45;

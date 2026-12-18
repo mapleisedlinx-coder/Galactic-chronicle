@@ -207,6 +207,7 @@ interface LifePanelProps {
   onLaunchEscapeSlice: () => void;
   onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
+  onOpenSuccessionPreview?: () => void;
 }
 
 type LifeSectionId =
@@ -324,6 +325,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   onLaunchEscapeSlice,
   onSelectAction,
   onCommitExpansionState,
+  onOpenSuccessionPreview,
 }) => {
   const [localTile, setLocalTile] = useState<SelfTileId>(() =>
     resolveSelfTileId(controlledSubTab, Boolean(state.prison))
@@ -1767,6 +1769,24 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           onToggle={() => toggleSection('social')}
         >
           <div className="p-4 sm:p-5 space-y-4">
+            {onOpenSuccessionPreview && (state.age >= 50 || children.length > 0) && (
+              <div className="rounded-xl border border-[#8A6525] bg-[#1C160C] p-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="text-xs text-[#E2E8F0]">
+                  <strong className="text-[#FDE68A]">
+                    {state.age >= 50 ? 'Age 50+ Succession Readiness:' : 'Dynasty Succession & Will:'}
+                  </strong>{' '}
+                  Review net liquid estate after debt, collateral backup heir, and unified will rules.
+                </div>
+                <button
+                  type="button"
+                  data-testid="life-open-succession-preview-btn"
+                  onClick={onOpenSuccessionPreview}
+                  className="min-h-[44px] px-3.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold hover:bg-[#EBBA61] shrink-0"
+                >
+                  Open Full Succession Preview
+                </button>
+              </div>
+            )}
             {state.age>=50 && children.length>0 && onCommitExpansionState && (
               <details className="rounded-xl border border-slate-700 bg-[#0b1827] p-3 text-sm text-slate-200" data-testid="estate-preview">
                 <summary className="min-h-10 font-semibold text-amber-200">Succession · Preview your estate</summary>

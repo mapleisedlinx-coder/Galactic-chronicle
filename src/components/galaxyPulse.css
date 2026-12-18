@@ -44,10 +44,10 @@
   max-width: none;
   max-height: 94dvh;
   height: min(94dvh, 890px);
-  background: #0b1420;
-  color: #edf5fb;
-  border: 1px solid #48627a;
-  border-radius: 18px;
+  background: var(--dp-surface, #0b1420);
+  color: var(--dp-ink, #edf5fb);
+  border: 1px solid var(--dp-border, #48627a);
+  border-radius: var(--dp-radius-lg, 18px);
   box-shadow: 0 20px 100px #000a;
   overflow: hidden;
   padding: 0;

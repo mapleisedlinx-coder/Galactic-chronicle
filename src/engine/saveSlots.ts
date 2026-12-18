@@ -63,6 +63,10 @@ function notifyStorageHealth(next: Partial<StorageHealthStatus>): void {
   }
 }
 
+export interface StorageQuotaHealthReport extends StorageHealthStatus {
+  needsBackupWarning: boolean;
+}
+
 export function getStorageHealthStatus(): StorageHealthStatus {
   const localBytes = estimateLocalSaveBytes();
   const usagePct = Math.min(100, Math.round((localBytes / ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES) * 100));
@@ -71,6 +75,19 @@ export function getStorageHealthStatus(): StorageHealthStatus {
     localBytes,
     usagePct,
     idbAvailable: typeof indexedDB !== 'undefined',
+  };
+}
+
+export function getStorageQuotaHealth(): StorageQuotaHealthReport {
+  const status = getStorageHealthStatus();
+  const needsBackupWarning =
+    status.mode === 'compacted' ||
+    status.mode === 'idb_only' ||
+    status.mode === 'warning' ||
+    status.usagePct >= 82;
+  return {
+    ...status,
+    needsBackupWarning,
   };
 }
 
@@ -577,8 +594,45 @@ export function parseImportedSaveJson(rawJson: string): {
         error: 'Invalid save format: missing required character fields.',
       };
     }
+    const clampStat = (val: unknown, fallback = 50, min = 0, max = 100): number => {
+      if (typeof val !== 'number' || !Number.isFinite(val)) return fallback;
+      return Math.max(min, Math.min(max, Math.round(val)));
+    };
+    const rawStats = candidate.stats as unknown as Record<string, unknown>;
+    const sanitizedFactionRep: Record<string, number> = {};
+    if (candidate.factionRep && typeof candidate.factionRep === 'object' && !Array.isArray(candidate.factionRep)) {
+      for (const [k, v] of Object.entries(candidate.factionRep)) {
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          sanitizedFactionRep[k] = Math.max(-100, Math.min(100, Math.round(v)));
+        }
+      }
+    }
+
     const sanitized: CharacterState = {
       ...candidate,
+      age: Math.max(0, Math.min(200, Math.floor(candidate.age))),
+      currentYear:
+        typeof candidate.currentYear === 'number' && Number.isFinite(candidate.currentYear)
+          ? Math.round(candidate.currentYear)
+          : 0,
+      credits:
+        typeof candidate.credits === 'number' && Number.isFinite(candidate.credits)
+          ? Math.max(-1_000_000_000, Math.min(1_000_000_000, Math.round(candidate.credits)))
+          : 0,
+      galactic_heat: clampStat(candidate.galactic_heat, 0, 0, 100),
+      forceLevel: clampStat(candidate.forceLevel, 0, 0, 100),
+      forceAlignment: clampStat(candidate.forceAlignment, 0, -100, 100),
+      stats: {
+        health: clampStat(rawStats.health, 75, 0, 100),
+        morale: clampStat(rawStats.morale, 65, 0, 100),
+        intellect: clampStat(rawStats.intellect, 50, 0, 100),
+        combat: clampStat(rawStats.combat, 40, 0, 100),
+        charisma: clampStat(rawStats.charisma, 50, 0, 100),
+      },
+      factionRep: sanitizedFactionRep,
+      chronicle: Array.isArray(candidate.chronicle)
+        ? candidate.chronicle.filter((c) => c && typeof c === 'object' && typeof c.title === 'string' && typeof c.body === 'string')
+        : [],
       canonDivergences: Array.isArray(candidate.canonDivergences)
         ? candidate.canonDivergences.filter((d) => d && typeof d.flashpointId === 'string')
         : undefined,
@@ -822,6 +876,28 @@ export function exportFullDynastyBundleJson(): string {
     null,
     2
   );
+}
+
+export function downloadDynastyBackupArchive(filename?: string): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof Blob === 'undefined') {
+    return false;
+  }
+  try {
+    const json = exportFullDynastyBundleJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const stamp = new Date().toISOString().slice(0, 10);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename ?? `galactic-chronicle-dynasty-${stamp}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

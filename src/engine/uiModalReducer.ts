@@ -37,7 +37,8 @@ export type UiModalKey =
   | 'localLoreMaster'
   | 'legacyOrderEchoes'
   | 'skillEncounters'
-  | 'diplomaticSummit';
+  | 'diplomaticSummit'
+  | 'successionPreview';
 
 export type UiModalFlags = Record<UiModalKey, boolean>;
 
@@ -76,6 +77,7 @@ export const INITIAL_UI_MODAL_FLAGS: UiModalFlags = {
   legacyOrderEchoes: false,
   skillEncounters: false,
   diplomaticSummit: false,
+  successionPreview: false,
 };
 
 export type UiModalAction =

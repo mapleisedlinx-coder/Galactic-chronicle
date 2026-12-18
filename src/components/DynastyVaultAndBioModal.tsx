@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, Crown, Download, Globe2, Lock, Sparkles, Vault, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { checkDynastyHeirAccess } from '../engine/ageAndRoleGates';
@@ -22,7 +22,7 @@ import { playDatapadTone } from '../engine/sound';
 import { buildLifeStoryFilename, copyTextToClipboard } from '../engine/fileDownload';
 import { DynastyFamilyTreeSvg } from './DynastyFamilyTreeSvg';
 import { StoryExportReaderModal } from './StoryExportReaderModal';
-import { SheetGrabHandle } from './UnifiedSheetModal';
+import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
 
 interface DynastyVaultAndBioModalProps {
   open: boolean;
@@ -31,6 +31,7 @@ interface DynastyVaultAndBioModalProps {
   initialTab?: 'vault' | 'tree' | 'heirlooms' | 'biography';
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
   onStartHeir: (heirState: CharacterState, targetEraId: string) => void;
+  onOpenSuccessionPreview?: () => void;
   onCommuneEcho?: (ancestorName: string) => void;
   onClose: () => void;
   breadcrumbBar?: React.ReactNode;
@@ -43,6 +44,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   initialTab = 'vault',
   onCommitState,
   onStartHeir,
+  onOpenSuccessionPreview,
   onCommuneEcho,
   onClose,
   breadcrumbBar,
@@ -53,6 +55,15 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   const [copied, setCopied] = useState(false);
   const [storyReaderOpen, setStoryReaderOpen] = useState(false);
   const [heirloomNotice, setHeirloomNotice] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useSheetSwipeDismiss({
+    cardRef,
+    scrollRef,
+    enabled: open && !storyReaderOpen,
+    onDismiss: onClose,
+  });
 
   const exp = useMemo(() => ensureGalacticExpansionState(state, catalog), [state, catalog]);
   const saga = useMemo(() => ensureSagaExpansionState(state, catalog), [state, catalog]);
@@ -122,8 +133,8 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="datapad-sheet-card w-full max-w-3xl max-h-[93dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden pb-safe-bottom">
-        <SheetGrabHandle className="bg-[#0F1622]" />
+      <div ref={cardRef} className="datapad-sheet-card w-full max-w-3xl max-h-[93dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden pb-safe-bottom">
+        <SheetGrabHandle className="bg-[#0F1622]" onDismiss={onClose} />
         {breadcrumbBar}
         {/* Header */}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
@@ -215,14 +226,29 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 min-h-0 max-h-[calc(93dvh-8.5rem)] overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-4 sm:px-5 space-y-4">
+        <div ref={scrollRef} className="flex-1 min-h-0 max-h-[calc(93dvh-8.5rem)] overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-4 sm:px-5 space-y-4">
           {tab === 'vault' && (
             <div className="space-y-4">
               {/* Inheritance Carry-Over Manifest */}
               <div className="rounded-xl border border-[#243449] bg-[#101824] p-4 space-y-3">
-                <div className="text-sm font-semibold text-white inline-flex items-center gap-2">
-                  <Crown className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
-                  <span>Generation {preview.nextGeneration} Heir Inheritance Manifest</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-sm font-semibold text-white inline-flex items-center gap-2">
+                    <Crown className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
+                    <span>Generation {preview.nextGeneration} Heir Inheritance Manifest</span>
+                  </div>
+                  {onOpenSuccessionPreview && (
+                    <button
+                      type="button"
+                      data-testid="dynasty-open-succession-preview-btn"
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        onOpenSuccessionPreview();
+                      }}
+                      className="min-h-[40px] px-3 rounded-lg border border-[#E0A43E]/60 bg-[#20190E] text-xs font-semibold text-[#FDE68A] hover:bg-[#2E2414]"
+                    >
+                      Unified Will &amp; Heir Preview →
+                    </button>
+                  )}
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-tabular text-xs">
                   <div className="rounded-lg border border-[#1A2636] bg-[#0B121D] p-2.5">

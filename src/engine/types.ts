@@ -464,6 +464,76 @@ export interface ContinueAsChildResult {
   inheritedCredits: number;
 }
 
+export type UnifiedWillDirectiveId =
+  | 'equal_children'
+  | 'primary_heir'
+  | 'spouse_and_heirs'
+  | 'institution_endowment'
+  | 'galactic_charity';
+
+export interface ReconciledWillState {
+  unifiedId: UnifiedWillDirectiveId;
+  directive: WillDirectiveId;
+  estateWillPlan: EstateWillPlanId;
+  label: string;
+  summary: string;
+  willFiled: boolean;
+  grantsCharityBonus: boolean;
+  grantsInstitutionEndowment: boolean;
+  grantsEldestVaultBonus: boolean;
+}
+
+export interface SuccessionHeirPreviewEntry {
+  childId: string;
+  name: string;
+  age: number;
+  species: string;
+  gender: CharacterGender | string | undefined;
+  affinity: number;
+  birthHomeworld: string;
+  currentPlanetId: string;
+  currentHomeworld: string;
+  isOnParentPlanet: boolean;
+  forceSensitive: boolean;
+  mentorshipPoints: number;
+  canMentorThisYear: boolean;
+  isDesignatedHeir: boolean;
+  isEffectiveBeneficiary: boolean;
+  isBackupHeir: boolean;
+  posthumousPreview: ChildInheritancePreview;
+  earlyTransferPreview: ChildInheritancePreview;
+  startingStatsEstimate: {
+    intellect: number;
+    combat: number;
+    charisma: number;
+    forceLevel: number;
+  };
+}
+
+export interface SuccessionReadinessPreview {
+  age: number;
+  isAge50Plus: boolean;
+  hasLivingChildren: boolean;
+  reconciledWill: ReconciledWillState;
+  grossCredits: number;
+  totalDebt: number;
+  netEstate: number;
+  institutionEndowmentGift: number;
+  institutionName: string | null;
+  spouseReserve: number;
+  livingSpouseName: string | null;
+  charityAllocation: number;
+  primaryHeirId: string | undefined;
+  primaryHeirName: string | null;
+  backupHeirId: string | undefined;
+  backupHeirName: string | null;
+  usingBackupFallback: boolean;
+  starshipsCount: number;
+  assetsCount: number;
+  hasStronghold: boolean;
+  heirs: SuccessionHeirPreviewEntry[];
+}
+
 export interface StatCheck {
   stat: 'intelligence' | 'intellect' | 'combat' | 'charisma' | 'health' | 'forceLevel';
   threshold: number;
@@ -4142,8 +4212,50 @@ export interface MilitaryBattleStats {
   roundsFought: number;
 }
 
+export type MilitaryApproachTacticId = 'stealth_spoof' | 'spearhead_assault' | 'recon_lock';
+export type MilitaryObjectiveDirectiveId = 'secure_primary' | 'salvage_intel' | 'protect_squad';
+
+export interface MilitarySquadmateRecord {
+  id: string;
+  name: string;
+  species: string;
+  role: string;
+  specialtyTrait: string;
+  trust: number;
+  tours: number;
+  readyYear: number;
+  lastPost: string;
+  status: 'ready' | 'wounded' | 'kia';
+  kiaYear?: number;
+  kiaLocation?: string;
+}
+
+export interface MilitaryKiaMemorial {
+  squadmateId: string;
+  name: string;
+  species: string;
+  role: string;
+  toursCompleted: number;
+  year: number;
+  locationName: string;
+  battleTitle: string;
+}
+
+export interface MilitaryShipBayBuffs {
+  medbayTier: 1 | 2 | 3;
+  armoryTier: 1 | 2 | 3;
+  holoTableTier: 1 | 2 | 3;
+  medbayHealBonus: number;
+  armoryAttackBonus: number;
+  holoDefenseBonus: number;
+  holoStartingMomentum: number;
+  summaryParts: string[];
+}
+
 export interface MilitaryCombatState {
   wingRecord?: Partial<Record<'sol'|'orin'|'renn',{tours:number; readyYear:number; lastPost:string}>>;
+  squadmates?: MilitarySquadmateRecord[];
+  kiaMemorials?: MilitaryKiaMemorial[];
   receipts?: string[];
   battlesWon: number;
   battlesLost: number;
@@ -4215,6 +4327,10 @@ export interface MilitaryRoundLogEntry {
 
 export interface MilitaryBattleSession {
   wing?: 'sol' | 'orin' | 'renn';
+  approachId?: MilitaryApproachTacticId;
+  approachLabel?: string;
+  objectiveId?: MilitaryObjectiveDirectiveId;
+  shipBayBuffs?: MilitaryShipBayBuffs;
   id: string;
   theater: MilitaryTheater;
   scale: MilitaryCommandScale;

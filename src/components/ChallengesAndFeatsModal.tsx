@@ -119,7 +119,7 @@ export const ChallengesAndFeatsModal: React.FC<ChallengesAndFeatsModalProps> = (
       }}
     >
       <div className="datapad-sheet-card w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-white/[0.14] bg-[#11151B] overflow-hidden pb-safe-bottom">
-        <SheetGrabHandle className="bg-[#11151B]" />
+        <SheetGrabHandle className="bg-[#11151B]" onDismiss={onClose} />
         <div className="shrink-0 flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <div>
             <h2 className="font-display text-xl font-bold text-[#ECEFF4]">
