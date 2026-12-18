@@ -23,6 +23,7 @@ import { buildLifeStoryFilename, copyTextToClipboard } from '../engine/fileDownl
 import { DynastyFamilyTreeSvg } from './DynastyFamilyTreeSvg';
 import { StoryExportReaderModal } from './StoryExportReaderModal';
 import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
+import { evaluateDynastyChronicleMilestones } from '../engine/dynastyPactsAndMilestones';
 
 interface DynastyVaultAndBioModalProps {
   open: boolean;
@@ -322,6 +323,53 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                   )}
                 </div>
               </div>
+
+              {/* House Chronicle Milestones */}
+              {(() => {
+                const milestones = evaluateDynastyChronicleMilestones(state, catalog);
+                const unlockedCount = milestones.filter((m) => m.unlocked).length;
+                return (
+                  <div
+                    data-testid="dynasty-chronicle-milestones"
+                    className="rounded-xl border border-[#243449] bg-[#101824] p-4 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="text-sm font-semibold text-white inline-flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
+                        <span>House Chronicle Milestones</span>
+                      </div>
+                      <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                        {unlockedCount}/{milestones.length} earned
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {milestones.map((m) => (
+                        <div
+                          key={m.id}
+                          data-testid={`dynasty-milestone-${m.id}`}
+                          className={`rounded-lg border p-2.5 space-y-1 ${
+                            m.unlocked
+                              ? 'border-[#2E6B51] bg-[#0D1E18]'
+                              : 'border-[#1E2C3E] bg-[#0B121D]'
+                          }`}
+                        >
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-xs font-semibold text-white">{m.title}</span>
+                            <span
+                              className={`font-mono-tabular text-[10px] font-semibold shrink-0 ${
+                                m.unlocked ? 'text-[#86EFAC]' : 'text-[#94A3B8]'
+                              }`}
+                            >
+                              {m.unlocked ? 'Recorded' : m.progressLabel}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#9FB0C3] leading-snug">{m.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Pass the Torch to Next Generation */}
               <div className="rounded-xl border border-[#3B301B] bg-[#16130D] p-4 space-y-3">

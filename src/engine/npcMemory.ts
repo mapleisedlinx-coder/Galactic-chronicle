@@ -6,7 +6,7 @@ import type {
   NpcMemoryEntry,
   NpcMemoryKind,
 } from './types';
-import { formatGalacticYear } from './engine';
+import { formatGalacticYear } from './enginePrimitives';
 import { generateRandomCitizenName } from './characterRandomizer';
 import { getDestinyBonuses, titles as DESTINY_TITLES } from './destinies';
 

@@ -152,6 +152,8 @@ import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { evaluateStrategicGate } from '../engine/progressiveGates';
 import { LifePetsAndDroidsSection } from './LifePetsAndDroidsSection';
 import { LifePossessionsAndVenuesSection } from './LifePossessionsAndVenuesSection';
+import { RecoveryAndAliasPanel } from './RecoveryAndAliasPanel';
+import { MarriagePactAndForceChildCard } from './MarriagePactAndForceChildCard';
 
 export type SelfTileId =
   | 'family'
@@ -595,7 +597,36 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       />
 
       {activeTile === 'shop' && onCommitExpansionState && !state.prison && (
-        <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
+        <>
+          <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
+          {(state.pendingAssetBuybacks?.length ?? 0) > 0 && (
+            <RecoveryAndAliasPanel
+              state={state}
+              catalog={catalog}
+              onCommitState={(next, msg, tone) =>
+                onCommitExpansionState(
+                  next,
+                  msg ?? 'Updated estate recovery.',
+                  tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+                )
+              }
+            />
+          )}
+        </>
+      )}
+
+      {activeTile === 'crime' && onCommitExpansionState && !state.prison && (
+        <RecoveryAndAliasPanel
+          state={state}
+          catalog={catalog}
+          onCommitState={(next, msg, tone) =>
+            onCommitExpansionState(
+              next,
+              msg ?? 'Updated identity ledger.',
+              tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+            )
+          }
+        />
       )}
 
       {activeTile === 'health' && onCommitExpansionState && (
@@ -653,6 +684,17 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               {clinicCard || <p className="text-xs text-slate-300">Specialized care appears here when injured or below 75 health.</p>}
             </div>
           )}
+          <RecoveryAndAliasPanel
+            state={state}
+            catalog={catalog}
+            onCommitState={(next, msg, tone) =>
+              onCommitExpansionState(
+                next,
+                msg ?? 'Updated recovery status.',
+                tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+              )
+            }
+          />
         </>
       )}
 
@@ -1805,6 +1847,19 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               </details>
             )}
             <FamilyOverhaulBar state={state} onCommitExpansionState={onCommitExpansionState} />
+            {onCommitExpansionState && (
+              <MarriagePactAndForceChildCard
+                state={state}
+                catalog={catalog}
+                onCommitState={(next, msg, tone) =>
+                  onCommitExpansionState(
+                    next,
+                    msg ?? 'Family chronicle updated.',
+                    tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+                  )
+                }
+              />
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-[#94A3B8]">
                 Meet residents via Cantina Networking, Local Promenade, or Coruscant Opera Galas.

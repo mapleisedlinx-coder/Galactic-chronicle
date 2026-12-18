@@ -1,0 +1,486 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "wookiee_life_debt",
+      "category": "species_homeworld",
+      "title": "Wookiee Life Debt Accord",
+      "subtitle": "Kashyyyk Honor Tradition · Cross-Career Obligation",
+      "entryCondition": {
+        "minAge": 18,
+        "speciesIds": ["wookiee"],
+        "orHomeworldIds": ["kashyyyk"],
+        "orFactionIds": ["rebel_alliance", "galactic_republic", "new_republic"],
+        "requiresCareerOrCrisis": true
+      },
+      "repeatLimit": 1,
+      "eraFallback": "Even under blockade or changing regimes, Kashyyyk's clan elders recognize a sworn life debt across borders.",
+      "outcomeEffect": "Records a permanent Life Debt ally in NPC Memory and grants +8 morale & +6 faction standing.",
+      "steps": [
+        {
+          "id": "pledge_decision",
+          "prompt": "A Kashyyyk clan warrior whose family you shielded during a sector transition offers a formal Ryyk Life Debt. How do you answer?",
+          "choices": [
+            {
+              "id": "accept_bond",
+              "label": "Accept the Life Debt as Equals",
+              "detail": "Gain a sworn ally in NPC Memory (+8 Morale, +6 Reputation, +2 Combat).",
+              "effects": {
+                "morale": 8,
+                "combat": 2,
+                "factionRep": 6,
+                "npcMemory": {
+                  "npcId": "pack_kashyyyk_tarfful_kin",
+                  "npcName": "Rorworr of Kachirho",
+                  "role": "Sworn Life-Debt Ally",
+                  "relation": "ally",
+                  "note": "Bound by Kashyyyk Life Debt; answers when your house faces peril."
+                }
+              }
+            },
+            {
+              "id": "release_with_honor",
+              "label": "Release the Debt with Clan Honors",
+              "detail": "Honor their autonomy (+10 Charisma/Morale lift, +4 Reputation, +400 cr clan gift).",
+              "effects": {
+                "credits": 400,
+                "morale": 6,
+                "charisma": 3,
+                "factionRep": 4,
+                "npcMemory": {
+                  "npcId": "pack_kashyyyk_tarfful_kin",
+                  "npcName": "Rorworr of Kachirho",
+                  "role": "Kashyyyk Clan Envoy",
+                  "relation": "favor",
+                  "note": "Honored by your release of the life debt; vouches for you in Rim ports."
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chiss_ascendancy_recall",
+      "category": "species_homeworld",
+      "title": "Chiss Ascendancy Courier Recall",
+      "subtitle": "Unknown Regions Dispatch · Career Crossroads",
+      "entryCondition": {
+        "minAge": 20,
+        "speciesIds": ["chiss"],
+        "orMinRankTier": 4
+      },
+      "repeatLimit": 1,
+      "eraFallback": "An encrypted Csilla courier routes through neutral border buoys regardless of Core politics.",
+      "outcomeEffect": "Unlocks Ascendancy tactical dossier (+4 Intellect, +6 Promotion Merit) or secures local loyalty (+8 Rep).",
+      "steps": [
+        {
+          "id": "recall_response",
+          "prompt": "A syndic envoy from Csilla delivers a sealed recall notice questioning your allegiance during a critical career turn.",
+          "choices": [
+            {
+              "id": "share_charts",
+              "label": "Transmit Navigational Intelligence",
+              "detail": "Satisfy the Ascendancy without deserting (+4 Intellect, +6 Promotion Merit, +5 Heat).",
+              "effects": {
+                "intellect": 4,
+                "promotionMerit": 6,
+                "heat": 5,
+                "npcMemory": {
+                  "npcId": "pack_chiss_syndic",
+                  "npcName": "Syndic Mitth'raw'nuru",
+                  "role": "Ascendancy Liaison",
+                  "relation": "favor",
+                  "note": "Appreciates your strategic telemetry from known space."
+                }
+              }
+            },
+            {
+              "id": "affirm_local_oath",
+              "label": "Affirm Your Current Allegiance",
+              "detail": "Stand firm with your present faction (+8 Faction Rep, +4 Morale).",
+              "effects": {
+                "morale": 4,
+                "factionRep": 8,
+                "npcMemory": {
+                  "npcId": "pack_chiss_syndic",
+                  "npcName": "Syndic Mitth'raw'nuru",
+                  "role": "Ascendancy Liaison",
+                  "relation": "rival",
+                  "note": "Marked your refusal to answer Csilla's summons."
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holonet_contested_report",
+      "category": "civilian_career",
+      "title": "Contested HoloNet Verification",
+      "subtitle": "Civilian Press & Civic Integrity",
+      "entryCondition": {
+        "minAge": 18,
+        "maxRankTier": 12
+      },
+      "repeatLimit": 2,
+      "eraFallback": "Local sector newsfeeds and municipal holoboards always wrestle with suppressed shipping ledgers.",
+      "outcomeEffect": "Builds verifiable Source Trust and Neighborhood Standing across civilian hubs (+3 Intellect/Charisma).",
+      "steps": [
+        {
+          "id": "verify_story",
+          "prompt": "A dockside archivist slips you a contested customs audit implicating a regional port magistrate. Your editors want a call before broadcast.",
+          "choices": [
+            {
+              "id": "publish_verified",
+              "label": "Cross-Check & Publish with Redacted Source",
+              "detail": "Protects the whistleblower and earns civic trust (+4 Intellect, +5 Rep, +450 cr, +4 Heat).",
+              "effects": {
+                "credits": 450,
+                "intellect": 4,
+                "factionRep": 5,
+                "heat": 4,
+                "npcMemory": {
+                  "npcId": "pack_holonet_source",
+                  "npcName": "Talia Renk",
+                  "role": "Civic Whistleblower",
+                  "relation": "ally",
+                  "note": "Trusts you with future port audits after you protected her identity."
+                }
+              }
+            },
+            {
+              "id": "hold_for_arbitration",
+              "label": "Present Evidence Quietly to Port Council",
+              "detail": "Avoids heat while earning steady municipal standing (+3 Charisma, +6 Morale, +300 cr).",
+              "effects": {
+                "credits": 300,
+                "charisma": 3,
+                "morale": 6,
+                "factionRep": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cantina_source_protection",
+      "category": "civilian_career",
+      "title": "Backroom Sanctuary & Source Protection",
+      "subtitle": "Proprietor, Curator, Engineer & Neighborhood Trust",
+      "entryCondition": {
+        "minAge": 18
+      },
+      "repeatLimit": 2,
+      "eraFallback": "Every spacer cantina, museum vault, xenobiology lab, or swoop garage eventually hides someone fleeing a patrol.",
+      "outcomeEffect": "Builds neighborhood protection network or lowers local heat with authorities.",
+      "steps": [
+        {
+          "id": "sanctuary_choice",
+          "prompt": "A frightened courier carrying medical manifests ducks behind your counter moments before sector inspectors sweep the block.",
+          "choices": [
+            {
+              "id": "shelter_source",
+              "label": "Shelter the Courier Until Curfew Lifts",
+              "detail": "Earn deep neighborhood loyalty (+6 Morale, +3 Charisma, +6 Heat, Ally in NPC Memory).",
+              "effects": {
+                "morale": 6,
+                "charisma": 3,
+                "heat": 6,
+                "npcMemory": {
+                  "npcId": "pack_cantina_courier",
+                  "npcName": "Dax Ordo",
+                  "role": "Blockade Courier",
+                  "relation": "favor",
+                  "note": "Owes you a quiet favor across Rim cantinas and repair bays."
+                }
+              }
+            },
+            {
+              "id": "negotiate_transit",
+              "label": "Bribe the Checkpoint Patrol (250 cr)",
+              "detail": "Keep everyone safe without heat (-250 cr, +4 Charisma, +4 Rep).",
+              "costCredits": 250,
+              "effects": {
+                "charisma": 4,
+                "factionRep": 4,
+                "morale": 4
+              }
+            },
+            {
+              "id": "comply_patrol",
+              "label": "Step Aside for Official Inspection",
+              "detail": "Stay clean with local authorities (-6 Heat, +350 cr compliance stipend, -4 Morale).",
+              "effects": {
+                "credits": 350,
+                "heat": -6,
+                "morale": -4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "syndicate_bounty_chain",
+      "category": "bounty_syndicate",
+      "title": "Ghost Freighter Bounty Investigation",
+      "subtitle": "3-Beat Guild Contract · Informant -> Trace -> Resolution",
+      "entryCondition": {
+        "minAge": 18
+      },
+      "repeatLimit": 3,
+      "eraFallback": "Independent bounty pucks circulate in every era from Old Republic Rim hubs to New Republic frontiers.",
+      "outcomeEffect": "Changes Guild standing, logs a returning witness in NPC Memory, and opens a contested freight payout bonus.",
+      "steps": [
+        {
+          "id": "beat_1_informant",
+          "prompt": "Beat 1 of 3 · Question the Informant: A spice-dock mechanic claims he serviced the fugitive's hyperdrive yesterday.",
+          "choices": [
+            {
+              "id": "pay_informant",
+              "label": "Slip 180 cr for Exact Astrogation Logs",
+              "detail": "Clean lead with zero heat (-180 cr, +2 Intellect).",
+              "costCredits": 180,
+              "effects": {
+                "intellect": 2
+              }
+            },
+            {
+              "id": "press_informant",
+              "label": "Lean on the Mechanic for Free",
+              "detail": "Save credits but raise local attention (+2 Combat, +4 Heat).",
+              "effects": {
+                "combat": 2,
+                "heat": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "beat_2_trace",
+          "prompt": "Beat 2 of 3 · Trace the Hyperspace Jump: Two relay buoys pinged matching ion trails along a contested trade lane.",
+          "choices": [
+            {
+              "id": "triangulate_relay",
+              "label": "Triangulate Secondary Relay Beacon",
+              "detail": "Pinpoint the ambush vector cleanly (+3 Intellect, +250 cr route intel).",
+              "effects": {
+                "intellect": 3,
+                "credits": 250
+              }
+            },
+            {
+              "id": "shadow_convoy",
+              "label": "Run Dark Behind an Ore Hauler",
+              "detail": "Close in unseen for a tactical edge (+3 Combat, +2 Morale).",
+              "effects": {
+                "combat": 3,
+                "morale": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "beat_3_verdict",
+          "prompt": "Beat 3 of 3 · Cornered in the Asteroid Drift: The fugitive offers a syndicate ledger in exchange for walking away.",
+          "choices": [
+            {
+              "id": "capture_alive",
+              "label": "Capture Alive for Full Guild Puck",
+              "detail": "+1,400 cr bounty, +6 Faction/Guild Rep, +3 Combat; fugitive remembers you.",
+              "effects": {
+                "credits": 1400,
+                "factionRep": 6,
+                "combat": 3,
+                "contestedRouteTag": "secured_rim_corridor",
+                "npcMemory": {
+                  "npcId": "pack_bounty_witness",
+                  "npcName": "Vex Korr",
+                  "role": "Captured Syndicate Pilot",
+                  "relation": "rival",
+                  "note": "Swore to settle the score after you delivered him alive on a Guild puck."
+                }
+              }
+            },
+            {
+              "id": "lethal_force",
+              "label": "Disable Reactor with Lethal Force",
+              "detail": "+950 cr cold puck, +4 Combat, +8 Heat, -4 Morale.",
+              "effects": {
+                "credits": 950,
+                "combat": 4,
+                "heat": 8,
+                "morale": -4,
+                "contestedRouteTag": "contested_syndicate_lane"
+              }
+            },
+            {
+              "id": "release_for_ledger",
+              "label": "Release for Syndicate Trade Ledger",
+              "detail": "+600 cr intel payout, -4 Heat, +4 Charisma; witness owes you a favor.",
+              "effects": {
+                "credits": 600,
+                "heat": -4,
+                "charisma": 4,
+                "contestedRouteTag": "syndicate_safe_passage",
+                "npcMemory": {
+                  "npcId": "pack_bounty_witness",
+                  "npcName": "Vex Korr",
+                  "role": "Indebted Smuggler Witness",
+                  "relation": "favor",
+                  "note": "Walked free in the asteroid drift and shared safe Rim jump coordinates."
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "legacyScenarios": [
+    {
+      "id": "legacy_fugitive_padawan",
+      "title": "Fugitive of the Purge",
+      "badgeTitle": "Survivor of the Dark Times",
+      "description": "Survive 30 years as a Force-sensitive citizen after 19 BBY without falling to lethal capture.",
+      "startingRuleSummary": "Force-sensitive · Post-19 BBY · 30-Year Survival"
+    },
+    {
+      "id": "legacy_rim_trade_dynasty",
+      "title": "Rim Trade Dynasty",
+      "badgeTitle": "Outer Rim Merchant Sovereign",
+      "description": "Build a 50,000+ credit estate and starship portfolio starting from modest Rim origins.",
+      "startingRuleSummary": "50,000+ cr Estate · Active Starship · Commercial Reach"
+    },
+    {
+      "id": "legacy_border_architect",
+      "title": "Architect of Ten Borders",
+      "badgeTitle": "Galactic Border Architect",
+      "description": "Reshape or witness 10+ planetary border shifts across crises, wars, or coalitions before retirement.",
+      "startingRuleSummary": "10+ Border Shifts · Dynamic Galactic Politics"
+    }
+  ],
+  "marriagePacts": [
+    {
+      "id": "independent",
+      "title": "Independent Union",
+      "houseLabel": "Private Citizens",
+      "costCredits": 400,
+      "obligations": "No political levies or clan duties; full autonomy over career and travel.",
+      "politicalSupport": "Standard household morale (+10 Morale, no external faction entanglement).",
+      "estateRights": "Standard marital estate rules (optional prenuptial cap at 10%).",
+      "inheritedFeud": "None — no ancestral rivals inherited.",
+      "votesBonus": 0,
+      "repBonus": 0,
+      "creditsGift": 0
+    },
+    {
+      "id": "merchant_guild",
+      "title": "Merchant Guild Charter Pact",
+      "houseLabel": "Outer & Mid-Rim Trade Consortium",
+      "costCredits": 900,
+      "obligations": "Annual guild courtesy dues and favorable dockside access for in-law freighters.",
+      "politicalSupport": "+1,500 cr bridal trade dowry & +8 faction commercial goodwill.",
+      "estateRights": "Shared commercial portfolio protection; heirs inherit trade guild introductions.",
+      "inheritedFeud": "Rival syndicate brokers watch your shipments (+1 inherited rival in NPC Memory).",
+      "votesBonus": 6,
+      "repBonus": 8,
+      "creditsGift": 1500
+    },
+    {
+      "id": "core_noble",
+      "title": "Core World Noble House Accord",
+      "houseLabel": "Senatorial Aristocracy",
+      "costCredits": 1600,
+      "obligations": "Uphold public dignity; scandals or high heat weigh heavier on house standing.",
+      "politicalSupport": "+14 Senate coalition votes & +4 Charisma for elections and bills.",
+      "estateRights": "Recognized noble lineage title; eldest/designated heir enters with stronger prestige.",
+      "inheritedFeud": "Opposing Core dynasty challenges your bills (+1 political rival in NPC Memory).",
+      "votesBonus": 14,
+      "repBonus": 10,
+      "creditsGift": 1000
+    },
+    {
+      "id": "mandalorian_clan",
+      "title": "Mandalorian Clan Vow",
+      "houseLabel": "Resol'nare Warrior House",
+      "costCredits": 800,
+      "obligations": "Defend clan honor when called and train heirs in martial resilience.",
+      "politicalSupport": "+5 Combat grit, +6 Mandalorian standing, and clan defense backing.",
+      "estateRights": "Shared beskar armor/weapon custodianship passed to the house heir.",
+      "inheritedFeud": "Blood feud with a rival warlord house (+1 martial rival in NPC Memory).",
+      "votesBonus": 4,
+      "repBonus": 6,
+      "creditsGift": 500
+    }
+  ],
+  "senateCoalitionMeasures": [
+    {
+      "id": "emergency_conscription",
+      "title": "Emergency Conscription Act",
+      "summary": "Mobilizes reserve starfighter wings and sector garrisons for 3 years, strengthening military readiness at the cost of civilian morale.",
+      "durationYears": 3,
+      "baseVotePct": 52,
+      "confidenceRiskPct": 18,
+      "creditCost": 600,
+      "effects": {
+        "militaryReadinessBonus": 12,
+        "tariffModifierPct": 0,
+        "crisisEscalationRelief": 0,
+        "heatSuppression": 0,
+        "moraleDelta": -4
+      }
+    },
+    {
+      "id": "tariff_freeze",
+      "title": "Sector Tariff Freeze",
+      "summary": "Suspends interstate port surcharges for 4 years, cutting travel & freight tariffs by 25% across controlled worlds.",
+      "durationYears": 4,
+      "baseVotePct": 58,
+      "confidenceRiskPct": 8,
+      "creditCost": 450,
+      "effects": {
+        "militaryReadinessBonus": 0,
+        "tariffModifierPct": -25,
+        "crisisEscalationRelief": 0,
+        "heatSuppression": 0,
+        "moraleDelta": 4
+      }
+    },
+    {
+      "id": "ceasefire_indemnity",
+      "title": "Ceasefire Indemnity Accord",
+      "summary": "Funds reconstruction stipends along active war fronts for 3 years, pulling active crisis escalation down by 8 points immediately.",
+      "durationYears": 3,
+      "baseVotePct": 50,
+      "confidenceRiskPct": 12,
+      "creditCost": 1200,
+      "effects": {
+        "militaryReadinessBonus": 0,
+        "tariffModifierPct": -10,
+        "crisisEscalationRelief": 8,
+        "heatSuppression": 0,
+        "moraleDelta": 5
+      }
+    },
+    {
+      "id": "temporary_martial_law",
+      "title": "Temporary Sector Martial Law",
+      "summary": "Authorizes emergency sector patrols for 2 years, suppressing underworld heat and fortifying border control—but risks a No-Confidence backlash.",
+      "durationYears": 2,
+      "baseVotePct": 44,
+      "confidenceRiskPct": 34,
+      "creditCost": 800,
+      "effects": {
+        "militaryReadinessBonus": 8,
+        "tariffModifierPct": 10,
+        "crisisEscalationRelief": 4,
+        "heatSuppression": 12,
+        "moraleDelta": -7
+      }
+    }
+  ]
+}

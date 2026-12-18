@@ -159,6 +159,21 @@ for (const row of notes.turningPoints) {
 for (const name of ['bacta', 'mos-eisley', 'theed', 'coruscant', 'hangar', 'storm']) {
   assert(existsSync('public/art/' + name + '.webp'), 'missing panorama ' + name);
 }
+const expansionPacks = files.get('src/data/expansion_packs.json');
+assert(expansionPacks && Array.isArray(expansionPacks.packs) && expansionPacks.packs.length > 0, 'missing src/data/expansion_packs.json packs');
+for (const pack of expansionPacks.packs) {
+  const where = 'src/data/expansion_packs.json ' + pack.id;
+  assert(pack.id && pack.title && pack.entryCondition && typeof pack.repeatLimit === 'number' && pack.repeatLimit >= 1, where + ' missing entryCondition or repeatLimit');
+  assert(typeof pack.eraFallback === 'string' && pack.eraFallback.length > 0, where + ' missing eraFallback');
+  assert(typeof pack.outcomeEffect === 'string' && pack.outcomeEffect.length > 0, where + ' missing outcomeEffect');
+  assert(Array.isArray(pack.steps) && pack.steps.length > 0, where + ' missing steps');
+  for (const step of pack.steps) {
+    assert(step.id && step.prompt && Array.isArray(step.choices) && step.choices.length > 0, where + ' invalid step ' + step?.id);
+  }
+}
+assert(Array.isArray(expansionPacks.marriagePacts) && expansionPacks.marriagePacts.length >= 4, 'src/data/expansion_packs.json missing marriagePacts');
+assert(Array.isArray(expansionPacks.senateCoalitionMeasures) && expansionPacks.senateCoalitionMeasures.length >= 4, 'src/data/expansion_packs.json missing senateCoalitionMeasures');
+assert(Array.isArray(expansionPacks.legacyScenarios) && expansionPacks.legacyScenarios.length >= 3, 'src/data/expansion_packs.json missing legacyScenarios');
 console.log(
   'Checked',
   files.size,

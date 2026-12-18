@@ -85,6 +85,7 @@ import { hasPendingRoutineDecision } from '../engine/training';
 import { getNpcMemoryKindLabel, getUnresolvedNpcMemories } from '../engine/npcMemory';
 import { getRelevantActiveCrises } from '../engine/galacticCrises';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
+import { ExpansionPacksDesk } from './ExpansionPacksDesk';
 
 const StoryExportReaderModal = lazy(() =>
   import('./StoryExportReaderModal').then((m) => ({ default: m.StoryExportReaderModal }))
@@ -1216,6 +1217,17 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
             {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (
               <>
                 {state.age >= 6 && <LastLight state={state} catalog={catalog} commit={onCommitExpansionState} />}
+                <ExpansionPacksDesk
+                  state={state}
+                  catalog={catalog}
+                  onCommitState={(next, msg, tone) =>
+                    onCommitExpansionState(
+                      next,
+                      msg ?? 'Expansion dispatch resolved.',
+                      tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+                    )
+                  }
+                />
                 <Farshore state={state} commit={onCommitExpansionState} />
                 <Afterlight state={state} commit={onCommitExpansionState} />
                 <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>

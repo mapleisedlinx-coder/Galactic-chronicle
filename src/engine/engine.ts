@@ -2,6 +2,12 @@ import { advanceGalaxy, invokeSeal, openingPassage } from './galaxyPulse';
 import { openingConvoy } from './bacta';
 import { restoreHistory,schoolFor,redeemReference,followUp } from './fieldNotes';
 import { settleYear } from './annualBudget';
+import {
+  expireOverdueBuybacksOnAgeUp,
+  recordLastingScarFromHealedInjury,
+} from './recoveryArcs';
+import { tickSenateCoalitionMeasuresOnAgeUp } from './senateCoalition';
+import { syncLegacyScenarioBadges } from './expansionPacks';
 import { inheritDestinies, restoreDestinies } from './destinies';
 import { inheritRescue, restoreRescue } from './lastLight';
 import { advanceLegends, inheritLegends, legendAlert, restoreLegends } from './legends';
@@ -6780,6 +6786,9 @@ export function ageUpYear(
 
   const finishBudget = (end: CharacterState) => {
     end = advanceGalaxy(state, end, catalog);
+    end = expireOverdueBuybacksOnAgeUp(end, nextYear);
+    end = tickSenateCoalitionMeasuresOnAgeUp(end, nextYear);
+    end = syncLegacyScenarioBadges(end, catalog);
     const expected = getAnnualEconomyBreakdown(state,catalog,true).net;
     const shipped = state.winds?.manifest && end.winds?.completed === state.winds.completed+1;
     const shipment = shipped ? end.winds!.net - state.winds!.net + state.winds!.manifest!.cost : 0;
@@ -8469,6 +8478,33 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     loreMastery: sanitizeLoreMasteryState(parsed.loreMastery),
     decisionRipples: sanitizeDecisionRipples(parsed.decisionRipples),
     electionState: ensureElectionState({ electionState: parsed.electionState }),
+    lastingScars: Array.isArray(parsed.lastingScars) ? parsed.lastingScars : undefined,
+    pendingCourtMartial: parsed.pendingCourtMartial ?? null,
+    pendingAssetBuybacks: Array.isArray(parsed.pendingAssetBuybacks)
+      ? parsed.pendingAssetBuybacks
+      : undefined,
+    outerRimAlias: parsed.outerRimAlias ?? null,
+    activeMarriagePact: parsed.activeMarriagePact ?? null,
+    forceChildDecisions:
+      parsed.forceChildDecisions && typeof parsed.forceChildDecisions === 'object'
+        ? parsed.forceChildDecisions
+        : undefined,
+    senateCoalitionMeasures: Array.isArray(parsed.senateCoalitionMeasures)
+      ? parsed.senateCoalitionMeasures
+      : undefined,
+    expansionPackState: parsed.expansionPackState,
+    relationships: Array.isArray(parsed.relationships)
+      ? parsed.relationships
+          .filter((r): r is NonNullable<typeof r> => Boolean(r) && typeof r === 'object')
+          .map((r, idx) => ({
+            ...r,
+            id: typeof r.id === 'string' && r.id ? r.id : `rel_migrated_${idx}`,
+            name: typeof r.name === 'string' && r.name ? r.name : 'Galactic Contact',
+            role: typeof r.role === 'string' && r.role ? r.role : 'Acquaintance',
+            species: typeof r.species === 'string' && r.species ? r.species : 'Human',
+            affinity: typeof r.affinity === 'number' && Number.isFinite(r.affinity) ? r.affinity : 50,
+          }))
+      : [],
     chronicle: Array.isArray(parsed.chronicle)
       ? dedupeChronicleEntries(parsed.chronicle)
       : [],
@@ -10105,21 +10141,26 @@ export function treatWoundsMedbay(
     body: `Checked into an orbital 2-1B surgical clinic for ${MEDBAY_PATCH_COST} credits (${nextHealth}/100 Health).${recovery}`,
   };
 
+  const baseTreated: CharacterState = {
+    ...state,
+    activeInjury: null,
+    credits: state.credits - MEDBAY_PATCH_COST,
+    stats: {
+      ...state.stats,
+      health: nextHealth,
+      morale: clamp(state.stats.morale + 3, 0, 100),
+    },
+    actionsRemaining: state.actionsRemaining - 1,
+    chronicle: [entry, ...state.chronicle].slice(0, 120),
+  };
+  const treatedWithScar = state.activeInjury
+    ? recordLastingScarFromHealedInjury(baseTreated, state.activeInjury)
+    : baseTreated;
+
   return {
     success: true,
     message: `Bacta treatment complete (${nextHealth}/100 HP, -${MEDBAY_PATCH_COST} cr).${recovery}`,
-    state: {
-      ...state,
-      activeInjury: null,
-      credits: state.credits - MEDBAY_PATCH_COST,
-      stats: {
-        ...state.stats,
-        health: nextHealth,
-        morale: clamp(state.stats.morale + 3, 0, 100),
-      },
-      actionsRemaining: state.actionsRemaining - 1,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
-    },
+    state: treatedWithScar,
   };
 }
 
@@ -12312,4 +12353,44 @@ export {
   evaluateAutomatedDivergenceTurningPointEvent,
   applyAutomatedDivergenceEventChoice,
 } from './canonDivergence';
+
+export {
+  OUTER_RIM_ALIAS_COST,
+  recordLastingScarFromHealedInjury,
+  buildCourtMartialNotice,
+  triggerCourtMartialNotice,
+  evaluateCourtMartialAppealChance,
+  resolveCourtMartialAppeal,
+  issueAssetBuybackNotice,
+  redeemAssetBuyback,
+  expireOverdueBuybacksOnAgeUp,
+  canAdoptOuterRimAlias,
+  adoptOuterRimAlias,
+} from './recoveryArcs';
+
+export {
+  getMarriagePactOptions,
+  proposeMarriageWithPact,
+  getForceChildEraPrompt,
+  resolveForceChildEraChoice,
+  evaluateDynastyChronicleMilestones,
+} from './dynastyPactsAndMilestones';
+
+export {
+  getActiveSenateCoalitionMeasures,
+  aggregateSenateCoalitionEffects,
+  getSenateCoalitionMeasurePreviews,
+  proposeSenateCoalitionMeasure,
+  tickSenateCoalitionMeasuresOnAgeUp,
+  getBorderAuthorityQuote,
+} from './senateCoalition';
+
+export {
+  ensureExpansionPackState,
+  getAvailableExpansionPacks,
+  advanceExpansionPackStep,
+  evaluateLegacyScenarioStatuses,
+  syncLegacyScenarioBadges,
+} from './expansionPacks';
+
 

@@ -112,7 +112,7 @@ export function canCourtRelationship(state: CharacterState, rel: RelationshipRec
   if (rel.role === 'Partner') {
     return false;
   }
-  if (rel.species.toLowerCase() === 'droid') return false;
+  if ((rel.species ?? '').toLowerCase() === 'droid') return false;
   return rel.affinity >= 65;
 }
 
@@ -181,8 +181,8 @@ function pickUniqueChildName(
     return cleanCustom.includes(' ') ? cleanCustom : `${cleanCustom} ${surname}`;
   }
   const taken = new Set([
-    parentName.toLowerCase(),
-    ...existingRelationships.map((r) => r.name.toLowerCase()),
+    (parentName ?? '').toLowerCase(),
+    ...existingRelationships.map((r) => (r.name ?? '').toLowerCase()),
   ]);
   for (let i = 0; i < 12; i++) {
     const first = CHILD_FIRST_NAMES[Math.floor(rng() * CHILD_FIRST_NAMES.length)];
@@ -227,7 +227,7 @@ export function haveChildWithPartner(
 
   const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
   const partnerSpeciesMatch = era.speciesPool.find(
-    (s) => s.name.toLowerCase() === partner.species.toLowerCase()
+    (s) => s.name.toLowerCase() === (partner.species ?? '').toLowerCase()
   );
   const parentSpeciesMatch =
     era.speciesPool.find((s) => s.id === state.speciesId) ?? era.speciesPool[0];
@@ -678,7 +678,7 @@ export function getSuccessionReadinessPreview(
     const earlyTransferPreview = calculateChildInheritance(parent, false, child.id);
     const childSpecies =
       allSpecies.find((s) => child.speciesId && s.id === child.speciesId) ??
-      allSpecies.find((s) => s.name.toLowerCase() === child.species.toLowerCase()) ??
+      allSpecies.find((s) => s.name.toLowerCase() === (child.species ?? '').toLowerCase()) ??
       allSpecies.find((s) => s.id === parent.speciesId) ??
       era?.speciesPool[0];
     const childAge = clamp(child.age ?? 0, 0, 120);
@@ -808,7 +808,7 @@ export function continueAsChild(
   ];
   const species =
     allSpecies.find((s) => child.speciesId && s.id === child.speciesId) ??
-    allSpecies.find((s) => s.name.toLowerCase() === child.species.toLowerCase()) ??
+    allSpecies.find((s) => s.name.toLowerCase() === (child.species ?? '').toLowerCase()) ??
     allSpecies.find((s) => s.id === parentState.speciesId) ??
     era.speciesPool[0];
 

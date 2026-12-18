@@ -1289,6 +1289,109 @@ export interface RallyCelebrationPayload {
   applausePhrases: string[];
 }
 
+export interface LastingScarRecord {
+  id: string;
+  sourceInjuryName: string;
+  acquiredYear: number;
+  healedYear: number;
+  locationLabel: string;
+  gritBonus: number;
+}
+
+export interface PendingCourtMartialNotice {
+  id: string;
+  charge: string;
+  issuedYear: number;
+  currentJobId: string;
+  currentJobTitle: string;
+  proposedDemotionJobId: string | null;
+  proposedDemotionTitle: string;
+  penaltyCredits: number;
+  appealUsed: boolean;
+}
+
+export interface PendingAssetBuyback {
+  id: string;
+  assetType: 'asset' | 'starship';
+  assetId: string;
+  assetName: string;
+  lenderName: string;
+  buybackPrice: number;
+  seizedYear: number;
+  deadlineYear: number;
+}
+
+export interface OuterRimAliasRecord {
+  aliasName: string;
+  adoptedYear: number;
+  planetId: string;
+  planetName: string;
+  active: boolean;
+  heatCleared: number;
+}
+
+export type MarriagePactId = 'independent' | 'merchant_guild' | 'core_noble' | 'mandalorian_clan';
+
+export interface ActiveMarriagePact {
+  pactId: MarriagePactId;
+  houseLabel: string;
+  spouseId: string;
+  spouseName: string;
+  signedYear: number;
+  obligations: string;
+  estateRights: string;
+  inheritedFeud: string;
+  votesBonus: number;
+}
+
+export interface ForceChildDecisionRecord {
+  childId: string;
+  childName: string;
+  eraId: string;
+  decidedYear: number;
+  choiceId: string;
+  choiceLabel: string;
+  childPreferenceId: string;
+  childPreferenceLabel: string;
+  honoredPreference: boolean;
+}
+
+export type SenateCoalitionMeasureId =
+  | 'emergency_conscription'
+  | 'tariff_freeze'
+  | 'ceasefire_indemnity'
+  | 'temporary_martial_law';
+
+export interface ActiveSenateCoalitionMeasure {
+  measureId: SenateCoalitionMeasureId;
+  title: string;
+  enactedYear: number;
+  expiresYear: number;
+  votePct: number;
+  confidenceRiskPct: number;
+  confidenceVoteTriggered: boolean;
+  effects: {
+    militaryReadinessBonus: number;
+    tariffModifierPct: number;
+    crisisEscalationRelief: number;
+    heatSuppression: number;
+    moraleDelta: number;
+  };
+}
+
+export interface ExpansionPackProgressState {
+  completedCounts: Record<string, number>;
+  activeChains: Record<string, number>;
+  contestedRouteTags: string[];
+  unlockedLegacyBadges: Array<{
+    id: string;
+    title: string;
+    startingRuleSummary: string;
+    seed: string;
+    winningYear: number;
+  }>;
+}
+
 export interface CharacterState {
   fieldHistory?: {id:string; choice:'aid'|'record';year:number;closed?:boolean}[];
   designatedHeirId?: string;
@@ -1303,6 +1406,14 @@ export interface CharacterState {
   serviceRecord?: import('./serviceRecord').ServiceRecord;
   afterlight?: import('./afterlight').FlightLog;
   world?: import('./livingWorld').World;
+  lastingScars?: LastingScarRecord[];
+  pendingCourtMartial?: PendingCourtMartialNotice | null;
+  pendingAssetBuybacks?: PendingAssetBuyback[];
+  outerRimAlias?: OuterRimAliasRecord | null;
+  activeMarriagePact?: ActiveMarriagePact | null;
+  forceChildDecisions?: Record<string, ForceChildDecisionRecord>;
+  senateCoalitionMeasures?: ActiveSenateCoalitionMeasure[];
+  expansionPackState?: ExpansionPackProgressState;
   version: number;
   id: string;
   name: string;

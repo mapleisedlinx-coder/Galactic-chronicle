@@ -70,6 +70,7 @@ import { FactionCrestSvg } from './FactionAndRankSvg';
 import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { evaluateStrategicGate } from '../engine/progressiveGates';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { SenateCoalitionDesk } from './SenateCoalitionDesk';
 
 export type GalaxyTileId =
   | 'holomap'
@@ -1282,6 +1283,20 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                     </div>
                   ))}
                 </div>
+              )}
+
+              {onCommitState && (
+                <SenateCoalitionDesk
+                  state={state}
+                  catalog={catalog}
+                  onCommitState={(next, msg, tone) =>
+                    onCommitState(
+                      next,
+                      msg ?? 'Coalition floor updated.',
+                      tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+                    )
+                  }
+                />
               )}
             </div>
           </CollapsibleSection>
