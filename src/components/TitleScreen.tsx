@@ -1,3 +1,6 @@
+import { playerPortrait } from '../engine/starlight';
+import {OpeningSky} from './OpeningSky';
+import { Pause } from 'lucide-react';
 import { LastLight } from './LastLight';
 import { WorldSetup, ChallengeStart } from './WorldSetup';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -188,6 +191,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     startingCreditsOverride: 0,
     forceLock: 'default',
   });
+  const [paused,setPaused]=useState(false);
   const [bgFailed, setBgFailed] = useState(false);
   const [activeSlotId, setActiveSlotId] = useState<SaveSlotId>(() => getActiveSaveSlotId());
   const [slotTick, setSlotTick] = useState(0);
@@ -673,7 +677,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {!bgFailed && (
           <img
-            src={TITLE_BG_SRC}
+            src={viewMode === 'landing' ? './art/starlight.webp' : TITLE_BG_SRC}
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setBgFailed(true)}
@@ -688,6 +692,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#07090D]/65 via-transparent to-[#07090D]" />
+        {viewMode === 'landing' && <OpeningSky paused={paused} />}
       </div>
 
       <div className="status-bar-shield" aria-hidden="true" />
@@ -768,6 +773,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+             {viewMode==='landing' && <button type="button" className="sl-pause" onClick={()=>setPaused(!paused)} aria-label={paused?'Resume flyby':'Pause flyby'}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
+            {viewMode === 'landing' && (
+              <button type="button" className="md:hidden text-xs text-amber-200 min-h-[44px] px-1"
+                aria-label="What’s new in Starlight" onClick={()=>setReleaseNotesOpen(true)}>
+                v{APP_VERSION}
+              </button>
+            )}
             <MusicPlayerControl variant="compact" />
             <div className="hidden sm:block">
               <PWAInstallButton compact />
@@ -802,18 +814,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <CharacterAvatar
-                      name={savedState.name}
-                      gender={savedState.gender}
-                      speciesId={savedState.speciesId}
-                      factionId={savedState.factionId}
-                      age={savedState.age}
-                      forceSensitive={savedState.forceSensitive}
-                      forceAlignment={savedState.forceAlignment}
-                      forceLevel={savedState.forceLevel}
-                      currentJobId={savedState.currentJobId}
-                      alive={savedState.alive}
-                      wardrobeStyleId={savedState.deepLife?.equippedWardrobeId}
-                      showScarsOnPortrait={savedState.deepLife?.showScarsOnPortrait}
+                      {...playerPortrait(savedState)}
                       size="md"
                     />
                     <div className="min-w-0 space-y-0.5">
@@ -908,7 +909,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 className="bl-start gp-poster" style={{gridColumn:'1 / -1', backgroundImage:"linear-gradient(0deg,#040a14f5,#07152822),url(./art/orbit.webp)"}}
                 onClick={()=>onStartNew({name:'Ari Venn',beaconStart:true,eraId:'clone_wars',startingYear:-22,
                   startingAge:28,speciesId:'human',homeworld:'Ryloth',forceSensitive:false,factionId:'galactic_republic'})}>
-                <span>New · Fleet command · 22 BBY</span>
+                <span>Fleet command · 22 BBY</span>
                 <strong>The Ninth Beacon</strong>
                 <span>{populatedSlotCount===saveSlots.length?'Save slots full':'Rescue 36 civilians · Start in empty slot →'}</span>
               </button>

@@ -183,6 +183,8 @@ export function ensureShipInteriorState(state: CharacterState): ShipInteriorStat
   const existing = state.shipInterior;
   const syncedTrophies = deriveSyncedShipTrophies(state);
   return {
+    cabinLight: existing?.cabinLight === 'aurora' || existing?.cabinLight === 'midnight' ? existing.cabinLight : 'amber',
+    displayTrophy: syncedTrophies.find(t => t.id === existing?.displayTrophy)?.id,
     activeRoomId: existing?.activeRoomId ?? 'holotable',
     lastRoomActionYear: existing?.lastRoomActionYear ? { ...existing.lastRoomActionYear } : {},
     trophies: syncedTrophies,

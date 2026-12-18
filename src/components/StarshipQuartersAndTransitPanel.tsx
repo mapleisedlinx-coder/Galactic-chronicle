@@ -1,3 +1,4 @@
+import { DeckTour } from './DeckTour';
 import React, { useMemo, useState } from 'react';
 import {
   Compass,
@@ -193,6 +194,13 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
       bgClass="bg-[#111720]"
     >
       <div className="p-4 sm:p-5 space-y-5">
+        <DeckTour key={activeShipRoom} room={activeShipRoom} go={setActiveShipRoom}
+          interior={shipInterior}
+          save={ownsShip && state.alive ? interior => onRunExpansion({
+            state: { ...state, shipInterior: { ...interior, activeRoomId: activeShipRoom } },
+            success: true, message: 'Quarters updated.'
+          }, 'nav') : undefined}
+        />
         {/* Flagship Transponder & Complement Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1E2937]">
           <div className="min-w-0 flex-1">

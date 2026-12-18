@@ -52,7 +52,7 @@ export default defineConfig(() => {
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           // Keep launch and navigation art offline. Era data and the larger scene library cache on demand.
-          globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png', 'art/*.webp'],
+          globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png', 'art/**/*.webp'],
           runtimeCaching: [
             {
               urlPattern: /\/(?:src\/)?assets\/.*\.(?:png|jpg|jpeg|svg|webp)$/i,

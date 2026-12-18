@@ -1,3 +1,4 @@
+import {visibleScars} from '../engine/starlight';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronRight, Crown, FastForward, HeartPulse, Maximize2, X } from 'lucide-react';
@@ -259,7 +260,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               unlockedMilestoneCount={state.unlockedMilestoneIds.length}
               unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
               hasActiveInjury={Boolean(state.activeInjury)}
-              battleScarsCount={(state.storyEngine?.scars ?? []).length}
+              eraId={state.eraId} battleScarsCount={visibleScars(state)}
               cyberneticCount={state.loadout?.equippedBySlot?.cyber_implant ? 1 : 0}
               beskarPlateHex={state.beskarArmorForge?.plateHex ?? null}
               beskarAccentHex={state.beskarArmorForge?.accentHex ?? null}
@@ -1066,7 +1067,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                       unlockedMilestoneCount={state.unlockedMilestoneIds.length}
                       unlockedRibbonCount={(state.unlockedRibbonIds ?? []).length}
                       hasActiveInjury={Boolean(state.activeInjury)}
-                      battleScarsCount={(state.storyEngine?.scars ?? []).length}
+                      eraId={state.eraId} battleScarsCount={visibleScars(state)}
                       cyberneticCount={state.loadout?.equippedBySlot?.cyber_implant ? 1 : 0}
                       beskarPlateHex={state.beskarArmorForge?.plateHex ?? null}
                       beskarAccentHex={state.beskarArmorForge?.accentHex ?? null}

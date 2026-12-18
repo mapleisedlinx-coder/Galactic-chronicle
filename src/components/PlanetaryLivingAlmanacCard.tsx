@@ -12,8 +12,7 @@ import {
 } from '../engine/engine';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CollapsibleSection } from './CollapsibleSection';
-import { SceneBackdropBanner } from './SceneBackdropBanner';
-import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
+import { WorldWindow } from './WorldWindow';
 import { getActiveWorldStoryChapter } from '../engine/worldStoryEngine';
 import { WorldTiesAndStorylineSection } from './WorldTiesAndStorylineSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
@@ -124,42 +123,9 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
       onToggle={handleToggle}
     >
       <div className="datapad-card-body space-y-3.5">
-      {/* Planet Biome Vista Header */}
-      {(() => {
-        const biomeVisual = resolvePlanetBiomeVisual(
-          state.currentPlanetId,
-          almanac.planetName,
-          almanac.region
-        );
-        return (
-          <SceneBackdropBanner
-            src={biomeVisual.imageUrl}
-            alt={biomeVisual.altText}
-            accentHex={biomeVisual.accentHex}
-            fallbackGradient={biomeVisual.fallbackGradient}
-            heightClass="h-32 sm:h-40"
-            lightboxTitle={almanac.planetName}
-            lightboxSubtitle={`${almanac.region} · ${biomeVisual.biomeLabel}`}
-          >
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div className="min-w-0">
-                <div className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[#CBD5E1]">
-                  {almanac.region} · {biomeVisual.biomeLabel}
-                </div>
-                <div className="font-display text-lg sm:text-xl font-bold text-white leading-tight">
-                  {almanac.planetName}
-                </div>
-              </div>
-              <div className="text-right font-mono-tabular text-[11px]">
-                <div className={`font-semibold ${curfewTone}`}>
-                  {almanac.weather} · {almanac.curfewLabel}
-                </div>
-                <div className="text-[#CBD5E1]">{almanac.housingName}</div>
-              </div>
-            </div>
-          </SceneBackdropBanner>
-        );
-      })()}
+      {catalog.planets.filter(p => p.id === almanac.planetId).map(p =>
+        <WorldWindow key={p.id} planet={p} catalog={catalog} />
+      )}
 
       {/* Header & Planetary Climate Telemetry */}
       <div className="flex flex-wrap items-start justify-between gap-2">

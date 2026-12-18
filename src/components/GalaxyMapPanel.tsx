@@ -1,3 +1,5 @@
+import { StarAtlas } from './StarAtlas';
+import { WorldWindow } from './WorldWindow';
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Globe2, Home, Lock, Navigation } from 'lucide-react';
 import type { CharacterState, GameCatalog, LoreCategory, QuickTravelPlanetEntry } from '../engine/types';
@@ -51,6 +53,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
   const galacticState = ensureGalacticTimelineState(state, catalog);
   const flippedMap = galacticState.planetControlOverrides;
 
+  const [orbital, setOrbital] = useState(true);
   const [mapFilter, setMapFilter] = useState<GalaxyMapFilter>('all');
   const [selectedPlanetId, setSelectedPlanetId] = useState<string>(
     state.currentPlanetId || 'coruscant'
@@ -120,7 +123,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
       <div className="px-4 py-3 border-b border-[#1A2534] flex flex-wrap items-center justify-between gap-2 bg-[#0E1521]">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-white">
           <Globe2 className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-          <span>Official Star Wars Galactic Territory Map</span>
+          <span>Galactic atlas</span>
         </div>
         <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
           {summary.entries.length} Worlds · {cartography.contestedBordersCount} Front Lines ·{' '}
@@ -130,6 +133,12 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
 
       {/* Shared Zoomable & Pannable Interactive Holomap */}
       <div className="bg-[#060A11] p-3 border-b border-[#1A2534]">
+        <div className="sl-controls mb-2" role="group" aria-label="Map style">
+          <button data-testid="map-3d" aria-pressed={orbital} onClick={() => setOrbital(true)}>3D atlas</button>
+          <button data-testid="map-2d" aria-pressed={!orbital} onClick={() => setOrbital(false)}>Territory &amp; trade</button>
+        </div>
+        {orbital ? <StarAtlas entries={summary.entries} selected={activeEntry?.planet.id ?? ''}
+          era={state.eraId} sieges={siegeByPlanetId} select={id => { setSelectedPlanetId(id); setShowLore(false); }} /> :
         <InteractiveGalaxyHolomap
           state={state}
           catalog={catalog}
@@ -150,7 +159,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
           showFactionLegend={true}
           onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
           onLaunchFrontLineOp={onLaunchFrontLineOp}
-        />
+        />}
       </div>
 
       {/* Selected World Intelligence Dossier */}
@@ -232,9 +241,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
             )}
           </div>
 
-          <p className="text-xs text-[#B2C0D0] leading-relaxed">
-            {activeEntry.planet.description}
-          </p>
+          <WorldWindow key={activeEntry.planet.id} planet={activeEntry.planet} catalog={catalog} />
 
           {selectedLore[0] && (
             <p

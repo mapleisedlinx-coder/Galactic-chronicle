@@ -1,3 +1,4 @@
+import { eventStill } from './starlight';
 import type { CharacterState, EventCategory, GameCatalog } from './types';
 import type { AnimatedSceneKey } from './animatedEventScenes';
 import { getCurrentPlanet, getEffectiveEraData, getFactionById } from './engine';
@@ -444,6 +445,8 @@ export function getEventSceneImage(
   eraBannerImage?: string,
   eventContext?: { title?: string; prompt?: string; planetId?: string; region?: string }
 ): string {
+  const still = eventStill(eventContext?.title ?? '') ?? eventStill(eventContext?.prompt ?? '');
+  if (still) return still;
   const text = `${eventContext?.title ?? ''} ${eventContext?.prompt ?? ''}`.toLowerCase();
   const seed = `${category}:${eventContext?.title ?? ''}:${eventContext?.planetId ?? ''}`;
 

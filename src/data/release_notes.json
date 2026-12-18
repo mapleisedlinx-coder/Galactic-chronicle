@@ -1,9 +1,49 @@
 {
-  "version": "4.3.0",
-  "codename": "The Ninth Beacon",
-  "releasedLabel": "Version 4.3",
-  "summary": "Thirty-six people are waiting on Ryloth. Choose how to bring them home, then live with the decision for generations.",
+  "version": "4.4.0",
+  "codename": "Starlight",
+  "releasedLabel": "Version 4.4",
+  "summary": "Follow the patrols out of the Core, look down on the city lights, then see who is waiting back home.",
   "highlights": [
+    {
+      "id": "v440_atlas",
+      "category": "artwork",
+      "title": "Turn the galaxy in your hands",
+      "metric": "178 worlds",
+      "summary": "Drag the 3D atlas to orbit. Tap a star, explore the district and landmark, or switch to Territory & trade for convoys.",
+      "jumpTarget": "atlas"
+    },
+    {
+      "id": "v440_portrait",
+      "category": "upgrades",
+      "title": "Through the years",
+      "metric": "10 outfits",
+      "summary": "Open the portrait studio in Life. Preview different ages, try on a uniform and see how old wounds healed. Find the illustrated family tree under People.",
+      "jumpTarget": "studio"
+    },
+    {
+      "id": "v440_orders",
+      "category": "careers",
+      "title": "Plot a course under fire",
+      "metric": "2 theaters",
+      "summary": "Select a route on the new holographic table in a military briefing. In The Ninth Beacon, watch how each order changes the seats available to civilians.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v440_decks",
+      "category": "artwork",
+      "title": "A place of your own",
+      "metric": "6 rooms",
+      "summary": "Tour a ship in Assets → Gear. Inspect the glowing points, change the cabin lights and display a trophy once you own a ship.",
+      "jumpTarget": "decks"
+    },
+    {
+      "id": "v440_vistas",
+      "category": "events",
+      "title": "A changing skyline",
+      "metric": "15 eras",
+      "summary": "Watch couriers cross the sunrise. Era banners, uniforms and tactical projections change with the times. Story scenes follow you from market stalls to the cockpit.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v430_beacon",
       "category": "events",

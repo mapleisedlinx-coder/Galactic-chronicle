@@ -5745,6 +5745,8 @@ export type ShipDutyStationId =
   | 'gunner';
 
 export interface ShipInteriorState {
+  cabinLight?: 'amber' | 'aurora' | 'midnight';
+  displayTrophy?: string;
   activeRoomId: ShipRoomId;
   lastRoomActionYear: Partial<Record<ShipRoomId, number>>;
   trophies: ShipTrophyRecord[];

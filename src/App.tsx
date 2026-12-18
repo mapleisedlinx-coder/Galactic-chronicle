@@ -1,3 +1,4 @@
+import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
 import { DirectoryContext, useDirectory, revealSection } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
@@ -3143,7 +3144,11 @@ function AppInner() {
       data-theme-biome={activeAtmosphere.biomeName}
       data-color-scheme={graphicsPrefs.colorScheme}
       data-job-theme={isJobThemeActive && effectiveJobTheme ? effectiveJobTheme.id : 'classic'}
-      style={themeStyle}
+      style={{ ...themeStyle,
+        '--sl-light': designFor(currentEra?.id ?? state.eraId).light,
+        '--sl-metal': designFor(currentEra?.id ?? state.eraId).metal,
+        '--sl-era': currentEra?.bannerImage ? 'url("' + new URL(currentEra.bannerImage, document.baseURI).href + '")' : 'none',
+      } as React.CSSProperties}
       className={`relative min-h-[100dvh] w-full text-[#E6EDF5] overflow-x-clip flex flex-col datapad-shell m-0 rounded-none ${datapadModeClass}`}
     >
       <Suspense fallback={null}>

@@ -282,6 +282,10 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
 
 export function focusPanel(el: HTMLElement) {
   let expandedAny = false;
+  if (el instanceof HTMLDetailsElement && !el.open) {
+    el.open = true;
+    expandedAny = true;
+  }
   let ancestor: HTMLElement | null = el.parentElement?.closest<HTMLElement>('[data-collapsed="true"]') ?? null;
   while (ancestor) {
     const ancestorHeader = ancestor.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]');

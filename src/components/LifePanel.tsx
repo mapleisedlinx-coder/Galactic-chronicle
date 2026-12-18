@@ -1,6 +1,8 @@
 import { LifeOverview, AssetSummary, FamilySupport } from './LifeOverview';
 import type { InventoryTarget } from '../engine/inventory';
 import { Letters, TradeWinds } from './LazyConsoles';
+import { districtArt } from '../engine/starlight';
+import { FamilyAlbum } from './FamilyAlbum';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -682,6 +684,15 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </>
       )}
 
+      {activeTile === 'family' && !state.prison && (
+        <FamilyAlbum state={state} catalog={catalog} onVisit={id=>{
+          selectRelative(id);
+          setOpenWeddingRelId(null);
+          setConfirmSwitchChildId(null);
+          if (!isSectionOpen('social')) toggleSection('social');
+          requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid="relationship-picker"]')?.focus()));
+        }}/>
+      )}
       {activeTile === 'family' && onCommitExpansionState && (
         <Letters state={state} commit={onCommitExpansionState} />
       )}
@@ -964,6 +975,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   >
                     <div className="space-y-1">
                       <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                        <img alt="" loading="lazy" className="w-full rounded-lg mb-2 aspect-[2.25] object-cover" src={districtArt(dist.title)}/>
                         {dist.loreTag}
                       </div>
                       <div className="text-xs font-bold text-white leading-snug">
