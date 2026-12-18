@@ -4,7 +4,7 @@ import { ChevronDown, ArrowUpRight } from 'lucide-react';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
-export const HubLocation = React.createContext('');
+export const HubLocation = React.createContext({ section: '', place: '' });
 
 export interface TabActionTile<T extends string = string> {
   id: T;
@@ -30,17 +30,6 @@ interface TabActionGridProps<T extends string> {
   defaultOpen?: boolean;
 }
 
-const SEGMENT_GRID_COLS: Record<number, string> = {
-  1: 'grid-cols-1',
-  2: 'grid-cols-2',
-  3: 'grid-cols-3',
-  4: 'grid-cols-4',
-};
-
-/**
- * Collapsible single-row segmented sub-tab bar with compact contextual header.
- * Keeps portrait mobile touch targets >= 44px and single-line labels with zero multi-row menu bloat.
- */
 export function TabActionGrid<T extends string>({
   ariaLabel,
   testIdPrefix,
@@ -53,98 +42,63 @@ export function TabActionGrid<T extends string>({
   related,
   defaultOpen = true,
 }: TabActionGridProps<T>) {
-  const place = React.useContext(HubLocation);
+  const { section, place } = React.useContext(HubLocation);
   const resolvedKey = sectionKey ?? `menu_subtabs_${testIdPrefix}`;
   const [isOpen, toggleOpen] = useCollapsiblePreference(resolvedKey, defaultOpen);
-  const gridColsClass = SEGMENT_GRID_COLS[Math.min(4, Math.max(1, items.length))] ?? 'grid-cols-4';
   const activeItem = items.find((item) => item.id === activeId) ?? items[0];
   const hasOtherAlert = items.some((item) => item.id !== activeId && item.alert);
   const hasMultipleTabs = items.length > 1;
+  const expanded = !hasMultipleTabs || isOpen;
+  const heading = (
+    <span className="hub-copy">
+      {place && <span className="gc-location">{place}</span>}
+      <strong>
+        {section || activeItem?.label}
+        {(!expanded || !hasMultipleTabs) && activeItem && section !== activeItem.label && ' · ' + activeItem.label}
+        {!expanded && hasOtherAlert && <span className="hub-alert" aria-label="Pending alerts" />}
+      </strong>
+      {summary && <span className="hub-summary">{summary}</span>}
+    </span>
+  );
 
   return (
     <section
       aria-label={ariaLabel}
       data-current-view={activeId}
-      data-collapsed={isOpen ? 'false' : 'true'}
-      data-testid={`${testIdPrefix}-grid`}
-      className="wf-views rounded-xl border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0D1117)] p-2 space-y-2 transition-colors"
+      data-collapsed={!expanded}
+      data-testid={testIdPrefix + '-grid'}
+      className="wf-views"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="hub-banner">
         {hasMultipleTabs ? (
           <button
             type="button"
-            data-testid={`${testIdPrefix}-collapse-toggle`}
-            aria-expanded={isOpen}
-            aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${ariaLabel}`}
+            data-testid={testIdPrefix + '-collapse-toggle'}
+            aria-expanded={expanded}
+            aria-label={(expanded ? 'Collapse ' : 'Expand ') + ariaLabel}
             onClick={() => {
               playDatapadTone('nav');
               toggleOpen();
             }}
-            className="min-w-0 flex-1 min-h-[44px] px-1.5 py-1 rounded-lg flex items-center justify-between gap-2 text-left hover:bg-white/[0.035] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#D98A2B)]"
           >
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 min-w-0">
-                {activeItem && (
-                  <span className="text-xs font-bold text-[#F4F7FB] shrink-0 whitespace-nowrap">
-                    {activeItem.label}
-                  </span>
-                )}
-                {!isOpen && hasOtherAlert && (
-                  <span
-                    aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full bg-[#DC4C4C] shrink-0"
-                  />
-                )}
-                {place && (
-                  <span className="gc-location text-[10px] font-semibold text-[#8FA0B5] min-w-0 truncate">
-                    · {place}
-                  </span>
-                )}
-              </div>
-              {summary && (
-                <div className="min-w-0 font-mono-tabular text-[11px] text-[#96A3B3] truncate leading-snug">
-                  {summary}
-                </div>
-              )}
-            </div>
-            <span
-              className="w-7 h-7 rounded-md border border-white/[0.12] bg-[#07090D] flex items-center justify-center text-[#A3B2C5] shrink-0"
-              aria-hidden="true"
-            >
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  isOpen ? 'rotate-180' : 'rotate-0'
-                }`}
-              />
-            </span>
+            {heading}
+            <ChevronDown aria-hidden="true" />
           </button>
-        ) : (
-          <div className="min-w-0 flex-1 px-1">
-            {place && (
-              <div className="gc-location text-[10px] font-semibold text-[#8FA0B5] truncate">
-                {place}
-              </div>
-            )}
-            {summary && (
-              <div className="min-w-0 font-mono-tabular text-[11px] text-[#96A3B3] truncate leading-snug">
-                {summary}
-              </div>
-            )}
-          </div>
-        )}
-        {rightSlot && <div className="shrink-0 flex items-center gap-1.5">{rightSlot}</div>}
+        ) : heading}
+        {rightSlot && <div>{rightSlot}</div>}
       </div>
 
-      {hasMultipleTabs && isOpen && (
+      {hasMultipleTabs && expanded && (
         <div
           role="tablist"
           aria-label={ariaLabel}
-          data-testid={`${testIdPrefix}-segmented-bar`}
-          style={{ '--wf-count': Math.min(4, Math.max(1, items.length)) } as React.CSSProperties}
-          className={`grid ${gridColsClass} gap-1 rounded-lg bg-[#080B10] border border-white/[0.08] p-1`}
+          data-testid={testIdPrefix + '-segmented-bar'}
+          style={{ '--wf-count': items.length } as React.CSSProperties}
+          className="grid"
         >
           {items.map((item) => {
-            const active = item.id === activeId;
+            const active = item === activeItem;
+            const Icon = item.icon;
             const hasBadge =
               item.badge !== undefined && item.badge !== null && String(item.badge) !== '';
             return (
@@ -177,39 +131,20 @@ export function TabActionGrid<T extends string>({
                     onChange(item.id);
                   }
                 }}
-                className={`relative min-h-[44px] px-1.5 sm:px-2.5 py-1.5 rounded-md flex items-center justify-center gap-1 text-center transition-colors select-none whitespace-nowrap overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#D98A2B)] ${
-                  active
-                    ? 'bg-[var(--theme-accent-tint,#3a2b1c)] text-[#fff5e2] font-bold shadow-sm'
-                    : item.alert
-                      ? 'bg-[#211215] text-[#F5A3A3] font-semibold hover:bg-[#2C161A]'
-                      : 'text-[#96A3B3] font-semibold hover:text-[#ECEFF4] hover:bg-white/[0.05]'
-                }`}
+                data-alert={Boolean(item.alert)}
               >
-                <span className="text-[11px] sm:text-xs leading-none truncate">{item.label}</span>
-                {hasBadge ? (
-                  <span
-                    className={`font-mono-tabular text-[10px] leading-none shrink-0 ${
-                      active
-                        ? 'text-[#F4D18C] font-bold'
-                        : item.alert
-                          ? 'text-[#FCA5A5] font-bold'
-                          : 'text-[#7E90A6]'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                ) : item.alert && !active ? (
-                  <span
-                    aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full bg-[#DC4C4C] shrink-0"
-                  />
-                ) : null}
+                <span className="hub-symbol">
+                  {Icon && <Icon className="size-4" aria-hidden="true" />}
+                  {hasBadge ? <span>{item.badge}</span> :
+                    item.alert && <span className="hub-alert" aria-label="Pending alert" />}
+                </span>
+                <span>{item.label}</span>
               </button>
             );
           })}
         </div>
       )}
-      {isOpen && related && <RelatedViews items={related}/>}
+      {expanded && related && <RelatedViews items={related}/>}
     </section>
   );
 }
@@ -220,9 +155,9 @@ function RelatedViews({items}: {items: Array<[string, string]>}) {
   const links = items.flatMap(([key,label]) => {
     const entry = directory.find(d => d.id === 'jump-' + key && !d.locked);
     return entry ? [<button type="button" key={key} data-testid={'related-' + key}
-      onClick={entry.action} className="inline-flex min-h-[44px] items-center gap-1 px-3">
+      onClick={entry.action} title={entry.hint}>
       {label}<ArrowUpRight size={13} aria-hidden="true" />
     </button>] : [];
   });
-  return links.length ? <div className="flex flex-wrap justify-center text-xs font-semibold text-[#a8d2e5] border-t border-white/10">{links}</div> : null;
+  return links.length ? <nav aria-label="Related features" className="hub-related">{links}</nav> : null;
 }

@@ -309,16 +309,15 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         {/* Single-Row Segmented Bar — Tier-locked Senate hidden until unlocked */}
         <TabActionGrid
           ariaLabel="Galaxy sections"
+          related={activeTile === 'holomap' ? [['ships','Shipyard'], ['winds','Trade Winds'], ['wars','Front lines']] :
+            activeTile === 'factions' ? [['wars','Front lines'], ['beacon','Rescue'], ['atlas','Atlas']] :
+            [['factions','Factions'], ['dispatch','News'], ['codex','Lore']]}
           testIdPrefix="factions-subtab"
           items={galaxyTiles}
           activeId={activeTile}
           onChange={handleSelectTile}
           summary={
             <>
-              <span className="text-[#ECEFF4] font-semibold">
-                {currentFaction?.shortName ?? state.factionId}
-              </span>{' '}
-              ·{' '}
               <span
                 className={
                   galacticState.timelineMode === 'divergent'
@@ -328,7 +327,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               >
                 {galacticState.timelineMode === 'divergent' ? 'Divergent' : 'Canon'}
               </span>{' '}
-              · {warEconomy.summaryLabel}
+              · <span title={warEconomy.summaryLabel}>{warEconomy.activeSieges} {warEconomy.activeSieges === 1 ? 'siege' : 'sieges'} · {warEconomy.activeTradePacts} trade pacts</span>
             </>
           }
         />

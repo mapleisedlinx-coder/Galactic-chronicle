@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Briefcase, Compass, FastForward, Heart, Package } from 'lucide-react';
+import { BookOpen, Briefcase, Compass, FastForward, Heart, Wallet } from 'lucide-react';
 import type { PrimaryTabId } from '../engine/navigation';
 
 export type PrimaryNavTab = PrimaryTabId;
@@ -149,7 +149,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               {tabBadges.assets.count > 9 ? '9+' : tabBadges.assets.count}
             </span>
           )}
-          <Package className="w-[17px] h-[17px]" aria-hidden="true" />
+          <Wallet className="w-[17px] h-[17px]" aria-hidden="true" />
           <span className="whitespace-nowrap truncate max-w-full">{stageTabLabels.assets}</span>
         </button>
 
@@ -158,6 +158,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
           type="button"
           data-testid="mobile-tab-chronicle"
           onClick={() => onSelectTab('chronicle')}
+          aria-label={unreadEventNotice ? 'Story, new event' : undefined}
           aria-current={activeTab === 'chronicle' ? 'page' : undefined}
           className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
             activeTab === 'chronicle'
@@ -181,7 +182,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
           )}
           <BookOpen className="w-[17px] h-[17px]" aria-hidden="true" />
           <span className="whitespace-nowrap truncate max-w-full">
-            {unreadEventNotice ? 'New' : stageTabLabels.chronicle}
+            {stageTabLabels.chronicle}
           </span>
         </button>
       </div>

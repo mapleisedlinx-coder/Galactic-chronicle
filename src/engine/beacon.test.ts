@@ -1,3 +1,6 @@
+import { lifePriorities } from './lifePriorities';
+import { computeTabBadges } from './navigation';
+import { buildTodayPriorityDeck, setPinnedTodayGoal } from './todayDeck';
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -256,4 +259,30 @@ test('protecting the squad prevents a death, a vigil follows the fallen even aft
   assert.equal(salute(vigil, memorialId(m)), vigil);
   assert.match(vigil.homecoming!.album[0].title, /Nia Sol/);
   assert.equal(ensureMilitarySquadmates(vigil)[0].tours, 0);
+});
+
+test('rescue progress, appeals and pinned ship goals use the same destinations after a reload', () => {
+  const start = captain();
+  const s = reload(setPinnedTodayGoal(fight(start), 'own_starship'));
+  const deck = buildTodayPriorityDeck(s, c).cards;
+  const life = lifePriorities(s, c);
+  const rescue = deck.find(card => card.id === 'today_beacon')!;
+  assert.equal(rescue.target.routeKey, 'beacon');
+  assert.equal(rescue.target.scrollToId, 'beacon-command');
+  assert.match(rescue.meta, /12\/36/);
+  assert.match(life.find(item => item.key === 'beacon')!.detail, /12 of 36/);
+  const goal = deck.find(card => card.tier === 'goal')!;
+  assert.equal(goal.target.tab, 'assets');
+  assert.equal(goal.target.scrollToId, 'starships-panel');
+  assert.equal(life.find(item => item.key === goal.target.routeKey)?.title, goal.title);
+  const charged = reload(resolve(s, mission(s, 'seize', 'retreat')));
+  const pending = buildTodayPriorityDeck(charged, c).cards;
+  assert.ok(!pending.some(card => card.id === 'today_beacon'));
+  const court = pending.find(card => card.id === 'today_court_martial')!;
+  assert.equal(court.target.routeKey, 'tribunal');
+  assert.equal(court.target.tab, 'assets');
+  assert.equal(court.target.scrollToId, 'recovery-and-alias-panel');
+  assert.ok(lifePriorities(charged, c).some(item => item.key === 'tribunal' && item.urgent));
+  assert.equal(computeTabBadges(charged, c).assets.alert, true);
+  assert.equal(computeTabBadges(start, c).assets.count, 0);
 });

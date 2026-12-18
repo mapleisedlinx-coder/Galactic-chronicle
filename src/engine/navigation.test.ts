@@ -157,7 +157,7 @@ test('computeNextTurnDirective prioritizes prison, critical health, youth activi
   assert.equal(jobDirective.targetTab, 'path');
 });
 
-test('computeTabBadges surfaces unread story, path actions, and prison cell badges', () => {
+test('computeTabBadges surfaces unread story, active campaigns, and prison cell badges', () => {
   const catalog = BASE_CATALOG;
   let char = createCharacter(catalog, {
     name: 'Navigation Test Jedi',
@@ -169,7 +169,8 @@ test('computeTabBadges surfaces unread story, path actions, and prison cell badg
   const baseBadges = computeTabBadges(char, catalog, 'galactic');
   assert.equal(baseBadges.chronicle.alert, true);
   assert.equal(baseBadges.chronicle.label, 'New');
-  assert.ok(baseBadges.path.count >= char.actionsRemaining);
+  assert.equal(baseBadges.path.count, computeTabBadges({ ...char, actionsRemaining: 0 }, catalog).path.count);
+  assert.equal(computeTabBadges({ ...char, stats: { ...char.stats, health: 74 } }, catalog).self.alert, true);
 
   // Imprisoned character shows Cell alert on Self tab and 0 open actions on Path tab
   char = {
@@ -185,6 +186,8 @@ test('computeTabBadges surfaces unread story, path actions, and prison cell badg
     },
   };
   const prisonBadges = computeTabBadges(char, catalog, null);
+  const detention = computeNextTurnDirective(char, catalog);
+  assert.equal(detention.targetSubTab, 'cell');
   assert.equal(prisonBadges.self.alert, true);
   assert.equal(prisonBadges.self.label, 'Cell');
 

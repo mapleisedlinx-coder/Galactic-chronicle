@@ -192,3 +192,18 @@
     gap: 3px;
   }
 }
+
+.bc .bc-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: linear-gradient(115deg, #173650, #0c1929);
+  color: #ecf6ff;
+  font-weight: 700;
+  text-align: left;
+}
+.bc-toggle small { margin-left: auto; letter-spacing: .03em; }
+.bc-toggle[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
