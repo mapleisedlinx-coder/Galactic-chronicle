@@ -19,6 +19,7 @@ import {
 import { GAME_ACTION_CATALOG, type GameActionId } from './ActionLauncherGrid';
 import type { QuickJumpDestination as Link } from './DatapadQuickJumpModal';
 import { searchEntries, type Shortcuts } from '../engine/wayfinder';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 import { focusPanel } from './wayfinding';
 
 const groups = [
@@ -141,7 +142,7 @@ export function TacticalCommandSheet({
       onKeyDown={(e) => e.stopPropagation()}
     >
       <div className="wf-window">
-        <div className="wf-sheet-pill" aria-hidden="true" />
+        <SheetGrabHandle onDismiss={onClose} />
         <header>
           <div>
             {(group || searching) && (

@@ -1,14 +1,14 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "4.0.0",
+  "version": "4.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "node scripts/check-catalogs.mjs && tsc --noEmit"
   },
   "dependencies": {
     "@capacitor/core": "7.6.11",

@@ -236,6 +236,7 @@ import { HubLocation } from './components/TabActionGrid';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
 import type { PathHubMode } from './components/PathHubPanel';
 import {
+  SAVE_SLOT_IDS, loadRawStateFromSlot,
   hydrateSaveSlotsFromIndexedDb,
   subscribeStorageHealth,
 } from './engine/saveSlots';
@@ -667,9 +668,9 @@ export default function App() {
 
   // Hydrate full dynasty saves from IndexedDB on boot & surface storage quota warnings
   useEffect(() => {
-    void hydrateSaveSlotsFromIndexedDb();
+    void hydrateSaveSlotsFromIndexedDb().then(n=>{if(n) setSavedState(loadGameState())});
     return subscribeStorageHealth((status) => {
-      if (status.message && (status.mode === 'compacted' || status.mode === 'idb_only')) {
+      if (status.message && (status.mode === 'compacted' || status.mode === 'idb_only' || status.mode === 'warning')) {
         setFeedback(status.message);
       }
     });
@@ -1039,7 +1040,16 @@ export default function App() {
       const hydrated = await ensureEraDataLoaded(options.eraId);
       const challenge = options.sandboxRules?.challenge;
       const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
-      saveGameState(fresh);
+      if (options.bactaStart) {
+        flushPendingSave();
+        await hydrateSaveSlotsFromIndexedDb();
+        const empty=SAVE_SLOT_IDS.find(id=>!loadRawStateFromSlot(id));
+        if(!empty || !fresh.galacticState?.activeCrises?.length) {
+          setFeedback(empty?'The planetary catalog is still loading.':'All save slots are full.');
+          return;
+        }
+        saveGameState(fresh,empty);
+      } else saveGameState(fresh);
       setSavedState(fresh);
       setState(fresh);
       scrollCacheRef.current = {};
@@ -1054,7 +1064,7 @@ export default function App() {
         document.activeElement.blur();
       }
     },
-    [ensureEraDataLoaded]
+    [ensureEraDataLoaded,flushPendingSave]
   );
 
   const handleContinue = useCallback(async (overrideState?: CharacterState) => {

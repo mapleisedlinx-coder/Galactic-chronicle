@@ -58,6 +58,7 @@ import {
   getAnnualTreatyDividendTotal,
   getDiplomaticSummitRankTitle,
 } from '../engine/diplomaticSummit';
+import { TradeWinds } from './LazyConsoles';
 import { type ExpansionCommitFn } from './ExpansionPanels';
 import { GalaxyMapPanel } from './GalaxyMapPanel';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
@@ -469,6 +470,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                         data-testid={`galactic-crisis-card-${crisis.id}`}
                         className="px-3.5 py-3 space-y-2.5"
                       >
+                        {crisis.templateId==='hyperlane_blockade' && onCommitState &&
+                          <TradeWinds state={state} catalog={catalog} commit={onCommitState} crisisId={crisis.id}/>}
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="flex items-start gap-2.5 min-w-0">
                             <div className="flex items-center -space-x-2 shrink-0 pt-0.5">

@@ -1767,6 +1767,23 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           onToggle={() => toggleSection('social')}
         >
           <div className="p-4 sm:p-5 space-y-4">
+            {state.age>=50 && children.length>0 && onCommitExpansionState && (
+              <details className="rounded-xl border border-slate-700 bg-[#0b1827] p-3 text-sm text-slate-200" data-testid="estate-preview">
+                <summary className="min-h-10 font-semibold text-amber-200">Succession · Preview your estate</summary>
+                <p>Choose a custodian for ships, property and your stronghold. The eldest living child steps in if your choice dies. A living handoff still divides half the net cash equally.</p>
+                <p className="py-2">Will · {liveInheritance.directive.replaceAll('_',' ')} · Debt {liveInheritance.debt.toLocaleString()} cr · Institution gift {calculateChildInheritance(state,true).gift.toLocaleString()} cr</p>
+                {children.map((child,i)=>{
+                  const share=calculateChildInheritance(state,true,child.id);
+                  return <button key={child.id} data-testid={'heir-pick-'+child.id} aria-pressed={child.id===state.designatedHeirId}
+                    onClick={()=>onCommitExpansionState({...state,designatedHeirId:child.id},child.name+' selected as heir.','confirm')}
+                    className="block w-full rounded-xl border border-slate-600 p-3 mt-2 text-left">
+                    <strong>{i+1} · {child.name} · Age {child.age??0}{share.beneficiaryId===child.id?' · Heir':''}</strong>
+                    <span className="block">After death · {share.creditsShare.toLocaleString()} cr · {share.starshipIds.length} ships · {share.assetIds.length} properties{share.custodian && state.stronghold?' · Stronghold':''}</span>
+                    <span>Mentorship {child.mentorshipPoints??0} · Train below</span>
+                  </button>
+                })}
+              </details>
+            )}
             <FamilyOverhaulBar state={state} onCommitExpansionState={onCommitExpansionState} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-[#94A3B8]">
@@ -2017,7 +2034,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             </button>
                           )}
 
-                          {isChild && !confirmingSwitch && (
+                          {isChild && !isDeceased && !confirmingSwitch && (
                             <button
                               type="button"
                               data-testid={`play-child-life-${rel.id}`}
@@ -2038,7 +2055,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       </div>
 
                       {/* Dynasty Heir Focused Mentorship & Explicit Relocation Controls */}
-                      {isChild && onCommitExpansionState && (
+                      {isChild && !isDeceased && onCommitExpansionState && (
                         <div
                           data-testid={`heir-controls-${rel.id}`}
                           className="rounded-lg border border-[#223042] bg-[#0D131B] p-2.5 flex flex-wrap items-center justify-between gap-2"

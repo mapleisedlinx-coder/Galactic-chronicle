@@ -445,6 +445,11 @@ export interface ParentLegacySummary {
 }
 
 export interface ChildInheritancePreview {
+  debt:number;
+  custodian:boolean;
+  gift:number;
+  beneficiaryId?:string;
+  directive:WillDirectiveId;
   creditsShare: number;
   starshipIds: string[];
   assetIds: string[];
@@ -695,6 +700,11 @@ export interface MinigameStatsRecord {
 }
 
 export interface AnnualEconomyBreakdown {
+  freight: number;
+  fleetCost: number;
+  policyAdjustment: number;
+  district:number;
+  insurance:number;
   salary: number;
   pension: number;
   milestoneStipend: number;
@@ -1210,6 +1220,10 @@ export interface RallyCelebrationPayload {
 }
 
 export interface CharacterState {
+  fieldHistory?: {id:string; choice:'aid'|'record';year:number;closed?:boolean}[];
+  designatedHeirId?: string;
+  apprenticeship?: import('./fieldNotes').Apprenticeship;
+  lastBudget?: { year:number; expected:number; actual:number; recurring:number; shipment:number; events:number };
   destinies?: import('./destinies').Destinies;
   lastLight?: import('./lastLight').Rescue;
   legends?: import('./legendStories').Legends;
@@ -2446,6 +2460,7 @@ export interface LegacyHeirloomDef {
 }
 
 export interface CreateCharacterOptions {
+  bactaStart?: boolean;
   livingGalaxy?: boolean;
   name: string;
   gender?: CharacterGender;
@@ -4127,6 +4142,8 @@ export interface MilitaryBattleStats {
 }
 
 export interface MilitaryCombatState {
+  wingRecord?: Partial<Record<'sol'|'orin'|'renn',{tours:number; readyYear:number; lastPost:string}>>;
+  receipts?: string[];
   battlesWon: number;
   battlesLost: number;
   battlesRetreated: number;
@@ -4196,6 +4213,7 @@ export interface MilitaryRoundLogEntry {
 }
 
 export interface MilitaryBattleSession {
+  wing?: 'sol' | 'orin' | 'renn';
   id: string;
   theater: MilitaryTheater;
   scale: MilitaryCommandScale;
@@ -6536,6 +6554,7 @@ export interface DeepLifeState {
   matureContentEnabled: boolean;
   ownedBodyModIds: string[];
   willDirective: WillDirectiveId;
+  willFiled?: boolean;
   adultNightsCount: number;
   scandalsSurvived: number;
   lastAdultActivityYear: number | null;

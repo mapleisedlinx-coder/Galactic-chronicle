@@ -1,3 +1,5 @@
+import { settleBacta, choices, type Choice, type Order } from './bacta';
+import { getEffectivePlanetController } from './proceduralLoreEngine';
 import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';
@@ -144,7 +146,9 @@ export function advanceWinds(prev: Life, s: Life, c: GameCatalog): Life {
   const { manifest: m, ...prior } = old;
   const winds: Winds = { ...prior, ...tickRegions(s, c, old), year: s.currentYear };
   const next = { ...s, winds };
-  if (!m) return next;
+  if (!m || m.year >= s.currentYear) return next;
+  const order=m.bacta;
+  if (order && s.winds?.archive?.some(v=>v.id===order.id)) return s;
   const r = winds.regions.find((v) => v.port === m.to);
   const port = c.planets.find((p) => p.id === m.to);
   const price = getGalacticMarketQuotes({ ...next, currentPlanetId: m.to }, c).find(
@@ -182,5 +186,55 @@ export function advanceWinds(prev: Life, s: Life, c: GameCatalog): Life {
     next.world = { ...s.world, news: [...s.world.news] };
     addNews(next.world, s.currentYear, title + ' · ' + text);
   }
-  return next;
+  return order ? settleBacta(next,c,order,m.year) : next;
+}
+
+// The clinic is not necessarily the regional freight terminal.
+export function findBacta(s:Life,c:GameCatalog,only?:string) {
+  const w=liveMarkets(s,c);
+  if (w.manifest || s.age<18 || !s.alive || s.prison) return;
+  for(const crisis of s.galacticState?.activeCrises ?? []) {
+    if ((only && only!==crisis.id) || crisis.templateId!=='hyperlane_blockade' || crisis.eraId!==s.eraId ||
+      w.declined?.includes(crisis.id) || w.archive?.some(v=>v.crisis===crisis.id)) continue;
+    for(const world of crisis.worldsAtStake){
+      const clinic=c.planets.find(p=>p.id===world.planetId);
+      if(!clinic) continue;
+      const hub=w.regions.find(r=>r.name===clinic.region);
+      if(!hub) continue;
+      const q=quote(s,c,hub.port,'bacta_vials');
+      if(!q || q.blocked || q.dest.region!==clinic.region) continue;
+      const issuer = getEffectivePlanetController(s,clinic.id,c);
+      const fee=s.lastLight?.ledger==='wipe' ? 0 : 100;
+      const locked = {
+        sign:'',
+        scrub:fee>0 && s.credits<fee ? 'Need '+credits(fee-s.credits)+' more.' : '',
+        broadcast:s.sandboxRules?.history==='fixed' ? 'Canon Lock is active.' :
+          crisis.playerStanceTakenThisYear===s.currentYear ? 'Intervention already spent this year.' : '',
+      };
+      return {crisis,clinic,issuer,fee,q,locked,id:crisis.id+'/'+clinic.id};
+    }
+  }
+}
+export type Offer = NonNullable<ReturnType<typeof findBacta>>;
+export function sendBacta(s:Life,c:GameCatalog,shown:Offer,choice:Choice|'decline'): Life {
+  const a=findBacta(s,c,shown.crisis.id);
+  if (!a || a.id!==shown.id || a.q.dest.id!==shown.q.dest.id || a.q.source.id!==shown.q.source.id ||
+    a.issuer!==shown.issuer || a.fee!==shown.fee || a.q.relief!==shown.q.relief) return s;
+  if(choice==='decline'){
+    const w=liveMarkets(s,c);
+    return {...s,winds:{...w,declined:[a.crisis.id,...(w.declined??[])].slice(0,32)}};
+  }
+  if(!Object.hasOwn(choices,choice) || a.locked[choice]) return s;
+  const next=dispatch(s,c,a.q.dest.id,'bacta_vials','relief');
+  if(next===s || !next.winds?.manifest) return s;
+  const cost=choice==='scrub'?a.fee:0;
+  const bacta:Order={id:a.id,crisis:a.crisis.id,clinic:a.clinic.id,issuer:a.issuer,era:s.eraId,
+    choice,port:a.q.dest.id,payout:a.q.relief,ledger:s.lastLight?.ledger};
+  const g=s.galacticState!;
+  return {...next,credits:next.credits-cost,
+    galactic_heat:choice==='broadcast'?Math.min(100,s.galactic_heat+8):s.galactic_heat,
+    galacticState:choice==='broadcast'?{...g,activeCrises:g.activeCrises!.map(v=>v.id!==a.crisis.id?v:
+      {...v,playerStanceTakenThisYear:s.currentYear,playerInterventionCount:v.playerInterventionCount+1})}:g,
+    winds:{...next.winds,manifest:{...next.winds.manifest,cost,bacta}},
+    chronicle:entry(s,'The Bacta Line · '+a.clinic.name,choices[choice]+'. Via '+a.q.dest.name+' · '+credits(cost)+' paid · '+credits(a.q.relief)+' due next year.')};
 }

@@ -9,6 +9,7 @@ import {
   inferDecreePillar,
   reconstructProceduralDoctrineCrisisEvent,
 } from './doctrineChamber';
+import { resolvePlanetFactionController } from './galacticCrises';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
 import { applyAttributeModPatch } from './statGrowth';
@@ -933,15 +934,10 @@ export function getEffectivePlanetController(
   planetId: string,
   catalog: GameCatalog
 ): string {
-  const override = state.galacticState?.planetControlOverrides?.[planetId];
-  if (override) return override;
   const planet = catalog.planets.find((p) => p.id === planetId);
-  if (!planet) return state.factionId;
-  return (
-    planet.controlling_faction_by_era[state.eraId] ??
-    state.galacticState?.activeAlternateEra?.rulingFactionId ??
-    'independent_civilian'
-  );
+  const overrides=state.galacticState?.planetControlOverrides;
+  if (!planet) return overrides?.[planetId] ?? state.factionId;
+  return resolvePlanetFactionController(planet,state.eraId,overrides,state.galacticState?.activeAlternateEra?.rulingFactionId);
 }
 
 /**

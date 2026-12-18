@@ -168,12 +168,16 @@
     justify-content: flex-start;
   }
   [data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img {
-    height: clamp(360px, 57vh, 600px);
-    object-position: 73% center;
+    height: clamp(235px, 64vw, 480px);
+    top: 54px;
+    position: absolute;
+    object-position: 83% center;
+    transform: none;
+    mask-image: linear-gradient(black 64%, transparent 100%);
   }
   [data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img + div {
     background: linear-gradient(0deg, #050b16 0%, #050b16f0 5%, transparent 75%) !important;
-    height: clamp(360px, 57vh, 600px);
+    height: calc(54px + clamp(235px, 64vw, 480px));
   }
   [data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] > div:last-child {
     background: linear-gradient(90deg, #00091a66, transparent 73%);
@@ -200,12 +204,12 @@
   }
 }
 .datapad-shell {
-  --skyline: var(--art-sunrise, url(./art/sunrise.webp));
+  --skyline: var(--art-mos-eisley, url(./art/mos-eisley.webp));
   --sky-hue: #8ed9ec;
   --gc-edge: color-mix(in srgb, var(--sky-hue) 23%, transparent);
 }
 .datapad-shell[data-hub='self'] {
-  --skyline: var(--art-haven, url(./art/haven.webp));
+  --skyline: var(--art-theed, url(./art/theed.webp));
   --sky-hue: #a6efd1;
 }
 .datapad-shell[data-hub='path'] {
@@ -213,7 +217,7 @@
   --sky-hue: #ffd295;
 }
 .datapad-shell[data-hub='galaxy'] {
-  --skyline: var(--art-orbit, url(./art/orbit.webp));
+  --skyline: var(--art-coruscant, url(./art/coruscant.webp));
   --sky-hue: #d6beff;
 }
 .datapad-shell .wf-views {
@@ -465,7 +469,7 @@ body:has(.gc-paths[open]) {
   padding: 19px 16px;
   background:
     linear-gradient(90deg, #060e23df, #09172b69),
-    var(--art-orbit, url(./art/orbit.webp)) 62% center/cover;
+    var(--art-coruscant, url(./art/coruscant.webp)) 62% center/cover;
 }
 .gc-paths small {
   color: #98eaff;

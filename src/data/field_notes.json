@@ -1,0 +1,14 @@
+{
+  "schools": [
+    {"id":"yard","title":"Shipyard apprentice","mentor":"Dockmaster Pell","rival":"Venn Dar","trade":"shipping and naval","pattern":"ship|pilot|naval|navy|cargo|fleet|engineer|mechanic|dock|courier|freight|crew|transport"},
+    {"id":"garage","title":"Swoop garage","mentor":"Kato at Bay Six","rival":"Sola Vex","trade":"racing and technical","pattern":"swoop|racer|driver|technician|mechanic|engineer|droid|repair|pilot|tech|racing"},
+    {"id":"office","title":"Civic office","mentor":"Registrar Vool","rival":"Tir Kess","trade":"public service","pattern":"clerk|senat|aide|diploma|assistant|civil|admin|attach|intern|liaison|politic|delegate|bureau|envoy|page"},
+    {"id":"enclave","title":"Jedi enclave","mentor":"Archivist Veya","rival":"Tor Nel","trade":"Jedi","pattern":"jedi|padawan|youngling|initiate"}
+  ],
+  "turningPoints": [
+    {"year":-19,"id":"purge","title":"Order 66","body":"A Temple school transmitted its roll call just before the channel went dead. The children are on a transport. Their names are still on the terminal.","aid":"Change the transponder and take them through","record":"Erase the roll call before the patrol arrives","next":"A child you protected has written an entire letter without using a name."},
+    {"year":4,"id":"endor","title":"The signal from Endor","body":"A fragment of the battle report reaches your sector. The prison barge is still following Imperial orders. Nobody knows who can countermand them.","aid":"Divert a ferry to the prison barge","record":"Send authenticated orders to every warden","next":"The last prisoner to leave the barge sends you the key to an empty cell."},
+    {"year":25,"id":"vong","title":"An empty sector","body":"The first refugees fleeing the Yuuzhan Vong arrive without coordinates. A whole settlement no longer answers its beacon.","aid":"Hire scout pilots to find the missing families","record":"Put the survivors on a live channel","next":"A distress beacon replies. The settlement is gone, but the convoy is intact."},
+    {"year":34,"id":"hosnian","title":"After Hosnian Prime","body":"Starkiller has silenced the capital. Three stranded crews are calling the same dead frequency.","aid":"Book berths for the crews","record":"Relay the distress calls through an open band","next":"Three captains check in from a single table. Someone has rescued the cantina jukebox, too."}
+  ]
+}
