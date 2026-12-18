@@ -221,13 +221,18 @@ describe('Tactical feedback, readiness, arbitrage & family check-in', () => {
 
     const res = performFamilyCheckIn(familyState);
     assert.equal(res.success, true);
-    assert.equal(res.state.actionsRemaining, 1);
+    assert.equal(res.state.actionsRemaining, 2); // Free annual routine (0 AP)
+    assert.equal(res.state.annualApLedger?.freeCheckInUsed, true);
     assert.equal(res.state.stats.morale, 63);
     assert.equal(res.state.relationships[0].affinity, 54);
     assert.equal(res.state.relationships[1].affinity, 44);
     assert.equal(res.state.relationships[2].affinity, 80); // deceased unchanged
 
-    const blocked = performFamilyCheckIn({ ...familyState, actionsRemaining: 0 });
-    assert.equal(blocked.success, false);
+    const repeatBlocked = performFamilyCheckIn(res.state);
+    assert.equal(repeatBlocked.success, false); // Strict 1/yr cap
+
+    const freeAtZeroAp = performFamilyCheckIn({ ...familyState, actionsRemaining: 0 });
+    assert.equal(freeAtZeroAp.success, true);
+    assert.equal(freeAtZeroAp.state.actionsRemaining, 0);
   });
 });

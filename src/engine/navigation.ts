@@ -1,4 +1,5 @@
 import type { CharacterState, GameCatalog } from './types';
+import { hasActionPoints, isOutOfActions } from './actionPoints';
 import {
   checkPromotionEligibility,
   getPlayableChildren,
@@ -14,7 +15,7 @@ import { ensureYouthJourneyState, getYouthStageForAge } from './youthEngine';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
 import { isActiveJediYoungling } from './jediYounglingRecruitment';
 
-export type PrimaryTabId = 'chronicle' | 'self' | 'path' | 'galaxy' | 'assets';
+export type PrimaryTabId = 'self' | 'path' | 'galaxy' | 'assets' | 'chronicle';
 
 export type LegacyTabId = PrimaryTabId | 'career' | 'activities' | 'factions' | 'life';
 
@@ -27,19 +28,51 @@ export const PRIMARY_TAB_ORDER: PrimaryTabId[] = [
 ];
 
 export const PRIMARY_TAB_LABELS: Record<PrimaryTabId, string> = {
-  chronicle: 'Chronicle',
-  assets: 'Assets',
   self: 'Life',
   path: 'Career',
   galaxy: 'Galaxy',
+  assets: 'Assets',
+  chronicle: 'Chronicle',
 };
+
+const ASSETS_SUB_TABS = new Set([
+  'assets',
+  'wealth',
+  'trade_market',
+  'shop',
+  'travel',
+  'travel_fleet',
+  'ships',
+  'gear',
+  'gear_force_crime',
+  'crime',
+  'rackets',
+  'stronghold',
+  'venues',
+  'stocks',
+  'debt',
+  'cargo',
+  'loadout',
+  'powers',
+  'lineage',
+  'decks',
+  'winds',
+  'tribunal',
+]);
+
+export function routedTab(tab: PrimaryTabId, subTab?: string | null): PrimaryTabId {
+  if (tab === 'self' && subTab && ASSETS_SUB_TABS.has(subTab)) {
+    return 'assets';
+  }
+  return tab;
+}
 
 export function migrateLegacyTabId(tab: string | null | undefined): PrimaryTabId {
   switch (tab) {
-    case 'assets':
-      return 'assets';
     case 'chronicle':
       return 'chronicle';
+    case 'assets':
+      return 'assets';
     case 'self':
     case 'life':
       return 'self';
@@ -53,13 +86,6 @@ export function migrateLegacyTabId(tab: string | null | undefined): PrimaryTabId
     default:
       return 'chronicle';
   }
-}
-
-// Preserve links and saved destinations from the combined Self panel.
-const assetViews = new Set(['wealth', 'shop', 'money', 'gear', 'ships', 'travel', 'travel_fleet',
-  'trade_market', 'gear_force_crime']);
-export function routedTab(tab: PrimaryTabId, view?: string): PrimaryTabId {
-  return tab === 'self' && view && assetViews.has(view) ? 'assets' : tab;
 }
 
 export type LifeStageId = 'early_childhood' | 'youth' | 'teen' | 'adult';
@@ -129,11 +155,11 @@ export function getLifeStageProfile(
       isIncarcerated,
       isYouth,
       tabLabels: {
-        chronicle: 'Chronicle',
-        assets: 'Assets',
+        chronicle: 'Story',
         self: isIncarcerated ? 'Cell' : 'Life',
         path: isYouth ? 'Youth' : 'Career',
         galaxy: 'Galaxy',
+        assets: 'Assets',
       },
       visibleSelfSubTabs: [
         'family_daily',
@@ -167,11 +193,11 @@ export function getLifeStageProfile(
       isIncarcerated,
       isYouth: true,
       tabLabels: {
-        chronicle: 'Chronicle',
-        assets: 'Assets',
-        self: 'Life',
+        chronicle: 'Story',
+        self: isIncarcerated ? 'Cell' : 'Self',
         path: isJediYoungling ? 'Temple' : 'Grow',
         galaxy: 'World',
+        assets: 'Assets',
       },
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
@@ -196,11 +222,11 @@ export function getLifeStageProfile(
       isIncarcerated,
       isYouth: true,
       tabLabels: {
-        chronicle: 'Chronicle',
-        assets: 'Assets',
-        self: 'Life',
+        chronicle: 'Story',
+        self: isIncarcerated ? 'Cell' : 'Self',
         path: 'Youth',
         galaxy: 'World',
+        assets: 'Assets',
       },
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
@@ -221,11 +247,11 @@ export function getLifeStageProfile(
     isIncarcerated,
     isYouth: true,
     tabLabels: {
-      chronicle: 'Chronicle',
-      assets: 'Assets',
-      self: isIncarcerated ? 'Cell' : 'Life',
-      path: 'Career',
+      chronicle: 'Story',
+      self: isIncarcerated ? 'Cell' : 'Self',
+      path: 'Path',
       galaxy: 'Galaxy',
+      assets: 'Assets',
     },
     visibleSelfSubTabs: isIncarcerated
       ? ['gear_force_crime', 'family_daily']
@@ -282,15 +308,15 @@ export function computeNextTurnDirective(
   }
 
   if (state.activeInjury || state.stats.health <= 28) {
-    const canPatch = state.actionsRemaining > 0 && state.credits >= MEDBAY_PATCH_COST;
+    const canPatch = hasActionPoints(state) && state.credits >= MEDBAY_PATCH_COST;
     return {
       id: 'medical_alert',
       kicker: 'VITALS CRITICAL',
       title: state.activeInjury ? `Injury: ${state.activeInjury.name}` : 'Health Critically Low',
       detail: canPatch
         ? `${state.stats.health}/100 HP · ${state.activeInjury ? 'Clear injury' : 'Restore health'} for 1 AP and ${MEDBAY_PATCH_COST} cr.`
-        : state.actionsRemaining <= 0
-          ? 'No actions left. Check Med-Bay Care in Life for treatment without AP.'
+        : isOutOfActions(state)
+          ? 'No actions left. Check Med-Bay Care in Self for treatment without AP.'
           : `Health at ${state.stats.health}/100. A patch costs ${MEDBAY_PATCH_COST} cr and 1 AP.`,
       ctaLabel: canPatch ? 'Medbay Patch' : 'Open Health',
       tone: 'red',
@@ -629,8 +655,8 @@ function sanitizeSubTabs(raw: unknown): Partial<Record<PrimaryTabId, string>> {
   const obj = raw as Record<string, unknown>;
   for (const [k, val] of Object.entries(obj)) {
     if (typeof val === 'string' && val.trim() && !UNSAFE_KEYS.has(val.trim())) {
-      const migrated = migrateLegacyTabId(k);
-      out[routedTab(migrated, val.trim())] = val.trim();
+      const migrated = routedTab(migrateLegacyTabId(k), val.trim());
+      out[migrated] = val.trim();
     }
   }
   return out;
@@ -739,14 +765,14 @@ export function saveLastSubTab(
   subTab: string
 ): NavigationPrefs {
   if (!subTab || UNSAFE_KEYS.has(subTab)) return prefs;
-  tab = routedTab(tab, subTab);
-  if (prefs.lastSubTabs[tab] === subTab) return prefs;
+  const targetTab = routedTab(tab, subTab);
+  if (prefs.lastSubTabs[targetTab] === subTab) return prefs;
   const next: NavigationPrefs = {
     ...prefs,
     initialized: true,
     lastSubTabs: {
       ...prefs.lastSubTabs,
-      [tab]: subTab,
+      [targetTab]: subTab,
     },
   };
   saveNavigationPrefs(next);
@@ -761,7 +787,6 @@ export function computeTabBadges(
   if (!state.alive) {
     const hasLivingHeir = getPlayableChildren(state).some((c) => c.alive !== false);
     return {
-      assets: { id: 'assets', count: 0, alert: false, label: null },
       chronicle: { id: 'chronicle', count: 0, alert: false, label: null },
       self: {
         id: 'self',
@@ -771,6 +796,7 @@ export function computeTabBadges(
       },
       path: { id: 'path', count: 0, alert: false, label: null },
       galaxy: { id: 'galaxy', count: 0, alert: false, label: null },
+      assets: { id: 'assets', count: 0, alert: false, label: null },
     };
   }
 
@@ -818,12 +844,9 @@ export function computeTabBadges(
       (c.stageOneCompleted && !c.stageTwoCompleted && c.loyalty >= 65)
   ).length;
   const prisonAlert = Boolean(state.prison);
-  const medical = Boolean(state.activeInjury || state.stats.health < 30);
-  const selfCount = prisonAlert ? 1 : Number(medical) + questReadyCount;
-  const assetAlert = !state.prison && state.credits < 0;
+  const selfCount = (prisonAlert ? 1 : 0) + questReadyCount;
 
   return {
-    assets: { id: 'assets', count: Number(assetAlert), alert: assetAlert, label: assetAlert ? 'Debt' : null },
     chronicle: {
       id: 'chronicle',
       count: chronicleCount,
@@ -833,7 +856,7 @@ export function computeTabBadges(
     self: {
       id: 'self',
       count: selfCount,
-      alert: prisonAlert || medical,
+      alert: prisonAlert,
       label: prisonAlert ? 'Cell' : selfCount > 0 ? String(selfCount) : null,
     },
     path: {
@@ -847,6 +870,12 @@ export function computeTabBadges(
       count: galaxyCount,
       alert: activeSiegesCount > 0 || activeConquestCount > 0,
       label: galaxyCount > 0 ? String(galaxyCount) : null,
+    },
+    assets: {
+      id: 'assets',
+      count: 0,
+      alert: false,
+      label: null,
     },
   };
 }

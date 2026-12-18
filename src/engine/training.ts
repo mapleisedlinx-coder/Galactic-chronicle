@@ -1,3 +1,4 @@
+import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
 import {
   checkActivityEligibility,
@@ -72,7 +73,7 @@ export function planTrainingSession(
   focus: AnnualRoutineTrainFocus,
   budget = state.annualRoutine?.autoTrainBudget
 ): TrainingSession | null {
-  if (!state.alive || state.prison || hasPendingRoutineDecision(state) || state.actionsRemaining <= 0) {
+  if (!state.alive || state.prison || hasPendingRoutineDecision(state) || isOutOfActions(state)) {
     return null;
   }
   const remaining = budget == null ? Infinity : Math.max(0, budget - trainingFeesThisYear(state));
@@ -135,9 +136,12 @@ export function trainOnce(
     return { state, step: null, setback: false, message: result.message };
   }
   const setback = !result.success || ('outcome' in result && result.outcome === 'risk');
+  const alreadySpent = result.state.actionsRemaining < state.actionsRemaining;
+  const postApState = alreadySpent
+    ? result.state
+    : spendActionPoint(result.state, `train:${focus}`, 1).state;
   const next: CharacterState = {
-    ...result.state,
-    actionsRemaining: state.actionsRemaining - 1,
+    ...postApState,
     trainingFees: { year: state.currentYear, credits: trainingFeesThisYear(state) + cost },
   };
   const { stat } = session;

@@ -1,3 +1,4 @@
+import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
@@ -438,8 +439,9 @@ export function resolveGalacticOpportunity(
   if (state.prison) {
     return { state, success: false, outcome: 'blocked', message: 'Unavailable while incarcerated.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, outcome: 'blocked', message: 'No annual actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, `opportunity:${opportunityId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, outcome: 'blocked', message: apPrecheck.message };
   }
   const opp = getYearlyGalacticOpportunity(state, catalog);
   if (!opp || opp.id !== opportunityId) {
@@ -504,10 +506,9 @@ export function resolveGalacticOpportunity(
     outcome: passed ? 'success' : 'fail',
     message: narrative,
     state: enforceAttributeHardCaps({
-      ...state,
+      ...apPrecheck.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
-      actionsRemaining: state.actionsRemaining - 1,
       lastOpportunityYear: state.currentYear,
       forceLevel: oppScaled.forceLevel,
       forceAlignment: oppScaled.forceAlignment,

@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React from 'react';
 import { PawPrint } from 'lucide-react';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -97,7 +98,7 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
                   <div className="grid grid-cols-3 gap-1.5">
                     <button
                       type="button"
-                      disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                      disabled={isOutOfActions(state) || Boolean(state.prison)}
                       onClick={() => onRunExpansion(interactWithPet(state, pet.id, 'play'), 'heal')}
                       className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#4EBA87] disabled:opacity-40"
                     >
@@ -105,7 +106,7 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
                     </button>
                     <button
                       type="button"
-                      disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                      disabled={isOutOfActions(state) || Boolean(state.prison)}
                       onClick={() => onRunExpansion(interactWithPet(state, pet.id, 'train'), 'train')}
                       className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#E0A43E] disabled:opacity-40"
                     >
@@ -113,7 +114,7 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
                     </button>
                     <button
                       type="button"
-                      disabled={state.actionsRemaining <= 0 || state.credits < 180 || Boolean(state.prison)}
+                      disabled={isOutOfActions(state) || state.credits < 180 || Boolean(state.prison)}
                       onClick={() => onRunExpansion(interactWithPet(state, pet.id, 'treat'), 'heal')}
                       className="min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#4EA8DE] disabled:opacity-40"
                     >
@@ -261,7 +262,7 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
                         disabled={
                           state.age < 14 ||
                           taskDoneThisYear ||
-                          state.actionsRemaining <= 0 ||
+                          isOutOfActions(state) ||
                           Boolean(state.prison) ||
                           !state.alive
                         }
@@ -397,7 +398,7 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
                   <button
                     type="button"
                     data-testid={`bond-creature-${creature.speciesId}`}
-                    disabled={state.age < 18 || state.actionsRemaining <= 0 || Boolean(state.prison) || !state.alive}
+                    disabled={state.age < 18 || isOutOfActions(state) || Boolean(state.prison) || !state.alive}
                     onClick={() => {
                       const res = bondWithExoticCreature(state, creature.id);
                       onRunExpansion(

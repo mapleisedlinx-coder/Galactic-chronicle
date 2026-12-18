@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronRight,
@@ -678,6 +679,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
             options={statecraftOptions}
             credits={state.credits}
             actionsRemaining={state.actionsRemaining}
+            unlimitedActions={Boolean(state.sandboxRules?.unlimitedActions)}
             disabled={dutyDisabled}
             onExecute={handleExecuteStatecraftAction}
           />
@@ -793,7 +795,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                   act.usedThisYear ||
                   !state.alive ||
                   Boolean(state.prison) ||
-                  state.actionsRemaining <= 0 ||
+                  isOutOfActions(state) ||
                   state.credits < act.costCredits;
                 return (
                   <div
@@ -880,7 +882,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                 };
                 const nextStage = campaign.stage + 1;
                 const stageCost = nextStage === 1 ? 4500 : nextStage === 2 ? 7500 : 12000;
-                const busy = !state.alive || Boolean(state.prison) || state.actionsRemaining <= 0;
+                const busy = !state.alive || Boolean(state.prison) || isOutOfActions(state);
                 return (
                   <div
                     data-testid="alternate-era-crisis-campaign"

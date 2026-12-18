@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo } from 'react';
 import { Check, ChevronDown, FastForward, SlidersHorizontal, Zap } from 'lucide-react';
 import {
@@ -371,7 +372,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
                     </>
                   ) : config.autoTrainFocus === 'none' ? (
                     'Autopilot will skip training.'
-                  ) : state.actionsRemaining <= 0 ? (
+                  ) : isOutOfActions(state) ? (
                     'Training resumes when your action points refresh.'
                   ) : (
                     'No session fits your current age, skill limits and budget. Try Smart Goal or another focus.'

@@ -1433,6 +1433,20 @@ export type TodayGoalId =
   | 'family_legacy'
   | 'galactic_influence';
 
+export interface AnnualApLedger {
+  freeCheckInUsed: boolean;
+  freeMealUsed: boolean;
+  freeTravelUsed: boolean;
+  /** Number of overtime crunch AP used this year (0..2). */
+  overtimeUsed: number;
+  /** True while the next AP-consuming action carries the Overtime #2 (-25% gain) strain penalty. */
+  overtimeActiveAction: boolean;
+  /** Total non-overtime bonus AP granted this year across favors, letters, and events (0..2). */
+  bonusApGranted: number;
+  /** Repeat-action counts keyed by action family for diminishing returns; resets on ageUp. */
+  actionUsage: Record<string, number>;
+}
+
 export interface CharacterState {
   fieldHistory?: {id:string; choice:'aid'|'record';year:number;closed?:boolean}[];
   designatedHeirId?: string;
@@ -1501,6 +1515,8 @@ export interface CharacterState {
   relationships: RelationshipRecord[];
   actionsRemaining: number;
   maxActionsPerYear: number;
+  /** Unified yearly AP allowances, overtime tracking, bonus refill cap, and repeat-usage counts; resets on ageUp */
+  annualApLedger?: AnnualApLedger;
   triggeredUniqueEvents: string[];
   triggeredMilestones: string[];
   triggeredTransitions: string[];

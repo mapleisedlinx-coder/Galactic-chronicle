@@ -1,3 +1,4 @@
+import { spendActionPoint } from './actionPoints';
 import { settleBacta, choices, type Choice, type Order } from './bacta';
 import { getEffectivePlanetController } from './proceduralLoreEngine';
 import { benefit } from './lastLight';
@@ -119,10 +120,11 @@ export function dispatch(s: Life, c: GameCatalog, to: string, item: string, mode
     quote: q[mode],
     year: s.currentYear,
   };
+  const ap = spendActionPoint(s, `freight:dispatch:${mode}`);
+  if (!ap.allowed) return s;
   const next: Life = {
-    ...s,
+    ...ap.state,
     credits: s.credits - pay,
-    actionsRemaining: s.sandboxRules?.unlimitedActions ? s.actionsRemaining : s.actionsRemaining - 1,
     winds: { ...w, manifest },
   };
   if (!aid && q.held) {

@@ -30,6 +30,8 @@ import { resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { CharacterAvatar } from './CharacterAvatar';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from './FactionAndRankSvg';
+import { AnnualApAllowances } from './AnnualApAllowances';
+import { getAnnualApSummary } from '../engine/actionPoints';
 
 interface VitalsSidebarProps {
   state: CharacterState;
@@ -37,6 +39,7 @@ interface VitalsSidebarProps {
   onAgeUp: () => void;
   onFastForward?: (years: number) => void;
   onMedbayTreat?: () => void;
+  onTakeOvertime?: () => void;
   onOpenSuccessionPreview?: () => void;
   showDesktopAgeButton?: boolean;
   recentEventSignal?: EventImpactSignal | null;
@@ -136,10 +139,12 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   onAgeUp,
   onFastForward,
   onMedbayTreat,
+  onTakeOvertime,
   onOpenSuccessionPreview,
   showDesktopAgeButton = true,
   recentEventSignal = null,
 }) => {
+  const apSummary = getAnnualApSummary(state, catalog);
   const [dossierOpen, toggleDossierOpen] = useCollapsiblePreference('vitals_dossier_body', true);
   const [budgetOpen, toggleBudgetOpen] = useCollapsiblePreference('vitals_budget_ledger', false);
   const [aptitudeOpen, toggleAptitudeOpen] = useCollapsiblePreference('vitals_aptitude', false);
@@ -213,7 +218,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   return (
     <section
       aria-label="Character vitals and dossier"
-      className="aaa-cinema-card aaa-cinema-frame relative overflow-hidden rounded-2xl holo-glass p-4 sm:p-5 space-y-4"
+      className="aaa-cinema-card aaa-cinema-frame relative overflow-hidden rounded-2xl holo-glass p-3.5 sm:p-4 space-y-3"
     >
       {/* Subtle reactive job/faction/Force top rim illumination */}
       <div
@@ -225,7 +230,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
       />
 
       {/* Identity Block */}
-      <div className="relative flex items-start gap-3.5 border-b border-white/[0.08] pb-3.5">
+      <div className="relative flex items-start gap-3 border-b border-white/[0.08] pb-3">
         <button
           type="button"
           onClick={() => setPortraitModalOpen(true)}
@@ -899,20 +904,59 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-[#9FB0C3]">Annual Actions</span>
-          <div className="flex items-center gap-1.5" aria-label={state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : `${state.actionsRemaining} of ${state.maxActionsPerYear} actions left`}>
-            {state.sandboxRules?.unlimitedActions ? 'Unlimited' : Array.from({ length: Math.max(1, state.maxActionsPerYear) }, (_, idx) => (
-              <span
-                key={idx}
-                className={`h-2 w-4 rounded-sm transition-all ${
-                  idx < state.actionsRemaining
-                    ? 'bg-[var(--theme-accent,#D98A2B)] shadow-[0_0_8px_rgba(var(--theme-accent-rgb,217,138,43),0.45)]'
-                    : 'bg-[#121B28] ring-1 ring-inset ring-white/[0.06]'
-                }`}
-              />
-            ))}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium text-[#9FB0C3]">
+              Annual Actions
+              {!apSummary.unlimited && apSummary.overtimeUsed > 0 && (
+                <span className="ml-1.5 text-[10px] font-mono-tabular text-[#F5A3A3]">
+                  · OT {apSummary.overtimeUsed}/{apSummary.overtimeMax}
+                </span>
+              )}
+            </span>
+            <div
+              className="flex items-center gap-1"
+              data-testid="vitals-ap-pips"
+              aria-label={
+                apSummary.unlimited
+                  ? 'Unlimited actions'
+                  : `${apSummary.ap} of ${apSummary.capacity} actions left`
+              }
+            >
+              {apSummary.unlimited ? (
+                <span className="text-[11px] font-mono-tabular text-[var(--theme-accent,#D98A2B)]">
+                  Unlimited
+                </span>
+              ) : (
+                <>
+                  <span className="text-[10px] font-mono-tabular text-[#CBD5E1] mr-1">
+                    {apSummary.ap}/{apSummary.capacity}
+                  </span>
+                  {Array.from({ length: apSummary.capacity }, (_, idx) => (
+                    <span
+                      key={idx}
+                      className={`h-2 w-3 rounded-sm transition-all ${
+                        idx < apSummary.ap
+                          ? 'bg-[var(--theme-accent,#D98A2B)] shadow-[0_0_8px_rgba(var(--theme-accent-rgb,217,138,43),0.45)]'
+                          : 'bg-[#121B28] ring-1 ring-inset ring-white/[0.06]'
+                      }`}
+                    />
+                  ))}
+                  {apSummary.ap > apSummary.capacity && (
+                    <span className="text-[10px] font-mono-tabular text-[#7FE0AE] ml-0.5">
+                      +{apSummary.ap - apSummary.capacity}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
           </div>
+
+          <AnnualApAllowances
+            state={state}
+            catalog={catalog}
+            onTakeOvertime={onTakeOvertime}
+          />
         </div>
 
         {onOpenSuccessionPreview &&

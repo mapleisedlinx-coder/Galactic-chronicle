@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo } from 'react';
 import {
   Bookmark,
@@ -255,7 +256,7 @@ export const PinnedCareerGoalCard: React.FC<PinnedCareerGoalCardProps> = React.m
                     : trainingFocus
                       ? session
                         ? `${session.name} · 1 AP · ${session.cost.toLocaleString()} cr${session.risky ? ' · Risk of setback' : ''}`
-                        : state.actionsRemaining <= 0
+                        : isOutOfActions(state)
                           ? 'No action points left this year.'
                           : 'No eligible session. Check your skill cap and Autopilot training budget.'
                       : 'Smart Goal training prioritizes your missing skills.'}

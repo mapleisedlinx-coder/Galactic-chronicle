@@ -23,6 +23,7 @@ import {
 } from './ageAndRoleGates';
 import { recordGameplayDivergenceSignal } from './divergenceEngine';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 
 function clamp(val: number, min: number, max: number): number {
@@ -402,18 +403,21 @@ function executeForcePathActionCore(
     };
   }
 
-  if (state.actionsRemaining <= 0) {
+  const forceApSpend = spendActionPoint(state, `force:${actionId}`, 1);
+  if (!forceApSpend.allowed) {
     return {
       state,
       success: false,
-      message: 'No annual actions remaining. Advance to the next year first.',
+      message: forceApSpend.message ?? 'No annual actions remaining. Advance to the next year first.',
     };
   }
+  const forceMult = forceApSpend.multiplier;
+  state = forceApSpend.state;
 
   if (actionId === 'walk_hidden_path') {
     const nextScrutiny = clamp(fp.inquisitorScrutiny - 32, 0, 100);
     const saved = fp.hiddenPathSavedCount + 1;
-    const stipend = 4200;
+    const stipend = scaleRewardByMultiplier(4200, forceMult);
     const nextFp: ForcePathState = {
       ...fp,
       inquisitorScrutiny: nextScrutiny,
@@ -424,9 +428,9 @@ function executeForcePathActionCore(
     const hpScaled = applyScaledStatMods(
       state,
       {
-        forceLevel: state.forceSensitive ? 3 : 0,
-        morale: 6,
-        charisma: 2,
+        forceLevel: state.forceSensitive ? scaleRewardByMultiplier(3, forceMult) : 0,
+        morale: scaleRewardByMultiplier(6, forceMult),
+        charisma: scaleRewardByMultiplier(2, forceMult),
       },
       10
     );
@@ -440,7 +444,6 @@ function executeForcePathActionCore(
         stats: hpScaled.stats,
         statProgress: hpScaled.statProgress,
         annualStatGains: hpScaled.annualStatGains,
-        actionsRemaining: state.actionsRemaining - 1,
         forcePathState: nextFp,
         chronicle: [
           {
@@ -493,7 +496,6 @@ function executeForcePathActionCore(
           promotionMerit: clamp((state.promotionMerit ?? 0) + 14, 0, 100),
           stats: scaled.stats,
           statProgress: scaled.statProgress,
-          actionsRemaining: state.actionsRemaining - 1,
           forcePathState: nextFp,
           chronicle: [
             {
@@ -531,7 +533,6 @@ function executeForcePathActionCore(
             health: Math.max(5, scaled.stats.health),
           },
           statProgress: scaled.statProgress,
-          actionsRemaining: state.actionsRemaining - 1,
           forcePathState: nextFp,
           chronicle: [
             {
@@ -570,7 +571,6 @@ function executeForcePathActionCore(
           ...state,
           forceLevel: scaled.forceLevel,
           statProgress: scaled.statProgress,
-          actionsRemaining: state.actionsRemaining - 1,
           forcePathState: grandUpgrade,
         },
         success: true,
@@ -602,7 +602,6 @@ function executeForcePathActionCore(
           ...state,
           forceLevel: scaled.forceLevel,
           statProgress: scaled.statProgress,
-          actionsRemaining: state.actionsRemaining - 1,
           forcePathState: fp,
           chronicle: [
             {
@@ -652,7 +651,6 @@ function executeForcePathActionCore(
         promotionMerit: clamp((state.promotionMerit ?? 0) + 12, 0, 100),
         stats: scaled.stats,
         statProgress: scaled.statProgress,
-        actionsRemaining: state.actionsRemaining - 1,
         forcePathState: nextFp,
         chronicle: [
           {
@@ -692,7 +690,6 @@ function executeForcePathActionCore(
         forceAlignment: clamp(state.forceAlignment - 18, -100, 100),
         stats: scaled.stats,
         statProgress: scaled.statProgress,
-        actionsRemaining: state.actionsRemaining - 1,
         forcePathState: nextFp,
         chronicle: [
           {
@@ -748,7 +745,6 @@ function executeForcePathActionCore(
           promotionMerit: clamp((state.promotionMerit ?? 0) + 20, 0, 100),
           stats: scaled.stats,
           statProgress: scaled.statProgress,
-          actionsRemaining: state.actionsRemaining - 1,
           forcePathState: nextFp,
           chronicle: [
             {
@@ -780,7 +776,6 @@ function executeForcePathActionCore(
             health: Math.max(5, scaled.stats.health),
           },
           statProgress: scaled.statProgress,
-          actionsRemaining: state.actionsRemaining - 1,
           forcePathState: fp,
           chronicle: [
             {
@@ -822,7 +817,6 @@ function executeForcePathActionCore(
         forceAlignment: clamp(state.forceAlignment - 10, -100, 100),
         stats: scaled.stats,
         statProgress: scaled.statProgress,
-        actionsRemaining: state.actionsRemaining - 1,
         forcePathState: nextFp,
         chronicle: [
           {
@@ -1591,13 +1585,24 @@ export function executeSenateLobbyAction(
     };
   }
 
-  if (state.actionsRemaining <= 0) {
+  if (actionId === 'bribe_bloc' && state.credits < 3500) {
     return {
       state,
       success: false,
-      message: 'No annual actions remaining. Advance to the next year first.',
+      message: 'Requires 3,500 cr to fund Corporate Sector patronage.',
     };
   }
+
+  const senateApSpend = spendActionPoint(state, `senate:${actionId}`, 1);
+  if (!senateApSpend.allowed) {
+    return {
+      state,
+      success: false,
+      message: senateApSpend.message ?? 'No annual actions remaining. Advance to the next year first.',
+    };
+  }
+  const senateMult = senateApSpend.multiplier;
+  state = senateApSpend.state;
 
   const dir = bill.playerStance === 'aye' ? 1 : -1;
 
@@ -1618,12 +1623,11 @@ export function executeSenateLobbyAction(
     return {
       state: {
         ...state,
-        promotionMerit: clamp((state.promotionMerit ?? 0) + 6, 0, 100),
+        promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(6, senateMult), 0, 100),
         stats: {
           ...state.stats,
-          charisma: clamp(state.stats.charisma + 2, 0, 100),
+          charisma: clamp(state.stats.charisma + scaleRewardByMultiplier(2, senateMult), 0, 100),
         },
-        actionsRemaining: state.actionsRemaining - 1,
         senateChamberState: nextChamber,
         chronicle: [
           {
@@ -1667,7 +1671,6 @@ export function executeSenateLobbyAction(
         ...state,
         credits: state.credits - bribeCost,
         politicalCorruption: clamp(state.politicalCorruption + 8, 0, 100),
-        actionsRemaining: state.actionsRemaining - 1,
         senateChamberState: nextChamber,
         chronicle: [
           {
@@ -1707,7 +1710,6 @@ export function executeSenateLobbyAction(
       state: {
         ...state,
         galactic_heat: clamp((state.galactic_heat ?? 0) + 6, 0, 100),
-        actionsRemaining: state.actionsRemaining - 1,
         senateChamberState: nextChamber,
         chronicle: [
           {
@@ -1843,7 +1845,6 @@ export function executeSenateLobbyAction(
         [state.factionId]: nextRep,
       },
       forcePathState: nextFp ?? state.forcePathState,
-      actionsRemaining: state.actionsRemaining - 1,
       senateChamberState: nextChamber,
       chronicle: [
         {

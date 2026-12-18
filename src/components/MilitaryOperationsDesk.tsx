@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, BarChart3, Rocket, ShieldAlert, Swords, Wrench } from 'lucide-react';
 import {
@@ -303,7 +304,7 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
           let ctaLabel = isSpace ? 'Launch Space Battle' : 'Deploy Ground Assault';
           if (state.prison) ctaLabel = 'Incarcerated';
           else if (remainingDeployments <= 0) ctaLabel = 'Annual Limit Reached';
-          else if (state.actionsRemaining <= 0) ctaLabel = 'No Actions Left';
+          else if (isOutOfActions(state)) ctaLabel = 'No Actions Left';
 
           return (
             <article

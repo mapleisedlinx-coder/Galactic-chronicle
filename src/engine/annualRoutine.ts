@@ -15,6 +15,7 @@ import {
 import { hasPendingRoutineDecision, trainOnce, trainingFeesThisYear } from './training';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
 import { performFamilyCheckIn } from './tacticalFeedback';
+import { canTakeFreeRoutine } from './actionPoints';
 import { ensureRealEstateState, hostHouseholdActivity } from './realEstateHousehold';
 import { SHIP_ERRANDS, ensureShipInteriorState, launchShipErrand } from './shipInteriorEngine';
 import { ensureUnderworldCantinaState, operateSyndicateRacket } from './underworldRackets';
@@ -352,21 +353,22 @@ export function executeAnnualRoutine(
     }
   }
 
-  // 7. Auto-Family Holo-Check-In if enabled and living contacts exist
+  // 7. Auto-Family Holo-Check-In (free once-per-year routine; never burns main AP or Overtime)
   if (
     config.autoFamilyCheckIn &&
-    cur.actionsRemaining > 0 &&
+    canTakeFreeRoutine(cur, 'check_in').allowed &&
     cur.relationships.some((r) => r.alive !== false)
   ) {
     const famRes = performFamilyCheckIn(cur);
     if (famRes.success) {
       cur = famRes.state;
-      stepsExecuted.push('Family Check-In');
+      stepsExecuted.push('Family Check-In (Free)');
     }
   }
 
-  // 8. Spend remaining annual actions on targeted training
-  for (let i = 0; i < 4 && cur.actionsRemaining > 0 && config.autoTrainFocus !== 'none'; i++) {
+  // 8. Spend remaining annual actions on targeted training (never triggers Overtime automatically)
+  const trainLimit = Math.max(4, Math.min(7, cur.maxActionsPerYear));
+  for (let i = 0; i < trainLimit && cur.actionsRemaining > 0 && config.autoTrainFocus !== 'none'; i++) {
     const attempt = trainOnce(cur, catalog, config.autoTrainFocus, rng, config.autoTrainBudget);
     if (!attempt.step) break;
     cur = attempt.state;

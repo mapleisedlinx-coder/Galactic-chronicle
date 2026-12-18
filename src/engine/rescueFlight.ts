@@ -1,3 +1,4 @@
+import { readSafeJson, writeSafeJson } from './safeStorage';
 // Last Light. A flight is a sequence of inputs. Board, path and hull are the only
 // sources of truth for the pilot, the route adviser and settlement of rewards.
 export const ships = [
@@ -173,25 +174,34 @@ const key = 'gc_lastlight_daily_v1';
 export function readDaily(day: string, b: Board, h: Hull): DailyLog {
   const blank = { day, path: [], best: 0, streak: 0, lastWin: '' };
   try {
-    const data = JSON.parse(localStorage.getItem(key) ?? 'null');
+    const data = readSafeJson<Record<string, unknown> | null>(key, null);
+    if (!data || typeof data !== 'object') return blank;
+    const streak = data.streak;
+    const lastWin = data.lastWin;
     if (
-      !data ||
-      !Number.isSafeInteger(data.streak) ||
-      data.streak < 0 ||
-      typeof data.lastWin !== 'string'
+      typeof streak !== 'number' ||
+      !Number.isSafeInteger(streak) ||
+      streak < 0 ||
+      typeof lastWin !== 'string'
     )
       return blank;
     if (data.day !== day)
-      return Date.parse(day) - Date.parse(data.lastWin) === 86400000
-        ? { ...blank, streak: data.streak, lastWin: data.lastWin }
+      return Date.parse(day) - Date.parse(lastWin) === 86400000
+        ? { ...blank, streak, lastWin }
         : blank;
+    const path = Array.isArray(data.path) && data.path.every((n) => typeof n === 'number')
+      ? (data.path as number[])
+      : [];
+    const best = data.best;
     return {
       day,
-      path: replay(b, h, data.path) ? data.path : [],
+      path: replay(b, h, path) ? path : [],
       best:
-        Number.isSafeInteger(data.best) && data.best > 0 && data.best <= b.fuel + 6 ? data.best : 0,
-      streak: data.streak,
-      lastWin: data.lastWin,
+        typeof best === 'number' && Number.isSafeInteger(best) && best > 0 && best <= b.fuel + 6
+          ? best
+          : 0,
+      streak,
+      lastWin,
     };
   } catch {
     return blank;
@@ -208,11 +218,6 @@ export function updateDaily(log: DailyLog, path: number[], p: Pilot, b: Board): 
   };
 }
 export function writeDaily(log: DailyLog) {
-  try {
-    if (log.day !== dayKey()) return false;
-    localStorage.setItem(key, JSON.stringify(log));
-    return true;
-  } catch {
-    return false;
-  }
+  if (log.day !== dayKey()) return false;
+  return writeSafeJson(key, log);
 }

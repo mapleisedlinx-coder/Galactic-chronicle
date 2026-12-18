@@ -1,3 +1,4 @@
+import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import { Farshore } from './LazyConsoles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -207,7 +208,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
       isChild ||
       !state.alive ||
       Boolean(state.prison) ||
-      state.actionsRemaining <= 0 ||
+      isOutOfActions(state) ||
       Boolean(state.pendingEventId) ||
       Boolean(state.pendingTransitionId) ||
       Boolean(state.pendingCareerMilestoneId);
@@ -224,7 +225,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
       Boolean(state.pendingEventId) ||
       Boolean(state.pendingTransitionId) ||
       Boolean(state.pendingCareerMilestoneId);
-    const senateActionsLocked = senateBaseLocked || state.actionsRemaining <= 0;
+    const senateActionsLocked = senateBaseLocked || isOutOfActions(state);
     const senateLockTitle = senateGate.reason ?? siegeLockTitle;
     const summitGate = checkDiplomaticSummitAccess(state, catalog);
     const summitState = ensureDiplomaticSummitState(state);
@@ -1101,52 +1102,86 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
-                <button
-                  type="button"
-                  data-testid="senate-persuade-btn"
-                  disabled={senateActionsLocked}
-                  title={senateLockTitle}
-                  onClick={() => handleSenateAction('persuade_delegation')}
-                  className="min-h-[46px] rounded-md border border-white/[0.14] bg-[#0B1018] px-3 py-1.5 text-left text-xs font-semibold text-[#5EC2F2] hover:border-[#5EC2F2] disabled:opacity-40"
-                >
-                  <div>Persuade</div>
-                  <div className="font-mono-tabular text-[10px] text-[#96A3B3]">+12–22%</div>
-                </button>
-                <button
-                  type="button"
-                  data-testid="senate-bribe-btn"
-                  disabled={senateActionsLocked || state.credits < 3500}
-                  title={senateLockTitle}
-                  onClick={() => handleSenateAction('bribe_bloc')}
-                  className="min-h-[46px] rounded-md border border-white/[0.14] bg-[#0B1018] px-3 py-1.5 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#E2A138] disabled:opacity-40"
-                >
-                  <div>Bribe Bloc</div>
-                  <div className="font-mono-tabular text-[10px] text-[#96A3B3]">3,500 cr</div>
-                </button>
-                <button
-                  type="button"
-                  data-testid="senate-coerce-btn"
-                  disabled={senateActionsLocked}
-                  title={senateLockTitle}
-                  onClick={() => handleSenateAction('coerce_rivals')}
-                  className="min-h-[46px] rounded-md border border-[#DC4C4C]/40 bg-[#211115] px-3 py-1.5 text-left text-xs font-semibold text-[#F5A3A3] hover:border-[#DC4C4C] disabled:opacity-40"
-                >
-                  <div>{state.forceSensitive ? 'Mind-Trick' : 'Blackmail'}</div>
-                  <div className="font-mono-tabular text-[10px] text-[#E29595]">+6 Heat</div>
-                </button>
-                <button
-                  type="button"
-                  data-testid="senate-call-vote-btn"
-                  disabled={senateActionsLocked}
-                  title={senateLockTitle}
-                  onClick={() => handleSenateAction('call_roll_vote')}
-                  className="aaa-cta-primary min-h-[46px] rounded-md px-3 py-1.5 text-left text-xs font-bold disabled:opacity-40"
-                >
-                  <div>Call Vote</div>
-                  <div className="font-mono-tabular text-[10px] text-[#1E2937]">Enact Law</div>
-                </button>
-              </div>
+              {(() => {
+                const persuadeP = getActionRepeatPreview(state, 'senate:persuade_delegation');
+                const bribeP = getActionRepeatPreview(state, 'senate:bribe_bloc');
+                const coerceP = getActionRepeatPreview(state, 'senate:coerce_rivals');
+                const voteP = getActionRepeatPreview(state, 'senate:call_roll_vote');
+                const renderPct = (p: ReturnType<typeof getActionRepeatPreview>) =>
+                  p.multiplier < 1 ? (
+                    <span
+                      className={`ml-1 font-mono-tabular text-[10px] font-semibold ${
+                        p.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'
+                      }`}
+                    >
+                      {p.pct}%
+                    </span>
+                  ) : null;
+                return (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      data-testid="senate-persuade-btn"
+                      disabled={senateActionsLocked}
+                      title={senateLockTitle}
+                      onClick={() => handleSenateAction('persuade_delegation')}
+                      className="min-h-[46px] rounded-md border border-white/[0.14] bg-[#0B1018] px-3 py-1.5 text-left text-xs font-semibold text-[#5EC2F2] hover:border-[#5EC2F2] disabled:opacity-40"
+                    >
+                      <div>
+                        Persuade
+                        {renderPct(persuadeP)}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#96A3B3]">+12–22%</div>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="senate-bribe-btn"
+                      disabled={senateActionsLocked || state.credits < 3500}
+                      title={senateLockTitle}
+                      onClick={() => handleSenateAction('bribe_bloc')}
+                      className="min-h-[46px] rounded-md border border-white/[0.14] bg-[#0B1018] px-3 py-1.5 text-left text-xs font-semibold text-[#F4D18C] hover:border-[#E2A138] disabled:opacity-40"
+                    >
+                      <div>
+                        Bribe Bloc
+                        {renderPct(bribeP)}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#96A3B3]">3,500 cr</div>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="senate-coerce-btn"
+                      disabled={senateActionsLocked}
+                      title={senateLockTitle}
+                      onClick={() => handleSenateAction('coerce_rivals')}
+                      className="min-h-[46px] rounded-md border border-[#DC4C4C]/40 bg-[#211115] px-3 py-1.5 text-left text-xs font-semibold text-[#F5A3A3] hover:border-[#DC4C4C] disabled:opacity-40"
+                    >
+                      <div>
+                        {state.forceSensitive ? 'Mind-Trick' : 'Blackmail'}
+                        {renderPct(coerceP)}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#E29595]">+6 Heat</div>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="senate-call-vote-btn"
+                      disabled={senateActionsLocked}
+                      title={senateLockTitle}
+                      onClick={() => handleSenateAction('call_roll_vote')}
+                      className="aaa-cta-primary min-h-[46px] rounded-md px-3 py-1.5 text-left text-xs font-bold disabled:opacity-40"
+                    >
+                      <div>
+                        Call Vote
+                        {voteP.multiplier < 1 && (
+                          <span className="ml-1 font-mono-tabular text-[10px] opacity-80">
+                            {voteP.pct}%
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#1E2937]">Enact Law</div>
+                    </button>
+                  </div>
+                );
+              })()}
 
               {/* Active Galactic Statutes Live Player-Impact Ledger */}
               <div

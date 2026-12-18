@@ -1,4 +1,4 @@
-import { BeaconCommand } from './BeaconCommand';
+import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import { focusPanel } from './wayfinding';
 import { Boardroom } from './LazyConsoles';
 import { ServiceDesk } from './ServiceDesk';
@@ -417,7 +417,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
   const dutyDisabled =
     !state.alive ||
     Boolean(state.prison) ||
-    state.actionsRemaining <= 0 ||
+    isOutOfActions(state) ||
     Boolean(state.pendingEventId) ||
     Boolean(state.pendingTransitionId) ||
     Boolean(state.pendingCareerMilestoneId);
@@ -511,11 +511,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       )}
 
       {activeSubTab === 'duty' && onCommitExpansionState && (
-        <>
-          {onLaunchMilitaryDeployment && (militaryBranch || state.beacon || state.militaryCombat?.kiaMemorials?.length) ?
-            <BeaconCommand state={state} catalog={catalog} commit={onCommitExpansionState} deploy={onLaunchMilitaryDeployment}/> : null}
-          <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
-        </>
+        <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
       )}
 
       {activeSubTab === 'duty' && onCommitExpansionState && (militaryBranch || state.serviceRecord) && (
@@ -1184,46 +1180,65 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                           lightboxIndex={opIdx}
                           className="w-full h-20"
                         />
-                        <button
-                          type="button"
-                          disabled={dutyDisabled}
-                          onClick={() => onExecuteJobOperation(op.id)}
-                          data-testid={`job-op-btn-${op.riskTier}`}
-                          className="flex-1 flex flex-col justify-between gap-2 text-left rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] disabled:cursor-not-allowed"
-                        >
-                          <div className="space-y-1.5 w-full">
-                            <div className="flex items-center justify-between gap-1.5">
-                              <span className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeStyle}`}>
-                                {riskLabel}
-                              </span>
-                              <span className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
-                                {op.loreTag}
-                              </span>
-                            </div>
-                            <div className="text-xs font-semibold text-white leading-snug">
-                              {op.title}
-                            </div>
-                            <p className="text-[11px] text-[#9FB0C3] leading-snug">
-                              {op.subtitle}
-                            </p>
-                          </div>
+                        {(() => {
+                          const opPreview = getActionRepeatPreview(state, `job_op:${op.id}`);
+                          return (
+                            <button
+                              type="button"
+                              disabled={dutyDisabled}
+                              onClick={() => onExecuteJobOperation(op.id)}
+                              data-testid={`job-op-btn-${op.riskTier}`}
+                              aria-label={
+                                opPreview.multiplier < 1
+                                  ? `${op.title} (${opPreview.pct}% gain)`
+                                  : op.title
+                              }
+                              className="flex-1 flex flex-col justify-between gap-2 text-left rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] disabled:cursor-not-allowed"
+                            >
+                              <div className="space-y-1.5 w-full">
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <span className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeStyle}`}>
+                                    {riskLabel}
+                                  </span>
+                                  <span className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
+                                    {opPreview.multiplier < 1 ? (
+                                      <span
+                                        className={`font-semibold ${
+                                          opPreview.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'
+                                        }`}
+                                      >
+                                        {opPreview.pct}% gain ·{' '}
+                                      </span>
+                                    ) : null}
+                                    {op.loreTag}
+                                  </span>
+                                </div>
+                                <div className="text-xs font-semibold text-white leading-snug">
+                                  {op.title}
+                                </div>
+                                <p className="text-[11px] text-[#9FB0C3] leading-snug">
+                                  {op.subtitle}
+                                </p>
+                              </div>
 
-                          <div className="pt-1 border-t border-[#1E2937]/80 space-y-0.5 font-mono-tabular text-[10px] w-full">
-                            <div className="text-[#4EBA87]">
-                              +{op.creditReward.toLocaleString()} cr · +{op.meritReward} Merit · +{op.repReward} Rep
-                            </div>
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="text-[#CBD5E1]">{op.statDeltaSummary}</span>
-                              {checkRes ? (
-                                <span className={checkRes.passed ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
-                                  {checkRes.current}/{checkRes.threshold}
-                                </span>
-                              ) : (
-                                <span className="text-[#7DD3FC]">Safe</span>
-                              )}
-                            </div>
-                          </div>
-                        </button>
+                              <div className="pt-1 border-t border-[#1E2937]/80 space-y-0.5 font-mono-tabular text-[10px] w-full">
+                                <div className="text-[#4EBA87]">
+                                  +{op.creditReward.toLocaleString()} cr · +{op.meritReward} Merit · +{op.repReward} Rep
+                                </div>
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="text-[#CBD5E1]">{op.statDeltaSummary}</span>
+                                  {checkRes ? (
+                                    <span className={checkRes.passed ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
+                                      {checkRes.current}/{checkRes.threshold}
+                                    </span>
+                                  ) : (
+                                    <span className="text-[#7DD3FC]">Safe</span>
+                                  )}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })()}
                       </div>
                     );
                   })}
@@ -1907,7 +1922,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
                           type="button"
                           disabled={
                             eventUsed ||
-                            state.actionsRemaining <= 0 ||
+                            isOutOfActions(state) ||
                             Boolean(state.prison) ||
                             !state.alive
                           }

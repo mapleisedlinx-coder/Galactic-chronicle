@@ -1,4 +1,5 @@
 import type { CharacterState, ChronicleEntry, GameCatalog, SaveSlotSummary } from './types';
+import { sanitizeApStateForLoad } from './actionPoints';
 
 export const LEGACY_SAVE_STORAGE_KEY = 'sw_life_sim_save_v2';
 export const SAVE_SLOTS_STORAGE_KEY = 'sw_life_sim_save_slots_v2';
@@ -630,6 +631,10 @@ export function parseImportedSaveJson(rawJson: string): {
         charisma: clampStat(rawStats.charisma, 50, 0, 100),
       },
       factionRep: sanitizedFactionRep,
+      ...sanitizeApStateForLoad({
+        ...candidate,
+        age: Math.max(0, Math.min(200, Math.floor(candidate.age))),
+      }),
       chronicle: Array.isArray(candidate.chronicle)
         ? candidate.chronicle.filter((c) => c && typeof c === 'object' && typeof c.title === 'string' && typeof c.body === 'string')
         : [],

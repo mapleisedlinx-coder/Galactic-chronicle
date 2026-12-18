@@ -513,7 +513,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           ) : (
             <VolumeX className="w-3.5 h-3.5 text-[#64748B] shrink-0" aria-hidden="true" />
           )}
-          <span className="hidden md:inline max-w-[145px] truncate font-mono-tabular text-[11px]">
+          <span className="hidden md:inline max-w-[185px] xl:max-w-[235px] truncate font-mono-tabular text-[11px]">
             {enabled
               ? activeTrack.title
                   .replace(' (Darth Vader’s Theme)', '')

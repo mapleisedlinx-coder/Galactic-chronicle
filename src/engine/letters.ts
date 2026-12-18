@@ -4,6 +4,7 @@ import { directors } from './companies';
 import type { CharacterState as Life } from './types';
 import { getDestinyBonuses } from './destinies';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { getBonusApStatus, grantBonusActionPoints } from './actionPoints';
 import { staff, leads, type Lead } from './serviceRecord';
 import { bound, hash } from './livingWorld';
 import modulesLore from '../data/galactic_modules_lore.json';
@@ -366,6 +367,7 @@ export function helpAvailable(s: Life, id: string) {
     !t.hurt &&
     !mailLocked(s) &&
     !s.sandboxRules?.unlimitedActions &&
+    !getBonusApStatus(s).capped &&
     s.actionsRemaining === 0 &&
     s.maxActionsPerYear > 0 &&
     s.age - (s.mail?.lastHelp ?? -5) >= 5
@@ -374,12 +376,14 @@ export function helpAvailable(s: Life, id: string) {
 export function askForHelp(s: Life, id: string): Life {
   const p = contacts(s).find((c) => c.id === id);
   if (!p || !s.mail || !helpAvailable(s, id)) return s;
+  const grant = grantBonusActionPoints(s, 1, p.name);
+  if (grant.granted <= 0) return s;
   const memory = s.mail.history.find((h) => h.id === id && h.kind === 'kept');
   const text = memory
-    ? `“I still have it. ${keepsake(memory.story)}. Let me handle your errands today.” +1 AP.`
-    : '“Leave the errands to me today.” +1 AP.';
+    ? `“I still have it. ${keepsake(memory.story)}. Let me handle your errands today.” +${grant.granted} AP.`
+    : `“Leave the errands to me today.” +${grant.granted} AP.`;
   return record(
-    { ...s, actionsRemaining: 1 },
+    grant.state,
     { ...s.mail, lastHelp: s.age },
     {
       id,

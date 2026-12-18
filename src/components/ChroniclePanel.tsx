@@ -1,4 +1,5 @@
 import { GalaxyPulse } from './GalaxyPulse';
+import { getBonusApStatus, isOutOfActions } from '../engine/actionPoints';
 import { FieldNotes } from './FieldNotes';
 import { findBacta } from '../engine/freight';
 import { Destinies } from './Destinies';
@@ -44,6 +45,7 @@ import {
   computeLoreMasterySummary,
   formatGalacticYear,
   formatTempEraEventEffectSummary,
+  getAnnualEconomyBreakdown,
   getCargoHoldCapacity,
   getCharacterRankTier,
   getCurrentPlanet,
@@ -211,6 +213,11 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
       false
     );
     const [openEraBriefing, toggleEraBriefing] = useCollapsiblePreference('story_era_briefing', false);
+    const [openNextForecast, toggleNextForecast] = useCollapsiblePreference(
+      'story_next_year_forecast',
+      false
+    );
+    const [openYearRecap, toggleYearRecap] = useCollapsiblePreference('story_year_recap', false);
     const [openHoloNet, toggleHoloNet] = useCollapsiblePreference('story_holonet', true);
     const [logFilter, setLogFilter] = useState<ChronicleFilter>('all');
     const [entryLimit, setEntryLimit] = useState(20);
@@ -225,7 +232,10 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     );
     const showContacts = !focusMode || consolesOpen || !!hasDueLetter(state) ||
       state.legends?.history[0]?.ended === state.age || !!state.legends?.active ||
-      (!state.actionsRemaining && !state.sandboxRules?.unlimitedActions && unusedFavors(state).length > 0);
+      (!state.actionsRemaining &&
+        !state.sandboxRules?.unlimitedActions &&
+        !getBonusApStatus(state).capped &&
+        unusedFavors(state).length > 0);
     const [expandedArchiveNotes, setExpandedArchiveNotes] = useState<Record<string, boolean>>({});
     const [localFocusedLoreId, setLocalFocusedLoreId] = useState<string | null>(null);
     const [localFocusSignal, setLocalFocusSignal] = useState(0);
@@ -356,6 +366,78 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
       () => dedupeChronicleEntries(state.chronicle),
       [state.chronicle]
     );
+
+    const yearRecap = useMemo(() => {
+      const digest = state.sagaExpansion?.lastYearDigest ?? null;
+      const targetYear = digest?.year ?? safeChronicle[0]?.year ?? state.currentYear;
+      const entries = safeChronicle.filter((e) => e.year === targetYear);
+      if (!digest && entries.length === 0) return null;
+      const highlights: string[] = [];
+      if (digest?.turfDividends) {
+        highlights.push(`+${digest.turfDividends.toLocaleString()} cr turf dividends`);
+      }
+      if (digest?.healedTroopers) {
+        highlights.push(`${digest.healedTroopers} troopers recovered`);
+      }
+      if (digest?.conquestNote) highlights.push(digest.conquestNote);
+      if (digest?.sagaNote) highlights.push(digest.sagaNote);
+      if (digest?.greyForceNote) highlights.push(digest.greyForceNote);
+      return {
+        year: targetYear,
+        creditDelta: digest ? digest.creditDelta : null,
+        headline: digest?.headline ?? entries[0]?.title ?? 'Cycle logged',
+        highlights,
+        entries: entries.slice(0, 3),
+        totalCount: entries.length,
+      };
+    }, [state.sagaExpansion?.lastYearDigest, safeChronicle, state.currentYear]);
+
+    const nextYearForecast = useMemo(() => {
+      if (!state.alive) return null;
+      const econ = getAnnualEconomyBreakdown(state, catalog, true);
+      const alerts: string[] = [];
+      if (state.activeTempEvent && state.activeTempEvent.yearsRemaining <= 1) {
+        alerts.push(`"${state.activeTempEvent.title}" ends after this year`);
+      }
+      if (eraForecast && eraForecast.withinWarningWindow && !eraForecast.isDivergentTimeline) {
+        alerts.push(
+          `${eraForecast.transitionTitle} in ${eraForecast.yearsRemaining} yr${eraForecast.yearsRemaining === 1 ? '' : 's'}`
+        );
+      }
+      if (state.stats.health < 35) alerts.push(`Low Health (${state.stats.health}/100) — consider Medbay`);
+      if (state.stats.morale < 25) alerts.push(`Low Morale (${state.stats.morale}/100) — risk of burnout`);
+      if (state.credits + econ.net < 0) alerts.push('Projected credit shortfall next year');
+      const income =
+        econ.salary +
+        econ.pension +
+        econ.milestoneStipend +
+        (econ.decreeRevenue ?? 0) +
+        econ.assetIncome +
+        econ.starshipIncome +
+        econ.endgameIncome +
+        (econ.crewIncome ?? 0) +
+        (econ.strongholdIncome ?? 0) +
+        Math.max(0, econ.freight) +
+        Math.max(0, econ.district) +
+        Math.max(0, econ.policyAdjustment);
+      const expenses =
+        econ.livingCost +
+        econ.assetUpkeep +
+        econ.fleetCost +
+        econ.insurance +
+        (econ.decreeUpkeep ?? 0) +
+        (econ.sectorTax ?? 0) +
+        (econ.debtInterest ?? 0) +
+        Math.max(0, -econ.freight) +
+        Math.max(0, -econ.district) +
+        Math.max(0, -econ.policyAdjustment);
+      return {
+        net: econ.net,
+        income,
+        expenses,
+        alerts,
+      };
+    }, [state, catalog, eraForecast]);
 
     const filteredEntries = useMemo(() => {
       const term = query.trim().toLowerCase();
@@ -999,7 +1081,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {yearlyOpportunity.choices.map((choice) => {
                       const cantAfford = (choice.costCredits ?? 0) > state.credits;
-                      const disabled = state.actionsRemaining <= 0 || cantAfford;
+                      const disabled = isOutOfActions(state) || cantAfford;
                       return (
                         <button
                           key={choice.id}
@@ -1016,6 +1098,128 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                         </button>
                       );
                     })}
+                  </div>
+                </div>
+              </CollapsibleSection>
+            )}
+
+            {/* Compact Collapsible Next Year Forecast */}
+            {nextYearForecast && (
+              <CollapsibleSection
+                id="story-next-year-forecast"
+                open={openNextForecast}
+                onToggle={toggleNextForecast}
+                compact
+                testId="next-year-forecast-card"
+                title={`Next Year Forecast · Age ${state.age + 1}`}
+                subtitle={
+                  nextYearForecast.alerts[0] ??
+                  `Projected ${nextYearForecast.net >= 0 ? '+' : ''}${nextYearForecast.net.toLocaleString()} cr net`
+                }
+                meta={`${nextYearForecast.net >= 0 ? '+' : ''}${nextYearForecast.net.toLocaleString()} cr`}
+                metaAccentClass={nextYearForecast.net >= 0 ? 'text-[#3FA372]' : 'text-[#F5A3A3]'}
+                icon={<FastForward className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />}
+                borderClass="border-[var(--theme-border,rgba(214,224,236,0.12))]"
+                bgClass="holo-glass"
+              >
+                <div className="divide-y divide-white/[0.07] text-xs">
+                  <div className="px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px]">
+                    <span className="text-[#96A3B3]">
+                      Income <strong className="text-[#3FA372]">+{nextYearForecast.income.toLocaleString()} cr</strong>
+                    </span>
+                    <span className="text-[#96A3B3]">
+                      Costs <strong className="text-[#F5A3A3]">-{nextYearForecast.expenses.toLocaleString()} cr</strong>
+                    </span>
+                    <span className="text-[#96A3B3]">
+                      Est. End{' '}
+                      <strong className={state.credits + nextYearForecast.net >= 0 ? 'text-[#ECEFF4]' : 'text-[#F5A3A3]'}>
+                        {(state.credits + nextYearForecast.net).toLocaleString()} cr
+                      </strong>
+                    </span>
+                  </div>
+                  {nextYearForecast.alerts.length > 0 && (
+                    <ul className="px-3.5 py-2 space-y-1 text-[11px] text-[#F4D18C]">
+                      {nextYearForecast.alerts.map((alert, idx) => (
+                        <li key={idx}>• {alert}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </CollapsibleSection>
+            )}
+
+            {/* Compact Collapsible Year-in-Review Recap */}
+            {yearRecap && (
+              <CollapsibleSection
+                id="story-year-recap"
+                open={openYearRecap}
+                onToggle={toggleYearRecap}
+                compact
+                testId="year-in-review-recap"
+                title={`Year in Review · ${formatGalacticYear(yearRecap.year)}`}
+                subtitle={yearRecap.headline}
+                meta={
+                  yearRecap.creditDelta !== null
+                    ? `${yearRecap.creditDelta >= 0 ? '+' : ''}${yearRecap.creditDelta.toLocaleString()} cr`
+                    : `${yearRecap.totalCount} log${yearRecap.totalCount === 1 ? '' : 's'}`
+                }
+                metaAccentClass={
+                  yearRecap.creditDelta !== null
+                    ? yearRecap.creditDelta >= 0
+                      ? 'text-[#3FA372]'
+                      : 'text-[#F5A3A3]'
+                    : 'text-[#D98A2B]'
+                }
+                icon={<ScrollText className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+                borderClass="border-[var(--theme-border,rgba(214,224,236,0.12))]"
+                bgClass="holo-glass"
+              >
+                <div className="divide-y divide-white/[0.07] text-xs">
+                  {yearRecap.highlights.length > 0 && (
+                    <div className="px-3.5 py-2 space-y-1 bg-[#0D1117]/60 text-[11px] text-[#B8C4D4]">
+                      {yearRecap.highlights.map((note, idx) => (
+                        <div key={idx} className="leading-snug">
+                          • {note}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {yearRecap.entries.length > 0 ? (
+                    yearRecap.entries.map((entry) => (
+                      <div key={entry.id} className="px-3.5 py-2 flex items-baseline justify-between gap-2">
+                        <span className="text-[#ECEFF4] font-medium min-w-0 truncate">
+                          {entry.title}
+                        </span>
+                        <span
+                          className={`font-mono-tabular text-[11px] whitespace-nowrap shrink-0 ${ENTRY_ACCENT[entry.type]}`}
+                        >
+                          {ENTRY_KIND_LABEL[entry.type]}
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="px-3.5 py-2 text-[#B8C4D4]">{yearRecap.headline}</div>
+                  )}
+                  <div className="px-3.5 py-1.5 bg-[var(--theme-surface-alt,#0D1117)] flex items-center justify-between gap-2">
+                    <span className="font-mono-tabular text-[11px] text-[#7D8B9D]">
+                      {yearRecap.totalCount} {yearRecap.totalCount === 1 ? 'record' : 'records'} from{' '}
+                      {formatGalacticYear(yearRecap.year)}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="year-recap-jump-log"
+                      onClick={() => {
+                        setLogOpen(true);
+                        requestAnimationFrame(() =>
+                          document
+                            .getElementById('chronicle-log')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        );
+                      }}
+                      className="min-h-[44px] px-2.5 text-[11px] font-semibold text-[#6BA8D9] hover:text-white whitespace-nowrap shrink-0"
+                    >
+                      Open Chronicle ↓
+                    </button>
                   </div>
                 </div>
               </CollapsibleSection>
@@ -1050,31 +1254,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                   <span>Read &amp; Export (.txt)</span>
                 </button>
               </div>
-
-              {/* Optional 1-Line Last Year Summary */}
-              {state.alive && state.sagaExpansion?.lastYearDigest && (
-                <div
-                  data-testid="year-end-digest-strip"
-                  className="px-3.5 py-2 border-b border-white/[0.07] bg-[#0D1117] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono-tabular text-[11px]"
-                >
-                  <span className="text-[#D98A2B] font-semibold">
-                    {formatGalacticYear(state.sagaExpansion.lastYearDigest.year)}
-                  </span>
-                  <span
-                    className={
-                      state.sagaExpansion.lastYearDigest.creditDelta >= 0
-                        ? 'text-[#3FA372]'
-                        : 'text-[#F5A3A3]'
-                    }
-                  >
-                    {state.sagaExpansion.lastYearDigest.creditDelta >= 0 ? '+' : ''}
-                    {state.sagaExpansion.lastYearDigest.creditDelta.toLocaleString()} cr
-                  </span>
-                  <span className="text-[#96A3B3] truncate">
-                    · {state.sagaExpansion.lastYearDigest.headline}
-                  </span>
-                </div>
-              )}
 
               {/* Family Roots 1-line prologue */}
               {state.familyPrologue && (

@@ -1,4 +1,5 @@
 import { makeUniqueChronicleId } from './chronicleIds';
+import { canTakeFreeRoutine, markFreeRoutineUsed } from './actionPoints';
 import {
   ADULT_AGE,
   MEDBAY_PATCH_COST,
@@ -579,8 +580,13 @@ export function performFamilyCheckIn(
   if (state.prison) {
     return { state, success: false, message: 'Family holo-gatherings are unavailable while incarcerated.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const freeCheck = canTakeFreeRoutine(state, 'check_in');
+  if (!freeCheck.allowed) {
+    return {
+      state,
+      success: false,
+      message: freeCheck.message ?? 'Quick check-in already used this year.',
+    };
   }
 
   const livingIndices: number[] = [];
@@ -611,13 +617,12 @@ export function performFamilyCheckIn(
     title: 'Family Holo-Check-In',
     body: `Spent quality time checking in across the HoloNet and local quarters with ${count} loved ${
       count === 1 ? 'one' : 'ones'
-    }, raising all living bonds by +4 affinity and lifting Morale.`,
+    }, raising all living bonds by +4 affinity and lifting Morale (Free Annual Routine · 0 AP).`,
   };
 
-  return {
-    state: {
+  const nextState = markFreeRoutineUsed(
+    {
       ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
       relationships: updatedRelationships,
       stats: {
         ...state.stats,
@@ -625,7 +630,12 @@ export function performFamilyCheckIn(
       },
       chronicle: [...state.chronicle, entry],
     },
+    'check_in'
+  );
+
+  return {
+    state: nextState,
     success: true,
-    message: `Checked in with ${count} ${count === 1 ? 'contact' : 'contacts'} · +4 Affinity each · +3 Morale.`,
+    message: `Free check-in with ${count} ${count === 1 ? 'contact' : 'contacts'} · 0 AP · +4 Affinity each · +3 Morale.`,
   };
 }

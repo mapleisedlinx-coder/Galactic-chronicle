@@ -1,4 +1,11 @@
 import { makeUniqueChronicleId } from './chronicleIds';
+import {
+  canTakeFreeRoutine,
+  isOutOfActions,
+  markFreeRoutineUsed,
+  scaleRewardByMultiplier,
+  spendActionPoint,
+} from './actionPoints';
 import { generateInLawsForSpouse } from './livingGalaxyOverhaul';
 import { enforceAttributeHardCaps } from './statGrowth';
 import {
@@ -770,11 +777,12 @@ export function enjoyLocalPlanetaryMeal(
     return { state, success: false, message: 'Cannot visit local cantinas while detained.' };
   }
   const daily = ensureDailyLifeState(state);
-  if (daily.lastMealYear === state.currentYear) {
+  const mealCheck = canTakeFreeRoutine(state, 'meal');
+  if (!mealCheck.allowed || daily.lastMealYear === state.currentYear) {
     return {
       state,
       success: false,
-      message: 'You already enjoyed your signature local meal this year.',
+      message: mealCheck.message ?? 'You already enjoyed your signature local meal this year.',
     };
   }
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
@@ -805,8 +813,8 @@ export function enjoyLocalPlanetaryMeal(
     ? `Family Table: ${dish.name}`
     : `Local Table: ${almanac.cantinaName}`;
 
-  return {
-    state: enforceAttributeHardCaps({
+  const marked = markFreeRoutineUsed(
+    enforceAttributeHardCaps({
       ...state,
       credits: state.credits - cost,
       stats: nextStats,
@@ -819,8 +827,12 @@ export function enjoyLocalPlanetaryMeal(
         ...state.chronicle,
       ],
     }),
+    'meal'
+  );
+  return {
+    state: marked,
     success: true,
-    message: body,
+    message: `${body} (Free Annual Meal · 0 AP)`,
   };
 }
 
@@ -907,7 +919,7 @@ export function practiceHobby(
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot pursue hobbies while detained.' };
   }
-  if (state.actionsRemaining <= 0) {
+  if (isOutOfActions(state)) {
     return { state, success: false, message: 'No actions remaining this year.' };
   }
   const track = getHobbyTracks(catalog).find((h) => h.id === hobbyId);
@@ -930,8 +942,6 @@ export function practiceHobby(
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const prevXp = daily.hobbyMastery[hobbyId] ?? 0;
   const prevRank = getHobbyMasteryRank(prevXp);
-  const nextXp = clamp(prevXp + track.xpPerSession, 0, 100);
-  const nextRank = getHobbyMasteryRank(nextXp);
 
   const statVal = state.stats[track.primaryStat] ?? 30;
   const winOdds = clamp(42 + statVal * 0.45 + prevXp * 0.3, 25, 92);
@@ -941,11 +951,6 @@ export function practiceHobby(
     track.winCredits > 0 && won
       ? Math.round(track.winCredits * (1 + prevXp * 0.008))
       : 0;
-  const nextCredits = Math.max(0, state.credits - track.cost + payout);
-
-  const nextStats = { ...state.stats };
-  nextStats.morale = clamp(nextStats.morale + track.baseMorale + (won ? 2 : 0), 0, 100);
-  nextStats[track.primaryStat] = clamp(nextStats[track.primaryStat] + (won ? 2 : 1), 0, 100);
 
   let headline = '';
   let detail = '';
@@ -969,27 +974,45 @@ export function practiceHobby(
       : `Spent a satisfying evening soldering speeder relays and organizing tools (-${track.cost} cr parts, +1 Intellect, +${track.baseMorale} Morale).`;
   }
 
-  if (nextRank.tier > prevRank.tier) {
-    detail += ` Reached ${nextRank.title} mastery in ${track.name}!`;
+  const apSpend = spendActionPoint(state, `hobby:${hobbyId}`);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
+  }
+  const scaledPayout = scaleRewardByMultiplier(payout, apSpend.multiplier);
+  const adjustedCredits = Math.max(0, state.credits - track.cost + scaledPayout);
+  const scaledXpGain = Math.max(1, scaleRewardByMultiplier(track.xpPerSession, apSpend.multiplier));
+  const adjustedXp = clamp(prevXp + scaledXpGain, 0, 100);
+  const adjustedRank = getHobbyMasteryRank(adjustedXp);
+  const adjustedStats = { ...apSpend.state.stats };
+  const moraleGain = scaleRewardByMultiplier(track.baseMorale + (won ? 2 : 0), apSpend.multiplier);
+  const primaryGain = Math.max(1, scaleRewardByMultiplier(won ? 2 : 1, apSpend.multiplier));
+  adjustedStats.morale = clamp(adjustedStats.morale + moraleGain, 0, 100);
+  adjustedStats[track.primaryStat] = clamp(adjustedStats[track.primaryStat] + primaryGain, 0, 100);
+
+  if (adjustedRank.tier > prevRank.tier) {
+    detail += ` Reached ${adjustedRank.title} mastery in ${track.name}!`;
+  }
+  if ((apSpend.priorUses > 0 || apSpend.overtimePenaltyApplied) && apSpend.multiplier < 1) {
+    const tag = apSpend.priorUses > 0 ? `Repeat ${apSpend.nextUseNumber}/yr` : 'Overtime #2';
+    detail += ` (${tag} · ${Math.round(apSpend.multiplier * 100)}% gain)`;
   }
 
   return {
     state: enforceAttributeHardCaps({
-      ...state,
-      credits: nextCredits,
-      stats: nextStats,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apSpend.state,
+      credits: adjustedCredits,
+      stats: adjustedStats,
       factionRep: applyFactionRepDelta(
-        state.factionRep,
+        apSpend.state.factionRep,
         state.factionId,
-        nextRank.tier > prevRank.tier ? 3 : 1
+        adjustedRank.tier > prevRank.tier ? 3 : 1
       ),
       dailyLife: {
         ...daily,
         lastHobbyYear: state.currentYear,
         hobbyMastery: {
           ...daily.hobbyMastery,
-          [hobbyId]: nextXp,
+          [hobbyId]: adjustedXp,
         },
       },
       chronicle: [

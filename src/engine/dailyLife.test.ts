@@ -287,7 +287,8 @@ test('Local planetary meal and hobbies award mastery XP, rank tiers, and chronic
   const race2 = practiceHobby(race1.state, 'swoop_racing', catalog, fixedRng(0.1));
   assert.equal(race2.success, true);
   const xp2 = ensureDailyLifeState(race2.state).hobbyMastery.swoop_racing;
-  assert.equal(xp2, swoopTrack.xpPerSession * 2);
+  const expectedXp2 = swoopTrack.xpPerSession + Math.round(swoopTrack.xpPerSession * 0.65);
+  assert.equal(xp2, expectedXp2);
   assert.equal(getHobbyMasteryRank(xp2).title, 'Regular');
   assert.ok(race2.message.includes('Regular'));
 });

@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
   Award,
@@ -70,7 +71,7 @@ export const MentorshipAndRivalsSection: React.FC<MentorshipAndRivalsSectionProp
   if (!onCommitState) return null;
 
   const locked = !state.alive || Boolean(state.prison);
-  const actionsLocked = locked || state.actionsRemaining <= 0;
+  const actionsLocked = locked || isOutOfActions(state);
 
   const runResult = (
     res: { state: CharacterState; success: boolean; message: string },

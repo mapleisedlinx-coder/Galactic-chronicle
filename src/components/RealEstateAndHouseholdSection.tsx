@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
   Building2,
@@ -50,7 +51,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
   const [furnishTargetId, setFurnishTargetId] = useState<string | null>(null);
 
   const locked = !state.alive || Boolean(state.prison);
-  const actionsLocked = locked || state.actionsRemaining <= 0;
+  const actionsLocked = locked || isOutOfActions(state);
   const householdDone = re.lastHouseholdActivityYear === state.currentYear;
   const effectiveTab = re.properties.length === 0 && tab === 'portfolio' ? 'listings' : tab;
 

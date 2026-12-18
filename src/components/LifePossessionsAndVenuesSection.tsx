@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import { inventoryItems, itemTypes, type InventoryTarget } from '../engine/inventory';
 import { Lock, ShoppingBag } from 'lucide-react';
@@ -445,7 +446,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                               disabled={
                                 state.age < 18 ||
                                 eventUsed ||
-                                state.actionsRemaining <= 0 ||
+                                isOutOfActions(state) ||
                                 Boolean(state.prison) ||
                                 !state.alive
                               }

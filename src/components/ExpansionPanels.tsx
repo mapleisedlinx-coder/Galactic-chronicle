@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useState } from 'react';
 import {
   Award,
@@ -249,7 +250,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                       <div className="grid grid-cols-3 gap-1.5">
                         <button
                           type="button"
-                          disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                          disabled={isOutOfActions(state) || Boolean(state.prison)}
                           onClick={() => runAction(interactWithPet(state, pet.id, 'play'), 'heal')}
                           className="min-h-[34px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#4EBA87] disabled:opacity-40"
                         >
@@ -257,7 +258,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                         </button>
                         <button
                           type="button"
-                          disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                          disabled={isOutOfActions(state) || Boolean(state.prison)}
                           onClick={() => runAction(interactWithPet(state, pet.id, 'train'), 'train')}
                           className="min-h-[34px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#E0A43E] disabled:opacity-40"
                         >
@@ -265,7 +266,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                         </button>
                         <button
                           type="button"
-                          disabled={state.actionsRemaining <= 0 || state.credits < 180 || Boolean(state.prison)}
+                          disabled={isOutOfActions(state) || state.credits < 180 || Boolean(state.prison)}
                           onClick={() => runAction(interactWithPet(state, pet.id, 'treat'), 'heal')}
                           className="min-h-[34px] rounded-lg border border-[#2C3A4F] bg-[#16202C] text-[11px] font-semibold text-white hover:border-[#4EA8DE] disabled:opacity-40"
                         >
@@ -467,7 +468,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                           <button
                             key={act.id}
                             type="button"
-                            disabled={state.actionsRemaining <= 0 || !state.alive}
+                            disabled={isOutOfActions(state) || !state.alive}
                             onClick={() =>
                               runAction(
                                 interactWithRelationship(state, rel.id, act.id),
@@ -538,7 +539,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <button
                     type="button"
-                    disabled={state.actionsRemaining <= 0}
+                    disabled={isOutOfActions(state)}
                     onClick={() => runAction(prisonYardWorkout(state), 'train')}
                     className="min-h-[42px] rounded-lg border border-[#2C3A4F] bg-[#15202D] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
@@ -546,7 +547,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={state.actionsRemaining <= 0 || state.credits < 3500}
+                    disabled={isOutOfActions(state) || state.credits < 3500}
                     onClick={() => runAction(bribePrisonGuard(state), 'credits')}
                     className="min-h-[42px] rounded-lg border border-[#3C3222] bg-[#241C11] text-xs font-semibold text-[#F4D18C] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
@@ -554,7 +555,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={state.actionsRemaining <= 0 || state.credits < 6000}
+                    disabled={isOutOfActions(state) || state.credits < 6000}
                     onClick={() => runAction(hirePrisonLawyer(state), 'confirm')}
                     className="min-h-[42px] rounded-lg border border-[#233447] bg-[#102030] text-xs font-semibold text-[#7DD3FC] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
@@ -562,7 +563,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={state.actionsRemaining <= 0 || Boolean(state.prisonGang)}
+                    disabled={isOutOfActions(state) || Boolean(state.prisonGang)}
                     onClick={() => runAction(joinPrisonGang(state, 'Black Sun Cellblock'), 'crime')}
                     className="min-h-[42px] rounded-lg border border-[#4A2535] bg-[#24121B] text-xs font-semibold text-[#F4A6A6] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                   >
@@ -570,7 +571,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={state.actionsRemaining <= 0}
+                    disabled={isOutOfActions(state)}
                     onClick={() => runAction(startPrisonRiot(state), 'victory', 'hazard')}
                     className="min-h-[42px] rounded-lg bg-[#991B1B] text-xs font-bold text-white hover:bg-[#B91C1C] col-span-2 sm:col-span-2 disabled:opacity-40"
                   >

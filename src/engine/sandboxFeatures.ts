@@ -1,4 +1,5 @@
 import frontierContentJson from '../data/frontier_content.json';
+import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { AGE_GATES, checkTradeCargoAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
@@ -388,8 +389,9 @@ export function trainWithMaster(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, 'mentorship:train_master');
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
 
   const mentorship = ensureMentorshipState(state);
@@ -455,11 +457,12 @@ export function trainWithMaster(
       : `Trained with ${master.name} (Bond ${nextBond}/100${gained > 0 ? ` · +${gained} ${master.specialty}` : ''}).`,
     state: {
       ...stateWithBreakthrough,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      actionsRemaining: apPrecheck.state.actionsRemaining,
+      annualApLedger: apPrecheck.state.annualApLedger,
       stats: scaled.stats,
       forceLevel: scaled.forceLevel,
       statProgress: scaled.statProgress,
-      promotionMerit: clamp((state.promotionMerit ?? 0) + 5, 0, 100),
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(5, apPrecheck.multiplier), 0, 100),
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -552,8 +555,9 @@ export function mentorApprentice(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, `mentorship:mentor_apprentice:${approach}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
   const mentorship = ensureMentorshipState(state);
   const app = mentorship.apprentice;
@@ -625,7 +629,7 @@ export function mentorApprentice(
     charisma: approach === 'balanced' ? 2 : 0,
     morale: fellToRival ? -12 : graduated ? 10 : 3,
   };
-  const scaled = applyScaledStatMods(state, selfTrainMods);
+  const scaled = applyScaledStatMods(apPrecheck.state, selfTrainMods);
 
   const entry: ChronicleEntry = {
     id: makeSandboxLogId('app_train', state.currentYear, state.age, state.chronicle.length + 1),
@@ -644,9 +648,8 @@ export function mentorApprentice(
         ? `${app.name} rebelled and became an active Rival!`
         : `${app.name}: Skill ${nextSkill}/100 · Loyalty ${nextLoyalty}/100`,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      promotionMerit: clamp((state.promotionMerit ?? 0) + (graduated ? 10 : 3), 0, 100),
+      ...apPrecheck.state,
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(graduated ? 10 : 3, apPrecheck.multiplier), 0, 100),
       stats: scaled.stats,
       forceLevel: scaled.forceLevel,
       statProgress: scaled.statProgress,
@@ -1850,8 +1853,9 @@ export function participateInSectorSiege(
       message: `Characters must be at least Age ${MIN_SIEGE_INTERVENTION_AGE} to intervene in sector conflicts.`,
     };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, `siege:${action}:${siegeId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
 
   const sieges = state.activeSieges ?? [];
@@ -1885,8 +1889,7 @@ export function participateInSectorSiege(
         success: true,
         message: `Interceptor fire clipped your hull breaking the ${target.planetName} blockade! (-${hullDamage} Health, +5 Heat)`,
         state: {
-          ...state,
-          actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+          ...apPrecheck.state,
           galactic_heat: clamp((state.galactic_heat ?? 0) + 5, 0, 100),
           stats: {
             ...state.stats,
@@ -1897,8 +1900,7 @@ export function participateInSectorSiege(
     }
 
     const payout = 3200 + target.intensity * 600;
-    const nextCredits = state.credits + payout;
-    const scaled = applyScaledStatMods(state, { intellect: 2, combat: 2, morale: 6 });
+    const scaled = applyScaledStatMods(apPrecheck.state, { intellect: 2, combat: 2, morale: 6 });
     const entry: ChronicleEntry = {
       id: makeSandboxLogId('siege_block', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
@@ -1911,10 +1913,9 @@ export function participateInSectorSiege(
       success: true,
       message: `Ran the ${target.planetName} blockade! +${payout.toLocaleString()} cr`,
       state: {
-        ...state,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-        credits: nextCredits,
-        peakCredits: Math.max(state.peakCredits, nextCredits),
+        ...apPrecheck.state,
+        credits: state.credits + scaleRewardByMultiplier(payout, apPrecheck.multiplier),
+        peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(payout, apPrecheck.multiplier)),
         stats: scaled.stats,
         statProgress: scaled.statProgress,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
@@ -1952,8 +1953,7 @@ export function participateInSectorSiege(
     body = `Pressed the ${action === 'spearhead_assault' ? 'assault' : 'defense'} on ${target.planetName}, shifting warfront balance to ${nextProgress}% (+${payout.toLocaleString()} cr, +6 Merit).`;
   }
 
-  const nextCredits = state.credits + payout;
-  const scaled = applyScaledStatMods(state, { combat: 4, morale: 7 });
+  const scaled = applyScaledStatMods(apPrecheck.state, { combat: 4, morale: 7 });
   const entry: ChronicleEntry = {
     id: makeSandboxLogId('siege_act', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -1967,11 +1967,10 @@ export function participateInSectorSiege(
     success: true,
     message: title,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      credits: nextCredits,
-      peakCredits: Math.max(state.peakCredits, nextCredits),
-      promotionMerit: clamp((state.promotionMerit ?? 0) + (resolvedAttack || resolvedDefense ? 12 : 6), 0, 100),
+      ...apPrecheck.state,
+      credits: state.credits + scaleRewardByMultiplier(payout, apPrecheck.multiplier),
+      peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(payout, apPrecheck.multiplier)),
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(resolvedAttack || resolvedDefense ? 12 : 6, apPrecheck.multiplier), 0, 100),
       factionRep: nextRep,
       stats: scaled.stats,
       statProgress: scaled.statProgress,

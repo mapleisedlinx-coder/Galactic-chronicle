@@ -155,7 +155,7 @@ export function evaluatePinnedGoalProgress(
       const livingRels = (state.relationships ?? []).filter((r) => r.alive !== false).length;
       const hasPact = Boolean(state.activeMarriagePact);
       return {
-        progressText: `${livingRels} living ties${hasPact ? ' · House Pact' : ''}`,
+        progressText: `${livingRels} living ${livingRels === 1 ? 'tie' : 'ties'}${hasPact ? ' · House Pact' : ''}`,
         detail: hasPact
           ? `House alliance active with ${state.activeMarriagePact?.spouseName}. Mentor heirs for succession.`
           : 'Strengthen bonds, court a partner, or seal a House Marriage Pact in Family.',
@@ -501,7 +501,7 @@ export function buildTodayPriorityDeck(
         tierLabel: 'Household',
         title: 'Spend Time with Family & Friends',
         detail: 'Strengthen early bonds before adulthood opens careers and pacts.',
-        meta: `${(state.relationships ?? []).length} ties`,
+        meta: `${(state.relationships ?? []).length} ${(state.relationships ?? []).length === 1 ? 'tie' : 'ties'}`,
         ctaLabel: 'Open Family',
         target: { tab: 'self', subTab: 'family' },
       },
@@ -569,7 +569,10 @@ export function buildTodayPriorityDeck(
         tierLabel: 'Household',
         title: 'Relationships & Dynasty',
         detail: 'Court companions, seal a House Marriage Pact, or prepare succession.',
-        meta: `${(state.relationships ?? []).filter((r) => r.alive !== false).length} ties`,
+        meta: (() => {
+          const count = (state.relationships ?? []).filter((r) => r.alive !== false).length;
+          return `${count} ${count === 1 ? 'tie' : 'ties'}`;
+        })(),
         ctaLabel: 'Open People',
         target: { tab: 'self', subTab: 'family' },
       }

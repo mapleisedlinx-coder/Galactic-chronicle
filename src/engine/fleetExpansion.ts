@@ -1,4 +1,5 @@
 import fleetCommandJson from '../data/fleet_command.json';
+import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { AGE_GATES, checkFleetCommandAccess } from './ageAndRoleGates';
 import { getActiveFleetFormationBonuses } from './frontier';
@@ -1073,8 +1074,9 @@ export function startTacticalNavalBattle(
   if (fc.activeBattle && fc.activeBattle.phase < 4) {
     return { state, success: false, message: 'Resolve your ongoing tactical battle before launching another.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, `fleet:battle:${theaterId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
   if (fc.lastMajorBattleYear === state.currentYear) {
     return { state, success: false, message: 'Your armada has already fought a major naval battle this year.' };
@@ -1123,8 +1125,7 @@ export function startTacticalNavalBattle(
 
   return {
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       fleetCommand: {
         ...fc,
         activeBattle,

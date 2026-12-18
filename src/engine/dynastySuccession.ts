@@ -1,4 +1,4 @@
-import { inheritHome } from './homecoming';
+import { spendActionPoint } from './actionPoints';
 import { inheritAncestralEchoesForHeir } from './ancestralEchoes';
 import { inheritCanonDivergencesForHeir } from './canonDivergence';
 import {
@@ -13,7 +13,6 @@ import { buildInheritedChronicleSystemsForChild } from './chronicleSystems';
 import { ensureDebtState } from './creditSinks';
 import {
   ensureDeepLifeState,
-  isAdultCompanion,
   isKinIneligibleForRomance,
   isLivingSpouseRelationship,
 } from './deepLifeEngine';
@@ -43,6 +42,7 @@ import { getHeirloomById } from './expandedSystems';
 import { inheritSector } from './farshore';
 import { inheritForgeAssetsForHeir } from './forgeAndShowdowns';
 import { ensureFrontierState } from './frontier';
+import { inheritHome } from './homecoming';
 import { ensureGalacticCrisesState } from './galacticCrises';
 import { inheritGalacticMarketForHeir } from './galacticMarket';
 import { buildInheritedSystems2To7ForChild } from './galacticSystems2To7';
@@ -108,8 +108,9 @@ export const CHILD_FIRST_NAMES = [
 
 export function canCourtRelationship(state: CharacterState, rel: RelationshipRecord): boolean {
   if (!state.alive || state.prison || state.age < MIN_PARENT_AGE) return false;
-  if (!isAdultCompanion(rel) || isChildRelationship(rel)) return false;
-  if (rel.alive === false) return false;
+  if (isChildRelationship(rel)) return false;
+  if (rel.alive === false || rel.detained) return false;
+  if (typeof rel.age === 'number' && rel.age < MIN_PARENT_AGE) return false;
   if (isKinIneligibleForRomance(rel) || isLivingSpouseRelationship(rel)) return false;
   if (rel.role === 'Partner') {
     return false;
@@ -127,9 +128,8 @@ export function courtCompanion(
   if (state.age < MIN_PARENT_AGE) {
     return { state, success: false, message: `Must be at least Age ${MIN_PARENT_AGE} to begin a romance.` };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
-  }
+  const apSpend = spendActionPoint(state, 'dynasty:court');
+  if (!apSpend.allowed) return { state, success: false, message: apSpend.message };
   const idx = state.relationships.findIndex((r) => r.id === relationshipId);
   if (idx === -1) return { state, success: false, message: 'Companion not found.' };
   const rel = state.relationships[idx];
@@ -162,10 +162,9 @@ export function courtCompanion(
     success: true,
     message: `You and ${rel.name} are now partners!`,
     state: {
-      ...state,
+      ...apSpend.state,
       relationships,
-      stats: { ...state.stats, morale: clamp(state.stats.morale + 8, 0, 100) },
-      actionsRemaining: state.actionsRemaining - 1,
+      stats: { ...apSpend.state.stats, morale: clamp(apSpend.state.stats.morale + 8, 0, 100) },
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -207,17 +206,24 @@ export function haveChildWithPartner(
   if (state.age < MIN_PARENT_AGE) {
     return { state, success: false, message: `Must be at least Age ${MIN_PARENT_AGE} to start a family.` };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
-  }
   const existingChildren = getPlayableChildren(state);
   if (existingChildren.length >= MAX_CHILDREN) {
     return { state, success: false, message: `Household limit reached (${MAX_CHILDREN} children).` };
   }
 
   const partner = state.relationships.find((r) => r.id === partnerId);
-  if (!partner || !isAdultCompanion(partner) || isKinIneligibleForRomance(partner) || (partner.role !== 'Partner' && partner.role !== 'Spouse')) {
+  if (!partner || (partner.role !== 'Partner' && partner.role !== 'Spouse')) {
     return { state, success: false, message: 'Requires a Partner or Spouse to have a child.' };
+  }
+  if (partner.alive === false || partner.detained) {
+    return { state, success: false, message: `${partner.name} is unavailable right now.` };
+  }
+  if (typeof partner.age === 'number' && partner.age < MIN_PARENT_AGE) {
+    return {
+      state,
+      success: false,
+      message: `Both partners must be at least Age ${MIN_PARENT_AGE} to start a family.`,
+    };
   }
   if (partner.affinity < 60) {
     return {
@@ -226,6 +232,9 @@ export function haveChildWithPartner(
       message: `Build affinity with ${partner.name} to 60+ before starting a family.`,
     };
   }
+
+  const apSpend = spendActionPoint(state, 'dynasty:have_child');
+  if (!apSpend.allowed) return { state, success: false, message: apSpend.message };
 
   const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
   const partnerSpeciesMatch = era.speciesPool.find(
@@ -298,10 +307,9 @@ export function haveChildWithPartner(
     child: childRecord,
     message: `Welcomed your child ${childName} (${childRecord.species})!`,
     state: {
-      ...state,
+      ...apSpend.state,
       relationships,
-      stats: { ...state.stats, morale: clamp(state.stats.morale + 12, 0, 100) },
-      actionsRemaining: state.actionsRemaining - 1,
+      stats: { ...apSpend.state.stats, morale: clamp(apSpend.state.stats.morale + 12, 0, 100) },
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -322,9 +330,8 @@ export function adoptFoundling(
       message: `Must be at least Age ${MIN_PARENT_AGE} to adopt a foundling.`,
     };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
-  }
+  const apSpend = spendActionPoint(state, 'dynasty:adopt');
+  if (!apSpend.allowed) return { state, success: false, message: apSpend.message };
   if (state.credits < ADOPTION_COST) {
     return {
       state,
@@ -402,11 +409,10 @@ export function adoptFoundling(
     child: childRecord,
     message: `Adopted ${childName} (${childRecord.species}, Age ${childAge}) as your child!`,
     state: {
-      ...state,
+      ...apSpend.state,
       credits: state.credits - ADOPTION_COST,
       relationships,
-      stats: { ...state.stats, morale: clamp(state.stats.morale + 9, 0, 100) },
-      actionsRemaining: state.actionsRemaining - 1,
+      stats: { ...apSpend.state.stats, morale: clamp(apSpend.state.stats.morale + 9, 0, 100) },
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -896,11 +902,10 @@ export function continueAsChild(
   const coParent = parentState.relationships.find(
     (r) => r.role === 'Spouse' || r.role === 'Partner'
   );
-  if (coParent && coParent.alive !== false) {
+  if (coParent) {
     const coParentPronouns = getGenderPronouns(coParent.gender);
     childRelationships.push({
       id: `coparent_${coParent.id}`,
-      age: coParent.age,
       name: coParent.name,
       role: 'Parent',
       relationTitle: coParentPronouns.parentNoun,
@@ -1099,6 +1104,15 @@ export function continueAsChild(
     relationships: childRelationships,
     actionsRemaining: 3,
     maxActionsPerYear: 3,
+    annualApLedger: {
+      freeCheckInUsed: false,
+      freeMealUsed: false,
+      freeTravelUsed: false,
+      overtimeUsed: 0,
+      overtimeActiveAction: false,
+      bonusApGranted: 0,
+      actionUsage: {},
+    },
     triggeredUniqueEvents: [],
     triggeredMilestones: [...parentState.triggeredMilestones],
     triggeredTransitions: [...parentState.triggeredTransitions],
@@ -1268,15 +1282,6 @@ export function continueAsChild(
   childState.destinies = inheritDestinies(parentState);
   childState.legends = inheritLegends(parentState);
   childState.mail = inheritMail(parentState);
-  // Only an actual difference in cash shares can trigger a claim. Never
-  // debit the heir until the player accepts a settlement.
-  const claimant = isPosthumous && inheritance.creditsShare > 0
-    ? children.filter(sib => sib.id !== childId).map(sib => ({
-        sibling: 'sibling_' + sib.id,
-        share: Math.floor((inheritance.creditsShare -
-          calculateChildInheritance(parentState, true, sib.id).creditsShare) / 2),
-      })).sort((a, b) => b.share - a.share)[0]
-    : undefined;
   let hydratedChildState = inheritWorld(
     parentState,
     inheritSagaExpansionForHeir(parentState, childState, catalog),
@@ -1293,8 +1298,6 @@ export function continueAsChild(
       rng
     ),
   };
-  hydratedChildState = inheritHome(parentState, hydratedChildState,
-    claimant && claimant.share > 0 ? claimant : undefined);
   hydratedChildState = recordLivingMemory(hydratedChildState, {
     kind: 'bond',
     title: `Heir of ${parentState.name}`,
@@ -1304,6 +1307,22 @@ export function continueAsChild(
     planetName: hydratedChildState.homeworld,
     emotionalWeight: 9,
   });
+
+  const otherSiblings = children.filter((sib) => sib.id !== child.id);
+  const dispute =
+    isPosthumous && otherSiblings.length > 0
+      ? (() => {
+          const lowestSib = otherSiblings
+            .map((sib) => ({
+              sib,
+              credits: calculateChildInheritance(parentState, true, sib.id).creditsShare,
+            }))
+            .sort((a, b) => a.credits - b.credits)[0];
+          const share = Math.floor((inheritance.creditsShare - lowestSib.credits) / 2);
+          return share > 0 ? { sibling: `sibling_${lowestSib.sib.id}`, share } : undefined;
+        })()
+      : undefined;
+  hydratedChildState = inheritHome(parentState, hydratedChildState, dispute);
 
   return {
     state: hydratedChildState,
@@ -1329,9 +1348,8 @@ export function mentorDynastyChild(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
-  }
+  const apSpend = spendActionPoint(state, `dynasty:mentor:${focus}`);
+  if (!apSpend.allowed) return { state, success: false, message: apSpend.message };
 
   const child = state.relationships.find((r) => r.id === childId);
   if (!child || !isChildRelationship(child)) {
@@ -1405,8 +1423,7 @@ export function mentorDynastyChild(
     success: true,
     message: `Mentored ${child.name} (${childGainText}, +12 Affinity).`,
     state: {
-      ...state,
-      actionsRemaining: state.actionsRemaining - 1,
+      ...apSpend.state,
       relationships: nextRelationships,
       stats: vitals.stats,
       statProgress: vitals.statProgress,

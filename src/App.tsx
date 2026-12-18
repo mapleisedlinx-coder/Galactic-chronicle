@@ -90,6 +90,7 @@ import {
   resolveJobThemeProfile,
   saveGameState,
   saveHallOfFameEntry,
+  takeOvertimeActionPoint,
   servePrisonLabor,
   studyLoreEntry,
   trainForcePower,
@@ -1088,6 +1089,16 @@ function AppInner() {
     }
     showFeedback(res.message);
   }, [state, catalog, commitState, showFeedback]);
+
+  const handleTakeOvertime = useCallback(() => {
+    if (!state) return;
+    const res = takeOvertimeActionPoint(state);
+    playDatapadTone(res.success ? 'hazard' : 'alert');
+    if (res.success) {
+      commitState(res.state);
+    }
+    showFeedback(res.message);
+  }, [state, commitState, showFeedback]);
 
   // Desktop Space shortcut is combined with tab switcher below handleSwitchTab declaration
 
@@ -3515,6 +3526,7 @@ function AppInner() {
                 onAgeUp={handleAgeUp}
                 onFastForward={handleFastForward}
                 onMedbayTreat={handleMedbayTreat}
+                onTakeOvertime={handleTakeOvertime}
                 onOpenSuccessionPreview={() => dispatchModal({ type: 'open', modal: 'successionPreview' })}
                 showDesktopAgeButton
                 recentEventSignal={activeEventSignal}
@@ -3533,6 +3545,7 @@ function AppInner() {
                 onAgeUp={handleAgeUp}
                 onFastForward={handleFastForward}
                 onMedbayTreat={handleMedbayTreat}
+                onTakeOvertime={handleTakeOvertime}
                 onOpenSuccessionPreview={() => dispatchModal({ type: 'open', modal: 'successionPreview' })}
                 recentEventSignal={activeEventSignal}
               />

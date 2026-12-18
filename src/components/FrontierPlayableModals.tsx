@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import { Gauge, Sparkles, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -224,7 +225,7 @@ export const CorellianSabaccModal: React.FC<CorellianSabaccModalProps> = ({
               <button
                 type="button"
                 data-testid="sabacc-deal-btn"
-                disabled={state.credits < wager || state.actionsRemaining <= 0}
+                disabled={state.credits < wager || isOutOfActions(state)}
                 onClick={dealFreshHand}
                 className="min-h-[48px] w-full rounded-xl bg-[#E0A43E] text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-40"
               >

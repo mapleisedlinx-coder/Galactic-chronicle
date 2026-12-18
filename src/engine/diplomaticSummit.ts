@@ -1,4 +1,5 @@
 import diplomaticSummitsJson from '../data/diplomatic_summits.json';
+import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { checkDiplomaticSummitAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { recordDivergenceInput } from './divergenceEngine';
@@ -270,7 +271,7 @@ export function createDiplomaticSummitSession(
   if (!gate.allowed) {
     return { session: null, error: gate.reason ?? 'Not eligible to convene a diplomatic summit.' };
   }
-  if (state.actionsRemaining <= 0) {
+  if (isOutOfActions(state)) {
     return { session: null, error: 'No annual actions remaining. Advance to the next year first.' };
   }
 
@@ -635,7 +636,9 @@ export function commitDiplomaticSummitOutcome(
   const isHistoric = grade === 'historic_accord';
 
   const nextCredits = Math.max(0, state.credits - session.hostCostCredits);
-  const nextActions = Math.max(0, state.actionsRemaining - 1);
+  const apSpend = spendActionPoint(state, `summit:${session.treatyId}`);
+  const spentState = apSpend.allowed ? apSpend.state : state;
+  const nextActions = spentState.actionsRemaining;
 
   const clauseLabels = session.selectedClauseIds
     .map((id) => SUMMIT_DATA.clauses.find((c) => c.id === id)?.label)
@@ -696,7 +699,7 @@ export function commitDiplomaticSummitOutcome(
 
     return {
       state: {
-        ...state,
+        ...spentState,
         credits: nextCredits,
         actionsRemaining: nextActions,
         factionRep: nextRep,
@@ -829,7 +832,7 @@ export function commitDiplomaticSummitOutcome(
   };
 
   let nextState: CharacterState = {
-    ...state,
+    ...spentState,
     credits: nextCredits,
     actionsRemaining: nextActions,
     promotionMerit: clamp((state.promotionMerit ?? 0) + meritGain, 0, 100),

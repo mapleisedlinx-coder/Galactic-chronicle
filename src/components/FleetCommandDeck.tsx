@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
   Anchor,
@@ -121,7 +122,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
     const fleet = state.fleetCommand;
     const locked = !state.alive || Boolean(state.prison);
     const ageLocked = state.age < 18;
-    const noActions = state.actionsRemaining <= 0;
+    const noActions = isOutOfActions(state);
 
     const fleetCatalog = useMemo(() => getFleetCatalogData(), []);
     const eraHulls = useMemo(() => getFleetHullCatalogForEra(state.eraId), [state.eraId]);

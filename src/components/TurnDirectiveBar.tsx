@@ -66,7 +66,7 @@ export const TurnDirectiveBar: React.FC<TurnDirectiveBarProps> = React.memo(
             className="min-w-0 flex-1 min-h-[44px] py-0.5 pr-1 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.03] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--theme-accent,#D98A2B)]"
           >
             <div className="min-w-0 space-y-0.5">
-              <div className={`font-mono-tabular text-[10px] font-semibold tracking-[0.06em] truncate ${style.kicker}`}>
+              <div className={`font-mono-tabular text-[10px] font-semibold tracking-[0.05em] leading-tight ${style.kicker}`}>
                 {directive.kicker}
               </div>
               <div className="text-sm font-bold text-[#ECEFF4] leading-snug">

@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
   Compass,
@@ -94,7 +95,7 @@ export const CareerFleetAndEspionageSections: React.FC<CareerFleetAndEspionagePr
 
     const esp = state.espionage;
     const locked = !state.alive || Boolean(state.prison);
-    const noActions = state.actionsRemaining <= 0;
+    const noActions = isOutOfActions(state);
 
     const espOps: Array<{
       id: EspionageOpId;
@@ -372,7 +373,7 @@ export const ActivitiesRacingBountyExploreSections: React.FC<
   const arch = ensureArchaeologyState(state);
 
   const locked = !state.alive || Boolean(state.prison);
-  const noActions = state.actionsRemaining <= 0;
+  const noActions = isOutOfActions(state);
 
   const upgradeDefs: Array<{
     part: RacerUpgradePart;
@@ -1022,7 +1023,7 @@ export const LifeCelebrityAndHeirloomSection: React.FC<LifeCelebrityAndHeirloomP
       : null;
 
     const locked = !state.alive || Boolean(state.prison);
-    const noActions = state.actionsRemaining <= 0;
+    const noActions = isOutOfActions(state);
     const ventureUsed = celeb.lastVentureYear === state.currentYear;
 
     const ventures: Array<{

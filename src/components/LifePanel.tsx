@@ -130,6 +130,7 @@ import {
   computeRelationshipMilestoneInfo,
   performFamilyCheckIn,
 } from '../engine/tacticalFeedback';
+import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import { type DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import {
@@ -424,7 +425,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const actionsLocked =
     !state.alive ||
     Boolean(state.prison) ||
-    state.actionsRemaining <= 0 ||
+    isOutOfActions(state) ||
     Boolean(state.pendingEventId) ||
     Boolean(state.pendingTransitionId) ||
     Boolean(state.pendingCareerMilestoneId);
@@ -442,7 +443,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     [catalog.minigames.funMinigames, state.forceSensitive]
   );
   const prisonActionDisabled =
-    !state.alive || state.actionsRemaining <= 0 || Boolean(state.pendingTransitionId);
+    !state.alive || isOutOfActions(state) || Boolean(state.pendingTransitionId);
 
   const currentPlanet = getCurrentPlanet(state, catalog);
   const eraStarships = useMemo(
@@ -873,7 +874,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               <div className="border-t border-[#4D2226] pt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
                   type="button"
-                  disabled={state.actionsRemaining <= 0}
+                  disabled={isOutOfActions(state)}
                   onClick={() => runExpansion(prisonYardWorkout(state), 'train')}
                   className="min-h-[42px] rounded-lg border border-[#2C3A4F] bg-[#15202D] px-2 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
@@ -882,7 +883,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 </button>
                 <button
                   type="button"
-                  disabled={state.actionsRemaining <= 0 || state.credits < 3500}
+                  disabled={isOutOfActions(state) || state.credits < 3500}
                   onClick={() => runExpansion(bribePrisonGuard(state), 'credits')}
                   className="min-h-[42px] rounded-lg border border-[#3C3222] bg-[#241C11] px-2 text-xs font-semibold text-[#F4D18C] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
@@ -891,7 +892,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 </button>
                 <button
                   type="button"
-                  disabled={state.actionsRemaining <= 0 || state.credits < 6000}
+                  disabled={isOutOfActions(state) || state.credits < 6000}
                   onClick={() => runExpansion(hirePrisonLawyer(state), 'confirm')}
                   className="min-h-[42px] rounded-lg border border-[#233447] bg-[#102030] px-2 text-xs font-semibold text-[#7DD3FC] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
@@ -900,7 +901,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 </button>
                 <button
                   type="button"
-                  disabled={state.actionsRemaining <= 0 || Boolean(state.prisonGang)}
+                  disabled={isOutOfActions(state) || Boolean(state.prisonGang)}
                   onClick={() => runExpansion(joinPrisonGang(state, 'Black Sun Cellblock'), 'crime')}
                   className="min-h-[42px] rounded-lg border border-[#4A2535] bg-[#24121B] px-2 text-xs font-semibold text-[#F4A6A6] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
                 >
@@ -909,7 +910,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 </button>
                 <button
                   type="button"
-                  disabled={state.actionsRemaining <= 0}
+                  disabled={isOutOfActions(state)}
                   onClick={() => runExpansion(startPrisonRiot(state), 'victory', 'hazard')}
                   className="col-span-2 sm:col-span-4 min-h-[42px] rounded-lg bg-[#991B1B] text-xs font-bold text-white hover:bg-[#B91C1C] disabled:opacity-40"
                 >
@@ -1112,32 +1113,63 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                         )}
                       </div>
                       <p className="text-xs text-[#A5B4C6] leading-relaxed">{act.description}</p>
-                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">{effectSummary}</div>
+                      <div className="font-mono-tabular text-[11px] text-[#7B8BA0]">
+                        {effectSummary}
+                        {(() => {
+                          const preview = getActionRepeatPreview(state, `life:${act.id}`);
+                          return preview.label ? (
+                            <span className="ml-2 text-[#E0A43E]">· {preview.label}</span>
+                          ) : null;
+                        })()}
+                      </div>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => onPerformActivity(act.id)}
-                    aria-label={ageLocked ? `${act.name} unlocks at Age ${minAge}` : `Do ${act.name}`}
-                    className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
-                      ageLocked
-                        ? 'bg-[#141C26] border border-[#253142] text-[#8FA0B5] cursor-not-allowed'
-                        : 'bg-[#192331] border border-[#2C3A4F] text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 disabled:cursor-not-allowed'
-                    }`}
-                  >
-                    {ageLocked ? (
-                      <>
-                        <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Unlocks Age {minAge}</span>
-                      </>
-                    ) : !canAfford ? (
-                      'Need Credits'
-                    ) : (
-                      'Do Action'
-                    )}
-                  </button>
+                  {(() => {
+                    const preview = getActionRepeatPreview(state, `life:${act.id}`);
+                    const discounted = !ageLocked && canAfford && preview.pct < 100 && Boolean(preview.label);
+                    return (
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => onPerformActivity(act.id)}
+                        aria-label={
+                          ageLocked
+                            ? `${act.name} unlocks at Age ${minAge}`
+                            : discounted
+                              ? `Do ${act.name} (${preview.pct}% gain)`
+                              : `Do ${act.name}`
+                        }
+                        className={`min-h-[44px] px-4 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
+                          ageLocked
+                            ? 'bg-[#141C26] border border-[#253142] text-[#8FA0B5] cursor-not-allowed'
+                            : discounted && preview.pct <= 35
+                              ? 'bg-[#211215] border border-[#DC4C4C]/45 text-[#F5A3A3] hover:border-[#DC4C4C] disabled:opacity-40 disabled:cursor-not-allowed'
+                              : discounted
+                                ? 'bg-[#211A10] border border-[#D98A2B]/45 text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40 disabled:cursor-not-allowed'
+                                : 'bg-[#192331] border border-[#2C3A4F] text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 disabled:cursor-not-allowed'
+                        }`}
+                      >
+                        {ageLocked ? (
+                          <>
+                            <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Unlocks Age {minAge}</span>
+                          </>
+                        ) : !canAfford ? (
+                          'Need Credits'
+                        ) : discounted ? (
+                          <>
+                            <span>Do Action</span>
+                            <span className="font-mono-tabular text-[10px] opacity-90">
+                              {preview.pct}%
+                            </span>
+                          </>
+                        ) : (
+                          'Do Action'
+                        )}
+                      </button>
+                    );
+                  })()}
                 </div>
               );
             })}
@@ -1775,18 +1807,24 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                 Meet residents via Cantina Networking, Local Promenade, or Coruscant Opera Galas.
               </span>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {onCommitExpansionState && livingRelationshipsCount > 0 && (
-                  <button
-                    type="button"
-                    data-testid="family-checkin-btn"
-                    disabled={actionsLocked}
-                    onClick={() => runExpansion(performFamilyCheckIn(state), 'confirm')}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E0A43E]/55 bg-[#20190F] px-3.5 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
-                  >
-                    <Heart className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                    <span>Family Check-In (+4 All · 1 Act)</span>
-                  </button>
-                )}
+                {onCommitExpansionState && livingRelationshipsCount > 0 && (() => {
+                  const checkInUsed = Boolean(state.annualApLedger?.freeCheckInUsed) && !state.sandboxRules?.unlimitedActions;
+                  const checkInDisabled = !state.alive || Boolean(state.prison) || checkInUsed;
+                  return (
+                    <button
+                      type="button"
+                      data-testid="family-checkin-btn"
+                      disabled={checkInDisabled}
+                      onClick={() => runExpansion(performFamilyCheckIn(state), 'confirm')}
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E0A43E]/55 bg-[#20190F] px-3.5 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                    >
+                      <Heart className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                      <span>
+                        {checkInUsed ? 'Family Check-In (Done 1/1)' : 'Family Check-In (Free · 0 AP)'}
+                      </span>
+                    </button>
+                  );
+                })()}
                 {onCommitExpansionState && (() => {
                   const neighborCost = MEET_NEIGHBOR_COST;
                   return (
@@ -2139,7 +2177,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                   disabled={
                                     isFormalDivorce
                                       ? !state.alive
-                                      : state.actionsRemaining <= 0 || !state.alive
+                                      : isOutOfActions(state) || !state.alive
                                   }
                                   onClick={() => {
                                     if (isFormalDivorce) {
@@ -2711,7 +2749,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       type="button"
                       data-testid="holocron-record-btn"
                       disabled={
-                        state.actionsRemaining <= 0 ||
+                        isOutOfActions(state) ||
                         state.forceLevel < 30 ||
                         (personal?.chaptersRecorded ?? 0) >= 3 ||
                         Boolean(state.prison)
@@ -2741,7 +2779,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       type="button"
                       data-testid="holocron-ghost-attune-btn"
                       disabled={
-                        state.actionsRemaining <= 0 ||
+                        isOutOfActions(state) ||
                         state.forceLevel < 65 ||
                         holocronLegacy.attunedForceGhost ||
                         Boolean(state.prison)
@@ -2768,7 +2806,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                     <button
                       type="button"
                       data-testid="holocron-study-btn"
-                      disabled={state.actionsRemaining <= 0 || Boolean(state.prison)}
+                      disabled={isOutOfActions(state) || Boolean(state.prison)}
                       onClick={() => {
                         const res = executeHolocronLegacyAction(state, 'study_holocron', catalog);
                         runExpansion(
@@ -2792,7 +2830,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                       type="button"
                       data-testid="holocron-commune-ghost-btn"
                       disabled={
-                        state.actionsRemaining <= 0 ||
+                        isOutOfActions(state) ||
                         holocronLegacy.lastCommuneYear === state.currentYear ||
                         Boolean(state.prison)
                       }

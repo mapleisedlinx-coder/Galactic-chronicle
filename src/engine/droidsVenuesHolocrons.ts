@@ -1,3 +1,4 @@
+import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import {
   CharacterState,
@@ -405,8 +406,9 @@ export function executeCustomDroidTask(
   if (!droidGate.allowed) {
     return { state, summary: droidGate.reason! };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, summary: 'No yearly actions remaining. Advance to next year first.' };
+  const apPrecheck = spendActionPoint(state, `droid:task:${taskId}`);
+  if (!apPrecheck.allowed) {
+    return { state, summary: apPrecheck.message };
   }
 
   const currentDroids = state.customDroids ?? [];
@@ -450,13 +452,12 @@ export function executeCustomDroidTask(
     summary = `${target.designation} translated a high-stakes offworld trade negotiation in 6 million dialects (+${3 + mkMult} Charisma, +${creditGain.toLocaleString()} cr broker fee).`;
   }
 
-  const scaled = applyScaledStatMods(state, statMods);
+  const scaled = applyScaledStatMods(apPrecheck.state, statMods);
   const updatedDroid: CustomDroidRecord = {
     ...target,
     memoryYearsIntact: target.memoryYearsIntact + 1,
     lastTaskYear: state.currentYear,
   };
-  const nextCredits = state.credits + creditGain;
   const entry = makeChronicle(
     state,
     'droid_task',
@@ -467,10 +468,9 @@ export function executeCustomDroidTask(
 
   return {
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      credits: nextCredits,
-      peakCredits: Math.max(state.peakCredits, nextCredits),
+      ...apPrecheck.state,
+      credits: state.credits + scaleRewardByMultiplier(creditGain, apPrecheck.multiplier),
+      peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(creditGain, apPrecheck.multiplier)),
       galactic_heat: clampStat((state.galactic_heat ?? 0) + heatDelta, 0, 100),
       stats: scaled.stats,
       statProgress: scaled.statProgress,
@@ -577,8 +577,9 @@ export function bondWithExoticCreature(
   if (!creatureGate.allowed) {
     return { state, summary: creatureGate.reason! };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, summary: 'No yearly actions remaining. Advance to next year first.' };
+  const apPrecheck = spendActionPoint(state, `creature:bond:${creatureId}`);
+  if (!apPrecheck.allowed) {
+    return { state, summary: apPrecheck.message };
   }
 
   const currentCreatures = state.tamedCreatures ?? [];
@@ -594,7 +595,7 @@ export function bondWithExoticCreature(
     lastBondYear: state.currentYear,
   };
 
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apPrecheck.state, {
     morale: 6,
     combat: target.combatBonus > 0 ? 3 : 1,
     health: 4,
@@ -611,8 +612,7 @@ export function bondWithExoticCreature(
 
   return {
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       stats: scaled.stats,
       statProgress: scaled.statProgress,
       tamedCreatures: currentCreatures.map((c) => (c.id === creatureId ? updated : c)),
@@ -966,8 +966,9 @@ export function manageVenueBusiness(
   }
 
   // host_special_event
-  if (state.actionsRemaining <= 0) {
-    return { state, summary: 'No yearly actions remaining. Advance to next year first.' };
+  const apPrecheck = spendActionPoint(state, `venue:event:${venueId}`);
+  if (!apPrecheck.allowed) {
+    return { state, summary: apPrecheck.message };
   }
 
   if (venue.lastEventYear === state.currentYear) {
@@ -991,7 +992,6 @@ export function manageVenueBusiness(
   };
 
   const summary = `Hosted flagship event at ${venue.name}! Netted +${netBonus.toLocaleString()} cr in direct house proceeds and boosted local standing (+4 Charisma).`;
-  const nextCredits = state.credits + netBonus;
   const entry = makeChronicle(
     state,
     'venue_event',
@@ -1000,13 +1000,12 @@ export function manageVenueBusiness(
     summary
   );
 
-  const venueScaled = applyScaledStatMods(state, { charisma: 4, morale: 4 });
+  const venueScaled = applyScaledStatMods(apPrecheck.state, { charisma: 4, morale: 4 });
   return {
     state: enforceAttributeHardCaps({
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      credits: nextCredits,
-      peakCredits: Math.max(state.peakCredits, nextCredits),
+      ...apPrecheck.state,
+      credits: state.credits + scaleRewardByMultiplier(netBonus, apPrecheck.multiplier),
+      peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(netBonus, apPrecheck.multiplier)),
       galactic_heat: clampStat((state.galactic_heat ?? 0) + heatDelta, 0, 100),
       stats: venueScaled.stats,
       statProgress: venueScaled.statProgress,
@@ -1087,8 +1086,9 @@ export function executeHolocronLegacyAction(
       summary: `Requires Age ${minHolocronAge}+ for this Holocron legacy action.`,
     };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, summary: 'No yearly actions remaining. Advance to next year first.' };
+  const apPrecheck = spendActionPoint(state, `holocron:${actionId}`);
+  if (!apPrecheck.allowed) {
+    return { state, summary: apPrecheck.message };
   }
 
   const legacy = ensureHolocronLegacyState(state);
@@ -1142,7 +1142,7 @@ export function executeHolocronLegacyAction(
       createdYear: existing?.createdYear ?? state.currentYear,
     };
 
-    const recScaled = applyScaledStatMods(state, { forceLevel: 5, intellect: 4 });
+    const recScaled = applyScaledStatMods(apPrecheck.state, { forceLevel: 5, intellect: 4 });
     const summary = `Inscribed Chapter ${nextChapter === 1 ? 'I' : nextChapter === 2 ? 'II' : 'III'} into the ${holocronTitle} (${powersToStore.length} Force techniques encoded for your heirs).`;
     const entry = makeChronicle(
       state,
@@ -1154,8 +1154,7 @@ export function executeHolocronLegacyAction(
 
     return {
       state: enforceAttributeHardCaps({
-        ...state,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+        ...apPrecheck.state,
         forceLevel: recScaled.forceLevel,
         stats: recScaled.stats,
         statProgress: recScaled.statProgress,
@@ -1199,11 +1198,10 @@ export function executeHolocronLegacyAction(
       summary
     );
 
-    const ghostScaled = applyScaledStatMods(state, { forceLevel: 8, morale: 10 });
+    const ghostScaled = applyScaledStatMods(apPrecheck.state, { forceLevel: 8, morale: 10 });
     return {
       state: enforceAttributeHardCaps({
-        ...state,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+        ...apPrecheck.state,
         forceLevel: ghostScaled.forceLevel,
         stats: ghostScaled.stats,
         statProgress: ghostScaled.statProgress,
@@ -1274,7 +1272,8 @@ export function executeHolocronLegacyAction(
     return {
       state: enforceAttributeHardCaps({
         ...awakenedState,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+        actionsRemaining: apPrecheck.state.actionsRemaining,
+        annualApLedger: apPrecheck.state.annualApLedger,
         forceLevel: studyScaled.forceLevel,
         learnedForcePowerIds: nextLearnedPowers,
         stats: studyScaled.stats,
@@ -1345,7 +1344,8 @@ export function executeHolocronLegacyAction(
   return {
     state: enforceAttributeHardCaps({
       ...communeAwakened,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      actionsRemaining: apPrecheck.state.actionsRemaining,
+      annualApLedger: apPrecheck.state.annualApLedger,
       forceLevel: communeScaled.forceLevel,
       learnedForcePowerIds: nextLearnedPowers,
       stats: communeScaled.stats,

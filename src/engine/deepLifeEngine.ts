@@ -22,6 +22,7 @@ import type {
   WardrobeStyleDef,
   WillDirectiveId,
 } from './types';
+import { readSafeJson, writeSafeJson } from './safeStorage';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { generateInLawsForSpouse } from './livingGalaxyOverhaul';
 import {
@@ -1275,24 +1276,17 @@ export function evaluateScenarioProgress(state: CharacterState): ActiveScenarioP
 }
 
 export function loadUnlockedAchievements(): Record<string, string> {
-  if (typeof window === 'undefined' || !window.localStorage) return {};
-  try {
-    const raw = window.localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
+  const parsed = readSafeJson<unknown>(ACHIEVEMENTS_STORAGE_KEY, {});
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+  const clean: Record<string, string> = {};
+  for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+    if (typeof v === 'string') clean[k] = v;
   }
+  return clean;
 }
 
 export function saveUnlockedAchievements(map: Record<string, string>): void {
-  if (typeof window === 'undefined' || !window.localStorage) return;
-  try {
-    window.localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(map));
-  } catch {
-    // Ignore storage quota issues
-  }
+  writeSafeJson(ACHIEVEMENTS_STORAGE_KEY, map);
 }
 
 export function evaluateLifetimeAchievements(

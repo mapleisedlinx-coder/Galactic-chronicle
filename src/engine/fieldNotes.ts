@@ -1,4 +1,5 @@
 import { schools, turningPoints } from '../data/field_notes.json';
+import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import type { CharacterState as Life, JobData, GameCatalog } from './types';
 export type Apprenticeship = {school:string; year:number; used?:boolean};
@@ -14,12 +15,13 @@ function note(s:Life,title:string,body:string): Life {
 }
 const ready=(s:Life)=>s.alive && !s.prison && !s.pendingEventId && !s.pendingTransitionId &&
   !s.pendingPromotionOffer && !s.pendingCareerMilestoneId && !s.worldStory?.pendingArrival &&
-  !s.electionState?.pendingResolution && (s.sandboxRules?.unlimitedActions || s.actionsRemaining>=1);
-const spend=(s:Life)=>s.sandboxRules?.unlimitedActions?s.actionsRemaining:s.actionsRemaining-1;
+  !s.electionState?.pendingResolution;
 export function study(s:Life,c:GameCatalog,id:string): Life {
   const school=schoolOptions(s,c).find(v=>v.id===id);
   if(!school || !ready(s)) return s;
-  return note({...s,apprenticeship:{school:id,year:s.currentYear},actionsRemaining:spend(s)},
+  const ap=spendActionPoint(s,'field_notes:study:'+id);
+  if(!ap.allowed) return s;
+  return note({...ap.state,apprenticeship:{school:id,year:s.currentYear}},
     school.title,school.mentor+' will write you a reference. '+school.rival+' is aiming for the same first job.');
 }
 // Only called after the standard age, faction, training and Force gates succeeded.
@@ -43,7 +45,9 @@ export function respond(s:Life,choice:'aid'|'record'):Life {
   const point=turningPoint(s);
   if(!point || !ready(s) || (choice!=='aid' && choice!=='record') || (choice==='aid' && s.credits<250)) return s;
   const aid=choice==='aid';
-  return note({...s,actionsRemaining:spend(s),credits:s.credits-(aid?250:0),
+  const ap=spendActionPoint(s,'field_notes:respond:'+point.id+':'+choice);
+  if(!ap.allowed) return s;
+  return note({...ap.state,credits:s.credits-(aid?250:0),
     galactic_heat:Math.min(100,s.galactic_heat+(aid?0:5)),
     fieldHistory:[...(s.fieldHistory??[]),{id:point.id,choice,year:s.currentYear}]},point.title,point[choice]+'.');
 }

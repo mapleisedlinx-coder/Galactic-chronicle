@@ -1,4 +1,5 @@
 import expansionCatalog from '../data/expansion_packs.json';
+import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { clamp, formatGalacticYear } from './enginePrimitives';
 import { resolvePlanetFactionController } from './galacticCrises';
@@ -142,9 +143,18 @@ export function proposeSenateCoalitionMeasure(
     };
   }
 
-  const nextActions = state.sandboxRules?.unlimitedActions
-    ? state.actionsRemaining
-    : Math.max(0, state.actionsRemaining - 1);
+  const apSpend = spendActionPoint(state, `senate_coalition:${measureId}`);
+  if (!apSpend.allowed) {
+    return {
+      state,
+      success: false,
+      passed: false,
+      confidenceVoteTriggered: false,
+      message: apSpend.message,
+    };
+  }
+  const spentState = apSpend.state;
+  const nextActions = spentState.actionsRemaining;
   const voteRoll = rng() * 100;
   const passed = voteRoll < preview.projectedVotePct;
   const confidenceVoteTriggered = rng() * 100 < preview.confidenceRiskPct;
@@ -200,7 +210,7 @@ export function proposeSenateCoalitionMeasure(
     confidenceVoteTriggered,
     message: msg,
     state: {
-      ...state,
+      ...spentState,
       credits: state.credits - preview.creditCost,
       actionsRemaining: nextActions,
       galactic_heat: clamp((state.galactic_heat ?? 0) + heatShift, 0, 100),

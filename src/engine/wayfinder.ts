@@ -1,3 +1,4 @@
+import { readSafeJson, writeSafeJson } from './safeStorage';
 import type { PrimaryTabId } from './navigation';
 
 export type Group = 'Story' | 'Life' | 'Work' | 'Travel' | 'Money' | 'Conflict' | 'Galaxy' | 'Settings';
@@ -526,16 +527,12 @@ export function searchEntries<T extends Entry>(entries: T[], query: string) {
 export type Shortcuts = { pinned: string[]; recent: string[] };
 const key = 'gc_wayfinder_v1';
 export function readShortcuts(): Shortcuts {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) ?? '{}');
-    const list = (v: unknown, max: number) =>
-      Array.isArray(v)
-        ? Array.from(new Set(v.filter((id): id is string => typeof id === 'string'))).slice(0, max)
-        : [];
-    return { pinned: list(value.pinned, 8), recent: list(value.recent, 6) };
-  } catch {
-    return { pinned: [], recent: [] };
-  }
+  const value = readSafeJson<Partial<Shortcuts>>(key, {});
+  const list = (v: unknown, max: number) =>
+    Array.isArray(v)
+      ? Array.from(new Set(v.filter((id): id is string => typeof id === 'string'))).slice(0, max)
+      : [];
+  return { pinned: list(value.pinned, 8), recent: list(value.recent, 6) };
 }
 export function updateShortcuts(prev: Shortcuts, id: string, pin: boolean) {
   const next = { ...prev };
@@ -544,10 +541,6 @@ export function updateShortcuts(prev: Shortcuts, id: string, pin: boolean) {
       ? prev.pinned.filter((v) => v !== id)
       : [...prev.pinned, id].slice(0, 8);
   else next.recent = [id, ...prev.recent.filter((v) => v !== id)].slice(0, 6);
-  try {
-    localStorage.setItem(key, JSON.stringify(next));
-  } catch {
-    /* Keep working in memory. */
-  }
+  writeSafeJson(key, next);
   return next;
 }

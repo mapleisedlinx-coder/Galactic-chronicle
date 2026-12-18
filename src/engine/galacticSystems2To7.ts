@@ -1,3 +1,4 @@
+import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { recordLeague } from './livingWorld';
 import { getDestinyBonuses } from './destinies';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -369,8 +370,9 @@ export function enterCircuitRace(
   if (state.prison) {
     return { state, success: false, message: 'Cannot race while in detention.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, `racing:${circuitId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
   const racing = ensureRacingState(state);
   if (!racing.ownedRacer) {
@@ -451,16 +453,15 @@ export function enterCircuitRace(
     : undefined;
 
   const nextCredits = Math.max(0, state.credits + creditsDelta);
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apPrecheck.state, {
     health: healthDelta,
     morale: moraleDelta,
     combat: wonFirst ? 2 : 1,
   });
   const nextState: CharacterState = {
-    ...state,
+    ...apPrecheck.state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     stats: {
       ...scaled.stats,
       health: Math.max(1, scaled.stats.health),
@@ -755,7 +756,8 @@ export function executeFleetOperation(
       message: 'Your fleet is mothballed in Orbital Drydock. Mobilize it before launching operations.',
     };
   }
-  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, `fleet:op:${opId}`);
+  if (!apPrecheck.allowed) return { state, success: false, message: apPrecheck.message };
   if (fc.lastMissionYear === state.currentYear) {
     return { state, success: false, message: 'Your fleet already executed a sector operation this year.' };
   }
@@ -790,7 +792,7 @@ export function executeFleetOperation(
     ? `${fc.callsign} (Power ${power}) executed ${op.title}${formationTag} cleanly (+${creditsGain.toLocaleString()} cr stipend, +${op.rep} faction standing).${promoNote}`
     : `${fc.callsign} (Power ${power}) met heavy resistance during ${op.title}${formationTag} and withdrew for repairs (+${creditsGain.toLocaleString()} cr salvage).${promoNote}`;
 
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apPrecheck.state, {
     combat: won ? 2 : 1,
     morale: won ? 5 : -4,
   });
@@ -803,10 +805,9 @@ export function executeFleetOperation(
   const prevStats = fc.battleStats ?? { sortiesWon: 0, majorBattlesWon: 0, shipsCaptured: 0 };
 
   const nextState: CharacterState = {
-    ...state,
+    ...apPrecheck.state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     factionRep: nextRep,
     stats: scaled.stats,
     statProgress: scaled.statProgress,
@@ -1093,7 +1094,8 @@ export function trackBountyQuarry(
   if (state.age < AGE_GATES.BOUNTY_GUILD) {
     return { state, success: false, message: 'Bounty hunting requires Age 16+.' };
   }
-  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, 'bounty:track');
+  if (!apPrecheck.allowed) return { state, success: false, message: apPrecheck.message };
   const bg = ensureBountyGuildState(state);
   const active = bg.activeContract;
   if (!active) {
@@ -1119,14 +1121,13 @@ export function trackBountyQuarry(
         ? `Cornered ${active.targetName} inside a cantina safehouse on ${active.planetName}! Ready for Warm or Cold extraction (Stage 2/2).`
         : `${active.targetName} slipped your sensor sweep on ${active.planetName}; regroup and track again.`;
 
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apPrecheck.state, {
     combat: 1,
     health: successRoll ? 0 : -5,
   });
 
   const nextState: CharacterState = {
-    ...state,
-    actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+    ...apPrecheck.state,
     stats: {
       ...scaled.stats,
       health: Math.max(1, scaled.stats.health),
@@ -1155,7 +1156,8 @@ export function resolveBountyContract(
   if (state.age < AGE_GATES.BOUNTY_GUILD) {
     return { state, success: false, message: 'Bounty hunting requires Age 16+.' };
   }
-  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, `bounty:resolve:${mode}`);
+  if (!apPrecheck.allowed) return { state, success: false, message: apPrecheck.message };
   const bg = ensureBountyGuildState(state);
   const active = bg.activeContract;
   if (!active || active.trackingStage < 2) {
@@ -1175,12 +1177,11 @@ export function resolveBountyContract(
 
   if (!succeeded) {
     const nextState: CharacterState = {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       stats: {
-        ...state.stats,
-        health: clamp(state.stats.health - 12, 1, 100),
-        morale: clamp(state.stats.morale - 5, 0, 100),
+        ...apPrecheck.state.stats,
+        health: clamp(apPrecheck.state.stats.health - 12, 1, 100),
+        morale: clamp(apPrecheck.state.stats.morale - 5, 0, 100),
       },
       bountyGuild: {
         ...bg,
@@ -1218,16 +1219,15 @@ export function resolveBountyContract(
     ? `Froze ${active.targetName} in carbonite and delivered them to ${active.issuerLabel}. Earned ${payout.toLocaleString()} cr${bonusTag} and +${standingGain} Guild Standing (${nextRank}).`
     : `Neutralized ${active.targetName} cold for ${active.issuerLabel}. Collected ${payout.toLocaleString()} cr${bonusTag} (+${heatGain} Galactic Heat).`;
 
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apPrecheck.state, {
     combat: 2,
     morale: 5,
   });
 
   const nextState: CharacterState = {
-    ...state,
+    ...apPrecheck.state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     galactic_heat: clamp(state.galactic_heat + heatGain, 0, 100),
     stats: scaled.stats,
     statProgress: scaled.statProgress,
@@ -1528,7 +1528,8 @@ export function executeEspionageOp(
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot run covert ops while incarcerated.' };
   if (state.age < 18) return { state, success: false, message: 'Covert espionage operations require Age 18+.' };
-  if (state.actionsRemaining <= 0) return { state, success: false, message: 'No actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, `espionage:${opId}`);
+  if (!apPrecheck.allowed) return { state, success: false, message: apPrecheck.message };
   const esp = state.espionage;
   if (!esp || !esp.active) {
     return { state, success: false, message: 'Establish a Secret Identity first.' };
@@ -1550,9 +1551,8 @@ export function executeEspionageOp(
     const gain = 26 + Math.floor(effIntellect * 0.12) + shadowRelayLv * 3;
     const nextCover = clamp(esp.coverIntegrity + gain, 0, 100);
     const nextState: CharacterState = {
-      ...state,
+      ...apPrecheck.state,
       credits: state.credits - cost,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
       espionage: {
         ...esp,
         coverIntegrity: nextCover,
@@ -1603,8 +1603,7 @@ export function executeEspionageOp(
   if (nextCover <= 0) {
     // Cover blown!
     const nextState: CharacterState = {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       galactic_heat: clamp(state.galactic_heat + 35, 0, 100),
       criminalRecord: state.criminalRecord + 1,
       factionRep: {
@@ -1612,8 +1611,8 @@ export function executeEspionageOp(
         [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) - 28, -100, 100),
       },
       stats: {
-        ...state.stats,
-        morale: clamp(state.stats.morale - 14, 0, 100),
+        ...apPrecheck.state.stats,
+        morale: clamp(apPrecheck.state.stats.morale - 14, 0, 100),
       },
       espionage: {
         ...esp,
@@ -1641,15 +1640,14 @@ export function executeEspionageOp(
   }
 
   const nextCredits = state.credits + op.payout;
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apPrecheck.state, {
     intellect: op.intellectBonus,
     morale: 4,
   });
   const nextState: CharacterState = {
-    ...state,
+    ...apPrecheck.state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     stats: scaled.stats,
     statProgress: scaled.statProgress,
     espionage: {
@@ -1771,8 +1769,9 @@ export function performCelebrityVenture(
   if (state.prison) {
     return { state, success: false, message: 'Cannot attend public productions while imprisoned.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, `celebrity:${ventureId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
 
   const celeb = ensureCelebrityState(state);
@@ -1857,7 +1856,7 @@ export function performCelebrityVenture(
     ? `Your performance captivated the Core Worlds! Earned ${payout.toLocaleString()} cr, +${fameDelta} Fame (${nextFame}/100), and +${followersDelta.toLocaleString()} HoloNet followers.`
     : `Critics were divided on ${cfg.label}, though your name still trended across HoloNet feeds (+${fameDelta} Fame, +${payout.toLocaleString()} cr).`;
 
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apPrecheck.state, {
     health: -cfg.healthCost,
     morale: hitSuccess ? 8 : 1,
     charisma: cfg.stat === 'charisma' ? 2 : 1,
@@ -1865,10 +1864,9 @@ export function performCelebrityVenture(
   });
 
   const nextState: CharacterState = {
-    ...state,
+    ...apPrecheck.state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
-    actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     stats: {
       ...scaled.stats,
       health: Math.max(1, scaled.stats.health),
@@ -2072,8 +2070,9 @@ export function launchUnknownRegionsExpedition(
   if (state.prison) {
     return { state, success: false, message: 'Cannot launch expeditions while imprisoned.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No actions remaining this year.' };
+  const apPrecheck = spendActionPoint(state, `archaeology:${sectorId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
   if (state.world?.survey) return {state, success:false, message:'Return from the active survey first.'};
   const arch = ensureArchaeologyState(state);
@@ -2110,11 +2109,10 @@ export function launchUnknownRegionsExpedition(
 
   if (!succeeded) {
     const anomalyDamage = hasDeflectorPlating ? -4 : -8;
-    const failScaled = applyScaledStatMods(state, { health: anomalyDamage, intellect: 1 });
+    const failScaled = applyScaledStatMods(apPrecheck.state, { health: anomalyDamage, intellect: 1 });
     const nextState: CharacterState = {
-      ...state,
+      ...apPrecheck.state,
       credits: state.credits - sector.cost,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
       stats: {
         ...failScaled.stats,
         health: Math.max(1, failScaled.stats.health),
@@ -2181,8 +2179,8 @@ export function launchUnknownRegionsExpedition(
     }
   }
 
-  const scaled = applyScaledStatMods(state, statMods);
-  const instantChartGrant = Math.round(sector.royaltyBonus * 1.6);
+  const scaled = applyScaledStatMods(apPrecheck.state, statMods);
+  const instantChartGrant = scaleRewardByMultiplier(Math.round(sector.royaltyBonus * 1.6), apPrecheck.multiplier);
   const nextCredits = state.credits - sector.cost + instantChartGrant;
   const title = foundRelicDef
     ? `Relic Unearthed: ${foundRelicDef.name}!`
@@ -2192,11 +2190,10 @@ export function launchUnknownRegionsExpedition(
     : `Successfully charted a stable hyperlane beacon in ${sector.name} (+${instantChartGrant.toLocaleString()} cr grant + permanent annual nav royalties).`;
 
   const nextState: CharacterState = {
-    ...state,
+    ...apPrecheck.state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     forceLevel: scaled.forceLevel,
-    actionsRemaining: Math.max(0, state.actionsRemaining - 1),
     stats: scaled.stats,
     statProgress: scaled.statProgress,
     archaeology: {

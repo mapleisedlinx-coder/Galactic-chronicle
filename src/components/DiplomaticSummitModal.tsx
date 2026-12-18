@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -306,7 +307,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
     conveneButtonLabel = 'High Political Rank Required';
   } else if (summitState.summitsHostedThisYear >= MAX_SUMMITS_PER_YEAR) {
     conveneButtonLabel = `Annual Limit Reached (${MAX_SUMMITS_PER_YEAR}/${MAX_SUMMITS_PER_YEAR})`;
-  } else if (state.actionsRemaining <= 0) {
+  } else if (isOutOfActions(state)) {
     conveneButtonLabel = 'No Annual Actions Remaining';
   } else if (selectedTreaty && playerRankTier < selectedTreaty.minRankTier) {
     conveneButtonLabel = `Requires Rank Tier ${selectedTreaty.minRankTier}+`;

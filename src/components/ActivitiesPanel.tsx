@@ -1,3 +1,4 @@
+import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -406,12 +407,14 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                 {(() => {
                   const hiddenPathGate = checkForcePathActionAccess(state, 'walk_hidden_path');
                   const inquisitorGate = checkForcePathActionAccess(state, 'confront_inquisitor');
+                  const hiddenPrev = getActionRepeatPreview(state, 'force:walk_hidden_path');
+                  const inqPrev = getActionRepeatPreview(state, 'force:confront_inquisitor');
                   return (
                     <>
                       <button
                         type="button"
                         data-testid="force-hidden-path-btn"
-                        disabled={!hiddenPathGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                        disabled={!hiddenPathGate.allowed || isOutOfActions(state) || Boolean(state.prison)}
                         title={hiddenPathGate.reason ?? undefined}
                         onClick={() => handleForcePathAction('walk_hidden_path')}
                         className="min-h-[38px] rounded-lg border border-[#2C3E55] bg-[#141E2B] px-3 py-1.5 text-left text-xs font-semibold text-[#E6EDF5] hover:border-[#4EBA87] disabled:opacity-45"
@@ -420,6 +423,11 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                           {!hiddenPathGate.allowed
                             ? `Walk the Hidden Path (Age ${hiddenPathGate.minAge}+)`
                             : `Walk the Hidden Path (${forcePath.hiddenPathSavedCount} saved)`}
+                          {hiddenPathGate.allowed && hiddenPrev.multiplier < 1 && (
+                            <span className={`ml-1.5 font-mono-tabular text-[10px] ${hiddenPrev.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'}`}>
+                              {hiddenPrev.pct}%
+                            </span>
+                          )}
                         </div>
                         <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
                           -32 Scrutiny · +4,200 cr · +10 Light
@@ -429,7 +437,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                       <button
                         type="button"
                         data-testid="force-confront-inquisitor-btn"
-                        disabled={!inquisitorGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                        disabled={!inquisitorGate.allowed || isOutOfActions(state) || Boolean(state.prison)}
                         title={inquisitorGate.reason ?? undefined}
                         onClick={() => handleForcePathAction('confront_inquisitor')}
                         className="min-h-[38px] rounded-lg border border-[#4D262A] bg-[#211317] px-3 py-1.5 text-left text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
@@ -438,6 +446,11 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                           {!inquisitorGate.allowed
                             ? `Duel Inquisitor (Age ${inquisitorGate.minAge}+)`
                             : `Duel Inquisitor (${forcePath.inquisitorsDefeated} defeated)`}
+                          {inquisitorGate.allowed && inqPrev.multiplier < 1 && (
+                            <span className={`ml-1.5 font-mono-tabular text-[10px] ${inqPrev.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'}`}>
+                              {inqPrev.pct}%
+                            </span>
+                          )}
                         </div>
                         <div className="font-mono-tabular text-[10px] text-[#E29595]">
                           +14,000 cr · +8 Force · Resets Scrutiny
@@ -490,7 +503,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                           <button
                             type="button"
                             data-testid={`attempt-jedi-trial-${trial.id}`}
-                            disabled={!trialGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                            disabled={!trialGate.allowed || isOutOfActions(state) || Boolean(state.prison)}
                             title={trialGate.reason ?? undefined}
                             onClick={() => handleForcePathAction('attempt_jedi_trial', trial.id)}
                             className="min-h-[32px] rounded-lg border border-[#2D4A68] bg-[#162738] px-2.5 text-[11px] font-bold text-[#7DD3FC] hover:border-[#38BDF8] hover:text-white shrink-0 disabled:opacity-45"
@@ -535,13 +548,16 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                   const sithPledgeGate = checkForcePathActionAccess(state, 'pledge_rule_of_two');
                   const sithChallengeGate = checkForcePathActionAccess(state, 'challenge_sith_master');
                   const sithApprenticeGate = checkForcePathActionAccess(state, 'recruit_secret_apprentice');
+                  const pledgePrev = getActionRepeatPreview(state, 'force:pledge_rule_of_two');
+                  const challengePrev = getActionRepeatPreview(state, 'force:challenge_sith_master');
+                  const appPrev = getActionRepeatPreview(state, 'force:recruit_secret_apprentice');
                   return (
                     <div className="space-y-1.5 pt-1">
                       {forcePath.sithRuleRole !== 'Dark Lord of the Sith' && (
                         <button
                           type="button"
                           data-testid="sith-pledge-btn"
-                          disabled={!sithPledgeGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                          disabled={!sithPledgeGate.allowed || isOutOfActions(state) || Boolean(state.prison)}
                           title={sithPledgeGate.reason ?? undefined}
                           onClick={() => handleForcePathAction('pledge_rule_of_two')}
                           className="w-full min-h-[36px] rounded-lg border border-[#4D262A] bg-[#1E1317] px-3 text-xs font-semibold text-[#F8B4B4] hover:border-[#F07171] disabled:opacity-45"
@@ -551,6 +567,11 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                             : forcePath.sithMasterName
                               ? `Train Under ${forcePath.sithMasterName} (+7 Force, -18 Dark)`
                               : 'Swear the Banite Rule of Two (+7 Force, +5 Combat)'}
+                          {sithPledgeGate.allowed && pledgePrev.multiplier < 1 && (
+                            <span className={`ml-1.5 font-mono-tabular text-[10px] ${pledgePrev.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'}`}>
+                              {pledgePrev.pct}%
+                            </span>
+                          )}
                         </button>
                       )}
 
@@ -561,7 +582,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                           <button
                             type="button"
                             data-testid="sith-challenge-master-btn"
-                            disabled={!sithChallengeGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                            disabled={!sithChallengeGate.allowed || isOutOfActions(state) || Boolean(state.prison)}
                             title={sithChallengeGate.reason ?? undefined}
                             onClick={() => handleForcePathAction('challenge_sith_master')}
                             className="w-full min-h-[36px] rounded-lg border border-[#E0A43E]/60 bg-[#241914] px-3 text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
@@ -569,13 +590,16 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                             {!sithChallengeGate.allowed
                               ? `Challenge Sith Master (Requires Age ${sithChallengeGate.minAge}+)`
                               : 'Challenge Sith Master for Dark Lord Mantle (+25,000 cr · +10 Force)'}
+                            {sithChallengeGate.allowed && challengePrev.multiplier < 1 && (
+                              <span className="ml-1.5 font-mono-tabular text-[10px]">{challengePrev.pct}%</span>
+                            )}
                           </button>
                         )}
 
                       <button
                         type="button"
                         data-testid="sith-secret-apprentice-btn"
-                        disabled={!sithApprenticeGate.allowed || state.actionsRemaining <= 0 || Boolean(state.prison)}
+                        disabled={!sithApprenticeGate.allowed || isOutOfActions(state) || Boolean(state.prison)}
                         title={sithApprenticeGate.reason ?? undefined}
                         onClick={() => handleForcePathAction('recruit_secret_apprentice')}
                         className="w-full min-h-[36px] rounded-lg border border-[#2C3A4F] bg-[#151E29] px-3 text-xs font-semibold text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45"
@@ -585,6 +609,11 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                           : forcePath.secretApprenticeName
                             ? `Dispatch ${forcePath.secretApprenticeName} on Covert Ops (+4 Force)`
                             : 'Recruit Secret Shadow Apprentice (+5,500 cr/yr tribute)'}
+                        {sithApprenticeGate.allowed && appPrev.multiplier < 1 && (
+                          <span className={`ml-1.5 font-mono-tabular text-[10px] ${appPrev.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'}`}>
+                            {appPrev.pct}%
+                          </span>
+                        )}
                       </button>
                     </div>
                   );

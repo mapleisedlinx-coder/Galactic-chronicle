@@ -1,4 +1,5 @@
 import { Legends } from './Legends';
+import { getBonusApStatus, isOutOfActions } from '../engine/actionPoints';
 import { earned, stories, dreams, unusedFavors } from '../engine/legendStories';
 import { pitch, legendAlert } from '../engine/legends';
 import React, { useEffect, useRef, useState } from 'react';
@@ -130,7 +131,7 @@ function Conversation({
         locked ||
         (!s.sandboxRules?.unlimitedActions &&
           (r === 'kept' || r === 'repair') &&
-          s.actionsRemaining < 1)
+          isOutOfActions(s))
       }
       onClick={() => send(r)}
     >
@@ -304,7 +305,10 @@ export function Letters({ state: s, commit, reminder }: Props) {
   const highlight = story ? people.find((v) => v.id === story.id) : active;
   const last = latest?.ended === s.age || s.legends?.history.length === dreams.length;
   const favorDue =
-    !s.actionsRemaining && !s.sandboxRules?.unlimitedActions && unusedFavors(s).length > 0;
+    !s.actionsRemaining &&
+    !s.sandboxRules?.unlimitedActions &&
+    !getBonusApStatus(s).capped &&
+    unusedFavors(s).length > 0;
   const label =
     story?.goalAge != null
       ? needsAnswer

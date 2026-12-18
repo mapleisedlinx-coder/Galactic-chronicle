@@ -1,6 +1,7 @@
 import underworldCantinaJson from '../data/underworld_cantina.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { ensureCombatProgression } from './acePerksEngine';
+import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
@@ -307,12 +308,16 @@ export function operateSyndicateRacket(
     };
   }
 
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining for an active skim.' };
+  const apSpend = spendActionPoint(state, `racket:skim:${racket.id}`);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
   }
 
   const payout = computeRacketAnnualPayout(racket, uc);
-  const bonusCut = Math.round(payout.income * (0.75 + rng() * 0.45));
+  const bonusCut = scaleRewardByMultiplier(
+    Math.round(payout.income * (0.75 + rng() * 0.45)),
+    apSpend.multiplier
+  );
   const nextHeat = clamp(racket.heatLevel + payout.heatGain + 10, 0, 100);
   const busted = nextHeat >= 90 && rng() < 0.55;
 
@@ -322,8 +327,7 @@ export function operateSyndicateRacket(
       ? `Sector customs raided ${racket.name}! Shut down for 2 years (+${Math.round(bonusCut * 0.35).toLocaleString()} cr salvaged).`
       : `Skimmed ${bonusCut.toLocaleString()} cr from ${racket.name} (Racket Heat ${nextHeat}%).`,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apSpend.state,
       credits: state.credits + (busted ? Math.round(bonusCut * 0.35) : bonusCut),
       galactic_heat: clamp((state.galactic_heat ?? 0) + (busted ? 8 : 4), 0, 100),
       underworldCantina: {

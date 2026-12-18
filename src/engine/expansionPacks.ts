@@ -1,4 +1,5 @@
 import expansionCatalog from '../data/expansion_packs.json';
+import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { clamp, formatGalacticYear } from './enginePrimitives';
 import { recordNpcMemory } from './npcMemory';
@@ -215,16 +216,18 @@ export function advanceExpansionPackStep(
     nextActiveChains[packId] = card.stepIndex + 1;
   }
 
-  const nextActions = state.sandboxRules?.unlimitedActions
-    ? state.actionsRemaining
-    : Math.max(0, state.actionsRemaining - 1);
+  const apSpend = spendActionPoint(state, `expansion_pack:${packId}`);
+  if (!apSpend.allowed) {
+    return { state, success: false, completed: false, message: apSpend.message };
+  }
+  const nextActions = apSpend.state.actionsRemaining;
 
   const msg = isFinalStep
     ? `${card.pack.title} resolved: ${choice.label}. ${card.pack.outcomeEffect}`
     : `${card.pack.title} advanced to Beat ${card.stepIndex + 2} of ${card.totalSteps}.`;
 
   let updated: CharacterState = {
-    ...state,
+    ...apSpend.state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     actionsRemaining: nextActions,

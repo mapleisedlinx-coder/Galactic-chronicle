@@ -10,6 +10,7 @@ interface SovereigntyStatecraftDeckProps {
   options: SovereigntyStatecraftOption[];
   credits: number;
   actionsRemaining: number;
+  unlimitedActions?: boolean;
   disabled: boolean;
   onExecute: (actionId: SovereigntyStatecraftActionId) => void;
 }
@@ -26,6 +27,7 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
   options,
   credits,
   actionsRemaining,
+  unlimitedActions = false,
   disabled,
   onExecute,
 }) => {
@@ -131,13 +133,14 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
           {filteredOptions.map((opt) => {
             const canAfford = credits >= opt.costCredits;
             const onCooldown = opt.cooldownRemainingYears > 0;
+            const noActions = !unlimitedActions && actionsRemaining <= 0;
             const isBlocked =
               disabled ||
               !opt.unlocked ||
               opt.usedThisYear ||
               onCooldown ||
               !canAfford ||
-              actionsRemaining <= 0;
+              noActions;
 
             let buttonLabel = `Enact (${opt.successChance}% Odds)`;
             if (!opt.unlocked) {
@@ -148,7 +151,7 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
               buttonLabel = `Cooldown (${opt.cooldownRemainingYears} yr)`;
             } else if (!canAfford) {
               buttonLabel = `Need ${opt.costCredits.toLocaleString()} cr`;
-            } else if (actionsRemaining <= 0) {
+            } else if (noActions) {
               buttonLabel = 'No Actions Left';
             }
 

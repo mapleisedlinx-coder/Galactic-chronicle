@@ -1,4 +1,5 @@
 import { DirectoryContext } from './wayfinding';
+import { getBonusApStatus } from '../engine/actionPoints';
 import { useContext, useState, type CSSProperties } from 'react';
 import {
   Album,
@@ -285,6 +286,7 @@ export function Legends({ s, commit, initial, write, top, close }: Props) {
   const [preferred, setPreferred] = useState<Dream>();
   const options = availableDreams(s);
   const favors = unusedFavors(s);
+  const bonusApStatus = getBonusApStatus(s);
   const [helperId, setHelper] = useState('');
   const [archive, setArchive] = useState(
     !a && (recent?.ended === s.age || l?.history.length === dreams.length || !people.length),
@@ -621,17 +623,23 @@ export function Legends({ s, commit, initial, write, top, close }: Props) {
               {favors.length === 1 ? 'One favor available' : favors.length + ' favors available'}
             </b>
             <br />
-            {has ? 'Use a favor at 0 AP.' : stories[favors[0].dream].title}
+            {has
+              ? 'Use a favor at 0 AP.'
+              : bonusApStatus.capped
+                ? `Annual bonus AP cap reached (${bonusApStatus.used}/${bonusApStatus.cap})`
+                : stories[favors[0].dream].title}
           </span>
           {!has && (
             <button
               type="button"
               className="lg39-go"
               data-testid="lg-favor"
-              disabled={locked}
+              disabled={locked || bonusApStatus.capped}
               onClick={() => act({ kind: 'favor', dream: favors[0].dream })}
             >
-              Recover 1 AP
+              {bonusApStatus.capped
+                ? `Cap ${bonusApStatus.used}/${bonusApStatus.cap}`
+                : 'Recover 1 AP'}
             </button>
           )}
         </div>

@@ -3,6 +3,11 @@ import { contacts, tie, adjustContact, mailLocked, type Contact } from './letter
 import { hash, bound } from './livingWorld';
 import { makeUniqueChronicleId } from './chronicleIds';
 import {
+  getBonusApStatus,
+  grantBonusActionPoints,
+  spendActionPoint,
+} from './actionPoints';
+import {
   stories,
   callbackText,
   unusedFavors,
@@ -197,23 +202,23 @@ export function legendGuide(s: Life, a: Lead, p: Contact) {
   return { allies, vote, reason, cost: short ? 600 : 0, ap: short || a.opening === 'work' ? 0 : 1 };
 }
 function record(s: Life, l: Legends, title: string, body: string, credits = 0, ap = 0): Life {
-  const amount = s.credits + credits;
+  const spent = ap > 0 ? spendActionPoint(s, 'legend_story', ap).state : s;
+  const amount = spent.credits + credits;
   return {
-    ...s,
+    ...spent,
     credits: amount,
-    peakCredits: Math.max(s.peakCredits, amount),
-    actionsRemaining: s.actionsRemaining - (s.sandboxRules?.unlimitedActions ? 0 : ap),
+    peakCredits: Math.max(spent.peakCredits, amount),
     legends: l,
     chronicle: [
       {
-        id: makeUniqueChronicleId('legends', s.currentYear, s.chronicle, s.age),
-        year: s.currentYear,
-        age: s.age,
+        id: makeUniqueChronicleId('legends', spent.currentYear, spent.chronicle, spent.age),
+        year: spent.currentYear,
+        age: spent.age,
         type: 'life' as const,
         title,
         body,
       },
-      ...s.chronicle,
+      ...spent.chronicle,
     ].slice(0, 120),
   };
 }
@@ -272,16 +277,19 @@ export function liveLegend(s: Life, action: LegendAction): Life {
     if (
       !c ||
       s.sandboxRules?.unlimitedActions ||
+      getBonusApStatus(s).capped ||
       s.maxActionsPerYear < 1 ||
       s.actionsRemaining !== 0
     )
       return s;
+    const grant = grantBonusActionPoints(s, 1, 'Community favor');
+    if (grant.granted <= 0) return s;
     const history = l.history.map((v) => (v === c ? { ...v, favorUsed: true } : v));
     return record(
-      { ...s, actionsRemaining: 1 },
+      grant.state,
       { ...l, history },
       stories[c.dream].title + ' · A favor returned',
-      'The community covered your shift. You have 1 extra action this year.',
+      `The community covered your shift. ${grant.message}`,
     );
   }
   if (action.kind === 'repair') {

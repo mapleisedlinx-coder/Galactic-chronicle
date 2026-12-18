@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -263,10 +264,10 @@ function Hangar({
             <button
               data-testid="ll-launch"
               className="ll-main"
-              disabled={cost && s.actionsRemaining < 1}
+              disabled={cost && isOutOfActions(s)}
               onClick={() => send({ kind: 'launch', index, hull })}
             >
-              {cost && s.actionsRemaining < 1 ? (
+              {cost && isOutOfActions(s) ? (
                 'Need 1 action next year'
               ) : (
                 <>

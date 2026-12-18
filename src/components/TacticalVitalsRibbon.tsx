@@ -6,6 +6,7 @@ import { MEDBAY_PATCH_COST } from '../engine/engine';
 import { getLifeStageProfile } from '../engine/navigation';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import { getAnnualApSummary } from '../engine/actionPoints';
 import { VitalsSidebar } from './VitalsSidebar';
 
 interface TacticalVitalsRibbonProps {
@@ -15,6 +16,7 @@ interface TacticalVitalsRibbonProps {
   onAgeUp: () => void;
   onFastForward?: (years: number) => void;
   onMedbayTreat?: () => void;
+  onTakeOvertime?: () => void;
   onOpenSuccessionPreview?: () => void;
   recentEventSignal?: EventImpactSignal | null;
 }
@@ -27,6 +29,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
     onAgeUp,
     onFastForward,
     onMedbayTreat,
+    onTakeOvertime,
     onOpenSuccessionPreview,
     recentEventSignal,
   }) => {
@@ -35,10 +38,11 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
     const health = state.stats.health;
     const morale = state.stats.morale;
     const heat = Math.max(state.galactic_heat ?? 0, state.crimeNotoriety ?? 0);
-    const ap = state.actionsRemaining;
-    const unlimited = state.sandboxRules?.unlimitedActions;
-    const capacity = Math.max(1,state.maxActionsPerYear);
-    const segments = unlimited ? 1 : Math.min(8,capacity);
+    const apSummary = getAnnualApSummary(state, catalog);
+    const ap = apSummary.ap;
+    const unlimited = apSummary.unlimited;
+    const capacity = apSummary.capacity;
+    const segments = unlimited ? 1 : Math.min(7, capacity);
 
     const healthLow = health <= 35 || Boolean(state.activeInjury);
     const moraleLow = morale <= 30;
@@ -129,8 +133,10 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
 
               {/* Actions Remaining */}
               <div className="min-w-0">
-                <div className="text-[10px] text-[#B6C7D9] leading-none">Actions</div>
-                <div className="text-xs font-bold leading-tight mt-0.5 text-[var(--theme-accent,#D98A2B)]">
+                <div className="text-[10px] text-[#B6C7D9] leading-none">
+                  {!unlimited && apSummary.overtimeUsed > 0 ? `OT ${apSummary.overtimeUsed}/${apSummary.overtimeMax}` : 'Actions'}
+                </div>
+                <div className={`text-xs font-bold leading-tight mt-0.5 ${!unlimited && ap === 0 ? 'text-[#F5A3A3]' : 'text-[var(--theme-accent,#D98A2B)]'}`}>
                   {unlimited ? '∞' : `${ap}/${capacity}`}
                 </div>
                 <div className="mt-1 flex items-center gap-0.5">
@@ -178,6 +184,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
               onAgeUp={onAgeUp}
               onFastForward={onFastForward}
               onMedbayTreat={onMedbayTreat}
+              onTakeOvertime={onTakeOvertime}
               onOpenSuccessionPreview={onOpenSuccessionPreview}
               showDesktopAgeButton={false}
               recentEventSignal={recentEventSignal}

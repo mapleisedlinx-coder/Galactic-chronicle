@@ -1,5 +1,10 @@
 import frontierContentJson from '../data/frontier_content.json';
 import { makeUniqueChronicleId } from './chronicleIds';
+import {
+  canTakeFreeRoutine,
+  markFreeRoutineUsed,
+  spendActionPoint,
+} from './actionPoints';
 import { recordWorldArrivalOnTravel } from './worldStoryEngine';
 import type {
   ActiveModularShipBonuses,
@@ -1227,6 +1232,22 @@ export function initiateHyperspaceVoyage(
     };
   }
 
+  const travelCheck = canTakeFreeRoutine(state, 'travel');
+  if (!travelCheck.allowed) {
+    return {
+      state,
+      success: false,
+      triggeredEncounter: false,
+      message: travelCheck.message ?? 'Need 1 AP for an additional voyage this year.',
+    };
+  }
+  const travelApCost = travelCheck.costAp;
+  const postApState =
+    travelApCost > 0
+      ? spendActionPoint(state, 'hyperspace_voyage', travelApCost).state
+      : markFreeRoutineUsed(state, 'travel');
+  const travelTag = travelApCost === 0 ? 'Free Annual Voyage · 0 AP' : 'Extra Voyage · 1 AP';
+
   const frontier = ensureFrontierState(state);
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
   const formationBonuses = getActiveFleetFormationBonuses(state, catalog);
@@ -1256,7 +1277,7 @@ export function initiateHyperspaceVoyage(
     const picked = eligibleEncounters[Math.floor(rng() * eligibleEncounters.length) % eligibleEncounters.length];
     return {
       state: {
-        ...state,
+        ...postApState,
         credits: state.credits - fare,
         frontier: {
           ...frontier,
@@ -1273,14 +1294,14 @@ export function initiateHyperspaceVoyage(
       },
       success: true,
       triggeredEncounter: true,
-      message: `Hyperspace alert en route to ${dest.name}: ${picked.title}!`,
+      message: `Hyperspace alert en route to ${dest.name}: ${picked.title}! (${travelTag})`,
     };
   }
 
   // Smooth jump -> arrive immediately & settle any contracts
   const worldArrival = recordWorldArrivalOnTravel(state, dest.id, catalog);
   let nextState: CharacterState = {
-    ...state,
+    ...postApState,
     currentPlanetId: dest.id,
     credits: state.credits - fare,
     galactic_heat: clamp(
@@ -1304,7 +1325,7 @@ export function initiateHyperspaceVoyage(
         'travel_route',
         'life',
         `Hyperspace Arrival: ${dest.name}`,
-        `Flew ${frontier.flagshipName} along the ${route?.name ?? 'hyperlanes'} to ${dest.name} (-${fare.toLocaleString()} cr). ${worldArrival.returnProse}`
+        `Flew ${frontier.flagshipName} along the ${route?.name ?? 'hyperlanes'} to ${dest.name} (-${fare.toLocaleString()} cr · ${travelTag}). ${worldArrival.returnProse}`
       ),
       ...state.chronicle,
     ].slice(0, 120),
@@ -1314,8 +1335,8 @@ export function initiateHyperspaceVoyage(
   nextState = settled.state;
   const msg =
     settled.deliveredCount > 0
-      ? `Arrived on ${dest.name} (-${fare.toLocaleString()} cr). ${settled.summaryNote}`
-      : `Smooth jump to ${dest.name} via ${route?.name ?? 'hyperlanes'} (-${fare.toLocaleString()} cr).`;
+      ? `Arrived on ${dest.name} (-${fare.toLocaleString()} cr · ${travelTag}). ${settled.summaryNote}`
+      : `Smooth jump to ${dest.name} via ${route?.name ?? 'hyperlanes'} (-${fare.toLocaleString()} cr · ${travelTag}).`;
 
   return {
     state: nextState,
@@ -2014,16 +2035,19 @@ export function commitPlayableSabaccResult(
       } (+${winPayout.toLocaleString()} cr${hasShiftDeck ? ' · Shift-Deck Bonus' : ''}, +${xpGain} Sabacc XP, +2 Charisma, +7 Morale).`
     : `Lost a tense Corellian Spike Sabacc pot to ${opponentName} on ${planetName} (-${safeWager.toLocaleString()} cr, +${xpGain} Sabacc XP, +1 Charisma).`;
 
-  const sabaccScaled = applyScaledStatMods(state, {
-    charisma: won ? 2 : 1,
-    morale: won ? 7 : 2,
+  const apSpend = spendActionPoint(state, 'minigame:sabacc');
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
+  }
+  const sabaccScaled = applyScaledStatMods(apSpend.state, {
+    charisma: won ? Math.max(1, Math.round(2 * apSpend.multiplier)) : Math.max(1, Math.round(1 * apSpend.multiplier)),
+    morale: won ? Math.round(7 * apSpend.multiplier) : Math.round(2 * apSpend.multiplier),
   });
   return {
     state: enforceAttributeHardCaps({
-      ...state,
+      ...apSpend.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
       stats: sabaccScaled.stats,
       statProgress: sabaccScaled.statProgress,
       annualStatGains: sabaccScaled.annualStatGains,
@@ -2087,16 +2111,19 @@ export function commitPlayableSwoopResult(
     ? `Won the ${planetName} Swoop Canyon Sprint through ${planetWeather.toLowerCase()} (${sectorsWon}/3 sectors mastered, +${(prizePot - safeFee).toLocaleString()} net cr, +2 Combat, +8 Morale, +${xpGain} Swoop XP)!`
     : `Finished off the podium in the ${planetName} Swoop Canyon Sprint through ${planetWeather.toLowerCase()} (${sectorsWon}/3 sectors, -${safeFee.toLocaleString()} cr entry, +1 Combat, +4 Morale, +${xpGain} Swoop XP).`;
 
-  const swoopScaled = applyScaledStatMods(state, {
-    combat: won ? 2 : 1,
-    morale: won ? 8 : 4,
+  const apSpend = spendActionPoint(state, 'minigame:swoop');
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
+  }
+  const swoopScaled = applyScaledStatMods(apSpend.state, {
+    combat: won ? Math.max(1, Math.round(2 * apSpend.multiplier)) : Math.max(1, Math.round(1 * apSpend.multiplier)),
+    morale: won ? Math.round(8 * apSpend.multiplier) : Math.round(4 * apSpend.multiplier),
   });
   return {
     state: enforceAttributeHardCaps({
-      ...state,
+      ...apSpend.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
       stats: swoopScaled.stats,
       statProgress: swoopScaled.statProgress,
       annualStatGains: swoopScaled.annualStatGains,

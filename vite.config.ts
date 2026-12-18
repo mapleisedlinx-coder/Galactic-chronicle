@@ -5,6 +5,48 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const ENGINE_SYSTEMS_CHUNK = new Set([
+  'acePerksEngine',
+  'actionPoints',
+  'ageAndRoleGates',
+  'bactaRecovery',
+  'canonDivergence',
+  'catalog',
+  'catalogIndex',
+  'chronicleIds',
+  'commandHierarchy',
+  'creditSinks',
+  'dailyLife',
+  'deepLifeEngine',
+  'diplomaticSummit',
+  'divergenceEngine',
+  'doctrineChamber',
+  'economyModifiers',
+  'elections',
+  'enginePrimitives',
+  'everydayLife',
+  'expandedSystems',
+  'forceAndSenate',
+  'galacticCrises',
+  'livingCompanions',
+  'livingGalaxyOverhaul',
+  'livingHistory',
+  'localLoreMaster',
+  'origins',
+  'proceduralLoreEngine',
+  'safeStorage',
+  'sagaExpansionEngine',
+  'sandboxFeatures',
+  'saveSlots',
+  'statGrowth',
+  'types',
+  'underworldRackets',
+  'visualCatalog',
+  'weeklyChallenge',
+  'worldStoryEngine',
+  'youthEngine',
+]);
+
 export default defineConfig(() => {
   return {
     base: './',
@@ -196,8 +238,39 @@ export default defineConfig(() => {
             if (id.includes('/src/data/galactic_modules_lore.json')) {
               return 'catalog-modules-lore';
             }
+            if (id.includes('/src/data/world_stories_')) {
+              return 'catalog-world-stories';
+            }
+            if (
+              id.includes('/src/data/deep_life_systems.json') ||
+              id.includes('/src/data/frontier_content.json') ||
+              id.includes('/src/data/saga_expansion.json')
+            ) {
+              return 'catalog-expansions';
+            }
             if (id.includes('/src/data/') && id.endsWith('.json')) {
               return 'catalog-world';
+            }
+            if (id.includes('/src/engine/')) {
+              const engineFile = id.split('/src/engine/')[1]?.split('?')[0] ?? '';
+              const baseName = engineFile.replace(/\.tsx?$/, '');
+              if (
+                baseName === 'spaceRtsEngine' ||
+                baseName === 'xcomSquadEngine' ||
+                baseName === 'minigameLogic' ||
+                baseName === 'combatMaps' ||
+                baseName === 'combatEchelons'
+              ) {
+                return 'engine-minigames';
+              }
+              if (baseName === 'music' || baseName === 'sound' || baseName === 'haptics') {
+                return 'engine-audio';
+              }
+              if (
+                ENGINE_SYSTEMS_CHUNK.has(baseName)
+              ) {
+                return 'engine-systems';
+              }
             }
             return undefined;
           },

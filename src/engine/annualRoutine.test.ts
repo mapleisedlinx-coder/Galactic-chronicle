@@ -138,7 +138,7 @@ describe('annualRoutine', () => {
     );
 
     assert.ok(res.stepsExecuted.includes('Medbay Triage'));
-    assert.ok(res.stepsExecuted.includes('Family Check-In'));
+    assert.ok(res.stepsExecuted.some((s) => s.startsWith('Family Check-In')));
     assert.equal(res.state.actionsRemaining, 0);
     assert.ok(res.state.stats.health > 40);
   });

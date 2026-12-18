@@ -1,6 +1,41 @@
 import { advanceBeacon, openBeacon, readBeacon } from './beacon';
 import { advanceHome, readHome, workshopPay } from './homecoming';
 import { advanceGalaxy, invokeSeal, openingPassage } from './galaxyPulse';
+import {
+  calculateYearlyApCapacity,
+  createEmptyAnnualApLedger,
+  ensureAnnualApLedger,
+  isOutOfActions,
+  sanitizeApStateForLoad,
+  scaleRewardByMultiplier,
+  spendActionPoint,
+  syncYearlyApCapacity,
+} from './actionPoints';
+export {
+  DIMINISHING_RETURNS_CURVE,
+  MAX_BONUS_AP_PER_YEAR,
+  MAX_OVERTIME_AP_PER_YEAR,
+  MAX_YEARLY_AP,
+  MIN_YEARLY_AP,
+  OVERTIME_MIN_HEALTH,
+  OVERTIME_MIN_MORALE,
+  OVERTIME_STEPS,
+  calculateYearlyApCapacity,
+  canTakeFreeRoutine,
+  createEmptyAnnualApLedger,
+  ensureAnnualApLedger,
+  getActionRepeatPreview,
+  getAnnualApSummary,
+  getBonusApStatus,
+  getDiminishingReturnsMultiplier,
+  getOvertimeStatus,
+  grantBonusActionPoints,
+  markFreeRoutineUsed,
+  scaleRewardByMultiplier,
+  spendActionPoint,
+  syncYearlyApCapacity,
+  takeOvertimeActionPoint,
+} from './actionPoints';
 import { openingConvoy } from './bacta';
 import { restoreHistory,schoolFor,redeemReference,followUp } from './fieldNotes';
 import { settleYear } from './annualBudget';
@@ -2431,6 +2466,7 @@ export function createCharacter(
     relationships: initialParentRelationships,
     actionsRemaining: 3,
     maxActionsPerYear: 3,
+    annualApLedger: createEmptyAnnualApLedger(),
     triggeredUniqueEvents: [],
     triggeredMilestones,
     triggeredTransitions,
@@ -3611,9 +3647,10 @@ export function promoteCharacter(
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
 
-  const triggeredMilestone = findTriggeredCareerMilestone(nextState, nextJob, catalog);
-  if (triggeredMilestone && !nextState.pendingCareerMilestoneId) {
-    nextState.pendingCareerMilestoneId = triggeredMilestone.id;
+  const syncedPromoState = syncYearlyApCapacity(nextState, catalog, { refillOnIncrease: true });
+  const triggeredMilestone = findTriggeredCareerMilestone(syncedPromoState, nextJob, catalog);
+  if (triggeredMilestone && !syncedPromoState.pendingCareerMilestoneId) {
+    syncedPromoState.pendingCareerMilestoneId = triggeredMilestone.id;
   }
 
   return {
@@ -3621,7 +3658,7 @@ export function promoteCharacter(
     message: triggeredMilestone
       ? `Promoted to ${nextJob.title} (+${signingBonus.toLocaleString()} cr Signing Bonus, Impact ${oldImpact}% → ${newImpact}%) — Career Milestone unlocked: ${triggeredMilestone.title}!`
       : `Promoted to ${nextJob.title}! +${signingBonus.toLocaleString()} cr Signing Bonus · Galactic Impact ${oldImpact}% → ${newImpact}% · ${promoStatNote}.`,
-    state: nextState,
+    state: syncedPromoState,
   };
 }
 
@@ -3854,13 +3891,23 @@ export function performPoliticalAction(
   if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
     return { state, success: false, outcome: 'blocked', message: 'Resolve active galactic alert first.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, outcome: 'blocked', message: 'No annual actions remaining this cycle.' };
-  }
-
   const summary = getPoliticalMenuSummary(state, catalog);
   if (!summary.isPoliticalRole || !summary.currentJob) {
     return { state, success: false, outcome: 'blocked', message: 'Requires an active political office.' };
+  }
+
+  if (actionId === 'campaign_lobby' && state.credits < summary.campaignCost) {
+    return {
+      state,
+      success: false,
+      outcome: 'blocked',
+      message: `Need ${summary.campaignCost.toLocaleString()} credits to fund a lobbying campaign.`,
+    };
+  }
+
+  const apPol = spendActionPoint(state, `politics:${actionId}`);
+  if (!apPol.allowed) {
+    return { state, success: false, outcome: 'blocked', message: apPol.message };
   }
 
   const job = summary.currentJob;
@@ -3869,42 +3916,41 @@ export function performPoliticalAction(
   const nextRep = { ...state.factionRep };
 
   if (actionId === 'campaign_lobby') {
-    if (state.credits < summary.campaignCost) {
-      return {
-        state,
-        success: false,
-        outcome: 'blocked',
-        message: `Need ${summary.campaignCost.toLocaleString()} credits to fund a lobbying campaign.`,
-      };
-    }
-
-    const repGain = 7 + (state.stats.charisma >= 65 ? 4 : state.stats.charisma >= 45 ? 2 : 0);
-    const nextBoost = clamp((state.politicalPromotionBoost ?? 0) + 15, 0, 60);
+    const baseRepGain = 7 + (state.stats.charisma >= 65 ? 4 : state.stats.charisma >= 45 ? 2 : 0);
+    const repGain = scaleRewardByMultiplier(baseRepGain, apPol.multiplier);
+    const boostGain = scaleRewardByMultiplier(15, apPol.multiplier);
+    const nextBoost = clamp((state.politicalPromotionBoost ?? 0) + boostGain, 0, 60);
     nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
     const nextCredits = state.credits - summary.campaignCost;
+    const polRepeatNote =
+      (apPol.priorUses > 0 || apPol.overtimePenaltyApplied) && apPol.multiplier < 1
+        ? ` (${apPol.priorUses > 0 ? `Repeat ${apPol.nextUseNumber}/yr` : 'Overtime #2'} · ${Math.round(apPol.multiplier * 100)}% gain)`
+        : '';
 
-    const scaled = applyScaledStatMods(state, { charisma: 2, morale: 2 });
+    const scaled = applyScaledStatMods(apPol.state, {
+      charisma: scaleRewardByMultiplier(2, apPol.multiplier),
+      morale: scaleRewardByMultiplier(2, apPol.multiplier),
+    });
     const entry: ChronicleEntry = {
       id: makeLogId('pol_camp', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
       age: state.age,
       type: 'career',
       title: `Political Campaign & Lobbying — ${facName}`,
-      body: `Invested ${summary.campaignCost.toLocaleString()} credits in sector holo-broadcasts and delegation receptions. ${facName} standing +${repGain}, Promotion Leverage now +${nextBoost}%.`,
+      body: `Invested ${summary.campaignCost.toLocaleString()} credits in sector holo-broadcasts and delegation receptions. ${facName} standing +${repGain}, Promotion Leverage now +${nextBoost}%.${polRepeatNote}`,
     };
 
     return {
       success: true,
       outcome: 'success',
-      message: `Campaign succeeded! ${facName} Rep +${repGain}, Promotion Leverage +${nextBoost}% (-${summary.campaignCost.toLocaleString()} cr).`,
+      message: `Campaign succeeded! ${facName} Rep +${repGain}, Promotion Leverage +${nextBoost}% (-${summary.campaignCost.toLocaleString()} cr).${polRepeatNote}`,
       state: {
-        ...state,
+        ...apPol.state,
         credits: nextCredits,
         factionRep: nextRep,
         politicalPromotionBoost: nextBoost,
         stats: scaled.stats,
         statProgress: scaled.statProgress,
-        actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
     };
@@ -3916,7 +3962,6 @@ export function performPoliticalAction(
     const patron = patrons[Math.floor(rng() * patrons.length)] ?? patrons[0];
     const corruptionDelta = 22 + Math.floor(rng() * 7);
     const nextCorruption = clamp((state.politicalCorruption ?? 0) + corruptionDelta, 0, 100);
-    const nextCredits = state.credits + summary.bribePayout;
     const nextForceAlign = state.forceSensitive
       ? clamp(state.forceAlignment - 6, -100, 100)
       : state.forceAlignment;
@@ -3940,18 +3985,17 @@ export function performPoliticalAction(
         outcome: 'fail',
         message: `Received +${summary.bribePayout.toLocaleString()} cr from ${patron}, but a whistleblower leaked it! (${facName} Rep -18, Scandal Risk ${nextCorruption}%)`,
         state: {
-          ...state,
-          credits: nextCredits,
-          peakCredits: Math.max(state.peakCredits, nextCredits),
+          ...apPol.state,
+          credits: state.credits + scaleRewardByMultiplier(summary.bribePayout, apPol.multiplier),
+          peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(summary.bribePayout, apPol.multiplier)),
           factionRep: nextRep,
           politicalCorruption: nextCorruption,
           criminalRecord: state.criminalRecord + 1,
           forceAlignment: nextForceAlign,
           stats: {
-            ...state.stats,
-            morale: clamp(state.stats.morale - 10, 0, 100),
+            ...apPol.state.stats,
+            morale: clamp(apPol.state.stats.morale - 10, 0, 100),
           },
-          actionsRemaining: state.actionsRemaining - 1,
           chronicle: [entry, ...state.chronicle].slice(0, 120),
         },
       };
@@ -3971,12 +4015,11 @@ export function performPoliticalAction(
       outcome: 'success',
       message: `Accepted +${summary.bribePayout.toLocaleString()} cr from ${patron}. Scandal Risk is now ${nextCorruption}%.`,
       state: {
-        ...state,
-        credits: nextCredits,
-        peakCredits: Math.max(state.peakCredits, nextCredits),
+        ...apPol.state,
+        credits: state.credits + scaleRewardByMultiplier(summary.bribePayout, apPol.multiplier),
+        peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(summary.bribePayout, apPol.multiplier)),
         politicalCorruption: nextCorruption,
         forceAlignment: nextForceAlign,
-        actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
     };
@@ -4013,7 +4056,7 @@ export function performPoliticalAction(
       const nextHeat = clamp((state.galactic_heat ?? 0) + heatDelta, 0, 100);
       nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
 
-      const scaled = applyScaledStatMods(state, {
+      const scaled = applyScaledStatMods(apPol.state, {
         intellect: selectedBill?.intellectGain ?? 3,
         charisma: selectedBill?.charismaGain ?? 2,
         combat: selectedBill?.combatGain ?? 0,
@@ -4114,7 +4157,7 @@ export function performPoliticalAction(
       };
 
       let enactedState: CharacterState = {
-        ...state,
+        ...apPol.state,
         credits: nextCredits,
         peakCredits: Math.max(state.peakCredits, nextCredits),
         galactic_heat: nextHeat,
@@ -4125,7 +4168,6 @@ export function performPoliticalAction(
         senateChamberState: nextSenateChamberState,
         stats: scaled.stats,
         statProgress: scaled.statProgress,
-        actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       };
       enactedState = recordGameplayDivergenceSignal(
@@ -4148,7 +4190,7 @@ export function performPoliticalAction(
     }
 
     nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) - 5, -100, 100);
-    const failScaled = applyScaledStatMods(state, { intellect: 1, morale: -4 });
+    const failScaled = applyScaledStatMods(apPol.state, { intellect: 1, morale: -4 });
     const billTitle = selectedBill?.title ?? 'Legislation';
     const entry: ChronicleEntry = {
       id: makeLogId('pol_bill_fail', state.currentYear, state.age, state.chronicle.length + 1),
@@ -4165,11 +4207,10 @@ export function performPoliticalAction(
       billId: selectedBill?.id,
       message: `${billTitle} stalled in committee (Intellect ${check.current}/${effectiveThreshold}). ${facName} Rep -5.`,
       state: {
-        ...state,
+        ...apPol.state,
         factionRep: nextRep,
         stats: failScaled.stats,
         statProgress: failScaled.statProgress,
-        actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
     };
@@ -4211,9 +4252,9 @@ export function performPoliticalAction(
       body: `With thunderous applause across the rotunda, your Vote of No Confidence toppled the incumbent leadership. The chamber elected you immediately as ${apexJob.title} (${apexJob.salary.toLocaleString()} cr/yr)!`,
     };
 
-    const voncScaled = applyScaledStatMods(state, { charisma: 4, morale: 18 });
+    const voncScaled = applyScaledStatMods(apPol.state, { charisma: 4, morale: 18 });
     const nextState: CharacterState = {
-      ...state,
+      ...apPol.state,
       factionId: apexJob.faction !== 'independent_civilian' ? apexJob.faction : state.factionId,
       factionRep: nextRep,
       currentJobId: apexJob.id,
@@ -4222,7 +4263,6 @@ export function performPoliticalAction(
       careerHistory: updatedHistory,
       stats: voncScaled.stats,
       statProgress: voncScaled.statProgress,
-      actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     };
 
@@ -4274,7 +4314,7 @@ export function performPoliticalAction(
   };
 
   let nextState: CharacterState = {
-    ...state,
+    ...apPol.state,
     factionRep: nextRep,
     currentJobId: nextJobId,
     yearsInCurrentJob: nextYearsInJob,
@@ -4282,10 +4322,9 @@ export function performPoliticalAction(
     politicalPromotionBoost: 0,
     politicalCorruption: nextCorruption,
     stats: {
-      ...state.stats,
-      morale: clamp(state.stats.morale - 14, 0, 100),
+      ...apPol.state.stats,
+      morale: clamp(apPol.state.stats.morale - 14, 0, 100),
     },
-    actionsRemaining: state.actionsRemaining - 1,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
 
@@ -4678,8 +4717,9 @@ export function applyMinigameOutcome(
     };
   }
 
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apMg = spendActionPoint(state, `minigame:${payload.mode}:${payload.id}`);
+  if (!apMg.allowed) {
+    return { state, success: false, message: apMg.message };
   }
 
   if (payload.mode === 'fun') {
@@ -4703,7 +4743,7 @@ export function applyMinigameOutcome(
           forceLevel: baseMods.forceLevel ? baseMods.forceLevel + 2 : baseMods.forceLevel,
         }
       : baseMods;
-    const updated = applyScaledStatMods(state, mods);
+    const updated = applyScaledStatMods(apMg.state, mods);
 
     const masteryTag = isMastery ? ' [MASTERY]' : '';
     const mgParts: string[] = [];
@@ -4733,7 +4773,7 @@ export function applyMinigameOutcome(
           }${mgStatNote}`
         : `Completed ${mg.name} (${payload.score} pts). Better luck next round.`,
       state: {
-        ...state,
+        ...apMg.state,
         credits: nextCredits,
         peakCredits: Math.max(state.peakCredits, nextCredits),
         stats: updated.stats,
@@ -4741,7 +4781,6 @@ export function applyMinigameOutcome(
         forceLevel: updated.forceLevel,
         forceAlignment: updated.forceAlignment,
         minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
-        actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
     };
@@ -4766,7 +4805,7 @@ export function applyMinigameOutcome(
   const statBoost: StatModifiers = payload.won
     ? { [mg.primaryStat]: isMastery ? 7 : 5, morale: isMastery ? 7 : 5 }
     : { [mg.primaryStat]: 1, morale: -2 };
-  const updated = applyScaledStatMods(state, statBoost);
+  const updated = applyScaledStatMods(apMg.state, statBoost);
   const jobMgStatVal = updated.applied[mg.primaryStat];
   const jobMgStatLabel =
     mg.primaryStat === 'forceLevel'
@@ -4797,7 +4836,7 @@ export function applyMinigameOutcome(
       ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit${jobMgStatNote}.`
       : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit).`,
     state: {
-      ...state,
+      ...apMg.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       factionRep: nextRep,
@@ -4807,7 +4846,6 @@ export function applyMinigameOutcome(
       forceLevel: updated.forceLevel,
       forceAlignment: updated.forceAlignment,
       minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
-      actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -4833,10 +4871,35 @@ export function performLifeActivity(
     };
   }
 
-  const nextCredits = state.credits - activity.cost + (activity.effects.credits ?? 0);
-  const lifeScaled = applyScaledStatMods(state, activity.effects, 0, { minHealth: 1 });
+  const apSpend = spendActionPoint(state, `life:${activity.id}`, 1);
+  if (!apSpend.allowed) {
+    return {
+      state,
+      success: false,
+      message: apSpend.message ?? 'No annual actions remaining.',
+    };
+  }
+  const effMult = apSpend.multiplier;
+  const scaledEffects: StatModifiers = {
+    health: scaleRewardByMultiplier(activity.effects.health ?? 0, effMult),
+    morale: scaleRewardByMultiplier(activity.effects.morale ?? 0, effMult),
+    intellect: scaleRewardByMultiplier(activity.effects.intellect ?? 0, effMult),
+    combat: scaleRewardByMultiplier(activity.effects.combat ?? 0, effMult),
+    charisma: scaleRewardByMultiplier(activity.effects.charisma ?? 0, effMult),
+    forceLevel: scaleRewardByMultiplier(activity.effects.forceLevel ?? 0, effMult),
+  };
+  const creditGain = scaleRewardByMultiplier(activity.effects.credits ?? 0, effMult);
+  const nextCredits = state.credits - activity.cost + creditGain;
+  const lifeScaled = applyScaledStatMods(apSpend.state, scaledEffects, 0, { minHealth: 1 });
   const isBacta = activity.id === 'bacta_treatment';
   const recovery = isBacta ? bactaRecoveryNote(state) : '';
+  const repeatParts: string[] = [];
+  if (apSpend.priorUses > 0) repeatParts.push(`Repeat ${apSpend.nextUseNumber}/yr`);
+  if (apSpend.overtimePenaltyApplied) repeatParts.push('Overtime #2');
+  const repeatNote =
+    repeatParts.length > 0 && effMult < 1
+      ? ` (${repeatParts.join(' · ')} · ${Math.round(effMult * 100)}% gain)`
+      : '';
 
   const relationships = [...state.relationships];
   let companionNote = '';
@@ -4906,14 +4969,14 @@ export function performLifeActivity(
     age: state.age,
     type: 'life',
     title: activity.name,
-    body: `${activity.logText}${companionNote}${recovery}`,
+    body: `${activity.logText}${companionNote}${recovery}${repeatNote}`,
   };
 
   return {
     success: true,
-    message: `${activity.name} completed.${companionNote}${recovery}`,
+    message: `${activity.name} completed.${companionNote}${recovery}${repeatNote}`,
     state: enforceAttributeHardCaps({
-      ...state,
+      ...apSpend.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       activeInjury: isBacta ? null : state.activeInjury,
@@ -4923,7 +4986,6 @@ export function performLifeActivity(
       forceLevel: lifeScaled.forceLevel,
       forceAlignment: lifeScaled.forceAlignment,
       relationships,
-      actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     }),
   };
@@ -4935,8 +4997,9 @@ export function bondWithRelationship(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apBond = spendActionPoint(state, `relationship:bond:${relationshipId}`);
+  if (!apBond.allowed) {
+    return { state, success: false, message: apBond.message };
   }
   const idx = state.relationships.findIndex((r) => r.id === relationshipId);
   if (idx === -1) return { state, success: false, message: 'Companion not found.' };
@@ -4985,10 +5048,9 @@ export function bondWithRelationship(
   };
 
   const nextState: CharacterState = {
-    ...state,
+    ...apBond.state,
     relationships,
-    stats: { ...state.stats, morale: clamp(state.stats.morale + (canMarryNow ? 15 : 6), 0, 100) },
-    actionsRemaining: state.actionsRemaining - 1,
+    stats: { ...apBond.state.stats, morale: clamp(apBond.state.stats.morale + (canMarryNow ? 15 : 6), 0, 100) },
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
 
@@ -5462,7 +5524,7 @@ export function checkForcePowerEligibility(
   if (state.forceLevel < power.min_force_stat) {
     reasons.push(`Requires Force Attunement ${power.min_force_stat}+`);
   }
-  if (state.actionsRemaining <= 0) reasons.push('No annual actions remaining');
+  if (isOutOfActions(state)) reasons.push('No annual actions remaining');
   return { eligible: reasons.length === 0, reasons };
 }
 
@@ -5479,8 +5541,18 @@ export function trainForcePower(
     return { state, success: false, message: check.reasons[0] ?? 'Cannot train this power.' };
   }
 
-  const currentPlanet = getCurrentPlanet(state, catalog);
-  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
+  const apSpend = spendActionPoint(state, 'force:train_power', 1);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message ?? 'Need 1 AP to train a Force power.' };
+  }
+  const baseState = apSpend.state;
+  const repeatNote =
+    (apSpend.priorUses > 0 || apSpend.overtimePenaltyApplied) && apSpend.multiplier < 1
+      ? ` · ${Math.round(apSpend.multiplier * 100)}% gain`
+      : '';
+
+  const currentPlanet = getCurrentPlanet(baseState, catalog);
+  const senateLawFx = computeActiveSenateLawEffects(baseState, catalog);
   const baseRisk = currentPlanet?.force_nexus
     ? Math.max(2, Math.round(power.training_risk * 0.5))
     : power.training_risk;
@@ -5490,50 +5562,56 @@ export function trainForcePower(
   if (failed) {
     const backlash = 6 + Math.floor(rng() * 10);
     const failVitals = applyScaledStatMods(
-      state,
-      { forceLevel: 2, health: -backlash, morale: -4 },
+      baseState,
+      {
+        forceLevel: scaleRewardByMultiplier(2, apSpend.multiplier),
+        health: -backlash,
+        morale: -4,
+      },
       power.alignment_shift,
       { minHealth: 5 }
     );
     const entry: ChronicleEntry = {
-      id: makeLogId('fp_fail', state.currentYear, state.age, state.chronicle.length + 1),
-      year: state.currentYear,
-      age: state.age,
+      id: makeLogId('fp_fail', baseState.currentYear, baseState.age, baseState.chronicle.length + 1),
+      year: baseState.currentYear,
+      age: baseState.age,
       type: 'warning',
       title: `Force Training Backlash — ${power.name}`,
-      body: `The currents of the Force surged unpredictably during ${power.name} training (-${backlash} Health). You survived wiser and more attuned.`,
+      body: `The currents of the Force surged unpredictably during ${power.name} training (-${backlash} Health). You survived wiser and more attuned.${repeatNote}`,
     };
     return {
       success: false,
-      message: `${power.name} training surged back (-${backlash} Health). Try again next cycle.`,
+      message: `${power.name} training surged back (-${backlash} Health). Try again next cycle.${repeatNote}`,
       state: {
-        ...state,
+        ...baseState,
         forceLevel: failVitals.forceLevel,
         forceAlignment: failVitals.forceAlignment,
         stats: failVitals.stats,
         statProgress: failVitals.statProgress,
-        actionsRemaining: state.actionsRemaining - 1,
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: [entry, ...baseState.chronicle].slice(0, 120),
       },
     };
   }
 
   const okVitals = applyScaledStatMods(
-    state,
-    { forceLevel: 4, morale: 7 },
+    baseState,
+    {
+      forceLevel: scaleRewardByMultiplier(4, apSpend.multiplier),
+      morale: scaleRewardByMultiplier(7, apSpend.multiplier),
+    },
     power.alignment_shift
   );
   const entry: ChronicleEntry = {
-    id: makeLogId('fp_ok', state.currentYear, state.age, state.chronicle.length + 1),
-    year: state.currentYear,
-    age: state.age,
+    id: makeLogId('fp_ok', baseState.currentYear, baseState.age, baseState.chronicle.length + 1),
+    year: baseState.currentYear,
+    age: baseState.age,
     type: 'milestone',
     title: `Force Power Mastered: ${power.name}`,
-    body: `Unlocked ${power.name} (Tier ${power.tier} ${power.alignment.toUpperCase()}). Passive bonus active: ${power.passive_bonus.summary}.`,
+    body: `Unlocked ${power.name} (Tier ${power.tier} ${power.alignment.toUpperCase()}). Passive bonus active: ${power.passive_bonus.summary}.${repeatNote}`,
   };
 
-  const prevFp = ensureForcePathState(state);
-  const purgeCtx = isForcePurgeOrHostileContext(state);
+  const prevFp = ensureForcePathState(baseState);
+  const purgeCtx = isForcePurgeOrHostileContext(baseState);
   const scrutinyDelta = purgeCtx.hostile
     ? prevFp.concealedSignature
       ? 5
@@ -5546,17 +5624,16 @@ export function trainForcePower(
 
   return {
     success: true,
-    message: `Mastered ${power.name}! (${power.passive_bonus.summary})`,
+    message: `Mastered ${power.name}! (${power.passive_bonus.summary})${repeatNote}`,
     state: {
-      ...state,
+      ...baseState,
       forceLevel: okVitals.forceLevel,
       forceAlignment: okVitals.forceAlignment,
-      learnedForcePowerIds: [...(state.learnedForcePowerIds ?? []), power.id],
+      learnedForcePowerIds: [...(baseState.learnedForcePowerIds ?? []), power.id],
       forcePathState: nextFp,
       stats: okVitals.stats,
       statProgress: okVitals.statProgress,
-      actionsRemaining: state.actionsRemaining - 1,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
     },
   };
 }
@@ -6613,7 +6690,23 @@ export function ageUpYear(
     yearsInCurrentJob: nextYearsInJob,
     careerHistory,
     relationships: agedRelationships,
-    actionsRemaining: state.maxActionsPerYear,
+    actionsRemaining: calculateYearlyApCapacity(
+      {
+        age: nextAge,
+        highestRankTier: state.highestRankTier,
+        currentJobId: nextJobId,
+      },
+      catalog
+    ),
+    maxActionsPerYear: calculateYearlyApCapacity(
+      {
+        age: nextAge,
+        highestRankTier: state.highestRankTier,
+        currentJobId: nextJobId,
+      },
+      catalog
+    ),
+    annualApLedger: createEmptyAnnualApLedger(),
     triggeredMilestones,
     pendingTransitionId: matchedTransition && alive ? matchedTransition.id : null,
     pendingEventId: null,
@@ -8529,6 +8622,10 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   };
   if (hasRecordedBactaRecovery(restored)) restored.activeInjury = null;
   restored.spouseCareer = getSpouseCareerInfo(restored);
+  const sanitizedAp = sanitizeApStateForLoad(restored);
+  restored.annualApLedger = sanitizedAp.annualApLedger;
+  restored.maxActionsPerYear = sanitizedAp.maxActionsPerYear;
+  restored.actionsRemaining = sanitizedAp.actionsRemaining;
   registerProceduralStateContent(restored);
   registerElectedOfficeJobFromState(restored);
   // Defensive recovery: if a legacy save has a pending procedural event ID that no longer exists
@@ -9267,8 +9364,9 @@ export function interactWithPet(
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Unavailable right now.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No actions remaining this year.' };
+  const apPet = spendActionPoint(state, `pet:${action}:${petId}`);
+  if (!apPet.allowed) {
+    return { state, success: false, message: apPet.message };
   }
   const pets = state.ownedPets ?? [];
   const target = pets.find((p) => p.id === petId);
@@ -9287,7 +9385,10 @@ export function interactWithPet(
   });
   const moraleGain = action === 'play' ? 6 : action === 'treat' ? 4 : 3;
   const combatGain = action === 'train' ? 3 : 0;
-  const petTrainVitals = applyScaledStatMods(state, { morale: moraleGain, combat: combatGain });
+  const petTrainVitals = applyScaledStatMods(apPet.state, {
+    morale: scaleRewardByMultiplier(moraleGain, apPet.multiplier),
+    combat: combatGain > 0 ? Math.max(1, scaleRewardByMultiplier(combatGain, apPet.multiplier)) : 0,
+  });
   return {
     success: true,
     message:
@@ -9297,9 +9398,8 @@ export function interactWithPet(
           ? `Trained ${target.name}! (${petTrainVitals.applied.combat > 0 ? `+${petTrainVitals.applied.combat} Combat, ` : ''}+${moraleGain} Morale)`
           : `${target.name} received a full med-bay checkup!`,
     state: {
-      ...state,
+      ...apPet.state,
       credits: state.credits - cost,
-      actionsRemaining: state.actionsRemaining - 1,
       ownedPets: updated,
       stats: petTrainVitals.stats,
       statProgress: petTrainVitals.statProgress,
@@ -9383,9 +9483,6 @@ export function interactWithRelationship(
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No actions remaining this year.' };
-  }
   const rel = state.relationships.find((r) => r.id === relId);
   if (!rel) {
     return { state, success: false, message: 'Relationship not found.' };
@@ -9400,15 +9497,20 @@ export function interactWithRelationship(
   }
 
   const isParentRel = rel.role === 'Parent' || rel.role === 'Guardian';
+  if (action === 'breakup' && isParentRel) {
+    return {
+      state,
+      success: false,
+      message: 'Family parent bonds cannot be dissolved via Break Up.',
+    };
+  }
+
+  const apRel = spendActionPoint(state, `relationship:${action}:${relId}`);
+  if (!apRel.allowed) {
+    return { state, success: false, message: apRel.message };
+  }
 
   if (action === 'breakup') {
-    if (isParentRel) {
-      return {
-        state,
-        success: false,
-        message: 'Family parent bonds cannot be dissolved via Break Up.',
-      };
-    }
     if (isLivingSpouseRelationship(rel)) {
       const divRes = divorceSpouse(state, relId);
       if (!divRes.ok) {
@@ -9419,7 +9521,8 @@ export function interactWithRelationship(
         message: divRes.message,
         state: {
           ...divRes.state,
-          actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+          actionsRemaining: apRel.state.actionsRemaining,
+          annualApLedger: apRel.state.annualApLedger,
         },
       };
     }
@@ -9435,10 +9538,9 @@ export function interactWithRelationship(
       success: true,
       message: `Parted ways with ${rel.name}.`,
       state: {
-        ...state,
-        actionsRemaining: state.actionsRemaining - 1,
+        ...apRel.state,
         relationships: state.relationships.filter((r) => r.id !== relId),
-        stats: { ...state.stats, morale: clamp(state.stats.morale - 6, 0, 100) },
+        stats: { ...apRel.state.stats, morale: clamp(apRel.state.stats.morale - 6, 0, 100) },
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
     };
@@ -9537,24 +9639,35 @@ export function interactWithRelationship(
     }
   }
 
-  const nextCredits = state.credits - cost + creditsGain;
-  const relVitals = applyScaledStatMods(state, {
-    morale: moraleDelta,
-    charisma: charismaDelta,
-    intellect: intellectDelta,
-    combat: combatDelta,
+  const apSpend = spendActionPoint(state, `rel:${action}`, 1);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message ?? 'No actions remaining this year.' };
+  }
+  const relMult = apSpend.multiplier;
+  const effAffinityDelta = scaleRewardByMultiplier(affinityDelta, relMult);
+  const effCreditsGain = scaleRewardByMultiplier(creditsGain, relMult);
+  const relRepeatNote =
+    (apSpend.priorUses > 0 || apSpend.overtimePenaltyApplied) && relMult < 1
+      ? ` (${apSpend.priorUses > 0 ? `Repeat ${apSpend.nextUseNumber}/yr` : 'Overtime #2'} · ${Math.round(relMult * 100)}% gain)`
+      : '';
+
+  const nextCredits = state.credits - cost + effCreditsGain;
+  const relVitals = applyScaledStatMods(apSpend.state, {
+    morale: scaleRewardByMultiplier(moraleDelta, relMult),
+    charisma: scaleRewardByMultiplier(charismaDelta, relMult),
+    intellect: scaleRewardByMultiplier(intellectDelta, relMult),
+    combat: scaleRewardByMultiplier(combatDelta, relMult),
   });
   return {
     success: true,
-    message: msg,
+    message: `${msg}${relRepeatNote}`,
     state: {
-      ...state,
+      ...apSpend.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
-      actionsRemaining: state.actionsRemaining - 1,
       relationships: state.relationships.map((r) => {
         if (r.id !== relId) return r;
-        const nextAffinity = clamp(r.affinity + affinityDelta, 0, 100);
+        const nextAffinity = clamp(r.affinity + effAffinityDelta, 0, 100);
         if (action === 'mentor_child') {
           const prevBonuses = r.mentorStatBonuses ?? {};
           return {
@@ -10134,7 +10247,7 @@ export function treatWoundsMedbay(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
+  if (isOutOfActions(state)) {
     return { state, success: false, message: 'No annual actions remaining.' };
   }
   if (state.credits < MEDBAY_PATCH_COST) {
@@ -10159,8 +10272,12 @@ export function treatWoundsMedbay(
     body: `Checked into an orbital 2-1B surgical clinic for ${MEDBAY_PATCH_COST} credits (${nextHealth}/100 Health).${recovery}`,
   };
 
+  const medAp = spendActionPoint(state, 'medbay_patch', 1);
+  if (!medAp.allowed) {
+    return { state, success: false, message: medAp.message ?? 'No annual actions remaining.' };
+  }
   const baseTreated: CharacterState = {
-    ...state,
+    ...medAp.state,
     activeInjury: null,
     credits: state.credits - MEDBAY_PATCH_COST,
     stats: {
@@ -10168,7 +10285,6 @@ export function treatWoundsMedbay(
       health: nextHealth,
       morale: clamp(state.stats.morale + 3, 0, 100),
     },
-    actionsRemaining: state.actionsRemaining - 1,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
   const treatedWithScar = state.activeInjury
@@ -10532,8 +10648,9 @@ export function executeJobOperation(
 ): { state: CharacterState; success: boolean; passed: boolean; message: string } {
   if (!state.alive) return { state, success: false, passed: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, passed: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, passed: false, message: 'No annual actions remaining.' };
+  const apJobOp = spendActionPoint(state, `job_op:${operationId}`);
+  if (!apJobOp.allowed) {
+    return { state, success: false, passed: false, message: apJobOp.message };
   }
   const job = getJobById(catalog, state.currentJobId);
   if (!job) return { state, success: false, passed: false, message: 'No active career assignment.' };
@@ -10632,7 +10749,7 @@ export function executeJobOperation(
     };
 
     let nextState: CharacterState = {
-      ...state,
+      ...apJobOp.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       galactic_heat: nextHeat,
@@ -10642,7 +10759,6 @@ export function executeJobOperation(
       statProgress: updatedStats.statProgress,
       forceLevel: updatedStats.forceLevel,
       forceAlignment: updatedStats.forceAlignment,
-      actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     };
 
@@ -10686,14 +10802,13 @@ export function executeJobOperation(
       passed: false,
       message: `${op.title} needed more focus — your instructor guided your form (+${meritConsolation} Merit, -2 Health fatigue, -3 Morale).`,
       state: {
-        ...state,
+        ...apJobOp.state,
         promotionMerit: nextMerit,
         stats: {
-          ...state.stats,
-          health: clamp(state.stats.health - 2, 10, 100),
-          morale: clamp(state.stats.morale - 3, 0, 100),
+          ...apJobOp.state.stats,
+          health: clamp(apJobOp.state.stats.health - 2, 10, 100),
+          morale: clamp(apJobOp.state.stats.morale - 3, 0, 100),
         },
-        actionsRemaining: state.actionsRemaining - 1,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
     };
@@ -10720,15 +10835,14 @@ export function executeJobOperation(
     passed: false,
     message: `${op.title} hit resistance (${healthLoss} Health, ${moraleLoss} Morale, +${meritConsolation} grit Merit).`,
     state: {
-      ...state,
+      ...apJobOp.state,
       promotionMerit: nextMerit,
       factionRep: nextRep,
       stats: {
-        ...state.stats,
-        health: clamp(state.stats.health + healthLoss, 5, 100),
-        morale: clamp(state.stats.morale + moraleLoss, 0, 100),
+        ...apJobOp.state.stats,
+        health: clamp(apJobOp.state.stats.health + healthLoss, 5, 100),
+        morale: clamp(apJobOp.state.stats.morale + moraleLoss, 0, 100),
       },
-      actionsRemaining: state.actionsRemaining - 1,
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
@@ -10832,7 +10946,7 @@ export function getCareerPathSummary(
     ? 'Unavailable while incarcerated'
     : state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId
       ? 'Resolve active alert modal first'
-      : state.actionsRemaining <= 0
+      : isOutOfActions(state)
         ? 'No actions left this year'
         : null;
 
@@ -11911,8 +12025,9 @@ export function executeRegimeStabilityAction(
       message: `Sector fortification requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`,
     };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apFortify = spendActionPoint(state, 'regime:fortify_sector');
+  if (!apFortify.allowed) {
+    return { state, success: false, message: apFortify.message };
   }
   const summary = getRegimeStabilitySummary(state, catalog);
   if (!summary.canFortifySector) {
@@ -11973,14 +12088,13 @@ export function executeRegimeStabilityAction(
     success: true,
     message: `Sector fortified (+${hegemonyBoost}% Hegemony, +${repBoost} Standing).${garrisonPlanetNote}`,
     state: {
-      ...state,
+      ...apFortify.state,
       credits: nextCredits,
-      actionsRemaining: state.actionsRemaining - 1,
       promotionMerit: clamp((state.promotionMerit ?? 0) + meritBoost, 0, 100),
       factionRep: nextRep,
       stats: {
-        ...state.stats,
-        morale: clamp(state.stats.morale + 4, 0, 100),
+        ...apFortify.state.stats,
+        morale: clamp(apFortify.state.stats.morale + 4, 0, 100),
       },
       galacticState: {
         ...gState,
@@ -12093,8 +12207,9 @@ export function explorePlanetDistrict(
   if (!districtGate.allowed) {
     return { state, success: false, message: districtGate.reason! };
   }
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apDist = spendActionPoint(state, `district:${districtId}`);
+  if (!apDist.allowed) {
+    return { state, success: false, message: apDist.message };
   }
 
   const options = getPlanetDistrictExpeditions(state, catalog);
@@ -12145,14 +12260,18 @@ export function explorePlanetDistrict(
     }
   }
 
-  const vitals = applyScaledStatMods(state, { ...statMods, forceLevel: forceGain });
-  const nextCredits = state.credits + creditsGain;
+  const vitals = applyScaledStatMods(apDist.state, {
+    ...statMods,
+    forceLevel: forceGain > 0 ? Math.max(1, scaleRewardByMultiplier(forceGain, apDist.multiplier)) : 0,
+  });
+  const scaledDistCredits = scaleRewardByMultiplier(creditsGain, apDist.multiplier);
+  const nextCredits = state.credits + scaledDistCredits;
   const nextRep = {
     ...state.factionRep,
     [controllerId]: clamp((state.factionRep[controllerId] ?? 0) + repGain, -100, 100),
   };
 
-  const parts = [`+${creditsGain.toLocaleString()} cr`];
+  const parts = [`+${scaledDistCredits.toLocaleString()} cr`];
   if (repGain > 0) parts.push(`+${repGain} ${controllerName} Rep`);
   if (forceGain > 0) parts.push(`+${forceGain} Force`);
 
@@ -12169,10 +12288,9 @@ export function explorePlanetDistrict(
     success: true,
     message: `Explored ${chosen.title} (${parts.join(' · ')}).`,
     state: {
-      ...state,
+      ...apDist.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
-      actionsRemaining: state.actionsRemaining - 1,
       factionRep: nextRep,
       stats: vitals.stats,
       statProgress: vitals.statProgress,

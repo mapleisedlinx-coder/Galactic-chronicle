@@ -1,3 +1,4 @@
+import { isOutOfActions, scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods } from './statGrowth';
 import {
@@ -666,8 +667,9 @@ export function issueSubordinateOrder(
     };
   }
 
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining this turn.' };
+  const apPrecheck = spendActionPoint(state, `command:order:${orderId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
   if (sub.lastOrderYear === state.currentYear) {
     return {
@@ -687,7 +689,7 @@ export function issueSubordinateOrder(
       loyalty: clamp(sub.loyalty + loyaltyGain, 35, 100),
       lastOrderYear: state.currentYear,
     };
-    const scaled = applyScaledStatMods(state, { charisma: 2, intellect: 2, morale: 4 });
+    const scaled = applyScaledStatMods(apPrecheck.state, { charisma: 2, intellect: 2, morale: 4 });
     const entry: ChronicleEntry = {
       id: makeUniqueChronicleId('chron_sub_drill', state.currentYear, state.chronicle),
       year: state.currentYear,
@@ -700,9 +702,8 @@ export function issueSubordinateOrder(
       success: true,
       message: `Drilled ${sub.name}! Skill rose to ${nextSub.skill} (+${meritGain} Promotion Merit).`,
       state: {
-        ...state,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-        promotionMerit: clamp((state.promotionMerit ?? 0) + meritGain, 0, 100),
+        ...apPrecheck.state,
+        promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(meritGain, apPrecheck.multiplier), 0, 100),
         stats: scaled.stats,
         statProgress: scaled.statProgress,
         commandState: {
@@ -800,11 +801,10 @@ export function issueSubordinateOrder(
     success: true,
     message: summaryNote,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
-      promotionMerit: clamp((state.promotionMerit ?? 0) + meritDelta, 0, 100),
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(meritDelta, apPrecheck.multiplier), 0, 100),
       factionRep: nextRep,
       galactic_heat: clamp((state.galactic_heat ?? 0) + heatDelta, 0, 100),
       politicalCorruption: clamp((state.politicalCorruption ?? 0) + corruptionDelta, 0, 100),
@@ -951,7 +951,7 @@ export function instigateGalacticConflict(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
+  if (isOutOfActions(state)) {
     return { state, success: false, message: 'No annual actions remaining this turn.' };
   }
 
@@ -1046,7 +1046,11 @@ export function instigateGalacticConflict(
     [rivalFactionId]: clamp((state.factionRep[rivalFactionId] ?? 0) - 14, -100, 100),
   };
 
-  const scaled = applyScaledStatMods(state, {
+  const apConflict = spendActionPoint(state, `command:conflict:${vector.id}`);
+  if (!apConflict.allowed) {
+    return { state, success: false, message: apConflict.message };
+  }
+  const scaled = applyScaledStatMods(apConflict.state, {
     [vector.primaryStat]: 3,
     morale: 4,
   });
@@ -1060,16 +1064,14 @@ export function instigateGalacticConflict(
     title: `${vector.title}: ${planet.name}`,
     body: `[Tier ${cmdInfo.activeTier} Conflict Directive · ${formatYear(state.currentYear)}] Authorized "${vector.title}" at ${planet.name}. ${siegeNote} (+${(vector.rewardCredits - vector.costCredits).toLocaleString()} cr net war-chest spoils, +${vector.meritGain} Merit, +${vector.hegemonyGain}% Hegemony).`,
   };
-
   return {
     success: true,
     message: `${vector.title} on ${planet.name}! ${siegeNote}`,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apConflict.state,
       credits: netCredits,
       peakCredits: Math.max(state.peakCredits, netCredits),
-      promotionMerit: clamp((state.promotionMerit ?? 0) + vector.meritGain, 0, 100),
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(vector.meritGain, apConflict.multiplier), 0, 100),
       factionRep: nextRep,
       galactic_heat: clamp((state.galactic_heat ?? 0) + vector.heatDelta, 0, 100),
       stats: scaled.stats,

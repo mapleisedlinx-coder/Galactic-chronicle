@@ -1,3 +1,4 @@
+import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
   Beer,
@@ -53,7 +54,7 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
   const [tab, setTab] = useState<'rackets' | 'cantina'>('cantina');
 
   const locked = !state.alive || Boolean(state.prison);
-  const actionsLocked = locked || state.actionsRemaining <= 0;
+  const actionsLocked = locked || isOutOfActions(state);
   const cantinaDone = uc.lastCantinaYear === state.currentYear;
   const nightOutDone = uc.lastNightOutYear === state.currentYear;
   const hustleDone = uc.lastHustleYear === state.currentYear;

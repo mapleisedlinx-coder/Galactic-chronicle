@@ -1,3 +1,4 @@
+import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
   Calendar,
@@ -88,7 +89,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
   const isChildFamilyAge = state.age < AGE_GATES.ADULT_ROUTINES;
   const mealDone = daily.lastMealYear === state.currentYear;
   const festivalDone = daily.lastFestivalYear === state.currentYear;
-  const actionsLocked = locked || state.actionsRemaining <= 0;
+  const actionsLocked = locked || isOutOfActions(state);
   const [activePlayModal, setActivePlayModal] = useState<'sabacc' | 'swoop' | null>(null);
 
   return (
@@ -358,7 +359,19 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                         }
                         className="min-h-[44px] rounded-lg border border-[#2E4159] bg-[#14202E] px-2.5 text-xs font-semibold text-[#E6EDF5] hover:border-[#4EA8DE] disabled:opacity-40 transition-colors whitespace-nowrap"
                       >
-                        Quick Sim ({track.cost} cr)
+                        {(() => {
+                          const hp = getActionRepeatPreview(state, `hobby:${track.id}`);
+                          return (
+                            <>
+                              Quick Sim ({track.cost} cr)
+                              {hp.multiplier < 1 && (
+                                <span className={`ml-1 font-mono-tabular text-[10px] ${hp.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'}`}>
+                                  {hp.pct}%
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()}
                       </button>
                     </div>
                   ) : (
@@ -371,11 +384,25 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                       }
                       className="min-h-[44px] w-full rounded-lg border border-[#2E4159] bg-[#14202E] px-3 text-xs font-semibold text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 transition-colors whitespace-nowrap"
                     >
-                      {!canAfford
-                        ? `Need ${track.cost} cr`
-                        : state.actionsRemaining <= 0
-                          ? 'No Actions Left'
-                          : `Spend Evening (${track.cost} cr)`}
+                      {!canAfford ? (
+                        `Need ${track.cost} cr`
+                      ) : isOutOfActions(state) ? (
+                        'No Actions Left'
+                      ) : (
+                        (() => {
+                          const hp = getActionRepeatPreview(state, `hobby:${track.id}`);
+                          return (
+                            <>
+                              Spend Evening ({track.cost} cr)
+                              {hp.multiplier < 1 && (
+                                <span className={`ml-1.5 font-mono-tabular text-[10px] ${hp.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'}`}>
+                                  {hp.pct}%
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()
+                      )}
                     </button>
                   )}
                 </div>

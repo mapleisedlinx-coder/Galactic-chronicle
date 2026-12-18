@@ -1,4 +1,5 @@
 import mentorshipRivalsJson from '../data/mentorship_rivals.json';
+import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { getEraAccurateMasterCandidates } from './sandboxFeatures';
 import { ensureMentorshipState } from './sandboxFeatures';
@@ -63,8 +64,9 @@ export function attemptMasterTrialStage(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, 'mentorship:master_trial');
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
 
   const m = ensureMentorshipState(state);
@@ -141,8 +143,9 @@ export function attemptMasterTrialStage(
     state: enforceAttributeHardCaps({
       ...baseStateWithCaps,
       credits: state.credits - trial.costCredits,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      promotionMerit: clamp((state.promotionMerit ?? 0) + trial.meritReward, 0, 100),
+      actionsRemaining: apPrecheck.state.actionsRemaining,
+      annualApLedger: apPrecheck.state.annualApLedger,
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(trial.meritReward, apPrecheck.multiplier), 0, 100),
       stats: scaled.stats,
       forceLevel: scaled.forceLevel,
       statProgress: scaled.statProgress,
@@ -184,8 +187,9 @@ export function dispatchApprenticeJointMission(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, `mentorship:apprentice_mission:${missionId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
 
   const m = ensureMentorshipState(state);
@@ -270,7 +274,7 @@ export function dispatchApprenticeJointMission(
   }
 
   const netPayout = Math.round(mission.rewardCredits * rollBonus);
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apPrecheck.state, {
     [app.specialty]: 2,
     charisma: doctrine.id === 'diplomatic' ? 2 : 1,
     morale: turnedRival ? -10 : graduated ? 9 : 4,
@@ -291,10 +295,9 @@ export function dispatchApprenticeJointMission(
     success: true,
     message: body,
     state: enforceAttributeHardCaps({
-      ...state,
-      credits: state.credits - mission.costCredits + netPayout,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      promotionMerit: clamp((state.promotionMerit ?? 0) + mission.meritGain, 0, 100),
+      ...apPrecheck.state,
+      credits: state.credits - mission.costCredits + scaleRewardByMultiplier(netPayout, apPrecheck.multiplier),
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(mission.meritGain, apPrecheck.multiplier), 0, 100),
       stats: scaled.stats,
       forceLevel: scaled.forceLevel,
       statProgress: scaled.statProgress,
@@ -329,8 +332,9 @@ export function executeRivalChapterStep(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, `rival:${approach}:${rivalId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
 
   const rivals = state.rivals ?? [];
@@ -382,10 +386,9 @@ export function executeRivalChapterStep(
       success: true,
       message: msg,
       state: {
-        ...state,
+        ...apPrecheck.state,
         credits: state.credits - paid,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-        promotionMerit: clamp((state.promotionMerit ?? 0) + 6, 0, 100),
+        promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(6, apPrecheck.multiplier), 0, 100),
         rivals: nextRivals,
         relationships: nextRels,
         chronicle: appendMentorshipChronicle(state, 'rival_truce', `Rival Truce: ${rival.name}`, msg, 'faction'),
@@ -428,9 +431,8 @@ export function executeRivalChapterStep(
       success: true,
       message: msg,
       state: {
-        ...state,
-        credits: Math.max(0, state.credits + creditDelta),
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+        ...apPrecheck.state,
+        credits: Math.max(0, state.credits + (creditDelta > 0 ? scaleRewardByMultiplier(creditDelta, apPrecheck.multiplier) : creditDelta)),
         stats: {
           ...state.stats,
           health: clamp(state.stats.health + healthDelta, 1, 100),
@@ -471,10 +473,9 @@ export function executeRivalChapterStep(
     success: true,
     message: msg,
     state: {
-      ...state,
-      credits: state.credits + reward,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-      promotionMerit: clamp((state.promotionMerit ?? 0) + (wonRound ? 10 : 2), 0, 100),
+      ...apPrecheck.state,
+      credits: state.credits + scaleRewardByMultiplier(reward, apPrecheck.multiplier),
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(wonRound ? 10 : 2, apPrecheck.multiplier), 0, 100),
       stats: {
         ...state.stats,
         health: clamp(state.stats.health + (wonRound ? -2 : -8), 1, 100),

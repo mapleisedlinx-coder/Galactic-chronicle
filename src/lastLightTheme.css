@@ -253,8 +253,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #061021f2, #091424aa 34%, #0b142012 75%),
-    linear-gradient(0deg, #081322b8, transparent 56%),
+    linear-gradient(90deg, #050d1bf7 0%, #071224e0 44%, #0913227a 78%, #09132245 100%),
+    linear-gradient(0deg, #060f1de6 0%, #060f1d59 55%, #060f1d33 100%),
     var(--skyline) 64% 45% / cover;
 }
 .datapad-shell

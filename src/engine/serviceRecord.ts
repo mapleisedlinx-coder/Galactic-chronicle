@@ -1,3 +1,4 @@
+import { isOutOfActions, scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';
@@ -236,7 +237,7 @@ export function serviceBrief(s: CharacterState, job: JobData | null | undefined)
           s.electionState?.pendingResolution ||
           s.worldStory?.pendingArrival
         ? 'Resolve the pending decision first.'
-        : s.actionsRemaining < 1
+        : isOutOfActions(s)
           ? 'You need one action.'
           : '';
   const location = {
@@ -318,14 +319,18 @@ export function serve(s: CharacterState, job: JobData | null | undefined, i: Lea
     title: `${brief.tour} · ${brief.title}`,
     body: last,
   };
+  const ap = spendActionPoint(s, `service_record:${branch}`);
+  if (!ap.allowed) return s;
+  const scaledCredits = scaleRewardByMultiplier(credits, ap.multiplier);
+  const scaledMerit = scaleRewardByMultiplier(merit, ap.multiplier);
+  const scaledMorale = scaleRewardByMultiplier(morale, ap.multiplier);
   return {
-    ...markObjective(s,'rescue'),
+    ...markObjective(ap.state,'rescue'),
     serviceRecord,
-    actionsRemaining: s.sandboxRules?.unlimitedActions ? s.actionsRemaining : s.actionsRemaining - 1,
-    stats: { ...s.stats, morale: s.stats.morale + morale },
-    promotionMerit: (s.promotionMerit ?? 0) + merit,
-    credits: s.credits + credits,
-    peakCredits: Math.max(s.peakCredits, s.credits + credits),
+    stats: { ...ap.state.stats, morale: ap.state.stats.morale + scaledMorale },
+    promotionMerit: (s.promotionMerit ?? 0) + scaledMerit,
+    credits: s.credits + scaledCredits,
+    peakCredits: Math.max(s.peakCredits, s.credits + scaledCredits),
     chronicle: [entry, ...s.chronicle].slice(0, 120),
   };
 }

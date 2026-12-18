@@ -1,4 +1,5 @@
 import eraProloguesData from '../data/era_prologues.json';
+import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { clamp, formatGalacticYear } from './enginePrimitives';
 import { recordNpcMemory } from './npcMemory';
@@ -224,9 +225,11 @@ export function resolveEraPrologueChoice(
       100
     ),
   };
-  const nextActions = state.sandboxRules?.unlimitedActions
-    ? state.actionsRemaining
-    : Math.max(0, state.actionsRemaining - 1);
+  const apSpend = spendActionPoint(state, `era_prologue:${prologueId}`);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
+  }
+  const nextActions = apSpend.state.actionsRemaining;
 
   const carryoverYear = state.currentYear + 1;
   const record: EraPrologueDecisionRecord = {
@@ -255,7 +258,7 @@ export function resolveEraPrologueChoice(
     success: true,
     message: msg,
     state: {
-      ...state,
+      ...apSpend.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits ?? 0, nextCredits),
       actionsRemaining: nextActions,

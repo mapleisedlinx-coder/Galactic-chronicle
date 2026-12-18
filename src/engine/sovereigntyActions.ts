@@ -1,5 +1,6 @@
 import sovereigntyActionsJson from '../data/sovereignty_actions.json';
 import { AGE_GATES } from './ageAndRoleGates';
+import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getCrewPassiveBonuses } from './expandedSystems';
 import {
@@ -212,12 +213,13 @@ export function executeSovereigntyStatecraftAction(
       message: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to exercise sovereign statecraft.`,
     };
   }
-  if (state.actionsRemaining <= 0) {
+  const apPrecheck = spendActionPoint(state, `sovereignty:${actionId}`);
+  if (!apPrecheck.allowed) {
     return {
       state,
       success: false,
       outcome: 'blocked',
-      message: 'No actions remaining this year. Advance the year to issue further statecraft orders.',
+      message: apPrecheck.message,
     };
   }
 
@@ -380,8 +382,7 @@ export function executeSovereigntyStatecraftAction(
     outcome: passed ? 'success' : 'fail',
     message: summaryLine,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       promotionMerit: nextMerit,

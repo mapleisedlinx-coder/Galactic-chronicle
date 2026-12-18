@@ -1,4 +1,5 @@
 import { ADULT_AGE } from './enginePrimitives';
+import { isOutOfActions } from './actionPoints';
 import { getRegisteredElectedOfficeJob } from './elections';
 import { computeLoreMasterySummary } from './livingHistory';
 import { getUniversalCreditRiskEventById } from './creditSinks';
@@ -742,7 +743,7 @@ export function checkActivityEligibility(
   if (activity.cost > 0 && state.credits < activity.cost) {
     reasons.push(`Need ${activity.cost.toLocaleString()} credits`);
   }
-  if (state.actionsRemaining <= 0) reasons.push('No annual actions remaining');
+  if (isOutOfActions(state)) reasons.push('No annual actions remaining');
   return { eligible: reasons.length === 0, reasons };
 }
 
@@ -846,7 +847,7 @@ export function checkFunMinigameEligibility(
   }
   if (state.age < mg.minAge) reasons.push(`Unlocks at Age ${mg.minAge}+`);
   if (mg.cost > 0 && state.credits < mg.cost) reasons.push(`Need ${mg.cost.toLocaleString()} credits`);
-  if (state.actionsRemaining <= 0) reasons.push('No annual actions remaining');
+  if (isOutOfActions(state)) reasons.push('No annual actions remaining');
   return { eligible: reasons.length === 0, reasons };
 }
 
@@ -861,7 +862,7 @@ export function checkCrimeEligibility(
     reasons.push('Resolve active alert first');
   }
   if (state.age < crime.minAge) reasons.push(`Unlocks at Age ${crime.minAge}+`);
-  if (state.actionsRemaining <= 0) reasons.push('No annual actions remaining');
+  if (isOutOfActions(state)) reasons.push('No annual actions remaining');
   return { eligible: reasons.length === 0, reasons };
 }
 

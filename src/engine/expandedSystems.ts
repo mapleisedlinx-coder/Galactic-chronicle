@@ -14,6 +14,7 @@ import type {
   StatCheck,
   StoryArcDef,
 } from './types';
+import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
 import { applyScaledStatMods } from './statGrowth';
@@ -745,8 +746,9 @@ export function scanForRivalLead(
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
   if (state.age < 18) return { state, success: false, message: 'Requires Age 18+.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, 'rival:scan_lead');
+  if (!apPrecheck.allowed) {
+    return { state, success: false, message: apPrecheck.message };
   }
 
   const existing = state.rivals ?? [];
@@ -802,8 +804,7 @@ export function scanForRivalLead(
     success: true,
     message: `Located rival ${picked.name} (${picked.title}) — bounty ${bountyAmount.toLocaleString()} cr.`,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       rivals: [newRival, ...existing],
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
@@ -818,8 +819,9 @@ export function resolveRivalEncounter(
 ): { state: CharacterState; success: boolean; won: boolean; message: string } {
   if (!state.alive) return { state, success: false, won: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, won: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, won: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, `rival:encounter:${method}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, won: false, message: apPrecheck.message };
   }
 
   const rivals = state.rivals ?? [];
@@ -853,8 +855,7 @@ export function resolveRivalEncounter(
       won: true,
       message: `Bought off ${target.name} for ${target.bountyAmount.toLocaleString()} cr (-12 Heat).`,
       state: {
-        ...state,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+        ...apPrecheck.state,
         credits: state.credits - target.bountyAmount,
         galactic_heat: Math.max(0, (state.galactic_heat ?? 0) - 12),
         rivals: updated,
@@ -900,13 +901,12 @@ export function resolveRivalEncounter(
       won: false,
       message: `${target.name} slipped the trap! (-${wound} Health${fine > 0 ? `, -${fine} cr` : ''}).`,
       state: {
-        ...state,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+        ...apPrecheck.state,
         credits: state.credits - fine,
         stats: {
-          ...state.stats,
-          health: clamp(state.stats.health - wound, 5, 100),
-          morale: clamp(state.stats.morale - 6, 0, 100),
+          ...apPrecheck.state.stats,
+          health: clamp(apPrecheck.state.stats.health - wound, 5, 100),
+          morale: clamp(apPrecheck.state.stats.morale - 6, 0, 100),
         },
         rivals: updated,
         chronicle: [entry, ...state.chronicle].slice(0, 120),
@@ -930,7 +930,10 @@ export function resolveRivalEncounter(
       ? state.relationships
       : [...state.relationships, newCompanion];
 
-    const flipScaled = applyScaledStatMods(state, { charisma: 4, morale: 10 });
+    const flipScaled = applyScaledStatMods(apPrecheck.state, {
+      charisma: Math.max(1, scaleRewardByMultiplier(4, apPrecheck.multiplier)),
+      morale: scaleRewardByMultiplier(10, apPrecheck.multiplier),
+    });
     const entry: ChronicleEntry = {
       id: makeEntryId('rival_flip', state.currentYear, state.age, state.chronicle.length + 1),
       year: state.currentYear,
@@ -944,9 +947,8 @@ export function resolveRivalEncounter(
       won: true,
       message: `Flipped ${target.name} into a loyal ally! (+${flipScaled.applied.charisma} Charisma, +7 Merit)`,
       state: {
-        ...state,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
-        promotionMerit: clamp((state.promotionMerit ?? 0) + 7, 0, 100),
+        ...apPrecheck.state,
+        promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(7, apPrecheck.multiplier), 0, 100),
         stats: flipScaled.stats,
         statProgress: flipScaled.statProgress,
         relationships: nextRels,
@@ -956,15 +958,15 @@ export function resolveRivalEncounter(
     };
   }
 
-  const reward = target.bountyAmount;
+  const reward = scaleRewardByMultiplier(target.bountyAmount, apPrecheck.multiplier);
   const updated = rivals.map((r) =>
     r.id === rivalId ? { ...r, status: 'defeated' as const, lastEncounterYear: state.currentYear } : r
   );
   const nextCredits = state.credits + reward;
-  const winScaled = applyScaledStatMods(state, {
-    combat: method === 'confront' ? 4 : 0,
-    intellect: method === 'outmaneuver' ? 4 : 0,
-    morale: 8,
+  const winScaled = applyScaledStatMods(apPrecheck.state, {
+    combat: method === 'confront' ? Math.max(1, scaleRewardByMultiplier(4, apPrecheck.multiplier)) : 0,
+    intellect: method === 'outmaneuver' ? Math.max(1, scaleRewardByMultiplier(4, apPrecheck.multiplier)) : 0,
+    morale: scaleRewardByMultiplier(8, apPrecheck.multiplier),
   });
   const entry: ChronicleEntry = {
     id: makeEntryId('rival_win', state.currentYear, state.age, state.chronicle.length + 1),
@@ -983,15 +985,14 @@ export function resolveRivalEncounter(
     won: true,
     message: `Neutralized ${target.name}! +${reward.toLocaleString()} cr`,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       galactic_heat:
         method === 'outmaneuver'
           ? Math.max(0, (state.galactic_heat ?? 0) - 10)
           : state.galactic_heat ?? 0,
-      promotionMerit: clamp((state.promotionMerit ?? 0) + (method === 'confront' ? 6 : 5), 0, 100),
+      promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(method === 'confront' ? 6 : 5, apPrecheck.multiplier), 0, 100),
       stats: winScaled.stats,
       statProgress: winScaled.statProgress,
       rivals: updated,
@@ -1354,8 +1355,9 @@ export function advanceStoryArcStage(
 ): { state: CharacterState; success: boolean; completed: boolean; message: string } {
   if (!state.alive) return { state, success: false, completed: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, completed: false, message: 'Unavailable while incarcerated.' };
-  if (state.actionsRemaining <= 0) {
-    return { state, success: false, completed: false, message: 'No annual actions remaining.' };
+  const apPrecheck = spendActionPoint(state, `story_arc:${arcId}`);
+  if (!apPrecheck.allowed) {
+    return { state, success: false, completed: false, message: apPrecheck.message };
   }
 
   const arc = STORY_ARCS_CATALOG.find((a) => a.id === arcId);
@@ -1404,12 +1406,11 @@ export function advanceStoryArcStage(
         completed: false,
         message: `${stage.title} encountered heavy resistance (-6 Health). Try again or fund the cautious route.`,
         state: {
-          ...state,
-          actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+          ...apPrecheck.state,
           stats: {
-            ...state.stats,
-            health: clamp(state.stats.health - 6, 5, 100),
-            morale: clamp(state.stats.morale - 4, 0, 100),
+            ...apPrecheck.state.stats,
+            health: clamp(apPrecheck.state.stats.health - 6, 5, 100),
+            morale: clamp(apPrecheck.state.stats.morale - 4, 0, 100),
           },
           chronicle: [entry, ...state.chronicle].slice(0, 120),
         },
@@ -1449,14 +1450,13 @@ export function advanceStoryArcStage(
       completed: false,
       message: `${stage.title} cleared! Next up: ${nextTitle}`,
       state: {
-        ...state,
-        actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+        ...apPrecheck.state,
         credits,
         peakCredits: Math.max(state.peakCredits, credits),
         activeStoryArcs: updatedActive,
         stats: {
-          ...state.stats,
-          morale: clamp(state.stats.morale + 5, 0, 100),
+          ...apPrecheck.state.stats,
+          morale: clamp(apPrecheck.state.stats.morale + 5, 0, 100),
         },
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
@@ -1486,7 +1486,7 @@ export function advanceStoryArcStage(
     body: `${mode === 'skill' ? stage.skillOutcomeText : stage.cautiousOutcomeText} Finale rewards: ${arc.finaleSummary}.`,
   };
 
-  const finaleScaled = applyScaledStatMods(state, {
+  const finaleScaled = applyScaledStatMods(apPrecheck.state, {
     intellect: bonus.intellect ?? 0,
     combat: bonus.combat ?? 0,
     charisma: bonus.charisma ?? 0,
@@ -1499,8 +1499,7 @@ export function advanceStoryArcStage(
     completed: true,
     message: `Completed "${arc.title}"! ${arc.finaleSummary}`,
     state: {
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+      ...apPrecheck.state,
       credits,
       peakCredits: Math.max(state.peakCredits, credits),
       politicalCorruption: nextCorruption,
