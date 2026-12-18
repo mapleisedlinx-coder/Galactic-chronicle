@@ -1128,7 +1128,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                       Income <strong className="text-[#3FA372]">+{nextYearForecast.income.toLocaleString()} cr</strong>
                     </span>
                     <span className="text-[#96A3B3]">
-                      Costs <strong className="text-[#F5A3A3]">-{nextYearForecast.expenses.toLocaleString()} cr</strong>
+                      Costs <strong className="text-[#F5A3A3]">{nextYearForecast.expenses > 0 ? '-' : ''}{nextYearForecast.expenses.toLocaleString()} cr</strong>
                     </span>
                     <span className="text-[#96A3B3]">
                       Est. End{' '}

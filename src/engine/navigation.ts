@@ -435,7 +435,7 @@ export function computeNextTurnDirective(
     };
   }
 
-  if (state.actionsRemaining > 0) {
+  if (hasActionPoints(state)) {
     return {
       id: 'actions_ready',
       kicker: 'TURN OPERATIONS',
@@ -487,7 +487,7 @@ export function computePrioritySuggestions(
   };
 
   // 1. Active Jedi Youngling Temple drills
-  if (isActiveJediYoungling(state) && state.actionsRemaining > 0) {
+  if (isActiveJediYoungling(state) && hasActionPoints(state)) {
     push({
       id: 'temple_youngling_drills',
       label: 'Temple Youngling Drills',

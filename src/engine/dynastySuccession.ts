@@ -1,4 +1,4 @@
-import { spendActionPoint } from './actionPoints';
+import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { inheritAncestralEchoesForHeir } from './ancestralEchoes';
 import { inheritCanonDivergencesForHeir } from './canonDivergence';
 import {
@@ -719,7 +719,7 @@ export function getSuccessionReadinessPreview(
       forceSensitive: Boolean(child.forceSensitive),
       mentorshipPoints: child.mentorshipPoints ?? 0,
       canMentorThisYear:
-        Boolean(parent.alive) && !parent.prison && parent.actionsRemaining > 0 && child.lastMentoredYear !== parent.currentYear,
+        Boolean(parent.alive) && !parent.prison && hasActionPoints(parent) && child.lastMentoredYear !== parent.currentYear,
       isDesignatedHeir: child.id === parent.designatedHeirId,
       isEffectiveBeneficiary: child.id === primaryHeir?.id,
       isBackupHeir: child.id === backupHeir?.id,

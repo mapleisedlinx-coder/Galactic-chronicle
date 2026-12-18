@@ -1,5 +1,5 @@
 import { makeUniqueChronicleId } from './chronicleIds';
-import { canTakeFreeRoutine, markFreeRoutineUsed } from './actionPoints';
+import { canTakeFreeRoutine, hasActionPoints, markFreeRoutineUsed } from './actionPoints';
 import {
   ADULT_AGE,
   MEDBAY_PATCH_COST,
@@ -274,7 +274,7 @@ export function computeCombatReadinessSummary(
   const canAffordMedbay =
     state.alive &&
     !state.prison &&
-    state.actionsRemaining > 0 &&
+    hasActionPoints(state) &&
     state.credits >= MEDBAY_PATCH_COST &&
     (Boolean(state.activeInjury) || health < 95);
 

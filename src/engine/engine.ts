@@ -5,6 +5,7 @@ import {
   calculateYearlyApCapacity,
   createEmptyAnnualApLedger,
   ensureAnnualApLedger,
+  hasActionPoints,
   isOutOfActions,
   sanitizeApStateForLoad,
   scaleRewardByMultiplier,
@@ -10020,7 +10021,7 @@ export function getTurnAdvisorHint(
     state.galacticState?.timelineMode === 'divergent' &&
     activeCrisis &&
     activeCrisis.status === 'active' &&
-    state.actionsRemaining > 0
+    hasActionPoints(state)
   ) {
     return {
       tone: 'amber',
@@ -10032,7 +10033,7 @@ export function getTurnAdvisorHint(
   const mythicAvailable = getMythicSovereignActions(state, catalog).some(
     (m) => m.unlocked && !m.usedThisYear && state.credits >= m.costCredits
   );
-  if (mythicAvailable && state.actionsRemaining > 0) {
+  if (mythicAvailable && hasActionPoints(state)) {
     return {
       tone: 'amber',
       title: 'Mythic Tier XIII–XV Decree Ready',
@@ -10079,7 +10080,7 @@ export function getTurnAdvisorHint(
       targetAction: 'personal_stories',
     };
   }
-  if (state.actionsRemaining > 0 && (state.minigameStats?.played ?? 0) === 0 && state.age >= 10) {
+  if (hasActionPoints(state) && (state.minigameStats?.played ?? 0) === 0 && state.age >= 10) {
     return {
       tone: 'blue',
       title: 'Holo-Minigames & Training Ready',
@@ -11219,7 +11220,7 @@ export function getCareerPathSummary(
     {
       id: 'tier_15_resources',
       label: `Have 1 Annual Action & ${throneCost.toLocaleString()} cr Treasury`,
-      met: isSovereign || (state.actionsRemaining >= 1 && state.credits >= throneCost),
+      met: isSovereign || (hasActionPoints(state) && state.credits >= throneCost),
       detail: `${state.actionsRemaining} action · ${state.credits.toLocaleString()} cr`,
     },
     {

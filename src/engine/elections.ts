@@ -1,4 +1,5 @@
 import electionsJson from '../data/elections.json';
+import { spendActionPoint } from './actionPoints';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { recordGameplayDivergenceSignal } from './divergenceEngine';
 import { computeActiveSenateLawEffects } from './forceAndSenate';
@@ -660,10 +661,6 @@ export function runCampaignAction(
     return { state, success: false, message: 'Unknown campaign maneuver.' };
   }
 
-  if (state.actionsRemaining < actionDef.apCost) {
-    return { state, success: false, message: `Requires ${actionDef.apCost} AP.` };
-  }
-
   if (
     (actionId === 'debate' || actionId === 'fundraise') &&
     campaign.actionsTakenThisYear.includes(actionId)
@@ -684,6 +681,11 @@ export function runCampaignAction(
       success: false,
       message: `Requires ${cost.toLocaleString()} cr (campaign war chest + personal credits).`,
     };
+  }
+
+  const apSpend = spendActionPoint(state, `election:${actionId}`, actionDef.apCost);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
   }
 
   const fromWarChest = Math.min(campaign.warChestCredits, cost);
@@ -801,11 +803,10 @@ export function runCampaignAction(
 
   return {
     state: {
-      ...state,
+      ...apSpend.state,
       credits: nextPersonalCredits,
-      actionsRemaining: Math.max(0, state.actionsRemaining - actionDef.apCost),
       politicalCorruption,
-      stats: { ...state.stats, morale },
+      stats: { ...apSpend.state.stats, morale },
       electionState: {
         ...es,
         activeCampaign: updatedCampaign,

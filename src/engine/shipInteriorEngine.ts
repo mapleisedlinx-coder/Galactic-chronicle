@@ -1,3 +1,4 @@
+import { spendActionPoint } from './actionPoints';
 import { bactaRecoveryNote } from './bactaRecovery';
 import shipOpsJson from '../data/ship_operations.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -407,15 +408,16 @@ export function launchShipErrand(
 
   const errand = SHIP_ERRANDS.find((e) => e.id === errandId);
   if (!errand) return { state, success: false, message: 'Ship errand not found.' };
-  if (state.actionsRemaining < errand.apCost) {
-    return { state, success: false, message: 'No annual actions remaining for ship dispatch.' };
-  }
   if (state.credits < errand.costCredits) {
     return {
       state,
       success: false,
       message: `Fuel & clearance fees require ${errand.costCredits.toLocaleString()} cr.`,
     };
+  }
+  const apSpend = spendActionPoint(state, `ship_errand:${errand.id}`, errand.apCost);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
   }
 
   const bonuses = getShipDeckOperationalBonuses(state);
@@ -433,7 +435,7 @@ export function launchShipErrand(
   const netHealth = hitSnag ? errand.healthDelta - 4 : Math.max(0, errand.healthDelta);
   const netHeat = Math.max(0, errand.heatDelta + (hitSnag && errand.riskLevel === 'high' ? 4 : 0));
 
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apSpend.state, {
     morale: errand.moraleDelta,
     health: netHealth,
     intellect: errand.id === 'salvage_sweep' ? 1 : 0,
@@ -448,8 +450,7 @@ export function launchShipErrand(
     success: true,
     message: outcomeSummary,
     state: enforceAttributeHardCaps({
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - errand.apCost),
+      ...apSpend.state,
       credits: state.credits - errand.costCredits + scaledPayout,
       galactic_heat: clamp((state.galactic_heat ?? 0) + netHeat, 0, 100),
       promotionMerit: clamp((state.promotionMerit ?? 0) + errand.meritDelta, 0, 100),

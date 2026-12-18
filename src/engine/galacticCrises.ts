@@ -1,4 +1,5 @@
 import crisesJson from '../data/galactic_crises.json';
+import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyAttributeModPatch } from './statGrowth';
 import type {
@@ -695,8 +696,11 @@ export function interveneInGalacticCrisis(
     100
   );
 
-  const statPatch = applyAttributeModPatch(state, statDelta);
-  const nextActions = unlimited ? state.actionsRemaining : Math.max(0, state.actionsRemaining - stance.actionCost);
+  const apSpend = spendActionPoint(state, `crisis:${stance.id}`, stance.actionCost);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
+  }
+  const statPatch = applyAttributeModPatch(apSpend.state, statDelta);
   const nextMerit = clamp((state.promotionMerit ?? 0) + stance.meritReward, 0, 100);
 
   const updatedCrisis: GalacticCrisisRecord = {
@@ -746,14 +750,13 @@ export function interveneInGalacticCrisis(
   }
 
   const nextState: CharacterState = {
-    ...state,
+    ...apSpend.state,
     ...statPatch,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     galactic_heat: nextHeat,
     factionRep: nextRep,
     promotionMerit: nextMerit,
-    actionsRemaining: nextActions,
     chronicle: nextChronicle.slice(0, 120),
     galacticState: {
       ...gState,

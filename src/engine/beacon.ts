@@ -1,3 +1,4 @@
+import { spendActionPoint } from './actionPoints';
 import {
   classifyMilitaryCareer,
   ensureMilitaryCombatState,
@@ -271,12 +272,11 @@ export function drill(s: Life, c: GameCatalog, id: string): Life {
   if (!brief || brief.offDuty || brief.b.trained === s.currentYear || brief.b.stage === 3) return s;
   const member = brief.squad.find((v) => v.id === id && v.status === 'ready');
   if (!member) return s;
+  const ap = spendActionPoint(s, `beacon:drill:${id}`);
+  if (!ap.allowed) return s;
   const { b } = brief;
   const next = {
-    ...s,
-    actionsRemaining: s.sandboxRules?.unlimitedActions
-      ? s.actionsRemaining
-      : s.actionsRemaining - 1,
+    ...ap.state,
     militaryCombat: {
       ...ensureMilitaryCombatState(s.militaryCombat),
       squadmates: brief.squad.map((v) =>
@@ -305,15 +305,14 @@ export function takeExam(s: Life, c: GameCatalog, answer: 'signal' | 'burn'): Li
     brief.b.stage === 3
   )
     return s;
+  const ap = spendActionPoint(s, 'beacon:exam');
+  if (!ap.allowed) return s;
   const pass = answer === 'signal';
   const last = pass
     ? 'Flight control confirms all twelve transponders. Field qualification earned. Your rank order gains 3 attack.'
     : 'The rescue tug follows the flare into an empty lane. Check the transponder codes next year.';
   return {
-    ...s,
-    actionsRemaining: s.sandboxRules?.unlimitedActions
-      ? s.actionsRemaining
-      : s.actionsRemaining - 1,
+    ...ap.state,
     promotionMerit: pass ? Math.min(100, (s.promotionMerit ?? 0) + 5) : s.promotionMerit,
     beacon: { ...brief.b, exam: s.currentYear, qualified: pass, last },
   };

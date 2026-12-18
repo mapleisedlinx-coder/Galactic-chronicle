@@ -85,7 +85,7 @@ export function TabActionGrid<T extends string>({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
                 {activeItem && (
-                  <span className="text-xs font-bold text-[#F4F7FB] truncate">
+                  <span className="text-xs font-bold text-[#F4F7FB] shrink-0 whitespace-nowrap">
                     {activeItem.label}
                   </span>
                 )}
@@ -96,7 +96,7 @@ export function TabActionGrid<T extends string>({
                   />
                 )}
                 {place && (
-                  <span className="gc-location text-[10px] font-semibold text-[#8FA0B5] truncate">
+                  <span className="gc-location text-[10px] font-semibold text-[#8FA0B5] min-w-0 truncate">
                     · {place}
                   </span>
                 )}

@@ -1,4 +1,5 @@
 import realEstateJson from '../data/real_estate.json';
+import { spendActionPoint } from './actionPoints';
 import { checkIndependentHousingAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
@@ -482,15 +483,16 @@ export function hostHouseholdActivity(
   }
   const act = HOUSEHOLD_ACTIVITIES.find((a) => a.id === activityId);
   if (!act) return { state, success: false, message: 'Household activity not found.' };
-  if (state.actionsRemaining < act.apCost) {
-    return { state, success: false, message: 'No annual actions remaining.' };
-  }
   if (state.credits < act.costCredits) {
     return {
       state,
       success: false,
       message: `Need ${act.costCredits.toLocaleString()} cr for ${act.name}.`,
     };
+  }
+  const apSpend = spendActionPoint(state, `household:${act.id}`, act.apCost);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message };
   }
 
   const nextProps =
@@ -510,7 +512,7 @@ export function hostHouseholdActivity(
     };
   });
 
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(apSpend.state, {
     morale: act.moraleDelta,
     health: act.healthDelta,
     charisma: act.charismaDelta,
@@ -524,8 +526,7 @@ export function hostHouseholdActivity(
     success: true,
     message: `${act.name} completed (+${act.moraleDelta} Morale, +${act.affinityDelta} Family Bond).`,
     state: enforceAttributeHardCaps({
-      ...state,
-      actionsRemaining: Math.max(0, state.actionsRemaining - act.apCost),
+      ...apSpend.state,
       credits: state.credits - act.costCredits,
       stats: scaled.stats,
       statProgress: scaled.statProgress,

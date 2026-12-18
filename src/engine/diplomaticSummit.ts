@@ -660,7 +660,7 @@ export function commitDiplomaticSummitOutcome(
 
   if (!succeeded) {
     const repPenalty = grade === 'walkout' ? -10 : -4;
-    const scaled = applyScaledStatMods(state, {
+    const scaled = applyScaledStatMods(spentState, {
       charisma: 1,
       morale: grade === 'walkout' ? -6 : -3,
     });
@@ -769,7 +769,7 @@ export function commitDiplomaticSummitOutcome(
     lastSummitYear: state.currentYear,
   };
 
-  const scaled = applyScaledStatMods(state, {
+  const scaled = applyScaledStatMods(spentState, {
     charisma: isHistoric ? 5 : 3,
     intellect: isHistoric ? 4 : 2,
     morale: isHistoric ? 10 : 6,
