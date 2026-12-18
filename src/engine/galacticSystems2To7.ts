@@ -1,3 +1,5 @@
+import { HZ, position, tracks, tune, type Run } from './redline';
+import { flightBlocked } from './afterlight';
 import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { recordLeague } from './livingWorld';
 import { getDestinyBonuses } from './destinies';
@@ -354,18 +356,17 @@ export function upgradeRacerPart(
   };
 }
 
-export function enterCircuitRace(
-  state: CharacterState,
-  circuitId: string,
-  sideWager = 0,
-  rng: () => number = Math.random
-): SystemActionResult {
+function prepareCircuit(state: CharacterState, circuitId: string, sideWager: number) {
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
   }
   const raceGate = checkRacingCircuitAccess(state.age);
   if (!raceGate.allowed) {
-    return { state, success: false, message: raceGate.reason ?? 'Must be Age 16+ to enter sanctioned circuits.' };
+    return {
+      state,
+      success: false,
+      message: raceGate.reason ?? 'Must be Age 16+ to enter sanctioned circuits.',
+    };
   }
   if (state.prison) {
     return { state, success: false, message: 'Cannot race while in detention.' };
@@ -385,7 +386,10 @@ export function enterCircuitRace(
   if (!circuit) {
     return { state, success: false, message: 'Unknown circuit.' };
   }
-  const cleanWager = Math.max(0, Math.min(10000, Math.floor(sideWager)));
+  const cleanWager = Math.max(
+    0,
+    Math.min(10000, Number.isFinite(sideWager) ? Math.floor(sideWager) : 0),
+  );
   const totalUpfront = circuit.entryFee + cleanWager;
   if (state.credits < totalUpfront) {
     return {
@@ -395,14 +399,123 @@ export function enterCircuitRace(
     };
   }
 
+  return { state: apPrecheck.state, circuit, cleanWager, totalUpfront };
+}
+
+export function enterCircuitRace(
+  state: CharacterState,
+  circuitId: string,
+  sideWager = 0,
+  rng: () => number = Math.random,
+): SystemActionResult {
+  const entry = prepareCircuit(state, circuitId, sideWager);
+  if (!entry.circuit) return { state, success: false, message: entry.message! };
+  const { circuit, cleanWager, totalUpfront } = entry;
+  const racing = ensureRacingState(state);
   const rating = computeRacerRating(state);
-  const coolingSafety = (racing.ownedRacer.coolingLevel - 1) * 0.025;
+  const coolingSafety = (racing.ownedRacer!.coolingLevel - 1) * 0.025;
   const roll = rating + (rng() * 34 - 14);
   const wonFirst = roll >= circuit.difficulty + 8;
   const podium = !wonFirst && roll >= circuit.difficulty - 5;
   const engineBlowout = !wonFirst && !podium && rng() < Math.max(0.06, 0.24 - coolingSafety);
 
-  let creditsDelta = -totalUpfront;
+  return settleCircuit(
+    entry.state,
+    circuit,
+    totalUpfront,
+    cleanWager,
+    wonFirst,
+    podium,
+    engineBlowout,
+  );
+}
+
+export function paidCircuit(state: CharacterState) {
+  const racing = state.racingState;
+  return racing?.lastRaceYear === state.currentYear
+    ? tracks.find((t) => t.id === racing.liveCircuit)
+    : undefined;
+}
+
+// Debit on entry. A restart or a reload in the same year reuses that entry.
+// Both simulation and live racing consume the same yearly slot.
+export function registerRedline(state: CharacterState, id: string): SystemActionResult {
+  if (flightBlocked(state) || !checkRacingCircuitAccess(state.age).allowed)
+    return {
+      state,
+      success: false,
+      message: 'A free pilot aged 16+ with no pending decisions is required.',
+    };
+  if (paidCircuit(state)?.id === id && state.racingState?.ownedRacer)
+    return { state, success: true, message: 'Rejoining the starting grid.' };
+  const entry = prepareCircuit(state, id, 0);
+  if (!entry.circuit) return { state, success: false, message: entry.message! };
+  const racing = ensureRacingState(state);
+  return {
+    state: {
+      ...entry.state,
+      credits: state.credits - entry.totalUpfront,
+      racingState: {
+        ...racing,
+        lastRaceYear: state.currentYear,
+        liveCircuit: id,
+        racesEntered: racing.racesEntered + 1,
+      },
+    },
+    success: true,
+    message: 'Entry paid. Finish this year to score points.',
+  };
+}
+
+export function finishRedline(
+  state: CharacterState,
+  id: string,
+  year: number,
+  run: Run,
+): SystemActionResult {
+  const track = paidCircuit(state);
+  const circuit = RACING_CIRCUITS_CATALOG.find((c) => c.id === id);
+  const racer = state.racingState?.ownedRacer;
+  if (
+    year !== state.currentYear ||
+    !track ||
+    !racer ||
+    !circuit ||
+    track.id !== id ||
+    flightBlocked(state) ||
+    !checkRacingCircuitAccess(state.age).allowed ||
+    !Number.isSafeInteger(run.tick) ||
+    run.tick < (HZ * track.length) / (1.39 * tune(racer).top) ||
+    run.distance !== track.length ||
+    run.passed !== track.gates.length
+  )
+    return { state, success: false, message: 'No matching finish for this season.' };
+  const place = position(track, run);
+  return settleCircuit(
+    state,
+    circuit,
+    0,
+    0,
+    place === 1,
+    place === 2 || place === 3,
+    false,
+    run.tick / HZ,
+  );
+}
+
+function settleCircuit(
+  state: CharacterState,
+  circuit: RacingCircuitDef,
+  upfront: number,
+  cleanWager: number,
+  wonFirst: boolean,
+  podium: boolean,
+  engineBlowout: boolean,
+  seconds?: number,
+): SystemActionResult {
+  const racing = ensureRacingState(state);
+  if (!racing.ownedRacer) return { state, success: false, message: 'No racer in the garage.' };
+  let creditsDelta = -upfront;
   let moraleDelta = 0;
   let healthDelta = 0;
   let fameBoost = 0;
@@ -444,22 +557,22 @@ export function enterCircuitRace(
     body = `Fierce competition kept ${racing.ownedRacer.name} out of the podium at ${circuit.name}. Upgrade thrusters or steering before next season.`;
   }
 
-  const nextCeleb = state.celebrity
-    ? {
-        ...state.celebrity,
-        fame: clamp(state.celebrity.fame + fameBoost, 0, 100),
-        holoNetFollowers: state.celebrity.holoNetFollowers + fameBoost * 4500,
-      }
-    : undefined;
+  const previousBest = racing.bestTimes?.[circuit.id];
+  const celeb = ensureCelebrityState(state);
+  const nextCeleb = {
+    ...celeb,
+    fame: clamp(celeb.fame + fameBoost, 0, 100),
+    holoNetFollowers: celeb.holoNetFollowers + fameBoost * 4500,
+  };
 
   const nextCredits = Math.max(0, state.credits + creditsDelta);
-  const scaled = applyScaledStatMods(apPrecheck.state, {
+  const scaled = applyScaledStatMods(state, {
     health: healthDelta,
     morale: moraleDelta,
     combat: wonFirst ? 2 : 1,
   });
   const nextState: CharacterState = {
-    ...apPrecheck.state,
+    ...state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     stats: {
@@ -469,11 +582,20 @@ export function enterCircuitRace(
     statProgress: scaled.statProgress,
     racingState: {
       ...racing,
-      racesEntered: racing.racesEntered + 1,
+      racesEntered: racing.racesEntered + (seconds == null ? 1 : 0),
       wins: racing.wins + (wonFirst ? 1 : 0),
       podiums: racing.podiums + (wonFirst || podium ? 1 : 0),
       championshipTrophies: trophies,
       lastRaceYear: state.currentYear,
+      liveCircuit: undefined,
+      bestTimes:
+        seconds == null
+          ? racing.bestTimes
+          : {
+              ...racing.bestTimes,
+              [circuit.id]:
+                previousBest && previousBest > 0 ? Math.min(seconds, previousBest) : seconds,
+            },
     },
     celebrity: nextCeleb,
     chronicle: [
@@ -482,13 +604,18 @@ export function enterCircuitRace(
         'race_run',
         wonFirst ? 'milestone' : engineBlowout ? 'warning' : 'life',
         headline,
-        body
+        seconds == null ? body : body + ' · Redline ' + seconds.toFixed(2) + ' s',
       ),
       ...state.chronicle,
     ].slice(0, 120),
   };
 
-  return { state: recordLeague(nextState, wonFirst, podium), success: true, message: headline };
+  const result = recordLeague(nextState, wonFirst, podium);
+  return {
+    state: { ...result, peakCredits: Math.max(result.peakCredits, result.credits) },
+    success: true,
+    message: headline,
+  };
 }
 
 // ============================================================================

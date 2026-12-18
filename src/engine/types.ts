@@ -2704,6 +2704,7 @@ export interface LegacyHeirloomDef {
 export interface CreateCharacterOptions {
   bactaStart?: boolean;
   refugeeStart?: boolean;
+  redlineStart?: boolean;
   beaconStart?: boolean;
   livingGalaxy?: boolean;
   name: string;
@@ -3221,6 +3222,9 @@ export interface RacingCareerState {
   podiums: number;
   championshipTrophies: string[];
   lastRaceYear?: number;
+  /** Paid Redline entry, valid only during lastRaceYear. */
+  liveCircuit?: string;
+  bestTimes?: Record<string, number>;
 }
 
 // ============================================================================

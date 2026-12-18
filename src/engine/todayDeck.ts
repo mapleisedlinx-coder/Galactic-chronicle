@@ -359,6 +359,18 @@ export function buildTodayPriorityDeck(
     });
   }
 
+  if (state.racingState?.liveCircuit && state.racingState.lastRaceYear === state.currentYear) {
+    decisionCards.push({
+      id: 'today_redline',
+      tier: 'decision',
+      tierLabel: 'Racing league',
+      title: 'Finish your Redline race',
+      detail: 'Restart for free before you age up to score league points.',
+      meta: 'Entry paid',
+      ctaLabel: 'Return to grid',
+      target: destination('redline'),
+    });
+  }
   const rescue = state.beacon;
   if (rescue && rescue.stage < 3 && !state.pendingCourtMartial) {
     decisionCards.push({

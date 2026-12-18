@@ -1,9 +1,33 @@
 {
-  "version": "4.5.0",
-  "codename": "Crossroads",
-  "releasedLabel": "Version 4.5",
-  "summary": "Pick up a rescue, follow a shipment or check a promise from the same place you plan your year.",
+  "version": "4.6.0",
+  "codename": "Redline",
+  "releasedLabel": "Version 4.6",
+  "summary": "Take the controls on four racing circuits. Chase your best time in practice or race for a league title.",
   "highlights": [
+    {
+      "id": "v460_drive",
+      "category": "upgrades",
+      "title": "Fly through the gates",
+      "metric": "4 circuits",
+      "summary": "Open Redline from the title screen or Career → Missions. Steer, brake and boost against five rivals. Practice costs nothing.",
+      "jumpTarget": "redline"
+    },
+    {
+      "id": "v460_career",
+      "category": "careers",
+      "title": "Take your garage to the grid",
+      "metric": "1 entry per year",
+      "summary": "Race your own machine for trophies and sponsor pay. Live and simulated races share the yearly entry. Rejoin a paid race before aging up.",
+      "jumpTarget": "redline"
+    },
+    {
+      "id": "v460_ghost",
+      "category": "upgrades",
+      "title": "Race your best run",
+      "metric": "Gold ghost",
+      "summary": "Your fastest run for each circuit and vehicle setup stays on this device. Toggle the ghost or steering assist before you launch.",
+      "jumpTarget": "redline"
+    },
     {
       "id": "v450_orders",
       "category": "careers",

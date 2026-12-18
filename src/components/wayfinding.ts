@@ -71,6 +71,10 @@ export function useDirectory(
           hint = 'Treat injuries with bacta therapy or a prosthetic';
         }
         const lock = () => {
+          if (key === 'redline' || key === 'garage') {
+            if (s.prison) return 'In prison';
+            if (s.age < (key === 'garage' ? 16 : 6)) return 'Later in life';
+          }
           if (
             s.prison &&
             (((tab === 'self' || tab === 'assets') && key !== 'cell') ||
@@ -210,7 +214,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;

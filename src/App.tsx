@@ -815,11 +815,11 @@ function AppInner() {
       const hydrated = await ensureEraDataLoaded(options.eraId);
       const challenge = options.sandboxRules?.challenge;
       const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
-      if (options.beaconStart || options.bactaStart || options.refugeeStart) {
+      if (options.redlineStart || options.beaconStart || options.bactaStart || options.refugeeStart) {
         flushPendingSave();
         await hydrateSaveSlotsFromIndexedDb();
         const empty=SAVE_SLOT_IDS.find(id=>!loadRawStateFromSlot(id));
-        if(!empty || (options.beaconStart ? !fresh.beacon : options.refugeeStart ? fresh.currentPlanetId !== 'ryloth' : !fresh.galacticState?.activeCrises?.length)) {
+        if(!empty || (options.redlineStart ? !fresh.racingState?.ownedRacer : options.beaconStart ? !fresh.beacon : options.refugeeStart ? fresh.currentPlanetId !== 'ryloth' : !fresh.galacticState?.activeCrises?.length)) {
           setFeedback(empty?'The planetary catalog is still loading.':'All save slots are full.');
           return;
         }
@@ -831,8 +831,8 @@ function AppInner() {
       setNavStack([]);
       setInlineJumpLabel(null);
       const scenario = options.bactaStart || options.refugeeStart;
-      setActiveTab(options.beaconStart ? 'path' : scenario ? 'chronicle' : 'self');
-      setNavPrefs(prev => options.beaconStart ? saveLastSubTab(prev, 'path', 'duty') : scenario ? saveLastSubTab(prev, 'chronicle', 'feed') : saveLastSubTab(prev, 'self', 'overview'));
+      setActiveTab(options.redlineStart || options.beaconStart ? 'path' : scenario ? 'chronicle' : 'self');
+      setNavPrefs(prev => options.redlineStart ? saveLastSubTab(prev, 'path', 'missions') : options.beaconStart ? saveLastSubTab(prev, 'path', 'duty') : scenario ? saveLastSubTab(prev, 'chronicle', 'feed') : saveLastSubTab(prev, 'self', 'overview'));
       setFeedback(null);
       setActiveEventSignal(null);
       setUnreadEventNotice(null);
