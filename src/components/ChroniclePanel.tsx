@@ -1,3 +1,4 @@
+import { GalaxyPulse } from './GalaxyPulse';
 import { FieldNotes } from './FieldNotes';
 import { findBacta } from '../engine/freight';
 import { Destinies } from './Destinies';
@@ -493,6 +494,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
 
             {state.alive && !interruptWorld && onCommitExpansionState && (
               <>
+                {state.world && <GalaxyPulse state={state} catalog={catalog} commit={onCommitExpansionState}/>}
                 {!state.prison && <FieldNotes state={state} catalog={catalog} commit={onCommitExpansionState}/>}
                 {!state.prison && state.age >= 6 && (!focusMode || state.lastLight?.active) && (
                   <div className="ll-call-row">

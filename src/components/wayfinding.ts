@@ -85,6 +85,7 @@ export function useDirectory(
     const items: QuickJumpDestination[] = routes.flatMap(
       ([key, category, label, tab, view, hint, anchor]) => {
         if ((key === 'cell' && !s.prison) || (key === 'youth' && s.age >= 18)) return [];
+        if (key === 'last-seat' && !s.world) return [];
         if (key === 'winds' && !profile.visibleSelfSubTabs.includes('trade_market') && !s.prison) {
           tab = 'chronicle';
           view = 'dispatch';
@@ -225,7 +226,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;

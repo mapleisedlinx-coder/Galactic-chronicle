@@ -1,9 +1,33 @@
 {
-  "version": "4.1.0",
-  "codename": "The Bacta Line",
-  "releasedLabel": "Version 4.1.0",
-  "summary": "Get a relief freighter through the blockade of Ryloth. Start The Bacta Line in an empty save slot, or watch for a hyperlane blockade from age 18.",
+  "version": "4.2.0",
+  "codename": "A Living Galaxy",
+  "releasedLabel": "Version 4.2.0",
+  "summary": "Who gets the last seat off Ryloth? Start at 21 from the title screen, or open A Living Galaxy in Today. Your choice follows your family for 25 years.",
   "highlights": [
+    {
+      "id": "v420_seat",
+      "category": "events",
+      "title": "The Last Seat",
+      "metric": "25 years",
+      "summary": "Give up a shuttle ticket, forge a pass or sell your seat. Follow Seli Varo through three letters and a hearing in three new illustrations.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v420_friends",
+      "category": "careers",
+      "title": "Old friends, new rivals",
+      "metric": "5 paths",
+      "summary": "Help an old friend rise through the ranks. An admiral, senator or crime boss may remember your support.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v420_ports",
+      "category": "events",
+      "title": "Trade and betrayal",
+      "metric": "7 conditions",
+      "summary": "Sponsor a trade agreement, send relief or intervene in a treaty war. Local wages, expenses and cargo prices respond to events.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v410_convoy",
       "category": "events",

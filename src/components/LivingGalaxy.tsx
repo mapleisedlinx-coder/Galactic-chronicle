@@ -1,3 +1,4 @@
+import { position } from '../engine/pulseModel';
 import { Boardroom } from './Boardroom';
 import { localEconomy } from '../engine/regions';
 import React, { useState, useRef, useEffect } from 'react';
@@ -589,7 +590,7 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
               {person && (
                 <>
                   <p>
-                    {person.age} · {person.career} · {person.ambition}
+                    {person.age} · {position(person)} · {person.ambition} · {(person.savings ?? 0).toLocaleString()} cr
                   </p>
                   <p>
                     Bond {person.bond} · Grudge {person.grudge}

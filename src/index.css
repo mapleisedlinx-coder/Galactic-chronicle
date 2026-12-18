@@ -2668,3 +2668,42 @@ html[data-oled=true] {
 }
 html[data-oled=true] :is(body,#root,.datapad-shell, .tw-modal, .datapad-sheet-card,.wf-window) { background:#000!important; }
 html[data-oled=true] * { backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
+
+.gp-stories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.bl-start.gp-poster {
+  min-width: 0;
+  padding: 42px 10px 12px;
+  background-size: cover;
+  background-position: center 44%;
+  align-content: end;
+  gap: 3px;
+}
+.bl-start.gp-poster:last-child {
+  background-image: linear-gradient(0deg, #060e1bf5, #060e1b20 95%), var(--art-bacta);
+}
+.bl-start.gp-poster strong {
+  font-size: clamp(15px, 4vw, 20px);
+  line-height: 1.15;
+  color: #fff9eb;
+}
+.bl-start.gp-poster span {
+  font-size: 11px;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.bl-start.gp-poster span:first-child {
+  font-size: 10px;
+  letter-spacing: 0.025em;
+}
+@media (max-width: 355px) {
+  .bl-start.gp-poster {
+    padding: 28px 6px 8px;
+  }
+  .bl-start.gp-poster span:last-child {
+    font-size: 10px;
+  }
+}
