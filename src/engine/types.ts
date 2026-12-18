@@ -1359,6 +1359,14 @@ export interface CharacterState {
     drillWins: number;
     riteCompletedId: string | null;
     riteBadgeTitle: string | null;
+    youthGraduation?: {
+      graduatedAge: number;
+      graduatedYear: number;
+      honorsTitle: string;
+      meritHeadStart: number;
+      bonusCredits: number;
+      summary: string;
+    } | null;
   };
   /** Spouse occupation & annual household income contribution */
   spouseCareer?: SpouseCareerInfo | null;
@@ -1542,6 +1550,8 @@ export interface NpcMemoryEntry {
   summary: string;
   resolved: boolean;
   lastEchoAge?: number;
+  minWaitYears?: number;
+  arcStage?: number;
 }
 
 export interface NemesisMemoryEntry {
@@ -2195,6 +2205,53 @@ export interface AlternateEraState {
   sovereignClaimed?: boolean;
 }
 
+export type GalacticCrisisStanceId =
+  | 'reinforce_defender'
+  | 'back_challenger'
+  | 'broker_ceasefire'
+  | 'exploit_profiteering';
+
+export interface GalacticCrisisWorldStake {
+  planetId: string;
+  planetName: string;
+}
+
+export interface GalacticCrisisRecord {
+  id: string;
+  templateId: string;
+  title: string;
+  summary: string;
+  category: 'annexation' | 'blockade' | 'insurrection' | 'resource_war';
+  eraId: string;
+  startedYear: number;
+  yearsElapsed: number;
+  totalYears: number;
+  challengerFactionId: string;
+  defenderFactionId: string;
+  worldsAtStake: GalacticCrisisWorldStake[];
+  escalation: number;
+  playerStanceTakenThisYear: number | null;
+  playerInterventionCount: number;
+}
+
+export interface GalacticCrisisOutcomeSummary {
+  id: string;
+  title: string;
+  eraId: string;
+  startedYear: number;
+  resolvedYear: number;
+  winnerFactionId: string;
+  loserFactionId: string;
+  outcomeType: 'annexed' | 'repelled' | 'partitioned' | 'ceasefire';
+  flippedWorlds: Array<{
+    planetId: string;
+    planetName: string;
+    fromFactionId: string;
+    toFactionId: string;
+  }>;
+  summary: string;
+}
+
 export interface GalacticTimelineState {
   timelineMode: 'canonical' | 'divergent';
   divergenceCount: number;
@@ -2212,6 +2269,12 @@ export interface GalacticTimelineState {
   decreeCooldownUntilYear?: number;
   /** Years in which recent Supreme Decree proposals failed (adds escalating resistance) */
   recentFailedDecreeYears?: number[];
+  /** Ongoing multi-year galactic crises capable of shifting planetary borders */
+  activeCrises?: GalacticCrisisRecord[];
+  /** Resolved multi-year crises and reshaped world border outcomes */
+  crisisHistory?: GalacticCrisisOutcomeSummary[];
+  /** Last year a multi-year galactic crisis erupted */
+  lastCrisisYear?: number | null;
 }
 
 export interface DivergenceEngineEvaluation {
@@ -4170,6 +4233,9 @@ export interface MilitaryBattleCommitSummary {
   injurySustained: ActiveInjuryState | null;
   headline: string;
   battleStats: MilitaryBattleStats;
+  repairCost?: number;
+  streakBonusCredits?: number;
+  forgedNpcSummary?: string | null;
 }
 
 export interface MilitaryBattleCommitResult {

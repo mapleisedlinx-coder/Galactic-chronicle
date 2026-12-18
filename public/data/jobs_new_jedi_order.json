@@ -4602,9 +4602,9 @@
     "rankLabel": "Tier II · Allied Patrols",
     "salary": 4600,
     "risk_level": 62,
-    "promotion_path": "njo_res_reclamation_commando",
+    "promotion_path": "njo_res_peacekeeper_ranger_army_t3",
     "promotion_paths": [
-      "njo_res_reclamation_commando"
+      "njo_res_peacekeeper_ranger_army_t3"
     ],
     "requirements": {
       "minAge": 20,
@@ -4623,7 +4623,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "njo_res_reclamation_commando",
+      "nextJobId": "njo_res_peacekeeper_ranger_army_t3",
       "yearsRequired": 2,
       "minFactionRep": 40,
       "minPerformanceStats": {
@@ -4631,7 +4631,7 @@
         "combat": 48
       },
       "branchJobIds": [
-        "njo_res_reclamation_commando"
+        "njo_res_peacekeeper_ranger_army_t3"
       ]
     },
     "riskLevel": {
@@ -4658,9 +4658,9 @@
     "rankLabel": "Tier VI · Special Operations",
     "salary": 22500,
     "risk_level": 62,
-    "promotion_path": "njo_res_allied_marshal",
+    "promotion_path": "njo_res_reclamation_commando_army_t7",
     "promotion_paths": [
-      "njo_res_allied_marshal"
+      "njo_res_reclamation_commando_army_t7"
     ],
     "requirements": {
       "minAge": 28,
@@ -4679,7 +4679,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "njo_res_allied_marshal",
+      "nextJobId": "njo_res_reclamation_commando_army_t7",
       "yearsRequired": 2,
       "minFactionRep": 72,
       "minPerformanceStats": {
@@ -4687,7 +4687,7 @@
         "combat": 72
       },
       "branchJobIds": [
-        "njo_res_allied_marshal"
+        "njo_res_reclamation_commando_army_t7"
       ]
     },
     "riskLevel": {
@@ -4714,9 +4714,9 @@
     "rankLabel": "Tier X · Joint Ground Command",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": "new_jedi_order_resistance_tier12_sovereign",
+    "promotion_path": "njo_res_allied_marshal_army_t11",
     "promotion_paths": [
-      "new_jedi_order_resistance_tier12_sovereign"
+      "njo_res_allied_marshal_army_t11"
     ],
     "requirements": {
       "minAge": 34,
@@ -4735,10 +4735,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "new_jedi_order_resistance_tier12_sovereign",
+      "nextJobId": "njo_res_allied_marshal_army_t11",
       "yearsRequired": 3,
       "minFactionRep": 45,
-      "minPerformanceStats": {}
+      "minPerformanceStats": {},
+      "branchJobIds": [
+        "njo_res_allied_marshal_army_t11"
+      ]
     },
     "riskLevel": {
       "level": "high",
@@ -10711,9 +10714,9 @@
     "rankLabel": "Tier I · Resistance Strike Wing & Commandos",
     "salary": 2700,
     "risk_level": 60,
-    "promotion_path": "v314_new_jedi_order_res_sf_t5",
+    "promotion_path": "v314_new_jedi_order_res_sf_t1_army_t2",
     "promotion_paths": [
-      "v314_new_jedi_order_res_sf_t5"
+      "v314_new_jedi_order_res_sf_t1_army_t2"
     ],
     "requirements": {
       "minAge": 16,
@@ -10731,7 +10734,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_new_jedi_order_res_sf_t5",
+      "nextJobId": "v314_new_jedi_order_res_sf_t1_army_t2",
       "yearsRequired": 1,
       "minFactionRep": 28,
       "minPerformanceStats": {
@@ -10739,7 +10742,7 @@
         "intellect": 20
       },
       "branchJobIds": [
-        "v314_new_jedi_order_res_sf_t5"
+        "v314_new_jedi_order_res_sf_t1_army_t2"
       ]
     },
     "riskLevel": {
@@ -10766,9 +10769,9 @@
     "rankLabel": "Tier V · Resistance Strike Wing & Commandos",
     "salary": 11800,
     "risk_level": 60,
-    "promotion_path": "v314_new_jedi_order_res_sf_t10",
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t6",
     "promotion_paths": [
-      "v314_new_jedi_order_res_sf_t10"
+      "v314_new_jedi_order_res_sf_t5_army_t6"
     ],
     "requirements": {
       "minAge": 18,
@@ -10787,7 +10790,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_new_jedi_order_res_sf_t10",
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t6",
       "yearsRequired": 2,
       "minFactionRep": 66,
       "minPerformanceStats": {
@@ -10796,7 +10799,7 @@
         "charisma": 40
       },
       "branchJobIds": [
-        "v314_new_jedi_order_res_sf_t10"
+        "v314_new_jedi_order_res_sf_t5_army_t6"
       ]
     },
     "riskLevel": {
@@ -10873,9 +10876,9 @@
     "rankLabel": "Tier I · Mandalorian Fang-Wing & Drop Corps",
     "salary": 3400,
     "risk_level": 58,
-    "promotion_path": "v314_new_jedi_order_mnd_sf_t5",
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t1_army_t2",
     "promotion_paths": [
-      "v314_new_jedi_order_mnd_sf_t5"
+      "v314_new_jedi_order_mnd_sf_t1_army_t2"
     ],
     "requirements": {
       "minAge": 16,
@@ -10893,7 +10896,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_new_jedi_order_mnd_sf_t5",
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t1_army_t2",
       "yearsRequired": 1,
       "minFactionRep": 28,
       "minPerformanceStats": {
@@ -10901,7 +10904,7 @@
         "intellect": 18
       },
       "branchJobIds": [
-        "v314_new_jedi_order_mnd_sf_t5"
+        "v314_new_jedi_order_mnd_sf_t1_army_t2"
       ]
     },
     "riskLevel": {
@@ -10928,9 +10931,9 @@
     "rankLabel": "Tier V · Mandalorian Fang-Wing & Drop Corps",
     "salary": 13800,
     "risk_level": 62,
-    "promotion_path": "v314_new_jedi_order_mnd_sf_t10",
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t6",
     "promotion_paths": [
-      "v314_new_jedi_order_mnd_sf_t10"
+      "v314_new_jedi_order_mnd_sf_t5_army_t6"
     ],
     "requirements": {
       "minAge": 18,
@@ -10949,7 +10952,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_new_jedi_order_mnd_sf_t10",
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t6",
       "yearsRequired": 2,
       "minFactionRep": 68,
       "minPerformanceStats": {
@@ -10958,7 +10961,7 @@
         "health": 64
       },
       "branchJobIds": [
-        "v314_new_jedi_order_mnd_sf_t10"
+        "v314_new_jedi_order_mnd_sf_t5_army_t6"
       ]
     },
     "riskLevel": {
@@ -12590,5 +12593,2394 @@
       "minFactionRep": 0,
       "branchJobIds": []
     }
+  },
+  {
+    "id": "njo_res_reclamation_commando_army_t7",
+    "title": "Coalition Liberation Lieutenant Colonel",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Alliance Army",
+    "salary": 31875,
+    "risk_level": 62,
+    "promotion_path": "njo_res_reclamation_commando_army_t8",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_res_reclamation_commando_army_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 65,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "njo_res_reclamation_commando_army_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 8
+    },
+    "description": "Serve as Coalition Liberation Lieutenant Colonel within the Free Worlds Coalition Liberation Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "njo_res_reclamation_commando_army_t8"
+    ]
+  },
+  {
+    "id": "njo_res_reclamation_commando_army_t8",
+    "title": "Coalition Liberation Colonel",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Alliance Army",
+    "salary": 41250,
+    "risk_level": 62,
+    "promotion_path": "njo_res_reclamation_commando_army_t9",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "intellect": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_res_reclamation_commando_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "njo_res_reclamation_commando_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 9
+    },
+    "description": "Serve as Coalition Liberation Colonel within the Free Worlds Coalition Liberation Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "njo_res_reclamation_commando_army_t9"
+    ]
+  },
+  {
+    "id": "njo_res_reclamation_commando_army_t9",
+    "title": "Coalition Ground Brigadier General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Alliance Army",
+    "salary": 50625,
+    "risk_level": 62,
+    "promotion_path": "njo_res_allied_marshal",
+    "requirements": {
+      "minAge": 33,
+      "min_age": 33,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_res_allied_marshal",
+      "yearsRequired": 1,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "njo_res_allied_marshal"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 9
+    },
+    "description": "Serve as Coalition Ground Brigadier General within the Free Worlds Coalition Liberation Army, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "njo_res_allied_marshal"
+    ]
+  },
+  {
+    "id": "njo_res_allied_marshal_army_t11",
+    "title": "Coalition Supreme Field Marshal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Alliance Army",
+    "salary": 60100,
+    "risk_level": 56,
+    "promotion_path": "new_jedi_order_resistance_tier12_sovereign",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "intellect": 64,
+        "charisma": 36
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_jedi_order_resistance_tier12_sovereign",
+      "yearsRequired": 1,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "charisma": 34
+      },
+      "branchJobIds": [
+        "new_jedi_order_resistance_tier12_sovereign"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.45,
+      "annualFatalityChance": 0.15,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 8,
+      "charisma": 2
+    },
+    "description": "Serve as Coalition Supreme Field Marshal within the Free Worlds Coalition Liberation Army, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "new_jedi_order_resistance_tier12_sovereign"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t6",
+    "title": "Resistance Strike Major",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Alliance Army",
+    "salary": 16680,
+    "risk_level": 59,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t7",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 37,
+      "reputation": 37,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 57,
+        "intellect": 45,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 62,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.248,
+      "annualFatalityChance": 0.065,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Serve as Resistance Strike Major within the Resistance Ground Commando & Trench Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t7"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t7",
+    "title": "Resistance Ground Lieutenant Colonel",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Alliance Army",
+    "salary": 21560,
+    "risk_level": 58,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t8",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 58,
+        "intellect": 47,
+        "charisma": 43
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 57,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.243,
+      "annualFatalityChance": 0.064,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Serve as Resistance Ground Lieutenant Colonel within the Resistance Ground Commando & Trench Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t8"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t8",
+    "title": "Resistance Strike Colonel",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Alliance Army",
+    "salary": 26440,
+    "risk_level": 57,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t9",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "intellect": 48,
+        "charisma": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 53,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.239,
+      "annualFatalityChance": 0.062,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 7
+    },
+    "description": "Serve as Resistance Strike Colonel within the Resistance Ground Commando & Trench Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t9"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t9",
+    "title": "Resistance Ground Brigadier General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Alliance Army",
+    "salary": 31320,
+    "risk_level": 56,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t10",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 44,
+      "reputation": 44,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 61,
+        "intellect": 49,
+        "charisma": 47
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.234,
+      "annualFatalityChance": 0.061,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Resistance Ground Brigadier General within the Resistance Ground Commando & Trench Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t10"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t10",
+    "title": "Resistance Ground Major General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Alliance Army",
+    "salary": 36200,
+    "risk_level": 55,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t11",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 47,
+      "reputation": 47,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 51,
+        "charisma": 49
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 44,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.23,
+      "annualFatalityChance": 0.06,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Resistance Ground Major General within the Resistance Ground Commando & Trench Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t11"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t11",
+    "title": "Resistance Ground Lieutenant General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Alliance Army",
+    "salary": 41080,
+    "risk_level": 54,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t12",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 49,
+      "reputation": 49,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 52,
+        "charisma": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.225,
+      "annualFatalityChance": 0.059,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Resistance Ground Lieutenant General within the Resistance Ground Commando & Trench Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t12"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t12",
+    "title": "Resistance Ground Field Marshal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Alliance Army",
+    "salary": 45960,
+    "risk_level": 53,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t13",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "intellect": 53,
+        "charisma": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t13",
+      "yearsRequired": 1,
+      "minFactionRep": 35,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t13"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.221,
+      "annualFatalityChance": 0.058,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Resistance Ground Field Marshal within the Resistance Ground Commando & Trench Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t13"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t13",
+    "title": "Resistance Theater Ground Marshal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Alliance Army",
+    "salary": 50840,
+    "risk_level": 51,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t14",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 54,
+      "reputation": 54,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 55,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t14",
+      "yearsRequired": 1,
+      "minFactionRep": 31,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t14"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.216,
+      "annualFatalityChance": 0.056,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Resistance Theater Ground Marshal within the Resistance Ground Commando & Trench Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t14"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t14",
+    "title": "Grand Marshal of Resistance Ground Corps",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Alliance Army",
+    "salary": 55720,
+    "risk_level": 50,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t15",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 57,
+      "reputation": 57,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 67,
+        "intellect": 56,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t15",
+      "yearsRequired": 1,
+      "minFactionRep": 26,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t15"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.212,
+      "annualFatalityChance": 0.055,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Grand Marshal of Resistance Ground Corps within the Resistance Ground Commando & Trench Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t15"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t15",
+    "title": "Supreme Resistance Ground Marshal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Alliance Army",
+    "salary": 60600,
+    "risk_level": 49,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t16",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 59,
+      "reputation": 59,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 68,
+        "intellect": 57,
+        "charisma": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t16",
+      "yearsRequired": 1,
+      "minFactionRep": 22,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t16"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.207,
+      "annualFatalityChance": 0.054,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Supreme Resistance Ground Marshal within the Resistance Ground Commando & Trench Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t16"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t16",
+    "title": "Sector Resistance Liberation Marshal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Alliance Army",
+    "salary": 65480,
+    "risk_level": 48,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t17",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 62,
+      "reputation": 62,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "intellect": 59,
+        "charisma": 59
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t17",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t17"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.203,
+      "annualFatalityChance": 0.053,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Sector Resistance Liberation Marshal within the Resistance Ground Commando & Trench Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t17"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t17",
+    "title": "Director of Coalition Ground Warfare",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Alliance Army",
+    "salary": 70360,
+    "risk_level": 47,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t18",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 60,
+        "charisma": 61
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t18",
+      "yearsRequired": 1,
+      "minFactionRep": 13,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t18"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.198,
+      "annualFatalityChance": 0.052,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Serve as Director of Coalition Ground Warfare within the Resistance Ground Commando & Trench Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t18"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t18",
+    "title": "High Marshal of Free Worlds Ground Forces",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Alliance Army",
+    "salary": 75240,
+    "risk_level": 46,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5_army_t19",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 67,
+      "reputation": 67,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 61,
+        "charisma": 63
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5_army_t19",
+      "yearsRequired": 1,
+      "minFactionRep": 9,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5_army_t19"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.194,
+      "annualFatalityChance": 0.05,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Serve as High Marshal of Free Worlds Ground Forces within the Resistance Ground Commando & Trench Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5_army_t19"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t5_army_t19",
+    "title": "Grand Strategos of Resistance Armies",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Alliance Army",
+    "salary": 80120,
+    "risk_level": 45,
+    "promotion_path": "v314_new_jedi_order_res_sf_t10",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 69,
+      "reputation": 69,
+      "education": "Resistance Tactical Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 73,
+        "intellect": 63,
+        "charisma": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 4,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 44,
+        "charisma": 40
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.049,
+      "notes": "Daring behind-the-lines sabotage and dreadnought strike runs."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Serve as Grand Strategos of Resistance Armies within the Resistance Ground Commando & Trench Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t10"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t1_army_t2",
+    "title": "Beskar Drop-Pod Corporal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Mandalorian Army",
+    "salary": 6000,
+    "risk_level": 59,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t1_army_t3",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 9,
+      "reputation": 9,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 34,
+        "intellect": 24,
+        "health": 16
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t1_army_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 34,
+        "intellect": 24,
+        "health": 16
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t1_army_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.248,
+      "annualFatalityChance": 0.065,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 6,
+      "health": 1,
+      "charisma": 1
+    },
+    "description": "Serve as Beskar Drop-Pod Corporal within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t1_army_t3"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t1_army_t3",
+    "title": "Jetpack Assault Sergeant",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Mandalorian Army",
+    "salary": 8600,
+    "risk_level": 60,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t1_army_t4",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 17,
+      "reputation": 17,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 30,
+        "health": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t1_army_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 42,
+        "intellect": 30,
+        "health": 32
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t1_army_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 3,
+      "factionRep": 6,
+      "health": 2,
+      "charisma": 2
+    },
+    "description": "Serve as Jetpack Assault Sergeant within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t1_army_t4"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t1_army_t4",
+    "title": "Supercommando Recon Lieutenant",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Mandalorian Army",
+    "salary": 11200,
+    "risk_level": 61,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 50,
+        "intellect": 36,
+        "health": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 50,
+        "intellect": 36,
+        "health": 48
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.256,
+      "annualFatalityChance": 0.067,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 3,
+      "factionRep": 7,
+      "health": 2,
+      "charisma": 3
+    },
+    "description": "Serve as Supercommando Recon Lieutenant within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t6",
+    "title": "Orbital Drop Captain",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Mandalorian Army",
+    "salary": 18547,
+    "risk_level": 61,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t7",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 37,
+      "reputation": 37,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 59,
+        "intellect": 43,
+        "health": 64,
+        "charisma": 4
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 63,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.256,
+      "annualFatalityChance": 0.067,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Orbital Drop Captain within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t7"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t7",
+    "title": "Supercommando Assault Major",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Mandalorian Army",
+    "salary": 23293,
+    "risk_level": 60,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t8",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 61,
+        "intellect": 45,
+        "health": 64,
+        "charisma": 9
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.251,
+      "annualFatalityChance": 0.066,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7,
+      "intellect": 1
+    },
+    "description": "Serve as Supercommando Assault Major within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t8"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t8",
+    "title": "Drop-Pod Lieutenant Colonel",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Mandalorian Army",
+    "salary": 28040,
+    "risk_level": 59,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t9",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 46,
+        "health": 64,
+        "charisma": 13
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 54,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.247,
+      "annualFatalityChance": 0.065,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7,
+      "intellect": 1
+    },
+    "description": "Serve as Drop-Pod Lieutenant Colonel within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t9"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t9",
+    "title": "Beskar Drop-Regiment Colonel",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Mandalorian Army",
+    "salary": 32787,
+    "risk_level": 58,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t10",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 47,
+        "health": 64,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.242,
+      "annualFatalityChance": 0.063,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 1
+    },
+    "description": "Serve as Beskar Drop-Regiment Colonel within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t10"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t10",
+    "title": "Supercommando Field Marshal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mandalorian Army",
+    "salary": 37533,
+    "risk_level": 57,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t11",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 47,
+      "reputation": 47,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 65,
+        "intellect": 49,
+        "health": 64,
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 45,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.238,
+      "annualFatalityChance": 0.062,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Supercommando Field Marshal within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t11"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t11",
+    "title": "Orbital Drop Brigadier",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mandalorian Army",
+    "salary": 42280,
+    "risk_level": 56,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t12",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 50,
+      "reputation": 50,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 50,
+        "health": 64,
+        "charisma": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 41,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.233,
+      "annualFatalityChance": 0.061,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Orbital Drop Brigadier within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t12"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t12",
+    "title": "Supercommando Major General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mandalorian Army",
+    "salary": 47027,
+    "risk_level": 55,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t13",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 53,
+      "reputation": 53,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 67,
+        "intellect": 51,
+        "health": 64,
+        "charisma": 31
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t13",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t13"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.229,
+      "annualFatalityChance": 0.06,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Supercommando Major General within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t13"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t13",
+    "title": "Mandalorian Drop-Corps Lieutenant General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mandalorian Army",
+    "salary": 51773,
+    "risk_level": 53,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t14",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 55,
+      "reputation": 55,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "intellect": 53,
+        "health": 64,
+        "charisma": 35
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t14",
+      "yearsRequired": 1,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t14"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.224,
+      "annualFatalityChance": 0.059,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as Mandalorian Drop-Corps Lieutenant General within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t14"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t14",
+    "title": "High Supercommando General",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Army",
+    "salary": 56520,
+    "risk_level": 52,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t15",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 58,
+      "reputation": 58,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 54,
+        "health": 64,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t15",
+      "yearsRequired": 1,
+      "minFactionRep": 27,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t15"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.22,
+      "annualFatalityChance": 0.058,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as High Supercommando General within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t15"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t15",
+    "title": "Grand Drop-Marshal of Mandalore",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mandalorian Army",
+    "salary": 61267,
+    "risk_level": 51,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t16",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 61,
+      "reputation": 61,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 71,
+        "intellect": 55,
+        "health": 64,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t16",
+      "yearsRequired": 1,
+      "minFactionRep": 23,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t16"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.215,
+      "annualFatalityChance": 0.057,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as Grand Drop-Marshal of Mandalore within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t16"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t16",
+    "title": "Sector Supercommando Warlord",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Mandalorian Army",
+    "salary": 66013,
+    "risk_level": 50,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t17",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 73,
+        "intellect": 57,
+        "health": 64,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t17",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t17"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.211,
+      "annualFatalityChance": 0.056,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 4
+    },
+    "description": "Serve as Sector Supercommando Warlord within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t17"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t17",
+    "title": "Master of Beskar Orbital Assaults",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Mandalorian Army",
+    "salary": 70760,
+    "risk_level": 49,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t18",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 58,
+        "health": 64,
+        "charisma": 53
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t18",
+      "yearsRequired": 1,
+      "minFactionRep": 14,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t18"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.206,
+      "annualFatalityChance": 0.054,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 4
+    },
+    "description": "Serve as Master of Beskar Orbital Assaults within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t18"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t18",
+    "title": "Supreme Drop-Regent of the Clans",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Mandalorian Army",
+    "salary": 75507,
+    "risk_level": 48,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t5_army_t19",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 69,
+      "reputation": 69,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "intellect": 59,
+        "health": 64,
+        "charisma": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t5_army_t19",
+      "yearsRequired": 1,
+      "minFactionRep": 9,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t5_army_t19"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.202,
+      "annualFatalityChance": 0.053,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 4
+    },
+    "description": "Serve as Supreme Drop-Regent of the Clans within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t5_army_t19"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_mnd_sf_t5_army_t19",
+    "title": "Grand Strategos of Beskar Drop Forces",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Mandalorian Army",
+    "salary": 80253,
+    "risk_level": 47,
+    "promotion_path": "v314_new_jedi_order_mnd_sf_t10",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 71,
+      "reputation": 71,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 77,
+        "intellect": 61,
+        "health": 64,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_mnd_sf_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 5,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_mnd_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.197,
+      "annualFatalityChance": 0.052,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 5
+    },
+    "description": "Serve as Grand Strategos of Beskar Drop Forces within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_mnd_sf_t10"
+    ]
+  },
+  {
+    "id": "njo_res_peacekeeper_ranger_army_t3",
+    "title": "Coalition Ranger Sergeant",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Alliance Army",
+    "salary": 9075,
+    "risk_level": 62,
+    "promotion_path": "njo_res_peacekeeper_ranger_army_t4",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 16,
+      "reputation": 16,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 30,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_res_peacekeeper_ranger_army_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "combat": 54
+      },
+      "branchJobIds": [
+        "njo_res_peacekeeper_ranger_army_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Serve as Coalition Ranger Sergeant within the Free Worlds Coalition Liberation Army, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "njo_res_peacekeeper_ranger_army_t4"
+    ]
+  },
+  {
+    "id": "njo_res_peacekeeper_ranger_army_t4",
+    "title": "Coalition Vanguard Lieutenant",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Alliance Army",
+    "salary": 13550,
+    "risk_level": 62,
+    "promotion_path": "njo_res_peacekeeper_ranger_army_t5",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 36,
+        "intellect": 29
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_res_peacekeeper_ranger_army_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 56,
+      "minPerformanceStats": {
+        "intellect": 52,
+        "combat": 60
+      },
+      "branchJobIds": [
+        "njo_res_peacekeeper_ranger_army_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Serve as Coalition Vanguard Lieutenant within the Free Worlds Coalition Liberation Army, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "njo_res_peacekeeper_ranger_army_t5"
+    ]
+  },
+  {
+    "id": "njo_res_peacekeeper_ranger_army_t5",
+    "title": "Coalition Strike Captain",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Alliance Army",
+    "salary": 18025,
+    "risk_level": 62,
+    "promotion_path": "njo_res_reclamation_commando",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 35
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "njo_res_reclamation_commando",
+      "yearsRequired": 1,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "intellect": 58,
+        "combat": 66
+      },
+      "branchJobIds": [
+        "njo_res_reclamation_commando"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Serve as Coalition Strike Captain within the Free Worlds Coalition Liberation Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "njo_res_reclamation_commando"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t1_army_t2",
+    "title": "Resistance Commando Corporal",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Alliance Army",
+    "salary": 4975,
+    "risk_level": 60,
+    "promotion_path": "v314_new_jedi_order_res_sf_t1_army_t3",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 9,
+      "reputation": 9,
+      "education": "D’Qar Strike Wing",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 32,
+        "intellect": 26,
+        "charisma": 10
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t1_army_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 32,
+        "intellect": 26,
+        "charisma": 10
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t1_army_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Desperate defense sorties against overwhelming First Order armadas."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 4,
+      "factionRep": 6,
+      "charisma": 1
+    },
+    "description": "Serve as Resistance Commando Corporal within the Resistance Ground Commando & Trench Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t1_army_t3"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t1_army_t3",
+    "title": "Resistance Trench Commando Sergeant",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Alliance Army",
+    "salary": 7250,
+    "risk_level": 60,
+    "promotion_path": "v314_new_jedi_order_res_sf_t1_army_t4",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 17,
+      "reputation": 17,
+      "education": "D’Qar Strike Wing",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 40,
+        "intellect": 32,
+        "charisma": 20
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t1_army_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 47,
+      "minPerformanceStats": {
+        "combat": 40,
+        "intellect": 32,
+        "charisma": 20
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t1_army_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Desperate defense sorties against overwhelming First Order armadas."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 4,
+      "factionRep": 7,
+      "charisma": 3
+    },
+    "description": "Serve as Resistance Trench Commando Sergeant within the Resistance Ground Commando & Trench Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t1_army_t4"
+    ]
+  },
+  {
+    "id": "v314_new_jedi_order_res_sf_t1_army_t4",
+    "title": "Resistance Strike Lieutenant",
+    "era": [
+      "new_jedi_order"
+    ],
+    "faction": "resistance",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Alliance Army",
+    "salary": 9525,
+    "risk_level": 60,
+    "promotion_path": "v314_new_jedi_order_res_sf_t5",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "D’Qar Strike Wing",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "intellect": 38,
+        "charisma": 30
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_jedi_order_res_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 57,
+      "minPerformanceStats": {
+        "combat": 48,
+        "intellect": 38,
+        "charisma": 30
+      },
+      "branchJobIds": [
+        "v314_new_jedi_order_res_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Desperate defense sorties against overwhelming First Order armadas."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "factionRep": 7,
+      "charisma": 4
+    },
+    "description": "Serve as Resistance Strike Lieutenant within the Resistance Ground Commando & Trench Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_jedi_order_res_sf_t5"
+    ]
   }
 ]

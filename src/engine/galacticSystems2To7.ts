@@ -1,4 +1,5 @@
 import { recordLeague } from './livingWorld';
+import { getDestinyBonuses } from './destinies';
 import { makeUniqueChronicleId } from './chronicleIds';
 import type {
   ArchaeologyState,
@@ -1199,7 +1200,10 @@ export function resolveBountyContract(
     return { state: nextState, success: false, message: `${active.targetName} escaped! Track them down again.` };
   }
 
-  const payout = isWarm ? active.warmPayout : active.coldPayout;
+  const basePayout = isWarm ? active.warmPayout : active.coldPayout;
+  const bountyBonusPct = getDestinyBonuses(state).bountyPayoutPct;
+  const payout =
+    bountyBonusPct > 0 ? Math.round(basePayout * (1 + bountyBonusPct / 100)) : basePayout;
   const standingGain = isWarm ? 18 : 8;
   const heatGain = isWarm ? 3 : 14;
   const nextStanding = bg.guildStanding + standingGain;
@@ -1209,9 +1213,10 @@ export function resolveBountyContract(
   const title = isWarm
     ? `Carbonite Delivery (Warm): ${active.targetName}`
     : `Bounty Terminated (Cold): ${active.targetName}`;
+  const bonusTag = bountyBonusPct > 0 ? ` (includes +${bountyBonusPct}% Guild Legend bonus)` : '';
   const body = isWarm
-    ? `Froze ${active.targetName} in carbonite and delivered them to ${active.issuerLabel}. Earned ${payout.toLocaleString()} cr and +${standingGain} Guild Standing (${nextRank}).`
-    : `Neutralized ${active.targetName} cold for ${active.issuerLabel}. Collected ${payout.toLocaleString()} cr (+${heatGain} Galactic Heat).`;
+    ? `Froze ${active.targetName} in carbonite and delivered them to ${active.issuerLabel}. Earned ${payout.toLocaleString()} cr${bonusTag} and +${standingGain} Guild Standing (${nextRank}).`
+    : `Neutralized ${active.targetName} cold for ${active.issuerLabel}. Collected ${payout.toLocaleString()} cr${bonusTag} (+${heatGain} Galactic Heat).`;
 
   const scaled = applyScaledStatMods(state, {
     combat: 2,

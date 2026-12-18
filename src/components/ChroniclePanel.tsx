@@ -4,7 +4,6 @@ import { unusedFavors } from '../engine/legendStories';
 import { alertFarshore } from '../engine/farshore';
 import { boardAlert } from '../engine/companies';
 import { due as hasDueLetter } from '../engine/letters';
-import { ViewActions } from './ViewActions';
 import {
   Afterlight,
   Boardroom,
@@ -80,6 +79,8 @@ import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { useFocusModePreference } from '../hooks/useFocusModePreference';
 import { hasPendingRoutineDecision } from '../engine/training';
+import { getNpcMemoryKindLabel, getUnresolvedNpcMemories } from '../engine/npcMemory';
+import { getRelevantActiveCrises } from '../engine/galacticCrises';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
 
 const StoryExportReaderModal = lazy(() =>
@@ -210,6 +211,10 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     const [focusMode, , setFocusMode] = useFocusModePreference();
     // Keep the same dialog mounted when a new project becomes a priority mid-conversation.
     const [consolesOpen, toggleConsoles] = useCollapsiblePreference('story_focus_consoles', false);
+    const [lastLightBannerExpanded, toggleLastLightBanner] = useCollapsiblePreference(
+      'story_last_light_expanded',
+      false
+    );
     const showContacts = !focusMode || consolesOpen || !!hasDueLetter(state) ||
       state.legends?.history[0]?.ended === state.age || !!state.legends?.active ||
       (!state.actionsRemaining && !state.sandboxRules?.unlimitedActions && unusedFavors(state).length > 0);
@@ -438,7 +443,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
             </>
           }
         />
-        <ViewActions state={state} view={activeSubTab} onSelect={onSelectAction} />
 
         {/* ============================================================
             1. FEED — Immediately above the fold, zero stacked clutter
@@ -488,7 +492,42 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
             {state.alive && !interruptWorld && onCommitExpansionState && (
               <>
                 {!state.prison && state.age >= 6 && (!focusMode || state.lastLight?.active) && (
-                  <LastLight state={state} catalog={catalog} commit={onCommitExpansionState} compact={!!state.lastLight?.book[11] && !state.lastLight?.active} />
+                  <div className="ll-call-row">
+                    <LastLight
+                      state={state}
+                      catalog={catalog}
+                      commit={onCommitExpansionState}
+                      compact={!state.lastLight?.active && !lastLightBannerExpanded}
+                    />
+                    {!state.lastLight?.active && (
+                      <button
+                        type="button"
+                        className="ll-call-toggle"
+                        data-testid="last-light-banner-toggle"
+                        aria-expanded={lastLightBannerExpanded}
+                        aria-label={
+                          lastLightBannerExpanded
+                            ? 'Collapse Last Light banner'
+                            : 'Expand Last Light banner'
+                        }
+                        title={
+                          lastLightBannerExpanded
+                            ? 'Collapse Last Light banner'
+                            : 'Expand Last Light banner'
+                        }
+                        onClick={() => {
+                          playDatapadTone('nav');
+                          toggleLastLightBanner();
+                        }}
+                      >
+                        {lastLightBannerExpanded ? (
+                          <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
+                  </div>
                 )}
                 {(state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
                   <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
@@ -558,6 +597,82 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 onCommitExpansionState={onCommitExpansionState}
               />
             )}
+
+            {/* Progressive Galactic Border Crisis Alert (hidden unless touching player's faction or planet) */}
+            {state.alive &&
+              (() => {
+                const relevantCrises = getRelevantActiveCrises(state);
+                if (relevantCrises.length === 0) return null;
+                const lead = relevantCrises[0];
+                return (
+                  <div
+                    data-testid="chronicle-crisis-alert"
+                    className="rounded-lg border border-[#D98A2B]/35 bg-[#18130B] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#F4D18C]">
+                        <AlertTriangle className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                        <span className="truncate">{lead.title}</span>
+                      </div>
+                      <div className="font-mono-tabular text-[10px] text-[#B8C4D4]">
+                        Yr {lead.yearsElapsed + 1}/{lead.totalYears} · {lead.escalation}% escalation ·{' '}
+                        {lead.worldsAtStake.map((w) => w.planetName).join(', ')}
+                      </div>
+                    </div>
+                    {onSelectTab && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectTab('galaxy', { targetSubTab: 'wars' })}
+                        className="min-h-[36px] rounded border border-[#D98A2B]/55 bg-[#231B0E] px-2.5 font-mono-tabular text-[11px] font-bold text-[#F4D18C] hover:border-[#D98A2B] whitespace-nowrap shrink-0"
+                      >
+                        Intervene
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
+
+            {/* Progressive Recurring NPC Ties Strip (hidden until the player forges living rivalries/allies) */}
+            {state.alive &&
+              (() => {
+                const unresolvedTies = getUnresolvedNpcMemories(state);
+                if (unresolvedTies.length === 0) return null;
+                const featuredTies = unresolvedTies.slice(0, 2);
+                return (
+                  <div
+                    data-testid="story-recurring-ties-strip"
+                    className="rounded-lg border border-white/[0.08] bg-[#0E141D] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#E2E8F0]">
+                        <Sparkles className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                        <span>
+                          Active Personal Ties ({unresolvedTies.length})
+                        </span>
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#96A3B3] truncate">
+                        {featuredTies
+                          .map((t) => {
+                            const yrs = Math.max(0, state.age - t.originAge);
+                            const ch = (t.arcStage ?? 1) >= 2 ? ' · Ch.II' : '';
+                            return `${t.npcName} (${getNpcMemoryKindLabel(t.kind)}${ch}, ${yrs}y)`;
+                          })
+                          .join(' · ')}
+                      </div>
+                    </div>
+                    {onSelectAction && (
+                      <button
+                        type="button"
+                        data-testid="story-recurring-ties-inspect-btn"
+                        onClick={() => onSelectAction('personal_stories')}
+                        className="min-h-[44px] px-3 rounded-lg border border-[#D98A2B]/40 bg-[#17130C] text-[11px] font-semibold text-[#F4D18C] hover:border-[#D98A2B] whitespace-nowrap shrink-0 transition-colors"
+                      >
+                        Rivals & Ties
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
 
             {/* Compact Era Climate, Decision Scope & Pending Consequence Ripples */}
             {!focusMode && state.alive && (

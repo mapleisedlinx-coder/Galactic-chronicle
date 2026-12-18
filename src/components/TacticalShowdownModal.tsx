@@ -60,6 +60,7 @@ import {
   type ClashCutInBanner,
   type ShowdownCanvasPulse,
 } from './CombatOverhaulUI';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 
 interface TacticalShowdownModalProps {
   open: boolean;
@@ -480,7 +481,7 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
     >
       <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
       <div
-        className={`w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden ${
+        className={`datapad-sheet-card w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B111A] text-white overflow-hidden pb-safe-bottom ${
           shakeMode === 'heavy'
             ? 'combat-shake-heavy'
             : shakeMode === 'crit'
@@ -488,6 +489,7 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
               : ''
         }`}
       >
+        <SheetGrabHandle className="bg-[#0F1622]" />
         {breadcrumbBar}
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">

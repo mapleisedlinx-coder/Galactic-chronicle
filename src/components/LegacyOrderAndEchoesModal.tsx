@@ -31,6 +31,7 @@ import {
   ensureAncestralEchoState,
 } from '../engine/ancestralEchoes';
 import { playDatapadTone } from '../engine/sound';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 
 export interface LegacyOrderAndEchoesModalProps {
   open: boolean;
@@ -167,7 +168,8 @@ export const LegacyOrderAndEchoesModal: React.FC<LegacyOrderAndEchoesModalProps>
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-white overflow-hidden">
+      <div className="datapad-sheet-card w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#2A3B52] bg-[#0B111A] text-white overflow-hidden pb-safe-bottom">
+        <SheetGrabHandle className="bg-[#0F1622]" />
         {breadcrumbBar}
 
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">

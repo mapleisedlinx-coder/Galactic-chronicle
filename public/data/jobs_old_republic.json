@@ -69,7 +69,7 @@
     "rankLabel": "Tier III · Republic Spec-Ops",
     "salary": 6800,
     "risk_level": 86,
-    "promotion_path": "or_rep_havoc_commander",
+    "promotion_path": "or_rep_havoc_commando_army_t4",
     "requirements": {
       "minAge": 19,
       "min_age": 19,
@@ -87,14 +87,14 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_rep_havoc_commander",
+      "nextJobId": "or_rep_havoc_commando_army_t4",
       "yearsRequired": 2,
       "minFactionRep": 36,
       "minPerformanceStats": {
         "combat": 56
       },
       "branchJobIds": [
-        "or_rep_havoc_commander",
+        "or_rep_havoc_commando_army_t4",
         "or_rep_army_captain"
       ]
     },
@@ -112,7 +112,7 @@
     },
     "description": "Lead covert four-trooper strike teams neutralizing Sith superweapons and rescuing Republic diplomats.",
     "promotion_paths": [
-      "or_rep_havoc_commander",
+      "or_rep_havoc_commando_army_t4",
       "or_rep_army_captain"
     ]
   },
@@ -645,7 +645,7 @@
     "rankLabel": "Tier I · Clan Hunter",
     "salary": 4200,
     "risk_level": 76,
-    "promotion_path": "or_mando_rally_master",
+    "promotion_path": "or_mando_neocrusader_army_t2",
     "requirements": {
       "minAge": 14,
       "min_age": 14,
@@ -662,14 +662,14 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_mando_rally_master",
+      "nextJobId": "or_mando_neocrusader_army_t2",
       "yearsRequired": 1,
       "minFactionRep": 20,
       "minPerformanceStats": {
         "combat": 44
       },
       "branchJobIds": [
-        "or_mando_rally_master",
+        "or_mando_neocrusader_army_t2",
         "or_mando_great_hunt_champ"
       ]
     },
@@ -686,7 +686,7 @@
     },
     "description": "Test your beskar armor against the galaxy's fiercest adversaries under the banner of Mandalore the Vindicated.",
     "promotion_paths": [
-      "or_mando_rally_master",
+      "or_mando_neocrusader_army_t2",
       "or_mando_great_hunt_champ"
     ]
   },
@@ -701,7 +701,7 @@
     "rankLabel": "Tier VIII · Great Hunt Legend",
     "salary": 34000,
     "risk_level": 88,
-    "promotion_path": "or_mando_mandalore",
+    "promotion_path": "or_mando_great_hunt_champ_army_t9",
     "requirements": {
       "minAge": 20,
       "min_age": 20,
@@ -718,10 +718,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_mando_mandalore",
+      "nextJobId": "or_mando_great_hunt_champ_army_t9",
       "yearsRequired": 2,
       "branchJobIds": [
-        "or_mando_mandalore"
+        "or_mando_great_hunt_champ_army_t9"
       ],
       "minFactionRep": 70,
       "minPerformanceStats": {
@@ -742,7 +742,7 @@
     },
     "description": "Hold the honored title of Great Hunt Champion, taking private contracts from Imperial Moffs and Mandalorian clans alike.",
     "promotion_paths": [
-      "or_mando_mandalore"
+      "or_mando_great_hunt_champ_army_t9"
     ]
   },
   {
@@ -2117,9 +2117,9 @@
     "rankLabel": "Tier IV · Warband Officer",
     "salary": 10800,
     "risk_level": 74,
-    "promotion_path": "or_mando_great_hunt_champ",
+    "promotion_path": "or_mando_rally_master_army_t5",
     "promotion_paths": [
-      "or_mando_great_hunt_champ",
+      "or_mando_rally_master_army_t5",
       "or_mando_mandalore"
     ],
     "requirements": {
@@ -2139,9 +2139,9 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_mando_great_hunt_champ",
+      "nextJobId": "or_mando_rally_master_army_t5",
       "branchJobIds": [
-        "or_mando_great_hunt_champ",
+        "or_mando_rally_master_army_t5",
         "or_mando_mandalore"
       ],
       "yearsRequired": 2,
@@ -2608,7 +2608,7 @@
     "rankLabel": "Tier VII · Republic Army",
     "salary": 18500,
     "risk_level": 40,
-    "promotion_path": "or_rep_army_brigadier",
+    "promotion_path": "or_rep_army_colonel_army_t8",
     "requirements": {
       "minAge": 27,
       "min_age": 27,
@@ -2627,13 +2627,16 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_rep_army_brigadier",
+      "nextJobId": "or_rep_army_colonel_army_t8",
       "yearsRequired": 2,
       "minFactionRep": 66,
       "minPerformanceStats": {
         "intellect": 64,
         "charisma": 60
-      }
+      },
+      "branchJobIds": [
+        "or_rep_army_colonel_army_t8"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -2646,7 +2649,10 @@
       "charisma": 4,
       "factionRep": 5
     },
-    "description": "Command multi-battalion regiments holding key hyperlane fortress worlds against the Sith Empire."
+    "description": "Command multi-battalion regiments holding key hyperlane fortress worlds against the Sith Empire.",
+    "promotion_paths": [
+      "or_rep_army_colonel_army_t8"
+    ]
   },
   {
     "id": "or_rep_army_brigadier",
@@ -2659,7 +2665,7 @@
     "rankLabel": "Tier X · Republic Army",
     "salary": 56000,
     "risk_level": 36,
-    "promotion_path": "or_rep_army_general",
+    "promotion_path": "or_rep_army_brigadier_army_t11",
     "requirements": {
       "minAge": 30,
       "min_age": 30,
@@ -2678,13 +2684,16 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_rep_army_general",
+      "nextJobId": "or_rep_army_brigadier_army_t11",
       "yearsRequired": 2,
       "minFactionRep": 78,
       "minPerformanceStats": {
         "intellect": 72,
         "charisma": 70
-      }
+      },
+      "branchJobIds": [
+        "or_rep_army_brigadier_army_t11"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -2697,7 +2706,10 @@
       "charisma": 4,
       "factionRep": 5
     },
-    "description": "Direct theater-wide ground campaigns alongside Jedi Battlemasters."
+    "description": "Direct theater-wide ground campaigns alongside Jedi Battlemasters.",
+    "promotion_paths": [
+      "or_rep_army_brigadier_army_t11"
+    ]
   },
   {
     "id": "or_rep_navy_ensign",
@@ -3207,7 +3219,7 @@
     "rankLabel": "Tier VII · Imperial Army",
     "salary": 19200,
     "risk_level": 42,
-    "promotion_path": "or_sith_army_general",
+    "promotion_path": "or_sith_army_colonel_army_t8",
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -3226,13 +3238,16 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_sith_army_general",
+      "nextJobId": "or_sith_army_colonel_army_t8",
       "yearsRequired": 2,
       "minFactionRep": 68,
       "minPerformanceStats": {
         "intellect": 66,
         "charisma": 62
-      }
+      },
+      "branchJobIds": [
+        "or_sith_army_colonel_army_t8"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -3245,7 +3260,10 @@
       "charisma": 4,
       "factionRep": 5
     },
-    "description": "Command Imperial assault regiments answering directly to Sector Moffs."
+    "description": "Command Imperial assault regiments answering directly to Sector Moffs.",
+    "promotion_paths": [
+      "or_sith_army_colonel_army_t8"
+    ]
   },
   {
     "id": "or_sith_army_general",
@@ -3258,7 +3276,7 @@
     "rankLabel": "Tier X · Imperial Army",
     "salary": 56000,
     "risk_level": 38,
-    "promotion_path": "or_sith_moff_admiral",
+    "promotion_path": "or_sith_army_general_army_t11",
     "requirements": {
       "minAge": 31,
       "min_age": 31,
@@ -3277,13 +3295,16 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_sith_moff_admiral",
+      "nextJobId": "or_sith_army_general_army_t11",
       "yearsRequired": 2,
       "minFactionRep": 80,
       "minPerformanceStats": {
         "intellect": 74,
         "charisma": 70
-      }
+      },
+      "branchJobIds": [
+        "or_sith_army_general_army_t11"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -3296,7 +3317,10 @@
       "charisma": 4,
       "factionRep": 6
     },
-    "description": "Supreme ground commander directing full Imperial planetary conquest campaigns."
+    "description": "Supreme ground commander directing full Imperial planetary conquest campaigns.",
+    "promotion_paths": [
+      "or_sith_army_general_army_t11"
+    ]
   },
   {
     "id": "or_sith_navy_ensign",
@@ -9439,9 +9463,9 @@
     "rankLabel": "Tier II · Special Forces",
     "salary": 4600,
     "risk_level": 62,
-    "promotion_path": "or_rep_vanguard_major",
+    "promotion_path": "or_rep_havoc_scout_army_t3",
     "promotion_paths": [
-      "or_rep_vanguard_major"
+      "or_rep_havoc_scout_army_t3"
     ],
     "requirements": {
       "minAge": 20,
@@ -9460,7 +9484,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_rep_vanguard_major",
+      "nextJobId": "or_rep_havoc_scout_army_t3",
       "yearsRequired": 2,
       "minFactionRep": 40,
       "minPerformanceStats": {
@@ -9468,7 +9492,7 @@
         "combat": 48
       },
       "branchJobIds": [
-        "or_rep_vanguard_major"
+        "or_rep_havoc_scout_army_t3"
       ]
     },
     "riskLevel": {
@@ -9495,9 +9519,9 @@
     "rankLabel": "Tier VI · Special Operations",
     "salary": 22500,
     "risk_level": 62,
-    "promotion_path": "or_rep_specforce_marshal",
+    "promotion_path": "or_rep_vanguard_major_army_t7",
     "promotion_paths": [
-      "or_rep_specforce_marshal"
+      "or_rep_vanguard_major_army_t7"
     ],
     "requirements": {
       "minAge": 28,
@@ -9516,7 +9540,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "or_rep_specforce_marshal",
+      "nextJobId": "or_rep_vanguard_major_army_t7",
       "yearsRequired": 2,
       "minFactionRep": 80,
       "minPerformanceStats": {
@@ -9524,7 +9548,7 @@
         "combat": 78
       },
       "branchJobIds": [
-        "or_rep_specforce_marshal"
+        "or_rep_vanguard_major_army_t7"
       ]
     },
     "riskLevel": {
@@ -16743,9 +16767,9 @@
     "rankLabel": "Tier I · Orbital Drop Shock Commandos",
     "salary": 3400,
     "risk_level": 62,
-    "promotion_path": "v314_old_republic_rep_odst_t4",
+    "promotion_path": "v314_old_republic_rep_odst_t1_army_t2",
     "promotion_paths": [
-      "v314_old_republic_rep_odst_t4"
+      "v314_old_republic_rep_odst_t1_army_t2"
     ],
     "requirements": {
       "minAge": 16,
@@ -16763,7 +16787,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_rep_odst_t4",
+      "nextJobId": "v314_old_republic_rep_odst_t1_army_t2",
       "yearsRequired": 1,
       "minFactionRep": 18,
       "minPerformanceStats": {
@@ -16771,7 +16795,7 @@
         "health": 58
       },
       "branchJobIds": [
-        "v314_old_republic_rep_odst_t4"
+        "v314_old_republic_rep_odst_t1_army_t2"
       ]
     },
     "riskLevel": {
@@ -16798,9 +16822,9 @@
     "rankLabel": "Tier IV · Orbital Drop Shock Commandos",
     "salary": 8900,
     "risk_level": 66,
-    "promotion_path": "v314_old_republic_rep_odst_t8",
+    "promotion_path": "v314_old_republic_rep_odst_t4_army_t5",
     "promotion_paths": [
-      "v314_old_republic_rep_odst_t8"
+      "v314_old_republic_rep_odst_t4_army_t5"
     ],
     "requirements": {
       "minAge": 18,
@@ -16819,7 +16843,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_rep_odst_t8",
+      "nextJobId": "v314_old_republic_rep_odst_t4_army_t5",
       "yearsRequired": 2,
       "minFactionRep": 48,
       "minPerformanceStats": {
@@ -16828,7 +16852,7 @@
         "health": 62
       },
       "branchJobIds": [
-        "v314_old_republic_rep_odst_t8"
+        "v314_old_republic_rep_odst_t4_army_t5"
       ]
     },
     "riskLevel": {
@@ -16856,9 +16880,9 @@
     "rankLabel": "Tier VIII · Orbital Drop Shock Commandos",
     "salary": 19800,
     "risk_level": 56,
-    "promotion_path": "v314_old_republic_rep_odst_t12",
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t9",
     "promotion_paths": [
-      "v314_old_republic_rep_odst_t12"
+      "v314_old_republic_rep_odst_t8_army_t9"
     ],
     "requirements": {
       "minAge": 20,
@@ -16877,7 +16901,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_rep_odst_t12",
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t9",
       "yearsRequired": 2,
       "minFactionRep": 74,
       "minPerformanceStats": {
@@ -16886,7 +16910,7 @@
         "charisma": 46
       },
       "branchJobIds": [
-        "v314_old_republic_rep_odst_t12"
+        "v314_old_republic_rep_odst_t8_army_t9"
       ]
     },
     "riskLevel": {
@@ -16963,9 +16987,9 @@
     "rankLabel": "Tier I · Armored & Siege Artillery Corps",
     "salary": 2950,
     "risk_level": 52,
-    "promotion_path": "v314_old_republic_rep_arm_t4",
+    "promotion_path": "v314_old_republic_rep_arm_t1_army_t2",
     "promotion_paths": [
-      "v314_old_republic_rep_arm_t4"
+      "v314_old_republic_rep_arm_t1_army_t2"
     ],
     "requirements": {
       "minAge": 16,
@@ -16983,7 +17007,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_rep_arm_t4",
+      "nextJobId": "v314_old_republic_rep_arm_t1_army_t2",
       "yearsRequired": 1,
       "minFactionRep": 16,
       "minPerformanceStats": {
@@ -16991,7 +17015,7 @@
         "intellect": 20
       },
       "branchJobIds": [
-        "v314_old_republic_rep_arm_t4"
+        "v314_old_republic_rep_arm_t1_army_t2"
       ]
     },
     "riskLevel": {
@@ -17018,9 +17042,9 @@
     "rankLabel": "Tier IV · Armored & Siege Artillery Corps",
     "salary": 8400,
     "risk_level": 54,
-    "promotion_path": "v314_old_republic_rep_arm_t8",
+    "promotion_path": "v314_old_republic_rep_arm_t4_army_t5",
     "promotion_paths": [
-      "v314_old_republic_rep_arm_t8"
+      "v314_old_republic_rep_arm_t4_army_t5"
     ],
     "requirements": {
       "minAge": 18,
@@ -17038,7 +17062,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_rep_arm_t8",
+      "nextJobId": "v314_old_republic_rep_arm_t4_army_t5",
       "yearsRequired": 2,
       "minFactionRep": 46,
       "minPerformanceStats": {
@@ -17046,7 +17070,7 @@
         "intellect": 38
       },
       "branchJobIds": [
-        "v314_old_republic_rep_arm_t8"
+        "v314_old_republic_rep_arm_t4_army_t5"
       ]
     },
     "riskLevel": {
@@ -17074,9 +17098,9 @@
     "rankLabel": "Tier VIII · Armored & Siege Artillery Corps",
     "salary": 19200,
     "risk_level": 44,
-    "promotion_path": "v314_old_republic_rep_arm_t12",
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t9",
     "promotion_paths": [
-      "v314_old_republic_rep_arm_t12"
+      "v314_old_republic_rep_arm_t8_army_t9"
     ],
     "requirements": {
       "minAge": 20,
@@ -17095,7 +17119,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_rep_arm_t12",
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t9",
       "yearsRequired": 2,
       "minFactionRep": 74,
       "minPerformanceStats": {
@@ -17104,7 +17128,7 @@
         "charisma": 50
       },
       "branchJobIds": [
-        "v314_old_republic_rep_arm_t12"
+        "v314_old_republic_rep_arm_t8_army_t9"
       ]
     },
     "riskLevel": {
@@ -17770,9 +17794,9 @@
     "rankLabel": "Tier I · Sith Shock Trooper Vanguard",
     "salary": 3200,
     "risk_level": 62,
-    "promotion_path": "v314_old_republic_sith_shk_t5",
+    "promotion_path": "v314_old_republic_sith_shk_t1_army_t2",
     "promotion_paths": [
-      "v314_old_republic_sith_shk_t5"
+      "v314_old_republic_sith_shk_t1_army_t2"
     ],
     "requirements": {
       "minAge": 16,
@@ -17790,7 +17814,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_sith_shk_t5",
+      "nextJobId": "v314_old_republic_sith_shk_t1_army_t2",
       "yearsRequired": 1,
       "minFactionRep": 28,
       "minPerformanceStats": {
@@ -17798,7 +17822,7 @@
         "health": 58
       },
       "branchJobIds": [
-        "v314_old_republic_sith_shk_t5"
+        "v314_old_republic_sith_shk_t1_army_t2"
       ]
     },
     "riskLevel": {
@@ -17825,9 +17849,9 @@
     "rankLabel": "Tier V · Sith Shock Trooper Vanguard",
     "salary": 13400,
     "risk_level": 60,
-    "promotion_path": "v314_old_republic_sith_shk_t10",
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t6",
     "promotion_paths": [
-      "v314_old_republic_sith_shk_t10"
+      "v314_old_republic_sith_shk_t5_army_t6"
     ],
     "requirements": {
       "minAge": 18,
@@ -17845,7 +17869,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_sith_shk_t10",
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t6",
       "yearsRequired": 2,
       "minFactionRep": 68,
       "minPerformanceStats": {
@@ -17853,7 +17877,7 @@
         "intellect": 46
       },
       "branchJobIds": [
-        "v314_old_republic_sith_shk_t10"
+        "v314_old_republic_sith_shk_t5_army_t6"
       ]
     },
     "riskLevel": {
@@ -17930,9 +17954,9 @@
     "rankLabel": "Tier I · Mandalorian Fang-Wing & Drop Corps",
     "salary": 3400,
     "risk_level": 58,
-    "promotion_path": "v314_old_republic_mnd_sf_t5",
+    "promotion_path": "v314_old_republic_mnd_sf_t1_army_t2",
     "promotion_paths": [
-      "v314_old_republic_mnd_sf_t5"
+      "v314_old_republic_mnd_sf_t1_army_t2"
     ],
     "requirements": {
       "minAge": 16,
@@ -17950,7 +17974,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_mnd_sf_t5",
+      "nextJobId": "v314_old_republic_mnd_sf_t1_army_t2",
       "yearsRequired": 1,
       "minFactionRep": 28,
       "minPerformanceStats": {
@@ -17958,7 +17982,7 @@
         "intellect": 18
       },
       "branchJobIds": [
-        "v314_old_republic_mnd_sf_t5"
+        "v314_old_republic_mnd_sf_t1_army_t2"
       ]
     },
     "riskLevel": {
@@ -17985,9 +18009,9 @@
     "rankLabel": "Tier V · Mandalorian Fang-Wing & Drop Corps",
     "salary": 13800,
     "risk_level": 62,
-    "promotion_path": "v314_old_republic_mnd_sf_t10",
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t6",
     "promotion_paths": [
-      "v314_old_republic_mnd_sf_t10"
+      "v314_old_republic_mnd_sf_t5_army_t6"
     ],
     "requirements": {
       "minAge": 18,
@@ -18006,7 +18030,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_old_republic_mnd_sf_t10",
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t6",
       "yearsRequired": 2,
       "minFactionRep": 68,
       "minPerformanceStats": {
@@ -18015,7 +18039,7 @@
         "health": 64
       },
       "branchJobIds": [
-        "v314_old_republic_mnd_sf_t10"
+        "v314_old_republic_mnd_sf_t5_army_t6"
       ]
     },
     "riskLevel": {
@@ -19647,5 +19671,5140 @@
       "minFactionRep": 0,
       "branchJobIds": []
     }
+  },
+  {
+    "id": "or_rep_army_colonel_army_t8",
+    "title": "Republic Army Senior Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Republic Army",
+    "salary": 31000,
+    "risk_level": 39,
+    "promotion_path": "or_rep_army_colonel_army_t9",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 59,
+      "reputation": 59,
+      "education": "Republic War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 61,
+        "charisma": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_army_colonel_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 70,
+      "minPerformanceStats": {
+        "intellect": 67,
+        "charisma": 63
+      },
+      "branchJobIds": [
+        "or_rep_army_colonel_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.174,
+      "annualFatalityChance": 0.046,
+      "notes": "Republic Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 5,
+      "combat": 6
+    },
+    "description": "Serve as Republic Army Senior Colonel within the Galactic Republic Ground Forces, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_rep_army_colonel_army_t9"
+    ]
+  },
+  {
+    "id": "or_rep_army_colonel_army_t9",
+    "title": "Republic Brigade Commander",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Republic Army",
+    "salary": 43500,
+    "risk_level": 37,
+    "promotion_path": "or_rep_army_brigadier",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "education": "Republic War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 63,
+        "charisma": 59
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_army_brigadier",
+      "yearsRequired": 1,
+      "minFactionRep": 74,
+      "minPerformanceStats": {
+        "intellect": 69,
+        "charisma": 67
+      },
+      "branchJobIds": [
+        "or_rep_army_brigadier"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.045,
+      "notes": "Republic Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 5,
+      "combat": 6
+    },
+    "description": "Serve as Republic Brigade Commander within the Galactic Republic Ground Forces, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_rep_army_brigadier"
+    ]
+  },
+  {
+    "id": "or_rep_army_brigadier_army_t11",
+    "title": "Republic Army High General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Republic Army",
+    "salary": 69000,
+    "risk_level": 36,
+    "promotion_path": "or_rep_army_general",
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Republic High Command",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 65,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_army_general",
+      "yearsRequired": 1,
+      "minFactionRep": 75,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "charisma": 69
+      },
+      "branchJobIds": [
+        "or_rep_army_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.13,
+      "annualFatalityChance": 0.026,
+      "notes": "Republic Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 7,
+      "combat": 7
+    },
+    "description": "Serve as Republic Army High General within the Galactic Republic Ground Forces, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_rep_army_general"
+    ]
+  },
+  {
+    "id": "or_rep_havoc_commando_army_t4",
+    "title": "Havoc SpecForce Sergeant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Republic Army",
+    "salary": 9600,
+    "risk_level": 83,
+    "promotion_path": "or_rep_havoc_commando_army_t5",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Republic SpecForce Selection",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 53,
+        "intellect": 39
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_havoc_commando_army_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 43,
+      "minPerformanceStats": {
+        "combat": 59,
+        "intellect": 19
+      },
+      "branchJobIds": [
+        "or_rep_havoc_commando_army_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.233,
+      "annualFatalityChance": 0.072,
+      "notes": "Behind-the-lines demolitions inside Sith-occupied dreadnought yards."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 4,
+      "charisma": 3,
+      "factionRep": 8
+    },
+    "description": "Serve as Havoc SpecForce Sergeant within the Republic Special Forces Havoc Division, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "or_rep_havoc_commando_army_t5"
+    ]
+  },
+  {
+    "id": "or_rep_havoc_commando_army_t5",
+    "title": "Havoc SpecForce Lieutenant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Republic Army",
+    "salary": 12400,
+    "risk_level": 81,
+    "promotion_path": "or_rep_havoc_commander",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "education": "Republic SpecForce Selection",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 61,
+        "intellect": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_havoc_commander",
+      "yearsRequired": 1,
+      "minFactionRep": 51,
+      "minPerformanceStats": {
+        "combat": 61,
+        "intellect": 37
+      },
+      "branchJobIds": [
+        "or_rep_havoc_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.225,
+      "annualFatalityChance": 0.069,
+      "notes": "Behind-the-lines demolitions inside Sith-occupied dreadnought yards."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 4,
+      "charisma": 3,
+      "factionRep": 8
+    },
+    "description": "Serve as Havoc SpecForce Lieutenant within the Republic Special Forces Havoc Division, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_rep_havoc_commander"
+    ]
+  },
+  {
+    "id": "or_mando_neocrusader_army_t2",
+    "title": "Neo-Crusader Verd (Warrior)",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Mandalorian Army",
+    "salary": 6400,
+    "risk_level": 75,
+    "promotion_path": "or_mando_neocrusader_army_t3",
+    "requirements": {
+      "minAge": 15,
+      "min_age": 15,
+      "minFactionRep": 7,
+      "reputation": 7,
+      "education": "Mandalorian Clan Trial",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 37,
+        "charisma": 13
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_mando_neocrusader_army_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 30,
+      "minPerformanceStats": {
+        "combat": 50,
+        "charisma": 17
+      },
+      "branchJobIds": [
+        "or_mando_neocrusader_army_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.202,
+      "annualFatalityChance": 0.061,
+      "notes": "Hydian Way blockade runs and honor duels with Jedi Knights."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 2,
+      "factionRep": 7,
+      "charisma": 2
+    },
+    "description": "Serve as Neo-Crusader Verd (Warrior) within the Mandalorian Neo-Crusader Army, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "or_mando_neocrusader_army_t3"
+    ]
+  },
+  {
+    "id": "or_mando_neocrusader_army_t3",
+    "title": "Neo-Crusader Beskar Scout",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Mandalorian Army",
+    "salary": 8600,
+    "risk_level": 75,
+    "promotion_path": "or_mando_rally_master",
+    "requirements": {
+      "minAge": 15,
+      "min_age": 15,
+      "minFactionRep": 13,
+      "reputation": 13,
+      "education": "Mandalorian Clan Trial",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 41,
+        "charisma": 25
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_mando_rally_master",
+      "yearsRequired": 1,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "combat": 56,
+        "charisma": 35
+      },
+      "branchJobIds": [
+        "or_mando_rally_master"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.205,
+      "annualFatalityChance": 0.062,
+      "notes": "Hydian Way blockade runs and honor duels with Jedi Knights."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 2,
+      "factionRep": 7,
+      "charisma": 3
+    },
+    "description": "Serve as Neo-Crusader Beskar Scout within the Mandalorian Neo-Crusader Army, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "or_mando_rally_master"
+    ]
+  },
+  {
+    "id": "or_mando_rally_master_army_t5",
+    "title": "Neo-Crusader Rally Sergeant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Mandalorian Army",
+    "salary": 16600,
+    "risk_level": 78,
+    "promotion_path": "or_mando_rally_master_army_t6",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Clan Warband Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 51,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_mando_rally_master_army_t6",
+      "yearsRequired": 1,
+      "minFactionRep": 55,
+      "minPerformanceStats": {
+        "combat": 65,
+        "charisma": 55
+      },
+      "branchJobIds": [
+        "or_mando_rally_master_army_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.215,
+      "annualFatalityChance": 0.067,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Neo-Crusader Rally Sergeant within the Mandalorian Neo-Crusader Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_mando_rally_master_army_t6"
+    ]
+  },
+  {
+    "id": "or_mando_rally_master_army_t6",
+    "title": "Neo-Crusader Strike Lieutenant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Mandalorian Army",
+    "salary": 22400,
+    "risk_level": 81,
+    "promotion_path": "or_mando_rally_master_army_t7",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 33,
+      "reputation": 33,
+      "education": "Clan Warband Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 55,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_mando_rally_master_army_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 68,
+        "charisma": 57
+      },
+      "branchJobIds": [
+        "or_mando_rally_master_army_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.223,
+      "annualFatalityChance": 0.071,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 5,
+      "factionRep": 9
+    },
+    "description": "Serve as Neo-Crusader Strike Lieutenant within the Mandalorian Neo-Crusader Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_mando_rally_master_army_t7"
+    ]
+  },
+  {
+    "id": "or_mando_rally_master_army_t7",
+    "title": "Neo-Crusader Assault Captain",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Mandalorian Army",
+    "salary": 28200,
+    "risk_level": 85,
+    "promotion_path": "or_mando_great_hunt_champ",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "education": "Clan Warband Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_mando_great_hunt_champ",
+      "yearsRequired": 1,
+      "minFactionRep": 65,
+      "minPerformanceStats": {
+        "combat": 71,
+        "charisma": 60
+      },
+      "branchJobIds": [
+        "or_mando_great_hunt_champ"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.232,
+      "annualFatalityChance": 0.076,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 5,
+      "factionRep": 11
+    },
+    "description": "Serve as Neo-Crusader Assault Captain within the Mandalorian Neo-Crusader Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_mando_great_hunt_champ"
+    ]
+  },
+  {
+    "id": "or_mando_great_hunt_champ_army_t9",
+    "title": "Neo-Crusader Regiment Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Mandalorian Army",
+    "salary": 46000,
+    "risk_level": 83,
+    "promotion_path": "or_mando_great_hunt_champ_army_t10",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 53,
+      "reputation": 53,
+      "education": "Great Hunt Laureate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 67,
+        "charisma": 17
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_mando_great_hunt_champ_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 71,
+      "minPerformanceStats": {
+        "combat": 74,
+        "charisma": 63,
+        "intellect": 17
+      },
+      "branchJobIds": [
+        "or_mando_great_hunt_champ_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.227,
+      "annualFatalityChance": 0.074,
+      "notes": "Claiming the galaxy's most dangerous marks draws relentless vendettas."
+    },
+    "annualStatGrowth": {
+      "combat": 9,
+      "charisma": 6,
+      "factionRep": 11
+    },
+    "description": "Serve as Neo-Crusader Regiment Colonel within the Mandalorian Neo-Crusader Army, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_mando_great_hunt_champ_army_t10"
+    ]
+  },
+  {
+    "id": "or_mando_great_hunt_champ_army_t10",
+    "title": "Neo-Crusader Field Rally Master",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mandalorian Army",
+    "salary": 58000,
+    "risk_level": 78,
+    "promotion_path": "or_mando_great_hunt_champ_army_t11",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "Great Hunt Laureate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "charisma": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_mando_great_hunt_champ_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 71,
+      "minPerformanceStats": {
+        "combat": 74,
+        "charisma": 65,
+        "intellect": 34
+      },
+      "branchJobIds": [
+        "or_mando_great_hunt_champ_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.215,
+      "annualFatalityChance": 0.069,
+      "notes": "Claiming the galaxy's most dangerous marks draws relentless vendettas."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 6,
+      "factionRep": 10
+    },
+    "description": "Serve as Neo-Crusader Field Rally Master within the Mandalorian Neo-Crusader Army, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_mando_great_hunt_champ_army_t11"
+    ]
+  },
+  {
+    "id": "or_mando_great_hunt_champ_army_t11",
+    "title": "Neo-Crusader Alor'ad War-Commander",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mandalorian Army",
+    "salary": 70000,
+    "risk_level": 73,
+    "promotion_path": "or_mando_mandalore",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Great Hunt Laureate",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 73,
+        "charisma": 51
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_mando_mandalore",
+      "yearsRequired": 1,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 74,
+        "charisma": 66,
+        "intellect": 50
+      },
+      "branchJobIds": [
+        "or_mando_mandalore"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.203,
+      "annualFatalityChance": 0.063,
+      "notes": "Claiming the galaxy's most dangerous marks draws relentless vendettas."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Serve as Neo-Crusader Alor'ad War-Commander within the Mandalorian Neo-Crusader Army, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_mando_mandalore"
+    ]
+  },
+  {
+    "id": "or_sith_army_colonel_army_t8",
+    "title": "Sith Imperial Brigadier General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Sith Imperial Army",
+    "salary": 31467,
+    "risk_level": 41,
+    "promotion_path": "or_sith_army_colonel_army_t9",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "Dromund Kaas War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 61,
+        "charisma": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_sith_army_colonel_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 69,
+        "charisma": 65
+      },
+      "branchJobIds": [
+        "or_sith_army_colonel_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.183,
+      "annualFatalityChance": 0.049,
+      "notes": "Imperial Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 5,
+      "combat": 6
+    },
+    "description": "Serve as Sith Imperial Brigadier General within the Sith Empire Imperial Ground Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_sith_army_colonel_army_t9"
+    ]
+  },
+  {
+    "id": "or_sith_army_colonel_army_t9",
+    "title": "Sith Imperial Major General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Sith Imperial Army",
+    "salary": 43733,
+    "risk_level": 39,
+    "promotion_path": "or_sith_army_general",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Dromund Kaas War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 65,
+        "intellect": 63,
+        "charisma": 59
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_sith_army_general",
+      "yearsRequired": 1,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 67
+      },
+      "branchJobIds": [
+        "or_sith_army_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.177,
+      "annualFatalityChance": 0.047,
+      "notes": "Imperial Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 6,
+      "combat": 6
+    },
+    "description": "Serve as Sith Imperial Major General within the Sith Empire Imperial Ground Army, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_sith_army_general"
+    ]
+  },
+  {
+    "id": "or_sith_army_general_army_t11",
+    "title": "Sith Imperial High General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Sith Imperial Army",
+    "salary": 69000,
+    "risk_level": 40,
+    "promotion_path": "or_sith_moff_admiral",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Imperial Ministry of War",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 67,
+        "charisma": 63
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_sith_moff_admiral",
+      "yearsRequired": 1,
+      "minFactionRep": 76,
+      "minPerformanceStats": {
+        "intellect": 71,
+        "charisma": 69
+      },
+      "branchJobIds": [
+        "or_sith_moff_admiral"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.145,
+      "annualFatalityChance": 0.028,
+      "notes": "Imperial Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 7,
+      "combat": 7
+    },
+    "description": "Serve as Sith Imperial High General within the Sith Empire Imperial Ground Army, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_sith_moff_admiral"
+    ]
+  },
+  {
+    "id": "or_rep_havoc_scout_army_t3",
+    "title": "Havoc SpecForce Corporal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Republic Army",
+    "salary": 9075,
+    "risk_level": 62,
+    "promotion_path": "or_rep_havoc_scout_army_t4",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 16,
+      "reputation": 16,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 30,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_havoc_scout_army_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "intellect": 48,
+        "combat": 56
+      },
+      "branchJobIds": [
+        "or_rep_havoc_scout_army_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Serve as Havoc SpecForce Corporal within the Republic Special Forces Havoc Division, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "or_rep_havoc_scout_army_t4"
+    ]
+  },
+  {
+    "id": "or_rep_havoc_scout_army_t4",
+    "title": "Havoc SpecForce Sergeant · Spec-Ops",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Republic Army",
+    "salary": 13550,
+    "risk_level": 62,
+    "promotion_path": "or_rep_havoc_scout_army_t5",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 36,
+        "intellect": 29
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_havoc_scout_army_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 55,
+        "combat": 63
+      },
+      "branchJobIds": [
+        "or_rep_havoc_scout_army_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Serve as Havoc SpecForce Sergeant within the Republic Special Forces Havoc Division, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "or_rep_havoc_scout_army_t5"
+    ]
+  },
+  {
+    "id": "or_rep_havoc_scout_army_t5",
+    "title": "Havoc SpecForce Lieutenant · Spec-Ops",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Republic Army",
+    "salary": 18025,
+    "risk_level": 62,
+    "promotion_path": "or_rep_vanguard_major",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 35
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_vanguard_major",
+      "yearsRequired": 1,
+      "minFactionRep": 70,
+      "minPerformanceStats": {
+        "intellect": 63,
+        "combat": 71
+      },
+      "branchJobIds": [
+        "or_rep_vanguard_major"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Serve as Havoc SpecForce Lieutenant within the Republic Special Forces Havoc Division, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_rep_vanguard_major"
+    ]
+  },
+  {
+    "id": "or_rep_vanguard_major_army_t7",
+    "title": "Republic Army Captain",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Republic Army",
+    "salary": 32800,
+    "risk_level": 62,
+    "promotion_path": "or_rep_vanguard_major_army_t8",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_vanguard_major_army_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 73,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "or_rep_vanguard_major_army_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 8
+    },
+    "description": "Serve as Republic Army Captain within the Galactic Republic Ground Forces, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_rep_vanguard_major_army_t8"
+    ]
+  },
+  {
+    "id": "or_rep_vanguard_major_army_t8",
+    "title": "Republic Army Senior Colonel · Armored",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Republic Army",
+    "salary": 43100,
+    "risk_level": 62,
+    "promotion_path": "or_rep_vanguard_major_army_t9",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "intellect": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_vanguard_major_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "or_rep_vanguard_major_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 8
+    },
+    "description": "Serve as Republic Army Senior Colonel within the Galactic Republic Ground Forces, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "or_rep_vanguard_major_army_t9"
+    ]
+  },
+  {
+    "id": "or_rep_vanguard_major_army_t9",
+    "title": "Republic Brigade Commander · Armored",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Republic Army",
+    "salary": 53400,
+    "risk_level": 62,
+    "promotion_path": "or_rep_vanguard_major_army_t10",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_vanguard_major_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "or_rep_vanguard_major_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 9
+    },
+    "description": "Serve as Republic Brigade Commander within the Galactic Republic Ground Forces, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_rep_vanguard_major_army_t10"
+    ]
+  },
+  {
+    "id": "or_rep_vanguard_major_army_t10",
+    "title": "Republic Army Colonel · Armored",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Republic Army",
+    "salary": 63700,
+    "risk_level": 62,
+    "promotion_path": "or_rep_specforce_marshal",
+    "requirements": {
+      "minAge": 33,
+      "min_age": 33,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 64
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_rep_specforce_marshal",
+      "yearsRequired": 1,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "combat": 78
+      },
+      "branchJobIds": [
+        "or_rep_specforce_marshal"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 9
+    },
+    "description": "Serve as Republic Army Colonel within the Galactic Republic Ground Forces, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "or_rep_specforce_marshal"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t1_army_t2",
+    "title": "Orbital Drop Shock Corporal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Republic Army",
+    "salary": 5233,
+    "risk_level": 63,
+    "promotion_path": "v314_old_republic_rep_odst_t1_army_t3",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "High-Altitude Drop Qualification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 33,
+        "health": 59,
+        "intellect": 11
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t1_army_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "combat": 33,
+        "health": 59,
+        "intellect": 11
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t1_army_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.266,
+      "annualFatalityChance": 0.07,
+      "notes": "Atmosphere drop-pod insertions into contested fortress zones."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "factionRep": 5,
+      "intellect": 1,
+      "charisma": 1
+    },
+    "description": "Serve as Orbital Drop Shock Corporal within the Republic Orbital Drop Shock Trooper Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t1_army_t3"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t1_army_t3",
+    "title": "Drop-Pod Fireteam Lance Sergeant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Republic Army",
+    "salary": 7067,
+    "risk_level": 65,
+    "promotion_path": "v314_old_republic_rep_odst_t4",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 16,
+      "reputation": 16,
+      "education": "High-Altitude Drop Qualification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 41,
+        "health": 61,
+        "intellect": 21
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 41,
+        "health": 61,
+        "intellect": 21
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.271,
+      "annualFatalityChance": 0.071,
+      "notes": "Atmosphere drop-pod insertions into contested fortress zones."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "factionRep": 6,
+      "intellect": 2,
+      "charisma": 2
+    },
+    "description": "Serve as Drop-Pod Fireteam Lance Sergeant within the Republic Orbital Drop Shock Trooper Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t4"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t4_army_t5",
+    "title": "Orbital Drop Staff Sergeant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Republic Army",
+    "salary": 11625,
+    "risk_level": 64,
+    "promotion_path": "v314_old_republic_rep_odst_t4_army_t6",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "SpecOps Breaching Leadership",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 53,
+        "intellect": 37,
+        "health": 62,
+        "charisma": 12
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t4_army_t6",
+      "yearsRequired": 1,
+      "minFactionRep": 55,
+      "minPerformanceStats": {
+        "combat": 53,
+        "intellect": 37,
+        "health": 62,
+        "charisma": 12
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t4_army_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.267,
+      "annualFatalityChance": 0.07,
+      "notes": "Close-quarters demolitions behind enemy planetary defense lines."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Orbital Drop Staff Sergeant within the Republic Orbital Drop Shock Trooper Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t4_army_t6"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t4_army_t6",
+    "title": "Drop Platoon Lieutenant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Republic Army",
+    "salary": 14350,
+    "risk_level": 61,
+    "promotion_path": "v314_old_republic_rep_odst_t4_army_t7",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "education": "SpecOps Breaching Leadership",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 57,
+        "intellect": 42,
+        "health": 62,
+        "charisma": 23
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t4_army_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 61,
+      "minPerformanceStats": {
+        "combat": 57,
+        "intellect": 42,
+        "health": 62,
+        "charisma": 23
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t4_army_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.256,
+      "annualFatalityChance": 0.068,
+      "notes": "Close-quarters demolitions behind enemy planetary defense lines."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 4,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Drop Platoon Lieutenant within the Republic Orbital Drop Shock Trooper Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t4_army_t7"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t4_army_t7",
+    "title": "Orbital Assault Captain",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Republic Army",
+    "salary": 17075,
+    "risk_level": 59,
+    "promotion_path": "v314_old_republic_rep_odst_t8",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 47,
+      "reputation": 47,
+      "education": "SpecOps Breaching Leadership",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 47,
+        "health": 62,
+        "charisma": 35
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 47,
+        "health": 62,
+        "charisma": 35
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.245,
+      "annualFatalityChance": 0.065,
+      "notes": "Close-quarters demolitions behind enemy planetary defense lines."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Orbital Assault Captain within the Republic Orbital Drop Shock Trooper Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t9",
+    "title": "Airborne Assault Lieutenant Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Republic Army",
+    "salary": 25233,
+    "risk_level": 55,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t10",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 67,
+        "intellect": 53,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.229,
+      "annualFatalityChance": 0.06,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Airborne Assault Lieutenant Colonel within the Republic Orbital Drop Shock Trooper Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t10"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t10",
+    "title": "Orbital Drop Regiment Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Republic Army",
+    "salary": 30667,
+    "risk_level": 53,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t11",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 58,
+      "reputation": 58,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 68,
+        "intellect": 55,
+        "charisma": 49
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 62,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.224,
+      "annualFatalityChance": 0.059,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Orbital Drop Regiment Colonel within the Republic Orbital Drop Shock Trooper Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t11"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t11",
+    "title": "Shock Division Brigadier General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Republic Army",
+    "salary": 36100,
+    "risk_level": 52,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t12",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 61,
+      "reputation": 61,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "intellect": 56,
+        "charisma": 51
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 56,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.218,
+      "annualFatalityChance": 0.057,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Shock Division Brigadier General within the Republic Orbital Drop Shock Trooper Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t12"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t12",
+    "title": "Airborne Corps Major General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Republic Army",
+    "salary": 41533,
+    "risk_level": 51,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t13",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 57,
+        "charisma": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t13",
+      "yearsRequired": 1,
+      "minFactionRep": 49,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t13"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.213,
+      "annualFatalityChance": 0.056,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Airborne Corps Major General within the Republic Orbital Drop Shock Trooper Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t13"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t13",
+    "title": "Orbital Shock Lieutenant General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Republic Army",
+    "salary": 46967,
+    "risk_level": 49,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t14",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 65,
+      "reputation": 65,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 71,
+        "intellect": 59,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t14",
+      "yearsRequired": 1,
+      "minFactionRep": 43,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t14"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.207,
+      "annualFatalityChance": 0.054,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Orbital Shock Lieutenant General within the Republic Orbital Drop Shock Trooper Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t14"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t14",
+    "title": "Drop Forces High General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Republic Army",
+    "salary": 52400,
+    "risk_level": 48,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t15",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 67,
+      "reputation": 67,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 60,
+        "charisma": 55
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t15",
+      "yearsRequired": 1,
+      "minFactionRep": 37,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t15"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.202,
+      "annualFatalityChance": 0.053,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Drop Forces High General within the Republic Orbital Drop Shock Trooper Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t15"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t15",
+    "title": "Republic Orbital Shock Field Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Republic Army",
+    "salary": 57833,
+    "risk_level": 47,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t16",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 69,
+      "reputation": 69,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 73,
+        "intellect": 61,
+        "charisma": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t16",
+      "yearsRequired": 1,
+      "minFactionRep": 31,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t16"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.196,
+      "annualFatalityChance": 0.051,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Republic Orbital Shock Field Marshal within the Republic Orbital Drop Shock Trooper Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t16"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t16",
+    "title": "Sector Drop-Corps Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Republic Army",
+    "salary": 63267,
+    "risk_level": 45,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t17",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 71,
+      "reputation": 71,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 63,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t17",
+      "yearsRequired": 1,
+      "minFactionRep": 25,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t17"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.19,
+      "annualFatalityChance": 0.05,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Sector Drop-Corps Marshal within the Republic Orbital Drop Shock Trooper Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t17"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t17",
+    "title": "Director of Orbital Insertion Warfare",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Republic Army",
+    "salary": 68700,
+    "risk_level": 44,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t18",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "intellect": 64,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t18",
+      "yearsRequired": 1,
+      "minFactionRep": 19,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t18"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.185,
+      "annualFatalityChance": 0.049,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Director of Orbital Insertion Warfare within the Republic Orbital Drop Shock Trooper Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t18"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t18",
+    "title": "Supreme Airborne Army Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Republic Army",
+    "salary": 74133,
+    "risk_level": 43,
+    "promotion_path": "v314_old_republic_rep_odst_t8_army_t19",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 76,
+      "reputation": 76,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 76,
+        "intellect": 65,
+        "charisma": 61
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t8_army_t19",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t8_army_t19"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.179,
+      "annualFatalityChance": 0.047,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Supreme Airborne Army Marshal within the Republic Orbital Drop Shock Trooper Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t8_army_t19"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_odst_t8_army_t19",
+    "title": "Grand Strategos of Orbital Drop Forces",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Republic Army",
+    "salary": 79567,
+    "risk_level": 41,
+    "promotion_path": "v314_old_republic_rep_odst_t12",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Joint Special Operations Staff",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 77,
+        "intellect": 67,
+        "charisma": 63
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_odst_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 6,
+      "minPerformanceStats": {
+        "combat": 66,
+        "intellect": 52,
+        "charisma": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_odst_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.174,
+      "annualFatalityChance": 0.045,
+      "notes": "Coordinating orbital shock raids and high-value VIP extractions."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Grand Strategos of Orbital Drop Forces within the Republic Orbital Drop Shock Trooper Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_odst_t12"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t1_army_t2",
+    "title": "Heavy Walker Gunner Corporal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Republic Army",
+    "salary": 4767,
+    "risk_level": 53,
+    "promotion_path": "v314_old_republic_rep_arm_t1_army_t3",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 7,
+      "reputation": 7,
+      "education": "Mechanized Armor Basic",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 31,
+        "intellect": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t1_army_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 26,
+      "minPerformanceStats": {
+        "combat": 31,
+        "intellect": 26
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t1_army_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.221,
+      "annualFatalityChance": 0.058,
+      "notes": "Frontline heavy artillery duels against enemy armored columns."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 4,
+      "factionRep": 5,
+      "charisma": 1
+    },
+    "description": "Serve as Heavy Walker Gunner Corporal within the Republic Heavy Walker & Mechanized Siege Division, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t1_army_t3"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t1_army_t3",
+    "title": "Armored Tank Crew Sergeant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Republic Army",
+    "salary": 6583,
+    "risk_level": 53,
+    "promotion_path": "v314_old_republic_rep_arm_t4",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 15,
+      "reputation": 15,
+      "education": "Mechanized Armor Basic",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 39,
+        "intellect": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 39,
+        "intellect": 32
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.224,
+      "annualFatalityChance": 0.058,
+      "notes": "Frontline heavy artillery duels against enemy armored columns."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 4,
+      "factionRep": 6,
+      "charisma": 2
+    },
+    "description": "Serve as Armored Tank Crew Sergeant within the Republic Heavy Walker & Mechanized Siege Division, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t4"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t4_army_t5",
+    "title": "Walker Platoon Senior Captain",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Republic Army",
+    "salary": 11100,
+    "risk_level": 52,
+    "promotion_path": "v314_old_republic_rep_arm_t4_army_t6",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 30,
+      "reputation": 30,
+      "education": "Siege Warfare Officer Course",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 50,
+        "intellect": 43,
+        "charisma": 13
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t4_army_t6",
+      "yearsRequired": 1,
+      "minFactionRep": 53,
+      "minPerformanceStats": {
+        "combat": 50,
+        "intellect": 43,
+        "charisma": 13
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t4_army_t6"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.216,
+      "annualFatalityChance": 0.056,
+      "notes": "Breaking fortified planetary shield walls with synchronized walker barrages."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Walker Platoon Senior Captain within the Republic Heavy Walker & Mechanized Siege Division, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t4_army_t6"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t4_army_t6",
+    "title": "Mechanized Assault Major",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Republic Army",
+    "salary": 13800,
+    "risk_level": 49,
+    "promotion_path": "v314_old_republic_rep_arm_t4_army_t7",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 37,
+      "reputation": 37,
+      "education": "Siege Warfare Officer Course",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 48,
+        "charisma": 25
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t4_army_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "combat": 54,
+        "intellect": 48,
+        "charisma": 25
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t4_army_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.206,
+      "annualFatalityChance": 0.053,
+      "notes": "Breaking fortified planetary shield walls with synchronized walker barrages."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Mechanized Assault Major within the Republic Heavy Walker & Mechanized Siege Division, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t4_army_t7"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t4_army_t7",
+    "title": "Siege Battalion Lieutenant Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Republic Army",
+    "salary": 16500,
+    "risk_level": 47,
+    "promotion_path": "v314_old_republic_rep_arm_t8",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Siege Warfare Officer Course",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 58,
+        "intellect": 53,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 67,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 53,
+        "charisma": 38
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.196,
+      "annualFatalityChance": 0.051,
+      "notes": "Breaking fortified planetary shield walls with synchronized walker barrages."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Siege Battalion Lieutenant Colonel within the Republic Heavy Walker & Mechanized Siege Division, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t9",
+    "title": "Armored Brigade Senior Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Republic Army",
+    "salary": 24683,
+    "risk_level": 43,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t10",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 54,
+      "reputation": 54,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 59,
+        "charisma": 51
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.181,
+      "annualFatalityChance": 0.047,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Armored Brigade Senior Colonel within the Republic Heavy Walker & Mechanized Siege Division, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t10"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t10",
+    "title": "Republic Armored Major General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Republic Army",
+    "salary": 30167,
+    "risk_level": 42,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t11",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 57,
+      "reputation": 57,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "intellect": 60,
+        "charisma": 53
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 62,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.176,
+      "annualFatalityChance": 0.046,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Republic Armored Major General within the Republic Heavy Walker & Mechanized Siege Division, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t11"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t11",
+    "title": "Siege Corps Lieutenant General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Republic Army",
+    "salary": 35650,
+    "risk_level": 41,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t12",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 59,
+      "reputation": 59,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 65,
+        "intellect": 62,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 56,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.172,
+      "annualFatalityChance": 0.045,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Siege Corps Lieutenant General within the Republic Heavy Walker & Mechanized Siege Division, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t12"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t12",
+    "title": "Republic Armored High General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Republic Army",
+    "salary": 41133,
+    "risk_level": 40,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t13",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 61,
+      "reputation": 61,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 63,
+        "charisma": 55
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t13",
+      "yearsRequired": 1,
+      "minFactionRep": 49,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t13"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.044,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Republic Armored High General within the Republic Heavy Walker & Mechanized Siege Division, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t13"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t13",
+    "title": "Mechanized Theater General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Republic Army",
+    "salary": 46617,
+    "risk_level": 39,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t14",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 67,
+        "intellect": 64,
+        "charisma": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t14",
+      "yearsRequired": 1,
+      "minFactionRep": 43,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t14"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.164,
+      "annualFatalityChance": 0.043,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 8
+    },
+    "description": "Serve as Mechanized Theater General within the Republic Heavy Walker & Mechanized Siege Division, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t14"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t14",
+    "title": "Republic Heavy Armor Field Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Republic Army",
+    "salary": 52100,
+    "risk_level": 38,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t15",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 68,
+        "intellect": 65,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t15",
+      "yearsRequired": 1,
+      "minFactionRep": 37,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t15"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.16,
+      "annualFatalityChance": 0.042,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Republic Heavy Armor Field Marshal within the Republic Heavy Walker & Mechanized Siege Division, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t15"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t15",
+    "title": "Grand Marshal of Republic Ground Armor",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Republic Army",
+    "salary": 57583,
+    "risk_level": 37,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t16",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "intellect": 66,
+        "charisma": 59
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t16",
+      "yearsRequired": 1,
+      "minFactionRep": 31,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t16"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.155,
+      "annualFatalityChance": 0.04,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Grand Marshal of Republic Ground Armor within the Republic Heavy Walker & Mechanized Siege Division, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t16"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t16",
+    "title": "Sector Mechanized Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Republic Army",
+    "salary": 63067,
+    "risk_level": 36,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t17",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "minFactionRep": 71,
+      "reputation": 71,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 67,
+        "charisma": 61
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t17",
+      "yearsRequired": 1,
+      "minFactionRep": 25,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t17"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.151,
+      "annualFatalityChance": 0.039,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Sector Mechanized Marshal within the Republic Heavy Walker & Mechanized Siege Division, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t17"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t17",
+    "title": "Master of Republic Siege Artillery",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Republic Army",
+    "salary": 68550,
+    "risk_level": 35,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t18",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 73,
+      "reputation": 73,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 71,
+        "intellect": 69,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t18",
+      "yearsRequired": 1,
+      "minFactionRep": 19,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t18"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.147,
+      "annualFatalityChance": 0.038,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Serve as Master of Republic Siege Artillery within the Republic Heavy Walker & Mechanized Siege Division, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t18"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t18",
+    "title": "Supreme Mechanized Army Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Republic Army",
+    "salary": 74033,
+    "risk_level": 34,
+    "promotion_path": "v314_old_republic_rep_arm_t8_army_t19",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 70,
+        "charisma": 63
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t8_army_t19",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t8_army_t19"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.143,
+      "annualFatalityChance": 0.037,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Serve as Supreme Mechanized Army Marshal within the Republic Heavy Walker & Mechanized Siege Division, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t8_army_t19"
+    ]
+  },
+  {
+    "id": "v314_old_republic_rep_arm_t8_army_t19",
+    "title": "Grand Strategos of Republic Ground Forces",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "galactic_republic",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Republic Army",
+    "salary": 79517,
+    "risk_level": 33,
+    "promotion_path": "v314_old_republic_rep_arm_t12",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 78,
+      "reputation": 78,
+      "education": "Coruscant Ground War College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 73,
+        "intellect": 71,
+        "charisma": 65
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_rep_arm_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 6,
+      "minPerformanceStats": {
+        "combat": 62,
+        "intellect": 58,
+        "charisma": 50
+      },
+      "branchJobIds": [
+        "v314_old_republic_rep_arm_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.138,
+      "annualFatalityChance": 0.036,
+      "notes": "Campaign-scale planetary siege logistics and urban defense."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 6,
+      "charisma": 7,
+      "factionRep": 9
+    },
+    "description": "Serve as Grand Strategos of Republic Ground Forces within the Republic Heavy Walker & Mechanized Siege Division, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_rep_arm_t12"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t1_army_t2",
+    "title": "Imperial Shock Vanguard Corporal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Sith Imperial Army",
+    "salary": 5750,
+    "risk_level": 62,
+    "promotion_path": "v314_old_republic_sith_shk_t1_army_t3",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 9,
+      "reputation": 9,
+      "education": "Kaas City Assault Garrison",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 34,
+        "health": 58,
+        "intellect": 12
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t1_army_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 34,
+        "health": 58,
+        "intellect": 12
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t1_army_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.258,
+      "annualFatalityChance": 0.068,
+      "notes": "Orbital drop assaults into heavily fortified Republic cities."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "factionRep": 6,
+      "intellect": 1,
+      "charisma": 1
+    },
+    "description": "Serve as Imperial Shock Vanguard Corporal within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t1_army_t3"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t1_army_t3",
+    "title": "Imperial Shock Vanguard Sergeant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Sith Imperial Army",
+    "salary": 8300,
+    "risk_level": 61,
+    "promotion_path": "v314_old_republic_sith_shk_t1_army_t4",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 17,
+      "reputation": 17,
+      "education": "Kaas City Assault Garrison",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 41,
+        "health": 58,
+        "intellect": 23
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t1_army_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 41,
+        "health": 58,
+        "intellect": 23
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t1_army_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.256,
+      "annualFatalityChance": 0.067,
+      "notes": "Orbital drop assaults into heavily fortified Republic cities."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "factionRep": 6,
+      "intellect": 3,
+      "charisma": 2
+    },
+    "description": "Serve as Imperial Shock Vanguard Sergeant within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t1_army_t4"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t1_army_t4",
+    "title": "Imperial Shock Vanguard Lieutenant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Sith Imperial Army",
+    "salary": 10850,
+    "risk_level": 61,
+    "promotion_path": "v314_old_republic_sith_shk_t5",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Kaas City Assault Garrison",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 49,
+        "health": 58,
+        "intellect": 35
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 49,
+        "health": 58,
+        "intellect": 35
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.254,
+      "annualFatalityChance": 0.067,
+      "notes": "Orbital drop assaults into heavily fortified Republic cities."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "factionRep": 7,
+      "intellect": 4,
+      "charisma": 3
+    },
+    "description": "Serve as Imperial Shock Vanguard Lieutenant within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t6",
+    "title": "Sith Vanguard Assault Major",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Sith Imperial Army",
+    "salary": 18173,
+    "risk_level": 59,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t7",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 37,
+      "reputation": 37,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 57,
+        "intellect": 47,
+        "charisma": 4
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 63,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.248,
+      "annualFatalityChance": 0.065,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Sith Vanguard Assault Major within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t7"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t7",
+    "title": "Sith Shock Battalion Lieutenant Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Sith Imperial Army",
+    "salary": 22947,
+    "risk_level": 58,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t8",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 59,
+        "intellect": 49,
+        "charisma": 8
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.243,
+      "annualFatalityChance": 0.064,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Sith Shock Battalion Lieutenant Colonel within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t8"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t8",
+    "title": "Sith Vanguard Regiment Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Sith Imperial Army",
+    "salary": 27720,
+    "risk_level": 57,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t9",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "intellect": 50,
+        "charisma": 12
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 54,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.239,
+      "annualFatalityChance": 0.062,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Sith Vanguard Regiment Colonel within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t9"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t9",
+    "title": "Sith Shock Brigadier General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Sith Imperial Army",
+    "salary": 32493,
+    "risk_level": 56,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t10",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 61,
+        "intellect": 51,
+        "charisma": 17
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.234,
+      "annualFatalityChance": 0.061,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Sith Shock Brigadier General within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t10"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t10",
+    "title": "Sith Vanguard Major General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Sith Imperial Army",
+    "salary": 37267,
+    "risk_level": 55,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t11",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 47,
+      "reputation": 47,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 53,
+        "charisma": 21
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 45,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.23,
+      "annualFatalityChance": 0.06,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Sith Vanguard Major General within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t11"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t11",
+    "title": "Sith Shock Lieutenant General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Sith Imperial Army",
+    "salary": 42040,
+    "risk_level": 54,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t12",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 50,
+      "reputation": 50,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 64,
+        "intellect": 54,
+        "charisma": 25
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 41,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.225,
+      "annualFatalityChance": 0.059,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Sith Shock Lieutenant General within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t12"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t12",
+    "title": "Sith Vanguard High General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Sith Imperial Army",
+    "salary": 46813,
+    "risk_level": 53,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t13",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 53,
+      "reputation": 53,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 65,
+        "intellect": 55,
+        "charisma": 29
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t13",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t13"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.221,
+      "annualFatalityChance": 0.058,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Sith Vanguard High General within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t13"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t13",
+    "title": "Sith Imperial War-General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Sith Imperial Army",
+    "salary": 51587,
+    "risk_level": 51,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t14",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 55,
+      "reputation": 55,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 67,
+        "intellect": 57,
+        "charisma": 33
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t14",
+      "yearsRequired": 1,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t14"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.216,
+      "annualFatalityChance": 0.056,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Sith Imperial War-General within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t14"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t14",
+    "title": "Sith Shock Field Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Sith Imperial Army",
+    "salary": 56360,
+    "risk_level": 50,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t15",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 58,
+      "reputation": 58,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 68,
+        "intellect": 58,
+        "charisma": 37
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t15",
+      "yearsRequired": 1,
+      "minFactionRep": 27,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t15"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.212,
+      "annualFatalityChance": 0.055,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Sith Shock Field Marshal within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t15"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t15",
+    "title": "Grand Marshal of Sith Shock Legions",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Sith Imperial Army",
+    "salary": 61133,
+    "risk_level": 49,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t16",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 61,
+      "reputation": 61,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "intellect": 59,
+        "charisma": 41
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t16",
+      "yearsRequired": 1,
+      "minFactionRep": 23,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t16"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.207,
+      "annualFatalityChance": 0.054,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Grand Marshal of Sith Shock Legions within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t16"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t16",
+    "title": "Sector War-Marshal of the Vanguard",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Sith Imperial Army",
+    "salary": 65907,
+    "risk_level": 48,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t17",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 71,
+        "intellect": 61,
+        "charisma": 45
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t17",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t17"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.203,
+      "annualFatalityChance": 0.053,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 5,
+      "factionRep": 8
+    },
+    "description": "Serve as Sector War-Marshal of the Vanguard within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t17"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t17",
+    "title": "Overlord of Sith Planetary Sieges",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Sith Imperial Army",
+    "salary": 70680,
+    "risk_level": 47,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t18",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 62,
+        "charisma": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t18",
+      "yearsRequired": 1,
+      "minFactionRep": 14,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t18"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.198,
+      "annualFatalityChance": 0.052,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Overlord of Sith Planetary Sieges within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t18"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t18",
+    "title": "High War-Regent of the Shock Corps",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Sith Imperial Army",
+    "salary": 75453,
+    "risk_level": 46,
+    "promotion_path": "v314_old_republic_sith_shk_t5_army_t19",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 69,
+      "reputation": 69,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 73,
+        "intellect": 63,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t5_army_t19",
+      "yearsRequired": 1,
+      "minFactionRep": 9,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t5_army_t19"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.194,
+      "annualFatalityChance": 0.05,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as High War-Regent of the Shock Corps within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t5_army_t19"
+    ]
+  },
+  {
+    "id": "v314_old_republic_sith_shk_t5_army_t19",
+    "title": "Grand Strategos of the Sith Vanguard",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "sith_empire",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Sith Imperial Army",
+    "salary": 80227,
+    "risk_level": 45,
+    "promotion_path": "v314_old_republic_sith_shk_t10",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 71,
+      "reputation": 71,
+      "education": "Imperial Intelligence Operations",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "intellect": 65,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_sith_shk_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 5,
+      "minPerformanceStats": {
+        "combat": 56,
+        "intellect": 46
+      },
+      "branchJobIds": [
+        "v314_old_republic_sith_shk_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.189,
+      "annualFatalityChance": 0.049,
+      "notes": "Covert assassinations, fortress breaches, and siege warfare."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 6,
+      "charisma": 6,
+      "factionRep": 9
+    },
+    "description": "Serve as Grand Strategos of the Sith Vanguard within the Sith Imperial Shock Vanguard & Black-Ops Legion, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_sith_shk_t10"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t1_army_t2",
+    "title": "Beskar Drop-Pod Corporal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Mandalorian Army",
+    "salary": 6000,
+    "risk_level": 59,
+    "promotion_path": "v314_old_republic_mnd_sf_t1_army_t3",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 9,
+      "reputation": 9,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 34,
+        "intellect": 24,
+        "health": 16
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t1_army_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 34,
+        "intellect": 24,
+        "health": 16
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t1_army_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.248,
+      "annualFatalityChance": 0.065,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 6,
+      "health": 1,
+      "charisma": 1
+    },
+    "description": "Serve as Beskar Drop-Pod Corporal within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t1_army_t3"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t1_army_t3",
+    "title": "Jetpack Assault Sergeant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Mandalorian Army",
+    "salary": 8600,
+    "risk_level": 60,
+    "promotion_path": "v314_old_republic_mnd_sf_t1_army_t4",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 17,
+      "reputation": 17,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 30,
+        "health": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t1_army_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 42,
+        "intellect": 30,
+        "health": 32
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t1_army_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 3,
+      "factionRep": 6,
+      "health": 2,
+      "charisma": 2
+    },
+    "description": "Serve as Jetpack Assault Sergeant within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t1_army_t4"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t1_army_t4",
+    "title": "Supercommando Recon Lieutenant",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Mandalorian Army",
+    "salary": 11200,
+    "risk_level": 61,
+    "promotion_path": "v314_old_republic_mnd_sf_t5",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 50,
+        "intellect": 36,
+        "health": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 50,
+        "intellect": 36,
+        "health": 48
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.256,
+      "annualFatalityChance": 0.067,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 3,
+      "factionRep": 7,
+      "health": 2,
+      "charisma": 3
+    },
+    "description": "Serve as Supercommando Recon Lieutenant within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t6",
+    "title": "Orbital Drop Captain",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Mandalorian Army",
+    "salary": 18547,
+    "risk_level": 61,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t7",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 37,
+      "reputation": 37,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 59,
+        "intellect": 43,
+        "health": 64,
+        "charisma": 4
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 63,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.256,
+      "annualFatalityChance": 0.067,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Orbital Drop Captain within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t7"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t7",
+    "title": "Supercommando Assault Major",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Mandalorian Army",
+    "salary": 23293,
+    "risk_level": 60,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t8",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 61,
+        "intellect": 45,
+        "health": 64,
+        "charisma": 9
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.251,
+      "annualFatalityChance": 0.066,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7,
+      "intellect": 1
+    },
+    "description": "Serve as Supercommando Assault Major within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t8"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t8",
+    "title": "Drop-Pod Lieutenant Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Mandalorian Army",
+    "salary": 28040,
+    "risk_level": 59,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t9",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 46,
+        "health": 64,
+        "charisma": 13
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 54,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.247,
+      "annualFatalityChance": 0.065,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7,
+      "intellect": 1
+    },
+    "description": "Serve as Drop-Pod Lieutenant Colonel within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t9"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t9",
+    "title": "Beskar Drop-Regiment Colonel",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Mandalorian Army",
+    "salary": 32787,
+    "risk_level": 58,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t10",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 47,
+        "health": 64,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.242,
+      "annualFatalityChance": 0.063,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 1
+    },
+    "description": "Serve as Beskar Drop-Regiment Colonel within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t10"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t10",
+    "title": "Supercommando Field Marshal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mandalorian Army",
+    "salary": 37533,
+    "risk_level": 57,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t11",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 47,
+      "reputation": 47,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 65,
+        "intellect": 49,
+        "health": 64,
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 45,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.238,
+      "annualFatalityChance": 0.062,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Supercommando Field Marshal within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t11"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t11",
+    "title": "Orbital Drop Brigadier",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mandalorian Army",
+    "salary": 42280,
+    "risk_level": 56,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t12",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 50,
+      "reputation": 50,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 50,
+        "health": 64,
+        "charisma": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 41,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.233,
+      "annualFatalityChance": 0.061,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Orbital Drop Brigadier within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t12"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t12",
+    "title": "Supercommando Major General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mandalorian Army",
+    "salary": 47027,
+    "risk_level": 55,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t13",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 53,
+      "reputation": 53,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 67,
+        "intellect": 51,
+        "health": 64,
+        "charisma": 31
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t13",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t13"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.229,
+      "annualFatalityChance": 0.06,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Supercommando Major General within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t13"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t13",
+    "title": "Mandalorian Drop-Corps Lieutenant General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mandalorian Army",
+    "salary": 51773,
+    "risk_level": 53,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t14",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 55,
+      "reputation": 55,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "intellect": 53,
+        "health": 64,
+        "charisma": 35
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t14",
+      "yearsRequired": 1,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t14"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.224,
+      "annualFatalityChance": 0.059,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as Mandalorian Drop-Corps Lieutenant General within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t14"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t14",
+    "title": "High Supercommando General",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Army",
+    "salary": 56520,
+    "risk_level": 52,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t15",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 58,
+      "reputation": 58,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 54,
+        "health": 64,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t15",
+      "yearsRequired": 1,
+      "minFactionRep": 27,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t15"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.22,
+      "annualFatalityChance": 0.058,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as High Supercommando General within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t15"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t15",
+    "title": "Grand Drop-Marshal of Mandalore",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mandalorian Army",
+    "salary": 61267,
+    "risk_level": 51,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t16",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 61,
+      "reputation": 61,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 71,
+        "intellect": 55,
+        "health": 64,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t16",
+      "yearsRequired": 1,
+      "minFactionRep": 23,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t16"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.215,
+      "annualFatalityChance": 0.057,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as Grand Drop-Marshal of Mandalore within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t16"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t16",
+    "title": "Sector Supercommando Warlord",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Mandalorian Army",
+    "salary": 66013,
+    "risk_level": 50,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t17",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 73,
+        "intellect": 57,
+        "health": 64,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t17",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t17"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.211,
+      "annualFatalityChance": 0.056,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 4
+    },
+    "description": "Serve as Sector Supercommando Warlord within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t17"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t17",
+    "title": "Master of Beskar Orbital Assaults",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Mandalorian Army",
+    "salary": 70760,
+    "risk_level": 49,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t18",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 58,
+        "health": 64,
+        "charisma": 53
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t18",
+      "yearsRequired": 1,
+      "minFactionRep": 14,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t18"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.206,
+      "annualFatalityChance": 0.054,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 4
+    },
+    "description": "Serve as Master of Beskar Orbital Assaults within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t18"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t18",
+    "title": "Supreme Drop-Regent of the Clans",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Mandalorian Army",
+    "salary": 75507,
+    "risk_level": 48,
+    "promotion_path": "v314_old_republic_mnd_sf_t5_army_t19",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 69,
+      "reputation": 69,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "intellect": 59,
+        "health": 64,
+        "charisma": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t5_army_t19",
+      "yearsRequired": 1,
+      "minFactionRep": 9,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t5_army_t19"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.202,
+      "annualFatalityChance": 0.053,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 4
+    },
+    "description": "Serve as Supreme Drop-Regent of the Clans within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t5_army_t19"
+    ]
+  },
+  {
+    "id": "v314_old_republic_mnd_sf_t5_army_t19",
+    "title": "Grand Strategos of Beskar Drop Forces",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Mandalorian Army",
+    "salary": 80253,
+    "risk_level": 47,
+    "promotion_path": "v314_old_republic_mnd_sf_t10",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 71,
+      "reputation": 71,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 77,
+        "intellect": 61,
+        "health": 64,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_old_republic_mnd_sf_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 5,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_old_republic_mnd_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.197,
+      "annualFatalityChance": 0.052,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 5
+    },
+    "description": "Serve as Grand Strategos of Beskar Drop Forces within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_old_republic_mnd_sf_t10"
+    ]
   }
 ]

@@ -2,6 +2,7 @@ import React from 'react';
 import { Award, CheckCircle2, Crown, XCircle } from 'lucide-react';
 import type { PendingElectionResolution } from '../engine/types';
 import { formatGalacticYear } from '../engine/engine';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 
 interface ElectionDayModalProps {
   resolution: PendingElectionResolution;
@@ -16,13 +17,14 @@ export const ElectionDayModal: React.FC<ElectionDayModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-3 py-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:px-3 sm:py-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="election-day-modal-title"
       data-testid="election-day-modal"
     >
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#2C3A4F] bg-[#0E141D] shadow-2xl">
+      <div className="datapad-sheet-card w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-y-contain rounded-t-3xl sm:rounded-2xl border border-[#2C3A4F] bg-[#0E141D] shadow-2xl pb-safe-bottom">
+        <SheetGrabHandle className="bg-[#0E141D]" />
         {/* Top Outcome Header */}
         <div
           className={`px-5 py-4 border-b ${

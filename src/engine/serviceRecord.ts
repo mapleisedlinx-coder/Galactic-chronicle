@@ -1,4 +1,5 @@
 import { benefit } from './lastLight';
+import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { classifyMilitaryCareer, ensureMilitaryCombatState } from './militaryCombat';
@@ -237,7 +238,13 @@ export function serviceBrief(s: CharacterState, job: JobData | null | undefined)
       0,
       Math.min(
         100 - (s.promotionMerit ?? 0),
-        (i === 2 ? 8 : 4) + bonus + Number(benefit(s, 2)) + (earned(s, 'rescue') ? 2 : 0) + (trusted ? 2 : 0) + Number(log.ribbons[i] > 0),
+        (i === 2 ? 8 : 4) +
+          bonus +
+          Number(benefit(s, 2)) +
+          getDestinyBonuses(s).serviceMeritBonus +
+          (earned(s, 'rescue') ? 2 : 0) +
+          (trusted ? 2 : 0) +
+          Number(log.ribbons[i] > 0),
       ),
     );
     const morale = Math.max(0, Math.min(100 - s.stats.morale, i === 0 ? 8 : 2));

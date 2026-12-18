@@ -1,12 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, BarChart3, Rocket, Swords } from 'lucide-react';
+import { Award, BarChart3, Rocket, ShieldAlert, Swords, Wrench } from 'lucide-react';
 import {
   MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
+  computeMilitaryDefeatRepairCost,
   ensureMilitaryCombatState,
   getAvailableMilitaryDeployments,
   getCombatCommandScale,
   getCommandScaleLabel,
 } from '../engine/militaryCombat';
+import { getActiveModularShipBonuses } from '../engine/frontier';
+import { getDestinyBonuses } from '../engine/destinies';
+import { benefit as hasLastLightBenefit } from '../engine/lastLight';
 import type {
   CharacterState,
   GameCatalog,
@@ -26,6 +30,7 @@ interface MilitaryOperationsDeskProps {
   branch: MilitaryBranchClassification;
   disabled: boolean;
   onLaunchDeployment: (deployment: MilitaryDeploymentOption) => void;
+  onOpenShips?: () => void;
 }
 
 export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
@@ -35,6 +40,7 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
   branch,
   disabled,
   onLaunchDeployment,
+  onOpenShips,
 }) => {
   const defaultTheater: MilitaryTheater = branch === 'army' ? 'ground' : 'space';
   const [selectedTheater, setSelectedTheater] = useState<MilitaryTheater>(defaultTheater);
@@ -66,6 +72,30 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
     mc.totalRoundsFought > 0
       ? Math.round((mc.totalCountersLanded / mc.totalRoundsFought) * 100)
       : 0;
+
+  const rankTier = Math.max(1, currentJob.rankTier);
+  const modularBonuses = useMemo(
+    () => getActiveModularShipBonuses(state, catalog),
+    [state, catalog]
+  );
+  const destinyBonuses = useMemo(() => getDestinyBonuses(state), [state]);
+  const fleetShipCount = state.ownedStarshipIds?.length ?? 0;
+  const installedRefits = useMemo(
+    () =>
+      Object.values(state.shipUpgradesByShipId ?? {}).reduce(
+        (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
+        0
+      ),
+    [state.shipUpgradesByShipId]
+  );
+  const activeFlagshipName = useMemo(() => {
+    const firstId = state.ownedStarshipIds?.[0];
+    if (!firstId) return null;
+    return catalog.starships.find((s) => s.id === firstId)?.name ?? null;
+  }, [state.ownedStarshipIds, catalog.starships]);
+  const lastLightActive = hasLastLightBenefit(state, 1);
+  const destinyPower = isSpace ? destinyBonuses.spaceCombatPower : destinyBonuses.groundCombatPower;
+  const streakBonusPct = Math.min(45, Math.max(0, mc.currentStreak) * 15);
 
   return (
     <CollapsibleSection
@@ -213,6 +243,54 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
         </div>
       )}
 
+      {/* Flagship & Combat Readiness Strip (Unboxed hairline briefing + 1-tap Refit CTA) */}
+      <div
+        data-testid="military-flagship-readiness"
+        className="flex flex-wrap items-center justify-between gap-2.5 border-y border-[#1A2636] py-2.5 text-xs"
+      >
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold text-white">
+            <Wrench className="h-3.5 w-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+            <span>
+              {activeFlagshipName
+                ? `Flagship: ${activeFlagshipName}`
+                : 'No Personal Flagship Commissioned'}
+            </span>
+            {fleetShipCount > 1 && (
+              <span className="font-mono-tabular text-[11px] text-[#8C9BAE]">
+                (+{fleetShipCount - 1} escort{fleetShipCount - 1 === 1 ? '' : 's'})
+              </span>
+            )}
+          </div>
+          <div className="font-mono-tabular text-[11px] text-[#9FB0C3] flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+            <span>
+              Refits: <strong className="text-[#ECEFF4]">{installedRefits}</strong>
+            </span>
+            {modularBonuses.spaceCombatBonus > 0 && (
+              <span className="text-[#7DD3FC]">+{modularBonuses.spaceCombatBonus} Ship Weaponry</span>
+            )}
+            {destinyPower > 0 && (
+              <span className="text-[#F4D18C]">+{destinyPower} Destiny Edge</span>
+            )}
+            {lastLightActive && <span className="text-[#86EFAC]">Last Light Resolve</span>}
+            {streakBonusPct > 0 && (
+              <span className="text-[#E0A43E]">Next Win: +{streakBonusPct}% Salvage</span>
+            )}
+          </div>
+        </div>
+        {onOpenShips && (
+          <button
+            type="button"
+            data-testid="military-refit-flagship-btn"
+            onClick={onOpenShips}
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/45 bg-[#0D1A26] px-3 text-xs font-semibold text-[#7DD3FC] hover:border-[#38BDF8] hover:text-white whitespace-nowrap shrink-0 transition-colors"
+          >
+            <Wrench className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Refit Flagship</span>
+          </button>
+        )}
+      </div>
+
       {/* 3 Era & Rank-Scaled Deployments */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {deployments.map((dep) => {
@@ -271,6 +349,13 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
                     <span className="text-[#64748B]">Yield: </span>+
                     {dep.rewardCredits.toLocaleString()} cr · +{dep.rewardMerit} Merit ·{' '}
                     {dep.warfrontShift}% Warfront
+                  </div>
+                  <div className="text-[#FCA5A5] flex items-start gap-1">
+                    <ShieldAlert className="h-3 w-3 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      Defeat: -{computeMilitaryDefeatRepairCost(dep.difficulty, rankTier).toLocaleString()} cr repairs ·{' '}
+                      {dep.difficulty === 'elite' ? '50%' : '35%'} injury
+                    </span>
                   </div>
                 </div>
               </div>

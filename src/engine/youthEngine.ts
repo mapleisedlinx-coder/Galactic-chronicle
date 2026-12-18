@@ -281,6 +281,7 @@ export function ensureYouthJourneyState(state: CharacterState): YouthJourneyStat
     drillWins: existing?.drillWins ?? 0,
     riteCompletedId: existing?.riteCompletedId ?? null,
     riteBadgeTitle: existing?.riteBadgeTitle ?? null,
+    youthGraduation: existing?.youthGraduation ?? null,
   };
 }
 
@@ -991,9 +992,198 @@ export function completeYouthRiteOfPassage(
   };
 }
 
+export interface YouthPacingSummary {
+  currentStage: YouthStageDef;
+  nextMilestoneAge: number | null;
+  nextMilestoneLabel: string;
+  yearsToMilestone: number;
+  yearsToAdulthood: number;
+  projectedCreditsBonus: number;
+  projectedMeritHeadStart: number;
+  readinessPct: number;
+}
+
+export function getYouthPacingSummary(state: CharacterState): YouthPacingSummary {
+  const journey = ensureYouthJourneyState(state);
+  const currentStage = getYouthStageForAge(state.age);
+  const milestones: Array<{ age: number; label: string }> = [
+    { age: 4, label: 'Youngling Chapter' },
+    { age: 8, label: 'Academy & Youth Crew' },
+    { age: 13, label: 'Teen Prodigy Chapter' },
+    { age: 15, label: 'Coming-of-Age Rite' },
+    { age: 16, label: 'Adulthood & Careers' },
+  ];
+  const next = milestones.find((m) => m.age > state.age) ?? null;
+
+  const hasKeepsake = Boolean(journey.firstKeepsakeId);
+  const hasClub = Boolean(journey.clubId);
+  const goldDrills = Math.max(0, journey.drillWins ?? 0);
+  const capers = journey.completedCaperIds.length;
+  const hasRite = Boolean(journey.riteCompletedId);
+
+  const projectedCreditsBonus =
+    (hasKeepsake ? 300 : 0) +
+    (hasClub ? 500 : 0) +
+    Math.min(2500, goldDrills * 250) +
+    Math.min(900, capers * 150) +
+    (hasRite ? 600 : 0);
+
+  const projectedMeritHeadStart =
+    (hasClub ? 4 : 0) +
+    Math.min(12, goldDrills * 2) +
+    (hasRite ? 6 : 0) +
+    (capers >= 3 ? 3 : 0);
+
+  const checklistScore =
+    (hasKeepsake ? 20 : 0) +
+    (hasClub ? 20 : 0) +
+    Math.min(30, goldDrills * 10) +
+    Math.min(15, capers * 5) +
+    (hasRite ? 15 : 0);
+
+  return {
+    currentStage,
+    nextMilestoneAge: next ? next.age : null,
+    nextMilestoneLabel: next ? next.label : 'Full Galactic Citizenship',
+    yearsToMilestone: next ? Math.max(0, next.age - state.age) : 0,
+    yearsToAdulthood: Math.max(0, 16 - state.age),
+    projectedCreditsBonus,
+    projectedMeritHeadStart,
+    readinessPct: Math.min(100, checklistScore),
+  };
+}
+
+/**
+ * Transitions childhood accomplishments into concrete adult starting advantages at Age 16:
+ * grants accumulated Youth Stipend credits, starting Career Merit, focus stat spark,
+ * and carries childhood friend/crush peers into adult relationships & NPC memory ledger.
+ */
+export function graduateYouthToAdulthood(
+  state: CharacterState,
+  nextAge: number
+): {
+  state: CharacterState;
+  milestoneEntry: { title: string; text: string } | null;
+} {
+  if (!state.alive || nextAge !== 16) {
+    return { state, milestoneEntry: null };
+  }
+  const journey = ensureYouthJourneyState(state);
+  if (journey.youthGraduation) {
+    return { state, milestoneEntry: null };
+  }
+
+  const pacing = getYouthPacingSummary({ ...state, age: 15 });
+  const club = getYouthClubById(journey.clubId);
+  const focusId = journey.focusTrackId ?? (state.forceSensitive ? 'force_attuned' : 'scholarly');
+  const focusTrack = YOUTH_FOCUS_TRACKS.find((t) => t.id === focusId) ?? YOUTH_FOCUS_TRACKS[0];
+
+  const honorsTitle =
+    journey.riteBadgeTitle ??
+    (pacing.readinessPct >= 70
+      ? `${focusTrack.label} Prodigy`
+      : club
+        ? `${club.name.split(' ')[0]} Graduate`
+        : 'Galactic Coming-of-Age Graduate');
+
+  const bonusCredits = Math.max(400, pacing.projectedCreditsBonus);
+  const meritHeadStart = Math.max(3, pacing.projectedMeritHeadStart);
+
+  const gradStatDelta: Partial<CharacterStats> = { ...focusTrack.statDelta };
+  if (club?.annualStats.intellect) gradStatDelta.intellect = (gradStatDelta.intellect ?? 0) + 1;
+  if (club?.annualStats.combat) gradStatDelta.combat = (gradStatDelta.combat ?? 0) + 1;
+  if (club?.annualStats.charisma) gradStatDelta.charisma = (gradStatDelta.charisma ?? 0) + 1;
+
+  const statPatch = applyAttributeModPatch(state, gradStatDelta);
+  const nextCredits = state.credits + bonusCredits;
+
+  // Deepen childhood friend / crush into adult recurring allies
+  const upgradedRels = (state.relationships ?? []).map((rel) => {
+    if (rel.role === 'Childhood Best Friend') {
+      return {
+        ...rel,
+        role: 'Lifelong Friend',
+        relationTitle: 'Childhood Ally',
+        affinity: Math.min(100, rel.affinity + 8),
+        loreBio: `${rel.loreBio ?? ''} Stepped into galactic adulthood alongside you on ${state.homeworld}.`.trim(),
+      };
+    }
+    if (rel.role === 'First Crush') {
+      return {
+        ...rel,
+        role: 'Young Love',
+        relationTitle: 'Youth Sweetheart',
+        affinity: Math.min(100, rel.affinity + 6),
+        loreBio: `${rel.loreBio ?? ''} Carried shared memories into adulthood.`.trim(),
+      };
+    }
+    return rel;
+  });
+
+  const peerForLedger = upgradedRels.find(
+    (r) => r.role === 'Lifelong Friend' || r.role === 'Young Love'
+  );
+  const existingLedger = state.npcMemoryLedger ?? [];
+  const nextLedger =
+    peerForLedger &&
+    !existingLedger.some(
+      (m) => m.npcName.toLowerCase() === peerForLedger.name.toLowerCase()
+    )
+      ? [
+          {
+            id: `youth_peer_ledger_${state.currentYear}`,
+            npcName: peerForLedger.name,
+            role: peerForLedger.relationTitle ?? peerForLedger.role,
+            factionId: state.factionId,
+            planetId: state.currentPlanetId,
+            kind: 'alliance' as const,
+            intensity: 45,
+            originAge: Math.max(4, nextAge - Math.min(8, Math.max(1, journey.completedCaperIds.length))),
+            originYear: state.currentYear - Math.min(8, Math.max(1, journey.completedCaperIds.length)),
+            summary: `Grew up together on ${state.homeworld} before stepping into galactic adulthood.`,
+            resolved: false,
+            minWaitYears: 2,
+            arcStage: 1,
+          },
+          ...existingLedger,
+        ].slice(0, 36)
+      : existingLedger;
+
+  const summary = `+${bonusCredits.toLocaleString()} cr stipend · +${meritHeadStart} starting Career Merit · "${honorsTitle}"${peerForLedger ? ` · Ally ${peerForLedger.name}` : ''}`;
+
+  const nextState: CharacterState = {
+    ...state,
+    ...statPatch,
+    credits: nextCredits,
+    peakCredits: Math.max(state.peakCredits, nextCredits),
+    promotionMerit: Math.min(100, (state.promotionMerit ?? 0) + meritHeadStart),
+    relationships: upgradedRels,
+    npcMemoryLedger: nextLedger,
+    youthJourney: {
+      ...journey,
+      youthGraduation: {
+        graduatedAge: nextAge,
+        graduatedYear: state.currentYear,
+        honorsTitle,
+        meritHeadStart,
+        bonusCredits,
+        summary,
+      },
+    },
+  };
+
+  return {
+    state: nextState,
+    milestoneEntry: {
+      title: `Youth Graduation: ${honorsTitle}`,
+      text: `Your years of ${focusTrack.label.toLowerCase()} upbringing paid off (${summary}). Full adult careers, ships, and galactic factions are now yours to claim.`,
+    },
+  };
+}
+
 /**
  * Called by ageUpYear() during childhood (ages 1-16) to grant Youth Club annual bonuses
- * and milestone chapter unlock chronicle entries.
+ * and milestone chapter unlock chronicle entries + chapter milestone allowances.
  */
 export function getAnnualYouthClubProgression(
   state: CharacterState,
@@ -1005,31 +1195,39 @@ export function getAnnualYouthClubProgression(
   milestoneEntry: { title: string; text: string } | null;
 } {
   const journey = ensureYouthJourneyState(state);
-  const club = nextAge <= 17 ? getYouthClubById(journey.clubId) : undefined;
+  const club = nextAge <= 16 ? getYouthClubById(journey.clubId) : undefined;
   const statDelta: Partial<CharacterStats> = club ? { ...club.annualStats } : {};
-  const creditsDelta = club ? club.annualCredits : 0;
+  let creditsDelta = club ? club.annualCredits : 0;
   const forceDelta = club && state.forceSensitive ? (club.annualForce ?? 0) : 0;
 
   let milestoneEntry: { title: string; text: string } | null = null;
   if (nextAge === 4) {
+    statDelta.morale = (statDelta.morale ?? 0) + 3;
+    creditsDelta += 150;
     milestoneEntry = {
       title: 'New Childhood Chapter: Youngling Years (Ages 4–7)',
-      text: 'You outgrow the nursery! Scrapyard adventures, training-stick spars, courtyard holo-games, and childhood friendships are now open.',
+      text: 'You outgrow the nursery (+150 cr pocket gift, +3 Morale)! Scrapyard adventures, training-stick spars, and childhood friendships are now open.',
     };
   } else if (nextAge === 8) {
+    statDelta.intellect = (statDelta.intellect ?? 0) + 2;
+    creditsDelta += 350;
     milestoneEntry = {
       title: 'New Childhood Chapter: Academy & Street Crew (Ages 8–12)',
-      text: 'You are ready for junk-droid derbies, Beggar’s Canyon flight sims, secret ruins, and joining a local Youth Crew!',
+      text: 'You earn a +350 cr academy stipend (+2 Intellect)! Junk-droid derbies, Beggar’s Canyon sims, and Youth Crews await.',
     };
   } else if (nextAge === 13) {
+    statDelta.charisma = (statDelta.charisma ?? 0) + 2;
+    statDelta.combat = (statDelta.combat ?? 0) + 1;
+    creditsDelta += 600;
     milestoneEntry = {
-      title: 'New Childhood Chapter: Teen Rebel & Prodigy (Ages 13–16)',
-      text: 'Underground swoop sprints, twilight holofilm crushes, dockside apprentice gigs, and your Coming-of-Age Rite await!',
+      title: 'New Childhood Chapter: Teen Rebel & Prodigy (Ages 13–15)',
+      text: 'Stepping into adolescence (+600 cr, +2 Charisma, +1 Combat)! Swoop sprints, first crushes, and dockside apprentice gigs await.',
     };
   } else if (nextAge === 15 && !journey.riteCompletedId) {
+    creditsDelta += 400;
     milestoneEntry = {
       title: 'Coming-of-Age Rite of Passage Unlocked!',
-      text: 'At age 15, open your Growing Up Hub on the Story tab to complete your signature Coming-of-Age Rite for permanent stats, a title, and starting credits.',
+      text: 'At age 15 (+400 cr preparation gift), open your Growing Up Hub to complete your signature Coming-of-Age Rite before stepping into adulthood at 16.',
     };
   }
 

@@ -71,7 +71,7 @@
     "rankLabel": "Tier III · New Republic Rangers",
     "salary": 6800,
     "risk_level": 68,
-    "promotion_path": "nr_defense_cpt",
+    "promotion_path": "nr_outer_rim_ranger_army_t4",
     "requirements": {
       "minAge": 18,
       "min_age": 18,
@@ -89,7 +89,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_defense_cpt",
+      "nextJobId": "nr_outer_rim_ranger_army_t4",
       "yearsRequired": 1,
       "minFactionRep": 34,
       "minPerformanceStats": {
@@ -97,7 +97,7 @@
         "intellect": 44
       },
       "branchJobIds": [
-        "nr_defense_cpt",
+        "nr_outer_rim_ranger_army_t4",
         "nr_defense_fleet_lt"
       ]
     },
@@ -114,7 +114,7 @@
     },
     "description": "Patrol lawless Rim hyperlanes from Adelphi Base, tracking Imperial Shadow Council smugglers and warlords.",
     "promotion_paths": [
-      "nr_defense_cpt",
+      "nr_outer_rim_ranger_army_t4",
       "nr_defense_fleet_lt"
     ]
   },
@@ -188,7 +188,7 @@
     "rankLabel": "Tier X · Galactic Statesperson",
     "salary": 56000,
     "risk_level": 26,
-    "promotion_path": "nr_pol_supreme_chancellor",
+    "promotion_path": "nr_senate_chancellor_envoy_army_t11",
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -206,9 +206,12 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_pol_supreme_chancellor",
+      "nextJobId": "nr_senate_chancellor_envoy_army_t11",
       "yearsRequired": 3,
-      "minFactionRep": 45
+      "minFactionRep": 45,
+      "branchJobIds": [
+        "nr_senate_chancellor_envoy_army_t11"
+      ]
     },
     "riskLevel": {
       "level": "low",
@@ -223,7 +226,7 @@
     },
     "description": "Represent your home sector in the rotating New Republic Senate, mediating between Populists and Centrists.",
     "promotion_paths": [
-      "nr_pol_supreme_chancellor"
+      "nr_senate_chancellor_envoy_army_t11"
     ]
   },
   {
@@ -630,7 +633,7 @@
     "rankLabel": "Tier IX · Beskar Fleet Leader",
     "salary": 44000,
     "risk_level": 78,
-    "promotion_path": "new_republic_mando_mythic_darksaber_sovereign",
+    "promotion_path": "nr_mando_fleet_commander_army_t10",
     "requirements": {
       "minAge": 23,
       "min_age": 23,
@@ -648,10 +651,10 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "new_republic_mando_mythic_darksaber_sovereign",
+      "nextJobId": "nr_mando_fleet_commander_army_t10",
       "yearsRequired": 2,
       "branchJobIds": [
-        "new_republic_mando_mythic_darksaber_sovereign"
+        "nr_mando_fleet_commander_army_t10"
       ],
       "minFactionRep": 60
     },
@@ -668,7 +671,7 @@
     },
     "description": "Command captured Imperial light cruisers and unite Tribe and Nite Owl warriors to reclaim Mandalore.",
     "promotion_paths": [
-      "new_republic_mando_mythic_darksaber_sovereign"
+      "nr_mando_fleet_commander_army_t10"
     ]
   },
   {
@@ -1301,7 +1304,7 @@
     "rankLabel": "Tier IV · Imperial Remnant",
     "salary": 10800,
     "risk_level": 66,
-    "promotion_path": "nr_fo_captain",
+    "promotion_path": "nr_fo_sergeant_army_t5",
     "requirements": {
       "minAge": 16,
       "min_age": 16,
@@ -1319,12 +1322,15 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_fo_captain",
+      "nextJobId": "nr_fo_sergeant_army_t5",
       "yearsRequired": 1,
       "minFactionRep": 30,
       "minPerformanceStats": {
         "combat": 48
-      }
+      },
+      "branchJobIds": [
+        "nr_fo_sergeant_army_t5"
+      ]
     },
     "riskLevel": {
       "level": "high",
@@ -1337,7 +1343,10 @@
       "charisma": 4,
       "factionRep": 6
     },
-    "description": "Train clandestine stormtrooper cadres aboard hidden starships deep in the Unknown Regions."
+    "description": "Train clandestine stormtrooper cadres aboard hidden starships deep in the Unknown Regions.",
+    "promotion_paths": [
+      "nr_fo_sergeant_army_t5"
+    ]
   },
   {
     "id": "nr_jedi_padawan",
@@ -1617,7 +1626,7 @@
     "rankLabel": "Tier VII · New Republic Army",
     "salary": 19600,
     "risk_level": 30,
-    "promotion_path": "nr_defense_general",
+    "promotion_path": "nr_defense_colonel_army_t8",
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -1636,13 +1645,16 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_defense_general",
+      "nextJobId": "nr_defense_colonel_army_t8",
       "yearsRequired": 2,
       "minFactionRep": 68,
       "minPerformanceStats": {
         "intellect": 66,
         "charisma": 64
-      }
+      },
+      "branchJobIds": [
+        "nr_defense_colonel_army_t8"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -1655,7 +1667,10 @@
       "charisma": 4,
       "factionRep": 5
     },
-    "description": "Lead multi-world New Republic ground forces guarding border hyperlanes."
+    "description": "Lead multi-world New Republic ground forces guarding border hyperlanes.",
+    "promotion_paths": [
+      "nr_defense_colonel_army_t8"
+    ]
   },
   {
     "id": "nr_defense_general",
@@ -1961,7 +1976,7 @@
     "rankLabel": "Tier II · Imperial Remnant",
     "salary": 4600,
     "risk_level": 54,
-    "promotion_path": "nr_fo_sergeant",
+    "promotion_path": "nr_fo_corporal_army_t3",
     "requirements": {
       "minAge": 18,
       "min_age": 18,
@@ -1978,12 +1993,15 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_fo_sergeant",
+      "nextJobId": "nr_fo_corporal_army_t3",
       "yearsRequired": 1,
       "minFactionRep": 22,
       "minPerformanceStats": {
         "combat": 42
-      }
+      },
+      "branchJobIds": [
+        "nr_fo_corporal_army_t3"
+      ]
     },
     "riskLevel": {
       "level": "high",
@@ -1995,7 +2013,10 @@
       "combat": 4,
       "factionRep": 3
     },
-    "description": "Drill covert remnant stormtroopers aboard hidden dreadnoughts in the Unknown Regions."
+    "description": "Drill covert remnant stormtroopers aboard hidden dreadnoughts in the Unknown Regions.",
+    "promotion_paths": [
+      "nr_fo_corporal_army_t3"
+    ]
   },
   {
     "id": "nr_fo_captain",
@@ -2008,7 +2029,7 @@
     "rankLabel": "Tier VI · Imperial Remnant",
     "salary": 19800,
     "risk_level": 50,
-    "promotion_path": "nr_fo_unknown_regions_officer",
+    "promotion_path": "nr_fo_captain_army_t7",
     "requirements": {
       "minAge": 22,
       "min_age": 22,
@@ -2026,13 +2047,16 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_fo_unknown_regions_officer",
+      "nextJobId": "nr_fo_captain_army_t7",
       "yearsRequired": 2,
       "minFactionRep": 44,
       "minPerformanceStats": {
         "intellect": 54,
         "combat": 54
-      }
+      },
+      "branchJobIds": [
+        "nr_fo_captain_army_t7"
+      ]
     },
     "riskLevel": {
       "level": "high",
@@ -2045,7 +2069,10 @@
       "intellect": 4,
       "factionRep": 4
     },
-    "description": "Command clandestine raids harvesting kyber and tibanna to fuel the First Order's secret rearmament."
+    "description": "Command clandestine raids harvesting kyber and tibanna to fuel the First Order's secret rearmament.",
+    "promotion_paths": [
+      "nr_fo_captain_army_t7"
+    ]
   },
   {
     "id": "nr_fo_warlord_admiral",
@@ -2058,7 +2085,7 @@
     "rankLabel": "Tier IX · First Order Fleet",
     "salary": 24500,
     "risk_level": 42,
-    "promotion_path": "nr_fo_starkiller_commander",
+    "promotion_path": "nr_fo_warlord_admiral_army_t10",
     "requirements": {
       "minAge": 28,
       "min_age": 28,
@@ -2076,13 +2103,16 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_fo_starkiller_commander",
+      "nextJobId": "nr_fo_warlord_admiral_army_t10",
       "yearsRequired": 2,
       "minFactionRep": 72,
       "minPerformanceStats": {
         "intellect": 72,
         "charisma": 64
-      }
+      },
+      "branchJobIds": [
+        "nr_fo_warlord_admiral_army_t10"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -2095,7 +2125,10 @@
       "charisma": 4,
       "factionRep": 5
     },
-    "description": "Command a secret Resurgent prototype task force uniting Imperial warlords under the First Order banner."
+    "description": "Command a secret Resurgent prototype task force uniting Imperial warlords under the First Order banner.",
+    "promotion_paths": [
+      "nr_fo_warlord_admiral_army_t10"
+    ]
   },
   {
     "id": "nr_ind_moisture_farmer",
@@ -6918,9 +6951,9 @@
     "rankLabel": "Tier XIII · Mythic Mandalore Restoration",
     "salary": 72000,
     "risk_level": 40,
-    "promotion_path": "new_republic_mando_mythic_mandalor_eternal",
+    "promotion_path": "new_republic_mando_mythic_darksaber_sovereign_army_t14",
     "promotion_paths": [
-      "new_republic_mando_mythic_mandalor_eternal"
+      "new_republic_mando_mythic_darksaber_sovereign_army_t14"
     ],
     "requirements": {
       "minAge": 30,
@@ -6938,7 +6971,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "new_republic_mando_mythic_mandalor_eternal",
+      "nextJobId": "new_republic_mando_mythic_darksaber_sovereign_army_t14",
       "yearsRequired": 3,
       "minFactionRep": 85,
       "minPerformanceStats": {
@@ -6947,7 +6980,7 @@
         "intellect": 82
       },
       "branchJobIds": [
-        "new_republic_mando_mythic_mandalor_eternal"
+        "new_republic_mando_mythic_darksaber_sovereign_army_t14"
       ]
     },
     "riskLevel": {
@@ -7529,9 +7562,9 @@
     "rankLabel": "Tier X · Guild Sovereignty",
     "salary": 60000,
     "risk_level": 34,
-    "promotion_path": "new_republic_mando_mythic_darksaber_sovereign",
+    "promotion_path": "nr_mando_commerce_magnate_army_t11",
     "promotion_paths": [
-      "new_republic_mando_mythic_darksaber_sovereign"
+      "nr_mando_commerce_magnate_army_t11"
     ],
     "requirements": {
       "minAge": 34,
@@ -7550,10 +7583,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "new_republic_mando_mythic_darksaber_sovereign",
+      "nextJobId": "nr_mando_commerce_magnate_army_t11",
       "yearsRequired": 3,
       "minFactionRep": 45,
-      "minPerformanceStats": {}
+      "minPerformanceStats": {},
+      "branchJobIds": [
+        "nr_mando_commerce_magnate_army_t11"
+      ]
     },
     "riskLevel": {
       "level": "moderate",
@@ -7898,9 +7934,9 @@
     "rankLabel": "Tier II · Frontier Rangers",
     "salary": 4600,
     "risk_level": 62,
-    "promotion_path": "nr_nr_commando_colonel",
+    "promotion_path": "nr_nr_sector_ranger_army_t3",
     "promotion_paths": [
-      "nr_nr_commando_colonel"
+      "nr_nr_sector_ranger_army_t3"
     ],
     "requirements": {
       "minAge": 20,
@@ -7919,7 +7955,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_nr_commando_colonel",
+      "nextJobId": "nr_nr_sector_ranger_army_t3",
       "yearsRequired": 2,
       "minFactionRep": 40,
       "minPerformanceStats": {
@@ -7927,7 +7963,7 @@
         "combat": 48
       },
       "branchJobIds": [
-        "nr_nr_commando_colonel"
+        "nr_nr_sector_ranger_army_t3"
       ]
     },
     "riskLevel": {
@@ -7954,9 +7990,9 @@
     "rankLabel": "Tier VI · Defense Brigades",
     "salary": 22500,
     "risk_level": 62,
-    "promotion_path": "nr_nr_defense_general",
+    "promotion_path": "nr_nr_commando_colonel_army_t7",
     "promotion_paths": [
-      "nr_nr_defense_general"
+      "nr_nr_commando_colonel_army_t7"
     ],
     "requirements": {
       "minAge": 28,
@@ -7975,7 +8011,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_nr_defense_general",
+      "nextJobId": "nr_nr_commando_colonel_army_t7",
       "yearsRequired": 2,
       "minFactionRep": 72,
       "minPerformanceStats": {
@@ -7983,7 +8019,7 @@
         "combat": 72
       },
       "branchJobIds": [
-        "nr_nr_defense_general"
+        "nr_nr_commando_colonel_army_t7"
       ]
     },
     "riskLevel": {
@@ -8010,9 +8046,9 @@
     "rankLabel": "Tier X · High Defense Command",
     "salary": 60000,
     "risk_level": 62,
-    "promotion_path": "nr_pol_supreme_chancellor",
+    "promotion_path": "nr_nr_defense_general_army_t11",
     "promotion_paths": [
-      "nr_pol_supreme_chancellor"
+      "nr_nr_defense_general_army_t11"
     ],
     "requirements": {
       "minAge": 34,
@@ -8031,10 +8067,13 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "nr_pol_supreme_chancellor",
+      "nextJobId": "nr_nr_defense_general_army_t11",
       "yearsRequired": 3,
       "minFactionRep": 45,
-      "minPerformanceStats": {}
+      "minPerformanceStats": {},
+      "branchJobIds": [
+        "nr_nr_defense_general_army_t11"
+      ]
     },
     "riskLevel": {
       "level": "high",
@@ -14300,9 +14339,9 @@
     "rankLabel": "Tier I · Mandalorian Fang-Wing & Drop Corps",
     "salary": 3400,
     "risk_level": 58,
-    "promotion_path": "v314_new_republic_mnd_sf_t5",
+    "promotion_path": "v314_new_republic_mnd_sf_t1_army_t2",
     "promotion_paths": [
-      "v314_new_republic_mnd_sf_t5"
+      "v314_new_republic_mnd_sf_t1_army_t2"
     ],
     "requirements": {
       "minAge": 16,
@@ -14320,7 +14359,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_new_republic_mnd_sf_t5",
+      "nextJobId": "v314_new_republic_mnd_sf_t1_army_t2",
       "yearsRequired": 1,
       "minFactionRep": 28,
       "minPerformanceStats": {
@@ -14328,7 +14367,7 @@
         "intellect": 18
       },
       "branchJobIds": [
-        "v314_new_republic_mnd_sf_t5"
+        "v314_new_republic_mnd_sf_t1_army_t2"
       ]
     },
     "riskLevel": {
@@ -14355,9 +14394,9 @@
     "rankLabel": "Tier V · Mandalorian Fang-Wing & Drop Corps",
     "salary": 13800,
     "risk_level": 62,
-    "promotion_path": "v314_new_republic_mnd_sf_t10",
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t6",
     "promotion_paths": [
-      "v314_new_republic_mnd_sf_t10"
+      "v314_new_republic_mnd_sf_t5_army_t6"
     ],
     "requirements": {
       "minAge": 18,
@@ -14376,7 +14415,7 @@
       }
     },
     "promotionPath": {
-      "nextJobId": "v314_new_republic_mnd_sf_t10",
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t6",
       "yearsRequired": 2,
       "minFactionRep": 68,
       "minPerformanceStats": {
@@ -14385,7 +14424,7 @@
         "health": 64
       },
       "branchJobIds": [
-        "v314_new_republic_mnd_sf_t10"
+        "v314_new_republic_mnd_sf_t5_army_t6"
       ]
     },
     "riskLevel": {
@@ -16017,5 +16056,2152 @@
       "minFactionRep": 0,
       "branchJobIds": []
     }
+  },
+  {
+    "id": "nr_fo_corporal_army_t3",
+    "title": "First Order Remnant Sergeant",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "first_order",
+    "rankTier": 3,
+    "rankLabel": "Tier III · First Order Army",
+    "salary": 7700,
+    "risk_level": 60,
+    "promotion_path": "nr_fo_sergeant",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 19,
+      "reputation": 19,
+      "education": "Unknown Regions Cadre",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 41,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_fo_sergeant",
+      "yearsRequired": 1,
+      "minFactionRep": 26,
+      "minPerformanceStats": {
+        "combat": 45
+      },
+      "branchJobIds": [
+        "nr_fo_sergeant"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.214,
+      "annualFatalityChance": 0.061,
+      "notes": "Imperial Remnant active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "factionRep": 5,
+      "charisma": 2
+    },
+    "description": "Serve as First Order Remnant Sergeant within the Unknown Regions First Order Remnant Stormtrooper Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "nr_fo_sergeant"
+    ]
+  },
+  {
+    "id": "nr_fo_sergeant_army_t5",
+    "title": "First Order Remnant Lieutenant",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "first_order",
+    "rankTier": 5,
+    "rankLabel": "Tier V · First Order Army",
+    "salary": 15300,
+    "risk_level": 58,
+    "promotion_path": "nr_fo_captain",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 27,
+      "reputation": 27,
+      "education": "Field Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 48,
+        "charisma": 36,
+        "intellect": 23
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_fo_captain",
+      "yearsRequired": 1,
+      "minFactionRep": 37,
+      "minPerformanceStats": {
+        "combat": 51,
+        "intellect": 27
+      },
+      "branchJobIds": [
+        "nr_fo_captain"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.205,
+      "annualFatalityChance": 0.058,
+      "notes": "Standard operational hazards for this post."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "charisma": 4,
+      "factionRep": 5,
+      "intellect": 2
+    },
+    "description": "Serve as First Order Remnant Lieutenant within the Unknown Regions First Order Remnant Stormtrooper Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "nr_fo_captain"
+    ]
+  },
+  {
+    "id": "nr_fo_captain_army_t7",
+    "title": "First Order Remnant Major",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "first_order",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · First Order Army",
+    "salary": 26900,
+    "risk_level": 54,
+    "promotion_path": "nr_fo_unknown_regions_officer",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 38,
+      "reputation": 38,
+      "education": "Shadow Council Academy",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 49,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_fo_unknown_regions_officer",
+      "yearsRequired": 1,
+      "minFactionRep": 51,
+      "minPerformanceStats": {
+        "intellect": 58,
+        "combat": 54,
+        "charisma": 26
+      },
+      "branchJobIds": [
+        "nr_fo_unknown_regions_officer"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.182,
+      "annualFatalityChance": 0.048,
+      "notes": "Imperial Remnant active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "combat": 4,
+      "intellect": 5,
+      "factionRep": 7,
+      "charisma": 2
+    },
+    "description": "Serve as First Order Remnant Major within the Unknown Regions First Order Remnant Stormtrooper Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "nr_fo_unknown_regions_officer"
+    ]
+  },
+  {
+    "id": "nr_fo_warlord_admiral_army_t10",
+    "title": "First Order Remnant Brigadier General",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "first_order",
+    "rankTier": 10,
+    "rankLabel": "Tier X · First Order Army",
+    "salary": 46250,
+    "risk_level": 49,
+    "promotion_path": "nr_fo_starkiller_commander",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 65,
+      "reputation": 65,
+      "education": "Shadow Council",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "charisma": 56
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_fo_starkiller_commander",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "intellect": 72,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "nr_fo_starkiller_commander"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.154,
+      "annualFatalityChance": 0.045,
+      "notes": "First Order Fleet active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 7,
+      "charisma": 6,
+      "factionRep": 9,
+      "combat": 7
+    },
+    "description": "Serve as First Order Remnant Brigadier General within the Unknown Regions First Order Remnant Stormtrooper Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "nr_fo_starkiller_commander"
+    ]
+  },
+  {
+    "id": "nr_defense_colonel_army_t8",
+    "title": "New Republic Brigadier General",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Republic Army",
+    "salary": 31800,
+    "risk_level": 28,
+    "promotion_path": "nr_defense_general",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 62,
+      "reputation": 62,
+      "education": "New Republic Command College",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 63,
+        "charisma": 60
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_defense_general",
+      "yearsRequired": 1,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "charisma": 64
+      },
+      "branchJobIds": [
+        "nr_defense_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.126,
+      "annualFatalityChance": 0.034,
+      "notes": "New Republic Army active-duty risk profile."
+    },
+    "annualStatGrowth": {
+      "intellect": 5,
+      "charisma": 5,
+      "factionRep": 6,
+      "combat": 6
+    },
+    "description": "Serve as New Republic Brigadier General within the New Republic Defense Force Ground Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "nr_defense_general"
+    ]
+  },
+  {
+    "id": "nr_senate_chancellor_envoy_army_t11",
+    "title": "New Republic Army High Marshal",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Republic Army",
+    "salary": 70500,
+    "risk_level": 28,
+    "promotion_path": "nr_pol_supreme_chancellor",
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "minFactionRep": 86,
+      "reputation": 86,
+      "education": "Galactic Senate Appointment",
+      "force_sensitivity": false,
+      "minStats": {
+        "charisma": 83,
+        "intellect": 81
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_pol_supreme_chancellor",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "charisma": 34
+      },
+      "branchJobIds": [
+        "nr_pol_supreme_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.093,
+      "annualFatalityChance": 0.011,
+      "notes": "Bitter Centrist vs. Populist Senate gridlock and covert First Order sabotage."
+    },
+    "annualStatGrowth": {
+      "charisma": 10,
+      "intellect": 8,
+      "factionRep": 11,
+      "morale": 4,
+      "combat": 7
+    },
+    "description": "Serve as New Republic Army High Marshal within the New Republic Defense Force Ground Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "nr_pol_supreme_chancellor"
+    ]
+  },
+  {
+    "id": "new_republic_mando_mythic_darksaber_sovereign_army_t14",
+    "title": "Mandalorian Grand Rally Marshal",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Army",
+    "salary": 90000,
+    "risk_level": 37,
+    "promotion_path": "new_republic_mando_mythic_mandalor_eternal",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 81,
+      "reputation": 81,
+      "education": "Military Field Commission",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 90,
+        "charisma": 84,
+        "intellect": 79
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_republic_mando_mythic_mandalor_eternal",
+      "yearsRequired": 1,
+      "minFactionRep": 82,
+      "minPerformanceStats": {
+        "combat": 92,
+        "charisma": 82,
+        "intellect": 79
+      },
+      "branchJobIds": [
+        "new_republic_mando_mythic_mandalor_eternal"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.148,
+      "annualFatalityChance": 0.034,
+      "notes": "Reclaiming the Great Forge of Mandalore from Imperial warlords."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "intellect": 6,
+      "factionRep": 10
+    },
+    "description": "Serve as Mandalorian Grand Rally Marshal within the Mandalorian Beskar Warrior Clans, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "new_republic_mando_mythic_mandalor_eternal"
+    ]
+  },
+  {
+    "id": "nr_nr_commando_colonel_army_t7",
+    "title": "New Republic SpecForce Lieutenant Colonel",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Republic Army",
+    "salary": 31875,
+    "risk_level": 62,
+    "promotion_path": "nr_nr_commando_colonel_army_t8",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 54,
+        "intellect": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_commando_colonel_army_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 65,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "nr_nr_commando_colonel_army_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 8
+    },
+    "description": "Serve as New Republic SpecForce Lieutenant Colonel within the New Republic Sector Rangers & SpecForce Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "nr_nr_commando_colonel_army_t8"
+    ]
+  },
+  {
+    "id": "nr_nr_commando_colonel_army_t8",
+    "title": "New Republic SpecForce Brigadier General",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Republic Army",
+    "salary": 41250,
+    "risk_level": 62,
+    "promotion_path": "nr_nr_commando_colonel_army_t9",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 60,
+        "intellect": 52
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_commando_colonel_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "nr_nr_commando_colonel_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 9
+    },
+    "description": "Serve as New Republic SpecForce Brigadier General within the New Republic Sector Rangers & SpecForce Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "nr_nr_commando_colonel_army_t9"
+    ]
+  },
+  {
+    "id": "nr_nr_commando_colonel_army_t9",
+    "title": "New Republic SpecForce Major General",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Republic Army",
+    "salary": 50625,
+    "risk_level": 62,
+    "promotion_path": "nr_nr_defense_general",
+    "requirements": {
+      "minAge": 33,
+      "min_age": 33,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "Specialized Guild Certification",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_defense_general",
+      "yearsRequired": 1,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 64,
+        "combat": 72
+      },
+      "branchJobIds": [
+        "nr_nr_defense_general"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 9
+    },
+    "description": "Serve as New Republic SpecForce Major General within the New Republic Sector Rangers & SpecForce Army, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "nr_nr_defense_general"
+    ]
+  },
+  {
+    "id": "nr_nr_defense_general_army_t11",
+    "title": "New Republic Army High Marshal · Armored",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Republic Army",
+    "salary": 72500,
+    "risk_level": 46,
+    "promotion_path": "nr_pol_supreme_chancellor",
+    "requirements": {
+      "minAge": 37,
+      "min_age": 37,
+      "minFactionRep": 82,
+      "reputation": 82,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 72,
+        "intellect": 77,
+        "charisma": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_pol_supreme_chancellor",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "charisma": 34
+      },
+      "branchJobIds": [
+        "nr_pol_supreme_chancellor"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.168,
+      "annualFatalityChance": 0.027,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 6,
+      "factionRep": 10,
+      "charisma": 5,
+      "morale": 4
+    },
+    "description": "Serve as New Republic Army High Marshal within the New Republic Defense Force Ground Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "nr_pol_supreme_chancellor"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t1_army_t2",
+    "title": "Beskar Drop-Pod Corporal",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Mandalorian Army",
+    "salary": 6000,
+    "risk_level": 59,
+    "promotion_path": "v314_new_republic_mnd_sf_t1_army_t3",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 9,
+      "reputation": 9,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 34,
+        "intellect": 24,
+        "health": 16
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t1_army_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 38,
+      "minPerformanceStats": {
+        "combat": 34,
+        "intellect": 24,
+        "health": 16
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t1_army_t3"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.248,
+      "annualFatalityChance": 0.065,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "intellect": 3,
+      "factionRep": 6,
+      "health": 1,
+      "charisma": 1
+    },
+    "description": "Serve as Beskar Drop-Pod Corporal within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t1_army_t3"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t1_army_t3",
+    "title": "Jetpack Assault Sergeant",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Mandalorian Army",
+    "salary": 8600,
+    "risk_level": 60,
+    "promotion_path": "v314_new_republic_mnd_sf_t1_army_t4",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "minFactionRep": 17,
+      "reputation": 17,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 30,
+        "health": 32
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t1_army_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "combat": 42,
+        "intellect": 30,
+        "health": 32
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t1_army_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.252,
+      "annualFatalityChance": 0.066,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 3,
+      "factionRep": 6,
+      "health": 2,
+      "charisma": 2
+    },
+    "description": "Serve as Jetpack Assault Sergeant within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t1_army_t4"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t1_army_t4",
+    "title": "Supercommando Recon Lieutenant",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Mandalorian Army",
+    "salary": 11200,
+    "risk_level": 61,
+    "promotion_path": "v314_new_republic_mnd_sf_t5",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 26,
+      "reputation": 26,
+      "education": "Concord Dawn Flight Trials",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 50,
+        "intellect": 36,
+        "health": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 50,
+        "intellect": 36,
+        "health": 48
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.256,
+      "annualFatalityChance": 0.067,
+      "notes": "Swivel-wing close-range dogfights and orbital drop escort runs."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "intellect": 3,
+      "factionRep": 7,
+      "health": 2,
+      "charisma": 3
+    },
+    "description": "Serve as Supercommando Recon Lieutenant within the Mandalorian Orbital Drop Supercommando Corps, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t6",
+    "title": "Orbital Drop Captain",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Mandalorian Army",
+    "salary": 18547,
+    "risk_level": 61,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t7",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 37,
+      "reputation": 37,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 59,
+        "intellect": 43,
+        "health": 64,
+        "charisma": 4
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 63,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t7"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.256,
+      "annualFatalityChance": 0.067,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7
+    },
+    "description": "Serve as Orbital Drop Captain within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t7"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t7",
+    "title": "Supercommando Assault Major",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Mandalorian Army",
+    "salary": 23293,
+    "risk_level": 60,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t8",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 39,
+      "reputation": 39,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 61,
+        "intellect": 45,
+        "health": 64,
+        "charisma": 9
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 59,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t8"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.251,
+      "annualFatalityChance": 0.066,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7,
+      "intellect": 1
+    },
+    "description": "Serve as Supercommando Assault Major within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t8"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t8",
+    "title": "Drop-Pod Lieutenant Colonel",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Mandalorian Army",
+    "salary": 28040,
+    "risk_level": 59,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t9",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "minFactionRep": 42,
+      "reputation": 42,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 62,
+        "intellect": 46,
+        "health": 64,
+        "charisma": 13
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 54,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t9"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.247,
+      "annualFatalityChance": 0.065,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 4,
+      "factionRep": 7,
+      "intellect": 1
+    },
+    "description": "Serve as Drop-Pod Lieutenant Colonel within the Mandalorian Orbital Drop Supercommando Corps, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t9"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t9",
+    "title": "Beskar Drop-Regiment Colonel",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Mandalorian Army",
+    "salary": 32787,
+    "risk_level": 58,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t10",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 45,
+      "reputation": 45,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 63,
+        "intellect": 47,
+        "health": 64,
+        "charisma": 18
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 50,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.242,
+      "annualFatalityChance": 0.063,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 1
+    },
+    "description": "Serve as Beskar Drop-Regiment Colonel within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t10"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t10",
+    "title": "Supercommando Field Marshal",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mandalorian Army",
+    "salary": 37533,
+    "risk_level": 57,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t11",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 47,
+      "reputation": 47,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 65,
+        "intellect": 49,
+        "health": 64,
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 45,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.238,
+      "annualFatalityChance": 0.062,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Supercommando Field Marshal within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t11"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t11",
+    "title": "Orbital Drop Brigadier",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mandalorian Army",
+    "salary": 42280,
+    "risk_level": 56,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t12",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 50,
+      "reputation": 50,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 66,
+        "intellect": 50,
+        "health": 64,
+        "charisma": 26
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 41,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.233,
+      "annualFatalityChance": 0.061,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Orbital Drop Brigadier within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t12"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t12",
+    "title": "Supercommando Major General",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mandalorian Army",
+    "salary": 47027,
+    "risk_level": 55,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t13",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 53,
+      "reputation": 53,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 67,
+        "intellect": 51,
+        "health": 64,
+        "charisma": 31
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t13",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t13"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.229,
+      "annualFatalityChance": 0.06,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 2
+    },
+    "description": "Serve as Supercommando Major General within the Mandalorian Orbital Drop Supercommando Corps, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t13"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t13",
+    "title": "Mandalorian Drop-Corps Lieutenant General",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Mandalorian Army",
+    "salary": 51773,
+    "risk_level": 53,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t14",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 55,
+      "reputation": 55,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 69,
+        "intellect": 53,
+        "health": 64,
+        "charisma": 35
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t14",
+      "yearsRequired": 1,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t14"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.224,
+      "annualFatalityChance": 0.059,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as Mandalorian Drop-Corps Lieutenant General within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t14"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t14",
+    "title": "High Supercommando General",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Mandalorian Army",
+    "salary": 56520,
+    "risk_level": 52,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t15",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 58,
+      "reputation": 58,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 70,
+        "intellect": 54,
+        "health": 64,
+        "charisma": 40
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t15",
+      "yearsRequired": 1,
+      "minFactionRep": 27,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t15"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.22,
+      "annualFatalityChance": 0.058,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as High Supercommando General within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t15"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t15",
+    "title": "Grand Drop-Marshal of Mandalore",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Mandalorian Army",
+    "salary": 61267,
+    "risk_level": 51,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t16",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 61,
+      "reputation": 61,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 71,
+        "intellect": 55,
+        "health": 64,
+        "charisma": 44
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t16",
+      "yearsRequired": 1,
+      "minFactionRep": 23,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t16"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.215,
+      "annualFatalityChance": 0.057,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 3
+    },
+    "description": "Serve as Grand Drop-Marshal of Mandalore within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t16"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t16",
+    "title": "Sector Supercommando Warlord",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Mandalorian Army",
+    "salary": 66013,
+    "risk_level": 50,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t17",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "minFactionRep": 63,
+      "reputation": 63,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 73,
+        "intellect": 57,
+        "health": 64,
+        "charisma": 48
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t17",
+      "yearsRequired": 1,
+      "minFactionRep": 18,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t17"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.211,
+      "annualFatalityChance": 0.056,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 5,
+      "factionRep": 8,
+      "intellect": 4
+    },
+    "description": "Serve as Sector Supercommando Warlord within the Mandalorian Orbital Drop Supercommando Corps, directing multi-world army groups and sector-wide ground doctrine across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t17"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t17",
+    "title": "Master of Beskar Orbital Assaults",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Mandalorian Army",
+    "salary": 70760,
+    "risk_level": 49,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t18",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 66,
+      "reputation": 66,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 74,
+        "intellect": 58,
+        "health": 64,
+        "charisma": 53
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t18",
+      "yearsRequired": 1,
+      "minFactionRep": 14,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t18"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.206,
+      "annualFatalityChance": 0.054,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 4
+    },
+    "description": "Serve as Master of Beskar Orbital Assaults within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t18"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t18",
+    "title": "Supreme Drop-Regent of the Clans",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Mandalorian Army",
+    "salary": 75507,
+    "risk_level": 48,
+    "promotion_path": "v314_new_republic_mnd_sf_t5_army_t19",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 69,
+      "reputation": 69,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 75,
+        "intellect": 59,
+        "health": 64,
+        "charisma": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t5_army_t19",
+      "yearsRequired": 1,
+      "minFactionRep": 9,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t5_army_t19"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.202,
+      "annualFatalityChance": 0.053,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 4
+    },
+    "description": "Serve as Supreme Drop-Regent of the Clans within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t5_army_t19"
+    ]
+  },
+  {
+    "id": "v314_new_republic_mnd_sf_t5_army_t19",
+    "title": "Grand Strategos of Beskar Drop Forces",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Mandalorian Army",
+    "salary": 80253,
+    "risk_level": 47,
+    "promotion_path": "v314_new_republic_mnd_sf_t10",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 71,
+      "reputation": 71,
+      "education": "Beskar Jetpack Assault Creed",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 77,
+        "intellect": 61,
+        "health": 64,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "v314_new_republic_mnd_sf_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 5,
+      "minPerformanceStats": {
+        "combat": 58,
+        "intellect": 42,
+        "health": 64
+      },
+      "branchJobIds": [
+        "v314_new_republic_mnd_sf_t10"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.197,
+      "annualFatalityChance": 0.052,
+      "notes": "Jetpack atmospheric drops directly onto enemy cruisers and fortresses."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "health": 3,
+      "charisma": 6,
+      "factionRep": 9,
+      "intellect": 5
+    },
+    "description": "Serve as Grand Strategos of Beskar Drop Forces within the Mandalorian Orbital Drop Supercommando Corps, directing galactic theater armies and supreme combined ground operations across contested star systems.",
+    "promotion_paths": [
+      "v314_new_republic_mnd_sf_t10"
+    ]
+  },
+  {
+    "id": "nr_outer_rim_ranger_army_t4",
+    "title": "New Republic Ranger Lieutenant",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Republic Army",
+    "salary": 8800,
+    "risk_level": 51,
+    "promotion_path": "nr_defense_cpt",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "minFactionRep": 29,
+      "reputation": 29,
+      "education": "Adelphi Base Flight Wing",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 46,
+        "intellect": 42,
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_defense_cpt",
+      "yearsRequired": 1,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "combat": 52,
+        "intellect": 48
+      },
+      "branchJobIds": [
+        "nr_defense_cpt"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.162,
+      "annualFatalityChance": 0.043,
+      "notes": "Lone two-ship X-wing patrols confronting Imperial Remnant cruisers and syndicate pirates."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 5,
+      "factionRep": 7,
+      "charisma": 2
+    },
+    "description": "Serve as New Republic Ranger Lieutenant within the New Republic Sector Rangers & SpecForce Army, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "nr_defense_cpt"
+    ]
+  },
+  {
+    "id": "nr_mando_fleet_commander_army_t10",
+    "title": "Mandalorian Field Rally Master",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Mandalorian Army",
+    "salary": 51000,
+    "risk_level": 69,
+    "promotion_path": "nr_mando_fleet_commander_army_t11",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "minFactionRep": 57,
+      "reputation": 57,
+      "education": "United Clans Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 71,
+        "charisma": 59,
+        "intellect": 19
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_mando_fleet_commander_army_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 66,
+      "minPerformanceStats": {
+        "combat": 24,
+        "charisma": 22,
+        "intellect": 21
+      },
+      "branchJobIds": [
+        "nr_mando_fleet_commander_army_t11"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.19,
+      "annualFatalityChance": 0.054,
+      "notes": "Retaking the Great Forge from entrenched Imperial Beskar Troopers."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "factionRep": 11,
+      "intellect": 1
+    },
+    "description": "Serve as Mandalorian Field Rally Master within the Mandalorian Beskar Warrior Clans, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "nr_mando_fleet_commander_army_t11"
+    ]
+  },
+  {
+    "id": "nr_mando_fleet_commander_army_t11",
+    "title": "Mandalorian Alor'ad War-Commander",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mandalorian Army",
+    "salary": 58000,
+    "risk_level": 59,
+    "promotion_path": "nr_mando_fleet_commander_army_t12",
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "United Clans Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 76,
+        "charisma": 66,
+        "intellect": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_mando_fleet_commander_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 73,
+      "minPerformanceStats": {
+        "combat": 47,
+        "charisma": 44,
+        "intellect": 41
+      },
+      "branchJobIds": [
+        "nr_mando_fleet_commander_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.18,
+      "annualFatalityChance": 0.048,
+      "notes": "Retaking the Great Forge from entrenched Imperial Beskar Troopers."
+    },
+    "annualStatGrowth": {
+      "combat": 8,
+      "charisma": 7,
+      "factionRep": 11,
+      "intellect": 3
+    },
+    "description": "Serve as Mandalorian Alor'ad War-Commander within the Mandalorian Beskar Warrior Clans, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "nr_mando_fleet_commander_army_t12"
+    ]
+  },
+  {
+    "id": "nr_mando_fleet_commander_army_t12",
+    "title": "Mandalorian High Clan Alor",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mandalorian Army",
+    "salary": 65000,
+    "risk_level": 50,
+    "promotion_path": "new_republic_mando_mythic_darksaber_sovereign",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "minFactionRep": 70,
+      "reputation": 70,
+      "education": "United Clans Charter",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 81,
+        "charisma": 73,
+        "intellect": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_republic_mando_mythic_darksaber_sovereign",
+      "yearsRequired": 1,
+      "minFactionRep": 79,
+      "minPerformanceStats": {
+        "combat": 71,
+        "charisma": 66,
+        "intellect": 62
+      },
+      "branchJobIds": [
+        "new_republic_mando_mythic_darksaber_sovereign"
+      ]
+    },
+    "riskLevel": {
+      "level": "extreme",
+      "annualInjuryChance": 0.17,
+      "annualFatalityChance": 0.042,
+      "notes": "Retaking the Great Forge from entrenched Imperial Beskar Troopers."
+    },
+    "annualStatGrowth": {
+      "combat": 7,
+      "charisma": 6,
+      "factionRep": 10,
+      "intellect": 4
+    },
+    "description": "Serve as Mandalorian High Clan Alor within the Mandalorian Beskar Warrior Clans, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "new_republic_mando_mythic_darksaber_sovereign"
+    ]
+  },
+  {
+    "id": "nr_mando_commerce_magnate_army_t11",
+    "title": "Mandalorian Alor'ad War-Commander · Armored",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Mandalorian Army",
+    "salary": 64000,
+    "risk_level": 36,
+    "promotion_path": "nr_mando_commerce_magnate_army_t12",
+    "requirements": {
+      "minAge": 33,
+      "min_age": 33,
+      "minFactionRep": 74,
+      "reputation": 74,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 71,
+        "charisma": 75,
+        "combat": 29
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_mando_commerce_magnate_army_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 58,
+      "minPerformanceStats": {
+        "combat": 31,
+        "charisma": 29,
+        "intellect": 27
+      },
+      "branchJobIds": [
+        "nr_mando_commerce_magnate_army_t12"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.127,
+      "annualFatalityChance": 0.024,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 10,
+      "combat": 2
+    },
+    "description": "Serve as Mandalorian Alor'ad War-Commander within the Mandalorian Beskar Warrior Clans, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "nr_mando_commerce_magnate_army_t12"
+    ]
+  },
+  {
+    "id": "nr_mando_commerce_magnate_army_t12",
+    "title": "Mandalorian High Clan Alor · Armored",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "mandalorians",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Mandalorian Army",
+    "salary": 68000,
+    "risk_level": 38,
+    "promotion_path": "new_republic_mando_mythic_darksaber_sovereign",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "minFactionRep": 75,
+      "reputation": 75,
+      "education": "Senior Sector Fellowship",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 73,
+        "charisma": 77,
+        "combat": 57
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "new_republic_mando_mythic_darksaber_sovereign",
+      "yearsRequired": 1,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "combat": 63,
+        "charisma": 59,
+        "intellect": 55
+      },
+      "branchJobIds": [
+        "new_republic_mando_mythic_darksaber_sovereign"
+      ]
+    },
+    "riskLevel": {
+      "level": "moderate",
+      "annualInjuryChance": 0.143,
+      "annualFatalityChance": 0.03,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 5,
+      "factionRep": 10,
+      "combat": 5
+    },
+    "description": "Serve as Mandalorian High Clan Alor within the Mandalorian Beskar Warrior Clans, directing regimental campaigns and planetary offensives across contested star systems.",
+    "promotion_paths": [
+      "new_republic_mando_mythic_darksaber_sovereign"
+    ]
+  },
+  {
+    "id": "nr_nr_sector_ranger_army_t3",
+    "title": "New Republic Ranger Sergeant",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Republic Army",
+    "salary": 9075,
+    "risk_level": 62,
+    "promotion_path": "nr_nr_sector_ranger_army_t4",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "minFactionRep": 16,
+      "reputation": 16,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 30,
+        "intellect": 24
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_sector_ranger_army_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "combat": 54
+      },
+      "branchJobIds": [
+        "nr_nr_sector_ranger_army_t4"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 5,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Serve as New Republic Ranger Sergeant within the New Republic Sector Rangers & SpecForce Army, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "nr_nr_sector_ranger_army_t4"
+    ]
+  },
+  {
+    "id": "nr_nr_sector_ranger_army_t4",
+    "title": "New Republic Ranger Lieutenant · Armored",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Republic Army",
+    "salary": 13550,
+    "risk_level": 62,
+    "promotion_path": "nr_nr_sector_ranger_army_t5",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 36,
+        "intellect": 29
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_sector_ranger_army_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 56,
+      "minPerformanceStats": {
+        "intellect": 52,
+        "combat": 60
+      },
+      "branchJobIds": [
+        "nr_nr_sector_ranger_army_t5"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 6
+    },
+    "description": "Serve as New Republic Ranger Lieutenant within the New Republic Sector Rangers & SpecForce Army, directing frontline fireteam and squad operations across contested star systems.",
+    "promotion_paths": [
+      "nr_nr_sector_ranger_army_t5"
+    ]
+  },
+  {
+    "id": "nr_nr_sector_ranger_army_t5",
+    "title": "New Republic Ranger Captain",
+    "era": [
+      "new_republic"
+    ],
+    "faction": "new_republic",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Republic Army",
+    "salary": 18025,
+    "risk_level": 62,
+    "promotion_path": "nr_nr_commando_colonel",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "Frontier Field Apprenticeship",
+      "force_sensitivity": false,
+      "minStats": {
+        "combat": 42,
+        "intellect": 35
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "nr_nr_commando_colonel",
+      "yearsRequired": 1,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "intellect": 58,
+        "combat": 66
+      },
+      "branchJobIds": [
+        "nr_nr_commando_colonel"
+      ]
+    },
+    "riskLevel": {
+      "level": "high",
+      "annualInjuryChance": 0.21,
+      "annualFatalityChance": 0.045,
+      "notes": "Standard sector hazards, orbital transit risks, and rival intrigue."
+    },
+    "annualStatGrowth": {
+      "combat": 6,
+      "intellect": 3,
+      "factionRep": 7
+    },
+    "description": "Serve as New Republic Ranger Captain within the New Republic Sector Rangers & SpecForce Army, directing platoon and tactical company assaults across contested star systems.",
+    "promotion_paths": [
+      "nr_nr_commando_colonel"
+    ]
   }
 ]

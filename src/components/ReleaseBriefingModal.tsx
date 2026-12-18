@@ -4,6 +4,7 @@ import releaseNotesJson from '../data/release_notes.json';
 import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 import { HoloSceneSchematic, type HoloSchematicKey } from './HoloSceneSchematics';
 import { playDatapadTone } from '../engine/sound';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 
 type ReleaseCategory = 'all' | 'careers' | 'upgrades' | 'artwork' | 'events';
 export type ReleaseJumpTarget = 'career' | 'life' | 'activities' | 'factions' | 'chronicle' | 'legends' | 'last-light' | 'destinies';
@@ -116,7 +117,8 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full sm:max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-white/[0.14] bg-[#0B0F16] text-[#ECEFF4] overflow-hidden shadow-2xl">
+      <div className="datapad-sheet-card w-full sm:max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-white/[0.14] bg-[#0B0F16] text-[#ECEFF4] overflow-hidden shadow-2xl pb-safe-bottom">
+        <SheetGrabHandle className="bg-[#0E1624]" />
         {/* Hero Art Header with Measured Dark Contrast Scrim */}
         <div className="relative shrink-0 h-44 sm:h-52 w-full overflow-hidden border-b border-white/[0.1] bg-[#0E1624]">
           {!heroImgFailed ? (

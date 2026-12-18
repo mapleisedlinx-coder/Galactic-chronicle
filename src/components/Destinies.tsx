@@ -13,7 +13,16 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { paths, journey, pursue, titles, complete, type Destiny } from '../engine/destinies';
+import {
+  paths,
+  perks,
+  hasDestiny,
+  journey,
+  pursue,
+  titles,
+  complete,
+  type Destiny,
+} from '../engine/destinies';
 import type { CharacterState as Life } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { DirectoryContext } from './wayfinding';
@@ -45,7 +54,9 @@ export function Destinies({ state: s, commit }: { state: Life; commit: Expansion
   const [selected, select] = useState<Destiny>('wing');
   const directory = useContext(DirectoryContext);
   const awards = s.destinies?.awards ?? [];
+  const legacyAwards = s.destinies?.legacyAwards ?? [];
   const done = awards.includes(selected);
+  const activePerk = hasDestiny(s, selected);
   const locked = selected === 'seeker' && !s.forceSensitive;
   const next = pin && journey(s, pin).find((t) => !t.done);
   useEffect(() => {
@@ -70,12 +81,12 @@ export function Destinies({ state: s, commit }: { state: Life; commit: Expansion
           <b>{eligible ? 'Claim a title' : pin ? titles[pin] : 'Choose your destiny'}</b>
           <small>
             {eligible
-              ? titles[eligible]
+              ? titles[eligible] + ' · ' + perks[eligible].short
               : pin && awards.includes(pin)
-                ? 'Title earned · View paths'
+                ? 'Active · ' + perks[pin].short
                 : next
                   ? next.label
-                  : '6 paths · Track a goal'}
+                  : '6 paths · Perks & titles'}
           </small>
         </span>
       </button>
@@ -102,14 +113,16 @@ export function Destinies({ state: s, commit }: { state: Life; commit: Expansion
             </button>
             <small>
               {s.name} · {awards.length} / 6 titles
+              {legacyAwards.length > 0 ? ` · ${legacyAwards.length} ancestral` : ''}
             </small>
             <h2>Choose your destiny</h2>
-            <p>Earn 500 cr per title. Your life so far counts toward every path.</p>
+            <p>Each title pays 500 cr, unlocks a permanent passive perk, and echoes to your heir.</p>
           </header>
           <div className="gc-path-list">
             {paths.map((id) => {
               const Icon = symbols[id],
-                won = awards.includes(id);
+                won = awards.includes(id),
+                inherited = !won && legacyAwards.includes(id);
               return (
                 <button
                   key={id}
@@ -123,13 +136,21 @@ export function Destinies({ state: s, commit }: { state: Life; commit: Expansion
                   <Icon size={19} />
                   <strong>{names[id]}</strong>
                   <span>
-                    {won ? '✓ Earned' : journey(s, id).filter((t) => t.done).length + ' / 3'}
+                    {won
+                      ? '✓ Earned'
+                      : inherited
+                        ? '✦ Legacy'
+                        : journey(s, id).filter((t) => t.done).length + ' / 3'}
                   </span>
                 </button>
               );
             })}
           </div>
           <h3>{titles[selected]}</h3>
+          <p className="gc-perk-line" data-testid="destiny-perk-detail">
+            <strong>{activePerk ? 'Active perk · ' : 'Unlockable perk · '}</strong>
+            {perks[selected].detail}
+          </p>
           {locked ? (
             <p>Requires a Force-sensitive character.</p>
           ) : (
@@ -137,7 +158,9 @@ export function Destinies({ state: s, commit }: { state: Life; commit: Expansion
               {journey(s, selected).map((t) => {
                 const d = directory.find((item) => item.id === 'jump-' + t.route);
                 const shortcut =
-                  selected === 'guard' && t.route === 'service' && d?.locked
+                  selected === 'guard' &&
+                  (t.route === 'service' || (t.route === 'role' && !s.currentJobId)) &&
+                  (d?.locked || !s.currentJobId)
                     ? directory.find((item) => item.id === 'jump-jobs')
                     : d;
                 const safe = done || t.done;
@@ -179,11 +202,15 @@ export function Destinies({ state: s, commit }: { state: Life; commit: Expansion
                   className="gc-claim"
                   data-testid="destiny-claim"
                   onClick={() => {
-                    commit(pursue(s, selected, true), titles[selected] + ' · +500 cr', 'victory');
+                    commit(
+                      pursue(s, selected, true),
+                      titles[selected] + ' · +500 cr · ' + perks[selected].short,
+                      'victory',
+                    );
                   }}
                 >
                   <Award size={18} />
-                  Claim title and 500 cr
+                  Claim title, perk &amp; 500 cr
                 </button>
               ) : (
                 <button

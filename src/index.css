@@ -604,6 +604,65 @@ nav button[aria-current='page'] svg {
   animation: modal-cinema-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@keyframes datapad-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 640px) {
+  @keyframes datapad-sheet-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+.datapad-sheet-enter {
+  animation: datapad-sheet-up 210ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.datapad-sheet-handle {
+  width: 40px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.42);
+}
+
+.datapad-sheet-card {
+  border-top-left-radius: 1.5rem;
+  border-top-right-radius: 1.5rem;
+  max-height: 92dvh;
+  animation: datapad-sheet-up 210ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 640px) {
+  .datapad-sheet-card {
+    border-radius: 1rem;
+  }
+}
+
+@media (max-width: 639px) {
+  [role='dialog'][aria-modal='true'].items-end > div:first-child {
+    border-top-left-radius: 1.5rem;
+    border-top-right-radius: 1.5rem;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    animation: datapad-sheet-up 210ms cubic-bezier(0.16, 1, 0.3, 1);
+    padding-bottom: var(--safe-bottom, 0px);
+  }
+}
+
 /* Holographic portrait bezel with static diagonal specular highlight */
 .holo-portrait-frame {
   position: relative;

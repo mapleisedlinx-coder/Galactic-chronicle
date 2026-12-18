@@ -435,17 +435,34 @@ export function Letters({ state: s, commit, reminder }: Props) {
           </nav>
           <div className="lt-body">
             {legends ? (
-              <Legends
-                s={s}
-                close={close}
-                initial={p?.id ?? ''}
-                commit={commit}
-                top={() => dialog.current?.scrollTo(0, 0)}
-                write={(id) => {
-                  choose(id);
-                  switchView('letters');
-                }}
-              />
+              <>
+                <Legends
+                  s={s}
+                  close={close}
+                  initial={p?.id ?? ''}
+                  commit={commit}
+                  top={() => dialog.current?.scrollTo(0, 0)}
+                  write={(id) => {
+                    choose(id);
+                    switchView('letters');
+                  }}
+                />
+                {reminder && needsAnswer && !mailLocked(s) && (
+                  <button
+                    className="lt-secondary"
+                    data-testid="lg-skip"
+                    onClick={() => reminder(true)}
+                  >
+                    <span>
+                      Advance without deciding
+                      <small>
+                        Your project partner will decide for you
+                        {waiting ? ' · You will also miss your meeting in Letters.' : '.'}
+                      </small>
+                    </span>
+                  </button>
+                )}
+              </>
             ) : album ? (
               <>
                 <button

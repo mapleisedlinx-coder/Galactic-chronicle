@@ -34,11 +34,22 @@ import {
   total,
   unlocked,
 } from './lastLight';
-import { paths, journey, pursue, restoreDestinies } from './destinies';
+import {
+  getDestinyBonuses,
+  inheritDestinies,
+  journey,
+  paths,
+  pursue,
+  restoreDestinies,
+} from './destinies';
 import { routes } from './wayfinder';
 import { reward, sectorFor } from './farshore';
 import { quote, loads } from './freight';
 import { serve } from './serviceRecord';
+import { answer, contacts } from './letters';
+import { ensureBountyGuildState, resolveBountyContract } from './galacticSystems2To7';
+import { createMilitaryBattleSession } from './militaryCombat';
+import { evaluateMultiDecadeCallbackEvent } from './npcMemory';
 
 const catalog: GameCatalog = {
   ...BASE_CATALOG,
@@ -315,3 +326,198 @@ test('the Mon Cala refit either extends fuel across reloads or heals morale for 
   const ward = restore(rescue(base, { kind: 'refit', choice: 'bacta' }));
   assert.equal(finish(finish(ward, 8), 8).stats.morale, 33);
 });
+test('first full rescue awards +1 Intellect once and retries do not farm intellect', () => {
+  const base: Life = { ...pilot(), stats: { ...pilot().stats, intellect: 40 } };
+  const firstFull = finish(base, 0, 0);
+  assert.equal(firstFull.stats.intellect, 41);
+  assert.match(firstFull.chronicle[0].body, /\+1 intellect/);
+  const replayFull = finish(firstFull, 0, 0);
+  assert.equal(replayFull.stats.intellect, 41);
+});
+test('all six Destiny titles grant live passive perks and carry cleanly as non-stacking legacy awards', () => {
+  const base: Life = {
+    ...pilot(),
+    stats: { ...pilot().stats, morale: 40, combat: 85, intellect: 80 },
+    relationships: [
+      {
+        id: 'rel_contact_1',
+        name: 'Tala Vos',
+        role: 'mentor',
+        species: 'Human',
+        affinity: 65,
+        alive: true,
+        age: 44,
+      },
+    ],
+  };
+
+  // Wing: +100 cr on Trade Winds relief/fixed fares
+  const wing: Life = { ...base, destinies: { awards: ['wing'] } };
+  assert.equal(
+    quote(wing, catalog, 'tatooine', loads[0])!.relief -
+      quote(base, catalog, 'tatooine', loads[0])!.relief,
+    100,
+  );
+
+  // Ranger: +1 alloy on Farshore runs
+  const ranger: Life = { ...base, destinies: { awards: ['ranger'] } };
+  assert.equal(
+    reward(sectorFor(ranger), { site: 0, crew: 0, tiles: [], logs: 3 }, 0, false, 0, ranger).alloy -
+      reward(sectorFor(base), { site: 0, crew: 0, tiles: [], logs: 3 }, 0, false, 0, base).alloy,
+    1,
+  );
+
+  // Guard: +2 Service Desk merit and +5 space/ground combat power
+  const guard: Life = { ...base, destinies: { awards: ['guard'] } };
+  const job = {
+    id: 'army',
+    title: 'Army Officer',
+    rankLabel: 'Captain · Republic Army',
+    rankTier: 2,
+  } as JobData;
+  assert.equal(
+    serve({ ...guard, currentJobId: job.id }, job, 1).promotionMerit! -
+      serve({ ...base, currentJobId: job.id }, job, 1).promotionMerit!,
+    2,
+  );
+
+  // Maker: +3 morale on Letters replies
+  const maker: Life = { ...base, destinies: { awards: ['maker'] } };
+  const contactId = contacts(base)[0]!.id;
+  assert.equal(
+    answer(maker, contactId, 'note').stats.morale - answer(base, contactId, 'note').stats.morale,
+    3,
+  );
+
+  // Hunter: +20% bounty payout
+  const activeContract = {
+    id: 'bounty_test_1',
+    targetName: 'Vex Kor',
+    targetSpecies: 'Rodian',
+    targetRole: 'Cartel Fixer',
+    issuerLabel: 'Bounty Hunters Guild',
+    planetName: 'Tatooine',
+    difficulty: 50,
+    warmPayout: 1000,
+    coldPayout: 750,
+    trackingStage: 2,
+  };
+  const bountyBase: Life = {
+    ...base,
+    bountyGuild: {
+      ...ensureBountyGuildState(base),
+      guildRank: 'Licensed Hunter',
+      guildStanding: 50,
+      activeContract,
+    },
+  };
+  const hunter: Life = { ...bountyBase, destinies: { awards: ['hunter'] } };
+  const resBase = resolveBountyContract(bountyBase, 'warm_carbonite', () => 0.9);
+  const resHunter = resolveBountyContract(hunter, 'warm_carbonite', () => 0.9);
+  assert.equal(resBase.success, true);
+  assert.equal(resHunter.success, true);
+  assert.equal(resHunter.state.credits - resBase.state.credits, 200);
+
+  // Seeker + Guard + Last Light Ch.III + High Piloting boost military battle sessions
+  const r = blank();
+  r.book.fill(7, 0, 12);
+  const spaceDeployment = {
+    id: 'dep_space_test',
+    theater: 'space',
+    title: 'Orbital Convoy Defense',
+    subtitle: 'Blockade Patrol',
+    enemyName: 'Raider Flotilla',
+    enemySubtitle: 'Outer Rim Corsairs',
+    locationName: 'Coruscant Orbit',
+    difficulty: 'standard',
+    riskRating: 35,
+    maxRounds: 5,
+    enemyIntegrity: 100,
+    enemyAttack: 18,
+    enemyDefense: 12,
+    creditsReward: 500,
+    repReward: 6,
+    meritReward: 5,
+  } as unknown as Parameters<typeof createMilitaryBattleSession>[1];
+  const decorated: Life = {
+    ...base,
+    destinies: { awards: ['guard', 'seeker'] },
+    lastLight: r,
+  };
+  const baseSession = createMilitaryBattleSession(
+    { ...base, stats: { ...base.stats, combat: 45, intellect: 45 } },
+    spaceDeployment,
+    catalog,
+    () => 0.5,
+  );
+  const boostSession = createMilitaryBattleSession(decorated, spaceDeployment, catalog, () => 0.5);
+  assert.ok(boostSession.playerAttackBonus > baseSession.playerAttackBonus);
+  assert.match(boostSession.statBonusesSummary, /Destiny Titles/);
+  assert.match(boostSession.statBonusesSummary, /Last Light Fleet/);
+  assert.match(boostSession.statBonusesSummary, /Ace Piloting/);
+
+  // Heir inheritance preserves legacyAwards without double-stacking perks
+  const inherited = inheritDestinies({
+    ...base,
+    destinies: { awards: ['wing', 'guard'], legacyAwards: ['wing'] },
+  });
+  assert.deepEqual(inherited, { awards: [], legacyAwards: ['wing', 'guard'] });
+  const heirState = restore({ ...base, destinies: inherited });
+  assert.deepEqual(heirState.destinies?.awards, []);
+  assert.deepEqual(heirState.destinies?.legacyAwards, ['wing', 'guard']);
+  assert.equal(getDestinyBonuses(heirState).tradeReliefBonus, 100);
+  assert.equal(
+    getDestinyBonuses({
+      ...heirState,
+      destinies: { awards: ['wing'], legacyAwards: ['wing'] },
+    }).tradeReliefBonus,
+    100,
+  );
+});
+test('multi-decade rivalry and betrayal callbacks unlock a prestige third option for Destiny holders', () => {
+  const base: Life = {
+    ...pilot(),
+    age: 34,
+    npcMemoryLedger: [
+      {
+        id: 'mem_rivalry_1',
+        npcName: 'Kaelen Ordo',
+        role: 'rival officer',
+        kind: 'rivalry',
+        originAge: 20,
+        originYear: -3956,
+        planetId: 'coruscant',
+        factionId: 'galactic_republic',
+        summary: 'Clashed during border maneuvers.',
+        intensity: 80,
+        resolved: false,
+      },
+    ],
+  };
+  const plainEvent = evaluateMultiDecadeCallbackEvent(base, catalog, () => 0.01);
+  assert.ok(plainEvent);
+  assert.equal(plainEvent.choices.length, 2);
+
+  const destinyHolder: Life = { ...base, destinies: { awards: ['guard'] } };
+  const prestigeEvent = evaluateMultiDecadeCallbackEvent(destinyHolder, catalog, () => 0.01);
+  assert.ok(prestigeEvent);
+  assert.equal(prestigeEvent.choices.length, 3);
+  assert.match(prestigeEvent.choices[2].label, /Recruit Kaelen Ordo's Network/);
+  assert.match(prestigeEvent.choices[2].risk_hint ?? '', /Destiny prestige alliance/);
+
+  const betrayalHolder: Life = {
+    ...destinyHolder,
+    npcMemoryLedger: [
+      {
+        ...base.npcMemoryLedger![0],
+        id: 'mem_betrayal_1',
+        kind: 'betrayal',
+      },
+    ],
+  };
+  const betrayalEvent = evaluateMultiDecadeCallbackEvent(betrayalHolder, catalog, () => 0.01);
+  assert.ok(betrayalEvent);
+  assert.equal(betrayalEvent.choices.length, 3);
+  assert.match(betrayalEvent.choices[2].label, /Fleet veteran/);
+});
+

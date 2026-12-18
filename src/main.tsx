@@ -17,6 +17,15 @@ if (typeof window !== 'undefined') {
     window.history.scrollRestoration = 'manual';
   }
   window.scrollTo(0, 0);
+  const rootStyle = document.documentElement.style;
+  for (const name of ['storm', 'sunrise', 'haven', 'hangar', 'orbit'] as const) {
+    try {
+      const resolved = new URL(`./art/${name}.webp`, document.baseURI).href;
+      rootStyle.setProperty(`--art-${name}`, `url("${resolved}")`);
+    } catch {
+      rootStyle.setProperty(`--art-${name}`, `url("./art/${name}.webp")`);
+    }
+  }
 }
 
 createRoot(document.getElementById('root')!).render(

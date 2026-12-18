@@ -14,7 +14,9 @@ import {
   getReflexDrillZones,
   getYearlyYouthDrill,
   getYouthDrillYearTier,
+  getYouthPacingSummary,
   getYouthStageForAge,
+  graduateYouthToAdulthood,
   joinYouthClub,
   REFLEX_PULSE_ROUNDS,
   resolveYouthCaperChoice,
@@ -255,5 +257,63 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     assert.equal(journey.riteBadgeTitle, 'Born Star-Pilot');
     assert.ok(journey.treasures.includes('Solo Wings Flight Patch'));
     assert.ok(riteRes.state.credits >= teen.credits + 1400);
+  });
+
+  it('tracks pacing milestones to Age 16 and graduates youth perks, stats, merit, and childhood allies into adulthood', () => {
+    let kid = createCharacter(BASE_CATALOG, {
+      name: 'Lyra Bren',
+      eraId: 'galactic_civil_war',
+      speciesId: 'human',
+      factionId: 'independent',
+      startingAge: 0,
+    });
+
+    const earlyPacing = getYouthPacingSummary(kid);
+    assert.equal(earlyPacing.nextMilestoneAge, 4);
+    assert.equal(earlyPacing.yearsToMilestone, 4);
+    assert.equal(earlyPacing.yearsToAdulthood, 16);
+
+    // Advance to age 4 chapter threshold and verify milestone pocket stipend + morale spark
+    kid = { ...kid, age: 3 };
+    const creditsAt3 = kid.credits;
+    const agedTo4 = ageUpYear(kid, BASE_CATALOG, () => 0.5);
+    assert.equal(agedTo4.age, 4);
+    assert.ok(agedTo4.credits >= creditsAt3 + 150);
+    assert.ok(agedTo4.chronicle.some((c) => c.title.includes('Youngling Years')));
+
+    // Build keepsake, club, friend, gold drill, and rite before stepping into age 16
+    let teen = selectYouthFirstKeepsake({ ...agedTo4, age: 8 }, 'mini_starfighter').state;
+    teen = joinYouthClub(teen, 'junkyard_builders').state;
+    teen = resolveYouthCaperChoice({ ...teen, age: 5 }, 'youngling_scrapyard', 'play_fort', () => 0.4).state;
+    teen = resolveYouthDrillOutcome({ ...teen, age: 14 }, 'datapad_slicing', 'gold', '4/4 nodes').state;
+    teen = completeYouthRiteOfPassage({ ...teen, age: 15 }, 'solo_freighter_run').state;
+
+    const preGradPacing = getYouthPacingSummary(teen);
+    assert.equal(preGradPacing.nextMilestoneAge, 16);
+    assert.equal(preGradPacing.yearsToAdulthood, 1);
+    assert.ok(preGradPacing.readinessPct >= 70);
+    assert.ok(preGradPacing.projectedCreditsBonus >= 1500);
+
+    const creditsAt15 = teen.credits;
+    const meritAt15 = teen.promotionMerit ?? 0;
+    const graduated = ageUpYear(teen, BASE_CATALOG, () => 0.5);
+    assert.equal(graduated.age, 16);
+    assert.ok(graduated.credits > creditsAt15 + 1000, 'Adulthood graduation awards accumulated youth stipend');
+    assert.ok((graduated.promotionMerit ?? 0) > meritAt15, 'Adulthood graduation grants starting Career Merit');
+    assert.ok(graduated.youthJourney?.youthGraduation, 'Youth graduation summary persisted');
+    assert.ok(
+      graduated.relationships.some((r) => r.role === 'Lifelong Friend'),
+      'Childhood Best Friend deepens into Lifelong Friend'
+    );
+    assert.ok(
+      (graduated.npcMemoryLedger ?? []).some(
+        (n) => n.kind === 'alliance' && n.summary.includes('Grew up together')
+      ),
+      'Childhood peer recorded in recurring NPC memory ledger'
+    );
+
+    // Calling graduateYouthToAdulthood again is idempotent
+    const secondCall = graduateYouthToAdulthood(graduated, 16);
+    assert.equal(secondCall.milestoneEntry, null);
   });
 });

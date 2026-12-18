@@ -259,11 +259,24 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
 }
 
 export function focusPanel(el: HTMLElement) {
+  let expandedAny = false;
+  let ancestor: HTMLElement | null = el.parentElement?.closest<HTMLElement>('[data-collapsed="true"]') ?? null;
+  while (ancestor) {
+    const ancestorHeader = ancestor.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]');
+    if (ancestorHeader) {
+      ancestorHeader.click();
+      expandedAny = true;
+    }
+    ancestor = ancestor.parentElement?.closest<HTMLElement>('[data-collapsed="true"]') ?? null;
+  }
   const header = el.matches('[data-collapsed]')
     ? el.querySelector<HTMLButtonElement>('button[aria-expanded]')
     : null;
   if (header?.getAttribute('aria-expanded') === 'false') {
     header.click();
+    expandedAny = true;
+  }
+  if (expandedAny) {
     // Wait until the expanded content contributes to scroll height.
     requestAnimationFrame(() => {
       if (el.isConnected) positionPanel(el, header);

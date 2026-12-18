@@ -1,0 +1,126 @@
+{
+  "templates": [
+    {
+      "id": "border_annexation",
+      "title": "Frontier Sector Annexation",
+      "category": "annexation",
+      "durationYears": 3,
+      "worldsToReshape": 2,
+      "stabilityDeltaPerYear": -3,
+      "initialEscalation": 52,
+      "summary": "Armored battlegroups mass along disputed hyperspace corridors, preparing to fold border worlds under rival planetary governors.",
+      "escalationHeadline": "Frontier Annexation Complete",
+      "ceasefireHeadline": "Border Demarcation Accord Signed"
+    },
+    {
+      "id": "hyperlane_blockade",
+      "title": "Hyperlane Embargo & Blockade",
+      "category": "blockade",
+      "durationYears": 3,
+      "worldsToReshape": 2,
+      "stabilityDeltaPerYear": -3,
+      "initialEscalation": 50,
+      "summary": "Heavy cruiser pickets choke key trade junctions, starving garrisons and forcing isolated sector capitals to switch allegiance.",
+      "escalationHeadline": "Blockaded Worlds Capitulate",
+      "ceasefireHeadline": "Free-Lane Transit Treaty Ratified"
+    },
+    {
+      "id": "sector_insurrection",
+      "title": "Planetary Insurrection Wave",
+      "category": "insurrection",
+      "durationYears": 4,
+      "worldsToReshape": 2,
+      "stabilityDeltaPerYear": -4,
+      "initialEscalation": 48,
+      "summary": "Armed cells and defecting militias ignite multi-world uprisings, redrawing sector loyalty maps across four turbulent years.",
+      "escalationHeadline": "Uprising Secedes Territory",
+      "ceasefireHeadline": "Autonomy Amnesty Restores Order"
+    },
+    {
+      "id": "tibanna_resource_war",
+      "title": "Kyber & Tibanna Resource War",
+      "category": "resource_war",
+      "durationYears": 3,
+      "worldsToReshape": 2,
+      "stabilityDeltaPerYear": -3,
+      "initialEscalation": 54,
+      "summary": "Rival warfleets clash over fuel depots and crystal vaults to bankroll the next decade of galactic armament.",
+      "escalationHeadline": "Strategic Refineries Seized",
+      "ceasefireHeadline": "Joint Extraction Charter Brokered"
+    },
+    {
+      "id": "outer_rim_autonomy",
+      "title": "Outer Rim Sovereignty Crisis",
+      "category": "insurrection",
+      "durationYears": 4,
+      "worldsToReshape": 3,
+      "stabilityDeltaPerYear": -4,
+      "initialEscalation": 49,
+      "summary": "Rimward magistrates threaten wholesale secession, pulling three frontier systems into an ideological tug-of-war.",
+      "escalationHeadline": "Rim Systems Secede",
+      "ceasefireHeadline": "Sector Charter Preserves Unity"
+    },
+    {
+      "id": "coreward_counteroffensive",
+      "title": "Coreward Blitz Offensive",
+      "category": "annexation",
+      "durationYears": 2,
+      "worldsToReshape": 1,
+      "stabilityDeltaPerYear": -2,
+      "initialEscalation": 55,
+      "summary": "A lightning two-year spearhead strikes straight at fortified shipyards before reinforcement convoys can mobilize.",
+      "escalationHeadline": "Stronghold Falls in Blitz",
+      "ceasefireHeadline": "Counter-Offensive Blunted"
+    }
+  ],
+  "stances": [
+    {
+      "id": "reinforce_defender",
+      "label": "Bolster Defense",
+      "shortTag": "Defender -20%",
+      "creditCost": 650,
+      "actionCost": 1,
+      "escalationDelta": -20,
+      "repDeltaChallenger": -8,
+      "repDeltaDefender": 12,
+      "meritReward": 2,
+      "primaryStat": "combat"
+    },
+    {
+      "id": "back_challenger",
+      "label": "Spearhead Annex",
+      "shortTag": "Challenger +20%",
+      "creditCost": 650,
+      "actionCost": 1,
+      "escalationDelta": 20,
+      "repDeltaChallenger": 12,
+      "repDeltaDefender": -8,
+      "meritReward": 2,
+      "primaryStat": "combat"
+    },
+    {
+      "id": "broker_ceasefire",
+      "label": "Broker Truce",
+      "shortTag": "De-Escalate",
+      "creditCost": 450,
+      "actionCost": 1,
+      "escalationDelta": 0,
+      "repDeltaChallenger": 6,
+      "repDeltaDefender": 6,
+      "meritReward": 2,
+      "primaryStat": "charisma"
+    },
+    {
+      "id": "exploit_profiteering",
+      "label": "Run War Cargo",
+      "shortTag": "Profit +Heat",
+      "creditCost": 0,
+      "actionCost": 1,
+      "escalationDelta": 4,
+      "repDeltaChallenger": -2,
+      "repDeltaDefender": -2,
+      "meritReward": 0,
+      "primaryStat": "intellect"
+    }
+  ]
+}

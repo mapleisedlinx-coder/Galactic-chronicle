@@ -3959,6 +3959,7 @@ export default function App() {
                   onWithdrawCampaign={handleWithdrawCampaign}
                   onCallElectionVote={handleCallElectionVote}
                   rallyCelebration={rallyCelebration}
+                  onFastForwardYears={handleFastForward}
                 />
               )}
               {activeTab === 'galaxy' && (

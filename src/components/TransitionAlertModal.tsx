@@ -14,6 +14,7 @@ import {
 import { getEventEntranceClasses } from '../engine/eventAnimations';
 import { resolveEraTransitionScene } from '../engine/animatedEventScenes';
 import { AnimatedEventScene } from './AnimatedEventScene';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 
 interface TransitionAlertModalProps {
   transition: EraTransition;
@@ -69,12 +70,13 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
       data-testid="galactic-alert-modal"
       data-event-kind="galactic"
       data-cinema-theme={cinema.theme}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#070406]/85 backdrop-blur-md p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#070406]/85 backdrop-blur-md p-0 sm:p-6"
     >
       <div
         key={transition.id}
-        className={`${cinema.modalClass} w-full max-w-2xl max-h-[94dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#200B10]/95 via-[#130C12]/95 to-[#0B1018]/98 text-[#F8FAFC] shadow-[0_0_55px_rgba(214,69,69,0.35)]`}
+        className={`${cinema.modalClass} datapad-sheet-card w-full max-w-2xl max-h-[92dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-3xl sm:rounded-2xl border-2 border-[#D64545] bg-gradient-to-b from-[#200B10]/95 via-[#130C12]/95 to-[#0B1018]/98 text-[#F8FAFC] shadow-[0_0_55px_rgba(214,69,69,0.35)] pb-safe-bottom`}
       >
+        <SheetGrabHandle />
         {/* Cinematic Red / Gold Animated Galactic Alert Header */}
         <AnimatedEventScene
           profile={sceneProfile}

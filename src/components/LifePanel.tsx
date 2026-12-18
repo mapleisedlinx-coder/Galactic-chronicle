@@ -1,5 +1,4 @@
 import type { InventoryTarget } from '../engine/inventory';
-import { ViewActions } from './ViewActions';
 import { Letters, TradeWinds } from './LazyConsoles';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -592,8 +591,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
           : `${currentPlanet?.name ?? state.homeworld} · ${state.ownedStarshipIds.length} ships`
         }
       />
-      <ViewActions state={state} view={activeTile} onSelect={onSelectAction}
-        onBrowseItems={visibleTileIds.includes('shop') ? onBrowseItems : undefined} />
 
       {activeTile === 'shop' && onCommitExpansionState && !state.prison && (
         <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />

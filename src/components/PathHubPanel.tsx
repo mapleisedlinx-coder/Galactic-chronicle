@@ -1,4 +1,3 @@
-import { ViewActions } from './ViewActions';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -128,6 +127,7 @@ interface PathHubPanelProps {
   onWithdrawCampaign?: () => void;
   onCallElectionVote?: () => void;
   rallyCelebration?: RallyCelebrationPayload | null;
+  onFastForwardYears?: (years: number) => void;
 }
 
 export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
@@ -159,6 +159,10 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     return defaultTile;
   });
   const [openYouth, toggleYouth] = useCollapsiblePreference('path_youth_hub', true);
+  const [revealLockedPath, toggleRevealLockedPath] = useCollapsiblePreference(
+    'path_reveal_locked_systems',
+    false
+  );
 
   const lastModeNonceRef = useRef<number>(requestedMode?.nonce ?? 0);
   const lastCareerNonceRef = useRef<number>(careerSubTabRequest?.nonce ?? 0);
@@ -392,10 +396,23 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     }
   };
 
-  const validTile: PathTileId = pathTiles.some((t) => t.id === activeTile)
+  const lockedPathCount = pathTiles.filter((t) => t.locked).length;
+  const visiblePathTiles =
+    showAllUnlocked || revealLockedPath
+      ? pathTiles
+      : pathTiles.filter((t) => !t.locked || t.id === activeTile);
+
+  const validTile: PathTileId = visiblePathTiles.some((t) => t.id === activeTile)
     ? activeTile
-    : pathTiles[0].id;
+    : visiblePathTiles[0].id;
   const isCareerTile = CAREER_TILE_SET.has(validTile);
+  const pathGridCols = isEarlyYounglingView
+    ? 2
+    : isYouthView
+      ? Math.min(4, visiblePathTiles.length)
+      : visiblePathTiles.length <= 6
+        ? 3
+        : 5;
 
   return (
     <div className="datapad-stack" data-testid="path-hub-panel">
@@ -416,20 +433,21 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
           <YouthHubCard
             state={state}
             onCommitExpansionState={props.onCommitExpansionState}
+            onFastForwardYears={props.onFastForwardYears}
             open={openYouth}
             onToggle={toggleYouth}
           />
         </>
       ) : (
         <>
-          {/* Single Unified Compact Action Grid (Replaces Double-Nested Tab Bars) */}
+          {/* Single Unified Compact Action Grid with Progressive Reveal */}
           <TabActionGrid
             ariaLabel="Path sections"
             testIdPrefix="path-subtab"
-            items={pathTiles}
+            items={visiblePathTiles}
             activeId={validTile}
             onChange={handleSelectTile}
-            columns={isEarlyYounglingView ? 2 : isYouthView ? 4 : 5}
+            columns={pathGridCols as 2 | 3 | 4 | 5}
             summary={
               <>
                 <span className="text-[#ECEFF4] font-semibold">
@@ -448,24 +466,44 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
               </>
             }
             rightSlot={
-              props.onToggleShowAllUnlocked ? (
-                <button
-                  type="button"
-                  data-testid="path-sandbox-toggle-btn"
-                  aria-pressed={showAllUnlocked}
-                  onClick={props.onToggleShowAllUnlocked}
-                  className={`min-h-[34px] px-2.5 rounded-md border font-mono-tabular text-[10px] font-bold transition-colors ${
-                    showAllUnlocked
-                      ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
-                      : 'border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white'
-                  }`}
-                >
-                  {showAllUnlocked ? 'Sandbox: ON' : 'Ranked Gates'}
-                </button>
-              ) : undefined
+              <div className="flex items-center gap-1.5">
+                {!showAllUnlocked && lockedPathCount > 0 && (
+                  <button
+                    type="button"
+                    data-testid="path-reveal-locked-btn"
+                    aria-pressed={revealLockedPath}
+                    onClick={toggleRevealLockedPath}
+                    className={`min-h-[34px] px-2.5 rounded-md border font-mono-tabular text-[10px] font-bold transition-colors ${
+                      revealLockedPath
+                        ? 'border-[#D98A2B]/60 bg-[#D98A2B]/15 text-[#F4D18C]'
+                        : 'border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white'
+                    }`}
+                  >
+                    {revealLockedPath ? 'Hide Locked' : `+${lockedPathCount} Locked`}
+                  </button>
+                )}
+                {props.onToggleShowAllUnlocked && (
+                  <button
+                    type="button"
+                    data-testid="path-sandbox-toggle-btn"
+                    aria-pressed={showAllUnlocked}
+                    onClick={props.onToggleShowAllUnlocked}
+                    className={`min-h-[34px] px-2.5 rounded-md border font-mono-tabular text-[10px] font-bold transition-colors ${
+                      !showAllUnlocked && lockedPathCount > 0 && !revealLockedPath
+                        ? 'hidden sm:inline-flex sm:items-center'
+                        : 'inline-flex items-center'
+                    } ${
+                      showAllUnlocked
+                        ? 'border-[#6BA8D9] bg-[#6BA8D9]/15 text-[#BAE6FD]'
+                        : 'border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white'
+                    }`}
+                  >
+                    {showAllUnlocked ? 'Sandbox: ON' : 'Ranked Gates'}
+                  </button>
+                )}
+              </div>
             }
           />
-          <ViewActions state={state} view={validTile} onSelect={props.onSelectAction} />
 
           <Suspense
             fallback={
@@ -528,6 +566,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                 onOpenTravel={props.onOpenTravel}
                 onSelectAction={props.onSelectAction}
                 onCommitState={props.onCommitExpansionState}
+                onFastForwardYears={props.onFastForwardYears}
               />
             )}
           </Suspense>

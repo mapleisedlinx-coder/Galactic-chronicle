@@ -82,6 +82,9 @@ function Hangar({
   const faction = game.catalog.factions.find((f) => f.id === s.factionId);
   const era = game.catalog.eras.find((e) => e.id === s.eraId);
   const [page, setPage] = useState(sector);
+  useEffect(() => {
+    setPage(sector);
+  }, [sector]);
   const complete = !!r.book[11];
   return (
     <>
@@ -369,20 +372,51 @@ function Flight({
               : 'Tap a lit square. Collect orange pods, then reach the green beacon.';
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (ask) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          confirm(false);
+        }
+        return;
+      }
       const delta: Record<string, number> = {
         ArrowUp: -5,
         ArrowLeft: -1,
         ArrowRight: 1,
         ArrowDown: 5,
       };
-      if (e.key in delta && !ask) {
+      if (e.key in delta) {
         e.preventDefault();
+        e.stopPropagation();
         const to = p.pos + delta[e.key] * (e.shiftKey ? 2 : 1);
         if (to >= 0 && to < TRACTOR) go(to);
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if ((k === 'z' || e.key === 'Backspace') && path.length > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        clear();
+        undo();
+      } else if ((k === 't' || e.key === ' ') && legal.has(TRACTOR)) {
+        e.preventDefault();
+        e.stopPropagation();
+        go(TRACTOR);
+      } else if (k === 'r' && path.length > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        clear();
+        restart();
+      } else if (k === 'h' && !end) {
+        e.preventDefault();
+        e.stopPropagation();
+        hint();
       }
     };
-    window.addEventListener('keydown', keys);
-    return () => window.removeEventListener('keydown', keys);
+    window.addEventListener('keydown', keys, true);
+    return () => window.removeEventListener('keydown', keys, true);
   });
   return (
     <div className="ll-pad ll-fly">
@@ -756,6 +790,10 @@ function Campaign({ game }: { game: RescueProps }) {
         sec < 3 && benefit(next, sec) && !benefit(game.state, sec)
           ? ' · ' + sectors[sec][1].split(' · ')[1]
           : '';
+      const gainedIntellect =
+        n.book[i] === 7 && r.book[i] !== 7 && game.state.stats.intellect < 100
+          ? ' · +1 intellect'
+          : '';
       msg =
         missions[i].world +
         ' · ' +
@@ -763,6 +801,7 @@ function Campaign({ game }: { game: RescueProps }) {
         '/3 home · +' +
         (total(n) - total(r)) * 40 +
         ' cr' +
+        gainedIntellect +
         perks;
       if (!r.book[0] && n.book[0]) msg += ' · Kite unlocked';
       if (!r.book[3] && n.book[3]) msg += ' · Moth unlocked';

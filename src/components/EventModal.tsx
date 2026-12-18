@@ -1,5 +1,6 @@
 import { CompareLives } from './LivingGalaxy';
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 import {
   ArrowRight,
   BookOpen,
@@ -212,8 +213,9 @@ export const EventModal: React.FC<EventModalProps> = ({
     >
       <div
         key={event.id}
-        className={`${cinema.modalClass} w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border holo-glass text-[#E6EDF5] ${theme.border}`}
+        className={`${cinema.modalClass} datapad-sheet-card w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-3xl sm:rounded-2xl border holo-glass text-[#E6EDF5] pb-safe-bottom ${theme.border}`}
       >
+        <SheetGrabHandle className="bg-[#0B111A]" />
         {animatedSceneProfile ? (
           <AnimatedEventScene
             profile={animatedSceneProfile}
@@ -1004,9 +1006,10 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       aria-modal="true"
       aria-labelledby="epitaph-title"
       data-testid="gameover-dossier-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 sm:p-4"
     >
-      <div className="modal-cinema-enter w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden rounded-lg border border-white/[0.16] bg-[#0F1319] text-[#ECEFF4] shadow-2xl">
+      <div className="datapad-sheet-card w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl border border-white/[0.16] bg-[#0F1319] text-[#ECEFF4] shadow-2xl pb-safe-bottom">
+        <SheetGrabHandle className="bg-[#0B0E12]" />
         {/* Archival Case Header */}
         <div className="shrink-0 border-b border-white/[0.1] bg-[#0B0E12] px-5 py-4 space-y-1.5">
           <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px]">

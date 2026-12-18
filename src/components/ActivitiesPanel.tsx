@@ -62,6 +62,7 @@ interface ActivitiesPanelProps {
   onOpenTravel: () => void;
   onSelectAction?: (actionId: GameActionId) => void;
   onCommitState?: RivalsStoriesCommitFn;
+  onFastForwardYears?: (years: number) => void;
 }
 
 interface CategoryMeta {
@@ -148,6 +149,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   onOpenTravel,
   onSelectAction,
   onCommitState,
+  onFastForwardYears,
 }) => {
   const [localSubTab, setLocalSubTab] = useState<ActivitiesSubTabId>('planet');
   const activeSubTab = controlledSubTab ?? localSubTab;
@@ -270,6 +272,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
         <YouthHubCard
           state={state}
           onCommitExpansionState={onCommitState}
+          onFastForwardYears={onFastForwardYears}
           open={openYouthHub}
           onToggle={toggleYouthHub}
         />

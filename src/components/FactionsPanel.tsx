@@ -1,5 +1,4 @@
 import { Farshore } from './LazyConsoles';
-import { ViewActions } from './ViewActions';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -8,6 +7,7 @@ import {
   Compass,
   Crosshair,
   Crown,
+  Flame,
   GitBranch,
   Handshake,
   History,
@@ -19,6 +19,7 @@ import type {
   CharacterState,
   DiplomaticPosture,
   FactionDiplomacyActionId,
+  GalacticCrisisStanceId,
   GameCatalog,
   SenateLobbyActionId,
 } from '../engine/types';
@@ -46,6 +47,11 @@ import {
 } from '../engine/engine';
 import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 import { participateInSectorSiege } from '../engine/sandboxFeatures';
+import {
+  GALACTIC_CRISIS_STANCES,
+  ensureGalacticCrisesState,
+  interveneInGalacticCrisis,
+} from '../engine/galacticCrises';
 import { checkDiplomaticSummitAccess } from '../engine/ageAndRoleGates';
 import {
   ensureDiplomaticSummitState,
@@ -62,6 +68,7 @@ import { FactionDossierView } from './FactionDossierView';
 import { FactionCrestSvg } from './FactionAndRankSvg';
 import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { evaluateStrategicGate } from '../engine/progressiveGates';
+import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
 export type GalaxyTileId =
   | 'holomap'
@@ -148,6 +155,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     );
     const [expandedFactionId, setExpandedFactionId] = useState<string | null>(null);
     const [expandedFactionLore, setExpandedFactionLore] = useState<Record<string, boolean>>({});
+    const [revealLockedGalaxy, toggleRevealLockedGalaxy] = useCollapsiblePreference(
+      'galaxy_reveal_locked_systems',
+      false
+    );
 
     const allowedTileIds = useMemo<GalaxyTileId[]>(() => {
       const all: GalaxyTileId[] = [
@@ -207,6 +218,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     const currentFaction = activeFactions.find((f) => f.id === state.factionId);
     const eraLore = era ? getLoreForEra(state.eraId, catalog) : [];
     const activeSieges = state.activeSieges ?? [];
+    const { activeCrises, crisisHistory } = ensureGalacticCrisesState(galacticState);
+    const warsAlertCount = activeCrises.length + activeSieges.length;
     const isChild = state.age < ADULT_AGE;
     const yearsUntilConflictAge = Math.max(0, ADULT_AGE - state.age);
     const siegeActionsLocked =
@@ -249,6 +262,15 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
       onCommitState(synced, res.message, res.success ? 'victory' : 'alert');
     };
 
+    const handleCrisisStance = (crisisId: string, stanceId: GalacticCrisisStanceId) => {
+      if (!onCommitState) return;
+      const res = interveneInGalacticCrisis(state, crisisId, stanceId, catalog);
+      const synced = res.success
+        ? { ...res.state, unlockedRibbonIds: evaluateLifeRibbons(res.state, catalog).unlockedRibbonIds }
+        : res.state;
+      onCommitState(synced, res.message, res.success ? 'promote' : 'alert');
+    };
+
     const handleDiplomacyAction = (targetFactionId: string, actionId: FactionDiplomacyActionId) => {
       if (!onCommitState) return;
       const res = executeFactionDiplomacy(state, targetFactionId, actionId, catalog);
@@ -281,8 +303,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         id: 'wars',
         label: 'Wars',
         icon: Crosshair,
-        badge: activeSieges.length > 0 ? activeSieges.length : undefined,
-        alert: activeSieges.length > 0,
+        badge: warsAlertCount > 0 ? warsAlertCount : undefined,
+        alert: warsAlertCount > 0,
       },
       {
         id: 'senate',
@@ -310,11 +332,16 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
       },
     ];
 
-    const galaxyTiles = allGalaxyTiles.filter((t) => allowedTileIds.includes(t.id));
+    const allowedGalaxyTiles = allGalaxyTiles.filter((t) => allowedTileIds.includes(t.id));
+    const lockedGalaxyCount = allowedGalaxyTiles.filter((t) => t.locked).length;
+    const galaxyTiles =
+      showAllUnlocked || revealLockedGalaxy
+        ? allowedGalaxyTiles
+        : allowedGalaxyTiles.filter((t) => !t.locked || t.id === activeTile);
 
     return (
       <div className="datapad-stack">
-        {/* Compact Action Grid (Top of Galaxy Tab — Zero Bulky Banner) */}
+        {/* Compact Action Grid with Progressive Reveal */}
         <TabActionGrid
           ariaLabel="Galaxy sections"
           testIdPrefix="factions-subtab"
@@ -340,8 +367,24 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               · {warEconomy.summaryLabel}
             </>
           }
+          rightSlot={
+            !showAllUnlocked && lockedGalaxyCount > 0 ? (
+              <button
+                type="button"
+                data-testid="galaxy-reveal-locked-btn"
+                aria-pressed={revealLockedGalaxy}
+                onClick={toggleRevealLockedGalaxy}
+                className={`min-h-[34px] px-2.5 rounded-md border font-mono-tabular text-[10px] font-bold transition-colors ${
+                  revealLockedGalaxy
+                    ? 'border-[#D98A2B]/60 bg-[#D98A2B]/15 text-[#F4D18C]'
+                    : 'border-white/[0.12] bg-[#11151B] text-[#96A3B3] hover:text-white'
+                }`}
+              >
+                {revealLockedGalaxy ? 'Hide Locked' : `+${lockedGalaxyCount} Locked`}
+              </button>
+            ) : undefined
+          }
         />
-        <ViewActions state={state} view={activeTile} onSelect={onSelectAction} />
 
         {/* ============================================================
             1. HOLOMAP — Collapsible Star Chart & Travel Hub
@@ -375,22 +418,243 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         )}
 
         {/* ============================================================
-            2. WARS — Dynamic Sector Sieges & Warfronts (Collapsible)
+            2. WARS — Multi-Year Galactic Crises + Sector Sieges
            ============================================================ */}
         {activeTile === 'wars' && (
-          <CollapsibleSection
-            id="factions-sieges"
-            sectionKey="galaxy_wars"
-            defaultOpen
-            testId="factions-sieges-section"
-            title="Sector Sieges & Warfronts"
-            subtitle="Active orbital blockades, planetary assaults, and sector frontlines"
-            meta={activeSieges.length > 0 ? `${activeSieges.length} Active` : 'Sectors Quiet'}
-            metaAccentClass={activeSieges.length > 0 ? 'text-[#F5A3A3]' : 'text-[#96A3B3]'}
-            icon={<Crosshair className="w-4 h-4 text-[#F5A3A3]" aria-hidden="true" />}
-            borderClass="border-white/[0.11]"
-            bgClass="bg-[#11151B]"
-          >
+          <div className="space-y-3">
+            <CollapsibleSection
+              id="factions-crises"
+              sectionKey="galaxy_crises"
+              defaultOpen
+              testId="galactic-crises-section"
+              title="Multi-Year Galactic Crises"
+              subtitle="Border-shifting wars & insurrections that redraw the Holomap across years"
+              meta={
+                activeCrises.length > 0
+                  ? `${activeCrises.length} Active`
+                  : `${crisisHistory.length} Resolved`
+              }
+              metaAccentClass={activeCrises.length > 0 ? 'text-[#E0A43E]' : 'text-[#96A3B3]'}
+              icon={<Flame className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />}
+              borderClass="border-white/[0.11]"
+              bgClass="bg-[#11151B]"
+            >
+              {activeCrises.length === 0 ? (
+                <p className="px-3.5 py-4 text-xs text-[#96A3B3] leading-relaxed">
+                  {state.sandboxRules?.history === 'fixed'
+                    ? 'Canon Lock is set to Fixed History — border-shifting galactic crises are suspended.'
+                    : 'No multi-year galactic border crisis is currently erupting. Crises flare across eras as factions vie for frontier sectors.'}
+                </p>
+              ) : (
+                <div className="divide-y divide-white/[0.08]">
+                  {activeCrises.map((crisis) => {
+                    const chFac = getFactionById(catalog, crisis.challengerFactionId);
+                    const defFac = getFactionById(catalog, crisis.defenderFactionId);
+                    const chName = chFac?.shortName ?? crisis.challengerFactionId;
+                    const defName = defFac?.shortName ?? crisis.defenderFactionId;
+                    const actedThisYear = crisis.playerStanceTakenThisYear === state.currentYear;
+                    const crisisLocked =
+                      actedThisYear ||
+                      (isChild && !state.sandboxRules?.unlimitedActions) ||
+                      !state.alive ||
+                      Boolean(state.prison) ||
+                      (!state.sandboxRules?.unlimitedActions && state.actionsRemaining <= 0) ||
+                      Boolean(state.pendingEventId) ||
+                      Boolean(state.pendingTransitionId) ||
+                      Boolean(state.pendingCareerMilestoneId);
+
+                    return (
+                      <div
+                        key={crisis.id}
+                        data-testid={`galactic-crisis-card-${crisis.id}`}
+                        className="px-3.5 py-3 space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <div className="flex items-center -space-x-2 shrink-0 pt-0.5">
+                              <FactionCrestSvg
+                                factionId={crisis.challengerFactionId}
+                                factionName={chName}
+                                size={28}
+                              />
+                              <FactionCrestSvg
+                                factionId={crisis.defenderFactionId}
+                                factionName={defName}
+                                size={28}
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <h3 className="text-sm font-bold text-[#ECEFF4]">{crisis.title}</h3>
+                                <span className="rounded border border-[#D98A2B]/40 bg-[#1B150E] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#F4D18C]">
+                                  Yr {crisis.yearsElapsed + 1}/{crisis.totalYears}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#96A3B3] mt-0.5 leading-snug">
+                                {crisis.summary}
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            className={`font-mono-tabular text-xs font-bold shrink-0 ${
+                              crisis.escalation >= 58
+                                ? 'text-[#F5A3A3]'
+                                : crisis.escalation <= 42
+                                  ? 'text-[#6EE7B7]'
+                                  : 'text-[#F4D18C]'
+                            }`}
+                          >
+                            {crisis.escalation}% {crisis.escalation >= 58 ? chName : crisis.escalation <= 42 ? defName : 'Contested'}
+                          </span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between font-mono-tabular text-[10px] text-[#96A3B3]">
+                            <span style={{ color: defFac?.accentColor ?? '#6BA8D9' }}>
+                              {defName} Holds (&lt;42%)
+                            </span>
+                            <span style={{ color: chFac?.accentColor ?? '#F5A3A3' }}>
+                              {chName} Annexes (58%+)
+                            </span>
+                          </div>
+                          <div className="relative h-2 w-full rounded bg-white/[0.08] overflow-hidden">
+                            <div
+                              className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-white/30 z-10"
+                              aria-hidden="true"
+                            />
+                            <div
+                              className="h-full transition-all duration-300"
+                              style={{
+                                width: `${crisis.escalation}%`,
+                                backgroundColor:
+                                  crisis.escalation >= 58
+                                    ? chFac?.accentColor ?? '#DC4C4C'
+                                    : crisis.escalation <= 42
+                                      ? defFac?.accentColor ?? '#3FA372'
+                                      : '#D98A2B',
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono-tabular text-[10px] uppercase tracking-wide text-[#7D8B9D]">
+                            Worlds at Stake:
+                          </span>
+                          {crisis.worldsAtStake.map((w) => (
+                            <button
+                              key={w.planetId}
+                              type="button"
+                              onClick={() => onTravelPlanet?.(w.planetId)}
+                              className="rounded border border-white/[0.12] bg-[#0D1117] px-2 py-0.5 font-mono-tabular text-[11px] font-semibold text-[#D6E0EC] hover:border-[#D98A2B]/60 hover:text-white"
+                            >
+                              {w.planetName}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5">
+                          {GALACTIC_CRISIS_STANCES.map((stance) => {
+                            const cost = stance.creditCost;
+                            const unaffordable = cost > 0 && state.credits < cost;
+                            const btnStyle =
+                              stance.id === 'reinforce_defender'
+                                ? 'border-[#6BA8D9]/45 bg-[#0F1B26] text-[#BAE6FD] hover:border-[#6BA8D9]'
+                                : stance.id === 'back_challenger'
+                                  ? 'border-[#DC4C4C]/45 bg-[#211115] text-[#F5A3A3] hover:border-[#DC4C4C]'
+                                  : stance.id === 'broker_ceasefire'
+                                    ? 'border-[#3FA372]/45 bg-[#0E1C16] text-[#9BEBC5] hover:border-[#3FA372]'
+                                    : 'border-[#D98A2B]/45 bg-[#1B150E] text-[#F4D18C] hover:border-[#D98A2B]';
+                            return (
+                              <button
+                                key={stance.id}
+                                type="button"
+                                data-testid={`crisis-stance-${crisis.id}-${stance.id}`}
+                                disabled={crisisLocked || unaffordable || !onCommitState}
+                                title={
+                                  actedThisYear
+                                    ? 'Already intervened in this crisis this year'
+                                    : siegeLockTitle
+                                }
+                                onClick={() => handleCrisisStance(crisis.id, stance.id)}
+                                className={`min-h-[44px] px-2.5 py-1.5 rounded border text-left transition-colors disabled:opacity-40 ${btnStyle}`}
+                              >
+                                <div className="text-[11px] font-bold leading-tight">
+                                  {stance.label}
+                                </div>
+                                <div className="font-mono-tabular text-[10px] opacity-80">
+                                  {stance.shortTag}
+                                  {cost > 0 ? ` · ${cost} cr` : ''}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {actedThisYear && (
+                          <div className="font-mono-tabular text-[10px] text-[#3FA372]">
+                            Directive executed this year. Advance year to see border escalation shift.
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {crisisHistory.length > 0 && (
+                <div className="border-t border-white/[0.08] bg-[#0B0F14] px-3.5 py-2.5 space-y-1.5">
+                  <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#8B9BB0]">
+                    Reshaped Borders Archive ({crisisHistory.length})
+                  </div>
+                  <div className="space-y-1">
+                    {crisisHistory.slice(0, 4).map((h) => {
+                      const winFac = getFactionById(catalog, h.winnerFactionId);
+                      return (
+                        <div
+                          key={h.id}
+                          className="rounded border border-white/[0.07] bg-[#11161D] px-2.5 py-1.5 text-[11px]"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <span className="font-semibold text-[#E2E8F0]">{h.title}</span>
+                            <span
+                              className="font-mono-tabular text-[10px] font-bold"
+                              style={{ color: winFac?.accentColor ?? '#D98A2B' }}
+                            >
+                              {h.outcomeType.toUpperCase()} · {formatGalacticYear(h.resolvedYear)}
+                            </span>
+                          </div>
+                          {h.flippedWorlds.length > 0 && (
+                            <div className="font-mono-tabular text-[10px] text-[#96A3B3] mt-0.5">
+                              Shifted:{' '}
+                              {h.flippedWorlds
+                                .map(
+                                  (fw) =>
+                                    `${fw.planetName} -> ${getFactionById(catalog, fw.toFactionId)?.shortName ?? fw.toFactionId}`
+                                )
+                                .join(', ')}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </CollapsibleSection>
+
+            <CollapsibleSection
+              id="factions-sieges"
+              sectionKey="galaxy_wars"
+              defaultOpen
+              testId="factions-sieges-section"
+              title="Sector Sieges & Warfronts"
+              subtitle="Active orbital blockades, planetary assaults, and sector frontlines"
+              meta={activeSieges.length > 0 ? `${activeSieges.length} Active` : 'Sectors Quiet'}
+              metaAccentClass={activeSieges.length > 0 ? 'text-[#F5A3A3]' : 'text-[#96A3B3]'}
+              icon={<Crosshair className="w-4 h-4 text-[#F5A3A3]" aria-hidden="true" />}
+              borderClass="border-white/[0.11]"
+              bgClass="bg-[#11151B]"
+            >
 
             {isChild && (
               <div
@@ -494,7 +758,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                 })}
               </div>
             )}
-          </CollapsibleSection>
+            </CollapsibleSection>
+          </div>
         )}
 
         {/* ============================================================

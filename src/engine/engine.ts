@@ -1,4 +1,4 @@
-import { restoreDestinies } from './destinies';
+import { inheritDestinies, restoreDestinies } from './destinies';
 import { inheritRescue, restoreRescue } from './lastLight';
 import { advanceLegends, inheritLegends, legendAlert, restoreLegends } from './legends';
 import { advanceFarshore, alertFarshore, inheritSector, production, restoreSector } from './farshore';
@@ -57,6 +57,7 @@ import {
 import {
   applyAnnualYouthFocusGrowth,
   getAnnualYouthClubProgression,
+  graduateYouthToAdulthood,
 } from './youthEngine';
 import { tickAnnualRealEstate } from './realEstateHousehold';
 import { tickAnnualShipOperations } from './shipInteriorEngine';
@@ -826,6 +827,12 @@ import {
   upgradeStrongholdWing,
 } from './sandboxFeatures';
 import {
+  ensureGalacticCrisesState,
+  getRelevantActiveCrises,
+  interveneInGalacticCrisis,
+  stepAnnualGalacticCrises,
+} from './galacticCrises';
+import {
   HOLONET_CATEGORY_LABELS,
   formatTurnsAgoLabel,
   getHoloNetNewsHistory,
@@ -1366,6 +1373,10 @@ export {
   toggleCommandPolicy,
   enactDynasticSuccessionLaw,
   getDynasticSuccessionLaws,
+  ensureGalacticCrisesState,
+  getRelevantActiveCrises,
+  interveneInGalacticCrisis,
+  stepAnnualGalacticCrises,
 };
 export {
   executeSovereigntyStatecraftAction,
@@ -7886,6 +7897,26 @@ export function ageUpYear(
     }
   }
 
+  if (alive && !matchedTransition && !nextPrison) {
+    const crisisStep = stepAnnualGalacticCrises(
+      {
+        ...state,
+        eraId: nextEraId,
+        currentYear: nextYear,
+        factionId: nextFactionId,
+        galacticState: finalGalacticState,
+      },
+      catalog,
+      nextYear,
+      nextAge,
+      rng
+    );
+    finalGalacticState = crisisStep.galacticState;
+    for (const clog of crisisStep.logEntries) {
+      chronicle.unshift(clog);
+    }
+  }
+
   // Annual live era conditions (war drafts, Jedi Purge surveillance) & due personal decision ripples
   const eraPressureTick = alive
     ? evaluateAnnualEraPressure(
@@ -8041,6 +8072,26 @@ export function ageUpYear(
     nextState = tickAnnualDeepLife(nextState, rng);
     if (nextAge <= 16) {
       nextState = applyAnnualYouthFocusGrowth(nextState, nextAge);
+    }
+    if (nextAge === ADULT_AGE && state.age < ADULT_AGE) {
+      const grad = graduateYouthToAdulthood(nextState, nextAge);
+      nextState = grad.state;
+      if (grad.milestoneEntry) {
+        nextState = {
+          ...nextState,
+          chronicle: [
+            {
+              id: makeLogId('youth_grad', nextYear, nextAge, nextState.chronicle.length + 1),
+              year: nextYear,
+              age: nextAge,
+              type: 'milestone' as const,
+              title: grad.milestoneEntry.title,
+              body: grad.milestoneEntry.text,
+            },
+            ...nextState.chronicle,
+          ].slice(0, 120),
+        };
+      }
     }
     nextState = tickElectionsOnAgeUp(nextState, catalog, rng);
   }
@@ -9653,6 +9704,15 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       }),
     };
   }
+  if (upgradedGalacticState) {
+    const normalizedCrises = ensureGalacticCrisesState(upgradedGalacticState);
+    upgradedGalacticState = {
+      ...upgradedGalacticState,
+      activeCrises: normalizedCrises.activeCrises,
+      crisisHistory: normalizedCrises.crisisHistory,
+      lastCrisisYear: normalizedCrises.lastCrisisYear,
+    };
+  }
 
   const holdsAltSovereign =
     typeof parsed.currentJobId === 'string' && parsed.currentJobId.startsWith('alt_sovereign_');
@@ -11149,6 +11209,9 @@ export function continueAsChild(
           diplomaticPacts: parentState.galacticState.diplomaticPacts
             ? { ...parentState.galacticState.diplomaticPacts }
             : undefined,
+          activeCrises: ensureGalacticCrisesState(parentState.galacticState).activeCrises,
+          crisisHistory: ensureGalacticCrisesState(parentState.galacticState).crisisHistory,
+          lastCrisisYear: parentState.galacticState.lastCrisisYear ?? null,
         }
       : undefined,
     underworldNetwork: isPosthumous
@@ -11236,6 +11299,7 @@ export function continueAsChild(
   childState.winds = inheritedWinds(parentState);
   childState.farshore = inheritSector(parentState, childState);
   childState.lastLight = inheritRescue(parentState);
+  childState.destinies = inheritDestinies(parentState);
   childState.legends = inheritLegends(parentState);
   childState.mail = inheritMail(parentState);
   let hydratedChildState = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, childState, catalog), childId);

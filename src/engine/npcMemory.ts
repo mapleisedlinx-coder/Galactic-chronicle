@@ -8,6 +8,7 @@ import type {
 } from './types';
 import { formatGalacticYear } from './engine';
 import { generateRandomCitizenName } from './characterRandomizer';
+import { getDestinyBonuses, titles as DESTINY_TITLES } from './destinies';
 
 const MAX_NPC_MEMORY_ENTRIES = 36;
 
@@ -76,6 +77,8 @@ export function recordNpcMemory(
             intensity: Math.min(100, Math.max(prev.intensity, clampedIntensity) + 8),
             summary: input.summary || prev.summary,
             planetId: input.planetId ?? prev.planetId,
+            minWaitYears: input.minWaitYears ?? prev.minWaitYears,
+            arcStage: Math.max(prev.arcStage ?? 1, input.arcStage ?? 1),
           }
         : entry
     );
@@ -93,6 +96,8 @@ export function recordNpcMemory(
       summary: input.summary,
       resolved: Boolean(input.resolved),
       lastEchoAge: input.lastEchoAge,
+      minWaitYears: input.minWaitYears,
+      arcStage: input.arcStage,
     };
     nextLedger = [newEntry, ...existing].slice(0, MAX_NPC_MEMORY_ENTRIES);
   }
@@ -150,7 +155,43 @@ export function syncNpcMemoryFromEventResolution(
 
   if (event.id.startsWith('multi_decade_callback_')) {
     const memId = event.id.slice('multi_decade_callback_'.length);
+    const matched = ensureNpcMemoryLedger(next).find((e) => e.id === memId);
     next = resolveNpcMemoryById(next, memId, state.age);
+
+    // Multi-year recurring arcs explicitly seeded with arcStage === 1 can escalate to Chapter II
+    if (matched && matched.arcStage === 1 && getUnresolvedNpcMemories(next).length < 10) {
+      if (matched.kind === 'rivalry' && !passed) {
+        next = recordNpcMemory(next, {
+          id: `${matched.id}_ch2`,
+          npcName: matched.npcName,
+          role: `Ascendant ${matched.role}`,
+          factionId: matched.factionId,
+          planetId: state.currentPlanetId,
+          kind: 'rivalry',
+          intensity: Math.min(100, matched.intensity + 10),
+          originAge: state.age,
+          originYear: state.currentYear,
+          summary: `${matched.npcName} gained the upper hand during your confrontation and vowed a final reckoning.`,
+          minWaitYears: 4,
+          arcStage: 2,
+        });
+      } else if (matched.kind === 'alliance' && passed) {
+        next = recordNpcMemory(next, {
+          id: `${matched.id}_ch2`,
+          npcName: matched.npcName,
+          role: `Senior ${matched.role}`,
+          factionId: matched.factionId,
+          planetId: state.currentPlanetId,
+          kind: 'alliance',
+          intensity: Math.min(100, matched.intensity + 8),
+          originAge: state.age,
+          originYear: state.currentYear,
+          summary: `Your renewed pact with ${matched.npcName} continues to open doors across the galaxy.`,
+          minWaitYears: 5,
+          arcStage: 2,
+        });
+      }
+    }
   }
 
   // Only seed new memories from significant choices (adult/teen events with risk or rep shifts)
@@ -218,21 +259,25 @@ export function evaluateMultiDecadeCallbackEvent(
   const candidates = ledger.filter((entry) => {
     if (entry.resolved) return false;
     const yearsElapsed = state.age - entry.originAge;
-    if (yearsElapsed < 8) return false;
+    const minWait = entry.minWaitYears ?? 8;
+    if (yearsElapsed < minWait) return false;
     const evId = `multi_decade_callback_${entry.id}`;
     return !seen.has(evId);
   });
 
   if (candidates.length === 0) return null;
 
-  // Prioritize the oldest/highest-intensity callback (~28% base trigger chance per eligible year, guaranteed if waiting >= 18 years)
+  // Prioritize the oldest/highest-intensity callback so recurring arcs reliably resurface across a lifetime
   const sorted = [...candidates].sort(
     (a, b) => state.age - b.originAge + (b.intensity - a.intensity) * 0.15
   );
   const target = sorted[0];
   const yearsElapsed = state.age - target.originAge;
-  const triggerChance = yearsElapsed >= 18 ? 0.85 : 0.34;
+  const targetMinWait = target.minWaitYears ?? 8;
+  const triggerChance = yearsElapsed >= Math.max(targetMinWait + 6, 12) ? 0.85 : 0.45;
   if (rng() > triggerChance) return null;
+
+  const isChapterTwo = (target.arcStage ?? 1) >= 2;
 
   const evId = `multi_decade_callback_${target.id}`;
   const originPlanet = catalog.planets.find((p) => p.id === target.planetId)?.name ?? 'the Outer Rim';
@@ -347,19 +392,51 @@ export function evaluateMultiDecadeCallbackEvent(
               death_chance: 0,
             },
           },
+          ...((getDestinyBonuses(state).activeTitles.length > 0 || (state.highestRankTier ?? 1) >= 6)
+            ? [
+                {
+                  id: `${evId}_c3`,
+                  label: (() => {
+                    const topTitle = getDestinyBonuses(state).activeTitles[0];
+                    return topTitle
+                      ? `Invoke Your Name as "${DESTINY_TITLES[topTitle]}" & Broker a Truce`
+                      : `Pull High-Command Authority (Tier ${state.highestRankTier}) to End the Vendetta`;
+                  })(),
+                  risk_hint: 'Intellect check · Prestige branch, turns enemies into reluctant informants',
+                  stat_check: { stat: 'intellect' as const, threshold: 40 },
+                  success_outcome: {
+                    text: `Your galactic reputation precedes you across ${curPlanet}. ${target.npcName} holsters their sidearm, trading old blood for a coded channel of sector intel.`,
+                    stat_changes: { intellect: 5, charisma: 4, morale: 12 },
+                    credits_delta: 2400,
+                    reputation_delta: { [state.factionId]: 16, [target.factionId]: 8 },
+                    heat_delta: -10,
+                    death_chance: 0,
+                  },
+                  fail_outcome: {
+                    text: `Even your famous name cannot erase ${originYearLabel}, yet ${target.npcName} hesitates long enough for your escort to clear the docking bay.`,
+                    stat_changes: { morale: 2 },
+                    credits_delta: 0,
+                    reputation_delta: { [state.factionId]: 4 },
+                    death_chance: 0,
+                  },
+                },
+              ]
+            : []),
         ],
       };
 
     case 'rivalry':
       return {
         id: evId,
-        title: `Decades Later: ${target.npcName}'s Challenge`,
+        title: isChapterTwo
+          ? `Chapter II — ${target.npcName}'s Final Reckoning`
+          : `Decades Later: ${target.npcName}'s Challenge`,
         category: 'personal',
         min_age: 20,
         force_sensitive_only: false,
         unique: true,
         weight: 24,
-        prompt: `${yearsElapsed} years since your clash at age ${target.originAge} (${originYearLabel}), ${target.npcName} has risen to become ${target.role}. Recognizing your name on ${curPlanet}'s manifest, they send a crisp holo-challenge to test who aged sharper.`,
+        prompt: `${yearsElapsed} years since your clash at age ${target.originAge} (${originYearLabel}), ${target.npcName} has risen to become ${target.role}. Recognizing your name on ${curPlanet}'s manifest, they send a crisp holo-challenge to settle your running vendetta.`,
         choices: [
           {
             id: `${evId}_c1`,
@@ -401,6 +478,30 @@ export function evaluateMultiDecadeCallbackEvent(
               death_chance: 0,
             },
           },
+          ...((getDestinyBonuses(state).activeTitles.length > 0 || (state.highestRankTier ?? 1) >= 6)
+            ? [
+                {
+                  id: `${evId}_c3`,
+                  label: `Recruit ${target.npcName}'s Network Under Your Galactic Banner`,
+                  risk_hint: 'Intellect check · High-rank / Destiny prestige alliance',
+                  stat_check: { stat: 'intellect' as const, threshold: 44 },
+                  success_outcome: {
+                    text: `Recognizing how far you have climbed since ${originYearLabel}, ${target.npcName} aligns their specialists with your operations across ${curPlanet}.`,
+                    stat_changes: { intellect: 5, charisma: 5, morale: 14 },
+                    credits_delta: 3800,
+                    reputation_delta: { [state.factionId]: 18 },
+                    death_chance: 0,
+                  },
+                  fail_outcome: {
+                    text: `${target.npcName} declines formal subordination, but shares a lucrative star-lane tip as a gesture between veterans.`,
+                    stat_changes: { morale: 4 },
+                    credits_delta: 950,
+                    reputation_delta: {},
+                    death_chance: 0,
+                  },
+                },
+              ]
+            : []),
         ],
       };
 
@@ -465,7 +566,9 @@ export function evaluateMultiDecadeCallbackEvent(
     default:
       return {
         id: evId,
-        title: `A Promise Kept Across ${yearsElapsed} Years`,
+        title: isChapterTwo
+          ? `Chapter II — ${target.npcName}'s Veteran Pact`
+          : `A Promise Kept Across ${yearsElapsed} Years`,
         category: 'personal',
         min_age: 20,
         force_sensitive_only: false,

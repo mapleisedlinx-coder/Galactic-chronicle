@@ -1,5 +1,14 @@
 import { leads, serve, serviceBrief, staff } from './serviceRecord';
-import { ensureMilitaryCombatState } from './militaryCombat';
+import {
+  computeMilitaryDefeatRepairCost,
+  computeMilitaryRetreatCost,
+  ensureMilitaryCombatState,
+} from './militaryCombat';
+import {
+  evaluateMultiDecadeCallbackEvent,
+  getUnresolvedNpcMemories,
+  syncNpcMemoryFromEventResolution,
+} from './npcMemory';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -304,6 +313,95 @@ describe('Military Combat System (Space Navy & Ground Army)', () => {
     assert.equal(committed.state.militaryCombat?.totalRoundsFought, session.stats.roundsFought);
     assert.equal(committed.state.militaryCombat?.criticalHitsLanded, session.stats.criticalHitsLanded);
     assert.equal(committed.state.militaryCombat?.highestSingleHit, session.stats.highestSingleHit);
+  });
+
+  it('deducts bounded repair/retreat costs, rewards win-streak salvage, and forges multi-chapter recurring NPC arcs', async () => {
+    const { state, catalog } = await makeMilitaryCharacter({ jobId: 'cw_rep_naval_captain' });
+    const deps = getAvailableMilitaryDeployments(state, catalog, 'space');
+    const standardDep = deps[0];
+    const eliteDep = deps.find((d) => d.difficulty === 'elite') ?? deps[deps.length - 1];
+    const baseSession = createMilitaryBattleSession(state, standardDep, catalog, () => 0.2);
+
+    // 1. Defeat deducts bounded repair cost & forges a Stage-1 rivalry NPC memory (4-year min wait)
+    const expectedRepair = computeMilitaryDefeatRepairCost(
+      standardDep.difficulty,
+      baseSession.rankTier ?? state.highestRankTier ?? 1
+    );
+    const defeatResult = applyMilitaryBattleOutcome(
+      state,
+      { ...baseSession, outcome: 'defeat', playerIntegrity: 0 },
+      catalog,
+      () => 0.4
+    );
+    assert.equal(defeatResult.summary.repairCost, expectedRepair);
+    assert.equal(defeatResult.summary.creditsDelta, -expectedRepair);
+    assert.equal(defeatResult.state.credits, state.credits - expectedRepair);
+    assert.ok(defeatResult.summary.forgedNpcSummary, 'Defeat should forge a recurring battlefield rival');
+
+    const rivalMemories = getUnresolvedNpcMemories(defeatResult.state);
+    assert.equal(rivalMemories.length, 1);
+    assert.equal(rivalMemories[0]?.kind, 'rivalry');
+    assert.equal(rivalMemories[0]?.minWaitYears, 4);
+    assert.equal(rivalMemories[0]?.arcStage, 1);
+
+    // 2. Recurring battlefield rival resurfaces in 4 years (not locked behind 8-year wait)
+    const aged3 = { ...defeatResult.state, age: defeatResult.state.age + 3, currentYear: defeatResult.state.currentYear + 3 };
+    assert.equal(evaluateMultiDecadeCallbackEvent(aged3, catalog, () => 0.01), null);
+
+    const aged4 = { ...defeatResult.state, age: defeatResult.state.age + 4, currentYear: defeatResult.state.currentYear + 4 };
+    const ch1Event = evaluateMultiDecadeCallbackEvent(aged4, catalog, () => 0.01);
+    assert.ok(ch1Event, 'Military rival with minWaitYears=4 should trigger after 4 years');
+
+    // Failing Chapter I duel resolves Stage 1 and escalates to Chapter II rivalry
+    const afterCh1Fail = syncNpcMemoryFromEventResolution(
+      aged4,
+      ch1Event,
+      ch1Event.choices[0],
+      false,
+      catalog,
+      () => 0.2
+    );
+    const ch2Memories = getUnresolvedNpcMemories(afterCh1Fail);
+    assert.equal(ch2Memories.length, 1);
+    assert.equal(ch2Memories[0]?.arcStage, 2);
+
+    const aged8 = { ...afterCh1Fail, age: afterCh1Fail.age + 4, currentYear: afterCh1Fail.currentYear + 4 };
+    const ch2Event = evaluateMultiDecadeCallbackEvent(aged8, catalog, () => 0.01);
+    assert.ok(ch2Event?.title.startsWith('Chapter II'), `Expected Chapter II reckoning title, got ${ch2Event?.title}`);
+
+    // 3. Tactical retreat incurs bounded extraction cost (clamped to current credits)
+    const lowCreditState = { ...state, credits: 50 };
+    const retreatRes = applyMilitaryBattleOutcome(
+      lowCreditState,
+      retreatFromMilitaryBattle(baseSession),
+      catalog,
+      () => 0.4
+    );
+    assert.equal(retreatRes.summary.creditsDelta, -50);
+    assert.equal(retreatRes.state.credits, 0);
+    assert.ok(computeMilitaryRetreatCost(baseSession.rankTier ?? 1) >= 120);
+
+    // 4. Win streak >= 2 grants salvage credit bonus and streak >= 3 adds +1 merit, plus Elite win forges alliance
+    const streakState: CharacterState = {
+      ...state,
+      militaryCombat: {
+        ...ensureMilitaryCombatState(state.militaryCombat),
+        currentStreak: 2,
+      },
+    };
+    const eliteSession = createMilitaryBattleSession(streakState, eliteDep, catalog, () => 0.2);
+    const streakWin = applyMilitaryBattleOutcome(
+      streakState,
+      { ...eliteSession, outcome: 'victory', enemyIntegrity: 0 },
+      catalog,
+      () => 0.3
+    );
+    assert.ok((streakWin.summary.streakBonusCredits ?? 0) > 0, 'Streak 3 win should award bonus salvage credits');
+    assert.equal(streakWin.summary.meritDelta, eliteDep.rewardMerit + 1);
+    assert.ok(
+      getUnresolvedNpcMemories(streakWin.state).some((m) => m.kind === 'alliance' && m.arcStage === 1),
+      'Elite victory should forge a wartime ally arc'
+    );
   });
 });
 

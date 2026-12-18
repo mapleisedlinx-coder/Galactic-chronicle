@@ -105,7 +105,7 @@ body:has(.ll-bay[open]) {
   background:
     linear-gradient(90deg, #050918da, transparent 89%),
     linear-gradient(0deg, #081625, transparent 75%),
-    url(/art/storm.webp) 66% center/cover;
+    var(--art-storm, url(./art/storm.webp)) 66% center/cover;
   min-height: 156px;
 }
 .ll-splash h2 {
@@ -268,7 +268,7 @@ body:has(.ll-bay[open]) {
   isolation: isolate;
   background:
     linear-gradient(116deg, #071627af, #101125ca),
-    url(/art/orbit.webp) 55% center/cover;
+    var(--art-orbit, url(./art/orbit.webp)) 55% center/cover;
   border: 1px solid #456283;
   border-radius: 17px;
   box-shadow:

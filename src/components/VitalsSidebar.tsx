@@ -21,6 +21,7 @@ import {
   evaluateScenarioProgress,
   getEpithetById,
 } from '../engine/engine';
+import { getDestinyBonuses, titles as DESTINY_TITLES } from '../engine/destinies';
 import type { EventImpactSignal } from '../engine/eventSignals';
 import { playDatapadTone } from '../engine/sound';
 import { resolveGalacticAtmosphere } from '../engine/visualAtmosphere';
@@ -286,6 +287,11 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           </div>
           {(() => {
             const ep = state.age >= ADULT_AGE ? getEpithetById(state.deepLife?.equippedEpithetId) : null;
+            const destinySummary = getDestinyBonuses(state);
+            const primaryDestinyId =
+              state.destinies?.pin && destinySummary.activeTitles.includes(state.destinies.pin)
+                ? state.destinies.pin
+                : destinySummary.activeTitles[0];
             const scen = evaluateScenarioProgress(state);
             const sbNotes = buildSandboxRulesSummary(state.sandboxRules);
             return (
@@ -293,6 +299,17 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 {ep && (
                   <p className="text-[11px] font-semibold text-[#F4D18C] truncate" data-testid="vitals-equipped-epithet">
                     &ldquo;{ep.title}&rdquo;
+                  </p>
+                )}
+                {primaryDestinyId && (
+                  <p
+                    className="text-[11px] font-medium text-[#98EAFF] truncate"
+                    data-testid="vitals-destiny-title"
+                  >
+                    {DESTINY_TITLES[primaryDestinyId]}
+                    {destinySummary.activeTitles.length > 1
+                      ? ` · +${destinySummary.activeTitles.length - 1} more`
+                      : ''}
                   </p>
                 )}
                 {scen && (

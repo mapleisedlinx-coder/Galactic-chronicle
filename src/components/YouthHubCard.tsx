@@ -4,6 +4,7 @@ import {
   Backpack,
   CheckCircle2,
   Compass,
+  FastForward,
   Heart,
   Rocket,
   Shield,
@@ -23,6 +24,7 @@ import {
   ensureYouthJourneyState,
   getAvailableCapersForState,
   getYouthClubById,
+  getYouthPacingSummary,
   getYouthStageForAge,
   joinYouthClub,
   resolveYouthCaperChoice,
@@ -38,6 +40,7 @@ import { YouthRotatingDrill } from './YouthRotatingDrill';
 interface YouthHubCardProps {
   state: CharacterState;
   onCommitExpansionState?: ExpansionCommitFn;
+  onFastForwardYears?: (years: number) => void;
   open: boolean;
   onToggle: () => void;
 }
@@ -59,9 +62,10 @@ function renderKeepsakeIcon(icon: YouthKeepsakeDef['icon'], className = 'w-4 h-4
 }
 
 export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
-  ({ state, onCommitExpansionState, open, onToggle }) => {
+  ({ state, onCommitExpansionState, onFastForwardYears, open, onToggle }) => {
     const journey = useMemo(() => ensureYouthJourneyState(state), [state]);
     const stage = useMemo(() => getYouthStageForAge(state.age), [state.age]);
+    const pacing = useMemo(() => getYouthPacingSummary(state), [state]);
     const activeClub = useMemo(() => getYouthClubById(journey.clubId), [journey.clubId]);
     const capers = useMemo(() => getAvailableCapersForState(state), [state]);
 
@@ -93,7 +97,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
       }
     };
 
-    const yearsToAdult = Math.max(0, 17 - state.age);
+    const yearsToAdult = pacing.yearsToAdulthood;
     const showRiteSection = state.age >= 15 && state.age <= 16;
     const remainingActions =
       (caperDoneThisYear ? 0 : 1) +
@@ -105,7 +109,11 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
       <CollapsibleSection
         testId="youth-hub-card"
         title={stage.title}
-        subtitle={`Growing Up · Age ${state.age} · ${yearsToAdult === 0 ? 'Adulthood next year!' : `${yearsToAdult} yr${yearsToAdult === 1 ? '' : 's'} to Age 17`}`}
+        subtitle={`Growing Up · Age ${state.age} · ${
+          yearsToAdult === 0
+            ? 'Adulthood Reached!'
+            : `${yearsToAdult} yr${yearsToAdult === 1 ? '' : 's'} to Age 16`
+        }`}
         meta={
           remainingActions > 0
             ? `${remainingActions} Fun Action${remainingActions === 1 ? '' : 's'} Ready`
@@ -116,8 +124,8 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
         open={open}
         onToggle={onToggle}
       >
-        <div className="datapad-card-body space-y-3.5">
-          {/* 1. Four-Stage Childhood Roadmap Progress */}
+        <div className="datapad-card-body space-y-3">
+          {/* 1. Four-Stage Childhood Roadmap & Chapter Pacing Strip */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <span className="text-[#CBD5E1] leading-snug">{stage.tagline}</span>
@@ -156,6 +164,36 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
                   </div>
                 );
               })}
+            </div>
+            <div
+              data-testid="youth-pacing-strip"
+              className="rounded-xl border border-[#243449] bg-[#09111C] px-3 py-2 flex flex-wrap items-center justify-between gap-2"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-[11px] font-semibold text-white">
+                  {pacing.nextMilestoneAge !== null
+                    ? `Next: ${pacing.nextMilestoneLabel} (Age ${pacing.nextMilestoneAge})`
+                    : 'Adulthood Graduation Honors Ready'}
+                </div>
+                <div className="font-mono-tabular text-[10px] text-[#4EBA87]">
+                  Head Start: +{pacing.projectedCreditsBonus.toLocaleString()} cr · +
+                  {pacing.projectedMeritHeadStart} Merit · {pacing.readinessPct}% Ready
+                </div>
+              </div>
+              {onFastForwardYears && state.alive && pacing.yearsToMilestone >= 1 && (
+                <button
+                  type="button"
+                  data-testid="youth-jump-milestone-btn"
+                  onClick={() => onFastForwardYears(Math.min(5, pacing.yearsToMilestone))}
+                  className="min-h-[38px] px-2.5 inline-flex items-center gap-1 rounded-lg border border-[#E0A43E]/55 bg-[#19150E] text-[11px] font-bold text-[#F4D18C] hover:border-[#E0A43E] shrink-0"
+                >
+                  <FastForward className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                  <span>
+                    +{Math.min(5, pacing.yearsToMilestone)} Yr
+                    {Math.min(5, pacing.yearsToMilestone) === 1 ? '' : 's'} to Chapter
+                  </span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -392,8 +430,8 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
             </div>
           )}
 
-          {/* 6. Age 15-16 Signature Coming-of-Age Rite of Passage */}
-          {showRiteSection && (
+          {/* 6. Age 15-16 Signature Coming-of-Age Rite of Passage (Compact Preview Before 15) */}
+          {showRiteSection ? (
             <div
               data-testid="youth-rite-section"
               className="rounded-xl border-2 border-[#E0A43E]/60 bg-[#14110B] p-3.5 space-y-2.5"
@@ -414,8 +452,9 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
                 <div className="text-xs text-[#E2E8F0] flex items-center gap-2">
                   <Award className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
                   <span>
-                    Rite complete! You step into adulthood as{' '}
-                    <strong className="text-[#F4D18C]">{journey.riteBadgeTitle}</strong>.
+                    Rite complete! You carry the honor{' '}
+                    <strong className="text-[#F4D18C]">{journey.riteBadgeTitle}</strong> into
+                    adulthood.
                   </span>
                 </div>
               ) : (
@@ -445,6 +484,16 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
                   })}
                 </div>
               )}
+            </div>
+          ) : (
+            <div className="rounded-lg border border-white/10 bg-[#0A1018] px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-[#94A3B8]">
+              <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                <Trophy className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                <span>Coming-of-Age Rite unlocks at Age 15</span>
+              </span>
+              <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">
+                {Math.max(1, 15 - state.age)} yr{15 - state.age === 1 ? '' : 's'}
+              </span>
             </div>
           )}
 

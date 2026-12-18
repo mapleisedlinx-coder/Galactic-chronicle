@@ -372,8 +372,16 @@ export function rescue(s: Life, order: Order): Life {
   if (p.mask === 7) records[index] = Math.min(records[index] || Infinity, path.length);
   const next = { ...s, lastLight: { ...r, active: undefined, book, records } };
   if (!fresh) return next;
-  if (r.refit === 'bacta')
-    next.stats = { ...s.stats, morale: Math.min(100, s.stats.morale + count(fresh)) };
+  const fullFirstTime = book[index] === 7 && old !== 7;
+  const gainedIntellect = fullFirstTime && s.stats.intellect < 100 ? 1 : 0;
+  if (r.refit === 'bacta' || gainedIntellect > 0) {
+    next.stats = {
+      ...s.stats,
+      morale:
+        r.refit === 'bacta' ? Math.min(100, s.stats.morale + count(fresh)) : s.stats.morale,
+      intellect: Math.min(100, s.stats.intellect + gainedIntellect),
+    };
+  }
   next.credits += count(fresh) * 40;
   next.peakCredits = Math.max(next.peakCredits, next.credits);
   const who = mission.people
@@ -387,7 +395,9 @@ export function rescue(s: Life, order: Order): Life {
       who +
       '. +' +
       count(fresh) * 40 +
-      ' cr. ' +
+      ' cr' +
+      (gainedIntellect ? ' · +1 intellect' : '') +
+      '. ' +
       (book[index] === 7 ? mission.after : 'There are still voices on the channel.'),
   );
 }

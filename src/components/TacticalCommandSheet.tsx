@@ -141,6 +141,7 @@ export function TacticalCommandSheet({
       onKeyDown={(e) => e.stopPropagation()}
     >
       <div className="wf-window">
+        <div className="wf-sheet-pill" aria-hidden="true" />
         <header>
           <div>
             {(group || searching) && (

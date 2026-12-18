@@ -1,8 +1,12 @@
 import militaryCombatJson from '../data/military_combat.json';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { generateRandomCitizenName } from './characterRandomizer';
+import { getDestinyBonuses } from './destinies';
 import { getCrewPassiveBonuses } from './expandedSystems';
 import { getActiveModularShipBonuses } from './frontier';
+import { benefit as hasLastLightBenefit } from './lastLight';
 import { getMilitarySpecializationCombatBonus } from './livingGalaxyOverhaul';
+import { getUnresolvedNpcMemories, recordNpcMemory } from './npcMemory';
 import { ensureGalacticTimelineState } from './proceduralLoreEngine';
 import { getLoadoutCheckBonuses } from './sandboxFeatures';
 import { applyScaledStatMods } from './statGrowth';
@@ -32,6 +36,18 @@ import type {
 type RngFn = () => number;
 
 export const MAX_MILITARY_DEPLOYMENTS_PER_YEAR = 2;
+
+export function computeMilitaryDefeatRepairCost(
+  difficulty: MilitaryDeploymentOption['difficulty'],
+  rankTier: number
+): number {
+  const base = difficulty === 'elite' ? 750 : difficulty === 'veteran' ? 450 : 240;
+  return base + Math.max(1, rankTier) * 45;
+}
+
+export function computeMilitaryRetreatCost(rankTier: number): number {
+  return 100 + Math.max(1, rankTier) * 20;
+}
 
 interface EnemyIntentDef {
   id: MilitaryEnemyIntentId;
@@ -224,7 +240,7 @@ export function classifyMilitaryCareer(
     return 'navy';
   }
   if (
-    /\b(Imperial Army|GAR Clone Army|GAR Spec-Ops|Alliance Army|Republic Army|First Order Army|Espos Tactical Division)\b/i.test(
+    /\b(Imperial Army|GAR Clone Army|GAR Spec-Ops|Alliance Army|Republic Army|First Order Army|Mandalorian Army|Sith Imperial Army|Separatist Army|Espos Tactical Division)\b/i.test(
       labelSuffix
     )
   ) {
@@ -463,18 +479,54 @@ export function createMilitaryBattleSession(
   const specAtk = deployment.theater === 'space' ? specBonus.spaceAttackBonus : specBonus.groundAttackBonus;
   const specDef = deployment.theater === 'space' ? specBonus.spaceDefenseBonus : specBonus.groundDefenseBonus;
 
+  const destinyBonuses = getDestinyBonuses(state);
+  const destinyAtk =
+    deployment.theater === 'space'
+      ? destinyBonuses.spaceCombatPower
+      : destinyBonuses.groundCombatPower;
+  const lastLightEscortBonus = hasLastLightBenefit(state, 2) ? 2 : 0;
+  const pilotingScore = Math.round((combatVal + intellectVal) / 2);
+  const pilotingSpaceBonus =
+    deployment.theater === 'space' && pilotingScore >= 65
+      ? Math.min(4, Math.floor((pilotingScore - 55) / 10))
+      : 0;
+
   const playerAttackBonus = clamp(
-    Math.round((combatVal - 50) * 0.22 + (intellectVal - 50) * 0.1 + shipBonus * 0.6 + forceBonus + rankBonus * 0.5 + specAtk + modularSpaceAtk),
+    Math.round(
+      (combatVal - 50) * 0.22 +
+        (intellectVal - 50) * 0.1 +
+        shipBonus * 0.6 +
+        forceBonus +
+        rankBonus * 0.5 +
+        specAtk +
+        modularSpaceAtk +
+        destinyAtk +
+        lastLightEscortBonus +
+        pilotingSpaceBonus
+    ),
     -8,
-    38
+    46
   );
   const playerDefenseBonus = clamp(
-    Math.round((intellectVal - 50) * 0.14 + (charismaVal - 50) * 0.1 + shipBonus * 0.5 + forceBonus * 0.5 + specDef + modularSpaceDef),
+    Math.round(
+      (intellectVal - 50) * 0.14 +
+        (charismaVal - 50) * 0.1 +
+        shipBonus * 0.5 +
+        forceBonus * 0.5 +
+        specDef +
+        modularSpaceDef +
+        Math.floor(destinyAtk * 0.5) +
+        lastLightEscortBonus
+    ),
     -6,
-    28
+    34
   );
 
-  const playerMaxIntegrity = 100 + (deployment.theater === 'space' ? shipBonus + modularSpaceHull : Math.min(10, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4)));
+  const playerMaxIntegrity =
+    100 +
+    (deployment.theater === 'space'
+      ? shipBonus + modularSpaceHull + lastLightEscortBonus * 3
+      : Math.min(12, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4 + lastLightEscortBonus * 2)));
   const firstIntent = pickEnemyIntent(deployment.theater, 1, rng);
 
   const bonusParts: string[] = [];
@@ -482,9 +534,12 @@ export function createMilitaryBattleSession(
   if (playerAttackBonus > 0) bonusParts.push(`+${playerAttackBonus} Firepower`);
   if (playerDefenseBonus > 0) bonusParts.push(`+${playerDefenseBonus}% Mitigation`);
   if (shipBonus > 0) bonusParts.push(`Ship & Refits +${shipBonus}`);
+  if (pilotingSpaceBonus > 0) bonusParts.push(`Ace Piloting +${pilotingSpaceBonus}`);
   if (modularBonuses && (modularBonuses.weaponModules.length > 0 || modularBonuses.shieldModules.length > 0)) {
     bonusParts.push(`Ship Bays +${modularSpaceAtk} Atk / +${modularBonuses.shieldCapacityBonus} Shd`);
   }
+  if (destinyAtk > 0) bonusParts.push(`Destiny Titles +${destinyAtk}`);
+  if (lastLightEscortBonus > 0) bonusParts.push(`Last Light Fleet +${lastLightEscortBonus}`);
   if (forceBonus > 0) bonusParts.push(`Force Reflex +${forceBonus}`);
   if (injuryPenalty > 0) bonusParts.push(`Injury -${injuryPenalty}`);
 
@@ -776,11 +831,15 @@ export function applyMilitaryBattleOutcome(
   let creditsDelta = 0;
   let meritDelta = 0;
   let repDelta = 0;
+  let repairCost = 0;
+  let streakBonusCredits = 0;
+  let forgedNpcSummary: string | null = null;
   let statMods: Partial<Record<'combat' | 'intellect' | 'charisma' | 'morale' | 'health', number>> = {};
   let warfrontNote: string | null = null;
   let newMedal: MilitaryMedalRecord | null = null;
   let injurySustained: ActiveInjuryState | null = null;
 
+  const rankTier = Math.max(1, session.rankTier ?? state.highestRankTier ?? 1);
   const battleStats = session.stats ?? createDefaultBattleStats();
   let nextActiveSieges: SectorSiegeRecord[] | undefined = state.activeSieges;
   const nextPower = { ...gState.factionPowerBalance };
@@ -801,8 +860,13 @@ export function applyMilitaryBattleOutcome(
 
   if (outcome === 'victory') {
     const surpriseBonusMult = isSurprise ? 1.25 : 1.0;
-    creditsDelta = Math.round(session.deployment.rewardCredits * surpriseBonusMult);
-    meritDelta = Math.round(session.deployment.rewardMerit * surpriseBonusMult);
+    const nextStreak = mc.currentStreak + 1;
+    const streakSteps = Math.min(3, Math.max(0, nextStreak - 1));
+    const baseCredits = Math.round(session.deployment.rewardCredits * surpriseBonusMult);
+    streakBonusCredits = streakSteps > 0 ? Math.round(baseCredits * streakSteps * 0.15) : 0;
+    creditsDelta = baseCredits + streakBonusCredits;
+    meritDelta =
+      Math.round(session.deployment.rewardMerit * surpriseBonusMult) + (nextStreak >= 3 ? 1 : 0);
     repDelta = Math.round(session.deployment.rewardRep * surpriseBonusMult);
     statMods =
       session.theater === 'space'
@@ -811,7 +875,6 @@ export function applyMilitaryBattleOutcome(
 
     const nextSpaceWins = mc.spaceWins + (session.theater === 'space' ? 1 : 0);
     const nextGroundWins = mc.groundWins + (session.theater === 'ground' ? 1 : 0);
-    const nextStreak = mc.currentStreak + 1;
     const playerPct = session.playerIntegrity / Math.max(1, session.playerMaxIntegrity);
 
     newMedal = evaluateNewMedal(
@@ -886,10 +949,12 @@ export function applyMilitaryBattleOutcome(
       warfrontNote = `Boosted Faction Hegemony +${hegemonyGain}% and Galactic Stability +2.`;
     }
   } else if (outcome === 'defeat') {
-    creditsDelta = 0;
-    meritDelta = -4;
+    const rawRepairCost = computeMilitaryDefeatRepairCost(session.deployment.difficulty, rankTier);
+    repairCost = Math.min(Math.max(0, state.credits), rawRepairCost);
+    creditsDelta = -repairCost;
+    meritDelta = -5;
     repDelta = -5;
-    statMods = { combat: 1, morale: -7, health: -6 };
+    statMods = { combat: 1, morale: -9, health: -8 };
 
     nextMilitary = {
       ...nextMilitary,
@@ -918,8 +983,10 @@ export function applyMilitaryBattleOutcome(
       }
     }
   } else {
-    // Tactical Retreat — preserves life & avoids combat injury
-    creditsDelta = 0;
+    // Tactical Retreat — preserves life & avoids combat injury, but incurs extraction & refuel costs
+    const rawRetreatCost = computeMilitaryRetreatCost(rankTier);
+    repairCost = Math.min(Math.max(0, state.credits), rawRetreatCost);
+    creditsDelta = -repairCost;
     meritDelta = -2;
     repDelta = -3;
     statMods = { morale: -3 };
@@ -940,6 +1007,43 @@ export function applyMilitaryBattleOutcome(
     [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + repDelta, -100, 100),
   };
 
+  let stateWithNpcMemory: CharacterState = state;
+  const unresolvedCount = getUnresolvedNpcMemories(state).length;
+  if (unresolvedCount < 10 && (outcome === 'defeat' || (outcome === 'victory' && session.deployment.difficulty === 'elite'))) {
+    const npcName = generateRandomCitizenName(undefined, rng, {
+      factionId: state.factionId,
+      eraId: state.eraId,
+      style: 'species_era',
+    });
+    const isRival = outcome === 'defeat';
+    const role = isRival
+      ? session.theater === 'space'
+        ? `${session.deployment.enemyFactionName} Flotilla Commander`
+        : `${session.deployment.enemyFactionName} Assault Commander`
+      : session.theater === 'space'
+        ? 'Veteran Squadron Wingman'
+        : 'Frontline Shock Sergeant';
+    const summary = isRival
+      ? `Outmaneuvered your command during ${session.deployment.title} at ${session.deployment.locationName}.`
+      : `Held the line beside you during ${session.deployment.title} at ${session.deployment.locationName}.`;
+    stateWithNpcMemory = recordNpcMemory(state, {
+      npcName,
+      role,
+      factionId: state.factionId,
+      planetId: session.deployment.targetPlanetId ?? state.currentPlanetId,
+      kind: isRival ? 'rivalry' : 'alliance',
+      intensity: isRival ? 84 : 74,
+      originAge: state.age,
+      originYear: state.currentYear,
+      summary,
+      minWaitYears: 4,
+      arcStage: 1,
+    });
+    forgedNpcSummary = isRival
+      ? `Sworn battlefield rivalry with ${npcName} (${role}) — expect a reckoning in future years.`
+      : `Forged a wartime bond with ${npcName} (${role}) — they will remember your command.`;
+  }
+
   const theaterTag = session.theater === 'space' ? 'Space Combat' : 'Ground Combat';
   const headline =
     outcome === 'victory'
@@ -952,11 +1056,24 @@ export function applyMilitaryBattleOutcome(
     `[${theaterTag} · ${session.deployment.locationName} · ${formatYear(state.currentYear)}]`,
     `Engaged ${session.deployment.enemyForceName} (${session.deployment.enemyFactionName}) over ${session.round} round${session.round === 1 ? '' : 's'} (${battleStats.damageDealt} dmg dealt, ${battleStats.countersLanded} counters, ${battleStats.criticalHitsLanded} crits).`,
   ];
-  if (creditsDelta > 0) bodyParts.push(`+${creditsDelta.toLocaleString()} cr combat stipend.`);
+  if (creditsDelta > 0) {
+    bodyParts.push(
+      streakBonusCredits > 0
+        ? `+${creditsDelta.toLocaleString()} cr combat stipend (includes +${streakBonusCredits.toLocaleString()} cr win-streak salvage).`
+        : `+${creditsDelta.toLocaleString()} cr combat stipend.`
+    );
+  } else if (repairCost > 0) {
+    bodyParts.push(
+      outcome === 'defeat'
+        ? `-${repairCost.toLocaleString()} cr emergency hull & medevac repairs.`
+        : `-${repairCost.toLocaleString()} cr tactical extraction & refuel cost.`
+    );
+  }
   if (meritDelta !== 0) bodyParts.push(`${meritDelta > 0 ? '+' : ''}${meritDelta} Duty Merit.`);
   if (warfrontNote) bodyParts.push(warfrontNote);
   if (newMedal) bodyParts.push(`Awarded ${newMedal.name}!`);
   if (injurySustained) bodyParts.push(`Sustained ${injurySustained.name} — seek Bacta therapy.`);
+  if (forgedNpcSummary) bodyParts.push(forgedNpcSummary);
 
   const entry: ChronicleEntry = {
     id: makeUniqueChronicleId(`chron_mil_${session.theater}`, state.currentYear, state.chronicle),
@@ -968,7 +1085,7 @@ export function applyMilitaryBattleOutcome(
   };
 
   const nextState: CharacterState = {
-    ...state,
+    ...stateWithNpcMemory,
     actionsRemaining: nextActionsRemaining,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
@@ -1000,6 +1117,9 @@ export function applyMilitaryBattleOutcome(
       injurySustained,
       headline,
       battleStats,
+      repairCost,
+      streakBonusCredits,
+      forgedNpcSummary,
     },
   };
 }

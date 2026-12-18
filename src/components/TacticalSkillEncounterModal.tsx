@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 import {
   Cpu,
   Landmark,
@@ -361,7 +362,8 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
       aria-modal="true"
       aria-label="Tactical Star Wars Skill Encounters"
     >
-      <div className="w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-[#243449] bg-[#0B1018] shadow-2xl overflow-hidden">
+      <div className="datapad-sheet-card w-full sm:max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243449] bg-[#0B1018] shadow-2xl overflow-hidden pb-safe-bottom">
+        <SheetGrabHandle className="bg-[#101824]" />
         {breadcrumbBar}
         <header className="shrink-0 flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[#1E2C3E] bg-[#101824]">
           <div className="min-w-0">

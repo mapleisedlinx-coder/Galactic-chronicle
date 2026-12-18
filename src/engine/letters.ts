@@ -2,6 +2,7 @@ import { earned, emptyLegends, markObjective } from './legendStories';
 import { teams } from './farshoreStories';
 import { directors } from './companies';
 import type { CharacterState as Life } from './types';
+import { getDestinyBonuses } from './destinies';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { staff, leads, type Lead } from './serviceRecord';
 import { bound, hash } from './livingWorld';
@@ -319,7 +320,12 @@ export function answer(s: Life, id: string, kind: Reply): Life {
     cancel: [-3, 0, '“I wish you could come. Thank you for letting me know.”'],
     repair: [5, 3, '“I’m glad you came back. Let’s start with something small.”'],
   };
-  const [baseDelta, morale, text] = responses[kind];
+  const [baseDelta, baseMorale, text] = responses[kind];
+  const destinyMorale =
+    kind === 'note' || kind === 'kept' || kind === 'repair'
+      ? getDestinyBonuses(s).lettersMoraleBonus
+      : 0;
+  const morale = baseMorale + destinyMorale;
   const isMarriedSpouse = s.relationships.some((r) => r.id === id && r.married);
   const delta = kind === 'kept' && isMarriedSpouse ? baseDelta + 3 : baseDelta;
   const h = { id, name: p.name, role: p.role, story: index, age: s.age, kind, text };

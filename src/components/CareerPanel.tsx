@@ -485,7 +485,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
           }}
           deploy={onLaunchMilitaryDeployment && militaryBranch && currentJob ?
             <MilitaryOperationsDesk state={state} catalog={catalog} currentJob={currentJob} branch={militaryBranch}
-              disabled={!state.alive || Boolean(state.prison)} onLaunchDeployment={onLaunchMilitaryDeployment}/> : null}
+              disabled={!state.alive || Boolean(state.prison)} onLaunchDeployment={onLaunchMilitaryDeployment}
+              onOpenShips={onSelectAction ? () => onSelectAction('ship_quarters') : undefined}/> : null}
         />
       )}
 

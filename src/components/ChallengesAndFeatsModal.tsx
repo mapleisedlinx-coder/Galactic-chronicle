@@ -22,6 +22,7 @@ import {
 } from '../engine/engine';
 import { BASE_CATALOG } from '../engine/catalog';
 import { playDatapadTone } from '../engine/sound';
+import { SheetGrabHandle } from './UnifiedSheetModal';
 
 interface ChallengesAndFeatsModalProps {
   open: boolean;
@@ -117,7 +118,8 @@ export const ChallengesAndFeatsModal: React.FC<ChallengesAndFeatsModalProps> = (
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl max-h-[88dvh] flex flex-col rounded-t-2xl sm:rounded-lg border border-white/[0.14] bg-[#11151B] overflow-hidden">
+      <div className="datapad-sheet-card w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-white/[0.14] bg-[#11151B] overflow-hidden pb-safe-bottom">
+        <SheetGrabHandle className="bg-[#11151B]" />
         <div className="shrink-0 flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
           <div>
             <h2 className="font-display text-xl font-bold text-[#ECEFF4]">
