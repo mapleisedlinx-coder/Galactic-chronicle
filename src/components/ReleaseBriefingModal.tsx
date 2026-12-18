@@ -251,16 +251,16 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
                 {SCHEMATIC_GALLERY.map((item) => (
                   <div
                     key={item.key}
-                    className="rounded-xl border border-white/[0.08] bg-[#111722] overflow-hidden"
+                    className="rounded-xl border border-[var(--dp-border)] bg-[var(--dp-surface)] overflow-hidden"
                   >
-                    <div className="aspect-video w-full overflow-hidden border-b border-white/[0.06]">
+                    <div className="aspect-video w-full overflow-hidden border-b border-[var(--dp-border)]">
                       <HoloSceneSchematic schematic={item.key} />
                     </div>
                     <div className="px-2.5 py-2">
-                      <div className="text-xs font-semibold text-[#ECEFF4] truncate">
+                      <div className="text-xs font-semibold text-[var(--dp-ink)] truncate">
                         {item.title}
                       </div>
-                      <div className="text-[10px] text-[#96A3B3] truncate">{item.caption}</div>
+                      <div className="text-[10px] text-[var(--dp-ink-muted)] truncate">{item.caption}</div>
                     </div>
                   </div>
                 ))}

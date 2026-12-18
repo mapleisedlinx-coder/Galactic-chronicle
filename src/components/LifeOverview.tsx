@@ -32,6 +32,7 @@ import {
   type Invitation,
 } from '../engine/homecoming';
 import { lifePriorities } from '../engine/lifePriorities';
+import { LifeChaptersCard } from './LifeChaptersCard';
 import './lifeOverview.css';
 
 const icons: Record<string, typeof Users> = {
@@ -404,6 +405,7 @@ export function LifeOverview(props: Props) {
         </div>
       </section>
       <Visits {...props} />
+      <LifeChaptersCard state={s} catalog={c} commit={props.commit} />
       <FamilyArchive state={s} />
     </div>
   );

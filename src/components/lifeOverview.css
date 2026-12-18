@@ -6,10 +6,10 @@
 .lc-panel {
   min-width: 0;
   overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid #75aba743;
-  background: var(--theme-surface-alt, #0c1623);
-  color: #f1f7fd;
+  border-radius: var(--dp-radius-lg, 16px);
+  border: 1px solid var(--dp-border, rgba(203, 218, 236, 0.13));
+  background: var(--dp-surface, #10151D);
+  color: var(--dp-ink, #ECEFF4);
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -64,10 +64,9 @@
 .lc-profile span,
 .lc-kicker,
 .lc-art span {
-  font: 700 11px/1.4 system-ui;
-  color: #a5ebd6;
-  text-transform: uppercase;
-  letter-spacing: 0.105em;
+  font: 600 11px/1.4 var(--font-sans, system-ui);
+  color: var(--dp-secondary, #5EC2F2);
+  letter-spacing: 0.03em;
 }
 .lc-profile h2 {
   margin: 3px 0;
@@ -157,9 +156,9 @@
   display: block;
   width: 100%;
   min-height: 44px;
-  background: #101f2e;
-  color: white;
-  border: 1px solid #436475;
+  background: var(--dp-surface-alt, #0B0F16);
+  color: var(--dp-ink, #ECEFF4);
+  border: 1px solid var(--dp-border, rgba(203, 218, 236, 0.13));
   padding: 8px;
   font-size: 13px;
   border-radius: 9px;
@@ -167,13 +166,13 @@
 .lc-choice {
   padding: 11px 13px;
   border-radius: 12px;
-  border: 1px solid #496075;
-  background: #152333;
+  border: 1px solid var(--dp-border, rgba(203, 218, 236, 0.13));
+  background: var(--dp-surface-alt, #0B0F16);
 }
 .lc-choice:first-of-type {
-  background: #113131;
-  border-color: #418578;
-  color: #b0f5da;
+  background: var(--dp-surface-elevated, #151D29);
+  border-color: rgba(var(--theme-accent-rgb, 226, 161, 56), 0.45);
+  color: var(--dp-ink, #ECEFF4);
 }
 .lc-choice small {
   margin-top: 3px;
@@ -229,7 +228,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
-  .lc > #family-archive {
+  .lc > #family-archive,
+  .lc > [data-testid='life-chapters-card'] {
     grid-column: 1/-1;
   }
   .lc-album {
