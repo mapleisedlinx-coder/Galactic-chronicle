@@ -1,0 +1,194 @@
+.bc {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #3b556c;
+  background: var(--theme-surface-alt, #0d1724);
+  color: #edf7ff;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.bc-sky {
+  background-size: cover;
+  background-position: center 44%;
+  padding: 18px 16px 12px;
+}
+.bc small,
+.bc-launch,
+.bc-stores span,
+.bc-member,
+.bc-more summary,
+.bc-plans button > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bc small {
+  font:
+    700 11px/1.45 'DM Sans',
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #8ce2f1;
+}
+.bc h2 {
+  font:
+    700 clamp(26px, 5vw, 36px) / 1.12 'Barlow Condensed',
+    sans-serif;
+  margin: 7px 0 21px;
+  letter-spacing: -0.02em;
+}
+.bc h3 {
+  font-weight: 700;
+  font-size: 19px;
+  margin-top: -5px;
+}
+.bc-track,
+.bc-stores {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 4px;
+}
+.bc-track span {
+  padding-top: 6px;
+  border-top: 2px solid #43566d;
+  color: #b5c3d4;
+}
+.bc-track b {
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+}
+.bc-track span[aria-current] {
+  border-color: currentColor;
+  color: #ffcc76;
+}
+.bc-track span[data-done='true'] {
+  border-color: currentColor;
+  color: #7cdcc3;
+}
+.bc-stores {
+  background: #122438;
+  padding: 11px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.bc-stores span {
+  justify-content: center;
+}
+.bc-stores svg {
+  color: #91cbe5;
+}
+.bc-body,
+.bc-plans {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+.bc-plans {
+  gap: 6px;
+  padding: 0;
+}
+.bc p,
+.bc-plans button > span + span,
+.bc-member > span {
+  color: #c2d0df;
+}
+.bc p.bc-note,
+.bc-more p,
+.bc-member > span {
+  font-size: 12px;
+}
+.bc p.bc-warning {
+  color: #ffb7a1;
+}
+.bc p.bc-result {
+  border-left: 2px solid #7cdcc3;
+  padding: 5px 10px;
+  color: #adf2de;
+  font-size: 13px;
+}
+.bc button:not(.bc-launch) {
+  border: 1px solid #354b60;
+  border-radius: 10px;
+  padding: 9px 11px;
+  text-align: left;
+  min-height: 46px;
+  background: #142333;
+}
+.bc button[aria-pressed='true']:not(.bc-launch) {
+  border-color: #85dae8;
+  background: #143445;
+}
+.bc-plans button > span,
+.bc-member,
+.bc-more summary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.bc-plans button > span + span {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.bc-plans em {
+  color: #ffcd7c;
+  font-style: normal;
+  font-size: 13px;
+}
+.bc .bc-launch {
+  background: var(--theme-accent, #f3ba62);
+  border-radius: 10px;
+  min-height: 49px;
+  padding: 10px;
+  color: #0b1520;
+  font-weight: 750;
+  justify-content: center;
+}
+.bc button:disabled {
+  opacity: 0.52;
+}
+.bc button:focus-visible,
+.bc summary:focus-visible {
+  outline: 2px solid #ffd184;
+  outline-offset: 2px;
+}
+.bc-more {
+  border-top: 1px solid #2c4055;
+}
+.bc-more summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 46px;
+}
+.bc-more summary svg:last-child {
+  margin-left: auto;
+}
+.bc-more[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.bc-more > button,
+.bc-member,
+.bc-more > p {
+  margin-top: 8px;
+}
+.bc-more > button {
+  width: 100%;
+}
+.bc-member > div {
+  flex: 1 1 120px;
+}
+@media (max-width: 370px) {
+  .bc-body {
+    padding: 10px;
+  }
+  .bc-stores,
+  .bc-track {
+    font-size: 11px;
+  }
+  .bc-stores {
+    padding: 9px 4px;
+  }
+  .bc-stores span {
+    gap: 3px;
+  }
+}

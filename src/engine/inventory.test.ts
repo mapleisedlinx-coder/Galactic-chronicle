@@ -73,8 +73,8 @@ test('existing shortcuts have a single destination after moving sections', () =>
   for (const [key, view] of Object.entries({
     homes: 'self/living',
     bacta: 'self/living',
-    winds: 'self/wealth',
-    rackets: 'self/wealth',
+    winds: 'assets/wealth',
+    rackets: 'assets/wealth',
     afterlight: 'chronicle/play',
     letters: 'self/family',
     service: 'path/duty',

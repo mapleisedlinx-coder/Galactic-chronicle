@@ -168,6 +168,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   }, [characterState, conquestStage]);
 
   const [phase, setPhase] = useState<OperationPhase>('approach');
+  const phaseBody = useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    if (phaseBody.current) phaseBody.current.scrollTop = 0;
+  }, [phase]);
   const [engagementMode, setEngagementMode] = useState<EngagementMode>('tactical_rounds');
   const [spaceInitialSpeed, setSpaceInitialSpeed] = useState<SpaceRtsSpeedMultiplier>(0.5);
   const [spaceStartPaused, setSpaceStartPaused] = useState<boolean>(true);
@@ -640,7 +644,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
         </header>
 
         {/* Scrollable Full-Viewport Theater Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-3.5 py-3 sm:px-5 space-y-3">
+        <div ref={phaseBody} className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-3.5 py-3 sm:px-5 space-y-3">
           {phase === 'approach' && (
             <div data-testid="military-combat-briefing" className="max-w-3xl mx-auto space-y-4 py-2">
               <div className="rounded-xl border border-[#2C3B4F] bg-[#101824] overflow-hidden">
@@ -1374,6 +1378,12 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
           {/* PHASE 4: After-Action Debrief */}
           {phase === 'aar' && commitSummary && (
             <div data-testid="military-combat-aar" className="max-w-3xl mx-auto space-y-4 py-2">
+              {session.deployment.beacon && characterState?.beacon && (
+                <section data-testid="beacon-debrief" className="rounded-xl border border-cyan-300/40 bg-slate-900 p-3 text-sm">
+                  <b className="text-cyan-200">The Ninth Beacon · {characterState.beacon.rescued}/36 safe</b>
+                  <p>{characterState.beacon.last}</p>
+                </section>
+              )}
               <div
                 className={`rounded-xl border overflow-hidden ${
                   commitSummary.outcome === 'victory'

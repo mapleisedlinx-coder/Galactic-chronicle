@@ -1,3 +1,4 @@
+import { currentPlan, settleBeacon } from './beacon';
 import militaryCombatJson from '../data/military_combat.json';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { generateRandomCitizenName } from './characterRandomizer';
@@ -563,7 +564,7 @@ export function recruitReplacementSquadmate(
   const mc = ensureMilitaryCombatState(state.militaryCombat);
   const squad = ensureMilitarySquadmates(state);
   const targetIdx = squad.findIndex((m) => m.id === slotId);
-  if (targetIdx < 0) return state;
+  if (targetIdx < 0 || squad[targetIdx].status !== 'kia') return state;
   const template = partners[targetIdx];
   const recruitName = generateRandomCitizenName(undefined, rng, {
     factionId: state.factionId,
@@ -574,6 +575,7 @@ export function recruitReplacementSquadmate(
   const updatedMember: MilitarySquadmateRecord = {
     id: template.id,
     name: recruitName,
+    replacementNumber: (squad[targetIdx].replacementNumber ?? 0) + 1,
     species,
     role: template.role,
     specialtyTrait: PARTNER_TRAITS[template.id],
@@ -598,6 +600,10 @@ export function recruitReplacementSquadmate(
 
   return {
     ...state,
+    serviceRecord: state.serviceRecord ? {
+      ...state.serviceRecord,
+      trust: state.serviceRecord.trust.map((n,i) => i===targetIdx ? 0 : n) as [number,number,number],
+    } : undefined,
     militaryCombat: {
       ...mc,
       wingRecord: nextWingRecord,
@@ -976,7 +982,9 @@ export function createMilitaryBattleSession(
       : Math.min(12, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4 + lastLightEscortBonus * 2)));
   const firstIntent = pickEnemyIntent(deployment.theater, 1, rng);
 
+  const plan = deployment.beacon && currentPlan(state, catalog, deployment);
   const bonusParts: string[] = [];
+  if (plan) bonusParts.push(plan.label + ' (+' + plan.attack + ' attack, +' + plan.defense + '% defense)');
   if (specBonus.specName) bonusParts.push(`${specBonus.specName}`);
   if (playerAttackBonus > 0) bonusParts.push(`+${playerAttackBonus} Firepower`);
   if (playerDefenseBonus > 0) bonusParts.push(`+${playerDefenseBonus}% Mitigation`);
@@ -1018,8 +1026,8 @@ export function createMilitaryBattleSession(
     stats: createDefaultBattleStats(),
     outcome: 'ongoing',
     statBonusesSummary: bonusParts.length > 0 ? bonusParts.join(' · ') : 'Standard Combat Readiness',
-    playerAttackBonus,
-    playerDefenseBonus,
+    playerAttackBonus: playerAttackBonus + (plan?.attack ?? 0),
+    playerDefenseBonus: playerDefenseBonus + (plan?.defense ?? 0),
   };
 }
 
@@ -1276,13 +1284,14 @@ export function applyMilitaryBattleOutcome(
     session.outcome === 'ongoing' ? 'retreat' : session.outcome;
 
   const mc = ensureMilitaryCombatState(state.militaryCombat);
-  if(mc.receipts?.includes(session.id)) return { state,summary:{
+  if(mc.receipts?.includes(session.id) ||
+     (session.deployment.beacon && !currentPlan(state,catalog,session.deployment))) return { state,summary:{
     outcome,creditsDelta:0,meritDelta:0,repDelta:0,repairCost:0,warfrontNote:null,newMedal:null,
     injurySustained:null,headline:'Already in the service record',battleStats:session.stats
   }};
   const gState = ensureGalacticTimelineState(state, catalog);
   const isSurprise = Boolean(session.deployment.isSurpriseEngagement);
-  const actionsSpent = isSurprise ? 0 : 1;
+  const actionsSpent = isSurprise || state.sandboxRules?.unlimitedActions ? 0 : 1;
   const nextActionsRemaining = Math.max(0, state.actionsRemaining - actionsSpent);
 
   let creditsDelta = 0;
@@ -1384,7 +1393,10 @@ export function applyMilitaryBattleOutcome(
       nextActiveSieges = state.activeSieges.map((s) => {
         if (
           !shiftedPlanet &&
-          (s.planetId === session.deployment.targetPlanetId ||
+          (session.deployment.beacon
+            ? s.planetId === session.deployment.targetPlanetId &&
+              (s.defenderFactionId === state.factionId || s.attackerFactionId === state.factionId)
+            : s.planetId === session.deployment.targetPlanetId ||
             s.defenderFactionId === state.factionId ||
             s.attackerFactionId === state.factionId)
         ) {
@@ -1407,7 +1419,7 @@ export function applyMilitaryBattleOutcome(
 
     // Elite victories on non-allied worlds flip sector control live on the Galaxy Holomap
     if (
-      !warfrontNote &&
+      !warfrontNote && !session.deployment.beacon && state.sandboxRules?.history !== 'fixed' &&
       session.deployment.difficulty === 'elite' &&
       session.deployment.targetPlanetId
     ) {
@@ -1669,7 +1681,7 @@ export function applyMilitaryBattleOutcome(
   };
 
   return {
-    state: nextState,
+    state: session.deployment.beacon ? settleBeacon(state,nextState,catalog,session) : nextState,
     summary: {
       outcome,
       creditsDelta,

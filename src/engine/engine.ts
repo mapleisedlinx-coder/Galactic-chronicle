@@ -1,3 +1,5 @@
+import { advanceBeacon, openBeacon, readBeacon } from './beacon';
+import { advanceHome, readHome, workshopPay } from './homecoming';
 import { advanceGalaxy, invokeSeal, openingPassage } from './galaxyPulse';
 import { openingConvoy } from './bacta';
 import { restoreHistory,schoolFor,redeemReference,followUp } from './fieldNotes';
@@ -137,6 +139,7 @@ import {
   guideChildUpbringing,
   hasProtocolDroidTranslator,
   indulgeVice,
+  isAdultCompanion,
   isKinIneligibleForRomance,
   isLivingSpouseRelationship,
   loadUnlockedAchievements,
@@ -180,6 +183,7 @@ export {
   guideChildUpbringing,
   hasProtocolDroidTranslator,
   indulgeVice,
+  isAdultCompanion,
   isKinIneligibleForRomance,
   isLivingSpouseRelationship,
   loadUnlockedAchievements,
@@ -2568,6 +2572,7 @@ export function createCharacter(
   const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const ready = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  if (options.beaconStart) return openBeacon(ready,catalog);
   if (options.refugeeStart) return openingPassage(ready,catalog);
   return options.bactaStart ? openingConvoy(ready,catalog) : ready;
 }
@@ -4937,6 +4942,9 @@ export function bondWithRelationship(
   if (idx === -1) return { state, success: false, message: 'Companion not found.' };
 
   const rel = state.relationships[idx];
+  if (rel.alive === false || rel.detained) {
+    return { state, success: false, message: 'This companion is unavailable.' };
+  }
   const nextAffinity = clamp(rel.affinity + 12, 0, 100);
   const existingSpouse = getActiveLivingSpouse(state);
   const canMarryNow =
@@ -4944,6 +4952,7 @@ export function bondWithRelationship(
     rel.role === 'Partner' &&
     !rel.married &&
     !existingSpouse &&
+    isAdultCompanion(rel) &&
     !isKinIneligibleForRomance(rel) &&
     nextAffinity >= 88;
 
@@ -6786,7 +6795,7 @@ export function ageUpYear(
   }
 
   const finishBudget = (end: CharacterState) => {
-    end = advanceGalaxy(state, end, catalog);
+    end = advanceBeacon(advanceHome(advanceGalaxy(state, end, catalog)));
     end = expireOverdueBuybacksOnAgeUp(end, nextYear);
     end = tickSenateCoalitionMeasuresOnAgeUp(end, nextYear);
     end = applyEraPrologueCarryoversOnAgeUp(end, nextYear);
@@ -8467,6 +8476,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       parsed.apprenticeship : undefined,
     lastBudget: parsed.lastBudget && [parsed.lastBudget.year,parsed.lastBudget.expected,parsed.lastBudget.actual,
       parsed.lastBudget.recurring,parsed.lastBudget.shipment,parsed.lastBudget.events].every(Number.isFinite) ? parsed.lastBudget : undefined,
+    beacon: readBeacon(parsed.beacon),
+    homecoming: readHome(parsed.homecoming),
     mail: loadMail(parsed.mail),
     serviceRecord: restoreServiceRecord(parsed.serviceRecord),
     militaryCombat: ensureMilitaryCombatState(parsed.militaryCombat),
@@ -9665,7 +9676,7 @@ export function sellMarketAsset(
 // Keep the forecast and the actual turn on the same rates. Random dividends,
 // incidents and changes of job or government can still change the final receipt.
 function annualHoldings(state:CharacterState, catalog:GameCatalog) {
-  let assetIncome=0, assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
+  let assetIncome=workshopPay(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
   for (const id of state.ownedAssetIds) {
     const a=catalog.life.assets.find(v=>v.id===id);
     if (!a) continue;

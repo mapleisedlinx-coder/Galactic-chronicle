@@ -979,7 +979,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 )}
               </div>
               <p className="text-center font-mono-tabular text-[11px] text-[#8A9BB0]">
-                {formatGalacticYear(state.currentYear)} · {state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : `${state.actionsRemaining}/${state.maxActionsPerYear} actions`} · [Space] · [1–4] Tabs
+                {formatGalacticYear(state.currentYear)} · {state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : `${state.actionsRemaining}/${state.maxActionsPerYear} actions`} · [Space] · [1–5] Tabs
               </p>
             </div>
           );

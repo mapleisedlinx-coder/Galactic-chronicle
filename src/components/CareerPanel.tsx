@@ -1,3 +1,4 @@
+import { BeaconCommand } from './BeaconCommand';
 import { focusPanel } from './wayfinding';
 import { Boardroom } from './LazyConsoles';
 import { ServiceDesk } from './ServiceDesk';
@@ -510,7 +511,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       )}
 
       {activeSubTab === 'duty' && onCommitExpansionState && (
-        <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
+        <>
+          {onLaunchMilitaryDeployment && (militaryBranch || state.beacon || state.militaryCombat?.kiaMemorials?.length) ?
+            <BeaconCommand state={state} catalog={catalog} commit={onCommitExpansionState} deploy={onLaunchMilitaryDeployment}/> : null}
+          <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
+        </>
       )}
 
       {activeSubTab === 'duty' && onCommitExpansionState && (militaryBranch || state.serviceRecord) && (

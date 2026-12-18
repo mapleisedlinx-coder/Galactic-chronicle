@@ -42,6 +42,7 @@ import {
   hasProtocolDroidTranslator,
   hostCulturalWedding,
   indulgeVice,
+  isAdultCompanion,
   isKinIneligibleForRomance,
   isLivingSpouseRelationship,
   performAdultActivity,
@@ -119,7 +120,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
         .filter(
           (r) =>
             r.alive !== false &&
-            !isKinIneligibleForRomance(r) &&
+            isAdultCompanion(r) && !isKinIneligibleForRomance(r) &&
             !isLivingSpouseRelationship(r)
         )
         .sort((a, b) => {

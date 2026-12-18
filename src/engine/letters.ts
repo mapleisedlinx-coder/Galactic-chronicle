@@ -139,20 +139,26 @@ export function contacts(s: Life): Contact[] {
     });
   }
   for (const id of dead) list.delete(id);
-  if (s.serviceRecord)
+  if (s.serviceRecord || s.militaryCombat?.squadmates)
     for (const i of leads) {
       const member = staff[i];
+      const slot = ['sol','orin','renn'][i];
+      const mate = s.militaryCombat?.squadmates?.find(m=>m.id===slot);
+      if(mate?.status==='kia') continue;
+      // New recruits never inherit a letter or a promise from their predecessor.
+      const id = 'unit:' + i + (mate?.replacementNumber
+        ? ':r' + mate.replacementNumber : mate && mate.name !== member.name ? ':' + mate.name : '');
       if (
-        s.serviceRecord.trust[i] > 0 ||
-        s.mail?.ties.some((t) => t.id === 'unit:' + i) ||
-        s.legends?.active?.id === 'unit:' + i ||
-        s.legends?.history.some((c) => c.id === 'unit:' + i)
+        (s.serviceRecord?.trust[i] ?? 0) > 0 || (mate && (mate.tours>0 || mate.trust>=55)) ||
+        s.mail?.ties.some((t) => t.id === id) ||
+        s.legends?.active?.id === id ||
+        s.legends?.history.some((c) => c.id === id)
       )
-        list.set('unit:' + i, {
-          id: 'unit:' + i,
-          name: member.name,
-          role: member.role,
-          bond: s.serviceRecord.trust[i],
+        list.set(id, {
+          id,
+          name: mate?.name ?? member.name,
+          role: mate?.role ?? member.role,
+          bond: mate?.trust ?? (s.serviceRecord?.trust[i] ?? 0),
           officer: i,
           group: 4,
         });
@@ -227,10 +233,10 @@ export function recommended(s: Life, people: Contact[]) {
     people[(hash(s.id) + s.age) % people.length]
   );
 }
-export function mailLocked(s: Life) {
+export function mailLocked(s: Life, minAge = 6) {
   return (
     !s.alive ||
-    s.age < 6 ||
+    s.age < minAge ||
     !!(
       s.prison ||
       s.pendingEventId ||
@@ -281,6 +287,11 @@ export function adjustContact(s: Life, p: Contact, delta: number, morale: number
         v.id !== p.id ? v : { ...v, bond: bound(p.bond + delta), grudge: bound(v.grudge - delta) },
       ),
     };
+  }
+  if (officer !== undefined && s.militaryCombat?.squadmates) {
+    out.militaryCombat = {...s.militaryCombat, squadmates:s.militaryCombat.squadmates.map(m=>
+      m.id===['sol','orin','renn'][officer] && m.status!=='kia' && m.name===p.name ?
+        {...m,trust:bound(m.trust+delta)} : m)};
   }
   if (officer !== undefined && s.serviceRecord && Math.abs(delta) >= 5) {
     const trust: [number, number, number] = [...s.serviceRecord.trust];

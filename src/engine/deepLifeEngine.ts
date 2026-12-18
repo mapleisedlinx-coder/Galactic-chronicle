@@ -766,11 +766,17 @@ export function isLivingSpouseRelationship(rel: RelationshipRecord): boolean {
   return Boolean(rel.married) || /^\s*(spouse|husband|wife)\s*$/i.test(rel.role);
 }
 
+// Older adult contact records sometimes omit age.
+export function isAdultCompanion(rel: RelationshipRecord): boolean {
+  return rel.alive !== false && !rel.detained && (rel.age ?? 18) >= 18 &&
+    !/^droid$/i.test(rel.species);
+}
+
 export function isKinIneligibleForRomance(rel: RelationshipRecord): boolean {
   return Boolean(
     rel.isChild ||
       rel.isInLaw ||
-      /\b(child|son|daughter|heir|parent|mother|father|guardian|sibling|brother|sister|in-law)\b/i.test(
+      /\b(child|son|daughter|heir|parent|mother|father|guardian|sibling|brother|sister|cousin|in-law)\b/i.test(
         rel.role
       )
   );
@@ -795,6 +801,9 @@ export function proposeWithVows(
   const dl = ensureDeepLifeState(state);
   const partner = state.relationships.find((r) => r.id === partnerId && r.alive !== false);
   if (!partner) return { state, ok: false, message: 'Partner not found.' };
+  if (!isAdultCompanion(partner)) {
+    return { state, ok: false, message: 'Select an available adult companion.' };
+  }
   if (isKinIneligibleForRomance(partner)) {
     return { state, ok: false, message: 'Cannot propose marriage to immediate family or in-laws.' };
   }

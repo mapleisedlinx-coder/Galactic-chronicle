@@ -781,3 +781,37 @@ details[open] > summary:is(.wf-job, .wf-here summary, .wf-filters summary)::afte
   color: #090b0e;
 }
 
+
+.datapad-shell[data-hub='assets'] {
+  --skyline: var(--art-hangar, url(./art/hangar.webp));
+  --sky-hue: #ffcf89;
+}
+.life-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(44px, 1fr)) 1.22fr 1.08fr;
+  align-items: center;
+  height: 100%;
+  padding: 0 4px;
+  gap: 2px;
+}
+[data-testid='mobile-bottom-dock'] .life-dock button {
+  display: flex;
+  flex-direction: column;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 600;
+  font-size: clamp(10px, 2.8vw, 12px);
+  color: #aebcca;
+}
+[data-testid='mobile-bottom-dock'] .life-dock button[aria-current] {
+  color: var(--theme-accent, #ffcd80);
+}
+[data-testid='mobile-bottom-dock'] .life-dock button:last-child {
+  color: #090b0e;
+  background: var(--theme-accent, #e7aa55);
+  border-radius: 11px;
+  font-weight: 750;
+}
+.life-dock button:disabled { opacity: .5; }

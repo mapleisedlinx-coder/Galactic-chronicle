@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   Pin,
   BookOpen,
+  Wallet,
   Briefcase,
   ChevronDown,
   Compass,
@@ -194,6 +195,8 @@ import type { FactionsSubTabId } from './components/FactionsPanel';
 import type { LifeSubTabId } from './components/LifePanel';
 import {
   PRIMARY_TAB_LABELS,
+  PRIMARY_TAB_ORDER,
+  routedTab,
   buildBreadcrumbTrail,
   computeNextTurnDirective,
   computePrioritySuggestions,
@@ -810,11 +813,11 @@ function AppInner() {
       const hydrated = await ensureEraDataLoaded(options.eraId);
       const challenge = options.sandboxRules?.challenge;
       const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
-      if (options.bactaStart || options.refugeeStart) {
+      if (options.beaconStart || options.bactaStart || options.refugeeStart) {
         flushPendingSave();
         await hydrateSaveSlotsFromIndexedDb();
         const empty=SAVE_SLOT_IDS.find(id=>!loadRawStateFromSlot(id));
-        if(!empty || (options.refugeeStart ? fresh.currentPlanetId !== 'ryloth' : !fresh.galacticState?.activeCrises?.length)) {
+        if(!empty || (options.beaconStart ? !fresh.beacon : options.refugeeStart ? fresh.currentPlanetId !== 'ryloth' : !fresh.galacticState?.activeCrises?.length)) {
           setFeedback(empty?'The planetary catalog is still loading.':'All save slots are full.');
           return;
         }
@@ -825,7 +828,9 @@ function AppInner() {
       scrollCacheRef.current = {};
       setNavStack([]);
       setInlineJumpLabel(null);
-      setActiveTab('chronicle');
+      const scenario = options.bactaStart || options.refugeeStart;
+      setActiveTab(options.beaconStart ? 'path' : scenario ? 'chronicle' : 'self');
+      setNavPrefs(prev => options.beaconStart ? saveLastSubTab(prev, 'path', 'duty') : scenario ? saveLastSubTab(prev, 'chronicle', 'feed') : saveLastSubTab(prev, 'self', 'overview'));
       setFeedback(null);
       setActiveEventSignal(null);
       setUnreadEventNotice(null);
@@ -849,7 +854,8 @@ function AppInner() {
     setInlineJumpLabel(null);
     setSavedState(target);
     setState(target);
-    setActiveTab('chronicle');
+    setActiveTab(target.alive ? 'self' : 'chronicle');
+    setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
     setActiveEventSignal(null);
     setUnreadEventNotice(null);
     setPhase(target.alive ? 'playing' : 'gameover');
@@ -909,6 +915,7 @@ function AppInner() {
       }
       const prevState = latestStateRef.current ?? state;
       const res = applyMilitaryBattleOutcome(prevState, finalSession, catalog);
+      if(res.state === prevState) return res.summary;
       const activeAce = getActiveAcePerkModifiers(prevState);
       const scaledLoot =
         lootDrops && lootDrops.length > 0 && activeAce.lootCreditsBonusPct > 0
@@ -1735,7 +1742,8 @@ function AppInner() {
       setNavStack([]);
       setInlineJumpLabel(null);
       commitState(res.state);
-      setActiveTab('chronicle');
+      setActiveTab('self');
+      setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
       setPhase('playing');
       showFeedback(res.message);
     },
@@ -2110,7 +2118,7 @@ function AppInner() {
       }
     ) => {
       cancelSeek.current?.();
-      const tab = migrateLegacyTabId(tabInput);
+      const tab = routedTab(migrateLegacyTabId(tabInput), options?.targetSubTab);
       playDatapadTone('nav');
       if (
         document.activeElement instanceof HTMLElement &&
@@ -2174,7 +2182,7 @@ function AppInner() {
         } else if (tab === 'galaxy') {
           setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
           setFactionsSubTabRequest({ tab: options.targetSubTab as FactionsSubTabId, nonce: Date.now() });
-        } else if (tab === 'self') {
+        } else if (tab === 'self' || tab === 'assets') {
           setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
           setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, inventory: options.inventory, nonce: Date.now() });
         }
@@ -2198,7 +2206,7 @@ function AppInner() {
     (tab: PrimaryTabId, nextSubTab: string) => {
       const prevSubTab = navPrefs.lastSubTabs[tab] ?? 'default';
       if (prevSubTab === nextSubTab) return;
-      if (tab === 'self') setLifeSubTabRequest(null);
+      if (tab === 'self' || tab === 'assets') setLifeSubTabRequest(null);
       if (inlineJumpLabel) {
         setInlineJumpLabel(null);
         setNavStack([]);
@@ -2222,6 +2230,11 @@ function AppInner() {
     [handleSubTabChange]
   );
 
+  const handleAssetsSubTabChange = useCallback(
+    (sub: LifeSubTabId) => handleSubTabChange('assets', sub),
+    [handleSubTabChange]
+  );
+
   const handleFactionsSubTabChange = useCallback(
     (sub: FactionsSubTabId) => handleSubTabChange('galaxy', sub),
     [handleSubTabChange]
@@ -2237,7 +2250,7 @@ function AppInner() {
     [handleSwitchTab]
   );
 
-  // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[4] to switch Datapad tabs
+  // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[5] to switch Datapad tabs
   useEffect(() => {
     const onGlobalShortcut = (e: KeyboardEvent) => {
       if (phase !== 'playing' || activeMinigame || !state?.alive) return;
@@ -2246,9 +2259,8 @@ function AppInner() {
       const tag = el?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
 
-      if (e.key >= '1' && e.key <= '4') {
-        const tabOrder: ActiveTab[] = ['chronicle', 'self', 'path', 'galaxy'];
-        const target = tabOrder[Number(e.key) - 1];
+      if (e.key >= '1' && e.key <= '5') {
+        const target = PRIMARY_TAB_ORDER[Number(e.key) - 1];
         if (target && target !== activeTab) {
           e.preventDefault();
           handleSwitchTab(target);
@@ -2825,7 +2837,8 @@ function AppInner() {
         );
       }
       commitState(heirState);
-      setActiveTab('chronicle');
+      setActiveTab('self');
+      setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
       setPhase('playing');
       void ensureEraDataLoaded(targetEraId);
       showFeedback(`Generation ${heirState.generation ?? 2} begins: ${heirState.name}!`);
@@ -2859,6 +2872,10 @@ function AppInner() {
     dest.action();
   };
   const primary = (tab: PrimaryTabId) => {
+    if (tab === 'self' && !state?.prison) {
+      handleSwitchTab(tab, {targetSubTab: 'overview'});
+      return;
+    }
     const sub = navPrefs.lastSubTabs[tab] ?? 'default';
     handleSwitchTab(tab, {scrollY: tab === activeTab ? 0 : scrollCacheRef.current[tab + ':' + sub] ?? 0});
   };
@@ -3086,6 +3103,7 @@ function AppInner() {
   );
 
   const stageTabLabels = lifeStageProfile?.tabLabels ?? PRIMARY_TAB_LABELS;
+  const tabIcons = {self: Heart, path: Briefcase, galaxy: Compass, assets: Wallet, chronicle: BookOpen};
 
   const commitTabSwipe = (dx: number, dy: number, elapsedMs: number) => {
     setSwipeHint(null);
@@ -3515,7 +3533,7 @@ function AppInner() {
               />
             </Suspense>}
 
-            {/* Desktop 4-Tab Tactical Navigation (Collapsible) */}
+            {/* Desktop navigation (Collapsible) */}
             <nav
               aria-label="Primary tactical sections"
               data-testid="desktop-primary-nav"
@@ -3523,31 +3541,9 @@ function AppInner() {
               className="hidden lg:flex items-center gap-1 rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0F1319)] p-1 transition-colors"
             >
               {openDesktopNav ? (
-                <div className="grid grid-cols-4 gap-1 flex-1 min-w-0">
-                  {(
-                    [
-                      {
-                        id: 'chronicle',
-                        label: stageTabLabels.chronicle,
-                        icon: BookOpen,
-                      },
-                      {
-                        id: 'self',
-                        label: stageTabLabels.self,
-                        icon: Heart,
-                      },
-                      {
-                        id: 'path',
-                        label: stageTabLabels.path,
-                        icon: Briefcase,
-                      },
-                      {
-                        id: 'galaxy',
-                        label: stageTabLabels.galaxy,
-                        icon: Compass,
-                      },
-                    ] as Array<{ id: PrimaryTabId; label: string; icon: React.ComponentType<{ className?: string }> }>
-                  ).map((tab) => {
+                <div className="grid grid-cols-5 gap-1 flex-1 min-w-0">
+                  {PRIMARY_TAB_ORDER.map(id => {
+                    const tab = {id, icon: tabIcons[id], label: stageTabLabels[id]};
                     const Icon = tab.icon;
                     const active = activeTab === tab.id;
                     const badge = tabBadges?.[tab.id];
@@ -3757,19 +3753,28 @@ function AppInner() {
                   onRunSmartYears={handleRunSmartYears}
                 />
               )}
-              {activeTab === 'self' && (
+              {activeTab === 'assets' && state.prison && (
+                <section className="p-4 text-sm" data-testid="assets-detained">
+                  <strong>{state.credits.toLocaleString()} cr · {state.ownedStarshipIds.length} ships</strong>
+                  <p>Asset management resumes after release.</p>
+                </section>
+              )}
+              {(activeTab === 'self' || (activeTab === 'assets' && !state.prison)) && (
                 <LifePanel
+                  key={activeTab}
+                  assets={activeTab === 'assets'}
+
                   state={state}
                   catalog={catalog}
                   showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
                   onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
                   onBrowseItems={(category, name) => visitSection('self', 'shop', name, 'life-shop', {category})}
                   requestedSubTab={lifeSubTabRequest}
-                  activeSubTab={navPrefs.lastSubTabs.self as LifeSubTabId | undefined}
+                  activeSubTab={navPrefs.lastSubTabs[activeTab] as LifeSubTabId | undefined}
                   visibleSubTabs={
                     getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)).visibleSelfSubTabs
                   }
-                  onSubTabChange={handleLifeSubTabChange}
+                  onSubTabChange={activeTab === 'assets' ? handleAssetsSubTabChange : handleLifeSubTabChange}
                   onOpenGalaxyMap={() => {
                     const frame: NavFrame = {
                       kind: 'tab',
@@ -3920,7 +3925,7 @@ function AppInner() {
         if (skip) advanceOneYear();
       }} />}
 
-      {/* Mobile 5-Slot Thumb-Zone Navigation Dock (2 left · Hero +1 Year center · 2 right) */}
+
       <MobileBottomDock
         activeTab={activeTab}
         unreadEventNotice={unreadEventNotice}

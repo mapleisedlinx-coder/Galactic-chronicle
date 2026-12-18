@@ -299,7 +299,8 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
       ) : (
         <>
           <TabActionGrid
-            ariaLabel="Path sections"
+            ariaLabel="Career sections"
+            related={state.age < 18 ? [['youth', 'Study focus'], ['school','Education']] : [['school','Education']]}
             testIdPrefix="path-subtab"
             items={visiblePathTiles}
             activeId={validTile}

@@ -423,7 +423,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
       <div className="datapad-stack">
         {/* Single-Row Segmented Bar (Top of Story Tab) */}
         <TabActionGrid
-          ariaLabel="Story sections"
+          ariaLabel="Chronicle sections"
+          related={activeSubTab === 'archive' || activeSubTab === 'feed' ? [['recorder','Family archive'],['legacy','Legacy']] : undefined}
           testIdPrefix="story-subtab"
           items={storyTiles}
           activeId={activeSubTab}

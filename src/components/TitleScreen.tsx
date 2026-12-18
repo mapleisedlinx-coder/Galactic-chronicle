@@ -904,6 +904,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </div>
 
               <div className="gp-stories">
+              <button type="button" data-testid="beacon-start" disabled={populatedSlotCount===saveSlots.length}
+                className="bl-start gp-poster" style={{gridColumn:'1 / -1', backgroundImage:"linear-gradient(0deg,#040a14f5,#07152822),url(./art/orbit.webp)"}}
+                onClick={()=>onStartNew({name:'Ari Venn',beaconStart:true,eraId:'clone_wars',startingYear:-22,
+                  startingAge:28,speciesId:'human',homeworld:'Ryloth',forceSensitive:false,factionId:'galactic_republic'})}>
+                <span>New · Fleet command · 22 BBY</span>
+                <strong>The Ninth Beacon</strong>
+                <span>{populatedSlotCount===saveSlots.length?'Save slots full':'Rescue 36 civilians · Start in empty slot →'}</span>
+              </button>
               <button type="button" data-testid="refugee-start" disabled={populatedSlotCount===saveSlots.length}
                 className="bl-start gp-poster" style={{backgroundImage:"linear-gradient(0deg, #060e1bee, #060e1b00 95%), url(./art/pulse-last-seat.webp)"}}
                 onClick={()=>onStartNew({name:'Tavi Oran',refugeeStart:true,eraId:'late_republic',startingYear:-49,

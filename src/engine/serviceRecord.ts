@@ -2,7 +2,7 @@ import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';
 import { makeUniqueChronicleId } from './chronicleIds';
-import { classifyMilitaryCareer, ensureMilitaryCombatState } from './militaryCombat';
+import { classifyMilitaryCareer, ensureMilitaryCombatState, ensureMilitarySquadmates } from './militaryCombat';
 import type { CharacterState, JobData } from './types';
 
 export type Lead = 0 | 1 | 2;
@@ -201,6 +201,19 @@ const fresh = (): ServiceRecord => ({
   last: '',
   lastBranch: '',
 });
+// The same three billets appear in combat and between deployments.
+// While an officer is unavailable their desk is covered by a relief officer.
+export function dutyRoster(s: CharacterState) {
+  const squad = ensureMilitarySquadmates(s);
+  return leads.map(i => squad[i].status === 'ready' ? squad[i].name : 'Relief officer');
+}
+function dutyText(line: string, roster: string[]) {
+  return line.replace(/\b(Nia|Tev|Ivo)\b/g, (name) => {
+    const person = roster[staff.findIndex(v => v.name.startsWith(name + ' '))];
+    return person === 'Relief officer' ? 'The relief officer' : person.split(' ')[0];
+  });
+}
+
 export function serviceBrief(s: CharacterState, job: JobData | null | undefined) {
   const branch = classifyMilitaryCareer(job);
   if (!job || !branch || job.id !== s.currentJobId) return null;
@@ -252,6 +265,7 @@ export function serviceBrief(s: CharacterState, job: JobData | null | undefined)
     return { i, label: options[i], merit, morale, credits, trusted };
   });
   const previous = log.votes.at(-1);
+  const roster = dutyRoster(s);
   return {
     location,
     branch,
@@ -261,12 +275,13 @@ export function serviceBrief(s: CharacterState, job: JobData | null | undefined)
     tour: tour.name,
     title,
     body,
-    replies,
+    replies: replies.map(line => dutyText(line, roster)),
+    roster,
     choices,
     used,
     blocked,
     bonus,
-    echo: previous == null ? '' : echoes[previous],
+    echo: previous == null ? '' : dutyText(echoes[previous], roster),
   };
 }
 
@@ -285,7 +300,7 @@ export function serve(s: CharacterState, job: JobData | null | undefined, i: Lea
   if (complete) ribbons[winner]++;
   const award = complete ? staff[winner] : null;
 
-  const last = `${staff[i].name} · ${label}. ${brief.replies[i]} +${merit} merit · +${morale} morale${credits ? ' · +' + credits + ' cr' : ''}${award ? ' · ' + award.ribbon + ' ribbon. ' + award.ending : ''}`;
+  const last = `${brief.roster[i]} · ${label}. ${brief.replies[i]} +${merit} merit · +${morale} morale${credits ? ' · +' + credits + ' cr' : ''}${award ? ' · ' + award.ribbon + ' ribbon. ' + dutyText(award.ending, brief.roster) : ''}`;
   const serviceRecord: ServiceRecord = {
     postings: log.postings + 1,
     year: s.currentYear,

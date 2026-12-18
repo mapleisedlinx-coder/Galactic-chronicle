@@ -1151,7 +1151,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
           {children.length === 0 && (
             <p className="text-xs text-[#96A3B3]">
-              No living heirs remain to inherit this estate. Raise or adopt a child in the Self tab to forge a multi-generation dynasty.
+              No living heirs remain to inherit this estate. Raise or adopt a child under Life → Family to forge a multi-generation dynasty.
             </p>
           )}
         </div>

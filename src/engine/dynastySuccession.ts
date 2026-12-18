@@ -1,3 +1,4 @@
+import { inheritHome } from './homecoming';
 import { inheritAncestralEchoesForHeir } from './ancestralEchoes';
 import { inheritCanonDivergencesForHeir } from './canonDivergence';
 import {
@@ -12,6 +13,7 @@ import { buildInheritedChronicleSystemsForChild } from './chronicleSystems';
 import { ensureDebtState } from './creditSinks';
 import {
   ensureDeepLifeState,
+  isAdultCompanion,
   isKinIneligibleForRomance,
   isLivingSpouseRelationship,
 } from './deepLifeEngine';
@@ -106,7 +108,7 @@ export const CHILD_FIRST_NAMES = [
 
 export function canCourtRelationship(state: CharacterState, rel: RelationshipRecord): boolean {
   if (!state.alive || state.prison || state.age < MIN_PARENT_AGE) return false;
-  if (isChildRelationship(rel)) return false;
+  if (!isAdultCompanion(rel) || isChildRelationship(rel)) return false;
   if (rel.alive === false) return false;
   if (isKinIneligibleForRomance(rel) || isLivingSpouseRelationship(rel)) return false;
   if (rel.role === 'Partner') {
@@ -214,7 +216,7 @@ export function haveChildWithPartner(
   }
 
   const partner = state.relationships.find((r) => r.id === partnerId);
-  if (!partner || (partner.role !== 'Partner' && partner.role !== 'Spouse')) {
+  if (!partner || !isAdultCompanion(partner) || isKinIneligibleForRomance(partner) || (partner.role !== 'Partner' && partner.role !== 'Spouse')) {
     return { state, success: false, message: 'Requires a Partner or Spouse to have a child.' };
   }
   if (partner.affinity < 60) {
@@ -894,10 +896,11 @@ export function continueAsChild(
   const coParent = parentState.relationships.find(
     (r) => r.role === 'Spouse' || r.role === 'Partner'
   );
-  if (coParent) {
+  if (coParent && coParent.alive !== false) {
     const coParentPronouns = getGenderPronouns(coParent.gender);
     childRelationships.push({
       id: `coparent_${coParent.id}`,
+      age: coParent.age,
       name: coParent.name,
       role: 'Parent',
       relationTitle: coParentPronouns.parentNoun,
@@ -1265,6 +1268,15 @@ export function continueAsChild(
   childState.destinies = inheritDestinies(parentState);
   childState.legends = inheritLegends(parentState);
   childState.mail = inheritMail(parentState);
+  // Only an actual difference in cash shares can trigger a claim. Never
+  // debit the heir until the player accepts a settlement.
+  const claimant = isPosthumous && inheritance.creditsShare > 0
+    ? children.filter(sib => sib.id !== childId).map(sib => ({
+        sibling: 'sibling_' + sib.id,
+        share: Math.floor((inheritance.creditsShare -
+          calculateChildInheritance(parentState, true, sib.id).creditsShare) / 2),
+      })).sort((a, b) => b.share - a.share)[0]
+    : undefined;
   let hydratedChildState = inheritWorld(
     parentState,
     inheritSagaExpansionForHeir(parentState, childState, catalog),
@@ -1281,6 +1293,8 @@ export function continueAsChild(
       rng
     ),
   };
+  hydratedChildState = inheritHome(parentState, hydratedChildState,
+    claimant && claimant.share > 0 ? claimant : undefined);
   hydratedChildState = recordLivingMemory(hydratedChildState, {
     kind: 'bond',
     title: `Heir of ${parentState.name}`,
