@@ -1,7 +1,7 @@
 import { StarAtlas } from './StarAtlas';
 import { WorldWindow } from './WorldWindow';
-import React, { useMemo, useState } from 'react';
-import { BookOpen, Globe2, Home, Lock, Navigation } from 'lucide-react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
+import { BookOpen, Box, Globe2, Home, Lock, Navigation } from 'lucide-react';
 import type { CharacterState, GameCatalog, LoreCategory, QuickTravelPlanetEntry } from '../engine/types';
 import {
   ensureGalacticTimelineState,
@@ -14,6 +14,8 @@ import {
 import type { GalaxyMapFilter } from '../engine/galaxyMapViewport';
 import { computeGalacticCartographySnapshot } from '../engine/galaxyTerritories';
 import { InteractiveGalaxyHolomap } from './InteractiveGalaxyHolomap';
+
+const GalaxyHolomap3DModal = lazy(() => import('./holomap3d/GalaxyHolomap3DModal'));
 
 interface GalaxyMapPanelProps {
   state: CharacterState;
@@ -59,6 +61,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
     state.currentPlanetId || 'coruscant'
   );
   const [showLore, setShowLore] = useState<boolean>(false);
+  const [showFull3DModal, setShowFull3DModal] = useState<boolean>(false);
 
   const entryById = useMemo(() => {
     const map = new Map<string, QuickTravelPlanetEntry>();
@@ -85,6 +88,8 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
     }
     return map;
   }, [activeSieges]);
+  const siegePlanetIds = useMemo(() => new Set(siegeByPlanetId.keys()), [siegeByPlanetId]);
+  const activeShip = summary.bestHyperdriveShip ?? summary.ownedStarships[0] ?? null;
 
   const flippedCount = Object.keys(flippedMap).length;
   const cartography = useMemo(
@@ -133,9 +138,20 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
 
       {/* Shared Zoomable & Pannable Interactive Holomap */}
       <div className="bg-[#060A11] p-3 border-b border-[#1A2534]">
-        <div className="sl-controls mb-2" role="group" aria-label="Map style">
-          <button data-testid="map-3d" aria-pressed={orbital} onClick={() => setOrbital(true)}>3D atlas</button>
-          <button data-testid="map-2d" aria-pressed={!orbital} onClick={() => setOrbital(false)}>Territory &amp; trade</button>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div className="sl-controls" role="group" aria-label="Map style">
+            <button data-testid="map-3d" aria-pressed={orbital} onClick={() => setOrbital(true)}>3D atlas</button>
+            <button data-testid="map-2d" aria-pressed={!orbital} onClick={() => setOrbital(false)}>Territory &amp; trade</button>
+          </div>
+          <button
+            type="button"
+            data-testid="open-3d-holomap-btn"
+            onClick={() => setShowFull3DModal(true)}
+            className="min-h-[34px] px-3 rounded-lg border border-[#E0A43E]/60 bg-[#211A0E] text-[#FDE68A] hover:bg-[#2F2413] text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Box className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Full 3D Holomap</span>
+          </button>
         </div>
         {orbital ? <StarAtlas entries={summary.entries} selected={activeEntry?.planet.id ?? ''}
           era={state.eraId} sieges={siegeByPlanetId} select={id => { setSelectedPlanetId(id); setShowLore(false); }} /> :
@@ -334,6 +350,26 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
             </div>
           )}
         </div>
+      )}
+      {showFull3DModal && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[80] bg-[#050911] flex items-center justify-center text-xs font-mono-tabular text-[#9EB0C5]">
+              Initializing Galactic Holotable...
+            </div>
+          }
+        >
+          <GalaxyHolomap3DModal
+            state={state}
+            catalog={catalog}
+            entries={summary.entries}
+            activeShip={activeShip}
+            siegePlanetIds={siegePlanetIds}
+            initialSelectedPlanetId={activeEntry?.planet.id ?? state.currentPlanetId ?? 'coruscant'}
+            onClose={() => setShowFull3DModal(false)}
+            onTravelPlanet={onTravelPlanet}
+          />
+        </Suspense>
       )}
     </div>
   );

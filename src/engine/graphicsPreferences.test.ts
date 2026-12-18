@@ -57,6 +57,7 @@ describe('graphicsPreferences', () => {
       layoutDensity: 'compact',
       surfaceStyle: 'solid',
       vfxQuality: 'performance',
+      holomap3dQuality: 'low',
       starfieldEnabled: false,
       jobThemeEnabled: false,
     };

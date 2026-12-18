@@ -349,6 +349,45 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
         </div>
       </div>
 
+      {/* 3D Holomap Quality (Manual Low / High Toggle) */}
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-white">
+            3D Holomap Quality
+          </div>
+          <span className="font-mono-tabular text-[11px] text-[#94A6BA]">
+            {prefs.holomap3dQuality === 'low' ? 'Mobile battery mode' : 'Full PBR & orbits'}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="3D Holomap Quality">
+          {(
+            [
+              { id: 'low', label: 'Low (3D Lite)', hint: 'Lighter stars & shaders' },
+              { id: 'high', label: 'High (Full 3D)', hint: 'Full starfield & shadows' },
+            ] as const
+          ).map((opt) => {
+            const active = (prefs.holomap3dQuality ?? 'high') === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                data-testid={`holomap-quality-${opt.id}`}
+                aria-pressed={active}
+                onClick={() => update({ holomap3dQuality: opt.id })}
+                className={`min-h-[48px] px-2 py-1.5 rounded-xl border text-center transition-colors ${
+                  active
+                    ? 'border-[var(--theme-accent,#E0A43E)] bg-white/[0.08] text-white'
+                    : 'border-white/10 bg-[#0A1019]/75 text-[#CBD5E1] hover:border-white/25'
+                }`}
+              >
+                <span className="block text-xs font-bold whitespace-nowrap">{opt.label}</span>
+                <span className="block text-[10px] text-[#8FA0B5] truncate">{opt.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Starfield & Reduce Motion Toggles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <button

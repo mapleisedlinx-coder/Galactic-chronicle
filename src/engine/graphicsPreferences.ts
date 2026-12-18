@@ -23,6 +23,7 @@ export type GraphicsAccentOverrideId =
 export type GraphicsLayoutDensity = 'compact' | 'balanced' | 'spacious';
 export type GraphicsSurfaceStyle = 'glass' | 'solid' | 'minimal';
 export type GraphicsVfxQuality = 'high' | 'medium' | 'performance';
+export type GraphicsHolomap3dQuality = 'low' | 'high';
 
 export interface GraphicsPreferences {
   oled?: boolean;
@@ -31,6 +32,7 @@ export interface GraphicsPreferences {
   layoutDensity: GraphicsLayoutDensity;
   surfaceStyle: GraphicsSurfaceStyle;
   vfxQuality: GraphicsVfxQuality;
+  holomap3dQuality: GraphicsHolomap3dQuality;
   starfieldEnabled: boolean;
   /** When true and colorScheme is 'auto', active career job transforms Datapad UI palette & header identity */
   jobThemeEnabled: boolean;
@@ -90,6 +92,7 @@ export const DEFAULT_GRAPHICS_PREFS: GraphicsPreferences = {
   layoutDensity: 'balanced',
   surfaceStyle: 'solid',
   vfxQuality: 'high',
+  holomap3dQuality: 'high',
   starfieldEnabled: true,
   jobThemeEnabled: true,
 };
@@ -284,6 +287,10 @@ export function sanitizeGraphicsPrefs(input: unknown): GraphicsPreferences {
       typeof rec.vfxQuality === 'string' && ALLOWED_VFX.has(rec.vfxQuality)
         ? (rec.vfxQuality as GraphicsVfxQuality)
         : DEFAULT_GRAPHICS_PREFS.vfxQuality,
+    holomap3dQuality:
+      rec.holomap3dQuality === 'low' || rec.holomap3dQuality === 'high'
+        ? rec.holomap3dQuality
+        : DEFAULT_GRAPHICS_PREFS.holomap3dQuality,
     starfieldEnabled:
       typeof rec.starfieldEnabled === 'boolean'
         ? rec.starfieldEnabled
@@ -440,6 +447,7 @@ export function applyGraphicsPrefsToDocument(
     root.dataset.oled = prefs.oled?'true':'false';
     root.dataset.surfaceStyle = prefs.oled?'solid':prefs.surfaceStyle;
     root.dataset.vfxQuality = prefs.oled?'performance':prefs.vfxQuality;
+    root.dataset.holomapQuality = prefs.holomap3dQuality ?? 'high';
     root.dataset.jobTheme = isJobThemeActive && jobTheme ? jobTheme.id : 'classic';
     root.dataset.starfield =
       !prefs.oled && prefs.starfieldEnabled && prefs.vfxQuality !== 'performance' ? 'true' : 'false';
