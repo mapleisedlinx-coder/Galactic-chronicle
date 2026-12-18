@@ -256,6 +256,7 @@ describe('Interactive Today Priority Deck', () => {
       `Prison deck had ${prisonDeck.cards.length} cards`
     );
     assert.equal(prisonDeck.cards[0].tier, 'danger');
+    assert.deepEqual(prisonDeck.cards.map(card => card.target.routeKey), ['cell', 'log', 'dispatch', 'atlas']);
   });
 
   it('orders Immediate Danger ahead of Due Era Prologue ahead of Routine cards', () => {

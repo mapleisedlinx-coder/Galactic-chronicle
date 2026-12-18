@@ -2,6 +2,7 @@ import type { CharacterState as Life, GameCatalog } from './types';
 import { checkPromotionEligibility, getPlayableChildren } from './engine';
 import { due } from './letters';
 import { invitations, home, supportFrom } from './homecoming';
+import { evaluatePinnedGoalProgress, getTodayGoalOption, goalDestination } from './todayDeck';
 import { localShift } from './pulseModel';
 
 export type Priority = { key: string; title: string; detail: string; urgent?: boolean };
@@ -20,8 +21,13 @@ export function lifePriorities(
     ];
   const items: Priority[] = [];
   function add(key: string, title: string, detail: string, urgent = false) {
-    if (items.length < 5 && !items.some((v) => v.key === key) && available(key))
-      items.push({ key, title, detail, urgent });
+    if (!available(key)) return;
+    const previous = items.findIndex(v => v.key === key);
+    if (previous >= 0) {
+      if (!urgent || items[previous].urgent) return;
+      items.splice(previous, 1);
+    }
+    items.push({ key, title, detail, urgent });
   }
   const h = home(s),
     visit = h.lastYear !== s.currentYear ? invitations(s)[0] : undefined;
@@ -45,6 +51,14 @@ export function lifePriorities(
     add('letters', promise.name + ' is waiting', 'Keep or cancel your promise this year', true);
   if (visit && ['contest', 'secret'].includes(visit.kind))
     add('visits', visit.title, visit.person?.name || 'A recording from ' + h.sealed, true);
+  const goal = getTodayGoalOption(s.pinnedTodayGoalId);
+  if (goal) {
+    const key = goalDestination(s, goal).routeKey;
+    if (key) {
+      const progress = evaluatePinnedGoalProgress(s, goal.id, c);
+      add(key, goal.label, (progress.completed ? 'Goal complete' : 'Pinned goal') + ' · ' + progress.progressText);
+    }
+  }
   if (s.beacon && s.beacon.stage<3 && !s.pendingCourtMartial)
     add('beacon','The Ninth Beacon',s.beacon.place+' · '+s.beacon.rescued+' of 36 rescued');
   else if(s.militaryCombat?.kiaMemorials?.some(m=>!m.honored))
@@ -117,5 +131,5 @@ export function lifePriorities(
   add('log', 'Life history', 'Read your most recent decisions');
   add('identity', 'Your heritage', 'Languages, appearance and style');
   add('dispatch', 'HoloNet', 'Read the latest dispatches');
-  return items;
+  return items.sort((a, b) => Number(b.urgent) - Number(a.urgent)).slice(0, 5);
 }

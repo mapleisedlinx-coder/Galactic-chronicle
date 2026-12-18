@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { DirectoryContext, focusPanel } from './wayfinding';
+import React, { useMemo, useState, useContext } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -77,6 +78,7 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
   );
   const [goalPickerOpen, setGoalPickerOpen] = useState(false);
 
+  const directory = useContext(DirectoryContext);
   const deck = useMemo(() => buildTodayPriorityDeck(state, catalog, 6), [state, catalog]);
   const pinnedOption = useMemo(
     () => getTodayGoalOption(state.pinnedTodayGoalId),
@@ -119,8 +121,7 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-white">Today&apos;s Priorities</h2>
             <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
-              {deck.cards.length} active card{deck.cards.length === 1 ? '' : 's'} ·{' '}
-              {formatGalacticYear(state.currentYear)} · Age {state.age}
+              {deck.cards.length} {deck.cards.length === 1 ? 'priority' : 'priorities'}<span className="hidden min-[400px]:inline"> · {formatGalacticYear(state.currentYear)}</span>
               {deck.overflowCount > 0 ? ` · +${deck.overflowCount} more` : ''}
             </div>
           </div>
@@ -136,7 +137,7 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
           </span>
         </button>
 
-        {state.alive && onCommitState && (
+        {state.alive && !state.prison && onCommitState && (
           <button
             type="button"
             data-testid="today-pin-goal-toggle"
@@ -161,7 +162,7 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
       {isOpen && (
         <>
           {/* Inline Goal Pinner Drawer */}
-          {goalPickerOpen && state.alive && onCommitState && (
+          {goalPickerOpen && state.alive && !state.prison && onCommitState && (
             <div
               data-testid="today-goal-picker"
               className="rounded-lg border border-[#243449] bg-[#090F18] p-3 space-y-2.5"
@@ -211,17 +212,26 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {deck.cards.map((card) => {
               const style = TIER_STYLES[card.tier];
+              const route = card.target.routeKey
+                ? directory.find(d => d.id === 'jump-' + card.target.routeKey)
+                : undefined;
               return (
                 <button
                   key={card.id}
                   type="button"
                   data-testid={`today-card-${card.id}`}
+                  disabled={Boolean(route?.locked)}
                   onClick={() => {
                     playDatapadTone('nav');
                     triggerDatapadHaptic('nav');
+                    if (route) return route.action();
+                    const anchor = card.target.scrollToId && document.querySelector<HTMLElement>(
+                      '[data-testid="' + card.target.scrollToId + '"]',
+                    );
+                    if (anchor) return focusPanel(anchor);
                     onNavigate(card.target);
                   }}
-                  className={`w-full min-h-[76px] rounded-xl border ${style.border} ${style.bg} p-3 text-left flex flex-col justify-between gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#E0A43E]`}
+                  className={`w-full disabled:opacity-70 min-h-[76px] rounded-xl border ${style.border} ${style.bg} p-3 text-left flex flex-col justify-between gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#E0A43E]`}
                 >
                   <div className="space-y-1 w-full min-w-0">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -243,16 +253,16 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
                         {card.meta}
                       </span>
                     </div>
-                    <div className="text-xs font-semibold text-white leading-snug line-clamp-1">
+                    <div className="text-sm font-semibold text-white leading-snug">
                       {card.title}
                     </div>
-                    <p className="text-[11px] text-[#9FB0C3] leading-snug line-clamp-2">
+                    <p className="text-xs text-[#b8c9da] leading-snug line-clamp-3">
                       {card.detail}
                     </p>
                   </div>
 
                   <div className="flex items-center justify-end text-[11px] font-semibold text-[#E2E8F0] gap-1">
-                    <span>{card.ctaLabel}</span>
+                    <span>{route?.locked || card.ctaLabel}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
                   </div>
                 </button>

@@ -231,10 +231,11 @@ export function getVisibleSelfSubTabs(
 export function getCanonicalSubTabLabel(
   tab: PrimaryTabId,
   rawView: string,
-  state?: Pick<CharacterState, 'age' | 'prison' | 'forceSensitive'> | null
+  state?: Pick<CharacterState, 'age' | 'prison' | 'forceSensitive'> | null,
+  showAllUnlocked = false
 ): string {
   const isPrison = Boolean(state?.prison);
-  const isYouth = (state?.age ?? 20) <= 15;
+  const isYouth = !showAllUnlocked && (state?.age ?? 20) <= 15;
   switch (tab) {
     case 'chronicle': {
       const resolved = resolveStorySubTab(rawView);
@@ -255,9 +256,9 @@ export function getCanonicalSubTabLabel(
     }
     case 'path': {
       const resolved = resolvePathSubTab(rawView, true);
-      if (resolved === 'duty') return isYouth ? 'Youth' : 'My Role';
+      if (resolved === 'duty') return 'My Role';
       if (resolved === 'jobs') return 'Careers';
-      if (resolved === 'missions') return 'Missions';
+      if (resolved === 'missions') return isYouth ? 'Youth' : 'Missions';
       return 'Operations';
     }
     case 'galaxy': {

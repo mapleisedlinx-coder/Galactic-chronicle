@@ -32,7 +32,7 @@ export const PRIMARY_TAB_LABELS: Record<PrimaryTabId, string> = {
   path: 'Career',
   galaxy: 'Galaxy',
   assets: 'Assets',
-  chronicle: 'Chronicle',
+  chronicle: 'Story',
 };
 
 const ASSETS_SUB_TABS = new Set([
@@ -194,9 +194,9 @@ export function getLifeStageProfile(
       isYouth: true,
       tabLabels: {
         chronicle: 'Story',
-        self: isIncarcerated ? 'Cell' : 'Self',
+        self: isIncarcerated ? 'Cell' : 'Life',
         path: isJediYoungling ? 'Temple' : 'Grow',
-        galaxy: 'World',
+        galaxy: 'Galaxy',
         assets: 'Assets',
       },
       visibleSelfSubTabs: isIncarcerated
@@ -223,9 +223,9 @@ export function getLifeStageProfile(
       isYouth: true,
       tabLabels: {
         chronicle: 'Story',
-        self: isIncarcerated ? 'Cell' : 'Self',
+        self: isIncarcerated ? 'Cell' : 'Life',
         path: 'Youth',
-        galaxy: 'World',
+        galaxy: 'Galaxy',
         assets: 'Assets',
       },
       visibleSelfSubTabs: isIncarcerated
@@ -248,8 +248,8 @@ export function getLifeStageProfile(
     isYouth: true,
     tabLabels: {
       chronicle: 'Story',
-      self: isIncarcerated ? 'Cell' : 'Self',
-      path: 'Path',
+      self: isIncarcerated ? 'Cell' : 'Life',
+      path: 'Career',
       galaxy: 'Galaxy',
       assets: 'Assets',
     },
@@ -303,7 +303,7 @@ export function computeNextTurnDirective(
       tone: 'red',
       actionKind: 'switch_tab',
       targetTab: 'self',
-      targetSubTab: 'crime',
+      targetSubTab: 'cell',
     };
   }
 
@@ -316,7 +316,7 @@ export function computeNextTurnDirective(
       detail: canPatch
         ? `${state.stats.health}/100 HP · ${state.activeInjury ? 'Clear injury' : 'Restore health'} for 1 AP and ${MEDBAY_PATCH_COST} cr.`
         : isOutOfActions(state)
-          ? 'No actions left. Check Med-Bay Care in Self for treatment without AP.'
+          ? 'No actions left. Check Med-Bay Care in Life for treatment without AP.'
           : `Health at ${state.stats.health}/100. A patch costs ${MEDBAY_PATCH_COST} cr and 1 AP.`,
       ctaLabel: canPatch ? 'Medbay Patch' : 'Open Health',
       tone: 'red',
@@ -427,7 +427,7 @@ export function computeNextTurnDirective(
       kicker: 'CAREER UNASSIGNED',
       title: 'Choose Your Galactic Path',
       detail: 'Enlist in a faction career, freelance in the Rim, or build a business.',
-      ctaLabel: 'Browse Paths',
+      ctaLabel: 'Browse careers',
       tone: 'amber',
       actionKind: 'switch_tab',
       targetTab: 'path',
@@ -530,7 +530,7 @@ export function computePrioritySuggestions(
         tone: 'sage',
         actionKind: 'switch_tab',
         targetTab: 'self',
-        targetSubTab: 'family_daily',
+        targetSubTab: 'family',
       },
     });
   }
@@ -554,7 +554,7 @@ export function computePrioritySuggestions(
         tone: 'amber',
         actionKind: 'switch_tab',
         targetTab: 'self',
-        targetSubTab: 'family_daily',
+        targetSubTab: 'family',
       },
     });
   }
@@ -808,7 +808,7 @@ export function computeTabBadges(
     if (journey.caperPlayedAge !== state.age) youthReady += 1;
     if (state.age >= 15 && !journey.riteCompletedId) youthReady += 1;
   }
-  const chronicleCount = (unreadEventNotice ? 1 : 0) + youthReady;
+  const chronicleCount = unreadEventNotice ? 1 : 0;
   const chronicleAlert = unreadEventNotice === 'galactic';
 
   const promoEligible = state.currentJobId
@@ -818,7 +818,10 @@ export function computeTabBadges(
   const saga = ensureSagaExpansionState(state, catalog);
   const activeBounty = state.bountyGuild?.activeContract ? 1 : 0;
   const activeHeist = saga.underworldEmpire?.activeHeist ? 1 : 0;
-  const actionsReady = !state.prison && state.age >= 17 ? Math.max(0, state.actionsRemaining) : 0;
+  const activeRescue = !state.prison && !state.pendingCourtMartial && state.beacon && state.beacon.stage < 3 ? 1 : 0;
+  const assetAlerts = state.prison ? 0 :
+    Number(Boolean(state.pendingCourtMartial)) + (state.pendingAssetBuybacks?.length ?? 0);
+  const assetCount = assetAlerts + Number(!state.prison && Boolean(state.winds?.manifest));
   const pathCount =
     (promoEligible ? 1 : 0) +
     (state.pendingPromotionOffer ? 1 : 0) +
@@ -826,7 +829,7 @@ export function computeTabBadges(
     (espionageCritical ? 1 : 0) +
     activeBounty +
     activeHeist +
-    actionsReady;
+    activeRescue + (state.prison ? 0 : youthReady);
 
   const activeSiegesCount = (state.activeSieges ?? []).length;
   const activeConquestCount = saga.activeConquest ? 1 : 0;
@@ -844,7 +847,8 @@ export function computeTabBadges(
       (c.stageOneCompleted && !c.stageTwoCompleted && c.loyalty >= 65)
   ).length;
   const prisonAlert = Boolean(state.prison);
-  const selfCount = (prisonAlert ? 1 : 0) + questReadyCount;
+  const medicalAlert = Boolean(state.activeInjury || state.stats.health < 75 || state.deepLife?.activeIllnesses.length);
+  const selfCount = prisonAlert ? 1 : Number(medicalAlert) + questReadyCount;
 
   return {
     chronicle: {
@@ -856,7 +860,7 @@ export function computeTabBadges(
     self: {
       id: 'self',
       count: selfCount,
-      alert: prisonAlert,
+      alert: prisonAlert || medicalAlert,
       label: prisonAlert ? 'Cell' : selfCount > 0 ? String(selfCount) : null,
     },
     path: {
@@ -873,9 +877,9 @@ export function computeTabBadges(
     },
     assets: {
       id: 'assets',
-      count: 0,
-      alert: false,
-      label: null,
+      count: assetCount,
+      alert: assetAlerts > 0,
+      label: assetCount ? String(assetCount) : null,
     },
   };
 }

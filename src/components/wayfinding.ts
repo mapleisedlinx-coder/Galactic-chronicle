@@ -2,6 +2,7 @@ import type { InventoryTarget } from '../engine/inventory';
 import { createContext, useMemo } from 'react';
 import { actionLocations } from '../engine/locations';
 import type { CharacterState, GameCatalog } from '../engine/types';
+import { canAdoptOuterRimAlias } from '../engine/recoveryArcs';
 import { routes } from '../engine/wayfinder';
 import { getLifeStageProfile, type PrimaryTabId } from '../engine/navigation';
 import { classifyMilitaryCareer, getJobById } from '../engine/engine';
@@ -17,48 +18,10 @@ import {
 import type { QuickJumpDestination } from './DatapadQuickJumpModal';
 
 import { evaluateAllStrategicGates } from '../engine/progressiveGates';
-import { isGalaxySenateUnlocked } from '../engine/subTabNavigation';
+import { getCanonicalSubTabLabel, isGalaxySenateUnlocked } from '../engine/subTabNavigation';
 
 export const DirectoryContext = createContext<QuickJumpDestination[]>([]);
 
-const viewNames: Record<string, string> = {
-  overview: 'Overview',
-  living: 'Living',
-  daily: 'Living',
-  family: 'People',
-  health: 'Living',
-  home: 'Living',
-  wealth: 'Wealth',
-  shop: 'Wealth',
-  ships: 'Gear & Force',
-  gear: 'Gear & Force',
-  crime: 'Wealth',
-  legacy: 'People',
-  feed: 'Today',
-  play: 'Adventures',
-  pulse: 'Living',
-  dispatch: 'News',
-  archive: 'Archive',
-  lore_codex: 'Archive',
-  duty: 'My Role',
-  jobs: 'Careers',
-  missions: 'Missions',
-  ops: 'Operations',
-  planet: 'Missions',
-  sovereignty: 'Operations',
-  supremacy: 'Operations',
-  fleet_covert: 'Operations',
-  racing_guild: 'Missions',
-  force_stories: 'Missions',
-  unknown_regions: 'Missions',
-  syndicate: 'Operations',
-  holomap: 'Map',
-  wars: 'Factions',
-  factions: 'Factions',
-  senate: 'Senate',
-  timeline: 'Timeline',
-  era_intel: 'Timeline',
-};
 const selfGroups: Record<string, ReturnType<typeof getLifeStageProfile>['visibleSelfSubTabs'][number]> =
   {
     overview: 'family_daily',
@@ -94,6 +57,7 @@ export function useDirectory(
     const profile = getLifeStageProfile(s, all);
     const jedi = isActiveJediYouthApprentice(s, c);
     const blocked = flightBlocked(s);
+    const gates = all ? null : evaluateAllStrategicGates(s, c, false);
     const military = s.serviceRecord || classifyMilitaryCareer(getJobById(c, s.currentJobId));
     const items: QuickJumpDestination[] = routes.flatMap(
       ([key, category, label, tab, view, hint, anchor]) => {
@@ -110,7 +74,7 @@ export function useDirectory(
           if (
             s.prison &&
             (((tab === 'self' || tab === 'assets') && key !== 'cell') ||
-              ['destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
+              ['adventures', 'beacon', 'destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
           if (
@@ -140,10 +104,12 @@ export function useDirectory(
           if (key === 'powers' && !s.forceSensitive) return 'Requires Force sensitivity';
           if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';
           if (key === 'beacon' && !(s.militaryCombat?.kiaMemorials?.length || s.beacon || (classifyMilitaryCareer(getJobById(c,s.currentJobId)) && s.age>=16 && !s.retirement))) return 'Join active service';
+          if (key === 'recovery' && !s.pendingCourtMartial && !s.pendingAssetBuybacks?.length &&
+            !s.lastingScars?.length && !s.outerRimAlias?.active && !canAdoptOuterRimAlias(s).eligible)
+            return 'No active recovery options';
           if (key === 'tribunal' && !s.pendingCourtMartial) return 'No pending summons';
           if (key === 'service' && !military) return 'Join the military first';
-          if (!all) {
-            const gates = evaluateAllStrategicGates(s, c, false);
+          if (gates) {
             if (
               (view === 'syndicate' ||
                 view === 'fleet_covert' ||
@@ -169,12 +135,9 @@ export function useDirectory(
           }
         };
         const sub = tab === 'menu' ? 'menu' : profile.tabLabels[tab];
-        const caption =
-          (view === 'missions' || view === 'planet') && s.age <= 15 && !all
-            ? 'Youth'
-            : key === 'cell'
-              ? 'Cell'
-              : (viewNames[view] ?? view);
+        const caption = tab === 'menu' ? 'Menu' :
+          tab === 'path' && view === 'duty' && jedi ? 'Temple' :
+          getCanonicalSubTabLabel(tab, view, s, all);
         return [
           {
             id: 'jump-' + key,

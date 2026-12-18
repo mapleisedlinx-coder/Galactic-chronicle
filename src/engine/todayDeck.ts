@@ -1,3 +1,5 @@
+import { routes } from './wayfinder';
+import type { PrimaryTabId } from './navigation';
 import { ADULT_AGE, formatGalacticYear } from './enginePrimitives';
 import { getActiveEraPrologue, getPendingEraPrologueCarryovers } from './eraPrologues';
 import { getAvailableExpansionPacks } from './expansionPacks';
@@ -14,9 +16,17 @@ import type { CharacterState, GameCatalog, TodayGoalId } from './types';
 export type TodayCardTier = 'danger' | 'decision' | 'story' | 'goal' | 'routine';
 
 export interface TodayCardTarget {
-  tab: 'chronicle' | 'self' | 'path' | 'galaxy';
+  tab: PrimaryTabId;
+  routeKey?: string;
   subTab?: string;
   scrollToId?: string;
+}
+
+// Story cards and Life priorities use the same destinations as Find and pinned shortcuts.
+function destination(key: string): TodayCardTarget {
+  const route = routes.find(([id]) => id === key);
+  if (!route || route[3] === 'menu') throw new Error('Unknown game destination ' + key);
+  return { routeKey: key, tab: route[3], subTab: route[4], scrollToId: route[6] };
 }
 
 export interface TodayPriorityCard {
@@ -42,43 +52,49 @@ export const TODAY_GOAL_OPTIONS: readonly TodayGoalOption[] = [
     id: 'earn_promotion',
     label: 'Earn Next Promotion',
     shortDesc: 'Build merit & climb your faction rank ladder',
-    target: { tab: 'path', subTab: 'duty' },
+    target: destination('role'),
   },
   {
     id: 'build_reserve',
     label: 'Build 10,000 cr Reserve',
     shortDesc: 'Grow savings through career, freight, or trade',
-    target: { tab: 'self', subTab: 'wealth' },
+    target: destination('winds'),
   },
   {
     id: 'own_starship',
     label: 'Acquire a Starship',
     shortDesc: 'Buy a personal vessel to unlock hyperspace travel',
-    target: { tab: 'self', subTab: 'gear' },
+    target: destination('ships'),
   },
   {
     id: 'hone_skills',
     label: 'Hone Core Attributes',
     shortDesc: 'Train intellect, combat, charisma, or the Force',
-    target: { tab: 'self', subTab: 'living' },
+    target: destination('daily'),
   },
   {
     id: 'family_legacy',
     label: 'Grow Family & Dynasty',
     shortDesc: 'Court allies, seal a marriage pact, or mentor an heir',
-    target: { tab: 'self', subTab: 'family' },
+    target: destination('people'),
   },
   {
     id: 'galactic_influence',
     label: 'Shape Galactic Politics',
     shortDesc: 'Sponsor Senate coalition laws or intervene in crises',
-    target: { tab: 'galaxy', subTab: 'factions' },
+    target: destination('factions'),
   },
 ] as const;
 
 export function getTodayGoalOption(goalId: TodayGoalId | null | undefined): TodayGoalOption | null {
   if (!goalId) return null;
   return TODAY_GOAL_OPTIONS.find((g) => g.id === goalId) ?? null;
+}
+
+export function goalDestination(state: CharacterState, option: TodayGoalOption) {
+  return option.id === 'earn_promotion' && !state.currentJobId
+    ? destination('jobs')
+    : option.target;
 }
 
 export function setPinnedTodayGoal(
@@ -105,10 +121,10 @@ export function evaluatePinnedGoalProgress(
       const merit = state.promotionMerit ?? 0;
       const tier = job?.rankTier ?? state.highestRankTier ?? 1;
       return {
-        progressText: job ? `Tier ${tier} · ${merit}/100 merit` : 'Unemployed · Apply in Path',
+        progressText: job ? `Tier ${tier} · ${merit}/100 merit` : 'Unemployed · Browse careers',
         detail: job
           ? `Current post: ${job.title}. Complete duty operations to qualify for promotion.`
-          : 'Take an entry-level post in Path to start climbing your career ladder.',
+          : 'Take an entry-level post in Career to start climbing your career ladder.',
         completed: merit >= 80 && Boolean(job),
       };
     }
@@ -131,7 +147,7 @@ export function evaluatePinnedGoalProgress(
         detail:
           count > 0
             ? 'Hangar active. Upgrade hardware in Gear or plot jumps in Galaxy > Map.'
-            : 'Save credits and visit Self -> Gear to acquire your first vessel.',
+            : 'Save credits and visit Assets → Gear to acquire your first vessel.',
         completed: count > 0,
       };
     }
@@ -223,8 +239,30 @@ export function buildTodayPriorityDeck(
       detail: `${state.prison.yearsRemaining} yr${state.prison.yearsRemaining === 1 ? '' : 's'} remaining on your sentence. Survive, appeal, or plan an escape.`,
       meta: `${state.prison.yearsRemaining}y left`,
       ctaLabel: 'Open Cell',
-      target: { tab: 'self', subTab: 'wealth' },
+      target: destination('cell'),
     });
+    // Detained characters can still follow the outside world and review their records.
+    return {
+      cards: [
+        ...dangerCards,
+        {
+          id: 'today_record', tier: 'routine', tierLabel: 'Records',
+          title: 'Review your life history', detail: 'Read the events leading to your detention.',
+          meta: 'Age ' + state.age, ctaLabel: 'Open history', target: destination('log'),
+        },
+        {
+          id: 'today_news', tier: 'routine', tierLabel: 'HoloNet',
+          title: 'News from outside', detail: 'Check the latest dispatches while you serve your sentence.',
+          meta: formatGalacticYear(state.currentYear), ctaLabel: 'Read news', target: destination('dispatch'),
+        },
+        {
+          id: 'today_map', tier: 'routine', tierLabel: 'Galaxy',
+          title: 'Study the star map', detail: 'Explore the worlds you can visit after release.',
+          meta: catalog.planets.length + ' worlds', ctaLabel: 'Open atlas', target: destination('atlas'),
+        },
+      ],
+      overflowCount: 0,
+    };
   }
 
   if (state.activeInjury) {
@@ -236,18 +274,18 @@ export function buildTodayPriorityDeck(
       detail: 'Visit the orbital med-bay for bacta immersion to clear this acute warning into a healed scar.',
       meta: `HP ${state.stats.health}/100`,
       ctaLabel: 'Med-Bay',
-      target: { tab: 'self', subTab: 'living' },
+      target: destination('bacta'),
     });
-  } else if (state.stats.health < 60) {
+  } else if (state.stats.health < 75) {
     dangerCards.push({
       id: 'today_low_health',
       tier: 'danger',
       tierLabel: 'Low Health',
-      title: `Health Critical (${state.stats.health}/100)`,
+      title: `Low health (${state.stats.health}/100)`,
       detail: 'Schedule clinic care or rest before advancing the year to avoid complications.',
       meta: `${state.credits.toLocaleString()} cr available`,
       ctaLabel: 'Treat Health',
-      target: { tab: 'self', subTab: 'living' },
+      target: destination('bacta'),
     });
   }
 
@@ -260,7 +298,7 @@ export function buildTodayPriorityDeck(
       detail: `Charge: ${state.pendingCourtMartial.charge}. File a personal defense or retain counsel before sentence executes.`,
       meta: `${state.pendingCourtMartial.penaltyCredits.toLocaleString()} cr fine`,
       ctaLabel: 'Appeal',
-      target: { tab: 'self', subTab: 'living' },
+      target: destination('tribunal'),
     });
   }
 
@@ -274,11 +312,11 @@ export function buildTodayPriorityDeck(
       detail: `${lien.lenderName} placed a foreclosure lien. Pay before ${formatGalacticYear(lien.deadlineYear)} to keep title.`,
       meta: `${lien.buybackPrice.toLocaleString()} cr due`,
       ctaLabel: 'Redeem',
-      target: { tab: 'self', subTab: 'wealth' },
+      target: destination('recovery'),
     });
   }
 
-  if ((state.galactic_heat ?? 0) >= 65 && !state.prison) {
+  if ((state.galactic_heat ?? 0) >= 65) {
     dangerCards.push({
       id: 'today_high_heat',
       tier: 'danger',
@@ -287,7 +325,7 @@ export function buildTodayPriorityDeck(
       detail: 'Sector patrols are closing in. Lay low or adopt an Outer Rim alias to clear local warrants.',
       meta: state.outerRimAlias?.active ? `Alias: ${state.outerRimAlias.aliasName}` : 'Sweep risk',
       ctaLabel: 'Cool Heat',
-      target: { tab: 'self', subTab: 'wealth' },
+      target: { tab: 'assets', subTab: 'wealth' },
     });
   }
 
@@ -321,7 +359,33 @@ export function buildTodayPriorityDeck(
     });
   }
 
-  const bactaOffer = !state.prison ? findBacta(state, catalog) : null;
+  const rescue = state.beacon;
+  if (rescue && rescue.stage < 3 && !state.pendingCourtMartial) {
+    decisionCards.push({
+      id: 'today_beacon',
+      tier: 'decision',
+      tierLabel: 'Rescue campaign',
+      title: 'The Ninth Beacon',
+      detail: rescue.place + ' · ' + rescue.fuel + ' fuel · ' + rescue.ammo + ' ammo',
+      meta: rescue.rescued + '/36 safe',
+      ctaLabel: 'Review orders',
+      target: destination('beacon'),
+    });
+  }
+  const cargo = state.winds?.manifest;
+  if (cargo) {
+    decisionCards.push({
+      id: 'today_delivery',
+      tier: 'decision',
+      tierLabel: 'Cargo in transit',
+      title: cargo.bacta ? 'The Bacta Line' : cargo.item,
+      detail: 'Check the delivery and review your route in Trade Winds.',
+      meta: 'Freight',
+      ctaLabel: 'Track delivery',
+      target: destination('winds'),
+    });
+  }
+  const bactaOffer = cargo ? null : findBacta(state, catalog);
   if (bactaOffer) {
     decisionCards.push({
       id: 'today_bacta_line',
@@ -331,7 +395,7 @@ export function buildTodayPriorityDeck(
       detail: `Blockade relief freighter needed via ${bactaOffer.q.dest.name}. Choose who sees the dockworker manifest.`,
       meta: '1 AP · Time-sensitive',
       ctaLabel: 'Review Manifest',
-      target: { tab: 'self', subTab: 'wealth' },
+      target: destination('winds'),
     });
   }
 
@@ -347,8 +411,8 @@ export function buildTodayPriorityDeck(
       title: `Force Guidance for ${forceChildPending.childName}`,
       detail: `${forceChildPending.eraContextLabel}. Your child expressed a clear preference.`,
       meta: `Age ${forceChildPending.childAge}`,
-      ctaLabel: 'Choose Path',
-      target: { tab: 'self', subTab: 'family' },
+      ctaLabel: 'Choose path',
+      target: destination('people'),
     });
   }
 
@@ -361,7 +425,7 @@ export function buildTodayPriorityDeck(
       detail: 'A contact expects your reply before the year closes.',
       meta: 'Reply due',
       ctaLabel: 'Read Mail',
-      target: { tab: 'chronicle', subTab: 'feed' },
+      target: destination('letters'),
     });
   }
 
@@ -375,7 +439,7 @@ export function buildTodayPriorityDeck(
       detail: 'Earn a mentor reference that grants +10 merit in your first matching Tier 1–2 career.',
       meta: `${apprenticeships.length} tracks open`,
       ctaLabel: 'Pick Track',
-      target: { tab: 'chronicle', subTab: 'feed' },
+      target: { tab: 'chronicle', subTab: 'feed', scrollToId: 'field-notes' },
     });
   }
 
@@ -388,7 +452,7 @@ export function buildTodayPriorityDeck(
       detail: 'Your syndicate or corporate holdings require an executive ruling this year.',
       meta: 'Executive item',
       ctaLabel: 'Open Boardroom',
-      target: { tab: 'chronicle', subTab: 'feed' },
+      target: destination('board'),
     });
   }
 
@@ -401,7 +465,7 @@ export function buildTodayPriorityDeck(
       detail: 'Your frontier sector settlement requires oversight.',
       meta: 'Outpost item',
       ctaLabel: 'Inspect Map',
-      target: { tab: 'galaxy', subTab: 'holomap' },
+      target: destination('farshore'),
     });
   }
 
@@ -417,7 +481,7 @@ export function buildTodayPriorityDeck(
       detail: `Yr ${lead.yearsElapsed + 1}/${lead.totalYears} · ${lead.escalation}% escalation across ${lead.worldsAtStake.map((w) => w.planetName).join(', ')}.`,
       meta: `${lead.escalation}% escalation`,
       ctaLabel: 'Intervene',
-      target: { tab: 'galaxy', subTab: 'factions' },
+      target: destination('crises'),
     });
   }
 
@@ -430,11 +494,11 @@ export function buildTodayPriorityDeck(
       detail: 'Resume your evacuation run near Kessel before fuel runs dry.',
       meta: 'In transit',
       ctaLabel: 'Resume Flight',
-      target: { tab: 'chronicle', subTab: 'feed' },
+      target: destination('last-light'),
     });
   }
 
-  const expansionCards = !state.prison ? getAvailableExpansionPacks(state, catalog) : [];
+  const expansionCards = getAvailableExpansionPacks(state, catalog);
   if (expansionCards.length > 0) {
     const leadPack = expansionCards[0];
     storyCards.push({
@@ -445,7 +509,7 @@ export function buildTodayPriorityDeck(
       detail: leadPack.step.prompt,
       meta: `Beat ${leadPack.stepIndex + 1}/${leadPack.totalSteps} · 1 AP`,
       ctaLabel: 'Open Dispatch',
-      target: { tab: 'chronicle', subTab: 'play' },
+      target: destination('adventures'),
     });
   }
 
@@ -459,8 +523,8 @@ export function buildTodayPriorityDeck(
       title: `${topTie.npcName} · ${topTie.role}`,
       detail: topTie.summary,
       meta: `${unresolvedTies.length} active tie${unresolvedTies.length === 1 ? '' : 's'}`,
-      ctaLabel: 'View Family',
-      target: { tab: 'self', subTab: 'family' },
+      ctaLabel: 'View people',
+      target: destination('people'),
     });
   }
 
@@ -477,7 +541,7 @@ export function buildTodayPriorityDeck(
       detail: progress.detail,
       meta: progress.progressText,
       ctaLabel: 'Go Now',
-      target: pinnedOpt.target,
+      target: goalDestination(state, pinnedOpt),
     };
   }
 
@@ -503,7 +567,7 @@ export function buildTodayPriorityDeck(
         detail: 'Strengthen early bonds before adulthood opens careers and pacts.',
         meta: `${(state.relationships ?? []).length} ${(state.relationships ?? []).length === 1 ? 'tie' : 'ties'}`,
         ctaLabel: 'Open Family',
-        target: { tab: 'self', subTab: 'family' },
+        target: destination('people'),
       },
       {
         id: 'today_youth_galaxy',
@@ -513,7 +577,7 @@ export function buildTodayPriorityDeck(
         detail: 'Inspect active borders, planets, and era milestones on the holomap.',
         meta: formatGalacticYear(state.currentYear),
         ctaLabel: 'Open Map',
-        target: { tab: 'galaxy', subTab: 'holomap' },
+        target: destination('atlas'),
       },
       {
         id: 'today_youth_daily',
@@ -523,7 +587,7 @@ export function buildTodayPriorityDeck(
         detail: `You have ${state.actionsRemaining} annual action${state.actionsRemaining === 1 ? '' : 's'} remaining this year.`,
         meta: `${state.actionsRemaining} AP`,
         ctaLabel: 'Open Living',
-        target: { tab: 'self', subTab: 'living' },
+        target: destination('daily'),
       }
     );
   } else {
@@ -540,8 +604,8 @@ export function buildTodayPriorityDeck(
           ? `Build promotion merit (${state.promotionMerit ?? 0}/100) or take a tactical operation.`
           : 'Apply for a faction career or independent trade post for steady income.',
         meta: job ? `Tier ${job.rankTier}` : 'Unemployed',
-        ctaLabel: 'Open Path',
-        target: { tab: 'path', subTab: 'duty' },
+        ctaLabel: job ? 'My role' : 'Browse careers',
+        target: destination(job ? 'role' : 'jobs'),
       },
       {
         id: 'today_economy_trade',
@@ -551,7 +615,7 @@ export function buildTodayPriorityDeck(
         detail: 'Run Trade Winds relief freight, check regional markets, or invest reserves.',
         meta: `${state.credits.toLocaleString()} cr`,
         ctaLabel: 'Open Wealth',
-        target: { tab: 'self', subTab: 'wealth' },
+        target: destination('winds'),
       },
       {
         id: 'today_senate_galaxy',
@@ -561,7 +625,7 @@ export function buildTodayPriorityDeck(
         detail: 'Review governing authorities, active border wars, and faction diplomacy.',
         meta: formatGalacticYear(state.currentYear),
         ctaLabel: 'Open Galaxy',
-        target: { tab: 'galaxy', subTab: 'factions' },
+        target: destination('crises'),
       },
       {
         id: 'today_family_circle',

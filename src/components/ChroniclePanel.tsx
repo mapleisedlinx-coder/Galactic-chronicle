@@ -111,11 +111,12 @@ interface ChroniclePanelProps {
   onSubTabChange?: (tab: ChronicleSubTabId) => void;
   onAgeUp: () => void;
   interruptWorld?: boolean;
+  turnControls?: React.ReactNode;
   onFastForward?: (years: number) => void;
   onResolveOpportunity?: (opportunityId: string, choiceId: string) => void;
   onMedbayTreat?: () => void;
   onSelectTab?: (
-    tab: 'chronicle' | 'self' | 'path' | 'galaxy' | 'career' | 'activities' | 'factions' | 'life',
+    tab: 'chronicle' | 'self' | 'assets' | 'path' | 'galaxy' | 'career' | 'activities' | 'factions' | 'life',
     options?: { targetSubTab: string }
   ) => void;
   onSelectAction?: (actionId: GameActionId) => void;
@@ -179,6 +180,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     onSubTabChange,
     onAgeUp,
     interruptWorld,
+    turnControls,
     onFastForward,
     onResolveOpportunity,
     onSelectTab,
@@ -506,7 +508,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         {/* Single-Row Segmented Bar (Top of Story Tab) */}
         <TabActionGrid
           ariaLabel="Chronicle sections"
-          related={activeSubTab === 'archive' || activeSubTab === 'feed' ? [['recorder','Family archive'],['legacy','Legacy']] : undefined}
+          related={activeSubTab === 'dispatch' ? [['wars','Front lines'], ['winds','Trade Winds']] :
+            activeSubTab === 'play' ? [['afterlight','Afterlight'], ['last-light','Last Light']] :
+            [['recorder','Family archive'], ['letters','Letters'], ['legacy','Legacy']]}
           testIdPrefix="story-subtab"
           items={storyTiles}
           activeId={activeSubTab}
@@ -514,7 +518,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           rightSlot={activeSubTab === 'feed' ? <button data-testid="jump-log" className="rounded-md px-2.5 min-h-[36px] bg-[#172638] text-[#aad9ff] font-bold text-xs whitespace-nowrap" onClick={()=>{
             setLogOpen(true);
             requestAnimationFrame(()=>document.getElementById('chronicle-log')?.scrollIntoView({block:'start'}))
-          }}>History ↓</button> : undefined}
+          }}>History</button> : undefined}
           summary={
             <>
               {era?.shortName ?? era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)}
@@ -524,6 +528,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
             </>
           }
         />
+
+        {turnControls}
 
         {/* ============================================================
             1. FEED — Immediately above the fold, zero stacked clutter

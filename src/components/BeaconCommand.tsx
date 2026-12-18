@@ -35,6 +35,7 @@ export function BeaconCommand({ state: s, catalog: c, commit, deploy }: Props) {
   const brief = beaconBrief(s, c);
   const directory = useContext(DirectoryContext);
   const [choice, select] = useState<{ order: Order; attempt: number }>();
+  const [expanded, setExpanded] = useState(() => Boolean(s.beacon && s.beacon.stage < 3));
   const memorials = s.militaryCombat?.kiaMemorials ?? [];
   const b = brief?.b ?? s.beacon;
   if (!b && !memorials.length) return null;
@@ -52,7 +53,16 @@ export function BeaconCommand({ state: s, catalog: c, commit, deploy }: Props) {
       id="beacon-command"
       className="bc"
       aria-label="The Ninth Beacon"
+      data-collapsed={!expanded}
     >
+      <button type="button" className="bc-toggle" aria-expanded={expanded}
+        data-testid="beacon-toggle" onClick={() => setExpanded(!expanded)}>
+        <RadioTower size={18} />
+        <span>{expanded ? 'Rescue campaign' : 'The Ninth Beacon'}</span>
+        <small>{s.beacon ? s.beacon.rescued + '/36 safe' : brief ? 'Briefing' : 'Last watch'}</small>
+        <ChevronDown size={17} />
+      </button>
+      {expanded && <>
       {b && (
         <>
           <header
@@ -65,7 +75,7 @@ export function BeaconCommand({ state: s, catalog: c, commit, deploy }: Props) {
             }}
           >
             <small>
-              <RadioTower size={15} /> {b.place} · {formatGalacticYear(s.currentYear)}
+              {b.place} · {formatGalacticYear(s.currentYear)}
             </small>
             <h2>The Ninth Beacon</h2>
             <div className="bc-track" aria-label={b.stage + ' of 3 missions complete'}>
@@ -264,6 +274,7 @@ export function BeaconCommand({ state: s, catalog: c, commit, deploy }: Props) {
           ))}
         </div>
       )}
+      </>}
     </section>
   );
 }

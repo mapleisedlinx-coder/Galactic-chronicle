@@ -113,6 +113,7 @@ import {
 import type { MilitaryDeploymentOption } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
+import { BeaconCommand } from './BeaconCommand';
 import { MilitaryOperationsDesk } from './MilitaryOperationsDesk';
 import { UnderworldSyndicateTab } from './UnderworldSyndicateTab';
 import { CareerSovereigntySection } from './CareerSovereigntySection';
@@ -510,9 +511,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         />
       )}
 
-      {activeSubTab === 'duty' && onCommitExpansionState && (
-        <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
-      )}
+      {activeSubTab === 'duty' && !state.prison && onCommitExpansionState && onLaunchMilitaryDeployment &&
+        (militaryBranch || state.beacon || Boolean(state.militaryCombat?.kiaMemorials?.length)) && (
+          <BeaconCommand key={state.id} state={state} catalog={catalog}
+            commit={onCommitExpansionState} deploy={onLaunchMilitaryDeployment} />
+        )}
 
       {activeSubTab === 'duty' && onCommitExpansionState && (militaryBranch || state.serviceRecord) && (
         <ServiceDesk state={state} job={currentJob} promotion={promoCheck} commit={onCommitExpansionState}
@@ -525,6 +528,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
               disabled={!state.alive || Boolean(state.prison)} onLaunchDeployment={onLaunchMilitaryDeployment}
               onOpenShips={onSelectAction ? () => onSelectAction('ship_quarters') : undefined}/> : null}
         />
+      )}
+
+      {activeSubTab === 'duty' && onCommitExpansionState && (
+        <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
       )}
 
       {(activeSubTab === 'duty' || activeSubTab === 'jobs') && state.pinnedCareerGoal && (

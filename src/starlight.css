@@ -69,16 +69,6 @@
     width: 100px;
   }
 }
-.datapad-shell .wf-views .gc-location {
-  color: var(--sl-light);
-}
-.datapad-shell[data-hub='chronicle'] .wf-views > div:first-child:before,
-.datapad-shell[data-hub='path'] .wf-views > div:first-child:before {
-  background:
-    linear-gradient(90deg, #061021f7, #091424c0 39%, #09142420 91%),
-    linear-gradient(0deg, #081322bc, transparent 62%),
-    var(--sl-era, var(--skyline)) 60% 40% / cover;
-}
 .datapad-shell .lc-profile {
   background:
     linear-gradient(90deg, #07121df2 10%, #071523a3 72%, #0513204d),

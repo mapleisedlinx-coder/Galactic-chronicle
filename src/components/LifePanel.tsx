@@ -179,6 +179,7 @@ export type SelfTileId =
   | 'shop'
   | 'pets'
   | 'crime'
+  | 'cell'
   | 'legacy';
 
 export type LifeSubTabId =
@@ -548,17 +549,22 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
   return (
     <div className="datapad-stack" data-testid="life-hub">
-      {assets && <AssetSummary state={state} />}
       {assets && !selfTiles.length && <p className="text-sm p-3">Your gear becomes available at age six.</p>}
       {selfTiles.length > 0 && <TabActionGrid
         ariaLabel={assets ? 'Asset sections' : 'Life sections'}
         sectionKey={assets ? 'menu_subtabs_assets' : 'menu_subtabs_life-subtab'}
-        related={activeTile === 'family' ? [['people','Relationships'],['family','Parenting'],['visits','Visits']] : undefined}
+        related={state.prison ? undefined :
+          activeTile === 'family' ? [['people','Relationships'], ['family','Parenting'], ['visits','Visits']] :
+          activeTile === 'living' ? [['daily','Activities'], ['bacta','Med-bay'], ['school','Education']] :
+          activeTile === 'wealth' ? [['market','Inventory'], ['debt','Credit'], ['ships','Shipyard']] :
+          activeTile === 'gear' ? [['ships','Shipyard'], ['decks','Interior'], ['atlas','Atlas']] :
+          [['visits','Visits'], ['album','Family tree'], ['recorder','Archive']]}
         testIdPrefix="life-subtab"
         items={selfTiles}
         activeId={activeTile}
         onChange={handleSelectTile}
       />}
+      {assets && <AssetSummary state={state} />}
       {!assets && activeTile === 'overview' && onCommitExpansionState &&
         <LifeOverview state={state} catalog={catalog} commit={onCommitExpansionState} />}
 

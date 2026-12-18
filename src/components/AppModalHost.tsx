@@ -828,7 +828,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
                   activities: 'path',
                   factions: 'galaxy',
                 };
-                handleSwitchTab(tabMap[tab], tab==='life' ? {targetSubTab:'overview'} : tab==='career' ? {targetSubTab:'duty'} : undefined);
+                handleSwitchTab(tabMap[tab], tab==='life' ? {targetSubTab:'overview'} : tab==='career' ? {targetSubTab:'duty'} : tab==='chronicle' ? {targetSubTab:'feed'} : undefined);
               }
             }}
           />

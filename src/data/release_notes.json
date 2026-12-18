@@ -1,9 +1,33 @@
 {
-  "version": "4.4.0",
-  "codename": "Starlight",
-  "releasedLabel": "Version 4.4",
-  "summary": "Follow the patrols out of the Core, look down on the city lights, then see who is waiting back home.",
+  "version": "4.5.0",
+  "codename": "Crossroads",
+  "releasedLabel": "Version 4.5",
+  "summary": "Pick up a rescue, follow a shipment or check a promise from the same place you plan your year.",
   "highlights": [
+    {
+      "id": "v450_orders",
+      "category": "careers",
+      "title": "Return to the Ninth Beacon",
+      "metric": "3 missions",
+      "summary": "Open Career → My Role to plan the rescue. Review supplies and crew, choose an order and launch. Your next mission also appears in Life and Story.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v450_goal",
+      "category": "upgrades",
+      "title": "One goal across your year",
+      "metric": "6 goals",
+      "summary": "Pin a goal in Story → Today. Follow your progress from Life, then tap the goal to reach a place where you can act on it.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v450_hubs",
+      "category": "artwork",
+      "title": "Find your way back",
+      "metric": "5 sections",
+      "summary": "Each section has its own skyline and shortcuts. Jump from Galaxy to the shipyard, then use the back arrow to return to your map.",
+      "jumpTarget": "atlas"
+    },
     {
       "id": "v440_atlas",
       "category": "artwork",

@@ -12,12 +12,14 @@ type Route = [
   anchor?: string,
 ];
 export const routes: Route[] = [
+  ['adventures', 'Story', 'Sector dispatches', 'chronicle', 'play', 'Choose an adventure and follow its next chapter', 'expansion-packs-desk'],
   ['atlas', 'Galaxy', '3D atlas', 'galaxy', 'holomap', 'Rotate the galaxy, follow patrols, inspect planets and travel', 'factions-holomap-section'],
   ['studio', 'Life', 'Portrait studio', 'self', 'overview', 'Preview age, wardrobe, scars and uniforms', 'portrait-studio'],
   ['album', 'Life', 'Family tree', 'self', 'family', 'Illustrated lineage, relatives and ancestors', 'family-album'],
   ['decks', 'Travel', 'Ship interior', 'assets', 'gear', 'Deck tour, cabin lights and trophies', 'starship-quarters-section'],
   ['beacon', 'Conflict', 'The Ninth Beacon', 'path', 'duty', 'Military campaign, squad training, supplies and memorials', 'beacon-command'],
   ['tribunal', 'Conflict', 'Court-martial', 'assets', 'wealth', 'Answer a summons or appeal your sentence', 'recovery-and-alias-panel'],
+  ['recovery', 'Money', 'Asset recovery & aliases', 'assets', 'wealth', 'Buy back seized assets, review scars or adopt an alias', 'recovery-and-alias-panel'],
   ['overview', 'Life', 'Life overview', 'self', 'overview', 'Character, health and priorities for this year'],
   ['support', 'Life', 'Family support', 'self', 'living', 'Get a day of rest with a trusted friend or relative', 'family-support'],
   ['visits', 'Life', 'Family visits', 'self', 'overview', 'Homecoming, friendships, childhood, sibling claims and dreams', 'life-visits'],
@@ -160,7 +162,7 @@ export const routes: Route[] = [
     'Wardrobe, identity, languages and style',
     'deep-life-identity',
   ],
-  ['legacy', 'Life', 'Legacy', 'self', 'family', 'Fame, achievements, ribbons and heirlooms'],
+  ['legacy', 'Life', 'Legacy', 'self', 'family', 'Fame, achievements, ribbons and heirlooms', 'life-celebrity-fame-section'],
   [
     'jobs',
     'Work',
@@ -360,6 +362,7 @@ export const routes: Route[] = [
   ],
   ['syndicate', 'Conflict', 'Syndicate', 'path', 'syndicate', 'Underworld and smuggling'],
   ['cell', 'Life', 'Prison cell', 'self', 'cell', 'Sentence, labor and escape', 'life-prison'],
+  ['crises', 'Galaxy', 'Galactic crises', 'galaxy', 'factions', 'Choose a side in a border conflict', 'factions-crises'],
   [
     'wars',
     'Galaxy',

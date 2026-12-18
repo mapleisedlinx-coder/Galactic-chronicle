@@ -12,6 +12,9 @@ import {
   Mail,
   Orbit,
   Radio,
+  RadioTower,
+  Scale,
+  Rocket,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -36,6 +39,9 @@ import { LifeChaptersCard } from './LifeChaptersCard';
 import './lifeOverview.css';
 
 const icons: Record<string, typeof Users> = {
+  beacon: RadioTower,
+  tribunal: Scale,
+  ships: Rocket,
   bacta: HeartPulse,
   health: HeartPulse,
   letters: Mail,

@@ -2476,7 +2476,7 @@ function AppInner() {
     }
     if (popped.kind === 'tab') {
       closeAllNavigationModals(false);
-      setInlineJumpLabel(null);
+      setInlineJumpLabel(nextStack.length ? popped.label : null);
       handleSwitchTab(popped.tab, {
         preserveNavStack: nextStack.length > 0,
         targetSubTab: popped.subTab,
@@ -2858,6 +2858,11 @@ function AppInner() {
     [state, catalog, commitState, ensureEraDataLoaded, showFeedback]
   );
 
+  const lifeStageProfile = useMemo(
+    () => (state ? getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)) : null),
+    [state, navPrefs.showAllUnlocked]
+  );
+
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const openNotes = useCallback(() => setReleaseBriefingOpen(true), [setReleaseBriefingOpen]);
   const visitSection = useCallback((tab: PrimaryTabId | 'menu', view: string, label: string, anchor?: string, inventory?: InventoryTarget) => {
@@ -2866,13 +2871,14 @@ function AppInner() {
       if (anchor) seek(anchor);
       return;
     }
-    setNavStack(pushNavFrame([], {
-      kind: 'tab', tab: activeTab, subTab: currentView(),
-      scrollY: window.scrollY, label: PRIMARY_TAB_LABELS[activeTab],
-    }));
+    const origin = {
+      kind: 'tab' as const, tab: activeTab, subTab: currentView(),
+      scrollY: window.scrollY, label: inlineJumpLabel || lifeStageProfile?.tabLabels[activeTab] || PRIMARY_TAB_LABELS[activeTab],
+    };
+    setNavStack(prev => pushNavFrame(prev, origin));
     setInlineJumpLabel(label);
     handleSwitchTab(tab, {targetSubTab:view, preserveNavStack:true, scrollTargetId:anchor, inventory});
-  }, [activeTab, currentView, handleSwitchTab, seek]);
+  }, [activeTab, currentView, handleSwitchTab, seek, inlineJumpLabel, lifeStageProfile]);
   const quickJumpDestinations = useDirectory(state, catalog, Boolean(navPrefs.showAllUnlocked),
     handleGalacticHubAction, visitSection, openNotes);
   const remember = (id: string, pin=false) => setShortcuts(updateShortcuts(shortcuts, id, pin));
@@ -3016,11 +3022,6 @@ function AppInner() {
     [state, catalog, nextTurnDirective]
   );
 
-  const lifeStageProfile = useMemo(
-    () => (state ? getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)) : null),
-    [state, navPrefs.showAllUnlocked]
-  );
-
   const handleExecuteTurnDirective = useCallback(
     (directive: TurnDirective) => {
       if (directive.actionKind === 'age_up') {
@@ -3033,6 +3034,8 @@ function AppInner() {
         handleSwitchTab(directive.targetTab, {
           targetSubTab: directive.targetSubTab,
           scrollTargetId: ({
+            active_galactic_siege: 'factions-sieges',
+            promotion_ready: 'career-assignment-section',
             medical_alert: 'medbay-recovery-panel',
             detention_lockdown: 'life-prison',
             companion_quest_ready: 'life-living-companions',
@@ -3146,7 +3149,7 @@ function AppInner() {
   };
 
   return (
-    <HubLocation.Provider value={[(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}>
+    <HubLocation.Provider value={{section: stageTabLabels[activeTab], place: [(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}}>
     <DirectoryContext.Provider value={quickJumpDestinations}>
     <div
       data-testid="datapad-shell"
@@ -3478,8 +3481,8 @@ function AppInner() {
           </div>
         )}
 
-        {/* Mobile & Desktop Career Terminal Identity Bar (Visible whenever an active Job UI Theme is running) */}
-        {isJobThemeActive && effectiveJobTheme && currentJob && (
+        {/* Job theme controls live with career actions. */}
+        {activeTab === 'path' && isJobThemeActive && effectiveJobTheme && currentJob && (
           <div
             data-testid="career-terminal-strip"
             className="mb-3 rounded-lg border border-[var(--theme-accent-border,rgba(217,138,43,0.45))] bg-[var(--theme-surface,#11151B)] px-3 py-1.5 flex items-center justify-between gap-2 transition-colors"
@@ -3694,7 +3697,7 @@ function AppInner() {
             {state.prison && activeTab !== 'self' && (
               <button
                 type="button"
-                onClick={() => handleSwitchTab('self', { targetSubTab: 'crime', scrollTargetId: 'life-prison' })}
+                onClick={() => handleSwitchTab('self', { targetSubTab: 'cell', scrollTargetId: 'life-prison' })}
                 className="w-full text-left rounded-lg border border-[#DC4C4C]/60 bg-[#231215] px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm text-[#F5A3A3]"
               >
                 <span className="inline-flex items-center gap-2 font-semibold">
@@ -3714,16 +3717,6 @@ function AppInner() {
               />
             )}
 
-            {/* Contextual Stage-Aware Next-Step Turn Directive + Smart Priorities (shown on Chronicle) */}
-            {activeTab === 'chronicle' && nextTurnDirective && (
-              <TurnDirectiveBar
-                directive={nextTurnDirective}
-                suggestions={prioritySuggestions}
-                disabled={turnBlocked}
-                onExecute={handleExecuteTurnDirective}
-              />
-            )}
-
             {/* Transient Action Feedback Strip */}
             {feedback && (
               <div
@@ -3736,7 +3729,7 @@ function AppInner() {
               </div>
             )}
 
-            {/* Active 4-Tab Hub Panel */}
+            {/* Active section */}
             <Suspense
               fallback={
                 <div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-6 text-xs font-mono-tabular text-[#96A3B3]">
@@ -3746,6 +3739,14 @@ function AppInner() {
             >
               {activeTab === 'chronicle' && (
                 <ChroniclePanel
+                  turnControls={nextTurnDirective && (
+                    <TurnDirectiveBar
+                      directive={nextTurnDirective}
+                      suggestions={prioritySuggestions}
+                      disabled={turnBlocked}
+                      onExecute={handleExecuteTurnDirective}
+                    />
+                  )}
                   interruptWorld={Boolean(pendingSurpriseBattle || activeCinematicTransition || activeMilitaryBattle)}
                   state={state}
                   catalog={catalog}
