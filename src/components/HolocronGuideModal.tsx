@@ -379,7 +379,7 @@ export const HolocronGuideModal: React.FC<HolocronGuideModalProps> = ({
                   <span>Interactive 6-Step Datapad Walkthrough</span>
                 </div>
                 <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                  Docked at the top of your Story tab during play
+                  Docked at the top of your Chronicle tab during play
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">

@@ -26,7 +26,8 @@ test('default navigation prefs initialize cleanly with empty sub-tab history', (
   assert.equal(prefs.showAllUnlocked, false);
 });
 
-test('migrateLegacyTabId maps legacy 5-tab IDs cleanly to the 4-tab layout', () => {
+test('migrateLegacyTabId maps legacy IDs to Life and Career and keeps Assets distinct', () => {
+  assert.equal(migrateLegacyTabId('assets'), 'assets');
   assert.equal(migrateLegacyTabId('chronicle'), 'chronicle');
   assert.equal(migrateLegacyTabId('life'), 'self');
   assert.equal(migrateLegacyTabId('self'), 'self');
@@ -44,7 +45,8 @@ test('saveLastSubTab persists per-tab sub-tab without mutating unrelated tabs an
   prefs = saveLastSubTab(prefs, 'chronicle', 'saga_crawl');
   prefs = saveLastSubTab(prefs, 'self', 'trade_market');
   assert.equal(prefs.lastSubTabs.chronicle, 'saga_crawl');
-  assert.equal(prefs.lastSubTabs.self, 'trade_market');
+  assert.equal(prefs.lastSubTabs.assets, 'trade_market');
+  assert.equal(prefs.lastSubTabs.self, undefined);
   assert.equal(prefs.lastSubTabs.path, undefined);
 
   // No-op if identical value or unsafe prototype key
@@ -91,7 +93,7 @@ test('getLifeStageProfile adapts tabs and sub-tabs across childhood, teen, adult
   const adultProfile = getLifeStageProfile({ ...child, age: 22 }, false);
   assert.equal(adultProfile.id, 'adult');
   assert.equal(adultProfile.isYouth, false);
-  assert.equal(adultProfile.tabLabels.path, 'Path');
+  assert.equal(adultProfile.tabLabels.path, 'Career');
   assert.equal(adultProfile.tabLabels.galaxy, 'Galaxy');
 
   // Imprisoned flags incarceration and relabels Self tab to Cell
@@ -289,9 +291,10 @@ test('detectHorizontalSwipe and getAdjacentTab enforce distance, vertical domina
   // Too slow
   assert.equal(detectHorizontalSwipe(-120, 0, 900), null);
 
-  assert.equal(PRIMARY_TAB_ORDER.length, 4);
+  assert.deepEqual(PRIMARY_TAB_ORDER, ['self','path','galaxy','assets','chronicle']);
   assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[0], 'prev'), null);
-  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[0], 'next'), 'self');
-  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[3], 'next'), null);
-  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[3], 'prev'), 'path');
+  assert.equal(getAdjacentTab('chronicle', 'next'), null);
+  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[0], 'next'), 'path');
+  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[3], 'next'), 'chronicle');
+  assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[3], 'prev'), 'galaxy');
 });

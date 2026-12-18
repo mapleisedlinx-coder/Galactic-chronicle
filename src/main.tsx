@@ -18,7 +18,7 @@ if (typeof window !== 'undefined') {
   }
   window.scrollTo(0, 0);
   const rootStyle = document.documentElement.style;
-  for (const name of ['storm', 'mos-eisley', 'theed', 'hangar', 'coruscant', 'bacta'] as const) {
+  for (const name of ['storm', 'mos-eisley', 'theed', 'hangar', 'coruscant', 'bacta', 'sunrise'] as const) {
     try {
       const resolved = new URL(`./art/${name}.webp`, document.baseURI).href;
       rootStyle.setProperty(`--art-${name}`, `url("${resolved}")`);

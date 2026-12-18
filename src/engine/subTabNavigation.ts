@@ -9,7 +9,7 @@ import { checkSenateFloorDutyAccess } from './ageAndRoleGates';
 import { isActiveJediYoungling } from './jediYounglingRecruitment';
 
 export type StorySubTab = 'feed' | 'play' | 'dispatch' | 'archive';
-export type SelfSubTab = 'living' | 'family' | 'wealth' | 'gear';
+export type SelfSubTab = 'overview' | 'living' | 'family' | 'wealth' | 'gear';
 export type PathSubTab = 'duty' | 'jobs' | 'missions' | 'ops';
 export type PathOpsDeskId = 'syndicate' | 'fleet_covert' | 'sovereignty' | 'supremacy';
 export type GalaxySubTab = 'holomap' | 'factions' | 'timeline' | 'senate';
@@ -48,6 +48,7 @@ export function resolveSelfSubTab(
 ): SelfSubTab {
   if (isPrison) return 'wealth';
   switch (raw) {
+    case 'overview': return 'overview';
     case 'living':
     case 'daily':
     case 'health':
@@ -242,9 +243,11 @@ export function getCanonicalSubTabLabel(
       if (resolved === 'dispatch') return 'News';
       return 'Archive';
     }
+    case 'assets':
     case 'self': {
       const resolved = resolveSelfSubTab(rawView, isPrison);
       if (isPrison) return 'Cell';
+      if (resolved === 'overview') return 'Overview';
       if (resolved === 'living') return 'Living';
       if (resolved === 'family') return 'People';
       if (resolved === 'wealth') return 'Wealth';

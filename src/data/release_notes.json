@@ -1,9 +1,57 @@
 {
-  "version": "4.2.0",
-  "codename": "A Living Galaxy",
-  "releasedLabel": "Version 4.2.0",
-  "summary": "Who gets the last seat off Ryloth? Start at 21 from the title screen, or open A Living Galaxy in Today. Your choice follows your family for 25 years.",
+  "version": "4.3.0",
+  "codename": "The Ninth Beacon",
+  "releasedLabel": "Version 4.3",
+  "summary": "Thirty-six people are waiting on Ryloth. Choose how to bring them home, then live with the decision for generations.",
   "highlights": [
+    {
+      "id": "v430_beacon",
+      "category": "events",
+      "title": "The Ninth Beacon",
+      "metric": "3 missions",
+      "summary": "Start as a naval captain in an empty slot, or open My Role during military service. Rescue three groups under fire. Five years later, listen for the reply.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v430_command",
+      "category": "careers",
+      "title": "Orders and consequences",
+      "metric": "8 command roles",
+      "summary": "Choose an order at your current rank. Balance fuel, ammunition and seats. A seized shuttle can lead to a tribunal and a crew that refuses orders.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v430_watch",
+      "category": "upgrades",
+      "title": "The people on your wing",
+      "metric": "Shared roster",
+      "summary": "Drill with your squad, pass a field exam and meet returning officers at home. Hold a vigil for the fallen and keep their names in the family archive.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v430_life",
+      "category": "upgrades",
+      "title": "Life at a glance",
+      "metric": "5 priorities",
+      "summary": "Open Life for your character, treatment, family and relationships. Money, property, ships and gear now live under Assets.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v430_visits",
+      "category": "events",
+      "title": "Family visits",
+      "metric": "12 stories",
+      "summary": "Start with a nursery memory. From age six, choose a visit each year. Back a child’s dream, mend a rivalry or seal a recording for an heir. Look for the consequences two to eight years later.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v430_family",
+      "category": "upgrades",
+      "title": "An inheritance worth keeping",
+      "metric": "Across generations",
+      "summary": "Open a repair workshop with an adult child. Family standing increases its annual income. Resolve unequal bequests and read your ancestors’ memories in the family archive.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v420_seat",
       "category": "events",

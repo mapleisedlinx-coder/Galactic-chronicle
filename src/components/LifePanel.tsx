@@ -1,3 +1,4 @@
+import { LifeOverview, AssetSummary, FamilySupport } from './LifeOverview';
 import type { InventoryTarget } from '../engine/inventory';
 import { Letters, TradeWinds } from './LazyConsoles';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -108,6 +109,7 @@ import {
   getPlanetaryLivingAlmanac,
   goOnPlanetaryDate,
   hostCulturalWedding,
+  isAdultCompanion,
   isKinIneligibleForRomance,
   isLivingSpouseRelationship,
   meetLocalNeighbor,
@@ -185,6 +187,7 @@ export type LifeSubTabId =
   | SelfTileId;
 
 interface LifePanelProps {
+  assets?: boolean;
   state: CharacterState;
   catalog: GameCatalog;
   showAllUnlocked?: boolean;
@@ -242,6 +245,7 @@ type LifeSectionId =
   | 'endgame';
 
 const SELF_TILE_SECTIONS: Record<SelfSubTab, LifeSectionId[]> = {
+  overview: [],
   living: ['daily', 'education', 'minigames', 'travel'],
   family: ['social', 'pets', 'endgame', 'celebrity_fame'],
   wealth: ['exchange', 'shop', 'trade', 'prison', 'crime'],
@@ -255,6 +259,7 @@ function resolveSelfTileId(tab: LifeSubTabId | undefined, isPrison: boolean): Se
 export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   state,
   catalog,
+  assets = false,
   showAllUnlocked = false,
   onToggleShowAllUnlocked,
   onBrowseItems,
@@ -292,15 +297,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   );
 
   const visibleTileIds = useMemo<SelfSubTab[]>(() => {
-    const base = getVisibleSelfSubTabs(state);
+    const base = getVisibleSelfSubTabs(state, showAllUnlocked);
     if (state.prison) return base;
-    if (!visibleSubTabs || visibleSubTabs.length === 0) return base;
-    const resolvedSet = new Set(visibleSubTabs.map((t) => resolveSelfTileId(t, false)));
-    const filtered = base.filter((tile) => resolvedSet.has(tile));
-    return filtered.length > 0 ? filtered : base;
-  }, [visibleSubTabs, state]);
+    if (!assets) return ['overview', 'living', 'family'];
+    return base.filter(id => id === 'wealth' || id === 'gear');
+  }, [assets, showAllUnlocked, state]);
 
-  const rawTile: SelfSubTab = state.prison
+  const rawTile: SelfSubTab = assets && !visibleTileIds.length ? 'overview' : state.prison
     ? 'wealth'
     : controlledSubTab
       ? resolveSelfTileId(controlledSubTab, false)
@@ -335,6 +338,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
   const [crimeTierFilter, setCrimeTierFilter] = useState<'all' | 'petty' | 'mid' | 'major' | 'legendary'>('all');
   const [endgameCatFilter, setEndgameCatFilter] = useState<string>('all');
   const [forceFilter, setForceFilter] = useState<'all' | ForceAlignmentTag>('all');
+  const [relativeId, selectRelative] = useState('');
+  const currentRelative = state.relationships.find(r=>r.id===relativeId);
   const [confirmSwitchChildId, setConfirmSwitchChildId] = useState<string | null>(null);
   const [openWeddingRelId, setOpenWeddingRelId] = useState<string | null>(null);
   const [friendPrenupChecked, setFriendPrenupChecked] = useState(true);
@@ -487,6 +492,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     state.ownedStarshipIds.length + (state.learnedForcePowerIds?.length ?? 0);
 
   const allSelfTiles: Array<TabActionTile<SelfSubTab>> = [
+    {id: 'overview', label: 'Overview', icon: Compass},
     {
       id: 'living',
       label: 'Living',
@@ -539,13 +545,19 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
 
   return (
     <div className="datapad-stack" data-testid="life-hub">
-      <TabActionGrid
-        ariaLabel="Self sections"
+      {assets && <AssetSummary state={state} />}
+      {assets && !selfTiles.length && <p className="text-sm p-3">Your gear becomes available at age six.</p>}
+      {selfTiles.length > 0 && <TabActionGrid
+        ariaLabel={assets ? 'Asset sections' : 'Life sections'}
+        sectionKey={assets ? 'menu_subtabs_assets' : 'menu_subtabs_life-subtab'}
+        related={activeTile === 'family' ? [['people','Relationships'],['family','Parenting'],['visits','Visits']] : undefined}
         testIdPrefix="life-subtab"
         items={selfTiles}
         activeId={activeTile}
         onChange={handleSelectTile}
-      />
+      />}
+      {!assets && activeTile === 'overview' && onCommitExpansionState &&
+        <LifeOverview state={state} catalog={catalog} commit={onCommitExpansionState} />}
 
       {activeTile === 'wealth' && onCommitExpansionState && !state.prison && (
         <>
@@ -573,6 +585,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
             runExpansion={runExpansion}
             onCommitExpansionState={onCommitExpansionState}
           />
+          {state.age >= 6 && <FamilySupport state={state} commit={onCommitExpansionState} />}
           <PlanetaryLivingAlmanacCard
             state={state}
             catalog={catalog}
@@ -1830,10 +1843,22 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
               </p>
             ) : (
               <div className="divide-y divide-[#1E2937]">
-                {state.relationships.map((rel) => {
+                <select aria-label="Filter relationships" data-testid="relationship-picker"
+                  className="w-full min-h-[44px] rounded-lg border border-white/20 bg-[#112235] text-sm px-2"
+                  value={currentRelative?.id ?? ''} onChange={e => {
+                    selectRelative(e.target.value);
+                    setOpenWeddingRelId(null);
+                    setConfirmSwitchChildId(null);
+                  }}>
+                  <option value="">All relationships ({state.relationships.length})</option>
+                  {state.relationships.map(r => <option key={r.id} value={r.id}>
+                    {r.name} · {r.relationTitle || r.role}{r.age != null ? ' · Age '+r.age : ''}{r.alive===false ? ' · Deceased' : ''}
+                  </option>)}
+                </select>
+                {(currentRelative ? [currentRelative] : state.relationships).map((rel) => {
                   const isChild = isChildRelationship(rel);
                   const isParent = rel.role === 'Parent' || rel.role === 'Guardian';
-                  const isRomanceKin = isKinIneligibleForRomance(rel);
+                  const romanceUnavailable = !isAdultCompanion(rel) || isKinIneligibleForRomance(rel);
                   const isThisSpouse = isLivingSpouseRelationship(rel);
                   const isMarriedToSomeoneElse = Boolean(
                     activeLivingSpouse && activeLivingSpouse.id !== rel.id
@@ -1843,7 +1868,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                   const isPartnerOrSpouse = rel.role === 'Partner' || isThisSpouse;
                   const canHaveChild =
                     !actionsLocked &&
-                    isPartnerOrSpouse &&
+                    !romanceUnavailable && isPartnerOrSpouse &&
                     state.age >= MIN_PARENT_AGE &&
                     rel.affinity >= 60 &&
                     children.length < MAX_CHILDREN;
@@ -1859,7 +1884,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           ? [{ id: 'mentor_child' as const, label: 'Mentor Child' }]
                           : [{ id: 'ask_loan' as const, label: isParent ? 'Ask Support' : 'Ask Loan' }]),
                         { id: 'argue', label: 'Argue' },
-                        ...(!isChild && !isParent && !isRomanceKin
+                        ...(isPartnerOrSpouse && !romanceUnavailable
                           ? [{ id: 'breakup' as const, label: isThisSpouse ? 'Divorce' : 'Break Up' }]
                           : []),
                       ];
@@ -1981,7 +2006,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                             </button>
                           )}
 
-                          {isPartnerOrSpouse && state.age >= MIN_PARENT_AGE && (
+                          {!romanceUnavailable && isPartnerOrSpouse && state.age >= MIN_PARENT_AGE && (
                             <button
                               type="button"
                               data-testid={`have-child-btn-${rel.id}`}
@@ -2155,7 +2180,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                     : 'Invite Roommate'}
                                 </button>
 
-                                {!isRomanceKin && (
+                                {!romanceUnavailable && (
                                   <button
                                     type="button"
                                     data-testid={`planet-date-${rel.id}`}
@@ -2176,7 +2201,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                                   </button>
                                 )}
 
-                                {!isRomanceKin && (isThisSpouse || !isMarriedToSomeoneElse) && (
+                                {!romanceUnavailable && (isThisSpouse || !isMarriedToSomeoneElse) && (
                                   <button
                                     type="button"
                                     data-testid={`open-wedding-planner-${rel.id}`}
@@ -2200,7 +2225,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
                           {/* Expandable Unified Marriage Proposal & Cultural Wedding Planner */}
                           {state.age >= 18 &&
                             !isDeceased &&
-                            !isRomanceKin &&
+                            !romanceUnavailable &&
                             (isThisSpouse || !isMarriedToSomeoneElse) &&
                             openWeddingRelId === rel.id && (
                               <div

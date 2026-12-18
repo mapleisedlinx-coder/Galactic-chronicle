@@ -1,0 +1,238 @@
+.lc {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.lc-panel {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #75aba743;
+  background: var(--theme-surface-alt, #0c1623);
+  color: #f1f7fd;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lc-panel :is(small, b) {
+  display: block;
+}
+.lc-panel small {
+  color: #b5c6d7;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lc-panel :is(h2, h3) {
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 750;
+}
+.lc-panel button {
+  cursor: pointer;
+  min-height: 44px;
+  text-align: left;
+}
+.lc-panel button:disabled {
+  cursor: default;
+  opacity: 0.67;
+}
+.lc-panel svg {
+  flex-shrink: 0;
+}
+.lc-profile,
+.lc-list button,
+.lc-vitals,
+.lc-assets {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.lc-profile {
+  background:
+    linear-gradient(90deg, #07121de8 10%, #0715238c 74%, #05132030),
+    var(--art-sunrise, url(./art/sunrise.webp)) center 55% / cover;
+  padding: 20px 16px;
+  text-shadow: 0 2px 5px #000;
+}
+.lc-profile > div:nth-child(2),
+.lc-list button > div {
+  flex: 1;
+  min-width: 0;
+}
+.lc-profile span,
+.lc-kicker,
+.lc-art span {
+  font: 700 11px/1.4 system-ui;
+  color: #a5ebd6;
+  text-transform: uppercase;
+  letter-spacing: 0.105em;
+}
+.lc-profile h2 {
+  margin: 3px 0;
+  font-size: clamp(21px, 4vw, 29px);
+}
+.lc-vitals {
+  background: #06121a50;
+  padding: 11px 16px 14px;
+}
+.lc-vitals > div {
+  flex: 1;
+}
+.lc-vitals small,
+.lc-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lc-vitals b {
+  margin-left: auto;
+  color: white;
+}
+.lc-vitals > div > div {
+  background: #88adc329;
+  margin-top: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.lc-vitals i {
+  display: block;
+  height: 4px;
+  background: #81dac1;
+}
+.lc-vitals > div:nth-child(2) i {
+  background: #86c8ff;
+}
+.lc-vitals > div:last-child i {
+  background: #ffca7d;
+}
+.lc-list {
+  padding: 15px 15px 4px;
+}
+.lc-kicker em {
+  font-style: normal;
+  letter-spacing: 0.04em;
+  margin-left: auto;
+  color: #ffd48f;
+}
+.lc-list button {
+  border-top: 1px solid #7bacc52a;
+  color: #94d9c6;
+  padding: 10px 0;
+}
+.lc-list button:first-of-type {
+  margin-top: 9px;
+}
+.lc-list b {
+  color: #f2f8ff;
+}
+.lc-list button:hover,
+.lc-vitals:hover,
+.lc-choice:hover {
+  background-color: #79c4df13;
+}
+.lc-panel .lc-warn,
+.lc-warn b {
+  color: #ffb18f;
+}
+.lc-art {
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 5px;
+  padding: 20px 16px 12px;
+  background-position: center 42%;
+  background-size: cover;
+  text-shadow: 0 2px 4px #000;
+}
+.lc-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lc-body select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  background: #101f2e;
+  color: white;
+  border: 1px solid #436475;
+  padding: 8px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.lc-choice {
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid #496075;
+  background: #152333;
+}
+.lc-choice:first-of-type {
+  background: #113131;
+  border-color: #418578;
+  color: #b0f5da;
+}
+.lc-choice small {
+  margin-top: 3px;
+}
+.lc-due,
+.lc-assets button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffda99;
+  font-size: 12px;
+}
+.lc-legacy {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.lc-legacy b {
+  color: #a1ead6;
+  font-size: 17px;
+}
+.lc-body summary {
+  padding-block: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.lc-child,
+.lc-album article {
+  border-top: 1px solid #6798af42;
+  padding-top: 11px;
+}
+.lc-album {
+  display: grid;
+  gap: 16px;
+}
+.lc-album b {
+  margin: 4px 0;
+}
+.lc-album p {
+  font-size: 13px;
+  color: #d0ddea;
+}
+.lc-assets {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+}
+.lc-assets strong {
+  font-size: 19px;
+}
+@media (min-width: 760px) {
+  .lc {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .lc > #family-archive {
+    grid-column: 1/-1;
+  }
+  .lc-album {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

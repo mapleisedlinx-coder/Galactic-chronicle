@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Award, ChevronDown, ChevronRight, ChevronsUp, Star } from 'lucide-react';
-import { leads, serviceBrief, serve, staff } from '../engine/serviceRecord';
+import { dutyRoster, leads, serviceBrief, serve, staff } from '../engine/serviceRecord';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState, JobData, PromotionBranchOption } from '../engine/types';
@@ -21,6 +21,7 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
   const [page, select] = useState('Tour');
   const [isOpen, toggleOpen] = useCollapsiblePreference('menu_service_desk', true);
   const brief = serviceBrief(state, job);
+  const roster = brief?.roster ?? dutyRoster(state);
   const log = brief?.log ?? state.serviceRecord;
   if (!log) return null;
   const next = promotion.options.find((o) => o.eligible) ?? promotion.options[0];
@@ -134,7 +135,7 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
                   <span>
                     <b>{label}</b>
                     <span>
-                      {staff[i].name}
+                      {roster[i]}
                       {trusted ? ' ★' : ''} · +{merit} merit · +{morale} morale
                       {credits ? ' · +' + credits + ' cr' : ''}
                     </span>
@@ -172,7 +173,7 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
           {leads.map((i) => (
             <div key={i} className="svc-member">
               <div>
-                <b>{staff[i].name}</b>
+                <b>{roster[i]}</b>
                 <span>
                   {staff[i].role} · Trust {log.trust[i]}/3
                 </span>

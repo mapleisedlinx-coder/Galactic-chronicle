@@ -3,6 +3,7 @@ import { generateInLawsForSpouse } from './livingGalaxyOverhaul';
 import { enforceAttributeHardCaps } from './statGrowth';
 import {
   getActiveLivingSpouse,
+  isAdultCompanion,
   isKinIneligibleForRomance,
   syncDeepLifeMilestones,
 } from './deepLifeEngine';
@@ -1184,7 +1185,7 @@ export function goOnPlanetaryDate(
     return { state, success: false, message: dateGate.reason! };
   }
   const rel = state.relationships.find((r) => r.id === relationshipId);
-  if (!rel || isKinIneligibleForRomance(rel) || rel.alive === false) {
+  if (!rel || !isAdultCompanion(rel) || isKinIneligibleForRomance(rel)) {
     return { state, success: false, message: 'Select a friend, partner, or spouse for an outing.' };
   }
   const daily = ensureDailyLifeState(state);
@@ -1249,7 +1250,7 @@ export function hostCulturalWedding(
     return { state, success: false, message: 'Must be at least Age 18 to host a wedding ceremony.' };
   }
   const rel = state.relationships.find((r) => r.id === relationshipId);
-  if (!rel || isKinIneligibleForRomance(rel) || rel.alive === false) {
+  if (!rel || !isAdultCompanion(rel) || isKinIneligibleForRomance(rel)) {
     return { state, success: false, message: 'Select an eligible partner or spouse.' };
   }
   const activeSpouse = getActiveLivingSpouse(state);

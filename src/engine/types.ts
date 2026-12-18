@@ -1443,6 +1443,8 @@ export interface CharacterState {
   legends?: import('./legendStories').Legends;
   farshore?: import('./farshore').Sector;
   winds?: import('./regions').Winds;
+  homecoming?: import('./homecoming').Homecoming;
+  beacon?: import('./beacon').Beacon;
   mail?: import('./letters').Mail;
   serviceRecord?: import('./serviceRecord').ServiceRecord;
   afterlight?: import('./afterlight').FlightLog;
@@ -2686,6 +2688,7 @@ export interface LegacyHeirloomDef {
 export interface CreateCharacterOptions {
   bactaStart?: boolean;
   refugeeStart?: boolean;
+  beaconStart?: boolean;
   livingGalaxy?: boolean;
   name: string;
   gender?: CharacterGender;
@@ -4370,6 +4373,7 @@ export type MilitaryApproachTacticId = 'stealth_spoof' | 'spearhead_assault' | '
 export type MilitaryObjectiveDirectiveId = 'secure_primary' | 'salvage_intel' | 'protect_squad';
 
 export interface MilitarySquadmateRecord {
+  replacementNumber?: number;
   id: string;
   name: string;
   species: string;
@@ -4385,6 +4389,7 @@ export interface MilitarySquadmateRecord {
 }
 
 export interface MilitaryKiaMemorial {
+  honored?: boolean;
   squadmateId: string;
   name: string;
   species: string;
@@ -4445,6 +4450,7 @@ export interface MilitaryOrderOption {
 }
 
 export interface MilitaryDeploymentOption {
+  beacon?: import('./beacon').BeaconTicket;
   id: string;
   theater: MilitaryTheater;
   difficulty: 'standard' | 'veteran' | 'elite';

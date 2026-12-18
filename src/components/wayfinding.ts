@@ -22,6 +22,7 @@ import { isGalaxySenateUnlocked } from '../engine/subTabNavigation';
 export const DirectoryContext = createContext<QuickJumpDestination[]>([]);
 
 const viewNames: Record<string, string> = {
+  overview: 'Overview',
   living: 'Living',
   daily: 'Living',
   family: 'People',
@@ -60,6 +61,7 @@ const viewNames: Record<string, string> = {
 };
 const selfGroups: Record<string, ReturnType<typeof getLifeStageProfile>['visibleSelfSubTabs'][number]> =
   {
+    overview: 'family_daily',
     living: 'family_daily',
     home: 'family_daily',
     health: 'family_daily',
@@ -107,12 +109,12 @@ export function useDirectory(
         const lock = () => {
           if (
             s.prison &&
-            ((tab === 'self' && key !== 'cell') ||
+            (((tab === 'self' || tab === 'assets') && key !== 'cell') ||
               ['destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
           if (
-            tab === 'self' &&
+            (tab === 'self' || tab === 'assets') &&
             key !== 'cell' &&
             !profile.visibleSelfSubTabs.includes(selfGroups[view])
           )
@@ -137,6 +139,8 @@ export function useDirectory(
           if (key === 'night' && s.age < 18) return 'Age 18+';
           if (key === 'powers' && !s.forceSensitive) return 'Requires Force sensitivity';
           if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';
+          if (key === 'beacon' && !(s.militaryCombat?.kiaMemorials?.length || s.beacon || (classifyMilitaryCareer(getJobById(c,s.currentJobId)) && s.age>=16 && !s.retirement))) return 'Join active service';
+          if (key === 'tribunal' && !s.pendingCourtMartial) return 'No pending summons';
           if (key === 'service' && !military) return 'Join the military first';
           if (!all) {
             const gates = evaluateAllStrategicGates(s, c, false);
@@ -203,9 +207,9 @@ export function useDirectory(
         label: asset.name,
         category: 'Items',
         keywords: asset.type,
-        hint: asset.type + ' · ' + (owned ? 'Owned' : price) + ' · Self › Wealth',
+        hint: asset.type + ' · ' + (owned ? 'Owned' : price) + ' · Assets › Wealth',
         locked: shopLock,
-        action: () => visit('self', 'wealth', asset.name, 'life-shop', { itemId: asset.id }),
+        action: () => visit('assets', 'wealth', asset.name, 'life-shop', { itemId: asset.id }),
       });
     }
     for (const id of ALL_GAME_ACTION_IDS) {

@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChevronDown } from 'lucide-react';
+import { DirectoryContext } from './wayfinding';
+import { ChevronDown, ArrowUpRight } from 'lucide-react';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
@@ -25,6 +26,7 @@ interface TabActionGridProps<T extends string> {
   rightSlot?: React.ReactNode;
   columns?: 2 | 3 | 4 | 5;
   sectionKey?: string;
+  related?: Array<[key: string, label: string]>;
   defaultOpen?: boolean;
 }
 
@@ -48,6 +50,7 @@ export function TabActionGrid<T extends string>({
   summary,
   rightSlot,
   sectionKey,
+  related,
   defaultOpen = true,
 }: TabActionGridProps<T>) {
   const place = React.useContext(HubLocation);
@@ -206,6 +209,20 @@ export function TabActionGrid<T extends string>({
           })}
         </div>
       )}
+      {isOpen && related && <RelatedViews items={related}/>}
     </section>
   );
+}
+
+// A destination can be useful in two hubs, but has only one screen and one set of gates.
+function RelatedViews({items}: {items: Array<[string, string]>}) {
+  const directory = React.useContext(DirectoryContext);
+  const links = items.flatMap(([key,label]) => {
+    const entry = directory.find(d => d.id === 'jump-' + key && !d.locked);
+    return entry ? [<button type="button" key={key} data-testid={'related-' + key}
+      onClick={entry.action} className="inline-flex min-h-[44px] items-center gap-1 px-3">
+      {label}<ArrowUpRight size={13} aria-hidden="true" />
+    </button>] : [];
+  });
+  return links.length ? <div className="flex flex-wrap justify-center text-xs font-semibold text-[#a8d2e5] border-t border-white/10">{links}</div> : null;
 }
