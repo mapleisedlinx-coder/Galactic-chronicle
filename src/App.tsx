@@ -1041,6 +1041,7 @@ export default function App() {
       const challenge = options.sandboxRules?.challenge;
       const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
       if (options.bactaStart) {
+        flushPendingSave();
         await hydrateSaveSlotsFromIndexedDb();
         const empty=SAVE_SLOT_IDS.find(id=>!loadRawStateFromSlot(id));
         if(!empty || !fresh.galacticState?.activeCrises?.length) {
@@ -1063,7 +1064,7 @@ export default function App() {
         document.activeElement.blur();
       }
     },
-    [ensureEraDataLoaded]
+    [ensureEraDataLoaded,flushPendingSave]
   );
 
   const handleContinue = useCallback(async (overrideState?: CharacterState) => {

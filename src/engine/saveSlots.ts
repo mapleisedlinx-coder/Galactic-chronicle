@@ -394,9 +394,18 @@ export function saveCharacterToSlot(
     updatedAt: new Date(Math.max(Date.now(), (Date.parse(memorySlotCache[slotId]?.updatedAt ?? '') || 0)+1)).toISOString(),
     state,
   };
-  memorySlotCache[slotId] = record;
-
   const map = readSlotMap();
+  // A pre-slots life may exist only in the legacy mirror. Promote it before
+  // writing a new life into another slot, which also updates that mirror.
+  if (slotId !== 'slot_1' && !Object.keys(map).length) {
+    const legacy = loadRawStateFromSlot('slot_1');
+    if (legacy) {
+      const original: StoredSaveSlot = {slotId:'slot_1',updatedAt:record.updatedAt,state:legacy};
+      memorySlotCache.slot_1 = map.slot_1 = original;
+      void idbPutSlot(original);
+    }
+  }
+  memorySlotCache[slotId] = record;
   map[slotId] = record;
   const writeRes = writeSlotMap(map);
   setActiveSaveSlotId(slotId);
@@ -432,7 +441,7 @@ export function loadRawStateFromSlot(slotId: SaveSlotId): CharacterState | null 
     return map[slotId]!.state;
   }
   // Backward compatibility: if Slot 1 is empty, fall back to legacy single-slot key
-  if (slotId === 'slot_1') {
+  if (slotId === 'slot_1' && !Object.keys(map).length) {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return null;
       const legacy = window.localStorage.getItem(LEGACY_SAVE_STORAGE_KEY);

@@ -85,6 +85,11 @@ test('saveSlots supports multi-slot save/load/delete, active slot tracking, and 
     const legacyLoaded = loadRawStateFromSlot('slot_1');
     assert.ok(legacyLoaded);
     assert.equal(legacyLoaded!.name, 'Revana');
+    saveCharacterToSlot(hero2,'slot_2');
+    assert.equal(loadRawStateFromSlot('slot_1')?.id,hero1.id);
+    assert.equal(loadRawStateFromSlot('slot_2')?.id,hero2.id);
+    deleteSaveSlot('slot_1');
+    assert.equal(loadRawStateFromSlot('slot_1'),null);
   } finally {
     env.restore();
   }
