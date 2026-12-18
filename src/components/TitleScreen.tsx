@@ -96,7 +96,7 @@ const ChallengesAndFeatsModal = lazy(() =>
   import('./ChallengesAndFeatsModal').then((m) => ({ default: m.ChallengesAndFeatsModal }))
 );
 
-const TITLE_BG_SRC = './art/sunrise.webp';
+const TITLE_BG_SRC = './art/mos-eisley.webp';
 
 type TitleViewMode = 'landing' | 'step1' | 'step2' | 'step3';
 
@@ -902,6 +902,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </button>
               </div>
 
+              <button type="button" data-testid="bacta-start" disabled={populatedSlotCount===saveSlots.length}
+                className="bl-start" onClick={()=>onStartNew({name:'Ren Talla',bactaStart:true,eraId:'clone_wars',
+                  startingYear:-22,startingAge:21,speciesId:'human',homeworld:'Corellia',forceSensitive:false,
+                  factionId:'independent_civilian'})}>
+                <span>Clone Wars · 22 BBY</span>
+                <strong>The Bacta Line</strong>
+                <span>{populatedSlotCount===saveSlots.length?'Needs an empty save slot':'Start in an empty slot →'}</span>
+              </button>
               <ChallengeStart catalog={catalog} start={onStartNew} hasSave={!!savedState} />
 
               {/* Clean Mobile Utility Strip */}

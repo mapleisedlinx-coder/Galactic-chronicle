@@ -25,6 +25,7 @@ export type GraphicsSurfaceStyle = 'glass' | 'solid' | 'minimal';
 export type GraphicsVfxQuality = 'high' | 'medium' | 'performance';
 
 export interface GraphicsPreferences {
+  oled?: boolean;
   colorScheme: GraphicsColorSchemeId;
   accentOverride: GraphicsAccentOverrideId;
   layoutDensity: GraphicsLayoutDensity;
@@ -262,6 +263,7 @@ export function sanitizeGraphicsPrefs(input: unknown): GraphicsPreferences {
   }
   const rec = input as Record<string, unknown>;
   return {
+    ...(rec.oled===true?{oled:true}:{}),
     colorScheme:
       typeof rec.colorScheme === 'string' && ALLOWED_COLOR_SCHEMES.has(rec.colorScheme)
         ? (rec.colorScheme as GraphicsColorSchemeId)
@@ -435,11 +437,12 @@ export function applyGraphicsPrefsToDocument(
     root.dataset.colorScheme = prefs.colorScheme;
     root.dataset.accentOverride = prefs.accentOverride;
     root.dataset.layoutDensity = prefs.layoutDensity;
-    root.dataset.surfaceStyle = prefs.surfaceStyle;
-    root.dataset.vfxQuality = prefs.vfxQuality;
+    root.dataset.oled = prefs.oled?'true':'false';
+    root.dataset.surfaceStyle = prefs.oled?'solid':prefs.surfaceStyle;
+    root.dataset.vfxQuality = prefs.oled?'performance':prefs.vfxQuality;
     root.dataset.jobTheme = isJobThemeActive && jobTheme ? jobTheme.id : 'classic';
     root.dataset.starfield =
-      prefs.starfieldEnabled && prefs.vfxQuality !== 'performance' ? 'true' : 'false';
+      !prefs.oled && prefs.starfieldEnabled && prefs.vfxQuality !== 'performance' ? 'true' : 'false';
 
     root.style.setProperty('--theme-canvas', theme.canvasHex);
     root.style.setProperty('--theme-surface', theme.surfaceHex);

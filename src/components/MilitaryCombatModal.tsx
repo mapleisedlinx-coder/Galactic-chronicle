@@ -12,7 +12,7 @@ import { autoResolveMilitaryBattle } from '../engine/combatInteractive';
 import { getEraCombatLore } from '../engine/eraLoreProfile';
 import { getActiveModularShipBonuses } from '../engine/frontier';
 import {
-  getCommandScaleLabel,
+  getCommandScaleLabel, pickSupport, supportOptions, computeMilitaryRetreatCost,
   retreatFromMilitaryBattle,
 } from '../engine/militaryCombat';
 import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
@@ -195,7 +195,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
     }
   };
 
+  const committed=useRef(false);
   const finalizeSession = (finalSession: MilitaryBattleSession) => {
+    if(committed.current) return;
+    committed.current=true;
     const drops =
       finalSession.outcome === 'victory'
         ? rollCombatLoot({
@@ -513,6 +516,20 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
               </div>
               </div>
 
+              {characterState && <fieldset className="rounded-xl bg-[#101d2e] p-3 border border-slate-700">
+                <legend className="px-2 font-semibold text-amber-200">{isSpace?'Wingmate':'Fireteam lead'} · Optional</legend>
+                <div className="grid sm:grid-cols-3 gap-2">
+                  {supportOptions(characterState).map(v=><button type="button" key={v.id}
+                    data-testid={'support-'+v.id} aria-pressed={session.wing===v.id} disabled={v.rest>0}
+                    className="text-left rounded-lg p-3 text-xs border border-slate-600 aria-pressed:border-amber-300 aria-pressed:bg-[#362916] disabled:opacity-60"
+                    onClick={()=>setSession(session.wing===v.id ? initialSession : pickSupport(characterState,initialSession,v.id))}>
+                    <b className="block text-sm">{v.name} · {v.role}</b>
+                    <span className="block">{v.species} · {v.tours} tours {v.post?'· '+v.post:''}</span>
+                    <span className="text-sky-200">{v.rest?'Wounded · return in '+v.rest+' yr':'+'+v.attack+' attack · +'+v.defense+' defense'}</span>
+                  </button>)}
+                </div>
+                <p className="mt-2 text-xs text-slate-300">Trust and tours improve support. Defeat costs a year of recovery. Retreat saves your crew but loses the objective.</p>
+              </fieldset>}
               <CombatMapBriefingCard
                 theater={isSpace ? 'space' : 'ground'}
                 spaceMap={activeSpaceMap}
@@ -968,7 +985,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 className="min-h-[42px] px-4 py-2 rounded-lg border border-[#3B4D64] bg-[#131D2B] text-xs font-medium text-[#CBD5E1] hover:text-white inline-flex items-center gap-1.5 transition-colors"
               >
                 <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tactical Retreat</span>
+                <span>Retreat · {Math.min(Math.max(0,characterState?.credits??Infinity),computeMilitaryRetreatCost(resolvedRankTier))} cr</span>
               </button>
             </>
           )}

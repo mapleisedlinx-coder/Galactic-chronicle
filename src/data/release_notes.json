@@ -1,9 +1,57 @@
 {
-  "version": "4.0.0",
-  "codename": "Last Light",
-  "releasedLabel": "Version 4.0.0",
-  "summary": "Pilot a rescue ship across the Star Wars galaxy. Play the daily flight from the title screen or open Story → Adventures → Last Light from age 6.",
+  "version": "4.1.0",
+  "codename": "The Bacta Line",
+  "releasedLabel": "Version 4.1.0",
+  "summary": "Get a relief freighter through the blockade of Ryloth. Start The Bacta Line in an empty save slot, or watch for a hyperlane blockade from age 18.",
   "highlights": [
+    {
+      "id": "v410_convoy",
+      "category": "events",
+      "title": "Twelve names",
+      "metric": "3 choices",
+      "summary": "Send the manifest, scrub the names or publish the diversion. Return to the clinic for a letter and check Trade Winds → Ledger for the family archive.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v410_career",
+      "category": "careers",
+      "title": "A first reference",
+      "metric": "4 apprenticeships",
+      "summary": "Choose a mentor in Today at 12–15. Qualify for a matching entry job after 16 and meet your old rival.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v410_support",
+      "category": "upgrades",
+      "title": "Choose who flies with you",
+      "metric": "3 officers",
+      "summary": "Assign a wingmate or fireteam lead during the briefing. Trust and completed deployments improve their support.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v410_family",
+      "category": "upgrades",
+      "title": "A clearer inheritance",
+      "metric": "Age 50+",
+      "summary": "Open Relationships to preview each living child’s share after debt and designate an heir. Check the budget ledger for projected and actual credits.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v410_history",
+      "category": "events",
+      "title": "Dispatches across the eras",
+      "metric": "4 turning points",
+      "summary": "Help a convoy or protect records in 19 BBY, 4 ABY, 25 ABY or 34 ABY. Look for the reply a year later.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v410_art",
+      "category": "artwork",
+      "title": "A new view of the galaxy",
+      "metric": "4 panoramas",
+      "summary": "Fly over Mos Eisley, see the falls of Theed, dock above Coruscant and deliver medical supplies to Ryloth.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v400_destiny",
       "category": "upgrades",

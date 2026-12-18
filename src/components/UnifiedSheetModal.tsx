@@ -2,18 +2,33 @@ import React, { useEffect } from 'react';
 
 interface SheetGrabHandleProps {
   className?: string;
+  onDismiss?:()=>void;
 }
 
 /**
  * Mobile bottom-sheet grab pill strip. Hidden on sm+ where dialogs present as centered cards.
  */
 export const SheetGrabHandle: React.FC<SheetGrabHandleProps> = ({
-  className = 'bg-[#0F1622]',
-}) => (
-  <div className={`sm:hidden pt-2.5 pb-1 flex justify-center shrink-0 ${className}`}>
+  className = 'bg-[#0F1622]', onDismiss,
+}) => {
+  const start = React.useRef<{x:number;y:number;t:number}|null>(null);
+  return <div style={{touchAction:onDismiss?'none':'auto',minHeight:24}}
+    onPointerDown={e=>{
+      if(!onDismiss || !e.isPrimary || e.pointerType==='mouse') return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      start.current={x:e.clientX,y:e.clientY,t:e.timeStamp};
+    }}
+    onPointerCancel={()=>{start.current=null}}
+    onPointerUp={e=>{
+      const from=start.current;
+      start.current=null;
+      if(!from) return;
+      const dy=e.clientY-from.y;
+      if(dy>48 && dy>Math.abs(e.clientX-from.x)*1.6 && (dy>110 || e.timeStamp-from.t<420)) onDismiss?.();
+    }} className={`sm:hidden pt-2.5 pb-1 flex justify-center shrink-0 ${className}`}>
     <div className="datapad-sheet-handle" aria-hidden="true" />
-  </div>
-);
+  </div>;
+};
 
 interface UnifiedSheetModalProps {
   open: boolean;
@@ -57,6 +72,11 @@ export const UnifiedSheetModal: React.FC<UnifiedSheetModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, disableBackdropClose, onClose]);
 
+  useEffect(()=>{
+    if(!open) return;
+    const trigger=document.activeElement;
+    return ()=>{if(trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({preventScroll:true})};
+  },[open]);
   if (!open) return null;
 
   return (
@@ -75,7 +95,7 @@ export const UnifiedSheetModal: React.FC<UnifiedSheetModalProps> = ({
       <div
         className={`datapad-sheet-card w-full ${maxWidthClass} flex flex-col overflow-hidden shadow-2xl pb-safe-bottom ${cardClassName}`}
       >
-        <SheetGrabHandle className={handleBgClass} />
+        <SheetGrabHandle className={handleBgClass} onDismiss={disableBackdropClose?undefined:onClose}/>
         {breadcrumbBar}
         {children}
       </div>

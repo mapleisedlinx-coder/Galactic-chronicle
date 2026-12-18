@@ -185,7 +185,15 @@ export function ensureMilitaryCombatState(
 ): MilitaryCombatState {
   const base = createDefaultMilitaryCombatState();
   if (!raw || typeof raw !== 'object') return base;
+  const wingRecord:MilitaryCombatState['wingRecord']={};
+  for(const {id} of partners){
+    const v=raw.wingRecord?.[id];
+    if(v && Number.isSafeInteger(v.tours) && v.tours>=0 && Number.isInteger(v.readyYear) && typeof v.lastPost==='string')
+      wingRecord[id]=v;
+  }
   return {
+    ...(Object.keys(wingRecord).length ? {wingRecord}:{}),
+    ...(Array.isArray(raw.receipts)?{receipts:raw.receipts.filter(v=>typeof v==='string').slice(0,40)}:{}),
     battlesWon: typeof raw.battlesWon === 'number' ? raw.battlesWon : 0,
     battlesLost: typeof raw.battlesLost === 'number' ? raw.battlesLost : 0,
     battlesRetreated: typeof raw.battlesRetreated === 'number' ? raw.battlesRetreated : 0,
@@ -427,6 +435,31 @@ function pickEnemyIntent(
 /**
  * Initializes an immutable multi-round Space or Ground tactical battle session.
  */
+export const partners = [
+  {id:'sol',name:'Nia Sol',species:'Human',role:'Guard',attack:0,defense:6},
+  {id:'orin',name:'Tev Orin',species:'Duros',role:'Flank',attack:6,defense:0},
+  {id:'renn',name:'Ivo Renn',species:'Zabrak',role:'Escort',attack:3,defense:3},
+] as const;
+
+export function supportOptions(s: CharacterState) {
+  const roster=ensureMilitaryCombatState(s.militaryCombat).wingRecord;
+  return partners.map((member,i)=>{
+    const prev=roster?.[member.id];
+    const tours=prev?.tours??0;
+    const skill=Math.min(4,Math.floor(tours/2)+(s.serviceRecord?.trust[i]??0));
+    return {...member,tours,post:prev?.lastPost,rest:Math.max(0,(prev?.readyYear??s.currentYear)-s.currentYear),
+      attack:member.attack+(member.attack?skill:0),defense:member.defense+(member.defense?skill:0)};
+  });
+}
+
+export function pickSupport(s: CharacterState, base:MilitaryBattleSession, wing:MilitaryBattleSession['wing']) {
+  const officer=supportOptions(s).find(v=>v.id===wing);
+  if(!officer || officer.rest || base.wing || base.round!==1 || base.outcome!=='ongoing') return base;
+  return {...base,wing,playerAttackBonus:base.playerAttackBonus+officer.attack,
+    playerDefenseBonus:base.playerDefenseBonus+officer.defense,
+    statBonusesSummary:base.statBonusesSummary+' · '+officer.name+' (+'+officer.attack+' attack, +'+officer.defense+' defense)'};
+}
+
 export function createMilitaryBattleSession(
   state: CharacterState,
   deployment: MilitaryDeploymentOption,
@@ -823,6 +856,10 @@ export function applyMilitaryBattleOutcome(
     session.outcome === 'ongoing' ? 'retreat' : session.outcome;
 
   const mc = ensureMilitaryCombatState(state.militaryCombat);
+  if(mc.receipts?.includes(session.id)) return { state,summary:{
+    outcome,creditsDelta:0,meritDelta:0,repDelta:0,repairCost:0,warfrontNote:null,newMedal:null,
+    injurySustained:null,headline:'Already in the service record',battleStats:session.stats
+  }};
   const gState = ensureGalacticTimelineState(state, catalog);
   const isSurprise = Boolean(session.deployment.isSurpriseEngagement);
   const actionsSpent = isSurprise ? 0 : 1;
@@ -1074,6 +1111,18 @@ export function applyMilitaryBattleOutcome(
   if (newMedal) bodyParts.push(`Awarded ${newMedal.name}!`);
   if (injurySustained) bodyParts.push(`Sustained ${injurySustained.name} — seek Bacta therapy.`);
   if (forgedNpcSummary) bodyParts.push(forgedNpcSummary);
+  nextMilitary.receipts=[session.id,...(mc.receipts??[])].slice(0,40);
+  const partner=supportOptions(state).find(v=>v.id===session.wing);
+  if(partner && !partner.rest) {
+    const wounded=outcome==='defeat';
+    const tours=partner.tours+1;
+    const lastPost=session.deployment.locationName;
+    nextMilitary.wingRecord={...mc.wingRecord,[partner.id]:{
+      tours,lastPost,readyYear:state.currentYear+(wounded?1:0)
+    }};
+    bodyParts.push(partner.name+' · '+lastPost+' · '+tours+' deployments. '+
+      (wounded?'Wounded. Returns next year.':outcome==='retreat'?'Extracted alive. Objective lost.':'Returned to duty.'));
+  }
 
   const entry: ChronicleEntry = {
     id: makeUniqueChronicleId(`chron_mil_${session.theater}`, state.currentYear, state.chronicle),

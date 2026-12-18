@@ -36,6 +36,7 @@ type StorageHealthListener = (status: StorageHealthStatus) => void;
 
 let memorySlotCache: SaveSlotMap = {};
 let localStorageWriteFailed = false;
+let volatileSlot:SaveSlotId|undefined;
 const healthListeners = new Set<StorageHealthListener>();
 let currentStorageHealth: StorageHealthStatus = {
   mode: 'healthy',
@@ -117,7 +118,13 @@ async function idbPutSlot(record: StoredSaveSlot): Promise<boolean> {
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).put(record);
+      // Concurrent opens can finish out of order. Check and replace atomically.
+      const store = tx.objectStore(IDB_STORE);
+      const current = store.get(record.slotId);
+      current.onsuccess = () => {
+        if (!current.result || current.result.updatedAt <= record.updatedAt) store.put(record);
+      };
+      tx.onabort = () => { db.close(); resolve(false); };
       tx.oncomplete = () => {
         db.close();
         resolve(true);
@@ -240,7 +247,7 @@ function readSlotMap(): SaveSlotMap {
 }
 
 function writeSlotMap(map: SaveSlotMap): { ok: boolean; compacted: boolean } {
-  if (typeof window === 'undefined' || !window.localStorage) {
+  if (typeof window === 'undefined') {
     localStorageWriteFailed = true;
     return { ok: false, compacted: false };
   }
@@ -354,6 +361,7 @@ export async function hydrateSaveSlotsFromIndexedDb(): Promise<number> {
 }
 
 export function getActiveSaveSlotId(): SaveSlotId {
+  if(volatileSlot) return volatileSlot;
   try {
     if (typeof window === 'undefined' || !window.localStorage) return 'slot_1';
     const raw = window.localStorage.getItem(ACTIVE_SAVE_SLOT_KEY);
@@ -367,9 +375,11 @@ export function getActiveSaveSlotId(): SaveSlotId {
 }
 
 export function setActiveSaveSlotId(slotId: SaveSlotId): void {
+  volatileSlot=slotId;
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
     window.localStorage.setItem(ACTIVE_SAVE_SLOT_KEY, slotId);
+    volatileSlot=undefined;
   } catch {
     // ignore
   }
@@ -381,7 +391,7 @@ export function saveCharacterToSlot(
 ): void {
   const record: StoredSaveSlot = {
     slotId,
-    updatedAt: new Date().toISOString(),
+    updatedAt: new Date(Math.max(Date.now(), (Date.parse(memorySlotCache[slotId]?.updatedAt ?? '') || 0)+1)).toISOString(),
     state,
   };
   memorySlotCache[slotId] = record;
@@ -392,7 +402,13 @@ export function saveCharacterToSlot(
   setActiveSaveSlotId(slotId);
 
   // Mirror full uncompressed record into IndexedDB asynchronously
-  void idbPutSlot(record);
+  void idbPutSlot(record).then(saved=>{
+    if (!saved && memorySlotCache[slotId]===record && (!writeRes.ok || writeRes.compacted)) {
+      notifyStorageHealth({...currentStorageHealth, mode:'warning', message:writeRes.ok
+        ? 'Only a shortened chronicle fits on disk. Export your full dynasty before closing.'
+        : 'Save storage unavailable. Export your dynasty before closing or this progress will be lost.'});
+    }
+  });
 
   // Only keep legacy single-slot mirror when localStorage has plenty of headroom
   if (writeRes.ok && !writeRes.compacted && currentStorageHealth.usagePct < 60) {
@@ -451,6 +467,7 @@ export function deleteSaveSlot(slotId: SaveSlotId): void {
 
 export function clearInMemorySaveCacheForTests(): void {
   memorySlotCache = {};
+  volatileSlot=undefined;
 }
 
 export function listSaveSlots(catalog?: GameCatalog): SaveSlotSummary[] {

@@ -1,9 +1,13 @@
+import { openingConvoy } from './bacta';
+import { restoreHistory,schoolFor,redeemReference,followUp } from './fieldNotes';
+import { settleYear } from './annualBudget';
 import { inheritDestinies, restoreDestinies } from './destinies';
 import { inheritRescue, restoreRescue } from './lastLight';
 import { advanceLegends, inheritLegends, legendAlert, restoreLegends } from './legends';
 import { advanceFarshore, alertFarshore, inheritSector, production, restoreSector } from './farshore';
 import { restoreWorld, boardAlert } from './companies';
 import { opening, storedWinds, inheritedWinds, localEconomy } from './regions';
+import { visitClinic, clearInspection } from './bacta';
 import { advanceWinds } from './freight';
 import { advanceMail, due, inheritMail, loadMail } from './letters';
 import { restoreServiceRecord } from './serviceRecord';
@@ -399,7 +403,7 @@ import {
   advanceLegacyInstitutionOnAgeUp,
   inheritLegacyInstitutionForHeir,
 } from './legacyInstitutionEngine';
-import { advanceEverydayExpandedOnAgeUp } from './everydayExpanded';
+import { districtBill, advanceEverydayExpandedOnAgeUp } from './everydayExpanded';
 import {
   BESKAR_ALLOYS,
   CLAN_SIGNETS,
@@ -3397,7 +3401,8 @@ export function createCharacter(
 
   const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
-  return catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  const ready = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  return options.bactaStart ? openingConvoy(ready,catalog) : ready;
 }
 
 /**
@@ -3748,7 +3753,7 @@ export function applyForJob(
       : prevHeldOffice
         ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
         : `Assigned as ${job.title}.`,
-    state: nextState,
+    state: redeemReference(nextState,job),
   };
 }
 
@@ -6654,7 +6659,16 @@ export function travelToPlanet(
   const checkpoint = evaluateTravelEraCheckpoint(settled.state, planet.name, catalog, rng);
   let finalTravelState = settled.state;
   let checkpointNote = '';
-  if (checkpoint.triggered) {
+  if (checkpoint.triggered && (checkpoint.fineCredits > 0 || checkpoint.heatDelta > 0))
+    finalTravelState = clearInspection(settled.state);
+  if (finalTravelState !== settled.state) {
+    checkpointNote = ' Nera vouched for you. Customs waived the penalty.';
+    finalTravelState = {...finalTravelState, chronicle:[{
+      id:makeLogId('nera',state.currentYear,state.age,settled.state.chronicle.length+2),
+      age:state.age, year:state.currentYear, type:'life' as const, title:'A call from the clinic',
+      body:'Nera Venn vouched for your cargo at '+planet.name+'. Customs waived the penalty. Her favor is repaid.',
+    }, ...settled.state.chronicle].slice(0,120)};
+  } else if (checkpoint.triggered) {
     const checkpointLog: ChronicleEntry = {
       id: makeLogId('chk', state.currentYear, state.age, settled.state.chronicle.length + 2),
       year: state.currentYear,
@@ -6676,13 +6690,15 @@ export function travelToPlanet(
     checkpointNote = ` ${checkpoint.headline}.`;
   }
 
+  const visited = visitClinic(finalTravelState);
+  if (visited !== finalTravelState) checkpointNote += ' ' + visited.chronicle[0].title + ' · See your chronicle.';
   return {
     success: true,
     message:
       settled.deliveredCount > 0
         ? `Arrived on ${planet.name} (-${cost.toLocaleString()} cr). ${settled.summaryNote}${checkpointNote}`
         : `Arrived on ${planet.name} (-${cost.toLocaleString()} cr).${checkpointNote}`,
-    state: finalTravelState,
+    state: visited,
   };
 }
 
@@ -7204,57 +7220,11 @@ export function ageUpYear(
   // Salary, planetary living costs, asset & starship upkeep + hauling income (suspended while incarcerated)
   const activeJob = nextPrison ? undefined : getJobById(catalog, nextJobId);
   const currentPlanet = getCurrentPlanet(state, catalog);
-  let assetUpkeep = 0;
-  let assetMorale = 0;
-  let assetIncome = 0;
-  for (const aid of state.ownedAssetIds) {
-    const asset = catalog.life.assets.find((a) => a.id === aid);
-    if (asset) {
-      assetUpkeep += asset.annualUpkeep;
-      assetMorale += asset.annualMoraleBonus;
-      assetIncome += asset.annualIncomeBonus ?? 0;
-    }
-  }
-  let bestShipCombat = 0;
-  for (const sid of state.ownedStarshipIds ?? []) {
-    const ship = getStarshipById(catalog, sid);
-    if (ship) {
-      const effectiveShip = getEffectiveShipStats(state, ship);
-      assetUpkeep += ship.annual_upkeep;
-      if (effectiveShip.cargoCapacity >= 5) {
-        assetIncome += effectiveShip.cargoCapacity * 32;
-      }
-      if (effectiveShip.combatRating > bestShipCombat) {
-        bestShipCombat = effectiveShip.combatRating;
-      }
-    }
-  }
-
-  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
-  const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
-  const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
-  const regional = localEconomy(state, catalog);
-  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state) * worldPay(state) * (1 + regional.pay / 100);
-  const salaryEarned = activeJob
-    ? Math.max(
-        0,
-        Math.round(
-          activeJob.salary *
-            eduMultiplier *
-            tempSalaryMultiplier *
-            overhaulSalaryMultiplier *
-            (1 + senateLawFx.salaryPct)
-        )
-      )
-    : 0;
-
-  // Endgame project annual income
-  for (const pid of state.ownedEndgameProjectIds ?? []) {
-    const proj = (catalog.life.endgameProjects ?? []).find((p) => p.id === pid);
-    if (proj) {
-      assetIncome += proj.annualIncome;
-    }
-  }
+  const portfolioIncome = annualHoldings(state,catalog);
+  let { assetUpkeep, assetMorale, bestShipCombat } = portfolioIncome;
+  let assetIncome = portfolioIncome.assetIncome + portfolioIncome.starshipIncome + portfolioIncome.endgameIncome;
+  const {senateLawFx, salary:salaryEarned, livingCost:baseLivingCost} =
+    annualRates(state,catalog,activeJob?.salary,Boolean(nextPrison),nextEraId,era.costOfLivingBase);
 
   // Pet upkeep, aging & morale bonuses
   const nextPets: OwnedPetRecord[] = [];
@@ -7439,34 +7409,12 @@ export function ageUpYear(
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
     (nextPrison ? 0 : procStep.decreeRevenue) +
     senateStipend;
-  const planetLivingCost = currentPlanet ? currentPlanet.cost_of_living : era.costOfLivingBase;
-  const eraAdjustedLivingCost = getEraAdjustedLivingCost(planetLivingCost, nextEraId);
-  const districtCostMult = getDistrictLivingCostMultiplier(state);
-  const baseLivingCost =
-    isNowAdult && !nextPrison
-      ? Math.max(0, Math.round(eraAdjustedLivingCost * livingCostFactor(state) * (1 + regional.cost / 100) * districtCostMult * (1 + senateLawFx.taxCostPct)))
-      : 0;
-  const taxAndInterest = calculateAnnualTaxAndInterest(
-    { ...state, age: nextAge, credits },
-    salaryEarned,
-    Boolean(nextPrison)
+  const { taxAndInterest, net:netCredits } = settleYear(
+    state, credits, Boolean(nextPrison), salaryEarned, senateLawFx.taxCostPct,
+    pensionEarned + milestoneStipend, assetIncome + crewBonus.annualCargoIncome,
+    baseLivingCost, assetUpkeep + crewBonus.annualUpkeep
   );
-  const adjustedSectorTax = Math.max(
-    0,
-    Math.round(taxAndInterest.sectorTax * (1 + senateLawFx.taxCostPct))
-  );
-  const totalExpenses =
-    baseLivingCost +
-    (nextPrison ? 0 : assetUpkeep + crewBonus.annualUpkeep) +
-    adjustedSectorTax +
-    taxAndInterest.debtInterest;
-  const netCredits =
-    salaryEarned +
-    pensionEarned +
-    milestoneStipend +
-    (nextPrison ? 0 : assetIncome + crewBonus.annualCargoIncome) -
-    totalExpenses;
-  credits = credits + netCredits;
+  credits += netCredits;
 
   const debtTick = processAnnualDebtAndCollectors(
     { ...state, credits, chronicle },
@@ -8033,6 +7981,7 @@ export function ageUpYear(
     }
     nextState = tickCommandHierarchyYear(nextState, catalog);
   }
+  let districtAndInsurance=0;
   if (alive) {
     const senateLawTick = tickActiveSenateLawsOnAgeUp(nextState, nextYear, nextAge);
     if (senateLawTick.expiredChronicleEntries.length > 0) {
@@ -8062,6 +8011,7 @@ export function ageUpYear(
       };
     }
     nextState = advanceLegacyInstitutionOnAgeUp(nextState);
+    districtAndInsurance=districtBill(nextState);
     nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
     nextState = advanceLivingCompanionsOnAgeUp(nextState);
     nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
@@ -8069,6 +8019,8 @@ export function ageUpYear(
     nextState = tickAnnualShipOperations(nextState);
     nextState = tickAnnualRacketsAndCantina(nextState, rng);
     nextState = tickAnnualWorldStory(nextState, catalog).state;
+    const premium=getAnnualInsurancePremiumTotal(nextState);
+    if(nextState.credits>=premium) districtAndInsurance+=premium;
     nextState = tickAnnualDeepLife(nextState, rng);
     if (nextAge <= 16) {
       nextState = applyAnnualYouthFocusGrowth(nextState, nextAge);
@@ -8120,6 +8072,7 @@ export function ageUpYear(
 
   // Randomly select an era- and faction-matched event from events.json at the end of every age-up cycle
   // to affect credits, promotion eligibility, risk level, stats, and current job salary.
+  const beforeDispatch=nextState.credits;
   if (alive) {
     nextState = handleAgeUpEraEvent(nextState, {
       rng,
@@ -8129,6 +8082,7 @@ export function ageUpYear(
     }) as CharacterState;
   }
 
+  const dispatchCredits=nextState.credits-beforeDispatch;
   // Yearly Galactic Expansion maintenance: cool down safe-house cover, prune consumed rumors, track visited planet
   if (alive && nextState.expansionState) {
     const exp = nextState.expansionState;
@@ -8150,9 +8104,18 @@ export function ageUpYear(
     };
   }
 
+  const finishBudget = (end: CharacterState) => {
+    const expected = getAnnualEconomyBreakdown(state,catalog,true).net;
+    const shipped = state.winds?.manifest && end.winds?.completed === state.winds.completed+1;
+    const shipment = shipped ? end.winds!.net - state.winds!.net + state.winds!.manifest!.cost : 0;
+    return enforceAttributeHardCaps({...followUp(end), lastBudget: {
+      year:nextYear, expected, recurring:netCredits-districtAndInsurance, events:dispatchCredits+eraPressureTick.creditsDelta+rippleTick.creditsDelta, actual:end.credits-state.credits, shipment,
+    }});
+  };
+
   // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
   if (matchedTransition && alive) {
-    return enforceAttributeHardCaps(advanceLegends(advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, nextState, catalog)), catalog))));
+    return finishBudget(advanceLegends(advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, nextState, catalog)), catalog))));
   }
 
   // STEP 3: Trigger Guaranteed Age 4 Jedi Seeker Recruitment, Regime Scrutiny Audit Crisis, or weighted event
@@ -8272,7 +8235,7 @@ export function ageUpYear(
     recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
   }
 
-  return enforceAttributeHardCaps(nextState);
+  return finishBudget(nextState);
 }
 
 /**
@@ -9813,6 +9776,11 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     legends: restoreLegends(parsed.legends, parsed.age),
     farshore: restoreSector(parsed.farshore),
     winds: storedWinds(parsed.winds),
+    fieldHistory: restoreHistory(parsed.fieldHistory),
+    apprenticeship: schoolFor(parsed as CharacterState) && Number.isInteger(parsed.apprenticeship?.year) ?
+      parsed.apprenticeship : undefined,
+    lastBudget: parsed.lastBudget && [parsed.lastBudget.year,parsed.lastBudget.expected,parsed.lastBudget.actual,
+      parsed.lastBudget.recurring,parsed.lastBudget.shipment,parsed.lastBudget.events].every(Number.isFinite) ? parsed.lastBudget : undefined,
     mail: loadMail(parsed.mail),
     serviceRecord: restoreServiceRecord(parsed.serviceRecord),
     militaryCombat: ensureMilitaryCombatState(parsed.militaryCombat),
@@ -10480,7 +10448,7 @@ export function isChildRelationship(rel: RelationshipRecord): boolean {
 }
 
 export function getPlayableChildren(state: CharacterState): RelationshipRecord[] {
-  return (state.relationships ?? []).filter(isChildRelationship);
+  return (state.relationships ?? []).filter(r=>isChildRelationship(r) && r.alive!==false);
 }
 
 export function canCourtRelationship(state: CharacterState, rel: RelationshipRecord): boolean {
@@ -10790,22 +10758,43 @@ export function adoptFoundling(
 }
 
 export function calculateChildInheritance(
-  parentState: CharacterState,
-  isPosthumous: boolean = !parentState.alive
+  parent: CharacterState,
+  isPosthumous = !parent.alive,
+  childId?: string
 ): ChildInheritancePreview {
-  const children = getPlayableChildren(parentState);
-  const count = Math.max(1, children.length);
-  const estatePool = Math.max(0, parentState.credits);
-  const creditsShare = isPosthumous
-    ? Math.floor(estatePool / count)
-    : Math.floor((estatePool * 0.5) / count);
-
+  const children=getPlayableChildren(parent);
+  const eldest=[...children].sort((a,b)=>(b.age??0)-(a.age??0))[0];
+  const chosen=children.find(c=>c.id===parent.designatedHeirId);
+  const plan=parent.everydayExpanded?.estateWillPlan;
+  // Legacy saves initialized primary_heir even if no will was ever filed.
+  const directive=parent.deepLife?.willDirective==='primary_heir' && !parent.deepLife.willFiled && !parent.designatedHeirId
+    ? 'equal_children' : parent.deepLife?.willDirective??'equal_children';
+  // Preserve the first listed heir for old families. Only fall back to the
+  // oldest surviving child when an explicit designation no longer resolves.
+  const beneficiaryId=chosen?.id ?? (parent.designatedHeirId ? eldest?.id : children[0]?.id);
+  const target=childId ?? beneficiaryId;
+  const primary=target===beneficiaryId;
+  const debt=(parent.debtState?.activeLoans??[]).reduce((n,l)=>n+Math.max(0,l.principalRemaining),0);
+  const estate=Math.max(0,parent.credits-debt);
+  const gift=isPosthumous && plan==='institution_endowment' && parent.legacyInstitution
+    ? Math.min(10000,estate) : 0;
+  const spouse=parent.relationships.some(isLivingSpouseRelationship);
+  const count=Math.max(1,children.length);
+  const pool=isPosthumous ? estate-gift : Math.floor(estate/2);
+  const reserve=isPosthumous && directive==='spouse_and_heirs' && spouse ? Math.floor(pool/2) : 0;
+  const vault=plan==='eldest_heir_vault' && isPosthumous && directive!=='galactic_charity'
+    ? Math.floor((pool-reserve)*0.15) : 0;
+  const balance=pool-reserve-vault;
+  const base=!isPosthumous ? Math.floor(pool/count) :
+    directive==='galactic_charity' ? 0 :
+    directive==='primary_heir' ? (primary?balance:0) : Math.floor(balance/count);
+  const custodian=isPosthumous && primary && directive!=='galactic_charity';
   return {
-    creditsShare,
-    starshipIds: isPosthumous ? [...(parentState.ownedStarshipIds ?? [])] : [],
-    assetIds: isPosthumous ? [...(parentState.ownedAssetIds ?? [])] : [],
-    isPosthumous,
-    childrenCount: children.length,
+    debt, gift, beneficiaryId, directive, custodian,
+    creditsShare:base+(target===eldest?.id?vault:0),
+    starshipIds:custodian?[...new Set(parent.ownedStarshipIds??[])]:[],
+    assetIds:custodian?[...new Set(parent.ownedAssetIds??[])]:[],
+    isPosthumous, childrenCount:children.length,
   };
 }
 
@@ -10852,7 +10841,7 @@ export function continueAsChild(
   const childAge = clamp(child.age ?? 0, 0, Math.max(20, species.lifespanMin - 5));
   const isYouth = childAge < ADULT_AGE;
   const isPosthumous = !parentState.alive;
-  const inheritance = calculateChildInheritance(parentState, isPosthumous);
+  const inheritance = calculateChildInheritance(parentState, isPosthumous,child.id);
 
   // Build age-appropriate stats with subtle upbringing/genetic echo from parent
   const upbringingEcho = (parentVal: number) => Math.round((parentVal - 50) * 0.12);
@@ -11154,7 +11143,7 @@ export function continueAsChild(
       totalProfitEarned: 0,
       smugglingRunsCompleted: 0,
     },
-    stronghold: isPosthumous ? parentState.stronghold ?? null : null,
+    stronghold: inheritance.custodian ? parentState.stronghold ?? null : null,
     loadout: (() => {
       if (!isPosthumous || !parentState.loadout) {
         return {
@@ -11224,8 +11213,8 @@ export function continueAsChild(
     legacyInstitution: (() => {
       const inherited = inheritLegacyInstitutionForHeir(parentState);
       if (!inherited) return undefined;
-      return parentState.everydayExpanded?.estateWillPlan === 'institution_endowment'
-        ? { ...inherited, treasury: inherited.treasury + 10000 }
+      return inheritance.gift
+        ? { ...inherited, treasury: inherited.treasury + inheritance.gift }
         : inherited;
     })(),
     ancestralEchoes: inheritAncestralEchoesForHeir(parentState, catalog),
@@ -11276,15 +11265,7 @@ export function continueAsChild(
 
   // Apply non-default Estate Will bonuses while keeping balanced_family at exact 0% change
   const willPlan = parentState.everydayExpanded?.estateWillPlan;
-  const eldestBonus =
-    willPlan === 'eldest_heir_vault' ? Math.round(inheritance.creditsShare * 0.15) : 0;
-  if (eldestBonus > 0) {
-    childState.credits += eldestBonus;
-    childState.peakCredits = Math.max(childState.peakCredits, childState.credits);
-    if (childState.parentSummary) {
-      childState.parentSummary.inheritedCredits += eldestBonus;
-    }
-  } else if (willPlan === 'charitable_relief') {
+  if (willPlan === 'charitable_relief' || inheritance.directive==='galactic_charity') {
     childState.stats = {
       ...childState.stats,
       intellect: clamp(childState.stats.intellect + 5, 0, 100),
@@ -12587,34 +12568,57 @@ export function filterLoreEntries(
   );
 }
 
+// Keep the forecast and the actual turn on the same rates. Random dividends,
+// incidents and changes of job or government can still change the final receipt.
+function annualHoldings(state:CharacterState, catalog:GameCatalog) {
+  let assetIncome=0, assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
+  for (const id of state.ownedAssetIds) {
+    const a=catalog.life.assets.find(v=>v.id===id);
+    if (!a) continue;
+    assetUpkeep+=a.annualUpkeep;
+    assetMorale+=a.annualMoraleBonus;
+    assetIncome+=a.annualIncomeBonus??0;
+  }
+  for (const id of state.ownedStarshipIds??[]) {
+    const ship=getStarshipById(catalog,id);
+    if(!ship) continue;
+    const stats=getEffectiveShipStats(state,ship);
+    assetUpkeep+=ship.annual_upkeep;
+    if(stats.cargoCapacity>=5) starshipIncome+=stats.cargoCapacity*32;
+    bestShipCombat=Math.max(bestShipCombat,stats.combatRating);
+  }
+  for(const id of state.ownedEndgameProjectIds??[])
+    endgameIncome+=catalog.life.endgameProjects?.find(v=>v.id===id)?.annualIncome??0;
+  return {assetIncome,assetUpkeep,assetMorale,bestShipCombat,starshipIncome,endgameIncome};
+}
+function annualRates(state:CharacterState,catalog:GameCatalog,basePay:number|undefined,
+  detained:boolean,eraId:string,baseCost:number, age = state.age+1) {
+  const regional=localEconomy(state,catalog);
+  const senateLawFx=computeActiveSenateLawEffects(state,catalog);
+  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100);
+  const salary=detained || !basePay ? 0 : Math.max(0,Math.round(basePay *
+    getEducationSalaryMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
+    factor * (1+senateLawFx.salaryPct)));
+  const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
+  const raw=age<ADULT_AGE || detained ? 0 : getEraAdjustedLivingCost(cost,eraId) *
+    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state);
+  const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));
+  return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw)};
+}
+
 /**
  * Computes a complete itemized breakdown of annual credits income & upkeep matching ageUpYear().
  */
 export function getAnnualEconomyBreakdown(
   state: CharacterState,
-  catalog: GameCatalog
+  catalog: GameCatalog,
+  nextYear = false
 ): AnnualEconomyBreakdown {
+  const age=state.age+Number(nextYear);
   const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
   const activeJob = state.prison ? undefined : getJobById(catalog, state.currentJobId);
-  const currentPlanet = getCurrentPlanet(state, catalog);
-  const eduMultiplier = getEducationSalaryMultiplier(state, catalog);
-  const tempSalaryMultiplier = getActiveTempSalaryMultiplier(state);
-  const regional = localEconomy(state, catalog);
-  const overhaulSalaryMultiplier = getOverhaulSalaryMultiplier(state) * worldPay(state) * (1 + regional.pay / 100);
-
-  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
-  const salary = activeJob
-    ? Math.max(
-        0,
-        Math.round(
-          activeJob.salary *
-            eduMultiplier *
-            tempSalaryMultiplier *
-            overhaulSalaryMultiplier *
-            (1 + senateLawFx.salaryPct)
-        )
-      )
-    : 0;
+  const {salary,senateLawFx,regional,livingCost,baseLiving} =
+    annualRates(state,catalog,activeJob?.salary,!!state.prison,state.eraId,era?.costOfLivingBase??1200,age);
   const pension = state.prison ? 0 : getAnnualPensionTotal(state);
   const cabinet = getDoctrineCabinetSummary(state, catalog);
   const decreeRevenue = state.prison ? 0 : cabinet.netAnnualRevenue;
@@ -12624,34 +12628,15 @@ export function getAnnualEconomyBreakdown(
     : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
       senateLawFx.annualStipendDelta +
       getAnnualTreatyDividendTotal(state) +
-      getAnnualOfficeStipend(state) +
-      (state.forcePathState?.secretApprenticeName ? 5500 : 0);
+      getAnnualOfficeStipend(state);
   const milestoneStipend = state.prison
     ? 0
     : getMilestoneAnnualStipendTotal(state) + decreeRevenue + senateAndSithStipends;
 
-  let assetUpkeep = state.prison ? 0 : decreeUpkeep;
-  let assetIncome = 0;
-  for (const aid of state.ownedAssetIds) {
-    const asset = catalog.life.assets.find((a) => a.id === aid);
-    if (asset) {
-      assetUpkeep += asset.annualUpkeep;
-      assetIncome += asset.annualIncomeBonus ?? 0;
-    }
-  }
-
-  let starshipIncome = 0;
-  for (const sid of state.ownedStarshipIds ?? []) {
-    const ship = getStarshipById(catalog, sid);
-    if (ship) {
-      const effectiveShip = getEffectiveShipStats(state, ship);
-      assetUpkeep += ship.annual_upkeep;
-      if (effectiveShip.cargoCapacity >= 5) {
-        starshipIncome += effectiveShip.cargoCapacity * 32;
-      }
-    }
-  }
-
+  const holdings=annualHoldings(state,catalog);
+  const {starshipIncome,endgameIncome}=holdings;
+  let {assetUpkeep,assetIncome}=holdings;
+  assetUpkeep+=decreeUpkeep;
   const strongholdEco = getStrongholdAnnualEconomy(state);
   const venueDroidEco = getAnnualVenueAndDroidEconomy(state, catalog);
   const systems27Eco = getAnnualSystems2To7Economy(state);
@@ -12664,15 +12649,7 @@ export function getAnnualEconomyBreakdown(
     systems27Eco.fleetPatrolIncome;
 
   for (const pet of state.ownedPets ?? []) {
-    assetUpkeep += pet.annualUpkeep;
-  }
-
-  let endgameIncome = 0;
-  for (const pid of state.ownedEndgameProjectIds ?? []) {
-    const proj = (catalog.life.endgameProjects ?? []).find((p) => p.id === pid);
-    if (proj) {
-      endgameIncome += proj.annualIncome;
-    }
+    if(pet.age+1<=pet.maxLifespan) assetUpkeep += pet.annualUpkeep;
   }
 
   const crewBonus = getCrewPassiveBonuses(state);
@@ -12680,7 +12657,7 @@ export function getAnnualEconomyBreakdown(
   const crewIncome = crewBonus.annualCargoIncome;
 
   const housingRent = getEffectiveAnnualHousingCost(state);
-  if (state.age >= ADULT_AGE && !state.prison) {
+  if (age >= ADULT_AGE && !state.prison) {
     assetUpkeep += housingRent.effectiveCost;
     if (state.dailyLife) {
       const activeRoutine = getDailyRoutines(catalog).find(
@@ -12696,52 +12673,36 @@ export function getAnnualEconomyBreakdown(
     }
     assetIncome += getSpouseHouseholdIncome(state);
     assetIncome += state.galacticState?.diplomaticTradeIncome ?? 0;
-  } else if (state.age < ADULT_AGE && !state.prison) {
-    const activeYouth = getYouthTrackById(state.youthTrackId);
-    if (activeYouth && activeYouth.annualCreditsDelta > 0) {
-      assetIncome += activeYouth.annualCreditsDelta;
-    }
+  } else if (age < ADULT_AGE && !state.prison) {
+    assetIncome += getYouthTrackById(state.youthTrackId)?.annualCreditsDelta ?? 0;
+    assetIncome += getAnnualYouthClubProgression(state,age).creditsDelta;
   }
-
   if (state.world) assetIncome += worldIncome(state, state.world, regional.business);
   if (state.farshore && !state.prison) assetIncome += production(state.farshore).credits;
-  const livingCost =
-    state.age >= ADULT_AGE && !state.prison
-      ? Math.max(
-          0,
-          Math.round(
-            getEraAdjustedLivingCost(currentPlanet?.cost_of_living ?? era?.costOfLivingBase ?? 1200, state.eraId) * livingCostFactor(state) * (1 + regional.cost / 100) *
-              getDistrictLivingCostMultiplier(state) *
-              (1 + senateLawFx.taxCostPct)
-          )
-        )
-      : 0;
   const effectiveUpkeep = state.prison ? 0 : assetUpkeep;
   const strongholdIncome = state.prison ? 0 : strongholdEco.income;
-  const taxAndInterest = calculateAnnualTaxAndInterest(state, salary, Boolean(state.prison));
-  const adjustedSectorTax = Math.max(
-    0,
-    Math.round(taxAndInterest.sectorTax * (1 + senateLawFx.taxCostPct))
-  );
-  const net =
-    salary +
-    pension +
-    milestoneStipend +
-    (state.prison ? 0 : assetIncome + starshipIncome + endgameIncome + crewIncome + strongholdIncome) -
-    livingCost -
-    effectiveUpkeep -
-    adjustedSectorTax -
-    taxAndInterest.debtInterest;
-
+  const freight=nextYear ? state.winds?.manifest?.quote??0 : 0;
+  const {taxAndInterest, adjustedSectorTax, net:recurring}=settleYear(state,state.credits,!!state.prison,
+    salary,senateLawFx.taxCostPct,pension+milestoneStipend,
+    assetIncome+starshipIncome+endgameIncome+crewIncome+strongholdIncome,livingCost,effectiveUpkeep,age);
+  // Rent and premiums settle before freight arrives and only if affordable.
+  const available=state.credits+recurring;
+  const district=nextYear?districtBill({...state,age,credits:available}):0;
+  const premium=nextYear?getAnnualInsurancePremiumTotal(state):0;
+  const insurance=available-district>=premium?premium:0;
+  const net=recurring+freight-district-insurance;
   return {
+    district,insurance,freight,
+    fleetCost:state.prison?0:systems27Eco.fleetUpkeep,
+    policyAdjustment:livingCost-baseLiving+adjustedSectorTax-taxAndInterest.sectorTax,
     salary,
     pension,
     milestoneStipend,
     decreeRevenue,
     decreeUpkeep,
-    assetIncome,
-    starshipIncome,
-    endgameIncome,
+    assetIncome:state.prison?0:assetIncome,
+    starshipIncome:state.prison?0:starshipIncome,
+    endgameIncome:state.prison?0:endgameIncome,
     crewIncome: state.prison ? 0 : crewIncome,
     strongholdIncome,
     livingCost,

@@ -257,6 +257,11 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
         </div>
       </div>
 
+      <button type="button" data-testid="oled-preset" aria-pressed={!!prefs.oled} onClick={()=>update({oled:!prefs.oled})}
+        className="w-full rounded-xl text-left bg-black border border-slate-700 p-3 min-h-12">
+        <strong>OLED · {prefs.oled?'On':'Off'}</strong>
+        <span className="block text-xs text-slate-300">Black surfaces, fewer effects and no starfield. Keeps your motion preference.</span>
+      </button>
       {/* Layout Density */}
       <div className="space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">

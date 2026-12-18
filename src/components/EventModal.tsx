@@ -995,7 +995,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
     { title: 'Independent Citizen', rankTier: 0 }
   );
   const children = getPlayableChildren(state);
-  const inheritance = calculateChildInheritance(state, true);
+
   const generation = state.generation ?? 1;
   const legacyScore = getLegacyScore(state, catalog);
   const ribbonsEarned = (state.unlockedRibbonIds ?? []).length;
@@ -1111,15 +1111,13 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                   <span>Continue Bloodline</span>
                 </div>
                 <p className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                  Generation {generation + 1} · Estate {inheritance.creditsShare.toLocaleString()} cr
-                  {inheritance.starshipIds.length > 0
-                    ? ` · ${inheritance.starshipIds.length} Ship${inheritance.starshipIds.length === 1 ? '' : 's'}`
-                    : ''}
+                  Generation {generation + 1} · Shares after debts and gifts
                 </p>
               </div>
 
               <div className="divide-y divide-white/[0.08]">
                 {children.map((child) => {
+                  const share = calculateChildInheritance(state,true,child.id);
                   const firstName = child.name.split(' ')[0] ?? child.name;
                   return (
                     <div
@@ -1131,7 +1129,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                           {child.name}
                         </div>
                         <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                          {child.role} · Age {child.age ?? 0} · {child.species}
+                          {child.role} · Age {child.age ?? 0} · {child.species} · {share.creditsShare.toLocaleString()} cr · {share.starshipIds.length} ships
                           {child.forceSensitive ? ' · Force-Attuned' : ''}
                         </div>
                       </div>

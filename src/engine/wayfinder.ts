@@ -287,7 +287,7 @@ export const routes: Route[] = [
     'Trade Winds',
     'self',
     'shop',
-    'Regional prices, cargo, relief and freight',
+    'The Bacta Line · Blockade relief at 18, cargo, family archive and regional freight',
     'trade-winds',
   ],
   [

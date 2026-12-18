@@ -2652,3 +2652,19 @@ input:focus-visible {
   .compact-path button[role='tab'] span.absolute { font-size:8px; top:3px; right:3px; }
   .turn-card { background-image:linear-gradient(115deg,rgba(111,175,222,.08),transparent 80%); }
 }
+
+.bl-start {
+  display:grid; gap:2px; width:100%; text-align:left;
+  background:linear-gradient(90deg,#0a111cee 0%,#0b131ed4 38%,#090e1955 74%),var(--art-bacta) 65% center/cover;
+  color:white; border:1px solid #b48150; border-radius:14px; padding:16px; text-shadow:0 2px 5px #000;
+}
+.bl-start strong { font-size:21px; line-height:1.35; }
+.bl-start span { font-size:12px; color:#fff2dc; }
+.bl-start span:first-child { font: bold 11px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.12em; color:#ffd196; }
+.bl-start:focus-visible, .bl-start:hover { outline:2px solid #ffda95; outline-offset:2px; }
+html[data-oled=true] {
+  --theme-canvas:#000!important; --theme-surface:#060606!important; --theme-surface-rgb:6,6,6!important;
+  --theme-surface-alt:#101010!important; --theme-surface-alt-rgb:16,16,16!important; --theme-bar-rgb:0,0,0!important;
+}
+html[data-oled=true] :is(body,#root,.datapad-shell, .tw-modal, .datapad-sheet-card,.wf-window) { background:#000!important; }
+html[data-oled=true] * { backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }

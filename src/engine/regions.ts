@@ -1,3 +1,4 @@
+import { validOrder, type Memory, type Order } from './bacta';
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
 import modulesLore from '../data/galactic_modules_lore.json';
@@ -14,6 +15,7 @@ export type Region = {
 };
 export type FreightMode = 'relief' | 'fixed' | 'open';
 export type Shipment = {
+  bacta?: Order;
   from: string;
   to: string;
   item: string;
@@ -23,6 +25,8 @@ export type Shipment = {
   year: number;
 };
 export interface Winds {
+  archive?: Memory[];
+  declined?: string[];
   year: number;
   regions: Region[];
   lane: string;
@@ -184,13 +188,25 @@ export function storedWinds(w?: Winds): Winds | undefined {
       a.quote < 0)
   )
     return;
-  return w;
+  const safe = {...w};
+  if (w.archive !== undefined) safe.archive = Array.isArray(w.archive)
+    ? w.archive.filter(v=>validOrder(v) && Number.isInteger(v.year) && str(v.author)).slice(0,64) : [];
+  if (w.declined !== undefined) safe.declined = Array.isArray(w.declined) ? w.declined.filter(str).slice(0,32) : [];
+  if (a?.bacta !== undefined) {
+    const b=a.bacta;
+    if (!validOrder(b) || a.mode!=='relief' || a.item!=='bacta_vials' || b.port!==a.to || b.payout!==a.quote) {
+      const {bacta, ...ordinary}=a;
+      safe.manifest=ordinary;
+    } else if (safe.archive?.some(v=>v.id===b.id)) delete safe.manifest;
+  }
+  return safe;
 }
 export function inheritedWinds(parent: Life) {
   if (!parent.winds) return;
   const { year, regions, lane } = parent.winds;
   return {
     year,
+    ...(parent.winds.archive?.length ? {archive:parent.winds.archive.map(m=>({...m,inherited:true}))} : {}),
     regions: regions.map((r) => ({ ...r, history: [...r.history] })),
     lane,
     completed: 0,

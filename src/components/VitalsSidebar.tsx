@@ -164,7 +164,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [portraitModalOpen]);
-  const economy = getAnnualEconomyBreakdown(state, catalog);
+  const economy = getAnnualEconomyBreakdown(state, catalog, true);
   const senatePolicy = computeActiveSenateLawEffects(state, catalog);
   const annualNet = economy.net;
   const passiveIncomeTotal =
@@ -451,7 +451,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               data-testid="toggle-budget-ledger"
               className="min-h-[44px] inline-flex flex-col items-end justify-center text-right group"
             >
-              <span className="text-[11px] text-[#8A9BB0] group-hover:text-[#CBD5E1]">Annual Net</span>
+              <span className="text-[11px] text-[#8A9BB0] group-hover:text-[#CBD5E1]">Est. annual net</span>
               <span
                 className={`inline-flex items-center justify-end gap-1 whitespace-nowrap font-mono-tabular text-base font-semibold group-hover:underline ${
                   annualNet >= 0 ? 'text-[#4EBA87]' : 'text-[#F07171]'
@@ -513,6 +513,10 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               </span>
               <span className="text-[#4EBA87] shrink-0 whitespace-nowrap">+{economy.salary.toLocaleString()} cr</span>
             </div>
+            {economy.freight>0 && <div className="flex justify-between gap-2">
+              <span>Freight · {state.winds?.manifest?.mode==='open'?'market estimate':'guaranteed'} · once</span>
+              <span className="text-[#6ee7b7]">+{economy.freight.toLocaleString()} cr</span>
+            </div>}
             {passiveIncomeTotal > 0 && (
               <div className="flex justify-between gap-2">
                 <span>Holdings &amp; Stipends</span>
@@ -529,6 +533,10 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 <span className="text-[#F07171] shrink-0 whitespace-nowrap">-{economy.assetUpkeep.toLocaleString()} cr</span>
               </div>
             )}
+            {economy.district>0 && <p>District rent · −{economy.district.toLocaleString()} cr</p>}
+            {economy.insurance>0 && <p>Insurance · −{economy.insurance.toLocaleString()} cr</p>}
+            {economy.fleetCost>0 && <p>Includes {economy.fleetCost.toLocaleString()} cr in fleet upkeep.</p>}
+            {economy.policyAdjustment!==0 && <p>Policy impact on tax and living costs, already included · {economy.policyAdjustment.toLocaleString()} cr</p>}
             {(economy.sectorTax ?? 0) > 0 && (
               <div className="flex justify-between gap-2" data-testid="budget-sector-tax-row">
                 <span>Sector Tax &amp; Tithe</span>
@@ -541,6 +549,12 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 <span className="text-[#F07171] shrink-0 whitespace-nowrap">-{(economy.debtInterest ?? 0).toLocaleString()} cr</span>
               </div>
             )}
+            <p className="text-[#acbfd2]">Events, market prices and changes of job can alter the outcome.</p>
+            {state.lastBudget && <div className="border-t border-slate-700 pt-2 space-y-1" data-testid="budget-result">
+              <b>Last year · {state.lastBudget.actual.toLocaleString()} cr net</b>
+              <p>Projected {state.lastBudget.expected.toLocaleString()} · Difference {(state.lastBudget.actual-state.lastBudget.expected).toLocaleString()} cr</p>
+              <p>Regular {state.lastBudget.recurring.toLocaleString()} · Freight {state.lastBudget.shipment.toLocaleString()} · Events {state.lastBudget.events.toLocaleString()} · Other {(state.lastBudget.actual-state.lastBudget.recurring-state.lastBudget.shipment-state.lastBudget.events).toLocaleString()} cr</p>
+            </div>}
           </div>
         )}
 

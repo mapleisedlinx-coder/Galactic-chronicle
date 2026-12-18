@@ -433,6 +433,12 @@ export function resolveLegalOrCourtroomCase(
   return { state: nextState, success: true, message: summary };
 }
 
+export function districtBill(state:CharacterState) {
+  if(state.age<18) return 0;
+  const hood=NEIGHBORHOOD_DISTRICTS.find(d=>d.id===ensureEverydayExpandedState(state).neighborhoodId);
+  return hood && state.credits>=hood.annualRent ? Math.round(hood.annualRent*0.5) : 0;
+}
+
 export function advanceEverydayExpandedOnAgeUp(
   state: CharacterState,
   rng: () => number = Math.random
@@ -448,7 +454,7 @@ export function advanceEverydayExpandedOnAgeUp(
     if (hood && state.credits >= hood.annualRent) {
       nextState = {
         ...nextState,
-        credits: nextState.credits - Math.round(hood.annualRent * 0.5),
+        credits: nextState.credits - districtBill(state),
         stats: {
           ...nextState.stats,
           morale: clamp(nextState.stats.morale + hood.moraleDelta, 0, 100),

@@ -1592,6 +1592,7 @@ export function updateWillDirective(
     deepLife: {
       ...dl,
       willDirective: directive,
+      willFiled: true,
     },
     chronicle: appendChronicle(
       state,

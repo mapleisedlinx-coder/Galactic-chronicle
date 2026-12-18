@@ -60,7 +60,7 @@ export function recordNpcMemory(
   const matchIdx = existing.findIndex(
     (entry) =>
       entry.id === normalizedId ||
-      (!entry.resolved &&
+      (!input.id && !entry.id.startsWith("nera/") && !entry.resolved &&
         entry.npcName.toLowerCase() === cleanName.toLowerCase() &&
         entry.kind === input.kind)
   );
@@ -257,7 +257,7 @@ export function evaluateMultiDecadeCallbackEvent(
   const ledger = ensureNpcMemoryLedger(state);
 
   const candidates = ledger.filter((entry) => {
-    if (entry.resolved) return false;
+    if (entry.resolved || entry.id.startsWith('nera/')) return false;
     const yearsElapsed = state.age - entry.originAge;
     const minWait = entry.minWaitYears ?? 8;
     if (yearsElapsed < minWait) return false;

@@ -1,5 +1,6 @@
 import { leads, serve, serviceBrief, staff } from './serviceRecord';
 import {
+  pickSupport, supportOptions,
   computeMilitaryDefeatRepairCost,
   computeMilitaryRetreatCost,
   ensureMilitaryCombatState,
@@ -516,4 +517,23 @@ describe('Military service tours', () => {
     assert.equal(after.actionsRemaining, s.actionsRemaining);
     assert.equal(serve(after, job, 0), after);
   });
+});
+
+it('carries named support across postings, bills one extraction, and rests a wounded officer',async()=>{
+  const {state,catalog}=await makeMilitaryCharacter({jobId:'cw_rep_fleet_admiral'});
+  const deployment=getAvailableMilitaryDeployments(state,catalog,'space')[0];
+  const initial=createMilitaryBattleSession(state,deployment,catalog,()=>0.5);
+  const paired=pickSupport(state,initial,'orin');
+  assert.equal(paired.playerAttackBonus,initial.playerAttackBonus+6);
+  const retreat=retreatFromMilitaryBattle(paired);
+  const next=applyMilitaryBattleOutcome(state,retreat,catalog,()=>0.5).state;
+  assert.equal(next.credits,state.credits-computeMilitaryRetreatCost(initial.rankTier!));
+  assert.equal(supportOptions(next)[1].tours,1);
+  assert.equal(applyMilitaryBattleOutcome(next,retreat,catalog).state,next);
+  const loss=applyMilitaryBattleOutcome(next,{...paired,id:'second',outcome:'defeat'},catalog,()=>0.5).state;
+  assert.equal(supportOptions(loss)[1].rest,1);
+  assert.equal(pickSupport(loss,initial,'orin'),initial);
+  const transferred={...loss,currentYear:loss.currentYear+1,currentJobId:null};
+  assert.equal(supportOptions(transferred)[1].tours,2);
+  assert.equal(supportOptions(transferred)[1].rest,0);
 });

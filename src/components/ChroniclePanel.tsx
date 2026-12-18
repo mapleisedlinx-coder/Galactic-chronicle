@@ -1,3 +1,5 @@
+import { FieldNotes } from './FieldNotes';
+import { findBacta } from '../engine/freight';
 import { Destinies } from './Destinies';
 import { LastLight } from './LastLight';
 import { unusedFavors } from '../engine/legendStories';
@@ -491,6 +493,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
 
             {state.alive && !interruptWorld && onCommitExpansionState && (
               <>
+                {!state.prison && <FieldNotes state={state} catalog={catalog} commit={onCommitExpansionState}/>}
                 {!state.prison && state.age >= 6 && (!focusMode || state.lastLight?.active) && (
                   <div className="ll-call-row">
                     <LastLight
@@ -529,7 +532,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                     )}
                   </div>
                 )}
-                {(state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
+                {(findBacta(state,catalog) || state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
                   <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
                 )}
                 {alertFarshore(state) && <Farshore state={state} commit={onCommitExpansionState} />}

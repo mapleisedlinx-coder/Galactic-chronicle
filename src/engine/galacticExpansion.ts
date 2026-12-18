@@ -2170,6 +2170,11 @@ export function createHeirFromDynastyVault(
   const heirState: CharacterState = {
     ...parentState,
     winds: inheritedWinds(parentState),
+    lastBudget: undefined,
+    fieldHistory: undefined,
+    npcMemoryLedger: [],
+    apprenticeship: undefined,
+    designatedHeirId: undefined,
     mail: inheritMail(parentState),
     serviceRecord: undefined,
     afterlight: undefined,
