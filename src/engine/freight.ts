@@ -1,3 +1,4 @@
+import { benefit } from './lastLight';
 import { earned, markObjective } from './legendStories';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { liveMarkets, tickRegions, type FreightMode, type Shipment, type Winds } from './regions';
@@ -46,7 +47,7 @@ export function quote(s: Life, c: GameCatalog, to: string, item: string) {
   const baseFixed = here.unitPrice + standardFee + 250 + Math.max(0, 55 - region.supply) * 12;
   const fixed = aceBonusPct > 0 ? Math.round(baseFixed * (1 + aceBonusPct / 100)) : baseFixed;
   const open = aceBonusPct > 0 ? Math.round(there.unitPrice * (1 + aceBonusPct / 100)) : there.unitPrice;
-  const relief = 180 + (acePerkCount > 0 ? 40 : 0);
+  const relief = 180 + (benefit(s, 0) ? 80 : 0) + (acePerkCount > 0 ? 40 : 0);
   const blocked =
     !s.alive || s.prison
       ? 'Unavailable while off duty.'

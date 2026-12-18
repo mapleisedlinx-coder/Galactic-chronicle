@@ -47,12 +47,12 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'galactic-chronicle-v390',
+          cacheId: 'galactic-chronicle-v400',
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-          // Precache only the lightweight app shell and PWA icons; era JSON and scene art cache on demand.
-          globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png'],
+          // Keep launch and navigation art offline. Era data and the larger scene library cache on demand.
+          globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png', 'art/*.webp'],
           runtimeCaching: [
             {
               urlPattern: /\/(?:src\/)?assets\/.*\.(?:png|jpg|jpeg|svg|webp)$/i,

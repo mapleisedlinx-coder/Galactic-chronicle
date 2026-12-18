@@ -1,9 +1,57 @@
 {
-  "version": "3.9.0",
-  "codename": "Living Legends",
-  "releasedLabel": "Version 3.9.0",
-  "summary": "Open Story → Today → Living Legends from age 6. Join a project, choose who gets to keep it and see how your decision changes the next generation.",
+  "version": "4.0.0",
+  "codename": "Last Light",
+  "releasedLabel": "Version 4.0.0",
+  "summary": "Pilot a rescue ship across the Star Wars galaxy. Play the daily flight from the title screen or open Story → Adventures → Last Light from age 6.",
   "highlights": [
+    {
+      "id": "v400_destiny",
+      "category": "upgrades",
+      "title": "Choose your destiny",
+      "metric": "6 paths",
+      "summary": "Follow the Force, serve in the military, hunt bounties, explore, rescue or build community. Pin your next goal to Today and claim a title when you complete the path.",
+      "jumpTarget": "destinies"
+    },
+    {
+      "id": "v400_cue",
+      "category": "artwork",
+      "title": "A new view of the galaxy",
+      "metric": "5 panoramas",
+      "summary": "See your planet and allegiance above each section. Browse all 15 eras on the title screen and launch a life from the one that draws you in.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v400_rescue",
+      "category": "events",
+      "title": "Three knocks in the dark",
+      "metric": "12 flights + a secret",
+      "summary": "Rescue crews from Corellia to Tython. Face a Hutt bargain, refit at Mon Cala and decide who gets the safe route.",
+      "jumpTarget": "last-light"
+    },
+    {
+      "id": "v400_hangar",
+      "category": "upgrades",
+      "title": "Find your ship",
+      "metric": "3 hulls",
+      "summary": "Take extra fuel, vault over asteroids or pull nearby pods into your hold. Undo, retry or ask for a route at any time.",
+      "jumpTarget": "last-light"
+    },
+    {
+      "id": "v400_family",
+      "category": "careers",
+      "title": "A fleet that remembers",
+      "metric": "3 family perks",
+      "summary": "Bring home eight people per chapter to earn permanent relief convoy, Farshore and military benefits for your family.",
+      "jumpTarget": "last-light"
+    },
+    {
+      "id": "v400_patrol",
+      "category": "events",
+      "title": "Outer Rim patrol",
+      "metric": "Daily flight",
+      "summary": "From the title screen, tap Last Light for a fresh route at midnight UTC. Bring home all three in as few actions as possible. No saved life required.",
+      "jumpTarget": "last-light"
+    },
     {
       "id": "v390_project",
       "category": "events",

@@ -96,7 +96,7 @@ export function useDirectory(
           if (
             s.prison &&
             ((tab === 'self' && key !== 'cell') ||
-              ['legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
+              ['destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
           if (
@@ -115,7 +115,8 @@ export function useDirectory(
             (s.age < 6 || (!contacts(s).length && !s.mail?.history.length && !s.mail?.album.length))
           )
             return s.age < 6 ? 'Age 6+' : 'No contacts yet';
-          if (['world', 'afterlight', 'board', 'farshore'].includes(key) && blocked)
+          if (key === 'last-light' && s.age < 6) return 'Age 6+';
+          if (['last-light', 'world', 'afterlight', 'board', 'farshore'].includes(key) && blocked)
             return 'Resolve the current decision first';
           if (key === 'bacta' && s.age < 10 && !s.activeInjury && s.stats.health >= 75)
             return 'Age 10+';
@@ -224,7 +225,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;

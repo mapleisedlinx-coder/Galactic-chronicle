@@ -1,3 +1,4 @@
+import { LastLight } from './LastLight';
 import { WorldSetup, ChallengeStart } from './WorldSetup';
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
@@ -81,7 +82,6 @@ import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './Ima
 import { APP_VERSION } from '../engine/appUpdater';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
-import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 
 const HallOfFameModal = lazy(() =>
   import('./HallOfFameModal').then((m) => ({ default: m.HallOfFameModal }))
@@ -96,7 +96,7 @@ const ChallengesAndFeatsModal = lazy(() =>
   import('./ChallengesAndFeatsModal').then((m) => ({ default: m.ChallengesAndFeatsModal }))
 );
 
-const TITLE_BG_SRC = CINEMATIC_SCENES.titleOverlook;
+const TITLE_BG_SRC = './art/sunrise.webp';
 
 type TitleViewMode = 'landing' | 'step1' | 'step2' | 'step3';
 
@@ -459,6 +459,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     }
   };
 
+  const browseEra = (delta: number) => {
+    const index = catalog.eras.indexOf(selectedEra);
+    handleSelectEra(catalog.eras[(index + catalog.eras.length + delta) % catalog.eras.length].id);
+  };
+
   const handleStepYear = (delta: number) => {
     playDatapadTone('nav');
     setStartingYear(clampStartYearForEra(selectedEra, clampedStartYear + delta));
@@ -661,7 +666,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   return (
     <div
       className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#07090D] text-[#EFF3F8] flex flex-col"
-      data-testid="title-screen"
+      data-testid="title-screen" data-stage={viewMode}
     >
       {/* Full-bleed AAA Tactical Cinema key art backdrop with measured WCAG AA vignette scrim */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -712,7 +717,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <DatapadEmblem className="w-6 h-6 shrink-0" />
             )}
             <span className="font-display text-base sm:text-xl font-bold tracking-[0.06em] text-[#ECEFF4] truncate">
-              {viewMode === 'landing' ? 'GALACTIC CHRONICLE' : 'NEW CITIZEN'}
+              {viewMode === 'landing' ? 'STAR WARS' : 'NEW CITIZEN'}
             </span>
           </div>
 
@@ -781,10 +786,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                    {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
                 </div>
                 <h1 className="font-display text-5xl sm:text-7xl font-extrabold uppercase tracking-[0.015em] text-[#F4F7FB] leading-[0.96] [text-wrap:balance] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
-                  Galactic Chronicle
+                  Galactic <span>Chronicle</span>
                 </h1>
                 <p className="max-w-xl text-sm sm:text-base text-[#BAC7D6] leading-relaxed">
-                  {savedState ? 'Continue your story or start a new life.' : 'Pick an era. Build a career, command a fleet or raise a family. Your choices carry into the next generation.'}
+                  {savedState ? 'Continue your story or start a new life.' : 'From the Jedi Order to the Outer Rim. Choose your era and shape a family across generations.'}
                 </p>
               </div>
 
@@ -838,6 +843,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </button>
                 </section>
               )}
+
+              <LastLight />
 
               {/* Primary Launch Buttons */}
               <div className="wf-launch grid grid-cols-2 gap-2">
@@ -948,7 +955,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </div>
 
             {/* Right Tactical Era Dossier (Desktop + Compact Mobile Summary) */}
-            <div className="lg:col-span-5">
+            <div className="gc-era-feature lg:col-span-5">
               <div className="aaa-cinema-card aaa-cinema-frame rounded-xl overflow-hidden">
                 <div className="relative h-44 w-full">
                   <EraBackdropImage
@@ -990,6 +997,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </div>
                 </div>
                 <div className="p-4 space-y-3">
+                  <div className="gc-eras">
+                    <button type="button" aria-label="Previous era" onClick={()=>browseEra(-1)}><ArrowLeft size={17}/></button>
+                    <button type="button" data-testid="choose-featured-era" onClick={()=>{playDatapadTone('confirm');setViewMode('step1')}}>Start in this era</button>
+                    <button type="button" aria-label="Next era" onClick={()=>browseEra(1)}><ArrowRight size={17}/></button>
+                  </div>
                   <p className="text-xs text-[#96A3B3] leading-relaxed">{selectedEra.summary}</p>
                   <div className="grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-3 font-mono-tabular">
                     <div>

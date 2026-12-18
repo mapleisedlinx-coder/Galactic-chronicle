@@ -3,6 +3,8 @@ import { ChevronDown, Lock } from 'lucide-react';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
+export const HubLocation = React.createContext('');
+
 export interface TabActionTile<T extends string = string> {
   id: T;
   label: string;
@@ -57,6 +59,7 @@ export function TabActionGrid<T extends string>({
           ? 5
           : columns;
 
+  const place = React.useContext(HubLocation);
   const activeTile = items.find((item) => item.id === activeId) ?? items[0];
   const ActiveIcon = activeTile?.icon;
 
@@ -88,6 +91,7 @@ export function TabActionGrid<T extends string>({
               />
             )}
             <div className="min-w-0">
+              {place && <div className="gc-location">{place}</div>}
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-xs font-bold text-[#ECEFF4] truncate">
                   {activeTile?.label ?? ariaLabel}
