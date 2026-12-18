@@ -11,6 +11,10 @@ type Route = [
   anchor?: string,
 ];
 export const routes: Route[] = [
+  ['atlas', 'Galaxy', '3D atlas', 'galaxy', 'holomap', 'Rotate the galaxy, follow patrols, inspect planets and travel', 'factions-holomap-section'],
+  ['studio', 'Life', 'Portrait studio', 'self', 'overview', 'Preview age, wardrobe, scars and uniforms', 'portrait-studio'],
+  ['album', 'Life', 'Family tree', 'self', 'family', 'Illustrated lineage, relatives and ancestors', 'family-album'],
+  ['decks', 'Travel', 'Ship interior', 'assets', 'gear', 'Deck tour, cabin lights and trophies', 'starship-quarters-section'],
   ['beacon', 'Conflict', 'The Ninth Beacon', 'path', 'duty', 'Military campaign, squad training, supplies and memorials', 'beacon-command'],
   ['tribunal', 'Conflict', 'Court-martial', 'assets', 'wealth', 'Answer a summons or appeal your sentence', 'recovery-and-alias-panel'],
   ['overview', 'Life', 'Life overview', 'self', 'overview', 'Character, health and priorities for this year'],

@@ -1,3 +1,4 @@
+import { CommandTable } from './CommandTable';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -710,6 +711,9 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 <legend className="px-2 text-xs font-semibold text-[#7DD3FC]">
                   Phase 1 · Select Tactical Approach
                 </legend>
+                <CommandTable<MilitaryApproachTacticId> era={eraId ?? characterState?.eraId ?? ''} faction={factionId} space={isSpace}
+                  lanes={approachOptions.map(p => ({id:p.id,label:p.title,readout:p.summary}))}
+                  selected={session.approachId} pick={handleSelectApproach} />
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {approachOptions.map((opt) => {
                     const selected = session.approachId === opt.id;

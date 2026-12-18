@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import releaseNotesJson from '../data/release_notes.json';
-import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
+import { deckArt, worldArt } from '../engine/starlight';
 import { HoloSceneSchematic, type HoloSchematicKey } from './HoloSceneSchematics';
 import { playDatapadTone } from '../engine/sound';
 import { SheetGrabHandle } from './UnifiedSheetModal';
 
 type ReleaseCategory = 'all' | 'careers' | 'upgrades' | 'artwork' | 'events';
-export type ReleaseJumpTarget = 'career' | 'life' | 'activities' | 'factions' | 'chronicle' | 'legends' | 'last-light' | 'destinies';
+export type ReleaseJumpTarget = 'career' | 'life' | 'activities' | 'factions' | 'chronicle' | 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks';
 
 interface ReleaseHighlight {
   id: string;
@@ -123,8 +123,8 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
         <div className="relative shrink-0 h-44 sm:h-52 w-full overflow-hidden border-b border-white/[0.1] bg-[#0E1624]">
           {!heroImgFailed ? (
             <img
-              src={CINEMATIC_SCENES.fleetCommandBridge}
-              alt="Fleet Command Bridge overlooking allied cruisers and tactical holotable"
+              src="./art/starlight.webp"
+              alt="Couriers above a port at dawn"
               referrerPolicy="no-referrer"
               onError={() => setHeroImgFailed(true)}
               className="h-full w-full object-cover"
@@ -195,7 +195,7 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
             <section className="space-y-3">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-display text-base font-bold text-[#ECEFF4]">
-                  New Bundled Scene Art & Holographic Blueprints
+                  Scenes from Starlight
                 </h3>
                 <span className="font-mono-tabular text-xs text-[#64748B]">Offline-Ready</span>
               </div>
@@ -205,8 +205,8 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
                   <div className="relative aspect-video w-full bg-[#0E1624]">
                     {!shipyardImgFailed ? (
                       <img
-                        src={CINEMATIC_SCENES.orbitalShipyards}
-                        alt="Orbital Shipyards and Starfighter Hangar suspended above a planet"
+                        src={deckArt('quarters')}
+                        alt="Amber light in a private cabin"
                         referrerPolicy="no-referrer"
                         onError={() => setShipyardImgFailed(true)}
                         className="h-full w-full object-cover"
@@ -216,9 +216,9 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
                     <figcaption className="absolute bottom-2.5 left-3 right-3">
-                      <div className="text-xs font-bold text-white">Orbital Shipyards & Hangar</div>
+                      <div className="text-xs font-bold text-white">Captain’s quarters</div>
                       <div className="text-[11px] text-[#CBD5E1]">
-                        Starfighter Wings · Drydock Upgrades · Ship Trials
+                        Six rooms · Three lighting presets
                       </div>
                     </figcaption>
                   </div>
@@ -228,8 +228,8 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
                   <div className="relative aspect-video w-full bg-[#0E1624]">
                     {!heroImgFailed ? (
                       <img
-                        src={CINEMATIC_SCENES.fleetCommandBridge}
-                        alt="Capital Fleet Command Bridge and Commendation Deck"
+                        src={worldArt(4)}
+                        alt="Ruins beside a forest pool"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover"
                       />
@@ -238,9 +238,9 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
                     <figcaption className="absolute bottom-2.5 left-3 right-3">
-                      <div className="text-xs font-bold text-white">Fleet Command Bridge</div>
+                      <div className="text-xs font-bold text-white">Beyond the cities</div>
                       <div className="text-[11px] text-[#CBD5E1]">
-                        Military Operations · Promotions · War-Games
+                        Districts · Landmarks · Expeditions
                       </div>
                     </figcaption>
                   </div>

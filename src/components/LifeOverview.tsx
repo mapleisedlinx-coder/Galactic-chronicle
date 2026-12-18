@@ -1,3 +1,5 @@
+import { playerPortrait } from '../engine/starlight';
+import {PortraitStudio} from './PortraitStudio';
 import React, { useContext, useMemo, useState } from 'react';
 import {
   Archive,
@@ -78,10 +80,11 @@ function Visits({ state: s, commit }: Props) {
   const art =
     focus?.kind === 'cradle'
       ? 'sunrise'
-      : focus && ['recording', 'secret', 'contest'].includes(focus.kind)
+      : focus?.kind === 'recording' ? 'starlight/deck-0'
+      : focus && ['secret', 'contest'].includes(focus.kind)
         ? 'pulse-seal'
         : focus?.kind === 'workshop'
-          ? 'hangar'
+          ? 'starlight/deck-2'
           : 'pulse-circle';
   const next = h.threads.filter((t) => !t.settled).sort((a, b) => a.due - b.due)[0];
   return (
@@ -328,19 +331,8 @@ export function LifeOverview(props: Props) {
           aria-label={'View profile for ' + s.name}
         >
           <CharacterAvatar
-            id={s.id}
-            name={s.name}
-            speciesId={s.speciesId}
-            age={s.age}
-            gender={s.gender}
-            factionId={s.factionId}
+            {...playerPortrait(s)}
             jobTitle={title}
-            currentJobId={s.currentJobId}
-            forceSensitive={s.forceSensitive}
-            forceLevel={s.forceLevel}
-            forceAlignment={s.forceAlignment}
-            hasActiveInjury={!!s.activeInjury}
-            battleScarsCount={s.storyEngine?.scars?.length}
             size="lg"
           />
           <div>
@@ -354,6 +346,7 @@ export function LifeOverview(props: Props) {
           </div>
           <ChevronRight size={18} />
         </button>
+        <PortraitStudio key={s.id} state={s} commit={props.commit} title={title}/>
         <button
           className="lc-vitals"
           onClick={links.get('jump-health')}

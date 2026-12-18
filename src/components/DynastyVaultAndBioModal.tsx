@@ -634,7 +634,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
           )}
 
           {tab === 'tree' && (
-            <DynastyFamilyTreeSvg
+            <DynastyFamilyTreeSvg state={state}
               dynastyName={preview.dynastyName}
               nodes={saga.dynastyTreeNodes}
               canonDivergences={state.canonDivergences ?? []}

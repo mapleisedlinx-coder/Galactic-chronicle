@@ -1,3 +1,4 @@
+import { designFor } from '../engine/starlight';
 import React, { useId, useMemo } from 'react';
 import {
   deriveCharacterVisual,
@@ -7,6 +8,7 @@ import {
 } from '../engine/characterVisual';
 
 export interface CharacterAvatarProps extends CharacterVisualInput {
+  eraId?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   className?: string;
   dataTestId?: string;
@@ -448,12 +450,19 @@ const WookieeSculptedSvg: React.FC<{
 const HighDetailPortraitSvg: React.FC<{
   profile: CharacterVisualProfile;
   uid: string;
-}> = ({ profile, uid }) => {
+  eraId?: string;
+  scars?: number;
+  age: number;
+}> = ({ profile, uid, eraId, scars=0, age }) => {
+  const era = designFor(eraId ?? '');
   const isChild = profile.ageStage === 'infant' || profile.ageStage === 'child';
   const isElder = profile.ageStage === 'elder';
   const headRadiusX = isChild ? 23 : 26;
   const headRadiusY = isChild ? 25 : 30;
   const headCy = isChild ? 57 : 54;
+  const angular = !isChild && ['human_hair','clone_lineage','chiss_hair','mirialan_tattoos','miraluka_blindfold'].includes(profile.headFeature);
+  const jaw = profile.gender === 'male' ? 13 : 10;
+  const face = 'M39 52 Q36 23 64 23 Q92 23 89 52 L86 68 Q85 75 '+(64+jaw)+' 81 Q64 88 '+(64-jaw)+' 81 Q43 75 42 68Z';
   const eyeY = headCy + 2;
 
   return (
@@ -483,9 +492,9 @@ const HighDetailPortraitSvg: React.FC<{
 
         {/* Sculpted directional 3/4 skin shading */}
         <radialGradient id={`${uid}-skin`} cx="38%" cy="32%" r="68%">
-          <stop offset="0%" stopColor={profile.accentFeatureColor} stopOpacity="0.28" />
+          <stop offset="0%" stopColor={profile.skinPrimary} />
           <stop offset="22%" stopColor={profile.skinPrimary} />
-          <stop offset="72%" stopColor={profile.skinPrimary} />
+          <stop offset="57%" stopColor={profile.skinPrimary} />
           <stop offset="100%" stopColor={profile.skinShadow} />
         </radialGradient>
 
@@ -707,6 +716,17 @@ const HighDetailPortraitSvg: React.FC<{
             opacity="0.55"
           />
 
+          {eraId && !isChild && <g data-livery={eraId}>
+            {['','translate(128 0) scale(-1 1)'].map(t =>
+              <g key={t} transform={t}>
+                <path d={era.shape==='wing' ? 'M16 117 Q22 96 44 91 L37 105Z' :
+                  era.shape==='fork' ? 'M18 111 L30 96 L44 91 L38 100 L41 105 L26 111Z' :
+                  'M19 109 L30 96 L42 92 L36 107 L29 114Z'}
+                  fill="#182737" stroke={era.metal} strokeWidth="1.2"/>
+                {Array.from({length:era.weave},(_,i)=><path key={i} transform={'translate('+(-i*4)+' '+i*2+')'}
+                  d="M38 96L34 102" stroke={era.light} strokeWidth="2" />)}
+              </g>)}
+          </g>}
           {/* Attire-specific authentic details */}
           {profile.attireStyle === 'jedi_robe' && (
             <g>
@@ -784,22 +804,17 @@ const HighDetailPortraitSvg: React.FC<{
             </g>
           )}
 
-          {/* Sculpted Head Shape */}
-          <ellipse
-            cx="64"
-            cy={headCy}
-            rx={headRadiusX}
-            ry={headRadiusY}
-            fill={`url(#${uid}-skin)`}
-          />
-          {/* Chiaroscuro cyan-amber rim lighting across face silhouette */}
-          <ellipse
-            cx="64"
-            cy={headCy}
-            rx={headRadiusX}
-            ry={headRadiusY}
-            fill={`url(#${uid}-rim)`}
-          />
+          {['skin','rim'].map(layer=> angular ?
+            <path key={layer} d={face} fill={'url(#'+uid+'-'+layer+')'} /> :
+            <ellipse key={layer} cx="64" cy={headCy} rx={headRadiusX} ry={headRadiusY} fill={'url(#'+uid+'-'+layer+')'}/>
+          )}
+          {angular && <g>
+            <path fill="#182238" opacity=".18" d="M75 31Q94 40 86 66L81 76 69 83 61 84 75 77 80 65 77 62 82 59 84 47Z"/>
+            <path fill="#492b26" opacity=".17" d="M41 50L48 46 60 50 62 56 54 51 44 55ZM87 50L80 46 68 50 66 56 74 51 84 55ZM42 64L52 67 48 73ZM86 64L76 67 80 73Z"/>
+            <path stroke="#ffe9c5" strokeWidth="1.2" fill="none" opacity=".54" d="M41 52L44 65 47 72M45 61L52 62M63 54L61 62"/>
+            <path fill="#653221" opacity=".28" d="M65 54L70 64 63 66 58 64 65 63Z"/>
+            <path fill="#41282a" opacity=".24" d="M54 72Q64 67 74 72Q64 77 54 72Z"/>
+          </g>}
 
           {/* Species-Specific Cranial Features & Markings */}
           {profile.headFeature === 'mon_calamari_dome' && (
@@ -970,6 +985,12 @@ const HighDetailPortraitSvg: React.FC<{
                   fill={profile.hairColor}
                 />
               )}
+              <path d={profile.variantIndex%2===0 ?
+                'M39 53Q32 41 40 31L35 32Q41 21 53 21L51 17Q67 15 76 22Q94 23 90 51L86 48 81 35Q60 42 44 35L43 48Z' :
+                'M39 53L34 40 37 41Q30 28 50 24L46 20 58 21Q74 12 85 25L88 23Q95 34 89 52L85 49 81 34Q69 29 52 40L56 35 44 41 42 50Z'}
+                fill={profile.hairColor}/>
+              <path d="M40 35Q49 22 68 25M49 33Q65 22 80 28M69 31Q85 24 88 41M45 30L51 26" fill="none" stroke="#fff1cb" opacity=".28"/>
+              <path d="M37 43Q36 32 48 29M46 38Q58 28 74 31M63 24Q83 18 88 32" fill="none" stroke="#191826" strokeWidth="2" opacity=".22"/>
               <path
                 d="M46 31 Q64 26 81 32"
                 fill="none"
@@ -1025,7 +1046,7 @@ const HighDetailPortraitSvg: React.FC<{
                       d={
                         profile.gender === 'female'
                           ? 'M46 47 Q53 43 59 46.5'
-                          : 'M46 47 Q53 44 59 47'
+                          : 'M46 49 Q51 46 59 50'
                       }
                       fill="none"
                     />
@@ -1033,7 +1054,7 @@ const HighDetailPortraitSvg: React.FC<{
                       d={
                         profile.gender === 'female'
                           ? 'M69 46.5 Q75 43 82 47'
-                          : 'M69 47 Q75 44 82 47'
+                          : 'M69 50 Q77 46 82 49'
                       }
                       fill="none"
                     />
@@ -1052,8 +1073,8 @@ const HighDetailPortraitSvg: React.FC<{
                 </g>
               ) : (
                 <g>
-                  <ellipse cx="53" cy={eyeY} rx="5.4" ry="3.5" fill={profile.headFeature === 'chiss_hair' ? '#991B1B' : '#EEF4FA'} />
-                  <ellipse cx="75" cy={eyeY} rx="5.4" ry="3.5" fill={profile.headFeature === 'chiss_hair' ? '#991B1B' : '#EEF4FA'} />
+                  <ellipse cx="53" cy={eyeY} rx="5.4" ry={angular ? 2.7 : 3.5} fill={profile.headFeature === 'chiss_hair' ? '#991B1B' : '#EEF4FA'} />
+                  <ellipse cx="75" cy={eyeY} rx="5.4" ry={angular ? 2.7 : 3.5} fill={profile.headFeature === 'chiss_hair' ? '#991B1B' : '#EEF4FA'} />
                   <circle cx="53" cy={eyeY} r="3" fill={profile.eyeColor} />
                   <circle cx="75" cy={eyeY} r="3" fill={profile.eyeColor} />
                   <circle cx="53" cy={eyeY} r="1.4" fill="#080C12" />
@@ -1062,6 +1083,7 @@ const HighDetailPortraitSvg: React.FC<{
                   <circle cx="73.6" cy={eyeY - 1.1} r="1.1" fill="#FFFFFF" opacity="0.92" />
                   <path d="M47.5 53 Q53 50 58.5 53" fill="none" stroke={profile.skinShadow} strokeWidth="1.2" opacity="0.85" />
                   <path d="M69.5 53 Q75 50 80.5 53" fill="none" stroke={profile.skinShadow} strokeWidth="1.2" opacity="0.85" />
+                  {angular&&<path d="M47 55Q51 51 59 55M69 55Q77 51 81 55" fill="none" stroke="#271a1d" strokeWidth="1.05"/>}
                   {profile.gender === 'female' && (
                     <g stroke="#0F172A" strokeWidth="1.3" strokeLinecap="round" opacity="0.85">
                       <path d={`M47.2 ${eyeY - 0.8} L45.2 ${eyeY - 2.3}`} />
@@ -1161,9 +1183,17 @@ const HighDetailPortraitSvg: React.FC<{
             </g>
           )}
 
+          {age >= 32 && !profile.wearsMandoHelmet &&
+            <g stroke="#432621" fill="none" strokeWidth=".8" opacity={Math.min(.52,(age-24)/100)}>
+              <path d="M44 56l-4 -1m5 3 -4 1M84 56l4 -1m-5 3 4 1M52 42Q64 39 76 42"/>
+              {age >= 45 && <path d="M50 39 Q64 36 78 39 M55 66Q51 68 51 73 M73 66 Q77 68 77 73"/>}
+              {age >= 65 && <path d="M48 60q5 4 10 1 M80 60q-5 4 -10 1 M57 75q7 2 14 0"/>}
+            </g>}
           {/* Authentic battle scar across cheek & brow */}
           {profile.hasBattleScar && profile.headFeature !== 'kel_dor_mask' && (
             <g data-portrait-evolution="battle-scar">
+              {scars>1 && <path d="M45 63l8 5m-6 -5 -1 3m5 -1 -1 3" stroke="#983f39" opacity=".86" fill="none"/>}
+              {scars>2 && <path d="M56 35l-5 12" stroke="#963d36" opacity=".72"/>}
               <path
                 d="M71 45 L77 52 L75 64"
                 fill="none"
@@ -1311,6 +1341,8 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         visualInput.beskarPlateHex,
         visualInput.beskarAccentHex,
         visualInput.showFaceInPreview,
+        visualInput.showScarsOnPortrait,
+        visualInput.wardrobeStyleId,
       ]
     );
 
@@ -1354,7 +1386,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
             profile.isDeceased ? 'grayscale opacity-75' : ''
           }`}
         >
-          <HighDetailPortraitSvg profile={profile} uid={uid} />
+          <HighDetailPortraitSvg profile={profile} uid={uid} age={visualInput.age} eraId={visualInput.eraId} scars={visualInput.battleScarsCount} />
 
           {/* Subtle corner holo-reticles for medium and larger frames */}
           {size !== 'sm' && (

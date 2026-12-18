@@ -7,6 +7,7 @@ import { initAndroidSafeAreaInsets } from './engine/safeArea.ts';
 import './index.css';
 import './wayfinder.css';
 import './lastLightTheme.css';
+import './starlight.css';
 
 // Signal healthy boot immediately to Capacitor native OTA updater (10s rollback safety guard)
 void notifyNativeAppReady();

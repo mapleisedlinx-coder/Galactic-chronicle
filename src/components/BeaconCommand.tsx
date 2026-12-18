@@ -1,3 +1,4 @@
+import { CommandTable } from './CommandTable';
 import React, { useContext, useState } from 'react';
 import {
   ChevronDown,
@@ -115,6 +116,9 @@ export function BeaconCommand({ state: s, catalog: c, commit, deploy }: Props) {
                   </small>
                   <h3>{brief.stage.title}</h3>
                   <p>{brief.stage.story}</p>
+                  <CommandTable<Order> era={s.eraId} faction={s.factionId} space={brief.theater === 'space'}
+                    lanes={brief.plans.map(p => ({ ...p, readout: p.capacity+' seats · '+p.fuel+' fuel · '+p.ammo+' ammo' }))}
+                    selected={order.id} pick={id => select({order:id, attempt:b.sorties})} />
                   <div role="group" aria-label="Choose an order" className="bc-plans">
                     {brief.plans.map((p) => (
                       <button
