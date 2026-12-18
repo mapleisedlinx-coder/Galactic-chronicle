@@ -1,3 +1,5 @@
+import { restoreDestinies } from './destinies';
+import { inheritRescue, restoreRescue } from './lastLight';
 import { advanceLegends, inheritLegends, legendAlert, restoreLegends } from './legends';
 import { advanceFarshore, alertFarshore, inheritSector, production, restoreSector } from './farshore';
 import { restoreWorld, boardAlert } from './companies';
@@ -9746,6 +9748,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
         ? parsed.sovereigntyActionCooldowns
         : {},
     world: restoreWorld(parsed.world),
+    destinies: restoreDestinies(parsed.destinies),
+    lastLight: restoreRescue(parsed.lastLight),
     legends: restoreLegends(parsed.legends, parsed.age),
     farshore: restoreSector(parsed.farshore),
     winds: storedWinds(parsed.winds),
@@ -11231,6 +11235,7 @@ export function continueAsChild(
 
   childState.winds = inheritedWinds(parentState);
   childState.farshore = inheritSector(parentState, childState);
+  childState.lastLight = inheritRescue(parentState);
   childState.legends = inheritLegends(parentState);
   childState.mail = inheritMail(parentState);
   let hydratedChildState = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, childState, catalog), childId);

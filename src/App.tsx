@@ -232,6 +232,7 @@ import {
 } from './engine/navigation';
 import { formatFeedbackWithDeltas } from './engine/tacticalFeedback';
 import { useTurnController } from './hooks/useTurnController';
+import { HubLocation } from './components/TabActionGrid';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
 import type { PathHubMode } from './components/PathHubPanel';
 import {
@@ -1612,7 +1613,7 @@ export default function App() {
       const achieved = next.legends?.active?.goalAge != null && before?.goalAge == null;
       playDatapadTone(achieved ? 'victory' : tone);
       commitState(next);
-      showFeedback(achieved ? message + ' · Living Legends goal complete' : message);
+      if (message) showFeedback(achieved ? message + ' · Living Legends goal complete' : message);
     },
     [commitState, showFeedback]
   );
@@ -3337,9 +3338,11 @@ export default function App() {
   };
 
   return (
+    <HubLocation.Provider value={[(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}>
     <DirectoryContext.Provider value={quickJumpDestinations}>
     <div
       data-testid="datapad-shell"
+      data-hub={activeTab}
       data-datapad-mode={datapadMode}
       data-theme-biome={activeAtmosphere.biomeName}
       data-color-scheme={graphicsPrefs.colorScheme}
@@ -4834,10 +4837,10 @@ export default function App() {
             onClose={() => closeAllNavigationModals(true)}
             onJumpToTab={(tab) => {
               closeAllNavigationModals(true);
-              if (tab === 'legends') {
-                const target = quickJumpDestinations.find(item => item.id === 'jump-legends');
+              if (tab === 'legends' || tab === 'last-light' || tab === 'destinies') {
+                const target = quickJumpDestinations.find(item => item.id === 'jump-' + tab);
                 if (target && !target.locked) visit(target);
-                else showFeedback(target?.locked ?? 'Living Legends opens at age 6.');
+                else showFeedback(target?.locked ?? 'Opens at age 6.');
               } else handleSwitchTab(tab);
             }}
           />
@@ -4979,5 +4982,6 @@ export default function App() {
       <OfflineIndicator />
     </div>
     </DirectoryContext.Provider>
+    </HubLocation.Provider>
   );
 }

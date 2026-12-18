@@ -1,3 +1,4 @@
+import { benefit } from './lastLight';
 import { earned, markObjective } from './legendStories';
 import type { CharacterState as Life } from './types';
 import { hash, seeded } from './livingWorld';
@@ -184,7 +185,7 @@ export function reward(f: Sector, m: Expedition, k: number, ship = false, acePer
       (k === 1 ? 600 : 0) +
       100 * crewRank(f, m.crew) +
       aceBonus,
-    alloy: 3 + Number(earned(s, 'forge')) + Number(ship) + Number(m.crew === 1) + Number(k === 2) + Number(perfect),
+    alloy: 3 + Number(benefit(s, 1)) + Number(earned(s, 'forge')) + Number(ship) + Number(m.crew === 1) + Number(k === 2) + Number(perfect),
     morale: k === 0 ? 6 : 2,
     aceBonus,
   };

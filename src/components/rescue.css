@@ -1,0 +1,537 @@
+.ll-bay {
+  color-scheme: dark;
+  width: min(100vw, 510px);
+  height: min(900px, 100dvh);
+  max-width: 100%;
+  max-height: 100dvh;
+  padding: 0;
+  margin: auto;
+  border: 1px solid #344860;
+  border-radius: 22px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 80% 22%, #17334d 0%, transparent 65%), #07101c;
+  color: #ebf6ff;
+  font: 500 14px/1.42 system-ui;
+  box-shadow: 0 22px 120px #000c;
+}
+.ll-bay[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ll-bay::backdrop {
+  background: #010611c9;
+  backdrop-filter: blur(7px);
+}
+body:has(.ll-bay[open]) {
+  overflow: hidden;
+}
+.ll-bay button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 7px 11px;
+  background: #122337;
+  border: 1px solid #324964;
+  border-radius: 11px;
+  font: 650 13px/1.25 system-ui;
+  color: #d7e6f6;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ll-bay button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.ll-bay button:focus-visible {
+  outline: 2px solid #fbca76;
+  outline-offset: -2px;
+}
+.ll-bay button[aria-pressed='true'] {
+  border-color: #80edec;
+  color: #aeffff;
+  background: #12424c;
+}
+.ll-bay > header,
+.ll-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ll-bay > header {
+  padding: 4px 12px 4px 17px;
+  border-bottom: 1px solid #263849;
+  background: #07111e;
+}
+.ll-bay > header span,
+.ll-crest,
+.ll-hud b,
+.ll-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ll-bay > header span,
+.ll-bay small {
+  font: 750 11px/1.4 system-ui;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #95eeee;
+}
+.ll-bay > header button,
+.ll-bay .ll-back {
+  background: none;
+  border: none;
+  color: #b2c8df;
+  font-size: 12px;
+}
+.ll-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  flex: 1;
+}
+.ll-pad {
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.ll-splash {
+  padding: 23px 19px 15px;
+  background:
+    linear-gradient(90deg, #050918da, transparent 89%),
+    linear-gradient(0deg, #081625, transparent 75%),
+    url(/art/storm.webp) 66% center/cover;
+  min-height: 156px;
+}
+.ll-splash h2 {
+  font: 700 42px/1.08 var(--font-display, system-ui);
+  letter-spacing: -0.025em;
+  color: #fff3d9;
+  margin: 5px 0;
+}
+.ll-splash p {
+  font-size: 13px;
+  max-width: 30ch;
+  color: #e7efff;
+  text-shadow: 0 2px 4px black;
+}
+.ll-crest,
+.ll-row > b,
+.ll-muted,
+.ll-foot,
+.ll-brief span {
+  color: #acbfd4;
+  font-size: 12px;
+}
+.ll-foot {
+  text-align: center;
+}
+.ll-bay h3 {
+  color: #fff5e0;
+  font-size: 20px;
+  font-weight: 730;
+  line-height: 1.22;
+  letter-spacing: -0.024em;
+}
+.ll-bay h3 + .ll-muted {
+  margin-top: -7px;
+}
+.ll-pages,
+.ll-tools,
+.ll-ships,
+.ll-ports {
+  display: flex;
+  gap: 6px;
+}
+.ll-pages button,
+.ll-tools button,
+.ll-ships button,
+.ll-ports button {
+  flex: 1;
+  padding: 6px 3px;
+}
+.ll-pages span,
+.ll-ships span {
+  font-size: 11px;
+  font-weight: 550;
+}
+.ll-ports {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.ll-ports button {
+  padding: 8px 10px;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.ll-ports b,
+.ll-ports span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ll-ports i {
+  width: 7px;
+  height: 7px;
+  background: #617388;
+  border-radius: 50%;
+}
+.ll-ports i[data-lit='true'] {
+  background: #ffc46a;
+  box-shadow: 0 0 6px #ffbd5c85;
+}
+.ll-brief,
+.ll-wire,
+.ll-report,
+.ll-guide,
+.ll-choice {
+  color: #dce8f7;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0d1e32;
+  border: 1px solid #233d5c;
+  font-size: 13px;
+}
+.ll-brief,
+.ll-choice,
+.ll-guide {
+  display: grid;
+  gap: 7px;
+}
+.ll-brief small {
+  color: #ffd18a;
+}
+.ll-report {
+  background: #0f3838;
+  color: #adffe3;
+  margin: 10px 12px;
+}
+.ll-ships button {
+  flex-direction: column;
+  gap: 2px;
+}
+.ll-ships svg {
+  width: 42px;
+  height: 42px;
+}
+.ll-bay .ll-main {
+  min-height: 49px;
+  background: linear-gradient(155deg, #ffe4a1, #f7aa49);
+  border-color: #ffd892;
+  color: #251509;
+  font-size: 15px;
+  box-shadow: 0 3px 15px #ce90411c;
+}
+.ll-fly {
+  gap: 10px;
+}
+.ll-hud,
+.ll-names,
+.ll-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.ll-hud {
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #030c19a6;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ll-hud b:first-child,
+.ll-good,
+.ll-exit,
+.ll-key span:nth-child(2),
+.ll-key span:has(.lucide-battery-charging) {
+  color: #83ffca;
+}
+.ll-hud b:nth-child(2),
+.ll-pod,
+.ll-key span:first-child {
+  color: #ffc167;
+}
+.ll-space {
+  width: min(100%, max(264px, 49dvh));
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  align-self: center;
+  isolation: isolate;
+  background:
+    linear-gradient(116deg, #071627af, #101125ca),
+    url(/art/orbit.webp) 55% center/cover;
+  border: 1px solid #456283;
+  border-radius: 17px;
+  box-shadow:
+    inset 0 0 45px #020813,
+    0 5px 24px #0004;
+  overflow: hidden;
+}
+.ll-track,
+.ll-pilot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.ll-track {
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.ll-pilot {
+  width: 20%;
+  height: 20%;
+  transition: transform 180ms cubic-bezier(0.2, 0.75, 0.4, 1);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 1px 7px #00cdffbb);
+}
+.ll-pilot > div {
+  width: 77%;
+  transition: transform 130ms ease-out;
+}
+.ll-craft {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.ll-space button,
+.ll-space button:disabled {
+  position: relative;
+  margin: 1px;
+  padding: 0;
+  min-height: 0;
+  border: 1px solid #8fcdff1c;
+  background: #0914274d;
+  opacity: 1;
+  border-radius: 10px;
+}
+.ll-space button:not(:disabled) {
+  background: #47dfed24;
+  border: 1.5px solid #6bd6e8;
+  box-shadow: inset 0 0 16px #50f2ff1a;
+}
+.ll-space button.leap {
+  border-style: dashed;
+  border-color: #9eaaff;
+}
+.ll-bay [data-tip='true'] {
+  outline: 3px solid #ffe37a;
+  outline-offset: -4px;
+  background: #a4651963;
+}
+.ll-space button i {
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: #8ab4cf66;
+}
+.ll-space button:not(:disabled) i {
+  background: #9cfcff;
+  box-shadow: 0 0 9px #24e6ff;
+  width: 8px;
+  height: 8px;
+}
+.ll-rock {
+  width: 78%;
+  filter: drop-shadow(1px 3px 4px #02050d);
+}
+.ll-space button:nth-child(odd) .ll-rock {
+  transform: rotate(66deg) scale(0.9);
+}
+.ll-space button span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 850;
+  line-height: 1;
+}
+.ll-space button em {
+  font: 800 10px/1.1 system-ui;
+  letter-spacing: 0.07em;
+}
+.ll-space button .lucide {
+  height: clamp(22px, 7.2vw, 31px);
+  width: auto;
+}
+.ll-pod .lucide-check {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  height: 14px !important;
+}
+.ll-pod,
+.ll-exit {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.ll-gate {
+  color: #c2a6ff;
+}
+.ll-red {
+  color: #ff8582;
+}
+.ll-done {
+  color: #a5dce693;
+}
+.ll-names {
+  text-align: center;
+  justify-content: space-around;
+  font-size: 12px;
+  color: #d8c5a3;
+}
+.ll-names span[data-on='true'] {
+  color: #99f8cf;
+}
+.ll-wire {
+  padding: 10px 12px;
+  border-left: 3px solid #79e5ee;
+}
+.ll-key {
+  font-size: 11px;
+  color: #cad9ea;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+.ll-key span {
+  gap: 3px;
+}
+@media (hover: hover) {
+  .ll-bay button:enabled:hover {
+    filter: brightness(1.26);
+    border-color: #c1e5ff;
+  }
+}
+@media (max-width: 550px), (max-height: 900px) {
+  .ll-bay {
+    height: 100dvh;
+    border-radius: 0;
+    padding-top: var(--safe-top, 0);
+    padding-bottom: var(--safe-bottom, 0);
+  }
+  .ll-pad {
+    padding: 11px 13px 16px;
+    gap: 9px;
+  }
+  .ll-ports button {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .ll-splash {
+    min-height: 135px;
+    padding: 14px;
+  }
+  .ll-pages button,
+  .ll-tools button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 730px) {
+  .ll-fly {
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .ll-hud {
+    padding: 5px 9px;
+  }
+  .ll-space {
+    width: min(100%, max(255px, 43dvh));
+  }
+  .ll-bay h3 {
+    font-size: 17px;
+  }
+  .ll-wire {
+    font-size: 12px;
+    padding: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-pilot,
+  .ll-pilot > div {
+    transition: none;
+  }
+}
+html:is([data-reduce-motion='true'], [data-vfx-quality='performance']) .ll-pilot,
+html:is([data-reduce-motion='true'], [data-vfx-quality='performance']) .ll-pilot > div {
+  transition: none;
+}
+.ll-jump,
+.ll-pickup {
+  display: none;
+  pointer-events: none;
+}
+@keyframes ll-jump {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+@keyframes ll-pickup {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes ll-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px currentColor);
+  }
+  50% {
+    filter: drop-shadow(0 0 9px currentColor);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-vfx-quality='high']:not([data-reduce-motion='true']) .ll-jump {
+    display: block;
+    position: absolute;
+    inset: 0;
+    animation: ll-jump 0.56s ease-out forwards;
+    z-index: 1;
+  }
+  .ll-jump i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.5px;
+    height: 34%;
+    transform-origin: top center;
+    background: linear-gradient(transparent, #80f7ffb3, transparent);
+  }
+  :root:not([data-reduce-motion='true'], [data-vfx-quality='performance']) .ll-pickup {
+    display: block;
+    position: absolute;
+    width: 20%;
+    height: 20%;
+    border: 2px solid #ffcf6f;
+    border-radius: 50%;
+    animation: ll-pickup 0.44s ease-out forwards;
+  }
+  :root[data-vfx-quality='high']:not([data-reduce-motion='true']) .ll-exit {
+    animation: ll-glow 2.6s ease-in-out infinite;
+  }
+}
+.ll-space[data-arrived='true'] {
+  border-color: #88f4c9;
+  box-shadow: 0 0 22px #47fed22b;
+}

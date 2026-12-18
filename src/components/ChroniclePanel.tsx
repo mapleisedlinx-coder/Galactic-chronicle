@@ -1,3 +1,5 @@
+import { Destinies } from './Destinies';
+import { LastLight } from './LastLight';
 import { unusedFavors } from '../engine/legendStories';
 import { alertFarshore } from '../engine/farshore';
 import { boardAlert } from '../engine/companies';
@@ -429,8 +431,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           }}>History ↓</button> : undefined}
           summary={
             <>
-              {era?.shortName ?? era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)} ·{' '}
-              <span className="text-[#D98A2B] font-semibold max-[359px]:hidden">
+              {era?.shortName ?? era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)}
+              <span className="text-[#ffce80] font-semibold max-[479px]:hidden"> ·{' '}
                 {state.sandboxRules?.unlimitedActions?'Unlimited actions':`${state.actionsRemaining}/${state.maxActionsPerYear} actions`}
               </span>
             </>
@@ -445,17 +447,20 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           <div className="space-y-3">
             {/* Focus Mode Segmented Toggle: keeps priority alerts & chronicle front-and-center on mobile */}
             <div className="focus-mode-bar" data-testid="focus-mode-bar">
-              <div className="focus-mode-copy">
+              {state.alive && !state.prison && !interruptWorld && onCommitExpansionState ? (
+                <Destinies state={state} commit={onCommitExpansionState} />
+              ) : <div className="focus-mode-copy">
                 <strong>{focusMode ? 'Focus Mode' : 'Full Datapad'}</strong>
                 <span>
                   {focusMode
                     ? 'Priority alerts & log only'
                     : 'All routines & consoles inline'}
                 </span>
-              </div>
+              </div>}
               <div className="focus-mode-switch" role="group" aria-label="Story feed view mode">
                 <button
                   type="button"
+                  title="Show all routines and consoles"
                   data-testid="focus-mode-full"
                   aria-pressed={!focusMode}
                   onClick={() => {
@@ -467,6 +472,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 </button>
                 <button
                   type="button"
+                  title="Show priority alerts and the chronicle"
                   data-testid="focus-mode-focused"
                   aria-pressed={focusMode}
                   onClick={() => {
@@ -481,6 +487,9 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
 
             {state.alive && !interruptWorld && onCommitExpansionState && (
               <>
+                {!state.prison && state.age >= 6 && (!focusMode || state.lastLight?.active) && (
+                  <LastLight state={state} catalog={catalog} commit={onCommitExpansionState} compact={!!state.lastLight?.book[11] && !state.lastLight?.active} />
+                )}
                 {(state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
                   <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
                 )}
@@ -1086,6 +1095,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           <div className="space-y-3">
             {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (
               <>
+                {state.age >= 6 && <LastLight state={state} catalog={catalog} commit={onCommitExpansionState} />}
                 <Farshore state={state} commit={onCommitExpansionState} />
                 <Afterlight state={state} commit={onCommitExpansionState} />
                 <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
