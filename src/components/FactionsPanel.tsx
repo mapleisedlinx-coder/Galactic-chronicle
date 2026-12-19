@@ -61,6 +61,7 @@ import {
 } from '../engine/diplomaticSummit';
 import { TradeWinds } from './LazyConsoles';
 import { type ExpansionCommitFn } from './ExpansionPanels';
+import { Odyssey } from './Odyssey';
 import { GalaxyMapPanel } from './GalaxyMapPanel';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import type { GameActionId } from './ActionLauncherGrid';
@@ -335,6 +336,9 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         {/* ============================================================
             1. HOLOMAP — Collapsible Star Chart & Travel Hub
            ============================================================ */}
+        {activeTile === 'holomap' && onCommitState && onTravelPlanet && (
+          <Odyssey state={state} catalog={catalog} commit={onCommitState} travel={onTravelPlanet} />
+        )}
         {activeTile === 'holomap' && onCommitState && <Farshore state={state} commit={onCommitState} />}
         {activeTile === 'holomap' && (
           <CollapsibleSection

@@ -1,0 +1,249 @@
+.od-launch,
+.od-book {
+  color: #fff6e6;
+  background: #101925;
+  border: 1px solid #536677;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.od-launch {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 14px;
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  background: #111926;
+  cursor: pointer;
+}
+.od-launch > svg:first-child {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(100%, 540px);
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent 12%, #000 84%);
+  z-index: -1;
+}
+.od-launch strong,
+.od-card strong {
+  display: block;
+  font:
+    italic bold 29px/1.2 Georgia,
+    serif;
+}
+.od-launch small,
+.od-card small {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #ffdc9a;
+}
+.od-book {
+  position: fixed;
+  margin: auto;
+  padding: 0;
+  width: min(530px, 96vw);
+  max-width: 96vw;
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+  box-shadow: 0 16px 80px #000a;
+}
+.od-book::backdrop {
+  background: #030813de;
+}
+.od-book header,
+.od-wallet,
+.od-book nav,
+.od-book button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.od-book header {
+  position: sticky;
+  top: 0;
+  background: #101925;
+  z-index: 3;
+  padding: 6px 14px;
+  color: #ffd395;
+  font-size: 19px;
+  border-bottom: 1px solid #344154;
+}
+.od-book header button {
+  margin-left: auto;
+}
+.od-body {
+  padding: 12px 14px 16px;
+}
+.od-book button,
+.od-book input {
+  border-radius: 10px;
+  min-height: 44px;
+  border: 1px solid #3c4c5f;
+  padding: 7px;
+  background: #1c2a3c;
+  font-size: 13px;
+  font-weight: 650;
+  color: #f2f6fe;
+  justify-content: center;
+  line-height: 1.3;
+}
+.od-book button {
+  cursor: pointer;
+}
+.od-book button:disabled {
+  opacity: 0.54;
+  cursor: default;
+}
+.od-book button[aria-pressed='true'] {
+  background: #183841;
+  color: #a5fff4;
+  border-color: #62c6c6;
+}
+.od-book button:hover:enabled,
+.od-book button:focus-visible,
+.od-launch:hover {
+  border-color: #ffda8f;
+}
+.od-wallet {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: #becedd;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.od-wallet span,
+.od-book .od-end {
+  color: #ffcf89;
+}
+.od-book nav {
+  margin: 9px 0;
+}
+.od-book nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 12px;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 6px 2px;
+  overflow-wrap: anywhere;
+}
+.od-book small {
+  font-size: 12px;
+  display: block;
+  color: #bdcfe3;
+  line-height: 1.5;
+}
+.od-book nav small {
+  width: 100%;
+  font-size: 11px;
+}
+.od-card {
+  position: relative;
+  border: 4px solid #f8eaca;
+  border-radius: 6px;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 440/166;
+}
+.od-card > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.od-card div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px;
+  background: linear-gradient(35deg, #071227eb, transparent 64%);
+}
+.od-card small {
+  color: #fff4d1;
+  font-size: 10px;
+}
+.od-card span {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  padding: 6px;
+  right: 7px;
+  top: 7px;
+  border: 3px double #ffebc0;
+  color: #ffebc0;
+  border-radius: 50%;
+  font-size: 10px;
+  background: #162438af;
+  width: 58px;
+  transform: rotate(13deg);
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.od-book h3 {
+  margin: 14px 0 5px;
+  font:
+    700 19px Georgia,
+    serif;
+}
+.od-book p {
+  color: #dde6f2;
+  margin: 8px 0 12px;
+}
+.od-book .od-option,
+.od-book .od-next {
+  width: 100%;
+  padding: 11px;
+  margin: 7px 0;
+}
+.od-book .od-option {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.od-option small {
+  color: #9aeadc;
+}
+.od-book .od-next {
+  background: #fbd18b;
+  color: #1b1a21;
+}
+.od-book .od-tip {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid #334355;
+}
+.od-book input {
+  width: 100%;
+}
+.od-stamps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-height: 26dvh;
+  overflow: auto;
+}
+.od-stamps button {
+  overflow-wrap: anywhere;
+}
+.od-stamps svg {
+  flex-shrink: 0;
+  color: #ffcd80;
+}
+@media (max-width: 370px) {
+  .od-book nav button {
+    font-size: 11px;
+  }
+  .od-body {
+    padding: 9px;
+  }
+}

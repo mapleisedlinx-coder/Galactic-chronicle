@@ -36,7 +36,7 @@ export function Starhaven(props: HavenProps) {
         <span>
           <small>
             <Orbit size={14} />
-            {props.state ? 'Orbital command' : 'New · 4.8'}
+            {props.state ? 'Orbital command' : 'Station sim'}
           </small>
           <b>Starhaven</b>
           <span>{line}</span>

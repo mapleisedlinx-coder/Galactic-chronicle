@@ -1457,6 +1457,7 @@ export interface CharacterState {
   legends?: import('./legendStories').Legends;
   farshore?: import('./farshore').Sector;
   winds?: import('./regions').Winds;
+  odyssey?: import('./odyssey').Odyssey;
   station?: import('./starhaven').Station;
   signal?: import('./ghostSignal').Signal;
   homecoming?: import('./homecoming').Homecoming;

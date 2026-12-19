@@ -1254,6 +1254,7 @@ export function continueAsChild(
       const inheritedSystems27 = buildInheritedSystems2To7ForChild(parentState);
       return {
         station: parentState.station,
+        odyssey: parentState.odyssey,
         customDroids: inheritedDynasty.inheritedDroids,
         ownedVenues: inheritedDynasty.inheritedVenues,
         holocronLegacy: inheritedDynasty.inheritedHolocronLegacy,

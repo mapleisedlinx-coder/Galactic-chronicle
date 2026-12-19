@@ -1,9 +1,33 @@
 {
-  "version": "4.8.0",
-  "codename": "Starhaven",
-  "releasedLabel": "Version 4.8",
-  "summary": "Build an orbital station and guide six ships to safety before a solar storm. Your heirs can take over the docks.",
+  "version": "4.9.0",
+  "codename": "Odyssey",
+  "releasedLabel": "Version 4.9",
+  "summary": "Carry a family travel journal across nine worlds. Collect postcards, shape three stories and pass cheaper travel to your heirs.",
   "highlights": [
+    {
+      "id": "v490_routes",
+      "category": "upgrades",
+      "title": "Choose your next stop",
+      "metric": "3 routes",
+      "summary": "Open Galaxy → Map → Odyssey from age 16. Run a radio show, save a rare flower or deliver lost letters. Each stop costs one action after landing.",
+      "jumpTarget": "odyssey"
+    },
+    {
+      "id": "v490_prints",
+      "category": "artwork",
+      "title": "Collect illustrated postcards",
+      "metric": "9 prints",
+      "summary": "Choose extra credits or a character boost. Your choices change the next scene and decide each ending. Finish a route for 5% off fares, up to 15%.",
+      "jumpTarget": "odyssey"
+    },
+    {
+      "id": "v490_passport",
+      "category": "upgrades",
+      "title": "Open your passport",
+      "metric": "178 worlds",
+      "summary": "Search visited and unseen worlds, check fares and fly directly. Heirs keep postcards and discounts while collecting their own stamps.",
+      "jumpTarget": "odyssey"
+    },
     {
       "id": "v480_convoy",
       "category": "upgrades",
