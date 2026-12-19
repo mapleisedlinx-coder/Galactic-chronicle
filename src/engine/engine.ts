@@ -1,3 +1,4 @@
+import { restoreStation, stationPay } from './starhaven';
 import { restoreSignal } from './ghostSignal';
 import { advanceBeacon, openBeacon, readBeacon } from './beacon';
 import { advanceHome, readHome, workshopPay } from './homecoming';
@@ -2610,6 +2611,9 @@ export function createCharacter(
   const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const ready = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  if (options.stationStart) {
+    return { ...ready, station: { founder: ready.name, turns: [] } };
+  }
   if (options.signalStart) {
     const scout = DROID_WORKSHOP_CATALOG.find(d => d.id === 'explorer_bd_unit')!;
     const credits = scout.cost + 2200;
@@ -8496,6 +8500,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
 
   const restored: CharacterState = {
     ...(parsed as CharacterState),
+    station: restoreStation(parsed.station),
     signal: restoreSignal(parsed.signal),
     version: SAVE_SCHEMA_VERSION,
     gender: normalizeCharacterGender(parsed.gender ?? 'male'),
@@ -9808,7 +9813,7 @@ export function sellMarketAsset(
 // Keep the forecast and the actual turn on the same rates. Random dividends,
 // incidents and changes of job or government can still change the final receipt.
 function annualHoldings(state:CharacterState, catalog:GameCatalog) {
-  let assetIncome=workshopPay(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
+  let assetIncome=workshopPay(state)+stationPay(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
   for (const id of state.ownedAssetIds) {
     const a=catalog.life.assets.find(v=>v.id===id);
     if (!a) continue;

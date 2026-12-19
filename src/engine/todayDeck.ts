@@ -359,6 +359,19 @@ export function buildTodayPriorityDeck(
     });
   }
 
+  if (state.station && state.station.turns.length < 6 && state.station.turns.at(-1)?.year !== state.currentYear &&
+      !state.prison && state.age >= 16) {
+    decisionCards.push({
+      id: 'today_starhaven',
+      tier: 'decision',
+      tierLabel: 'Orbital station',
+      title: 'Starhaven · Incoming ship',
+      detail: 'Fit a new module and help this ship before the storm.',
+      meta: 'Arrival ' + (state.station.turns.length + 1) + '/6',
+      ctaLabel: 'Plan docking',
+      target: destination('starhaven'),
+    });
+  }
   if (state.signal?.flight && !state.prison) {
     decisionCards.push({
       id: 'today_signal',

@@ -1,3 +1,4 @@
+import { Starhaven } from './Starhaven';
 import { GalaxyPulse } from './GalaxyPulse';
 import { getBonusApStatus, isOutOfActions } from '../engine/actionPoints';
 import { FieldNotes } from './FieldNotes';
@@ -509,7 +510,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         <TabActionGrid
           ariaLabel="Chronicle sections"
           related={activeSubTab === 'dispatch' ? [['wars','Front lines'], ['winds','Trade Winds']] :
-            activeSubTab === 'play' ? [['afterlight','Afterlight'], ['last-light','Last Light']] :
+            activeSubTab === 'play' ? [['starhaven','Starhaven'], ['signal','Ghost Signal'], ['redline','Redline'], ['afterlight','Afterlight'], ['last-light','Last Light']] :
             [['recorder','Family archive'], ['letters','Letters'], ['legacy','Legacy']]}
           testIdPrefix="story-subtab"
           items={storyTiles}
@@ -1435,6 +1436,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           <div className="space-y-3">
             {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (
               <>
+                {state.age >= 16 && <Starhaven state={state} commit={onCommitExpansionState} />}
                 {state.age >= 6 && <LastLight state={state} catalog={catalog} commit={onCommitExpansionState} />}
                 <ExpansionPacksDesk
                   state={state}

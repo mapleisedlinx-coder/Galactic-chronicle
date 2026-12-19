@@ -1457,6 +1457,7 @@ export interface CharacterState {
   legends?: import('./legendStories').Legends;
   farshore?: import('./farshore').Sector;
   winds?: import('./regions').Winds;
+  station?: import('./starhaven').Station;
   signal?: import('./ghostSignal').Signal;
   homecoming?: import('./homecoming').Homecoming;
   beacon?: import('./beacon').Beacon;
@@ -2705,6 +2706,7 @@ export interface LegacyHeirloomDef {
 export interface CreateCharacterOptions {
   bactaStart?: boolean;
   refugeeStart?: boolean;
+  stationStart?: boolean;
   signalStart?: boolean;
   redlineStart?: boolean;
   beaconStart?: boolean;

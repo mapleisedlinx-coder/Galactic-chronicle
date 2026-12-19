@@ -54,6 +54,8 @@ export function lifePriorities(
   if (s.signal?.flight) add('signal', 'Resume Ghost Signal', s.signal.flight.pilot + ' · Return to the wreck', true);
   else if (s.signal && s.signal.year !== s.currentYear && s.signal.reports.length < 3)
     add('signal', 'Next salvage flight', s.signal.reports.length + '/3 recordings recovered');
+  if (s.station && s.station.turns.length < 6 && s.age >= 16 && s.station.turns.at(-1)?.year !== s.currentYear)
+    add('starhaven', 'Starhaven · Incoming ship', 'Arrival ' + (s.station.turns.length + 1) + '/6 · Plan the dock');
   const goal = getTodayGoalOption(s.pinnedTodayGoalId);
   if (goal) {
     const key = goalDestination(s, goal).routeKey;
