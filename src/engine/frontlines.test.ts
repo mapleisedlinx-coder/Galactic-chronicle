@@ -107,6 +107,7 @@ test('ship equipment, staffed intelligence and fleet cover change real battle te
   s.fleetCommand={...s.fleetCommand!,readiness:70,wingmenCount:2};
   const orbit=orders(s,c,'space','sol')[2];
   assert.equal(orbit.attack,19);
+  assert.equal(orbit.deployment.front?.intercept,true);
   assert.equal(orders(s,c,'ground','sol')[2].held,'');
   const next=finish(s,battle(s,2));
   assert.equal(next.fleetCommand!.readiness,60);
@@ -117,6 +118,7 @@ test('an exchange restores a captive who could not serve or send letters while m
   const s=start();
   const loss=year(reload(finish(s,battle(s),'defeat')));
   assert.equal(briefing(loss,c).roster[0].status,'captured');
+  assert.doesNotMatch(loss.chronicle[0].body,/Returns next year/);
   assert.equal(beaconBrief(loss,c)!.squad[0].status,'captured');
   assert.equal(contacts(loss).some(v=>v.id==='unit:0'),false);
   assert.ok(supportOptions(loss)[0].rest>0);

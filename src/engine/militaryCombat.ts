@@ -1645,7 +1645,9 @@ export function applyMilitaryBattleOutcome(
           ' · ' +
           tours +
           ' deployments. ' +
-          (wounded
+          (campaign && wounded && session.objectiveId !== 'protect_squad'
+            ? 'Contact lost during extraction.'
+            : wounded
             ? stabilizedByMedbay
               ? 'Stabilized in Tier-3 Bacta Med-Bay.'
               : 'Wounded. Returns next year.'

@@ -679,6 +679,11 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   <p className="text-sm text-[#CBD5E1] leading-relaxed">
                     {session.deployment.briefing}
                   </p>
+                  {session.deployment.front?.intercept && (
+                    <p className="rounded-lg bg-cyan-950 p-3 text-sm text-cyan-100" data-testid="front-intercept">
+                      <b>Intercepted opening order · {session.enemyIntentLabel}</b><br/>{session.enemyIntentWarning}
+                    </p>
+                  )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#1C2736] pt-3 text-xs">
                     <div>

@@ -139,6 +139,7 @@ try {
   }
   await page.setViewportSize({width:390, height:844});
   await tap('front-launch');
+  await front.waitFor({ state:'detached' });
   await byId('military-combat-briefing').waitFor();
   assert.equal(await byId('support-orin').getAttribute('aria-pressed'), 'true');
   await tap('military-begin-battle-btn');

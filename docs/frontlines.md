@@ -19,7 +19,7 @@ Supply delivers two fuel and two kits per year up to six each. Once a year, spen
 
 **Joint command** requires qualification, at least 50 trust with your assigned officer, and either two Meridian victories or a current post at tier 5 or higher. Field qualification earns 5 promotion merit, 10 trust and one intel. A qualifying military education or the Beacon exam also counts. Command of the operation does not change your formal rank.
 
-**Intelligence** adds 3 attack. The squad uses one intel per deployment when available. Salvage telemetry at the objective for two intel. A tier 2 or higher holo-table with a pilot or gunner provides intelligence without stock. In orbit a fleet with wingmen and at least 20 readiness automatically provides 4 attack for 10 readiness.
+**Intelligence** reveals the opening enemy order in the tactical briefing and adds 3 attack. The squad uses one intel per deployment when available. Salvage telemetry at the objective for two intel. A tier 2 or higher holo-table with a pilot or gunner provides intelligence without stock. In orbit a fleet with wingmen and at least 20 readiness automatically provides 4 attack for 10 readiness.
 
 ## Who comes back
 

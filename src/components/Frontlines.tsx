@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { ChevronRight, Shield, X } from 'lucide-react';
 import { act, allowance, briefing, frontPriority, missing, operations, orders, personnel } from '../engine/frontlines';
 import { formatGalacticYear as date } from '../engine/engine';
@@ -65,7 +65,7 @@ function Command({state:s,catalog:c,deploy,commit,close}:Props & {close:()=>void
   const op=operations[f.stage];
   const [theater,setTheater]=useState<MilitaryTheater>(b.branch==='army'?'ground':'space');
   const [wing,select]=useState<Wing>(()=>(roster.find(missing)??roster.find(v=>v.status==='ready')??roster[0]).id as Wing);
-  const [tab,view]=useState<'Orders'|'Squad'|'Record'>(()=>s.retirement || !op ? 'Record':roster.some(missing)||f.stress>=2?'Squad':'Orders');
+  const [tab,view]=useState<'Orders'|'Squad'|'Record'>(()=>roster.some(missing)?'Squad':s.retirement || !op ? 'Record':f.stress>=2?'Squad':'Orders');
   const dialog=useRef<HTMLDialogElement>(null);
   const [pick,choose]=useState('hold');
   const plans=orders(s,c,theater,wing);
@@ -114,13 +114,19 @@ function Command({state:s,catalog:c,deploy,commit,close}:Props & {close:()=>void
         <div className="fl-note">
           <b>+{plan.attack} attack · +{plan.defense}% defense</b>
           <p>{plan.order==='hold'?'Victory earns 4 extra merit and 1 intel.':'Victory evacuates '+plan.seats+' passengers.'}
-            {plan.intel && (f.intel?' Spend 1 intel for +3 attack.':' Staffed holo-table adds 3 attack.')}
+            {plan.intel && (f.intel?' Spend 1 intel to reveal the first order and add 3 attack.':' Staffed holo-table reveals the first order and adds 3 attack.')}
             {plan.fleetCover && ' Fleet cover adds 4 attack for 10 readiness.'}
             {b.engineer && plan.order==='escort' && ' Your engineer conceals the convoy (+5 defense).'}</p>
           Retreat costs up to {plan.retreat} cr. The objective stays open. Protect the squad to bring {member.name} home.
         </div>
         <button className="fl-go" data-testid="front-launch" disabled={!!plan.held}
-          onClick={()=>{close();deploy(plan.deployment);}}>{plan.held || 'Deploy with '+member.name+' · 1 AP'}</button>
+          onClick={event=>{
+            // Release the browser's modal layer before the lazy combat screen mounts.
+            event.stopPropagation();
+            dialog.current?.close();
+            flushSync(close);
+            deploy(plan.deployment);
+          }}>{plan.held || 'Deploy with '+member.name+' · 1 AP'}</button>
         <small>Two deployments per year across all missions. Annual delivery adds 2 fuel and 2 kits.</small>
       </>:<p>{op?'Return to military service to deploy.':'Operation complete. Open Record to review your citation.'}</p>)}
       {tab==='Squad' && <>

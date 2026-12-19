@@ -21,7 +21,7 @@ type Wing = NonNullable<Battle['wing']>;
 type Order = 'hold' | 'escort' | 'flank' | 'command';
 export interface FrontOrder {
   wing: Wing; replacement: number; year: number; sortie: number; job: string;
-  stage: number; order: Order; readiness: number; preparation?: number;
+  stage: number; order: Order; intercept: boolean; readiness: number; preparation?: number;
 }
 interface Report { year: number; title: string; body: string }
 export interface Frontlines {
@@ -64,7 +64,7 @@ export function frontPriority(s: Life) {
   if (officer) return { title: officer.name + ' · ' + officer.status, detail: f.place + ' · Review your squad', urgent:true };
   if (s.retirement && !f.reunion) return { title:'The last roll call', detail:'Meet the veterans of '+f.place, urgent:true };
   if (f.stage===3 && !f.citation) return { title:'A ribbon for '+f.place, detail:'Hold the campaign ceremony', urgent:true };
-  if (f.stress>=2) return { title:'Combat stress', detail:'Stand down with the squad', urgent:true };
+  if (f.stress>=2 && f.stage<3 && !s.retirement) return { title:'Combat stress', detail:'Stand down with the squad', urgent:true };
   if (!s.retirement && f.stage<3 && s.currentJobId && (s.militaryCombat?.deploymentsUsedThisYear??0)<2)
     return {title:operations[f.stage].name, detail:f.place+' · '+f.saved+' escorted to safety',urgent:false};
 }
@@ -80,7 +80,7 @@ export function briefing(s: Life, c: GameCatalog) {
     !!s.completedEducationIds?.some(id=>/military|naval|officer/.test(id));
   const qualified = f.qualified || academy || !!s.beacon?.qualified;
   const role = active ? commandRole(active)[0] : 'Veteran';
-  const command = qualified && (f.stage>=2 || (active?.rankTier??0)>=5);
+  const command = !!active && qualified && (f.stage>=2 || (active?.rankTier??0)>=5);
   const staffed = getAssignableShipRoster(s);
   const stations = s.shipInterior?.dutyStations;
   const owns = !!s.ownedStarshipIds?.length;
@@ -111,7 +111,7 @@ export function orders(s: Life,c: GameCatalog,theater: MilitaryTheater,wing: Win
     attack:number, defense:number, reason='') {
     const held = blocked || reason || (fuel>f.fuel ? 'Need more fuel.' : kits>f.kits ? 'Need more field kits.' : '');
     const ticket: FrontOrder = { wing,replacement:officer!.replacementNumber??0,year:s.currentYear,
-      job:active!.id,sortie:f.sorties,stage:f.stage,order,readiness:s.fleetCommand?.readiness??0, preparation:f.prepared };
+      job:active!.id,sortie:f.sorties,stage:f.stage,order,intercept:intel,readiness:s.fleetCommand?.readiness??0, preparation:f.prepared };
     const deployment: Deployment = {
       ...base, id:['meridian',f.stage,f.sorties,order,wing,theater].join('_'), front:ticket,
       targetPlanetId:f.planet, locationName:(ground?'Surface of ':'Orbit of ')+f.place,
@@ -121,7 +121,7 @@ export function orders(s: Life,c: GameCatalog,theater: MilitaryTheater,wing: Win
       rewardMerit:base.rewardMerit+(order==='hold'?4:0), rewardCredits:base.rewardCredits+f.stage*100,
     };
     return { order,label,fuel,kits,seats,held,deployment,fleetCover,intel,
-      attack:attack+(fleetCover?4:0)+(intel?3:0)+(officer!.morale!>=80?2:0),
+      attack:attack+(fleetCover?4:0)+(intel?3:0)+((officer!.morale??70)>=80?2:0),
       defense:defense+(engineer && order==='escort'?5:0), retreat:Math.min(Math.max(0,s.credits),computeMilitaryRetreatCost(active!.rankTier)) };
   }
   return [
@@ -172,7 +172,7 @@ export function personnel(s: Life,c: GameCatalog,id:string) {
   }
   if (v && missing(v)) {
     const term=v.status==='captured'?'Negotiate an exchange':v.status==='deserted'?'Offer amnesty':'Open a back channel';
-    add('recover',term,'Bring '+v.name+' home. '+(f.intel?'Use one intel.':'Spend 300 cr or wait a year to trace the signal.'),
+    add('recover',term,'Bring '+v.name+' home. '+(f.intel?'Use one intel.':s.currentYear>=v.readyYear?'Signal traced. No credits required.':'Spend 300 cr or wait a year to trace the signal.'),
       !f.intel && s.credits<300 && s.currentYear< v.readyYear ? 'Await the next transmission.' : '');
   }
   if (s.frontlines && (f.stress || v?.status==='ready' && (v.morale??70)<80) && v && v.status==='ready')
