@@ -1,3 +1,4 @@
+import { housePriority } from './bloodlines';
 import { nextJourney, cardsFor } from './odyssey';
 import { routes } from './wayfinder';
 import type { PrimaryTabId } from './navigation';
@@ -345,6 +346,18 @@ export function buildTodayPriorityDeck(
       target: { tab: 'chronicle', subTab: 'feed', scrollToId: 'era-prologue-card' },
     });
   }
+
+  const estate = housePriority(state);
+  if (estate) decisionCards.push({
+    id: 'today_bloodlines',
+    tier: 'decision',
+    tierLabel: 'House ' + state.bloodlines!.name,
+    title: estate.title,
+    detail: estate.detail,
+    meta: '1 AP · Family estate',
+    ctaLabel: 'Review deed',
+    target: destination('bloodlines'),
+  });
 
   const lg5Brief = state.livingGalaxy5 ? getLivingGalaxy5DashboardBrief(state, catalog) : null;
   if (lg5Brief?.activeBeat) {

@@ -88,6 +88,34 @@ try {
   await byId('life-scene').waitFor();
   await byId('lg5-last-feedback').waitFor();
   assert.equal(await byId('lg5-active-beat').count(), 0);
+  await tap('life-subtab-family');
+  await tap('bloodlines');
+  const book = byId('bloodlines-book');
+  await book.waitFor();
+  await book.locator('input').first().fill('Orion');
+  await book.getByRole('button', { name: 'Moon', exact: true }).tap();
+  await tap('house-wing-1');
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await book.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await page.screenshot({ path: 'ui-checks/bloodlines-' + width + '.png' });
+  }
+  await page.setViewportSize({width: 390, height: 844});
+  await tap('deed-promise');
+  await tap('deed-confirm');
+  await byId('deed-receipt').waitFor();
+  assert.ok((await book.innerText()).includes('House Orion'));
+  assert.equal(await byId('deed-keep').isDisabled(), true);
+  await page.screenshot({ path: 'ui-checks/house-promise.png' });
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('life-subtab-family');
+  await tap('bloodlines');
+  await book.getByRole('button', {name: 'Archive', exact:true}).tap();
+  assert.ok((await book.innerText()).includes('House Orion'));
+  await book.getByRole('heading', { name: 'House history' }).waitFor();
+  assert.ok((await book.innerText()).includes('Freight hall · Promised'));
+  console.log('Bloodlines confirmed one promise, enforced its annual lock and restored the archive');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {

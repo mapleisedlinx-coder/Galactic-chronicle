@@ -1,4 +1,5 @@
 import type { CharacterState, GameCatalog, HousingTierId, PlanetData } from './types';
+import { housePriority } from './bloodlines';
 import { getHousingTierById } from './everydayLife';
 import { deckArt, eventStill, worldArt } from './starlight';
 import type { Priority } from './lifePriorities';
@@ -58,6 +59,8 @@ export function resumeFocus(s: CharacterState | null): Priority | undefined {
     return { key: 'health', title: s.deepLife.activeIllnesses[0].name, detail: 'Review treatment', urgent: true };
   if (s.pendingCourtMartial)
     return { key: 'tribunal', title: 'Court-martial summons', detail: 'Review appeal', urgent: true };
+  const family = housePriority(s);
+  if (family?.urgent) return { key: 'bloodlines', ...family };
   const beat = s.livingGalaxy5?.activeBeat;
   if (beat)
     return { key: 'living-galaxy', title: beat.title, detail: beat.planetName, urgent: true };

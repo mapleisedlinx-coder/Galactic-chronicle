@@ -42,6 +42,7 @@ import { getHeirloomById } from './expandedSystems';
 import { inheritSector } from './farshore';
 import { inheritForgeAssetsForHeir } from './forgeAndShowdowns';
 import { ensureFrontierState } from './frontier';
+import { inheritHouse } from './bloodlines';
 import { inheritHome } from './homecoming';
 import { ensureGalacticCrisesState } from './galacticCrises';
 import { inheritGalacticMarketForHeir } from './galacticMarket';
@@ -1327,6 +1328,7 @@ export function continueAsChild(
         })()
       : undefined;
   hydratedChildState = inheritHome(parentState, hydratedChildState, dispute);
+  hydratedChildState = inheritHouse(parentState, hydratedChildState);
 
   return {
     state: hydratedChildState,

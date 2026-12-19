@@ -99,7 +99,7 @@ jobs:
       - name: Type-check & run core engine tests
         run: |
           npm run lint
-          ./node_modules/.bin/tsx --test src/engine/appUpdater.test.ts src/engine/combatAndFunOverhaul.test.ts src/engine/reimagined.test.ts src/engine/livingGalaxy5.test.ts
+          ./node_modules/.bin/tsx --test src/engine/appUpdater.test.ts src/engine/combatAndFunOverhaul.test.ts src/engine/reimagined.test.ts src/engine/livingGalaxy5.test.ts src/engine/bloodlines.test.ts
 
       - name: Resolve release metadata
         id: meta
