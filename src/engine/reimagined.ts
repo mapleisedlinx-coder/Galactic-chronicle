@@ -1,3 +1,4 @@
+import { frontPriority } from './frontlines';
 import type { CharacterState, GameCatalog, HousingTierId, PlanetData } from './types';
 import { housePriority } from './bloodlines';
 import { getHousingTierById } from './everydayLife';
@@ -59,6 +60,8 @@ export function resumeFocus(s: CharacterState | null): Priority | undefined {
     return { key: 'health', title: s.deepLife.activeIllnesses[0].name, detail: 'Review treatment', urgent: true };
   if (s.pendingCourtMartial)
     return { key: 'tribunal', title: 'Court-martial summons', detail: 'Review appeal', urgent: true };
+  const front = frontPriority(s);
+  if (front?.urgent) return { key:'frontlines', ...front };
   const family = housePriority(s);
   if (family?.urgent) return { key: 'bloodlines', ...family };
   const beat = s.livingGalaxy5?.activeBeat;

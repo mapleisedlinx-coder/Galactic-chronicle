@@ -208,7 +208,7 @@ export function BeaconCommand({ state: s, catalog: c, commit, deploy }: Props) {
                         {b.trained === s.currentYear ? 'Done' : 'Drill'}
                       </button>
                     ) : (
-                      <span>{v.status === 'kia' ? 'Fallen' : 'Wounded'}</span>
+                      <span>{v.status === 'kia' ? 'Fallen' : v.status}</span>
                     )}
                   </div>
                 ))}

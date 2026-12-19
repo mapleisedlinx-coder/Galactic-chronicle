@@ -1,3 +1,4 @@
+import { frontPriority } from './frontlines';
 import { housePriority } from './bloodlines';
 import { nextJourney, cardsFor } from './odyssey';
 import type { CharacterState as Life, GameCatalog } from './types';
@@ -54,6 +55,8 @@ export function lifePriorities(
     add('letters', promise.name + ' is waiting', 'Keep or cancel your promise this year', true);
   if (visit && ['contest', 'secret'].includes(visit.kind))
     add('visits', visit.title, visit.person?.name || 'A recording from ' + h.sealed, true);
+  const front = frontPriority(s);
+  if (front) add('frontlines',front.title,front.detail,front.urgent);
   const estate = housePriority(s);
   if (estate) add('bloodlines', estate.title, estate.detail, estate.urgent);
   if (s.age >= 16 && s.livingGalaxy5) {

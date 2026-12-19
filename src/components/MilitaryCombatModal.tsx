@@ -816,7 +816,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                             type="button"
                             data-testid={'support-' + v.id}
                             aria-pressed={isSelected}
-                            disabled={isWounded || isKia}
+                            disabled={isWounded || isKia || !!session.deployment.front}
                             onClick={() => handleToggleSupport(v.id)}
                             className="w-full text-left disabled:opacity-65 space-y-1"
                           >
@@ -833,7 +833,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                                       : 'bg-[#122D21] text-[#86EFAC]'
                                 }`}
                               >
-                                {isKia ? 'KIA' : isWounded ? `Rest ${v.rest}y` : 'Ready'}
+                                {isKia ? 'KIA' : v.rest===99 ? v.status : isWounded ? `Rest ${v.rest}y` : 'Ready'}
                               </span>
                             </div>
                             <div className="text-[11px] text-slate-300">
@@ -846,7 +846,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                                 {isKia
                                   ? 'Billet Vacant'
                                   : isWounded
-                                    ? `Returns in ${v.rest} yr`
+                                    ? v.rest===99 ? 'See Frontlines' : `Returns in ${v.rest} yr`
                                     : `+${v.attack} Atk · +${v.defense}% Def`}
                               </span>
                               <span>Trust {v.trust}%</span>
@@ -1339,6 +1339,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 </p>
               </div>
 
+              {session.deployment.front && <p className="text-sm text-amber-200">
+                {resolvedOutcomeForObjective==='victory' ? 'Passengers are safe. Salvaging telemetry earns two intel.' :
+                  'Objective lost. Protect your squad to guarantee survival. An unprotected defeat risks capture or death. Repeated losses can break loyalty.'}
+              </p>}
               <div className="space-y-2.5">
                 {objectiveOptions.map((opt) => {
                   const chosen = selectedObjective === opt.id;
@@ -1382,6 +1386,12 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
           {/* PHASE 4: After-Action Debrief */}
           {phase === 'aar' && commitSummary && (
             <div data-testid="military-combat-aar" className="max-w-3xl mx-auto space-y-4 py-2">
+              {session.deployment.front && characterState?.frontlines?.reports[0] && (
+                <section data-testid="front-debrief" className="rounded-xl border border-amber-300/40 p-3 text-sm text-amber-100">
+                  <b>{characterState.frontlines.reports[0].title}</b>
+                  <p>{characterState.frontlines.reports[0].body}</p>
+                </section>
+              )}
               {session.deployment.beacon && characterState?.beacon && (
                 <section data-testid="beacon-debrief" className="rounded-xl border border-cyan-300/40 bg-slate-900 p-3 text-sm">
                   <b className="text-cyan-200">The Ninth Beacon · {characterState.beacon.rescued}/36 safe</b>

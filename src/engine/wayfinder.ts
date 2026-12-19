@@ -24,6 +24,7 @@ export const routes: Route[] = [
   ['signal', 'Life', 'Ghost Signal', 'self', 'family', 'Pilot a salvage droid, rescue escape pods and recover flight recorders', 'ghost-signal'],
   ['redline', 'Work', 'Redline', 'path', 'missions', 'Live racing, time trials and league entry', 'redline'],
   ['garage', 'Work', 'Racing garage', 'path', 'missions', 'Buy a swoop or podracer, upgrade parts and simulate a race', 'activities-podracing-section'],
+  ['frontlines', 'Conflict', 'Frontlines', 'path', 'duty', 'Operation Meridian, military squad, supplies, command, rescue and pension', 'frontlines'],
   ['beacon', 'Conflict', 'The Ninth Beacon', 'path', 'duty', 'Military campaign, squad training, supplies and memorials', 'beacon-command'],
   ['tribunal', 'Conflict', 'Court-martial', 'assets', 'wealth', 'Answer a summons or appeal your sentence', 'recovery-and-alias-panel'],
   ['recovery', 'Money', 'Asset recovery & aliases', 'assets', 'wealth', 'Buy back seized assets, review scars or adopt an alias', 'recovery-and-alias-panel'],

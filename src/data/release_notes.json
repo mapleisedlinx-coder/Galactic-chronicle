@@ -1,9 +1,33 @@
 {
-  "version": "5.2.0",
-  "codename": "Bloodlines",
-  "releasedLabel": "Version 5.2",
-  "summary": "Found a family house, share the land or sell out a friend, and let your heirs decide what to do with the original deeds.",
+  "version": "5.3.0",
+  "codename": "Frontlines",
+  "releasedLabel": "Version 5.3",
+  "summary": "Take a named squad through Operation Meridian. Open Career during military service to choose your first orders, or start The Ninth Beacon and open Frontlines.",
   "highlights": [
+    {
+      "id": "v530_meridian",
+      "category": "events",
+      "title": "Lead Operation Meridian",
+      "metric": "3 operations",
+      "summary": "Fight on the surface or in orbit. Cover a convoy, retrieve scouts or hold the line for intelligence. Your officers remember every posting.",
+      "jumpTarget": "frontlines"
+    },
+    {
+      "id": "v530_command",
+      "category": "upgrades",
+      "title": "Earn joint command",
+      "metric": "4 orders",
+      "summary": "Qualify in the field or use academy credentials. A trusted officer can coordinate both fronts after two victories or at rank tier 5. Watch fuel, kits and fleet readiness.",
+      "jumpTarget": "frontlines"
+    },
+    {
+      "id": "v530_veterans",
+      "category": "events",
+      "title": "Bring the squad home",
+      "metric": "Service record",
+      "summary": "Negotiate an exchange, care for veterans and remember the fallen. Earn a campaign ribbon and a pension supplement, then gather for a final roll call.",
+      "jumpTarget": "frontlines"
+    },
     {
       "id": "v520_house",
       "category": "artwork",

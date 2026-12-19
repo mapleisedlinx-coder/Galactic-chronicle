@@ -116,6 +116,46 @@ try {
   await book.getByRole('heading', { name: 'House history' }).waitFor();
   assert.ok((await book.innerText()).includes('Freight hall · Promised'));
   console.log('Bloodlines confirmed one promise, enforced its annual lock and restored the archive');
+  // A separate profile starts the existing naval career without altering the first save.
+  await page.close();
+  page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await page.addInitScript(() => { Math.random = () => 0.82; });
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('beacon-start');
+  await tap('frontlines');
+  const front = byId('front-panel');
+  await front.waitFor();
+  await byId('front-officer').selectOption('orin');
+  await tap('front-ground');
+  await tap('front-order-escort');
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width, height:844});
+    assert.ok(await front.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await page.screenshot({path:'ui-checks/frontlines-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390, height:844});
+  await tap('front-launch');
+  await byId('military-combat-briefing').waitFor();
+  assert.equal(await byId('support-orin').getAttribute('aria-pressed'), 'true');
+  await tap('military-begin-battle-btn');
+  await tap('military-retreat-btn');
+  await tap('objective-protect_squad');
+  await tap('military-seal-objective-btn');
+  await byId('front-debrief').waitFor();
+  assert.match(await byId('front-debrief').innerText(), /Tev Orin made it back/);
+  await tap('military-aar-close-btn');
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('mobile-tab-path');
+  await tap('frontlines');
+  await tap('front-Record');
+  assert.match(await front.innerText(), /Objective lost/);
+  await page.screenshot({path:'ui-checks/front-record.png'});
+  console.log('Meridian retained the named officer and the failed objective across reload');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {

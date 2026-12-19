@@ -113,6 +113,7 @@ import {
 import type { MilitaryDeploymentOption } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
+import { Frontlines } from './Frontlines';
 import { BeaconCommand } from './BeaconCommand';
 import { MilitaryOperationsDesk } from './MilitaryOperationsDesk';
 import { UnderworldSyndicateTab } from './UnderworldSyndicateTab';
@@ -511,6 +512,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
         />
       )}
 
+      {activeSubTab === 'duty' && !state.prison && onCommitExpansionState && onLaunchMilitaryDeployment &&
+        ((militaryBranch && state.age>=16) || state.frontlines) && (
+          <Frontlines key={state.id} state={state} catalog={catalog}
+            commit={onCommitExpansionState} deploy={onLaunchMilitaryDeployment} />
+      )}
       {activeSubTab === 'duty' && !state.prison && onCommitExpansionState && onLaunchMilitaryDeployment &&
         (militaryBranch || state.beacon || Boolean(state.militaryCombat?.kiaMemorials?.length)) && (
           <BeaconCommand key={state.id} state={state} catalog={catalog}
