@@ -71,7 +71,7 @@ export function useDirectory(
           hint = 'Treat injuries with bacta therapy or a prosthetic';
         }
         const lock = () => {
-          if (key === 'starhaven') {
+          if (key === 'starhaven' || key === 'odyssey') {
             if (s.prison) return 'In prison';
             if (s.age < 16) return 'Age 16+';
           }
@@ -219,7 +219,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;

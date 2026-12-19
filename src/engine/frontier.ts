@@ -1,3 +1,4 @@
+import { logArrival } from './travelLog';
 import frontierContentJson from '../data/frontier_content.json';
 import { makeUniqueChronicleId } from './chronicleIds';
 import {
@@ -1303,6 +1304,7 @@ export function initiateHyperspaceVoyage(
   let nextState: CharacterState = {
     ...postApState,
     currentPlanetId: dest.id,
+    expansionState: logArrival(postApState, dest.id, catalog),
     credits: state.credits - fare,
     galactic_heat: clamp(
       state.galactic_heat +
@@ -1565,6 +1567,7 @@ export function resolveHyperspaceEncounter(
   workingState = {
     ...workingState,
     currentPlanetId: pending.destinationPlanetId,
+    expansionState: logArrival(workingState, pending.destinationPlanetId, catalog),
     worldStory: worldArrival.worldStory,
     frontier: {
       ...ensureFrontierState(workingState),

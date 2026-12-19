@@ -1,3 +1,4 @@
+import { nextJourney, cardsFor } from './odyssey';
 import { routes } from './wayfinder';
 import type { PrimaryTabId } from './navigation';
 import { ADULT_AGE, formatGalacticYear } from './enginePrimitives';
@@ -359,6 +360,21 @@ export function buildTodayPriorityDeck(
     });
   }
 
+  const journey = state.odyssey?.length && state.age >= 16 && !state.prison && nextJourney(state);
+  if (journey) {
+    const stop = journey.stops[cardsFor(state.odyssey, journey).length];
+    const world = catalog.planets.find(p => p.id === stop.id);
+    if (world) storyCards.push({
+      id: 'today_odyssey',
+      tier: 'story',
+      tierLabel: 'Odyssey',
+      title: journey.title + ' · ' + world.name,
+      detail: stop.title,
+      meta: state.odyssey!.length + '/9 postcards',
+      ctaLabel: 'Open journal',
+      target: destination('odyssey'),
+    });
+  }
   if (state.station && state.station.turns.length < 6 && state.station.turns.at(-1)?.year !== state.currentYear &&
       !state.prison && state.age >= 16) {
     decisionCards.push({

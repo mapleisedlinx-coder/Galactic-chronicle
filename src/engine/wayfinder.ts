@@ -13,6 +13,7 @@ type Route = [
 ];
 export const routes: Route[] = [
   ['adventures', 'Story', 'Sector dispatches', 'chronicle', 'play', 'Choose an adventure and follow its next chapter', 'expansion-packs-desk'],
+  ['odyssey', 'Travel', 'Odyssey', 'galaxy', 'holomap', 'Travel passport, planet stamps and postcard stories', 'odyssey'],
   ['atlas', 'Galaxy', '3D atlas', 'galaxy', 'holomap', 'Rotate the galaxy, follow patrols, inspect planets and travel', 'factions-holomap-section'],
   ['studio', 'Life', 'Portrait studio', 'self', 'overview', 'Preview age, wardrobe, scars and uniforms', 'portrait-studio'],
   ['album', 'Life', 'Family tree', 'self', 'family', 'Illustrated lineage, relatives and ancestors', 'family-album'],

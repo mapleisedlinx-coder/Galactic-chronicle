@@ -1,3 +1,4 @@
+import { nextJourney, cardsFor } from './odyssey';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { checkPromotionEligibility, getPlayableChildren } from './engine';
 import { due } from './letters';
@@ -56,6 +57,12 @@ export function lifePriorities(
     add('signal', 'Next salvage flight', s.signal.reports.length + '/3 recordings recovered');
   if (s.station && s.station.turns.length < 6 && s.age >= 16 && s.station.turns.at(-1)?.year !== s.currentYear)
     add('starhaven', 'Starhaven · Incoming ship', 'Arrival ' + (s.station.turns.length + 1) + '/6 · Plan the dock');
+  const journey = s.odyssey?.length && s.age >= 16 && !s.prison && nextJourney(s);
+  if (journey) {
+    const stop = journey.stops[cardsFor(s.odyssey, journey).length];
+    const world = c.planets.find(p => p.id === stop.id);
+    if (world) add('odyssey', 'Odyssey · ' + journey.title, world.name + ' · ' + stop.title);
+  }
   const goal = getTodayGoalOption(s.pinnedTodayGoalId);
   if (goal) {
     const key = goalDestination(s, goal).routeKey;
