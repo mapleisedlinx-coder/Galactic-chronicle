@@ -17,12 +17,15 @@ concurrency:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -31,14 +34,18 @@ jobs:
           package-manager-cache: false
 
       - name: Set up Java 21
-        if: github.event_name != 'pull_request'
         uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: gradle
+          # Capacitor generates the Gradle files later in this job.
+          cache-dependency-path: |
+            package.json
+            .github/workflows/build-apk.yml
+            scripts/build-android.sh
 
       - name: Verify Android SDK & accept licenses
-        if: github.event_name != 'pull_request'
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           if [ ! -d "$SDK_ROOT" ]; then
@@ -120,7 +127,6 @@ jobs:
         run: npm run build
 
       - name: Package OTA web bundle zip & manifest
-        if: github.event_name != 'pull_request'
         env:
           APP_VERSION: ${{ steps.meta.outputs.app_version }}
           NATIVE_VERSION: ${{ steps.meta.outputs.native_version }}
@@ -162,7 +168,6 @@ jobs:
           ls -lh dist-apk/galactic-chronicle-bundle.zip dist-apk/update-manifest.json
 
       - name: Set up Capacitor Android project
-        if: github.event_name != 'pull_request'
         run: |
           CAP_VER=$(node -p "(require('./package.json').dependencies['@capacitor/core'] || '7').replace(/^[^0-9]*/, '')")
           # Save Capacitor packages into package.json in CI so cap sync registers all plugins including @capacitor/status-bar
@@ -172,7 +177,6 @@ jobs:
           ./node_modules/.bin/cap sync android
 
       - name: Configure Gradle & Android versioning
-        if: github.event_name != 'pull_request'
         env:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
@@ -237,9 +241,9 @@ jobs:
               "org.gradle.java.installations.auto-detect=true",
               "org.gradle.java.installations.fromEnv=JAVA_HOME",
               "org.gradle.java.installations.auto-download=false",
-              "systemProp.org.gradle.internal.http.connectionTimeout=60000",
-              "systemProp.org.gradle.internal.http.socketTimeout=60000",
-              "systemProp.org.gradle.internal.repository.max.tentatives=5",
+              "systemProp.org.gradle.internal.http.connectionTimeout=15000",
+              "systemProp.org.gradle.internal.http.socketTimeout=30000",
+              "systemProp.org.gradle.internal.repository.max.tentatives=2",
               "systemProp.org.gradle.internal.repository.initial.backoff=1000"
             ];
             for (const line of extraProps) {
@@ -252,20 +256,19 @@ jobs:
           '
 
       - name: Build debug APK
-        if: github.event_name != 'pull_request'
+        timeout-minutes: 10
         working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace || ./gradlew assembleDebug --no-daemon --refresh-dependencies --stacktrace
+        run: bash ../scripts/build-android.sh
 
       - name: Verify and stage APK
-        if: github.event_name != 'pull_request'
         run: |
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
           if [ ! -s "$APK_PATH" ]; then
             echo "Error: APK was not generated at $APK_PATH"
             exit 1
           fi
+          unzip -tq "$APK_PATH"
+          unzip -Z1 "$APK_PATH" | grep -Fx 'assets/public/index.html'
           cp "$APK_PATH" dist-apk/galactic-chronicle-debug.apk
           ls -lh dist-apk/galactic-chronicle-debug.apk
 
@@ -279,6 +282,12 @@ jobs:
           TAG="ota-latest"
           TITLE="Galactic Chronicle v${APP_VERSION} (Build ${BUILD_NUMBER})"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              dist-apk/galactic-chronicle-bundle.zip \
+              dist-apk/update-manifest.json \
+              dist-apk/galactic-chronicle-debug.apk \
+              --clobber
             gh release edit "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
@@ -287,12 +296,6 @@ jobs:
               --draft=false \
               --prerelease=false \
               --latest
-            gh release upload "$TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              dist-apk/galactic-chronicle-bundle.zip \
-              dist-apk/update-manifest.json \
-              dist-apk/galactic-chronicle-debug.apk \
-              --clobber
           else
             gh release create "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
