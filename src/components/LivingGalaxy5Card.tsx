@@ -102,7 +102,8 @@ export const LivingGalaxy5Card: React.FC<LivingGalaxy5CardProps> = React.memo(
       onCommitState(result.state, `Living Galaxy: ${label}`, 'confirm');
     };
 
-    const condition = brief.currentCondition ?? brief.contestedCondition;
+    // Remote crises must not be attributed to the player's current port.
+    const condition = brief.currentCondition;
     const priceText = condition ? `${formatSignedPct(condition.priceMultiplier)} prices` : 'Normal prices';
     const payText = condition ? `${formatSignedPct(condition.salaryMultiplier)} wages` : 'Normal wages';
 
@@ -111,6 +112,7 @@ export const LivingGalaxy5Card: React.FC<LivingGalaxy5CardProps> = React.memo(
         id="living-galaxy-5-panel"
         data-testid="living-galaxy-5-panel"
         aria-label="The Living Galaxy"
+        data-chapter={tab}
         className="rounded-xl border border-[#243449] bg-[#0B121C] p-3.5 sm:p-4"
       >
         <div className="flex items-start justify-between gap-2">

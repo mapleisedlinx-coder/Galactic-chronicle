@@ -421,7 +421,7 @@ export const CrewAndStrongholdModal: React.FC<CrewAndStrongholdModalProps> = ({
                   <p className="text-xs text-[#9FB0C3] leading-relaxed">
                     {state.stronghold
                       ? 'Your stronghold shields your ship transponder and conceals crew operations from Imperial, Republic, and Bounty Guild sweeps (-32 Galactic Heat).'
-                      : 'You do not yet own a permanent Stronghold (available under Life → Assets), so you can lease a temporary Outer Rim covert bunker to scrub heat (-18 Galactic Heat).'}
+                      : 'You do not yet own a permanent Stronghold (available under Empire → Gear), so you can lease a temporary Outer Rim covert bunker to scrub heat (-18 Galactic Heat).'}
                   </p>
                 </div>
                 <div className="font-mono-tabular text-right shrink-0">

@@ -28,11 +28,11 @@ export const PRIMARY_TAB_ORDER: PrimaryTabId[] = [
 ];
 
 export const PRIMARY_TAB_LABELS: Record<PrimaryTabId, string> = {
-  self: 'Life',
+  self: 'My Life',
   path: 'Career',
   galaxy: 'Galaxy',
-  assets: 'Assets',
-  chronicle: 'Story',
+  assets: 'Empire',
+  chronicle: 'Chronicle',
 };
 
 const ASSETS_SUB_TABS = new Set([
@@ -69,8 +69,10 @@ export function routedTab(tab: PrimaryTabId, subTab?: string | null): PrimaryTab
 
 export function migrateLegacyTabId(tab: string | null | undefined): PrimaryTabId {
   switch (tab) {
+    case 'story':
     case 'chronicle':
       return 'chronicle';
+    case 'empire':
     case 'assets':
       return 'assets';
     case 'self':
@@ -155,11 +157,11 @@ export function getLifeStageProfile(
       isIncarcerated,
       isYouth,
       tabLabels: {
-        chronicle: 'Story',
-        self: isIncarcerated ? 'Cell' : 'Life',
+        chronicle: 'Chronicle',
+        self: isIncarcerated ? 'Cell' : 'My Life',
         path: isYouth ? 'Youth' : 'Career',
         galaxy: 'Galaxy',
-        assets: 'Assets',
+        assets: 'Empire',
       },
       visibleSelfSubTabs: [
         'family_daily',
@@ -193,11 +195,11 @@ export function getLifeStageProfile(
       isIncarcerated,
       isYouth: true,
       tabLabels: {
-        chronicle: 'Story',
-        self: isIncarcerated ? 'Cell' : 'Life',
+        chronicle: 'Chronicle',
+        self: isIncarcerated ? 'Cell' : 'My Life',
         path: isJediYoungling ? 'Temple' : 'Grow',
         galaxy: 'Galaxy',
-        assets: 'Assets',
+        assets: 'Empire',
       },
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
@@ -222,11 +224,11 @@ export function getLifeStageProfile(
       isIncarcerated,
       isYouth: true,
       tabLabels: {
-        chronicle: 'Story',
-        self: isIncarcerated ? 'Cell' : 'Life',
+        chronicle: 'Chronicle',
+        self: isIncarcerated ? 'Cell' : 'My Life',
         path: 'Youth',
         galaxy: 'Galaxy',
-        assets: 'Assets',
+        assets: 'Empire',
       },
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
@@ -247,11 +249,11 @@ export function getLifeStageProfile(
     isIncarcerated,
     isYouth: true,
     tabLabels: {
-      chronicle: 'Story',
-      self: isIncarcerated ? 'Cell' : 'Life',
+      chronicle: 'Chronicle',
+      self: isIncarcerated ? 'Cell' : 'My Life',
       path: 'Career',
       galaxy: 'Galaxy',
-      assets: 'Assets',
+      assets: 'Empire',
     },
     visibleSelfSubTabs: isIncarcerated
       ? ['gear_force_crime', 'family_daily']
