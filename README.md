@@ -1,0 +1,10 @@
+# Galactic Chronicle
+
+A single-player galactic life simulator about careers, relationships, travel and the generations that follow.
+
+## Project guide
+
+- **[Living Galaxy roadmap for 5.0–6.0](Comprehensive%20Upgrade.md#living-galaxy-roadmap)** covers the next proposed upgrades and the first playable scenario.
+- [Release notes](src/data/release_notes.json) describe shipped changes.
+- [Player guides](docs/) explain individual systems, including [Odyssey](docs/odyssey.md), [Starhaven](docs/starhaven.md) and [The Ninth Beacon](docs/the-ninth-beacon.md).
+- [Agent instructions](AGENTS.md) point future contributors to the shared plan.

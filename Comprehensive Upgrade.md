@@ -1,5 +1,83 @@
 # Galactic Chronicle — Comprehensive Upgrade Roadmap
 
+## Living Galaxy roadmap
+
+**Proposed versions 5.0–6.0** · Starting point [4.9 Odyssey](docs/odyssey.md) · [Shipped release notes](src/data/release_notes.json)
+
+Galactic Chronicle is a personal, single-player game. The ambition is to play a hundred lives and come away with a hundred different stories. Prioritize immersion, freedom, replayability and consequences that the player can trace back to their own decisions.
+
+**Start with 5.0, The Living Galaxy.** A merchant, a naval officer and a child on the same planet should experience the same war in three different ways. A merchant sees prices rise, an officer receives orders and a child watches a friend leave home. When the war ends, those people should still remember what happened.
+
+### Proposed release order
+
+| Version | Working title | What the player should experience |
+| --- | --- | --- |
+| 5.0 | The Living Galaxy | Meet people who pursue their own goals, follow a changing galaxy and see earlier decisions return years later. Bring these events together on the main dashboard. |
+| 5.1 | Reimagined | Navigate five clear sections, see the character and surroundings change, and resume the most important decision in one tap. |
+| 5.2 | Bloodlines | Follow friendships, romance, family disputes and estrangements. Carry promises, reputations, estates and rivalries across generations. |
+| 5.3 | Frontlines | Rise from recruit to commander. Lead a permanent squad, manage logistics and live with the consequences of orders through retirement. |
+| 5.4 | Horizons | Give all 178 worlds distinct places to explore and reasons to return. Connect local customs, work, housing, hazards and discoveries to everyday life. |
+| 5.5 | Tycoon | Found companies, hire managers, trade, invest, build property and weather shortages, acquisitions and bankruptcy. |
+| 5.6 | Shadows | Build a criminal network, run intelligence operations, hunt bounties and decide what to risk when an informant is compromised. |
+| 5.7 | Ascendancy | Negotiate treaties, contest elections, govern planets and face the public consequences of policy decisions. |
+| 5.8 | Butterfly Effect | Choose how closely history follows its established course. Revisit a decision in a separate playable timeline while retaining the original save. |
+| 5.9 | Immersion | Give travel, homes, ceremonies and battles distinctive environments, transitions, weather, ambient sound and adaptive music. |
+| 6.0 | Infinite Lives | Test entire lives and family lines across systems. Balance pacing, performance, difficulty and the variety of outcomes. |
+
+### 5.0 first playable scenario
+
+**The childhood friend who became an enemy admiral.** Start with one recurring person, one contested world and one rescue. Give the friend goals, loyalties and a career independent of the player. The admiral is one possible outcome. Their career, survival and allegiance determine whether the meeting happens at all.
+
+1. Two childhood friends grow up on the same world. The player enlists at 19. The friend can take a civilian job or join another faction.
+2. At 24, a blockade puts civilians at risk. The player can follow orders, attempt a rescue or negotiate with a familiar officer. Show the immediate risks to civilians, supplies, trust and rank.
+3. Disobeying orders can lead to a court-martial the next year. A witness who survived the rescue can defend the player. A failed rescue still creates a story.
+4. At 32, a survivor who entered politics might help restore the player's reputation. At 46, the same person might ask for help with a rebellion. Let the player refuse.
+5. At 61, a daughter could discover the classified orders. At the funeral, those who remember the decision can tell different versions of it. Let a playable heir decide what to do with the records.
+
+These ages illustrate one life. Use the people, dates and outcomes in the actual save. If a person died, defected or never met the player, adapt the story accordingly. The player should also be able to spend the war as a civilian, help refugees through trade or ignore the crisis and see its effects elsewhere.
+
+### How the systems fit together
+
+| Priority | Proposed work | Existing starting points |
+| --- | --- | --- |
+| A world that moves each year | Update borders, governments, rebellions, economic booms, shortages, famine and migration. Let the same event affect prices, jobs, travel and news. | [Living world](src/engine/livingWorld.ts), [crises](src/engine/galacticCrises.ts), [news](src/engine/holoNetNews.ts), [economy](src/engine/economyModifiers.ts) |
+| People with independent lives | Track important people's ambitions, fears, personalities, loyalties, work, income, savings, family, secrets, friendships and rivals. Give them decisions of their own, even while the player is away. | [NPC memory](src/engine/npcMemory.ts), [mentors and rivals](src/engine/mentorshipRivals.ts), [family history](src/engine/familyLore.ts) |
+| Stories that remember | Link decisions to later opportunities, losses, testimony and letters. Keep the names, places and original choice visible when a consequence returns. Let a player inspect why it happened. | [Story engine](src/engine/storyEngine.ts), [life chapters](src/engine/lifeChapters.ts), [Living Legends](docs/living-legends.md), [military rescue](docs/the-ninth-beacon.md) |
+| A clear way back in | Show the current location, closest people, immediate risks, active goals and the next meaningful decision when a life resumes. Link directly to the relevant action or history. | [Today](src/engine/todayDeck.ts), [Life priorities](src/engine/lifePriorities.ts), [Find](src/engine/wayfinder.ts), [Crossroads](docs/crossroads.md) |
+
+### What makes 5.0 playable
+
+- Advance the same starting life with two different rescue decisions. Compare the people, finances, military record and later opportunities. At least one later decision should play differently.
+- Live on the same world as a civilian. A blockade changes local conditions and the news even if the player never opens a military screen.
+- Save and reload before and after a decision. Check that consequences happen once, witnesses remain consistent and a deceased character cannot act as a living witness.
+- Continue as an heir. Keep relevant family history and inherited consequences while giving the heir their own relationships, actions and travel records.
+- Load a 4.9 save, advance several years and verify that existing progress survives. Check annual simulation speed, save size and the dashboard on a phone.
+- Ask the playtester who changed their mind, what caused it and what they can do next. If the game cannot answer, improve the feedback before expanding the scenario.
+
+### Design details for later releases
+
+**Interface and art.** The proposed home screen places the player in their current surroundings. Portraits age, uniforms show earned rank and medals, and housing reflects wealth. Let players walk through their ship, see the weather outside and recognize a destination during arrival. Bring the same visual language to the five proposed sections.
+
+| Section | Responsibilities |
+| --- | --- |
+| My Life | Character, relationships, health and personal decisions |
+| Career | Work, education, politics and military progression |
+| Galaxy | Travel, exploration, conflict and news |
+| Empire | Money, companies, property, fleets and investments |
+| Chronicle | Decisions, achievements, personal history and family archives |
+
+**Family and succession.** Give family houses estates, monuments and reputations. Let heirs argue over businesses, uncover secrets, meet descendants of old friends and face inherited enemies centuries later. Build on [dynasty succession](src/engine/dynastySuccession.ts) and [inherited rivals](src/engine/shadowGalaxyRivals.ts).
+
+**Military careers.** Connect academies, qualifications, promotions and command to persistent squad members. Combine ground and space tactics with fleets, logistics and intelligence. Give capture, desertion, defection, injuries and trauma consequences. Make room for ceremonies, memorials, pensions and retirement.
+
+**Planets and enterprise.** Make cities and districts differ in law, culture, festivals, industries, living costs, criminal groups and environmental risk. Let local circumstances affect manufacturing, real estate, stock prices, shipping, political financing and business ownership. A blockade should change both the price of a shipment and the lives of the people waiting for it.
+
+**History and freedom.** Historical mode follows the established timeline. Dynamic mode lets factions and the player change it. Sandbox mode exposes character abilities, wealth, difficulty and historical outcomes. Branching should preserve both timelines, label their common decision and let players compare outcomes without overwriting a save. Start with [save slots](src/engine/saveSlots.ts) and [living history](src/engine/livingHistory.ts).
+
+## Earlier design notes
+
+The material below retains the original proposal and its own baseline. Use it for feature detail and historical context. The table above gives the proposed release order after 4.9.
+
 **Recommended first story • [The Bacta Line](#9-the-bacta-line)**
 
 A clinic on Ryloth will run out of bacta if the next freighter misses its delivery. The port authority will let the ship through the blockade in exchange for the names of the dockworkers who loaded it. Years ago on Kessel, the player may have sold the only safe docking codes to a Hutt.
