@@ -4,6 +4,7 @@ import { checkPromotionEligibility, getPlayableChildren } from './engine';
 import { due } from './letters';
 import { invitations, home, supportFrom } from './homecoming';
 import { evaluatePinnedGoalProgress, getTodayGoalOption, goalDestination } from './todayDeck';
+import { getLivingGalaxy5DashboardBrief } from './livingGalaxy5';
 import { localShift } from './pulseModel';
 
 export type Priority = { key: string; title: string; detail: string; urgent?: boolean };
@@ -52,6 +53,14 @@ export function lifePriorities(
     add('letters', promise.name + ' is waiting', 'Keep or cancel your promise this year', true);
   if (visit && ['contest', 'secret'].includes(visit.kind))
     add('visits', visit.title, visit.person?.name || 'A recording from ' + h.sealed, true);
+  if (s.age >= 16 && s.livingGalaxy5) {
+    const lg5 = getLivingGalaxy5DashboardBrief(s, c);
+    if (lg5.activeBeat) {
+      add('living-galaxy', lg5.activeBeat.title, lg5.activeBeat.planetName + ' · ' + lg5.roleLensLabel.replace(/ Lens$/, ''), true);
+    } else if (lg5.currentCondition && lg5.currentCondition.severity === 'high') {
+      add('living-galaxy', lg5.currentCondition.label + ' on ' + lg5.currentCondition.planetName, lg5.currentCondition.causedBy);
+    }
+  }
   if (s.signal?.flight) add('signal', 'Resume Ghost Signal', s.signal.flight.pilot + ' · Return to the wreck', true);
   else if (s.signal && s.signal.year !== s.currentYear && s.signal.reports.length < 3)
     add('signal', 'Next salvage flight', s.signal.reports.length + '/3 recordings recovered');

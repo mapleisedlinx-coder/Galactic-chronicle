@@ -53,6 +53,7 @@ import { inheritLegacyInstitutionForHeir } from './legacyInstitutionEngine';
 import { inheritLegends } from './legends';
 import { inheritMail } from './letters';
 import { inheritLivingCompanionsForHeir } from './livingCompanions';
+import { inheritLivingGalaxy5ForHeir } from './livingGalaxy5';
 import { inheritWorld } from './livingWorld';
 import { createDefaultMilitaryCombatState } from './militaryCombat';
 import { inheritedWinds } from './regions';
@@ -1293,6 +1294,7 @@ export function continueAsChild(
     ...hydratedChildState,
     worldStory: inheritWorldStoryForHeir(parentState, hydratedChildState, catalog),
     storyEngine: createInitialStoryEngineState(hydratedChildState),
+    livingGalaxy5: inheritLivingGalaxy5ForHeir(parentState, hydratedChildState, catalog, rng),
     chronicleSystems: buildInheritedChronicleSystemsForChild(
       parentState,
       hydratedChildState,

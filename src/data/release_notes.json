@@ -1,9 +1,33 @@
 {
-  "version": "4.9.0",
-  "codename": "Odyssey",
-  "releasedLabel": "Version 4.9",
-  "summary": "Carry a family travel journal across nine worlds. Collect postcards, shape three stories and pass cheaper travel to your heirs.",
+  "version": "5.0.0",
+  "codename": "The Living Galaxy",
+  "releasedLabel": "Version 5.0",
+  "summary": "Meet people who pursue their own careers, live through shifting planetary blockades and booms, and watch traceable decisions return decades later — even to your playable heir.",
   "highlights": [
+    {
+      "id": "v500_world_moves",
+      "category": "events",
+      "title": "A galaxy that moves every year",
+      "metric": "8 world states",
+      "summary": "Blockades, shortages, famines, migrations, rebellions, regime shifts and booms update local living costs, wages and HoloNet news — even for civilians who never open a military screen.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v500_autonomous_people",
+      "category": "careers",
+      "title": "People with independent lives",
+      "metric": "Autonomous cast",
+      "summary": "Your childhood friend, civic witness, sector commander and port broker pursue their own promotions, savings, families and allegiances each year. Survival and career decide who you meet.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v500_blockade_legacy",
+      "category": "upgrades",
+      "title": "Stories that remember across generations",
+      "metric": "7-stage arc",
+      "summary": "See immediate risks to civilians, supplies, trust and rank on the main dashboard. Trace why every tribunal, rebellion ask, classified dossier and heir reckoning returned.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v490_routes",
       "category": "upgrades",

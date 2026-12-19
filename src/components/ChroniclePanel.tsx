@@ -85,6 +85,7 @@ import { AnnualRoutineStrip } from './AnnualRoutineStrip';
 import { ExpansionPacksDesk } from './ExpansionPacksDesk';
 import { TodayPriorityDeck } from './TodayPriorityDeck';
 import { EraPrologueCard } from './EraPrologueCard';
+import { LivingGalaxy5Card } from './LivingGalaxy5Card';
 import type { TodayCardTarget } from '../engine/todayDeck';
 import { resolveStorySubTab, type StorySubTab } from '../engine/subTabNavigation';
 
@@ -566,6 +567,15 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                 );
               }}
             />
+
+            {/* The Living Galaxy 5.0 — World shifts, autonomous people & traceable blockade decisions */}
+            {!interruptWorld && (
+              <LivingGalaxy5Card
+                state={state}
+                catalog={catalog}
+                onCommitState={onCommitExpansionState}
+              />
+            )}
 
             {/* Career-Specific Era Prologue (Order 66 / Endor / Yuuzhan Vong / Starkiller) */}
             {state.alive && !interruptWorld && onCommitExpansionState && (

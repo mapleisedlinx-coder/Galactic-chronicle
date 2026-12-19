@@ -36,6 +36,7 @@ import {
 } from '../engine/homecoming';
 import { lifePriorities } from '../engine/lifePriorities';
 import { LifeChaptersCard } from './LifeChaptersCard';
+import { LivingGalaxy5Card } from './LivingGalaxy5Card';
 import './lifeOverview.css';
 
 const icons: Record<string, typeof Users> = {
@@ -55,6 +56,7 @@ const icons: Record<string, typeof Users> = {
   log: BookOpen,
   dispatch: Radio,
   wars: Orbit,
+  'living-galaxy': Orbit,
 };
 const signed = (n: number) => (n > 0 ? '+' : '') + n;
 type Props = { state: Life; catalog: GameCatalog; commit: ExpansionCommitFn };
@@ -410,6 +412,9 @@ export function LifeOverview(props: Props) {
           })}
         </div>
       </section>
+      <div className="col-span-full min-w-0">
+        <LivingGalaxy5Card state={s} catalog={c} onCommitState={props.commit} />
+      </div>
       <Visits {...props} />
       <LifeChaptersCard state={s} catalog={c} commit={props.commit} />
       <FamilyArchive state={s} />

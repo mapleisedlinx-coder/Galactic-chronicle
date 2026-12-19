@@ -63,6 +63,7 @@ import { advanceMail, due, inheritMail, loadMail } from './letters';
 import { restoreServiceRecord } from './serviceRecord';
 import { bactaRecoveryNote, hasRecordedBactaRecovery } from './bactaRecovery';
 import { activateWorld, applySandboxRules, evolveWorld, inheritWorld, livingCostFactor, worldIncome, worldPay } from './livingWorld';
+import { ensureLivingGalaxy5, getLivingGalaxy5EconomyEffect, tickLivingGalaxy5Year } from './livingGalaxy5';
 import { dedupeChronicleEntries, makeMonotonicChronicleId } from './chronicleIds';
 import { generateRandomCitizenName } from './characterRandomizer';
 import {
@@ -2612,7 +2613,8 @@ export function createCharacter(
 
   const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
-  const ready = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  const withWinds = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  const ready = { ...withWinds, livingGalaxy5: ensureLivingGalaxy5(withWinds, catalog, rng) };
   if (options.stationStart) {
     return { ...ready, station: { founder: ready.name, turns: [] } };
   }
@@ -6779,6 +6781,7 @@ export function ageUpYear(
   }
 
   nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
+  nextState = tickLivingGalaxy5Year(state, nextState, catalog, rng);
 
   // Evaluate newly earned BitLife-style Life Ribbons
   const ribbonCheck = evaluateLifeRibbons(nextState, catalog);
@@ -9759,14 +9762,15 @@ function annualHoldings(state:CharacterState, catalog:GameCatalog) {
 function annualRates(state:CharacterState,catalog:GameCatalog,basePay:number|undefined,
   detained:boolean,eraId:string,baseCost:number, age = state.age+1) {
   const regional=localEconomy(state,catalog);
+  const lg5Eco=getLivingGalaxy5EconomyEffect(state);
   const senateLawFx=computeActiveSenateLawEffects(state,catalog);
-  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100);
+  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100)*lg5Eco.salaryMultiplier;
   const salary=detained || !basePay ? 0 : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct)));
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
   const raw=age<ADULT_AGE || detained ? 0 : getEraAdjustedLivingCost(cost,eraId) *
-    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state);
+    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state)*lg5Eco.livingCostMultiplier;
   const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));
   return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw)};
 }

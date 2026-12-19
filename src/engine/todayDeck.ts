@@ -12,6 +12,7 @@ import { findBacta } from './freight';
 import { alertFarshore } from './farshore';
 import { boardAlert } from './companies';
 import { due as hasDueLetter } from './letters';
+import { getLivingGalaxy5DashboardBrief } from './livingGalaxy5';
 import type { CharacterState, GameCatalog, TodayGoalId } from './types';
 
 export type TodayCardTier = 'danger' | 'decision' | 'story' | 'goal' | 'routine';
@@ -342,6 +343,37 @@ export function buildTodayPriorityDeck(
       meta: `${activePrologue.careerLensLabel.replace(/ Lens$/, '')} · 1 AP`,
       ctaLabel: 'Decide Below',
       target: { tab: 'chronicle', subTab: 'feed', scrollToId: 'era-prologue-card' },
+    });
+  }
+
+  const lg5Brief = state.livingGalaxy5 ? getLivingGalaxy5DashboardBrief(state, catalog) : null;
+  if (lg5Brief?.activeBeat) {
+    decisionCards.push({
+      id: `today_lg5_${lg5Brief.activeBeat.stage}`,
+      tier: 'decision',
+      tierLabel: 'Living Galaxy',
+      title: lg5Brief.activeBeat.title,
+      detail: lg5Brief.activeBeat.whyTriggered,
+      meta: `${lg5Brief.activeBeat.planetName} · ${lg5Brief.roleLensLabel.replace(/ Lens$/, '')}`,
+      ctaLabel: 'Open Decision',
+      target: destination('living-galaxy'),
+    });
+  } else if (
+    lg5Brief?.currentCondition &&
+    lg5Brief.currentCondition.kind !== 'stable' &&
+    lg5Brief.currentCondition.severity === 'high'
+  ) {
+    const cond = lg5Brief.currentCondition;
+    const pct = Math.round((cond.priceMultiplier - 1) * 100);
+    storyCards.push({
+      id: `today_lg5_cond_${cond.kind}`,
+      tier: 'story',
+      tierLabel: 'World Shift',
+      title: `${cond.label} on ${cond.planetName}`,
+      detail: cond.summary,
+      meta: `${pct >= 0 ? `+${pct}%` : `${pct}%`} prices · ${cond.rulingFactionName}`,
+      ctaLabel: 'Inspect World',
+      target: destination('living-galaxy'),
     });
   }
 

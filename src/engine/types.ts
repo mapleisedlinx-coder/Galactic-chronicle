@@ -1466,6 +1466,7 @@ export interface CharacterState {
   serviceRecord?: import('./serviceRecord').ServiceRecord;
   afterlight?: import('./afterlight').FlightLog;
   world?: import('./livingWorld').World;
+  livingGalaxy5?: import('./livingGalaxy5').LivingGalaxy5State;
   lastingScars?: LastingScarRecord[];
   pendingCourtMartial?: PendingCourtMartialNotice | null;
   pendingAssetBuybacks?: PendingAssetBuyback[];
