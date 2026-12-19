@@ -46,11 +46,19 @@ try {
       assert.ok(await link.evaluate(e => e.getBoundingClientRect().height >= 44), id);
     }
     assert.ok(await scene.evaluate(e => e.scrollWidth <= e.clientWidth + 1), 'Scene width ' + width);
+    await page.getByText('Loading vitals...', { exact: true }).waitFor({ state: 'hidden' });
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: 'ui-checks/life-' + width + '.png' });
     console.log('Navigation and scene fit', width);
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  await tap('scene-world');
+  await byId('local-report').waitFor();
+  assert.ok((await byId('local-report').innerText()).includes('Travel risk'));
+  await byId('local-report').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'ui-checks/local-report.png' });
+  await tap('scene-world');
+  await byId('local-report').waitFor({ state: 'hidden' });
   await tap('scene-people');
   await byId('lg5-people-list').waitFor();
   await tap('scene-why');
@@ -78,7 +86,6 @@ try {
   await page.reload();
   await tap('title-continue-btn');
   await byId('life-scene').waitFor();
-  await tap('scene-world');
   await byId('lg5-last-feedback').waitFor();
   assert.equal(await byId('lg5-active-beat').count(), 0);
   assert.deepEqual(errors, []);

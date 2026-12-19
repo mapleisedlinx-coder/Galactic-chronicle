@@ -227,12 +227,23 @@
   .ri-scene { min-height: 205px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ri-backdrop { animation: ri-arrive .42s ease-out; }
+  :root:not([data-reduce-motion='true']) .ri-backdrop { animation: ri-arrive .42s ease-out; }
   @keyframes ri-arrive { from { opacity: .35; } to { opacity: 1; } }
 }
 .ri-role { display: flex; align-items: center; gap: 3px; text-align: left; color: #d5e4f1; }
 .ri-scene .ri-role { margin: -6px 0 -8px; }
-.ri-resume { background-position: center; background-size: cover; }
+.ri-resume[data-testid='title-continue-card'] { background-position: center; background-size: cover; }
+.ri-resume .font-mono-tabular.text-xs { white-space: normal; overflow: visible; }
+.ri-report { padding: 12px; background: #0f2032; border-radius: 12px; }
+.ri-report h3 { font-size: 16px; line-height: 1.35; font-weight: bold; margin-top: 6px; }
+.ri-report dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: 12px 0; }
+.ri-report dt { color: #adc3d9; font-size: 12px; }
+.ri-report dd { font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ri-report p { color: #d8e6f5; font-size: 13px; line-height: 1.5; }
+.ri-report button { display: inline-flex; gap: 6px; align-items: center; color: #a2dcff; font-size: 13px; }
+.ri-links [aria-expanded='true'] { background: #26455c; box-shadow: inset 0 0 0 1px #97daf7; }
+.ri-links small { white-space: normal; }
+
 .datapad-shell [data-testid^='desktop-tab-'][aria-current='page'] {
   background: #48372a;
   color: #ffdeae;
@@ -240,7 +251,7 @@
 }
 .datapad-shell [data-testid^='desktop-tab-'][aria-current='page'] span { color: inherit; }
 @media (max-width: 480px) {
-  .datapad-shell [data-current-view='overview'] .hub-banner { min-height: 48px; padding-block: 2px; }
+  .datapad-shell .wf-views[data-current-view='overview'] .hub-banner { min-height: 48px; padding-block: 2px; }
   .datapad-shell [data-current-view='overview'] .gc-location { display: none; }
   .datapad-shell .wf-views [role='tab'] { gap: 3px; }
   .datapad-shell .hub-related button { overflow-wrap: anywhere; }

@@ -11,7 +11,7 @@ Try starting a Redline career, opening My Life and checking the first decision. 
 - **Surface** shows the current world. Tap its name to open the atlas. The scene reacts to local unrest, shortages and booms. Worlds with similar terrain share artwork.
 - **Home** reflects your housing tier. When eligible, tap the name to open your housing options. **Ship** appears with a recognized ship in your fleet. Tap the ship name to visit the interior.
 - Changing views is free. It leaves your location, equipment and action points untouched. Tap your portrait for age and wardrobe previews or your job title for your profile.
-- **Needs attention** highlights an urgent item. **Up next** offers a useful activity in quieter years. **People** opens the recurring cast. **History** shows the causes and results of past decisions.
+- **Needs attention** highlights an urgent item. **Up next** offers a useful activity in quieter years. **Local report** shows the current planet’s price and wage changes, travel risk and news. **People** opens the recurring cast. **History** shows the causes and results of past decisions.
 
 ## Find familiar features
 
