@@ -17,6 +17,7 @@ export const routes: Route[] = [
   ['studio', 'Life', 'Portrait studio', 'self', 'overview', 'Preview age, wardrobe, scars and uniforms', 'portrait-studio'],
   ['album', 'Life', 'Family tree', 'self', 'family', 'Illustrated lineage, relatives and ancestors', 'family-album'],
   ['decks', 'Travel', 'Ship interior', 'assets', 'gear', 'Deck tour, cabin lights and trophies', 'starship-quarters-section'],
+  ['signal', 'Life', 'Ghost Signal', 'self', 'family', 'Pilot a salvage droid, rescue escape pods and recover flight recorders', 'ghost-signal'],
   ['redline', 'Work', 'Redline', 'path', 'missions', 'Live racing, time trials and league entry', 'redline'],
   ['garage', 'Work', 'Racing garage', 'path', 'missions', 'Buy a swoop or podracer, upgrade parts and simulate a race', 'activities-podracing-section'],
   ['beacon', 'Conflict', 'The Ninth Beacon', 'path', 'duty', 'Military campaign, squad training, supplies and memorials', 'beacon-command'],
@@ -136,6 +137,7 @@ export const routes: Route[] = [
     'Friends, promises, family album and memories',
     'letters',
   ],
+  ['workshop', 'Life', 'Droid workshop', 'self', 'family', 'Build, upgrade and dispatch droids for Ghost Signal', 'droid-workshop-section'],
   ['pets', 'Life', 'Pets & droids', 'self', 'family', 'Care for companions', 'life-pets'],
   [
     'homes',

@@ -359,6 +359,18 @@ export function buildTodayPriorityDeck(
     });
   }
 
+  if (state.signal?.flight && !state.prison) {
+    decisionCards.push({
+      id: 'today_signal',
+      tier: 'decision',
+      tierLabel: 'Salvage flight',
+      title: 'Resume Ghost Signal',
+      detail: state.signal.flight.pilot + ' is waiting on the wreck.',
+      meta: state.signal.reports.length + '/3 recordings',
+      ctaLabel: 'Resume flight',
+      target: destination('signal'),
+    });
+  }
   if (state.racingState?.liveCircuit && state.racingState.lastRaceYear === state.currentYear) {
     decisionCards.push({
       id: 'today_redline',

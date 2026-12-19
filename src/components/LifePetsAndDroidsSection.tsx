@@ -1,3 +1,4 @@
+import { DirectoryContext } from './wayfinding';
 import { isOutOfActions } from '../engine/actionPoints';
 import React from 'react';
 import { PawPrint } from 'lucide-react';
@@ -18,6 +19,17 @@ import {
   tameExoticCreature,
   upgradeCustomDroid,
 } from '../engine/engine';
+
+function SignalLink() {
+  const link = React.useContext(DirectoryContext).find(d => d.id === 'jump-signal' && !d.locked);
+  return link ? (
+    <button type="button" data-testid="workshop-signal" onClick={link.action}
+      className="w-full rounded-xl border border-teal-400/40 bg-teal-950/40 p-3 text-left text-sm font-semibold text-teal-200">
+      Ghost Signal · Launch a salvage flight ↗
+      <span className="block text-xs font-normal text-slate-200">Bring back a recorder and at least one pod to earn a rescue mark and +75 cr/year for your droid.</span>
+    </button>
+  ) : null;
+}
 
 interface LifePetsAndDroidsSectionProps {
   state: CharacterState;
@@ -202,6 +214,7 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
             </div>
           </div>
 
+          <SignalLink />
           {(state.customDroids ?? []).length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {(state.customDroids ?? []).map((droid, droidIdx) => {
@@ -253,6 +266,7 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
                       </span>
                     </div>
                     <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                      {!!droid.rescueMarks && <div className="text-teal-200">Rescue marks · {droid.rescueMarks} · +{droid.rescueMarks * 75} cr/yr included</div>}
                       Unwiped Memory: {droid.memoryYearsIntact} yr{droid.memoryYearsIntact === 1 ? '' : 's'} (Gen {droid.inheritedFromGeneration}) · {droid.passiveBonusLabel}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
