@@ -1,3 +1,5 @@
+body:has(.fl-panel[open]) { overflow:hidden }
+.fl-panel:not([open]) { display:none }
 .fl-open,.fl-panel {
   background:#0a1620; border:1px solid #416574; border-radius:16px; color:#eff9ff;
   text-align:left; font-size:14px; line-height:1.45; isolation:isolate; overflow-wrap:anywhere;

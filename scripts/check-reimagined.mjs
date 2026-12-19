@@ -139,7 +139,7 @@ try {
   }
   await page.setViewportSize({width:390, height:844});
   await tap('front-launch');
-  await front.waitFor({ state:'detached' });
+  await front.waitFor({ state:'hidden' });
   await byId('military-combat-briefing').waitFor();
   assert.equal(await byId('support-orin').getAttribute('aria-pressed'), 'true');
   await tap('military-begin-battle-btn');
@@ -149,6 +149,11 @@ try {
   await byId('front-debrief').waitFor();
   assert.match(await byId('front-debrief').innerText(), /Tev Orin made it back/);
   await tap('military-aar-close-btn');
+  await tap('frontlines');
+  await tap('front-Record');
+  await front.getByText(/Objective lost/).waitFor();
+  await front.getByRole('button',{name:'Close Frontlines'}).tap();
+  await front.waitFor({state:'hidden'});
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');

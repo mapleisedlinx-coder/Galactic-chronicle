@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import type { RefObject } from 'react';
 import { ChevronRight, Shield, X } from 'lucide-react';
 import { act, allowance, briefing, frontPriority, missing, operations, orders, personnel } from '../engine/frontlines';
 import { formatGalacticYear as date } from '../engine/engine';
@@ -45,49 +45,48 @@ function Meridian({ stage, ground }: {stage:number;ground?:boolean}) {
 }
 
 export function Frontlines(props:Props) {
-  const [open,set]=useState(false);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [visit,setVisit]=useState(0);
+  function open() {
+    setVisit(n=>n+1);
+    dialog.current?.showModal();
+  }
   const s=props.state;
   const f=s.frontlines;
   return <>
-    <button className="fl-open" type="button" data-testid="frontlines" onClick={()=>set(true)}>
+    <button className="fl-open" type="button" data-testid="frontlines" onClick={open}>
       <Meridian stage={f?.stage??0}/>
       <span><small>Operation Meridian</small><strong>Frontlines</strong>
         {frontPriority(s)?.title ?? (f ? f.place+' · '+f.stage+'/3 secured' : 'Choose a squadmate and deploy')}
       </span><ChevronRight/>
     </button>
-    {open && <Command {...props} close={()=>set(false)}/>}
+    <dialog ref={dialog} className="fl-panel" aria-label="Frontlines" data-testid="front-panel"
+      data-no-swipe="true" onKeyDown={e=>e.stopPropagation()} onPointerDown={e=>e.stopPropagation()}
+      onTouchStart={e=>e.stopPropagation()}>
+      <header><Shield size={18}/>Frontlines<button aria-label="Close Frontlines" onClick={()=>dialog.current?.close()}><X size={20}/></button></header>
+      {visit>0 && <Command key={visit} {...props} dialog={dialog}/>}
+    </dialog>
   </>;
 }
 
-function Command({state:s,catalog:c,deploy,commit,close}:Props & {close:()=>void}) {
+function Command({state:s,catalog:c,deploy,commit,dialog}:Props & {dialog:RefObject<HTMLDialogElement|null>}) {
   const b=briefing(s,c);
   const {f,active,roster}=b;
   const op=operations[f.stage];
   const [theater,setTheater]=useState<MilitaryTheater>(b.branch==='army'?'ground':'space');
   const [wing,select]=useState<Wing>(()=>(roster.find(missing)??roster.find(v=>v.status==='ready')??roster[0]).id as Wing);
   const [tab,view]=useState<'Orders'|'Squad'|'Record'>(()=>roster.some(missing)?'Squad':s.retirement || !op ? 'Record':f.stress>=2?'Squad':'Orders');
-  const dialog=useRef<HTMLDialogElement>(null);
   const [pick,choose]=useState('hold');
   const plans=orders(s,c,theater,wing);
   const plan=plans.find(v=>v.order===pick);
   const member=roster.find(v=>v.id===wing)!;
   const ground=theater==='ground';
   const duties=personnel(s,c,wing);
-  useLayoutEffect(()=>{
-    const el=dialog.current!;
-    const overflow=document.body.style.overflow;
-    document.body.style.overflow='hidden';
-    el.showModal();
-    return ()=>{el.close();document.body.style.overflow=overflow;};
-  },[]);
-  useLayoutEffect(()=>{dialog.current!.scrollTop=0;},[tab,f.reports[0]]);
+  useLayoutEffect(()=>{if(dialog.current) dialog.current.scrollTop=0;},[tab,f.reports[0],dialog]);
   function update(next:CharacterState) {
     if(next!==s) commit(next,next.chronicle[0].title,'confirm');
   }
-  return createPortal(<dialog ref={dialog} className="fl-panel" aria-label="Frontlines" data-testid="front-panel"
-    data-no-swipe="true" onCancel={e=>{e.preventDefault();close();}} onKeyDown={e=>e.stopPropagation()}
-    onPointerDown={e=>e.stopPropagation()} onTouchStart={e=>e.stopPropagation()}>
-    <header><Shield size={18}/>Frontlines<button aria-label="Close Frontlines" onClick={close}><X size={20}/></button></header>
+  return <>
     <div className="fl-chart"><Meridian stage={f.stage} ground={ground}/>
       <strong>{f.place}</strong><small>{f.stage}/3 secured · {f.saved} evacuated</small>
     </div>
@@ -124,7 +123,6 @@ function Command({state:s,catalog:c,deploy,commit,close}:Props & {close:()=>void
             // Release the browser's modal layer before the lazy combat screen mounts.
             event.stopPropagation();
             dialog.current?.close();
-            flushSync(close);
             deploy(plan.deployment);
           }}>{plan.held || 'Deploy with '+member.name+' · 1 AP'}</button>
         <small>Two deployments per year across all missions. Annual delivery adds 2 fuel and 2 kits.</small>
@@ -154,5 +152,5 @@ function Command({state:s,catalog:c,deploy,commit,close}:Props & {close:()=>void
       {tab==='Record' && (f.reports.length?f.reports.map((r,i)=><article key={i}><small>{date(r.year)}</small><b>{r.title}</b><p>{r.body}</p></article>):
         <p>Your first exercise or deployment opens the campaign log.</p>)}
     </div>
-  </dialog>,document.body);
+  </>;
 }
