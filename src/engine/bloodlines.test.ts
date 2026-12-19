@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BASE_CATALOG } from './catalog';
 import { createCharacter, continueAsChild, getAnnualEconomyBreakdown, ageUpYear, migrateCharacterState } from './engine';
-import { canDedicate, decideHouse, dedicate, estatePay, houseContacts, housePriority, readHouse, reviewHouse, wings, type HouseAction } from './bloodlines';
+import { canDedicate, decideHouse, dedicate, estatePay, houseContacts, housePriority, inheritHouse, readHouse, reviewHouse, wings, type HouseAction } from './bloodlines';
 import { home } from './homecoming';
 import { lifePriorities } from './lifePriorities';
 import { buildTodayPriorityDeck } from './todayDeck';
@@ -164,4 +164,32 @@ test('an anniversary is a real relationship event with a cooldown and cannot sur
   assert.equal(decideHouse(ready,act).credits,ready.credits-60);
   ready.relationships[2].alive=false;
   assert.equal(reviewHouse(ready,act),undefined);
+});
+
+test('a dynasty uncovers each secret once, carries deferred evidence and remembers each outcome', () => {
+  let s = start();
+  for (let i = 0; i < wings.length; i++) {
+    s = year(decideHouse(year(decideHouse(s, vow(i))), {kind:'keep', wing:i}));
+  }
+  const pass = (parent: Life) => reload(inheritHouse(parent, {
+    ...start(), currentYear: parent.currentYear + 20, generation: (parent.generation ?? 1) + 1,
+  }));
+  s = pass(s);
+  assert.equal(s.bloodlines?.secret, 0);
+  for (const [wing, w] of wings.entries()) {
+    s = pass(s);
+    assert.equal(s.bloodlines?.secret, wing);
+    const hide = wing === 1;
+    s = reload(decideHouse(s, {kind: hide ? 'seal' : 'reveal', wing}));
+    const h = s.bloodlines!;
+    assert.equal(h.secret, undefined);
+    assert.ok(h.history[0].body.includes(hide ? w.concealed : w.published));
+    assert.equal(readHouse({...h, secret: wing}), undefined);
+    if (hide) s = decideHouse(year(s), {kind:'repair', wing});
+  }
+  const last = pass(s);
+  assert.equal(last.bloodlines?.secret, undefined);
+  assert.deepEqual(last.bloodlines?.grants.map(g=>g.evidence), ['published','concealed','published']);
+  assert.ok(canDedicate(last.bloodlines));
+  assert.equal(estatePay(last), 590);
 });

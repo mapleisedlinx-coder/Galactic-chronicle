@@ -28,4 +28,4 @@ Once all three deeds are at peace and the records are open, dedicate a monument.
 
 The house, crest, original deeds, inscription, disputes and unfinished promises pass to the next generation. A sibling who signed can keep their place on the deed. Other claims pass to trustees or descendants, including rivals with their own relationships. The archive lists the last 16 custodians and 32 house events.
 
-A completed project can leave a sealed record for the heir. Pay the original project cost to publish the evidence and reconcile, or bury it for half the project cost in cash. A surviving copy can turn even a peaceful estate into a contested one.
+Each project can reveal its secret once. An heir receives one sealed record at a time. If they leave it unopened, the next heir faces the same choice. Pay the original project cost to publish the evidence and reconcile, or bury it for half the project cost in cash. The cover-up turns even a peaceful estate into a contested one. The outcome stays with the deed in the archive.

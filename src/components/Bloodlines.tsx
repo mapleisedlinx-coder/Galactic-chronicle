@@ -48,6 +48,7 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
   const [name, rename] = useState(h?.name ?? familyName(s));
   const [person, pick] = useState('');
   const [line, write] = useState('');
+  const [inscribing, inscribe] = useState(false);
   const [pending, preview] = useState<HouseAction>();
   const deed = h?.grants.find(g => g.wing === wing);
   const w = wings[wing];
@@ -79,6 +80,7 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
   }, [pending, page, wing, latest]);
   function apply(next: CharacterState) {
     preview(undefined);
+    inscribe(false);
     if (next !== s) commit(next, next.bloodlines!.history[0].title, 'confirm');
   }
   const title = h ? 'House ' + h.name : 'Found your house';
@@ -94,7 +96,7 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
       </div>
       <div className="bl-body">
         <nav>{(['Estate', 'Archive'] as const).map(label =>
-          <button key={label} aria-pressed={page === label} onClick={() => { view(label); preview(undefined); }}>{label}</button>
+          <button key={label} aria-pressed={page === label} onClick={() => { view(label); preview(undefined); inscribe(false); }}>{label}</button>
         )}</nav>
         {page === 'Archive' ? <>
           {h ? <>
@@ -105,6 +107,10 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
             {h.grants.map(g => <article key={g.wing}>
               <b>{wings[g.wing].name} · {phases[g.phase]}</b>
               <p>{g.founder} and {g.patron} · {date(g.year)} · {grantPay(g)} cr/year</p>
+              {g.evidence && <>
+                <small>{g.evidence === 'published' ? 'Evidence made public' : 'Evidence concealed'}</small>
+                <p>{wings[g.wing][g.evidence]}</p>
+              </>}
             </article>)}
             <h3>House history</h3>
             {h.history.map((m,i) => <article key={i}>
@@ -127,7 +133,7 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
           <nav className="bl-deeds">{wings.map((v,i) => {
             const g = h?.grants.find(g=>g.wing===i);
             return <button key={v.name} aria-pressed={wing===i} data-testid={'house-wing-'+i}
-              onClick={()=>{choose(i);preview(undefined);}}>
+              onClick={()=>{choose(i);preview(undefined);inscribe(false);}}>
               {v.name}<small>{h?.secret===i?'Sealed deed':g ? phases[g.phase] : v.cost+' cr'}</small>
             </button>;
           })}</nav>
@@ -145,9 +151,9 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
             {!name.trim() && <small>Enter your house name to sign.</small>}
           </> : <>
             <small>{deed.founder} &amp; {deed.patron} · {date(deed.year)}</small>
-            <blockquote>{secret ? w.secret : deed.phase === 'promised' ? w.wish :
+            {!(lockedYear && latest?.title.startsWith(w.name)) && <blockquote>{secret ? w.secret : deed.phase === 'promised' ? w.wish :
               deed.phase === 'contested' ? 'Two families still claim the same land. Neither has withdrawn its appeal.' :
-              deed.phase === 'estranged' ? w.sold : w.kept}</blockquote>
+              deed.phase === 'estranged' ? w.sold : w.kept}</blockquote>}
             <p>{selected ? selected.name + ' · ' + selected.label + ' · ' + selected.bond +
               (selected.id.startsWith('lg5:') ? ' trust' : ' bond') : 'The original signer is unavailable. The estate can still honor the deed.'}</p>
             {deed.phase === 'estranged' && <p>Income frozen until you settle the claim.</p>}
@@ -157,7 +163,7 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
             const t = reviewHouse(s,a);
             return t && <button key={a.kind} data-testid={'deed-'+a.kind} className="bl-action"
               aria-pressed={pending?.kind===a.kind} disabled={!!t.lock}
-              onClick={()=>preview(a)}>
+              onClick={()=>{preview(a);inscribe(false);}}>
               <span>{t.title}</span><small>{t.credits ? signed(t.credits)+' cr · ' : ''}1 AP</small>
               {t.lock && !lockedYear && <small className="bl-wide">{t.lock}</small>}
             </button>;
@@ -172,10 +178,14 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
           {canDedicate(h) && !lockedYear && <>
             <h3>Raise a family monument</h3>
             <p>Three deeds at peace. Leave a permanent inscription and earn another 100 cr/year.</p>
-            <label>Inscription<input maxLength={90} value={line} onChange={e=>write(e.target.value)}/></label>
-            <button className="bl-action" onClick={()=>apply(dedicate(s,line))}
+            <label>Inscription<input maxLength={90} value={line} onChange={e=>{write(e.target.value); inscribe(false);}}/></label>
+            {inscribing && <blockquote>“{line.trim()}”<br/>Future generations will see these words. The inscription cannot be changed.</blockquote>}
+            <button className="bl-action" onClick={()=>{
+              if (inscribing) apply(dedicate(s,line));
+              else { preview(undefined); inscribe(true); }
+            }}
               disabled={!line.trim() || mailLocked(s,16) || !!s.frontier?.pendingTransit || (!s.sandboxRules?.unlimitedActions && s.actionsRemaining < 1)}>
-              Dedicate · 1 AP
+              {inscribing ? 'Confirm dedication · 1 AP' : 'Preview inscription'}
             </button>
           </>}
           {h?.monument ? <blockquote>“{h.monument.inscription}”</blockquote> :

@@ -12,6 +12,8 @@ export const wings = [
     kept: 'The first leaves light up at dusk. Neighbors arrive carrying handwritten names.',
     sold: 'The grounds are rented for private ceremonies. The old neighbors wait outside.',
     secret: 'Beneath the roots is the register of families evicted to make room for the garden.',
+    published: 'You read the register aloud. The evicted families return to plant a row of lantern trees, each one bearing a name.',
+    concealed: 'A developer pays for your silence. A gardener finds a second register and files a claim for the families.',
   },
   {
     name: 'Freight hall', cost: 950, pay: 190,
@@ -19,6 +21,8 @@ export const wings = [
     kept: 'Every pilot has a key. Even the night shift votes on the next contract.',
     sold: 'A freight syndicate buys exclusive docking rights. The pilots surrender their keys.',
     secret: 'The oldest cargo ledger shows the pilots paid for half the foundations themselves.',
+    published: 'You credit the pilots for their investment. On the first payday, their grandchildren collect a share of the freight fees.',
+    concealed: 'The syndicate pays to bury the ledger. A retired pilot brings the matching receipts to court.',
   },
   {
     name: 'Sky archive', cost: 1600, pay: 320,
@@ -26,6 +30,8 @@ export const wings = [
     kept: 'A child hears their grandmother laugh for the first time. They play the clip twice.',
     sold: 'A private collector locks the tapes in a vault. Only paying guests hear them now.',
     secret: 'A recovered tape records the founding families promising never to sell a single voice.',
+    published: 'You open every recording to the public. By dawn, the corridor is full of people waiting to hear one voice.',
+    concealed: 'A collector pays to keep the tapes private. A technician broadcasts the original pledge, and the families sue.',
   },
 ] as const;
 export const crests = ['Sun', 'Moon', 'Star'] as const;
@@ -43,6 +49,7 @@ interface Grant {
   year: number;
   generation: number;
   gatheringYear?: number;
+  evidence?: 'published' | 'concealed';
 }
 interface Memory { year: number; author: string; title: string; body: string }
 export interface Bloodlines {
@@ -145,11 +152,11 @@ function terms(action: HouseAction, g: Grant | undefined, person?: HouseContact)
         credits: 0, bond: -10, standing: -4, phase: 'contested' };
     case 'reveal':
       if (!g) return;
-      return { title: 'Publish the original deed', body: 'You share the evidence at a public hearing. The families sign a new charter together.',
+      return { title: 'Publish the original deed', body: w.published,
         credits: -w.cost, bond: 18, standing: 15, phase: 'reconciled' };
     case 'seal':
       if (!g) return;
-      return { title: 'Protect the family name', body: 'You seal the documents. A surviving copy reaches the other family. They file a claim.',
+      return { title: 'Protect the family name', body: w.concealed,
         credits: Math.floor(w.cost / 2), bond: -16, standing: -5, phase: 'contested' };
   }
 }
@@ -208,7 +215,11 @@ export function decideHouse(s: Life, action: HouseAction): Life {
     estate = { ...base, grants: [...base.grants, { wing: action.wing, phase: 'promised', year: s.currentYear,
       generation: s.generation ?? 1, founder: s.name, contact: t.contact.id, patron: t.contact.name, tie: t.contact.tie }] };
   } else if (g && h) {
-    estate = { ...h, grants: h.grants.map(v => v === g ? { ...v, phase: t.phase, gatheringYear: action.kind === 'gather' ? s.currentYear : v.gatheringYear } : v) };
+    const updated: Grant = { ...g, phase: t.phase };
+    if (action.kind === 'gather') updated.gatheringYear = s.currentYear;
+    if (action.kind === 'reveal') updated.evidence = 'published';
+    if (action.kind === 'seal') updated.evidence = 'concealed';
+    estate = { ...h, grants: h.grants.map(v => v === g ? updated : v) };
     if (action.kind === 'reveal' || action.kind === 'seal') delete estate.secret;
   } else return s;
   if (t.contact?.id.startsWith(friendPrefix) && next.livingGalaxy5) {
@@ -257,8 +268,8 @@ export function inheritHouse(parent: Life, heir: Life): Life {
     });
     return { ...g, contact: id };
   });
-  const completed = grants.filter(g => g.phase !== 'promised');
-  const secret = h.secret ?? (completed.length ? completed[(generation - 2) % completed.length]?.wing : undefined);
+  // Original evidence can surface once per project. A deferred decision follows the deed.
+  const secret = h.secret ?? grants.find(g => g.phase !== 'promised' && !g.evidence)?.wing;
   const inherited = { ...h, grants, secret, ancestors: [parent.name, ...h.ancestors].slice(0, 16) };
   return record({ ...heir, relationships }, inherited, 'House ' + h.name + ' · The keys change hands',
     parent.name + ' passed on the estate.' + (secret != null ? ' A sealed deed waits in ' + wings[secret].name + '.' : '') +
@@ -277,10 +288,11 @@ export function readHouse(raw?: Bloodlines): Bloodlines | undefined {
   if (!raw.grants.every(g => g && Number.isInteger(g.wing) && wings[g.wing] &&
     ['promised','shared','estranged','reconciled','contested'].includes(g.phase) &&
     ['friend','family','partner','rival'].includes(g.tie) && name(g.founder) && name(g.patron) &&
+    (g.evidence === undefined || (g.phase !== 'promised' && ['published','concealed'].includes(g.evidence))) &&
     name(g.contact) && year(g.year) && year(g.generation) && (g.gatheringYear == null || year(g.gatheringYear)))) return;
   if (new Set(raw.grants.map(g => g.wing)).size !== raw.grants.length ||
     raw.grants.filter(g => g.phase === 'promised').length > 1 ||
-    (raw.secret != null && !raw.grants.some(g => g.wing === raw.secret && g.phase !== 'promised'))) return;
+    (raw.secret != null && !raw.grants.some(g => g.wing === raw.secret && g.phase !== 'promised' && !g.evidence))) return;
   return { ...raw, ancestors: raw.ancestors.slice(0, 16), history: raw.history.filter(m =>
     m && name(m.author) && year(m.year) && name(m.title) && typeof m.body === 'string' && m.body.length < 1000
   ).slice(0, 32) };
