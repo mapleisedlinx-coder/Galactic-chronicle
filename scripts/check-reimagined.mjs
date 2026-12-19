@@ -134,6 +134,8 @@ try {
   await tap('front-order-escort');
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width, height:844});
+    assert.equal(await byId('frontlines').count(), 1, 'Only one launcher after resizing');
+    assert.equal(await front.count(), 1, 'Only one dialog after resizing');
     assert.ok(await front.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     await page.screenshot({path:'ui-checks/frontlines-'+width+'.png'});
   }

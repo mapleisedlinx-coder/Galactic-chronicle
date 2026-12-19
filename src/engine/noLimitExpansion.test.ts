@@ -26,7 +26,7 @@ import type { CharacterState } from './types';
 
 const catalog = BASE_CATALOG;
 
-function makeReadyCharacter(): CharacterState {
+function makeReadyCharacter(rng = Math.random): CharacterState {
   const base = createCharacter(catalog, {
     name: 'Orin Solari',
     gender: 'male',
@@ -35,7 +35,7 @@ function makeReadyCharacter(): CharacterState {
     factionId: 'galactic_republic',
     startingAge: 28,
     forceSensitive: true,
-  });
+  }, rng);
   return {
     ...base,
     credits: 300_000,
@@ -197,7 +197,9 @@ test('Galactic Commodities Exchange: dynamic biome quotes, cargo hold expansion,
 });
 
 test('Saga Holocron & Opening Crawl: compiles numbered episodes, dynamic crawl prose, and ordered timeline nodes', () => {
-  let state = makeReadyCharacter();
+  // A random aptitude cap can drop intellect below 68 when the armor is forged.
+  // Use a qualified character so this test always exercises the timeline.
+  let state = makeReadyCharacter(() => 0.5);
   state = recruitLivingCompanion(state, 'comp_r7_astromech').state;
   state = forgeBeskarArmorSet(state, {
     alloyId: 'pure_beskar',
@@ -205,7 +207,9 @@ test('Saga Holocron & Opening Crawl: compiles numbered episodes, dynamic crawl p
     moduleId: 'whistling_birds',
     customName: 'Solari Beskar Cuirass',
   }).state;
-  state = triggerCanonDivergence(state, catalog, 'stop_order_66').state;
+  const divergence = triggerCanonDivergence(state, catalog, 'stop_order_66');
+  assert.ok(divergence.success, divergence.message);
+  state = divergence.state;
 
   const holocron = compileSagaHolocron(state, catalog);
   assert.equal(holocron.chapters.length, 3);

@@ -514,12 +514,12 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
 
       {activeSubTab === 'duty' && !state.prison && onCommitExpansionState && onLaunchMilitaryDeployment &&
         ((militaryBranch && state.age>=16) || state.frontlines) && (
-          <Frontlines key={state.id} state={state} catalog={catalog}
+          <Frontlines key={'frontlines-'+state.id} state={state} catalog={catalog}
             commit={onCommitExpansionState} deploy={onLaunchMilitaryDeployment} />
       )}
       {activeSubTab === 'duty' && !state.prison && onCommitExpansionState && onLaunchMilitaryDeployment &&
         (militaryBranch || state.beacon || Boolean(state.militaryCombat?.kiaMemorials?.length)) && (
-          <BeaconCommand key={state.id} state={state} catalog={catalog}
+          <BeaconCommand key={'beacon-'+state.id} state={state} catalog={catalog}
             commit={onCommitExpansionState} deploy={onLaunchMilitaryDeployment} />
         )}
 
