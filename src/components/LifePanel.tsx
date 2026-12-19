@@ -1,3 +1,4 @@
+import { GhostSignal } from './GhostSignal';
 import { LifeOverview, AssetSummary, FamilySupport } from './LifeOverview';
 import type { InventoryTarget } from '../engine/inventory';
 import { Letters, TradeWinds } from './LazyConsoles';
@@ -554,7 +555,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         ariaLabel={assets ? 'Asset sections' : 'Life sections'}
         sectionKey={assets ? 'menu_subtabs_assets' : 'menu_subtabs_life-subtab'}
         related={state.prison ? undefined :
-          activeTile === 'family' ? [['people','Relationships'], ['family','Parenting'], ['visits','Visits']] :
+          activeTile === 'family' ? [['signal','Ghost Signal'], ['workshop','Droids'], ['people','Relationships'], ['family','Parenting'], ['visits','Visits']] :
           activeTile === 'living' ? [['daily','Activities'], ['bacta','Med-bay'], ['school','Education']] :
           activeTile === 'wealth' ? [['market','Inventory'], ['debt','Credit'], ['ships','Shipyard']] :
           activeTile === 'gear' ? [['ships','Shipyard'], ['decks','Interior'], ['atlas','Atlas']] :
@@ -691,6 +692,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </>
       )}
 
+      {activeTile === 'family' && !state.prison && state.age >= 14 && onCommitExpansionState && (
+        <GhostSignal state={state} commit={onCommitExpansionState} />
+      )}
       {activeTile === 'family' && !state.prison && (
         <FamilyAlbum state={state} catalog={catalog} onVisit={id=>{
           selectRelative(id);

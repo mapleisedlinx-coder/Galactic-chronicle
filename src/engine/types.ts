@@ -1457,6 +1457,7 @@ export interface CharacterState {
   legends?: import('./legendStories').Legends;
   farshore?: import('./farshore').Sector;
   winds?: import('./regions').Winds;
+  signal?: import('./ghostSignal').Signal;
   homecoming?: import('./homecoming').Homecoming;
   beacon?: import('./beacon').Beacon;
   mail?: import('./letters').Mail;
@@ -2704,6 +2705,7 @@ export interface LegacyHeirloomDef {
 export interface CreateCharacterOptions {
   bactaStart?: boolean;
   refugeeStart?: boolean;
+  signalStart?: boolean;
   redlineStart?: boolean;
   beaconStart?: boolean;
   livingGalaxy?: boolean;
@@ -3099,6 +3101,7 @@ export interface CustomDroidRecord {
   modelId: CustomDroidModelId;
   modelName: string;
   chassisClass: string;
+  rescueMarks?: number;
   markLevel: 1 | 2 | 3;
   personalityQuirk: string;
   memoryYearsIntact: number;

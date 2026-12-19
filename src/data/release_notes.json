@@ -1,9 +1,33 @@
 {
-  "version": "4.6.0",
-  "codename": "Redline",
-  "releasedLabel": "Version 4.6",
-  "summary": "Take the controls on four racing circuits. Chase your best time in practice or race for a league title.",
+  "version": "4.7.0",
+  "codename": "Ghost Signal",
+  "releasedLabel": "Version 4.7",
+  "summary": "Three wrecks are transmitting the same distress call. Send in a droid, bring back the recorders and decide who hears the truth.",
   "highlights": [
+    {
+      "id": "v470_wrecks",
+      "category": "upgrades",
+      "title": "Board a silent fleet",
+      "metric": "3 wrecks",
+      "summary": "Practice from the title screen or open Life → People → Ghost Signal from age 14. Plan a route through electrical arcs, relays and batteries.",
+      "jumpTarget": "signal"
+    },
+    {
+      "id": "v470_droids",
+      "category": "careers",
+      "title": "Give your droids a mission",
+      "metric": "5 specialties",
+      "summary": "Use a free loaner or send a workshop droid. Chassis and upgrades affect power, arc protection, rescue pay and salvage value.",
+      "jumpTarget": "signal"
+    },
+    {
+      "id": "v470_tapes",
+      "category": "upgrades",
+      "title": "Follow the lost convoy",
+      "metric": "8 escape pods",
+      "summary": "Save people, recover the tapes and choose where the recordings go. Resume each move from Life and revisit your decisions in the archive.",
+      "jumpTarget": "signal"
+    },
     {
       "id": "v460_drive",
       "category": "upgrades",

@@ -1,3 +1,4 @@
+import { GhostSignal } from './GhostSignal';
 import { Redline } from './Redline';
 import { playerPortrait } from '../engine/starlight';
 import {OpeningSky} from './OpeningSky';
@@ -905,6 +906,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </button>
               </div>
 
+              <GhostSignal full={populatedSlotCount === saveSlots.length}
+                startCareer={() => onStartNew({name:'Vega Orin',signalStart:true,eraId:'clone_wars',startingYear:-22,
+                  startingAge:18,speciesId:'human',homeworld:'Taris',forceSensitive:false,factionId:'independent_civilian'})}/>
               <Redline full={populatedSlotCount === saveSlots.length}
                 startCareer={() => onStartNew({name:'Kira Vale',redlineStart:true,eraId:'clone_wars',startingYear:-22,
                   startingAge:18,speciesId:'human',homeworld:'Taris',forceSensitive:false,factionId:'independent_civilian'})}/>

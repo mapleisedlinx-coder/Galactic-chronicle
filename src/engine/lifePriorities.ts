@@ -51,6 +51,9 @@ export function lifePriorities(
     add('letters', promise.name + ' is waiting', 'Keep or cancel your promise this year', true);
   if (visit && ['contest', 'secret'].includes(visit.kind))
     add('visits', visit.title, visit.person?.name || 'A recording from ' + h.sealed, true);
+  if (s.signal?.flight) add('signal', 'Resume Ghost Signal', s.signal.flight.pilot + ' · Return to the wreck', true);
+  else if (s.signal && s.signal.year !== s.currentYear && s.signal.reports.length < 3)
+    add('signal', 'Next salvage flight', s.signal.reports.length + '/3 recordings recovered');
   const goal = getTodayGoalOption(s.pinnedTodayGoalId);
   if (goal) {
     const key = goalDestination(s, goal).routeKey;

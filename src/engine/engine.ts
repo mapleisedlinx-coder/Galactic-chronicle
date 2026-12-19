@@ -1,3 +1,4 @@
+import { restoreSignal } from './ghostSignal';
 import { advanceBeacon, openBeacon, readBeacon } from './beacon';
 import { advanceHome, readHome, workshopPay } from './homecoming';
 import { advanceGalaxy, invokeSeal, openingPassage } from './galaxyPulse';
@@ -2609,6 +2610,14 @@ export function createCharacter(
   const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const ready = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
+  if (options.signalStart) {
+    const scout = DROID_WORKSHOP_CATALOG.find(d => d.id === 'explorer_bd_unit')!;
+    const credits = scout.cost + 2200;
+    return buildOrPurchaseCustomDroid(
+      { ...ready, credits, peakCredits: Math.max(ready.peakCredits, credits) },
+      scout.id, 'Mote',
+    ).state;
+  }
   if (options.redlineStart) {
     const starter = RACER_CHASSIS_CATALOG[0];
     const budget = starter.cost + 6000;
@@ -8487,6 +8496,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
 
   const restored: CharacterState = {
     ...(parsed as CharacterState),
+    signal: restoreSignal(parsed.signal),
     version: SAVE_SCHEMA_VERSION,
     gender: normalizeCharacterGender(parsed.gender ?? 'male'),
     activeTempEvent: parsed.activeTempEvent ?? null,

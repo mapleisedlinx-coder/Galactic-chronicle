@@ -71,6 +71,7 @@ export function useDirectory(
           hint = 'Treat injuries with bacta therapy or a prosthetic';
         }
         const lock = () => {
+          if ((key === 'signal' || key === 'workshop') && s.age < 14) return 'Age 14+';
           if (key === 'redline' || key === 'garage') {
             if (s.prison) return 'In prison';
             if (s.age < (key === 'garage' ? 16 : 6)) return 'Later in life';
@@ -214,7 +215,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;
@@ -223,6 +224,9 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
       document.getElementById(key) ??
       document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
     if (!el || !el.getClientRects().length) {
+      if (key === 'droid-workshop-section') {
+        document.querySelector<HTMLButtonElement>('#life-pets[data-collapsed="true"] > button[aria-expanded="false"]')?.click();
+      }
       // Focus Mode unmounts the drawer contents. Reveal it before seeking the lazy launcher.
       if (['legends','letters','annual-routine-strip'].includes(key)) {
         document.querySelector<HTMLButtonElement>('#story-focus-consoles[data-collapsed="true"] > button[aria-expanded="false"]')?.click();
