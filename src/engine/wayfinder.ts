@@ -12,6 +12,7 @@ type Route = [
   anchor?: string,
 ];
 export const routes: Route[] = [
+  ['bloodlines', 'Life', 'Bloodlines', 'self', 'family', 'Found a house, build an estate, keep promises and settle inherited family disputes', 'bloodlines'],
   ['living-galaxy', 'Story', 'The Living Galaxy', 'self', 'overview', 'Changing worlds, autonomous people, blockade decisions and traceable history', 'living-galaxy-5-panel'],
   ['adventures', 'Story', 'Sector dispatches', 'chronicle', 'play', 'Choose an adventure and follow its next chapter', 'expansion-packs-desk'],
   ['odyssey', 'Travel', 'Odyssey', 'galaxy', 'holomap', 'Travel passport, planet stamps and postcard stories', 'odyssey'],

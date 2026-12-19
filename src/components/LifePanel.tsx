@@ -1,3 +1,4 @@
+import { Bloodlines } from './Bloodlines';
 import { GhostSignal } from './GhostSignal';
 import { LifeOverview, AssetSummary, FamilySupport } from './LifeOverview';
 import type { InventoryTarget } from '../engine/inventory';
@@ -692,6 +693,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
         </>
       )}
 
+      {activeTile === 'family' && !state.prison && onCommitExpansionState && (
+        <Bloodlines key={state.id} state={state} commit={onCommitExpansionState} />
+      )}
       {activeTile === 'family' && !state.prison && state.age >= 14 && onCommitExpansionState && (
         <GhostSignal state={state} commit={onCommitExpansionState} />
       )}

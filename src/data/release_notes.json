@@ -1,9 +1,33 @@
 {
-  "version": "5.1.0",
-  "codename": "Reimagined",
-  "releasedLabel": "Version 5.1",
-  "summary": "Return to a decision with one tap. See your current world, home and ship alongside your character, then follow the people and choices that shaped this year.",
+  "version": "5.2.0",
+  "codename": "Bloodlines",
+  "releasedLabel": "Version 5.2",
+  "summary": "Found a family house, share the land or sell out a friend, and let your heirs decide what to do with the original deeds.",
   "highlights": [
+    {
+      "id": "v520_house",
+      "category": "artwork",
+      "title": "Build a home for your dynasty",
+      "metric": "3 projects",
+      "summary": "Open My Life → People → Bloodlines at age 16. Name your house and choose a crest. Your estate lights up as each promise becomes a building.",
+      "jumpTarget": "bloodlines"
+    },
+    {
+      "id": "v520_trust",
+      "category": "events",
+      "title": "Decide who gets a share",
+      "metric": "1 decision/year",
+      "summary": "Make a promise with a friend, partner or relative. Keep it next year or take the money and face a dispute. Hold a reunion or plan an anniversary once the deed is settled.",
+      "jumpTarget": "bloodlines"
+    },
+    {
+      "id": "v520_inherit",
+      "category": "upgrades",
+      "title": "Inherit a secret",
+      "metric": "3 original deeds",
+      "summary": "Your heirs inherit the income and unresolved promises. Meet the other family, reveal a hidden deed or protect the family name. Dedicate a monument after settling all three projects peacefully.",
+      "jumpTarget": "bloodlines"
+    },
     {
       "id": "v510_resume",
       "category": "upgrades",

@@ -1,4 +1,5 @@
 import { logArrival } from './travelLog';
+import { estatePay, readHouse } from './bloodlines';
 import { restoreOdyssey, fareDiscount } from './odyssey';
 import { restoreStation, stationPay } from './starhaven';
 import { restoreSignal } from './ghostSignal';
@@ -8427,6 +8428,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     ...(parsed as CharacterState),
     station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
+    bloodlines: readHouse(parsed.bloodlines),
     signal: restoreSignal(parsed.signal),
     version: SAVE_SCHEMA_VERSION,
     gender: normalizeCharacterGender(parsed.gender ?? 'male'),
@@ -9739,7 +9741,7 @@ export function sellMarketAsset(
 // Keep the forecast and the actual turn on the same rates. Random dividends,
 // incidents and changes of job or government can still change the final receipt.
 function annualHoldings(state:CharacterState, catalog:GameCatalog) {
-  let assetIncome=workshopPay(state)+stationPay(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
+  let assetIncome=workshopPay(state)+stationPay(state)+estatePay(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
   for (const id of state.ownedAssetIds) {
     const a=catalog.life.assets.find(v=>v.id===id);
     if (!a) continue;

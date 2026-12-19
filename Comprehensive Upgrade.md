@@ -2,7 +2,7 @@
 
 ## Living Galaxy roadmap
 
-**Versions 5.0–6.0** · [5.1 Reimagined](docs/reimagined.md) · Shipped [5.0 The Living Galaxy](docs/the-living-galaxy.md) (built on [4.9 Odyssey](docs/odyssey.md)) · [Shipped release notes](src/data/release_notes.json)
+**Versions 5.0–6.0** · [5.2 Bloodlines](docs/bloodlines.md) · Shipped [5.1 Reimagined](docs/reimagined.md) · Shipped [5.0 The Living Galaxy](docs/the-living-galaxy.md) (built on [4.9 Odyssey](docs/odyssey.md)) · [Shipped release notes](src/data/release_notes.json)
 
 Galactic Chronicle is a personal, single-player game. The ambition is to play a hundred lives and come away with a hundred different stories. Prioritize immersion, freedom, replayability and consequences that the player can trace back to their own decisions.
 
@@ -13,8 +13,8 @@ Galactic Chronicle is a personal, single-player game. The ambition is to play a 
 | Version | Working title | What the player should experience |
 | --- | --- | --- |
 | 5.0 | [The Living Galaxy](docs/the-living-galaxy.md) *(shipped)* | Meet people who pursue their own goals, follow a changing galaxy and see earlier decisions return years later. Bring these events together on the main dashboard. ([Engine](src/engine/livingGalaxy5.ts), [Dashboard](src/components/LivingGalaxy5Card.tsx)) |
-| 5.1 | [Reimagined](docs/reimagined.md) | Navigate five clear sections, see the character and surroundings change, and resume the most important decision in one tap. |
-| 5.2 | Bloodlines | Follow friendships, romance, family disputes and estrangements. Carry promises, reputations, estates and rivalries across generations. |
+| 5.1 | [Reimagined](docs/reimagined.md) *(shipped)* | Navigate five clear sections, see the character and surroundings change, and resume the most important decision in one tap. |
+| 5.2 | [Bloodlines](docs/bloodlines.md) | Follow friendships, romance, family disputes and estrangements. Carry promises, reputations, estates and rivalries across generations. |
 | 5.3 | Frontlines | Rise from recruit to commander. Lead a permanent squad, manage logistics and live with the consequences of orders through retirement. |
 | 5.4 | Horizons | Give all 178 worlds distinct places to explore and reasons to return. Connect local customs, work, housing, hazards and discoveries to everyday life. |
 | 5.5 | Tycoon | Found companies, hire managers, trade, invest, build property and weather shortages, acquisitions and bankruptcy. |
