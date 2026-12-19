@@ -44,6 +44,7 @@ jobs:
             package.json
             .github/workflows/build-apk.yml
             scripts/build-android.sh
+            scripts/android-repositories.gradle
 
       - name: Verify Android SDK & accept licenses
         run: |
@@ -98,7 +99,7 @@ jobs:
       - name: Type-check & run core engine tests
         run: |
           npm run lint
-          ./node_modules/.bin/tsx --test src/engine/appUpdater.test.ts src/engine/combatAndFunOverhaul.test.ts
+          ./node_modules/.bin/tsx --test src/engine/appUpdater.test.ts src/engine/combatAndFunOverhaul.test.ts src/engine/reimagined.test.ts src/engine/livingGalaxy5.test.ts
 
       - name: Resolve release metadata
         id: meta
@@ -125,6 +126,22 @@ jobs:
           VITE_UPDATE_REPO: ${{ github.repository }}
           VITE_COMMIT_SHA: ${{ steps.meta.outputs.short_sha }}
         run: npm run build
+
+      - name: Check mobile and desktop navigation in Chrome
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 3
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+          BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-reimagined.mjs
+
+      - name: Save navigation screenshots
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: navigation-screenshots
+          path: ui-checks/*.png
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Package OTA web bundle zip & manifest
         env:
@@ -206,15 +223,9 @@ jobs:
               }
             }
 
-            // Add Google Maven Central mirror and pin kotlin-gradle-plugin in buildscript dependencies.
+            // Pin kotlin-gradle-plugin in buildscript dependencies.
             const rootGradlePath = "android/build.gradle";
             let rootGradle = fs.readFileSync(rootGradlePath, "utf8");
-            if (!rootGradle.includes("maven-central.storage-download.googleapis.com")) {
-              rootGradle = rootGradle.replace(
-                /mavenCentral\(\)/g,
-                "mavenCentral()\n        maven { url \"https://maven-central.storage-download.googleapis.com/maven2/\" }"
-              );
-            }
             if (!rootGradle.includes("kotlin-gradle-plugin")) {
               rootGradle = rootGradle.replace(
                 /(classpath\s+["\x27]com\.android\.tools\.build:gradle:[^"\x27]+["\x27])/,

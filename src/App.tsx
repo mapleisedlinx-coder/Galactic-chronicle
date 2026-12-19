@@ -1,3 +1,4 @@
+import './components/reimagined.css';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
 import { DirectoryContext, useDirectory, revealSection } from './components/wayfinding';
@@ -12,7 +13,7 @@ import {
   ArrowLeft,
   Pin,
   BookOpen,
-  Wallet,
+  Landmark,
   Briefcase,
   ChevronDown,
   Compass,
@@ -36,6 +37,7 @@ import {
 import { useCollapsiblePreference } from './hooks/useCollapsiblePreference';
 import { AppModalHost } from './components/AppModalHost';
 import { AppRightRail } from './components/AppRightRail';
+import { resumeFocus, landscape } from './engine/reimagined';
 import { MobileBottomDock } from './components/MobileBottomDock';
 import { GameStateProvider, useGameState, type GamePhase } from './context/GameStateContext';
 import {
@@ -855,7 +857,8 @@ function AppInner() {
     [ensureEraDataLoaded,flushPendingSave]
   );
 
-  const handleContinue = useCallback(async (overrideState?: CharacterState) => {
+  const requestedResume = useRef<string | undefined>(undefined);
+  const handleContinue = useCallback(async (overrideState?: CharacterState, openPriority = false) => {
     const target = overrideState ?? savedState;
     if (!target) return;
     playDatapadTone('confirm');
@@ -865,6 +868,7 @@ function AppInner() {
     scrollCacheRef.current = {};
     setNavStack([]);
     setInlineJumpLabel(null);
+    requestedResume.current = openPriority ? resumeFocus(target)?.key : undefined;
     setSavedState(target);
     setState(target);
     setActiveTab(target.alive ? 'self' : 'chronicle');
@@ -2892,6 +2896,13 @@ function AppInner() {
   }, [activeTab, currentView, handleSwitchTab, seek, inlineJumpLabel, lifeStageProfile]);
   const quickJumpDestinations = useDirectory(state, catalog, Boolean(navPrefs.showAllUnlocked),
     handleGalacticHubAction, visitSection, openNotes);
+  useEffect(() => {
+    const key = requestedResume.current;
+    if (!key || phase !== 'playing' || !state || !quickJumpDestinations.length) return;
+    requestedResume.current = undefined;
+    const dest = quickJumpDestinations.find(d => d.id === 'jump-' + key && !d.locked);
+    dest?.action();
+  }, [phase, state, quickJumpDestinations]);
   const remember = (id: string, pin=false) => setShortcuts(updateShortcuts(shortcuts, id, pin));
   const visit = (dest: QuickJumpDestination) => {
     if (dest.locked) return;
@@ -3129,7 +3140,7 @@ function AppInner() {
   );
 
   const stageTabLabels = lifeStageProfile?.tabLabels ?? PRIMARY_TAB_LABELS;
-  const tabIcons = {self: Heart, path: Briefcase, galaxy: Compass, assets: Wallet, chronicle: BookOpen};
+  const tabIcons = {self: Heart, path: Briefcase, galaxy: Compass, assets: Landmark, chronicle: BookOpen};
 
   const commitTabSwipe = (dx: number, dy: number, elapsedMs: number) => {
     setSwipeHint(null);
@@ -3170,6 +3181,7 @@ function AppInner() {
       data-color-scheme={graphicsPrefs.colorScheme}
       data-job-theme={isJobThemeActive && effectiveJobTheme ? effectiveJobTheme.id : 'classic'}
       style={{ ...themeStyle,
+        '--ri-landscape': 'url("' + landscape(catalog.planets.find(p => p.id === state.currentPlanetId)) + '")',
         '--sl-light': designFor(currentEra?.id ?? state.eraId).light,
         '--sl-metal': designFor(currentEra?.id ?? state.eraId).metal,
         '--sl-era': currentEra?.bannerImage ? 'url("' + new URL(currentEra.bannerImage, document.baseURI).href + '")' : 'none',

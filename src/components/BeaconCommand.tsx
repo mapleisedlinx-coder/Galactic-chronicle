@@ -212,7 +212,7 @@ export function BeaconCommand({ state: s, catalog: c, commit, deploy }: Props) {
                     )}
                   </div>
                 ))}
-                <p>Find returning squadmates in Life → Overview → Family visits.</p>
+                <p>Find returning squadmates in My Life → Overview → Family visits.</p>
               </details>
             )}
             {brief?.stage && (

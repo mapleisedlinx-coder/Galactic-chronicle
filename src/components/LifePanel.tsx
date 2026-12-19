@@ -552,7 +552,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
     <div className="datapad-stack" data-testid="life-hub">
       {assets && !selfTiles.length && <p className="text-sm p-3">Your gear becomes available at age six.</p>}
       {selfTiles.length > 0 && <TabActionGrid
-        ariaLabel={assets ? 'Asset sections' : 'Life sections'}
+        ariaLabel={assets ? 'Empire sections' : 'My Life sections'}
         sectionKey={assets ? 'menu_subtabs_assets' : 'menu_subtabs_life-subtab'}
         related={state.prison ? undefined :
           activeTile === 'family' ? [['signal','Ghost Signal'], ['workshop','Droids'], ['people','Relationships'], ['family','Parenting'], ['visits','Visits']] :

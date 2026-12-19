@@ -1,4 +1,5 @@
-import { playerPortrait } from '../engine/starlight';
+import { LifeScene } from './LifeScene';
+import { orderPriorities } from '../engine/reimagined';
 import {PortraitStudio} from './PortraitStudio';
 import React, { useContext, useMemo, useState } from 'react';
 import {
@@ -18,7 +19,6 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
-import { CharacterAvatar } from './CharacterAvatar';
 import { DirectoryContext } from './wayfinding';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { formatGalacticYear as date, getJobById, getPlayableChildren } from '../engine/engine';
@@ -321,7 +321,9 @@ export function LifeOverview(props: Props) {
     () => new Map(destinations.filter((d) => !d.locked).map((d) => [d.id, d.action])),
     [destinations],
   );
-  const priorities = lifePriorities(s, c, (key) => links.has('jump-' + key));
+  const [focus, ...priorities] = orderPriorities(
+    s, lifePriorities(s, c, key => links.has('jump-' + key)),
+  );
   const title =
     getJobById(c, s.currentJobId)?.title ??
     (s.age < 6
@@ -333,28 +335,8 @@ export function LifeOverview(props: Props) {
           : 'Civilian');
   return (
     <div className="lc" data-testid="life-overview">
-      <section className="lc-panel">
-        <button
-          className="lc-profile"
-          onClick={links.get('jump-pulse')}
-          aria-label={'View profile for ' + s.name}
-        >
-          <CharacterAvatar
-            {...playerPortrait(s)}
-            jobTitle={title}
-            size="lg"
-          />
-          <div>
-            <span>
-              {date(s.currentYear)} · Age {s.age}
-            </span>
-            <h2>{s.name}</h2>
-            <p>
-              {s.speciesName} · {title}
-            </p>
-          </div>
-          <ChevronRight size={18} />
-        </button>
+      <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus} />
+      <section className="lc-panel ri-agenda">
         <PortraitStudio key={s.id} state={s} commit={props.commit} title={title}/>
         <button
           className="lc-vitals"
@@ -412,7 +394,7 @@ export function LifeOverview(props: Props) {
           })}
         </div>
       </section>
-      <div className="col-span-full min-w-0">
+      <div className="ri-galaxy min-w-0">
         <LivingGalaxy5Card state={s} catalog={c} onCommitState={props.commit} />
       </div>
       <Visits {...props} />

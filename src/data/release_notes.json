@@ -1,9 +1,33 @@
 {
-  "version": "5.0.0",
-  "codename": "The Living Galaxy",
-  "releasedLabel": "Version 5.0",
-  "summary": "Meet people who pursue their own careers, live through shifting planetary blockades and booms, and watch traceable decisions return decades later — even to your playable heir.",
+  "version": "5.1.0",
+  "codename": "Reimagined",
+  "releasedLabel": "Version 5.1",
+  "summary": "Return to a decision with one tap. See your current world, home and ship alongside your character, then follow the people and choices that shaped this year.",
   "highlights": [
+    {
+      "id": "v510_resume",
+      "category": "upgrades",
+      "title": "Pick up a pending decision",
+      "metric": "One tap",
+      "summary": "Use Resume on a saved life to reopen the current decision, treatment, appeal or salvage flight. Continue Life still opens your overview.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v510_scene",
+      "category": "artwork",
+      "title": "Look around your life",
+      "metric": "3 views",
+      "summary": "Switch between your planet, housing and a ship you own. Tap your portrait to change your look or preview another age.",
+      "jumpTarget": "studio"
+    },
+    {
+      "id": "v510_navigation",
+      "category": "upgrades",
+      "title": "Find your way around",
+      "metric": "5 sections",
+      "summary": "Life is now My Life, Assets is Empire and Story is Chronicle. Open People or History in My Life to see the cast and the consequences of your choices.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v500_world_moves",
       "category": "events",

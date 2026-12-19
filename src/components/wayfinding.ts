@@ -155,6 +155,7 @@ export function useDirectory(
             hint: (tab === 'menu' ? 'Menu' : sub + ' › ' + caption) + ' · ' + hint,
             keywords: [
               sub,
+              tab === 'assets' ? 'assets empire' : tab === 'chronicle' ? 'story chronicle' : '',
               view,
               key,
               hint,
@@ -239,6 +240,10 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
       else onMissing();
       return;
     }
+    if (key === 'living-galaxy-5-panel') {
+      revealGalaxyChapter('now');
+      return;
+    }
     focusPanel(el);
     if (
       (canLaunch || !['boardroom', 'living-galaxy'].includes(key)) &&
@@ -253,6 +258,23 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
     });
   });
   return () => cancelAnimationFrame(frame);
+}
+
+// A jump must reveal the requested chapter even after Hide or a previous visit to History.
+export function revealGalaxyChapter(tab: 'now' | 'people' | 'why') {
+  const panel = document.getElementById('living-galaxy-5-panel');
+  if (!panel) return;
+  panel.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click();
+  requestAnimationFrame(() => {
+    if (!panel.isConnected) return;
+    const button = panel.querySelector<HTMLButtonElement>('[data-testid="lg5-tab-' + tab + '"]');
+    if (button?.getAttribute('aria-selected') !== 'true') button?.click();
+    requestAnimationFrame(() => {
+      if (!panel.isConnected) return;
+      const decision = tab === 'now' && panel.querySelector<HTMLElement>('[data-testid="lg5-active-beat"]');
+      focusPanel(decision || panel);
+    });
+  });
 }
 
 export function focusPanel(el: HTMLElement) {

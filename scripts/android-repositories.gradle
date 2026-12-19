@@ -1,0 +1,12 @@
+// Capacitor and its plugins each declare their own buildscript repositories.
+// Prefer Google's mirror for Central dependencies even in those subprojects.
+// Leave each module's original repositories available for missing artifacts.
+gradle.beforeProject { project ->
+    [project.buildscript.repositories, project.repositories].each { repos ->
+        repos.google()
+        repos.maven {
+            name = 'GoogleCentralMirror'
+            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        }
+    }
+}

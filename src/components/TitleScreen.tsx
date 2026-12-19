@@ -1,3 +1,4 @@
+import { resumeFocus, landscape } from '../engine/reimagined';
 import { Starhaven } from './Starhaven';
 import { GhostSignal } from './GhostSignal';
 import { Redline } from './Redline';
@@ -111,7 +112,7 @@ interface TitleScreenProps {
   catalog: GameCatalog;
   savedState: CharacterState | null;
   onStartNew: (options: CreateCharacterOptions) => void;
-  onContinue: (overrideState?: CharacterState) => void;
+  onContinue: (overrideState?: CharacterState, openPriority?: boolean) => void;
   onSaveSlotChanged?: (nextState: CharacterState | null) => void;
 }
 
@@ -667,6 +668,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     });
   };
 
+  const focus = resumeFocus(savedState);
+  const savedWorld = catalog.planets.find(p => p.id === savedState?.currentPlanetId);
   const savedEra = savedState
     ? catalog.eras.find((e) => e.id === savedState.eraId)
     : undefined;
@@ -813,7 +816,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               {savedState && (
                 <section
                   data-testid="title-continue-card"
-                  className="aaa-cinema-card aaa-cinema-frame rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[#E2A138]/40"
+                  className="ri-resume"
+                  style={{ backgroundImage: 'linear-gradient(95deg,#07111cf7 5%,#07111cb0 76%,#07111c88),url("' + landscape(savedWorld) + '")' }}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <CharacterAvatar
@@ -822,7 +826,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="font-mono-tabular text-[11px] text-[#E2A138] tracking-[0.08em]">
-                        ACTIVE RECORD · {activeSlotId.replace('_', ' ').toUpperCase()}
+                        {savedWorld?.name ?? savedState.homeworld} · {activeSlotId.replace('_', ' ').toUpperCase()}
                       </div>
                       <div className="font-display text-2xl font-bold tracking-wide text-[#F4F7FB] truncate">
                         {savedState.name}
@@ -834,6 +838,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       </div>
                     </div>
                   </div>
+                  {focus && (
+                    <button type="button" data-testid="resume-priority" className="ri-resume-focus"
+                      onClick={() => onContinue(undefined, true)}>
+                      <span><small>Resume · {focus.detail}</small><strong>{focus.title}</strong></span>
+                      <ArrowRight size={20} aria-hidden />
+                    </button>
+                  )}
                   <button
                     type="button"
                     data-testid="title-continue-btn"

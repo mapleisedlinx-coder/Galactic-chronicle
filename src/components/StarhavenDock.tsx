@@ -228,7 +228,7 @@ export default function StarhavenDock({
               </button>
               <p>
                 {full
-                  ? 'Play in an existing life under Story → Adventures.'
+                  ? 'Play in an existing life under Chronicle → Adventures.'
                   : 'Start in an empty slot as Sera Tann, age 20. Welcome one ship per year and pass the station to your heir.'}
               </p>
             </>

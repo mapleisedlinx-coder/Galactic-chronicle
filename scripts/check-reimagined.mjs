@@ -1,0 +1,102 @@
+// Run against a built PWA and a temporary browser profile, never a player's saves.
+// Usage: node scripts/check-reimagined.mjs (requires playwright-core and Chrome).
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
+import { preview } from 'vite';
+
+const server = await preview({ preview: { host: '127.0.0.1', port: 4183, strictPort: true } });
+let browser, page;
+await mkdir('ui-checks', { recursive: true });
+try {
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  const byId = name => page.getByTestId(name);
+  const tap = name => byId(name).tap();
+  await page.addInitScript(() => { Math.random = () => 0.82; });
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('redline');
+  await tap('rl-career');
+  await tap('mobile-tab-self');
+  await byId('life-scene').waitFor();
+  const scene = byId('life-scene');
+  for (const name of ['home', 'surface']) {
+    await tap('scene-' + name);
+    await page.waitForFunction(() => {
+      const image = document.querySelector('.ri-backdrop');
+      return image?.complete && image.naturalWidth > 0;
+    });
+    assert.equal(await byId('scene-' + name).getAttribute('aria-pressed'), 'true');
+  }
+  const labels = ['My Life', 'Career', 'Galaxy', 'Empire', 'Chronicle'];
+  const tabs = ['self', 'path', 'galaxy', 'assets', 'chronicle'];
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 840 });
+    const prefix = width < 1024 ? 'mobile' : 'desktop';
+    for (const [i, id] of tabs.entries()) {
+      const link = byId(prefix + '-tab-' + id);
+      await link.waitFor();
+      assert.ok((await link.innerText()).includes(labels[i]), id);
+      assert.ok(await link.evaluate(e => e.getBoundingClientRect().height >= 44), id);
+    }
+    assert.ok(await scene.evaluate(e => e.scrollWidth <= e.clientWidth + 1), 'Scene width ' + width);
+    await page.getByText('Loading vitals...', { exact: true }).waitFor({ state: 'hidden' });
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: 'ui-checks/life-' + width + '.png' });
+    console.log('Navigation and scene fit', width);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await tap('scene-world');
+  await byId('local-report').waitFor();
+  assert.ok((await byId('local-report').innerText()).includes('Travel risk'));
+  await byId('local-report').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'ui-checks/local-report.png' });
+  await tap('scene-world');
+  await byId('local-report').waitFor({ state: 'hidden' });
+  await tap('scene-people');
+  await byId('lg5-people-list').waitFor();
+  await tap('scene-why');
+  await byId('lg5-why-history').waitFor();
+  await byId('living-galaxy-5-panel').locator('button[aria-expanded]').tap();
+  await tap('priority-living-galaxy');
+  await byId('lg5-active-beat').waitFor();
+  const before = await byId('lg5-active-beat').locator('h3').innerText();
+  console.log('Opened pending decision after collapsing History', before);
+  await byId('living-galaxy-5-panel').locator('button[aria-expanded]').tap();
+  await page.reload();
+  await byId('resume-priority').waitFor();
+  await page.screenshot({ path: 'ui-checks/resume.png' });
+  await tap('resume-priority');
+  await byId('lg5-active-beat').waitFor();
+  assert.equal(await byId('lg5-active-beat').locator('h3').innerText(), before);
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-testid="lg5-active-beat"]');
+    return el && el.getBoundingClientRect().top < innerHeight - 60;
+  });
+  await byId('lg5-active-beat').locator('button:enabled').first().tap();
+  await byId('lg5-last-feedback').waitFor();
+  await byId('lg5-active-beat').waitFor({ state: 'detached' });
+  console.log('Restored the same decision, selected one choice and received feedback');
+  await page.reload();
+  await tap('title-continue-btn');
+  await byId('life-scene').waitFor();
+  await byId('lg5-last-feedback').waitFor();
+  assert.equal(await byId('lg5-active-beat').count(), 0);
+  assert.deepEqual(errors, []);
+  console.log('Resolution persisted across reload');
+} catch (error) {
+  if (page && !page.isClosed()) {
+    await page.screenshot({ path: 'ui-checks/failure.png' });
+    console.error((await page.locator('body').innerText()).slice(0, 600));
+  }
+  throw error;
+} finally {
+  await browser?.close();
+  await server.close();
+}

@@ -429,7 +429,7 @@ export const routes: Route[] = [
   [
     'world',
     'Story',
-    'Living Galaxy',
+    'Living Galaxy activities',
     'chronicle',
     'play',
     'People, vocations, frontier, politics and racing',
