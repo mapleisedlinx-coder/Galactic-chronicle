@@ -1,4 +1,5 @@
 import { logArrival } from './travelLog';
+import { allowance, readFront } from './frontlines';
 import { estatePay, readHouse } from './bloodlines';
 import { restoreOdyssey, fareDiscount } from './odyssey';
 import { restoreStation, stationPay } from './starhaven';
@@ -3019,7 +3020,7 @@ export function checkRetirementEligibility(
 
   const pensionRate = Math.min(0.75, 0.25 + totalYearsServed * 0.02);
   const estimatedAnnualPension =
-    referenceSalary > 0 ? Math.max(600, Math.round(referenceSalary * pensionRate)) : 0;
+    (referenceSalary > 0 ? Math.max(600, Math.round(referenceSalary * pensionRate)) : 0) + allowance(state);
   const estimatedBonus = Math.round(estimatedAnnualPension * 0.5);
 
   if (!state.alive) reasons.push('Character is no longer living');
@@ -8428,6 +8429,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     ...(parsed as CharacterState),
     station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
+    frontlines: readFront(parsed.frontlines),
     bloodlines: readHouse(parsed.bloodlines),
     signal: restoreSignal(parsed.signal),
     version: SAVE_SCHEMA_VERSION,

@@ -1462,6 +1462,7 @@ export interface CharacterState {
   station?: import('./starhaven').Station;
   signal?: import('./ghostSignal').Signal;
   homecoming?: import('./homecoming').Homecoming;
+  frontlines?: import('./frontlines').Frontlines;
   beacon?: import('./beacon').Beacon;
   mail?: import('./letters').Mail;
   serviceRecord?: import('./serviceRecord').ServiceRecord;
@@ -4411,7 +4412,8 @@ export interface MilitarySquadmateRecord {
   tours: number;
   readyYear: number;
   lastPost: string;
-  status: 'ready' | 'wounded' | 'kia';
+  morale?: number;
+  status: 'ready' | 'wounded' | 'kia' | 'captured' | 'deserted' | 'defected';
   kiaYear?: number;
   kiaLocation?: string;
 }
@@ -4478,6 +4480,7 @@ export interface MilitaryOrderOption {
 }
 
 export interface MilitaryDeploymentOption {
+  front?: import('./frontlines').FrontOrder;
   beacon?: import('./beacon').BeaconTicket;
   id: string;
   theater: MilitaryTheater;

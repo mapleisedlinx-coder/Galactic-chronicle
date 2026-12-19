@@ -1,3 +1,4 @@
+import { frontPriority } from './frontlines';
 import { housePriority } from './bloodlines';
 import { nextJourney, cardsFor } from './odyssey';
 import { routes } from './wayfinder';
@@ -347,6 +348,12 @@ export function buildTodayPriorityDeck(
     });
   }
 
+  const front = frontPriority(state);
+  if (front) decisionCards.push({
+    id:'today_frontlines', tier:'decision', tierLabel:'Frontlines',
+    title:front.title, detail:front.detail, meta:'Operation Meridian',
+    ctaLabel:'Review orders', target:destination('frontlines'),
+  });
   const estate = housePriority(state);
   if (estate) decisionCards.push({
     id: 'today_bloodlines',

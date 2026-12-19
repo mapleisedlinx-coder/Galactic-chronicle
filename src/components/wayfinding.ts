@@ -83,7 +83,7 @@ export function useDirectory(
           if (
             s.prison &&
             (((tab === 'self' || tab === 'assets') && key !== 'cell') ||
-              ['adventures', 'beacon', 'destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
+              ['adventures', 'frontlines', 'beacon', 'destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
           if (
@@ -112,6 +112,7 @@ export function useDirectory(
           if (key === 'night' && s.age < 18) return 'Age 18+';
           if (key === 'powers' && !s.forceSensitive) return 'Requires Force sensitivity';
           if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';
+          if (key === 'frontlines' && !(s.frontlines || (classifyMilitaryCareer(getJobById(c,s.currentJobId)) && s.age>=16))) return 'Join active service at age 16+';
           if (key === 'beacon' && !(s.militaryCombat?.kiaMemorials?.length || s.beacon || (classifyMilitaryCareer(getJobById(c,s.currentJobId)) && s.age>=16 && !s.retirement))) return 'Join active service';
           if (key === 'recovery' && !s.pendingCourtMartial && !s.pendingAssetBuybacks?.length &&
             !s.lastingScars?.length && !s.outerRimAlias?.active && !canAdoptOuterRimAlias(s).eligible)
@@ -220,7 +221,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['bloodlines', 'odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['frontlines','bloodlines', 'odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;

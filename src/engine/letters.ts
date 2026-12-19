@@ -145,7 +145,7 @@ export function contacts(s: Life): Contact[] {
       const member = staff[i];
       const slot = ['sol','orin','renn'][i];
       const mate = s.militaryCombat?.squadmates?.find(m=>m.id===slot);
-      if(mate?.status==='kia') continue;
+      if(mate && !['ready','wounded'].includes(mate.status)) continue;
       // New recruits never inherit a letter or a promise from their predecessor.
       const id = 'unit:' + i + (mate?.replacementNumber
         ? ':r' + mate.replacementNumber : mate && mate.name !== member.name ? ':' + mate.name : '');

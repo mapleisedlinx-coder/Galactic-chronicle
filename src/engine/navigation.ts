@@ -1,3 +1,4 @@
+import { frontPriority } from './frontlines';
 import type { CharacterState, GameCatalog } from './types';
 import { hasActionPoints, isOutOfActions } from './actionPoints';
 import {
@@ -831,7 +832,7 @@ export function computeTabBadges(
     (espionageCritical ? 1 : 0) +
     activeBounty +
     activeHeist +
-    activeRescue + (state.prison ? 0 : youthReady);
+    activeRescue + (frontPriority(state)?.urgent ? 1 : 0) + (state.prison ? 0 : youthReady);
 
   const activeSiegesCount = (state.activeSieges ?? []).length;
   const activeConquestCount = saga.activeConquest ? 1 : 0;
