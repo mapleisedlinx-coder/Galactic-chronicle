@@ -1,9 +1,33 @@
 {
-  "version": "4.7.0",
-  "codename": "Ghost Signal",
-  "releasedLabel": "Version 4.7",
-  "summary": "Three wrecks are transmitting the same distress call. Send in a droid, bring back the recorders and decide who hears the truth.",
+  "version": "4.8.0",
+  "codename": "Starhaven",
+  "releasedLabel": "Version 4.8",
+  "summary": "Build an orbital station and guide six ships to safety before a solar storm. Your heirs can take over the docks.",
   "highlights": [
+    {
+      "id": "v480_convoy",
+      "category": "upgrades",
+      "title": "Bring the convoy home",
+      "metric": "60 people",
+      "summary": "Try a free simulation on the title screen. Start a station career or visit Story → Adventures from age 16. Each arrival offers three responses.",
+      "jumpTarget": "starhaven"
+    },
+    {
+      "id": "v480_station",
+      "category": "artwork",
+      "title": "Design a station",
+      "metric": "6 modules",
+      "summary": "Place neighboring partners around the ring. See how each plan changes food, alloy and rescue capacity before committing.",
+      "jumpTarget": "starhaven"
+    },
+    {
+      "id": "v480_legacy",
+      "category": "careers",
+      "title": "Leave a port to your family",
+      "metric": "3 partnerships",
+      "summary": "Ghost Signal, Redline and The Ninth Beacon can contribute supplies. Station income appears in your annual budget and your heir can finish the mission.",
+      "jumpTarget": "starhaven"
+    },
     {
       "id": "v470_wrecks",
       "category": "upgrades",

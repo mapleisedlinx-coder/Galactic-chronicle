@@ -31,7 +31,7 @@ export function GhostSignal(props: SignalProps) {
         <span>
           <small>
             <Radio size={15} />{' '}
-            {log?.flight ? 'Droid online' : props.state ? 'Salvage fleet' : 'New · 4.7'}
+            {log?.flight ? 'Droid online' : props.state ? 'Salvage fleet' : 'Droid rescue'}
           </small>
           <b>Ghost Signal</b>
           <span>

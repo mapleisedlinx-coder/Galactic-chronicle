@@ -1,3 +1,4 @@
+import { Starhaven } from './Starhaven';
 import { GhostSignal } from './GhostSignal';
 import { Redline } from './Redline';
 import { playerPortrait } from '../engine/starlight';
@@ -906,12 +907,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </button>
               </div>
 
+              <section aria-label="Featured adventures" className="sh-featured">
+              <Starhaven full={populatedSlotCount === saveSlots.length}
+                startCareer={() => onStartNew({name:'Sera Tann',stationStart:true,eraId:'clone_wars',startingYear:-22,
+                  startingAge:20,speciesId:'human',homeworld:'Corellia',forceSensitive:false,factionId:'independent_civilian'})}/>
               <GhostSignal full={populatedSlotCount === saveSlots.length}
                 startCareer={() => onStartNew({name:'Vega Orin',signalStart:true,eraId:'clone_wars',startingYear:-22,
                   startingAge:18,speciesId:'human',homeworld:'Taris',forceSensitive:false,factionId:'independent_civilian'})}/>
               <Redline full={populatedSlotCount === saveSlots.length}
                 startCareer={() => onStartNew({name:'Kira Vale',redlineStart:true,eraId:'clone_wars',startingYear:-22,
                   startingAge:18,speciesId:'human',homeworld:'Taris',forceSensitive:false,factionId:'independent_civilian'})}/>
+              </section>
               <div className="gp-stories">
               <button type="button" data-testid="beacon-start" disabled={populatedSlotCount===saveSlots.length}
                 className="bl-start gp-poster" style={{gridColumn:'1 / -1', backgroundImage:"linear-gradient(0deg,#040a14f5,#07152822),url(./art/orbit.webp)"}}
