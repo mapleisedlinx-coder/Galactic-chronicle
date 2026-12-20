@@ -1,3 +1,4 @@
+import { conditions, skies } from '../engine/immersion';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Compass, Footprints, Landmark, MapPin, Notebook, Search, X } from 'lucide-react';
 import { formatGalacticYear as date, getQuickTravelSummary } from '../engine/engine';
@@ -147,6 +148,7 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
       const p=e.planet;
       const a=landmark(p.id)!;
       const page=h?.[p.id];
+      const outlook=conditions(p.id,s.currentYear);
       const fare=e.isHomeBase?0:computeRouteAdjustedFare(e.fare,s,route,c);
       const lock=e.isHomeBase?'':!e.reachableByFleet?e.lockReason||'Route unavailable':
         mailLocked(s) || s.frontier?.pendingTransit?'Finish pending decisions or travel first.':
@@ -158,6 +160,7 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
           </span><ChevronRight size={16}/>
         </button>
         {target===p.id && <div className="hz-confirm"><small>{p.region} · {a.zone} · {e.controllerName}</small>
+          <p data-testid="im-destination">{outlook.light} · {skies[outlook.sky][0]} · {skies[outlook.sky][1]}</p>
           <p>{a.job} · Risk of {a.hazard}</p>
           {collection.has(p.id) && <p>{a.find}{page?.choice==='public'?' · '+a.ending:''}</p>}
           {underBlockade(s,p.id) && <p className="hz-warning">Blockade in effect</p>}

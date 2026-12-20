@@ -1,3 +1,6 @@
+import { conditions, skies } from '../engine/immersion';
+import { landscape } from '../engine/reimagined';
+import { Weather } from './Weather';
 import React, { useMemo } from 'react';
 import { Compass, ShieldAlert, Sparkles } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -40,6 +43,7 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
 
   if (!arrival || !biomeVisual) return null;
 
+  const forecast=conditions(arrival.planetId,state.currentYear);
   const frictionTone = FRICTION_TONE[arrival.frictionLevel] ?? 'text-[#94A3B8]';
   const reasonLabel =
     arrival.reason === 'regime_change' ? 'Regime Shifted Since Last Visit' : 'First Landing';
@@ -59,7 +63,8 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
     >
       <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[#243447] bg-[#0D131C] shadow-2xl">
         <SceneBackdropBanner
-          src={biomeVisual.imageUrl}
+          src={landscape(catalog.planets.find(p=>p.id===arrival.planetId))}
+          environment={<Weather cue={{stage:'Surface',sky:forecast.sky,light:forecast.light}}/>}
           alt={biomeVisual.altText}
           accentHex={biomeVisual.accentHex}
           fallbackGradient={biomeVisual.fallbackGradient}
@@ -67,7 +72,7 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
         >
           <div className="space-y-1">
             <div className="font-mono-tabular text-[11px] uppercase tracking-[0.14em] text-[#CBD5E1]">
-              {arrival.region} · {reasonLabel}
+              {arrival.region} · {reasonLabel} · {skies[forecast.sky][0]}
             </div>
             <h2
               id="world-arrival-title"

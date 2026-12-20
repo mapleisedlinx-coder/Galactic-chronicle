@@ -1748,6 +1748,7 @@ export interface CharacterState {
   /** Species heritage, languages, plagues/illnesses, vices, mental wellness, wardrobe, epithets, insurance, and deeper family dynamics */
   deepLife?: DeepLifeState;
   /** Custom sandbox & challenge mode rules active for this run */
+  postcards?: import('./immersion').Postcard[];
   affairs?: import('./shadows').Affairs;
   timeline?: import('./butterfly').Timeline;
   sandboxRules?: SandboxRulesConfig;

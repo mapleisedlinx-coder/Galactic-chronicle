@@ -7,7 +7,7 @@ import { playDatapadTone } from '../engine/sound';
 import { SheetGrabHandle } from './UnifiedSheetModal';
 
 type ReleaseCategory = 'all' | 'careers' | 'upgrades' | 'artwork' | 'events';
-export type ReleaseJumpTarget = 'career' | 'life' | 'activities' | 'factions' | 'chronicle' | 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks' | 'redline' | 'signal' | 'starhaven' | 'odyssey' | 'bloodlines' | 'frontlines' | 'horizons' | 'board' | 'butterfly' | 'shadows' | 'ascendancy';
+export type ReleaseJumpTarget = 'career' | 'life' | 'activities' | 'factions' | 'chronicle' | 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks' | 'redline' | 'signal' | 'starhaven' | 'odyssey' | 'bloodlines' | 'frontlines' | 'horizons' | 'board' | 'butterfly' | 'shadows' | 'ascendancy' | 'lookout';
 
 interface ReleaseHighlight {
   id: string;

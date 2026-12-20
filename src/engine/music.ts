@@ -1,3 +1,5 @@
+import { descriptions, skies, type Cue } from './immersion';
+import { ambienceFor, soundscape, themeFor } from './sceneAudio';
 import { isSoundMuted, subscribeSoundMute } from './sound';
 
 export type StarWarsTrackId =
@@ -111,6 +113,7 @@ export interface StarWarsTrackDef {
 }
 
 export interface AdaptiveMusicContext {
+  scene?: Cue;
   phase?: 'title' | 'playing' | 'paused' | 'gameover';
   eraId?: string;
   factionId?: string;
@@ -990,6 +993,9 @@ export function resolveAdaptiveStarWarsTrack(ctx: AdaptiveMusicContext): StarWar
     return 'throne_room';
   }
 
+  const theme = ctx.scene && themeFor(ctx.scene);
+  if (theme && (ctx.scene?.stage !== 'Surface' || !ctx.inCombatOrCrisis)) return theme;
+
   const faction = (ctx.factionId ?? '').toLowerCase();
   const era = (ctx.eraId ?? '').toLowerCase();
   const planet = (ctx.planetId ?? '').toLowerCase();
@@ -1261,7 +1267,12 @@ export function setSelectedAmbienceBiome(selection: 'auto' | PlanetAmbienceBiome
 export function getActiveAmbienceDef(): PlanetAmbienceDef {
   const sel = getSelectedAmbienceBiome();
   const effectiveId =
-    sel === 'auto' ? resolvePlanetAmbienceBiome(currentContext.planetId) : sel;
+    sel !== 'auto' ? sel : currentContext.scene ? ambienceFor(currentContext.scene) :
+      resolvePlanetAmbienceBiome(currentContext.planetId);
+  if (sel==='auto' && currentContext.scene) {
+    const {stage,sky,light}=currentContext.scene;
+    return { id:effectiveId, name:descriptions[stage], subtitle:light+' · '+skies[sky][0], samplePlanets:'' };
+  }
   return (
     PLANET_AMBIENCE_BIOMES.find((b) => b.id === effectiveId) ??
     PLANET_AMBIENCE_BIOMES[0]
@@ -1341,6 +1352,9 @@ export function setMusicVolume(volume: number): void {
     // Ignore storage errors
   }
   updateMasterMusicGain();
+  if (ambienceLevel && musicAudioCtx) {
+    ambienceLevel.gain.gain.setTargetAtTime(clamped * ambienceLevel.scale, musicAudioCtx.currentTime, 0.06);
+  }
   notifyMusicListeners();
 }
 
@@ -1356,9 +1370,32 @@ export function isMusicActivelyPlaying(): boolean {
   return isCurrentlyPlaying && isMusicEnabled() && !isSoundMuted();
 }
 
+// Resolve overlays by priority so dismissing a battle or viewer restores the underlying location.
+let baseContext: AdaptiveMusicContext = {phase:'title'};
+const overlays = new Map<symbol,{priority:number;cue:Cue}>();
+let scheduled = false;
+function refreshScene() {
+  if (scheduled) return;
+  scheduled = true;
+  queueMicrotask(() => { scheduled=false; mixContext(); });
+}
+export function mountScene(cue:Cue, priority:number) {
+  const key=Symbol();
+  overlays.set(key,{priority,cue});
+  refreshScene();
+  return () => { overlays.delete(key); refreshScene(); };
+}
 export function setMusicContext(nextContext: AdaptiveMusicContext): void {
+  baseContext={...nextContext};
+  mixContext();
+}
+function mixContext() {
   const prevPlanet = currentContext.planetId;
-  currentContext = { ...currentContext, ...nextContext };
+  const prevScene=currentContext.scene;
+  const top=Array.from(overlays.values()).sort((a,b)=>b.priority-a.priority)[0];
+  currentContext = {...baseContext,scene:baseContext.phase==='playing' ? top?.cue ?? baseContext.scene : undefined};
+  const scene=currentContext.scene;
+  const changed=prevScene?.stage!==scene?.stage || prevScene?.light!==scene?.light || prevScene?.sky!==scene?.sky;
   if (getSelectedMusicTrack() === 'auto') {
     const resolved = resolveAdaptiveStarWarsTrack(currentContext);
     if (resolved !== activePlayingTrackId) {
@@ -1370,12 +1407,11 @@ export function setMusicContext(nextContext: AdaptiveMusicContext): void {
     }
   }
   if (
-    prevPlanet !== currentContext.planetId &&
-    isPlanetAmbienceEnabled() &&
+    (changed || prevPlanet !== currentContext.planetId) &&
     getSelectedAmbienceBiome() === 'auto' &&
     !isSoundMuted()
   ) {
-    startPlanetAmbienceNode();
+    if (isPlanetAmbienceEnabled()) startPlanetAmbienceNode();
     notifyMusicListeners();
   }
 }
@@ -1667,9 +1703,10 @@ function getOrCreateAmbienceNoiseBuffer(ctx: AudioContext): AudioBuffer {
   const bufferSize = ctx.sampleRate * 3;
   const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
   const data = noiseBuffer.getChannelData(0);
-  let lastOut = 0;
+  let lastOut = 0, seed = 701;
   for (let i = 0; i < bufferSize; i++) {
-    const white = Math.random() * 2 - 1;
+    seed = (Math.imul(1664525,seed)+1013904223) >>> 0;
+    const white = seed/2147483648 - 1;
     lastOut = (lastOut + 0.03 * white) / 1.03;
     data[i] = lastOut * 3.2;
   }
@@ -1678,6 +1715,7 @@ function getOrCreateAmbienceNoiseBuffer(ctx: AudioContext): AudioBuffer {
   return noiseBuffer;
 }
 
+let ambienceLevel: {gain:GainNode;scale:number}|undefined;
 function startPlanetAmbienceNode(): void {
   stopPlanetAmbienceNode();
   if (typeof window === 'undefined' || !isPlanetAmbienceEnabled() || isSoundMuted()) {
@@ -1703,11 +1741,25 @@ function startPlanetAmbienceNode(): void {
     const droneGain = ctx.createGain();
     const outGain = ctx.createGain();
 
-    const baseVol = Math.max(0.02, getMusicVolume() * 0.075);
+    const cue=getSelectedAmbienceBiome()==='auto' ? currentContext.scene : undefined;
+    const mix=cue && soundscape(cue);
+    const scale=0.075*(mix?.[4] ?? 1);
+    ambienceLevel={gain:outGain,scale};
+    const baseVol = getMusicVolume() * scale;
     outGain.gain.setValueAtTime(0.0001, now);
     outGain.gain.linearRampToValueAtTime(baseVol, now + 0.4);
 
-    if (biome === 'desert_wind') {
+    if (mix) {
+      const [center,sweep,rate,pitch]=mix;
+      filter.type = center < 300 ? 'lowpass' : 'bandpass';
+      filter.frequency.setValueAtTime(center,now);
+      filter.Q.setValueAtTime(1.4,now);
+      lfo.frequency.setValueAtTime(rate,now);
+      lfoGain.gain.setValueAtTime(sweep,now);
+      droneOsc.type = center < 300 ? 'triangle' : 'sine';
+      droneOsc.frequency.setValueAtTime(pitch,now);
+      droneGain.gain.setValueAtTime(0.14,now);
+    } else if (biome === 'desert_wind') {
       filter.type = 'bandpass';
       filter.frequency.setValueAtTime(420, now);
       filter.Q.setValueAtTime(2.8, now);
@@ -1769,10 +1821,15 @@ function startPlanetAmbienceNode(): void {
 
     ambienceStopFn = () => {
       try {
-        noiseSource.stop();
-        lfo.stop();
-        droneOsc.stop();
-        outGain.disconnect();
+        const time=ctx.currentTime;
+        const end=time+(isSoundMuted() || !isPlanetAmbienceEnabled() ? 0 : 0.12);
+        outGain.gain.cancelScheduledValues(time);
+        outGain.gain.setValueAtTime(outGain.gain.value,time);
+        outGain.gain.linearRampToValueAtTime(0,end);
+        noiseSource.onended=()=>outGain.disconnect();
+        noiseSource.stop(end);
+        lfo.stop(end);
+        droneOsc.stop(end);
       } catch {
         // Ignore already stopped
       }
@@ -1783,6 +1840,7 @@ function startPlanetAmbienceNode(): void {
 }
 
 function stopPlanetAmbienceNode(): void {
+  ambienceLevel=undefined;
   if (ambienceStopFn) {
     ambienceStopFn();
     ambienceStopFn = null;
@@ -2162,6 +2220,8 @@ export function installMusicAutoStart(): () => void {
     window.removeEventListener('pointerdown', onFirstGesture);
     window.removeEventListener('keydown', onFirstGesture);
     unsubMute();
+    stopPlanetAmbienceNode();
+    stopMusicEngine();
     autoStartInstalled = false;
   };
 }

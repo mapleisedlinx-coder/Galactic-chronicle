@@ -1,3 +1,5 @@
+import { Weather, useSceneAudio } from './Weather';
+import { battleCue, skies } from '../engine/immersion';
 import { CommandTable } from './CommandTable';
 import React, { useMemo, useRef, useState } from 'react';
 import {
@@ -189,6 +191,9 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   sessionRef.current = session;
 
   const isSpace = session.theater === 'space';
+  const battleSky=battleCue(isSpace,session.deployment.targetPlanetId ?? characterState?.currentPlanetId ?? '',
+    characterState?.currentYear ?? 0,phase==='aar' ? commitSummary?.outcome : undefined);
+  useSceneAudio(battleSky,40);
   const scaleLabel = getCommandScaleLabel(session.scale, session.theater);
   const resolvedRankTier =
     session.rankTier ??
@@ -650,6 +655,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
             <div data-testid="military-combat-briefing" className="max-w-3xl mx-auto space-y-4 py-2">
               <div className="rounded-xl border border-[#2C3B4F] bg-[#101824] overflow-hidden">
                 <AnimatedEventScene
+                  environment={<Weather cue={battleSky}/>}
                   profile={resolveMilitaryBattleScene(session.theater, 'briefing')}
                   heightClass="h-32 sm:h-40"
                   imageOpacityClass="opacity-90"
@@ -666,7 +672,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                         <Swords className="h-3.5 w-3.5 shrink-0 text-[#F87171]" aria-hidden="true" />
                       )}
                       <span>
-                        {lore.eraLabel} · {scaleLabel} · {session.deployment.locationName}
+                        <span data-testid="im-theater">{skies[battleSky.sky][0]} · {scaleLabel} · {session.deployment.locationName}</span>
                       </span>
                     </div>
                     <h3 className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white leading-tight">
@@ -1413,6 +1419,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 }`}
               >
                 <AnimatedEventScene
+                  environment={<Weather cue={battleSky}/>}
                   profile={resolveMilitaryBattleScene(session.theater, 'aar', commitSummary.outcome)}
                   heightClass="h-28 sm:h-36"
                   imageOpacityClass="opacity-85"

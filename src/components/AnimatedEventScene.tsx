@@ -20,6 +20,7 @@ interface AnimatedEventSceneProps {
   lightboxTitle?: string;
   lightboxSubtitle?: string;
   inspectCuePosition?: 'top-right' | 'bottom-right';
+  environment?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -257,6 +258,7 @@ export const AnimatedEventScene: React.FC<AnimatedEventSceneProps> = ({
   lightboxTitle,
   lightboxSubtitle,
   inspectCuePosition = 'top-right',
+  environment,
   children,
 }) => {
   const imageUrl = resolveAnimatedSceneImageUrl(profile.sceneKey, eraBannerFallback);
@@ -311,6 +313,7 @@ export const AnimatedEventScene: React.FC<AnimatedEventSceneProps> = ({
       {/* Layer 2: Live Atmospheric VFX Particles / Rays / Streaks */}
       {profile.animated && <SceneVfxOverlay preset={profile.vfxPreset} />}
 
+      {environment}
       {/* Layer 3: Measured WCAG AA Contrast Scrim */}
       <div
         aria-hidden="true"
