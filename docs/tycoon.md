@@ -1,6 +1,6 @@
 # 5.5 · Tycoon
 
-Open **Career → Tycoon · Boardroom**, or search for **Tycoon** in Find. Enable Living Galaxy if prompted. Start a company at age 18, or take over the supply desk of a company from an earlier save. Existing firms start with an empty storage bay. Check for a shortage before advancing a year.
+Open **Career → My Role → Tycoon · Boardroom**, or search for **Tycoon** in Find. Enable Living Galaxy if prompted. Start a company at age 18, or take over the supply desk of a company from an earlier save. Existing firms start with an empty storage bay. Check for a shortage before advancing a year.
 
 ## Your first delivery
 

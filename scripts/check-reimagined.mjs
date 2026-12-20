@@ -224,6 +224,7 @@ try {
   await tap('redline');
   await tap('rl-career');
   await tap('mobile-tab-path');
+  await tap('path-subtab-duty');
   await tap('boardroom');
   await tap('br-firm0');
   await tap('br-Supply');
@@ -249,12 +250,14 @@ try {
   await page.screenshot({path:'ui-checks/tycoon-sites.png'});
   await tap('br-Books');
   await byId('br-invest').locator('summary').tap();
+  await byId('br-invest').getByLabel('Select security').selectOption({index:3});
   await tap('br-buy-share');
   assert.equal(await byId('br-sell-share').isEnabled(),true);
   await tap('br-sell-share');
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
+  await tap('path-subtab-duty');
   await tap('boardroom');
   await tap('br-Supply');
   assert.match(await byId('br-order').innerText(), /Relief/);
