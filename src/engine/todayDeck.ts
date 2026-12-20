@@ -555,6 +555,20 @@ export function buildTodayPriorityDeck(
     });
   }
 
+  const pending = state.affairs;
+  if (pending && !state.prison && state.alive) {
+    const danger = pending.witness !== undefined;
+    const t = pending.seat;
+    if (danger || (t && !t.order)) decisionCards.push({
+      id:'today_affairs', tier:'decision', tierLabel:danger ? 'Shadows' : 'Ascendancy',
+      title:danger ? 'Your informant is exposed' : t!.remaining ? t!.name+' needs a budget vote' : 'Polls close this year',
+      detail:danger ? 'Choose safe passage, testimony or betrayal. Silence costs your source and every lead.' :
+        t!.remaining ? 'Choose a policy before the year ends or lose 8 public trust.' : 'Count the votes or concede to '+t!.rival+'.',
+      meta:'Before next year', ctaLabel:danger ? 'Reach source' : 'Open council',
+      target:destination(danger ? 'shadows' : 'ascendancy'),
+    });
+  }
+
   const emergency = boardAlert(state);
   const exposed = exposedFirm(state)?.board;
   if (emergency || exposed) {

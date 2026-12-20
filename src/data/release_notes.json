@@ -1,9 +1,33 @@
 {
-  "version": "5.8.0",
-  "codename": "Butterfly Effect",
-  "releasedLabel": "Version 5.8",
-  "summary": "Return to a decision, live out another choice and compare both lives. Your original save stays in its own slot.",
+  "version": "5.8.1",
+  "codename": "Shadows & Ascendancy",
+  "releasedLabel": "Version 5.8.1",
+  "summary": "Build an informant network and run for planetary council. One stolen ledger can earn a bounty, swing a vote or secure relief for your region.",
   "highlights": [
+    {
+      "id": "v581_shadows",
+      "category": "events",
+      "title": "Who gave up your source?",
+      "metric": "5.6 Shadows",
+      "summary": "Open Career → My Role → Shadows at age 18. Recruit a crew, gather leads and hunt a bounty. When a warrant names a source, decide who pays.",
+      "jumpTarget": "shadows"
+    },
+    {
+      "id": "v581_ascendancy",
+      "category": "careers",
+      "title": "Win a mandate",
+      "metric": "5.7 Ascendancy",
+      "summary": "Pledge a local reform, challenge a rival and count the votes. A syndicate endorsement can win the seat and haunt your first year.",
+      "jumpTarget": "ascendancy"
+    },
+    {
+      "id": "v581_council",
+      "category": "upgrades",
+      "title": "Keep your election promise",
+      "metric": "3 years",
+      "summary": "Fund clinics, docks or audits. Negotiate with another planet and see the consequences in Trade Winds, HoloNet and your next campaign.",
+      "jumpTarget": "ascendancy"
+    },
     {
       "id": "v580_replay",
       "category": "events",

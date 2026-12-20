@@ -2,7 +2,7 @@
 
 ## Living Galaxy roadmap
 
-**Versions 5.0–6.0** · [5.8 Butterfly Effect](docs/butterfly-effect.md) · Shipped [5.5 Tycoon](docs/tycoon.md) · Shipped [5.4 Horizons](docs/horizons.md) · Shipped [5.3 Frontlines](docs/frontlines.md) · Shipped [5.2 Bloodlines](docs/bloodlines.md) · Shipped [5.1 Reimagined](docs/reimagined.md) · Shipped [5.0 The Living Galaxy](docs/the-living-galaxy.md) (built on [4.9 Odyssey](docs/odyssey.md)) · [Shipped release notes](src/data/release_notes.json)
+**Versions 5.0–6.0** · [5.8.1 Shadows & Ascendancy](docs/shadows-ascendancy.md) · [5.8 Butterfly Effect](docs/butterfly-effect.md) · Shipped [5.5 Tycoon](docs/tycoon.md) · Shipped [5.4 Horizons](docs/horizons.md) · Shipped [5.3 Frontlines](docs/frontlines.md) · Shipped [5.2 Bloodlines](docs/bloodlines.md) · Shipped [5.1 Reimagined](docs/reimagined.md) · Shipped [5.0 The Living Galaxy](docs/the-living-galaxy.md) (built on [4.9 Odyssey](docs/odyssey.md)) · [Shipped release notes](src/data/release_notes.json)
 
 Galactic Chronicle is a personal, single-player game. The ambition is to play a hundred lives and come away with a hundred different stories. Prioritize immersion, freedom, replayability and consequences that the player can trace back to their own decisions.
 
@@ -10,7 +10,7 @@ Galactic Chronicle is a personal, single-player game. The ambition is to play a 
 
 ### Proposed release order
 
-5.8 was prioritized ahead of 5.6 and 5.7. Shadows and Ascendancy remain planned. Keep future release and build numbers increasing when implementing those milestones.
+5.8 was prioritized ahead of 5.6 and 5.7. Shadows and Ascendancy ship together as 5.8.1 to keep Android and in-game updates moving forward. The next planned milestone is 5.9 Immersion.
 
 | Version | Working title | What the player should experience |
 | --- | --- | --- |
@@ -20,8 +20,8 @@ Galactic Chronicle is a personal, single-player game. The ambition is to play a 
 | 5.3 | [Frontlines](docs/frontlines.md) *(shipped)* | Rise from recruit to commander. Lead a permanent squad, manage logistics and live with the consequences of orders through retirement. |
 | 5.4 | [Horizons](docs/horizons.md) *(shipped)* | Give all 178 worlds distinct places to explore and reasons to return. Connect local customs, work, housing, hazards and discoveries to everyday life. |
 | 5.5 | [Tycoon](docs/tycoon.md) *(shipped)* | Found companies, hire managers, trade, invest, build property and weather shortages, acquisitions and bankruptcy. |
-| 5.6 | Shadows | Build a criminal network, run intelligence operations, hunt bounties and decide what to risk when an informant is compromised. |
-| 5.7 | Ascendancy | Negotiate treaties, contest elections, govern planets and face the public consequences of policy decisions. |
+| 5.6 | [Shadows](docs/shadows-ascendancy.md) *(5.8.1)* | Build a criminal network, run intelligence operations, hunt bounties and decide what to risk when an informant is compromised. |
+| 5.7 | [Ascendancy](docs/shadows-ascendancy.md) *(5.8.1)* | Negotiate treaties, contest elections, govern planets and face the public consequences of policy decisions. |
 | 5.8 | [Butterfly Effect](docs/butterfly-effect.md) | Choose how closely history follows its established course. Revisit a decision in a separate playable timeline while retaining the original save. |
 | 5.9 | Immersion | Give travel, homes, ceremonies and battles distinctive environments, transitions, weather, ambient sound and adaptive music. |
 | 6.0 | Infinite Lives | Test entire lives and family lines across systems. Balance pacing, performance, difficulty and the variety of outcomes. |

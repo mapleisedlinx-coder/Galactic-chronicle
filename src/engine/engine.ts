@@ -58,6 +58,7 @@ import { inheritDestinies, restoreDestinies } from './destinies';
 import { inheritRescue, restoreRescue } from './lastLight';
 import { advanceLegends, inheritLegends, legendAlert, restoreLegends } from './legends';
 import { advanceFarshore, alertFarshore, inheritSector, production, restoreSector } from './farshore';
+import { advanceAffairs, affairsAlert, readAffairs } from './shadows';
 import { readTimeline } from './butterfly';
 import { restoreWorld, boardAlert } from './companies';
 import { opening, storedWinds, inheritedWinds, localEconomy } from './regions';
@@ -6839,6 +6840,7 @@ export function ageUpYear(
   }
 
   const finishBudget = (end: CharacterState) => {
+    end = advanceAffairs(end, catalog);
     end = advanceBeacon(advanceHome(advanceGalaxy(state, end, catalog)));
     end = expireOverdueBuybacksOnAgeUp(end, nextYear);
     end = tickSenateCoalitionMeasuresOnAgeUp(end, nextYear);
@@ -8432,6 +8434,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
+    affairs: readAffairs(parsed.affairs,parsed.id),
     timeline: readTimeline(parsed.timeline),
     frontlines: readFront(parsed.frontlines),
     bloodlines: readHouse(parsed.bloodlines),
@@ -10063,7 +10066,7 @@ export function fastForwardYears(
   let yearsAdvanced = 0;
 
   for (let i = 0; i < targetYears; i += 1) {
-    const meeting = boardAlert(cur) ?? alertFarshore(cur) ?? legendAlert(cur);
+    const meeting = affairsAlert(cur) ?? boardAlert(cur) ?? alertFarshore(cur) ?? legendAlert(cur);
     if (meeting) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:meeting};
     const promise = due(cur);
     if (promise) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:`You promised to meet ${promise.name}. Open Letters in Story.`};

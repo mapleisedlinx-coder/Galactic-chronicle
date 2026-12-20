@@ -12,6 +12,8 @@ type Route = [
   anchor?: string,
 ];
 export const routes: Route[] = [
+  ['shadows', 'Conflict', 'Shadows', 'path', 'duty', 'Criminal network, informants, intelligence operations, syndicate and bounty hunting', 'shadows'],
+  ['ascendancy', 'Work', 'Ascendancy', 'path', 'duty', 'Planetary council elections, politics, government, policy and treaties', 'ascendancy'],
   ['butterfly', 'Story', 'Timelines', 'self', 'overview', 'Butterfly Effect · Revisit a choice, branch history, compare saves and play another timeline', 'butterfly'],
   ['horizons', 'Galaxy', 'Horizons', 'self', 'overview', 'Explore local sites, meet guides, take paid shifts, find discoveries and plan return trips', 'horizons'],
   ['bloodlines', 'Life', 'Bloodlines', 'self', 'family', 'Found a house, build an estate, keep promises and settle inherited family disputes', 'bloodlines'],
