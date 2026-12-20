@@ -414,12 +414,17 @@ export function evolveWorld(prev: Player, next: Player, c: GameCatalog): Player 
     const volatility = s.sandboxRules?.instability ?? 1;
     for (const f of w.firms) {
       const suspended = prev.prison || prev.age < 17;
-      f.lastProfit = suspended ? 0 : profit(f, w, regionalDemand, prev);
-      if (suspended) continue;
+      if (suspended) {
+        f.lastProfit = 0;
+        continue;
+      }
+      const books = statement(f, w, climates[w.climate].demand, regionalDemand, prev);
+      f.lastProfit = books.net;
       const b = f.board ??= office(prev, c, f);
       const risk = seeded(hash(`${w.seed}/board/${year}/${f.kind}`))();
-      closeBooks(f, b, year, volatility > 0 ? risk / volatility : 1, headline);
-      if (!f.crisis && !b.offer && !b.cooperative && b.losses < 2 && roll() < (b.chief === 0 ? 0.04 : 0.12) * volatility) {
+      closeBooks(f, b, year, volatility > 0 ? risk / volatility : 1, headline, books.yard);
+      const strikeRisk = (b.chief === 0 ? 0.04 : 0.12) * (b.yard?.buildings.includes('homes') ? 0.5 : 1);
+      if (!f.crisis && !b.offer && !b.cooperative && b.losses < 2 && roll() < strikeRisk * volatility) {
         f.crisis = true;
         headline(`Strike at ${b.name}. Staff want new terms.`);
       }

@@ -13,7 +13,7 @@ import { getUnresolvedNpcMemories } from './npcMemory';
 import { schoolOptions } from './fieldNotes';
 import { findBacta } from './freight';
 import { alertFarshore } from './farshore';
-import { boardAlert } from './companies';
+import { boardAlert, exposedFirm } from './companies';
 import { due as hasDueLetter } from './letters';
 import { getLivingGalaxy5DashboardBrief } from './livingGalaxy5';
 import type { CharacterState, GameCatalog, TodayGoalId } from './types';
@@ -555,14 +555,16 @@ export function buildTodayPriorityDeck(
     });
   }
 
-  if (boardAlert(state)) {
+  const emergency = boardAlert(state);
+  const exposed = exposedFirm(state)?.board;
+  if (emergency || exposed) {
     decisionCards.push({
       id: 'today_boardroom',
       tier: 'decision',
       tierLabel: 'Enterprise',
-      title: 'Boardroom Decision Waiting',
-      detail: 'Your syndicate or corporate holdings require an executive ruling this year.',
-      meta: 'Executive item',
+      title: emergency ? 'Boardroom Decision Waiting' : 'Supply shortage at ' + exposed?.hq.name,
+      detail: emergency ?? (exposed?.name + ' needs a reserve crate. Without it, lose 60% of sales and 180 cr this year.'),
+      meta: emergency ? 'Executive item' : 'Tycoon · Supply',
       ctaLabel: 'Open Boardroom',
       target: destination('board'),
     });

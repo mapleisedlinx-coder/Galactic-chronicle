@@ -1,3 +1,4 @@
+import { supplyRisk, operations, propertyValue, restoreYard, type Delivery, type Yard } from './tycoon';
 import { storedPulse } from './pulseModel';
 import { earned } from './legendStories';
 import type { CharacterState as Life, GameCatalog } from './types';
@@ -31,7 +32,8 @@ export interface Board {
   offer?: { name: string; value: number };
   trust?: boolean;
   cooperative?: boolean;
-  history: { year: number; net: number; message: string }[];
+  yard?: Yard;
+  history: { year: number; net: number; message: string; delivery?: Delivery }[];
 }
 export function office(s: Life, c: GameCatalog, f: Company): Board {
   if (f.board) return f.board;
@@ -119,9 +121,10 @@ export function statement(f: Company, w: World, demand: number, local: number, s
       : f.staff * (b?.chief === 0 ? 70 : 140) + (directors[b?.chief ?? -1]?.pay ?? 0);
   const subsidiaries = paused ? 0 : (b?.branches.reduce((n, v) => n + branchNet(s, v, demand), 0) ?? 0);
   const government = hold || !b?.contract ? 0 : f.crisis ? -b.contract.penalty : b.contract.price;
-  const earnings = sales + subsidiaries + government - payroll;
+  const yard = operations(s, w, f, sales);
+  const earnings = sales + subsidiaries + government - payroll + yard.rent + yard.freight - yard.disruption;
   const sharing = b?.cooperative ? Math.max(0, Math.round(earnings * 0.15)) : 0;
-  return { sales, payroll, subsidiaries, government, sharing, net: earnings - sharing };
+  return { yard, sales, payroll, subsidiaries, government, sharing, net: earnings - sharing };
 }
 
 export const urgent = (f: Company) =>
@@ -132,6 +135,14 @@ export const urgent = (f: Company) =>
       : f.crisis
         ? 'Strike'
         : '';
+export function exposedFirm(s: Life) {
+  const w = s.world;
+  if (!w || !s.alive || s.age < 17 || s.prison) return;
+  return w.firms.find(f => f.board && !urgent(f) &&
+    (f.board.yard?.lots.length ?? 0) <= Number(!!f.board.yard?.dispatch) &&
+    supplyRisk(s, w, f.board.hq).reason);
+}
+
 export function boardAlert(s: Life) {
   if (!s.alive || s.age < 17 || s.prison) return;
   const f = s.world?.firms.find(urgent);
@@ -145,9 +156,15 @@ export function closeBooks(
   year: number,
   risk: number,
   headline: (text: string) => void,
+  yard?: ReturnType<typeof operations>,
 ) {
   if (b.losses >= 2) return;
   const notes: string[] = [];
+  if (yard?.message) notes.push(yard.message);
+  if (yard?.used && b.yard) {
+    b.yard.lots.splice(0, yard.used);
+    delete b.yard.dispatch;
+  }
   if (b.contract) {
     if (f.crisis) {
       notes.push(
@@ -177,14 +194,15 @@ export function closeBooks(
     b.offer = {
       name,
       value: Math.round(
-        1800 + f.sites * 3500 + b.branches.length * 2200 + Math.max(0, f.lastProfit) * 2,
+        1800 + propertyValue(b) * 0.7 + (b.yard?.lots.reduce((sum, n) => sum + n, 0) ?? 0) +
+        f.sites * 3500 + b.branches.length * 2200 + Math.max(0, f.lastProfit) * 2,
       ),
     };
     notes.push(name + ' wants control. Expansion is frozen until you respond.');
   }
   const message = notes.join(' ');
   if (message) headline(b.name + ' · ' + message);
-  b.history = [{ year, net: f.lastProfit, message }, ...b.history].slice(0, 8);
+  b.history = [{ year, net: f.lastProfit, message, ...(yard?.delivery && { delivery: yard.delivery }) }, ...b.history].slice(0, 8);
 }
 
 export function restoreWorld(world?: World): World | undefined {
@@ -230,7 +248,7 @@ export function restoreWorld(world?: World): World | undefined {
             typeof h.message === 'string',
         )
       )
-        return f;
+        return b.yard ? { ...f, board: { ...b, yard: restoreYard(b) } } : f;
       return { ...f, board: undefined };
     }),
   };

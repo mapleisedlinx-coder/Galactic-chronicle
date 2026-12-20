@@ -1,9 +1,33 @@
 {
-  "version": "5.4.0",
-  "codename": "Horizons",
-  "releasedLabel": "Version 5.4",
-  "summary": "Find a local story on every world. Meet a guide, take a job and decide where your discoveries belong.",
+  "version": "5.5.0",
+  "codename": "Tycoon",
+  "releasedLabel": "Version 5.5",
+  "summary": "Build a company, fill a warehouse and choose who gets the last crate when the ports close.",
   "highlights": [
+    {
+      "id": "v550_tycoon",
+      "category": "careers",
+      "title": "From founder to employer",
+      "metric": "9 industries",
+      "summary": "Open Career → My Role → Tycoon · Boardroom. Start at 18 or bring an existing firm. Hire an executive and open Books to invest in shares.",
+      "jumpTarget": "board"
+    },
+    {
+      "id": "v550_supply",
+      "category": "events",
+      "title": "Who gets the last crate?",
+      "metric": "3 choices",
+      "summary": "Buy at headquarters or unload your own cargo. Keep a reserve, sell through a branch or deliver relief to put people back to work.",
+      "jumpTarget": "board"
+    },
+    {
+      "id": "v550_property",
+      "category": "upgrades",
+      "title": "Build on your own land",
+      "metric": "3 buildings",
+      "summary": "Add a freight depot, assembly hall or worker housing. Protect your investment during a takeover or leave it in trust for an heir.",
+      "jumpTarget": "board"
+    },
     {
       "id": "v540_sites",
       "category": "events",

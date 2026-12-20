@@ -76,7 +76,8 @@ export function worldMenu(
     s.pendingCareerMilestoneId ||
     s.pendingTransitionId ||
     s.electionState?.pendingResolution ||
-    s.worldStory?.pendingArrival;
+    s.worldStory?.pendingArrival ||
+    (desk === 'Work' && s.frontier?.pendingTransit);
   function add(
     group: string,
     id: string,
@@ -720,12 +721,15 @@ export function worldMenu(
         { ap: 0 },
       );
   }
+  let committed = false;
   return {
     options: list.map(({ run, ...view }) => view),
     perform(id: string) {
       const action = list.find((a) => a.id === id);
       if (!action || action.locked)
         return { state, message: action?.locked || 'Choice no longer available.', success: false };
+      if (committed) return { state, message: 'Reopen the menu to make another choice.', success: false };
+      committed = true;
       const text = action.run();
       if (external) return external;
       return { state: finishWorld(s, w, text), message: text, success: true };
