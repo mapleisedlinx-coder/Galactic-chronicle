@@ -1,3 +1,4 @@
+import { horizonPriority } from './horizonAtlas';
 import { frontPriority } from './frontlines';
 import { housePriority } from './bloodlines';
 import { nextJourney, cardsFor } from './odyssey';
@@ -464,6 +465,12 @@ export function buildTodayPriorityDeck(
       target: destination('redline'),
     });
   }
+  const site = horizonPriority(state);
+  if (site) decisionCards.push({
+    id:'today_horizons', tier:'decision', tierLabel:'Horizons',
+    title:site.title, detail:site.detail, meta:'Local discovery · 1 AP',
+    ctaLabel:'Return to the site', target:destination('horizons'),
+  });
   const rescue = state.beacon;
   if (rescue && rescue.stage < 3 && !state.pendingCourtMartial) {
     decisionCards.push({

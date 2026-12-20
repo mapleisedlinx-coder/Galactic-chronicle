@@ -1,3 +1,4 @@
+import { horizonPriority } from './horizonAtlas';
 import { frontPriority } from './frontlines';
 import { housePriority } from './bloodlines';
 import { nextJourney, cardsFor } from './odyssey';
@@ -88,6 +89,8 @@ export function lifePriorities(
   }
   if (s.racingState?.liveCircuit && s.racingState.lastRaceYear === s.currentYear)
     add('redline', 'Return to the grid', 'Entry paid · Finish before aging up');
+  const site = horizonPriority(s);
+  if (site) add('horizons',site.title,site.detail);
   if (s.beacon && s.beacon.stage<3 && !s.pendingCourtMartial)
     add('beacon','The Ninth Beacon',s.beacon.place+' · '+s.beacon.rescued+' of 36 rescued');
   else if(s.militaryCombat?.kiaMemorials?.some(m=>!m.honored))

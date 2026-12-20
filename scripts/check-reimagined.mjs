@@ -164,6 +164,54 @@ try {
   assert.match(await front.innerText(), /Objective lost/);
   await page.screenshot({path:'ui-checks/front-record.png'});
   console.log('Meridian retained the named officer and the failed objective across reload');
+  // Use a fresh save and normal travel controls for the Horizons field journal.
+  await page.close();
+  page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await page.addInitScript(() => { Math.random = () => 0.82; });
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('redline');
+  await tap('rl-career');
+  await tap('mobile-tab-self');
+  await tap('horizons');
+  const guide = byId('hz-panel');
+  await guide.waitFor();
+  await byId('hz-meet').waitFor();
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    assert.equal(await guide.count(),1);
+    assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.screenshot({path:'ui-checks/horizons-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('hz-meet');
+  await tap('hz-confirm');
+  await byId('hz-receipt').waitFor();
+  assert.match(await byId('hz-survey').innerText(),/100%/);
+  await tap('hz-survey');
+  await tap('hz-confirm');
+  await byId('hz-find').waitFor();
+  assert.equal(await byId('hz-public').isDisabled(),true);
+  assert.equal(await byId('hz-sold').isDisabled(),true);
+  const found = await byId('hz-find').locator('b').innerText();
+  await page.screenshot({path:'ui-checks/horizons-discovery.png'});
+  await tap('hz-Atlas');
+  await byId('hz-search').fill('Kamino');
+  await tap('hz-dest-kamino');
+  await byId('hz-travel').waitFor();
+  assert.match(await guide.innerText(),/Tipoca Breakwater/);
+  await page.screenshot({path:'ui-checks/horizons-atlas.png'});
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('horizons');
+  await byId('hz-find').waitFor();
+  assert.equal(await byId('hz-find').locator('b').innerText(),found);
+  await tap('hz-Journal');
+  await guide.getByText(/1 of 178 finds/).waitFor();
+  console.log('Horizons retained the discovery, locked same-year offers and opened a travel preview');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {

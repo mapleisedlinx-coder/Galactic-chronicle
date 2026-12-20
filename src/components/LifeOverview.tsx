@@ -1,3 +1,4 @@
+import { Horizons } from './Horizons';
 import { LifeScene } from './LifeScene';
 import { orderPriorities } from '../engine/reimagined';
 import {PortraitStudio} from './PortraitStudio';
@@ -314,7 +315,7 @@ export function AssetSummary({ state: s }: { state: Life }) {
   );
 }
 
-export function LifeOverview(props: Props) {
+export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
   const { state: s, catalog: c } = props;
   const destinations = useContext(DirectoryContext);
   const links = useMemo(
@@ -336,6 +337,7 @@ export function LifeOverview(props: Props) {
   return (
     <div className="lc" data-testid="life-overview">
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus} />
+      {!s.prison && <Horizons key={'horizons-'+s.id} {...props} />}
       <section className="lc-panel ri-agenda">
         <PortraitStudio key={s.id} state={s} commit={props.commit} title={title}/>
         <button

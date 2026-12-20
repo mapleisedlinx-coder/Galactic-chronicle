@@ -1,9 +1,33 @@
 {
-  "version": "5.3.0",
-  "codename": "Frontlines",
-  "releasedLabel": "Version 5.3",
-  "summary": "Take a named squad through Operation Meridian. Open Career during military service to choose your first orders, or start The Ninth Beacon and open Frontlines.",
+  "version": "5.4.0",
+  "codename": "Horizons",
+  "releasedLabel": "Version 5.4",
+  "summary": "Find a local story on every world. Meet a guide, take a job and decide where your discoveries belong.",
   "highlights": [
+    {
+      "id": "v540_sites",
+      "category": "events",
+      "title": "Step beyond the spaceport",
+      "metric": "178 sites",
+      "summary": "Open My Life → Horizons. Explore from age 16, work a local shift or meet a guide to cross safely. Festivals, blockades and local hazards change your options.",
+      "jumpTarget": "horizons"
+    },
+    {
+      "id": "v540_choices",
+      "category": "upgrades",
+      "title": "Return for the decision",
+      "metric": "178 discoveries",
+      "summary": "Return in a later year. Give a find to the community for rent relief and better local wages, or sell it to a collector for immediate credits and lose standing.",
+      "jumpTarget": "horizons"
+    },
+    {
+      "id": "v540_journal",
+      "category": "upgrades",
+      "title": "Leave an atlas to your heirs",
+      "metric": "12 landscapes",
+      "summary": "Search sites and plan voyages in the Atlas. Your family earns free guides, better solo scouting and higher shift pay as its collection grows.",
+      "jumpTarget": "horizons"
+    },
     {
       "id": "v530_meridian",
       "category": "events",
