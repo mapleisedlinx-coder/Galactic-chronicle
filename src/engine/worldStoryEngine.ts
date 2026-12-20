@@ -516,9 +516,10 @@ export function getCombinedWorldCostDiscounts(
   const record = ws.worldRecords[planetId];
   const tier = getStandingTierForScore(record?.standing ?? 0);
   const { trait } = getHomeworldRootTrait(state, catalog);
+  const localGrant = state.horizons?.pages[planetId]?.choice === 'public' ? 15 : 0;
 
   return {
-    rentDiscountPct: clamp((tier.rentDiscountPct ?? 0) + (trait.bonuses.rentDiscountPct ?? 0), 0, 40),
+    rentDiscountPct: clamp(localGrant + (tier.rentDiscountPct ?? 0) + (trait.bonuses.rentDiscountPct ?? 0), 0, 40),
     mealDiscountPct: clamp(tier.mealDiscountPct ?? 0, 0, 45),
     travelDiscountPct: clamp(trait.bonuses.travelDiscountPct ?? 0, 0, 30),
     standingGainBonusPct: clamp(trait.bonuses.standingGainBonus ?? 0, 0, 35),

@@ -1,3 +1,4 @@
+import { underBlockade } from './horizonAtlas';
 import { localShift, shifts } from './pulseModel';
 import { adjustment, percent, regionAt } from './regions';
 import { market } from './livingWorld';
@@ -117,6 +118,7 @@ export function getGalacticMarketQuotes(
     state.eraId === 'yuuzhan_vong_war' ||
     (state.militaryCombat?.deploymentsUsedThisYear ?? 0) > 0;
 
+  const embargo = underBlockade(state);
   return COMMODITIES.map((def) => {
     let mult = 1.0;
     let reason = 'Standard sector exchange parity';
@@ -150,6 +152,10 @@ export function getGalacticMarketQuotes(
       const delta = shifts[condition].cargo;
       mult *= 1 + delta / 100;
       reason = condition + ' ' + percent(delta) + ' · ' + reason;
+    }
+    if (embargo && condition !== 'Blockade' && !def.illegal) {
+      mult *= 1 + shifts.Blockade.cargo / 100;
+      reason = 'Blockade ' + percent(shifts.Blockade.cargo) + ' · ' + reason;
     }
     if (regional.cargo && !def.illegal) {
       mult *= 1 + regional.cargo / 100;

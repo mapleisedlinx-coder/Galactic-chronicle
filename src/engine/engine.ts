@@ -1,4 +1,5 @@
 import { logArrival } from './travelLog';
+import { readHorizons } from './horizonAtlas';
 import { allowance, readFront } from './frontlines';
 import { estatePay, readHouse } from './bloodlines';
 import { restoreOdyssey, fareDiscount } from './odyssey';
@@ -8429,6 +8430,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     ...(parsed as CharacterState),
     station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
+    horizons: readHorizons(parsed.horizons),
     frontlines: readFront(parsed.frontlines),
     bloodlines: readHouse(parsed.bloodlines),
     signal: restoreSignal(parsed.signal),

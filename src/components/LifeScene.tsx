@@ -109,6 +109,7 @@ export function LifeScene({ state: s, catalog, title, focus }: Props) {
             <div><dt>Travel risk</dt><dd>{local ? local.travelRisk + '/100' : 'No alert'}</dd></div>
           </dl>
           {local && <p>{local.summary}</p>}
+          {action('horizons') && <button type="button" onClick={action('horizons')}>Explore {place} <ArrowUpRight size={14} /></button>}
           {action('dispatch') && <button type="button" onClick={action('dispatch')}>HoloNet news <ArrowUpRight size={14} /></button>}
         </section>
       </div>

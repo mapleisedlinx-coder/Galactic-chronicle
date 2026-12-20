@@ -813,13 +813,13 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             onClose={() => closeAllNavigationModals(true)}
             onJumpToTab={(tab: ReleaseJumpTarget) => {
               closeAllNavigationModals(true);
-              if (tab === 'legends' || tab === 'last-light' || tab === 'destinies' || tab === 'atlas' || tab === 'studio' || tab === 'decks' || tab === 'redline' || tab === 'signal' || tab === 'starhaven' || tab === 'odyssey' || tab === 'bloodlines' || tab === 'frontlines') {
+              if (tab === 'legends' || tab === 'last-light' || tab === 'destinies' || tab === 'atlas' || tab === 'studio' || tab === 'decks' || tab === 'redline' || tab === 'signal' || tab === 'starhaven' || tab === 'odyssey' || tab === 'bloodlines' || tab === 'frontlines' || tab === 'horizons') {
                 const target = quickJumpDestinations.find((item) => item.id === 'jump-' + tab);
                 if (target && !target.locked) visit(target);
                 else showFeedback(target?.locked ?? 'Opens at age 6.');
               } else {
                 const tabMap: Record<
-                  Exclude<ReleaseJumpTarget, 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks' | 'redline' | 'signal' | 'starhaven' | 'odyssey' | 'bloodlines' | 'frontlines'>,
+                  Exclude<ReleaseJumpTarget, 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks' | 'redline' | 'signal' | 'starhaven' | 'odyssey' | 'bloodlines' | 'frontlines' | 'horizons'>,
                   PrimaryTabId
                 > = {
                   chronicle: 'chronicle',

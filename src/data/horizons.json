@@ -1,0 +1,892 @@
+{
+  "coruscant": [
+    "city",
+    "Level 1313 Night Exchange",
+    "unlisted elevator key"
+  ],
+  "tatooine": [
+    "dune",
+    "Twin Shadow Well",
+    "copper dew gauge"
+  ],
+  "naboo": [
+    "lake",
+    "Theed Spillway",
+    "pearl flood whistle"
+  ],
+  "nar_shaddaa": [
+    "city",
+    "Smuggler’s Moon Rooftop Arcade",
+    "counterfeit docking chit"
+  ],
+  "mandalore": [
+    "ridge",
+    "Sundari Glass Mile",
+    "enameled clan tile"
+  ],
+  "korriban": [
+    "ruin",
+    "Valley of Unmarked Steps",
+    "crimson burial token"
+  ],
+  "lothal": [
+    "plain",
+    "Prairie Signal Mill",
+    "wind-carved reed flute"
+  ],
+  "onderon": [
+    "green",
+    "Iziz Hanging Gate",
+    "beast keeper’s tether"
+  ],
+  "christophsis": [
+    "city",
+    "Prism Viaduct",
+    "split emerald lens"
+  ],
+  "dantooine": [
+    "plain",
+    "Enclave Grass Baths",
+    "worn training bead"
+  ],
+  "corellia": [
+    "forge",
+    "Coronet Drydock Nine",
+    "prototype thrust collar"
+  ],
+  "bespin": [
+    "orbit",
+    "Cloud City Weather Deck",
+    "sealed tibanna sample"
+  ],
+  "kashyyyk": [
+    "green",
+    "Wroshyr Highwalk",
+    "knotted canopy rope"
+  ],
+  "mon_cala": [
+    "lake",
+    "Reefwright Basin",
+    "miniature pressure hull"
+  ],
+  "csilla": [
+    "ice",
+    "The Blue Undercity",
+    "icebound star chart"
+  ],
+  "kamino": [
+    "storm",
+    "Tipoca Breakwater",
+    "ceramic rain recorder"
+  ],
+  "mustafar": [
+    "forge",
+    "Obsidian Chain Ferry",
+    "heat-scarred ferryman’s badge"
+  ],
+  "dathomir": [
+    "marsh",
+    "Red Mist Hollow",
+    "braided thorn circlet"
+  ],
+  "canto_bight": [
+    "city",
+    "Cantonica Backstage Baths",
+    "numberless gaming chip"
+  ],
+  "dagobah": [
+    "marsh",
+    "Stillwater Root Maze",
+    "amber bog seed"
+  ],
+  "exegol": [
+    "storm",
+    "Lightning Choir Vault",
+    "black tuning fork"
+  ],
+  "alderaan": [
+    "ridge",
+    "Aldera Snow Gallery",
+    "silver concert program"
+  ],
+  "kuat": [
+    "orbit",
+    "Kuat Ring Junction",
+    "hand-stamped keel plate"
+  ],
+  "tython": [
+    "ruin",
+    "Balance Stair",
+    "double-sided stone dial"
+  ],
+  "jakku": [
+    "dune",
+    "Graveyard Gantry",
+    "scorched flight log"
+  ],
+  "ord_mantell": [
+    "forge",
+    "Scrapper’s Switchyard",
+    "brass auction bell"
+  ],
+  "ryloth": [
+    "ridge",
+    "Lessu Shadow Bridge",
+    "carved ryll lantern"
+  ],
+  "geonosis": [
+    "forge",
+    "Spire Kiln Seven",
+    "hive resonance comb"
+  ],
+  "kessel": [
+    "ridge",
+    "Maw Lookout Mine",
+    "crystal shift counter"
+  ],
+  "hoth": [
+    "ice",
+    "White Echo Cavern",
+    "frozen tracking beacon"
+  ],
+  "endor": [
+    "green",
+    "Moonrise Rope Village",
+    "redwood signal drum"
+  ],
+  "scarif": [
+    "lake",
+    "Lagoon Relay Pier",
+    "coral-encrusted data spool"
+  ],
+  "taris": [
+    "city",
+    "Old Taris Liftshaft",
+    "pre-collapse transit pass"
+  ],
+  "malachor": [
+    "ruin",
+    "Petrified Procession",
+    "ash-stained votive mask"
+  ],
+  "odessen": [
+    "ridge",
+    "Twin Current Bastion",
+    "two-tone field compass"
+  ],
+  "ilum": [
+    "ice",
+    "Singing Ice Grotto",
+    "hollow crystal casing"
+  ],
+  "jedha": [
+    "ruin",
+    "Pilgrim’s Last Arch",
+    "dusty prayer wheel"
+  ],
+  "nevarro": [
+    "forge",
+    "Black Sand Bazaar",
+    "glass guild seal"
+  ],
+  "yavin_4": [
+    "green",
+    "Fourth Moon Stairway",
+    "rain-polished glyph"
+  ],
+  "felucia": [
+    "green",
+    "Sporelight Terrace",
+    "luminous seed bell"
+  ],
+  "mygeeto": [
+    "ice",
+    "Bankers’ Frostspan",
+    "frosted ledger prism"
+  ],
+  "takodana": [
+    "lake",
+    "Lake of Passing Ships",
+    "tarnished pilot’s cup"
+  ],
+  "sullust": [
+    "forge",
+    "SoroSuub Vent Gardens",
+    "smelter’s cooling charm"
+  ],
+  "umbara": [
+    "marsh",
+    "Shadowglass Boardwalk",
+    "night-bloom lantern"
+  ],
+  "manaan": [
+    "lake",
+    "Ahto Tide Court",
+    "kolto measure"
+  ],
+  "thyferra": [
+    "green",
+    "Vratix Canopy Clinic",
+    "painted bacta ampoule"
+  ],
+  "kaleth": [
+    "ruin",
+    "Kaleth Bell Tower",
+    "bronze lesson tablet"
+  ],
+  "ziost": [
+    "ice",
+    "Winter Throne Avenue",
+    "sealed census cylinder"
+  ],
+  "iridonia": [
+    "storm",
+    "Horn Ridge Shelter",
+    "storm duel pennant"
+  ],
+  "alpheridies": [
+    "ruin",
+    "Red Sun Cloister",
+    "embossed route card"
+  ],
+  "dorin": [
+    "storm",
+    "Dorin Breather Works",
+    "helium reed valve"
+  ],
+  "dxun": [
+    "green",
+    "Demon Moon Ravine",
+    "moss-covered trail marker"
+  ],
+  "mirial": [
+    "dune",
+    "Ochre Tattoo Court",
+    "geometric ink stone"
+  ],
+  "rodia": [
+    "marsh",
+    "Reed Hunter’s Basin",
+    "swamp skiff decoy"
+  ],
+  "dromund_kaas": [
+    "storm",
+    "Kaas Rain Conduit",
+    "lightning-etched chain"
+  ],
+  "hetzel": [
+    "plain",
+    "Orchard Rescue Line",
+    "fruit picker’s almanac"
+  ],
+  "valo": [
+    "lake",
+    "Republic Fair Promenade",
+    "festival model glider"
+  ],
+  "starlight_sector": [
+    "orbit",
+    "Frontier Beacon Anchorage",
+    "signal keeper’s ribbon"
+  ],
+  "batuu": [
+    "ruin",
+    "Black Spire Potter’s Row",
+    "mineralized grain bowl"
+  ],
+  "shili": [
+    "plain",
+    "Scarlet Turu Crossing",
+    "grass-woven herd tally"
+  ],
+  "eiram": [
+    "lake",
+    "Twin World Ferry Steps",
+    "paired tide clocks"
+  ],
+  "eriadu": [
+    "forge",
+    "Rimma Smog Stack",
+    "freight inspector’s punch"
+  ],
+  "kiros": [
+    "plain",
+    "Golden Meadow Studio",
+    "sun-fired clay portrait"
+  ],
+  "ferrix": [
+    "forge",
+    "Ferrix Bell Foundry",
+    "brickmaker’s impression"
+  ],
+  "lasan": [
+    "ridge",
+    "Windcut Honor Pass",
+    "cloth guard standard"
+  ],
+  "chandrila": [
+    "lake",
+    "Hanna Assembly Quay",
+    "shell ballot token"
+  ],
+  "bothawui": [
+    "city",
+    "Embassy Whisper Hall",
+    "double-fold calling card"
+  ],
+  "kothlis": [
+    "lake",
+    "Cipher Coast Listening Post",
+    "salt-stained receiver"
+  ],
+  "hosnian_prime": [
+    "city",
+    "Hosnian Senate Concourse",
+    "gallery admission pin"
+  ],
+  "d_qar": [
+    "plain",
+    "Ileenium Hidden Runway",
+    "strip of landing lights"
+  ],
+  "ajan_kloss": [
+    "green",
+    "Rainforest Training Loop",
+    "vine-wrapped stopwatch"
+  ],
+  "kijimi": [
+    "ice",
+    "Kijimi Bell Quarter",
+    "engraved snow goggles"
+  ],
+  "glee_anselm": [
+    "lake",
+    "Anselm Breathing Pools",
+    "iridescent tide gong"
+  ],
+  "byss": [
+    "ruin",
+    "Pale Citadel Canal",
+    "luminous boundary stone"
+  ],
+  "empress_teta": [
+    "forge",
+    "Carbonite Counting House",
+    "frostproof cargo stamp"
+  ],
+  "prakith": [
+    "ridge",
+    "Deep Core Watch Steps",
+    "split mountain sextant"
+  ],
+  "khomm": [
+    "city",
+    "Identical Gardens",
+    "handwritten deviation report"
+  ],
+  "ojom": [
+    "ice",
+    "Ojom Floe Anchorage",
+    "ice pilot’s depth line"
+  ],
+  "anaxes": [
+    "ridge",
+    "Azure Citadel Parade Ground",
+    "faded cadet sash"
+  ],
+  "alsakan": [
+    "city",
+    "Alsakan Founder’s Ramp",
+    "antique speech cylinder"
+  ],
+  "brentaal_iv": [
+    "city",
+    "Hydian Transfer Arcade",
+    "four-way route ticket"
+  ],
+  "duro": [
+    "orbit",
+    "Duro Navigator’s Wheel",
+    "folding astrogation ruler"
+  ],
+  "rendili": [
+    "orbit",
+    "Rendili Launch Cradle",
+    "first-launch dedication plaque"
+  ],
+  "humbarine": [
+    "city",
+    "Founder’s Gate Underpass",
+    "mosaic rail fragment"
+  ],
+  "tepasi": [
+    "plain",
+    "Tepasi Estate Orchard",
+    "golden pruning shears"
+  ],
+  "nubia": [
+    "forge",
+    "Nubian Drive Studio",
+    "polished manifold mold"
+  ],
+  "metellos": [
+    "orbit",
+    "Metellos Floating Ward",
+    "altitude ration card"
+  ],
+  "cato_neimoidia": [
+    "ridge",
+    "Hanging Purse Bridge",
+    "suspended vault counterweight"
+  ],
+  "neimoidia": [
+    "marsh",
+    "Fogcap Counting Market",
+    "fungal ink contract"
+  ],
+  "fondor": [
+    "orbit",
+    "Fondor Assembly Spine",
+    "welder’s star stencil"
+  ],
+  "carida": [
+    "plain",
+    "Heavy Gravity Drill Field",
+    "weighted pace drum"
+  ],
+  "commenor": [
+    "city",
+    "Commenor Treaty Walk",
+    "trader’s trilingual seal"
+  ],
+  "arkania": [
+    "ice",
+    "Diamond Tundra Lab",
+    "etched specimen slide"
+  ],
+  "balmorra": [
+    "forge",
+    "Balmorran Test Siding",
+    "inert loader gear"
+  ],
+  "castell": [
+    "city",
+    "Commerce Guild Sky Court",
+    "jade freight abacus"
+  ],
+  "borleias": [
+    "green",
+    "Blackmoon Orchid Bunker",
+    "jungle camo tapestry"
+  ],
+  "falleen": [
+    "city",
+    "Jade Palace Perfumeries",
+    "sealed scent palette"
+  ],
+  "bilbringi": [
+    "orbit",
+    "Bilbringi Zero-G Berth",
+    "magnetic rigger’s boot"
+  ],
+  "hapes": [
+    "storm",
+    "Hapan Mist Observatory",
+    "cluster navigator’s veil"
+  ],
+  "bestine_iv": [
+    "lake",
+    "Bestine Channel Fort",
+    "submerged signal pennant"
+  ],
+  "cerea": [
+    "plain",
+    "Cerea Harvest Council",
+    "wooden vote tally"
+  ],
+  "champala": [
+    "lake",
+    "Glowtide Stilt Market",
+    "painted current vane"
+  ],
+  "obroa_skai": [
+    "ice",
+    "White Library Stacks",
+    "thawproof index scroll"
+  ],
+  "taanab": [
+    "plain",
+    "Taanab Orchard Loop",
+    "harvest pilot’s medal"
+  ],
+  "zeltros": [
+    "city",
+    "Violet Lantern Square",
+    "holographic dance score"
+  ],
+  "denon": [
+    "city",
+    "Denon Crossing Platforms",
+    "two-line commuter map"
+  ],
+  "ambria": [
+    "dune",
+    "Lake Natth Salt Path",
+    "dark glass water flask"
+  ],
+  "mimban": [
+    "marsh",
+    "Mimban Trench Ferry",
+    "mud-sealed field letter"
+  ],
+  "gyndine": [
+    "lake",
+    "Gyndine River Launch",
+    "riverboat builder’s mallet"
+  ],
+  "woostri": [
+    "lake",
+    "Woostri Archive Beach",
+    "waterproof memory shell"
+  ],
+  "nkllon": [
+    "forge",
+    "Walking Mine Track",
+    "sun shield rivet"
+  ],
+  "chazwa": [
+    "ridge",
+    "Chazwa Toll Beacon",
+    "hollow courier weight"
+  ],
+  "aquaris": [
+    "lake",
+    "Aquaris Platform Chain",
+    "algae farmer’s float"
+  ],
+  "thustra": [
+    "green",
+    "Twilight Arbor Stage",
+    "century-old playbill"
+  ],
+  "utapau": [
+    "ridge",
+    "Pau City Windlift",
+    "feathered descent gauge"
+  ],
+  "malastare": [
+    "forge",
+    "Malastare Fuel Circuit",
+    "scuffed racing number"
+  ],
+  "trandosha": [
+    "plain",
+    "Guild Trophy Plains",
+    "tracker’s scent bowl"
+  ],
+  "ithor": [
+    "green",
+    "Ithor Hanging Nursery",
+    "sealed pollen pendant"
+  ],
+  "toydaria": [
+    "marsh",
+    "Toydaria Lake Ladder",
+    "reed landing mat"
+  ],
+  "ruusan": [
+    "ruin",
+    "Valley of Fallen Banners",
+    "sandworn service pin"
+  ],
+  "vjun": [
+    "storm",
+    "Acid Rain Cloister",
+    "pitted stone gargoyle"
+  ],
+  "saleucami": [
+    "plain",
+    "Caldera Irrigation Ring",
+    "orchard pump handle"
+  ],
+  "kaller": [
+    "ice",
+    "Kaller Pine Outpost",
+    "frozen ration tin"
+  ],
+  "bimmisaari": [
+    "green",
+    "Golden Leaf Traders’ Path",
+    "bark-paper songbook"
+  ],
+  "garel": [
+    "city",
+    "Garel Dust Terminal",
+    "mechanic’s luggage tag"
+  ],
+  "sorgan": [
+    "marsh",
+    "Sorgan Glowponds",
+    "blue krill trap"
+  ],
+  "myrkr": [
+    "green",
+    "Magnetic Forest Trail",
+    "useless compass needle"
+  ],
+  "honoghr": [
+    "ruin",
+    "Ashen Honor Garden",
+    "ceremonial soil jar"
+  ],
+  "daiyu": [
+    "city",
+    "Daiyu Rooftop Kitchens",
+    "neon sauce sign"
+  ],
+  "mapuzo": [
+    "dune",
+    "Mapuzo Quarry Road",
+    "mining family’s lunch pail"
+  ],
+  "raxus": [
+    "plain",
+    "Raxus Delegates’ Terrace",
+    "stamped debate transcript"
+  ],
+  "serenno": [
+    "ridge",
+    "Serenno Mountain Ballroom",
+    "chipped crystal slipper"
+  ],
+  "nal_hutta": [
+    "marsh",
+    "Nal Hutta Barge Steps",
+    "polished tribute bowl"
+  ],
+  "florrum": [
+    "dune",
+    "Sulfur Spring Canteen",
+    "geyser whistle"
+  ],
+  "concord_dawn": [
+    "plain",
+    "Fracture Rim Pasture",
+    "meteor-pitted plough"
+  ],
+  "krownest": [
+    "ice",
+    "Krownest Pine Retreat",
+    "painted snow shield"
+  ],
+  "kalevala": [
+    "storm",
+    "Kalevala Cliff Landing",
+    "wind-torn royal flag"
+  ],
+  "concordia": [
+    "green",
+    "Concordia Shaft Grove",
+    "antique shaft lantern"
+  ],
+  "aldhani": [
+    "ridge",
+    "Aldhani Sky Valley",
+    "meteor festival tapestry"
+  ],
+  "narkina_5": [
+    "lake",
+    "Turbine Island Causeway",
+    "ceramic shift dial"
+  ],
+  "bracca": [
+    "forge",
+    "Bracca Rainbreaker Yard",
+    "dismantler’s hook"
+  ],
+  "bogano": [
+    "plain",
+    "Bogano Limestone Vault",
+    "spiral animal sketch"
+  ],
+  "zeffo": [
+    "storm",
+    "Zeffo Wind Organ",
+    "turbine chime"
+  ],
+  "koboh": [
+    "ridge",
+    "Koboh Dustcut Trail",
+    "prospector’s cracked lens"
+  ],
+  "tanalorr": [
+    "green",
+    "Iridescent Refuge",
+    "opalescent garden label"
+  ],
+  "crait": [
+    "dune",
+    "Crait Red Salt Flats",
+    "scarlet mineral compass"
+  ],
+  "polis_massa": [
+    "orbit",
+    "Silent Excavation Dock",
+    "vacuum excavation brush"
+  ],
+  "rattatak": [
+    "dune",
+    "Cauldron Ticket Gate",
+    "clay arena pass"
+  ],
+  "telos_iv": [
+    "orbit",
+    "Citadel Replanting Deck",
+    "restoration seed case"
+  ],
+  "wayland": [
+    "green",
+    "Misty Mountain Storehouse",
+    "botanist’s hidden notebook"
+  ],
+  "boz_pity": [
+    "ruin",
+    "Monolith Mourning Road",
+    "giant’s hand rubbing"
+  ],
+  "kef_bir": [
+    "storm",
+    "Kef Bir Wreck Shoals",
+    "barnacled hatch wheel"
+  ],
+  "pasaana": [
+    "dune",
+    "Pasaana Kite Valley",
+    "hand-dyed festival kite"
+  ],
+  "at_attin": [
+    "city",
+    "Mint District Tramway",
+    "unstruck credit blank"
+  ],
+  "seatos": [
+    "ridge",
+    "Crimson Bluff Circle",
+    "weathered alignment pin"
+  ],
+  "sernpidal": [
+    "ruin",
+    "Sernpidal Moonfall Watch",
+    "tidal warning tablet"
+  ],
+  "muunilinst": [
+    "city",
+    "Marble Dividend Stair",
+    "bank founder’s balance"
+  ],
+  "hypori": [
+    "forge",
+    "Hypori Rust Plain",
+    "unfinished factory clock"
+  ],
+  "zygerria": [
+    "ridge",
+    "Mesa Refuge Gallery",
+    "escapee’s route carving"
+  ],
+  "ossus": [
+    "ruin",
+    "Ossus Reading Garden",
+    "fireproof book clasp"
+  ],
+  "pantora": [
+    "ice",
+    "Pantora Treaty Rink",
+    "etched ice skate"
+  ],
+  "eadu": [
+    "storm",
+    "Eadu Cloud Station",
+    "rain collector’s prism"
+  ],
+  "lahmu": [
+    "forge",
+    "Lah’mu Black Shore Mill",
+    "volcanic grain sieve"
+  ],
+  "jabiim": [
+    "marsh",
+    "Jabiim Flooded Siding",
+    "waterlogged rail token"
+  ],
+  "arvala_7": [
+    "dune",
+    "Arvala Canyon Workshop",
+    "tiny repair jig"
+  ],
+  "mortis": [
+    "ruin",
+    "Monolith Shadow Court",
+    "weightless stone feather"
+  ],
+  "rishi": [
+    "green",
+    "Rishi Corridor Canopy",
+    "signal bird carving"
+  ],
+  "lira_san": [
+    "green",
+    "Emerald Sanctuary Falls",
+    "woven ancestral map"
+  ],
+  "zakuul": [
+    "city",
+    "Zakuul Lower Spire",
+    "gilded maintenance key"
+  ],
+  "bakura": [
+    "plain",
+    "Bakura Orchard Station",
+    "carved fruitwood radio"
+  ],
+  "peridea": [
+    "ruin",
+    "Peridea Ring Approach",
+    "stone migration chart"
+  ],
+  "kalee": [
+    "ridge",
+    "Kalee Red Gorge",
+    "painted cliff drum"
+  ],
+  "atollon": [
+    "dune",
+    "Atollon Coral Plain",
+    "desert coral whistle"
+  ],
+  "teth": [
+    "green",
+    "Teth Vertical Orchard",
+    "climbing harness buckle"
+  ],
+  "ahch_to": [
+    "lake",
+    "Caretakers’ Tide Stair",
+    "sea-polished ink bowl"
+  ],
+  "rakata_prime": [
+    "lake",
+    "Lehon Sunken Causeway",
+    "reef-bound mosaic disk"
+  ],
+  "zonama_sekot": [
+    "green",
+    "Sekot Living Ship Grove",
+    "singing hull seed"
+  ],
+  "nirauan": [
+    "ridge",
+    "Nirauan Basalt Watch",
+    "chiseled star bearing"
+  ]
+}

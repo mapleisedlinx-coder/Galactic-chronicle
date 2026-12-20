@@ -1462,6 +1462,7 @@ export interface CharacterState {
   station?: import('./starhaven').Station;
   signal?: import('./ghostSignal').Signal;
   homecoming?: import('./homecoming').Homecoming;
+  horizons?: import('./horizonAtlas').Horizons;
   frontlines?: import('./frontlines').Frontlines;
   beacon?: import('./beacon').Beacon;
   mail?: import('./letters').Mail;

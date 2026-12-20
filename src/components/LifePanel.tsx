@@ -568,7 +568,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo(({
       />}
       {assets && <AssetSummary state={state} />}
       {!assets && activeTile === 'overview' && onCommitExpansionState &&
-        <LifeOverview state={state} catalog={catalog} commit={onCommitExpansionState} />}
+        <LifeOverview state={state} catalog={catalog} commit={onCommitExpansionState} travel={onTravelPlanet} />}
 
       {activeTile === 'wealth' && onCommitExpansionState && !state.prison && (
         <>

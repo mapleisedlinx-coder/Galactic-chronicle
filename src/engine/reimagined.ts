@@ -1,3 +1,4 @@
+import { horizonPriority } from './horizonAtlas';
 import { frontPriority } from './frontlines';
 import type { CharacterState, GameCatalog, HousingTierId, PlanetData } from './types';
 import { housePriority } from './bloodlines';
@@ -69,6 +70,8 @@ export function resumeFocus(s: CharacterState | null): Priority | undefined {
     return { key: 'living-galaxy', title: beat.title, detail: beat.planetName, urgent: true };
   if (s.signal?.flight && s.age >= 14)
     return { key: 'signal', title: 'Resume Ghost Signal', detail: s.signal.flight.pilot };
+  const discovery = horizonPriority(s);
+  if (discovery) return {key:'horizons', ...discovery};
 }
 
 export function orderPriorities(s: CharacterState, items: Priority[]) {
