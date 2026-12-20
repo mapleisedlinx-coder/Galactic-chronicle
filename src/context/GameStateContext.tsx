@@ -7,6 +7,8 @@ import React, {
   useReducer,
   useRef,
 } from 'react';
+import { capture, recordAnswer, storyDecision, type Decision } from '../engine/butterfly';
+import { getActiveSaveSlotId } from '../engine/saveSlots';
 import { BASE_CATALOG } from '../engine/catalog';
 import { dedupeChronicleEntries } from '../engine/chronicleIds';
 import {
@@ -175,7 +177,7 @@ export interface GameStateContextValue extends GameStateCore {
     next: CharacterState,
     context?: BurstDiffContext
   ) => void;
-  commitState: (next: CharacterState) => void;
+  commitState: (next: CharacterState, choice?: Decision) => void;
   flushPendingSave: () => void;
   cancelPendingSave: () => void;
   ensureEraDataLoaded: (eraId: string) => Promise<GameCatalog>;
@@ -435,8 +437,16 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [flushPendingSave]);
 
   const commitState = useCallback(
-    (next: CharacterState) => {
+    (next: CharacterState, choice?: Decision) => {
       const prev = latestStateRef.current;
+      if (prev && prev.id === next.id) {
+        const decision = choice ?? storyDecision(prev, next);
+        if (decision) {
+          const warn = () => setFeedback('Decision applied. Local checkpoint storage is unavailable.');
+          try { capture(getActiveSaveSlotId(), prev, decision, warn); } catch { warn(); }
+          next = recordAnswer(next, decision);
+        }
+      }
       const dedupedChronicle = dedupeChronicleEntries(next.chronicle);
       const dedupedNext =
         dedupedChronicle === next.chronicle ? next : { ...next, chronicle: dedupedChronicle };
@@ -476,7 +486,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
         if (toSave) saveGameState(toSave);
       }, 350);
     },
-    [catalog]
+    [catalog, setFeedback]
   );
 
   const value: GameStateContextValue = useMemo(

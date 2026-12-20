@@ -1,0 +1,93 @@
+.bf-launch, .bf-dialog header, .bf-point, .bf-dialog button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bf-launch {
+  width: 100%;
+  padding: 11px 15px;
+  border-radius: 13px;
+  color: #cec3ff;
+  background: radial-gradient(ellipse at 10% 100%, #332e5a, transparent 70%), #111e32;
+  border: 1px solid #584e78;
+  text-align: left;
+}
+.bf-launch span { flex: 1; min-width: 0; }
+.bf-launch b, .bf-point b { display: block; font-size: 15px; }
+.bf-launch small, .bf-dialog small {
+  display: block;
+  font: 500 12px/1.45 system-ui;
+  color: #b4c7df;
+  overflow-wrap: anywhere;
+}
+.bf-dialog {
+  background: #0b1524;
+  border: 1px solid #454763;
+  border-radius: 18px;
+  color-scheme: dark;
+  color: #eef3ff;
+  width: min(500px, calc(100% - 16px));
+  max-width: none;
+  max-height: 93dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 0;
+  margin: auto;
+  text-align: left;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+.bf-dialog::backdrop { background: #030712db; }
+.bf-dialog header {
+  position: sticky;
+  top: 0;
+  background: linear-gradient(115deg,#2d2851,#132437);
+  border-bottom: 1px solid #46476d;
+  padding: 11px 15px;
+  z-index: 2;
+}
+.bf-dialog h2 { margin: 0; font-size: 21px; font-weight: 730; }
+.bf-dialog h3 { margin: 3px 0 0; font-size: 16px; font-weight: 700; }
+.bf-dialog p { color: #c3d1e2; font-size: 13px; margin: 0; }
+.bf-dialog .bf-notice { padding-left: 9px; border-left: 2px solid; color: #8cecd6; }
+.bf-body { display: grid; gap: 11px; grid-template-columns: minmax(0,1fr); padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
+.bf-dialog button, .bf-dialog input, .bf-dialog select {
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid #354560;
+  background: #15263c;
+  font-size: 13px;
+  border-radius: 10px;
+  padding: 8px;
+  width: 100%;
+}
+.bf-dialog button { justify-content: center; font-weight: 650; }
+.bf-dialog header button { width: 44px; flex: none; }
+.bf-dialog nav, .bf-modes, .bf-grid, .bf-pair { display: grid; gap: 7px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.bf-modes { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+.bf-dialog nav [aria-pressed=true], .bf-dialog .bf-create { background: #c9bcff; color: #19142e; }
+.bf-dialog .bf-point { text-align: left; justify-content: space-between; padding: 10px 12px; }
+.bf-dialog svg { flex: none; }
+.bf-dialog .bf-point[aria-pressed=true], .bf-modes [aria-pressed=true] { border-color: #baabff; background: #302a50; color: #e1daff; }
+.bf-dialog label { display: grid; gap: 4px; font-size: 13px; }
+.bf-split { text-align: center; }
+.bf-split svg { width: 100%; margin-bottom: -11px; }
+.bf-path {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 10px; border-top: 2px solid #71dcd0;
+  background: linear-gradient(#16363c,#112430); border-radius: 10px;
+}
+.bf-path + .bf-path { background: linear-gradient(#322d54,#1a2037); border-color: #bfadff; }
+.bf-path p { margin-bottom: 6px; }
+.bf-path button { margin-top: auto; background: #09152591; }
+.bf-dialog table { table-layout: fixed; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bf-dialog caption { padding-block: 8px; font-weight: 650; }
+.bf-dialog th, .bf-dialog td { text-align: left; padding: 7px 5px; border-bottom: 1px solid #23374e; }
+.bf-dialog th { font-weight: 550; color: #b6c7df; }
+.bf-delta td { color: #8aebd3; font-weight: bold; }
+.bf-delta td + td { color: #d4c7ff; }
+@media(max-width: 360px) {
+  .bf-body { padding-inline: 10px; }
+  .bf-modes button { font-size: 12px; padding-inline: 2px; }
+}

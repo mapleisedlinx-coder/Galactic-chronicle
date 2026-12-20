@@ -3635,7 +3635,7 @@ export function getHighTierTransitionChoices(
   catalog: GameCatalog
 ): TransitionChoice[] {
   const profile = getTierAuthorityProfile(state, catalog);
-  if (profile.rankTier < 6) {
+  if (state.sandboxRules?.history === 'fixed' || profile.rankTier < 6) {
     return [];
   }
 

@@ -505,6 +505,9 @@ export function startPlanetaryConquest(
   planetId: string
 ): SagaActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  if (state.sandboxRules?.history === 'fixed') {
+    return { state, success: false, message: 'Conquest would change historical borders. Try a Dynamic timeline.' };
+  }
   if (state.prison) return { state, success: false, message: 'Cannot command planetary invasions while imprisoned.' };
   if (state.age < 16) {
     return { state, success: false, message: 'Planetary Conquest commands unlock at Age 16+.' };
@@ -640,6 +643,10 @@ export function completeConquestGroundStage(
 ): SagaActionResult {
   const saga = ensureSagaExpansionState(state, catalog);
   const conq = saga.activeConquest;
+  if (won && state.sandboxRules?.history === 'fixed' && conq?.stage === 'ground_assault') {
+    return { state: updateSagaState(state, current => ({ ...current, activeConquest: null }), catalog), success: true,
+      message: 'The garrison withdrew after the battle. Historical borders held.' };
+  }
   if (!conq || conq.stage !== 'ground_assault') {
     return { state, success: false, message: 'No active ground invasion stage.' };
   }

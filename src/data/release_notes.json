@@ -1,9 +1,33 @@
 {
-  "version": "5.5.0",
-  "codename": "Tycoon",
-  "releasedLabel": "Version 5.5",
-  "summary": "Build a company, fill a warehouse and choose who gets the last crate when the ports close.",
+  "version": "5.8.0",
+  "codename": "Butterfly Effect",
+  "releasedLabel": "Version 5.8",
+  "summary": "Return to a decision, live out another choice and compare both lives. Your original save stays in its own slot.",
   "highlights": [
+    {
+      "id": "v580_replay",
+      "category": "events",
+      "title": "What if you chose differently?",
+      "metric": "4 checkpoints",
+      "summary": "Open My Life → Timelines. Revisit a recorded story, event, career or era decision, or start a branch from today in an empty save slot.",
+      "jumpTarget": "butterfly"
+    },
+    {
+      "id": "v580_history",
+      "category": "upgrades",
+      "title": "Set the course of history",
+      "metric": "3 modes",
+      "summary": "Protect established borders in Historical, let crises reshape them in Dynamic or tune skills, credits and difficulty in Sandbox.",
+      "jumpTarget": "butterfly"
+    },
+    {
+      "id": "v580_compare",
+      "category": "upgrades",
+      "title": "See who still trusts you",
+      "metric": "Linked saves",
+      "summary": "Compare decisions, relationships, wealth and allegiance. Switch between both lives from the title screen or My Life.",
+      "jumpTarget": "butterfly"
+    },
     {
       "id": "v550_tycoon",
       "category": "careers",

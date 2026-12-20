@@ -1748,6 +1748,7 @@ export interface CharacterState {
   /** Species heritage, languages, plagues/illnesses, vices, mental wellness, wardrobe, epithets, insurance, and deeper family dynamics */
   deepLife?: DeepLifeState;
   /** Custom sandbox & challenge mode rules active for this run */
+  timeline?: import('./butterfly').Timeline;
   sandboxRules?: SandboxRulesConfig;
   /** Active curated Star Wars scenario progress & victory goals */
   activeScenario?: ActiveScenarioProgress | null;
@@ -2090,6 +2091,7 @@ export interface FactionDiplomacyOption {
 }
 
 export interface SaveSlotSummary {
+  timelineName?: string;
   slotId: string;
   slotIndex: number;
   label: string;

@@ -70,6 +70,7 @@ import {
   getQuickTravelSummary,
   getRelevantLoreEntries,
   getTransitionById,
+  getTransitionOutcomeForCharacter,
   getWarAndDiplomacyEconomyModifiers,
   haveChildWithPartner,
   initiateHyperspaceVoyage,
@@ -224,11 +225,12 @@ import {
   type TurnDirective,
 } from './engine/navigation';
 import { useTurnController } from './hooks/useTurnController';
+import { PlayTimeline } from './components/Butterfly';
 import { HubLocation } from './components/TabActionGrid';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
 import type { PathHubMode } from './components/PathHubPanel';
 import {
-  SAVE_SLOT_IDS,
+  SAVE_SLOT_IDS, setActiveSaveSlotId, type SaveSlotId,
   downloadDynastyBackupArchive,
   loadRawStateFromSlot,
   hydrateSaveSlotsFromIndexedDb,
@@ -392,7 +394,7 @@ function useLayoutWidth(minWidth: number) {
   return matches;
 }
 
-function AppInner() {
+function AppInner({ resume }: { resume: boolean }) {
   const desktop = useLayoutWidth(1024);
   const wide = useLayoutWidth(1280);
   const lightbox = useOptionalLightbox();
@@ -724,7 +726,7 @@ function AppInner() {
   // Support ?autostart=1 query param for instant launch & automated verification
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('autostart') === '1' && phase === 'title') {
+    if (!resume && params.get('autostart') === '1' && phase === 'title') {
       const requestedAge = params.get('age') ? Number(params.get('age')) : undefined;
       const requestedFaction = params.get('faction') || undefined;
       const requestedJob = params.get('job') || undefined;
@@ -877,6 +879,14 @@ function AppInner() {
     setUnreadEventNotice(null);
     setPhase(target.alive ? 'playing' : 'gameover');
   }, [savedState, ensureEraDataLoaded]);
+
+  const launched = useRef(false);
+  useEffect(() => {
+    if (resume && !launched.current && savedState) {
+      launched.current = true;
+      void handleContinue(savedState, true);
+    }
+  }, [resume, savedState, handleContinue]);
 
   const {
     handleAgeUp: advanceOneYear,
@@ -1145,7 +1155,10 @@ function AppInner() {
         if (activeTab !== 'chronicle') {
           setUnreadEventNotice('character');
         }
-        commitState(res.state);
+        commitState(res.state, milestone && {
+          kind: 'Career', key: milestone.id, title: milestone.title,
+          choice: milestone.choices.find(v => v.id === choiceId)?.label ?? choiceId,
+        });
       } else {
         playDatapadTone('alert');
       }
@@ -1208,7 +1221,8 @@ function AppInner() {
           if (activeTab !== 'chronicle') {
             setUnreadEventNotice('galactic');
           }
-          commitState(result.state);
+          const choice = getTransitionOutcomeForCharacter(transition, state, nextEraCatalog).choices.find(v => v.id === choiceId);
+          commitState(result.state, { kind: 'Era', key: transition.id, title: transition.title, choice: choice?.label ?? choiceId });
         }
       } finally {
         setTransitionResolving(false);
@@ -1298,7 +1312,9 @@ function AppInner() {
         if (activeTab !== 'chronicle') {
           setUnreadEventNotice(kind);
         }
-        commitState(nextState);
+        commitState(nextState, eventObj && {
+          kind: 'Event', key: eventObj.id, title: eventObj.title, choice: chosenOption?.label ?? choiceId,
+        });
       }
     },
     [state, catalog, activeTab, commitState, triggerBurstFromDiff]
@@ -1333,7 +1349,7 @@ function AppInner() {
       );
       setActiveEventSignal(signal);
       setFeedback(outcomeMessage);
-      commitState(nextState);
+      commitState(nextState, { kind: 'Event', key: eventObj.id, title: eventObj.title, choice: blueOption.label });
     },
     [state, catalog, commitState, triggerBurstFromDiff]
   );
@@ -4062,10 +4078,19 @@ function AppInner() {
   );
 }
 
+// A new provider clears transient battles, dialogs and timers, even when both
+// timelines share a character ID. The picker flushes the outgoing life first.
 export default function App() {
+  const [session, restart] = useState(0);
+  const play = useCallback((slot: SaveSlotId) => {
+    setActiveSaveSlotId(slot);
+    restart(v => v + 1);
+  }, []);
   return (
-    <GameStateProvider>
-      <AppInner />
-    </GameStateProvider>
+    <PlayTimeline.Provider value={play}>
+      <GameStateProvider key={session}>
+        <AppInner resume={session > 0} />
+      </GameStateProvider>
+    </PlayTimeline.Provider>
   );
 }

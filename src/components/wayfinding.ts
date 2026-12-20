@@ -221,7 +221,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['horizons','frontlines','bloodlines', 'odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['butterfly','horizons','frontlines','bloodlines', 'odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;

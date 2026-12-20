@@ -108,6 +108,7 @@ export function getCanonFlashpointsForCharacter(
     const unmetReasons: string[] = [];
     const requiredTier = Math.max(GALACTIC_CANON_IMPACT_MIN_TIER, def.minRankTier);
 
+    if (state.sandboxRules?.history === 'fixed') unmetReasons.push('Historical mode protects this timeline.');
     if (!state.alive) unmetReasons.push('Character is deceased');
     if (state.prison) unmetReasons.push('Blocked while imprisoned');
     if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {

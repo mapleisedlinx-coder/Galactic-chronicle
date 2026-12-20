@@ -108,6 +108,7 @@ export function executeRegimeStabilityAction(
   const nextPlanetControllers = { ...(gState.planetControlOverrides ?? {}) };
   let garrisonPlanetNote = '';
   if (
+    state.sandboxRules?.history !== 'fixed' &&
     curPlanet &&
     getEffectivePlanetController(state, curPlanet.id, catalog) !== state.factionId &&
     summary.isSupremeSovereign

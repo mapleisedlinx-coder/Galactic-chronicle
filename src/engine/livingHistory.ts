@@ -581,7 +581,7 @@ export function buildDecisionRippleForChoice(
   catalog: GameCatalog
 ): DecisionRippleRecord | null {
   const rankTier = getCharacterRankTier(state, catalog);
-  const scopeInfo = getDecisionImpactScope(rankTier);
+  const scopeInfo = getDecisionImpactScope(state.sandboxRules?.history === 'fixed' ? Math.min(11, rankTier) : rankTier);
 
   if (choice.personal_ripple) {
     const tpl = choice.personal_ripple;
