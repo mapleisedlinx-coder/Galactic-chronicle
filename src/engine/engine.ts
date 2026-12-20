@@ -58,6 +58,7 @@ import { inheritDestinies, restoreDestinies } from './destinies';
 import { inheritRescue, restoreRescue } from './lastLight';
 import { advanceLegends, inheritLegends, legendAlert, restoreLegends } from './legends';
 import { advanceFarshore, alertFarshore, inheritSector, production, restoreSector } from './farshore';
+import { readTimeline } from './butterfly';
 import { restoreWorld, boardAlert } from './companies';
 import { opening, storedWinds, inheritedWinds, localEconomy } from './regions';
 import { visitClinic, clearInspection } from './bacta';
@@ -7949,7 +7950,7 @@ export function resolveEventChoice(
           }
         }
       }
-      if (outcome.rival_seize_planets && outcome.rival_seize_planets > 0) {
+      if (state.sandboxRules?.history !== 'fixed' && outcome.rival_seize_planets && outcome.rival_seize_planets > 0) {
         const currentFac = getFactionById(catalog, factionId);
         const rivalId =
           currentFac?.rivals.find(
@@ -8431,6 +8432,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
+    timeline: readTimeline(parsed.timeline),
     frontlines: readFront(parsed.frontlines),
     bloodlines: readHouse(parsed.bloodlines),
     signal: restoreSignal(parsed.signal),
@@ -8618,10 +8620,9 @@ export function loadGameState(slotId?: SaveSlotId): CharacterState | null {
     if (rawFromSlot) {
       return migrateCharacterState(rawFromSlot);
     }
-    const raw = window.localStorage.getItem(SAVE_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<CharacterState>;
-    return migrateCharacterState(parsed);
+    // loadRawStateFromSlot already handles a legacy-only save in slot one.
+    // An empty target must not silently load another timeline's mirror.
+    return null;
   } catch {
     return null;
   }

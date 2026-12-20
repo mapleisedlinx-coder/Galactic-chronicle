@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater, type BundleInfo } from '@capgo/capacitor-updater';
 
-export const APP_VERSION = '5.5.0';
+export const APP_VERSION = '5.8.0';
 export const APP_NATIVE_VERSION = 1;
 export const OTA_RELEASE_TAG = 'ota-latest';
 const UPDATER_PREFS_STORAGE_KEY = 'gc_updater_prefs_v1';

@@ -60,9 +60,9 @@ export function WorldSetup({
           'History',
           rules.history ?? 'adaptive',
           [
-            ['fixed', 'Historical borders'],
-            ['adaptive', 'Adaptive'],
-            ['free', 'Unscripted'],
+            ['fixed', 'Historical'],
+            ['adaptive', 'Dynamic'],
+            ['free', 'Sandbox'],
           ] as const,
           (n) => change({ history: n }),
         )}

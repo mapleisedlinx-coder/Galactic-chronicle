@@ -88,6 +88,47 @@ try {
   await byId('life-scene').waitFor();
   await byId('lg5-last-feedback').waitFor();
   assert.equal(await byId('lg5-active-beat').count(), 0);
+  // Live UI only. Replay the completed story on disk and then return to it.
+  await tap('butterfly');
+  await byId('bf-point-0').waitFor();
+  assert.ok((await byId('bf-point-0').innerText()).includes(before));
+  await tap('bf-free');
+  await byId('bf-grant').selectOption('10000');
+  await byId('bf-name').fill('Second chance');
+  await page.screenshot({path:'ui-checks/butterfly-setup.png'});
+  await tap('bf-create');
+  await byId('bf-play-slot_2').waitFor();
+  await tap('bf-play-slot_2');
+  await byId('lg5-active-beat').waitFor();
+  assert.equal(await byId('lg5-active-beat').locator('h3').innerText(),before);
+  const alternate = byId('lg5-active-beat').locator('button:enabled').nth(1);
+  await alternate.tap();
+  await byId('lg5-last-feedback').waitFor();
+  await byId('lg5-active-beat').waitFor({state:'detached'});
+  await page.reload();
+  await tap('butterfly');
+  await byId('bf-diff').waitFor();
+  assert.ok((await byId('bf-pair').innerText()).includes('Second chance'));
+  assert.ok(!(await byId('bf-pair').innerText()).includes('Choose again'));
+  const choices = await byId('bf-pair').locator('p').allTextContents();
+  assert.equal(choices.length,2);
+  assert.notEqual(choices[0],choices[1]);
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    assert.ok(await byId('bf-dialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await page.screenshot({path:'ui-checks/butterfly-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('bf-play-slot_1');
+  await byId('life-scene').waitFor();
+  await byId('lg5-last-feedback').waitFor();
+  assert.equal(await byId('lg5-active-beat').count(),0);
+  await tap('butterfly');
+  await tap('bf-compare');
+  await byId('bf-play-slot_2').waitFor();
+  assert.deepEqual(await byId('bf-pair').locator('p').allTextContents(), choices);
+  await tap('bf-close');
+  console.log('Butterfly Effect replayed a different choice, restored both answers and switched back');
   await tap('life-subtab-family');
   await tap('bloodlines');
   const book = byId('bloodlines-book');

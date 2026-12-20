@@ -1674,8 +1674,9 @@ export function tickLivingGalaxy5Year(
             ? ['government_shift', 'boom']
             : ['shortage', 'boom', 'migration', 'government_shift', 'rebellion'];
 
-    const pickedKind =
-      cyclePool[Math.floor(rng() * cyclePool.length) % cyclePool.length] ?? 'stable';
+    const rolled = cyclePool[Math.floor(rng() * cyclePool.length) % cyclePool.length] ?? 'stable';
+    const pickedKind = nextState.sandboxRules?.history === 'fixed' && rolled === 'government_shift'
+      ? 'migration' : rolled;
     const switchesGovernment = pickedKind === 'government_shift';
     const rulingId = switchesGovernment
       ? existingCondition?.rulingFactionId === nextState.factionId
@@ -2363,6 +2364,14 @@ export function resolveLivingGalaxy5Decision(
             'Backed sector rebellion'
           );
         }
+        if (state.sandboxRules?.history === 'fixed') {
+          summary = 'Your supplies reached the relief committee. Families found shelter and the garrison stayed in power.';
+          whyItMatters = 'Historical mode preserves the border. Your allies remember who helped them.';
+          immediateDeltaSummary = '-1,200 cr · +24 ally trust · +16 heat · Borders held';
+          whoChangedMind = (envoy?.name ?? 'The resistance') + ' trusts you with the evacuation routes.';
+          whatNext = 'Your family will inherit the record of the uprising.';
+          break;
+        }
         const newRuler =
           lg.worldConditions[lg.contestedPlanetId]?.rulingFactionId === lg.opposingFactionId
             ? state.factionId
@@ -2732,7 +2741,12 @@ export function getLivingGalaxy5DashboardBrief(
     contestedCondition,
     roleLens,
     roleLensLabel: getRoleLensLabel(roleLens),
-    activeBeat: lg.activeBeat,
+    activeBeat: state.sandboxRules?.history === 'fixed' && lg.activeBeat?.stage === 'rebellion_ask'
+      ? { ...lg.activeBeat, choices: lg.activeBeat.choices.map(v => v.id !== 'back_rebellion' ? v : {
+          ...v, summary: 'Fund the local relief effort. Historical borders will hold.',
+          riskPreview: { ...v.riskPreview, civilians: 'Shelter displaced families', rank: '+16 heat · Borders held' },
+        }) }
+      : lg.activeBeat,
     closestPeople: lg.npcs,
     recentDecisions: lg.decisions,
     worldHistory: lg.worldHistory,

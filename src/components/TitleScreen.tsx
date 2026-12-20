@@ -6,6 +6,7 @@ import { playerPortrait } from '../engine/starlight';
 import {OpeningSky} from './OpeningSky';
 import { Pause } from 'lucide-react';
 import { LastLight } from './LastLight';
+import { Butterfly } from './Butterfly';
 import { WorldSetup, ChallengeStart } from './WorldSetup';
 import { CollapsibleSection } from './CollapsibleSection';
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
@@ -860,6 +861,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </section>
               )}
 
+              {savedState && <Butterfly life={savedState} />}
               <LastLight />
 
               {/* Primary Launch Buttons */}
@@ -2123,7 +2125,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                         {!slot.isEmpty ? (
                           <>
                             <div className="text-sm font-bold text-[#ECEFF4] truncate">
-                              {slot.characterName ?? 'Saved Citizen'}
+                              {slot.characterName ?? 'Saved Citizen'}{slot.timelineName && ' · ' + slot.timelineName}
                             </div>
                             <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
                               Age {slot.age ?? 0} · {slot.eraName ?? 'Unknown Era'} ·{' '}

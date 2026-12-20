@@ -1,3 +1,4 @@
+import { SAVE_STORAGE_KEY } from './enginePrimitives';
 import type { CharacterState, ChronicleEntry, GameCatalog, SaveSlotSummary } from './types';
 import { sanitizeApStateForLoad } from './actionPoints';
 
@@ -462,7 +463,7 @@ export function loadRawStateFromSlot(slotId: SaveSlotId): CharacterState | null 
   if (slotId === 'slot_1' && !Object.keys(map).length) {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return null;
-      const legacy = window.localStorage.getItem(LEGACY_SAVE_STORAGE_KEY);
+      const legacy = window.localStorage.getItem(LEGACY_SAVE_STORAGE_KEY) ?? window.localStorage.getItem(SAVE_STORAGE_KEY);
       if (!legacy) return null;
       const parsed = JSON.parse(legacy) as CharacterState;
       if (parsed && typeof parsed.name === 'string') {
@@ -473,6 +474,53 @@ export function loadRawStateFromSlot(slotId: SaveSlotId): CharacterState | null 
     }
   }
   return null;
+}
+
+// Timeline creation never activates a slot or writes the source life. Use add
+// (not put) so even an IndexedDB-only save or another tab wins the race.
+export async function insertTimeline(source: SaveSlotId, destination: SaveSlotId, state: CharacterState) {
+  if (source === destination || !SAVE_SLOT_IDS.includes(destination) || !state.timeline ||
+      state.timeline.source !== source || state.sandboxRules?.ironman ||
+      state.sandboxRules?.challenge != null) return false;
+  const db = await openSaveDatabase();
+  const map = readSlotMap();
+  const original = loadRawStateFromSlot(source);
+  if (getActiveSaveSlotId() !== source || !original || original.id !== state.id ||
+      (original.timeline?.id ?? original.id) !== state.timeline.parent ||
+      original.sandboxRules?.ironman || original.sandboxRules?.challenge != null ||
+      map[destination] || loadRawStateFromSlot(destination)) {
+    db?.close();
+    return false;
+  }
+  const record = { slotId: destination, updatedAt: new Date().toISOString(), state };
+  if (db) {
+    const stored = await new Promise<boolean>(resolve => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.oncomplete = () => resolve(true);
+        tx.onabort = () => resolve(false);
+        tx.objectStore(IDB_STORE).add(record);
+      } catch { resolve(false); }
+    });
+    db.close();
+    if (!stored) return false;
+  } else if (typeof indexedDB !== 'undefined') return false;
+
+  const fresh = readSlotMap();
+  if (fresh[destination]) return false;
+  if (source === 'slot_1' && !fresh.slot_1) {
+    fresh.slot_1 = { slotId: source, updatedAt: record.updatedAt, state: original };
+    void idbPutSlot(fresh.slot_1);
+  }
+  // A failed fork must never compact or evict the original to free up space.
+  try {
+    window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, JSON.stringify({ ...fresh, [destination]: record }));
+  } catch {
+    if (!db) return false;
+    localStorageWriteFailed = true;
+  }
+  memorySlotCache[destination] = record;
+  return true;
 }
 
 export function deleteSaveSlot(slotId: SaveSlotId): void {
@@ -523,6 +571,7 @@ export function listSaveSlots(catalog?: GameCatalog): SaveSlotSummary[] {
       isEmpty: false,
       updatedAt: record?.updatedAt ?? null,
       characterName: st.name,
+      timelineName: typeof st.timeline?.name === 'string' ? st.timeline.name : undefined,
       eraId: st.eraId,
       eraName,
       age: st.age,

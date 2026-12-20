@@ -1820,6 +1820,9 @@ export function executeProxyEspionageOp(
   const op = EXPANSION_CATALOG.proxyEspionageOps.find((o) => o.id === opId);
   if (!op) return { state, success: false, message: 'Espionage directive not found.' };
 
+  if (state.sandboxRules?.history === 'fixed' && op.id === 'trigger_proxy_coup') {
+    return { state, success: false, message: 'A coup would change historical borders. Try a Dynamic timeline.' };
+  }
   if (state.credits < op.cost) {
     return { state, success: false, message: `Need ${op.cost.toLocaleString()} cr to fund ${op.title}.` };
   }

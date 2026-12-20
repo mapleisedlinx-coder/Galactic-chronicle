@@ -1781,7 +1781,13 @@ export function stepAnnualSectorSieges(
     const atkName = catalog.factions.find((f) => f.id === siege.attackerFactionId)?.shortName ?? siege.attackerFactionId;
     const defName = catalog.factions.find((f) => f.id === siege.defenderFactionId)?.shortName ?? siege.defenderFactionId;
 
-    if (nextProgress >= 100) {
+    if (nextProgress >= 100 && state.sandboxRules?.history === 'fixed') {
+      logEntries.push({
+        id: makeSandboxLogId('siege_truce', nextYear, nextAge, logEntries.length + 1),
+        year: nextYear, age: nextAge, type: 'faction', title: 'Armistice on ' + siege.planetName,
+        body: atkName + ' won passage through orbit. Historical borders held after the ceasefire.',
+      });
+    } else if (nextProgress >= 100) {
       overrides[siege.planetId] = siege.attackerFactionId;
       logEntries.push({
         id: makeSandboxLogId('siege_fall', nextYear, nextAge, logEntries.length + 1),
@@ -1935,11 +1941,15 @@ export function participateInSectorSiege(
   const payout = resolvedAttack || resolvedDefense ? 4800 : 1800;
 
   if (resolvedAttack) {
-    overrides[target.planetId] = target.attackerFactionId;
+    if (state.sandboxRules?.history !== 'fixed') overrides[target.planetId] = target.attackerFactionId;
     nextSieges = sieges.filter((s) => s.id !== target.id);
     nextRep[target.attackerFactionId] = clamp((nextRep[target.attackerFactionId] ?? 0) + 14, -100, 100);
     title = `Victory on ${target.planetName}! World Liberated / Annexed`;
     body = `Your decisive spearhead shattered orbital defenses on ${target.planetName}, flipping control on the Galactic Map (+${payout.toLocaleString()} cr, +14 Rep, +12 Merit)!`;
+    if (state.sandboxRules?.history === 'fixed') {
+      title = 'Armistice on ' + target.planetName;
+      body = 'The offensive secured a ceasefire without annexation. +' + payout.toLocaleString() + ' cr, +14 Rep, +12 Merit.';
+    }
   } else if (resolvedDefense) {
     nextSieges = sieges.filter((s) => s.id !== target.id);
     nextRep[target.defenderFactionId] = clamp((nextRep[target.defenderFactionId] ?? 0) + 14, -100, 100);
