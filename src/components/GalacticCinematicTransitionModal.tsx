@@ -1,3 +1,7 @@
+import { conditions, skies, type Cue } from '../engine/immersion';
+import { landscape } from '../engine/reimagined';
+import type { GameCatalog } from '../engine/types';
+import { Weather, useSceneAudio } from './Weather';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
 import {
@@ -14,6 +18,8 @@ import { playDatapadTone } from '../engine/sound';
 import { LOCAL_FACTION_CREST_ASSETS } from './factionCrestAssets';
 
 interface GalacticCinematicTransitionModalProps {
+  catalog?: GameCatalog;
+  year?: number;
   transition: GalacticCinematicTransition;
   reduceMotion?: boolean;
   onComplete: () => void;
@@ -411,12 +417,21 @@ const VesselSilhouette: React.FC<{
 
 export const GalacticCinematicTransitionModal: React.FC<
   GalacticCinematicTransitionModalProps
-> = ({ transition, reduceMotion = false, onComplete }) => {
+> = ({ transition, catalog, year=0, reduceMotion = false, onComplete }) => {
   const palette = THEME_PALETTES[transition.theme] ?? THEME_PALETTES.kyber;
 
   const [phase, setPhase] = useState<CinematicTransitionPhase>(() =>
     resolveInitialCinematicPhase()
   );
+  const travel=transition.kind==='planet_travel';
+  const from=travel && catalog?.planets.find(p=>p.id===transition.originPlanetId);
+  const to=travel && catalog?.planets.find(p=>p.id===transition.destinationPlanetId);
+  const landing=conditions(transition.destinationPlanetId ?? '',year);
+  const skyHere=phase==='departure' ? conditions(transition.originPlanetId ?? '',year) : landing;
+  const ceremony=transition.kind==='starship_commission' || transition.kind==='dynasty_succession' || transition.kind==='jedi_temple';
+  const cue:Cue=phase==='hyperspace' ? {stage:'Travel',sky:'stars',light:'Night'} :
+    {stage:ceremony ? 'Ceremony' : 'Surface',sky:skyHere.sky,light:ceremony ? 'Day' : skyHere.light};
+  useSceneAudio(cue,30,travel||ceremony);
   const [replayNonce, setReplayNonce] = useState(0);
   const [depImgFailed, setDepImgFailed] = useState(false);
   const [arrImgFailed, setArrImgFailed] = useState(false);
@@ -546,7 +561,7 @@ export const GalacticCinematicTransitionModal: React.FC<
           {!depImgFailed && (
             <img
               key={`departure-art-${transition.id}-${replayNonce}-${phase === 'departure' ? 'on' : 'off'}`}
-              src={departureVisual.imageUrl}
+              src={from ? landscape(from) : departureVisual.imageUrl}
               alt=""
               referrerPolicy="no-referrer"
               onError={() => setDepImgFailed(true)}
@@ -555,6 +570,7 @@ export const GalacticCinematicTransitionModal: React.FC<
               }`}
             />
           )}
+          {travel && phase==='departure' && <Weather cue={cue}/>}
           {phase === 'departure' && (
             <div
               key={`dep-flash-${transition.id}-${replayNonce}`}
@@ -692,7 +708,7 @@ export const GalacticCinematicTransitionModal: React.FC<
           {!arrImgFailed && (
             <img
               key={`arrival-art-${transition.id}-${replayNonce}-${phase === 'arrival' ? 'on' : 'off'}`}
-              src={arrivalVisual.imageUrl}
+              src={to ? landscape(to) : arrivalVisual.imageUrl}
               alt={`${transition.arrivalTitle} arrival scene`}
               referrerPolicy="no-referrer"
               onError={() => setArrImgFailed(true)}
@@ -702,6 +718,7 @@ export const GalacticCinematicTransitionModal: React.FC<
             />
           )}
 
+          {(travel||ceremony) && phase==='arrival' && <Weather cue={cue}/>}
           {phase === 'arrival' && (
             <>
               <div
@@ -885,7 +902,7 @@ export const GalacticCinematicTransitionModal: React.FC<
             {/* Heading & Narrative */}
             <div className="jedi-card-rise space-y-2">
               <div className={`font-mono-tabular text-xs font-semibold ${palette.kickerClass}`}>
-                {transition.arrivalKicker}
+                {travel ? <span data-testid="im-arrival">{landing.place} · {landing.light} · {skies[landing.sky][0]}</span> : transition.arrivalKicker}
               </div>
               <h1
                 id="jedi-temple-transition-title"

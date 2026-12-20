@@ -1,3 +1,6 @@
+import { conditions, skies } from '../engine/immersion';
+import { landscape } from '../engine/reimagined';
+import { Weather } from './Weather';
 import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -473,6 +476,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
           className="px-4 sm:px-5 py-3.5 border-b border-[#1E2C3E] bg-[#111A27] space-y-2.5"
         >
           {(() => {
+            const forecast = conditions(activeSelectedEntry.planet.id,state.currentYear);
             const biomeVisual = resolvePlanetBiomeVisual(
               activeSelectedEntry.planet.id,
               activeSelectedEntry.planet.name,
@@ -486,7 +490,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
               );
               return {
                 kind: 'image' as const,
-                src: vis.imageUrl,
+                src: landscape(entry.planet),
                 alt: vis.altText,
                 title: entry.planet.name,
                 subtitle: `${entry.planet.region} · ${vis.biomeLabel} · ${entry.controllerName}`,
@@ -500,7 +504,8 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
             );
             return (
               <SceneBackdropBanner
-                src={biomeVisual.imageUrl}
+                src={landscape(activeSelectedEntry.planet)}
+                environment={<Weather cue={{stage:'Surface',sky:forecast.sky,light:forecast.light}}/>}
                 alt={biomeVisual.altText}
                 accentHex={biomeVisual.accentHex}
                 fallbackGradient={biomeVisual.fallbackGradient}
@@ -513,7 +518,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                 <div className="flex items-end justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[#CBD5E1]">
-                      {activeSelectedEntry.planet.region} · {biomeVisual.biomeLabel}
+                      {activeSelectedEntry.planet.region} · {forecast.light} · {skies[forecast.sky][0]}
                     </div>
                     <div className="font-display text-base sm:text-lg font-bold text-white truncate">
                       {activeSelectedEntry.planet.name}

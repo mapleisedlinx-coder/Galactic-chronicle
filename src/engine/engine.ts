@@ -1,3 +1,4 @@
+import { readCards } from './immersion';
 import { logArrival } from './travelLog';
 import { readHorizons } from './horizonAtlas';
 import { allowance, readFront } from './frontlines';
@@ -8436,6 +8437,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
+    postcards: parsed.postcards ? readCards(parsed.postcards) : undefined,
     affairs: readAffairs(parsed.affairs,parsed.id),
     timeline: readTimeline(parsed.timeline),
     frontlines: readFront(parsed.frontlines),

@@ -17,6 +17,7 @@ interface SceneBackdropBannerProps {
   lightboxGallery?: LightboxEntry[];
   lightboxIndex?: number;
   inspectCuePosition?: 'top-right' | 'bottom-right';
+  environment?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -35,6 +36,7 @@ export const SceneBackdropBanner: React.FC<SceneBackdropBannerProps> = ({
   lightboxGallery,
   lightboxIndex = 0,
   inspectCuePosition = 'top-right',
+  environment,
   children,
 }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -94,6 +96,7 @@ export const SceneBackdropBanner: React.FC<SceneBackdropBannerProps> = ({
         </div>
       )}
 
+      {environment}
       {/* Measured Dark Contrast Scrim */}
       <div
         aria-hidden="true"

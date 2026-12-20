@@ -1,3 +1,4 @@
+import { Weather, useSceneAudio } from './Weather';
 import React, { useEffect } from 'react';
 import { Award, Check, ChevronRight, Shield, X } from 'lucide-react';
 import { formatGalacticYear } from '../engine/engine';
@@ -21,6 +22,7 @@ export interface PromotionShowcaseData {
 }
 
 interface PromotionCommendationModalProps {
+  location?: string;
   showcase: PromotionShowcaseData;
   onClose: () => void;
 }
@@ -39,9 +41,11 @@ function getTierAuthorityNote(newTier: number): string | null {
 }
 
 export const PromotionCommendationModal: React.FC<PromotionCommendationModalProps> = ({
-  showcase,
+  showcase, location,
   onClose,
 }) => {
+  const cue={stage:'Ceremony',sky:'fair',light:'Day'} as const;
+  useSceneAudio(cue,30);
   const sceneProfile = resolvePromotionScene(
     {
       title: showcase.newTitle,
@@ -89,6 +93,7 @@ export const PromotionCommendationModal: React.FC<PromotionCommendationModalProp
         className={`cinema-enter-milestone w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border holo-glass text-[#E6EDF5] ${borderClass}`}
       >
         <AnimatedEventScene
+          environment={<><Weather cue={cue}/><div aria-hidden className="im-standards"/></>}
           profile={sceneProfile}
           heightClass="h-44 sm:h-52"
           imageOpacityClass="opacity-90"
@@ -122,7 +127,7 @@ export const PromotionCommendationModal: React.FC<PromotionCommendationModalProp
 
             <div className="space-y-1">
               <div className="font-mono-tabular text-xs text-[#CBD5E1]">
-                {showcase.factionName}
+                {location && location+' · '}{showcase.factionName}
               </div>
               <h2
                 id="promotion-commendation-title"

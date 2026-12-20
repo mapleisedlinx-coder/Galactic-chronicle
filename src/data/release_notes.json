@@ -1,9 +1,33 @@
 {
-  "version": "5.8.1",
-  "codename": "Shadows & Ascendancy",
-  "releasedLabel": "Version 5.8.1",
-  "summary": "Build an informant network and run for planetary council. One stolen ledger can earn a bounty, swing a vote or secure relief for your region.",
+  "version": "5.9.0",
+  "codename": "Immersion",
+  "releasedLabel": "Version 5.9",
+  "summary": "Watch the weather roll in from your home or flight deck. Keep a postcard of the places you want to remember.",
   "highlights": [
+    {
+      "id": "v590_lookout",
+      "category": "artwork",
+      "title": "A window on your world",
+      "metric": "12 postcards",
+      "summary": "Tap the gold aperture on My Life. Try four lighting settings, turn on ambience and save a view without spending time.",
+      "jumpTarget": "lookout"
+    },
+    {
+      "id": "v590_weather",
+      "category": "upgrades",
+      "title": "Check the sky before you fly",
+      "metric": "178 worlds",
+      "summary": "See the local forecast in Horizons and follow it from your landing approach to the surface.",
+      "jumpTarget": "horizons"
+    },
+    {
+      "id": "v590_score",
+      "category": "events",
+      "title": "Hear the change of scene",
+      "metric": "Adaptive mix",
+      "summary": "Automatic music follows flight, promotion, combat and the return home. Your manual choices still take priority.",
+      "jumpTarget": "lookout"
+    },
     {
       "id": "v581_shadows",
       "category": "events",

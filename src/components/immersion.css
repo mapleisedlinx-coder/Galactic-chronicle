@@ -1,0 +1,73 @@
+.im-air,.im-air canvas,.im-pane>img,.im-window>img,.im-glass,.im-standards {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none; object-fit:cover
+}
+.im-air { overflow:hidden; background:linear-gradient(180deg,#82e0ff1e,transparent 75%) }
+.im-air[data-light=Dawn] { background:linear-gradient(160deg,#6066b54a 3%,#ff947041 44%,#ffca7a57 64%,#30324b45) }
+.im-air[data-light=Dusk] { background:linear-gradient(180deg,#281a637e,#f3644859 52%,#fd932846 64%,#1a153773) }
+.im-air[data-light=Night] { background:linear-gradient(170deg,#050f34c4,#13367598 60%,#061025c9) }
+.im-air:is([data-sky=squall],[data-sky=rain]) { box-shadow:inset 0 30px 60px #11264180 }
+.im-air[data-stage=Ground] { box-shadow:inset 0 0 51px #ff571e59 }
+.im-standards {
+  background:linear-gradient(90deg,#d7ae53,#913d2a 6% 23%,#d7ae53 23% 25%,transparent 25% 75%,#d7ae53 75% 77%,#913d2a 77% 94%,#d7ae53);
+  clip-path:polygon(0 0,100% 0,100% 62%,88% 49%,75% 62%,75% 0,25% 0,25% 62%,12% 49%,0 62%); opacity:.66
+}
+.im-window {
+  position:absolute; right:6%; top:21%; width:42%; height:48%; overflow:hidden;
+  border:4px solid #152132; border-radius:26px; box-shadow:0 0 0 2px #8ea8be88,0 0 32px #aacfee54
+}
+.im-window[data-room=Ship] { width:68%; right:16%; top:6%; border-radius:80% 80% 8px 8px }
+.im-forecast { display:block; font-size:13px; font-weight:600; margin-top:4px; color:#f5ebd9 }
+.ri-vistas { flex-wrap:wrap; justify-content:center; max-width:100% }
+.ri-vistas button[data-testid=lookout] { display:grid; place-items:center; color:#ffc984; min-width:42px; padding-inline:9px }
+.im-look {
+  position:fixed; inset:0; margin:auto; width:min(760px,96vw); max-width:none; max-height:92dvh;
+  padding:0; text-align:left; overflow:auto; overscroll-behavior:contain;
+  border:1px solid #657487; border-radius:18px; background:#081524; color:#f4f9fd;
+  font-size:14px; line-height:1.4; box-shadow:0 18px 80px #0009
+}
+.im-look::backdrop { background:#030814eb }
+.im-look header {
+  display:flex; align-items:center; justify-content:space-between; padding:10px 16px;
+  background:#102034; position:sticky; top:0; z-index:2
+}
+.im-look h2 { font-size:22px; font-weight:720 }
+.im-look .im-caption small,.im-look header small { color:#f3c783 }
+.im-pane { position:relative; height:clamp(196px,43dvh,420px); overflow:hidden; isolation:isolate }
+.im-pane>img { object-position:50% 45% }
+.im-caption {
+  position:absolute; inset:auto 0 0; padding:60px 22px 16px;
+  background:linear-gradient(transparent,#030918ef); text-shadow:0 2px 6px #000
+}
+.im-caption strong { display:block; font-size:clamp(19px,4vw,27px); font-weight:700 }
+.im-glass {
+  border:12px solid #101a29; border-radius:42px; box-shadow:0 0 0 25px #101a29,inset 0 0 0 2px #889db6,inset 0 0 60px #030a1ce0;
+  background:linear-gradient(118deg,#ffffff1c,transparent 33% 42%,#fff1 43% 48%,transparent 48%),
+    linear-gradient(90deg,transparent 18%,#0e1827 18% 19%,#73849a 19% 19.3%,transparent 19.3% 81%,#101a29 81% 82%,transparent 82%)
+}
+.im-pane[data-room=Ship] .im-glass {
+  border-radius:50% 50% 14px 14px; border-width:17px;
+  background:linear-gradient(68deg,transparent 27%,#102035 27% 29%,#96c8db 29% 29.4%,transparent 29.4%),
+    linear-gradient(-68deg,transparent 27%,#102035 27% 29%,#96c8db 29% 29.4%,transparent 29.4%)
+}
+.im-controls { padding:14px; display:grid; gap:10px }
+.im-controls p { margin:0 0 4px; color:#cbd9e8 }
+.im-row { display:flex; gap:5px }
+.im-look button {
+  flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+  color:#e3eefa; background:#17293d; border:1px solid #3b536d;
+  min-height:44px; min-width:0; padding:6px 4px; border-radius:10px; font-size:13px; font-weight:650
+}
+.im-look header button { flex:none; width:44px }
+.im-look button[aria-pressed=true] { color:#0b1a28; background:#a0e5ed; border-color:#a0e5ed }
+.im-look button[data-testid=im-keep] { background:#f4c47e; color:#141625 }
+.im-look button:disabled { opacity:.72 }
+.im-look button:focus-visible { outline:2px solid white; outline-offset:1px }
+.im-album { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(212px,100%),1fr)); gap:7px }
+.im-album button { justify-content:flex-start; text-align:left; padding:6px; gap:10px }
+.im-album img { width:60px; height:48px; border-radius:6px; object-fit:cover }
+.im-album button small { color:inherit; font-size:11px }
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-reduce-motion=true]):not([data-vfx-quality=performance]) .im-air { transition:background-color .45s ease }
+  :root:not([data-reduce-motion=true]):not([data-vfx-quality=performance]) :is(.im-window,.im-pane,.im-glass,.im-standards) { animation:im-reveal .48s ease-out }
+}
+@keyframes im-reveal { from {opacity:.25} }

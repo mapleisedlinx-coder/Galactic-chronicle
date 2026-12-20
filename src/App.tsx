@@ -1,3 +1,4 @@
+import { conditions } from './engine/immersion';
 import './components/reimagined.css';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
@@ -696,8 +697,10 @@ function AppInner({ resume }: { resume: boolean }) {
           activeMinigame.id.includes('smuggl') ||
           activeMinigame.id.includes('slicing'))
     );
+    const {sky,light}=conditions(state.currentPlanetId,state.currentYear);
     setMusicContext({
       phase,
+      scene:{stage:'Surface',sky,light},
       eraId: state.eraId,
       factionId: state.factionId,
       planetId: state.currentPlanetId,
@@ -714,6 +717,7 @@ function AppInner({ resume }: { resume: boolean }) {
     state?.eraId,
     state?.factionId,
     state?.currentPlanetId,
+    state?.currentYear,
     state?.forceSensitive,
     state?.forceAlignment,
     state?.criminalRecord,
@@ -2977,7 +2981,7 @@ function AppInner({ resume }: { resume: boolean }) {
     return () => {
       stopPlanetaryAmbience();
     };
-  }, [phase, atmosphere]);
+  }, [phase, atmosphere?.biomeName]);
 
   const activeJobTheme = useMemo(
     () => resolveJobThemeProfile(state, catalog),

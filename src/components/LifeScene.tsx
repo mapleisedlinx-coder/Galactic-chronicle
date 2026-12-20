@@ -1,3 +1,7 @@
+import { Aperture } from 'lucide-react';
+import { conditions, skies, type Room } from '../engine/immersion';
+import { Lookout } from './Lookout';
+import { Weather, useSceneAudio } from './Weather';
 import { useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Medal, Orbit, Sparkles, UsersRound, History } from 'lucide-react';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -27,6 +31,10 @@ export function LifeScene({ state: s, catalog, title, focus }: Props) {
   const [selected, select] = useState('Surface');
   const { views, local, place, region } = surroundings(s, catalog);
   const view = views.find(v => v.name === selected) ?? views[0];
+  const [open, toggle] = useState(false);
+  const {sky,light} = conditions(s.currentPlanetId,s.currentYear);
+  const cue={stage:view.name as Room,sky,light};
+  useSceneAudio(cue,10,view.name!=='Surface');
   const openView = action(view.route);
   const medals = s.militaryCombat?.medals ?? [];
   const crew = s.livingGalaxy5?.npcs.filter(n => n.alive) ?? [];
@@ -42,8 +50,16 @@ export function LifeScene({ state: s, catalog, title, focus }: Props) {
     <section className="ri-life" aria-label="Life at a glance">
       <div className="ri-scene" data-condition={scene} data-testid="life-scene">
         <img key={view.art} src={view.art} alt="" className="ri-backdrop" />
-        <div className="ri-weather" aria-hidden="true" />
+        <div className="ri-weather" aria-hidden="true">
+          {isLocal ? <Weather cue={cue}/> :
+            <div className="im-window" data-room={cue.stage}>
+              <img src={views[0].art} alt=""/><Weather cue={cue}/>
+            </div>}
+        </div>
         <div className="ri-vistas" role="group" aria-label="Change view">
+          <button type="button" aria-label="Open Lookout and postcards" data-testid="lookout" onClick={()=>toggle(true)}>
+            <Aperture size={18}/>
+          </button>
           {views.map(v => (
             <button key={v.name} type="button" aria-pressed={v === view}
               data-testid={'scene-' + v.name.toLowerCase()} onClick={() => select(v.name)}>
@@ -55,6 +71,7 @@ export function LifeScene({ state: s, catalog, title, focus }: Props) {
           data-testid="scene-location">
           <small>{isLocal ? region ?? 'Current location' : place}</small>
           <strong>{view.label} {openView && <ArrowUpRight aria-hidden size={18} />}</strong>
+          <span className="im-forecast" data-testid="im-now">{light} · {skies[sky][0]}</span>
         </button>
         <div className="ri-identity">
           <button type="button" className="ri-portrait" aria-label="Open portrait studio"
@@ -72,6 +89,7 @@ export function LifeScene({ state: s, catalog, title, focus }: Props) {
           </div>
         </div>
       </div>
+      {open && <Lookout life={s} catalog={catalog} initial={cue.stage} close={()=>toggle(false)}/>}
       <div className="ri-brief">
         {focus && main && (
           <button type="button" className="ri-lead" data-testid={'priority-' + focus.key}

@@ -392,6 +392,8 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           activeCinematicTransition &&
           phase === 'playing' && (
             <GalacticCinematicTransitionModal
+              catalog={catalog}
+              year={state.currentYear}
               transition={activeCinematicTransition}
               reduceMotion={reduceMotion}
               onComplete={() => {
@@ -411,6 +413,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           pendingPromotionShowcase &&
           phase === 'playing' && (
             <PromotionCommendationModal
+              location={catalog.planets.find(p=>p.id===state.currentPlanetId)?.name}
               showcase={pendingPromotionShowcase}
               onClose={() => setPendingPromotionShowcase(null)}
             />
@@ -813,13 +816,13 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             onClose={() => closeAllNavigationModals(true)}
             onJumpToTab={(tab: ReleaseJumpTarget) => {
               closeAllNavigationModals(true);
-              if (tab === 'legends' || tab === 'last-light' || tab === 'destinies' || tab === 'atlas' || tab === 'studio' || tab === 'decks' || tab === 'redline' || tab === 'signal' || tab === 'starhaven' || tab === 'odyssey' || tab === 'bloodlines' || tab === 'frontlines' || tab === 'horizons' || tab === 'board' || tab === 'butterfly' || tab === 'shadows' || tab === 'ascendancy') {
+              if (tab === 'legends' || tab === 'last-light' || tab === 'destinies' || tab === 'atlas' || tab === 'studio' || tab === 'decks' || tab === 'redline' || tab === 'signal' || tab === 'starhaven' || tab === 'odyssey' || tab === 'bloodlines' || tab === 'frontlines' || tab === 'horizons' || tab === 'board' || tab === 'butterfly' || tab === 'shadows' || tab === 'ascendancy' || tab === 'lookout') {
                 const target = quickJumpDestinations.find((item) => item.id === 'jump-' + tab);
                 if (target && !target.locked) visit(target);
                 else showFeedback(target?.locked ?? 'Opens at age 6.');
               } else {
                 const tabMap: Record<
-                  Exclude<ReleaseJumpTarget, 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks' | 'redline' | 'signal' | 'starhaven' | 'odyssey' | 'bloodlines' | 'frontlines' | 'horizons' | 'board' | 'butterfly' | 'shadows' | 'ascendancy'>,
+                  Exclude<ReleaseJumpTarget, 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks' | 'redline' | 'signal' | 'starhaven' | 'odyssey' | 'bloodlines' | 'frontlines' | 'horizons' | 'board' | 'butterfly' | 'shadows' | 'ascendancy' | 'lookout'>,
                   PrimaryTabId
                 > = {
                   chronicle: 'chronicle',
