@@ -1,3 +1,4 @@
+import { FamilyCharts } from './CommandAndKin';
 import React, { useEffect, useRef, useState } from 'react';
 import { Aperture, Check, ChevronRight, HeartHandshake, Infinity as Loop, Landmark, Medal, Orbit, Telescope, X } from 'lucide-react';
 import { formatGalacticYear, getPlayableChildren } from '../engine/enginePrimitives';
@@ -51,6 +52,7 @@ function Ledger({s,commit,close}:{s:Life;commit:ExpansionCommitFn;close:()=>void
     <div className="il-body">
       {!allowed && <p>{s.sandboxRules?.challenge!=null?'Awards and rest are disabled in challenges.':
         s.prison?'Resume your goals after release.':'Finish the pending decision to continue.'}</p>}
+      <FamilyCharts s={s} commit={commit}/>
       {grant && <section className="il-notice"><strong>A letter from {history?.[0]?.name}</strong>
         <p>“Take your own route.” Your family set aside a grant for this life.</p>
         <button disabled={!allowed} onClick={()=>apply(acceptGrant(s),'Family grant received')}>Collect {cash(GRANT)}</button>
@@ -103,7 +105,7 @@ function Ledger({s,commit,close}:{s:Life;commit:ExpansionCommitFn;close:()=>void
 export function InfiniteLives({state:s,commit}:{state:Life;commit:ExpansionCommitFn}) {
   const [open,toggle]=useState(false);
   const {goal,grant,reward}=s.lifeLine??{};
-  const cue=grant?'Collect your family grant':s.stats.health<30?'Low health · Recovery':
+  const cue=s.familyTrait==='offered'?'Family trait available':grant?'Collect your family grant':s.stats.health<30?'Low health · Recovery':
     reward?'Family history':goal?ambitions[goal].name+(ready(s,goal)?' · Claim':''):'Choose a life goal';
   return <>
     <button data-testid="lives" className="il-launch" aria-haspopup="dialog" onClick={()=>toggle(true)}>

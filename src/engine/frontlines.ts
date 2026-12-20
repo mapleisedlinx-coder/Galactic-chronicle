@@ -1,3 +1,4 @@
+import { supplyPrice } from './commandAndKin';
 import type { CharacterState as Life, GameCatalog, MilitaryBattleSession as Battle,
   MilitaryDeploymentOption as Deployment, MilitaryTheater, MilitarySquadmateRecord as Officer } from './types';
 import { commandRole } from './beacon';
@@ -118,10 +119,10 @@ export function orders(s: Life,c: GameCatalog,theater: MilitaryTheater,wing: Win
       title:op[theater], briefing:op.story+' '+label+' with '+officer!.name+'. '+seats+' passengers on victory.',
       difficulty:f.stage===2?'elite':f.stage===1?'veteran':'standard',
       enemyIntegrity:base.enemyIntegrity+f.stage*12, enemyPower:base.enemyPower+f.stage*2,
-      rewardMerit:base.rewardMerit+(order==='hold'?4:0), rewardCredits:base.rewardCredits+f.stage*100,
+      rewardMerit:base.rewardMerit+(s.commission==='field'?3:0)+(order==='hold'?4:0), rewardCredits:base.rewardCredits+f.stage*100,
     };
     return { order,label,fuel,kits,seats,held,deployment,fleetCover,intel,
-      attack:attack+(fleetCover?4:0)+(intel?3:0)+((officer!.morale??70)>=80?2:0),
+      attack:attack+(s.commission==='field'?4:0)+(fleetCover?4:0)+(intel?3:0)+((officer!.morale??70)>=80?2:0),
       defense:defense+(engineer && order==='escort'?5:0), retreat:Math.min(Math.max(0,s.credits),computeMilitaryRetreatCost(active!.rankTier)) };
   }
   return [
@@ -167,8 +168,8 @@ export function personnel(s: Life,c: GameCatalog,id:string) {
   if (active && f.stage<3) {
     if (!qualified && v?.status==='ready') add('qualify','Field qualification',
       'Run a joint exercise with '+v.name+'. +10 trust, +5 merit and one intel.',annual);
-    add('supply','Requisition supplies','Spend 150 cr for 3 fuel and 3 kits. Capacity 6 each.',
-      annual || (s.credits<150?'Need 150 cr.':f.fuel===6 && f.kits===6?'Stores full.':''));
+    add('supply','Requisition supplies','Spend '+supplyPrice(s)+' cr for 3 fuel and 3 kits. Capacity 6 each.',
+      annual || (s.credits<supplyPrice(s)?'Need '+supplyPrice(s)+' cr.':f.fuel===6 && f.kits===6?'Stores full.':''));
   }
   if (v && missing(v)) {
     const term=v.status==='captured'?'Negotiate an exchange':v.status==='deserted'?'Offer amnesty':'Open a back channel';
@@ -196,7 +197,7 @@ export function act(s: Life,c: GameCatalog,id:string,kind:Action): Life {
   if (kind==='supply') {
     f.fuel=within(f.fuel+3,6);
     f.kits=within(f.kits+3,6);
-    next={...next,credits:s.credits-150};
+    next={...next,credits:s.credits-supplyPrice(s)};
   } else if (kind==='ceremony') {
     f.citation=f.place+' · Meridian ribbon';
     body=f.citation+' · '+f.saved+' passengers brought home in '+f.sorties+' deployments. '+choice.detail;

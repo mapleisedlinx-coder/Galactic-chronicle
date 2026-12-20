@@ -70,7 +70,7 @@ export function inheritLine(parent: Life, heir: Life): Life {
   const {goal,reward,history=[]} = parent.lifeLine ?? {};
   const record = {name:parent.name, generation:parent.generation ?? 1, age:parent.age, year:parent.currentYear,
     title:chapter(parent),goal,reward};
-  return {...heir,postcards:undefined,lifeLine:{history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
+  return {...heir,postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
 }
 
 function note(s: Life, title:string, body:string): Life {

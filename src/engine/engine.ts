@@ -1,3 +1,4 @@
+import { passage, restoreDispatches } from './commandAndKin';
 import { accidentRisk, freshPool, readLine, rememberDraw } from './infiniteLives';
 import { readCards } from './immersion';
 import { logArrival } from './travelLog';
@@ -2865,6 +2866,7 @@ export function applyForJob(
   const faction = getFactionById(catalog, job.faction);
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
   updatedHistory.push({
+    promoted: false,
     jobId: job.id,
     title: job.title,
     factionId: job.faction,
@@ -3612,6 +3614,7 @@ export function promoteCharacter(
 
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
   updatedHistory.push({
+    promoted: true,
     jobId: nextJob.id,
     title: nextJob.title,
     factionId: nextJob.faction,
@@ -5175,17 +5178,13 @@ export function getQuickTravelSummary(
   let commercialCount = 0;
   let lockedCount = 0;
 
-  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
-  const passageFactor = 1 - fareDiscount(state.odyssey) / 100;
+  const quote = passageQuote(state, catalog, hasHyperdrive);
   const entries: QuickTravelPlanetEntry[] = (catalog.planets ?? []).map((planet) => {
     const isHomeBase = homeBasePlanet?.id === planet.id;
     const controllerId = getEffectivePlanetController(state, planet.id, catalog);
     const controllerName = getFactionById(catalog, controllerId)?.shortName ?? controllerId;
     const isUnknownRegion = planet.region.toLowerCase().includes('unknown');
-    const rawFare = isHomeBase ? 0 : getEraAdjustedTravelCost(hasHyperdrive ? 150 : 650, state.eraId);
-    const fare = isHomeBase
-      ? 0
-      : Math.max(25, Math.round(rawFare * (1 + senateLawFx.travelFarePct) * passageFactor));
+    const fare = isHomeBase ? 0 : quote(planet.id);
 
     let status: QuickTravelReachStatus;
     let reachableByFleet = true;
@@ -5277,18 +5276,20 @@ export function getTravelCost(
   catalog: GameCatalog
 ): number {
   if (state.currentPlanetId === targetPlanetId) return 0;
-  const hasHyperdriveShip = Boolean(getBestHyperdriveShip(state, catalog));
-  const baseFare = hasHyperdriveShip ? 150 : 650;
-  const eraFare = getEraAdjustedTravelCost(baseFare, state.eraId);
-  const senateLawFx = computeActiveSenateLawEffects(state, catalog);
-  const worldDiscounts = getCombinedWorldCostDiscounts(state, targetPlanetId, catalog);
-  const regime = assessWorldRegime(state, targetPlanetId, catalog);
-  const regimeFactor = 1 + regime.travelFareModifierPct / 100;
-  const homeDiscountFactor = 1 - worldDiscounts.travelDiscountPct / 100;
-  return Math.max(
-    25,
-    Math.round(eraFare * (1 + senateLawFx.travelFarePct) * regimeFactor * homeDiscountFactor * (1 - fareDiscount(state.odyssey) / 100))
-  );
+  return passageQuote(state, catalog, Boolean(getBestHyperdriveShip(state, catalog)))(targetPlanetId);
+}
+
+// The map and the boarding action must agree. Calculate life-wide discounts once per map.
+function passageQuote(state: CharacterState, catalog: GameCatalog, hyperdrive: boolean) {
+  const eraFare = getEraAdjustedTravelCost(hyperdrive ? 150 : 650, state.eraId);
+  const { travelFarePct } = computeActiveSenateLawEffects(state, catalog);
+  const { travelDiscountPct } = getCombinedWorldCostDiscounts(state, state.currentPlanetId, catalog);
+  const base = eraFare * (1 + travelFarePct / 100) * (1 - travelDiscountPct / 100)
+    * (1 - fareDiscount(state.odyssey) / 100) * passage(state);
+  return (id: string) => {
+    const regime = assessWorldRegime(state, id, catalog);
+    return Math.max(25, Math.round(base * (1 + regime.travelFareModifierPct / 100)));
+  };
 }
 
 export function travelToPlanet(
@@ -8437,6 +8438,15 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
     lifeLine: readLine(parsed.lifeLine),
+    familyTrait: (parsed.generation ?? 1)>1 ?
+      (parsed.familyTrait==='navigator' || parsed.familyTrait==='declined' ? parsed.familyTrait : 'offered') : undefined,
+    commission: parsed.commission==='field' || parsed.commission==='logistics' ? parsed.commission : undefined,
+    dispatches: restoreDispatches(parsed.dispatches),
+    fleetCommand: parsed.fleetCommand && {
+      ...parsed.fleetCommand,
+      escortShips: Array.isArray(parsed.fleetCommand.escortShips)
+        ? parsed.fleetCommand.escortShips.filter(v=>v && typeof v.id==='string') : [],
+    },
     postcards: parsed.postcards ? readCards(parsed.postcards) : undefined,
     affairs: readAffairs(parsed.affairs,parsed.id),
     timeline: readTimeline(parsed.timeline),

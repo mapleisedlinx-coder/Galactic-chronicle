@@ -155,7 +155,7 @@ export default function StarhavenDock({
       </header>
       <div className="sh-body">
         <aside>
-          <Station
+          <Station system={s?.currentPlanetId}
             grid={welcome && !index ? [3, 0, 1, 4, 5, 2] : grid}
             slot={slot}
             select={canPlan ? place : undefined}

@@ -1,3 +1,4 @@
+import { FleetReadiness } from './FleetReadiness';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
@@ -201,6 +202,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
         bgClass="bg-[#11151B]"
       >
         <div className="p-4 space-y-4">
+          <FleetReadiness state={state}/>
           {!fleet ? (
             /* ZERO-STATE COMMISSIONING BAY */
             <div className="space-y-3.5" data-testid="fleet-commission-bay">

@@ -1,3 +1,4 @@
+import { CareerMenu } from './CommandAndKin';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -298,6 +299,8 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
         </>
       ) : (
         <>
+          {state.age>=16 && !isJediYouth ? <CareerMenu showAllUnlocked={showAllUnlocked} s={state} c={catalog} job={currentJob}
+            tile={validTile} select={handleSelectTile} ops={opsUnlocked} eligible={promoEligible} count={eraJobCount}/> :
           <TabActionGrid
             ariaLabel="Career sections"
             related={state.age < 18 ? [['youth','Study focus'], ['school','Education']] :
@@ -308,7 +311,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
             items={visiblePathTiles}
             activeId={validTile}
             onChange={handleSelectTile}
-          />
+          />}
 
           <Suspense
             fallback={

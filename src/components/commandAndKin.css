@@ -1,0 +1,44 @@
+.ck-card {
+  display:grid; gap:9px; min-width:0; grid-template-columns:minmax(0,1fr); text-align:left;
+  border:1px solid #38516b; border-radius:15px; padding:14px; color:#f2f6ff;
+  background:radial-gradient(ellipse at top right,#274d6270,transparent 56%),#0d1c2e;
+  font-size:14px; line-height:1.42; overflow-wrap:anywhere
+}
+.ck-card small,.ck-card h3,.ck-card p { display:block; margin:0; padding:0; text-align:left }
+.ck-card small { color:#f4c585; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase }
+.ck-card svg { display:inline-block; vertical-align:middle; margin-right:3px }
+.ck-card h3 { color:#f4f8ff; font-size:19px; line-height:1.24; font-weight:720 }
+.ck-card p,.ck-card summary { color:#c2d3e6; font-size:13px }
+.ck-card summary { cursor:pointer; padding-block:6px }
+.ck-card button,.ck-card select {
+  display:block; width:100%; min-width:0; min-height:44px; white-space:normal; font-size:13px;
+  line-height:1.35; border:1px solid #3b566f; padding:8px; border-radius:9px; background:#192f47; text-align:left; color:#eff6ff; font-weight:650
+}
+.ck-card button span { display:block; color:#a5dce8; margin-top:3px; font-weight:450 }
+.ck-card button:disabled { color:#acbbca; background:#142336 }
+.ck-card button:focus-visible,.ck-card select:focus-visible { outline:2px solid #f9d493; outline-offset:2px }
+.ck-card button[aria-pressed=true],.ck-card button[aria-expanded=true] { border-color:#85dbe4; background:#164152; color:#c3faff }
+.ck-actions { display:flex; gap:6px; align-items:stretch }
+.ck-actions button { flex:1; text-align:center; padding:6px 3px }
+.ck-actions button:nth-child(2) { flex:1.22 }
+.ck-receipt { padding:10px; background:#081525; border-left:2px solid #eeb96d; border-radius:6px }
+.ck-log { max-height:180px; overflow-y:auto; margin-top:8px }
+.ck-log p { padding-block:4px; border-top:1px solid #25384b }
+.ck-card .ck-ship { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid #2c4359 }
+.ck-card .ck-ship span { display:block; color:#b3cbe3; font-size:12px }
+.ck-ship b { flex-shrink:0; color:#9ee1de; font-size:13px }
+.ck-ship[data-status=Repairing] b { color:#ffca7b }
+.ck-ship[data-status=Unavailable] b { color:#ffacac }
+@media(max-width:420px) {
+  .ck-card { padding:10px; gap:7px }
+  .ck-actions { gap:4px }
+  .ck-actions button { font-size:12px; padding:6px 1px }
+  .ck-actions button svg { display:none }
+}
+.ck-orbit { min-height:116px; position:relative; isolation:isolate; border-radius:10px; overflow:hidden }
+.ck-orbit svg { position:absolute; inset:0; width:100%; height:100%; z-index:-2 }
+.ck-orbit svg.lucide { position:static; width:16px; height:16px }
+.ck-orbit::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#020c1bf5,#091625cb 59%,transparent 91%); z-index:-1 }
+.ck-orbit>div { padding:14px; width:72%; text-transform:capitalize; text-shadow:0 2px 5px #020614 }
+.ck-orbit h3 { margin:5px 0; font-size:20px }
+.ck-orbit span { font-size:13px; color:#e0efff }

@@ -101,6 +101,9 @@ jobs:
           npm run lint
           ./node_modules/.bin/tsx --test src/engine/appUpdater.test.ts src/engine/combatAndFunOverhaul.test.ts src/engine/reimagined.test.ts src/engine/livingGalaxy5.test.ts src/engine/bloodlines.test.ts src/engine/frontlines.test.ts src/engine/horizons.test.ts src/engine/companies.test.ts src/engine/tycoon.test.ts src/engine/saveSlots.test.ts src/engine/butterfly.test.ts src/engine/shadows.test.ts src/engine/immersion.test.ts src/engine/infiniteLives.test.ts src/engine/generations.test.ts
 
+      - name: Smoke-test 6.0 saves and 6.1 gameplay
+        run: ./node_modules/.bin/tsx --test src/engine/releaseSmoke.test.ts src/engine/commandAndKin.test.ts src/engine/bactaRecovery.test.ts
+
       - name: Resolve release metadata
         id: meta
         run: |

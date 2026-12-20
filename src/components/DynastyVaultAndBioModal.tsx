@@ -51,6 +51,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   breadcrumbBar,
 }) => {
   const [tab, setTab] = useState<'vault' | 'tree' | 'heirlooms' | 'biography'>(initialTab);
+  const [childId, selectChild] = useState<string>();
   const [heirName, setHeirName] = useState('Kaelen');
   const [targetEraId, setTargetEraId] = useState<string>(state.eraId);
   const [copied, setCopied] = useState(false);
@@ -84,6 +85,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
     setTargetEraId(state.eraId);
     setCopied(false);
     setStoryReaderOpen(false);
+    selectChild(livingChildren[0]?.id);
     if (livingChildren.length > 0) {
       const firstWord = livingChildren[0].name.trim().split(/\s+/)[0];
       if (firstWord) setHeirName(firstWord);
@@ -118,7 +120,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
       return;
     }
     playDatapadTone('victory');
-    const heir = createHeirFromDynastyVault(state, catalog, heirName, targetEraId);
+    const heir = createHeirFromDynastyVault(state, catalog, heirName, targetEraId, childId);
     onStartHeir(heir, targetEraId);
     onClose();
   };
@@ -396,19 +398,25 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                       Designate One of Your Living Children
                     </div>
                     <div className="flex flex-wrap gap-1.5">
+                      <button type="button" className="min-h-11 px-3 rounded-lg border text-xs aria-pressed:text-amber-300"
+                        aria-pressed={!childId} disabled={!heirGate.allowed} onClick={()=>{ selectChild(undefined); setHeirName('Kaelen'); }}>
+                        New successor · Age 18
+                      </button>
                       {livingChildren.map((child) => {
                         const firstWord = child.name.trim().split(/\s+/)[0] || child.name;
-                        const active = heirName.trim().toLowerCase() === firstWord.toLowerCase();
+                        const active = child.id === childId;
                         return (
                           <button
                             key={child.id}
+                            aria-pressed={active}
                             type="button"
                             disabled={!heirGate.allowed}
                             onClick={() => {
                               playDatapadTone('nav');
+                              selectChild(child.id);
                               setHeirName(firstWord);
                             }}
-                            className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold border transition-colors ${
+                            className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold border transition-colors ${
                               active
                                 ? 'border-[#E0A43E] bg-[#241C0F] text-[#FDE68A]'
                                 : 'border-[#243449] bg-[#0B111A] text-[#CBD5E1] hover:border-[#E0A43E]/60'

@@ -299,7 +299,7 @@ export function computeFleetAggregateModifiers(state: CharacterState): FleetAggr
   }
 
   const hangarLv = state.stronghold?.wingLevels?.orbital_hangar ?? 0;
-  repairDiscountPct = Math.min(55, repairDiscountPct + hangarLv * 6);
+  repairDiscountPct = Math.min(55, repairDiscountPct + hangarLv * 6 + (state.commission === 'logistics' ? 10 : 0));
   upkeepDiscountPct = Math.min(40, upkeepDiscountPct + hangarLv * 4);
 
   const officerRetentionMult = Math.max(0.65, 1 - Math.min(35, readinessRetentionPct) / 100);
@@ -1563,4 +1563,32 @@ export function clearResolvedBattle(state: CharacterState): FleetActionResult {
     success: true,
     message: 'Battle report archived.',
   };
+}
+
+export const readinessGroups = ['Ready','Repairing','Unavailable'] as const;
+export type HullStatus = typeof readinessGroups[number];
+export interface HullRow {
+  id:string;
+  name:string;
+  detail:string;
+  status:HullStatus;
+}
+
+// This is a maintenance roster. Repairing is the drydock queue, not a new repair timer.
+export function hullRoster(s:CharacterState):HullRow[] {
+  const fc=s.fleetCommand;
+  if(!fc) return [];
+  const hold=!s.alive || s.prison ? 'Command suspended' : s.age<18 ? 'Family trust' :
+    s.chronicleSystems?.fleetLogistics?.mothballed ? 'Mothballed' :
+    fc.activeBattle && fc.activeBattle.phase<=3 ? 'Deployed' : '';
+  function row(id:string,name:string,hull:string,value:number,role:string):HullRow {
+    const reason=(!getFleetHullById(hull) || !Number.isFinite(value)) ? 'Missing hull data' : hold;
+    const status:HullStatus=reason?'Unavailable':value<60?'Repairing':'Ready';
+    const detail=role+' · '+(reason || Math.round(value)+'%'+(status==='Repairing'?' · Needs drydock':''));
+    return {id,name:name||'Unidentified vessel',detail,status};
+  }
+  return [
+    row('flagship',fc.callsign||fc.hullName,fc.hullId,fc.readiness,'Flagship'),
+    ...(fc.escortShips??[]).filter(Boolean).map(v=>row(v.id,v.name||v.hullName,v.hullId,v.integrity,'Escort')),
+  ];
 }
