@@ -258,10 +258,9 @@ export function getJobTrackInfo(
   };
 }
 
-export function isSupremeJob(job: JobData | undefined, catalog: GameCatalog): boolean {
-  if (!job) return false;
-  if (job.rankTier >= 12) return true;
-  return getJobTrackInfo(job, catalog).isTrackApex;
+export function isSupremeJob(job: JobData | undefined, _catalog: GameCatalog): boolean {
+  // Supreme office is a tier gate. No promotion graph traversal is needed.
+  return !!job && job.rankTier >= 12;
 }
 
 export function classifyCareerAuthorityTrack(job: JobData | undefined): {
@@ -354,8 +353,7 @@ export function getTierAuthorityProfile(
   }
 
   const rawTrack = getJobTrackInfo(job, catalog);
-  const supreme = isSupremeJob(job, catalog);
-  const isTrackApex = rawTrack.isTrackApex || supreme;
+  const isTrackApex = rawTrack.isTrackApex;
   const maxTrackTier = Math.max(rawTrack.maxTrackTier, job.rankTier);
   const { trackCategory, trackTitle } = classifyCareerAuthorityTrack(job);
   const rankTier = clamp(job.rankTier, 1, 20);

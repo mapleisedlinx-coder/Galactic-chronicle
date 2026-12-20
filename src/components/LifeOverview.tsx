@@ -1,3 +1,4 @@
+import { InfiniteLives } from './InfiniteLives';
 import { Horizons } from './Horizons';
 import { LifeScene } from './LifeScene';
 import { orderPriorities } from '../engine/reimagined';
@@ -339,6 +340,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
     <div className="lc" data-testid="life-overview">
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus} />
       {!s.prison && <Horizons key={'horizons-'+s.id} {...props} />}
+      <InfiniteLives key={s.id} state={s} commit={props.commit}/>
       <Butterfly life={s}/>
       <section className="lc-panel ri-agenda">
         <PortraitStudio key={s.id} state={s} commit={props.commit} title={title}/>

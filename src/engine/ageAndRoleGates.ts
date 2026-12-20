@@ -1,3 +1,4 @@
+import { isChildRelationship } from './enginePrimitives';
 import type {
   CharacterState,
   DailyRoutineDef,
@@ -621,7 +622,7 @@ export function checkDynastyHeirAccess(state: CharacterState): GateCheckResult {
     };
   }
   const hasLivingChild = (state.relationships ?? []).some(
-    (r) => (r.role === 'child' || r.role === 'foundling') && r.alive !== false
+    (r) => (isChildRelationship(r) || r.role === 'child' || r.role === 'foundling') && r.alive !== false
   );
   if (state.alive && !hasLivingChild && state.age < 25 && !state.retirement) {
     return {

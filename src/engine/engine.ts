@@ -1,3 +1,4 @@
+import { accidentRisk, freshPool, readLine, rememberDraw } from './infiniteLives';
 import { readCards } from './immersion';
 import { logArrival } from './travelLog';
 import { readHorizons } from './horizonAtlas';
@@ -3441,7 +3442,7 @@ function evaluateSinglePromotionTarget(
   const currentImpactPct = catalog
     ? getTierAuthorityProfile(state, catalog).impactPct
     : getTierImpactPercentage(currentJob.rankTier);
-  const targetIsApex = catalog ? getJobTrackInfo(targetJob, catalog).isTrackApex : targetTier >= 12;
+  const targetIsApex = targetTier >= 12;
   const newImpactPct = getTierImpactPercentage(targetJob.rankTier, targetIsApex);
   const signingBonusCredits = computePromotionSigningBonus(targetJob);
   const factionRepGain = clamp(3 + Math.round(targetTier * 1.3), 4, 18);
@@ -5609,7 +5610,8 @@ export function selectWeightedEvent(
     ...universalCreditRiskEvents,
     ...catalog.events,
   ];
-  const eligible = combinedPool.filter((ev) => {
+  const candidates = combinedPool.filter((ev) => {
+    if (!ev.choices.length) return false;
     if (ev.unique && state.triggeredUniqueEvents.includes(ev.id)) return false;
     const minAge = ev.min_age ?? ev.minAge ?? 0;
     const maxAge = ev.max_age ?? ev.maxAge ?? 200;
@@ -5647,6 +5649,7 @@ export function selectWeightedEvent(
     return true;
   });
 
+  const eligible = freshPool(candidates,state.lifeLine?.recent);
   if (eligible.length === 0) return null;
 
   const totalWeight = eligible.reduce((sum, ev) => sum + Math.max(1, ev.weight), 0);
@@ -6343,12 +6346,7 @@ export function ageUpYear(
   if (alive && !matchedTransition) {
     const wartimeEras = ['mandalorian_wars', 'clone_wars', 'age_of_rebellion', 'rise_of_first_order'];
     const isWartime = wartimeEras.includes(nextEraId);
-    const prematureRisk =
-      health < 30
-        ? 0.035
-        : isWartime
-          ? 0.0012
-          : 0.0005;
+    const prematureRisk = accidentRisk(state,health,isWartime);
 
     if (rng() < prematureRisk) {
       alive = false;
@@ -6889,6 +6887,7 @@ export function ageUpYear(
         if (rng() < eventChance) {
           const picked = selectWeightedEvent(nextState, catalog, rng);
           if (picked) {
+            nextState.lifeLine = rememberDraw(nextState,picked.id);
             nextState.pendingEventId = picked.id;
             nextState.pendingProceduralEvent = getRegisteredProceduralEvent(picked.id) ?? null;
           }
@@ -8437,6 +8436,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
+    lifeLine: readLine(parsed.lifeLine),
     postcards: parsed.postcards ? readCards(parsed.postcards) : undefined,
     affairs: readAffairs(parsed.affairs,parsed.id),
     timeline: readTimeline(parsed.timeline),

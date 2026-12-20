@@ -1,0 +1,52 @@
+.lc .il-launch {
+  display:flex; align-items:center; gap:9px; width:100%; min-height:50px; text-align:left;
+  padding:8px 12px; border-radius:14px; border:1px solid #34516a; background:linear-gradient(110deg,#152b41,#0c192a);
+  font-size:14px; color:#f6cc8e
+}
+.il-launch strong { flex-shrink:0 }
+.il-launch span { margin-left:auto; text-align:right; color:#cee5f7; font-size:13px }
+.il-launch svg,.il-book svg { flex:none }
+.il-book {
+  position:fixed; inset:0; margin:auto; padding:0; width:min(96vw,660px); max-width:none; max-height:92dvh;
+  overflow:auto; overscroll-behavior:contain; border-radius:20px; border:1px solid #51637b;
+  color:#f2f7ff; background:#091423; text-align:left; font-size:14px; line-height:1.45
+}
+.il-book::backdrop { background:#020712e6 }
+.il-book header {
+  position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center;
+  padding:12px 16px; background:#112235; border-bottom:1px solid #2d435b
+}
+.il-book h2,.il-book h3 { font-weight:700; line-height:1.25; font-size:23px; margin:3px 0 }
+.il-book h3 { font-size:20px }
+.il-book small,.il-trail small { text-transform:uppercase; letter-spacing:.1em; font-size:11px; font-weight:700; color:#ffd496 }
+.il-body,.il-notice { display:grid; gap:13px; padding:14px; overflow-wrap:anywhere }
+.il-book p,.il-trail p { color:#b7cade; margin:0; font-size:13px }
+.il-book button { min-height:44px; border-radius:12px; background:#14283d; border:1px solid #344f68 }
+.il-book header button { width:44px; display:grid; place-items:center }
+.il-book button:focus-visible,.il-launch:focus-visible { outline:2px solid white; outline-offset:2px }
+.il-book button:disabled { opacity:.6 }
+.il-notice,.il-focus { border-radius:14px; background:#172b41; border:1px solid #395876 }
+.il-focus {
+  padding:14px; background:radial-gradient(ellipse at 98% 110%,#40728b77,transparent 65%),linear-gradient(120deg,#17354b,#0a1c30);
+  scroll-margin-top:86px
+}
+.il-focus p { color:#e0edf9; margin:6px 0 }
+.il-options,.il-awards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+.il-awards { margin-top:12px }
+.il-awards button,.il-notice button { font-weight:700; background:#f3c581; color:#102037; padding:8px }
+.il-awards button+button { background:#a3e5e5 }
+.il-options button {
+  display:flex; flex-direction:column; justify-content:flex-start; text-align:left; padding:12px; gap:6px; min-width:0
+}
+.il-options button[aria-pressed=true] { border-color:#8ee7e4; background:#173b49; box-shadow:inset 0 0 0 1px #8ee7e4 }
+.il-options span,.il-options button div { display:flex; gap:7px; align-items:center; font-weight:700 }
+.il-options span svg { color:#93dfed }
+.il-options button div { width:100%; margin-top:auto; font-size:12px; color:#b3e5ef }
+.il-options progress { flex:1; width:0; height:6px; accent-color:#90e0e2 }
+.il-trail { text-align:left; color:#edf5ff; font-size:13px; overflow-wrap:anywhere }
+.il-trail article { display:flex; align-items:flex-start; gap:12px; padding:10px 0 0 }
+.il-trail b { flex:none; min-width:30px; line-height:28px; text-align:center; border-radius:50%; color:#b6e9ef; border:1px solid #40657c }
+@media(max-width:365px) {
+  .il-options { grid-template-columns:1fr }
+  .lc .il-launch { padding-inline:8px; gap:5px }
+}

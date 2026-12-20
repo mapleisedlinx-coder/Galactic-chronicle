@@ -210,7 +210,7 @@ function Studio({ life, close }: { life: Life; close: () => void }) {
               <option value="">None</option><option value="intellect">Intellect</option>
               <option value="charisma">Charisma</option><option value="combat">Combat</option>
             </select></label>
-            <label>Economy<select value={setup.difficulty ?? point.before.sandboxRules?.difficulty ?? 'standard'}
+            <label>Economy & risk<select value={setup.difficulty ?? point.before.sandboxRules?.difficulty ?? 'standard'}
               onChange={e => setSetup({...setup, difficulty:e.target.value as Setup['difficulty']})}>
               <option value="casual">Casual</option><option value="standard">Standard</option><option value="survival">Survival</option>
             </select></label>

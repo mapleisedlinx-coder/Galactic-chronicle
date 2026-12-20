@@ -366,6 +366,17 @@ try {
   await tap('redline');
   await tap('rl-career');
   await tap('mobile-tab-self');
+  await tap('lives');
+  await tap('il-skies');
+  assert.equal(await byId('il-skies').getAttribute('aria-pressed'),'true');
+  assert.equal(await byId('il-heir').count(),0);
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:840});
+    assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.screenshot({path:'ui-checks/lives-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('il-close');
   await tap('lookout');
   await tap('im-Home');
   await tap('im-Night');
@@ -412,6 +423,23 @@ try {
   assert.match(await byId('im-look').locator('header').innerText(),/Kamino/i);
   await tap('im-audio');
   await tap('im-close');
+  await tap('lookout');
+  await tap('im-keep');
+  await tap('im-close');
+  await tap('lives');
+  assert.equal(await byId('il-skies').getAttribute('aria-pressed'),'true');
+  await page.screenshot({path:'ui-checks/lives-award.png'});
+  await tap('il-heir');
+  await byId('il-now').waitFor({state:'detached'});
+  await tap('il-close');
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('mobile-tab-self');
+  await tap('lives');
+  assert.match(await byId('il-focus').innerText(),/3,000 cr reserved/);
+  assert.equal(await byId('il-heir').count(),0);
+  await tap('il-close');
+  console.log('Infinite Lives completed Two skies, reserved the heir grant and locked the award after reload');
   console.log('Immersion restored a home postcard, matched the forecast on arrival, switched motion and toggled ambience');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');

@@ -1,3 +1,4 @@
+import { FamilyTrail } from './InfiniteLives';
 import { CompareLives } from './LivingGalaxy';
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { SheetGrabHandle } from './UnifiedSheetModal';
@@ -1062,6 +1063,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             </div>
           </div>
 
+          {state.lifeLine && (state.lifeLine.goal || state.lifeLine.history?.length) ? <FamilyTrail s={state}/> : null}
           {state.world && <CompareLives state={state} />}
           {/* Service Record Table */}
           <div className="rounded-md border border-white/[0.1] bg-[#11151B] divide-y divide-white/[0.06] text-xs">
