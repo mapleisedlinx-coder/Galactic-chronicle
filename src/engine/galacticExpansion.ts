@@ -1,3 +1,5 @@
+import { inheritHorizons } from './horizonAtlas';
+import { inheritLine } from './infiniteLives';
 import { ensureGalacticExpansionState } from './travelLog';
 import { inheritedWinds } from './regions';
 import { inheritMail } from './letters';
@@ -2306,7 +2308,8 @@ export function createHeirFromDynastyVault(
     ],
   };
 
-  return inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, heirState, catalog));
+  const next = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, heirState, catalog));
+  return inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined }));
 }
 
 export function buildHoloBiographyReport(

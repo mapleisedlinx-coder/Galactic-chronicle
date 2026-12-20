@@ -1,3 +1,4 @@
+import { inheritLine } from './infiniteLives';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { inheritAncestralEchoesForHeir } from './ancestralEchoes';
 import { inheritCanonDivergencesForHeir } from './canonDivergence';
@@ -692,7 +693,7 @@ export function getSuccessionReadinessPreview(
       allSpecies.find((s) => s.name.toLowerCase() === (child.species ?? '').toLowerCase()) ??
       allSpecies.find((s) => s.id === parent.speciesId) ??
       era?.speciesPool[0];
-    const childAge = clamp(child.age ?? 0, 0, 120);
+    const childAge = Math.max(0, child.age ?? 0);
     const isYouth = childAge < ADULT_AGE;
     const ageBoost = Math.min(20, Math.floor(childAge * 1.1));
     const bonus = child.mentorStatBonuses ?? {};
@@ -829,7 +830,7 @@ export function continueAsChild(
     validFactions.find((f) => f.id === era.defaultFactionId) ??
     validFactions[0];
 
-  const childAge = clamp(child.age ?? 0, 0, Math.max(20, species.lifespanMin - 5));
+  const childAge = Math.max(0, child.age ?? 0);
   const isYouth = childAge < ADULT_AGE;
   const isPosthumous = !parentState.alive;
   const inheritance = calculateChildInheritance(parentState, isPosthumous, child.id);
@@ -1129,6 +1130,14 @@ export function continueAsChild(
     galactic_heat: 0,
     activities_this_year: {},
     generation: nextGeneration,
+    // Keep campaign settings without replaying the founder's starting bonuses or challenge.
+    sandboxRules: parentState.sandboxRules && {
+      difficulty: parentState.sandboxRules.difficulty,
+      history: parentState.sandboxRules.history,
+      frequency: parentState.sandboxRules.frequency,
+      instability: parentState.sandboxRules.instability,
+      ironman: parentState.sandboxRules.ironman,
+    },
     dynastyName,
     heirloomId: parentState.heirloomId ?? null,
     parentEntryId: parentState.id,
@@ -1331,6 +1340,7 @@ export function continueAsChild(
   hydratedChildState = inheritHome(parentState, hydratedChildState, dispute);
   hydratedChildState = inheritHorizons(parentState, hydratedChildState);
   hydratedChildState = inheritHouse(parentState, hydratedChildState);
+  hydratedChildState = inheritLine(parentState, hydratedChildState);
 
   return {
     state: hydratedChildState,

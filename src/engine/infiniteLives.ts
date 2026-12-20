@@ -1,0 +1,134 @@
+import type { CharacterState as Life, EventData } from './types';
+import { makeUniqueChronicleId } from './chronicleIds';
+import { spendActionPoint } from './actionPoints';
+
+export const ambitions = {
+  skies: { name: 'Two skies', task: 'Save Lookout postcards on two different worlds.', goal: 2,
+    ending: 'The two horizons hang side by side. A child traces a route between them.' },
+  ties: { name: 'Open house', task: 'Keep three living relationships at 80 affinity or higher.', goal: 3,
+    ending: 'When the lights go out, there are three knocks on the door. Each friend brought a lantern.' },
+  career: { name: 'First command', task: 'Reach tier 4 in a career.', goal: 4,
+    ending: 'Your first supervisor asks you to sign a new recruit’s appointment papers.' },
+  service: { name: 'Safe passage', task: 'Win three military battles.', goal: 3,
+    ending: 'The convoy sends back its passenger list. Every name has a mark beside it. Home.' },
+  field: { name: 'The open archive', task: 'Share a Horizons discovery with the public.', goal: 1,
+    ending: 'A school sends you its first field guide. Your discovery fills the first page.' },
+  fortune: { name: 'Nest egg', task: 'Hold 50,000 credits at once.', goal: 50000,
+    ending: 'Your banker still has the receipt for your first deposit. You ask for a copy.' },
+};
+export type Ambition = keyof typeof ambitions;
+export type Settlement = 'now' | 'heir';
+type RecordOfLife = {
+  name: string; generation: number; year: number; age: number; title: string;
+  goal?: Ambition; reward?: Settlement;
+};
+export type LifeLine = {
+  goal?: Ambition; reward?: Settlement; grant?: boolean; restYear?: number;
+  recent?: string[]; history?: RecordOfLife[];
+};
+const validGoal = (a: unknown): a is Ambition => typeof a === 'string' && Object.hasOwn(ambitions,a);
+const settlement = (r: unknown) => r === 'now' || r === 'heir' ? r : undefined;
+const MAX_LIVES = 12;
+const RECENT = 4;
+export function readLine(raw?: LifeLine): LifeLine | undefined {
+  if (!raw || typeof raw !== 'object') return;
+  const history: RecordOfLife[] = [];
+  if (Array.isArray(raw.history)) for (const item of raw.history.slice(0,MAX_LIVES)) {
+    if (!item || typeof item.name !== 'string' || typeof item.title !== 'string' ||
+        ![item.year,item.age,item.generation].every(Number.isSafeInteger) || item.age<0 || item.generation<1) continue;
+    const { name,title,year,age,generation,goal,reward } = item;
+    history.push({name:name.slice(0,96),title:title.slice(0,120),year,age,generation,
+      ...(validGoal(goal) ? {goal,reward:settlement(reward)} : {})});
+  }
+  return {
+    history, grant:raw.grant===true && history[0]?.reward==='heir',
+    restYear:Number.isSafeInteger(raw.restYear) ? raw.restYear : undefined,
+    recent:Array.isArray(raw.recent) ? raw.recent.slice(0,RECENT).filter(x=>typeof x==='string' && x.length<=160) : [],
+    ...(validGoal(raw.goal) ? {goal:raw.goal,reward:settlement(raw.reward)} : {}),
+  };
+}
+
+export function progress(s: Life, id: Ambition): number {
+  switch (id) {
+    case 'skies': return new Set(s.postcards?.map(p=>p.planet)).size;
+    case 'ties': return s.relationships.filter(r=>r.alive!==false && r.affinity>=80).length;
+    case 'career': return s.careerHistory.reduce((best,j)=>Math.max(best,j.rankTier ?? 0),0);
+    case 'service': return s.militaryCombat?.battlesWon ?? 0;
+    case 'field': return Object.values(s.horizons?.pages ?? {}).filter(p=>p.choice==='public').length;
+    case 'fortune': return Math.max(0,s.credits);
+  }
+}
+export const ready = (s: Life, id: Ambition) => progress(s,id)>=ambitions[id].goal;
+export function chapter(s: Life) {
+  const {goal,reward} = s.lifeLine ?? {};
+  if (goal && reward) return ambitions[goal].name;
+  const best = s.careerHistory.reduce((a,b)=>!a || b.rankTier>a.rankTier ? b : a, s.careerHistory[0]);
+  return best?.title ?? (s.age<16 ? 'Early years' : 'Independent life');
+}
+
+export function inheritLine(parent: Life, heir: Life): Life {
+  const {goal,reward,history=[]} = parent.lifeLine ?? {};
+  const record = {name:parent.name, generation:parent.generation ?? 1, age:parent.age, year:parent.currentYear,
+    title:chapter(parent),goal,reward};
+  return {...heir,postcards:undefined,lifeLine:{history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
+}
+
+function note(s: Life, title:string, body:string): Life {
+  const {age,currentYear:year,chronicle}=s;
+  const id=makeUniqueChronicleId('lives',year,chronicle,age);
+  return {...s,chronicle:[{id,age,year,title,body,type:'life' as const},...chronicle].slice(0,120)};
+}
+export const canAct = (s: Life) => s.alive && !s.prison && !s.pendingEventId &&
+  !s.pendingTransitionId && !s.pendingCareerMilestoneId && s.sandboxRules?.challenge==null;
+export function chooseGoal(s: Life, goal: Ambition): Life {
+  if (!canAct(s) || !validGoal(goal) || s.lifeLine?.reward || s.lifeLine?.goal===goal) return s;
+  return {...s,lifeLine:{...s.lifeLine,goal}};
+}
+export const NOW = 1500;
+export const GRANT = 3000;
+function credit(s:Life, amount:number) {
+  const credits=s.credits+amount;
+  return {...s,credits,peakCredits:Math.max(s.peakCredits ?? 0,credits)};
+}
+export function settle(s:Life, reward:Settlement): Life {
+  const goal=s.lifeLine?.goal;
+  if (!canAct(s) || !goal || s.lifeLine?.reward || !settlement(reward) || !ready(s,goal)) return s;
+  const next = {...s,lifeLine:{...s.lifeLine,reward}};
+  return note(reward==='now'?credit(next,NOW):next,ambitions[goal].name,
+    ambitions[goal].ending + (reward==='now' ? ' You took the 1,500 cr award.' : ' You endowed a 3,000 cr grant for your next heir.'));
+}
+export function acceptGrant(s:Life): Life {
+  const parent=s.lifeLine?.history?.[0];
+  if (!canAct(s) || !s.lifeLine?.grant || parent?.reward!=='heir') return s;
+  return note(credit({...s,lifeLine:{...s.lifeLine,grant:false}},GRANT),'An envelope from '+parent.name,
+    'A family grant of 3,000 cr arrived with a handwritten note. “Take your own route.”');
+}
+export function takeRest(s:Life): Life {
+  if (!canAct(s) || s.stats.health>=30 || s.lifeLine?.restYear===s.currentYear) return s;
+  const ap=spendActionPoint(s,'life:respite');
+  if (!ap.allowed) return s;
+  const health=Math.max(32,s.stats.health+12);
+  return note({...ap.state,stats:{...ap.state.stats,health},lifeLine:{...s.lifeLine,restYear:s.currentYear}},
+    'Time to recover','You set aside work for a stretch of rest. Health rose to '+health+'.');
+}
+
+// Only ordinary random draws rotate. Mandatory crises and authored follow-ups bypass this pool.
+export function freshPool(eligible:EventData[],recent:string[]=[]): EventData[] {
+  if (eligible.length<2 || !recent.length) return eligible;
+  const fresh=eligible.filter(e=>!recent.includes(e.id));
+  if (fresh.length) return fresh;
+  const other=eligible.filter(e=>e.id!==recent[0]);
+  return other.length ? other : eligible;
+}
+export function rememberDraw(s:Life,id:string): LifeLine {
+  return {...s.lifeLine,recent:[id,...(s.lifeLine?.recent ?? []).filter(v=>v!==id)].slice(0,RECENT)};
+}
+
+export function accidentRisk(s:Life, health:number, wartime:boolean) {
+  const difficulty=s.sandboxRules?.difficulty;
+  const base=wartime ? 0.0012 : 0.0005;
+  if (difficulty==='survival' || s.sandboxRules?.challenge!=null) return health<30 ? 0.035 : base;
+  if (s.age<4 && health>=30) return 0;
+  if (difficulty==='casual') return health<30 ? 0.007 : base/2;
+  return health<30 ? 0.02 : base;
+}

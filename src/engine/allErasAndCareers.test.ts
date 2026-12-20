@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
+import { buildCatalogForEra, makeSeededRng, JOBS_BY_ERA, MILESTONES, TRANSITIONS, FORCE_POWERS, PLANETS } from './testCatalog';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
@@ -33,66 +32,18 @@ import {
 import { executeForcePathAction, executeSenateLobbyAction } from './forceAndSenate';
 import { getRegisteredProceduralEvent } from './proceduralLoreEngine';
 import type {
-  ActivityData,
-  CareerMilestoneData,
   CharacterState,
   EraTransition,
   EventData,
   ForceAlignmentTag,
-  ForcePowerData,
-  GameCatalog,
   JobData,
-  PlanetData,
-  StarshipData,
 } from './types';
-
-const DATA_DIR = path.resolve(process.cwd(), 'public', 'data');
-
-function readJson<T>(filename: string): T {
-  return JSON.parse(fs.readFileSync(path.join(DATA_DIR, filename), 'utf8')) as T;
-}
-
-const PLANETS = readJson<PlanetData[]>('planets.json');
-const STARSHIPS = readJson<StarshipData[]>('starships.json');
-const ACTIVITIES = readJson<ActivityData[]>('activities.json');
-const TRANSITIONS = readJson<EraTransition[]>('transitions.json');
-const MILESTONES = readJson<CareerMilestoneData[]>('career_milestones.json');
-const FORCE_POWERS = readJson<ForcePowerData[]>('force_powers.json');
-
-const JOBS_BY_ERA: Record<string, JobData[]> = {};
-const EVENTS_BY_ERA: Record<string, EventData[]> = {};
-for (const era of BASE_CATALOG.eras) {
-  JOBS_BY_ERA[era.id] = readJson<JobData[]>(`jobs_${era.id}.json`);
-  EVENTS_BY_ERA[era.id] = readJson<EventData[]>(`events_${era.id}.json`);
-}
-
-function buildCatalogForEra(eraId: string, extraJobs: JobData[] = []): GameCatalog {
-  return {
-    ...BASE_CATALOG,
-    jobs: [...JOBS_BY_ERA[eraId], ...extraJobs],
-    events: [...BASE_CATALOG.events, ...EVENTS_BY_ERA[eraId]],
-    planets: PLANETS,
-    starships: STARSHIPS,
-    activities: ACTIVITIES,
-    transitions: TRANSITIONS,
-    careerMilestones: MILESTONES,
-    forcePowers: FORCE_POWERS,
-  };
-}
 
 function alignmentValueForTags(tags?: ForceAlignmentTag[]): number {
   if (!tags || tags.length === 0) return 0;
   if (tags.includes('light')) return 80;
   if (tags.includes('dark')) return -80;
   return 0;
-}
-
-function makeSeededRng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
 }
 
 test('All 11 eras & all careers: strict DAG integrity (zero cycles, zero tier regressions, zero orphan Tier 2+ tracks, zero non-Force mid-ladder dead-ends)', () => {
