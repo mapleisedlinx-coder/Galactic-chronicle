@@ -283,7 +283,7 @@ export const routes: Route[] = [
     'Boardroom',
     'path',
     'duty',
-    'Companies, business, executives and contracts',
+    'Tycoon, companies, business, managers, executives, property, stock, cargo, shortages and contracts',
     'boardroom',
   ],
   [

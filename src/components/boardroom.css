@@ -234,3 +234,70 @@
     font-size: 11px;
   }
 }
+
+.br-room nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.br-room nav button { min-height: 44px; }
+.br-room header strong { font-size: clamp(16px, 5vw, 20px); }
+.br-flex, .br-bays, .br-bays span, .br-invest summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.br-flex {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.br-flex svg, .br-line svg { flex-shrink: 0; }
+.br-shortcut, .br-yard, .br-invest {
+  padding: 12px;
+  background: #102536;
+  border: 1px solid #305066;
+  border-radius: 12px;
+  text-align: left;
+  min-width: 0;
+}
+.br-yard {
+  display: grid;
+  gap: 12px;
+  background: radial-gradient(ellipse at top right, #20626470, transparent 70%),
+    repeating-linear-gradient(110deg, transparent 0 9px, #88ccff06 9px 10px), #102536;
+}
+.br-yard strong { font-size: 17px; }
+.br-yard svg, .br-forecast b, .br-shortcut b { color: #89ead1; }
+.br-bays span {
+  flex: 1;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 10px 2px;
+  border: 1px dashed #537487;
+  color: #bcd1de;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.br-bays .loaded {
+  background: #174447;
+  color: #a5fbe2;
+  border: 1px solid #54b9a8;
+}
+.br-supply { font-size: 13px; }
+.br-supply meter { display: block; width: 100%; height: 13px; }
+.br-supply meter::-webkit-meter-optimum-value { background: #6ce3c3; }
+.br-invest { padding-block: 2px; }
+.br-invest summary { min-height: 44px; cursor: pointer; color: #ffd490; font-weight: 700; }
+.br-invest summary::after { content: '+'; margin-left: auto; }
+.br-invest[open] summary::after { content: '−'; }
+.br-invest > :not(summary) { margin-bottom: 10px; }
+.br-term button:disabled { opacity: .5; }
+.br-trend {
+  height: 70px;
+  display: flex;
+  gap: 6px;
+  background: linear-gradient(transparent 49%, #456176 49% 51%, transparent 51%);
+}
+.br-trend span { position: relative; flex: 1; max-width: 48px; border-radius: 3px; align-self: center; }
+.br-trend span.gain { align-self: end; }
+.br-trend span.loss { align-self: start; }

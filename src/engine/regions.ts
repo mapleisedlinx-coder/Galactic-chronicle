@@ -123,11 +123,21 @@ export function tickRegions(s: Life, c: GameCatalog, w: Winds) {
     const delivery = w.manifest?.to === r.port ? w.manifest : undefined;
     const boost = delivery?.mode === 'relief' ? 23 : delivery ? 11 : 0;
     const docks = Math.min(4, r.docks + Number(!!delivery));
-    const supply = 50 + (r.supply - 50) * 0.69 + goods * intensity + recovery - drag + docks + boost;
+    // Only freight actually delivered at this close reaches the region.
+    let supplies = 0, jobsSaved = 0;
+    for (const firm of s.world?.firms ?? []) {
+      const receipt = firm.board?.history[0];
+      if (receipt?.year !== s.currentYear || receipt.delivery?.region !== r.name) continue;
+      const relief = receipt.delivery.mode === 'relief';
+      supplies += relief ? 16 : 5;
+      jobsSaved += relief ? 6 : 1;
+    }
+    if (supplies) details += ' Company deliveries added ' + supplies + ' supply and ' + jobsSaved + ' jobs before limits.';
+    const supply = 50 + (r.supply - 50) * 0.69 + goods * intensity + recovery - drag + docks + boost + supplies;
     const jobs =
       50 +
       (r.jobs - 50) * 0.65 +
-      hiring * intensity +
+      hiring * intensity + jobsSaved +
       recovery -
       drag +
       (supply - 50) * 0.16 +

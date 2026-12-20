@@ -212,6 +212,56 @@ try {
   await tap('hz-Journal');
   await guide.getByText(/1 of 178 finds/).waitFor();
   console.log('Horizons retained the discovery, locked same-year offers and opened a travel preview');
+  // A new company uses real credits and a real shipment order, with no save injection.
+  await page.close();
+  page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await page.addInitScript(() => { Math.random = () => 0.82; });
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('redline');
+  await tap('rl-career');
+  await tap('mobile-tab-path');
+  await tap('boardroom');
+  await tap('br-firm0');
+  await tap('br-Supply');
+  await tap('br-source');
+  await tap('br-source');
+  assert.match(await byId('br-stock').innerText(), /1\/1/);
+  const reserve = await byId('br-forecast').innerText();
+  await tap('br-relief-taris');
+  assert.match(await byId('br-order').innerText(), /Relief/);
+  const cashFlow = await byId('br-forecast').innerText();
+  assert.notEqual(cashFlow, reserve);
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width, height:844});
+    const room = byId('br-room');
+    assert.equal(await room.count(), 1);
+    assert.ok(await room.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await room.evaluate(el => el.scrollTo(0,0));
+    await page.screenshot({path:'ui-checks/tycoon-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('br-Sites');
+  await byId('br-build-homes').waitFor();
+  await page.screenshot({path:'ui-checks/tycoon-sites.png'});
+  await tap('br-Books');
+  await byId('br-invest').locator('summary').tap();
+  await tap('br-buy-share');
+  assert.equal(await byId('br-sell-share').isEnabled(),true);
+  await tap('br-sell-share');
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('mobile-tab-path');
+  await tap('boardroom');
+  await tap('br-Supply');
+  assert.match(await byId('br-order').innerText(), /Relief/);
+  assert.equal(await byId('br-forecast').innerText(),cashFlow);
+  await tap('br-reserve');
+  assert.equal(await byId('br-forecast').innerText(), reserve);
+  console.log('Tycoon retained the shipment and forecast after reload, traded a share and cancelled dispatch');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {

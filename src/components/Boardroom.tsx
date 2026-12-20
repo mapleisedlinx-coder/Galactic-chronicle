@@ -3,6 +3,7 @@ import { Building2, ChevronDown, ChevronRight, X, TriangleAlert } from 'lucide-r
 import { activateWorld, climates, industries } from '../engine/livingWorld';
 import {
   boardAlert,
+  exposedFirm,
   branchNet,
   directors,
   office,
@@ -18,12 +19,14 @@ import { formatGalacticYear } from '../engine/engine';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
+import { Investments, Property, Results, Supply } from './Tycoon';
+import { supplyRisk } from '../engine/tycoon';
 import './boardroom.css';
 
 type Props = { state: CharacterState; catalog: GameCatalog; commit: ExpansionCommitFn };
-const tabs = ['Office', 'Team', 'Bids', 'Sites', 'Books'];
+const tabs = ['Office', 'Supply', 'Sites', 'Team', 'Bids', 'Books'];
 const signed = (n: number) => (n > 0 ? '+' : '') + cash(n || 0);
-const confirmIds = ['sell', 'rebuild', 'liquidate', 'share', 'partners', 'merge', 'dismiss'];
+const confirmIds = ['sell', 'rebuild', 'liquidate', 'share', 'partners', 'merge', 'dismiss', 'build-', 'source', 'unload'];
 
 function Skyline() {
   return (
@@ -60,7 +63,7 @@ function Skyline() {
 function Office({ state: s, catalog: c, commit, close }: Props & { close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const w = s.world!;
-  const first = w.firms.find(urgent) ?? w.firms[0];
+  const first = w.firms.find(urgent) ?? exposedFirm(s) ?? w.firms[0];
   const [kind, select] = useState(first?.kind ?? -1);
   const [tab, go] = useState('Office');
   const [port, choose] = useState('');
@@ -90,6 +93,7 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
   });
   const chief = directors[b?.chief ?? -1];
   const problem = f && urgent(f);
+  const risk = b && supplyRisk(s, w, b.hq).reason;
   const available = menu.options.filter((a) => a.group === 'Start a business');
   useEffect(() => {
     const d = ref.current!;
@@ -160,7 +164,7 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
     >
       <header>
         <div>
-          <strong>Boardroom</strong>
+          <strong>Tycoon · Boardroom</strong>
           <small>
             {cash(s.credits)} · {s.sandboxRules?.unlimitedActions ? 'Unlimited' : s.actionsRemaining} AP
             · Age {s.age}
@@ -194,6 +198,7 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
         )}
         {f && b && books && deal ? (
           <>
+            {tab === 'Office' ? <>
             <button
               type="button"
               className="dp-subcollapse"
@@ -215,7 +220,7 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                     <strong style={{ color: books.net < 0 ? '#ffab93' : '#7ee8c8' }}>
                       {signed(books.net)}
                     </strong>
-                    <small>Projected annual profit</small>
+                    <small>Projected annual cash flow</small>
                   </div>
                 </div>
                 <div className="br-stats">
@@ -230,6 +235,10 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                 </div>
               </>
             )}
+            </> : <div className="br-flex br-forecast">
+              <small>Annual cash flow</small>
+              <b data-testid="br-forecast">{signed(books.net)}</b>
+            </div>}
             {problem && (
               <section className="br-alert">
                 <h3>{problem}</h3>
@@ -271,8 +280,19 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                 </button>
               ))}
             </nav>
+            {tab === 'Supply' && (
+              <Supply key={kind} s={s} b={b} f={f} action={action} books={books} />
+            )}
             {tab === 'Office' && (
               <>
+                <button className="br-flex br-shortcut" onClick={() => go('Supply')}>
+                  <span><b>{risk || 'Supply desk'}</b><small>
+                    {books.yard.disruption ? 'At risk · ' + cash(books.yard.disruption) + ' this year'
+                      : b.yard?.dispatch ? 'Shipment scheduled · ' + cash(books.yard.freight)
+                      : b.yard?.lots.length ? b.yard.lots.length + ' in reserve' : 'Order stock or transfer cargo'}
+                  </small></span>
+                  <ChevronRight size={18} />
+                </button>
                 <h3>{industries[kind]}</h3>
                 <p>
                   Founded by {b.founder} · {b.hq.region}.{' '}
@@ -292,7 +312,7 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                     <h3>Production</h3>
                     <p>
                       {f.product ? products[kind] + ' Mk ' + f.product : 'Standard service'} · Pick one
-                      investment per year across hiring, product development, acquisitions and
+                      investment per year across hiring, product development, acquisitions, construction and
                       subsidiaries.
                     </p>
                     {action('hire' + kind)}
@@ -409,6 +429,10 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                     ? 'Acquired ' + b.acquired.join(', ')
                     : 'Buy competitors in Office to expand production.'}
                 </p>
+                <Property b={b} action={action} />
+                <h3>Personal land</h3>
+                <p>Build on your current world. Land stays with you when you sell a company.</p>
+                {action('land') ?? <small>City fully developed</small>}
                 <h3>Subsidiaries · {b.branches.length}/3</h3>
                 {b.branches.map((p) => (
                   <div className="br-line" key={p.id}>
@@ -447,8 +471,11 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                   Payroll: -books.payroll,
                   'Branch net': books.subsidiaries,
                   Government: books.government,
+                  'Crate receipts': books.yard.freight,
+                  'Worker rent': books.yard.rent,
+                  'Supply disruption': -books.yard.disruption,
                   'Employee share': -books.sharing,
-                  'Net profit': books.net,
+                  'Net cash flow': books.net,
                 }).map(([key, n]) => (
                   <div className="br-line" key={key}>
                     <span>{key}</span>
@@ -456,9 +483,11 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
                   </div>
                 ))}
                 <p>
-                  Investment costs come out of your wallet immediately. Two losing years in a row
+                  Crates and investments are paid up front and never deducted twice. Two losing years in a row
                   suspend trading.
                 </p>
+                <Investments s={s} c={c} commit={commit} />
+                <Results board={b} />
                 <button
                   type="button"
                   className="dp-subcollapse"
@@ -498,9 +527,10 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
               </div>
             </div>
             <p>
-              Choose your industry. Each company starts with one employee at your current location.
+              Found a company at age 18. Choose your industry. Each company starts with one employee at your current location.
               Invest once per year and collect profits when you age up.
             </p>
+            <Investments s={s} c={c} commit={commit} />
             {available.map((a) => action(a.id))}
           </>
         )}
@@ -512,13 +542,15 @@ function Office({ state: s, catalog: c, commit, close }: Props & { close: () => 
 export function Boardroom({ state: s, catalog, commit }: Props) {
   const [open, set] = useState(false);
   if (!s.alive || s.prison) return null;
-  const alert = boardAlert(s);
+  const exposed = exposedFirm(s)?.board;
+  const alert = boardAlert(s) ?? (exposed ? 'Supply shortage at ' + exposed.hq.name : undefined);
   const firms = s.world?.firms.length ?? 0;
   return (
     <>
       <button
         disabled={
           !!(
+            s.frontier?.pendingTransit ||
             s.pendingPromotionOffer ||
             s.pendingEventId ||
             s.pendingCareerMilestoneId ||
@@ -536,7 +568,7 @@ export function Boardroom({ state: s, catalog, commit }: Props) {
       >
         {alert ? <TriangleAlert size={22} /> : <Building2 size={22} />}
         <span>
-          <b>Boardroom</b>
+          <b>Tycoon · Boardroom</b>
           <small>
             {alert ??
               (!s.world

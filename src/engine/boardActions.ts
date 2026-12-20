@@ -1,3 +1,5 @@
+import { buildings, capacity, inputFor, plans, routeQuote, type Building } from './tycoon';
+import { getGalacticMarketQuotes, ensureGalacticMarketPortfolio } from './galacticMarket';
 import { markObjective } from './legendStories';
 import { branchNet, directors, industries, office, products, rival, tender } from './companies';
 import type { CharacterState as Life, GameCatalog } from './types';
@@ -51,7 +53,7 @@ export function companies(
           group,
           'rebuild',
           'Restructure',
-          'Keep products and headquarters. Give up other sites, executives, staff and contracts.',
+          'Keep products and headquarters. Give up other sites, buildings, stock, executives, staff and contracts.',
           () => {
             b.losses = 0;
             f.crisis = false;
@@ -59,6 +61,7 @@ export function companies(
             f.staff = 1;
             b.branches = [];
             b.acquired = [];
+            delete b.yard;
             delete b.chief;
             delete b.contract;
             return b.name + ' reopened with a single employee.';
@@ -187,6 +190,68 @@ export function companies(
       );
     }
     if (!extra) continue;
+    const { lots, buildings: built, dispatch } = b.yard ?? { lots: [], buildings: [] as Building[], dispatch: undefined };
+    const input = inputFor(k);
+    const stock = () => (b.yard ??= { lots: [], buildings: [] });
+    const cap = capacity(b);
+    const supply = { age: 17, once: 'supply' + k };
+    if (lots.length < cap) {
+      const quote = getGalacticMarketQuotes({ ...s, currentPlanetId: b.hq.id }, c)
+        .find(q => q.def.id === input.id)!;
+      const discount = (built.includes('depot') ? 10 : 0) + (b.chief === 0 ? 5 : 0);
+      const cost = Math.round(quote.unitPrice * (100 - discount) / 100);
+      add(group, 'source', 'Order from ' + b.hq.name,
+        input.name + ' · ' + (discount ? discount + '% off · ' : '') + quote.reason,
+        () => {
+          stock().lots.push(cost);
+          return b.name + ' received ' + input.name + ' for ' + cash(cost) + '.';
+        }, { ...supply, cost });
+      const cargo = ensureGalacticMarketPortfolio(s);
+      const held = cargo.cargo[input.id];
+      add(group, 'unload', 'Transfer from cargo',
+        (held?.units ?? 0) + ' aboard · Unload one crate at headquarters.',
+        () => {
+          stock().lots.push(held.avgCostBasis);
+          if (--held.units === 0) delete cargo.cargo[input.id];
+          s.galacticMarket = cargo;
+          return b.name + ' took one crate from your hold at a basis of ' + cash(held.avgCostBasis) + '.';
+        }, { ...supply, reason: s.currentPlanetId !== b.hq.id ? 'Visit ' + b.hq.name :
+          !held ? 'No matching cargo' : '' });
+    }
+    for (const key of buildings) {
+      if (built.includes(key)) continue;
+      const plan = plans[key];
+      const rebate = 100 * Math.min(5, w.land[b.hq.id] ?? 0);
+      add(group, 'build-' + key, 'Build ' + plan.name.toLowerCase(),
+        plan.effect + (rebate ? ' Land discount ' + cash(rebate) + '.' : ''),
+        () => {
+          stock().buildings.push(key);
+          return b.name + ' opened a ' + plan.name.toLowerCase() + ' on ' + b.hq.name + '.';
+        }, { ...act, cost: plan.cost - rebate });
+    }
+    if (lots.length) {
+      if (dispatch) add(group, 'reserve', 'Keep in reserve', 'Cancel this shipment before year end.',
+        () => {
+          delete stock().dispatch;
+          return b.name + ' returned its crate to standby.';
+        }, recovery);
+      for (const port of [b.hq, ...b.branches]) {
+        const quote = routeQuote(s, w, f, b, port);
+        for (const mode of ['trade', 'relief'] as const) {
+          const margin = quote[mode] - lots[0];
+          const chosen = dispatch?.mode === mode && dispatch.to === port.id;
+          add(group, mode + '-' + port.id,
+            (mode === 'trade' ? 'Sell · ' : 'Relief · ') + cash(quote[mode]),
+            (margin > 0 ? '+' : '') + cash(margin) + ' margin · ' +
+            (mode === 'trade' ? '+5 supply, +1 jobs' : '+16 supply, +6 jobs'),
+            () => {
+              stock().dispatch = { mode, to: port.id };
+              return b.name + ' scheduled ' + (mode === 'trade' ? 'a sale' : 'relief') +
+                ' for ' + port.name + '. Settles at year end.';
+            }, { ...recovery, reason: chosen ? 'Scheduled' : '' });
+        }
+      }
+    }
     const name = proposal.name.trim().slice(0, 36);
     if (name && name !== b.name)
       add(
@@ -213,7 +278,7 @@ export function companies(
         group,
         'chief' + i,
         (b.chief == null ? 'Hire ' : 'Replace with ') + d.name,
-        d.job + ' · ' + d.benefit + ' · ' + cash(d.pay) + '/yr',
+        d.job + ' · ' + d.benefit + ' · ' + ['5% off supplies', 'Product development', 'Full relief reimbursement'][i] + ' · ' + cash(d.pay) + '/yr',
         () => {
           b.chief = i;
           return d.name + ' joined ' + b.name + '.';
@@ -304,7 +369,7 @@ export function companies(
       'Start a business',
       'firm' + k,
       title,
-      'One employee and one site',
+      'One employee · Uses ' + inputFor(k).name,
       () => {
         const f = { kind: k, staff: 1, product: 0, sites: 1, crisis: false, lastProfit: 0 };
         const board = office(s, c, f);
