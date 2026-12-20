@@ -13,7 +13,7 @@ const c: GameCatalog = { ...BASE_CATALOG,
 function start() {
   const s = createCharacter(c, { name:'Rin', eraId:'clone_wars', factionId:'independent_civilian',
     homeworld:'Taris', startingAge:18, startingYear:-22, redlineStart:true, livingGalaxy:true }, () => 0.45);
-  return { ...s, stats:{...s.stats,charisma:50}, credits:6000, actionsRemaining:4 };
+  return { ...s, stats:{...s.stats,charisma:50}, credits:6000 };
 }
 const reload = (s:Life) => migrateCharacterState(JSON.parse(JSON.stringify(s)))!;
 const next = (s:Life) => advanceAffairs({...s,currentYear:s.currentYear+1,actionsRemaining:4},c);
@@ -172,4 +172,15 @@ test('an era transition still settles the outgoing council year',()=>{
   assert.ok(n.pendingTransitionId);
   assert.equal(n.affairs!.seat!.remaining,2);
   assert.equal(n.affairs!.trust,62);
+});
+
+test('first-year allowances let an adult take a warrant through to the polls without extra AP',()=>{
+  const s=start();
+  assert.equal(s.actionsRemaining,4);
+  const child=createCharacter(c,{name:'Rin',startingAge:8,eraId:'clone_wars'},()=>0.45);
+  assert.equal(child.actionsRemaining,3);
+  const life=play(s,'hire0','trace','hunt','rescue','promise-clinic','files','vote','order-clinic');
+  assert.equal(life.actionsRemaining,0);
+  assert.equal(life.affairs!.seat!.order,'clinic');
+  assert.equal(desk(life,c).act('talk-training'),undefined);
 });

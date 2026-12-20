@@ -18,7 +18,7 @@ export function AffairsDesk({life, catalog}:Props) {
     <div className="sa-start">
       <button data-testid="shadows" onClick={() => open('Shadows')}>
         <RadioTower size={20} aria-hidden/><span>Shadows<small>{alert ? 'Source exposed' :
-          a?.crew.length ? a.crew.length+' sources · '+a.intel+' leads' : 'Intel & bounties'}</small></span>
+          a?.crew.length ? a.crew.length+(a.crew.length===1 ? ' source' : ' sources')+' · '+a.intel+(a.intel===1 ? ' lead' : ' leads') : 'Intel & bounties'}</small></span>
       </button>
       <button data-testid="ascendancy" onClick={() => open('Ascendancy')}>
         <Landmark size={20} aria-hidden/><span>Ascendancy<small>{!t ? 'Run for council' :
@@ -59,7 +59,7 @@ function Brief({life, catalog, page, open}: Props & {page:Page; open:(page?:Page
     onCancel={() => open()} data-side={page}>
     <header>
       <div><b>{here?.name ?? life.homeworld} · {formatGalacticYear(life.currentYear)}</b>
-        <small>{life.credits.toLocaleString()} cr · {life.actionsRemaining} AP · {a.intel} leads · {life.galactic_heat} heat</small></div>
+        <small>{life.credits.toLocaleString()} cr · {life.sandboxRules?.unlimitedActions ? '∞' : life.actionsRemaining} AP · {a.intel} {a.intel===1 ? 'lead' : 'leads'} · {life.galactic_heat} heat</small></div>
       <button aria-label="Close" data-testid="sa-close" onClick={() => open()}><X size={20}/></button>
     </header>
     <div className="sa-tabs">{(['Shadows','Ascendancy'] as const).map(tab =>

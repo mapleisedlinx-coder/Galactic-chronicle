@@ -2616,7 +2616,9 @@ export function createCharacter(
     storyEngine: createInitialStoryEngineState(baseCharacter),
   };
 
-  const fresh = syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter));
+  const fresh = syncYearlyApCapacity(
+    syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter)), catalog, { refillOnIncrease: true }
+  );
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const withWinds = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
   const ready = { ...withWinds, livingGalaxy5: ensureLivingGalaxy5(withWinds, catalog, rng) };
