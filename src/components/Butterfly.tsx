@@ -36,6 +36,9 @@ function Comparison({ original, branch, active, play }: {
     ['Credits', (s: Life) => s.credits.toLocaleString()],
     ['Morale', (s: Life) => s.stats.morale],
     ['Heat', (s: Life) => s.galactic_heat ?? 0],
+    ['Public trust', (s: Life) => s.affairs?.trust ?? 50],
+    ['Sources', (s: Life) => s.affairs?.crew.length ?? 0],
+    ['Council', (s: Life) => s.affairs?.seat?.remaining ? s.affairs.seat.name : '—'],
     ['Companies', (s: Life) => s.world?.firms.length ?? 0],
   ] as const;
   const people = a?.livingGalaxy5?.npcs.flatMap(person => {

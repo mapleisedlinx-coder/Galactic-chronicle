@@ -71,6 +71,7 @@ export function useDirectory(
           hint = 'Treat injuries with bacta therapy or a prosthetic';
         }
         const lock = () => {
+          if ((key === 'shadows' || key === 'ascendancy') && s.age < 18) return 'Age 18+';
           if (key === 'starhaven' || key === 'odyssey' || key === 'bloodlines') {
             if (s.prison) return 'In prison';
             if (s.age < 16) return 'Age 16+';
@@ -83,7 +84,7 @@ export function useDirectory(
           if (
             s.prison &&
             (((tab === 'self' || tab === 'assets') && key !== 'cell') ||
-              ['adventures', 'frontlines', 'beacon', 'destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
+              ['adventures', 'shadows', 'ascendancy', 'frontlines', 'beacon', 'destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
           if (
@@ -221,7 +222,7 @@ export function useDirectory(
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['butterfly','horizons','frontlines','bloodlines', 'odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['shadows','ascendancy','butterfly','horizons','frontlines','bloodlines', 'odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;

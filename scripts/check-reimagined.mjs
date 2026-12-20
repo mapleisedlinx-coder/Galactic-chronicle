@@ -253,6 +253,52 @@ try {
   await tap('hz-Journal');
   await guide.getByText(/1 of 178 finds/).waitFor();
   console.log('Horizons retained the discovery, locked same-year offers and opened a travel preview');
+  // Resolve a warrant, then carry the spare evidence into a council race.
+  await page.close();
+  page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await page.addInitScript(() => { Math.random = () => 0.82; });
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('redline');
+  await tap('rl-career');
+  await tap('mobile-tab-path');
+  await tap('path-subtab-duty');
+  await tap('shadows');
+  await tap('sa-hire0');
+  await tap('sa-trace');
+  await tap('sa-hunt');
+  await byId('sa-rescue').waitFor();
+  await page.screenshot({path:'ui-checks/shadows.png'});
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('mobile-tab-path');
+  await tap('path-subtab-duty');
+  await tap('shadows');
+  await tap('sa-rescue');
+  assert.match(await byId('sa-last').innerText(),/Nera Venn/);
+  await tap('sa-Ascendancy');
+  await tap('sa-promise-clinic');
+  await tap('sa-files');
+  await tap('sa-vote');
+  await tap('sa-order-clinic');
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    assert.ok(await byId('sa-body').evaluate(el => el.scrollWidth <= el.clientWidth+1));
+    await page.screenshot({path:'ui-checks/ascendancy-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('mobile-tab-path');
+  await tap('path-subtab-duty');
+  await tap('ascendancy');
+  assert.match(await byId('sa-last').innerText(),/night clinics/);
+  assert.equal(await byId('sa-order-docks').count(),0);
+  await tap('sa-close');
+  console.log('Shadows saved the witness. Ascendancy restored the election and budget.');
   // A new company uses real credits and a real shipment order, with no save injection.
   await page.close();
   page = await browser.newPage({

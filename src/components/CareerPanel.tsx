@@ -1,5 +1,6 @@
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import { focusPanel } from './wayfinding';
+import { AffairsDesk } from './AffairsDesk';
 import { Boardroom } from './LazyConsoles';
 import { ServiceDesk } from './ServiceDesk';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -537,7 +538,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo(({
       )}
 
       {activeSubTab === 'duty' && onCommitExpansionState && (
-        <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
+        <>
+          <AffairsDesk key={state.id} life={state} catalog={catalog} />
+          <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
+        </>
       )}
 
       {(activeSubTab === 'duty' || activeSubTab === 'jobs') && state.pinnedCareerGoal && (

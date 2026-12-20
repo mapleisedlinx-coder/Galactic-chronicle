@@ -447,7 +447,8 @@ test('fun minigames and job duty minigames award rewards cleanly', async () => {
   );
   assert.equal(jobMgRes.success, true);
   assert.ok(jobMgRes.state.credits > pilot.credits);
-  assert.equal(jobMgRes.state.actionsRemaining, 2);
+  assert.equal(pilot.actionsRemaining, 4);
+  assert.equal(jobMgRes.state.actionsRemaining, pilot.actionsRemaining - 1);
 
   const funMgRes = applyMinigameOutcome(
     jobMgRes.state,
@@ -1221,7 +1222,8 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   assert.equal(camp1.state.credits, creditsBefore - aideMenu.campaignCost);
   assert.ok(camp1.state.factionRep.galactic_republic > repBefore);
   assert.equal(camp1.state.politicalPromotionBoost, 15);
-  assert.equal(camp1.state.actionsRemaining, 2);
+  assert.equal(politician.actionsRemaining, 4);
+  assert.equal(camp1.state.actionsRemaining, politician.actionsRemaining - 1);
 
   // Verify Promotion Leverage actually reduces tenure requirement on promotion checks
   let boostedPol = { ...camp1.state, politicalPromotionBoost: 40, yearsInCurrentJob: 0 };
