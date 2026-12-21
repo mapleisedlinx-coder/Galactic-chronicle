@@ -230,6 +230,7 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
     const el =
       document.getElementById(key) ??
       document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
+    if (el) revealLifeTools(el);
     if (!el || !el.getClientRects().length) {
       if (key === 'droid-workshop-section') {
         document.querySelector<HTMLButtonElement>('#life-pets[data-collapsed="true"] > button[aria-expanded="false"]')?.click();
@@ -262,10 +263,17 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
   return () => cancelAnimationFrame(frame);
 }
 
+// Navigation, Find and resume can land inside the optional life archive.
+function revealLifeTools(el: HTMLElement) {
+  const tools = el.closest<HTMLDetailsElement>('details[data-life-tools]');
+  if (tools) tools.open = true;
+}
+
 // A jump must reveal the requested chapter even after Hide or a previous visit to History.
 export function revealGalaxyChapter(tab: 'now' | 'people' | 'why') {
   const panel = document.getElementById('living-galaxy-5-panel');
   if (!panel) return;
+  revealLifeTools(panel);
   panel.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click();
   requestAnimationFrame(() => {
     if (!panel.isConnected) return;
@@ -280,6 +288,7 @@ export function revealGalaxyChapter(tab: 'now' | 'people' | 'why') {
 }
 
 export function focusPanel(el: HTMLElement) {
+  revealLifeTools(el);
   let expandedAny = false;
   if (el instanceof HTMLDetailsElement && !el.open) {
     el.open = true;

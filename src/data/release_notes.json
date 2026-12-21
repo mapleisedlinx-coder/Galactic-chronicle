@@ -1,9 +1,33 @@
 {
-  "version": "6.2.0",
-  "codename": "The Lantern Inquiry",
-  "releasedLabel": "Version 6.2",
-  "summary": "A station passed its fire drill without sounding an alarm. Find out who signed the report, decide what to reveal and leave the file to your family.",
+  "version": "6.3.0",
+  "codename": "A Life in Motion",
+  "releasedLabel": "Version 6.3",
+  "summary": "Advance a year and see what your character did with their spare time. Family, work and local stories now come to you on My Life.",
   "highlights": [
+    {
+      "id": "v630_story",
+      "category": "events",
+      "title": "The year comes to you",
+      "metric": "My Life",
+      "summary": "Answer a friend, hear a witness or decide the future of a company from your story. Time-sensitive decisions appear first. Leave an invitation alone to let the year pass.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v630_auto",
+      "category": "upgrades",
+      "title": "A little spare time",
+      "metric": "Up to 1 unused action",
+      "summary": "With Auto on, +1 Yr can keep a promise, practise a skill or follow a free lead. Check the plan before you advance. No automatic credit purchases. Switch Auto off on My Life for manual play.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v630_tools",
+      "category": "upgrades",
+      "title": "A shorter home screen",
+      "metric": "One archive",
+      "summary": "Expand Activities, goals and records for the original controls, or use Find to open them directly.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v620_inquiry",
       "category": "events",
