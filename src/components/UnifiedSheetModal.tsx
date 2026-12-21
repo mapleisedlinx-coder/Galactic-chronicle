@@ -65,6 +65,11 @@ export function useSheetSwipeDismiss({
         dragRef.current = null;
         return;
       }
+      // A drifting tap on Done is still a tap. The grab handle tracks its own pointer.
+      if (e.target instanceof Element && e.target.closest('button, input, select, textarea, a, [role="button"], [data-sheet-handle]')) {
+        dragRef.current = null;
+        return;
+      }
       const scroller = scrollRef?.current ?? findScrollableAncestor(e.target, card);
       if (scroller && scroller.scrollTop > 2) {
         dragRef.current = null;
@@ -125,7 +130,7 @@ export function useSheetSwipeDismiss({
           card.style.transition = '';
           card.style.transform = '';
           card.style.willChange = '';
-          onDismiss();
+          if (card.isConnected) onDismiss();
         }, 150);
       } else {
         resetTransform(true);
@@ -176,6 +181,7 @@ export const SheetGrabHandle: React.FC<SheetGrabHandleProps> = ({
   return (
     <div
       ref={handleRef}
+      data-sheet-handle=""
       style={{ touchAction: onDismiss ? 'none' : 'auto', minHeight: 28 }}
       onPointerDown={(e) => {
         if (!onDismiss || !e.isPrimary || e.pointerType === 'mouse') return;
@@ -228,7 +234,7 @@ export const SheetGrabHandle: React.FC<SheetGrabHandleProps> = ({
                 from.card.style.transform = '';
                 from.card.style.willChange = '';
               }
-              onDismiss?.();
+              if (from.card?.isConnected) onDismiss?.();
             }, 145);
           } else {
             onDismiss?.();

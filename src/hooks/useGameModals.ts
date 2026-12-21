@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
+import { hasNavigationModal } from '../engine/uiModalReducer';
 import type { useTabRouting } from './useTabRouting';
 
 export function useGameModals(navigation: ReturnType<typeof useTabRouting>) {
@@ -86,6 +87,8 @@ export function useGameModals(navigation: ReturnType<typeof useTabRouting>) {
 
   return {
     ...setters,
+    navigationOpen: hasNavigationModal(modalFlags) || convoyOpsModal.open || dynastyModal.open ||
+      conquestModal.open || forceMandoModal.open,
     hallOfFameOpen,
     quickJumpOpen,
     legacyPosterOpen,

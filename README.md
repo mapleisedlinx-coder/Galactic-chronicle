@@ -4,9 +4,11 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [6.2 · The Lantern Inquiry](docs/lantern-inquiry.md) explains evidence, rulings and the family file.
+
 - [Code guide for 6.1.1](docs/architecture.md) maps each system and screen to its implementation and tests.
 
-- **[Living Galaxy roadmap for 5.0–6.1](Comprehensive%20Upgrade.md#living-galaxy-roadmap)** covers the release sequence and the first playable scenario.
+- **[Living Galaxy roadmap for 5.0–6.2](Comprehensive%20Upgrade.md#living-galaxy-roadmap)** covers the release sequence and the first playable scenario.
 - [Release notes](src/data/release_notes.json) describe shipped changes.
 - [Player guides](docs/) explain individual systems, including [Command & Kin](docs/command-and-kin.md), [Infinite Lives](docs/infinite-lives.md), [Immersion](docs/immersion.md), [Shadows & Ascendancy](docs/shadows-ascendancy.md), [Butterfly Effect](docs/butterfly-effect.md), [Tycoon](docs/tycoon.md), [Horizons](docs/horizons.md), [Frontlines](docs/frontlines.md), [Bloodlines](docs/bloodlines.md), [Reimagined](docs/reimagined.md), [The Living Galaxy](docs/the-living-galaxy.md), [Odyssey](docs/odyssey.md), [Starhaven](docs/starhaven.md) and [The Ninth Beacon](docs/the-ninth-beacon.md).
 - [Agent instructions](AGENTS.md) point future contributors to the shared plan.

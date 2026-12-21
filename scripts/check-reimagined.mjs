@@ -585,6 +585,88 @@ try {
   await page.getByText('Age 27',{exact:true}).first().waitFor();
   assert.equal(await byId('year-preview').count(),0);
   console.log('Dockside, pinning, appointment, rest, annual order links and one-year advance passed');
+  // An old family save can reach Succession Preview without creating a new child.
+  const elder = JSON.parse(await readFile('scripts/fixtures/family.json','utf8'));
+  await page.close();
+  page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
+  page.setDefaultTimeout(12000);
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await page.addInitScript(state => {
+    Math.random = () => .82;
+    const key = 'sw_life_sim_save_slots_v2';
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      slot_1: {slotId:'slot_1', updatedAt:new Date().toISOString(), state}
+    }));
+  }, elder);
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('title-continue-btn');
+  await tap('mobile-tab-self');
+  await tap('life-subtab-family');
+  const social = byId('family-companions-panel');
+  await social.waitFor();
+  if (await social.getAttribute('data-collapsed') === 'true') await social.locator('button').first().tap();
+  const previewSheet = byId('age50-succession-preview-modal');
+  const showWill = async () => {
+    await tap('life-open-succession-preview-btn');
+    await previewSheet.waitFor();
+  };
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({width,height:844});
+    await showWill();
+    await page.screenshot({path:'ui-checks/estate-'+width+'.png'});
+    await tap('succession-preview-close-btn');
+    await previewSheet.waitFor({state:'detached'});
+    await showWill();
+    await page.keyboard.press('Escape');
+    await previewSheet.waitFor({state:'detached'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await showWill();
+  const handle = await previewSheet.locator('[data-sheet-handle]').boundingBox();
+  assert.ok(handle);
+  const touch = await page.context().newCDPSession(page);
+  for (const dy of [0, 25, 60, 128]) {
+    await touch.send('Input.dispatchTouchEvent', {
+      type: dy ? 'touchMove' : 'touchStart',
+      touchPoints:[{ x:handle.x + handle.width/2, y:handle.y + handle.height/2 + dy }]
+    });
+  }
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await touch.detach();
+  await previewSheet.waitFor({state:'detached'});
+  await tap('mobile-tab-path');
+  await byId('path-subtab-jobs').waitFor();
+  await tap('mobile-tab-self');
+  await tap('life-subtab-overview');
+  await tap('lives');
+  await tap('il-Inquiry');
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    const inquiry = byId('inquiry');
+    assert.ok(await inquiry.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.screenshot({path:'ui-checks/inquiry-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('lead-voice');
+  await byId('exhibit-voice').waitFor();
+  assert.ok(await byId('lead-relay').isDisabled());
+  await tap('il-close');
+  await page.waitForFunction(() => {
+    const slots = JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2') || '{}');
+    return slots.slot_1?.state.dock?.inquiry?.exhibits?.length === 1;
+  });
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('mobile-tab-self');
+  await tap('life-subtab-overview');
+  await tap('lives');
+  await tap('il-Inquiry');
+  assert.match(await byId('exhibit-voice').innerText(),/Ila Sen/);
+  await tap('il-close');
+  await tap('mobile-tab-path');
+  await byId('path-subtab-jobs').waitFor();
+  console.log('6.2 checked repeated Done, Escape, swipe, return to play, case layout and evidence after reload');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {

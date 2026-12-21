@@ -1716,7 +1716,8 @@ function AppInner({ resume }: { resume: boolean }) {
         setReview(undefined);
         if(skip) advanceOneYear();
       }}/>}
-      {(review==='rest'||review==='port') && <Ledger initial={review==='port'?'Dockside':'Rest'}
+      {(review==='rest'||review==='port'||review==='inquiry') && <Ledger
+        initial={review==='inquiry'?'Inquiry':review==='port'?'Dockside':'Rest'}
         s={state} commit={handleCommitExpansionState} close={()=>setReview(undefined)}/>}
 
       <MobileBottomDock

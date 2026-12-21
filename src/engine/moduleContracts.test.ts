@@ -5,7 +5,7 @@ import { ageUpYear } from './simulation/advanceYear';
 import { migrateCharacterState } from './simulation/saveGame';
 import { loadPlanets, loadJobsForEra, findCachedJob } from './simulation/catalogLoader';
 import { clampRange, clampInteger } from './limits';
-import { INITIAL_UI_MODAL_FLAGS, uiModalReducer } from './uiModalReducer';
+import { hasNavigationModal, INITIAL_UI_MODAL_FLAGS, uiModalReducer } from './uiModalReducer';
 
 test('the public entry point and individual systems share the same implementations', () => {
   assert.equal(game.ageUpYear, ageUpYear);
@@ -67,4 +67,18 @@ test('closing a view group preserves unrelated overlays and leaves previous flag
   const back = uiModalReducer(heir, { type: 'close_group', group: 'navigation' });
   assert.deepEqual(back, { ...INITIAL_UI_MODAL_FLAGS, saveSlots: true });
   assert.equal(uiModalReducer(back, { type: 'close_group', group: 'navigation' }), back);
+});
+
+test('Done and Escape dismiss succession and release menus without closing unrelated overlays', () => {
+  for (const modal of ['successionPreview', 'releaseNotes', 'quickJump', 'hallOfFame'] as const) {
+    let flags = { ...INITIAL_UI_MODAL_FLAGS, saveSlots: true };
+    for (let cycle = 0; cycle < 3; cycle++) {
+      flags = uiModalReducer(flags, { type: 'open', modal });
+      assert.ok(hasNavigationModal(flags));
+      flags = uiModalReducer(flags, { type: 'close_group', group: 'navigation' });
+      assert.equal(flags[modal], false);
+      assert.equal(hasNavigationModal(flags), false);
+      assert.ok(flags.saveSlots);
+    }
+  }
 });
