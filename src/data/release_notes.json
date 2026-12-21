@@ -1,9 +1,41 @@
 {
-  "version": "6.1.1",
-  "codename": "Command & Kin",
-  "releasedLabel": "Version 6.1.1",
-  "summary": "A maintenance update for Command & Kin. Continue your existing timeline with the same rules, careers and family history.",
+  "version": "6.2.0",
+  "codename": "The Lantern Inquiry",
+  "releasedLabel": "Version 6.2",
+  "summary": "A station passed its fire drill without sounding an alarm. Find out who signed the report, decide what to reveal and leave the file to your family.",
   "highlights": [
+    {
+      "id": "v620_inquiry",
+      "category": "events",
+      "title": "The silent alarm",
+      "metric": "2 leads · 3 rulings",
+      "summary": "From age 18, open My Life → Infinite Lives → Inquiry. Choose two leads in different years. Rescue survivors and the dockers who bought Hearth Quay can back your testimony.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v620_hearing",
+      "category": "upgrades",
+      "title": "Put it on the record",
+      "metric": "15% travel discount",
+      "summary": "Bring three evidence points to testify in public and earn a lifetime travel pass. Protect your sources for morale or take a settlement. The board rules next year.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v620_heir",
+      "category": "events",
+      "title": "A copy for the family",
+      "metric": "One decision per heir",
+      "summary": "Your next heir can give an anonymous copy to the station archive or sell it to a collector. Look for the note in Inquiry.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v620_menus",
+      "category": "upgrades",
+      "title": "Back to your life",
+      "metric": "Menu fix",
+      "summary": "Done now closes Succession Preview. Escape returns you to play, and tapping a button no longer starts a swipe to dismiss the menu.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v610_dock",
       "category": "events",

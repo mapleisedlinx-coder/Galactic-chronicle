@@ -1,0 +1,18 @@
+.il-body .inq { padding:12px; gap:11px; }
+.inq-cover { position:relative; background:linear-gradient(115deg,#111e32,#19465b); border-radius:10px; overflow:hidden }
+.inq .inq-cover svg { position:absolute; inset:0; width:100%; height:100%; margin:0 }
+.inq-cover div { position:relative; padding:13px; background:linear-gradient(90deg,#091629 0%,#091629e8 36%,transparent 74%); }
+.inq-cover h3 { margin-top:4px; font-size:22px; line-height:1.05 }
+.inq .inq-track { list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:0; margin:0; font-size:11px; color:#aebed4 }
+.inq-track li { border-top:3px solid #3e5169; padding-top:5px; text-align:center }
+.inq-track li[data-complete=true] { color:#8be6dc; border-color:#65d9ce }
+.inq-track li[aria-current=step] { color:#ffd292; border-color:#ffbd70 }
+.inq-score { display:flex; align-items:center; gap:12px; color:#b2eee5; font-size:13px }
+.inq-score div { flex:1; display:flex; gap:4px }
+.inq-score i { flex:1; border-radius:2px; height:7px; background:#304964 }
+.inq-score i[data-lit=true] { background:#78ded1 }
+.inq .ck-receipt { display:grid; gap:6px }
+.inq button.inq-sign { color:#112136; background:#ffce8a; text-align:center }
+@media (max-width:420px) {
+  .il-book .il-sections { display:grid; grid-template-columns:1fr 1fr }
+}

@@ -119,28 +119,26 @@ test('Era climates dynamically shift living costs, travel fares, policing heat, 
       getEraAdjustedTravelCost(650, 'high_republic')
   );
 
-  // Travel cost & policing heat use era climate multipliers
+  // Hold birthplace discounts and allied status constant. Randomized homeworlds,
+  // heat and faction standing can otherwise reverse the comparison at the border.
+  function traveler(catalog: GameCatalog, name: string, eraId: string, factionId: string) {
+    const state = createCharacter(catalog, {
+      name, eraId, factionId, startingAge: 24, homeworld: 'Coruscant', speciesId: 'human',
+    }, () => 0.5);
+    return { ...state, currentPlanetId: 'coruscant', galactic_heat: 0, activeSieges: [],
+      factionRep: { ...state.factionRep, [factionId]: 30 } };
+  }
   const empireCatalog = loadCatalogWithEra('reign_of_empire');
-  const imperialChar = createCharacter(empireCatalog, {
-    name: 'Cassian Ordo',
-    eraId: 'reign_of_empire',
-    factionId: 'galactic_empire',
-    startingAge: 24,
-  });
+  const imperialChar = traveler(empireCatalog, 'Cassian Ordo', 'reign_of_empire', 'galactic_empire');
   const hrCatalog = loadCatalogWithEra('high_republic');
-  const hrChar = createCharacter(hrCatalog, {
-    name: 'Lina Sunrider',
-    eraId: 'high_republic',
-    factionId: 'galactic_republic',
-    startingAge: 24,
-  });
+  const hrChar = traveler(hrCatalog, 'Lina Sunrider', 'high_republic', 'galactic_republic');
   assert.ok(
     getEraAdjustedHeatDelta(10, imperialChar, empireCatalog) >
       getEraAdjustedHeatDelta(10, hrChar, hrCatalog)
   );
   assert.ok(
-    getTravelCost({ ...imperialChar, currentPlanetId: 'coruscant' }, 'naboo', empireCatalog) >
-      getTravelCost({ ...hrChar, currentPlanetId: 'coruscant' }, 'naboo', hrCatalog),
+    getTravelCost(imperialChar, 'naboo', empireCatalog) >
+      getTravelCost(hrChar, 'naboo', hrCatalog),
     'Empire era commercial transit should cost more than High Republic boom transit'
   );
 

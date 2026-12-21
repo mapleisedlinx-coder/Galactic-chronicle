@@ -107,8 +107,14 @@ const navigation: UiModalKey[] = [
   'storyEngine',
   'holocronGuide',
   'releaseNotes',
+  'successionPreview',
 ];
 const modalGroups = { expansion, navigation };
+
+// Escape and Done must agree on which overlays belong to navigation.
+export function hasNavigationModal(flags: UiModalFlags): boolean {
+  return navigation.some(key => flags[key]);
+}
 
 export type UiModalAction =
   | { type: 'close_group'; group: keyof typeof modalGroups }

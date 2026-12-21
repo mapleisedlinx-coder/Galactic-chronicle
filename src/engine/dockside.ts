@@ -1,3 +1,4 @@
+import { investigation, leaveFile, readInquiry, readFamilyFile, ruleOnInquiry, type Inquiry, type FamilyFile } from './lanternInquiry';
 import type {CharacterState as Life, MilitarySquadmateRecord as Mate} from './types';
 import { ensureMilitaryCombatState } from './military/rules';
 import { ensureMilitarySquadmates, relieveVeteran } from './military/squad';
@@ -35,6 +36,7 @@ interface Veteran {id:string; name:string; event:string; year:number; trust:numb
 export interface Keepsake {id:string;owner:string;year:number;caption:string;art:'badge'|'sketch'|'ticket'}
 type PromiseNote={id:string;name:string;parent:string;text:string;year:number};
 export interface Dockside {
+  inquiry?: Inquiry; familyFile?: FamilyFile;
   dismissed?:number; port?:Port; rescue?:Rescue; veteran?:Veteran;
   errand?:PromiseNote; pins?:Keepsake[]; letter?:string;
 }
@@ -43,6 +45,8 @@ const year=Number.isSafeInteger;
 export function readDock(d?:Dockside):Dockside|undefined {
   if(!d || typeof d!=='object') return;
   const ok:Dockside={};
+  if (d.inquiry) ok.inquiry = readInquiry(d.inquiry);
+  if (d.familyFile) ok.familyFile = readFamilyFile(d.familyFile);
   const {port:p,rescue:r,veteran:v,errand:e}=d;
   if(validText(d.letter)) ok.letter=d.letter;
   if(year(d.dismissed)) ok.dismissed=d.dismissed;
@@ -150,11 +154,11 @@ export function dockYear(s:Life):Life {
     const morale=clamp(s.stats.morale+(lost?0:v.trust>=55?6:3),0,100);
     s=record({...s,stats:{...s.stats,morale}},{veteran:{...v,scene}},lost?'In remembrance':'After the uniform',scene+' '+v.event);
   }
-  return s;
+  return ruleOnInquiry(s);
 }
 
 export function inheritDock(parent:Life,heir:Life):Dockside {
-  const dock:Dockside={pins:parent.dock?.pins};
+  const dock:Dockside={pins:parent.dock?.pins, familyFile:leaveFile(parent)};
   const v=parent.dock?.veteran;
   if(v&&!gone(parent,v)) dock.letter='To '+heir.name+' from '+v.name+' · '+v.event.replace('you saved',parent.name+' saved')+
     ' If you ever want to learn repairs, my workshop is open. Bring your own gloves.';
@@ -193,13 +197,14 @@ export function answerErrand(s:Life,k:keyof typeof responses):Life {
   return record({...s,lifeLine,world,relationships,credits:s.credits-a.cost},{errand:undefined},'The unfinished promise',promise);
 }
 
-export type Reminder='mail'|'rest'|'port'|'promotion';
+export type Reminder='inquiry'|'mail'|'rest'|'port'|'promotion';
 export function deadlines(s:Life,promotable:boolean):Reminder[] {
   if(!s.alive||s.prison||s.pendingEventId||s.pendingTransitionId||s.pendingCareerMilestoneId||s.dock?.dismissed===s.currentYear) return [];
   const list:Reminder[]=[];
   if(!mailLocked(s)&&(due(s)||legendAlert(s))) list.push('mail');
   if(!dockLock(s) && s.stats.health<30 && s.lifeLine?.restYear!==s.currentYear && hasActionPoints(s)) list.push('rest');
   if(s.dock?.port && !portLock(s)) list.push('port');
+  if(s.dock?.inquiry && !investigation(s).lock) list.push('inquiry');
   if(promotable && !s.pendingPromotionOffer) list.push('promotion');
   return list.slice(0,3);
 }

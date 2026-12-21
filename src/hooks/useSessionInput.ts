@@ -14,40 +14,13 @@ export function useSessionInput(
 ) {
   const { state, phase, activeCinematicTransition, setPhase } = useGameState();
   const { activeTab, handleSwitchTab } = navigation;
-  const {
-    hallOfFameOpen,
-    quickJumpOpen,
-    setQuickJumpOpen,
-    legacyPosterOpen,
-    galacticHubOpen,
-    crewModalOpen,
-    sabaccModalOpen,
-    forgeModalOpen,
-    tacticalShowdownModalOpen,
-    canonDivergenceModalOpen,
-    localLoreMasterModalOpen,
-    legacyOrderEchoesModalOpen,
-    skillEncountersModalOpen,
-    diplomaticSummitModalOpen,
-    livingCompanionsModalOpen,
-    galacticExchangeModalOpen,
-    sagaCrawlModalOpen,
-    forceDuelModalOpen,
-    bountyHuntModalOpen,
-    convoyOpsModal,
-    dynastyModal,
-    conquestModal,
-    underworldModalOpen,
-    forceMandoModal,
-    storyEngineModalOpen,
-    holocronGuideOpen,
-    closeAllNavigationModals,
-  } = modals;
+  const { navigationOpen, quickJumpOpen, setQuickJumpOpen, closeAllNavigationModals } = modals;
   const { activeMinigame, setActiveMinigame } = games;
 
   useEffect(() => {
     const onGlobalShortcut = (e: KeyboardEvent) => {
-      if (phase !== 'playing' || activeMinigame || !state?.alive) return;
+      if (phase !== 'playing' || activeMinigame || !state?.alive || navigationOpen) return;
+      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = document.activeElement as HTMLElement | null;
       const tag = el?.tagName;
@@ -90,6 +63,7 @@ export function useSessionInput(
     phase,
     activeMinigame,
     activeTab,
+    navigationOpen,
     activeCinematicTransition,
     state?.alive,
     state?.pendingEventId,
@@ -104,7 +78,8 @@ export function useSessionInput(
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase() ?? '';
       const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
-      if (phase === 'playing' && e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
+      if (phase === 'playing' && (!navigationOpen || quickJumpOpen) && e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
         setQuickJumpOpen((prev) => !prev);
         return;
@@ -118,6 +93,18 @@ export function useSessionInput(
       }
       if (phase !== 'playing') return;
 
+      if (quickJumpOpen) {
+        playDatapadTone('nav');
+        setQuickJumpOpen(false);
+        return;
+      }
+
+      if (navigationOpen) {
+        playDatapadTone('nav');
+        closeAllNavigationModals(true);
+        return;
+      }
+
       if (activeMinigame) {
         playDatapadTone('nav');
         setActiveMinigame(null);
@@ -129,44 +116,6 @@ export function useSessionInput(
         state?.pendingTransitionId ||
         state?.pendingCareerMilestoneId
       ) {
-        return;
-      }
-
-      if (quickJumpOpen) {
-        playDatapadTone('nav');
-        setQuickJumpOpen(false);
-        return;
-      }
-
-      const anyNavModalOpen =
-        legacyPosterOpen ||
-        galacticHubOpen ||
-        crewModalOpen ||
-        sabaccModalOpen ||
-        forgeModalOpen ||
-        tacticalShowdownModalOpen ||
-        canonDivergenceModalOpen ||
-        localLoreMasterModalOpen ||
-        legacyOrderEchoesModalOpen ||
-        skillEncountersModalOpen ||
-        diplomaticSummitModalOpen ||
-        livingCompanionsModalOpen ||
-        galacticExchangeModalOpen ||
-        sagaCrawlModalOpen ||
-        forceDuelModalOpen ||
-        bountyHuntModalOpen ||
-        convoyOpsModal.open ||
-        hallOfFameOpen ||
-        dynastyModal.open ||
-        conquestModal.open ||
-        underworldModalOpen ||
-        forceMandoModal.open ||
-        storyEngineModalOpen ||
-        holocronGuideOpen;
-
-      if (anyNavModalOpen) {
-        playDatapadTone('nav');
-        closeAllNavigationModals(true);
         return;
       }
 
@@ -183,30 +132,10 @@ export function useSessionInput(
     state?.pendingTransitionId,
     state?.pendingCareerMilestoneId,
     quickJumpOpen,
-    legacyPosterOpen,
-    galacticHubOpen,
-    crewModalOpen,
-    sabaccModalOpen,
-    forgeModalOpen,
-    tacticalShowdownModalOpen,
-    canonDivergenceModalOpen,
-    localLoreMasterModalOpen,
-    legacyOrderEchoesModalOpen,
-    skillEncountersModalOpen,
-    diplomaticSummitModalOpen,
-    livingCompanionsModalOpen,
-    galacticExchangeModalOpen,
-    sagaCrawlModalOpen,
-    forceDuelModalOpen,
-    bountyHuntModalOpen,
-    convoyOpsModal.open,
-    hallOfFameOpen,
-    dynastyModal.open,
-    conquestModal.open,
-    underworldModalOpen,
-    forceMandoModal.open,
-    storyEngineModalOpen,
-    holocronGuideOpen,
+    navigationOpen,
+    setQuickJumpOpen,
+    setActiveMinigame,
+    setPhase,
     closeAllNavigationModals,
   ]);
 }

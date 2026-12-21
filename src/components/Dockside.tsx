@@ -141,6 +141,7 @@ export function TrophyWall({s,commit}:Props) {
 }
 
 const prompts={
+  inquiry:['The board is in session','Follow a lead or file your statement.'],
   mail:['A letter needs an answer','Read it before the meeting passes.'],
   rest:['Make time for rest','Recover health with this year’s action.'],
   port:['The docks need orders','Avoid losing four arrivals and three jobs.'],

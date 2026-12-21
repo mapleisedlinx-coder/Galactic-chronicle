@@ -1,3 +1,4 @@
+import { LanternInquiry } from './LanternInquiry';
 import {Dockside,PromiseLetter,TrophyWall} from './Dockside';
 import { FamilyCharts } from './CommandAndKin';
 import React, { useEffect, useRef, useState } from 'react';
@@ -30,7 +31,7 @@ export function FamilyTrail({s}:{s:Life}) {
   </section>;
 }
 
-export function Ledger({s,commit,close,initial='Goals'}:{s:Life;commit:ExpansionCommitFn;close:()=>void;initial?:'Goals'|'Dockside'|'Rest'}) {
+export function Ledger({s,commit,close,initial='Goals'}:{s:Life;commit:ExpansionCommitFn;close:()=>void;initial?:'Goals'|'Dockside'|'Rest'|'Inquiry'}) {
   const [tab,select]=useState<string>(initial==='Rest'?'Goals':initial);
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
@@ -54,11 +55,11 @@ export function Ledger({s,commit,close,initial='Goals'}:{s:Life;commit:Expansion
       <button type="button" onClick={close} data-testid="il-close" aria-label="Close Infinite Lives"><X size={20}/></button>
     </header>
     <div className="il-body">
-      <nav className="ck-actions" aria-label="Infinite Lives sections">
-        {['Goals','Dockside','Trophies'].map(k=><button type="button" data-testid={'il-'+k}
+      <nav className="ck-actions il-sections" aria-label="Infinite Lives sections">
+        {['Goals','Dockside','Inquiry','Trophies'].map(k=><button type="button" data-testid={'il-'+k}
           key={k} aria-pressed={tab===k} className="text-xs" onClick={()=>select(k)}>{k}</button>)}
       </nav>
-      {tab==='Dockside'?<Dockside s={s} commit={commit}/>:tab==='Trophies'?<TrophyWall s={s} commit={commit}/>:<>
+      {tab==='Inquiry'?<LanternInquiry s={s} commit={commit}/>:tab==='Dockside'?<Dockside s={s} commit={commit}/>:tab==='Trophies'?<TrophyWall s={s} commit={commit}/>:<>
       {!allowed && <p>{s.sandboxRules?.challenge!=null?'Awards and rest are disabled in challenges.':
         s.prison?'Resume your goals after release.':'Finish the pending decision to continue.'}</p>}
       <PromiseLetter s={s} commit={commit}/>
@@ -116,7 +117,10 @@ export function Ledger({s,commit,close,initial='Goals'}:{s:Life;commit:Expansion
 export function InfiniteLives({state:s,commit}:{state:Life;commit:ExpansionCommitFn}) {
   const [open,toggle]=useState(false);
   const {goal,grant,reward}=s.lifeLine??{};
-  const cue=s.dock?.errand?'An unfinished promise':s.dock?.port&&!s.dock.port.ending?'Dockside · Year '+s.dock.port.year:s.familyTrait==='offered'?'Family trait available':grant?'Collect your family grant':s.stats.health<30?'Low health · Recovery':
+  const file = s.dock?.inquiry;
+  const cue=s.dock?.familyFile && !s.dock.familyFile.reply ? 'A family file' :
+    file && file.ruled == null ? (file.filing ? 'Ruling next year' : 'Lantern Inquiry') :
+    s.dock?.errand?'An unfinished promise':s.dock?.port&&!s.dock.port.ending?'Dockside · Year '+s.dock.port.year:s.familyTrait==='offered'?'Family trait available':grant?'Collect your family grant':s.stats.health<30?'Low health · Recovery':
     reward?'Family history':goal?ambitions[goal].name+(ready(s,goal)?' · Claim':''):'Choose a life goal';
   return <>
     <button data-testid="lives" className="il-launch" aria-haspopup="dialog" onClick={()=>toggle(true)}>

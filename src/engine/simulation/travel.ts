@@ -1,3 +1,4 @@
+import { lanternFare } from '../lanternInquiry';
 import { passage } from '../commandAndKin';
 import { logArrival } from '../travelLog';
 import { fareDiscount } from '../odyssey';
@@ -174,7 +175,7 @@ function passageQuote(state: CharacterState, catalog: GameCatalog, hyperdrive: b
   const { travelFarePct } = computeActiveSenateLawEffects(state, catalog);
   const { travelDiscountPct } = getCombinedWorldCostDiscounts(state, state.currentPlanetId, catalog);
   const base = eraFare * (1 + travelFarePct / 100) * (1 - travelDiscountPct / 100)
-    * (1 - fareDiscount(state.odyssey) / 100) * passage(state);
+    * (1 - fareDiscount(state.odyssey) / 100) * passage(state) * lanternFare(state);
   return (id: string) => {
     const regime = assessWorldRegime(state, id, catalog);
     return Math.max(25, Math.round(base * (1 + regime.travelFareModifierPct / 100)));
