@@ -11,14 +11,105 @@ let browser, page;
 await mkdir('ui-checks', { recursive: true });
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const errors = [];
+  const byId = name => page.getByTestId(name);
+  const tap = name => byId(name).tap();
+  // An old family save can reach Succession Preview without creating a new child.
+  const elder = JSON.parse(await readFile('scripts/fixtures/family.json','utf8'));
+  page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
+  page.setDefaultTimeout(12000);
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await page.addInitScript(state => {
+    Math.random = () => .82;
+    const key = 'sw_life_sim_save_slots_v2';
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      slot_1: {slotId:'slot_1', updatedAt:new Date().toISOString(), state}
+    }));
+  }, elder);
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('title-continue-btn');
+  await tap('mobile-tab-self');
+  await tap('life-subtab-family');
+  const social = byId('family-companions-panel');
+  await social.waitFor();
+  if (await social.getAttribute('data-collapsed') === 'true') await social.locator('button').first().tap();
+  const previewSheet = byId('age50-succession-preview-modal');
+  const showWill = async () => {
+    await tap('life-open-succession-preview-btn');
+    await previewSheet.waitFor();
+  };
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({width,height:844});
+    await showWill();
+    await page.screenshot({path:'ui-checks/estate-'+width+'.png'});
+    await tap('succession-preview-close-btn');
+    await previewSheet.waitFor({state:'detached'});
+    await showWill();
+    await page.keyboard.press('Escape');
+    await previewSheet.waitFor({state:'detached'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  // Verify a different screen really accepts the very next touch after Done.
+  await showWill();
+  await tap('succession-preview-close-btn');
+  await previewSheet.waitFor({state:'detached'});
+  await tap('bloodlines');
+  await byId('bloodlines-book').getByRole('button', {name:'Close Bloodlines'}).tap();
+  await byId('bloodlines-book').waitFor({state:'detached'});
+  await showWill();
+  const handle = await previewSheet.locator('[data-sheet-handle]').boundingBox();
+  assert.ok(handle);
+  const touch = await page.context().newCDPSession(page);
+  for (const dy of [0, 25, 60, 128]) {
+    await touch.send('Input.dispatchTouchEvent', {
+      type: dy ? 'touchMove' : 'touchStart',
+      touchPoints:[{ x:handle.x + handle.width/2, y:handle.y + handle.height/2 + dy }]
+    });
+  }
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await previewSheet.waitFor({state:'detached'});
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).overflowY !== 'hidden');
+  console.log('Done opened Bloodlines on the next tap. Swipe dismissed the sheet and released the page.');
+  await tap('mobile-tab-path');
+  await byId('path-subtab-jobs').waitFor();
+  await tap('mobile-tab-self');
+  await byId('life-scene').waitFor();
+  await tap('lives');
+  await tap('il-Inquiry');
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    const inquiry = byId('inquiry');
+    assert.ok(await inquiry.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.screenshot({path:'ui-checks/inquiry-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('lead-voice');
+  await byId('exhibit-voice').waitFor();
+  assert.ok(await byId('lead-relay').isDisabled());
+  await tap('il-close');
+  await page.waitForFunction(() => {
+    const slots = JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2') || '{}');
+    return slots.slot_1?.state.dock?.inquiry?.exhibits?.length === 1;
+  });
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('mobile-tab-self');
+  await byId('life-scene').waitFor();
+  await tap('lives');
+  await tap('il-Inquiry');
+  assert.match(await byId('exhibit-voice').innerText(),/Ila Sen/);
+  await tap('il-close');
+  await tap('mobile-tab-path');
+  await byId('path-subtab-jobs').waitFor();
+  await touch.detach();
+  console.log('6.2 checked repeated Done, Escape, swipe, return to play, case layout and evidence after reload');
+  await page.close();
   page = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
   });
   page.setDefaultTimeout(12000);
-  const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
-  const byId = name => page.getByTestId(name);
-  const tap = name => byId(name).tap();
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('redline');
@@ -467,11 +558,15 @@ try {
   await tap('il-close');
   console.log('Infinite Lives completed Two skies, reserved the heir grant and locked the award after reload');
   console.log('Immersion restored a home postcard, matched the forecast on arrival, switched motion and toggled ambience');
+  // Start a fresh browser process after the scenes and 3D map checks.
+  await browser.close();
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  page = undefined;
   // Load a 6.0 slot in a fresh profile. Navigate using only visible game controls.
   const historic=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
   // Compare the warm spire and cool wheel in separate profiles.
   for (const [system,profile] of [['corellia','spire'],[historic.currentPlanetId,'wheel']]) {
-    await page.close();
+    await page?.close();
     page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
     page.setDefaultTimeout(15000);
     page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
@@ -585,103 +680,14 @@ try {
   await page.getByText('Age 27',{exact:true}).first().waitFor();
   assert.equal(await byId('year-preview').count(),0);
   console.log('Dockside, pinning, appointment, rest, annual order links and one-year advance passed');
-  // An old family save can reach Succession Preview without creating a new child.
-  const elder = JSON.parse(await readFile('scripts/fixtures/family.json','utf8'));
-  await page.close();
-  page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
-  page.setDefaultTimeout(12000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
-  await page.addInitScript(state => {
-    Math.random = () => .82;
-    const key = 'sw_life_sim_save_slots_v2';
-    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
-      slot_1: {slotId:'slot_1', updatedAt:new Date().toISOString(), state}
-    }));
-  }, elder);
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('title-continue-btn');
-  await tap('mobile-tab-self');
-  await tap('life-subtab-family');
-  const social = byId('family-companions-panel');
-  await social.waitFor();
-  if (await social.getAttribute('data-collapsed') === 'true') await social.locator('button').first().tap();
-  const previewSheet = byId('age50-succession-preview-modal');
-  const showWill = async () => {
-    await tap('life-open-succession-preview-btn');
-    await previewSheet.waitFor();
-  };
-  for (const width of [320, 390, 1280]) {
-    await page.setViewportSize({width,height:844});
-    await showWill();
-    await page.screenshot({path:'ui-checks/estate-'+width+'.png'});
-    await tap('succession-preview-close-btn');
-    await previewSheet.waitFor({state:'detached'});
-    await showWill();
-    await page.keyboard.press('Escape');
-    await previewSheet.waitFor({state:'detached'});
-  }
-  await page.setViewportSize({width:390,height:844});
-  // Verify a different screen really accepts the very next touch after Done.
-  await showWill();
-  await tap('succession-preview-close-btn');
-  await previewSheet.waitFor({state:'detached'});
-  await tap('bloodlines');
-  await byId('bloodlines-book').getByRole('button', {name:'Close Bloodlines'}).tap();
-  await byId('bloodlines-book').waitFor({state:'detached'});
-  await showWill();
-  const handle = await previewSheet.locator('[data-sheet-handle]').boundingBox();
-  assert.ok(handle);
-  const touch = await page.context().newCDPSession(page);
-  for (const dy of [0, 25, 60, 128]) {
-    await touch.send('Input.dispatchTouchEvent', {
-      type: dy ? 'touchMove' : 'touchStart',
-      touchPoints:[{ x:handle.x + handle.width/2, y:handle.y + handle.height/2 + dy }]
-    });
-  }
-  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await previewSheet.waitFor({state:'detached'});
-  await page.waitForFunction(() => getComputedStyle(document.documentElement).overflowY !== 'hidden');
-  console.log('Done opened Bloodlines on the next tap. Swipe dismissed the sheet and released the page.');
-  await tap('mobile-tab-path');
-  await byId('path-subtab-jobs').waitFor();
-  await tap('mobile-tab-self');
-  await byId('life-scene').waitFor();
-  await tap('lives');
-  await tap('il-Inquiry');
-  for (const width of [320,390,1280]) {
-    await page.setViewportSize({width,height:844});
-    const inquiry = byId('inquiry');
-    assert.ok(await inquiry.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    await page.screenshot({path:'ui-checks/inquiry-'+width+'.png'});
-  }
-  await page.setViewportSize({width:390,height:844});
-  await tap('lead-voice');
-  await byId('exhibit-voice').waitFor();
-  assert.ok(await byId('lead-relay').isDisabled());
-  await tap('il-close');
-  await page.waitForFunction(() => {
-    const slots = JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2') || '{}');
-    return slots.slot_1?.state.dock?.inquiry?.exhibits?.length === 1;
-  });
-  await page.reload();
-  await tap('title-continue-btn');
-  await tap('mobile-tab-self');
-  await byId('life-scene').waitFor();
-  await tap('lives');
-  await tap('il-Inquiry');
-  assert.match(await byId('exhibit-voice').innerText(),/Ila Sen/);
-  await tap('il-close');
-  await tap('mobile-tab-path');
-  await byId('path-subtab-jobs').waitFor();
-  await touch.detach();
-  console.log('6.2 checked repeated Done, Escape, swipe, return to play, case layout and evidence after reload');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {
   if (page && !page.isClosed()) {
-    await page.screenshot({ path: 'ui-checks/failure.png' });
-    console.error((await page.locator('body').innerText()).slice(0, 600));
+    console.error('Original browser failure', error);
+    await page.screenshot({ path: 'ui-checks/failure.png', timeout: 5000 }).catch(console.error);
+    await page.locator('body').innerText({timeout: 2500})
+      .then(text => console.error(text.slice(0, 600))).catch(console.error);
   }
   throw error;
 } finally {
