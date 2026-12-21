@@ -1,3 +1,4 @@
+import {Dockside,PromiseLetter,TrophyWall} from './Dockside';
 import { FamilyCharts } from './CommandAndKin';
 import React, { useEffect, useRef, useState } from 'react';
 import { Aperture, Check, ChevronRight, HeartHandshake, Infinity as Loop, Landmark, Medal, Orbit, Telescope, X } from 'lucide-react';
@@ -23,16 +24,19 @@ export function FamilyTrail({s}:{s:Life}) {
         <div><strong>{v.name}</strong> · {formatGalacticYear(v.year)} · Age {v.age}
           <p>{v.title}{v.reward==='heir'?' · Funded an heir':v.reward==='now'?' · Took the award':
             v.goal?' · Pursued '+ambitions[v.goal].name:''}</p>
+          {v.promise&&<p>{v.promise}</p>}
         </div>
       </article>)}
   </section>;
 }
 
-function Ledger({s,commit,close}:{s:Life;commit:ExpansionCommitFn;close:()=>void}) {
+export function Ledger({s,commit,close,initial='Goals'}:{s:Life;commit:ExpansionCommitFn;close:()=>void;initial?:'Goals'|'Dockside'|'Rest'}) {
+  const [tab,select]=useState<string>(initial==='Rest'?'Goals':initial);
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const d=ref.current!;
     d.showModal();
+    if(initial==='Rest')d.querySelector('[data-testid="annual-rest"]')?.scrollIntoView({block:'center'});
     return ()=>d.close();
   },[]);
   const {goal,reward,grant,history,restYear}=s.lifeLine??{};
@@ -50,14 +54,20 @@ function Ledger({s,commit,close}:{s:Life;commit:ExpansionCommitFn;close:()=>void
       <button type="button" onClick={close} data-testid="il-close" aria-label="Close Infinite Lives"><X size={20}/></button>
     </header>
     <div className="il-body">
+      <nav className="ck-actions" aria-label="Infinite Lives sections">
+        {['Goals','Dockside','Trophies'].map(k=><button type="button" data-testid={'il-'+k}
+          key={k} aria-pressed={tab===k} className="text-xs" onClick={()=>select(k)}>{k}</button>)}
+      </nav>
+      {tab==='Dockside'?<Dockside s={s} commit={commit}/>:tab==='Trophies'?<TrophyWall s={s} commit={commit}/>:<>
       {!allowed && <p>{s.sandboxRules?.challenge!=null?'Awards and rest are disabled in challenges.':
         s.prison?'Resume your goals after release.':'Finish the pending decision to continue.'}</p>}
+      <PromiseLetter s={s} commit={commit}/>
       <FamilyCharts s={s} commit={commit}/>
       {grant && <section className="il-notice"><strong>A letter from {history?.[0]?.name}</strong>
         <p>“Take your own route.” Your family set aside a grant for this life.</p>
         <button disabled={!allowed} onClick={()=>apply(acceptGrant(s),'Family grant received')}>Collect {cash(GRANT)}</button>
       </section>}
-      {s.stats.health<30 && <section className="il-notice"><strong>Health {s.stats.health} · Higher risk</strong>
+      {s.stats.health<30 && <section data-testid="annual-rest" className="il-notice"><strong>Health {s.stats.health} · Higher risk</strong>
         <p>Rest once a year. An injury still needs treatment in the Med-Bay.</p>
         <button disabled={!allowed || restYear===s.currentYear || !hasActionPoints(s)}
           onClick={()=>apply(takeRest(s),'Time to recover')}>
@@ -98,6 +108,7 @@ function Ledger({s,commit,close}:{s:Life;commit:ExpansionCommitFn;close:()=>void
         <p>Take {cash(NOW)} or leave {cash(GRANT)} to your next heir. Only one goal pays out.</p>
       </>}
       <FamilyTrail s={s}/>
+      </>}
     </div>
   </dialog>;
 }
@@ -105,7 +116,7 @@ function Ledger({s,commit,close}:{s:Life;commit:ExpansionCommitFn;close:()=>void
 export function InfiniteLives({state:s,commit}:{state:Life;commit:ExpansionCommitFn}) {
   const [open,toggle]=useState(false);
   const {goal,grant,reward}=s.lifeLine??{};
-  const cue=s.familyTrait==='offered'?'Family trait available':grant?'Collect your family grant':s.stats.health<30?'Low health · Recovery':
+  const cue=s.dock?.errand?'An unfinished promise':s.dock?.port&&!s.dock.port.ending?'Dockside · Year '+s.dock.port.year:s.familyTrait==='offered'?'Family trait available':grant?'Collect your family grant':s.stats.health<30?'Low health · Recovery':
     reward?'Family history':goal?ambitions[goal].name+(ready(s,goal)?' · Claim':''):'Choose a life goal';
   return <>
     <button data-testid="lives" className="il-launch" aria-haspopup="dialog" onClick={()=>toggle(true)}>

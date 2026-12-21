@@ -1449,6 +1449,7 @@ export interface AnnualApLedger {
 }
 
 export interface CharacterState {
+  dock?: import('./dockside').Dockside;
   familyTrait?: import('./commandAndKin').Trait;
   commission?: import('./commandAndKin').Path;
   dispatches?: import('./commandAndKin').Dispatch[];

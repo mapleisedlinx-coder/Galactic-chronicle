@@ -45,12 +45,34 @@ Open **My Life → Infinite Lives** after succession. Navigator cuts the base fa
 
 The Dynasty Vault now tracks a selected child by identity even if two siblings share a name. A newly created successor starts at 18. A living child keeps their age through both succession routes. Funding an heir still leaves a single 3,000-credit grant, independent of Navigator.
 
+## Before you age up
+
+When you tap **+1 Yr**, the game checks for time-sensitive decisions. It shows at most three in order of urgency. Open a letter, take a rest, give the port its orders or review a promotion. Stay this year dismisses the preview for the current year without spending actions. In a quiet year the button advances normally.
+
+## The last ship and the long way home
+
+In **My Life → Infinite Lives → Dockside**, visit Lantern Station with a fleet or squad. The last shuttle has six seats. Save the Pell family or the injured engineering crew. To bring all twelve home you need an available escort at 80% integrity or better. The second trip costs 800 credits and 35 escort integrity. The manifest and crew trust change immediately. Watch the Chronicle for a letter two years later.
+
+Under **After service**, retire one ready veteran with at least one tour. A recruit takes the post. Three years later you might meet at a clinic or the old canteen. A surviving veteran can send your heir a letter.
+
+## Three years at Hearth Quay
+
+From age 18, pick a first order in **Dockside** to take over the port. You start with 1,200 port credits, eight arrivals and twelve jobs. Your own savings are separate. Pay for a lift repair, lower landing fees or sign away exclusive rights. Each order takes effect at year end. Each arrival brings in 15 credits against 240 credits of annual costs. Skipping a year loses four arrivals and three jobs.
+
+At the third close, debt or fewer than 17 arrivals shuts the port down. Otherwise 23 arrivals and 12 jobs without an exclusive deal allow a community buyout (1,800 credits). The consortium buys the other surviving ports (900 credits).
+
+## A promise and a keepsake
+
+Make a pledge in **Letters from home** and pass the torch while it is still open. The heir can spend 250 credits to honor it, use one action to renegotiate or decline freely. The decision changes the bond and appears alongside the parent in family history.
+
+In **Infinite Lives → Trophies**, select a flight badge, sketch or boarding pass from a completed goal. Pin up to three. Each keeps a copy of the owner, year and story even after the owner leaves the twelve-life record. The family collection also lists the stories in text.
+
 ## Release checks
 
-The [pull request checklist](../.github/pull_request_template.md) covers the ten planner items. The two saves under scripts/fixtures were generated with 6.0.0 at 6447e83 using fictional characters. Keep these original fixtures when updating the game so the checks exercise migration. Run the focused suite from the repository root.
+The [pull request checklist](../.github/pull_request_template.md) covers the sixteen planner items. The two saves under scripts/fixtures were generated with 6.0.0 at 6447e83 using fictional characters. Keep these original fixtures when updating the game so the checks exercise migration. Run the focused suite from the repository root.
 
 ```sh
-node --import tsx --test src/engine/releaseSmoke.test.ts src/engine/commandAndKin.test.ts src/engine/bactaRecovery.test.ts
+node --import tsx --test src/engine/releaseSmoke.test.ts src/engine/commandAndKin.test.ts src/engine/dockside.test.ts src/engine/bactaRecovery.test.ts
 ```
 
 The Android workflow also runs the built game in Chrome at 320, 390 and 1280 pixels. Review the navigation screenshots for legibility. A successful main build publishes the bundle, manifest and Android APK through the rolling release.

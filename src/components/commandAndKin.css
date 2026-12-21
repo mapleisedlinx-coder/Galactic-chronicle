@@ -44,3 +44,14 @@
 .ck-orbit>div { padding:14px; width:72%; text-transform:capitalize; text-shadow:0 2px 5px #020614 }
 .ck-orbit h3 { margin:5px 0; font-size:20px }
 .ck-orbit span { font-size:13px; color:#e0efff }
+.ck-port,.ck-wall { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+.ck-port>div,.ck-wall>div { background:#091522; padding:7px 2px; border-radius:8px; color:#aed9ed; font-size:12px; text-align:center }
+.ck-port b { display:block; color:#fff2d2; font-size:16px }
+.ck-wall>div { display:grid; place-items:center; border:1px dashed #4b7394; font-size:20px; min-height:80px }
+.ck-wall button { padding:4px; text-align:center; font-size:12px }
+.ck-wall svg { width:100%; margin:0 }
+.ck-card li+li { margin-top:6px }
+.il-body nav.ck-actions button[aria-pressed=true] { border-color:#8ee7e4; background:#173b49; color:#d3fffa; font-weight:700 }
+.il-book .ck-card button { overflow-wrap:anywhere }
+.il-book .ck-card button[aria-pressed=true] { border-color:#85dbe4; background:#164152 }
+.il-book .ck-card .ck-wall button { line-height:1.2 }

@@ -527,6 +527,64 @@ try {
   await tap('factions-subtab-factions');
   assert.match(await byId('dispatch-memory').innerText(),/Favor remembered/);
   console.log('6.1 checked career history, all six goals, family, awards, readiness, drydock and dispatch recall');
+  await tap('mobile-tab-self');
+  await tap('lives');
+  await tap('il-Dockside');
+  await tap('port-fees');
+  await tap('rescue-both');
+  assert.match(await byId('lantern').innerText(),/12 survivors/);
+  await tap('retire-sol');
+  await page.setViewportSize({width:320,height:844});
+  assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await byId('quay').scrollIntoViewIfNeeded();
+  await page.screenshot({path:'ui-checks/command-dock.png'});
+  await tap('il-Trophies');
+  await tap('pin-trophy');
+  await tap('trophy-0');
+  assert.match(await byId('trophy-story').innerText(),/Ren Voss/);
+  await page.screenshot({path:'ui-checks/command-wall.png'});
+  await tap('il-close');
+  // Resume a lease with orders due, an unfulfilled appointment and an unused rest.
+  await page.close();
+  page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  await page.addInitScript(state=>{
+    Math.random=()=>.82;
+    const key='sw_life_sim_save_slots_v2';
+    state.stats.health=22;
+    state.relationships.push({name:'Tova',role:'Friend',age:35,species:'Human',alive:true,affinity:60,id:'friend'});
+    state.mail={promise:{id:'friend',name:'Tova',role:'Friend',age:25,story:0,kind:'pledge',text:'Meet me tomorrow.'},
+      lastAge:25,history:[],album:[],ties:[],returns:[]};
+    state.dock={port:{started:-1,year:2,cash:800,traffic:15,jobs:15,corporate:false}};
+    if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+      slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+    }));
+  },historic);
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('title-continue-btn');
+  await tap('mobile-ageup-btn');
+  await byId('year-preview').waitFor();
+  await page.screenshot({path:'ui-checks/command-year.png'});
+  await tap('review-mail');
+  const notes=page.getByRole('dialog',{name:'Letters from home'});
+  await notes.waitFor();
+  await page.getByRole('button',{name:'Close letters',exact:true}).tap();
+  await tap('mobile-ageup-btn');
+  await tap('review-rest');
+  await byId('annual-rest').waitFor();
+  await tap('il-close');
+  await tap('mobile-ageup-btn');
+  await tap('review-port');
+  await byId('quay').waitFor();
+  await tap('il-close');
+  await tap('mobile-ageup-btn');
+  await tap('review-cancel');
+  await page.getByText('Age 26',{exact:true}).first().waitFor();
+  await tap('mobile-ageup-btn');
+  await page.getByText('Age 27',{exact:true}).first().waitFor();
+  assert.equal(await byId('year-preview').count(),0);
+  console.log('Dockside, pinning, appointment, rest, annual order links and one-year advance passed');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {

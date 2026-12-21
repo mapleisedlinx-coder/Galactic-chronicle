@@ -5,6 +5,30 @@
   "summary": "Sell a convoy route and the next inspector may know your name. Earn a command, bring your fleet home and decide which lessons to pass on.",
   "highlights": [
     {
+      "id": "v610_dock",
+      "category": "events",
+      "title": "One transport. Six seats.",
+      "metric": "12 people stranded",
+      "summary": "Visit Dockside in Infinite Lives to decide who gets out of Lantern Station. Retire a veteran and see what they remember years later.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v610_quay",
+      "category": "upgrades",
+      "title": "Who owns Hearth Quay?",
+      "metric": "3 years",
+      "summary": "Revive a failing spaceport with repairs, cheaper fees or an exclusive deal. Before aging up, review any unfinished orders and other opportunities.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v610_wall",
+      "category": "artwork",
+      "title": "What the family kept",
+      "metric": "3 permanent pins",
+      "summary": "Display badges, sketches and tickets under Trophies. Heirs can also honor, renegotiate or decline an unfinished promise from Letters.",
+      "jumpTarget": "lives"
+    },
+    {
       "id": "v610_dispatch",
       "category": "events",
       "title": "A sealed manifest",

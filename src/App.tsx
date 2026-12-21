@@ -4,8 +4,10 @@ import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
 import { DirectoryContext, useDirectory, revealSection } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
-import { due, mailLocked } from './engine/letters';
-import { legendAlert } from './engine/legends';
+import { deadlines, type Reminder } from './engine/dockside';
+import { checkPromotionEligibility } from './engine/engine';
+import { YearPreview } from './components/Dockside';
+import { Ledger } from './components/InfiniteLives';
 import { Letters } from './components/LazyConsoles';
 import { applySandboxRules, seeded } from './engine/livingWorld';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -913,11 +915,13 @@ function AppInner({ resume }: { resume: boolean }) {
     triggerOutcomeBurst,
   });
 
-  const [remind, setRemind] = useState(false);
+  const [review, setReview] = useState<Reminder[]|Reminder>();
   const handleAgeUp = useCallback(() => {
-    if (state && (due(state) || (!mailLocked(state) && legendAlert(state)))) setRemind(true);
+    if (!state || review || state.electionState?.pendingResolution) return;
+    const list=deadlines(state,!!state.currentJobId && checkPromotionEligibility(state,catalog).eligible);
+    if(list.length) setReview(list);
     else advanceOneYear();
-  }, [state, advanceOneYear]);
+  }, [state,catalog,review,advanceOneYear]);
 
   const handleLaunchMilitaryDeployment = useCallback(
     (deployment: MilitaryDeploymentOption) => {
@@ -3982,10 +3986,19 @@ function AppInner({ resume }: { resume: boolean }) {
         </div>
       </main>
 
-      {remind && <Letters state={state} commit={handleCommitExpansionState} reminder={(skip) => {
-        setRemind(false);
-        if (skip) advanceOneYear();
-      }} />}
+      {Array.isArray(review) && <YearPreview items={review} choose={id=>{
+        setReview(undefined);
+        if(id==='advance') return advanceOneYear();
+        if(id==='cancel') return commitState({...state,dock:{...state.dock,dismissed:state.currentYear}});
+        if(id==='promotion') return handleSwitchTab('path',{targetSubTab:'duty',scrollTargetId:'career-assignment-section'});
+        setReview(id);
+      }}/>}
+      {review==='mail' && <Letters state={state} commit={handleCommitExpansionState} reminder={skip=>{
+        setReview(undefined);
+        if(skip) advanceOneYear();
+      }}/>}
+      {(review==='rest'||review==='port') && <Ledger initial={review==='port'?'Dockside':'Rest'}
+        s={state} commit={handleCommitExpansionState} close={()=>setReview(undefined)}/>}
 
 
       <MobileBottomDock

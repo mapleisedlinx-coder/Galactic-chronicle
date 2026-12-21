@@ -25,7 +25,7 @@ Galactic Chronicle is a personal, single-player game. The ambition is to play a 
 | 5.8 | [Butterfly Effect](docs/butterfly-effect.md) | Choose how closely history follows its established course. Revisit a decision in a separate playable timeline while retaining the original save. |
 | 5.9 | [Immersion](docs/immersion.md) | Give travel, homes, ceremonies and battles distinctive environments, transitions, weather, ambient sound and adaptive music. |
 | 6.0 | [Infinite Lives](docs/infinite-lives.md) | Test entire lives and family lines across systems. Balance pacing, performance, difficulty and the variety of outcomes. |
-| 6.1 | [Command & Kin](docs/command-and-kin.md) | Choose an officer specialty, see fleet readiness, face the consequences of promises and decide whether to inherit the family charts. |
+| 6.1 | [Command & Kin](docs/command-and-kin.md) | Choose an officer specialty, see fleet readiness, evacuate a station, run a spaceport, meet veterans and pass promises, charts and keepsakes to heirs. |
 
 ### 5.0 first playable scenario
 

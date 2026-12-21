@@ -564,10 +564,21 @@ export function recruitReplacementSquadmate(
   slotId: 'sol' | 'orin' | 'renn',
   rng: RngFn = Math.random
 ): CharacterState {
-  const mc = ensureMilitaryCombatState(state.militaryCombat);
   const squad = ensureMilitarySquadmates(state);
   const targetIdx = squad.findIndex((m) => m.id === slotId);
   if (targetIdx < 0 || squad[targetIdx].status !== 'kia') return state;
+  return fillBillet(state, squad, targetIdx, slotId, rng);
+}
+
+export function relieveVeteran(state:CharacterState,id:string):CharacterState {
+  const squad=ensureMilitarySquadmates(state);
+  const index=squad.findIndex(m=>m.id===id && m.status==='ready' && m.tours>0);
+  if(index<0 || (id!=='sol' && id!=='orin' && id!=='renn')) return state;
+  return fillBillet(state,squad,index,id,Math.random);
+}
+function fillBillet(state:CharacterState,squad:MilitarySquadmateRecord[],targetIdx:number,
+  slotId:'sol'|'orin'|'renn',rng:RngFn):CharacterState {
+  const mc=ensureMilitaryCombatState(state.militaryCombat);
   const template = partners[targetIdx];
   const recruitName = generateRandomCitizenName(undefined, rng, {
     factionId: state.factionId,

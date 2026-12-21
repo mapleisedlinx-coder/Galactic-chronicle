@@ -1,3 +1,4 @@
+import {readDock,dockYear} from './dockside';
 import { passage, restoreDispatches } from './commandAndKin';
 import { accidentRisk, freshPool, readLine, rememberDraw } from './infiniteLives';
 import { readCards } from './immersion';
@@ -6848,6 +6849,7 @@ export function ageUpYear(
     end = tickSenateCoalitionMeasuresOnAgeUp(end, nextYear);
     end = applyEraPrologueCarryoversOnAgeUp(end, nextYear);
     end = syncLegacyScenarioBadges(end, catalog);
+    end = dockYear(end);
     const expected = getAnnualEconomyBreakdown(state,catalog,true).net;
     const shipped = state.winds?.manifest && end.winds?.completed === state.winds.completed+1;
     const shipment = shipped ? end.winds!.net - state.winds!.net + state.winds!.manifest!.cost : 0;
@@ -8437,6 +8439,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
+    dock: readDock(parsed.dock),
     lifeLine: readLine(parsed.lifeLine),
     familyTrait: (parsed.generation ?? 1)>1 ?
       (parsed.familyTrait==='navigator' || parsed.familyTrait==='declined' ? parsed.familyTrait : 'offered') : undefined,
