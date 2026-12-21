@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import underworldRoutesJson from '../data/underworld_routes.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { getCanonDivergenceBonusSummary } from './canonDivergence';
@@ -50,10 +51,6 @@ const CONTROL_TIER_YIELD_FACTOR: Record<UnderworldRouteControlTier, number> = {
 };
 
 const FORBIDDEN_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
 
 function sanitizeFiniteNumber(value: unknown, fallback: number, min: number, max: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {

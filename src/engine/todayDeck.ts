@@ -15,7 +15,7 @@ import { findBacta } from './freight';
 import { alertFarshore } from './farshore';
 import { boardAlert, exposedFirm } from './companies';
 import { due as hasDueLetter } from './letters';
-import { getLivingGalaxy5DashboardBrief } from './livingGalaxy5';
+import { getLivingGalaxy5DashboardBrief } from './livingGalaxy/legacy';
 import type { CharacterState, GameCatalog, TodayGoalId } from './types';
 
 export type TodayCardTier = 'danger' | 'decision' | 'story' | 'goal' | 'routine';

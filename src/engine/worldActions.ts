@@ -15,14 +15,16 @@ import {
   type Desk,
 } from './livingWorld';
 import {
-  ensureArchaeologyState,
   UNKNOWN_REGIONS_SECTORS_CATALOG,
+  ensureArchaeologyState,
   launchUnknownRegionsExpedition,
-  enterCircuitRace,
-  RACING_CIRCUITS_CATALOG,
+} from './operations/archaeology';
+import {
   RACER_CHASSIS_CATALOG,
+  RACING_CIRCUITS_CATALOG,
+  enterCircuitRace,
   purchaseRacerChassis,
-} from './galacticSystems2To7';
+} from './operations/racing';
 import {
   clues,
   specialists,

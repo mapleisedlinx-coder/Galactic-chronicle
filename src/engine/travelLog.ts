@@ -1,6 +1,6 @@
 import type { CharacterState, GalacticExpansionState, GameCatalog, TravelLogRecord } from './types';
 import { getBestHyperdriveShip } from './catalogIndex';
-import { getEffectivePlanetController } from './proceduralLoreEngine';
+import { getEffectivePlanetController } from './governance/timeline';
 
 export function ensureGalacticExpansionState(
   state: CharacterState,

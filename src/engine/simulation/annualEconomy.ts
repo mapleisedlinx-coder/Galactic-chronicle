@@ -1,0 +1,185 @@
+import { estatePay } from '../bloodlines';
+import { stationPay } from '../starhaven';
+import { workshopPay } from '../homecoming';
+import { settleYear } from '../annualBudget';
+import { production } from '../farshore';
+import { localEconomy } from '../regions';
+import { livingCostFactor, worldIncome, worldPay } from '../livingWorld';
+import { getLivingGalaxy5EconomyEffect } from '../livingGalaxy/legacy';
+import { getAnnualOfficeStipend } from '../elections';
+import { getAnnualYouthClubProgression } from '../youthEngine';
+import { getAnnualInsurancePremiumTotal } from '../deepLifeEngine';
+import { getEraAdjustedLivingCost } from '../livingHistory';
+import type { AnnualEconomyBreakdown, CharacterState, GameCatalog } from '../types';
+import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
+import { districtBill } from '../everydayExpanded';
+import { getActiveTempSalaryMultiplier } from '../../engine.js';
+import { getDoctrineCabinetSummary } from '../governance/directives';
+import { getSpouseHouseholdIncome, getYouthTrackById } from '../everydayLife';
+import { getCrewPassiveBonuses } from '../expandedSystems';
+import { getDailyRoutines, getEffectiveAnnualHousingCost } from '../dailyLife';
+import { getEffectiveShipStats } from '../sandbox/starships';
+import { getStrongholdAnnualEconomy } from '../sandbox/strongholds';
+import { computeActiveSenateLawEffects } from '../institutions/senate';
+import { getAnnualVenueAndDroidEconomy } from '../droidsVenuesHolocrons';
+import { getAnnualSystems2To7Economy } from '../operations/annualOperations';
+import { getDistrictLivingCostMultiplier, getOverhaulSalaryMultiplier } from '../livingGalaxyOverhaul';
+import { ADULT_AGE } from '../enginePrimitives';
+import {
+  getAnnualPensionTotal,
+  getCurrentPlanet,
+  getEraById,
+  getJobById,
+  getMilestoneAnnualStipendTotal,
+  getStarshipById,
+} from '../catalogIndex';
+import { getEducationSalaryMultiplier } from './education';
+
+// Underworld crime helpers, endgame projects/charity/ribbons, and lore queries live in ./prisonAndCrime, ./legacyAndCharity, and ./loreQueries.
+
+// Keep the forecast and the actual turn on the same rates. Random dividends,
+// incidents and changes of job or government can still change the final receipt.
+export function annualHoldings(state:CharacterState, catalog:GameCatalog) {
+  let assetIncome=workshopPay(state)+stationPay(state)+estatePay(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
+  for (const id of state.ownedAssetIds) {
+    const a=catalog.life.assets.find(v=>v.id===id);
+    if (!a) continue;
+    assetUpkeep+=a.annualUpkeep;
+    assetMorale+=a.annualMoraleBonus;
+    assetIncome+=a.annualIncomeBonus??0;
+  }
+  for (const id of state.ownedStarshipIds??[]) {
+    const ship=getStarshipById(catalog,id);
+    if(!ship) continue;
+    const stats=getEffectiveShipStats(state,ship);
+    assetUpkeep+=ship.annual_upkeep;
+    if(stats.cargoCapacity>=5) starshipIncome+=stats.cargoCapacity*32;
+    bestShipCombat=Math.max(bestShipCombat,stats.combatRating);
+  }
+  for(const id of state.ownedEndgameProjectIds??[])
+    endgameIncome+=catalog.life.endgameProjects?.find(v=>v.id===id)?.annualIncome??0;
+  return {assetIncome,assetUpkeep,assetMorale,bestShipCombat,starshipIncome,endgameIncome};
+}
+
+export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:number|undefined,
+  detained:boolean,eraId:string,baseCost:number, age = state.age+1) {
+  const regional=localEconomy(state,catalog);
+  const lg5Eco=getLivingGalaxy5EconomyEffect(state);
+  const senateLawFx=computeActiveSenateLawEffects(state,catalog);
+  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100)*lg5Eco.salaryMultiplier;
+  const salary=detained || !basePay ? 0 : Math.max(0,Math.round(basePay *
+    getEducationSalaryMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
+    factor * (1+senateLawFx.salaryPct)));
+  const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
+  const raw=age<ADULT_AGE || detained ? 0 : getEraAdjustedLivingCost(cost,eraId) *
+    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state)*lg5Eco.livingCostMultiplier;
+  const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));
+  return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw)};
+}
+
+/**
+ * Computes a complete itemized breakdown of annual credits income & upkeep matching ageUpYear().
+ */
+export function getAnnualEconomyBreakdown(
+  state: CharacterState,
+  catalog: GameCatalog,
+  nextYear = false
+): AnnualEconomyBreakdown {
+  const age=state.age+Number(nextYear);
+  const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
+  const activeJob = state.prison ? undefined : getJobById(catalog, state.currentJobId);
+  const {salary,senateLawFx,regional,livingCost,baseLiving} =
+    annualRates(state,catalog,activeJob?.salary,!!state.prison,state.eraId,era?.costOfLivingBase??1200,age);
+  const pension = state.prison ? 0 : getAnnualPensionTotal(state);
+  const cabinet = getDoctrineCabinetSummary(state, catalog);
+  const decreeRevenue = state.prison ? 0 : cabinet.netAnnualRevenue;
+  const decreeUpkeep = state.prison ? 0 : cabinet.netAnnualUpkeep;
+  const senateAndSithStipends = state.prison
+    ? 0
+    : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
+      senateLawFx.annualStipendDelta +
+      getAnnualTreatyDividendTotal(state) +
+      getAnnualOfficeStipend(state);
+  const milestoneStipend = state.prison
+    ? 0
+    : getMilestoneAnnualStipendTotal(state) + decreeRevenue + senateAndSithStipends;
+
+  const holdings=annualHoldings(state,catalog);
+  const {starshipIncome,endgameIncome}=holdings;
+  let {assetUpkeep,assetIncome}=holdings;
+  assetUpkeep+=decreeUpkeep;
+  const strongholdEco = getStrongholdAnnualEconomy(state);
+  const venueDroidEco = getAnnualVenueAndDroidEconomy(state, catalog);
+  const systems27Eco = getAnnualSystems2To7Economy(state);
+  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep + systems27Eco.fleetUpkeep;
+  assetIncome +=
+    venueDroidEco.venueIncome +
+    venueDroidEco.droidIncome +
+    systems27Eco.sponsorshipIncome +
+    systems27Eco.hyperlaneRoyalties +
+    systems27Eco.fleetPatrolIncome;
+
+  for (const pet of state.ownedPets ?? []) {
+    if(pet.age+1<=pet.maxLifespan) assetUpkeep += pet.annualUpkeep;
+  }
+
+  const crewBonus = getCrewPassiveBonuses(state);
+  assetUpkeep += crewBonus.annualUpkeep;
+  const crewIncome = crewBonus.annualCargoIncome;
+
+  const housingRent = getEffectiveAnnualHousingCost(state);
+  if (age >= ADULT_AGE && !state.prison) {
+    assetUpkeep += housingRent.effectiveCost;
+    if (state.dailyLife) {
+      const activeRoutine = getDailyRoutines(catalog).find(
+        (r) => r.id === state.dailyLife?.routineId
+      );
+      if (activeRoutine?.annualDeltas.credits) {
+        if (activeRoutine.annualDeltas.credits > 0) {
+          assetIncome += activeRoutine.annualDeltas.credits;
+        } else {
+          assetUpkeep += Math.abs(activeRoutine.annualDeltas.credits);
+        }
+      }
+    }
+    assetIncome += getSpouseHouseholdIncome(state);
+    assetIncome += state.galacticState?.diplomaticTradeIncome ?? 0;
+  } else if (age < ADULT_AGE && !state.prison) {
+    assetIncome += getYouthTrackById(state.youthTrackId)?.annualCreditsDelta ?? 0;
+    assetIncome += getAnnualYouthClubProgression(state,age).creditsDelta;
+  }
+  if (state.world) assetIncome += worldIncome(state, state.world, regional.business);
+  if (state.farshore && !state.prison) assetIncome += production(state.farshore).credits;
+  const effectiveUpkeep = state.prison ? 0 : assetUpkeep;
+  const strongholdIncome = state.prison ? 0 : strongholdEco.income;
+  const freight=nextYear ? state.winds?.manifest?.quote??0 : 0;
+  const {taxAndInterest, adjustedSectorTax, net:recurring}=settleYear(state,state.credits,!!state.prison,
+    salary,senateLawFx.taxCostPct,pension+milestoneStipend,
+    assetIncome+starshipIncome+endgameIncome+crewIncome+strongholdIncome,livingCost,effectiveUpkeep,age);
+  // Rent and premiums settle before freight arrives and only if affordable.
+  const available=state.credits+recurring;
+  const district=nextYear?districtBill({...state,age,credits:available}):0;
+  const premium=nextYear?getAnnualInsurancePremiumTotal(state):0;
+  const insurance=available-district>=premium?premium:0;
+  const net=recurring+freight-district-insurance;
+  return {
+    district,insurance,freight,
+    fleetCost:state.prison?0:systems27Eco.fleetUpkeep,
+    policyAdjustment:livingCost-baseLiving+adjustedSectorTax-taxAndInterest.sectorTax,
+    salary,
+    pension,
+    milestoneStipend,
+    decreeRevenue,
+    decreeUpkeep,
+    assetIncome:state.prison?0:assetIncome,
+    starshipIncome:state.prison?0:starshipIncome,
+    endgameIncome:state.prison?0:endgameIncome,
+    crewIncome: state.prison ? 0 : crewIncome,
+    strongholdIncome,
+    livingCost,
+    assetUpkeep: effectiveUpkeep,
+    sectorTax: adjustedSectorTax,
+    debtInterest: taxAndInterest.debtInterest,
+    net,
+  };
+}

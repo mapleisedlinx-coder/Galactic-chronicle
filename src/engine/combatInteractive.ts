@@ -1,6 +1,12 @@
-import { resolveBattleRound } from './militaryCombat';
-import { EXPANSION_CATALOG, resolveBountyConfrontation, resolveForceDuelRound, submitBountyLocationGuess, unlockBountyClue } from './galacticExpansion';
-import type { ShieldQuadrant } from './minigameLogic';
+import { resolveBattleRound } from './military/battle';
+import { EXPANSION_CATALOG } from './expansion/state';
+import {
+  resolveBountyConfrontation,
+  submitBountyLocationGuess,
+  unlockBountyClue,
+} from './expansion/bountyHunts';
+import { resolveForceDuelRound } from './expansion/duels';
+import type { ShieldQuadrant } from './minigames/defense';
 import type {
   BountyHuntSession,
   CharacterState,

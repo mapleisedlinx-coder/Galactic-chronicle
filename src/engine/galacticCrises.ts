@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import crisesJson from '../data/galactic_crises.json';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -50,10 +51,6 @@ export const GALACTIC_CRISIS_TEMPLATES: GalacticCrisisTemplateDef[] = CRISES_CAT
 export const GALACTIC_CRISIS_STANCES: GalacticCrisisStanceDef[] = CRISES_CATALOG.stances;
 
 const ADULT_CRISIS_AGE = 16;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(v)));
-}
 
 function formatYearLabel(year: number): string {
   if (year < 0) return `${Math.abs(year)} BBY`;

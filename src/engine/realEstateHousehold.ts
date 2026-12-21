@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import realEstateJson from '../data/real_estate.json';
 import { spendActionPoint } from './actionPoints';
 import { checkIndependentHousingAccess } from './ageAndRoleGates';
@@ -25,10 +26,6 @@ const CATALOG = realEstateJson as RealEstateCatalogFile;
 export const REAL_ESTATE_LISTINGS: RealEstateListingDef[] = CATALOG.listings;
 export const HOME_FURNISHINGS: HomeFurnishingDef[] = CATALOG.furnishings;
 export const HOUSEHOLD_ACTIVITIES: HouseholdActivityDef[] = CATALOG.householdActivities;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(v)));
-}
 
 function formatPlanetName(planetId: string): string {
   return planetId

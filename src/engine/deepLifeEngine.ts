@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import deepLifeCatalogJson from '../data/deep_life_systems.json';
 import type {
   ActiveIllnessRecord,
@@ -50,10 +51,6 @@ const CATALOG = deepLifeCatalogJson as unknown as DeepLifeCatalog;
 
 export const ACHIEVEMENTS_STORAGE_KEY = 'galactic_chronicle_achievements_v1';
 export const MIN_EPITHET_AGE = 18;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(v)));
-}
 
 function appendChronicle(
   state: CharacterState,

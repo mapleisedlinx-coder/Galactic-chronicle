@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import chronicleSystemsData from '../data/chronicle_systems.json';
 import { AGE_GATES, checkFleetCommandAccess } from './ageAndRoleGates';
 import type {
@@ -104,10 +105,6 @@ const DATA = chronicleSystemsData as {
   }>;
   concepts: Record<string, HolocronConceptDef>;
 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
 
 function makeChronicleEntry(
   character: CharacterState,

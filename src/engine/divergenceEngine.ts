@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import historicalThreadsJson from '../data/historical_threads.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -131,10 +132,6 @@ export function getPinnedActiveThreads(
       return bForked - aForked;
     })
     .slice(0, Math.max(1, limit));
-}
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
 }
 
 function getThreadMeta(id: DivergenceThreadId): DivergenceThreadMeta {

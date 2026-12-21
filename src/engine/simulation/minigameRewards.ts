@@ -1,0 +1,216 @@
+import { spendActionPoint } from '../actionPoints';
+import type {
+  CharacterState,
+  ChronicleEntry,
+  GameCatalog,
+  MinigameOutcomePayload,
+  MinigameStatsRecord,
+  MinigameType,
+  StatModifiers,
+} from '../types';
+import { applyScaledStatMods } from '../statGrowth';
+import { clamp, makeLogId } from '../enginePrimitives';
+import type { RngFn } from '../enginePrimitives';
+import { checkFunMinigameEligibility, getJobById, getMinigamesForJob } from '../catalogIndex';
+import { attemptPrisonEscape, commitCrimeSidegig } from '../prisonAndCrime';
+
+// Incarceration, crime sidegigs, prison labor, and escape live in ./prisonAndCrime.
+function recordMinigameStats(
+  prev: MinigameStatsRecord | undefined,
+  mgType: MinigameType | undefined,
+  won: boolean,
+  score: number
+): MinigameStatsRecord {
+  const base: MinigameStatsRecord = {
+    played: (prev?.played ?? 0) + 1,
+    won: (prev?.won ?? 0) + (won ? 1 : 0),
+    masteries: (prev?.masteries ?? 0) + (won && score >= 90 ? 1 : 0),
+    bestScoreByType: { ...(prev?.bestScoreByType ?? {}) },
+  };
+  if (mgType) {
+    const prevBest = base.bestScoreByType[mgType] ?? 0;
+    base.bestScoreByType[mgType] = Math.max(prevBest, Math.round(score));
+  }
+  return base;
+}
+
+/**
+ * Resolves rewards or penalties after completing any interactive fun, job, crime, or escape minigame.
+ */
+export function applyMinigameOutcome(
+  state: CharacterState,
+  payload: MinigameOutcomePayload,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+
+  const isMastery = payload.won && payload.score >= 90;
+
+  if (payload.mode === 'crime') {
+    const crime = catalog.crimes.find((c) => c.id === payload.id);
+    const bonus = payload.won ? (isMastery ? 30 : 24) : -10;
+    const crimeRes = commitCrimeSidegig(state, payload.id, catalog, bonus, rng);
+    return {
+      ...crimeRes,
+      state: {
+        ...crimeRes.state,
+        minigameStats: recordMinigameStats(
+          crimeRes.state.minigameStats,
+          crime?.minigameType,
+          payload.won,
+          payload.score
+        ),
+      },
+    };
+  }
+
+  if (payload.mode === 'escape') {
+    const escRes = attemptPrisonEscape(state, 'slice', catalog, payload.won, rng);
+    return {
+      ...escRes,
+      state: {
+        ...escRes.state,
+        minigameStats: recordMinigameStats(
+          escRes.state.minigameStats,
+          'slicer_override',
+          payload.won,
+          payload.score
+        ),
+      },
+    };
+  }
+
+  const apMg = spendActionPoint(state, `minigame:${payload.mode}:${payload.id}`);
+  if (!apMg.allowed) {
+    return { state, success: false, message: apMg.message };
+  }
+
+  if (payload.mode === 'fun') {
+    const mg = catalog.minigames.funMinigames.find((m) => m.id === payload.id);
+    if (!mg) return { state, success: false, message: 'Minigame not found.' };
+    const elig = checkFunMinigameEligibility(state, mg);
+    if (!elig.eligible) {
+      return { state, success: false, message: elig.reasons[0] ?? 'Minigame unavailable.' };
+    }
+
+    const creditDelta = payload.won ? mg.rewardCredits - mg.cost : -mg.cost;
+    const nextCredits = state.credits + creditDelta;
+    const baseMods = payload.won ? mg.rewardStats : mg.failStats;
+    const mods: StatModifiers = isMastery
+      ? {
+          ...baseMods,
+          morale: (baseMods.morale ?? 0) + 2,
+          intellect: baseMods.intellect ? baseMods.intellect + 2 : baseMods.intellect,
+          combat: baseMods.combat ? baseMods.combat + 2 : baseMods.combat,
+          charisma: baseMods.charisma ? baseMods.charisma + 2 : baseMods.charisma,
+          forceLevel: baseMods.forceLevel ? baseMods.forceLevel + 2 : baseMods.forceLevel,
+        }
+      : baseMods;
+    const updated = applyScaledStatMods(apMg.state, mods);
+
+    const masteryTag = isMastery ? ' [MASTERY]' : '';
+    const mgParts: string[] = [];
+    if (updated.applied.intellect > 0) mgParts.push(`+${updated.applied.intellect} INT`);
+    if (updated.applied.combat > 0) mgParts.push(`+${updated.applied.combat} CBM`);
+    if (updated.applied.charisma > 0) mgParts.push(`+${updated.applied.charisma} CHR`);
+    if (updated.applied.forceLevel > 0) mgParts.push(`+${updated.applied.forceLevel} FRC`);
+    const mgStatNote = mgParts.length > 0 ? ` · ${mgParts.join(', ')}` : '';
+    const entry: ChronicleEntry = {
+      id: makeLogId('mg_fun', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'life',
+      title: payload.won ? `Won ${mg.name}${masteryTag}` : `Played ${mg.name}`,
+      body: payload.won
+        ? `Triumphed in ${mg.name} (Score ${payload.score}${isMastery ? ' · Mastery' : ''})!${
+            mg.rewardCredits > 0 ? ` Collected ${mg.rewardCredits.toLocaleString()} credits.` : ''
+          }${mgStatNote}`
+        : `Fell short in ${mg.name} (Score ${payload.score}), walking away with lessons learned.`,
+    };
+
+    return {
+      success: true,
+      message: payload.won
+        ? `${isMastery ? 'Mastery in' : 'Victory in'} ${mg.name} (${payload.score} pts)!${
+            mg.rewardCredits > 0 ? ` +${mg.rewardCredits} cr` : ''
+          }${mgStatNote}`
+        : `Completed ${mg.name} (${payload.score} pts). Better luck next round.`,
+      state: {
+        ...apMg.state,
+        credits: nextCredits,
+        peakCredits: Math.max(state.peakCredits, nextCredits),
+        stats: updated.stats,
+        statProgress: updated.statProgress,
+        forceLevel: updated.forceLevel,
+        forceAlignment: updated.forceAlignment,
+        minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  // Job duty minigame
+  const job = getJobById(catalog, state.currentJobId);
+  if (!job) return { state, success: false, message: 'No active job assignment.' };
+  const jobMinigames = getMinigamesForJob(job, catalog);
+  const mg = jobMinigames.find((m) => m.id === payload.id) ?? jobMinigames[0];
+  if (!mg) return { state, success: false, message: 'Duty minigame not found.' };
+
+  const rawBonus = payload.won ? mg.bonusCredits : Math.round(mg.bonusCredits * 0.2);
+  const bonusCredits = payload.won && isMastery ? Math.round(rawBonus * 1.45) : rawBonus;
+  const nextCredits = state.credits + bonusCredits;
+  const repGain = payload.won ? (isMastery ? 11 : 7) : -2;
+  const meritGain = payload.won ? (isMastery ? 34 : 22) : 6;
+  const nextMerit = clamp((state.promotionMerit ?? 0) + meritGain, 0, 100);
+  const nextRep = { ...state.factionRep };
+  nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
+
+  const statBoost: StatModifiers = payload.won
+    ? { [mg.primaryStat]: isMastery ? 7 : 5, morale: isMastery ? 7 : 5 }
+    : { [mg.primaryStat]: 1, morale: -2 };
+  const updated = applyScaledStatMods(apMg.state, statBoost);
+  const jobMgStatVal = updated.applied[mg.primaryStat];
+  const jobMgStatLabel =
+    mg.primaryStat === 'forceLevel'
+      ? 'FRC'
+      : mg.primaryStat === 'intellect'
+        ? 'INT'
+        : mg.primaryStat === 'combat'
+          ? 'CBM'
+          : 'CHR';
+  const jobMgStatNote = jobMgStatVal > 0 ? ` · +${jobMgStatVal} ${jobMgStatLabel}` : '';
+
+  const entry: ChronicleEntry = {
+    id: makeLogId('mg_job', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'career',
+    title: payload.won
+      ? `${isMastery ? 'Exemplary Duty Mastery' : 'Duty Mastery'}: ${mg.title}`
+      : `Duty Shift: ${mg.title}`,
+    body: payload.won
+      ? `Excelled on assignment (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus, +${repGain} faction standing, and +${meritGain} Promotion Merit (${nextMerit}/100)${jobMgStatNote}.`
+      : `Completed the shift with minor snags (Score ${payload.score}), earning ${bonusCredits.toLocaleString()} credits in overtime and +${meritGain} Promotion Merit.`,
+  };
+
+  return {
+    success: true,
+    message: payload.won
+      ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit${jobMgStatNote}.`
+      : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit).`,
+    state: {
+      ...apMg.state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      factionRep: nextRep,
+      promotionMerit: nextMerit,
+      stats: updated.stats,
+      statProgress: updated.statProgress,
+      forceLevel: updated.forceLevel,
+      forceAlignment: updated.forceAlignment,
+      minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}

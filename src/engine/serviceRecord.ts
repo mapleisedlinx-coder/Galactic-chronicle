@@ -3,7 +3,8 @@ import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';
 import { makeUniqueChronicleId } from './chronicleIds';
-import { classifyMilitaryCareer, ensureMilitaryCombatState, ensureMilitarySquadmates } from './militaryCombat';
+import { classifyMilitaryCareer, ensureMilitaryCombatState } from './military/rules';
+import { ensureMilitarySquadmates } from './military/squad';
 import type { CharacterState, JobData } from './types';
 
 export type Lead = 0 | 1 | 2;

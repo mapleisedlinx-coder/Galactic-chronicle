@@ -1,6 +1,6 @@
 import { spendActionPoint } from './actionPoints';
 import { settleBacta, choices, type Choice, type Order } from './bacta';
-import { getEffectivePlanetController } from './proceduralLoreEngine';
+import { getEffectivePlanetController } from './governance/timeline';
 import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';

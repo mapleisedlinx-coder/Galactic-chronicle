@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import storyEngineJson from '../data/story_engine.json';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getOriginTraitById } from './origins';
@@ -77,10 +78,6 @@ const FALLBACK_NPC_NAMES = [
   'Brenn Marek',
   'Lyra Fenn',
 ];
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(value)));
-}
 
 function formatYearShort(year: number): string {
   if (year < 0) return `${Math.abs(year)} BBY`;

@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { getCurrentPlanet, getEraById } from './catalogIndex';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -119,10 +120,6 @@ export const LIFE_CHAPTERS: readonly LifeChapterDef[] = [
 ] as const;
 
 const RITUAL_TAG_PREFIX = 'life_chapter_ritual:';
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(value)));
-}
 
 export function resolveLifeChapter(age: number): LifeChapterDef {
   const safeAge = Math.max(0, Math.floor(age));

@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import { bactaRecoveryNote } from './bactaRecovery';
 import overhaulCatalogRaw from '../data/overhaul_catalog.json';
 import { AGE_GATES, checkIndependentHousingAccess } from './ageAndRoleGates';
@@ -101,10 +102,6 @@ export interface OverhaulCatalogData {
 }
 
 export const OVERHAUL_CATALOG: OverhaulCatalogData = overhaulCatalogRaw as OverhaulCatalogData;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 function appendChronicle(
   state: CharacterState,

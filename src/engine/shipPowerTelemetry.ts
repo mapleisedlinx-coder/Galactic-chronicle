@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import type {
   HyperlaneRouteId,
   ShipReactorFocus,
@@ -32,10 +33,6 @@ export interface ShipBayStatusTelemetry {
   statusLabel: string;
   cycleTag: string;
   chargePct: number;
-}
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)));
 }
 
 export const SHIP_REACTOR_FOCUS_MODES: readonly {

@@ -1,7 +1,8 @@
 import { eventStill } from './starlight';
 import type { CharacterState, EventCategory, GameCatalog } from './types';
 import type { AnimatedSceneKey } from './animatedEventScenes';
-import { getCurrentPlanet, getEffectiveEraData, getFactionById } from './engine';
+import { getCurrentPlanet, getFactionById } from './catalogIndex';
+import { getEffectiveEraData } from './governance/timeline';
 import {
   PLANET_BIOME_META,
   resolveActivitySceneKey,

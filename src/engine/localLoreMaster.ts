@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import { AGE_GATES, checkLoreMasterHearingAccess, type GateCheckResult } from './ageAndRoleGates';
 import { getCanonFlashpointsForCharacter } from './canonDivergence';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -85,10 +86,6 @@ export function getLoreMasterModeStatuses(
     jedi_council: checkLoreMasterHearingAccess(state, 'jedi_council', catalog),
     cantina_rumor: checkLoreMasterHearingAccess(state, 'cantina_rumor', catalog),
   };
-}
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
 }
 
 const COMPILED_THREAD_KEYWORDS: Array<{ id: DivergenceThreadId; patterns: RegExp[] }> =

@@ -1,0 +1,1123 @@
+import { getActionRepeatPreview } from '../../engine/actionPoints';
+import {
+  ArrowUpRight,
+  Briefcase,
+  ChevronRight,
+  Coins,
+  Crown,
+  FileText,
+  Gamepad2,
+  Gavel,
+  Globe2,
+  Landmark,
+  Megaphone,
+  Swords,
+} from 'lucide-react';
+import { CollapsibleSection } from '../CollapsibleSection';
+import { FactionCrestSvg, RankInsigniaPlaqueSvg } from '../FactionAndRankSvg';
+import { ActivitySceneThumb } from '../SceneBackdropBanner';
+import { CINEMATIC_SCENES, resolveOperationSceneVisual } from '../../engine/visualAtmosphere';
+import { isJediYounglingJob } from '../../engine/jediYounglingRecruitment';
+import {
+  ADULT_AGE,
+  MIN_RETIREMENT_AGE,
+  MIN_RETIREMENT_SERVICE_YEARS,
+  computeActiveSenateLawEffects,
+  evaluateStatCheck,
+  formatGalacticYear,
+  getEffectiveJobSalaryWithTempEvent,
+  getPromotionGapAnalysis,
+  getRequiredPlanetsForJob,
+  getTravelCost,
+} from '../../engine/engine';
+import { RISK_LABEL } from './useCareerPanel';
+import type { useCareerPanel } from './useCareerPanel';
+
+type Props = Pick<ReturnType<typeof useCareerPanel>,
+  | 'state'
+  | 'catalog'
+  | 'onPromote'
+  | 'onResign'
+  | 'onRetire'
+  | 'onEndRetirement'
+  | 'onLaunchJobMinigame'
+  | 'onExecuteJobOperation'
+  | 'onPoliticalAction'
+  | 'onTravelPlanet'
+  | 'setActiveSubTab'
+  | 'legislationDocketOpen'
+  | 'setLegislationDocketOpen'
+  | 'selectedBillId'
+  | 'setSelectedBillId'
+  | 'openAssignment'
+  | 'toggleAssignment'
+  | 'currentJob'
+  | 'currentFaction'
+  | 'promoCheck'
+  | 'retirementCheck'
+  | 'tierAuthority'
+  | 'sovereigntySummary'
+  | 'doctrineCabinet'
+  | 'readyStatecraftCount'
+  | 'legislativeBills'
+  | 'galacticDirectives'
+  | 'commandHierarchy'
+  | 'maxSubordinates'
+  | 'politicalSummary'
+  | 'legislationCheck'
+  | 'jobMinigames'
+  | 'jobOperations'
+  | 'standingBadge'
+  | 'dutyDisabled'
+  | 'unlockedDirectivesCount'
+  | 'currentMerit'
+>;
+
+export function AssignmentView({ panel }: { panel: Props }) {
+  const {
+    state,
+    catalog,
+    onPromote,
+    onResign,
+    onRetire,
+    onEndRetirement,
+    onLaunchJobMinigame,
+    onExecuteJobOperation,
+    onPoliticalAction,
+    onTravelPlanet,
+    setActiveSubTab,
+    legislationDocketOpen,
+    setLegislationDocketOpen,
+    selectedBillId,
+    setSelectedBillId,
+    openAssignment,
+    toggleAssignment,
+    currentJob,
+    currentFaction,
+    promoCheck,
+    retirementCheck,
+    tierAuthority,
+    sovereigntySummary,
+    doctrineCabinet,
+    readyStatecraftCount,
+    legislativeBills,
+    galacticDirectives,
+    commandHierarchy,
+    maxSubordinates,
+    politicalSummary,
+    legislationCheck,
+    jobMinigames,
+    jobOperations,
+    standingBadge,
+    dutyDisabled,
+    unlockedDirectivesCount,
+    currentMerit,
+  } = panel;
+
+  return (
+    <>
+      <CollapsibleSection
+        testId="career-assignment-section"
+        title="Current assignment & promotion"
+        subtitle={
+          currentJob
+            ? `${currentJob.title} · ${currentJob.rankLabel} (${tierAuthority.impactPct}% Galactic Impact)`
+            : state.retirement
+              ? `Retired ${state.retirement.formerJobTitle}`
+              : 'Unassigned Citizen'
+        }
+        meta={
+          currentJob
+            ? state.activeTempEvent?.tempSalaryDeltaPct
+              ? `${getEffectiveJobSalaryWithTempEvent(state, currentJob.salary).toLocaleString()} cr/yr (${state.activeTempEvent.tempSalaryDeltaPct > 0 ? '+' : ''}${state.activeTempEvent.tempSalaryDeltaPct}% Era)`
+              : `${currentJob.salary.toLocaleString()} cr/yr`
+            : state.retirement
+              ? `+${state.retirement.annualPension.toLocaleString()} cr/yr`
+              : undefined
+        }
+        metaAccentClass={state.retirement && !currentJob ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}
+        icon={<Briefcase className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
+        open={openAssignment}
+        onToggle={toggleAssignment}
+      >
+        <div className="p-4 sm:p-5 space-y-4">
+
+        {state.prison ? (
+          <div className="rounded-xl border border-[#6E292E] bg-[#211115] p-3.5 text-sm text-[#F4B0B0]">
+            Incarcerated at <strong>{state.prison.facilityName}</strong> ({state.prison.yearsRemaining} yr left).
+            Open the <strong>Life</strong> tab to work prison shifts or attempt a jailbreak.
+          </div>
+        ) : currentJob ? (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <FactionCrestSvg
+                    factionId={currentFaction?.id ?? currentJob.faction}
+                    factionName={currentFaction?.name ?? currentJob.faction}
+                    size={44}
+                    className="shrink-0 mt-0.5"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-lg font-semibold text-[#F8FAFC] leading-snug">{currentJob.title}</div>
+                    <div className="font-mono-tabular text-xs text-[#94A3B8] mt-0.5">
+                      {currentFaction?.name ?? currentJob.faction} · {currentJob.rankLabel}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <RankInsigniaPlaqueSvg
+                    rankTier={tierAuthority.rankTier}
+                    factionId={currentFaction?.id ?? currentJob.faction}
+                    jobCategory={currentJob.rankLabel}
+                    department={currentJob.title}
+                    forceRequired={Boolean(currentJob.requirements?.force_sensitivity)}
+                    compact
+                  />
+                  <span
+                    data-testid="career-tier-impact-badge"
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono-tabular text-xs font-semibold ${
+                      tierAuthority.impactPct >= 80
+                        ? 'border-[#38BDF8]/70 bg-[#0F2437] text-[#7DD3FC]'
+                        : tierAuthority.impactPct >= 45
+                          ? 'border-[#E0A43E]/70 bg-[#221A10] text-[#F4D18C]'
+                          : 'border-[#2C3A4F] bg-[#131C28] text-[#94A3B8]'
+                    }`}
+                  >
+                    <Crown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    Tier {tierAuthority.rankTier} · {tierAuthority.impactPct}% Galactic Impact
+                  </span>
+                </div>
+              </div>
+              <div className="font-mono-tabular text-xs text-[#94A3B8]">
+                {state.yearsInCurrentJob} yr{state.yearsInCurrentJob === 1 ? '' : 's'} served ·{' '}
+                <span className="text-[#38BDF8]">Duty Merit {currentMerit}/100</span> ·{' '}
+                <span data-testid="career-standing-badge" className={`font-semibold ${standingBadge.colorClass}`}>
+                  {standingBadge.label}
+                </span>{' '}
+                ·{' '}
+                <span className={RISK_LABEL[currentJob.riskLevel.level]?.colorClass}>
+                  {RISK_LABEL[currentJob.riskLevel.level]?.text}
+                </span>
+              </div>
+              <p className="text-sm text-[#B2C0D0] leading-relaxed pt-1">
+                {currentJob.description}
+              </p>
+            </div>
+
+            {/* Compact Leadership & Supremacy Handoff Strip */}
+            <div
+              data-testid="duty-sovereignty-handoff"
+              className="border-t border-[#1E2937] pt-3.5"
+            >
+              <div className="rounded-xl border border-[#243449] bg-[#0D141F] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-white">
+                    <Crown className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                    <span>
+                      Echelon {sovereigntySummary.sovereigntyRoman}/VII · {sovereigntySummary.sovereigntyTitle}
+                    </span>
+                  </div>
+                  <div className="font-mono-tabular text-[11px] text-[#94A3B8] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>
+                      Staff{' '}
+                      <strong className="text-[#E0A43E]">
+                        {commandHierarchy.subordinates.length}/{maxSubordinates}
+                      </strong>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      Cabinet{' '}
+                      <strong className="text-[#7DD3FC]">
+                        {doctrineCabinet.occupiedSlots}/{doctrineCabinet.maxSlots}
+                      </strong>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#4EBA87]">
+                      {readyStatecraftCount} Statecraft Ready
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {unlockedDirectivesCount}/{galacticDirectives.length} Directives
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-testid="open-leadership-tab-btn"
+                    onClick={() => setActiveSubTab('sovereignty')}
+                    className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E0A43E]/60 bg-[#E0A43E]/15 text-xs font-semibold text-[#F4D18C] hover:bg-[#E0A43E] hover:text-[#090D12] whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <span>Leadership</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="open-sovereignty-tab-btn"
+                    onClick={() => setActiveSubTab('supremacy')}
+                    className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[#38BDF8]/60 bg-[#0F2233] text-xs font-semibold text-[#BAE6FD] hover:bg-[#38BDF8] hover:text-[#090D12] whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <span>Supremacy</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Politics Action Menu — shown whenever the player holds a political job */}
+            {politicalSummary.isPoliticalRole && (
+              <div
+                data-testid="politics-action-menu"
+                className="border-t border-[#1E2937] pt-3.5 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
+                    <Landmark className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    Politics — Chamber Actions
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tabular text-[11px]">
+                    <span className="text-[#4EA8DE]">
+                      Promo Odds +{politicalSummary.promotionBoost}%
+                    </span>
+                    <span
+                      className={
+                        politicalSummary.corruptionRisk >= 60
+                          ? 'text-[#F07171]'
+                          : politicalSummary.corruptionRisk >= 30
+                            ? 'text-[#E0A43E]'
+                            : 'text-[#4EBA87]'
+                      }
+                    >
+                      Scandal Risk {politicalSummary.corruptionRisk}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {/* 1. FEATURED HERO ACTION — Draft Legislation & Bill Docket */}
+                  <div
+                    data-testid="draft-legislation-hero-card"
+                    className="sm:col-span-2 aaa-cinema-card aaa-cinema-frame rounded-xl overflow-hidden border-[#4EBA87]/55"
+                  >
+                    <div className="relative h-20 w-full overflow-hidden border-b border-[#4EBA87]/20">
+                      <img
+                        src={CINEMATIC_SCENES.senateRotunda}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-full w-full object-cover object-center opacity-50"
+                      />
+                      <div className="pointer-events-none absolute inset-0 aaa-plate-scrim-vertical" aria-hidden="true" />
+                      <div className="absolute inset-x-0 bottom-0 px-4 pb-2 flex items-center justify-between gap-2">
+                        <span className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#6EE7B7]">
+                          Signature Chamber Power · Enacts Live Multi-Year Laws
+                        </span>
+                        <span className="font-mono-tabular text-[10px] text-[#E2A138]">
+                          {legislativeBills.length || 4} Bills on Docket
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-4 space-y-3">
+                    <button
+                      type="button"
+                      data-testid="draft-legislation-hero-btn"
+                      aria-expanded={legislationDocketOpen}
+                      disabled={dutyDisabled}
+                      onClick={() => setLegislationDocketOpen((prev) => !prev)}
+                      className="w-full min-h-[56px] text-left disabled:opacity-45 disabled:cursor-not-allowed group"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <div className="flex items-start gap-3 flex-1 min-w-0">
+                          <div className="w-10 h-10 rounded-lg border border-[#4EBA87]/45 bg-[#4EBA87]/15 flex items-center justify-center shrink-0">
+                            <FileText className="w-5 h-5 text-[#6EE7B7]" aria-hidden="true" />
+                          </div>
+                          <div className="min-w-0 space-y-1">
+                            <div className="font-display text-xl font-bold text-white leading-tight group-hover:text-[#A7F3D0] transition-colors">
+                              Draft Legislation
+                            </div>
+                            <p className="text-xs text-[#C2D4D0] leading-snug">
+                              Sponsor a landmark floor bill for major faction standing, treasury dividends, promotion leverage, and a live multi-year galactic law affecting taxes, salaries, fares, or heat.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1.5 pt-2 sm:pt-0 border-t border-[#4EBA87]/15 sm:border-t-0 shrink-0 font-mono-tabular">
+                          <span
+                            className={`text-xs font-semibold whitespace-nowrap ${
+                              legislationCheck.passed ? 'text-[#6EE7B7]' : 'text-[#E0A43E]'
+                            }`}
+                          >
+                            Intellect {politicalSummary.legislationThreshold}+ (You: {legislationCheck.current})
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E0A43E] whitespace-nowrap">
+                            {legislationDocketOpen ? 'Hide Docket' : 'Open Bill Docket'}
+                            <ChevronRight
+                              className={`w-3.5 h-3.5 transition-transform ${
+                                legislationDocketOpen ? 'rotate-90' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+
+                    {/* Expandable Inline Legislative Docket */}
+                    {legislationDocketOpen && legislativeBills.length > 0 && (
+                      <div
+                        data-testid="legislation-docket-panel"
+                        className="border-t border-[#4EBA87]/25 pt-3 space-y-3"
+                      >
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {legislativeBills.map((bill) => {
+                            const billThreshold = Math.max(
+                              38,
+                              Math.min(84, politicalSummary.legislationThreshold + bill.thresholdOffset)
+                            );
+                            const billCheck = evaluateStatCheck(
+                              state,
+                              { stat: 'intellect', threshold: billThreshold },
+                              catalog
+                            );
+                            const creditReward =
+                              bill.creditRewardBase + (currentJob?.rankTier ?? 1) * bill.creditPerRankTier;
+                            const isSelected =
+                              (selectedBillId || legislativeBills[0].id) === bill.id;
+                            const hasCampaign = Boolean(state.electionState?.activeCampaign);
+                            const hasMandate = Boolean(state.electionState?.heldOffice);
+
+                            return (
+                              <button
+                                key={bill.id}
+                                type="button"
+                                data-testid={`legislation-bill-${bill.id}`}
+                                aria-pressed={isSelected}
+                                disabled={dutyDisabled}
+                                onClick={() => setSelectedBillId(bill.id)}
+                                className={`min-h-[64px] rounded-lg border p-3 text-left transition-colors space-y-1.5 disabled:opacity-45 disabled:cursor-not-allowed ${
+                                  isSelected
+                                    ? 'border-[#E0A43E] bg-[#162825]'
+                                    : 'border-[#253A38] bg-[#0C141A] hover:border-[#4EBA87]/60'
+                                }`}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#9FB8B3]">
+                                      {bill.category}
+                                    </div>
+                                    <div className="text-xs font-semibold text-white leading-snug">
+                                      {bill.title}
+                                    </div>
+                                  </div>
+                                  <span
+                                    className={`font-mono-tabular text-[11px] font-semibold shrink-0 ${
+                                      billCheck.passed ? 'text-[#6EE7B7]' : 'text-[#E0A43E]'
+                                    }`}
+                                  >
+                                    INT {billThreshold}+ · {billCheck.passed ? 'Ready' : 'Risky'}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[#A4B8C4] leading-snug">
+                                  {bill.summary}
+                                </p>
+                                <div className="font-mono-tabular text-[11px] text-[#D8E6E2] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                  <span className="text-[#6EE7B7]">+{bill.repGainBase}–{bill.repGainBase + 8} Rep</span>
+                                  <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                  <span className="text-[#E0A43E]">+{creditReward.toLocaleString()} cr</span>
+                                  <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                  <span className="text-[#4EA8DE]">+{bill.promotionBoostDelta}% Promo</span>
+                                  {bill.corruptionDelta !== 0 && (
+                                    <>
+                                      <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                      <span className={bill.corruptionDelta < 0 ? 'text-[#6EE7B7]' : 'text-[#F07171]'}>
+                                        {bill.corruptionDelta > 0 ? `+${bill.corruptionDelta}%` : `${bill.corruptionDelta}%`} Scandal
+                                      </span>
+                                    </>
+                                  )}
+                                  {bill.heatDelta < 0 && (
+                                    <>
+                                      <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                      <span className="text-[#6EE7B7]">{bill.heatDelta} Heat</span>
+                                    </>
+                                  )}
+                                  {hasCampaign && bill.campaignPollBonus > 0 && (
+                                    <>
+                                      <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                      <span className="text-[#6EE7B7]">+{bill.campaignPollBonus}% Poll</span>
+                                    </>
+                                  )}
+                                  {hasMandate && bill.incumbentApprovalBonus > 0 && (
+                                    <>
+                                      <span aria-hidden="true" className="text-[#4B6172]">·</span>
+                                      <span className="text-[#6EE7B7]">+{bill.incumbentApprovalBonus}% Approval</span>
+                                    </>
+                                  )}
+                                </div>
+                                {bill.ongoingLaw && (
+                                  <div className="pt-1.5 mt-1 border-t border-white/[0.08] text-[11px] text-[#9BEBC5]">
+                                    <span className="font-mono-tabular uppercase text-[10px] text-[#E2A138]">
+                                      Live Law ({bill.ongoingLaw.durationYears} yrs) ·{' '}
+                                    </span>
+                                    {bill.ongoingLaw.effectSummary}
+                                  </div>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {(() => {
+                          const chosenBill =
+                            legislativeBills.find((b) => b.id === selectedBillId) ??
+                            legislativeBills[0];
+                          const activePolicy = computeActiveSenateLawEffects(state, catalog);
+                          return (
+                            <div className="space-y-2 pt-1">
+                              {activePolicy.highlights.length > 0 && (
+                                <div className="rounded-md border border-[#4EBA87]/25 bg-[#0C1917] px-3 py-1.5 font-mono-tabular text-[11px] text-[#9BEBC5]">
+                                  Active Laws Affecting You: {activePolicy.highlights.join(' · ')}
+                                </div>
+                              )}
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span className="text-xs text-[#B6C8C4]">
+                                  Selected: <strong className="text-white">{chosenBill.title}</strong>
+                                </span>
+                                <button
+                                  type="button"
+                                  data-testid="sponsor-legislation-submit-btn"
+                                  disabled={dutyDisabled}
+                                  onClick={() => {
+                                    onPoliticalAction('draft_legislation', chosenBill.id);
+                                  }}
+                                  className="aaa-cta-primary min-h-[48px] px-4 py-2.5 rounded-lg text-sm font-bold disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                                >
+                                  <Landmark className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                  Sponsor &amp; Call Floor Vote (1 AP)
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+                    </div>
+                  </div>
+
+                  {/* 2. Secondary Action: Campaign / Lobby */}
+                  <button
+                    type="button"
+                    disabled={dutyDisabled || state.credits < politicalSummary.campaignCost}
+                    onClick={() => onPoliticalAction('campaign_lobby')}
+                    className="min-h-[64px] rounded-xl border border-[#243245] bg-[#0E151E] p-3 text-left transition-colors hover:border-[#4EA8DE] hover:bg-[#15202E] disabled:opacity-45 disabled:cursor-not-allowed space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E2E8F0]">
+                        <Megaphone className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
+                        Campaign / Lobby
+                      </span>
+                      <span className="font-mono-tabular text-[11px] text-[#E0A43E] shrink-0">
+                        -{politicalSummary.campaignCost.toLocaleString()} cr
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#8FA2B8] leading-snug">
+                      Boosts faction standing, +2 Cha &amp; +15% promotion leverage.
+                    </p>
+                    {state.credits < politicalSummary.campaignCost && (
+                      <p className="font-mono-tabular text-[10px] text-[#D68989]">
+                        Need {politicalSummary.campaignCost.toLocaleString()} cr
+                      </p>
+                    )}
+                  </button>
+
+                  {/* 3. Secondary Action: Accept Corporate Bribe */}
+                  <button
+                    type="button"
+                    disabled={dutyDisabled}
+                    onClick={() => onPoliticalAction('accept_bribe')}
+                    className="min-h-[64px] rounded-xl border border-[#493322] bg-[#171311] p-3 text-left transition-colors hover:border-[#E0A43E] hover:bg-[#221B16] disabled:opacity-45 disabled:cursor-not-allowed space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E2E8F0]">
+                        <Coins className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                        Accept Corporate Bribe
+                      </span>
+                      <span className="font-mono-tabular text-[11px] text-[#4EBA87] shrink-0">
+                        +{politicalSummary.bribePayout.toLocaleString()} cr
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#B8A895] leading-snug">
+                      Off-ledger credit windfall; raises corruption &amp; scandal risk.
+                    </p>
+                  </button>
+
+                  {/* 4. Call Vote of No Confidence (Senator Tier or Higher) */}
+                  {politicalSummary.canCallVoteOfNoConfidence && politicalSummary.apexJob ? (
+                    <button
+                      type="button"
+                      disabled={dutyDisabled}
+                      onClick={() => onPoliticalAction('vote_no_confidence')}
+                      className="min-h-[76px] rounded-xl border border-[#A8383B]/80 bg-[#231216] p-3.5 text-left transition-colors hover:border-[#E0A43E] hover:bg-[#2E161C] disabled:opacity-45 disabled:cursor-not-allowed space-y-1.5 sm:col-span-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#FFD1D1]">
+                          <Gavel className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                          Call Vote of No Confidence
+                        </span>
+                        <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] shrink-0">
+                          {politicalSummary.voteSuccessChance}% Odds
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#E6B8B8] leading-snug">
+                        High-risk gambit for early promotion to{' '}
+                        <strong className="text-white">{politicalSummary.apexJob.title}</strong>.
+                        Failure triggers severe backlash, expulsion, or sedition arrest.
+                      </p>
+                    </button>
+                  ) : politicalSummary.isAtApex ? (
+                    <div className="rounded-xl border border-[#E0A43E]/40 bg-[#1A1710] px-3.5 py-2.5 text-xs text-[#F4D18C] sm:col-span-2 flex items-center gap-2">
+                      <Gavel className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                      <span>
+                        Supreme Office Held — You preside over the chamber as{' '}
+                        <strong className="text-white">{currentJob.title}</strong>.
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-[#1E2937] bg-[#0E141D] px-3.5 py-2.5 space-y-0.5 sm:col-span-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7B8BA0]">
+                          <Gavel className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          Call Vote of No Confidence
+                        </span>
+                        <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#64748B]">
+                          Locked
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#64748B]">
+                        {politicalSummary.voteUnlockReason ?? 'Unlocks at Galactic Senator tier.'}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Subordinate Council & Delegation Desk moved to Leadership (Command & Cabinet) tab */}
+
+            {/* Active Career Operations & Field Missions (Archetype-Specific Interactive Missions) */}
+            {jobOperations.length > 0 && (
+              <div
+                data-testid="career-operations-section"
+                className="border-t border-[#1E2937] pt-3.5 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+                    <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {isJediYounglingJob(currentJob)
+                      ? `Coruscant Temple Youngling Drills (${jobOperations.length} Assignments · 1 Action)`
+                      : `Active Field Operations (${jobOperations.length} Assignments · 1 Action)`}
+                  </div>
+                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {isJediYounglingJob(currentJob)
+                      ? 'Build Force Attunement, Order Standing & Merit toward Padawan at Age 12'
+                      : 'Earn Bonus Credits, Standing & Promotion Merit'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {jobOperations.map((op) => {
+                    const checkRes = op.statCheck
+                      ? evaluateStatCheck(state, op.statCheck, catalog)
+                      : null;
+                    const riskColors =
+                      op.riskTier === 'high_stakes'
+                        ? 'border-[#A8383B]/70 bg-[#1B1115] hover:border-[#E07A3E]'
+                        : op.riskTier === 'tactical'
+                          ? 'border-[#E0A43E]/55 bg-[#181712] hover:border-[#E0A43E]'
+                          : 'border-[#2C3A4F] bg-[#131C28] hover:border-[#4EA8DE]';
+                    const badgeStyle =
+                      op.riskTier === 'high_stakes'
+                        ? 'bg-[#2C1418] text-[#F4A6A6]'
+                        : op.riskTier === 'tactical'
+                          ? 'bg-[#2A2010] text-[#F4D18C]'
+                          : 'bg-[#132638] text-[#7DD3FC]';
+                    const riskLabel =
+                      op.riskTier === 'high_stakes'
+                        ? 'High-Stakes'
+                        : op.riskTier === 'tactical'
+                          ? 'Tactical'
+                          : 'Routine';
+
+                    const opVisual = resolveOperationSceneVisual({
+                      id: op.id,
+                      title: op.title,
+                      loreTag: op.loreTag,
+                      riskTier: op.riskTier,
+                    });
+
+                    const opGallery = jobOperations.map((item) => {
+                      const vis = resolveOperationSceneVisual({
+                        id: item.id,
+                        title: item.title,
+                        loreTag: item.loreTag,
+                        riskTier: item.riskTier,
+                      });
+                      return {
+                        kind: 'image' as const,
+                        src: vis.imageUrl,
+                        alt: vis.altText,
+                        title: item.title,
+                        subtitle: `${item.loreTag} · +${item.creditReward.toLocaleString()} cr`,
+                        accentHex: vis.accentHex,
+                      };
+                    });
+                    const opIdx = Math.max(
+                      0,
+                      jobOperations.findIndex((item) => item.id === op.id)
+                    );
+
+                    return (
+                      <div
+                        key={op.id}
+                        className={`min-h-[120px] rounded-xl border p-2.5 flex flex-col justify-between gap-2 transition-colors ${riskColors} ${
+                          dutyDisabled ? 'opacity-50' : ''
+                        }`}
+                      >
+                        <ActivitySceneThumb
+                          src={opVisual.imageUrl}
+                          alt={opVisual.altText}
+                          accentHex={opVisual.accentHex}
+                          lightboxTitle={op.title}
+                          lightboxSubtitle={`${riskLabel} · ${op.loreTag}`}
+                          lightboxGallery={opGallery}
+                          lightboxIndex={opIdx}
+                          className="w-full h-20"
+                        />
+                        {(() => {
+                          const opPreview = getActionRepeatPreview(state, `job_op:${op.id}`);
+                          return (
+                            <button
+                              type="button"
+                              disabled={dutyDisabled}
+                              onClick={() => onExecuteJobOperation(op.id)}
+                              data-testid={`job-op-btn-${op.riskTier}`}
+                              aria-label={
+                                opPreview.multiplier < 1
+                                  ? `${op.title} (${opPreview.pct}% gain)`
+                                  : op.title
+                              }
+                              className="flex-1 flex flex-col justify-between gap-2 text-left rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] disabled:cursor-not-allowed"
+                            >
+                              <div className="space-y-1.5 w-full">
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <span className={`font-mono-tabular text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeStyle}`}>
+                                    {riskLabel}
+                                  </span>
+                                  <span className="font-mono-tabular text-[10px] text-[#94A3B8] truncate">
+                                    {opPreview.multiplier < 1 ? (
+                                      <span
+                                        className={`font-semibold ${
+                                          opPreview.pct <= 35 ? 'text-[#F5A3A3]' : 'text-[#F4D18C]'
+                                        }`}
+                                      >
+                                        {opPreview.pct}% gain ·{' '}
+                                      </span>
+                                    ) : null}
+                                    {op.loreTag}
+                                  </span>
+                                </div>
+                                <div className="text-xs font-semibold text-white leading-snug">
+                                  {op.title}
+                                </div>
+                                <p className="text-[11px] text-[#9FB0C3] leading-snug">
+                                  {op.subtitle}
+                                </p>
+                              </div>
+
+                              <div className="pt-1 border-t border-[#1E2937]/80 space-y-0.5 font-mono-tabular text-[10px] w-full">
+                                <div className="text-[#4EBA87]">
+                                  +{op.creditReward.toLocaleString()} cr · +{op.meritReward} Merit · +{op.repReward} Rep
+                                </div>
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="text-[#CBD5E1]">{op.statDeltaSummary}</span>
+                                  {checkRes ? (
+                                    <span className={checkRes.passed ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
+                                      {checkRes.current}/{checkRes.threshold}
+                                    </span>
+                                  ) : (
+                                    <span className="text-[#7DD3FC]">Safe</span>
+                                  )}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })()}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 5 Tailored Interactive Duty Minigames for Every Active Job */}
+            {jobMinigames.length > 0 && (
+              <div className="border-t border-[#1E2937] pt-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
+                    <Gamepad2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    Duty Minigames ({jobMinigames.length} Available · +22 Merit, +34 on Mastery)
+                  </div>
+                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                    {state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`} actions left
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {jobMinigames.map((mg) => (
+                    <button
+                      key={mg.id}
+                      type="button"
+                      disabled={dutyDisabled}
+                      onClick={() => onLaunchJobMinigame(mg)}
+                      className="min-h-[54px] rounded-xl border border-[#2C3A4F] bg-[#151F2C] p-3 text-left transition-colors hover:border-[#E0A43E] hover:bg-[#1B2838] disabled:opacity-45 disabled:cursor-not-allowed space-y-1"
+                    >
+                      <div className="text-xs font-semibold text-white leading-snug">
+                        {mg.title.split('—')[1]?.trim() ?? mg.title}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
+                        +{mg.bonusCredits.toLocaleString()} cr · +5 {mg.primaryStat} · +22/+34 Merit
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Branching Promotion Paths with Rigor Progress & Investiture Impact Preview */}
+            {promoCheck.options.length > 0 ? (
+              <div
+                data-testid="promotion-branches-section"
+                className="border-t border-[#1E2937] pt-3.5 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
+                    {promoCheck.options.length > 1
+                      ? `Promotion Board & Investiture (${promoCheck.options.length} Career Paths)`
+                      : 'Next Career Rank & Investiture Preview'}
+                  </div>
+                  <div className="font-mono-tabular text-xs text-[#94A3B8]">
+                    Duty Merit: <strong className="text-[#38BDF8]">{currentMerit}/100</strong> (Every 40 Merit cuts 1 yr tenure, max -2 yrs)
+                  </div>
+                </div>
+                <div
+                  className={`grid grid-cols-1 ${
+                    promoCheck.options.length > 1 ? 'sm:grid-cols-2' : ''
+                  } gap-2.5`}
+                >
+                  {promoCheck.options.map((opt) => {
+                    const effYrs = opt.effectiveYearsRequired ?? currentJob.promotionPath.yearsRequired;
+                    const baseYrs = opt.baseYearsRequired ?? effYrs;
+                    const yrsServed = opt.yearsServed ?? state.yearsInCurrentJob;
+                    const tenurePct = Math.min(100, Math.round((yrsServed / Math.max(1, effYrs)) * 100));
+                    const reqMerit = opt.requiredMerit ?? 0;
+                    const meritDone = currentMerit >= reqMerit;
+                    const tenureDone = yrsServed >= effYrs;
+                    const repDone = (opt.currentRep ?? 0) >= (opt.reqRep ?? 0);
+                    const preview = opt.rewardPreview;
+                    const requiredPromoPlanets = getRequiredPlanetsForJob(opt.targetJob, catalog);
+                    const isOnRequiredPromoPlanet =
+                      requiredPromoPlanets.length === 0 ||
+                      requiredPromoPlanets.some((p) => p.id === state.currentPlanetId);
+                    const primaryPromoPlanet = requiredPromoPlanets[0] ?? null;
+                    const gapAnalysis = !opt.eligible
+                      ? getPromotionGapAnalysis(state, catalog, opt.targetJob.id)
+                      : null;
+
+                    return (
+                      <div
+                        key={opt.targetJob.id}
+                        data-testid={`promotion-card-${opt.targetJob.id}`}
+                        className="rounded-xl border border-[#253142] bg-[#0E141D] p-3.5 flex flex-col justify-between gap-3"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-sm font-bold text-white">
+                              {opt.targetJob.title}
+                            </span>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] shrink-0">
+                              {opt.targetJob.salary.toLocaleString()} cr/yr
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#94A3B8]">
+                            <span>{opt.targetJob.rankLabel}</span>
+                            <span>
+                              Tenure: <strong className="text-white">{yrsServed}/{effYrs} yrs</strong>
+                              {opt.fastTrackActive && baseYrs > effYrs
+                                ? ` (Fast-Tracked from ${baseYrs} yrs)`
+                                : ''}
+                            </span>
+                          </div>
+
+                          {/* Promotion Gate Checklist */}
+                          <div className="flex flex-wrap gap-1.5 font-mono-tabular text-[10px]">
+                            <span
+                              className={`rounded px-1.5 py-0.5 border ${
+                                tenureDone
+                                  ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
+                                  : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
+                              }`}
+                            >
+                              {tenureDone ? '✓' : '•'} Tenure {yrsServed}/{effYrs}y
+                            </span>
+                            {reqMerit > 0 && (
+                              <span
+                                className={`rounded px-1.5 py-0.5 border ${
+                                  meritDone
+                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
+                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
+                                }`}
+                              >
+                                {meritDone ? '✓' : '•'} Merit {currentMerit}/{reqMerit}
+                              </span>
+                            )}
+                            {(opt.reqRep ?? 0) > 0 && (
+                              <span
+                                className={`rounded px-1.5 py-0.5 border ${
+                                  repDone
+                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
+                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
+                                }`}
+                              >
+                                {repDone ? '✓' : '•'} Rep {opt.currentRep}/{opt.reqRep}
+                              </span>
+                            )}
+                            {requiredPromoPlanets.length > 0 && (
+                              <span
+                                className={`rounded px-1.5 py-0.5 border ${
+                                  isOnRequiredPromoPlanet
+                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
+                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
+                                }`}
+                              >
+                                {isOnRequiredPromoPlanet ? '✓' : '•'} Planet:{' '}
+                                {requiredPromoPlanets.map((p) => p.name).join(' / ')}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Tenure Progress Bar */}
+                          <div className="h-1.5 w-full rounded-full bg-[#182230] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                opt.eligible ? 'bg-[#4EBA87]' : 'bg-[#E0A43E]'
+                              }`}
+                              style={{ width: `${Math.max(8, tenurePct)}%` }}
+                            />
+                          </div>
+
+                          {/* Promotion Investiture Impact Preview Box */}
+                          {preview && (
+                            <div className="rounded-lg border border-[#1E2B3D] bg-[#121A26] p-2.5 space-y-1">
+                              <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+                                Rank Investiture Rewards on Promotion:
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tabular text-[11px]">
+                                <span className="text-[#4EBA87]">
+                                  +{preview.signingBonusCredits.toLocaleString()} cr Signing Bonus
+                                </span>
+                                <span className="text-[#F4D18C]">
+                                  Galactic Impact: {preview.currentImpactPct}% → {preview.newImpactPct}%
+                                </span>
+                                <span className="text-[#CBD5E1]">
+                                  {preview.statGainSummary} · +{preview.factionRepGain} Rep
+                                </span>
+                              </div>
+                              {preview.newlyUnlockedDirectivesCount > 0 && (
+                                <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                                  Unlocks +{preview.newlyUnlockedDirectivesCount} New Galactic Command Directive{preview.newlyUnlockedDirectivesCount === 1 ? '' : 's'}
+                                </div>
+                              )}
+                              {preview.investitureCommendationName && (
+                                <div className="font-mono-tabular text-[10px] text-[#E0A43E]">
+                                  Conferred Regalia: {preview.investitureCommendationName}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Actionable Promotion Gap Breakdown & 1-Tap Prep Shortcuts */}
+                          {!opt.eligible && gapAnalysis && gapAnalysis.gaps.length > 0 && (
+                            <div
+                              data-testid={`promotion-gap-${opt.targetJob.id}`}
+                              className="rounded-lg border border-[#3B2A2E] bg-[#151118] p-2.5 space-y-2"
+                            >
+                              <div className="font-mono-tabular text-[11px] font-semibold text-[#F4D18C]">
+                                Promotion Gap Prep ({gapAnalysis.gaps.length} remaining)
+                              </div>
+                              <div className="space-y-1.5">
+                                {gapAnalysis.gaps.map((gap, gIdx) => (
+                                  <div
+                                    key={`${gap.kind}-${gIdx}`}
+                                    className="flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                                  >
+                                    <span className="font-mono-tabular text-[#E2E8F0]">
+                                      {gap.label}
+                                    </span>
+                                    {(gap.shortcut === 'duty_op' || gap.shortcut === 'train_stat') &&
+                                      jobOperations.length > 0 && (
+                                        <button
+                                          type="button"
+                                          disabled={dutyDisabled}
+                                          onClick={() =>
+                                            onExecuteJobOperation(
+                                              (jobOperations[1] ?? jobOperations[0]).id
+                                            )
+                                          }
+                                          className="min-h-[36px] px-2.5 rounded-md border border-[#38BDF8]/50 bg-[#0F2233] text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#16314A] disabled:opacity-40 whitespace-nowrap"
+                                        >
+                                          {gap.shortcutLabel}
+                                        </button>
+                                      )}
+                                    {gap.shortcut === 'travel_planet' &&
+                                      gap.planetId &&
+                                      onTravelPlanet && (
+                                        <button
+                                          type="button"
+                                          onClick={() => onTravelPlanet(gap.planetId!)}
+                                          className="min-h-[36px] px-2.5 rounded-md border border-[#4EA8DE]/55 bg-[#0F2233] text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#16314A] whitespace-nowrap"
+                                        >
+                                          {gap.shortcutLabel}
+                                        </button>
+                                      )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                          {!isOnRequiredPromoPlanet && primaryPromoPlanet && onTravelPlanet && (
+                            <button
+                              type="button"
+                              onClick={() => onTravelPlanet(primaryPromoPlanet.id)}
+                              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-[#4EA8DE]/60 bg-[#0F2233] px-3 text-xs font-semibold text-[#7DD3FC] hover:bg-[#152F45] transition-colors whitespace-nowrap"
+                            >
+                              <Globe2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              Travel to {primaryPromoPlanet.name} ({getTravelCost(state, primaryPromoPlanet.id, catalog).toLocaleString()} cr)
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={!opt.eligible}
+                            onClick={() => onPromote(opt.targetJob.id)}
+                            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] flex-1 rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                              opt.eligible
+                                ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
+                                : 'border border-[#253142] bg-[#17202C] text-[#64748B] cursor-not-allowed'
+                            }`}
+                          >
+                            <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            Promote to {opt.targetJob.title}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-[#94A3B8] border-t border-[#1E2937] pt-3">
+                You hold the highest rank in this career track.
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={onResign}
+                className="min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#161F2B] px-4 text-sm font-medium text-[#CBD5E1] hover:border-[#D65A5A] hover:text-[#F4A6A6] whitespace-nowrap"
+              >
+                Resign Position
+              </button>
+              <button
+                type="button"
+                disabled={!retirementCheck.eligible}
+                onClick={onRetire}
+                title={
+                  retirementCheck.eligible
+                    ? `Retire with ${retirementCheck.estimatedAnnualPension.toLocaleString()} cr/yr pension + ${retirementCheck.estimatedBonus.toLocaleString()} cr bonus`
+                    : retirementCheck.reasons[0]
+                }
+                className={`min-h-[44px] rounded-lg px-4 text-sm font-semibold transition-colors whitespace-nowrap ${
+                  retirementCheck.eligible
+                    ? 'border border-[#4EBA87]/70 bg-[#12261F] text-[#7BE3B0] hover:bg-[#19352B] hover:border-[#4EBA87]'
+                    : 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
+                }`}
+              >
+                {retirementCheck.eligible
+                  ? `Retire (${retirementCheck.estimatedAnnualPension.toLocaleString()} cr/yr)`
+                  : `Retire (Age ${MIN_RETIREMENT_AGE}+ or ${MIN_RETIREMENT_SERVICE_YEARS}+ yrs)`}
+              </button>
+            </div>
+            {!retirementCheck.eligible && retirementCheck.reasons[0] && (
+              <p className="text-[11px] text-[#7B8BA0]">
+                Retirement eligibility: {retirementCheck.reasons[0]}
+              </p>
+            )}
+          </div>
+        ) : state.retirement ? (
+          <div className="space-y-3.5" data-testid="retirement-summary-card">
+            <div className="rounded-xl border border-[#4EBA87]/40 bg-[#0F1E1A] p-4 space-y-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="text-base font-semibold text-[#E6EDF5]">
+                  Retired — Former {state.retirement.formerJobTitle}
+                </div>
+                <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
+                  Tier {state.retirement.formerRankTier} Veteran
+                </span>
+              </div>
+              <div className="font-mono-tabular text-xs text-[#9FB0C3]">
+                Retired in {formatGalacticYear(state.retirement.retiredYear)} (Age {state.retirement.retiredAge}) ·{' '}
+                {state.retirement.totalYearsServed} yr{state.retirement.totalYearsServed === 1 ? '' : 's'} total service
+              </div>
+              <p className="text-sm text-[#B8D4C7] leading-relaxed">
+                You receive a guaranteed{' '}
+                <strong className="text-white">
+                  {state.retirement.annualPension.toLocaleString()} cr/year
+                </strong>{' '}
+                pension and +2 annual morale with zero occupational hazard. Applying for a new role or returning to active duty suspends your pension until you retire again.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onEndRetirement}
+                className="min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#161F2B] px-4 text-sm font-medium text-[#CBD5E1] hover:border-[#E0A43E] hover:text-white whitespace-nowrap"
+              >
+                Return to Active Duty
+              </button>
+            </div>
+          </div>
+        ) : state.age < ADULT_AGE ? (
+          <p className="text-sm text-[#94A3B8] leading-relaxed">
+            Youth Years (Age {state.age}): Focus on growing up and playing holo-minigames in the Life tab. Force-sensitive children can enter the Jedi Order as a{' '}
+            <strong className="text-[#E6EDF5]">Temple Youngling at Age 4</strong> and advance to{' '}
+            <strong className="text-[#E6EDF5]">Jedi Padawan at Age 12</strong> (open the Era Career Registry below). Standard adult careers unlock at Age {ADULT_AGE}.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-[#94A3B8] leading-relaxed">
+              You are currently unassigned. Review the galactic career registry below—every role includes 5 interactive duty minigames once commissioned.
+            </p>
+            {state.careerHistory.length > 0 && retirementCheck.eligible && (
+              <button
+                type="button"
+                onClick={onRetire}
+                className="min-h-[44px] rounded-lg border border-[#4EBA87]/70 bg-[#12261F] px-4 text-sm font-semibold text-[#7BE3B0] hover:bg-[#19352B] hover:border-[#4EBA87] whitespace-nowrap"
+              >
+                Retire from Career ({retirementCheck.estimatedAnnualPension.toLocaleString()} cr/yr pension)
+              </button>
+            )}
+          </div>
+        )}
+        </div>
+      </CollapsibleSection>
+    </>
+  );
+}

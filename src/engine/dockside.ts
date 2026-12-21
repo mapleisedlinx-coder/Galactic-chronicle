@@ -1,5 +1,6 @@
 import type {CharacterState as Life, MilitarySquadmateRecord as Mate} from './types';
-import {ensureMilitaryCombatState,ensureMilitarySquadmates,relieveVeteran} from './militaryCombat';
+import { ensureMilitaryCombatState } from './military/rules';
+import { ensureMilitarySquadmates, relieveVeteran } from './military/squad';
 import {decisionLock} from './commandAndKin';
 import {hullRoster} from './fleetExpansion';
 import {clamp} from './enginePrimitives';

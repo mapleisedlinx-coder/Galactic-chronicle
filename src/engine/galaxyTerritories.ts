@@ -1,5 +1,6 @@
+import { clampRange as clamp } from './limits';
 import galacticTerritoriesJson from '../data/galactic_territories.json';
-import { ensureGalacticTimelineState } from './proceduralLoreEngine';
+import { ensureGalacticTimelineState } from './governance/timeline';
 import type {
   CharacterState,
   GameCatalog,
@@ -121,10 +122,6 @@ export interface GalacticCartographySnapshot {
   activeSiegesCount: number;
   flippedWorldsCount: number;
   activeDecreesCount: number;
-}
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
 }
 
 function getFactionById(catalog: GameCatalog, factionId: string) {

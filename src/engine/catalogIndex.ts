@@ -3,15 +3,16 @@ import { isOutOfActions } from './actionPoints';
 import { getRegisteredElectedOfficeJob } from './elections';
 import { computeLoreMasterySummary } from './livingHistory';
 import { getUniversalCreditRiskEventById } from './creditSinks';
+import { getEffectivePlanetController } from './governance/timeline';
+import { getHighTierTransitionChoices } from './governance/transitions';
 import {
-  getEffectivePlanetController,
-  getHighTierTransitionChoices,
   getRegisteredProceduralEvent,
   getRegisteredProceduralJob,
   getRegisteredProceduralJobsForEra,
-} from './proceduralLoreEngine';
+} from './governance/registry';
 import { getCrewPassiveBonuses } from './expandedSystems';
-import { getEffectiveShipStats, getLoadoutCheckBonuses } from './sandboxFeatures';
+import { getEffectiveShipStats } from './sandbox/starships';
+import { getLoadoutCheckBonuses } from './sandbox/loadouts';
 import type {
   CareerMilestoneData,
   CharacterState,

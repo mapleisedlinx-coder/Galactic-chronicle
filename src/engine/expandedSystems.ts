@@ -1,3 +1,5 @@
+import { formatGalacticYear as formatYear } from './enginePrimitives';
+import { clampRange as clamp } from './limits';
 import type {
   ActiveStoryArcState,
   CharacterState,
@@ -16,7 +18,7 @@ import type {
 } from './types';
 import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeMonotonicChronicleId } from './chronicleIds';
-import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { getLoadoutCheckBonuses } from './sandbox/loadouts';
 import { applyScaledStatMods } from './statGrowth';
 
 export type RngFn = () => number;
@@ -25,16 +27,6 @@ export const HALL_OF_FAME_STORAGE_KEY = 'sw_life_sim_hall_of_fame_v1';
 export const MAX_ACTIVE_STORY_ARCS = 2;
 export const MAX_ACTIVE_RIVALS = 3;
 export const MAX_TOTAL_CREW = 9;
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
-function formatYear(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BBY`;
-  if (year === 0) return '0 BBY';
-  return `${year} ABY`;
-}
 
 function makeEntryId(prefix: string, year: number, age: number, seq: number): string {
   return makeMonotonicChronicleId(prefix, year, age, seq);

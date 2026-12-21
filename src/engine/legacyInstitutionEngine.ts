@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import { checkLegacyOrderAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { recordDivergenceInput } from './divergenceEngine';
@@ -114,10 +115,6 @@ const APPRENTICE_NAMES = [
 ];
 
 const APPRENTICE_SPECIES = ['Human', 'Togruta', "Twi'lek", 'Zabrak', 'Mirialan', 'Chiss'];
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 function formatPlanetName(catalog: GameCatalog, planetId: string): string {
   return (

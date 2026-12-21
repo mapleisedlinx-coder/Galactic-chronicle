@@ -1,0 +1,509 @@
+import { isOutOfActions } from '../../engine/actionPoints';
+import { useEffect, useMemo, useState } from 'react';
+import { Briefcase, Crown, Landmark, Rocket, Route, ShieldCheck } from 'lucide-react';
+import type { SubTabItem } from '../SubTabBar';
+import { useCollapsiblePreference } from '../../hooks/useCollapsiblePreference';
+import type {
+  CareerPathMilestone,
+  CareerPathMilestoneTier,
+  CharacterState,
+  ElectionCampaignActionId,
+  ElectionTierId,
+  GalacticDirectiveExecutionOptions,
+  GalacticDirectiveId,
+  GameCatalog,
+  JobMinigameDef,
+  MilitaryDeploymentOption,
+  MythicSovereignActionId,
+  PoliticalActionId,
+  RallyCelebrationPayload,
+} from '../../engine/types';
+import {
+  checkPromotionEligibility,
+  checkRetirementEligibility,
+  classifyMilitaryCareer,
+  ensureCommandHierarchyState,
+  ensureGalacticTimelineState,
+  evaluateStatCheck,
+  executeMythicSovereignAction,
+  getApexJobLadderForCharacter,
+  getAvailableDivergenceScenarios,
+  getAvailableJobOperations,
+  getBusinessOwnerPortfolioSummary,
+  getCareerPathSummary,
+  getCareerStandingLabel,
+  getCharacterCareerTier,
+  getDoctrineCabinetSummary,
+  getEffectiveCommandTier,
+  getEffectiveEraData,
+  getElectionOverview,
+  getEraHorizonForecast,
+  getFactionById,
+  getGalacticDirectivesForCharacter,
+  getJobById,
+  getJobsForEra,
+  getLegislativeBills,
+  getMinigamesForJob,
+  getPoliticalMenuSummary,
+  getSovereigntyStatecraftOptions,
+  getSovereigntySummaryForCharacter,
+  getTierAuthorityProfile,
+  getUnderworldSyndicateSummary,
+  getUpcomingCareerMilestonesForEra,
+} from '../../engine/engine';
+import type { ExpansionCommitFn } from '../ExpansionPanels';
+import type { GameActionId } from '../ActionLauncherGrid';
+import type { PathOpsDeskId } from '../../engine/subTabNavigation';
+
+export type CareerSubTabId =
+  | 'duty'
+  | 'ops'
+  | 'sovereignty'
+  | 'supremacy'
+  | 'syndicate'
+  | 'fleet_covert'
+  | 'jobs';
+
+export interface CareerPanelProps {
+  state: CharacterState;
+  catalog: GameCatalog;
+  hideHeaderNav?: boolean;
+  requestedSubTab?: { tab: CareerSubTabId; nonce: number } | null;
+  activeSubTab?: CareerSubTabId;
+  unlockedOps?: PathOpsDeskId[];
+  initialOpsDesk?: PathOpsDeskId;
+  onSubTabChange?: (tab: CareerSubTabId) => void;
+  jobsLoading?: boolean;
+  onApplyJob: (jobId: string) => void;
+  onPromote: (targetJobId?: string) => void;
+  onResign: () => void;
+  onRetire: () => void;
+  onEndRetirement: () => void;
+  onLaunchJobMinigame: (mg: JobMinigameDef) => void;
+  onExecuteJobOperation: (operationId: string) => void;
+  onPoliticalAction: (actionId: PoliticalActionId, billId?: string) => void;
+  onExecuteDirective: (
+    directiveId: GalacticDirectiveId,
+    options?: GalacticDirectiveExecutionOptions
+  ) => void;
+  onTravelPlanet?: (planetId: string) => void;
+  onOpenVenues?: () => void;
+  onSelectAction?: (actionId: GameActionId) => void;
+  onCommitExpansionState?: ExpansionCommitFn;
+  onLaunchMilitaryDeployment?: (deployment: MilitaryDeploymentOption) => void;
+  onDeclareCandidacy?: (tierId: ElectionTierId, plankIds: string[]) => void;
+  onCampaignAction?: (actionId: ElectionCampaignActionId) => void;
+  onWithdrawCampaign?: () => void;
+  onCallElectionVote?: () => void;
+  rallyCelebration?: RallyCelebrationPayload | null;
+}
+
+export const RISK_LABEL: Record<string, { text: string; colorClass: string }> = {
+  low: { text: 'Low Risk', colorClass: 'text-[#4EBA87]' },
+  moderate: { text: 'Moderate Risk', colorClass: 'text-[#E0A43E]' },
+  high: { text: 'High Risk', colorClass: 'text-[#E07A3E]' },
+  extreme: { text: 'Extreme Risk', colorClass: 'text-[#D65A5A]' },
+};
+
+export function useCareerPanel({
+  state,
+  catalog,
+  hideHeaderNav = false,
+  requestedSubTab,
+  activeSubTab: controlledSubTab,
+  unlockedOps,
+  initialOpsDesk,
+  onSubTabChange,
+  jobsLoading = false,
+  onApplyJob,
+  onPromote,
+  onResign,
+  onRetire,
+  onEndRetirement,
+  onLaunchJobMinigame,
+  onExecuteJobOperation,
+  onPoliticalAction,
+  onExecuteDirective,
+  onTravelPlanet,
+  onOpenVenues,
+  onSelectAction,
+  onCommitExpansionState,
+  onLaunchMilitaryDeployment,
+  onDeclareCandidacy,
+  onCampaignAction,
+  onWithdrawCampaign,
+  onCallElectionVote,
+  rallyCelebration = null,
+}: CareerPanelProps) {
+  const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>('duty');
+  const availableOps = useMemo<PathOpsDeskId[]>(
+    () =>
+      unlockedOps && unlockedOps.length > 0
+        ? unlockedOps
+        : ['syndicate', 'fleet_covert', 'sovereignty', 'supremacy'],
+    [unlockedOps]
+  );
+  const [selectedOpsDesk, setSelectedOpsDesk] = useState<PathOpsDeskId>(
+    () => (initialOpsDesk && availableOps.includes(initialOpsDesk) ? initialOpsDesk : availableOps[0])
+  );
+  useEffect(() => {
+    if (initialOpsDesk && availableOps.includes(initialOpsDesk)) {
+      setSelectedOpsDesk(initialOpsDesk);
+    } else if (!availableOps.includes(selectedOpsDesk)) {
+      setSelectedOpsDesk(availableOps[0]);
+    }
+  }, [initialOpsDesk, availableOps, selectedOpsDesk]);
+
+  const rawSubTab = controlledSubTab ?? localSubTab;
+  const activeSubTab: Exclude<CareerSubTabId, 'ops'> =
+    rawSubTab === 'ops' ? selectedOpsDesk : rawSubTab;
+  const setActiveSubTab = (tab: CareerSubTabId) => {
+    if (tab === 'syndicate' || tab === 'fleet_covert' || tab === 'sovereignty' || tab === 'supremacy') {
+      if (availableOps.includes(tab)) {
+        setSelectedOpsDesk(tab);
+      }
+      if (controlledSubTab === 'ops') {
+        onSubTabChange?.('ops');
+        return;
+      }
+    }
+    setLocalSubTab(tab);
+    onSubTabChange?.(tab);
+  };
+  useEffect(() => {
+    if (requestedSubTab?.tab) {
+      setLocalSubTab(requestedSubTab.tab);
+    }
+  }, [requestedSubTab]);
+  const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
+  const [legislationDocketOpen, setLegislationDocketOpen] = useState<boolean>(false);
+  const [selectedBillId, setSelectedBillId] = useState<string>('');
+
+  useEffect(() => {
+    setLegislationDocketOpen(false);
+    setSelectedBillId('');
+  }, [state.id, state.eraId]);
+  const [openCareerPath, toggleCareerPath] = useCollapsiblePreference('path_career_path', false);
+  const [selectedMilestoneTier, setSelectedMilestoneTier] =
+    useState<CareerPathMilestoneTier | null>(null);
+  const [openAssignment, toggleAssignment, setOpenAssignment] = useCollapsiblePreference('path_career_assignment', true);
+  const [openElections, toggleElections] = useCollapsiblePreference('path_career_elections', false);
+  const [openMilestones, toggleMilestones] = useCollapsiblePreference('path_career_milestones', false);
+  const [openRegistry, toggleRegistry] = useCollapsiblePreference('path_career_registry', true);
+  const [openHistory, toggleHistory] = useCollapsiblePreference('path_career_history', false);
+
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const militaryBranch = useMemo(() => classifyMilitaryCareer(currentJob), [currentJob]);
+  const currentFaction = currentJob ? getFactionById(catalog, currentJob.faction) : undefined;
+  const businessPortfolio = useMemo(
+    () => getBusinessOwnerPortfolioSummary(state, catalog),
+    [state, catalog]
+  );
+  const promoCheck = useMemo(() => checkPromotionEligibility(state, catalog), [state, catalog]);
+  const playerTier = getCharacterCareerTier(state, catalog);
+  const retirementCheck = checkRetirementEligibility(state, catalog);
+  const electionOverview = useMemo(
+    () => getElectionOverview(state, catalog),
+    [state, catalog]
+  );
+  const tierAuthority = useMemo(
+    () => getTierAuthorityProfile(state, catalog),
+    [state, catalog]
+  );
+  const sovereigntySummary = useMemo(
+    () => getSovereigntySummaryForCharacter(state, catalog),
+    [state, catalog]
+  );
+  const doctrineCabinet = useMemo(
+    () => getDoctrineCabinetSummary(state, catalog),
+    [state, catalog]
+  );
+  const readyStatecraftCount = useMemo(
+    () =>
+      getSovereigntyStatecraftOptions(state, catalog).filter(
+        (opt) => opt.unlocked && !opt.usedThisYear && opt.cooldownRemainingYears === 0
+      ).length,
+    [state, catalog]
+  );
+  const legislativeBills = useMemo(() => getLegislativeBills(catalog), [catalog]);
+  const careerPath = useMemo(
+    () => getCareerPathSummary(state, catalog),
+    [state, catalog]
+  );
+  const apexJobLadder = useMemo(
+    () => getApexJobLadderForCharacter(state, catalog),
+    [state, catalog]
+  );
+  const underworldSummary = useMemo(
+    () => getUnderworldSyndicateSummary(state, catalog),
+    [state, catalog]
+  );
+  const activeMilestoneTier: CareerPathMilestoneTier =
+    selectedMilestoneTier ?? careerPath.nextMilestoneTier ?? 20;
+  const activeCareerMilestone: CareerPathMilestone =
+    careerPath.milestones.find((m) => m.tier === activeMilestoneTier) ??
+    careerPath.milestones[careerPath.milestones.length - 1];
+  const galacticDirectives = useMemo(
+    () => getGalacticDirectivesForCharacter(state, catalog),
+    [state, catalog]
+  );
+  const divergenceScenarios = useMemo(
+    () => getAvailableDivergenceScenarios(state, catalog),
+    [state, catalog]
+  );
+  const eraForecast = useMemo(
+    () => getEraHorizonForecast(state, catalog),
+    [state, catalog]
+  );
+
+  const handleMythicAction = (actionId: MythicSovereignActionId) => {
+    if (!onCommitExpansionState) return;
+    const res = executeMythicSovereignAction(state, actionId, catalog);
+    onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
+  };
+
+  const commandHierarchy = useMemo(
+    () => ensureCommandHierarchyState(state),
+    [state]
+  );
+  const commandProfile = useMemo(
+    () => getEffectiveCommandTier(state, catalog),
+    [state, catalog]
+  );
+  const maxSubordinates = commandProfile.maxSubordinates;
+
+  const activeScenarioId =
+    selectedScenarioId && divergenceScenarios.some((s) => s.id === selectedScenarioId)
+      ? selectedScenarioId
+      : divergenceScenarios[0]?.id ?? '';
+  const activeScenario =
+    divergenceScenarios.find((s) => s.id === activeScenarioId) ?? divergenceScenarios[0];
+
+  const galacticState = useMemo(
+    () => ensureGalacticTimelineState(state, catalog),
+    [state, catalog]
+  );
+  const handleCareerPathShortcut = (milestone: CareerPathMilestone) => {
+    if (milestone.shortcutDisabledReason) return;
+    switch (milestone.shortcutType) {
+      case 'open_jobs':
+        setActiveSubTab('jobs');
+        break;
+      case 'open_leadership':
+      case 'open_sovereignty':
+        setActiveSubTab('sovereignty');
+        break;
+      case 'open_supremacy':
+        setActiveSubTab('supremacy');
+        break;
+      case 'promote_next':
+        onPromote(milestone.shortcutTargetJobId);
+        break;
+      case 'preserve_faction':
+        onExecuteDirective('preserve_faction_regime');
+        break;
+      case 'claim_throne':
+        onExecuteDirective('diverge_timeline', { scenarioId: activeScenarioId });
+        break;
+      default:
+        break;
+    }
+  };
+  const effectiveEra = useMemo(
+    () => getEffectiveEraData(state, catalog),
+    [state, catalog]
+  );
+  const politicalSummary = useMemo(
+    () => getPoliticalMenuSummary(state, catalog),
+    [state, catalog]
+  );
+  const legislationCheck = useMemo(
+    () =>
+      evaluateStatCheck(
+        state,
+        { stat: 'intellect', threshold: politicalSummary.legislationThreshold },
+        catalog
+      ),
+    [state, catalog, politicalSummary.legislationThreshold]
+  );
+  const jobMinigames = useMemo(
+    () => (currentJob ? getMinigamesForJob(currentJob, catalog) : []),
+    [currentJob, catalog]
+  );
+  const jobOperations = useMemo(
+    () => (currentJob ? getAvailableJobOperations(state, catalog) : []),
+    [currentJob, state, catalog]
+  );
+  const standingBadge = useMemo(
+    () => getCareerStandingLabel(state.promotionMerit ?? 0, state.yearsInCurrentJob),
+    [state.promotionMerit, state.yearsInCurrentJob]
+  );
+
+  const activeEraJobCount = useMemo(
+    () => getJobsForEra(catalog, state.eraId).length,
+    [catalog, state.eraId]
+  );
+
+  const upcomingMilestones = useMemo(
+    () => getUpcomingCareerMilestonesForEra(state, catalog),
+    [state, catalog]
+  );
+
+  const dutyDisabled =
+    !state.alive ||
+    Boolean(state.prison) ||
+    isOutOfActions(state) ||
+    Boolean(state.pendingEventId) ||
+    Boolean(state.pendingTransitionId) ||
+    Boolean(state.pendingCareerMilestoneId);
+
+  const unlockedDirectivesCount = galacticDirectives.filter((d) => d.unlocked).length;
+  const currentMerit = state.promotionMerit ?? 0;
+
+  const careerSubTabs: SubTabItem<
+    'duty' | 'sovereignty' | 'supremacy' | 'syndicate' | 'fleet_covert' | 'jobs'
+  >[] = [
+    {
+      id: 'duty',
+      label: 'Current Job',
+      icon: Briefcase,
+      badge: currentJob ? `Tier ${currentJob.rankTier}` : undefined,
+    },
+    {
+      id: 'sovereignty',
+      label: 'Leadership',
+      icon: ShieldCheck,
+      badge: `${commandHierarchy.subordinates.length}/${maxSubordinates}`,
+    },
+    {
+      id: 'supremacy',
+      label: 'Supremacy',
+      icon: Crown,
+      badge:
+        sovereigntySummary.rankTier >= 16
+          ? `T${sovereigntySummary.rankTier}/20`
+          : sovereigntySummary.sovereigntyLevel > 0
+            ? `Ech ${sovereigntySummary.sovereigntyRoman}`
+            : 'T16–20',
+      alert: apexJobLadder.some((step) => step.eligibleToPromote),
+    },
+    {
+      id: 'syndicate',
+      label: 'Syndicate',
+      icon: Route,
+      badge:
+        underworldSummary.routesControlledCount > 0
+          ? `${underworldSummary.routesControlledCount}/${underworldSummary.routes.length}`
+          : underworldSummary.currentRoleIsShadowVigo
+            ? 'Shadow Vigo'
+            : underworldSummary.currentRoleIsVigo
+              ? 'Vigo'
+              : 'Routes',
+      alert: underworldSummary.vigoLadder.some((step) => step.status === 'next_eligible'),
+    },
+    {
+      id: 'fleet_covert',
+      label: 'Fleet & Spies',
+      icon: Rocket,
+      badge:
+        (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0) > 0
+          ? (state.fleetCommand ? 1 : 0) + (state.espionage?.active ? 1 : 0)
+          : undefined,
+      alert: Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30),
+    },
+    {
+      id: 'jobs',
+      label: 'Job Board',
+      icon: Landmark,
+      badge: activeEraJobCount,
+    },
+  ];
+
+  return {
+    state,
+    catalog,
+    onApplyJob,
+    onPromote,
+    onResign,
+    onRetire,
+    onEndRetirement,
+    onLaunchJobMinigame,
+    onExecuteJobOperation,
+    onPoliticalAction,
+    onExecuteDirective,
+    onTravelPlanet,
+    onOpenVenues,
+    onSelectAction,
+    onCommitExpansionState,
+    onLaunchMilitaryDeployment,
+    onDeclareCandidacy,
+    onCampaignAction,
+    onWithdrawCampaign,
+    onCallElectionVote,
+    hideHeaderNav,
+    jobsLoading,
+    rallyCelebration,
+    availableOps,
+    selectedOpsDesk,
+    setSelectedOpsDesk,
+    rawSubTab,
+    activeSubTab,
+    setActiveSubTab,
+    selectedScenarioId,
+    setSelectedScenarioId,
+    legislationDocketOpen,
+    setLegislationDocketOpen,
+    selectedBillId,
+    setSelectedBillId,
+    openCareerPath,
+    toggleCareerPath,
+    setSelectedMilestoneTier,
+    openAssignment,
+    toggleAssignment,
+    setOpenAssignment,
+    openElections,
+    toggleElections,
+    openMilestones,
+    toggleMilestones,
+    openRegistry,
+    toggleRegistry,
+    openHistory,
+    toggleHistory,
+    currentJob,
+    militaryBranch,
+    currentFaction,
+    businessPortfolio,
+    promoCheck,
+    playerTier,
+    retirementCheck,
+    electionOverview,
+    tierAuthority,
+    sovereigntySummary,
+    doctrineCabinet,
+    readyStatecraftCount,
+    legislativeBills,
+    careerPath,
+    apexJobLadder,
+    activeCareerMilestone,
+    galacticDirectives,
+    divergenceScenarios,
+    eraForecast,
+    handleMythicAction,
+    commandHierarchy,
+    maxSubordinates,
+    activeScenarioId,
+    activeScenario,
+    galacticState,
+    handleCareerPathShortcut,
+    politicalSummary,
+    legislationCheck,
+    jobMinigames,
+    jobOperations,
+    standingBadge,
+    upcomingMilestones,
+    dutyDisabled,
+    unlockedDirectivesCount,
+    currentMerit,
+    careerSubTabs,
+  };
+}

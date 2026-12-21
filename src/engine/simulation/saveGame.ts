@@ -1,0 +1,413 @@
+import { readDock } from '../dockside';
+import { restoreDispatches } from '../commandAndKin';
+import { readLine } from '../infiniteLives';
+import { readCards } from '../immersion';
+import { readHorizons } from '../horizonAtlas';
+import { readFront } from '../frontlines';
+import { readHouse } from '../bloodlines';
+import { restoreOdyssey } from '../odyssey';
+import { restoreStation } from '../starhaven';
+import { restoreSignal } from '../ghostSignal';
+import { readBeacon } from '../beacon';
+import { readHome } from '../homecoming';
+import { sanitizeApStateForLoad } from '../actionPoints';
+import { restoreHistory, schoolFor } from '../fieldNotes';
+import { restoreDestinies } from '../destinies';
+import { restoreRescue } from '../lastLight';
+import { restoreLegends } from '../legends';
+import { restoreSector } from '../farshore';
+import { readAffairs } from '../shadows';
+import { readTimeline } from '../butterfly';
+import { restoreWorld } from '../companies';
+import { storedWinds } from '../regions';
+import { loadMail } from '../letters';
+import { restoreServiceRecord } from '../serviceRecord';
+import { hasRecordedBactaRecovery } from '../bactaRecovery';
+import { dedupeChronicleEntries } from '../chronicleIds';
+import { ensureMilitaryCombatState } from '../military/rules';
+import { ensureElectionState, registerElectedOfficeJobFromState } from '../elections';
+import { sanitizeDecisionRipples, sanitizeLoreMasteryState } from '../livingHistory';
+import { ensureDebtState } from '../creditSinks';
+import type { CharacterState } from '../types';
+import { ensureUnderworldSmugglingState } from '../underworldSmuggling';
+import { ensureCommandHierarchyState } from '../commandHierarchy';
+import { getRegisteredProceduralEvent, registerProceduralStateContent } from '../governance/registry';
+import { inferDecreeKind, inferDecreePillar } from '../doctrineChamber';
+import { getSpouseCareerInfo } from '../everydayLife';
+import {
+  deleteSaveSlot,
+  getActiveSaveSlotId,
+  loadRawStateFromSlot,
+  parseImportedSaveJson,
+  saveCharacterToSlot,
+} from '../saveSlots';
+import type { SaveSlotId } from '../saveSlots';
+import { JEDI_YOUNGLING_CONFIG } from '../jediYounglingRecruitment';
+import { enforceAttributeHardCaps } from '../statGrowth';
+import { ensureDailyLifeState } from '../dailyLife';
+import { ensureFrontierState } from '../frontier/state';
+import { ensureGalacticCrisesState } from '../galacticCrises';
+import {
+  SAVE_SCHEMA_VERSION,
+  SAVE_STORAGE_KEY,
+  emptyMinigameStats,
+  extractDynastySurname,
+  normalizeCharacterGender,
+} from '../enginePrimitives';
+import { HOMEWORLD_ALIASES, normalizeHomeworldSlug } from '../catalogIndex';
+
+export function migrateCharacterState(parsed: Partial<CharacterState> | null | undefined): CharacterState | null {
+  if (!parsed || !parsed.eraId || !parsed.stats) return null;
+  if (parsed.version !== undefined && parsed.version !== SAVE_SCHEMA_VERSION && parsed.version !== 2) {
+    return null;
+  }
+
+  // Auto-upgrade legacy Tier 10 alternate-timeline sovereign jobs, history, and decrees to Tier 15/14/13
+  const upgradedCareerHistory = Array.isArray(parsed.careerHistory)
+    ? parsed.careerHistory.map((entry) => {
+        if (entry?.jobId?.startsWith('alt_sovereign_') && (entry.rankTier ?? 1) < 15) {
+          return { ...entry, rankTier: 15 };
+        }
+        if (entry?.jobId?.startsWith('alt_warmaster_') && (entry.rankTier ?? 1) < 14) {
+          return { ...entry, rankTier: 14 };
+        }
+        if (entry?.jobId?.startsWith('alt_archon_') && (entry.rankTier ?? 1) < 13) {
+          return { ...entry, rankTier: 13 };
+        }
+        return entry;
+      })
+    : [];
+
+  let upgradedGalacticState = parsed.galacticState;
+  if (upgradedGalacticState?.activeAlternateEra) {
+    const alt = upgradedGalacticState.activeAlternateEra;
+    const upgradedJobs = (alt.proceduralJobs ?? []).map((j) => {
+      if (j.id.startsWith('alt_sovereign_')) {
+        return {
+          ...j,
+          rankTier: Math.max(j.rankTier, 15),
+          rankLabel: j.rankLabel.replace(/^Tier X\b/, 'Tier XV'),
+          salary: Math.max(j.salary, 85000),
+        };
+      }
+      if (j.id.startsWith('alt_warmaster_')) {
+        return {
+          ...j,
+          rankTier: Math.max(j.rankTier, 14),
+          rankLabel: j.rankLabel.replace(/^Tier IX\b/, 'Tier XIV'),
+          salary: Math.max(j.salary, 64000),
+        };
+      }
+      if (j.id.startsWith('alt_archon_')) {
+        return {
+          ...j,
+          rankTier: Math.max(j.rankTier, 13),
+          rankLabel: j.rankLabel.replace(/^Tier VIII\b/, 'Tier XIII'),
+          salary: Math.max(j.salary, 50000),
+        };
+      }
+      return j;
+    });
+    const upgradedDecrees = (upgradedGalacticState.activeGalacticDecrees ?? []).map((d) => {
+      const kind = inferDecreeKind(d);
+      const base = {
+        ...d,
+        kind,
+        pillar: d.pillar ?? (kind === 'doctrine' ? inferDecreePillar(d) : undefined),
+      };
+      return base.id.startsWith('decree_div_') || base.id.startsWith('dec_trans_')
+        ? { ...base, rankTier: Math.max(base.rankTier, 15) }
+        : base;
+    });
+    upgradedGalacticState = {
+      ...upgradedGalacticState,
+      activeGalacticDecrees: upgradedDecrees,
+      activeAlternateEra: {
+        ...alt,
+        proceduralJobs: upgradedJobs,
+        crisisCampaign: alt.crisisCampaign ?? {
+          stage: 0,
+          maxStages: 3,
+          status: 'active',
+          stageLog: [],
+        },
+      },
+    };
+  } else if (upgradedGalacticState?.activeGalacticDecrees) {
+    upgradedGalacticState = {
+      ...upgradedGalacticState,
+      activeGalacticDecrees: upgradedGalacticState.activeGalacticDecrees.map((d) => {
+        const kind = inferDecreeKind(d);
+        return {
+          ...d,
+          kind,
+          pillar: d.pillar ?? (kind === 'doctrine' ? inferDecreePillar(d) : undefined),
+        };
+      }),
+    };
+  }
+  if (upgradedGalacticState) {
+    const normalizedCrises = ensureGalacticCrisesState(upgradedGalacticState);
+    upgradedGalacticState = {
+      ...upgradedGalacticState,
+      activeCrises: normalizedCrises.activeCrises,
+      crisisHistory: normalizedCrises.crisisHistory,
+      lastCrisisYear: normalizedCrises.lastCrisisYear,
+    };
+  }
+
+  const holdsAltSovereign =
+    typeof parsed.currentJobId === 'string' && parsed.currentJobId.startsWith('alt_sovereign_');
+
+  const inferredBirthPlanetId =
+    parsed.birthPlanetId ??
+    parsed.currentPlanetId ??
+    (parsed.homeworld
+      ? HOMEWORLD_ALIASES[parsed.homeworld.trim().toLowerCase()] ??
+        normalizeHomeworldSlug(parsed.homeworld)
+      : 'coruscant');
+
+  const restored: CharacterState = {
+    ...(parsed as CharacterState),
+    station: restoreStation(parsed.station),
+    odyssey: restoreOdyssey(parsed.odyssey),
+    horizons: readHorizons(parsed.horizons),
+    dock: readDock(parsed.dock),
+    lifeLine: readLine(parsed.lifeLine),
+    familyTrait: (parsed.generation ?? 1)>1 ?
+      (parsed.familyTrait==='navigator' || parsed.familyTrait==='declined' ? parsed.familyTrait : 'offered') : undefined,
+    commission: parsed.commission==='field' || parsed.commission==='logistics' ? parsed.commission : undefined,
+    dispatches: restoreDispatches(parsed.dispatches),
+    fleetCommand: parsed.fleetCommand && {
+      ...parsed.fleetCommand,
+      escortShips: Array.isArray(parsed.fleetCommand.escortShips)
+        ? parsed.fleetCommand.escortShips.filter(v=>v && typeof v.id==='string') : [],
+    },
+    postcards: parsed.postcards ? readCards(parsed.postcards) : undefined,
+    affairs: readAffairs(parsed.affairs,parsed.id),
+    timeline: readTimeline(parsed.timeline),
+    frontlines: readFront(parsed.frontlines),
+    bloodlines: readHouse(parsed.bloodlines),
+    signal: restoreSignal(parsed.signal),
+    version: SAVE_SCHEMA_VERSION,
+    gender: normalizeCharacterGender(parsed.gender ?? 'male'),
+    activeTempEvent: parsed.activeTempEvent ?? null,
+    birthPlanetId: inferredBirthPlanetId || 'coruscant',
+    currentPlanetId: parsed.currentPlanetId ?? inferredBirthPlanetId ?? 'coruscant',
+    ownedStarshipIds: Array.isArray(parsed.ownedStarshipIds) ? parsed.ownedStarshipIds : [],
+    unlockedMilestoneIds: Array.isArray(parsed.unlockedMilestoneIds)
+      ? parsed.unlockedMilestoneIds
+      : [],
+    ownedUniqueGear: Array.isArray(parsed.ownedUniqueGear) ? parsed.ownedUniqueGear : [],
+    learnedForcePowerIds: Array.isArray(parsed.learnedForcePowerIds)
+      ? parsed.learnedForcePowerIds
+      : [],
+    triggeredTransitions: Array.isArray(parsed.triggeredTransitions)
+      ? parsed.triggeredTransitions
+      : [],
+    pendingTransitionId: parsed.pendingTransitionId ?? null,
+    pendingCareerMilestoneId: parsed.pendingCareerMilestoneId ?? null,
+    pendingProceduralEvent: parsed.pendingProceduralEvent ?? null,
+    pendingPromotionOffer: parsed.pendingPromotionOffer ?? null,
+    prison: parsed.prison ?? null,
+    criminalRecord: typeof parsed.criminalRecord === 'number' ? parsed.criminalRecord : 0,
+    politicalCorruption:
+      typeof parsed.politicalCorruption === 'number' ? parsed.politicalCorruption : 0,
+    politicalPromotionBoost:
+      typeof parsed.politicalPromotionBoost === 'number' ? parsed.politicalPromotionBoost : 0,
+    galactic_heat: typeof parsed.galactic_heat === 'number' ? parsed.galactic_heat : 0,
+    activities_this_year:
+      parsed.activities_this_year &&
+      typeof parsed.activities_this_year === 'object' &&
+      !Array.isArray(parsed.activities_this_year)
+        ? parsed.activities_this_year
+        : {},
+    generation: typeof parsed.generation === 'number' && parsed.generation >= 1 ? parsed.generation : 1,
+    dynastyName:
+      typeof parsed.dynastyName === 'string' && parsed.dynastyName.trim().length > 0
+        ? parsed.dynastyName
+        : extractDynastySurname(parsed.name ?? 'Citizen'),
+    parentSummary: parsed.parentSummary ?? null,
+    familyPrologue: parsed.familyPrologue,
+    familyStructure: parsed.familyStructure,
+    careerHistory: upgradedCareerHistory,
+    highestRankTier: Math.max(
+      1,
+      holdsAltSovereign ? 15 : 1,
+      typeof parsed.highestRankTier === 'number' ? parsed.highestRankTier : 1,
+      ...upgradedCareerHistory.map((e) => (typeof e?.rankTier === 'number' ? e.rankTier : 1))
+    ),
+    retirement: parsed.retirement ?? null,
+    minigameStats: parsed.minigameStats ?? emptyMinigameStats(),
+    galacticState: upgradedGalacticState,
+    rivals: Array.isArray(parsed.rivals) ? parsed.rivals : [],
+    shipCrew: Array.isArray(parsed.shipCrew) ? parsed.shipCrew : [],
+    activeStoryArcs: Array.isArray(parsed.activeStoryArcs) ? parsed.activeStoryArcs : [],
+    completedStoryArcIds: Array.isArray(parsed.completedStoryArcIds) ? parsed.completedStoryArcIds : [],
+    heirloomId: parsed.heirloomId ?? null,
+    statProfile: parsed.statProfile,
+    statProgress:
+      parsed.statProgress && typeof parsed.statProgress === 'object' ? parsed.statProgress : {},
+    housingTierId: parsed.housingTierId ?? 'spacer_berth',
+    dailyLife: parsed.dailyLife
+      ? ensureDailyLifeState(parsed as CharacterState)
+      : undefined,
+    frontier: parsed.frontier
+      ? ensureFrontierState(parsed as CharacterState)
+      : undefined,
+    youthTrackId: parsed.youthTrackId ?? null,
+    activeInjury: parsed.activeInjury ?? null,
+    mythicActionsUsedThisYear: Array.isArray(parsed.mythicActionsUsedThisYear)
+      ? parsed.mythicActionsUsedThisYear
+      : [],
+    sovereigntyActionsUsedThisYear: Array.isArray(parsed.sovereigntyActionsUsedThisYear)
+      ? parsed.sovereigntyActionsUsedThisYear
+      : [],
+    sovereigntyActionCooldowns:
+      parsed.sovereigntyActionCooldowns &&
+      typeof parsed.sovereigntyActionCooldowns === 'object' &&
+      !Array.isArray(parsed.sovereigntyActionCooldowns)
+        ? parsed.sovereigntyActionCooldowns
+        : {},
+    world: restoreWorld(parsed.world),
+    destinies: restoreDestinies(parsed.destinies),
+    lastLight: restoreRescue(parsed.lastLight),
+    legends: restoreLegends(parsed.legends, parsed.age),
+    farshore: restoreSector(parsed.farshore),
+    winds: storedWinds(parsed.winds),
+    fieldHistory: restoreHistory(parsed.fieldHistory),
+    apprenticeship: schoolFor(parsed as CharacterState) && Number.isInteger(parsed.apprenticeship?.year) ?
+      parsed.apprenticeship : undefined,
+    lastBudget: parsed.lastBudget && [parsed.lastBudget.year,parsed.lastBudget.expected,parsed.lastBudget.actual,
+      parsed.lastBudget.recurring,parsed.lastBudget.shipment,parsed.lastBudget.events].every(Number.isFinite) ? parsed.lastBudget : undefined,
+    beacon: readBeacon(parsed.beacon),
+    homecoming: readHome(parsed.homecoming),
+    mail: loadMail(parsed.mail),
+    serviceRecord: restoreServiceRecord(parsed.serviceRecord),
+    militaryCombat: ensureMilitaryCombatState(parsed.militaryCombat),
+    commandState: parsed.commandState
+      ? ensureCommandHierarchyState(parsed as CharacterState)
+      : undefined,
+    debtState: ensureDebtState({ debtState: parsed.debtState }),
+    underworldNetwork: parsed.underworldNetwork
+      ? ensureUnderworldSmugglingState(parsed as CharacterState)
+      : undefined,
+    loreMastery: sanitizeLoreMasteryState(parsed.loreMastery),
+    decisionRipples: sanitizeDecisionRipples(parsed.decisionRipples),
+    electionState: ensureElectionState({ electionState: parsed.electionState }),
+    lastingScars: Array.isArray(parsed.lastingScars) ? parsed.lastingScars : undefined,
+    pendingCourtMartial: parsed.pendingCourtMartial ?? null,
+    pendingAssetBuybacks: Array.isArray(parsed.pendingAssetBuybacks)
+      ? parsed.pendingAssetBuybacks
+      : undefined,
+    outerRimAlias: parsed.outerRimAlias ?? null,
+    activeMarriagePact: parsed.activeMarriagePact ?? null,
+    forceChildDecisions:
+      parsed.forceChildDecisions && typeof parsed.forceChildDecisions === 'object'
+        ? parsed.forceChildDecisions
+        : undefined,
+    senateCoalitionMeasures: Array.isArray(parsed.senateCoalitionMeasures)
+      ? parsed.senateCoalitionMeasures
+      : undefined,
+    expansionPackState: parsed.expansionPackState,
+    eraPrologueDecisions:
+      parsed.eraPrologueDecisions && typeof parsed.eraPrologueDecisions === 'object'
+        ? parsed.eraPrologueDecisions
+        : undefined,
+    pinnedTodayGoalId: parsed.pinnedTodayGoalId ?? null,
+    relationships: Array.isArray(parsed.relationships)
+      ? parsed.relationships
+          .filter((r): r is NonNullable<typeof r> => Boolean(r) && typeof r === 'object')
+          .map((r, idx) => ({
+            ...r,
+            id: typeof r.id === 'string' && r.id ? r.id : `rel_migrated_${idx}`,
+            name: typeof r.name === 'string' && r.name ? r.name : 'Galactic Contact',
+            role: typeof r.role === 'string' && r.role ? r.role : 'Acquaintance',
+            species: typeof r.species === 'string' && r.species ? r.species : 'Human',
+            affinity: typeof r.affinity === 'number' && Number.isFinite(r.affinity) ? r.affinity : 50,
+          }))
+      : [],
+    chronicle: Array.isArray(parsed.chronicle)
+      ? dedupeChronicleEntries(parsed.chronicle)
+      : [],
+  };
+  if (hasRecordedBactaRecovery(restored)) restored.activeInjury = null;
+  restored.spouseCareer = getSpouseCareerInfo(restored);
+  const sanitizedAp = sanitizeApStateForLoad(restored);
+  restored.annualApLedger = sanitizedAp.annualApLedger;
+  restored.maxActionsPerYear = sanitizedAp.maxActionsPerYear;
+  restored.actionsRemaining = sanitizedAp.actionsRemaining;
+  registerProceduralStateContent(restored);
+  registerElectedOfficeJobFromState(restored);
+  // Defensive recovery: if a legacy save has a pending procedural event ID that no longer exists
+  // in the in-memory registry (e.g. saved before pendingProceduralEvent persistence), clear it so
+  // the player is never permanently soft-locked behind an unresolvable alert.
+  if (
+    restored.pendingEventId &&
+    (restored.pendingEventId.startsWith('proc_') ||
+      restored.pendingEventId.startsWith('story_') ||
+      restored.pendingEventId.startsWith('reactive_') ||
+      restored.pendingEventId === JEDI_YOUNGLING_CONFIG.eventId) &&
+    !getRegisteredProceduralEvent(restored.pendingEventId)
+  ) {
+    restored.pendingEventId = null;
+    restored.pendingProceduralEvent = null;
+  }
+  return enforceAttributeHardCaps(restored);
+}
+
+export function saveGameState(state: CharacterState, slotId?: SaveSlotId): boolean {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    saveCharacterToSlot(state, slotId ?? getActiveSaveSlotId());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadGameState(slotId?: SaveSlotId): CharacterState | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const rawFromSlot = loadRawStateFromSlot(slotId ?? getActiveSaveSlotId());
+    if (rawFromSlot) {
+      return migrateCharacterState(rawFromSlot);
+    }
+    // loadRawStateFromSlot already handles a legacy-only save in slot one.
+    // An empty target must not silently load another timeline's mirror.
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function importGameStateFromJson(
+  rawJson: string,
+  targetSlotId?: SaveSlotId
+): { success: boolean; state: CharacterState | null; message: string } {
+  const parsed = parseImportedSaveJson(rawJson);
+  if (!parsed.success || !parsed.state) {
+    return { success: false, state: null, message: parsed.error ?? 'Import failed.' };
+  }
+  const migrated = migrateCharacterState(parsed.state);
+  if (!migrated) {
+    return { success: false, state: null, message: 'Save file version or structure is incompatible.' };
+  }
+  saveGameState(migrated, targetSlotId ?? getActiveSaveSlotId());
+  return {
+    success: true,
+    state: migrated,
+    message: `Imported ${migrated.name} into ${(targetSlotId ?? getActiveSaveSlotId()).replace('_', ' ').toUpperCase()}.`,
+  };
+}
+
+export function clearGameState(): void {
+  try {
+    deleteSaveSlot(getActiveSaveSlotId());
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(SAVE_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage clear failures
+  }
+}

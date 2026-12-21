@@ -1,8 +1,9 @@
+import { clampInteger as clamp } from './limits';
 import fleetCommandJson from '../data/fleet_command.json';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { AGE_GATES, checkFleetCommandAccess } from './ageAndRoleGates';
-import { getActiveFleetFormationBonuses } from './frontier';
+import { getActiveFleetFormationBonuses } from './frontier/state';
 import { applyScaledStatMods } from './statGrowth';
 import type {
   CharacterState,
@@ -154,10 +155,6 @@ export const OFFICER_RANK_LABELS: Record<1 | 2 | 3 | 4, string> = {
 };
 
 const FLEET_DATA = fleetCommandJson as FleetCommandCatalogData;
-
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, Math.round(v)));
-}
 
 function makeChronicle(
   state: CharacterState,

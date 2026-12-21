@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
@@ -120,10 +121,6 @@ const ROOMMATE_POOL = [
   'Nira Ordo (Mandalorian exchange cadet)',
   'Sullustan Astromech Lab Partner',
 ];
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 export function ensureEverydayExpandedState(state: CharacterState): EverydayExpandedState {
   const existing = state.everydayExpanded;

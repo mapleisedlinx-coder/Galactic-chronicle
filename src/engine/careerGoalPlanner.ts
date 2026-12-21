@@ -1,11 +1,6 @@
-import {
-  ADULT_AGE,
-  checkJobEligibility,
-  getCharacterCareerTier,
-  getFactionById,
-  getJobById,
-  getPlanetById,
-} from './engine';
+import { ADULT_AGE } from './enginePrimitives';
+import { checkJobEligibility } from './simulation/employment';
+import { getCharacterCareerTier, getFactionById, getJobById, getPlanetById } from './catalogIndex';
 import {
   buildJobRequirementChecklist,
   type RequirementCheckItem,

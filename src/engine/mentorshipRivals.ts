@@ -1,8 +1,9 @@
+import { clampInteger as clamp } from './limits';
 import mentorshipRivalsJson from '../data/mentorship_rivals.json';
 import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeMonotonicChronicleId } from './chronicleIds';
-import { getEraAccurateMasterCandidates } from './sandboxFeatures';
-import { ensureMentorshipState } from './sandboxFeatures';
+import { getEraAccurateMasterCandidates } from './sandbox/mentorship';
+import { ensureMentorshipState } from './sandbox/mentorship';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
 import type {
   ApprenticeDoctrineDef,
@@ -28,10 +29,6 @@ export const MASTER_TRIALS: MasterTrialDef[] = CATALOG.masterTrials;
 export const APPRENTICE_DOCTRINES: ApprenticeDoctrineDef[] = CATALOG.apprenticeDoctrines;
 export const APPRENTICE_MISSIONS: ApprenticeMissionDef[] = CATALOG.apprenticeMissions;
 export const RIVAL_CHAPTERS: RivalChapterDef[] = CATALOG.rivalChapters;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(v)));
-}
 
 function appendMentorshipChronicle(
   state: CharacterState,

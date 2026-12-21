@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import forgeUpgradesJson from '../data/forge_upgrades.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import type {
@@ -29,10 +30,6 @@ const CURATED_RIVALS: CuratedRivalJson[] = (
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const VALID_MODES: readonly TacticalShowdownMode[] = ['duel', 'senate', 'blockade', 'sabacc'];
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 function inferSpecialty(factionId: string, title: string): TacticalShowdownMode {
   const lower = `${factionId} ${title}`.toLowerCase();

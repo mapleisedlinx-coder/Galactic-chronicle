@@ -1,0 +1,227 @@
+import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
+import { divorceSpouse, isLivingSpouseRelationship } from '../deepLifeEngine';
+import type { CharacterState, ChronicleEntry, RelationshipInteractionType } from '../types';
+import { applyScaledStatMods } from '../statGrowth';
+import { clamp, makeLogId } from '../enginePrimitives';
+
+export function interactWithRelationship(
+  state: CharacterState,
+  relId: string,
+  action: RelationshipInteractionType,
+  rng: () => number = Math.random
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  const rel = state.relationships.find((r) => r.id === relId);
+  if (!rel) {
+    return { state, success: false, message: 'Relationship not found.' };
+  }
+
+  if (rel.alive === false) {
+    return {
+      state,
+      success: false,
+      message: `${rel.name} has passed away and remains in family remembrance.`,
+    };
+  }
+
+  const isParentRel = rel.role === 'Parent' || rel.role === 'Guardian';
+  if (action === 'breakup' && isParentRel) {
+    return {
+      state,
+      success: false,
+      message: 'Family parent bonds cannot be dissolved via Break Up.',
+    };
+  }
+
+  const apRel = spendActionPoint(state, `relationship:${action}:${relId}`);
+  if (!apRel.allowed) {
+    return { state, success: false, message: apRel.message };
+  }
+
+  if (action === 'breakup') {
+    if (isLivingSpouseRelationship(rel)) {
+      const divRes = divorceSpouse(state, relId);
+      if (!divRes.ok) {
+        return { state, success: false, message: divRes.message };
+      }
+      return {
+        success: true,
+        message: divRes.message,
+        state: {
+          ...divRes.state,
+          actionsRemaining: apRel.state.actionsRemaining,
+          annualApLedger: apRel.state.annualApLedger,
+        },
+      };
+    }
+    const entry: ChronicleEntry = {
+      id: makeLogId('breakup', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'life',
+      title: `Parted Ways with ${rel.name}`,
+      body: `You ended your relationship with ${rel.name}.`,
+    };
+    return {
+      success: true,
+      message: `Parted ways with ${rel.name}.`,
+      state: {
+        ...apRel.state,
+        relationships: state.relationships.filter((r) => r.id !== relId),
+        stats: { ...apRel.state.stats, morale: clamp(apRel.state.stats.morale - 6, 0, 100) },
+        chronicle: [entry, ...state.chronicle].slice(0, 120),
+      },
+    };
+  }
+
+  let cost = 0;
+  let affinityDelta = 0;
+  let moraleDelta = 0;
+  let charismaDelta = 0;
+  let intellectDelta = 0;
+  let combatDelta = 0;
+  let creditsGain = 0;
+  let msg = '';
+  let extraEntry: ChronicleEntry | null = null;
+
+  if (action === 'gift') {
+    cost = 350;
+    if (state.credits < cost) {
+      return { state, success: false, message: 'Gift requires 350 credits.' };
+    }
+    affinityDelta = 16;
+    moraleDelta = 5;
+    msg = `Gifted a Corellian keepsake to ${rel.name} (+16 Affinity).`;
+  } else if (action === 'compliment') {
+    affinityDelta = 8;
+    moraleDelta = 3;
+    charismaDelta = 1;
+    msg = `Shared a heartfelt compliment with ${rel.name} (+8 Affinity).`;
+  } else if (action === 'deep_talk') {
+    affinityDelta = 11;
+    moraleDelta = 4;
+    intellectDelta = 1;
+    msg = `Had a deep conversation over caf with ${rel.name} (+11 Affinity).`;
+  } else if (action === 'argue') {
+    affinityDelta = -18;
+    moraleDelta = -4;
+    msg = `Got into a heated argument with ${rel.name} (-18 Affinity).`;
+  } else if (action === 'mentor_child') {
+    affinityDelta = 14;
+    moraleDelta = 6;
+    intellectDelta = 2;
+    msg = `Mentored ${rel.name} in galactic skills (+14 Affinity, +6 Morale).`;
+  } else if (action === 'seek_advice') {
+    if (rel.lastAdvisedYear === state.currentYear) {
+      return {
+        state,
+        success: false,
+        message: `${rel.name} already counseled you this year.`,
+      };
+    }
+    affinityDelta = 9;
+    moraleDelta = 5;
+    if (rel.careerTier === 'elite') {
+      charismaDelta = 2;
+      intellectDelta = 2;
+      msg = `Sought counsel from ${rel.name} (${rel.occupation ?? rel.role}): +2 INT, +2 CHA, +5 Morale, +9 Affinity.`;
+    } else if (rel.careerTier === 'established') {
+      intellectDelta = 2;
+      charismaDelta = 1;
+      msg = `Sought counsel from ${rel.name} (${rel.occupation ?? rel.role}): +2 INT, +1 CHA, +5 Morale, +9 Affinity.`;
+    } else {
+      combatDelta = 2;
+      intellectDelta = 1;
+      msg = `Learned practical Rim survival lessons from ${rel.name}: +2 CMB, +1 INT, +5 Morale, +9 Affinity.`;
+    }
+    extraEntry = {
+      id: makeLogId('advice', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'life',
+      title: `Counsel from ${rel.relationTitle ?? rel.role} ${rel.name}`,
+      body: msg,
+    };
+  } else if (action === 'ask_loan') {
+    const baseChance = isParentRel
+      ? Math.min(0.94, Math.max(0.35, rel.affinity / 95))
+      : Math.min(0.88, Math.max(0.15, rel.affinity / 110));
+    if (rng() < baseChance) {
+      if (isParentRel) {
+        const tierMin =
+          rel.careerTier === 'elite' ? 900 : rel.careerTier === 'established' ? 500 : 250;
+        const tierSpan =
+          rel.careerTier === 'elite' ? 1300 : rel.careerTier === 'established' ? 700 : 400;
+        creditsGain = tierMin + Math.floor(rng() * tierSpan);
+        affinityDelta = -4;
+        msg = `${rel.name} sent a family stipend of ${creditsGain.toLocaleString()} credits! (-4 Affinity)`;
+      } else {
+        creditsGain = 400 + Math.floor(rng() * 1100);
+        affinityDelta = -6;
+        msg = `${rel.name} wired you ${creditsGain.toLocaleString()} credits! (-6 Affinity)`;
+      }
+    } else {
+      affinityDelta = -10;
+      moraleDelta = -3;
+      msg = `${rel.name} politely refused your credit request (-10 Affinity).`;
+    }
+  }
+
+  const apSpend = spendActionPoint(state, `rel:${action}`, 1);
+  if (!apSpend.allowed) {
+    return { state, success: false, message: apSpend.message ?? 'No actions remaining this year.' };
+  }
+  const relMult = apSpend.multiplier;
+  const effAffinityDelta = scaleRewardByMultiplier(affinityDelta, relMult);
+  const effCreditsGain = scaleRewardByMultiplier(creditsGain, relMult);
+  const relRepeatNote =
+    (apSpend.priorUses > 0 || apSpend.overtimePenaltyApplied) && relMult < 1
+      ? ` (${apSpend.priorUses > 0 ? `Repeat ${apSpend.nextUseNumber}/yr` : 'Overtime #2'} · ${Math.round(relMult * 100)}% gain)`
+      : '';
+
+  const nextCredits = state.credits - cost + effCreditsGain;
+  const relVitals = applyScaledStatMods(apSpend.state, {
+    morale: scaleRewardByMultiplier(moraleDelta, relMult),
+    charisma: scaleRewardByMultiplier(charismaDelta, relMult),
+    intellect: scaleRewardByMultiplier(intellectDelta, relMult),
+    combat: scaleRewardByMultiplier(combatDelta, relMult),
+  });
+  return {
+    success: true,
+    message: `${msg}${relRepeatNote}`,
+    state: {
+      ...apSpend.state,
+      credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
+      relationships: state.relationships.map((r) => {
+        if (r.id !== relId) return r;
+        const nextAffinity = clamp(r.affinity + effAffinityDelta, 0, 100);
+        if (action === 'mentor_child') {
+          const prevBonuses = r.mentorStatBonuses ?? {};
+          return {
+            ...r,
+            affinity: nextAffinity,
+            mentorshipPoints: (r.mentorshipPoints ?? 0) + 1,
+            mentorStatBonuses: {
+              ...prevBonuses,
+              intellect: clamp((prevBonuses.intellect ?? 0) + 2, 0, 24),
+            },
+          };
+        }
+        if (action === 'seek_advice') {
+          return {
+            ...r,
+            affinity: nextAffinity,
+            lastAdvisedYear: state.currentYear,
+          };
+        }
+        return { ...r, affinity: nextAffinity };
+      }),
+      stats: relVitals.stats,
+      statProgress: relVitals.statProgress,
+      chronicle: extraEntry ? [extraEntry, ...state.chronicle].slice(0, 120) : state.chronicle,
+    },
+  };
+}

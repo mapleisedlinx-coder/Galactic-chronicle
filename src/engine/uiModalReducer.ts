@@ -80,7 +80,38 @@ export const INITIAL_UI_MODAL_FLAGS: UiModalFlags = {
   successionPreview: false,
 };
 
+// Closing a nested view must preserve unrelated overlays such as save slots.
+const expansion: UiModalKey[] = [
+  'underworldModal',
+  'galacticHub',
+  'crewStronghold',
+  'sabaccModal',
+  'lightsaberForge',
+  'tacticalShowdown',
+  'canonDivergence',
+  'localLoreMaster',
+  'legacyOrderEchoes',
+  'skillEncounters',
+  'diplomaticSummit',
+  'livingCompanions',
+  'galacticExchange',
+  'holoCrawl',
+  'forceDuelModal',
+  'bountyModal',
+];
+const navigation: UiModalKey[] = [
+  ...expansion,
+  'quickJump',
+  'legacyPoster',
+  'hallOfFame',
+  'storyEngine',
+  'holocronGuide',
+  'releaseNotes',
+];
+const modalGroups = { expansion, navigation };
+
 export type UiModalAction =
+  | { type: 'close_group'; group: keyof typeof modalGroups }
   | { type: 'open'; modal: UiModalKey; exclusive?: boolean }
   | { type: 'close'; modal: UiModalKey }
   | { type: 'toggle'; modal: UiModalKey }
@@ -108,6 +139,13 @@ export function uiModalReducer(state: UiModalFlags, action: UiModalAction): UiMo
     case 'set': {
       if (state[action.modal] === action.value) return state;
       return { ...state, [action.modal]: action.value };
+    }
+    case 'close_group': {
+      const keys = modalGroups[action.group];
+      if (!keys.some(key => state[key])) return state;
+      const next = { ...state };
+      for (const key of keys) next[key] = false;
+      return next;
     }
     case 'close_all':
       return INITIAL_UI_MODAL_FLAGS;

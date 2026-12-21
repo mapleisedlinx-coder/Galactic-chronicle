@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import eraClimatesJson from '../data/era_climates.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import type {
@@ -48,10 +49,6 @@ const FALLBACK_CLIMATE: EraClimateProfile = {
  */
 export const GALACTIC_SECTOR_IMPACT_MIN_TIER = 12;
 export const GALACTIC_CANON_IMPACT_MIN_TIER = 14;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(v)));
-}
 
 export function getAllEraClimates(): EraClimateProfile[] {
   return Object.values(ERA_CLIMATES_MAP);

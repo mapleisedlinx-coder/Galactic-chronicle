@@ -4,15 +4,8 @@ import type {
   GameCatalog,
 } from './types';
 import { nextChronicleSeq } from './chronicleIds';
-import {
-  getEventById,
-  getFactionById,
-  getLoreForChronicleEntry,
-  getLoreForEra,
-  getLoreForEvent,
-  getPlanetById,
-  getEraById,
-} from './engine';
+import { getEraById, getEventById, getFactionById, getPlanetById } from './catalogIndex';
+import { getLoreForChronicleEntry, getLoreForEra, getLoreForEvent } from './loreQueries';
 
 export type EventSignalKind = 'galactic' | 'character';
 

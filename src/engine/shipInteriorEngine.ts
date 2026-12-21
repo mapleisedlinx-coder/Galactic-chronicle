@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import { spendActionPoint } from './actionPoints';
 import { bactaRecoveryNote } from './bactaRecovery';
 import shipOpsJson from '../data/ship_operations.json';
@@ -85,10 +86,6 @@ export const SHIP_ROOM_BLUEPRINTS: ShipRoomBlueprint[] = [
     accentHex: '#F472B6',
   },
 ];
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 function formatPlanetLabel(planetId: string): string {
   return planetId

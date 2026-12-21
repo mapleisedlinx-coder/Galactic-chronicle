@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import { arrivalContacts } from './commandAndKin';
 import type {
   CharacterState,
@@ -50,10 +51,6 @@ const HOSTILE_FACTION_PAIRS: Array<[string, string]> = [
   ['old_republic', 'mandalorians'],
   ['republic', 'sith_empire'],
 ];
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
 
 function makeChronicleId(prefix: string, state: CharacterState): string {
   return `${prefix}_${state.currentYear}_${state.age}_${state.chronicle.length + 1}`;
