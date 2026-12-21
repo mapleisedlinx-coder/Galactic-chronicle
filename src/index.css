@@ -653,6 +653,15 @@ nav button[aria-current='page'] svg {
   animation: datapad-sheet-up 210ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Don't fling the page behind a sheet. The lock disappears with the last sheet. */
+html:has([data-sheet-open]) {
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+}
+[data-sheet-open] .overflow-y-auto {
+  overscroll-behavior-y: contain;
+}
+
 .datapad-sheet-handle {
   width: 40px;
   height: 5px;

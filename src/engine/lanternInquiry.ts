@@ -89,7 +89,7 @@ export function investigation(s: Life) {
     file, lock, waiver,
     leads: leads.map(row => {
       const { id, weight, name } = evidence[row.source];
-      return { ...row, id, weight, name, lock: lock || (row.cost > s.credits ? 'Requires 250 cr.' : '') };
+      return { ...row, id, weight, name, lock: lock || (row.cost > 0 && row.cost > s.credits ? 'Requires 250 cr.' : '') };
     }).filter(row => !file.exhibits.some(e => e.id === row.id)),
   };
 }

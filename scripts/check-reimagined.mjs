@@ -621,6 +621,13 @@ try {
     await previewSheet.waitFor({state:'detached'});
   }
   await page.setViewportSize({width:390,height:844});
+  // Verify a different screen really accepts the very next touch after Done.
+  await showWill();
+  await tap('succession-preview-close-btn');
+  await previewSheet.waitFor({state:'detached'});
+  await tap('bloodlines');
+  await byId('bloodlines-book').getByRole('button', {name:'Close Bloodlines'}).tap();
+  await byId('bloodlines-book').waitFor({state:'detached'});
   await showWill();
   const handle = await previewSheet.locator('[data-sheet-handle]').boundingBox();
   assert.ok(handle);
@@ -632,12 +639,13 @@ try {
     });
   }
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await touch.detach();
   await previewSheet.waitFor({state:'detached'});
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).overflowY !== 'hidden');
+  console.log('Done opened Bloodlines on the next tap. Swipe dismissed the sheet and released the page.');
   await tap('mobile-tab-path');
   await byId('path-subtab-jobs').waitFor();
   await tap('mobile-tab-self');
-  await tap('life-subtab-overview');
+  await byId('life-scene').waitFor();
   await tap('lives');
   await tap('il-Inquiry');
   for (const width of [320,390,1280]) {
@@ -659,13 +667,14 @@ try {
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-self');
-  await tap('life-subtab-overview');
+  await byId('life-scene').waitFor();
   await tap('lives');
   await tap('il-Inquiry');
   assert.match(await byId('exhibit-voice').innerText(),/Ila Sen/);
   await tap('il-close');
   await tap('mobile-tab-path');
   await byId('path-subtab-jobs').waitFor();
+  await touch.detach();
   console.log('6.2 checked repeated Done, Escape, swipe, return to play, case layout and evidence after reload');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');

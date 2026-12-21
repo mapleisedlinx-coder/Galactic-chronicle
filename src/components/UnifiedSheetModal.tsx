@@ -326,6 +326,7 @@ export const UnifiedSheetModal: React.FC<UnifiedSheetModalProps> = ({
       aria-modal="true"
       aria-label={ariaLabel}
       data-testid={testId}
+      data-sheet-open=""
       className={`fixed inset-0 ${zIndexClass} flex items-end sm:items-center justify-center bg-[#04070C]/88 backdrop-blur-sm p-0 sm:p-4`}
       onClick={(e) => {
         if (e.target === e.currentTarget && !disableBackdropClose) {
