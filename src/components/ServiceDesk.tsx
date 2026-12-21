@@ -1,3 +1,4 @@
+import { Specialty } from './CommandAndKin';
 import React, { useState } from 'react';
 import { Award, ChevronDown, ChevronRight, ChevronsUp, Star } from 'lucide-react';
 import { dutyRoster, leads, serviceBrief, serve, staff } from '../engine/serviceRecord';
@@ -160,6 +161,7 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
       {isOpen && show === 'Deploy' && deploy}
       {isOpen && show === 'Record' && (
         <div className="svc-content">
+          <Specialty s={state} job={job} commit={commit}/>
           <small>Service history</small>
           <h3>
             {count(Math.floor(log.postings / 3), 'tour')} · {count(log.postings, 'assignment')}

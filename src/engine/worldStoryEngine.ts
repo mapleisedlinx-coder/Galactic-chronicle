@@ -1,3 +1,4 @@
+import { arrivalContacts } from './commandAndKin';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -847,7 +848,7 @@ export function resolveWorldArrivalChoice(
   const rawStandingDelta = passed ? choice.standingDelta : Math.max(2, Math.round(choice.standingDelta * 0.45));
   const boostedStandingDelta =
     rawStandingDelta > 0
-      ? Math.round(rawStandingDelta * (1 + discounts.standingGainBonusPct / 100))
+      ? arrivalContacts(state,Math.round(rawStandingDelta * (1 + discounts.standingGainBonusPct / 100)))
       : rawStandingDelta;
   const creditsNet = (passed ? choice.creditsDelta : Math.round(choice.creditsDelta * 0.3)) - cost;
   const moraleDelta = passed ? choice.moraleDelta : Math.max(1, Math.round(choice.moraleDelta * 0.4));

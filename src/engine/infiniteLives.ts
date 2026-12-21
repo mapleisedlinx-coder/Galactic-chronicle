@@ -1,3 +1,4 @@
+import {inheritDock, type Keepsake} from './dockside';
 import type { CharacterState as Life, EventData } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { spendActionPoint } from './actionPoints';
@@ -20,7 +21,7 @@ export type Ambition = keyof typeof ambitions;
 export type Settlement = 'now' | 'heir';
 type RecordOfLife = {
   name: string; generation: number; year: number; age: number; title: string;
-  goal?: Ambition; reward?: Settlement;
+  goal?: Ambition; reward?: Settlement; promise?: string;
 };
 export type LifeLine = {
   goal?: Ambition; reward?: Settlement; grant?: boolean; restYear?: number;
@@ -38,6 +39,7 @@ export function readLine(raw?: LifeLine): LifeLine | undefined {
         ![item.year,item.age,item.generation].every(Number.isSafeInteger) || item.age<0 || item.generation<1) continue;
     const { name,title,year,age,generation,goal,reward } = item;
     history.push({name:name.slice(0,96),title:title.slice(0,120),year,age,generation,
+      ...(typeof item.promise==='string'?{promise:item.promise.slice(0,240)}:{}),
       ...(validGoal(goal) ? {goal,reward:settlement(reward)} : {})});
   }
   return {
@@ -70,7 +72,7 @@ export function inheritLine(parent: Life, heir: Life): Life {
   const {goal,reward,history=[]} = parent.lifeLine ?? {};
   const record = {name:parent.name, generation:parent.generation ?? 1, age:parent.age, year:parent.currentYear,
     title:chapter(parent),goal,reward};
-  return {...heir,postcards:undefined,lifeLine:{history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
+  return {...heir,dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
 }
 
 function note(s: Life, title:string, body:string): Life {
@@ -131,4 +133,26 @@ export function accidentRisk(s:Life, health:number, wartime:boolean) {
   if (s.age<4 && health>=30) return 0;
   if (difficulty==='casual') return health<30 ? 0.007 : base/2;
   return health<30 ? 0.02 : base;
+}
+
+// Store a snapshot on pinning. The twelve-life roll may later forget the owner.
+export function keepsakes(s:Life):Keepsake[] {
+  const found=new Map((s.dock?.pins??[]).map(v=>[v.id,v]));
+  function remember(goal:Ambition,generation:number,owner:string,year:number) {
+    const id=generation+'-'+goal;
+    const art=goal==='career'||goal==='service'?'badge':goal==='skies'||goal==='fortune'?'ticket':'sketch';
+    if(!found.has(id)) found.set(id,{id,art,year,owner,caption:ambitions[goal].name+' · '+ambitions[goal].ending});
+  }
+  for(const goal of Object.keys(ambitions) as Ambition[]) {
+    if(ready(s,goal)||(s.lifeLine?.reward&&s.lifeLine.goal===goal)) remember(goal,s.generation??1,s.name,s.currentYear);
+  }
+  for(const v of s.lifeLine?.history??[]) if(v.goal&&v.reward) remember(v.goal,v.generation,v.name,v.year);
+  return [...found.values()];
+}
+export function pinKeepsake(s:Life,id:string):Life {
+  const pins=s.dock?.pins??[];
+  const pinned=pins.some(p=>p.id===id);
+  const item=keepsakes(s).find(v=>v.id===id);
+  if(!item||(!pinned && pins.length>=3)) return s;
+  return {...s,dock:{...s.dock,pins:pinned?pins.filter(v=>v.id!==id):[...pins,item]}};
 }

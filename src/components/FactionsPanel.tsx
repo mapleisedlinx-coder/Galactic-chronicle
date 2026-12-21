@@ -1,3 +1,4 @@
+import { Dispatches } from './CommandAndKin';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import { Farshore } from './LazyConsoles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -372,6 +373,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
            ============================================================ */}
         {activeTile === 'factions' && (
           <div className="space-y-3">
+            {onCommitState && <Dispatches key={state.id} s={state} c={catalog} factions={activeFactions} commit={onCommitState}/>}
             <CollapsibleSection
               id="factions-crises"
               sectionKey="galaxy_crises"

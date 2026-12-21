@@ -1,3 +1,4 @@
+import { OrbitalSky } from './OrbitalSky';
 import { lazy, Suspense, useId, useState } from 'react';
 import { ChevronRight, Orbit } from 'lucide-react';
 import type { CharacterState } from '../engine/types';
@@ -32,7 +33,7 @@ export function Starhaven(props: HavenProps) {
         data-testid="starhaven"
         onClick={() => show(true)}
       >
-        <Station grid={log?.turns.length ? p.grid : [3, 0, 1, 4, 5, 2]} />
+        <Station system={props.state?.currentPlanetId} grid={log?.turns.length ? p.grid : [3, 0, 1, 4, 5, 2]} />
         <span>
           <small>
             <Orbit size={14} />
@@ -59,11 +60,6 @@ const points = [
   [330, 289],
   [125, 239],
 ];
-const stars = Array.from({ length: 100 }, (_, i) => [
-  (i * 2339) % 659,
-  (i * i * 3751) % 337,
-  i % 7 === 0 ? 1.6 : 0.75,
-]);
 function Module({ id }: { id: number }) {
   const color = bays[id].color;
   return (
@@ -131,10 +127,12 @@ function Module({ id }: { id: number }) {
 }
 
 export function Station({
+  system="starhaven",
   grid,
   slot,
   select,
 }: {
+  system?: string;
   grid: number[];
   slot?: number;
   select?: (i: number) => void;
@@ -146,11 +144,6 @@ export function Station({
     <div className="sh-scene">
       <svg viewBox="0 0 660 342" aria-hidden="true">
         <defs>
-          <linearGradient id={uid + 'sky'} x1="0" x2=".8" y2="1">
-            <stop stopColor="#040d24" />
-            <stop offset=".6" stopColor="#182154" />
-            <stop offset="1" stopColor="#845169" />
-          </linearGradient>
           <linearGradient id={uid + 'metal'}>
             <stop stopColor="#657ca2" />
             <stop offset=".28" stopColor="#b7c9db" />
@@ -158,33 +151,8 @@ export function Station({
             <stop offset=".69" stopColor="#353f66" />
             <stop offset="1" stopColor="#111831" />
           </linearGradient>
-          <radialGradient id={uid + 'glow'}>
-            <stop stopColor="#fff8d5" />
-            <stop offset=".2" stopColor="#ffb66a" stopOpacity=".8" />
-            <stop offset="1" stopColor="#e9748a" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id={uid + 'sea'} x1=".5" x2=".52" y2=".3">
-            <stop stopColor="#ffc384" />
-            <stop offset=".09" stopColor="#b97685" />
-            <stop offset=".46" stopColor="#48436f" />
-            <stop offset="1" stopColor="#091732" />
-          </linearGradient>
         </defs>
-        <rect width="660" height="342" fill={ref('sky')} />
-        {stars.map(([x, y, r], i) => (
-          <circle key={i} cx={x} cy={y} r={r} fill="#f9eadd" opacity={i % 3 ? 0.8 : 0.4} />
-        ))}
-        <circle cx="598" cy="57" r="35" fill="#e69b87" />
-        <circle cx="588" cy="62" r="36" fill="#252559" />
-        <path
-          d="M0 290Q288 365 660 156"
-          fill="none"
-          stroke="#e6ccf1"
-          strokeWidth=".8"
-          opacity=".3"
-        />
-        <circle cx="558" cy="654" r="432" fill={ref('sea')} stroke="#ffde9b" strokeWidth="3" />
-        <circle cx="535" cy="216" r="128" fill={ref('glow')} />
+        <OrbitalSky system={system}/>
         <g transform="translate(330 171)">
           {[0, 1].map((i) => (
             <g key={i} transform={'translate(0 ' + (i ? 0 : 14) + ')'} fill="none">

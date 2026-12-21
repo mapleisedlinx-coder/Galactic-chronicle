@@ -1,3 +1,4 @@
+import { getPlayableChildren } from './enginePrimitives';
 import { inheritHorizons } from './horizonAtlas';
 import { inheritLine } from './infiniteLives';
 import { ensureGalacticExpansionState } from './travelLog';
@@ -2012,7 +2013,8 @@ export function createHeirFromDynastyVault(
   parentState: CharacterState,
   catalog: GameCatalog,
   heirFirstName: string,
-  targetEraId?: string
+  targetEraId?: string,
+  childId?: string
 ): CharacterState {
   const heirGate = checkDynastyHeirAccess(parentState);
   if (!heirGate.allowed) {
@@ -2026,6 +2028,12 @@ export function createHeirFromDynastyVault(
     catalog.eras[currentEraIdx] ??
     catalog.eras[0];
 
+  // A named new successor starts at 18. A selected child keeps their own age,
+  // even when a sibling shares their first name or the player renames them.
+  const selected = childId ? getPlayableChildren(parentState).find(child=>child.id===childId) : undefined;
+  if (childId && !selected) throw new Error('Selected child is no longer available.');
+  const age = selected ? Math.max(0,selected.age ?? 0) : 18;
+  const species = selected && catalog.eras.flatMap(e=>e.speciesPool).find(v=>v.id===selected.speciesId);
   const cleanFirst = heirFirstName.trim() || 'Kaelen';
   const fullName = cleanFirst.includes(' ')
     ? cleanFirst
@@ -2063,7 +2071,7 @@ export function createHeirFromDynastyVault(
 
   const inheritedShips = preview.inheritedFlagshipId ? [preview.inheritedFlagshipId] : [];
   const sameEra = nextEra.id === parentState.eraId;
-  const startYear = sameEra ? parentState.currentYear + 1 : nextEra.startYear;
+  const startYear = sameEra ? parentState.currentYear + (selected ? 0 : 1) : nextEra.startYear;
 
   const parentFactionStillActive = nextEra.activeFactions.includes(parentState.factionId);
   const mappedEraFaction = currentEra?.factionTransitions?.[parentState.factionId];
@@ -2103,7 +2111,9 @@ export function createHeirFromDynastyVault(
     parentEntryId: parentState.id,
     eraId: nextEra.id,
     currentYear: startYear,
-    age: 18,
+    age,
+    ...(selected && {gender:selected.gender??parentState.gender, forceSensitive:selected.forceSensitive??parentState.forceSensitive}),
+    ...(species && {speciesId:species.id,speciesName:species.name,lifespanMin:species.lifespanMin,lifespanMax:species.lifespanMax}),
     alive: true,
     causeOfDeath: null,
     factionId: heirFactionId,
@@ -2129,7 +2139,7 @@ export function createHeirFromDynastyVault(
       ),
     },
     statProgress: {},
-    forceLevel: parentState.forceSensitive
+    forceLevel: selected?.forceSensitive===false ? 0 : (selected?.forceSensitive??parentState.forceSensitive)
       ? clamp(Math.round(25 + parentState.forceLevel * 0.35), 20, 75)
       : parentState.forceLevel,
     forceAlignment: clamp(
@@ -2283,8 +2293,8 @@ export function createHeirFromDynastyVault(
           planetId: parentState.currentPlanetId || 'coruscant',
           fromPlanetId: null,
           year: startYear,
-          age: 18,
-          eraId: parentState.eraId,
+          age,
+          eraId: nextEra.id,
           mode: 'birth',
           controllerId: heirFactionId,
         },
@@ -2294,9 +2304,9 @@ export function createHeirFromDynastyVault(
     },
     chronicle: [
       {
-        id: makeUniqueChronicleId('heir_birth', startYear, [], 18),
+        id: makeUniqueChronicleId('heir_birth', startYear, [], age),
         year: startYear,
-        age: 18,
+        age,
         type: 'milestone',
         title: `Generation ${preview.nextGeneration} of House ${preview.dynastyName}`,
         body: `${fullName} inherited ${finalCredits.toLocaleString()} cr${

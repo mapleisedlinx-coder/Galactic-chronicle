@@ -1,7 +1,7 @@
 // Run against a built PWA and a temporary browser profile, never a player's saves.
 // Usage: node scripts/check-reimagined.mjs (requires playwright-core and Chrome).
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
 import { preview } from 'vite';
@@ -167,6 +167,13 @@ try {
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('beacon-start');
+  await tap('career-recent');
+  await byId('career-recent-list').waitFor();
+  assert.ok(await byId('career-menu').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.screenshot({path:'ui-checks/command-career.png'});
+  await tap('career-recent');
+  await tap('service-Record');
+  await byId('officer-specialty').waitFor();
   await tap('frontlines');
   const front = byId('front-panel');
   await front.waitFor();
@@ -372,7 +379,17 @@ try {
   assert.equal(await byId('il-heir').count(),0);
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width,height:840});
-    assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    const ledger=byId('il-book');
+    for (const goal of ['ties','career','service','field','fortune','skies']) {
+      await tap('il-'+goal);
+      assert.equal(await byId('il-'+goal).getAttribute('aria-pressed'),'true');
+    }
+    const trail=ledger.getByRole('region',{name:'Family history'});
+    await trail.scrollIntoViewIfNeeded();
+    assert.ok(await trail.isVisible());
+    for(const area of [ledger,ledger.locator('.il-body'),trail])
+      assert.ok(await area.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Goal or history overflow at '+width);
+    await byId('il-focus').scrollIntoViewIfNeeded();
     await page.screenshot({path:'ui-checks/lives-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
@@ -428,7 +445,16 @@ try {
   await tap('im-close');
   await tap('lives');
   assert.equal(await byId('il-skies').getAttribute('aria-pressed'),'true');
+  await page.setViewportSize({width:320,height:844});
+  for(const id of ['il-now','il-heir']) {
+    await byId(id).scrollIntoViewIfNeeded();
+    assert.ok(await byId(id).evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return box.left>=0 && box.right<=innerWidth && !el.disabled;
+    }));
+  }
   await page.screenshot({path:'ui-checks/lives-award.png'});
+  await page.setViewportSize({width:390,height:844});
   await tap('il-heir');
   await byId('il-now').waitFor({state:'detached'});
   await tap('il-close');
@@ -441,6 +467,124 @@ try {
   await tap('il-close');
   console.log('Infinite Lives completed Two skies, reserved the heir grant and locked the award after reload');
   console.log('Immersion restored a home postcard, matched the forecast on arrival, switched motion and toggled ambience');
+  // Load a 6.0 slot in a fresh profile. Navigate using only visible game controls.
+  const historic=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+  // Compare the warm spire and cool wheel in separate profiles.
+  for (const [system,profile] of [['corellia','spire'],[historic.currentPlanetId,'wheel']]) {
+    await page.close();
+    page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    await page.addInitScript(state=>{
+      Math.random=()=>.82;
+      const key='sw_life_sim_save_slots_v2';
+      if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+        slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+      }));
+    },{...historic,currentPlanetId:system});
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    await tap('mobile-tab-path');
+    await tap('path-subtab-jobs');
+    await tap('path-subtab-ops');
+    await byId('career-fleet-command-section').or(byId('career-ops-desk-switcher')).first().waitFor();
+    if(await byId('ops-desk-fleet_covert').count()) await tap('ops-desk-fleet_covert');
+    const header=byId('fleet-readiness');
+    await header.waitFor();
+    assert.equal(await header.getByTestId('orbital-sky').getAttribute('data-profile'),profile);
+    for(const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      await header.scrollIntoViewIfNeeded();
+      assert.ok(await header.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Fleet overflow at '+width);
+      assert.ok(await header.getByTestId('orbital-station').evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        const frame=el.closest('.ck-orbit').getBoundingClientRect();
+        return box.width>0 && box.left>=frame.left && box.right<=frame.right &&
+          box.top>=frame.top && box.bottom<=frame.bottom;
+      }),'Cropped orbital station on '+system+' at '+width);
+      await page.screenshot({path:'ui-checks/command-'+system+'-'+width+'.png'});
+    }
+  }
+  await page.setViewportSize({width:390,height:844});
+  for(const [group,number] of [['Ready',3],['Unavailable',0],['Repairing',4]]) {
+    await tap('fleet-'+group);
+    assert.equal(await byId('fleet-'+group).locator('b').innerText(),String(number));
+    assert.equal(await byId('fleet-roster').locator('.ck-ship').count(),number);
+  }
+  await tap('fleet-quick-repair-btn');
+  await tap('fleet-Ready');
+  assert.equal(await byId('fleet-roster').locator('.ck-ship').count(),7);
+  assert.equal(await byId('fleet-Repairing').locator('b').innerText(),'0');
+  await tap('mobile-tab-galaxy');
+  await tap('factions-subtab-factions');
+  await byId('faction-dispatch').scrollIntoViewIfNeeded();
+  await page.screenshot({path:'ui-checks/command-dispatch.png'});
+  await tap('dispatch-favor');
+  await byId('dispatch-memory').waitFor();
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('mobile-tab-galaxy');
+  await tap('factions-subtab-factions');
+  assert.match(await byId('dispatch-memory').innerText(),/Favor remembered/);
+  console.log('6.1 checked career history, all six goals, family, awards, readiness, drydock and dispatch recall');
+  await tap('mobile-tab-self');
+  await tap('lives');
+  await tap('il-Dockside');
+  await tap('port-fees');
+  await tap('rescue-both');
+  assert.match(await byId('lantern').innerText(),/12 survivors/);
+  await tap('retire-sol');
+  await page.setViewportSize({width:320,height:844});
+  assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await byId('quay').scrollIntoViewIfNeeded();
+  await page.screenshot({path:'ui-checks/command-dock.png'});
+  await tap('il-Trophies');
+  await tap('pin-trophy');
+  await tap('trophy-0');
+  assert.match(await byId('trophy-story').innerText(),/Ren Voss/);
+  await page.screenshot({path:'ui-checks/command-wall.png'});
+  await tap('il-close');
+  // Resume a lease with orders due, an unfulfilled appointment and an unused rest.
+  await page.close();
+  page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  await page.addInitScript(state=>{
+    Math.random=()=>.82;
+    const key='sw_life_sim_save_slots_v2';
+    state.stats.health=22;
+    state.relationships.push({name:'Tova',role:'Friend',age:35,species:'Human',alive:true,affinity:60,id:'friend'});
+    state.mail={promise:{id:'friend',name:'Tova',role:'Friend',age:25,story:0,kind:'pledge',text:'Meet me tomorrow.'},
+      lastAge:25,history:[],album:[],ties:[],returns:[]};
+    state.dock={port:{started:-1,year:2,cash:800,traffic:15,jobs:15,corporate:false}};
+    if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+      slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+    }));
+  },historic);
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('title-continue-btn');
+  await tap('mobile-ageup-btn');
+  await byId('year-preview').waitFor();
+  await page.screenshot({path:'ui-checks/command-year.png'});
+  await tap('review-mail');
+  const notes=page.getByRole('dialog',{name:'Letters from home'});
+  await notes.waitFor();
+  await page.getByRole('button',{name:'Close letters',exact:true}).tap();
+  await tap('mobile-ageup-btn');
+  await tap('review-rest');
+  await byId('annual-rest').waitFor();
+  await tap('il-close');
+  await tap('mobile-ageup-btn');
+  await tap('review-port');
+  await byId('quay').waitFor();
+  await tap('il-close');
+  await tap('mobile-ageup-btn');
+  await tap('review-cancel');
+  await page.getByText('Age 26',{exact:true}).first().waitFor();
+  await tap('mobile-ageup-btn');
+  await page.getByText('Age 27',{exact:true}).first().waitFor();
+  assert.equal(await byId('year-preview').count(),0);
+  console.log('Dockside, pinning, appointment, rest, annual order links and one-year advance passed');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {

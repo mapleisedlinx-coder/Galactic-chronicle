@@ -1,9 +1,73 @@
 {
-  "version": "6.0.0",
-  "codename": "Infinite Lives",
-  "releasedLabel": "Version 6.0",
-  "summary": "Choose a life goal, take the award yourself or fund the next generation. Follow your family's choices across a dozen handovers.",
+  "version": "6.1.0",
+  "codename": "Command & Kin",
+  "releasedLabel": "Version 6.1",
+  "summary": "Sell a convoy route and the next inspector may know your name. Earn a command, bring your fleet home and decide which lessons to pass on.",
   "highlights": [
+    {
+      "id": "v610_dock",
+      "category": "events",
+      "title": "One transport. Six seats.",
+      "metric": "12 people stranded",
+      "summary": "Visit Dockside in Infinite Lives to decide who gets out of Lantern Station. Retire a veteran and see what they remember years later.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v610_quay",
+      "category": "upgrades",
+      "title": "Who owns Hearth Quay?",
+      "metric": "3 years",
+      "summary": "Revive a failing spaceport with repairs, cheaper fees or an exclusive deal. Before aging up, review any unfinished orders and other opportunities.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v610_wall",
+      "category": "artwork",
+      "title": "What the family kept",
+      "metric": "3 permanent pins",
+      "summary": "Display badges, sketches and tickets under Trophies. Heirs can also honor, renegotiate or decline an unfinished promise from Letters.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v610_dispatch",
+      "category": "events",
+      "title": "A sealed manifest",
+      "metric": "3 encounters",
+      "summary": "Open Galaxy → Factions. Keep a delivery secret or sell the route. Standing and your last choice shape the next offer.",
+      "jumpTarget": "factions"
+    },
+    {
+      "id": "v610_service",
+      "category": "careers",
+      "title": "Your first promotion",
+      "metric": "2 specialties",
+      "summary": "Open your military service record to choose Field command or Logistics. Career history now puts your latest promotion first.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v610_fleet",
+      "category": "upgrades",
+      "title": "Which ships can sail?",
+      "metric": "Live fleet filters",
+      "summary": "Under Career → Opportunities → Operations, tap a readiness count to see which hulls need drydock and which are unavailable.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v610_trait",
+      "category": "upgrades",
+      "title": "The family charts",
+      "metric": "10% lower base fare",
+      "summary": "Heirs can accept Navigator for cheaper trips and fewer introductions, or keep their own route. The Vault remembers each child's actual age.",
+      "jumpTarget": "lives"
+    },
+    {
+      "id": "v610_station",
+      "category": "artwork",
+      "title": "Above the horizon",
+      "metric": "4 orbital palettes",
+      "summary": "Look for a lit wheel or a docking spire at Starhaven and in Fleet Command. Each system keeps its own sky.",
+      "jumpTarget": "starhaven"
+    },
     {
       "id": "v600_goals",
       "category": "upgrades",

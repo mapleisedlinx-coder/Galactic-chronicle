@@ -1153,6 +1153,7 @@ export interface CharacterStats {
 }
 
 export interface CareerHistoryEntry {
+  promoted?: boolean;
   jobId: string;
   title: string;
   factionId: string;
@@ -1448,6 +1449,10 @@ export interface AnnualApLedger {
 }
 
 export interface CharacterState {
+  dock?: import('./dockside').Dockside;
+  familyTrait?: import('./commandAndKin').Trait;
+  commission?: import('./commandAndKin').Path;
+  dispatches?: import('./commandAndKin').Dispatch[];
   fieldHistory?: {id:string; choice:'aid'|'record';year:number;closed?:boolean}[];
   designatedHeirId?: string;
   apprenticeship?: import('./fieldNotes').Apprenticeship;
