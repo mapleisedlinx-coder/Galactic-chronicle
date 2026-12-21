@@ -62,6 +62,13 @@ test('one promotion save branches into distinct permanent service specialties',(
   const job=c.jobs.find(j=>j.id===base.currentJobId)!;
   assert.equal(latestPromotion(base)?.title,job.title);
   assert.equal(commissionLock(base,job),'');
+  // Scenario captains start in a post with no earlier employment record.
+  const captain=reload({...base,careerHistory:base.careerHistory.slice(-1)});
+  assert.equal(commissionLock(captain,job),'');
+  assert.equal(signCommission(captain,'field',job).commission,'field');
+  const legacy=reload({...base,careerHistory:base.careerHistory.map(({promoted,...entry})=>entry)});
+  assert.equal(latestPromotion(legacy)?.title,job.title);
+  assert.equal(latestPromotion({...legacy,careerHistory:legacy.careerHistory.slice(-1)}),undefined);
   const field=reload(signCommission(base,'field',job));
   const logistics=reload(signCommission(base,'logistics',job));
   assert.equal(field.commission,'field');

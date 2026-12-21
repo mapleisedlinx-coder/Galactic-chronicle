@@ -42,9 +42,9 @@ export const arrivalContacts=(s:Life,gain:number)=>s.familyTrait==='navigator' &
 
 export function latestPromotion(s:Life) {
   const history=s.careerHistory;
-  for(let i=history.length-1;i>0;i--) {
+  for(let i=history.length-1;i>=0;i--) {
     const a=history[i-1],b=history[i];
-    if(b.promoted || (b.promoted==null && a.factionId===b.factionId && a.endYear===b.startYear && b.rankTier>a.rankTier)) return b;
+    if(b.promoted || (b.promoted==null && a && a.factionId===b.factionId && a.endYear===b.startYear && b.rankTier>a.rankTier)) return b;
   }
 }
 export function commissionLock(s:Life,job?:JobData) {

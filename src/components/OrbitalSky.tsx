@@ -7,14 +7,14 @@ const skies=[
   ['#031524','#114450','#92f3cf','#298e92'],
   ['#0a102e','#323568','#e0d5ff','#8269ba'],
 ];
-export function OrbitalSky({system}:{system:string}) {
+export function OrbitalSky({system,banner=false}:{system:string;banner?:boolean}) {
   let seed=0;
   for(const letter of system) seed=(Math.imul(seed,31)+letter.charCodeAt(0))>>>0;
   const [dark,mid,light,land]=skies[(seed>>>2)%skies.length];
   const uid=useId().replace(/:/g,'');
   const ref=(id:string)=>'url(#'+uid+id+')';
   const ring=seed%2===0;
-  return <svg viewBox="0 0 660 342" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
+  return <svg viewBox="0 0 660 342" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"
     data-profile={ring?'wheel':'spire'} data-testid="orbital-sky">
     <defs>
       <linearGradient id={uid+'sky'} x1="0" y1="0" x2="1" y2="1">
@@ -34,7 +34,7 @@ export function OrbitalSky({system}:{system:string}) {
     <circle cx="528" cy="211" r="170" fill={ref('haze')}/>
     <path d="M93 340Q316 170 670 217" stroke={light} opacity=".55" fill="none"/>
     <path d="M-10 32Q360 268 676 107" stroke={light} strokeDasharray="2 7" opacity=".65" fill="none"/>
-    <g transform={ring?'translate(549 112) rotate(-19)':'translate(553 111) rotate(12)'} fill="#071124">
+    <g data-testid="orbital-station" transform={`translate(550 ${banner?159:112}) rotate(${ring?-19:12})`} fill="#071124">
       {ring?<g>
         <ellipse rx="85" ry="39" fill="none" stroke={light} strokeWidth="12"/>
         <ellipse cy="4" rx="85" ry="39" fill="none" stroke="#08132a" strokeWidth="16"/>

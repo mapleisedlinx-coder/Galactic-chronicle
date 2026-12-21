@@ -10,7 +10,7 @@ export function FleetReadiness({state}:{state:CharacterState}) {
   const roster=hullRoster(state);
   const visible=roster.filter(r=>!filter||filter===r.status);
   return <section className="ck-card" data-testid="fleet-readiness">
-    <div className="ck-orbit"><OrbitalSky system={state.currentPlanetId}/>
+    <div className="ck-orbit"><OrbitalSky banner system={state.currentPlanetId}/>
       <div><small><Radar size={16}/> Fleet readiness</small>
         <h3>{state.fleetCommand?.callsign || 'No commission'}</h3>
         <span>{roster.length} {roster.length===1?'hull':'hulls'} · {state.currentPlanetId.replaceAll('_',' ')}</span>

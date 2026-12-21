@@ -468,32 +468,42 @@ try {
   console.log('Infinite Lives completed Two skies, reserved the heir grant and locked the award after reload');
   console.log('Immersion restored a home postcard, matched the forecast on arrival, switched motion and toggled ambience');
   // Load a 6.0 slot in a fresh profile. Navigate using only visible game controls.
-  await page.close();
-  page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-  page.setDefaultTimeout(15000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
   const historic=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
-  await page.addInitScript(state=>{
-    Math.random=()=>.82;
-    const key='sw_life_sim_save_slots_v2';
-    if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
-      slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
-    }));
-  },historic);
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('title-continue-btn');
-  await tap('mobile-tab-path');
-  await tap('path-subtab-jobs');
-  await tap('path-subtab-ops');
-  await byId('career-fleet-command-section').or(byId('career-ops-desk-switcher')).first().waitFor();
-  if(await byId('ops-desk-fleet_covert').count()) await tap('ops-desk-fleet_covert');
-  const header=byId('fleet-readiness');
-  await header.waitFor();
-  for(const width of [320,390,1280]) {
-    await page.setViewportSize({width,height:844});
-    await header.scrollIntoViewIfNeeded();
-    assert.ok(await header.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Fleet overflow at '+width);
-    await page.screenshot({path:'ui-checks/command-fleet-'+width+'.png'});
+  // Compare the warm spire and cool wheel in separate profiles.
+  for (const [system,profile] of [['corellia','spire'],[historic.currentPlanetId,'wheel']]) {
+    await page.close();
+    page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    await page.addInitScript(state=>{
+      Math.random=()=>.82;
+      const key='sw_life_sim_save_slots_v2';
+      if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+        slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+      }));
+    },{...historic,currentPlanetId:system});
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    await tap('mobile-tab-path');
+    await tap('path-subtab-jobs');
+    await tap('path-subtab-ops');
+    await byId('career-fleet-command-section').or(byId('career-ops-desk-switcher')).first().waitFor();
+    if(await byId('ops-desk-fleet_covert').count()) await tap('ops-desk-fleet_covert');
+    const header=byId('fleet-readiness');
+    await header.waitFor();
+    assert.equal(await header.getByTestId('orbital-sky').getAttribute('data-profile'),profile);
+    for(const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      await header.scrollIntoViewIfNeeded();
+      assert.ok(await header.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Fleet overflow at '+width);
+      assert.ok(await header.getByTestId('orbital-station').evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        const frame=el.closest('.ck-orbit').getBoundingClientRect();
+        return box.width>0 && box.left>=frame.left && box.right<=frame.right &&
+          box.top>=frame.top && box.bottom<=frame.bottom;
+      }),'Cropped orbital station on '+system+' at '+width);
+      await page.screenshot({path:'ui-checks/command-'+system+'-'+width+'.png'});
+    }
   }
   await page.setViewportSize({width:390,height:844});
   for(const [group,number] of [['Ready',3],['Unavailable',0],['Repairing',4]]) {
