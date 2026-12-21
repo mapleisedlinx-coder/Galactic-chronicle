@@ -3,11 +3,12 @@ import { frontPriority } from './frontlines';
 import { housePriority } from './bloodlines';
 import { nextJourney, cardsFor } from './odyssey';
 import type { CharacterState as Life, GameCatalog } from './types';
-import { checkPromotionEligibility, getPlayableChildren } from './engine';
+import { checkPromotionEligibility } from './simulation/promotions';
+import { getPlayableChildren } from './enginePrimitives';
 import { due } from './letters';
 import { invitations, home, supportFrom } from './homecoming';
 import { evaluatePinnedGoalProgress, getTodayGoalOption, goalDestination } from './todayDeck';
-import { getLivingGalaxy5DashboardBrief } from './livingGalaxy5';
+import { getLivingGalaxy5DashboardBrief } from './livingGalaxy/legacy';
 import { localShift } from './pulseModel';
 
 export type Priority = { key: string; title: string; detail: string; urgent?: boolean };

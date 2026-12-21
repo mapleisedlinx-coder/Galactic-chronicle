@@ -1,7 +1,8 @@
+import { clampInteger as clamp } from './limits';
 import decreeDoctrinesJson from '../data/decree_doctrines.json';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getCrewPassiveBonuses } from './expandedSystems';
-import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { getLoadoutCheckBonuses } from './sandbox/loadouts';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -17,10 +18,6 @@ import type {
   GalacticDecreeRecord,
   GalacticTimelineState,
 } from './types';
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)));
-}
 
 function formatYearLabel(year: number): string {
   if (year < 0) return `${Math.abs(year)} BBY`;

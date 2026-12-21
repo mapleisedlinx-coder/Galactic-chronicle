@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import forgeUpgradesJson from '../data/forge_upgrades.json';
 import {
   AGE_GATES,
@@ -69,10 +70,6 @@ export const BESKAR_ALLOYS = RAW_FORGE.beskarAlloys;
 export const CLAN_SIGNETS = RAW_FORGE.clanSignets;
 export const BESKAR_TACTICAL_MODULES = RAW_FORGE.tacticalModules;
 export const STARSHIP_DECK_MODULES = RAW_FORGE.starshipDeckModules;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 export function forgeBeskarArmorSet(
   state: CharacterState,

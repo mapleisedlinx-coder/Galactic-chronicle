@@ -1,14 +1,15 @@
+import { clampRange as clamp } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canTakeFreeRoutine, hasActionPoints, markFreeRoutineUsed } from './actionPoints';
+import { ADULT_AGE } from './enginePrimitives';
+import { MEDBAY_PATCH_COST } from './simulation/medicalCare';
 import {
-  ADULT_AGE,
-  MEDBAY_PATCH_COST,
   evaluateStatCheck,
   getCharacterCareerTier,
   getFactionById,
   getPlanetById,
-  getQuickTravelSummary,
-} from './engine';
+} from './catalogIndex';
+import { getQuickTravelSummary } from './simulation/travel';
 import { getGalacticMarketQuotes } from './galacticMarket';
 import type {
   CharacterState,
@@ -17,10 +18,6 @@ import type {
   JobData,
   RelationshipRecord,
 } from './types';
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 // ============================================================================
 // 1. STRUCTURED JOB REQUIREMENT CHECKLIST

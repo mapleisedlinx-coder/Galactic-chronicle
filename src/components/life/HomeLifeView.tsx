@@ -1,0 +1,151 @@
+import { FamilySupport } from '../LifeOverview';
+import {
+  ADULT_AGE,
+  HOUSING_TIERS,
+  getHousingTierById,
+  getSpouseCareerInfo,
+  selectHousingTier,
+} from '../../engine/engine';
+import { CollapsibleSection } from '../CollapsibleSection';
+import { RealEstateAndHouseholdSection } from '../RealEstateAndHouseholdSection';
+import { LifeHealthSection } from '../LifeHealthSection';
+import { PlanetaryLivingAlmanacCard } from '../PlanetaryLivingAlmanacCard';
+import type { useLifePanel } from './useLifePanel';
+
+type Props = Pick<ReturnType<typeof useLifePanel>,
+  | 'state'
+  | 'catalog'
+  | 'onTravelPlanet'
+  | 'onCommitExpansionState'
+  | 'activeTile'
+  | 'runExpansion'
+  | 'activeRoommate'
+  | 'housingRentInfo'
+  | 'housingTier'
+  | 'clinicCard'
+>;
+
+export function HomeLifeView({ panel }: { panel: Props }) {
+  const {
+    state,
+    catalog,
+    onTravelPlanet,
+    onCommitExpansionState,
+    activeTile,
+    runExpansion,
+    activeRoommate,
+    housingRentInfo,
+    housingTier,
+    clinicCard,
+  } = panel;
+
+  return (
+    <>
+      {activeTile === 'living' && onCommitExpansionState && (
+        <>
+          <LifeHealthSection
+            state={state}
+            catalog={catalog}
+            clinicCard={clinicCard}
+            runExpansion={runExpansion}
+            onCommitExpansionState={onCommitExpansionState}
+          />
+          {state.age >= 6 && <FamilySupport state={state} commit={onCommitExpansionState} />}
+          <PlanetaryLivingAlmanacCard
+            state={state}
+            catalog={catalog}
+            onCommitExpansionState={onCommitExpansionState}
+            onTravelPlanet={onTravelPlanet}
+            defaultOpen={false}
+          />
+          <RealEstateAndHouseholdSection
+            state={state}
+            onRunExpansion={runExpansion}
+            onCommitState={onCommitExpansionState}
+          />
+          {state.age >= ADULT_AGE && (
+            <CollapsibleSection id="life-residence" title="Residence & household income"
+              meta={housingTier.name} defaultOpen={false}>
+              <div data-testid="everyday-life-household-block" className="p-3 space-y-3">
+              {/* Spouse Career & Shared Household Income */}
+              {(() => {
+                const spouseInfo = getSpouseCareerInfo(state);
+                if (!spouseInfo) return null;
+                return (
+                  <div className="rounded-xl border border-[#243B35] bg-[#0D1716] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs">
+                      <span className="font-semibold text-white">Household Partner: {spouseInfo.spouseName}</span>
+                      <span className="text-[#94A3B8]"> · {spouseInfo.occupation} ({spouseInfo.sector})</span>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
+                      +{spouseInfo.annualIncome.toLocaleString()} cr/yr Shared Income
+                    </span>
+                  </div>
+                );
+              })()}
+
+              {/* Adult Housing & Residence Tiers */}
+              {state.age >= ADULT_AGE && (
+                <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-bold text-white">Planetary Housing Tier</span>
+                    <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                      Current: {getHousingTierById(state.housingTierId).name} (
+                      {housingRentInfo.effectiveCost.toLocaleString()} cr/yr
+                      {housingRentInfo.hasRoommateSplit && activeRoommate
+                        ? ` · Roommate Split -${housingRentInfo.rentSavings.toLocaleString()} cr/yr with ${activeRoommate.name}`
+                        : ''}
+                      )
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {HOUSING_TIERS.map((tier) => {
+                      const active = (state.housingTierId ?? 'spacer_berth') === tier.id;
+                      const shortfall = Math.max(0, tier.minCreditsToLease - state.credits);
+                      const disabled = active || Boolean(state.prison) || shortfall > 0;
+                      const rentDelta = tier.annualCost - housingRentInfo.effectiveCost;
+                      return (
+                        <button
+                          key={tier.id}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => runExpansion(selectHousingTier(state, tier.id, catalog), 'credits')}
+                          className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
+                            active
+                              ? 'border-[#E0A43E] bg-[#1D180F] text-white'
+                              : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-semibold truncate">{tier.name}</span>
+                            {active && (
+                              <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">Active</span>
+                            )}
+                          </div>
+                          <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                            {tier.annualCost === 0 ? 'Included' : `${tier.annualCost.toLocaleString()} cr/yr`} · {tier.annualMoraleDelta >= 0 ? `+${tier.annualMoraleDelta}` : tier.annualMoraleDelta} Morale
+                          </div>
+                          {!active && (
+                            <div className={`font-mono-tabular text-[10px] mt-0.5 ${shortfall > 0 ? 'text-[#FCA5A5]' : rentDelta <= 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}`}>
+                              {shortfall > 0
+                                ? `Need +${shortfall.toLocaleString()} cr to lease`
+                                : rentDelta === 0
+                                  ? 'Same annual upkeep'
+                                  : `${rentDelta > 0 ? '+' : ''}${rentDelta.toLocaleString()} cr/yr upkeep`}
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              </div>
+            </CollapsibleSection>
+          )}
+        </>
+      )}
+    </>
+  );
+}

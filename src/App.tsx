@@ -1,210 +1,81 @@
-import { conditions } from './engine/immersion';
 import './components/reimagined.css';
+import { conditions } from './engine/immersion';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
-import { DirectoryContext, useDirectory, revealSection } from './components/wayfinding';
+import { DirectoryContext, useDirectory } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
-import { deadlines, type Reminder } from './engine/dockside';
-import { checkPromotionEligibility } from './engine/engine';
+import { deadlines } from './engine/dockside';
+import type { Reminder } from './engine/dockside';
+import {
+  checkPromotionEligibility,
+  clearGameState,
+  createCharacter,
+  formatGalacticYear,
+  getJobById,
+  getWarAndDiplomacyEconomyModifiers,
+  loadGameState,
+  registerElectedOfficeJobFromState,
+  registerProceduralStateContent,
+  saveGameState,
+} from './engine/engine';
 import { YearPreview } from './components/Dockside';
 import { Ledger } from './components/InfiniteLives';
 import { Letters } from './components/LazyConsoles';
-import { applySandboxRules, seeded } from './engine/livingWorld';
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { seeded } from './engine/livingWorld';
+import React from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
   ArrowLeft,
-  Pin,
   BookOpen,
-  Landmark,
   Briefcase,
   ChevronDown,
   Compass,
-  FastForward,
-  Globe2,
   Heart,
-  HelpCircle,
-  LayoutGrid,
+  Landmark,
   Menu,
+  Pin,
   Search,
   ShieldAlert,
   Volume2,
   VolumeX,
-  Zap,
 } from 'lucide-react';
-import {
-  applyFailForwardComplication,
-  resolveBlueOption,
-  type BlueOptionMatch,
-} from './engine/chronicleSystems';
 import { useCollapsiblePreference } from './hooks/useCollapsiblePreference';
 import { AppModalHost } from './components/AppModalHost';
 import { AppRightRail } from './components/AppRightRail';
-import { resumeFocus, landscape } from './engine/reimagined';
+import { landscape, resumeFocus } from './engine/reimagined';
 import { MobileBottomDock } from './components/MobileBottomDock';
-import { GameStateProvider, useGameState, type GamePhase } from './context/GameStateContext';
+import { GameStateProvider, useGameState } from './context/GameStateContext';
+import type { GamePhase } from './context/GameStateContext';
 import {
-  adoptFoundling,
-  applyForJob,
-  applyMinigameOutcome,
-  attemptPrisonEscape,
-  bondWithRelationship,
-  buildHallOfFameEntry,
-  clearGameState,
-  commitCrimeSidegig,
-  continueAsChild,
-  courtCompanion,
-  createCharacter,
-  defectToFaction,
-  endRetirement,
-  ensureFrontierState,
-  executeGalacticDirective,
-  executeJobOperation,
-  formatGalacticYear,
-  getCareerMilestoneById,
-  getEffectiveEraData,
-  getEventById,
-  getFactionById,
-  getHousingTierById,
-  getJobById,
-  getLegacyScore,
-  getLoreForEra,
-  getLoreForEvent,
-  getQuickTravelSummary,
-  getRelevantLoreEntries,
-  getTransitionById,
-  getTransitionOutcomeForCharacter,
-  getWarAndDiplomacyEconomyModifiers,
-  haveChildWithPartner,
-  initiateHyperspaceVoyage,
-  loadGameState,
-  loadHallOfFame,
-  loadJobsForEra,
-  performActivity,
-  performLifeActivity,
-  performPoliticalAction,
-  promoteCharacter,
-  purchaseAsset,
-  purchaseStarship,
-  registerElectedOfficeJobFromState,
-  registerProceduralStateContent,
-  resignFromJob,
-  resolveCareerMilestone,
-  retireFromCareer,
-  resolveEraTransition,
-  resolveEventChoice,
-  resolveJobThemeProfile,
-  saveGameState,
-  saveHallOfFameEntry,
-  takeOvertimeActionPoint,
-  servePrisonLabor,
-  studyLoreEntry,
-  trainForcePower,
-  travelToPlanet,
-  treatWoundsMedbay,
-  applyMilitaryBattleOutcome,
-  createMilitaryBattleSession,
-  declareCandidacy,
-  declineWartimeSurpriseEngagement,
-  dismissPendingElectionResolution,
-  getRallyApplausePhrases,
-  resolveElectionDay,
-  runCampaignAction,
-  withdrawFromCampaign,
-} from './engine/engine';
-import {
-  type DatapadToneKind,
-  type PlanetaryAmbienceBiome,
   installGlobalActionSounds,
   isSoundMuted,
   playDatapadTone,
-  setPlanetaryAmbience,
   setSoundMuted,
-  stopPlanetaryAmbience,
   subscribeSoundMute,
 } from './engine/sound';
 import { installMusicAutoStart, setMusicContext } from './engine/music';
-import type {
-  CharacterState,
-  CreateCharacterOptions,
-  CrimeSidegig,
-  ElectionCampaignActionId,
-  ElectionTierId,
-  FunMinigameDef,
-  GalacticDirectiveExecutionOptions,
-  GalacticDirectiveId,
-  JobData,
-  JobMinigameDef,
-  MilitaryBattleSession,
-  MilitaryDeploymentOption,
-  PoliticalActionId,
-  WartimeSurpriseEngagement,
-} from './engine/types';
-import {
-  computeStateEventDeltas,
-  getDatapadVisualMode,
-  type DatapadVisualMode,
-} from './engine/eventSignals';
+import type { CharacterState, CreateCharacterOptions } from './engine/types';
 import {
   isReduceMotionEnabled,
   setReduceMotionEnabled,
   subscribeReduceMotion,
   syncDocumentReduceMotion,
 } from './engine/motionPreferences';
-import { resolveGalacticAtmosphere } from './engine/visualAtmosphere';
-import { applyCombatLootToCharacter, type CombatLootDrop } from './engine/combatOverhaul';
-import { awardCombatProgression, getActiveAcePerkModifiers } from './engine/acePerksEngine';
-import {
-  applyGraphicsPrefsToDocument,
-  buildEffectiveAtmosphere,
-  loadGraphicsPrefs,
-  resetGraphicsPrefs,
-  saveGraphicsPrefs,
-  type GraphicsPreferences,
-} from './engine/graphicsPreferences';
-import { CollapsibleSection } from './components/CollapsibleSection';
-import { DatapadEmblem, EraBackdropImage } from './components/DatapadEmblem';
-import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './components/ImageLightbox';
+import { DatapadEmblem } from './components/DatapadEmblem';
+import { useOptionalLightbox } from './components/ImageLightbox';
 import { EventSignalBanner } from './components/EventSignalBanner';
-import {
-  buildDynastySuccessionTransition,
-  buildEraShiftTransition,
-  buildFactionDefectionTransition,
-  buildJediTempleInductionTransition,
-  buildPlanetTravelTransition,
-  buildStarshipCommissionTransition,
-} from './engine/cinematicTransitions';
-import { JEDI_YOUNGLING_CONFIG } from './engine/jediYounglingRecruitment';
-import type { ActiveMinigameConfig } from './components/MinigameModal';
 import { MusicPlayerControl } from './components/MusicPlayerControl';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstall';
 import { AppUpdateBanner } from './components/AppUpdateUI';
 import { useAppUpdater } from './hooks/useAppUpdater';
 import type { QuickJumpDestination } from './components/DatapadQuickJumpModal';
-import { executeFrontLineBlockadeRun } from './engine/galacticExpansion';
-import {
-  applyXcomBattleOutcomeToSquad,
-  completeConquestGroundStage,
-  completeConquestOrbitalStage,
-  startPlanetaryConquest,
-} from './engine/sagaExpansionEngine';
-import type { GalacticHubActionId } from './components/GalacticHubDrawer';
-import {
-  GAME_ACTION_CATALOG,
-  getActionLockTag,
-} from './components/ActionLauncherGrid';
-import { AGE_GATES, checkLocalLoreMasterAccess } from './engine/ageAndRoleGates';
-import { completeTutorialStep } from './components/HolocronTutorialCoach';
 import { ModalBreadcrumbBar } from './components/ModalBreadcrumbBar';
 import type { ChronicleSubTabId } from './components/ChroniclePanel';
-import type { CareerSubTabId } from './components/CareerPanel';
-import type { ActivitiesSubTabId } from './components/ActivitiesPanel';
 import type { FactionsSubTabId } from './components/FactionsPanel';
 import type { LifeSubTabId } from './components/LifePanel';
 import {
   PRIMARY_TAB_LABELS,
   PRIMARY_TAB_ORDER,
-  routedTab,
   buildBreadcrumbTrail,
   computeNextTurnDirective,
   computePrioritySuggestions,
@@ -212,178 +83,49 @@ import {
   detectHorizontalSwipe,
   getAdjacentTab,
   getLifeStageProfile,
-  loadNavigationPrefs,
   migrateLegacyTabId,
   popNavFrame,
   pushNavFrame,
-  recordRecentPlanet,
   saveLastSubTab,
-  saveNavigationPrefs,
   shouldIgnoreTabSwipeTarget,
-  toggleBookmarkedPlanet,
-  type LegacyTabId,
-  type NavFrame,
-  type NavigationPrefs,
-  type PrimaryTabId,
-  type TurnDirective,
 } from './engine/navigation';
+import type { NavFrame, PrimaryTabId, TurnDirective } from './engine/navigation';
 import { useTurnController } from './hooks/useTurnController';
 import { PlayTimeline } from './components/Butterfly';
 import { HubLocation } from './components/TabActionGrid';
 import { TurnDirectiveBar } from './components/TurnDirectiveBar';
-import type { PathHubMode } from './components/PathHubPanel';
 import {
-  SAVE_SLOT_IDS, setActiveSaveSlotId, type SaveSlotId,
+  SAVE_SLOT_IDS,
   downloadDynastyBackupArchive,
-  loadRawStateFromSlot,
   hydrateSaveSlotsFromIndexedDb,
+  loadRawStateFromSlot,
+  setActiveSaveSlotId,
 } from './engine/saveSlots';
-
-const AtmosphereBackdrop = lazy(() =>
-  import('./components/AtmosphereBackdrop').then((m) => ({ default: m.AtmosphereBackdrop }))
-);
-const CharacterAvatar = lazy(() =>
-  import('./components/CharacterAvatar').then((m) => ({ default: m.CharacterAvatar }))
-);
-const ChroniclePanel = lazy(() =>
-  import('./components/ChroniclePanel').then((m) => ({ default: m.ChroniclePanel }))
-);
-const PathHubPanel = lazy(() =>
-  import('./components/PathHubPanel').then((m) => ({ default: m.PathHubPanel }))
-);
-const VitalsSidebar = lazy(() =>
-  import('./components/VitalsSidebar').then((m) => ({ default: m.VitalsSidebar }))
-);
-const TacticalVitalsRibbon = lazy(() =>
-  import('./components/TacticalVitalsRibbon').then((m) => ({ default: m.TacticalVitalsRibbon }))
-);
-
-const TitleScreen = lazy(() =>
-  import('./components/TitleScreen').then((m) => ({ default: m.TitleScreen }))
-);
-const HallOfFameModal = lazy(() =>
-  import('./components/HallOfFameModal').then((m) => ({ default: m.HallOfFameModal }))
-);
-const TacticalCommandSheet = lazy(() =>
-  import('./components/TacticalCommandSheet').then((m) => ({ default: m.TacticalCommandSheet }))
-);
-const HolocronLegacyPosterModal = lazy(() =>
-  import('./components/EconomySparklineAndLegacyModal').then((m) => ({
-    default: m.HolocronLegacyPosterModal,
-  }))
-);
-const MilitaryCombatModal = lazy(() =>
-  import('./components/MilitaryCombatModal').then((m) => ({ default: m.MilitaryCombatModal }))
-);
-const HyperspaceEncounterModal = lazy(() =>
-  import('./components/StarshipQuartersAndTransitPanel').then((m) => ({
-    default: m.HyperspaceEncounterModal,
-  }))
-);
-const CrewAndStrongholdModal = lazy(() =>
-  import('./components/CrewAndStrongholdModal').then((m) => ({
-    default: m.CrewAndStrongholdModal,
-  }))
-);
-const CantinaSabaccModal = lazy(() =>
-  import('./components/CantinaSabaccModal').then((m) => ({ default: m.CantinaSabaccModal }))
-);
-const LightsaberForgeModal = lazy(() =>
-  import('./components/LightsaberForgeModal').then((m) => ({ default: m.LightsaberForgeModal }))
-);
-const TacticalShowdownModal = lazy(() =>
-  import('./components/TacticalShowdownModal').then((m) => ({ default: m.TacticalShowdownModal }))
-);
-const CanonDivergenceModal = lazy(() =>
-  import('./components/CanonDivergenceModal').then((m) => ({ default: m.CanonDivergenceModal }))
-);
-const LocalLoreMasterModal = lazy(() =>
-  import('./components/LocalLoreMasterModal').then((m) => ({ default: m.LocalLoreMasterModal }))
-);
-const LegacyOrderAndEchoesModal = lazy(() =>
-  import('./components/LegacyOrderAndEchoesModal').then((m) => ({
-    default: m.LegacyOrderAndEchoesModal,
-  }))
-);
-const TacticalSkillEncounterModal = lazy(() =>
-  import('./components/TacticalSkillEncounterModal').then((m) => ({
-    default: m.TacticalSkillEncounterModal,
-  }))
-);
-const DiplomaticSummitModal = lazy(() =>
-  import('./components/DiplomaticSummitModal').then((m) => ({
-    default: m.DiplomaticSummitModal,
-  }))
-);
-const LivingCompanionsModal = lazy(() =>
-  import('./components/LivingCompanionsModal').then((m) => ({ default: m.LivingCompanionsModal }))
-);
-const GalacticExchangeModal = lazy(() =>
-  import('./components/GalacticExchangeModal').then((m) => ({ default: m.GalacticExchangeModal }))
-);
-const SagaHolocronCrawlModal = lazy(() =>
-  import('./components/SagaHolocronCrawlModal').then((m) => ({ default: m.SagaHolocronCrawlModal }))
-);
-const ForceDuelModal = lazy(() =>
-  import('./components/ForceDuelModal').then((m) => ({ default: m.ForceDuelModal }))
-);
-const BountyHuntModal = lazy(() =>
-  import('./components/BountyHuntModal').then((m) => ({ default: m.BountyHuntModal }))
-);
-const HyperlaneConvoyAndEspionageModal = lazy(() =>
-  import('./components/HyperlaneConvoyAndEspionageModal').then((m) => ({
-    default: m.HyperlaneConvoyAndEspionageModal,
-  }))
-);
-const DynastyVaultAndBioModal = lazy(() =>
-  import('./components/DynastyVaultAndBioModal').then((m) => ({
-    default: m.DynastyVaultAndBioModal,
-  }))
-);
-const PlanetaryConquestAndSquadModal = lazy(() =>
-  import('./components/PlanetaryConquestAndSquadModal').then((m) => ({
-    default: m.PlanetaryConquestAndSquadModal,
-  }))
-);
-const UnderworldHeistModal = lazy(() =>
-  import('./components/UnderworldHeistModal').then((m) => ({
-    default: m.UnderworldHeistModal,
-  }))
-);
-const ForceMandalorianPathsModal = lazy(() =>
-  import('./components/ForceMandalorianPathsModal').then((m) => ({
-    default: m.ForceMandalorianPathsModal,
-  }))
-);
-const StoryEngineModal = lazy(() =>
-  import('./components/StoryEngineModal').then((m) => ({
-    default: m.StoryEngineModal,
-  }))
-);
-const HolocronGuideModal = lazy(() =>
-  import('./components/HolocronGuideModal').then((m) => ({
-    default: m.HolocronGuideModal,
-  }))
-);
-const ReleaseBriefingModal = lazy(() =>
-  import('./components/ReleaseBriefingModal').then((m) => ({
-    default: m.ReleaseBriefingModal,
-  }))
-);
-const CareerPanel = lazy(() =>
-  import('./components/CareerPanel').then((m) => ({ default: m.CareerPanel }))
-);
-const ActivitiesPanel = lazy(() =>
-  import('./components/ActivitiesPanel').then((m) => ({ default: m.ActivitiesPanel }))
-);
-const FactionsPanel = lazy(() =>
-  import('./components/FactionsPanel').then((m) => ({ default: m.FactionsPanel }))
-);
-const LifePanel = lazy(() =>
-  import('./components/LifePanel').then((m) => ({ default: m.LifePanel }))
-);
-
-type ActiveTab = PrimaryTabId;
+import type { SaveSlotId } from './engine/saveSlots';
+import { useTabRouting } from './hooks/useTabRouting';
+import { useGameModals } from './hooks/useGameModals';
+import { useBattleActions } from './hooks/useBattleActions';
+import { useMinigameActions } from './hooks/useMinigameActions';
+import { useEraContent } from './hooks/useEraContent';
+import { useStoryDecisions } from './hooks/useStoryDecisions';
+import { useCareerActions } from './hooks/useCareerActions';
+import { useFamilyActions } from './hooks/useFamilyActions';
+import { useTravelActions } from './hooks/useTravelActions';
+import { useSessionInput } from './hooks/useSessionInput';
+import { useGalacticActions } from './hooks/useGalacticActions';
+import { useExpansionActions } from './hooks/useExpansionActions';
+import { useGameTheme } from './hooks/useGameTheme';
+import {
+  AtmosphereBackdrop,
+  CharacterAvatar,
+  ChroniclePanel,
+  FactionsPanel,
+  LifePanel,
+  PathHubPanel,
+  TacticalVitalsRibbon,
+  TitleScreen,
+  VitalsSidebar,
+} from './app/lazyViews';
 
 function useLayoutWidth(minWidth: number) {
   const [matches, setMatches] = useState(() => window.matchMedia(`(min-width: ${minWidth}px)`).matches);
@@ -412,10 +154,7 @@ function AppInner({ resume }: { resume: boolean }) {
     unreadEventNotice,
     rallyCelebration,
     activeCinematicTransition,
-    modalFlags,
     dispatchModal,
-    makeModalSetter,
-    latestStateRef,
     liveAnnouncement,
     setSavedState,
     setState,
@@ -423,10 +162,6 @@ function AppInner({ resume }: { resume: boolean }) {
     setFeedback,
     setActiveEventSignal,
     setUnreadEventNotice,
-    setRallyCelebration,
-    setPendingPromotionShowcase,
-    setActiveCinematicTransition,
-    setHallOfFameEntries,
     storageWarning,
     setStorageWarning,
     announceLive,
@@ -439,130 +174,107 @@ function AppInner({ resume }: { resume: boolean }) {
     ensureEraDataLoaded,
   } = useGameState();
 
-  const [transitionResolving, setTransitionResolving] = useState<boolean>(false);
-  const [transitionTargetJobs, setTransitionTargetJobs] = useState<JobData[]>([]);
-  const [activeMinigame, setActiveMinigame] = useState<ActiveMinigameConfig | null>(null);
-  const [activeMilitaryBattle, setActiveMilitaryBattle] =
-    useState<MilitaryBattleSession | null>(null);
-  const [pendingSurpriseBattle, setPendingSurpriseBattle] =
-    useState<WartimeSurpriseEngagement | null>(null);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('chronicle');
-  const [navPrefs, setNavPrefs] = useState<NavigationPrefs>(() => loadNavigationPrefs());
-  const [navStack, setNavStack] = useState<NavFrame[]>([]);
-  const [inlineJumpLabel, setInlineJumpLabel] = useState<string | null>(null);
-  const [chronicleSubTabRequest, setChronicleSubTabRequest] = useState<{
-    tab: ChronicleSubTabId;
-    nonce: number;
-  } | null>(null);
-  const [careerSubTabRequest, setCareerSubTabRequest] = useState<{
-    tab: CareerSubTabId;
-    nonce: number;
-  } | null>(null);
-  const [factionsSubTabRequest, setFactionsSubTabRequest] = useState<{
-    tab: FactionsSubTabId;
-    nonce: number;
-  } | null>(null);
-  const [lifeSubTabRequest, setLifeSubTabRequest] = useState<{
-    tab: LifeSubTabId;
-    inventory?: InventoryTarget;
-    nonce: number;
-  } | null>(null);
-  const [activitiesSubTabRequest, setActivitiesSubTabRequest] = useState<{
-    tab: ActivitiesSubTabId;
-    nonce: number;
-  } | null>(null);
-  const [pathModeRequest, setPathModeRequest] = useState<{
-    mode: PathHubMode;
-    subTab?: string;
-    nonce: number;
-  } | null>(null);
-  const [lastCareerSubTab, setLastCareerSubTab] = useState<CareerSubTabId | undefined>(undefined);
-  const [lastActivitiesSubTab, setLastActivitiesSubTab] = useState<ActivitiesSubTabId | undefined>(
-    undefined
-  );
-  const [focusCodexSignal, setFocusCodexSignal] = useState(0);
-  const [focusedLoreId, setFocusedLoreId] = useState<string | null>(null);
-  const [dispatchIndex, setDispatchIndex] = useState(0);
+  const games = useMinigameActions();
+  const {
+    activeMinigame,
+    setActiveMinigame,
+    handleLaunchFunMinigame,
+    handleLaunchJobMinigame,
+    handleLaunchCrimeMinigame,
+    handleLaunchEscapeSlice,
+    handleCompleteMinigame,
+    handleCommitCrimeQuick,
+    handleServePrisonLabor,
+    handleAttemptEscape,
+  } = games;
+  const navigation = useTabRouting();
+  const {
+    activeTab,
+    setActiveTab,
+    navPrefs,
+    setNavPrefs,
+    navStack,
+    setNavStack,
+    inlineJumpLabel,
+    setInlineJumpLabel,
+    chronicleSubTabRequest,
+    careerSubTabRequest,
+    factionsSubTabRequest,
+    lifeSubTabRequest,
+    activitiesSubTabRequest,
+    pathModeRequest,
+    lastCareerSubTab,
+    setLastCareerSubTab,
+    lastActivitiesSubTab,
+    setLastActivitiesSubTab,
+    focusCodexSignal,
+    focusedLoreId,
+    scrollCacheRef,
+    restoreScrollForPosition,
+    handleToggleShowAllUnlocked,
+    handleToggleDisableTabSwipe,
+    handleToggleBookmarkPlanet,
+    seek,
+    handleSwitchTab,
+    handleSubTabChange,
+    handleChronicleSubTabChange,
+    handleLifeSubTabChange,
+    handleAssetsSubTabChange,
+    handleFactionsSubTabChange,
+    handleOpenLoreInCodex,
+    handleOpenTravel,
+    handleOpenVenues,
+    currentView,
+  } = navigation;
+
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [reduceMotion, setReduceMotion] = useState(() => isReduceMotionEnabled());
-  const [graphicsPrefs, setGraphicsPrefs] = useState<GraphicsPreferences>(() => loadGraphicsPrefs());
+
   const appUpdater = useAppUpdater();
   const [openRightEra, toggleRightEra] = useCollapsiblePreference('right_rail_era', true);
   const [openRightLegacy, toggleRightLegacy] = useCollapsiblePreference('right_rail_legacy', false);
   const [openRightLore, toggleRightLore] = useCollapsiblePreference('right_rail_lore', false);
   const [openDesktopNav, toggleDesktopNav] = useCollapsiblePreference('menu_desktop_primary_nav', true);
   const [openPinnedShortcuts, togglePinnedShortcuts] = useCollapsiblePreference('menu_pinned_shortcuts', true);
-  const rallyBurstSeqRef = useRef(0);
 
-  const hallOfFameOpen = modalFlags.hallOfFame;
-  const setHallOfFameOpen = useMemo(() => makeModalSetter('hallOfFame'), [makeModalSetter]);
-  const quickJumpOpen = modalFlags.quickJump;
-  const setQuickJumpOpen = useMemo(() => makeModalSetter('quickJump'), [makeModalSetter]);
-  const legacyPosterOpen = modalFlags.legacyPoster;
-  const setLegacyPosterOpen = useMemo(() => makeModalSetter('legacyPoster'), [makeModalSetter]);
-  const galacticHubOpen = modalFlags.galacticHub;
-  const setGalacticHubOpen = useMemo(() => makeModalSetter('galacticHub'), [makeModalSetter]);
-  const crewModalOpen = modalFlags.crewStronghold;
-  const setCrewModalOpen = useMemo(() => makeModalSetter('crewStronghold'), [makeModalSetter]);
-  const sabaccModalOpen = modalFlags.sabaccModal;
-  const setSabaccModalOpen = useMemo(() => makeModalSetter('sabaccModal'), [makeModalSetter]);
-  const forgeModalOpen = modalFlags.lightsaberForge;
-  const setForgeModalOpen = useMemo(() => makeModalSetter('lightsaberForge'), [makeModalSetter]);
-  const tacticalShowdownModalOpen = modalFlags.tacticalShowdown;
-  const setTacticalShowdownModalOpen = useMemo(() => makeModalSetter('tacticalShowdown'), [makeModalSetter]);
-  const canonDivergenceModalOpen = modalFlags.canonDivergence;
-  const setCanonDivergenceModalOpen = useMemo(() => makeModalSetter('canonDivergence'), [makeModalSetter]);
-  const localLoreMasterModalOpen = modalFlags.localLoreMaster;
-  const setLocalLoreMasterModalOpen = useMemo(() => makeModalSetter('localLoreMaster'), [makeModalSetter]);
-  const legacyOrderEchoesModalOpen = modalFlags.legacyOrderEchoes;
-  const setLegacyOrderEchoesModalOpen = useMemo(() => makeModalSetter('legacyOrderEchoes'), [makeModalSetter]);
-  const [legacyOrderInitialTab, setLegacyOrderInitialTab] = useState<'order' | 'echoes'>('order');
-  const skillEncountersModalOpen = modalFlags.skillEncounters;
-  const setSkillEncountersModalOpen = useMemo(() => makeModalSetter('skillEncounters'), [makeModalSetter]);
-  const diplomaticSummitModalOpen = modalFlags.diplomaticSummit;
-  const setDiplomaticSummitModalOpen = useMemo(() => makeModalSetter('diplomaticSummit'), [makeModalSetter]);
-  const livingCompanionsModalOpen = modalFlags.livingCompanions;
-  const setLivingCompanionsModalOpen = useMemo(() => makeModalSetter('livingCompanions'), [makeModalSetter]);
-  const galacticExchangeModalOpen = modalFlags.galacticExchange;
-  const setGalacticExchangeModalOpen = useMemo(() => makeModalSetter('galacticExchange'), [makeModalSetter]);
-  const sagaCrawlModalOpen = modalFlags.holoCrawl;
-  const setSagaCrawlModalOpen = useMemo(() => makeModalSetter('holoCrawl'), [makeModalSetter]);
-  const forceDuelModalOpen = modalFlags.forceDuelModal;
-  const setForceDuelModalOpen = useMemo(() => makeModalSetter('forceDuelModal'), [makeModalSetter]);
-  const bountyHuntModalOpen = modalFlags.bountyModal;
-  const setBountyHuntModalOpen = useMemo(() => makeModalSetter('bountyModal'), [makeModalSetter]);
-  const [convoyOpsModal, setConvoyOpsModal] = useState<{
-    open: boolean;
-    mode: 'convoy' | 'espionage';
-    hyperlaneId: string | null;
-    targetPlanetId: string | null;
-  }>({ open: false, mode: 'convoy', hyperlaneId: null, targetPlanetId: null });
-  const [dynastyModal, setDynastyModal] = useState<{
-    open: boolean;
-    tab: 'vault' | 'tree' | 'heirlooms' | 'biography';
-  }>({ open: false, tab: 'vault' });
-  const [conquestModal, setConquestModal] = useState<{
-    open: boolean;
-    tab: 'conquest' | 'squad';
-  }>({ open: false, tab: 'conquest' });
-  const underworldModalOpen = modalFlags.underworldModal;
-  const setUnderworldModalOpen = useMemo(() => makeModalSetter('underworldModal'), [makeModalSetter]);
-  const [forceMandoModal, setForceMandoModal] = useState<{
-    open: boolean;
-    tab: 'force_specs' | 'grey_force' | 'mandalorian';
-  }>({ open: false, tab: 'mandalorian' });
-  const storyEngineModalOpen = modalFlags.storyEngine;
-  const setStoryEngineModalOpen = useMemo(() => makeModalSetter('storyEngine'), [makeModalSetter]);
-  const holocronGuideOpen = modalFlags.holocronGuide;
-  const setHolocronGuideOpen = useMemo(() => makeModalSetter('holocronGuide'), [makeModalSetter]);
-  const releaseBriefingOpen = modalFlags.releaseNotes;
-  const setReleaseBriefingOpen = useMemo(() => makeModalSetter('releaseNotes'), [makeModalSetter]);
-  const [activeConquestBattle, setActiveConquestBattle] = useState<{
-    stage: 'orbital_blockade' | 'ground_assault';
-    planetId: string;
-    planetName: string;
-  } | null>(null);
-  const scrollCacheRef = useRef<Record<string, number>>({});
+  const modals = useGameModals(navigation);
+  const {
+    setQuickJumpOpen,
+    setLegacyPosterOpen,
+    setGalacticHubOpen,
+    legacyOrderInitialTab,
+    setLegacyOrderInitialTab,
+    convoyOpsModal,
+    dynastyModal,
+    setDynastyModal,
+    conquestModal,
+    forceMandoModal,
+    setHolocronGuideOpen,
+    setReleaseBriefingOpen,
+    closeAllNavigationModals,
+  } = modals;
+
+  const battles = useBattleActions(modals);
+  const {
+    activeMilitaryBattle,
+    setActiveMilitaryBattle,
+    pendingSurpriseBattle,
+    setPendingSurpriseBattle,
+    activeConquestBattle,
+    setActiveConquestBattle,
+    handleLaunchMilitaryDeployment,
+    handleFinishMilitaryBattle,
+    handleLaunchConquestBattle,
+    handleLaunchPlanetaryConquestFromMap,
+    handleSquadBattleReport,
+    handleConquestOutcome,
+    handleProceedToConquestGround,
+    handleAcceptSurpriseBattle,
+    handleDeclineSurpriseBattle,
+    handleMedbayTreat,
+    handleTakeOvertime,
+  } = battles;
+
   const prevPhaseRef = useRef<GamePhase | null>(null);
   const swipeTouchRef = useRef<{
     x: number;
@@ -578,70 +290,18 @@ function AppInner({ resume }: { resume: boolean }) {
     targetLabel: string;
   } | null>(null);
 
-  const { loadedEraId } = useGameState();
-
-  // Preload ONLY the saved character's era data if a saved datapad exists
-  useEffect(() => {
-    if (savedState?.eraId) {
-      void ensureEraDataLoaded(savedState.eraId);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Automatically fetch new era's jobs & events whenever character crosses eras
-  useEffect(() => {
-    if (state?.eraId && state.eraId !== loadedEraId) {
-      void ensureEraDataLoaded(state.eraId);
-    }
-  }, [state?.eraId, loadedEraId, ensureEraDataLoaded]);
-
-  // Preload destination era's jobs while a Galactic Era Transition modal is open
-  // so age/role requirements on every transition option display accurately
-  useEffect(() => {
-    const activeTransition = state?.pendingTransitionId
-      ? getTransitionById(catalog, state.pendingTransitionId)
-      : undefined;
-    if (!activeTransition) {
-      setTransitionTargetJobs([]);
-      return;
-    }
-    let cancelled = false;
-    void loadJobsForEra(activeTransition.to_era)
-      .then((jobs) => {
-        if (!cancelled) setTransitionTargetJobs(jobs);
-      })
-      .catch(() => {
-        if (!cancelled) setTransitionTargetJobs([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [state?.pendingTransitionId, catalog]);
-
-  const restoreScrollForPosition = useCallback((targetY: number) => {
-    if (typeof window === 'undefined') return;
-    const applyScroll = () => {
-      try {
-        window.scrollTo({ top: targetY, left: 0, behavior: 'auto' });
-      } catch {
-        window.scrollTo(0, targetY);
-      }
-      if (document.scrollingElement) {
-        document.scrollingElement.scrollTop = targetY;
-      }
-      if (document.documentElement) {
-        document.documentElement.scrollTop = targetY;
-      }
-      if (document.body) {
-        document.body.scrollTop = targetY;
-      }
-    };
-    applyScroll();
-    window.requestAnimationFrame(() => {
-      applyScroll();
-      window.requestAnimationFrame(applyScroll);
-    });
-  }, []);
+  const {
+    transitionTargetJobs,
+    setDispatchIndex,
+    currentEra,
+    currentFaction,
+    pendingTransition,
+    pendingCareerMilestone,
+    pendingEvent,
+    relevantLoreDispatches,
+    activeDispatchIndex,
+    topLoreDispatch,
+  } = useEraContent();
 
   useEffect(() => {
     document.body.dataset.state = phase;
@@ -815,10 +475,6 @@ function AppInner({ resume }: { resume: boolean }) {
     }
   }, [phase, ensureEraDataLoaded]);
 
-
-
-  // Unified Escape and quick-jump key handling lives below after modal states are declared.
-
   const handleStartNew = useCallback(
     async (options: CreateCharacterOptions) => {
       playDatapadTone('hyperspace');
@@ -923,1112 +579,49 @@ function AppInner({ resume }: { resume: boolean }) {
     else advanceOneYear();
   }, [state,catalog,review,advanceOneYear]);
 
-  const handleLaunchMilitaryDeployment = useCallback(
-    (deployment: MilitaryDeploymentOption) => {
-      if (!state || !state.alive || state.prison) return;
-      const session = createMilitaryBattleSession(state, deployment, catalog);
-      playDatapadTone('confirm');
-      setActiveMilitaryBattle(session);
-    },
-    [state, catalog]
-  );
+  const {
+    transitionResolving,
+    handleResolveCareerMilestone,
+    handleResolveTransition,
+    handleResolveEvent,
+    handleResolveBlueOption,
+  } = useStoryDecisions(navigation);
 
-  const handleFinishMilitaryBattle = useCallback(
-    (finalSession: MilitaryBattleSession, lootDrops?: CombatLootDrop[]) => {
-      if (!state) {
-        return {
-          outcome: 'retreat' as const,
-          creditsDelta: 0,
-          meritDelta: 0,
-          repDelta: 0,
-          warfrontNote: null,
-          newMedal: null,
-          injurySustained: null,
-          headline: 'Battle Concluded',
-          battleStats: finalSession.stats,
-        };
-      }
-      const prevState = latestStateRef.current ?? state;
-      const res = applyMilitaryBattleOutcome(prevState, finalSession, catalog);
-      if(res.state === prevState) return res.summary;
-      const activeAce = getActiveAcePerkModifiers(prevState);
-      const scaledLoot =
-        lootDrops && lootDrops.length > 0 && activeAce.lootCreditsBonusPct > 0
-          ? lootDrops.map((d) => ({
-              ...d,
-              credits: Math.round(d.credits * (1 + activeAce.lootCreditsBonusPct / 100)),
-            }))
-          : lootDrops;
-      const lootApplied =
-        scaledLoot && scaledLoot.length > 0
-          ? applyCombatLootToCharacter(res.state, scaledLoot)
-          : { state: res.state, summary: '' };
-      const aceProg = awardCombatProgression(lootApplied.state, {
-        won: finalSession.outcome === 'victory',
-        theater: finalSession.theater === 'space' ? 'space' : 'ground',
-        hardpointsDestroyed: finalSession.theater === 'space' ? finalSession.stats.countersLanded : 0,
-        difficulty: finalSession.deployment.difficulty,
-      });
-      triggerBurstFromDiff(prevState, aceProg.state, {
-        source: 'military',
-        passed: finalSession.outcome === 'victory',
-        labelOverride: res.summary.headline,
-      });
-      commitState(aceProg.state);
-      const extraNotes = [lootApplied.summary, aceProg.summary].filter(Boolean).join(' · ');
-      showFeedback(
-        extraNotes ? `${res.summary.headline} · ${extraNotes}` : res.summary.headline
-      );
-      return res.summary;
-    },
-    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
-  );
+  const {
+    handleApplyJob,
+    handlePromote,
+    handleDismissPromotionOffer,
+    handleResign,
+    handleRetire,
+    handleCommitExpansionState,
+    handleEndRetirement,
+    handlePoliticalAction,
+    handleDeclareCandidacy,
+    handleCampaignAction,
+    handleWithdrawCampaign,
+    handleCallElectionVote,
+    handleDismissElectionResolution,
+    handleExecuteDirective,
+    handleExecuteJobOperation,
+    handleDefect,
+  } = useCareerActions();
 
-  const handleLaunchConquestBattle = useCallback(
-    (stage: 'orbital_blockade' | 'ground_assault', planetId: string, overrideState?: CharacterState) => {
-      const current = overrideState ?? latestStateRef.current ?? state;
-      if (!current || !current.alive || current.prison) return;
-      const planet = catalog.planets.find((p) => p.id === planetId);
-      const planetName = planet?.name ?? planetId;
-      const defenderFactionId =
-        current.sagaExpansion?.activeConquest?.defenderFactionId ??
-        current.galacticState?.planetControlOverrides?.[planetId] ??
-        'hostile_garrison';
-      const defenderFaction = getFactionById(catalog, defenderFactionId);
-      const isOrbital = stage === 'orbital_blockade';
-      const deployment: MilitaryDeploymentOption = {
-        id: `conquest_${stage}_${planetId}`,
-        theater: isOrbital ? 'space' : 'ground',
-        difficulty: isOrbital ? 'veteran' : 'elite',
-        minScale: isOrbital ? 'high_command' : 'officer',
-        title: isOrbital
-          ? `Orbital Blockade Over ${planetName}`
-          : `Planetary Ground Invasion of ${planetName}`,
-        briefing: isOrbital
-          ? `Shatter ${defenderFaction?.name ?? 'hostile'} orbital picket fleets above ${planetName} to open planetary drop corridors.`
-          : `Lead your XCOM 2 veteran squad onto the surface of ${planetName} and seize the planetary citadel.`,
-        locationName: isOrbital ? `${planetName} High Orbit` : `${planetName} Surface`,
-        targetPlanetId: planetId,
-        enemyFactionName: defenderFaction?.name ?? 'Planetary Defense Command',
-        enemyForceName: isOrbital
-          ? `${defenderFaction?.shortName ?? 'Hostile'} Orbital Blockade Fleet`
-          : `${defenderFaction?.shortName ?? 'Hostile'} Citadel Garrison`,
-        maxRounds: 8,
-        enemyIntegrity: isOrbital ? 110 : 105,
-        enemyPower: isOrbital ? 58 : 62,
-        rewardCredits: isOrbital ? 7500 : 12000,
-        rewardMerit: isOrbital ? 45 : 70,
-        rewardRep: isOrbital ? 14 : 22,
-        warfrontShift: isOrbital ? 12 : 20,
-        hegemonyShift: isOrbital ? 6 : 12,
-        isSurpriseEngagement: false,
-      };
-      const session = createMilitaryBattleSession(current, deployment, catalog);
-      setConquestModal((prev) => ({ ...prev, open: false }));
-      setActiveConquestBattle({ stage, planetId, planetName });
-      playDatapadTone('confirm');
-      setActiveMilitaryBattle(session);
-    },
-    [state, catalog]
-  );
+  const {
+    handlePerformActivity,
+    handlePerformGalacticActivity,
+    handleBondRelationship,
+    handleCourtCompanion,
+    handleHaveChild,
+    handleAdoptFoundling,
+    handleContinueAsChild,
+  } = useFamilyActions(navigation);
 
-  const handleLaunchPlanetaryConquestFromMap = useCallback(
-    (planetId: string) => {
-      const current = latestStateRef.current ?? state;
-      if (!current) return;
-      const activeConq = current.sagaExpansion?.activeConquest;
-      if (
-        activeConq &&
-        activeConq.planetId === planetId &&
-        (activeConq.stage === 'orbital_blockade' || activeConq.stage === 'ground_assault')
-      ) {
-        handleLaunchConquestBattle(activeConq.stage, planetId, current);
-        return;
-      }
-      const res = startPlanetaryConquest(current, catalog, planetId);
-      if (!res.success) {
-        showFeedback(res.message);
-        playDatapadTone('alert');
-        setConquestModal({ open: true, tab: 'conquest' });
-        return;
-      }
-      commitState(res.state);
-      showFeedback(res.message);
-      handleLaunchConquestBattle('orbital_blockade', planetId, res.state);
-    },
-    [state, catalog, commitState, showFeedback, handleLaunchConquestBattle]
-  );
-
-  const handleSquadBattleReport = useCallback(
-    (report: {
-      won: boolean;
-      deployedVeteranIds: string[];
-      casualtyVeteranIds: string[];
-      totalEnemyKills: number;
-    }) => {
-      const current = latestStateRef.current ?? state;
-      if (!current) return;
-      const res = applyXcomBattleOutcomeToSquad(current, report);
-      commitState(res.state);
-    },
-    [state, commitState]
-  );
-
-  const handleConquestOutcome = useCallback(
-    (stage: 'orbital_blockade' | 'ground_assault', won: boolean) => {
-      const current = latestStateRef.current ?? state;
-      if (!current) return;
-      const res =
-        stage === 'orbital_blockade'
-          ? completeConquestOrbitalStage(current, catalog, won)
-          : completeConquestGroundStage(current, catalog, won);
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleProceedToConquestGround = useCallback(() => {
-    const current = latestStateRef.current ?? state;
-    const planetId =
-      activeConquestBattle?.planetId ?? current?.sagaExpansion?.activeConquest?.planetId;
-    if (!planetId) return;
-    handleLaunchConquestBattle('ground_assault', planetId, current ?? undefined);
-  }, [state, activeConquestBattle, handleLaunchConquestBattle]);
-
-  const handleAcceptSurpriseBattle = useCallback(() => {
-    if (!state || !pendingSurpriseBattle) return;
-    const session = createMilitaryBattleSession(state, pendingSurpriseBattle.deployment, catalog);
-    setPendingSurpriseBattle(null);
-    playDatapadTone('confirm');
-    setActiveMilitaryBattle(session);
-  }, [state, pendingSurpriseBattle, catalog]);
-
-  const handleDeclineSurpriseBattle = useCallback(() => {
-    if (!state || !pendingSurpriseBattle) return;
-    const next = declineWartimeSurpriseEngagement(state, pendingSurpriseBattle);
-    setPendingSurpriseBattle(null);
-    playDatapadTone('alert');
-    commitState(next);
-    showFeedback(`Held reserve during ${pendingSurpriseBattle.deployment.title}.`);
-  }, [state, pendingSurpriseBattle, commitState, showFeedback]);
-
-  const handleMedbayTreat = useCallback(() => {
-    if (!state) return;
-    const res = treatWoundsMedbay(state, catalog);
-    playDatapadTone(res.success ? 'heal' : 'alert');
-    if (res.success) {
-      commitState(res.state);
-    }
-    showFeedback(res.message);
-  }, [state, catalog, commitState, showFeedback]);
-
-  const handleTakeOvertime = useCallback(() => {
-    if (!state) return;
-    const res = takeOvertimeActionPoint(state);
-    playDatapadTone(res.success ? 'hazard' : 'alert');
-    if (res.success) {
-      commitState(res.state);
-    }
-    showFeedback(res.message);
-  }, [state, commitState, showFeedback]);
-
-  // Desktop Space shortcut is combined with tab switcher below handleSwitchTab declaration
-
-  const handleResolveCareerMilestone = useCallback(
-    (choiceId: string) => {
-      if (!state) return;
-      const milestone = getCareerMilestoneById(catalog, state.pendingCareerMilestoneId);
-      const res = resolveCareerMilestone(state, choiceId, catalog);
-      if (res.success) {
-        playDatapadTone('victory');
-        triggerBurstFromDiff(state, res.state, {
-          source: 'milestone',
-          labelOverride: milestone?.title ?? 'Career Milestone Achieved',
-        });
-        const signal = computeStateEventDeltas(
-          state,
-          res.state,
-          {
-            kind: 'character',
-            source: 'career_milestone',
-            category: 'career_milestone',
-            title: milestone?.title ?? 'Career Milestone Achieved',
-            summary: res.message,
-          },
-          catalog
-        );
-        setActiveEventSignal(signal);
-        setFeedback(null);
-        if (activeTab !== 'chronicle') {
-          setUnreadEventNotice('character');
-        }
-        commitState(res.state, milestone && {
-          kind: 'Career', key: milestone.id, title: milestone.title,
-          choice: milestone.choices.find(v => v.id === choiceId)?.label ?? choiceId,
-        });
-      } else {
-        playDatapadTone('alert');
-      }
-    },
-    [state, catalog, activeTab, commitState, triggerBurstFromDiff]
-  );
-
-  // Resolves a Galactic Era Transition choice, then dynamically loads the new era's jobs & events
-  const handleResolveTransition = useCallback(
-    async (choiceId: string) => {
-      if (!state || !state.pendingTransitionId || transitionResolving) return;
-      const transition = getTransitionById(catalog, state.pendingTransitionId);
-      if (!transition) return;
-
-      setTransitionResolving(true);
-      try {
-        // Hydrate the destination era's jobs_[to_era].json and events_[to_era].json right now
-        const nextEraCatalog = await ensureEraDataLoaded(transition.to_era);
-        const result = resolveEraTransition(state, choiceId, nextEraCatalog);
-        if (result.success) {
-          if (result.state.alive) {
-            const prevEraObj = catalog.eras.find((e) => e.id === state.eraId);
-            const nextEraObj = nextEraCatalog.eras.find((e) => e.id === transition.to_era);
-            setActiveCinematicTransition(
-              buildEraShiftTransition({
-                prevState: state,
-                nextState: result.state,
-                transitionDef: transition,
-                prevEra: prevEraObj,
-                nextEra: nextEraObj,
-                catalog: nextEraCatalog,
-                summaryMessage: result.message,
-              })
-            );
-          } else {
-            playDatapadTone('hazard');
-            triggerBurstFromDiff(state, result.state, {
-              source: 'transition',
-              labelOverride: transition.title,
-            });
-          }
-          const destLore = getLoreForEra(transition.to_era, nextEraCatalog);
-          const matchedLore =
-            destLore.find((e) => e.category === 'battles_legends') ?? destLore[0];
-          const signal = computeStateEventDeltas(
-            state,
-            result.state,
-            {
-              kind: 'galactic',
-              source: 'era_transition',
-              category: 'transition',
-              title: transition.title,
-              summary: result.message,
-              matchedLoreId: matchedLore?.id,
-            },
-            nextEraCatalog
-          );
-          setActiveEventSignal(signal);
-          setFeedback(null);
-          if (activeTab !== 'chronicle') {
-            setUnreadEventNotice('galactic');
-          }
-          const choice = getTransitionOutcomeForCharacter(transition, state, nextEraCatalog).choices.find(v => v.id === choiceId);
-          commitState(result.state, { kind: 'Era', key: transition.id, title: transition.title, choice: choice?.label ?? choiceId });
-        }
-      } finally {
-        setTransitionResolving(false);
-      }
-    },
-    [
-      state,
-      catalog,
-      transitionResolving,
-      activeTab,
-      ensureEraDataLoaded,
-      commitState,
-      triggerBurstFromDiff,
-    ]
-  );
-
-  const handleResolveEvent = useCallback(
-    (choiceId: string) => {
-      if (!state) return;
-      const eventObj =
-        state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
-          ? state.pendingProceduralEvent
-          : getEventById(catalog, state.pendingEventId);
-      const chosenOption = eventObj?.choices.find((c) => c.id === choiceId);
-      const result = resolveEventChoice(state, choiceId, catalog);
-      if (result.success) {
-        let nextState = result.state;
-        let finalSummary = result.message;
-
-        // Fail-Forward complication on missed stat check
-        if (
-          chosenOption?.stat_check &&
-          /fail|missed|fell short|caught|ambush/i.test(result.message)
-        ) {
-          const ff = applyFailForwardComplication(
-            nextState,
-            eventObj?.title ?? 'Galactic Incident',
-            chosenOption.stat_check.stat
-          );
-          nextState = ff.state;
-          finalSummary = `${finalSummary} ${ff.note}`;
-        }
-
-        const isJediTempleInduction =
-          eventObj?.id === JEDI_YOUNGLING_CONFIG.eventId &&
-          choiceId === 'join_jedi_temple_coruscant';
-
-        if (isJediTempleInduction) {
-          setActiveCinematicTransition(
-            buildJediTempleInductionTransition({
-              prevState: state,
-              nextState,
-              catalog,
-              eraData: getEffectiveEraData(nextState, catalog),
-            })
-          );
-        } else {
-          playDatapadTone(
-            !nextState.alive
-              ? 'hazard'
-              : nextState.prison && !state.prison
-                ? 'crime'
-                : 'confirm'
-          );
-          triggerBurstFromDiff(state, nextState, {
-            source: 'event',
-            category: eventObj?.category,
-          });
-        }
-        const matchedLore = eventObj ? getLoreForEvent(eventObj, nextState, catalog) : null;
-        const kind = eventObj?.category === 'galactic' ? 'galactic' : 'character';
-        const signal = computeStateEventDeltas(
-          state,
-          nextState,
-          {
-            kind,
-            source: 'random_event',
-            category: eventObj?.category ?? 'personal',
-            title: eventObj?.title ?? 'Event Resolved',
-            summary: finalSummary,
-            matchedLoreId: matchedLore?.id,
-          },
-          catalog
-        );
-        setActiveEventSignal(signal);
-        setFeedback(null);
-        if (activeTab !== 'chronicle') {
-          setUnreadEventNotice(kind);
-        }
-        commitState(nextState, eventObj && {
-          kind: 'Event', key: eventObj.id, title: eventObj.title, choice: chosenOption?.label ?? choiceId,
-        });
-      }
-    },
-    [state, catalog, activeTab, commitState, triggerBurstFromDiff]
-  );
-
-  const handleResolveBlueOption = useCallback(
-    (blueOption: BlueOptionMatch) => {
-      if (!state) return;
-      const eventObj =
-        state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
-          ? state.pendingProceduralEvent
-          : getEventById(catalog, state.pendingEventId);
-      if (!eventObj) return;
-      const { state: nextState, outcomeMessage } = resolveBlueOption(state, eventObj, blueOption);
-      playDatapadTone('confirm');
-      triggerBurstFromDiff(state, nextState, {
-        source: 'event',
-        category: eventObj.category,
-      });
-      const kind = eventObj.category === 'galactic' ? 'galactic' : 'character';
-      const signal = computeStateEventDeltas(
-        state,
-        nextState,
-        {
-          kind,
-          source: 'random_event',
-          category: eventObj.category ?? 'personal',
-          title: `${eventObj.title} · Blue Option`,
-          summary: outcomeMessage,
-        },
-        catalog
-      );
-      setActiveEventSignal(signal);
-      setFeedback(outcomeMessage);
-      commitState(nextState, { kind: 'Event', key: eventObj.id, title: eventObj.title, choice: blueOption.label });
-    },
-    [state, catalog, commitState, triggerBurstFromDiff]
-  );
-
-  const handleApplyJob = useCallback(
-    (jobId: string) => {
-      if (!state) return;
-      const res = applyForJob(state, jobId, catalog);
-      playDatapadTone(res.success ? 'confirm' : 'alert');
-      if (res.success) {
-        commitState(res.state);
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handlePromote = useCallback(
-    (targetJobId?: string) => {
-      if (!state) return;
-      const prevJob = getJobById(catalog, state.currentJobId);
-      const res = promoteCharacter(state, catalog, targetJobId);
-      playDatapadTone(res.success ? 'promote' : 'alert');
-      if (res.success) {
-        const promotedJob = getJobById(catalog, res.state.currentJobId);
-        triggerBurstFromDiff(state, res.state, {
-          source: 'promotion',
-          labelOverride: promotedJob
-            ? `Tier ${promotedJob.rankTier} · ${promotedJob.title}`
-            : undefined,
-        });
-        if (promotedJob && !res.state.pendingCareerMilestoneId) {
-          const faction = getFactionById(catalog, res.state.factionId);
-          setPendingPromotionShowcase({
-            id: Date.now(),
-            previousTitle: prevJob?.title ?? null,
-            previousTier: prevJob?.rankTier ?? 0,
-            newTitle: promotedJob.title,
-            newTier: promotedJob.rankTier,
-            salary: promotedJob.salary,
-            salaryDelta: Math.max(0, promotedJob.salary - (prevJob?.salary ?? 0)),
-            factionName: faction?.name ?? res.state.factionId,
-            factionId: res.state.factionId,
-            year: res.state.currentYear,
-            category: promotedJob.rankLabel,
-            forceRequired: Boolean(promotedJob.requirements?.force_sensitivity),
-          });
-        }
-        commitState(res.state);
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
-  );
-
-  const handleDismissPromotionOffer = useCallback(() => {
-    if (!state || !state.pendingPromotionOffer) return;
-    playDatapadTone('nav');
-    commitState({
-      ...state,
-      pendingPromotionOffer: null,
-    });
-  }, [state, commitState]);
-
-  const handleResign = useCallback(() => {
-    if (!state) return;
-    playDatapadTone('nav');
-    const next = resignFromJob(state, catalog);
-    commitState(next);
-    showFeedback('Resigned from your current assignment.');
-  }, [state, catalog, commitState, showFeedback]);
-
-  const handleRetire = useCallback(() => {
-    if (!state) return;
-    const res = retireFromCareer(state, catalog);
-    if (res.success) {
-      playDatapadTone('credits');
-      const hof = saveHallOfFameEntry(
-        buildHallOfFameEntry(res.state, catalog, getLegacyScore(res.state, catalog), 'retired')
-      );
-      setHallOfFameEntries(hof);
-      commitState(res.state);
-    } else {
-      playDatapadTone('alert');
-    }
-    showFeedback(res.message);
-  }, [state, catalog, commitState, showFeedback]);
-
-  const handleCommitExpansionState = useCallback(
-    (next: CharacterState, message: string, tone: DatapadToneKind = 'tap') => {
-      const before = latestStateRef.current?.legends?.active;
-      const achieved = next.legends?.active?.goalAge != null && before?.goalAge == null;
-      playDatapadTone(achieved ? 'victory' : tone);
-      commitState(next);
-      if (message) showFeedback(achieved ? message + ' · Living Legends goal complete' : message);
-    },
-    [commitState, showFeedback]
-  );
-
-  const handleEndRetirement = useCallback(() => {
-    if (!state) return;
-    playDatapadTone('confirm');
-    const next = endRetirement(state);
-    commitState(next);
-    showFeedback('Returned to active duty — retirement pension suspended.');
-  }, [state, commitState, showFeedback]);
-
-  useEffect(() => {
-    if (!rallyCelebration) return;
-    const timer = window.setTimeout(() => {
-      setRallyCelebration((prev) =>
-        prev && prev.burstId === rallyCelebration.burstId ? null : prev
-      );
-    }, 3200);
-    return () => window.clearTimeout(timer);
-  }, [rallyCelebration]);
-
-  const handlePoliticalAction = useCallback(
-    (actionId: PoliticalActionId, billId?: string) => {
-      if (!state) return;
-      const res = performPoliticalAction(state, actionId, catalog, Math.random, billId);
-      if (res.outcome === 'blocked') {
-        playDatapadTone('alert');
-        showFeedback(res.message);
-        return;
-      }
-      playDatapadTone(
-        actionId === 'vote_no_confidence'
-          ? res.outcome === 'success'
-            ? 'victory'
-            : 'hazard'
-          : actionId === 'draft_legislation'
-            ? res.outcome === 'success'
-              ? 'victory'
-              : 'alert'
-            : res.outcome === 'success'
-              ? 'promote'
-              : 'alert'
-      );
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleDeclareCandidacy = useCallback(
-    (tierId: ElectionTierId, plankIds: string[]) => {
-      if (!state) return;
-      const res = declareCandidacy(state, tierId, plankIds, catalog);
-      if (!res.success) {
-        playDatapadTone('alert');
-        showFeedback(res.message);
-        return;
-      }
-      playDatapadTone('confirm');
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleCampaignAction = useCallback(
-    (actionId: ElectionCampaignActionId) => {
-      if (!state) return;
-      const res = runCampaignAction(state, actionId, catalog);
-      if (!res.success) {
-        playDatapadTone('alert');
-        showFeedback(res.message);
-        return;
-      }
-      if (actionId === 'rally') {
-        playDatapadTone('victory');
-        const campaignFactionId =
-          state.electionState?.activeCampaign?.factionId ?? state.factionId;
-        const factionAccent =
-          getFactionById(catalog, campaignFactionId)?.accentColor ?? '#4EA8DE';
-        rallyBurstSeqRef.current += 1;
-        setRallyCelebration({
-          burstId: rallyBurstSeqRef.current,
-          pollGain: res.pollGain ?? 6,
-          actionLabel: res.actionLabel ?? 'Planetary Rally',
-          factionColor: factionAccent,
-          applausePhrases: getRallyApplausePhrases(campaignFactionId, catalog),
-        });
-      } else {
-        playDatapadTone('confirm');
-      }
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleWithdrawCampaign = useCallback(() => {
-    if (!state) return;
-    const res = withdrawFromCampaign(state, catalog);
-    if (!res.success) {
-      playDatapadTone('alert');
-      showFeedback(res.message);
-      return;
-    }
-    playDatapadTone('nav');
-    commitState(res.state);
-    showFeedback(res.message);
-  }, [state, catalog, commitState, showFeedback]);
-
-  const handleCallElectionVote = useCallback(() => {
-    if (!state) return;
-    const res = resolveElectionDay(state, catalog);
-    if (!res.resolution) return;
-    playDatapadTone(res.won ? 'victory' : 'alert');
-    commitState(res.state);
-  }, [state, catalog, commitState]);
-
-  const handleDismissElectionResolution = useCallback(() => {
-    if (!state) return;
-    playDatapadTone('nav');
-    const next = dismissPendingElectionResolution(state);
-    commitState(next);
-  }, [state, commitState]);
-
-  const handleExecuteDirective = useCallback(
-    (directiveId: GalacticDirectiveId, options?: GalacticDirectiveExecutionOptions) => {
-      if (!state) return;
-      const res = executeGalacticDirective(state, directiveId, catalog, Math.random, options);
-      if (res.outcome === 'blocked') {
-        playDatapadTone('alert');
-        showFeedback(res.message);
-        return;
-      }
-      playDatapadTone(
-        directiveId === 'diverge_timeline'
-          ? 'hyperspace'
-          : res.outcome === 'success'
-            ? directiveId === 'supreme_decree' ||
-              directiveId === 'theater_offensive' ||
-              directiveId === 'commission_superproject'
-              ? 'victory'
-              : 'promote'
-            : 'hazard'
-      );
-      triggerBurstFromDiff(state, res.state, {
-        source: directiveId === 'diverge_timeline' ? 'transition' : 'directive',
-        passed: res.outcome === 'success',
-      });
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
-  );
-
-  const handleExecuteJobOperation = useCallback(
-    (operationId: string) => {
-      if (!state) return;
-      const res = executeJobOperation(state, operationId, catalog);
-      if (!res.success) {
-        playDatapadTone('alert');
-        showFeedback(res.message);
-        return;
-      }
-      playDatapadTone(res.passed ? 'promote' : 'hazard');
-      triggerBurstFromDiff(state, res.state, {
-        source: 'operation',
-        passed: res.passed,
-      });
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
-  );
-
-  const handleDefect = useCallback(
-    (targetFactionId: string) => {
-      if (!state) return;
-      const res = defectToFaction(state, targetFactionId, catalog);
-      if (res.success) {
-        setActiveCinematicTransition(
-          buildFactionDefectionTransition({
-            prevState: state,
-            nextState: res.state,
-            targetFactionId,
-            catalog,
-            summaryMessage: res.message,
-          })
-        );
-        commitState(res.state);
-      } else {
-        playDatapadTone('alert');
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handlePerformActivity = useCallback(
-    (activityId: string) => {
-      if (!state) return;
-      const res = performLifeActivity(state, activityId, catalog);
-      if (res.success) {
-        const key = activityId.toLowerCase();
-        const tone: DatapadToneKind =
-          key.includes('force') || key.includes('medit') || key.includes('temple') || key.includes('kyber')
-            ? 'force'
-            : key.includes('bacta') || key.includes('med') || key.includes('heal') || key.includes('rest')
-              ? 'heal'
-              : key.includes('work') || key.includes('shift') || key.includes('trade') || key.includes('salvage')
-                ? 'credits'
-                : 'train';
-        playDatapadTone(tone);
-        if (
-          tone === 'force' ||
-          (res.state.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0) ||
-          res.state.credits - state.credits >= 500
-        ) {
-          triggerBurstFromDiff(state, res.state, {
-            source: 'activity',
-            category: tone === 'force' ? 'force' : undefined,
-          });
-        }
-        commitState(res.state);
-      } else {
-        playDatapadTone('alert');
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
-  );
-
-  const handlePerformGalacticActivity = useCallback(
-    (activityId: string) => {
-      if (!state) return;
-      const res = performActivity(state, activityId, catalog);
-      if (res.outcome === 'blocked') {
-        playDatapadTone('alert');
-        showFeedback(res.message);
-        return;
-      }
-      const key = activityId.toLowerCase();
-      playDatapadTone(
-        res.outcome === 'win'
-          ? key.includes('force') || key.includes('sith') || key.includes('jedi')
-            ? 'force'
-            : 'credits'
-          : res.outcome === 'risk'
-            ? 'hazard'
-            : 'train'
-      );
-      if (res.outcome === 'win' || res.outcome === 'risk') {
-        triggerBurstFromDiff(state, res.state, {
-          source: 'activity',
-          category: key.includes('force') || key.includes('sith') || key.includes('jedi') ? 'force' : undefined,
-          passed: res.outcome === 'win',
-        });
-      }
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
-  );
-
-  const handleBondRelationship = useCallback(
-    (relationshipId: string) => {
-      if (!state) return;
-      const res = bondWithRelationship(state, relationshipId);
-      playDatapadTone(res.success ? 'heal' : 'alert');
-      if (res.success) {
-        commitState(res.state);
-      }
-      showFeedback(res.message);
-    },
-    [state, commitState, showFeedback]
-  );
-
-  const handleCourtCompanion = useCallback(
-    (relationshipId: string) => {
-      if (!state) return;
-      const res = courtCompanion(state, relationshipId);
-      playDatapadTone(res.success ? 'promote' : 'alert');
-      if (res.success) {
-        commitState(res.state);
-      }
-      showFeedback(res.message);
-    },
-    [state, commitState, showFeedback]
-  );
-
-  const handleHaveChild = useCallback(
-    (partnerId: string) => {
-      if (!state) return;
-      const res = haveChildWithPartner(state, partnerId, catalog);
-      if (res.success) {
-        playDatapadTone('victory');
-        commitState(res.state);
-      } else {
-        playDatapadTone('alert');
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleAdoptFoundling = useCallback(() => {
-    if (!state) return;
-    const res = adoptFoundling(state, catalog);
-    if (res.success) {
-      playDatapadTone('promote');
-      commitState(res.state);
-    } else {
-      playDatapadTone('alert');
-    }
-    showFeedback(res.message);
-  }, [state, catalog, commitState, showFeedback]);
-
-  const handleContinueAsChild = useCallback(
-    async (childId: string) => {
-      if (!state) return;
-      const hydrated = await ensureEraDataLoaded(state.eraId);
-      const res = continueAsChild(state, childId, hydrated);
-      if (!res.success) {
-        playDatapadTone('alert');
-        showFeedback(res.message);
-        return;
-      }
-      setActiveCinematicTransition(
-        buildDynastySuccessionTransition({
-          prevState: state,
-          heirState: res.state,
-          catalog: hydrated,
-          eraData: getEffectiveEraData(res.state, hydrated),
-        })
-      );
-      scrollCacheRef.current = {};
-      setNavStack([]);
-      setInlineJumpLabel(null);
-      commitState(res.state);
-      setActiveTab('self');
-      setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
-      setPhase('playing');
-      showFeedback(res.message);
-    },
-    [state, ensureEraDataLoaded, commitState, showFeedback]
-  );
-
-  const handlePurchaseAsset = useCallback(
-    (assetId: string) => {
-      if (!state) return;
-      const res = purchaseAsset(state, assetId, catalog);
-      playDatapadTone(res.success ? 'credits' : 'alert');
-      if (res.success) {
-        commitState(res.state);
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleTravelPlanet = useCallback(
-    (planetId: string) => {
-      if (!state) return;
-      const summary = getQuickTravelSummary(state, catalog);
-      const entry = summary.entries.find((e) => e.planet.id === planetId);
-      if (
-        !entry ||
-        entry.isHomeBase ||
-        !entry.reachableByFleet ||
-        !state.alive ||
-        Boolean(state.prison) ||
-        Boolean(state.pendingEventId) ||
-        Boolean(state.pendingTransitionId) ||
-        Boolean(state.pendingCareerMilestoneId)
-      ) {
-        const fallback = travelToPlanet(state, planetId, catalog);
-        if (fallback.success) {
-          if (fallback.state.currentPlanetId !== state.currentPlanetId) {
-            setActiveCinematicTransition(
-              buildPlanetTravelTransition({
-                prevState: state,
-                nextState: fallback.state,
-                destinationPlanetId: fallback.state.currentPlanetId,
-                farePaid: Math.max(0, state.credits - fallback.state.credits),
-                catalog,
-                eraData: getEffectiveEraData(fallback.state, catalog),
-              })
-            );
-          } else {
-            playDatapadTone('hyperspace');
-          }
-          commitState(fallback.state);
-          setNavPrefs((prev) => recordRecentPlanet(prev, planetId));
-        } else {
-          playDatapadTone('alert');
-        }
-        showFeedback(fallback.message);
-        return;
-      }
-
-      const routeId = ensureFrontierState(state).selectedRouteId;
-      const voyage = initiateHyperspaceVoyage(state, planetId, entry.fare, routeId, catalog);
-      if (voyage.success) {
-        if (voyage.triggeredEncounter) {
-          playDatapadTone('alert');
-        } else if (voyage.state.currentPlanetId !== state.currentPlanetId) {
-          setActiveCinematicTransition(
-            buildPlanetTravelTransition({
-              prevState: state,
-              nextState: voyage.state,
-              destinationPlanetId: voyage.state.currentPlanetId,
-              farePaid: Math.max(0, state.credits - voyage.state.credits),
-              catalog,
-              eraData: getEffectiveEraData(voyage.state, catalog),
-            })
-          );
-        } else {
-          playDatapadTone('hyperspace');
-        }
-        commitState(voyage.state);
-        setNavPrefs((prev) => recordRecentPlanet(prev, planetId));
-      } else {
-        playDatapadTone('alert');
-      }
-      showFeedback(voyage.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handlePurchaseStarship = useCallback(
-    (shipId: string) => {
-      if (!state) return;
-      const res = purchaseStarship(state, shipId, catalog);
-      if (res.success) {
-        const boughtShip = catalog.starships.find((s) => s.id === shipId);
-        if (boughtShip) {
-          setActiveCinematicTransition(
-            buildStarshipCommissionTransition({
-              state: res.state,
-              ship: boughtShip,
-              catalog,
-            })
-          );
-        } else {
-          playDatapadTone('credits');
-        }
-        commitState(res.state);
-      } else {
-        playDatapadTone('alert');
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleTrainForcePower = useCallback(
-    (powerId: string) => {
-      if (!state) return;
-      const res = trainForcePower(state, powerId, catalog);
-      playDatapadTone(res.success ? 'force' : 'hazard');
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  // Minigame Launchers (Fun, Job Duty, Crime Heist, Prison Slice Escape)
-  const handleLaunchFunMinigame = useCallback((mg: FunMinigameDef) => {
-    playDatapadTone(
-      mg.type === 'force_telekinesis'
-        ? 'force'
-        : mg.type === 'sabacc' || mg.type === 'cantina_pazaak'
-          ? 'sabacc'
-          : 'confirm'
-    );
-    setActiveMinigame({
-      mode: 'fun',
-      id: mg.id,
-      type: mg.type,
-      title: mg.name,
-      subtitle: mg.description,
-    });
-  }, []);
-
-  const handleLaunchJobMinigame = useCallback((mg: JobMinigameDef) => {
-    playDatapadTone('confirm');
-    setActiveMinigame({
-      mode: 'job',
-      id: mg.id,
-      type: mg.type,
-      title: mg.title,
-      subtitle: mg.subtitle,
-    });
-  }, []);
-
-  const handleLaunchCrimeMinigame = useCallback((crime: CrimeSidegig) => {
-    playDatapadTone('crime');
-    setActiveMinigame({
-      mode: 'crime',
-      id: crime.id,
-      type: crime.minigameType,
-      title: crime.name,
-      subtitle: 'Win this minigame for a +24 heist skill bonus!',
-    });
-  }, []);
-
-  const handleLaunchEscapeSlice = useCallback(() => {
-    if (!state?.prison) return;
-    playDatapadTone('crime');
-    setActiveMinigame({
-      mode: 'escape',
-      id: 'escape_slice',
-      type: 'slicer_override',
-      title: `Breakout: ${state.prison.facilityName}`,
-      subtitle: 'Repeat the 4-node security cipher to drop the ray shields!',
-    });
-  }, [state?.prison]);
-
-  const handleCompleteMinigame = useCallback(
-    (result: { won: boolean; score: number }) => {
-      if (!state || !activeMinigame) {
-        setActiveMinigame(null);
-        return;
-      }
-      const res = applyMinigameOutcome(
-        state,
-        {
-          mode: activeMinigame.mode,
-          id: activeMinigame.id,
-          title: activeMinigame.title,
-          won: result.won,
-          score: result.score,
-        },
-        catalog
-      );
-      playDatapadTone(result.won ? 'victory' : !res.state.alive ? 'hazard' : 'alert');
-      setActiveMinigame(null);
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, activeMinigame, catalog, commitState, showFeedback]
-  );
-
-  // Crime & Prison Direct Handlers
-  const handleCommitCrimeQuick = useCallback(
-    (crimeId: string) => {
-      if (!state) return;
-      const res = commitCrimeSidegig(state, crimeId, catalog, 0);
-      playDatapadTone(res.success ? 'credits' : res.state.alive ? 'crime' : 'hazard');
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleServePrisonLabor = useCallback(() => {
-    if (!state) return;
-    const res = servePrisonLabor(state, catalog);
-    playDatapadTone(res.success ? 'train' : 'alert');
-    if (res.success) {
-      commitState(res.state);
-    }
-    showFeedback(res.message);
-  }, [state, catalog, commitState, showFeedback]);
-
-  const handleAttemptEscape = useCallback(
-    (method: 'bribe' | 'riot') => {
-      if (!state) return;
-      const res = attemptPrisonEscape(state, method, catalog);
-      playDatapadTone(res.success ? 'hyperspace' : res.state.alive ? 'hazard' : 'alert');
-      commitState(res.state);
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
+  const {
+    handlePurchaseAsset,
+    handleTravelPlanet,
+    handlePurchaseStarship,
+    handleTrainForcePower,
+  } = useTravelActions(navigation);
 
   const handleToggleMute = useCallback(() => {
     const next = !isSoundMuted();
@@ -2059,446 +652,8 @@ function AppInner({ resume }: { resume: boolean }) {
     setPhase('title');
   }, [cancelPendingSave, setFeedback, setPhase, setSavedState, setState]);
 
-  const currentEra = useMemo(
-    () => (state ? getEffectiveEraData(state, catalog) : undefined),
-    [catalog, state]
-  );
-  const currentFaction = useMemo(
-    () => (state ? getFactionById(catalog, state.factionId) : undefined),
-    [catalog, state]
-  );
-  const pendingTransition = useMemo(
-    () => (state ? getTransitionById(catalog, state.pendingTransitionId) : undefined),
-    [catalog, state]
-  );
-  const pendingCareerMilestone = useMemo(
-    () => (state ? getCareerMilestoneById(catalog, state.pendingCareerMilestoneId) : undefined),
-    [catalog, state]
-  );
-  const pendingEvent = useMemo(
-    () =>
-      state
-        ? state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
-          ? state.pendingProceduralEvent
-          : getEventById(catalog, state.pendingEventId)
-        : undefined,
-    [catalog, state]
-  );
-  const relevantLoreDispatches = useMemo(
-    () => (state ? getRelevantLoreEntries(state, catalog) : []),
-    [catalog, state]
-  );
-  const activeDispatchIndex =
-    relevantLoreDispatches.length > 0 ? dispatchIndex % relevantLoreDispatches.length : 0;
-  const topLoreDispatch = relevantLoreDispatches[activeDispatchIndex];
-
-  const closeAllNavigationModals = useCallback((clearTrail = false) => {
-    setQuickJumpOpen(false);
-    setLegacyPosterOpen(false);
-    setGalacticHubOpen(false);
-    setCrewModalOpen(false);
-    setSabaccModalOpen(false);
-    setForgeModalOpen(false);
-    setTacticalShowdownModalOpen(false);
-    setCanonDivergenceModalOpen(false);
-    setLocalLoreMasterModalOpen(false);
-    setLegacyOrderEchoesModalOpen(false);
-    setSkillEncountersModalOpen(false);
-    setDiplomaticSummitModalOpen(false);
-    setLivingCompanionsModalOpen(false);
-    setGalacticExchangeModalOpen(false);
-    setSagaCrawlModalOpen(false);
-    setForceDuelModalOpen(false);
-    setBountyHuntModalOpen(false);
-    setConvoyOpsModal((prev) => ({ ...prev, open: false }));
-    setHallOfFameOpen(false);
-    setDynastyModal((prev) => ({ ...prev, open: false }));
-    setConquestModal((prev) => ({ ...prev, open: false }));
-    setUnderworldModalOpen(false);
-    setForceMandoModal((prev) => ({ ...prev, open: false }));
-    setStoryEngineModalOpen(false);
-    setHolocronGuideOpen(false);
-    setReleaseBriefingOpen(false);
-    if (clearTrail) {
-      setNavStack([]);
-      setInlineJumpLabel(null);
-    }
-  }, []);
-
-  const handleToggleShowAllUnlocked = useCallback(() => {
-    playDatapadTone('nav');
-    setNavPrefs((prev) => {
-      const next: NavigationPrefs = { ...prev, showAllUnlocked: !prev.showAllUnlocked };
-      saveNavigationPrefs(next);
-      return next;
-    });
-  }, []);
-
-  const handleToggleDisableTabSwipe = useCallback(() => {
-    playDatapadTone('nav');
-    setNavPrefs((prev) => {
-      const next: NavigationPrefs = { ...prev, disableTabSwipe: !prev.disableTabSwipe };
-      saveNavigationPrefs(next);
-      return next;
-    });
-  }, []);
-
-  const handleToggleBookmarkPlanet = useCallback((planetId: string) => {
-    playDatapadTone('tap');
-    setNavPrefs((prev) => toggleBookmarkedPlanet(prev, planetId));
-  }, []);
-
-  const cancelSeek = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => cancelSeek.current?.(), []);
-  const seek = useCallback((id: string) => {
-    cancelSeek.current?.();
-    cancelSeek.current = revealSection(id, !!state?.world, () => {
-      showFeedback('This feature is unavailable in your current situation.');
-    });
-  }, [state?.world, showFeedback]);
-
-  const handleSwitchTab = useCallback(
-    (
-      tabInput: PrimaryTabId | LegacyTabId,
-      options?: {
-        preserveNavStack?: boolean;
-        targetSubTab?: string;
-        scrollY?: number;
-        scrollTargetId?: string;
-        inventory?: InventoryTarget;
-      }
-    ) => {
-      cancelSeek.current?.();
-      const tab = routedTab(migrateLegacyTabId(tabInput), options?.targetSubTab);
-      playDatapadTone('nav');
-      if (
-        document.activeElement instanceof HTMLElement &&
-        document.activeElement !== document.body
-      ) {
-        document.activeElement.blur();
-      }
-      if (typeof window !== 'undefined') {
-        const curSub = navPrefs.lastSubTabs[activeTab] ?? 'default';
-        scrollCacheRef.current[`${activeTab}:${curSub}`] = window.scrollY;
-      }
-      if (!options?.preserveNavStack) {
-        setNavStack([]);
-        setInlineJumpLabel(null);
-      }
-      if (tabInput === 'career') {
-        const mapped = options?.targetSubTab ?? 'duty';
-        setPathModeRequest({ mode: 'career', subTab: mapped, nonce: Date.now() });
-        if (!options?.targetSubTab) {
-          setNavPrefs((prev) => saveLastSubTab(prev, 'path', mapped));
-        }
-      } else if (tabInput === 'activities') {
-        const mapped = options?.targetSubTab ?? 'planet';
-        setPathModeRequest({ mode: 'ops', subTab: mapped, nonce: Date.now() });
-        if (!options?.targetSubTab) {
-          setNavPrefs((prev) => saveLastSubTab(prev, 'path', mapped));
-        }
-      }
-      if (options?.targetSubTab) {
-        if (tab === 'chronicle') {
-          setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
-          setChronicleSubTabRequest({ tab: options.targetSubTab as ChronicleSubTabId, nonce: Date.now() });
-        } else if (
-          tabInput === 'career' ||
-          (tab === 'path' &&
-            (options.targetSubTab === 'duty' ||
-              options.targetSubTab === 'jobs' ||
-              options.targetSubTab === 'ops' ||
-              options.targetSubTab === 'sovereignty' ||
-              options.targetSubTab === 'supremacy' ||
-              options.targetSubTab === 'syndicate' ||
-              options.targetSubTab === 'fleet_covert' ||
-              options.targetSubTab === 'active' ||
-              options.targetSubTab === 'market'))
-        ) {
-          const mappedCareerTab: CareerSubTabId =
-            options.targetSubTab === 'active'
-              ? 'duty'
-              : options.targetSubTab === 'market'
-                ? 'jobs'
-                : (options.targetSubTab as CareerSubTabId);
-          setNavPrefs((prev) => saveLastSubTab(prev, 'path', mappedCareerTab));
-          setPathModeRequest({ mode: 'career', subTab: mappedCareerTab, nonce: Date.now() });
-          setCareerSubTabRequest({ tab: mappedCareerTab, nonce: Date.now() });
-          setLastCareerSubTab(mappedCareerTab);
-        } else if (tabInput === 'activities' || tab === 'path') {
-          setNavPrefs((prev) => saveLastSubTab(prev, 'path', options.targetSubTab!));
-          setPathModeRequest({ mode: 'ops', subTab: options.targetSubTab, nonce: Date.now() });
-          setActivitiesSubTabRequest({ tab: options.targetSubTab as ActivitiesSubTabId, nonce: Date.now() });
-          setLastActivitiesSubTab(options.targetSubTab as ActivitiesSubTabId);
-        } else if (tab === 'galaxy') {
-          setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
-          setFactionsSubTabRequest({ tab: options.targetSubTab as FactionsSubTabId, nonce: Date.now() });
-        } else if (tab === 'self' || tab === 'assets') {
-          setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
-          setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, inventory: options.inventory, nonce: Date.now() });
-        }
-      }
-      setActiveTab(tab);
-      if (tab === 'chronicle') {
-        setUnreadEventNotice(null);
-      }
-      if (options?.scrollTargetId) {
-        restoreScrollForPosition(0);
-        seek(options.scrollTargetId);
-      } else {
-        const targetY = options?.scrollY ?? 0;
-        restoreScrollForPosition(targetY);
-      }
-    },
-    [activeTab, navPrefs.lastSubTabs, restoreScrollForPosition, seek]
-  );
-
-  const handleSubTabChange = useCallback(
-    (tab: PrimaryTabId, nextSubTab: string) => {
-      const prevSubTab = navPrefs.lastSubTabs[tab] ?? 'default';
-      if (prevSubTab === nextSubTab) return;
-      if (tab === 'self' || tab === 'assets') setLifeSubTabRequest(null);
-      if (inlineJumpLabel) {
-        setInlineJumpLabel(null);
-        setNavStack([]);
-      }
-      if (typeof window !== 'undefined') {
-        scrollCacheRef.current[`${tab}:${prevSubTab}`] = window.scrollY;
-      }
-      setNavPrefs((prev) => saveLastSubTab(prev, tab, nextSubTab));
-      restoreScrollForPosition(0);
-    },
-    [navPrefs.lastSubTabs, restoreScrollForPosition, inlineJumpLabel]
-  );
-
-  const handleChronicleSubTabChange = useCallback(
-    (sub: ChronicleSubTabId) => handleSubTabChange('chronicle', sub),
-    [handleSubTabChange]
-  );
-
-  const handleLifeSubTabChange = useCallback(
-    (sub: LifeSubTabId) => handleSubTabChange('self', sub),
-    [handleSubTabChange]
-  );
-
-  const handleAssetsSubTabChange = useCallback(
-    (sub: LifeSubTabId) => handleSubTabChange('assets', sub),
-    [handleSubTabChange]
-  );
-
-  const handleFactionsSubTabChange = useCallback(
-    (sub: FactionsSubTabId) => handleSubTabChange('galaxy', sub),
-    [handleSubTabChange]
-  );
-
-  const handleOpenLoreInCodex = useCallback(
-    (loreId: string) => {
-      playDatapadTone('tap');
-      setFocusedLoreId(loreId);
-      setFocusCodexSignal((n) => n + 1);
-      handleSwitchTab('chronicle', { targetSubTab: 'lore_codex' });
-    },
-    [handleSwitchTab]
-  );
-
   // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[5] to switch Datapad tabs
-  useEffect(() => {
-    const onGlobalShortcut = (e: KeyboardEvent) => {
-      if (phase !== 'playing' || activeMinigame || !state?.alive) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const el = document.activeElement as HTMLElement | null;
-      const tag = el?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-
-      if (e.key >= '1' && e.key <= '5') {
-        const target = PRIMARY_TAB_ORDER[Number(e.key) - 1];
-        if (target && target !== activeTab) {
-          e.preventDefault();
-          handleSwitchTab(target);
-        }
-        return;
-      }
-
-      if (e.key !== ' ') return;
-      if (
-        activeCinematicTransition ||
-        state.pendingEventId ||
-        state.pendingTransitionId ||
-        state.pendingCareerMilestoneId ||
-        state.electionState?.pendingResolution
-      ) {
-        return;
-      }
-      if (
-        tag === 'SUMMARY' ||
-        tag === 'BUTTON' ||
-        tag === 'A' ||
-        el?.getAttribute('role') === 'button' ||
-        el?.getAttribute('role') === 'tab'
-      ) {
-        return;
-      }
-      e.preventDefault();
-      handleAgeUp();
-    };
-    window.addEventListener('keydown', onGlobalShortcut);
-    return () => window.removeEventListener('keydown', onGlobalShortcut);
-  }, [
-    phase,
-    activeMinigame,
-    activeTab,
-    activeCinematicTransition,
-    state?.alive,
-    state?.pendingEventId,
-    state?.pendingTransitionId,
-    state?.pendingCareerMilestoneId,
-    handleAgeUp,
-    handleSwitchTab,
-  ]);
-
-  const handleOpenTravel = useCallback(() => {
-    if (state && state.age < 17 && !navPrefs.showAllUnlocked) {
-      playDatapadTone('alert');
-      showFeedback('Interstellar travel unlocks at Age 17 (or disable Stage Filter in Menu).');
-      return;
-    }
-    handleSwitchTab('self', { targetSubTab: 'travel' });
-  }, [state, navPrefs.showAllUnlocked, handleSwitchTab, showFeedback]);
-
-  const handleOpenVenues = useCallback(() => {
-    handleSwitchTab('life', { targetSubTab: 'shop', scrollTargetId: 'life-venues' });
-  }, [handleSwitchTab]);
-
-  const handleJumpToLifeSection = useCallback(
-    (
-      subTab: LifeSubTabId,
-      elementId?: string,
-      preserveNavStack = false
-    ) => {
-      handleSwitchTab('life', {
-        preserveNavStack,
-        targetSubTab: subTab,
-        scrollTargetId: elementId,
-      });
-    },
-    [handleSwitchTab]
-  );
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase() ?? '';
-      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
-      if (phase === 'playing' && e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        e.preventDefault();
-        setQuickJumpOpen((prev) => !prev);
-        return;
-      }
-      if (e.key !== 'Escape') return;
-
-      if (phase === 'paused') {
-        playDatapadTone('nav');
-        setPhase('playing');
-        return;
-      }
-      if (phase !== 'playing') return;
-
-      if (activeMinigame) {
-        playDatapadTone('nav');
-        setActiveMinigame(null);
-        return;
-      }
-      if (
-        activeCinematicTransition ||
-        state?.pendingEventId ||
-        state?.pendingTransitionId ||
-        state?.pendingCareerMilestoneId
-      ) {
-        return;
-      }
-
-      if (quickJumpOpen) {
-        playDatapadTone('nav');
-        setQuickJumpOpen(false);
-        return;
-      }
-
-      const anyNavModalOpen =
-        legacyPosterOpen ||
-        galacticHubOpen ||
-        crewModalOpen ||
-        sabaccModalOpen ||
-        forgeModalOpen ||
-        tacticalShowdownModalOpen ||
-        canonDivergenceModalOpen ||
-        localLoreMasterModalOpen ||
-        legacyOrderEchoesModalOpen ||
-        skillEncountersModalOpen ||
-        diplomaticSummitModalOpen ||
-        livingCompanionsModalOpen ||
-        galacticExchangeModalOpen ||
-        sagaCrawlModalOpen ||
-        forceDuelModalOpen ||
-        bountyHuntModalOpen ||
-        convoyOpsModal.open ||
-        hallOfFameOpen ||
-        dynastyModal.open ||
-        conquestModal.open ||
-        underworldModalOpen ||
-        forceMandoModal.open ||
-        storyEngineModalOpen ||
-        holocronGuideOpen;
-
-      if (anyNavModalOpen) {
-        playDatapadTone('nav');
-        closeAllNavigationModals(true);
-        return;
-      }
-
-      playDatapadTone('nav');
-      setPhase('paused');
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [
-    phase,
-    activeMinigame,
-    activeCinematicTransition,
-    state?.pendingEventId,
-    state?.pendingTransitionId,
-    state?.pendingCareerMilestoneId,
-    quickJumpOpen,
-    legacyPosterOpen,
-    galacticHubOpen,
-    crewModalOpen,
-    sabaccModalOpen,
-    forgeModalOpen,
-    tacticalShowdownModalOpen,
-    canonDivergenceModalOpen,
-    localLoreMasterModalOpen,
-    legacyOrderEchoesModalOpen,
-    skillEncountersModalOpen,
-    diplomaticSummitModalOpen,
-    livingCompanionsModalOpen,
-    galacticExchangeModalOpen,
-    sagaCrawlModalOpen,
-    forceDuelModalOpen,
-    bountyHuntModalOpen,
-    convoyOpsModal.open,
-    hallOfFameOpen,
-    dynastyModal.open,
-    conquestModal.open,
-    underworldModalOpen,
-    forceMandoModal.open,
-    storyEngineModalOpen,
-    holocronGuideOpen,
-    closeAllNavigationModals,
-  ]);
-
-  // A new save may not have a preference until the player changes the default view.
-  const currentView = useCallback(() =>
-    document.querySelector<HTMLElement>('main .wf-views')?.dataset.currentView ??
-    navPrefs.lastSubTabs[activeTab], [activeTab, navPrefs.lastSubTabs]);
+  useSessionInput(navigation, modals, games, handleAgeUp);
 
   const handleNavBack = useCallback(() => {
     const { popped, nextStack } = popNavFrame(navStack);
@@ -2541,361 +696,14 @@ function AppInner({ resume }: { resume: boolean }) {
     [navStack, handleNavBack]
   );
 
-  const handleGalacticHubAction = useCallback(
-    (action: GalacticHubActionId) => {
-      const actionTitle = GAME_ACTION_CATALOG[action]?.title ?? action;
-      if (state) {
-        const lockTag = getActionLockTag(action, state);
-        if (lockTag) {
-          playDatapadTone('alert');
-          showFeedback(`${actionTitle} is locked (${lockTag}).`);
-          return;
-        }
-      }
+  const { handleGalacticHubAction } = useGalacticActions(navigation, modals);
 
-      const wasHubOpen = galacticHubOpen;
-      const originScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-      const originSubTab = currentView();
-      let nextStack = pushNavFrame(navStack, {
-        kind: 'tab',
-        tab: activeTab,
-        subTab: originSubTab,
-        scrollY: originScrollY,
-        label: PRIMARY_TAB_LABELS[activeTab],
-      });
-      if (wasHubOpen) {
-        nextStack = pushNavFrame(nextStack, {
-          kind: 'hub',
-          category: 'all',
-          label: 'All Actions',
-        });
-      }
-      setNavStack(nextStack);
-      setGalacticHubOpen(false);
-      setQuickJumpOpen(false);
-
-      switch (action) {
-        case 'story_engine':
-          completeTutorialStep('step_story_ops');
-          setInlineJumpLabel(null);
-          setStoryEngineModalOpen(true);
-          break;
-        case 'holocron_guide':
-          setInlineJumpLabel(null);
-          setHolocronGuideOpen(true);
-          break;
-        case 'planetary_conquest':
-          setInlineJumpLabel(null);
-          setConquestModal({ open: true, tab: 'conquest' });
-          break;
-        case 'underworld_heists':
-          setInlineJumpLabel(null);
-          setUnderworldModalOpen(true);
-          break;
-        case 'force_mando_paths':
-          setInlineJumpLabel(null);
-          setForceMandoModal({ open: true, tab: 'mandalorian' });
-          break;
-        case 'dynasty_tree':
-          setInlineJumpLabel(null);
-          setDynastyModal({ open: true, tab: 'tree' });
-          break;
-        case 'crew_stronghold':
-          setInlineJumpLabel(null);
-          setCrewModalOpen(true);
-          break;
-        case 'cantina_sabacc':
-          setInlineJumpLabel(null);
-          setSabaccModalOpen(true);
-          break;
-        case 'lightsaber_forge':
-          setInlineJumpLabel(null);
-          setForgeModalOpen(true);
-          break;
-        case 'tactical_showdowns':
-          setInlineJumpLabel(null);
-          setTacticalShowdownModalOpen(true);
-          break;
-        case 'canon_divergence':
-          setInlineJumpLabel(actionTitle);
-          handleSwitchTab('factions', {
-            preserveNavStack: true,
-            targetSubTab: 'timeline',
-            scrollTargetId: 'galaxy-canon-divergence',
-          });
-          break;
-        case 'living_companions':
-          setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('family', 'life-living-companions', true);
-          break;
-        case 'galactic_exchange':
-          setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('shop', 'life-galactic-exchange', true);
-          break;
-        case 'saga_crawl':
-          setInlineJumpLabel(actionTitle);
-          handleSwitchTab('chronicle', {
-            preserveNavStack: true,
-            targetSubTab: 'saga_crawl',
-            scrollTargetId: 'story-saga-holocron',
-          });
-          break;
-        case 'force_duel':
-          setInlineJumpLabel(null);
-          setForceDuelModalOpen(true);
-          break;
-        case 'bounty_hunt':
-          setInlineJumpLabel(null);
-          setBountyHuntModalOpen(true);
-          break;
-        case 'galaxy_map':
-          setInlineJumpLabel(actionTitle);
-          handleSwitchTab('factions', {
-            preserveNavStack: true,
-            targetSubTab: 'holomap',
-            scrollTargetId: 'factions-holomap',
-          });
-          break;
-        case 'hyperlane_convoy':
-          setInlineJumpLabel(null);
-          setConvoyOpsModal({ open: true, mode: 'convoy', hyperlaneId: null, targetPlanetId: null });
-          break;
-        case 'proxy_espionage':
-          setInlineJumpLabel(null);
-          setConvoyOpsModal({ open: true, mode: 'espionage', hyperlaneId: null, targetPlanetId: null });
-          break;
-        case 'dynasty_vault':
-          setInlineJumpLabel(null);
-          setDynastyModal({ open: true, tab: 'vault' });
-          break;
-        case 'holo_biography':
-          setInlineJumpLabel(null);
-          setDynastyModal({ open: true, tab: 'biography' });
-          break;
-        case 'smuggling_runs':
-          setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('crime', 'frontier-smuggling-board', true);
-          break;
-        case 'black_market_auction':
-          setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('crime', 'frontier-shadow-auction', true);
-          break;
-        case 'planet_travel':
-          if (state && state.age < AGE_GATES.SOLO_TRAVEL) {
-            playDatapadTone('alert');
-            showFeedback(
-              `Interstellar travel unlocks at Age ${AGE_GATES.SOLO_TRAVEL}+.`
-            );
-            break;
-          }
-          setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('ships', 'life-travel', true);
-          break;
-        case 'ship_quarters':
-          setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('ships', 'frontier-starship-quarters', true);
-          break;
-        case 'personal_stories':
-          setInlineJumpLabel(actionTitle);
-          handleJumpToLifeSection('family', 'frontier-personal-arcs', true);
-          break;
-        case 'swoop_racing':
-          setInlineJumpLabel(actionTitle);
-          handleSwitchTab('activities', {
-            preserveNavStack: true,
-            targetSubTab: 'racing_guild',
-          });
-          break;
-        case 'legacy_poster':
-          setInlineJumpLabel(null);
-          setLegacyPosterOpen(true);
-          break;
-        case 'hall_of_fame':
-          setInlineJumpLabel(null);
-          setHallOfFameEntries(loadHallOfFame());
-          setHallOfFameOpen(true);
-          break;
-        case 'local_lore_master':
-          setInlineJumpLabel(null);
-          setLocalLoreMasterModalOpen(true);
-          break;
-        case 'legacy_order_echoes':
-          setInlineJumpLabel(null);
-          setLegacyOrderInitialTab('order');
-          setLegacyOrderEchoesModalOpen(true);
-          break;
-        case 'skill_encounters':
-          setInlineJumpLabel(null);
-          setSkillEncountersModalOpen(true);
-          break;
-        case 'diplomatic_summit':
-          setInlineJumpLabel(null);
-          setDiplomaticSummitModalOpen(true);
-          break;
-        case 'run_for_office':
-          setInlineJumpLabel('Run for Office & Re-Election');
-          handleSwitchTab('career', {
-            preserveNavStack: true,
-            targetSubTab: 'duty',
-            scrollTargetId: 'career-elections',
-          });
-          break;
-      }
-    },
-    [
-      state,
-      showFeedback,
-      galacticHubOpen,
-      activeTab,
-      currentView,
-      navStack,
-      handleSwitchTab,
-      handleJumpToLifeSection,
-    ]
-  );
-
-  const handleLaunchHyperlaneConvoy = useCallback(
-    (hyperlaneId: string) => {
-      if (state && state.age < AGE_GATES.HYPERLANE_CONVOY) {
-        playDatapadTone('alert');
-        showFeedback(`Hyperlane Convoys unlock at Age ${AGE_GATES.HYPERLANE_CONVOY}+.`);
-        return;
-      }
-      setConvoyOpsModal({
-        open: true,
-        mode: 'convoy',
-        hyperlaneId,
-        targetPlanetId: null,
-      });
-    },
-    [state, showFeedback]
-  );
-
-  const handleLaunchFrontLineOp = useCallback(
-    (action: 'blockade_run' | 'proxy_coup' | 'combat_clash', planetId: string) => {
-      if (!state) return;
-      if (action === 'blockade_run') {
-        const res = executeFrontLineBlockadeRun(state, catalog, planetId);
-        if (res.state !== state) {
-          commitState(res.state);
-        }
-        showFeedback(res.message);
-        playDatapadTone(res.success ? 'victory' : 'alert');
-      } else if (action === 'proxy_coup') {
-        setConvoyOpsModal({
-          open: true,
-          mode: 'espionage',
-          hyperlaneId: null,
-          targetPlanetId: planetId,
-        });
-      } else {
-        setForceDuelModalOpen(true);
-      }
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleExpansionCommit = useCallback(
-    (next: CharacterState, msg?: string) => {
-      const prev = latestStateRef.current;
-      if (prev) {
-        const source = forceDuelModalOpen
-          ? 'duel'
-          : underworldModalOpen
-            ? 'heist'
-            : bountyHuntModalOpen
-              ? 'heist'
-              : 'activity';
-        const burstNeeded =
-          forceDuelModalOpen ||
-          underworldModalOpen ||
-          bountyHuntModalOpen ||
-          (next.unlockedRibbonIds?.length ?? 0) > (prev.unlockedRibbonIds?.length ?? 0) ||
-          Math.abs(next.credits - prev.credits) >= 500 ||
-          next.stats.health - prev.stats.health <= -12;
-        if (burstNeeded) {
-          triggerBurstFromDiff(prev, next, {
-            source,
-            passed: next.stats.health - prev.stats.health > -15,
-          });
-        }
-      }
-      commitState(next);
-      if (msg) showFeedback(msg);
-    },
-    [
-      commitState,
-      showFeedback,
-      forceDuelModalOpen,
-      underworldModalOpen,
-      bountyHuntModalOpen,
-      triggerBurstFromDiff,
-    ]
-  );
-
-  const handleStartDynastyHeir = useCallback(
-    (heirState: CharacterState, targetEraId: string) => {
-      if (state) {
-        try {
-          const updatedHall = saveHallOfFameEntry(
-            buildHallOfFameEntry(
-              state,
-              catalog,
-              getLegacyScore(state, catalog),
-              state.alive ? 'retired' : 'fallen'
-            )
-          );
-          setHallOfFameEntries(updatedHall);
-        } catch {
-          // Non-fatal if Hall of Fame storage is full
-        }
-      }
-      setDynastyModal((prev) => ({ ...prev, open: false }));
-      setConquestModal((prev) => ({ ...prev, open: false }));
-      setUnderworldModalOpen(false);
-      setForceMandoModal((prev) => ({ ...prev, open: false }));
-      setActiveConquestBattle(null);
-      setGalacticHubOpen(false);
-      setCrewModalOpen(false);
-      setSabaccModalOpen(false);
-      setForgeModalOpen(false);
-      setTacticalShowdownModalOpen(false);
-      setCanonDivergenceModalOpen(false);
-      setLocalLoreMasterModalOpen(false);
-      setLegacyOrderEchoesModalOpen(false);
-      setSkillEncountersModalOpen(false);
-      setDiplomaticSummitModalOpen(false);
-      setLivingCompanionsModalOpen(false);
-      setGalacticExchangeModalOpen(false);
-      setSagaCrawlModalOpen(false);
-      setForceDuelModalOpen(false);
-      setBountyHuntModalOpen(false);
-      setConvoyOpsModal((prev) => ({ ...prev, open: false }));
-      setActiveMilitaryBattle(null);
-      setPendingSurpriseBattle(null);
-      setActiveMinigame(null);
-      scrollCacheRef.current = {};
-      setNavStack([]);
-      setInlineJumpLabel(null);
-      if (state) {
-        setActiveCinematicTransition(
-          buildDynastySuccessionTransition({
-            prevState: state,
-            heirState,
-            catalog,
-            eraData: catalog.eras.find((e) => e.id === targetEraId) ?? getEffectiveEraData(heirState, catalog),
-          })
-        );
-      }
-      commitState(heirState);
-      setActiveTab('self');
-      setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
-      setPhase('playing');
-      void ensureEraDataLoaded(targetEraId);
-      showFeedback(`Generation ${heirState.generation ?? 2} begins: ${heirState.name}!`);
-    },
-    [state, catalog, commitState, ensureEraDataLoaded, showFeedback]
-  );
+  const {
+    handleLaunchHyperlaneConvoy,
+    handleLaunchFrontLineOp,
+    handleExpansionCommit,
+    handleStartDynastyHeir,
+  } = useExpansionActions(navigation, modals, battles, games);
 
   const lifeStageProfile = useMemo(
     () => (state ? getLifeStageProfile(state, Boolean(navPrefs.showAllUnlocked)) : null),
@@ -2944,109 +752,20 @@ function AppInner({ resume }: { resume: boolean }) {
     handleSwitchTab(tab, {scrollY: tab === activeTab ? 0 : scrollCacheRef.current[tab + ':' + sub] ?? 0});
   };
 
-  const currentJob = useMemo(
-    () => (state ? getJobById(catalog, state.currentJobId) : undefined),
-    [catalog, state]
-  );
-
-  const datapadMode: DatapadVisualMode = useMemo(
-    () => (state ? getDatapadVisualMode(state, activeEventSignal, catalog) : 'normal'),
-    [state, activeEventSignal, catalog]
-  );
-
-  const atmosphere = useMemo(
-    () => (state ? resolveGalacticAtmosphere(state, catalog) : null),
-    [state, catalog]
-  );
-
-  useEffect(() => {
-    if (phase !== 'playing' || !atmosphere) {
-      stopPlanetaryAmbience();
-      return;
-    }
-    const label = (atmosphere.biomeName || '').toLowerCase();
-    let biome: PlanetaryAmbienceBiome = 'bridge';
-    if (label.includes('desert') || label.includes('dune') || label.includes('arid') || label.includes('tatooine')) {
-      biome = 'desert';
-    } else if (label.includes('ice') || label.includes('glacial') || label.includes('frost') || label.includes('hoth')) {
-      biome = 'ice';
-    } else if (label.includes('forest') || label.includes('jungle') || label.includes('swamp') || label.includes('meadow')) {
-      biome = 'forest';
-    } else if (label.includes('volcan') || label.includes('lava') || label.includes('forge') || label.includes('mustafar')) {
-      biome = 'volcanic';
-    } else if (label.includes('unknown') || label.includes('deep space') || label.includes('void') || label.includes('nebula')) {
-      biome = 'unknown';
-    } else if (label.includes('cantina') || label.includes('underworld') || label.includes('smuggl') || label.includes('shadow')) {
-      biome = 'cantina';
-    } else if (label.includes('core') || label.includes('ecumenopolis') || label.includes('city') || label.includes('metropolis')) {
-      biome = 'core';
-    }
-    setPlanetaryAmbience(biome);
-    return () => {
-      stopPlanetaryAmbience();
-    };
-  }, [phase, atmosphere?.biomeName]);
-
-  const activeJobTheme = useMemo(
-    () => resolveJobThemeProfile(state, catalog),
-    [state, catalog]
-  );
-
-  const effectiveJobTheme = graphicsPrefs.jobThemeEnabled ? activeJobTheme : null;
-
-  const effectiveAtmosphere = useMemo(
-    () =>
-      atmosphere
-        ? buildEffectiveAtmosphere(atmosphere, graphicsPrefs, effectiveJobTheme)
-        : null,
-    [atmosphere, graphicsPrefs, effectiveJobTheme]
-  );
-
-  useEffect(() => {
-    applyGraphicsPrefsToDocument(graphicsPrefs, atmosphere, effectiveJobTheme);
-  }, [graphicsPrefs, atmosphere, effectiveJobTheme]);
-
-  const handleStudyLore = useCallback(
-    (loreId: string) => {
-      if (!state) return;
-      const res = studyLoreEntry(state, loreId, catalog);
-      playDatapadTone(res.success ? (res.newlyUnlockedPerks.length > 0 ? 'promote' : 'confirm') : 'alert');
-      if (res.success) {
-        commitState(res.state);
-      }
-      showFeedback(res.message);
-    },
-    [state, catalog, commitState, showFeedback]
-  );
-
-  const handleChangeGraphicsPrefs = useCallback(
-    (patch: Partial<GraphicsPreferences>) => {
-      setGraphicsPrefs((prev) => saveGraphicsPrefs({ ...prev, ...patch }));
-    },
-    []
-  );
-
-  const handleResetGraphicsPrefs = useCallback(() => {
-    setGraphicsPrefs(resetGraphicsPrefs());
-  }, []);
-
-  const themeStyle = useMemo(
-    () =>
-      effectiveAtmosphere
-        ? ({
-            '--theme-accent': effectiveAtmosphere.accentHex,
-            '--theme-accent-rgb': effectiveAtmosphere.accentRgb,
-            '--theme-secondary': effectiveAtmosphere.secondaryHex,
-            '--theme-secondary-rgb': effectiveAtmosphere.secondaryRgb,
-          } as React.CSSProperties)
-        : undefined,
-    [effectiveAtmosphere]
-  );
-
-  const legacyScore = useMemo(
-    () => (state ? getLegacyScore(state, catalog) : 0),
-    [state, catalog]
-  );
+  const {
+    graphicsPrefs,
+    currentJob,
+    datapadMode,
+    atmosphere,
+    activeJobTheme,
+    effectiveJobTheme,
+    effectiveAtmosphere,
+    handleStudyLore,
+    handleChangeGraphicsPrefs,
+    handleResetGraphicsPrefs,
+    themeStyle,
+    legacyScore,
+  } = useGameTheme();
 
   const diplomacyMod = useMemo(
     () => (state ? getWarAndDiplomacyEconomyModifiers(state) : { activeTradePacts: 0, activeWars: 0 }),
@@ -3999,7 +1718,6 @@ function AppInner({ resume }: { resume: boolean }) {
       }}/>}
       {(review==='rest'||review==='port') && <Ledger initial={review==='port'?'Dockside':'Rest'}
         s={state} commit={handleCommitExpansionState} close={()=>setReview(undefined)}/>}
-
 
       <MobileBottomDock
         activeTab={activeTab}

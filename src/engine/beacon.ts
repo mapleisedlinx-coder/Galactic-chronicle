@@ -1,11 +1,11 @@
 import { spendActionPoint } from './actionPoints';
 import {
+  MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
   classifyMilitaryCareer,
   ensureMilitaryCombatState,
-  ensureMilitarySquadmates,
-  getAvailableMilitaryDeployments,
-  MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
-} from './militaryCombat';
+} from './military/rules';
+import { ensureMilitarySquadmates } from './military/squad';
+import { getAvailableMilitaryDeployments } from './military/deployments';
 import { remember } from './homecoming';
 import { mailLocked } from './letters';
 import { triggerCourtMartialNotice } from './recoveryArcs';

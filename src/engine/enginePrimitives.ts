@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import type {
   CareerHistoryEntry,
@@ -20,9 +21,7 @@ export const UNKNOWN_REGIONS_MAX_HYPERDRIVE = 1.8;
 
 export type RngFn = () => number;
 
-export function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)));
-}
+export { clamp };
 
 export function formatGalacticYear(year: number): string {
   if (year < 0) return `${Math.abs(year)} BBY`;

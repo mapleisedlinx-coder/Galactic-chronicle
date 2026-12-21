@@ -3,16 +3,12 @@ import { legendAlert } from './legends';
 import { alertFarshore } from './farshore';
 import { boardAlert } from './companies';
 import { due } from './letters';
-import {
-  ADULT_AGE,
-  MEDBAY_PATCH_COST,
-  ageUpYear,
-  checkPromotionEligibility,
-  executeJobOperation,
-  getAvailableJobOperations,
-  treatWoundsMedbay,
-  type RngFn,
-} from './engine';
+import { ADULT_AGE } from './enginePrimitives';
+import type { RngFn } from './enginePrimitives';
+import { MEDBAY_PATCH_COST, treatWoundsMedbay } from './simulation/medicalCare';
+import { ageUpYear } from './simulation/advanceYear';
+import { checkPromotionEligibility } from './simulation/promotions';
+import { executeJobOperation, getAvailableJobOperations } from './simulation/jobOperations';
 import { hasPendingRoutineDecision, trainOnce, trainingFeesThisYear } from './training';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
 import { performFamilyCheckIn } from './tacticalFeedback';
@@ -20,7 +16,7 @@ import { canTakeFreeRoutine } from './actionPoints';
 import { ensureRealEstateState, hostHouseholdActivity } from './realEstateHousehold';
 import { SHIP_ERRANDS, ensureShipInteriorState, launchShipErrand } from './shipInteriorEngine';
 import { ensureUnderworldCantinaState, operateSyndicateRacket } from './underworldRackets';
-import { ensureMentorshipState, trainWithMaster } from './sandboxFeatures';
+import { ensureMentorshipState, trainWithMaster } from './sandbox/mentorship';
 import { ensureYouthJourneyState, resolveYouthDrillOutcome, getYearlyYouthDrill } from './youthEngine';
 import type {
   AutopilotYear,

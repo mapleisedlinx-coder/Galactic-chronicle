@@ -1,0 +1,203 @@
+import type { CharacterGender, StatModifiers } from './catalog';
+import type { CharacterState } from './character';
+import type { EstateWillPlanId } from './divergence';
+import type { WillDirectiveId } from './world';
+
+export interface RelationshipRecord {
+  id: string;
+  name: string;
+  role: string;
+  species: string;
+  gender?: CharacterGender;
+  affinity: number;
+  married?: boolean;
+  isChild?: boolean;
+  age?: number;
+  birthYear?: number;
+  speciesId?: string;
+  forceSensitive?: boolean;
+  birthPlanetId?: string;
+  birthHomeworld?: string;
+  currentPlanetId?: string;
+  currentHomeworld?: string;
+  mentorshipPoints?: number;
+  mentorStatBonuses?: {
+    intellect?: number;
+    combat?: number;
+    charisma?: number;
+    forceLevel?: number;
+  };
+  lastMentoredYear?: number;
+  relationTitle?: string;
+  occupation?: string;
+  careerTier?: ParentCareerTier;
+  loreBio?: string;
+  alive?: boolean;
+  deceasedYear?: number;
+  causeOfDeath?: string;
+  lastAdvisedYear?: number;
+  detained?: boolean;
+  detentionReason?: string;
+  bailCost?: number;
+  addiction?: string | null;
+  academyId?: string | null;
+  isInLaw?: boolean;
+}
+
+export type FamilyStructureType =
+  | 'two_parents'
+  | 'single_parent'
+  | 'adoptive_guardians'
+  | 'orphan';
+
+export type ParentCareerTier = 'modest' | 'established' | 'elite';
+
+export interface PreGameParentDraft {
+  id: string;
+  name: string;
+  roleLabel: 'Mother' | 'Father' | 'Guardian' | 'Adoptive Parent';
+  relationshipRole: 'Parent' | 'Guardian';
+  speciesId: string;
+  speciesName: string;
+  occupation: string;
+  careerTier: ParentCareerTier;
+  age: number;
+  alive: boolean;
+  startingAffinity: number;
+  loreBio: string;
+  causeOfDeath?: string;
+}
+
+export interface FamilyBackgroundSeed {
+  structure: FamilyStructureType;
+  structureLabel: string;
+  parents: PreGameParentDraft[];
+  familyPrologue: string;
+}
+
+export interface ParentLegacySummary {
+  name: string;
+  eraId: string;
+  diedYear: number | null;
+  highestTitle: string;
+  inheritedCredits: number;
+  inheritedStarshipsCount: number;
+}
+
+export interface ChildInheritancePreview {
+  debt:number;
+  custodian:boolean;
+  gift:number;
+  beneficiaryId?:string;
+  directive:WillDirectiveId;
+  creditsShare: number;
+  starshipIds: string[];
+  assetIds: string[];
+  isPosthumous: boolean;
+  childrenCount: number;
+}
+
+export interface ContinueAsChildResult {
+  state: CharacterState;
+  success: boolean;
+  message: string;
+  inheritedCredits: number;
+}
+
+export type UnifiedWillDirectiveId =
+  | 'equal_children'
+  | 'primary_heir'
+  | 'spouse_and_heirs'
+  | 'institution_endowment'
+  | 'galactic_charity';
+
+export interface ReconciledWillState {
+  unifiedId: UnifiedWillDirectiveId;
+  directive: WillDirectiveId;
+  estateWillPlan: EstateWillPlanId;
+  label: string;
+  summary: string;
+  willFiled: boolean;
+  grantsCharityBonus: boolean;
+  grantsInstitutionEndowment: boolean;
+  grantsEldestVaultBonus: boolean;
+}
+
+export interface SuccessionHeirPreviewEntry {
+  childId: string;
+  name: string;
+  age: number;
+  species: string;
+  gender: CharacterGender | string | undefined;
+  affinity: number;
+  birthHomeworld: string;
+  currentPlanetId: string;
+  currentHomeworld: string;
+  isOnParentPlanet: boolean;
+  forceSensitive: boolean;
+  mentorshipPoints: number;
+  canMentorThisYear: boolean;
+  isDesignatedHeir: boolean;
+  isEffectiveBeneficiary: boolean;
+  isBackupHeir: boolean;
+  posthumousPreview: ChildInheritancePreview;
+  earlyTransferPreview: ChildInheritancePreview;
+  startingStatsEstimate: {
+    intellect: number;
+    combat: number;
+    charisma: number;
+    forceLevel: number;
+  };
+}
+
+export interface SuccessionReadinessPreview {
+  age: number;
+  isAge50Plus: boolean;
+  hasLivingChildren: boolean;
+  reconciledWill: ReconciledWillState;
+  grossCredits: number;
+  totalDebt: number;
+  netEstate: number;
+  institutionEndowmentGift: number;
+  institutionName: string | null;
+  spouseReserve: number;
+  livingSpouseName: string | null;
+  charityAllocation: number;
+  primaryHeirId: string | undefined;
+  primaryHeirName: string | null;
+  backupHeirId: string | undefined;
+  backupHeirName: string | null;
+  usingBackupFallback: boolean;
+  starshipsCount: number;
+  assetsCount: number;
+  hasStronghold: boolean;
+  heirs: SuccessionHeirPreviewEntry[];
+}
+
+export interface StatCheck {
+  stat: 'intelligence' | 'intellect' | 'combat' | 'charisma' | 'health' | 'forceLevel';
+  threshold: number;
+}
+
+export interface BranchingEventOutcome {
+  text: string;
+  stat_changes: StatModifiers;
+  credits_delta: number;
+  reputation_delta: Record<string, number>;
+  death_chance: number;
+  force_alignment_delta?: number;
+  grant_faction?: string;
+  fire_from_job?: boolean;
+  jail_years?: number;
+  corruption_delta?: number;
+  heat_delta?: number;
+  stability_delta?: number;
+  impeach_or_demote?: boolean;
+  rival_seize_planets?: number;
+  repeal_newest_decree?: boolean;
+  rival_power_shift?: number;
+  move_to_planet_id?: string;
+  assign_job_id?: string;
+  min_force_level?: number;
+  parent_affinity_delta?: number;
+}

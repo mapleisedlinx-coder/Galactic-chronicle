@@ -1,14 +1,10 @@
 import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
-import {
-  checkActivityEligibility,
-  checkForcePowerEligibility,
-  checkGalacticActivityEligibility,
-  performActivity,
-  performLifeActivity,
-  trainForcePower,
-  type RngFn,
-} from './engine';
+import { checkActivityEligibility } from './catalogIndex';
+import { checkForcePowerEligibility, trainForcePower } from './simulation/forceTraining';
+import { checkGalacticActivityEligibility, performActivity } from './simulation/planetActivities';
+import { performLifeActivity } from './simulation/lifeActivities';
+import type { RngFn } from './enginePrimitives';
 import { getEffectiveAttributeCap } from './statGrowth';
 import type { AnnualRoutineTrainFocus, CharacterState, GameCatalog } from './types';
 

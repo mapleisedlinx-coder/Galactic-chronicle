@@ -1,0 +1,362 @@
+import { useCallback, useEffect, useRef } from 'react';
+import { useGameState } from '../context/GameStateContext';
+import {
+  applyForJob,
+  buildHallOfFameEntry,
+  declareCandidacy,
+  defectToFaction,
+  dismissPendingElectionResolution,
+  endRetirement,
+  executeGalacticDirective,
+  executeJobOperation,
+  getFactionById,
+  getJobById,
+  getLegacyScore,
+  getRallyApplausePhrases,
+  performPoliticalAction,
+  promoteCharacter,
+  resignFromJob,
+  resolveElectionDay,
+  retireFromCareer,
+  runCampaignAction,
+  saveHallOfFameEntry,
+  withdrawFromCampaign,
+} from '../engine/engine';
+import { playDatapadTone } from '../engine/sound';
+import type { DatapadToneKind } from '../engine/sound';
+import type {
+  CharacterState,
+  ElectionCampaignActionId,
+  ElectionTierId,
+  GalacticDirectiveExecutionOptions,
+  GalacticDirectiveId,
+  PoliticalActionId,
+} from '../engine/types';
+import { buildFactionDefectionTransition } from '../engine/cinematicTransitions';
+
+export function useCareerActions() {
+  const {
+    state,
+    catalog,
+    rallyCelebration,
+    latestStateRef,
+    setRallyCelebration,
+    setPendingPromotionShowcase,
+    setActiveCinematicTransition,
+    setHallOfFameEntries,
+    showFeedback,
+    triggerBurstFromDiff,
+    commitState,
+  } = useGameState();
+
+  const rallyBurstSeqRef = useRef(0);
+
+  const handleApplyJob = useCallback(
+    (jobId: string) => {
+      if (!state) return;
+      const res = applyForJob(state, jobId, catalog);
+      playDatapadTone(res.success ? 'confirm' : 'alert');
+      if (res.success) {
+        commitState(res.state);
+      }
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handlePromote = useCallback(
+    (targetJobId?: string) => {
+      if (!state) return;
+      const prevJob = getJobById(catalog, state.currentJobId);
+      const res = promoteCharacter(state, catalog, targetJobId);
+      playDatapadTone(res.success ? 'promote' : 'alert');
+      if (res.success) {
+        const promotedJob = getJobById(catalog, res.state.currentJobId);
+        triggerBurstFromDiff(state, res.state, {
+          source: 'promotion',
+          labelOverride: promotedJob
+            ? `Tier ${promotedJob.rankTier} · ${promotedJob.title}`
+            : undefined,
+        });
+        if (promotedJob && !res.state.pendingCareerMilestoneId) {
+          const faction = getFactionById(catalog, res.state.factionId);
+          setPendingPromotionShowcase({
+            id: Date.now(),
+            previousTitle: prevJob?.title ?? null,
+            previousTier: prevJob?.rankTier ?? 0,
+            newTitle: promotedJob.title,
+            newTier: promotedJob.rankTier,
+            salary: promotedJob.salary,
+            salaryDelta: Math.max(0, promotedJob.salary - (prevJob?.salary ?? 0)),
+            factionName: faction?.name ?? res.state.factionId,
+            factionId: res.state.factionId,
+            year: res.state.currentYear,
+            category: promotedJob.rankLabel,
+            forceRequired: Boolean(promotedJob.requirements?.force_sensitivity),
+          });
+        }
+        commitState(res.state);
+      }
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
+  );
+
+  const handleDismissPromotionOffer = useCallback(() => {
+    if (!state || !state.pendingPromotionOffer) return;
+    playDatapadTone('nav');
+    commitState({
+      ...state,
+      pendingPromotionOffer: null,
+    });
+  }, [state, commitState]);
+
+  const handleResign = useCallback(() => {
+    if (!state) return;
+    playDatapadTone('nav');
+    const next = resignFromJob(state, catalog);
+    commitState(next);
+    showFeedback('Resigned from your current assignment.');
+  }, [state, catalog, commitState, showFeedback]);
+
+  const handleRetire = useCallback(() => {
+    if (!state) return;
+    const res = retireFromCareer(state, catalog);
+    if (res.success) {
+      playDatapadTone('credits');
+      const hof = saveHallOfFameEntry(
+        buildHallOfFameEntry(res.state, catalog, getLegacyScore(res.state, catalog), 'retired')
+      );
+      setHallOfFameEntries(hof);
+      commitState(res.state);
+    } else {
+      playDatapadTone('alert');
+    }
+    showFeedback(res.message);
+  }, [state, catalog, commitState, showFeedback]);
+
+  const handleCommitExpansionState = useCallback(
+    (next: CharacterState, message: string, tone: DatapadToneKind = 'tap') => {
+      const before = latestStateRef.current?.legends?.active;
+      const achieved = next.legends?.active?.goalAge != null && before?.goalAge == null;
+      playDatapadTone(achieved ? 'victory' : tone);
+      commitState(next);
+      if (message) showFeedback(achieved ? message + ' · Living Legends goal complete' : message);
+    },
+    [commitState, showFeedback]
+  );
+
+  const handleEndRetirement = useCallback(() => {
+    if (!state) return;
+    playDatapadTone('confirm');
+    const next = endRetirement(state);
+    commitState(next);
+    showFeedback('Returned to active duty — retirement pension suspended.');
+  }, [state, commitState, showFeedback]);
+
+  useEffect(() => {
+    if (!rallyCelebration) return;
+    const timer = window.setTimeout(() => {
+      setRallyCelebration((prev) =>
+        prev && prev.burstId === rallyCelebration.burstId ? null : prev
+      );
+    }, 3200);
+    return () => window.clearTimeout(timer);
+  }, [rallyCelebration]);
+
+  const handlePoliticalAction = useCallback(
+    (actionId: PoliticalActionId, billId?: string) => {
+      if (!state) return;
+      const res = performPoliticalAction(state, actionId, catalog, Math.random, billId);
+      if (res.outcome === 'blocked') {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      playDatapadTone(
+        actionId === 'vote_no_confidence'
+          ? res.outcome === 'success'
+            ? 'victory'
+            : 'hazard'
+          : actionId === 'draft_legislation'
+            ? res.outcome === 'success'
+              ? 'victory'
+              : 'alert'
+            : res.outcome === 'success'
+              ? 'promote'
+              : 'alert'
+      );
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleDeclareCandidacy = useCallback(
+    (tierId: ElectionTierId, plankIds: string[]) => {
+      if (!state) return;
+      const res = declareCandidacy(state, tierId, plankIds, catalog);
+      if (!res.success) {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      playDatapadTone('confirm');
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleCampaignAction = useCallback(
+    (actionId: ElectionCampaignActionId) => {
+      if (!state) return;
+      const res = runCampaignAction(state, actionId, catalog);
+      if (!res.success) {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      if (actionId === 'rally') {
+        playDatapadTone('victory');
+        const campaignFactionId =
+          state.electionState?.activeCampaign?.factionId ?? state.factionId;
+        const factionAccent =
+          getFactionById(catalog, campaignFactionId)?.accentColor ?? '#4EA8DE';
+        rallyBurstSeqRef.current += 1;
+        setRallyCelebration({
+          burstId: rallyBurstSeqRef.current,
+          pollGain: res.pollGain ?? 6,
+          actionLabel: res.actionLabel ?? 'Planetary Rally',
+          factionColor: factionAccent,
+          applausePhrases: getRallyApplausePhrases(campaignFactionId, catalog),
+        });
+      } else {
+        playDatapadTone('confirm');
+      }
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  const handleWithdrawCampaign = useCallback(() => {
+    if (!state) return;
+    const res = withdrawFromCampaign(state, catalog);
+    if (!res.success) {
+      playDatapadTone('alert');
+      showFeedback(res.message);
+      return;
+    }
+    playDatapadTone('nav');
+    commitState(res.state);
+    showFeedback(res.message);
+  }, [state, catalog, commitState, showFeedback]);
+
+  const handleCallElectionVote = useCallback(() => {
+    if (!state) return;
+    const res = resolveElectionDay(state, catalog);
+    if (!res.resolution) return;
+    playDatapadTone(res.won ? 'victory' : 'alert');
+    commitState(res.state);
+  }, [state, catalog, commitState]);
+
+  const handleDismissElectionResolution = useCallback(() => {
+    if (!state) return;
+    playDatapadTone('nav');
+    const next = dismissPendingElectionResolution(state);
+    commitState(next);
+  }, [state, commitState]);
+
+  const handleExecuteDirective = useCallback(
+    (directiveId: GalacticDirectiveId, options?: GalacticDirectiveExecutionOptions) => {
+      if (!state) return;
+      const res = executeGalacticDirective(state, directiveId, catalog, Math.random, options);
+      if (res.outcome === 'blocked') {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      playDatapadTone(
+        directiveId === 'diverge_timeline'
+          ? 'hyperspace'
+          : res.outcome === 'success'
+            ? directiveId === 'supreme_decree' ||
+              directiveId === 'theater_offensive' ||
+              directiveId === 'commission_superproject'
+              ? 'victory'
+              : 'promote'
+            : 'hazard'
+      );
+      triggerBurstFromDiff(state, res.state, {
+        source: directiveId === 'diverge_timeline' ? 'transition' : 'directive',
+        passed: res.outcome === 'success',
+      });
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
+  );
+
+  const handleExecuteJobOperation = useCallback(
+    (operationId: string) => {
+      if (!state) return;
+      const res = executeJobOperation(state, operationId, catalog);
+      if (!res.success) {
+        playDatapadTone('alert');
+        showFeedback(res.message);
+        return;
+      }
+      playDatapadTone(res.passed ? 'promote' : 'hazard');
+      triggerBurstFromDiff(state, res.state, {
+        source: 'operation',
+        passed: res.passed,
+      });
+      commitState(res.state);
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
+  );
+
+  const handleDefect = useCallback(
+    (targetFactionId: string) => {
+      if (!state) return;
+      const res = defectToFaction(state, targetFactionId, catalog);
+      if (res.success) {
+        setActiveCinematicTransition(
+          buildFactionDefectionTransition({
+            prevState: state,
+            nextState: res.state,
+            targetFactionId,
+            catalog,
+            summaryMessage: res.message,
+          })
+        );
+        commitState(res.state);
+      } else {
+        playDatapadTone('alert');
+      }
+      showFeedback(res.message);
+    },
+    [state, catalog, commitState, showFeedback]
+  );
+
+  return {
+    handleApplyJob,
+    handlePromote,
+    handleDismissPromotionOffer,
+    handleResign,
+    handleRetire,
+    handleCommitExpansionState,
+    handleEndRetirement,
+    handlePoliticalAction,
+    handleDeclareCandidacy,
+    handleCampaignAction,
+    handleWithdrawCampaign,
+    handleCallElectionVote,
+    handleDismissElectionResolution,
+    handleExecuteDirective,
+    handleExecuteJobOperation,
+    handleDefect,
+  };
+}

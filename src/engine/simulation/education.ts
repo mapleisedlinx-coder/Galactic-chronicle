@@ -1,0 +1,69 @@
+import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
+import { makeLogId } from '../enginePrimitives';
+
+export function getEducationSalaryMultiplier(state: CharacterState, catalog: GameCatalog): number {
+  const done = state.completedEducationIds ?? [];
+  if (done.length === 0) return 1;
+  let pct = 0;
+  for (const id of done) {
+    const prog = (catalog.life.educationPrograms ?? []).find((p) => p.id === id);
+    if (prog) pct += prog.salaryBonusPct;
+  }
+  return 1 + Math.min(1.2, pct / 100);
+}
+
+export function enrollEducation(
+  state: CharacterState,
+  programId: string,
+  catalog: GameCatalog
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, message: 'Cannot enroll while incarcerated.' };
+  }
+  if (state.activeEducation) {
+    return {
+      state,
+      success: false,
+      message: `Already enrolled in ${state.activeEducation.programName} (${state.activeEducation.yearsRemaining} yr left).`,
+    };
+  }
+  const prog = (catalog.life.educationPrograms ?? []).find((p) => p.id === programId);
+  if (!prog) {
+    return { state, success: false, message: 'Education program not found.' };
+  }
+  if ((state.completedEducationIds ?? []).includes(prog.id)) {
+    return { state, success: false, message: 'Degree already earned.' };
+  }
+  if (state.age < prog.minAge) {
+    return { state, success: false, message: `Requires age ${prog.minAge}+.` };
+  }
+  if (prog.requiresForceSensitive && !state.forceSensitive) {
+    return { state, success: false, message: 'Requires Force sensitivity.' };
+  }
+  if (state.credits < prog.cost) {
+    return { state, success: false, message: `Tuition requires ${prog.cost.toLocaleString()} cr.` };
+  }
+  const entry: ChronicleEntry = {
+    id: makeLogId('edu_enroll', state.currentYear, state.age, state.chronicle.length + 1),
+    year: state.currentYear,
+    age: state.age,
+    type: 'career',
+    title: `Enrolled: ${prog.name}`,
+    body: `Paid ${prog.cost.toLocaleString()} credits tuition to begin ${prog.name} (${prog.years}-year program).`,
+  };
+  return {
+    success: true,
+    message: `Enrolled in ${prog.name} (${prog.years} years).`,
+    state: {
+      ...state,
+      credits: state.credits - prog.cost,
+      activeEducation: {
+        programId: prog.id,
+        programName: prog.name,
+        yearsRemaining: prog.years,
+        totalYears: prog.years,
+      },
+      chronicle: [entry, ...state.chronicle].slice(0, 120),
+    },
+  };
+}

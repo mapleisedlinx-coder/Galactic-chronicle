@@ -1,5 +1,5 @@
 import type { CharacterState, GameCatalog } from './types';
-import { getCharacterCareerTier, getJobById } from './engine';
+import { getCharacterCareerTier, getJobById } from './catalogIndex';
 
 export type StrategicSystemId =
   | 'fleet_covert'

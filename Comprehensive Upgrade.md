@@ -2,6 +2,8 @@
 
 ## Living Galaxy roadmap
 
+[6.1.1 maintenance release and code guide](docs/architecture.md) · Engine modules, screen controllers, save compatibility and automated checks.
+
 **Versions 5.0–6.1** · [6.1 Command & Kin](docs/command-and-kin.md) · [6.0 Infinite Lives](docs/infinite-lives.md) · [5.9 Immersion](docs/immersion.md) · [5.8.1 Shadows & Ascendancy](docs/shadows-ascendancy.md) · [5.8 Butterfly Effect](docs/butterfly-effect.md) · Shipped [5.5 Tycoon](docs/tycoon.md) · Shipped [5.4 Horizons](docs/horizons.md) · Shipped [5.3 Frontlines](docs/frontlines.md) · Shipped [5.2 Bloodlines](docs/bloodlines.md) · Shipped [5.1 Reimagined](docs/reimagined.md) · Shipped [5.0 The Living Galaxy](docs/the-living-galaxy.md) (built on [4.9 Odyssey](docs/odyssey.md)) · [Shipped release notes](src/data/release_notes.json)
 
 Galactic Chronicle is a personal, single-player game. The ambition is to play a hundred lives and come away with a hundred different stories. Prioritize immersion, freedom, replayability and consequences that the player can trace back to their own decisions.

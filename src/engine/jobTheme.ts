@@ -1,5 +1,5 @@
 import jobThemesJson from '../data/job_themes.json';
-import { classifyCareerAuthorityTrack } from './proceduralLoreEngine';
+import { classifyCareerAuthorityTrack } from './governance/authority';
 import type { CharacterState, GameCatalog, JobData } from './types';
 
 export type JobThemeId =

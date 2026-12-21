@@ -255,6 +255,8 @@ export default defineConfig(() => {
               const engineFile = id.split('/src/engine/')[1]?.split('?')[0] ?? '';
               const baseName = engineFile.replace(/\.tsx?$/, '');
               if (
+                baseName.startsWith('spaceBattle/') ||
+                baseName.startsWith('minigames/') ||
                 baseName === 'spaceRtsEngine' ||
                 baseName === 'xcomSquadEngine' ||
                 baseName === 'minigameLogic' ||
@@ -263,11 +265,12 @@ export default defineConfig(() => {
               ) {
                 return 'engine-minigames';
               }
-              if (baseName === 'music' || baseName === 'sound' || baseName === 'haptics') {
+              if (baseName.startsWith('audio/') || baseName === 'music' || baseName === 'sound' || baseName === 'haptics') {
                 return 'engine-audio';
               }
               if (
-                ENGINE_SYSTEMS_CHUNK.has(baseName)
+                ENGINE_SYSTEMS_CHUNK.has(baseName) ||
+                /^(governance|saga|sandbox|institutions)\//.test(baseName)
               ) {
                 return 'engine-systems';
               }

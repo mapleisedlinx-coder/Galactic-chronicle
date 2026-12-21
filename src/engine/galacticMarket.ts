@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import { underBlockade } from './horizonAtlas';
 import { localShift, shifts } from './pulseModel';
 import { adjustment, percent, regionAt } from './regions';
@@ -18,10 +19,6 @@ import type {
 const COMMODITIES: GalacticCommodityDef[] = (
   commoditiesJson as unknown as { commodities: GalacticCommodityDef[] }
 ).commodities;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 function deterministicHash(seed: string): number {
   let h = 2166136261;

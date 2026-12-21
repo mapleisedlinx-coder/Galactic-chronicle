@@ -1,4 +1,4 @@
-import type { GameActionId } from '../components/ActionLauncherGrid';
+import type { GameActionId } from './model/gameActions';
 import type { Group } from './wayfinder';
 
 // Each action has a primary view. Only modal actions need a separate launch button.

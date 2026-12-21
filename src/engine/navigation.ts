@@ -1,12 +1,10 @@
 import { frontPriority } from './frontlines';
 import type { CharacterState, GameCatalog } from './types';
 import { hasActionPoints, isOutOfActions } from './actionPoints';
-import {
-  checkPromotionEligibility,
-  getPlayableChildren,
-  MEDBAY_PATCH_COST,
-} from './engine';
-import { ensureSagaExpansionState } from './sagaExpansionEngine';
+import { checkPromotionEligibility } from './simulation/promotions';
+import { getPlayableChildren } from './enginePrimitives';
+import { MEDBAY_PATCH_COST } from './simulation/medicalCare';
+import { ensureSagaExpansionState } from './saga/state';
 import {
   ensureLivingCompanionState,
   getLivingCompanionDef,

@@ -2,11 +2,8 @@ import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { AGE_GATES, checkSurfaceDistrictAccess } from './ageAndRoleGates';
 import { getCurrentPlanet, getFactionById } from './catalogIndex';
 import { clamp, makeLogId, type RngFn } from './enginePrimitives';
-import {
-  ensureGalacticTimelineState,
-  getEffectivePlanetController,
-  getTierAuthorityProfile,
-} from './proceduralLoreEngine';
+import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
+import { getTierAuthorityProfile } from './governance/authority';
 import { applyScaledStatMods } from './statGrowth';
 import type {
   CharacterState,

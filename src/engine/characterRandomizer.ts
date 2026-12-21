@@ -1,5 +1,5 @@
 import type { CharacterGender, CharacterOriginId, GameCatalog } from './types';
-import { getActiveFactionsForEra } from './engine';
+import { getActiveFactionsForEra } from './catalogIndex';
 import { ALL_ORIGIN_IDS } from './origins';
 
 export type ForceSensitivityMode = 'random' | 'yes' | 'no';

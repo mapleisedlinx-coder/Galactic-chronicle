@@ -2,9 +2,15 @@ import { supplyPrice } from './commandAndKin';
 import type { CharacterState as Life, GameCatalog, MilitaryBattleSession as Battle,
   MilitaryDeploymentOption as Deployment, MilitaryTheater, MilitarySquadmateRecord as Officer } from './types';
 import { commandRole } from './beacon';
-import { classifyMilitaryCareer, computeMilitaryRetreatCost, computeMilitaryShipBayBuffs,
-  ensureMilitaryCombatState, ensureMilitarySquadmates, getAvailableMilitaryDeployments,
-  MAX_MILITARY_DEPLOYMENTS_PER_YEAR } from './militaryCombat';
+import {
+  MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
+  missing,
+  classifyMilitaryCareer,
+  computeMilitaryRetreatCost,
+  ensureMilitaryCombatState,
+} from './military/rules';
+import { computeMilitaryShipBayBuffs, ensureMilitarySquadmates } from './military/squad';
+import { getAvailableMilitaryDeployments } from './military/deployments';
 import { getAssignableShipRoster } from './shipInteriorEngine';
 import { mailLocked } from './letters';
 import { spendActionPoint } from './actionPoints';
@@ -57,7 +63,7 @@ function stores(s: Life, c: GameCatalog): Frontlines {
     place:siege?.planetName ?? c.planets.find(p=>p.id===s.currentPlanetId)?.name ?? s.currentPlanetId,
     year:s.currentYear, fuel:4, kits:4, intel:0, stage:0, sorties:0, saved:0, stress:0, qualified:false, reports:[] };
 }
-export const missing = (v: Officer) => ['captured','deserted','defected'].includes(v.status);
+export { missing };
 export function frontPriority(s: Life) {
   const f = s.frontlines;
   if (!f || !s.alive || s.prison || s.age < 16 || s.pendingCourtMartial) return;

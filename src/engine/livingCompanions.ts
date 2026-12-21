@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import companionsJson from '../data/companions_living.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import type {
@@ -12,10 +13,6 @@ const COMPANION_CATALOG: LivingCompanionDef[] = (
 ).companions;
 
 const MAX_ROSTER_SIZE = 4;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 export function getAllLivingCompanions(): LivingCompanionDef[] {
   return COMPANION_CATALOG;

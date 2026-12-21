@@ -63,41 +63,8 @@ import { ensureSagaExpansionState } from '../engine/sagaExpansionEngine';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
-export type GameActionId =
-  | 'crew_stronghold'
-  | 'cantina_sabacc'
-  | 'lightsaber_forge'
-  | 'force_duel'
-  | 'bounty_hunt'
-  | 'galaxy_map'
-  | 'hyperlane_convoy'
-  | 'proxy_espionage'
-  | 'dynasty_vault'
-  | 'dynasty_tree'
-  | 'holo_biography'
-  | 'smuggling_runs'
-  | 'black_market_auction'
-  | 'planet_travel'
-  | 'ship_quarters'
-  | 'personal_stories'
-  | 'swoop_racing'
-  | 'legacy_poster'
-  | 'hall_of_fame'
-  | 'planetary_conquest'
-  | 'underworld_heists'
-  | 'force_mando_paths'
-  | 'story_engine'
-  | 'tactical_showdowns'
-  | 'canon_divergence'
-  | 'living_companions'
-  | 'galactic_exchange'
-  | 'saga_crawl'
-  | 'holocron_guide'
-  | 'local_lore_master'
-  | 'legacy_order_echoes'
-  | 'skill_encounters'
-  | 'diplomatic_summit'
-  | 'run_for_office';
+import type { GameActionId } from '../engine/model/gameActions';
+export type { GameActionId } from '../engine/model/gameActions';
 
 export type GameActionCategory = 'combat' | 'crew_life' | 'galaxy' | 'money' | 'legacy';
 

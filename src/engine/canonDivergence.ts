@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import canonDivergenceJson from '../data/canon_divergence.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -74,10 +75,6 @@ function mapFlashpointToThread(def: CanonDivergenceFlashpointDef): DivergenceThr
 const FLASHPOINTS: CanonDivergenceFlashpointDef[] = (
   canonDivergenceJson as unknown as { flashpoints: CanonDivergenceFlashpointDef[] }
 ).flashpoints;
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 export function getAllCanonFlashpoints(): CanonDivergenceFlashpointDef[] {
   return FLASHPOINTS;

@@ -1,9 +1,10 @@
+import { clampRange as clamp } from './limits';
 import diplomaticSummitsJson from '../data/diplomatic_summits.json';
 import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { checkDiplomaticSummitAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { recordDivergenceInput } from './divergenceEngine';
-import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { getLoadoutCheckBonuses } from './sandbox/loadouts';
 import { applyScaledStatMods } from './statGrowth';
 import type {
   CharacterState,
@@ -106,10 +107,6 @@ const ENVOY_SURNAMES = [
   'Bonteri', 'Pestage', 'Valkor', 'Sarr', 'Taanab', 'Hapes', 'Corel',
   'Voss', 'Drayson', 'Rieekan', 'Naberrie', 'Sovv', 'Kast', 'Tion',
 ];
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 export function getAllDiplomaticVenues(): DiplomaticVenueDef[] {
   return SUMMIT_DATA.venues;

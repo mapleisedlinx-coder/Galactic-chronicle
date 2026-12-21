@@ -1,14 +1,13 @@
+import { formatGalacticYear as formatYear } from './enginePrimitives';
+import { clampInteger as clamp } from './limits';
 import sovereigntyActionsJson from '../data/sovereignty_actions.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getCrewPassiveBonuses } from './expandedSystems';
-import {
-  ensureGalacticTimelineState,
-  getEffectivePlanetController,
-  getTierAuthorityProfile,
-} from './proceduralLoreEngine';
-import { getLoadoutCheckBonuses } from './sandboxFeatures';
+import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
+import { getTierAuthorityProfile } from './governance/authority';
+import { getLoadoutCheckBonuses } from './sandbox/loadouts';
 import { applyScaledStatMods } from './statGrowth';
 import type {
   CharacterState,
@@ -25,16 +24,6 @@ type RngFn = () => number;
 
 const SOVEREIGNTY_ACTIONS_CATALOG =
   sovereigntyActionsJson as readonly SovereigntyStatecraftActionDef[];
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)));
-}
-
-function formatYear(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BBY`;
-  if (year === 0) return '0 BBY';
-  return `${year} ABY`;
-}
 
 type RegimePosture = 'civic' | 'authoritarian' | 'underworld';
 

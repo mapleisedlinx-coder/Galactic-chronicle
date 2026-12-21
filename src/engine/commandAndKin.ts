@@ -1,4 +1,4 @@
-import { classifyMilitaryCareer } from './militaryCombat';
+import { classifyMilitaryCareer } from './military/rules';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { clamp } from './enginePrimitives';

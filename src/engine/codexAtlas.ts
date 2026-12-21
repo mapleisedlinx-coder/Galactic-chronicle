@@ -1,8 +1,6 @@
-import {
-  getAllLoreEntries,
-  getFactionById,
-  getQuickTravelSummary,
-} from './engine';
+import { getAllLoreEntries } from './loreQueries';
+import { getFactionById } from './catalogIndex';
+import { getQuickTravelSummary } from './simulation/travel';
 import {
   buildCurvedHyperlaneArc,
   CORE_CENTER_X,

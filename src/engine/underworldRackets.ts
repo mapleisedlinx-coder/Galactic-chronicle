@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import underworldCantinaJson from '../data/underworld_cantina.json';
 import { AGE_GATES } from './ageAndRoleGates';
 import { ensureCombatProgression } from './acePerksEngine';
@@ -81,10 +82,6 @@ export const CANTINA_REGULARS: CantinaRegularDef[] = CATALOG.cantinaRegulars;
 export const CANTINA_NIGHT_OUT_ENCOUNTERS: CantinaNightOutEncounterDef[] =
   CATALOG.nightOutEncounters ?? [];
 export const UNDERWORLD_HUSTLES: UnderworldHustleDef[] = CATALOG.underworldHustles ?? [];
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(v)));
-}
 
 function formatPlanetName(planetId: string): string {
   return planetId

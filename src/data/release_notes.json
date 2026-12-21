@@ -1,8 +1,8 @@
 {
-  "version": "6.1.0",
+  "version": "6.1.1",
   "codename": "Command & Kin",
-  "releasedLabel": "Version 6.1",
-  "summary": "Sell a convoy route and the next inspector may know your name. Earn a command, bring your fleet home and decide which lessons to pass on.",
+  "releasedLabel": "Version 6.1.1",
+  "summary": "A maintenance update for Command & Kin. Continue your existing timeline with the same rules, careers and family history.",
   "highlights": [
     {
       "id": "v610_dock",

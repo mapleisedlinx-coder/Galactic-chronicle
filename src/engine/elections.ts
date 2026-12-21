@@ -1,8 +1,9 @@
+import { clampRange as clamp } from './limits';
 import electionsJson from '../data/elections.json';
 import { spendActionPoint } from './actionPoints';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { recordGameplayDivergenceSignal } from './divergenceEngine';
-import { computeActiveSenateLawEffects } from './forceAndSenate';
+import { computeActiveSenateLawEffects } from './institutions/senate';
 import type {
   ActiveElectionCampaign,
   CareerHistoryEntry,
@@ -40,10 +41,6 @@ const NON_POLITICAL_CAREER_FACTIONS = new Set([
   'black_sun',
   'mandalorians',
 ]);
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
 
 export function getElectionCatalog(catalog?: GameCatalog): ElectionCatalogData {
   return catalog?.elections ?? (electionsJson as unknown as ElectionCatalogData);

@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import creditRisksJson from '../data/credit_risks.json';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
@@ -27,10 +28,6 @@ export const OVERDRAFT_MIN_FEE = 120;
 export const WEALTH_TITHE_THRESHOLD = 150000;
 export const WEALTH_TITHE_RATE = 0.015;
 export const WEALTH_TITHE_CAP = 25000;
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)));
-}
 
 export function ensureDebtState(state: Pick<CharacterState, 'debtState'>): DebtAndCreditSinkState {
   const existing = state.debtState;

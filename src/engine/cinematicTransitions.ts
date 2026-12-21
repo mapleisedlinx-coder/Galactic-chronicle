@@ -1,5 +1,6 @@
 import type { CharacterState, EraData, EraTransition, GameCatalog, StarshipData } from './types';
-import { formatGalacticYear, getFactionById, getJobById } from './engine';
+import { formatGalacticYear } from './enginePrimitives';
+import { getFactionById, getJobById } from './catalogIndex';
 import { JEDI_YOUNGLING_CONFIG, getJediYounglingEraConfig } from './jediYounglingRecruitment';
 import { resolveFactionCrestSpec, type FactionCrestKey } from './visualCatalog';
 import type { DatapadToneKind } from './sound';

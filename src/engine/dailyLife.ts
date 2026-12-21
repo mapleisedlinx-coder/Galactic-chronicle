@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import {
   canTakeFreeRoutine,
@@ -174,10 +175,6 @@ const DEFAULT_DAILY_LIFE_STATE: DailyLifeState = {
   lastNeighborYear: null,
   weddingHistory: [],
 };
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)));
-}
 
 function isParentRel(rel: RelationshipRecord): boolean {
   return rel.role === 'Parent' || rel.role === 'Guardian';

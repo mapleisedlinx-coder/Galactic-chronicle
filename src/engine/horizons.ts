@@ -2,7 +2,7 @@ import type { CharacterState as Life,GameCatalog } from './types';
 import { fieldRank, landmark, underBlockade, type Horizons, type Page } from './horizonAtlas';
 import { mailLocked } from './letters';
 import { getPlanetaryLivingAlmanac } from './dailyLife';
-import { getEffectivePlanetController } from './proceduralLoreEngine';
+import { getEffectivePlanetController } from './governance/timeline';
 import { ensureWorldStoryState, resolveFactionDisplayName } from './worldStoryEngine';
 import { localShift, shifts } from './pulseModel';
 import { checkSurfaceDistrictAccess } from './ageAndRoleGates';

@@ -1,5 +1,5 @@
 import type { CharacterState, LifeAsset, LifeAssetType } from './types';
-import { checkAssetEligibility } from './engine';
+import { checkAssetEligibility } from './catalogIndex';
 
 export type InventoryTarget = { itemId: string } | { category: LifeAssetType };
 

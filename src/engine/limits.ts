@@ -1,0 +1,9 @@
+/** Keep continuous values (multipliers, probabilities and coordinates) fractional. */
+export function clampRange(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+/** Discrete game values are rounded before applying caps. */
+export function clampInteger(value: number, min: number, max: number): number {
+  return clampRange(Math.round(value), min, max);
+}

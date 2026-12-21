@@ -5,7 +5,7 @@ import type {
   GameCatalog,
   RelationshipRecord,
 } from './types';
-import { ensureGalacticExpansionState } from './galacticExpansion';
+import { ensureGalacticExpansionState } from './travelLog';
 import { evaluateMultiDecadeCallbackEvent } from './npcMemory';
 
 function clampVal(n: number, min: number, max: number): number {

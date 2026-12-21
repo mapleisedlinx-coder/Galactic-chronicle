@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
@@ -8,10 +9,6 @@ import type {
   GalacticOpportunityChoice,
   GameCatalog,
 } from './types';
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)));
-}
 
 function hashSeed(input: string): number {
   let h = 2166136261 >>> 0;

@@ -1,3 +1,4 @@
+import { clampInteger as clamp } from './limits';
 import type {
   ActiveInjuryState,
   CharacterState,
@@ -12,10 +13,6 @@ import type {
 } from './types';
 import { checkIndependentHousingAccess } from './ageAndRoleGates';
 import { makeUniqueChronicleId } from './chronicleIds';
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(val)));
-}
 
 export const HOUSING_TIERS: readonly HousingTierDefinition[] = [
   {

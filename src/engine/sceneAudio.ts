@@ -1,5 +1,5 @@
 import type { Cue } from './immersion';
-import type { PlanetAmbienceBiome, StarWarsTrackId } from './music';
+import type { PlanetAmbienceBiome, StarWarsTrackId } from './audio/tracks';
 
 // Theme IDs reference the player's existing soundtrack library. No media requests here.
 export function themeFor(c:Cue):StarWarsTrackId|undefined {

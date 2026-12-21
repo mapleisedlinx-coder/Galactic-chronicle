@@ -1,3 +1,4 @@
+import { clampRange as clamp } from './limits';
 import type { AnnualApLedger, CharacterState, GameCatalog } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
 
@@ -112,10 +113,6 @@ export interface AnnualApSummary {
   overtimeMax: number;
   overtimePenaltyActive: boolean;
   overtime: OvertimeStatus;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
 }
 
 export function createEmptyAnnualApLedger(): AnnualApLedger {

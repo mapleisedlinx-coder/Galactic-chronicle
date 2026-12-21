@@ -2,13 +2,10 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import type { CharacterState, GameCatalog, HallOfFameEntry } from './types';
-import {
-  formatGalacticYear,
-  getCharacterCareerTier,
-  getFactionById,
-  getLegacyPosterSummary,
-  getLegacyScore,
-} from './engine';
+import { formatGalacticYear } from './enginePrimitives';
+import { getCharacterCareerTier, getFactionById } from './catalogIndex';
+import { getLegacyPosterSummary } from './frontier/legacyPoster';
+import { getLegacyScore } from './legacyAndCharity';
 
 export interface HoloEpitaphData {
   id: string;

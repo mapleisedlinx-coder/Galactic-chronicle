@@ -1,11 +1,10 @@
+import { formatGalacticYear as formatYear } from './enginePrimitives';
+import { clampInteger as clamp } from './limits';
 import { isOutOfActions, scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods } from './statGrowth';
-import {
-  classifyCareerAuthorityTrack,
-  ensureGalacticTimelineState,
-  getEffectivePlanetController,
-} from './proceduralLoreEngine';
+import { classifyCareerAuthorityTrack } from './governance/authority';
+import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
 import type {
   CareerAuthorityTrack,
   CharacterState,
@@ -24,16 +23,6 @@ import type {
 } from './types';
 
 type RngFn = () => number;
-
-function clamp(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, Math.round(n)));
-}
-
-function formatYear(year: number): string {
-  if (year < 0) return `${Math.abs(year)} BBY`;
-  if (year === 0) return '0 BBY';
-  return `${year} ABY`;
-}
 
 export const MIN_SUBORDINATE_COMMAND_TIER = 3;
 export const MIN_POLICY_AND_CONFLICT_TIER = 6;
