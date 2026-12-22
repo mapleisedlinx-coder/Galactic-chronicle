@@ -1,6 +1,7 @@
 import { clampRange as clamp } from '../limits';
 import sagaCatalog from '../../data/saga_expansion.json';
 import { recordGameplayDivergenceSignal } from '../divergenceEngine';
+import { getShipConquestReadinessBonuses } from '../shipInteriorEngine';
 import type {
   CharacterState,
   GameCatalog,
@@ -108,6 +109,24 @@ export function getSagaCombatBonuses(state: CharacterState): SagaCombatBonuses {
   // 5. Conquered worlds supply line bonus
   bonuses.rtsFleetAttackPct += Math.min(20, saga.conqueredPlanetIds.length * 3);
   bonuses.rtsFleetDefensePct += Math.min(20, saga.conqueredPlanetIds.length * 3);
+
+  // 6. Starship Deck Rooms & Crew Duty Station Readiness
+  const shipDeck = getShipConquestReadinessBonuses(state);
+  bonuses.xcomAimBonus += shipDeck.xcomAimBonus;
+  bonuses.xcomHpBonus += shipDeck.xcomHpBonus;
+  bonuses.xcomDamageBonus += shipDeck.xcomDamageBonus;
+  bonuses.xcomExtraMedkits += shipDeck.xcomExtraMedkits;
+  bonuses.xcomExtraGrenades += shipDeck.xcomExtraGrenades;
+  bonuses.rtsFleetAttackPct += shipDeck.rtsFleetAttackPct;
+  bonuses.rtsFleetDefensePct += shipDeck.rtsFleetDefensePct;
+  bonuses.rtsIonCooldownScale = Math.min(
+    bonuses.rtsIonCooldownScale,
+    shipDeck.rtsIonCooldownScale
+  );
+  bonuses.shipDeckSummary = {
+    staffedStationsCount: shipDeck.staffedStationsCount,
+    upgradedRoomsCount: shipDeck.upgradedRoomsCount,
+  };
 
   return bonuses;
 }

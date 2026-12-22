@@ -188,6 +188,10 @@ export interface ForceDuelSession {
   countersLanded: number;
   criticalHitsLanded: number;
   alignmentShiftTotal: number;
+  mitigationBonusPct?: number;
+  critBonusPct?: number;
+  forceCostDiscount?: number;
+  trainingSummary?: string[];
 }
 
 export interface SabaccCard {

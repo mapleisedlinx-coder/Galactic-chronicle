@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowRight, Baby, Heart, UserPlus, Users } from 'lucide-react';
 import type { RelationshipInteractionType } from '../../engine/types';
 import { FamilyOverhaulBar } from '../LivingLifeOverhaulCards';
@@ -102,6 +103,15 @@ export function FamilyView({ panel }: { panel: Props }) {
     canAdopt,
     currentPlanet,
   } = panel;
+  const [familyNotice, setFamilyNotice] = useState<{ text: string; ok: boolean } | null>(null);
+  const runFamilyAction = (
+    res: { state: typeof state; success: boolean; message: string },
+    winTone: Parameters<typeof runExpansion>[1] = 'confirm',
+    failTone: Parameters<typeof runExpansion>[2] = 'alert'
+  ) => {
+    setFamilyNotice({ text: res.message, ok: res.success });
+    runExpansion(res, winTone, failTone);
+  };
 
   return (
     <>
@@ -174,7 +184,7 @@ export function FamilyView({ panel }: { panel: Props }) {
               <span className="text-xs text-[#94A3B8]">
                 Meet residents via Cantina Networking, Local Promenade, or Coruscant Opera Galas.
               </span>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 max-w-full">
                 {onCommitExpansionState && livingRelationshipsCount > 0 && (() => {
                   const checkInUsed = Boolean(state.annualApLedger?.freeCheckInUsed) && !state.sandboxRules?.unlimitedActions;
                   const checkInDisabled = !state.alive || Boolean(state.prison) || checkInUsed;
@@ -242,6 +252,20 @@ export function FamilyView({ panel }: { panel: Props }) {
               </div>
             </div>
 
+
+            {familyNotice && (
+              <div
+                role="status"
+                data-testid="family-inline-notice"
+                className={`rounded-lg border px-3 py-2 text-xs ${
+                  familyNotice.ok
+                    ? 'border-[#336659] bg-[#0E201C] text-[#A7F3D0]'
+                    : 'border-[#7F2E37] bg-[#211115] text-[#FECACA]'
+                }`}
+              >
+                {familyNotice.text}
+              </div>
+            )}
 
             {state.familyPrologue && (
               <p
@@ -585,7 +609,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                                   data-testid={`toggle-roommate-${rel.id}`}
                                   disabled={!state.alive || Boolean(state.prison)}
                                   onClick={() =>
-                                    runExpansion(toggleRoommate(state, rel.id, catalog), 'confirm')
+                                    runFamilyAction(toggleRoommate(state, rel.id, catalog), 'confirm')
                                   }
                                   className={`min-h-[36px] rounded-lg px-2.5 text-[11px] font-semibold border disabled:opacity-40 whitespace-nowrap ${
                                     activeRoommate?.id === rel.id

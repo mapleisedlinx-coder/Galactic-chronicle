@@ -333,6 +333,38 @@ export function getUnderworldPromotionBonuses(state: CharacterState): {
   };
 }
 
+export interface SyndicateTycoonSynergy {
+  depotCount: number;
+  routeDividendBonusPct: number;
+  convoyOddsBonus: number;
+  scarcityDividendBonusPct: number;
+  scarceRegionCount: number;
+  controlledLanes: number;
+  monopolyLanes: number;
+  supplyShieldPct: number;
+}
+
+export function getSyndicateTycoonSynergy(state: CharacterState): SyndicateTycoonSynergy {
+  const firms = state.world?.firms ?? [];
+  const depotCount = firms.filter(
+    (f) => (f.board?.losses ?? 0) < 2 && f.board?.yard?.buildings?.includes('depot')
+  ).length;
+  const scarceRegionCount = (state.winds?.regions ?? []).filter((r) => r.supply < 35).length;
+  const controlledLanes = state.underworldNetwork?.routesControlledCount ?? 0;
+  const monopolyLanes = state.underworldNetwork?.monopolyCount ?? 0;
+
+  return {
+    depotCount,
+    routeDividendBonusPct: depotCount * 10,
+    convoyOddsBonus: Math.min(0.18, depotCount * 0.08),
+    scarcityDividendBonusPct: scarceRegionCount > 0 ? Math.min(25, scarceRegionCount * 10) : 0,
+    scarceRegionCount,
+    controlledLanes,
+    monopolyLanes,
+    supplyShieldPct: Math.min(55, controlledLanes * 15 + monopolyLanes * 10),
+  };
+}
+
 function computeRouteAnnualDividend(
   def: UnderworldRouteDef,
   routeState: UnderworldRouteState,
@@ -356,10 +388,17 @@ function computeRouteAnnualDividend(
   const shipDeck = getStarshipDeckBonuses(state);
   const canonBonus = getCanonDivergenceBonusSummary(state);
   const companionBonus = getLivingCompanionBonuses(state);
+  const tycoonSynergy = getSyndicateTycoonSynergy(state);
   const effectiveHeat = Math.max(0, routeState.customsHeat - shipDeck.heatReduction - companionBonus.heatReduction);
   const heatDrag = effectiveHeat >= 75 ? 0.72 : effectiveHeat >= 55 ? 0.88 : 1.0;
   const expansionMult =
-    1 + (shipDeck.smugglingYieldBonusPct + canonBonus.smugglingYieldBonusPct + companionBonus.smugglingYieldBonusPct) / 100;
+    1 +
+    (shipDeck.smugglingYieldBonusPct +
+      canonBonus.smugglingYieldBonusPct +
+      companionBonus.smugglingYieldBonusPct +
+      tycoonSynergy.routeDividendBonusPct +
+      tycoonSynergy.scarcityDividendBonusPct) /
+      100;
 
   return Math.max(
     0,
@@ -561,6 +600,10 @@ export function buildUnderworldSyndicateSummary(
     ...state,
     underworldNetwork: network,
   });
+  const tycoonSynergy = getSyndicateTycoonSynergy({
+    ...state,
+    underworldNetwork: network,
+  });
 
   return {
     isUnderworldFaction: isUW,
@@ -576,6 +619,7 @@ export function buildUnderworldSyndicateSummary(
     averageCustomsHeat: routes.length > 0 ? Math.round(heatSum / routes.length) : 0,
     promotionFastTrackActive: promoBonuses.tenureDiscount > 0,
     smugglingPromotionMeritBonus: promoBonuses.promotionMeritBonus,
+    tycoonSynergy,
     vigoLadder,
     routes,
   };
@@ -718,17 +762,21 @@ export function executeSmugglingRouteAction(
     headline = `Enforcers Deployed on ${def.name}`;
     message = `Armed syndicate skiffs secured hyperspace relays along ${def.name} for ${cost.toLocaleString()} cr (+${influenceDelta}% influence, +${heatDelta} heat).`;
   } else if (actionId === 'run_ghost_convoy') {
+    const tycoonSynergy = getSyndicateTycoonSynergy(state);
     const skillScore =
       (state.stats.intellect ?? 40) * 0.45 +
       (state.stats.charisma ?? 40) * 0.35 +
       (isShadowVigo ? 18 : isVigo ? 10 : 0) -
       rState.customsHeat * 0.45;
-    const successChance = clamp(0.42 + skillScore / 120, 0.25, 0.94);
+    const successChance = clamp(0.42 + skillScore / 120 + tycoonSynergy.convoyOddsBonus, 0.25, 0.96);
     const passed = rng() < successChance;
     if (passed) {
       const eraMult = def.eraYieldMultiplier?.[state.eraId] ?? 1;
+      const scarcityMult = tycoonSynergy.scarceRegionCount > 0 ? 1.12 : 1;
       const profit = Math.round(
-        (4200 + rState.playerInfluence * 95 + (isShadowVigo ? 4500 : isVigo ? 2200 : 0)) * eraMult
+        (4200 + rState.playerInfluence * 95 + (isShadowVigo ? 4500 : isVigo ? 2200 : 0)) *
+          eraMult *
+          scarcityMult
       );
       creditsDelta += profit;
       influenceDelta = 8 + Math.floor(rng() * 6) + (isShadowVigo ? 3 : 0);
@@ -738,10 +786,14 @@ export function executeSmugglingRouteAction(
       statDeltas.intellect = 1;
       statDeltas.morale = 2;
       headline = `Ghost Convoy Cleared ${def.name}`;
-      message = `Threaded ${def.commodity} past patrol cordons on ${def.name}, netting +${profit.toLocaleString()} cr and +${influenceDelta}% syndicate influence.`;
+      message = `Threaded ${def.commodity} past patrol cordons on ${def.name}, netting +${profit.toLocaleString()} cr and +${influenceDelta}% syndicate influence${tycoonSynergy.depotCount > 0 ? ' (sheltered via corporate freight depot)' : ''}.`;
     } else {
       outcome = 'fail';
-      const fine = Math.min(state.credits, Math.round(1800 + rState.customsHeat * 45));
+      const depotShield = Math.min(0.35, tycoonSynergy.depotCount * 0.15);
+      const fine = Math.min(
+        state.credits,
+        Math.round((1800 + rState.customsHeat * 45) * (1 - depotShield))
+      );
       creditsDelta -= fine;
       influenceDelta = -4;
       heatDelta = 12;

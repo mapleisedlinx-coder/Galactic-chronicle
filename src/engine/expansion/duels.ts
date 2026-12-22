@@ -24,6 +24,140 @@ export function getEraDuelOpponents(eraId: string) {
   return matching.length > 0 ? matching : EXPANSION_CATALOG.duelOpponents.slice(0, 3);
 }
 
+export interface ForceDuelTrainingBonuses {
+  hpBonus: number;
+  forcePoolBonus: number;
+  attackBonus: number;
+  mitigationBonusPct: number;
+  critBonusPct: number;
+  forceCostDiscount: number;
+  summaryLabels: string[];
+}
+
+export function computeForceDuelTrainingBonuses(state: CharacterState): ForceDuelTrainingBonuses {
+  let hpBonus = 0;
+  let forcePoolBonus = 0;
+  let attackBonus = 0;
+  let mitigationBonusPct = 0;
+  let critBonusPct = 0;
+  let forceCostDiscount = 0;
+  const summaryLabels: string[] = [];
+
+  const fp = state.forcePathState;
+  if (fp) {
+    const trials = Math.min(4, fp.completedJediTrialIds?.length ?? 0);
+    if (trials > 0) {
+      hpBonus += trials * 4;
+      mitigationBonusPct += trials * 3;
+      summaryLabels.push(`${trials} Jedi Trial${trials === 1 ? '' : 's'} (+${trials * 4} HP, +${trials * 3}% guard)`);
+    }
+    if (fp.jediOrderTitle === 'Jedi Grand Master') {
+      attackBonus += 6;
+      forcePoolBonus += 12;
+      mitigationBonusPct += 6;
+      summaryLabels.push('Jedi Grand Master (+6 Atk, +12 Force)');
+    } else if (fp.jediOrderTitle === 'Jedi Master') {
+      attackBonus += 4;
+      forcePoolBonus += 8;
+      mitigationBonusPct += 4;
+      summaryLabels.push('Jedi Master (+4 Atk, +8 Force)');
+    } else if (fp.jediOrderTitle === 'Jedi Knight') {
+      attackBonus += 2;
+      forcePoolBonus += 5;
+      summaryLabels.push('Jedi Knight (+2 Atk, +5 Force)');
+    }
+
+    if (fp.sithRuleRole === 'Dark Lord of the Sith') {
+      attackBonus += 8;
+      critBonusPct += 10;
+      forcePoolBonus += 10;
+      summaryLabels.push('Dark Lord of the Sith (+8 Atk, +10% Crit)');
+    } else if (fp.sithRuleRole === 'Rule of Two Apprentice') {
+      attackBonus += 5;
+      critBonusPct += 7;
+      forcePoolBonus += 5;
+      summaryLabels.push('Rule of Two Apprentice (+5 Atk, +7% Crit)');
+    } else if (fp.sithRuleRole === 'Sith Acolyte') {
+      attackBonus += 3;
+      critBonusPct += 4;
+      summaryLabels.push('Sith Acolyte (+3 Atk, +4% Crit)');
+    }
+  }
+
+  const specId = state.sagaExpansion?.forceSpecializationId;
+  if (specId === 'jedi_guardian') {
+    hpBonus += 12;
+    attackBonus += 4;
+    mitigationBonusPct += 4;
+    summaryLabels.push('Guardian (+12 HP, +4 Atk)');
+  } else if (specId === 'jedi_consular') {
+    forcePoolBonus += 18;
+    forceCostDiscount += 4;
+    summaryLabels.push('Consular (+18 Force, −4 Force cost)');
+  } else if (specId === 'jedi_sentinel') {
+    critBonusPct += 6;
+    mitigationBonusPct += 4;
+    summaryLabels.push('Sentinel (+6% Crit, +4% guard)');
+  } else if (specId === 'sith_marauder') {
+    attackBonus += 7;
+    critBonusPct += 8;
+    summaryLabels.push('Marauder (+7 Atk, +8% Crit)');
+  } else if (specId === 'sith_sorcerer') {
+    forcePoolBonus += 20;
+    forceCostDiscount += 5;
+    summaryLabels.push('Sorcerer (+20 Force, −5 Force cost)');
+  } else if (specId === 'sith_assassin') {
+    attackBonus += 4;
+    critBonusPct += 10;
+    summaryLabels.push('Shadow Assassin (+4 Atk, +10% Crit)');
+  }
+
+  const grey = state.sagaExpansion?.greyForcePath;
+  if (grey?.awakened) {
+    forcePoolBonus += 10;
+    forceCostDiscount += 3;
+    mitigationBonusPct += 4;
+    summaryLabels.push('Grey Force Balance (+10 Force, −3 cost)');
+  }
+
+  const hl = state.holocronLegacy;
+  if (hl) {
+    const inherited = Math.min(3, hl.inheritedHolocrons?.length ?? 0);
+    if (inherited > 0) {
+      attackBonus += inherited * 2;
+      forcePoolBonus += inherited * 3;
+    }
+    if (hl.personalHolocron) {
+      attackBonus += 2;
+      forcePoolBonus += 4;
+    }
+    if (hl.attunedForceGhost) {
+      mitigationBonusPct += 6;
+      forcePoolBonus += 5;
+    }
+    if (inherited > 0 || hl.personalHolocron || hl.attunedForceGhost) {
+      summaryLabels.push('Holocron & Force Ghost Legacy');
+    }
+  }
+
+  const masteredCount = Math.min(7, state.expansionState?.duelStats?.masteredFormIds?.length ?? 0);
+  if (masteredCount > 0) {
+    attackBonus += masteredCount;
+    if (masteredCount >= 3) mitigationBonusPct += 3;
+    summaryLabels.push(`${masteredCount} Mastered Form${masteredCount === 1 ? '' : 's'} (+${masteredCount} Atk)`);
+  }
+
+  return {
+    hpBonus,
+    forcePoolBonus,
+    attackBonus,
+    mitigationBonusPct: Math.min(28, mitigationBonusPct),
+    critBonusPct: Math.min(25, critBonusPct),
+    forceCostDiscount: Math.min(10, forceCostDiscount),
+    summaryLabels,
+  };
+}
+
 export function createForceDuelSession(
   state: CharacterState,
   opponentId?: string
@@ -35,8 +169,9 @@ export function createForceDuelSession(
 
   const gear = getForgedGearBonuses(state);
   const crew = getCrewPassiveBonuses(state);
-  const maxHp = Math.round(95 + state.stats.health * 0.45 + gear.combatBonus * 0.8);
-  const maxForce = Math.round(60 + state.forceLevel * 0.6 + crew.duelFocusPct);
+  const training = computeForceDuelTrainingBonuses(state);
+  const maxHp = Math.round(95 + state.stats.health * 0.45 + gear.combatBonus * 0.8 + training.hpBonus);
+  const maxForce = Math.round(60 + state.forceLevel * 0.6 + crew.duelFocusPct + training.forcePoolBonus);
   const firstStance = ENEMY_DUEL_STANCES[Math.floor(Math.random() * ENEMY_DUEL_STANCES.length)];
 
   return {
@@ -65,13 +200,18 @@ export function createForceDuelSession(
       state.stats.combat * 0.14 +
         state.forceLevel * 0.12 +
         gear.duelBonus * 0.45 +
-        crew.duelFocusPct * 0.25
+        crew.duelFocusPct * 0.25 +
+        training.attackBonus
     ),
     totalDamageDealt: 0,
     totalDamageTaken: 0,
     countersLanded: 0,
     criticalHitsLanded: 0,
     alignmentShiftTotal: 0,
+    mitigationBonusPct: training.mitigationBonusPct,
+    critBonusPct: training.critBonusPct,
+    forceCostDiscount: training.forceCostDiscount,
+    trainingSummary: training.summaryLabels,
   };
 }
 
@@ -90,27 +230,32 @@ export function resolveForceDuelRound(
   let countered = false;
   let alignmentShift = 0;
 
+  const costDiscount = Math.max(0, session.forceCostDiscount ?? 0);
   if (kind === 'form') {
     const form = EXPANSION_CATALOG.lightsaberForms.find((f) => f.id === actionId);
     if (!form) return session;
-    if (form.forceDelta < 0 && session.forcePool < Math.abs(form.forceDelta)) {
+    const effectiveForceDelta =
+      form.forceDelta < 0 ? Math.min(0, form.forceDelta + costDiscount) : form.forceDelta;
+    if (effectiveForceDelta < 0 && session.forcePool < Math.abs(effectiveForceDelta)) {
       return session;
     }
     actionName = `${form.numeral}: ${form.name}`;
     countered = form.countersStance === session.enemyStance;
     damageDealt = form.baseDamage + session.playerBonusAttack;
     mitigationPct = form.defenseMitigation;
-    forceDelta = form.forceDelta;
+    forceDelta = effectiveForceDelta;
     if (countered) {
       damageDealt = Math.round(damageDealt * 1.38);
-      mitigationPct = Math.min(72, mitigationPct + 26);
+      mitigationPct = Math.min(76, mitigationPct + 26);
       forceDelta += 8;
     }
   } else {
     const power = EXPANSION_CATALOG.duelForcePowers.find((p) => p.id === actionId);
-    if (!power || session.forcePool < power.cost) return session;
+    if (!power) return session;
+    const effectiveCost = Math.max(4, power.cost - costDiscount);
+    if (session.forcePool < effectiveCost) return session;
     actionName = power.name;
-    forceDelta = -power.cost;
+    forceDelta = -effectiveCost;
     damageDealt = power.damage + Math.round(session.playerBonusAttack * 0.85);
     healAmount = power.heal;
     alignmentShift = power.alignmentShift;
@@ -118,7 +263,11 @@ export function resolveForceDuelRound(
     mitigationPct = power.id === 'mind_trick' ? 55 : power.id === 'tutaminis' ? 48 : 22;
   }
 
-  const playerCritChance = countered ? 0.36 : 0.14;
+  mitigationPct = Math.min(82, mitigationPct + Math.max(0, session.mitigationBonusPct ?? 0));
+  const playerCritChance = Math.min(
+    0.75,
+    (countered ? 0.36 : 0.14) + Math.max(0, session.critBonusPct ?? 0) / 100
+  );
   const playerCritical = Math.random() < playerCritChance;
   if (playerCritical) {
     damageDealt = Math.round(damageDealt * 1.28);
@@ -213,6 +362,23 @@ export function commitForceDuelOutcome(
     }
   }
 
+  let scrutinyDrop = 0;
+  let nextForcePathState = state.forcePathState;
+  if (
+    won &&
+    session.opponentAlignment === 'dark' &&
+    nextForcePathState &&
+    nextForcePathState.inquisitorScrutiny > 0
+  ) {
+    const before = nextForcePathState.inquisitorScrutiny;
+    const after = clamp(before - 12, 0, 100);
+    scrutinyDrop = before - after;
+    nextForcePathState = {
+      ...nextForcePathState,
+      inquisitorScrutiny: after,
+    };
+  }
+
   const nextCredits = state.credits + creditsDelta;
   const duelStatPatch = applyAttributeModPatch(state, {
     combat: combatGain,
@@ -226,6 +392,7 @@ export function commitForceDuelOutcome(
     forceAlignment: state.forceSensitive
       ? clamp(state.forceAlignment + session.alignmentShiftTotal, -100, 100)
       : state.forceAlignment,
+    forcePathState: nextForcePathState,
     stats: {
       ...duelStatPatch.stats,
       health: clamp(state.stats.health + healthDelta, 10, 100),
@@ -248,11 +415,12 @@ export function commitForceDuelOutcome(
     next = applyCrewMoralReactions(next, 'light');
   }
 
+  const scrutinyNote = scrutinyDrop > 0 ? ` (−${scrutinyDrop} Inquisitorius scrutiny)` : '';
   next = pushExpansionChronicle(
     next,
     won ? `Duel Victory vs ${session.opponentName}` : `Duel Defeat vs ${session.opponentName}`,
     won
-      ? `Defeated ${session.opponentName} (${session.opponentTitle}) in a Lightsaber & Force Duel with ${session.weaponName} (+${creditsDelta.toLocaleString()} cr, +${forceGain} Force).`
+      ? `Defeated ${session.opponentName} (${session.opponentTitle}) in a Lightsaber & Force Duel with ${session.weaponName} (+${creditsDelta.toLocaleString()} cr, +${forceGain} Force${scrutinyNote}).`
       : `Endured a grueling Lightsaber Duel against ${session.opponentName}, surviving to train harder.`,
     'milestone'
   );
@@ -261,7 +429,7 @@ export function commitForceDuelOutcome(
     state: next,
     success: won,
     message: won
-      ? `Victory over ${session.opponentName}! Earned +${creditsDelta.toLocaleString()} cr & +${forceGain} Force.`
+      ? `Victory over ${session.opponentName}! Earned +${creditsDelta.toLocaleString()} cr & +${forceGain} Force${scrutinyNote}.`
       : `Defeated by ${session.opponentName}. Health ${healthDelta}, +1 Force insight.`,
   };
 }

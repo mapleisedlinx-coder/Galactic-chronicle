@@ -4,7 +4,7 @@ import { useGameState } from '../context/GameStateContext';
 import { agents, desk, policies, type Move } from '../engine/shadows';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import type { CharacterState, GameCatalog } from '../engine/types';
-import './affairs.css';
+
 
 type Props = { life: CharacterState; catalog: GameCatalog };
 type Page = 'Shadows' | 'Ascendancy';

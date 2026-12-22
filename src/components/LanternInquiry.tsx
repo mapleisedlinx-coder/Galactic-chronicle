@@ -6,7 +6,7 @@ import { answerFile, collectEvidence, exhibits, fileInquiry, findings, investiga
 import { dockLock } from '../engine/dockside';
 import type { CharacterState as Life } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
-import './lanternInquiry.css';
+
 
 const icons = { voice: AudioLines, relay: RadioTower, books: FileText };
 const stages = ['First lead', 'Second lead', 'Hearing', 'Ruling'];

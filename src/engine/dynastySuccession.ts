@@ -622,6 +622,20 @@ export function calculateChildInheritance(
           : 0
         : Math.floor(balance / count);
   const custodian = isPosthumous && primary && directive !== 'galactic_charity';
+  const testament = parent.sovereignHorizon?.testament;
+  const trustReserve = Math.max(0, Math.round(testament?.trustReserveCredits ?? 0));
+  const testamentDesignatedAlive = Boolean(
+    testament?.designatedHeirId && children.some((c) => c.id === testament.designatedHeirId)
+  );
+  const trustTargetId = testamentDesignatedAlive ? testament?.designatedHeirId ?? undefined : beneficiaryId;
+  const trustBonus =
+    trustReserve > 0
+      ? testamentDesignatedAlive
+        ? target === trustTargetId
+          ? trustReserve
+          : 0
+        : Math.floor(trustReserve / count)
+      : 0;
 
   return {
     debt,
@@ -629,11 +643,12 @@ export function calculateChildInheritance(
     gift,
     beneficiaryId,
     directive,
-    creditsShare: base + (target === eldest?.id ? vault : 0),
+    creditsShare: base + (target === eldest?.id ? vault : 0) + trustBonus,
     starshipIds: custodian ? [...new Set(parent.ownedStarshipIds ?? [])] : [],
     assetIds: custodian ? [...new Set(parent.ownedAssetIds ?? [])] : [],
     isPosthumous,
     childrenCount: children.length,
+    trustBonus,
   };
 }
 
@@ -787,6 +802,8 @@ export function getSuccessionReadinessPreview(
     starshipsCount: parent.ownedStarshipIds?.length ?? 0,
     assetsCount: parent.ownedAssetIds?.length ?? 0,
     hasStronghold: Boolean(parent.stronghold),
+    testamentTrustCredits: Math.max(0, Math.round(parent.sovereignHorizon?.testament?.trustReserveCredits ?? 0)),
+    testamentMotto: parent.sovereignHorizon?.testament?.motto ?? null,
     heirs,
   };
 }
@@ -958,15 +975,20 @@ export function continueAsChild(
   if (inheritance.creditsShare > 0) {
     inheritanceNotes.push(`${inheritance.creditsShare.toLocaleString()} credits`);
   }
+  if ((inheritance.trustBonus ?? 0) > 0) {
+    inheritanceNotes.push(`${inheritance.trustBonus!.toLocaleString()} cr Living Testament trust`);
+  }
   if (inheritance.starshipIds.length > 0) {
     inheritanceNotes.push(
       `${inheritance.starshipIds.length} family starship${inheritance.starshipIds.length === 1 ? '' : 's'}`
     );
   }
+  const testamentMotto = parentState.sovereignHorizon?.testament?.motto ?? null;
+  const mottoClause = testamentMotto ? ` House Motto: “${testamentMotto}”` : '';
   const inheritanceClause =
     inheritanceNotes.length > 0
-      ? ` You inherited ${inheritanceNotes.join(' and ')} from the ${dynastyName} estate.`
-      : '';
+      ? ` You inherited ${inheritanceNotes.join(' and ')} from the ${dynastyName} estate.${mottoClause}`
+      : mottoClause;
 
   const childBirthPlanet =
     getPlanetById(catalog, child.birthPlanetId) ??
@@ -1252,6 +1274,13 @@ export function continueAsChild(
     sovereigntyActionsUsedThisYear: [],
     sovereigntyActionCooldowns: {},
     militaryCombat: createDefaultMilitaryCombatState(),
+    sovereignHorizon: {
+      resolvedDispatchKeys: [],
+      showdownsWon: 0,
+      showdownsFought: 0,
+      inheritedMotto: testamentMotto,
+      inheritedTrustCredits: inheritance.trustBonus ?? 0,
+    },
     parentSummary: {
       name: parentState.name,
       eraId: parentState.eraId,

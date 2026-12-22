@@ -95,6 +95,7 @@ export interface ChildInheritancePreview {
   assetIds: string[];
   isPosthumous: boolean;
   childrenCount: number;
+  trustBonus?: number;
 }
 
 export interface ContinueAsChildResult {
@@ -171,6 +172,8 @@ export interface SuccessionReadinessPreview {
   starshipsCount: number;
   assetsCount: number;
   hasStronghold: boolean;
+  testamentTrustCredits: number;
+  testamentMotto: string | null;
   heirs: SuccessionHeirPreviewEntry[];
 }
 

@@ -288,6 +288,78 @@ export function getShipDeckOperationalBonuses(state: CharacterState): {
   };
 }
 
+export interface ShipConquestReadinessBonuses {
+  rtsFleetAttackPct: number;
+  rtsFleetDefensePct: number;
+  rtsIonCooldownScale: number;
+  xcomAimBonus: number;
+  xcomHpBonus: number;
+  xcomDamageBonus: number;
+  xcomExtraMedkits: number;
+  xcomExtraGrenades: number;
+  staffedStationsCount: number;
+  upgradedRoomsCount: number;
+}
+
+export function getShipConquestReadinessBonuses(state: CharacterState): ShipConquestReadinessBonuses {
+  if ((state.ownedStarshipIds ?? []).length === 0) {
+    return {
+      rtsFleetAttackPct: 0,
+      rtsFleetDefensePct: 0,
+      rtsIonCooldownScale: 1,
+      xcomAimBonus: 0,
+      xcomHpBonus: 0,
+      xcomDamageBonus: 0,
+      xcomExtraMedkits: 0,
+      xcomExtraGrenades: 0,
+      staffedStationsCount: 0,
+      upgradedRoomsCount: 0,
+    };
+  }
+
+  const interior = ensureShipInteriorState(state);
+  const cockpitTier = getShipRoomTier(state, 'cockpit');
+  const holoTier = getShipRoomTier(state, 'holotable');
+  const engTier = getShipRoomTier(state, 'engineering');
+  const medTier = getShipRoomTier(state, 'medbay');
+  const quartersTier = getShipRoomTier(state, 'quarters');
+  const cargoTier = getShipRoomTier(state, 'cargo_hold');
+
+  const upgradedRoomsCount = [cockpitTier, holoTier, engTier, medTier, quartersTier, cargoTier].filter(
+    (t) => t >= 2
+  ).length;
+
+  const stations = interior.dutyStations ?? {};
+  const rosterIds = new Set(getAssignableShipRoster(state).map((r) => r.id));
+  const pilotStaffed = Boolean(stations.pilot && rosterIds.has(stations.pilot));
+  const engStaffed = Boolean(stations.chief_engineer && rosterIds.has(stations.chief_engineer));
+  const medStaffed = Boolean(stations.ship_medic && rosterIds.has(stations.ship_medic));
+  const qmStaffed = Boolean(stations.quartermaster && rosterIds.has(stations.quartermaster));
+  const gunnerStaffed = Boolean(stations.gunner && rosterIds.has(stations.gunner));
+
+  const staffedStationsCount = [
+    pilotStaffed,
+    engStaffed,
+    medStaffed,
+    qmStaffed,
+    gunnerStaffed,
+  ].filter(Boolean).length;
+
+  return {
+    rtsFleetAttackPct: (cockpitTier - 1) * 4 + (gunnerStaffed ? 6 : 0) + (pilotStaffed ? 4 : 0),
+    rtsFleetDefensePct: (engTier - 1) * 4 + (engStaffed ? 6 : 0),
+    rtsIonCooldownScale:
+      cockpitTier === 3 && pilotStaffed ? 0.85 : cockpitTier >= 2 || pilotStaffed ? 0.92 : 1,
+    xcomAimBonus: (cockpitTier - 1) * 3 + (holoTier - 1) * 2 + (gunnerStaffed ? 4 : 0),
+    xcomHpBonus: (medTier - 1) * 2 + (medStaffed ? 2 : 0),
+    xcomDamageBonus: (cargoTier === 3 ? 2 : cargoTier === 2 ? 1 : 0) + (qmStaffed ? 1 : 0),
+    xcomExtraMedkits: medTier === 3 || medStaffed ? 1 : 0,
+    xcomExtraGrenades: cargoTier === 3 && gunnerStaffed ? 1 : 0,
+    staffedStationsCount,
+    upgradedRoomsCount,
+  };
+}
+
 export function upgradeShipRoom(
   state: CharacterState,
   roomId: ShipRoomId

@@ -13,6 +13,7 @@ import {
   getActiveLivingSpouse,
   isAdultCompanion,
   isKinIneligibleForRomance,
+  isLivingSpouseRelationship,
   syncDeepLifeMilestones,
 } from './deepLifeEngine';
 import type {
@@ -1120,8 +1121,13 @@ export function toggleRoommate(
     return { state, success: false, message: 'Select an eligible friend or neighbor to share quarters.' };
   }
 
-  if (daily.roommateRelationshipId === relationshipId) {
-    const msg = `${rel.name} packed up their speeder trunk and moved into their own place. You are back to paying full housing upkeep.`;
+  const isSpouse = isLivingSpouseRelationship(rel);
+  const samePlanet = !rel.currentPlanetId || rel.currentPlanetId === state.currentPlanetId;
+
+  if (daily.roommateRelationshipId === relationshipId && samePlanet) {
+    const msg = isSpouse
+      ? `${rel.name} arranged separate quarters for now. You are back to paying full housing upkeep.`
+      : `${rel.name} packed up their speeder trunk and moved into their own place. You are back to paying full housing upkeep.`;
     return {
       state: {
         ...state,
@@ -1139,14 +1145,14 @@ export function toggleRoommate(
     };
   }
 
-  if (rel.affinity < 50) {
+  if (!isSpouse && rel.affinity < 50) {
     return {
       state,
       success: false,
       message: `Build at least 50% bond with ${rel.name} before inviting them to move in.`,
     };
   }
-  if (rel.currentPlanetId && rel.currentPlanetId !== state.currentPlanetId) {
+  if (!isSpouse && !samePlanet) {
     return {
       state,
       success: false,
@@ -1160,8 +1166,11 @@ export function toggleRoommate(
     ? Math.round(tier.annualCost * ROOMMATE_RENT_DISCOUNT_RATIO)
     : 0;
 
-  const msg =
-    savings > 0
+  const msg = isSpouse
+    ? savings > 0
+      ? `Your spouse ${rel.name} moved into your ${tier.name} on ${almanac.planetName}! Sharing quarters saves ${savings.toLocaleString()} cr/yr.`
+      : `Your spouse ${rel.name} moved into your ${tier.name} on ${almanac.planetName} to share a home together.`
+    : savings > 0
       ? `${rel.name} moved into your ${tier.name} on ${almanac.planetName}! Splitting utilities and rent saves ${savings.toLocaleString()} cr/yr.`
       : `${rel.name} moved into your ${tier.name} on ${almanac.planetName} as a housemate, bringing lively company home.`;
 
@@ -1183,7 +1192,13 @@ export function toggleRoommate(
         roommateRelationshipId: relationshipId,
       },
       chronicle: [
-        makeChronicle(state, 'roommate_join', 'life', `New Roommate: ${rel.name}`, msg),
+        makeChronicle(
+          state,
+          'roommate_join',
+          'life',
+          isSpouse ? `Shared Quarters: ${rel.name}` : `New Roommate: ${rel.name}`,
+          msg
+        ),
         ...state.chronicle,
       ],
     },

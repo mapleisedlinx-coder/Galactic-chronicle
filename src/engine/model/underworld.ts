@@ -95,6 +95,16 @@ export interface UnderworldSyndicateSummary {
   averageCustomsHeat: number;
   promotionFastTrackActive: boolean;
   smugglingPromotionMeritBonus: number;
+  tycoonSynergy?: {
+    depotCount: number;
+    routeDividendBonusPct: number;
+    convoyOddsBonus: number;
+    scarcityDividendBonusPct: number;
+    scarceRegionCount: number;
+    controlledLanes: number;
+    monopolyLanes: number;
+    supplyShieldPct: number;
+  };
   vigoLadder: UnderworldVigoStep[];
   routes: UnderworldRouteSummary[];
 }

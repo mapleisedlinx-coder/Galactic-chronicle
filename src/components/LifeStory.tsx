@@ -7,7 +7,7 @@ import { lifeStories, type Response, type Story } from '../engine/lifeStories';
 import { playDatapadTone } from '../engine/sound';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import { RelayProgress } from './Relay';
-import './lifeStory.css';
+
 
 // A story can change its choices in place, such as a campaign leading to a ballot.
 // Hide only the step already answered, so a follow-up can appear in the same year.

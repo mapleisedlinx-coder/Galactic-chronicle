@@ -10,7 +10,7 @@ import {buildPreYearLedger} from '../engine/preYearLedger';
 import type {CharacterState as Life, GameCatalog} from '../engine/types';
 import type {ExpansionCommitFn} from './ExpansionPanels';
 import {PreYearLedgerModal} from './PreYearLedgerModal';
-import './commandAndKin.css';
+
 
 type Props={s:Life;commit:ExpansionCommitFn};
 function keys<T extends object>(obj:T) {return Object.keys(obj) as (keyof T)[];}

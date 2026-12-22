@@ -31,10 +31,12 @@ export {
 } from './expansion/forge';
 export {
   commitForceDuelOutcome,
+  computeForceDuelTrainingBonuses,
   createForceDuelSession,
   getEraDuelOpponents,
   resolveForceDuelRound,
 } from './expansion/duels';
+export type { ForceDuelTrainingBonuses } from './expansion/duels';
 export {
   commitBountyHuntOutcome,
   createBountyHuntSession,

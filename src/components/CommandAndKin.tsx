@@ -7,7 +7,7 @@ import type {CharacterState as Life, FactionData, GameCatalog, JobData} from '..
 import type {ExpansionCommitFn} from './ExpansionPanels';
 import type {PathSubTab} from '../engine/subTabNavigation';
 import {evaluateAllStrategicGates} from '../engine/progressiveGates';
-import './commandAndKin.css';
+
 
 type Props={s:Life;commit:ExpansionCommitFn};
 

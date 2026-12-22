@@ -60,13 +60,31 @@ export function supplyRisk(s: Life | undefined, w: World, port: Branch) {
   return { supply, reason };
 }
 
+export function syndicateSupplyShield(s: Life | undefined): {
+  controlledLanes: number;
+  monopolyLanes: number;
+  shieldPct: number;
+  arbitrageBonus: number;
+} {
+  const net = s?.underworldNetwork;
+  const controlledLanes = net?.routesControlledCount ?? 0;
+  const monopolyLanes = net?.monopolyCount ?? 0;
+  return {
+    controlledLanes,
+    monopolyLanes,
+    shieldPct: Math.min(55, controlledLanes * 15 + monopolyLanes * 10),
+    arbitrageBonus: controlledLanes * 80 + monopolyLanes * 60,
+  };
+}
+
 // Quote each destination from its own inventory. The player's location never sets the price.
 export function routeQuote(s: Life | undefined, w: World, f: Company, b: Board, port: Branch) {
   const { supply, reason } = supplyRisk(s, w, port);
   const base = inputFor(f.kind).basePrice;
   const demand = 1 + (50 - supply) / 125 + (reason ? 0.22 : 0);
+  const { arbitrageBonus } = syndicateSupplyShield(s);
   const production = 220 + f.product * 70 + (b.yard?.buildings.includes('works') ? 400 : 0);
-  const trade = Math.round(base * demand) + production + (port.id === b.hq.id ? 0 : 240);
+  const trade = Math.round(base * demand) + production + (port.id === b.hq.id ? 0 : 240) + arbitrageBonus;
   const relief = Math.round(base * (b.chief === 2 ? 1 : 0.8));
   return { supply, reason, trade, relief };
 }
@@ -85,9 +103,16 @@ export function operations(s: Life | undefined, w: World, f: Company, sales: num
   const rent = yard?.buildings.includes('homes') ? 220 : 0;
   const reserve = yard?.lots[port ? 1 : 0];
   const covered = reserve != null && !!reason;
-  const disruption = reason && !covered ? Math.round(sales * 0.6) + 180 : 0;
+  const rawDisruption = reason && !covered ? Math.round(sales * 0.6) + 180 : 0;
+  const { shieldPct } = syndicateSupplyShield(s);
+  const disruption = rawDisruption > 0
+    ? Math.max(0, Math.round(rawDisruption * (1 - shieldPct / 100)))
+    : 0;
   const result = { ...idle, rent, disruption };
-  if (disruption) result.message = reason + ' at ' + b.hq.name + ' cost ' + disruption + ' cr. ';
+  if (disruption) {
+    result.message = reason + ' at ' + b.hq.name + ' cost ' + disruption + ' cr' +
+      (shieldPct > 0 ? ' (Syndicate lanes shielded ' + shieldPct + '%). ' : '. ');
+  }
   if (lot == null || (!port && !covered)) return result;
   result.used = Number(covered) + Number(!!port);
   if (port && plan) {

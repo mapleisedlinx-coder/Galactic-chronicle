@@ -10,7 +10,7 @@ import { explore, fieldGuide, type FieldAction } from '../engine/horizons';
 import { landscape } from '../engine/reimagined';
 import type { CharacterState, GameCatalog, PlanetData } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
-import './horizons.css';
+
 
 type Props = {state:CharacterState;catalog:GameCatalog;commit:ExpansionCommitFn;travel:(id:string)=>void};
 const signed=(v:number)=>(v>0?'+':'')+v.toLocaleString();

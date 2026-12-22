@@ -11,7 +11,7 @@ import { mailLocked } from '../engine/letters';
 import type { CharacterState } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { HouseSkyline } from './HouseSkyline';
-import './bloodlines.css';
+
 
 type Props = { state: CharacterState; commit: ExpansionCommitFn };
 const marks = { Sun, Moon, Star };

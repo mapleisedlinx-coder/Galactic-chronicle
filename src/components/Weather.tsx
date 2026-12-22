@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { isReduceMotionEnabled, subscribeReduceMotion } from '../engine/motionPreferences';
 import { mountScene } from '../engine/music';
 import type { Cue } from '../engine/immersion';
-import './immersion.css';
+
 
 export function useSceneAudio({stage,sky,light}:Cue, priority:number, enabled=true) {
   useEffect(() => {

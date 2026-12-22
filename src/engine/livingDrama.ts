@@ -27,9 +27,11 @@ export interface SovereignHorizonState {
   showdownsFought: number;
   testament?: LivingTestament;
   lastMentoredYear?: number;
+  inheritedMotto?: string | null;
+  inheritedTrustCredits?: number;
 }
 
-export type YearlyDispatchKind = 'rival' | 'family' | 'heir' | 'testament';
+export type YearlyDispatchKind = 'rival' | 'family' | 'heir' | 'testament' | 'dynasty';
 
 export interface YearlyDispatchOption {
   id: 'primary' | 'secondary' | 'showdown';
@@ -106,6 +108,14 @@ export function readSovereignHorizon(raw: unknown): SovereignHorizonState {
     testament,
     lastMentoredYear:
       typeof obj.lastMentoredYear === 'number' ? obj.lastMentoredYear : undefined,
+    inheritedMotto:
+      typeof obj.inheritedMotto === 'string' && obj.inheritedMotto.trim()
+        ? obj.inheritedMotto.trim().slice(0, 96)
+        : undefined,
+    inheritedTrustCredits:
+      typeof obj.inheritedTrustCredits === 'number'
+        ? Math.max(0, Math.round(obj.inheritedTrustCredits))
+        : undefined,
   };
 }
 
@@ -282,7 +292,38 @@ export function deriveYearlyDispatches(state: CharacterState): YearlyDispatch[] 
     });
   }
 
-  return dispatches;
+  // 5. Generation 2+ Dynasty Legacy Dispatch
+  if ((state.generation ?? 1) >= 2 && state.parentSummary && state.age >= 18) {
+    const dynastyName = state.dynastyName || state.name.split(' ').slice(-1)[0] || 'House';
+    const mottoText = sh.inheritedMotto ? ` (“${sh.inheritedMotto}”)` : '';
+    const id = `dynasty_legacy_${state.generation ?? 2}_${Math.floor(year / 2)}`;
+    const yearKey = makeYearKey(year, id);
+    dispatches.push({
+      id,
+      yearKey,
+      kind: 'dynasty',
+      senderName: `House ${dynastyName} Council`,
+      senderRole: `Generation ${state.generation ?? 2} Mandate`,
+      title: `Legacy of ${state.parentSummary.name}${mottoText}`,
+      body: `Old allies of ${state.parentSummary.name} (${state.parentSummary.highestTitle}) expect you to declare how Generation ${state.generation ?? 2} will steer the ${dynastyName} name.`,
+      urgent: false,
+      resolved: resolvedSet.has(yearKey),
+      options: [
+        {
+          id: 'primary',
+          label: 'Honor House Covenant',
+          detail: '+850 cr patronage · +3 charisma · +4 morale',
+        },
+        {
+          id: 'secondary',
+          label: 'Forge Independent Path',
+          detail: '+3 intellect · +3 combat · +3 morale',
+        },
+      ],
+    });
+  }
+
+  return dispatches.slice(0, 4);
 }
 
 export function resolveYearlyDispatch(
@@ -379,6 +420,18 @@ export function resolveYearlyDispatch(
         updatedYear: state.currentYear,
       };
       body = `Reserved 500 cr in ${dispatch.senderName}’s succession trust (+${bondDelta} bond).`;
+    }
+  } else if (dispatch.kind === 'dynasty') {
+    if (optionId === 'primary') {
+      nextCredits += 850;
+      nextStats.charisma = clamp(nextStats.charisma + 3, 0, 100);
+      nextStats.morale = clamp(nextStats.morale + 4, 0, 100);
+      body = `Upheld the ${state.dynastyName || 'House'} covenant from ${state.parentSummary?.name ?? 'your forebears'} (+850 cr, +3 charisma, +4 morale).`;
+    } else {
+      nextStats.intellect = clamp(nextStats.intellect + 3, 0, 100);
+      nextStats.combat = clamp(nextStats.combat + 3, 0, 100);
+      nextStats.morale = clamp(nextStats.morale + 3, 0, 100);
+      body = `Set an independent course for Generation ${state.generation ?? 2} (+3 intellect, +3 combat, +3 morale).`;
     }
   } else {
     const reserveAdd = optionId === 'secondary' ? 600 : 0;

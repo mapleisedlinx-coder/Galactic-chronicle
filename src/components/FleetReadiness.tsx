@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Radar } from 'lucide-react';
 import type { CharacterState } from '../engine/types';
 import { hullRoster, readinessGroups, summarizeHullReadiness, type HullStatus } from '../engine/fleetExpansion';
-import './commandAndKin.css';
+
 
 export function FleetReadiness({state}:{state:CharacterState}) {
   const [filter,setFilter]=useState<HullStatus>();

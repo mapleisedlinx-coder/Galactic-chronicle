@@ -31,6 +31,7 @@ import {
   getPlanetById,
   getStarshipById,
 } from '../catalogIndex';
+import { isLivingSpouseRelationship } from '../deepLifeEngine';
 
 // UNKNOWN_REGIONS_MAX_HYPERDRIVE & getBestHyperdriveShip live in ./enginePrimitives and ./catalogIndex.
 
@@ -241,11 +242,25 @@ export function travelToPlanet(
     }`,
   };
 
+  const activeRoommateId = state.dailyLife?.roommateRelationshipId ?? null;
+  const landedRelationships = activeRoommateId
+    ? state.relationships.map((rel) =>
+        rel.id === activeRoommateId && isLivingSpouseRelationship(rel)
+          ? {
+              ...rel,
+              currentPlanetId: planet.id,
+              currentHomeworld: planet.name,
+            }
+          : rel
+      )
+    : state.relationships;
+
   const landedState: CharacterState = {
     ...state,
     currentPlanetId: planet.id,
     credits: state.credits - cost,
     stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
+    relationships: landedRelationships,
     worldStory: worldArrival.worldStory,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
     expansionState: logArrival(state, planet.id, catalog),

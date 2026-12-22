@@ -9,7 +9,7 @@ import { acceptGrant, ambitions, canAct, chapter, chooseGoal, GRANT, NOW, progre
   restedHealth, takeRest, type Ambition } from '../engine/infiniteLives';
 import type { CharacterState as Life } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
-import './infiniteLives.css';
+
 
 const icons = { skies:Aperture, ties:HeartHandshake, career:Orbit, service:Medal, field:Telescope, fortune:Landmark };
 const goals = Object.keys(ambitions) as Ambition[];

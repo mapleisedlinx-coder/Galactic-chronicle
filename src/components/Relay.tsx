@@ -1,5 +1,5 @@
 import { isDestination, type Workshop } from '../engine/workshop';
-import './relay.css';
+
 
 export function RelayArt({turns=2}:{turns?:number}) {
   return <svg width="76" height="58" viewBox="0 0 100 76" fill="none" aria-hidden="true">

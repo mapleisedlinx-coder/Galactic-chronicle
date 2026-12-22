@@ -6,7 +6,7 @@ import { formatGalacticYear as date } from '../engine/engine';
 import { recruitReplacementSquadmate } from '../engine/militaryCombat';
 import type { CharacterState, GameCatalog, MilitaryDeploymentOption, MilitaryTheater } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
-import './frontlines.css';
+
 
 type Props = { state: CharacterState; catalog: GameCatalog; commit: ExpansionCommitFn;
   deploy: (d: MilitaryDeploymentOption)=>void };

@@ -35,6 +35,10 @@ export interface SagaCombatBonuses {
   swornAllyHeroName: string | null;
   swornAllyHeroTitle: string | null;
   heistRoleBonuses: Record<HeistRoleKey, number>;
+  shipDeckSummary?: {
+    staffedStationsCount: number;
+    upgradedRoomsCount: number;
+  };
 }
 
 function getEraById(catalog: GameCatalog, eraId: string) {

@@ -7,7 +7,7 @@ import { formatGalacticYear as year } from '../engine/enginePrimitives';
 import { getActiveSaveSlotId, hydrateSaveSlotsFromIndexedDb, insertTimeline, loadRawStateFromSlot,
   SAVE_SLOT_IDS, type SaveSlotId } from '../engine/saveSlots';
 import type { CharacterState as Life } from '../engine/types';
-import './butterfly.css';
+
 
 export const PlayTimeline = createContext<(slot: SaveSlotId) => void>(() => {});
 type Route = { slot: SaveSlotId; life: Life };
