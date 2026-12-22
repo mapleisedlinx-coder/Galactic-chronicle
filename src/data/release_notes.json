@@ -1,9 +1,25 @@
 {
-  "version": "6.3.0",
-  "codename": "A Life in Motion",
-  "releasedLabel": "Version 6.3",
-  "summary": "Advance a year and see what your character did with their spare time. Family, work and local stories now come to you on My Life.",
+  "version": "6.4.0",
+  "codename": "Second Shift",
+  "releasedLabel": "Version 6.4",
+  "summary": "A former squadmate left you a workbench. Spend two years building a power relay, then decide who gets it.",
   "highlights": [
+    {
+      "id": "v640_workshop",
+      "category": "events",
+      "title": "Bring your own gloves",
+      "metric": "2 shifts",
+      "summary": "Open a veteran’s letter on My Life or take a repair guild place at 16. Auto can use a spare action on each shift after you accept.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v640_relay",
+      "category": "upgrades",
+      "title": "One relay, three offers",
+      "metric": "3 endings",
+      "summary": "Supply a clinic for better rest, lower lift repair costs at Hearth Quay, or sell the design. Pin your relay for a future heir.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v630_story",
       "category": "events",

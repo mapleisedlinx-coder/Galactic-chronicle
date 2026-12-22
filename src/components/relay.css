@@ -1,0 +1,13 @@
+.relay-progress {
+  display:flex; align-items:center; gap:12px; margin:10px 0; padding:8px 12px;
+  border:1px solid #365266; border-radius:10px; background:#0b1c2c;
+  background-image:repeating-linear-gradient(0deg,transparent 0 15px,#28435733 15px 16px),
+    repeating-linear-gradient(90deg,transparent 0 15px,#28435733 15px 16px);
+}
+.relay-progress svg { flex:none; width:clamp(48px,16vw,76px); height:auto }
+.relay-progress>div { flex:1; min-width:0 }
+.relay-progress strong { color:#ffcc90; font-size:14px; font-weight:700 }
+.relay-progress span { font-size:13px; color:#c5d9ed }
+.relay-progress>div>div { display:flex; gap:4px; margin:5px 0 3px }
+.relay-progress i { display:block; flex:1; height:4px; border-radius:2px; background:#405974 }
+.relay-progress i.lit { background:#8ef7d4 }

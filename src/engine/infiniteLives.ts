@@ -1,3 +1,4 @@
+import { relayCaption } from './workshop';
 import {inheritDock, type Keepsake} from './dockside';
 import type { CharacterState as Life, EventData } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -111,11 +112,12 @@ export function acceptGrant(s:Life): Life {
   return note(credit({...s,lifeLine:{...s.lifeLine,grant:false}},GRANT),'An envelope from '+parent.name,
     'A family grant of 3,000 cr arrived with a handwritten note. “Take your own route.”');
 }
+export const restedHealth=(s:Life)=>Math.max(32,s.stats.health+12)+(s.dock?.workshop?.stage==='clinic'?6:0);
 export function takeRest(s:Life): Life {
   if (!canAct(s) || s.stats.health>=30 || s.lifeLine?.restYear===s.currentYear) return s;
   const ap=spendActionPoint(s,'life:respite');
   if (!ap.allowed) return s;
-  const health=Math.max(32,s.stats.health+12);
+  const health=restedHealth(s);
   return note({...ap.state,stats:{...ap.state.stats,health},lifeLine:{...s.lifeLine,restYear:s.currentYear}},
     'Time to recover','You set aside work for a stretch of rest. Health rose to '+health+'.');
 }
@@ -144,6 +146,8 @@ export function accidentRisk(s:Life, health:number, wartime:boolean) {
 // Store a snapshot on pinning. The twelve-life roll may later forget the owner.
 export function keepsakes(s:Life):Keepsake[] {
   const found=new Map((s.dock?.pins??[]).map(v=>[v.id,v]));
+  const caption=relayCaption(s), id=(s.generation??1)+'-relay';
+  if(caption && !found.has(id)) found.set(id,{id,art:'relay',year:s.dock!.workshop!.year,owner:s.name,caption});
   function remember(goal:Ambition,generation:number,owner:string,year:number) {
     const id=generation+'-'+goal;
     const art=goal==='career'||goal==='service'?'badge':goal==='skies'||goal==='fortune'?'ticket':'sketch';
