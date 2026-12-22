@@ -1,3 +1,4 @@
+import { RunMeter } from './RunMeter';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   classifyQuickDuelSwipe,
@@ -212,6 +213,10 @@ export const TurretDefenseGame: React.FC<{
       if (st.keys.has('arrowdown') || st.keys.has('s')) ky += 1;
       if (kx !== 0 || ky !== 0) st.aimAngle = Math.atan2(ky, kx);
 
+      if ((turretDragRef.current || st.keys.has(' ')) && now - autoFireTimerRef.current >= 145) {
+        autoFireTimerRef.current = now;
+        fireToward(st.aimAngle);
+      }
       spawnTimer -= dt;
       if (spawnTimer <= 0 && st.enemies.length < 6) {
         spawnEnemy();
@@ -385,6 +390,18 @@ export const TurretDefenseGame: React.FC<{
         ctx.restore();
       }
 
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(st.aimAngle);
+      ctx.strokeStyle = st.overheated ? '#ff9385' : '#99e5ff9e';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(25, 0);
+      ctx.lineTo(W, 0);
+      ctx.stroke();
+      ctx.restore();
+
       // Central Dorsal Quad-Laser Turret
       drawQuadTurretSprite(ctx, cx, cy, st.aimAngle, st.overheated, st.heat / 100);
 
@@ -404,6 +421,15 @@ export const TurretDefenseGame: React.FC<{
 
   const turretDragRef = useRef(false);
   const autoFireTimerRef = useRef(0);
+
+  useEffect(() => {
+    const release = () => {
+      turretDragRef.current = false;
+      stateRef.current.keys.clear();
+    };
+    window.addEventListener('blur', release);
+    return () => window.removeEventListener('blur', release);
+  }, []);
 
   const aimAndFireAtEvent = (e: React.PointerEvent<HTMLCanvasElement>, fireNow: boolean) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -425,10 +451,7 @@ export const TurretDefenseGame: React.FC<{
 
   const handleTurretMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!turretDragRef.current) return;
-    const now = performance.now();
-    const shouldFire = now - autoFireTimerRef.current >= 145;
-    if (shouldFire) autoFireTimerRef.current = now;
-    aimAndFireAtEvent(e, shouldFire);
+    aimAndFireAtEvent(e, false);
   };
 
   const handleTurretUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -449,6 +472,8 @@ export const TurretDefenseGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="turret-defense-game">
+      <RunMeter label="Down" value={kills} max={GOAL_KILLS}
+        cue={heat >= 75 ? 'Vent now' : 'Hold to fire · drag to aim'} alert={heat >= 75} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1.5 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           {eraLore.allied.capitalShip} · Quad-Laser Gunner
@@ -692,6 +717,11 @@ export const StarfighterLockGame: React.FC<{
       // Rotating targeting lock arc around hostile
       ctx.save();
       ctx.translate(t.x, t.y);
+      ctx.strokeStyle = '#9afbd8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 35, -Math.PI / 2, Math.PI * (lockChargeRef.current / 50 - 0.5));
+      ctx.stroke();
       ctx.rotate(angle);
       ctx.strokeStyle = lockChargeRef.current >= 95 ? '#4EBA87' : '#E0A43E';
       ctx.lineWidth = 2;
@@ -798,6 +828,8 @@ export const StarfighterLockGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="starfighter-lock-game">
+      <RunMeter label="Down" value={locked} max={TARGET_GOAL}
+        cue={lockCharge >= 95 ? 'Torpedo ready' : 'Track the target · ' + timeLeft + 's'} alert={timeLeft <= 5} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1.5 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Cockpit: {eraLore.allied.starfighter}
@@ -822,7 +854,7 @@ export const StarfighterLockGame: React.FC<{
         onPointerDown={handleCanvasDown}
         onPointerMove={handleCanvasMove}
         onPointerUp={handleCanvasUp}
-        onPointerCancel={handleCanvasUp}
+        onPointerCancel={() => { reticleDragRef.current = false; }}
         className="w-full rounded-xl border border-[#2C3A4F] bg-[#070C10] cursor-crosshair block touch-none"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -890,8 +922,10 @@ export const QuickdrawDuelGame: React.FC<{
     callouts: FloatingCanvasCallout[];
   }>({ bolts: [], particles: [], shockwaves: [], callouts: [] });
 
+  // A feint is still part of the same wait. Keep its DRAW timer alive.
+  const waitingForSignal = phase === 'wait' || phase === 'twitch';
   useEffect(() => {
-    if (phase !== 'wait') return;
+    if (!waitingForSignal) return;
     const willTwitch = bout >= 2 || Math.random() < 0.65;
     const twitchDelay = 750 + Math.floor(Math.random() * 650);
     const drawDelay = (willTwitch ? twitchDelay + 750 : 1000) + Math.floor(Math.random() * 1100);
@@ -919,7 +953,7 @@ export const QuickdrawDuelGame: React.FC<{
     );
 
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [phase, bout]);
+  }, [waitingForSignal, bout]);
 
   const fire = (deadeyePrecision = false) => {
     if (doneRef.current || phase === 'between' || phase === 'done') return;
@@ -999,7 +1033,7 @@ export const QuickdrawDuelGame: React.FC<{
     const onKey = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        fire(false);
+        if (!e.repeat) fire(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1180,6 +1214,8 @@ export const QuickdrawDuelGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="quickdraw-duel-game">
+      <RunMeter label="Bouts" value={playerWins} max={2}
+        cue={phase === 'draw' ? 'DRAW · Fire now' : phase === 'twitch' ? 'Feint · wait' : rivalWins === 1 ? 'Match point for rival' : 'Watch for DRAW'} alert={phase === 'twitch'} />
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-[#94A3B8]">
         <span>
           {eraLore.cantinaVenue} · BOUT {bout}/3
@@ -1196,7 +1232,7 @@ export const QuickdrawDuelGame: React.FC<{
           onPointerDown={handleCanvasDown}
           onPointerMove={handleCanvasMove}
           onPointerUp={handleCanvasUp}
-          onPointerCancel={handleCanvasUp}
+          onPointerCancel={() => { aimDragRef.current.active = false; }}
           className="w-full rounded-lg cursor-crosshair block touch-none"
         />
         <p className="text-xs text-center font-semibold text-white">{msg}</p>
@@ -1522,6 +1558,8 @@ export const LightsaberDuelGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="lightsaber-duel-game">
+      <RunMeter label="Focus" value={forceFocus} max={100}
+        cue={forceFocus >= 100 ? 'Force break ready' : playerHp <= enemyHp ? 'Counter to take the lead' : 'Protect your lead'} alert={playerHp < enemyHp} />
       <div className="grid grid-cols-3 gap-2.5 text-[11px] font-mono-tabular">
         <div>
           <div className="flex justify-between text-[#4EA8DE] mb-1">
@@ -1564,7 +1602,7 @@ export const LightsaberDuelGame: React.FC<{
           onPointerDown={handleCanvasDown}
           onPointerMove={handleCanvasMove}
           onPointerUp={handleCanvasUp}
-          onPointerCancel={handleCanvasUp}
+          onPointerCancel={() => { dragRef.current.active = false; dragRef.current.trail = []; }}
           className="w-full rounded-lg cursor-crosshair block touch-none"
         />
         <div className="pt-1 border-t border-[#1E2937]">
@@ -1951,6 +1989,8 @@ export const LaserVaultHeistGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="laser-vault-heist-game">
+      <RunMeter label="Cores" value={coresGrabbed} max={3}
+        cue={coresGrabbed === 3 ? 'Head to the exit' : cloaked ? 'Cloak active' : cloakReady ? 'Cloak available' : 'Watch the sweeps'} alert={alarmPct >= 75} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#E0A43E] font-bold uppercase">
           Target Vault: {eraLore.syndicateRivals[1]} · {eraLore.cantinaVenue}

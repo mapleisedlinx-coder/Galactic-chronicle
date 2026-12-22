@@ -1,3 +1,4 @@
+import { RunMeter } from './RunMeter';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Crosshair,
@@ -1108,6 +1109,8 @@ export const XcomSquadArena: React.FC<XcomSquadArenaProps> = ({
 
   return (
     <div className="space-y-2.5 w-full" data-testid="xcom-squad-arena" data-map-id={state.mapId}>
+      {mode === 'skirmish' && <RunMeter label="Ready" value={readyAllies.length} max={alliedRoster.length}
+        cue={readyAllies.length ? enemyAlive.length + ' hostiles left' : 'No actions left · end turn'} />}
       <CombatClashCutIn banner={cutIn} onDismiss={() => setCutIn(null)} />
       {/* Compact Turn, Echelon Strength, Active Map & Lore Status Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1F2F42] bg-[#0D1522] px-3 py-1.5 text-xs">

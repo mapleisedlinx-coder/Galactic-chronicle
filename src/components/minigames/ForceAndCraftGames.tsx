@@ -1,3 +1,4 @@
+import { RunMeter } from './RunMeter';
 import React, { useEffect, useRef, useState } from 'react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import {
@@ -129,7 +130,7 @@ export const BeskarForgingGame: React.FC<{
         handleQuench();
       } else if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        hammerIngot();
+        if (!e.repeat) hammerIngot();
       }
     };
     const onUp = (e: KeyboardEvent) => {
@@ -138,9 +139,12 @@ export const BeskarForgingGame: React.FC<{
       }
     };
     window.addEventListener('keydown', onDown);
+    const release = () => { stokeHeldRef.current = false; };
+    window.addEventListener('blur', release);
     window.addEventListener('keyup', onUp);
     return () => {
       window.removeEventListener('keydown', onDown);
+      window.removeEventListener('blur', release);
       window.removeEventListener('keyup', onUp);
     };
   });
@@ -150,6 +154,8 @@ export const BeskarForgingGame: React.FC<{
 
   return (
     <div className="space-y-3.5" data-testid="beskar-forging-game">
+      <RunMeter label="Forged" value={progress} max={100}
+        cue={integrity < 40 ? 'Fragile · time each strike' : progress >= 75 ? 'Hold integrity above 40' : 'Aim for at least 75'} alert={integrity < 40} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#3C2C22] bg-[#160F0B] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#F4D18C] font-bold uppercase">
           Mandalorian Covert Foundry · {eraLore.eraLabel}
@@ -254,6 +260,8 @@ export const BeskarForgingGame: React.FC<{
           onPointerDown={() => (stokeHeldRef.current = true)}
           onPointerUp={() => (stokeHeldRef.current = false)}
           onPointerLeave={() => (stokeHeldRef.current = false)}
+          onPointerCancel={() => (stokeHeldRef.current = false)}
+          style={{ touchAction: "none" }}
           className="min-h-[46px] rounded-xl border border-[#D97736] bg-[#29170E] text-xs font-bold text-[#FDBA74] active:scale-95"
         >
           Hold Bellows [W]
@@ -436,6 +444,8 @@ export const BactaSurgeryGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="bacta-surgery-game">
+      <RunMeter label="Treated" value={nodes.filter(n => n.stable).length} max={nodes.length}
+        cue={stability < 40 ? 'Critical · treat urgent sites' : 'Match tools for extra stability'} alert={stability < 40} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E3B35] bg-[#081517] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7BE3B5] font-bold uppercase">
           Med-Bay: {eraLore.allied.capitalShip}
@@ -468,6 +478,7 @@ export const BactaSurgeryGame: React.FC<{
         ).map((t) => (
           <button
             key={t.id}
+            aria-pressed={activeTool === t.id}
             type="button"
             onClick={() => {
               setActiveTool(t.id);
@@ -499,6 +510,9 @@ export const BactaSurgeryGame: React.FC<{
           <line x1="50" y1="64" x2="330" y2="64" stroke="#183430" strokeWidth="2" />
           {nodes.map((n) => (
             <g key={n.id} onClick={() => stabilize(n.id)} className="cursor-pointer">
+              <circle cx={n.x} cy={n.y} r="29" fill="transparent"
+                stroke={!n.stable && n.tool === activeTool ? '#93dcff' : 'transparent'}
+                strokeWidth="2" strokeDasharray="4 4" />
               <circle
                 cx={n.x}
                 cy={n.y}
@@ -537,9 +551,16 @@ export const BactaSurgeryGame: React.FC<{
             </g>
           ))}
         </svg>
-        <p className="text-[11px] text-center text-[#94A3B8]">
-          Tap trauma nodes or press [1–6]! Matching the node&apos;s tool tag (GEL/SUT/DEF) grants bonus stability.
-        </p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {nodes.map(n => <button key={n.id} type="button" disabled={n.stable} onClick={() => stabilize(n.id)}
+            aria-label={n.label + ' · ' + toolBadge(n.tool)}
+            className="min-h-[44px] rounded-lg bg-[#162838] text-xs disabled:opacity-50">
+            {n.id + 1} · {n.stable ? 'OK' : toolBadge(n.tool)}
+            {!n.stable && <span className="block text-[11px]" style={{ color: n.critical ? '#ff9385' : '#b6ddec' }}>
+              {n.critical ? 'Urgent' : n.tool === activeTool ? 'Match' : 'Treat'}
+            </span>}
+          </button>)}
+        </div>
       </div>
     </div>
   );
@@ -666,6 +687,15 @@ export const ForceTelekinesisGame: React.FC<{
       orbRef.current.x = Math.max(24, Math.min(W - 24, orbRef.current.x + orbRef.current.vx * dt));
       orbRef.current.y = Math.max(24, Math.min(H - 24, orbRef.current.y + orbRef.current.vy * dt));
 
+      // A short trajectory gives the player a chance to brake before overshooting.
+      ctx.save();
+      ctx.strokeStyle = '#cbeaffbb';
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(orbRef.current.x, orbRef.current.y);
+      ctx.lineTo(orbRef.current.x + orbRef.current.vx * 0.4, orbRef.current.y + orbRef.current.vy * 0.4);
+      ctx.stroke();
+      ctx.restore();
       drawFacetedMonolith(ctx, orbRef.current.x, orbRef.current.y, inRing, elapsed);
       drawHoloScanlinesAndBrackets(ctx, W, H, inRing ? 'rgba(78, 186, 135, 0.45)' : 'rgba(56, 189, 248, 0.35)');
 
@@ -698,6 +728,8 @@ export const ForceTelekinesisGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="force-telekinesis-game">
+      <RunMeter label="Focus" value={focusPct} max={100}
+        cue={anchorReady ? 'Anchor to reset drift' : 'Use small corrections'} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Meditation Site: {eraLore.duelArena}
@@ -945,6 +977,8 @@ export const KyberResonanceGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="kyber-resonance-game">
+      <RunMeter label="Charge" value={resonance} max={100}
+        cue={coherence >= 75 ? 'Pulse now' : 'Align frequency and height'} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Kyber Attunement: {eraLore.duelWeaponTerm}

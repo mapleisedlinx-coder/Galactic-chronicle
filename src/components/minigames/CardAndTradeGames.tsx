@@ -1,3 +1,4 @@
+import { RunMeter } from './RunMeter';
 import React, { useEffect, useRef, useState } from 'react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import {
@@ -168,6 +169,8 @@ export const SabaccGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="sabacc-board">
+      <RunMeter label="Suspicion" value={session.suspicion} max={100}
+        cue={session.suspicion >= 60 ? 'High risk · play it safe' : 'A lower pair beats a higher pair'} alert={session.suspicion >= 60} />
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-[#94A3B8]">
         <span className="text-[#E0A43E] font-bold">
           {eraLore.cantinaVenue} · KESSEL SABACC · TURN {session.turn}/{session.maxTurns}
@@ -471,6 +474,8 @@ export const CantinaPazaakGame: React.FC<{
 
   return (
     <div className="space-y-3.5" data-testid="pazaak-board">
+      <RunMeter label="Table" value={pSum} max={20}
+        cue={pSum > 20 ? 'Cut ' + (pSum - 20) + ' to avoid a bust' : pSum === 20 ? 'Perfect · stand' : 'Room for +' + (20 - pSum)} alert={pSum > 20} />
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-[#94A3B8]">
         <span>
           {eraLore.cantinaVenue} · SET {pazaak.roundNumber} · BEST OF 3
@@ -539,6 +544,9 @@ export const CantinaPazaakGame: React.FC<{
                     }`}
                   >
                     [{idx + 1}] Play {card > 0 ? `+${card}` : card}
+                    <span className="block text-[11px]">
+                      {pSum + card > 20 ? 'Bust' : pSum + card === 20 ? 'Perfect 20' : 'Total ' + (pSum + card)}
+                    </span>
                   </button>
                   {canFlip && (
                     <button
@@ -784,6 +792,8 @@ export const DiplomacyDejarikGame: React.FC<{
 
   return (
     <div className="space-y-3.5" data-testid="diplomacy-senate-game">
+      <RunMeter label="Wins" value={wins} max={3}
+        cue={composure <= 25 ? 'Protect composure' : leverage >= 55 ? 'Hold the majority' : 'Need ' + (55 - leverage) + '% more leverage'} alert={composure <= 25} />
       {/* Dual Non-Hue-Only Telemetry Meters */}
       <div className="grid grid-cols-2 gap-3 text-[11px] font-mono-tabular">
         <div>
@@ -875,6 +885,13 @@ export const TradeArbitrageGame: React.FC<{
   const doneRef = useRef(false);
 
   const netWorth = getTradeNetWorth(trade);
+  const quote = (commodity: 'coaxium' | 'bacta', action: 'buy' | 'sell', qty: number) => {
+    const next = executeTradeOrder(trade, commodity, action, qty);
+    const cost = Math.abs(next.credits - trade.credits);
+    const count = cost / (commodity === 'coaxium' ? trade.coaxiumPrice : trade.bactaPrice);
+    if (!count) return action === 'buy' ? 'Cannot buy' : 'None held';
+    return (action === 'buy' ? 'Buy ' : 'Sell ') + count + ' · ' + cost + ' cr';
+  };
 
   const checkFinish = (next: ReturnType<typeof createTradeArbitrageState>) => {
     setTrade(next);
@@ -997,6 +1014,8 @@ export const TradeArbitrageGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="trade-arbitrage-game">
+      <RunMeter label="Worth" value={netWorth} max={trade.targetCredits}
+        cue={netWorth >= trade.targetCredits ? 'Target met · protect gains' : (trade.targetCredits - netWorth) + ' cr short'} />
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#94A3B8]">
           MARKET TICK {trade.tick}/{trade.maxTicks} · CASH: {trade.credits.toLocaleString()} CR
@@ -1047,7 +1066,7 @@ export const TradeArbitrageGame: React.FC<{
               onClick={() => handleOrder('coaxium', 'buy', 2)}
               className="min-h-[40px] rounded-lg border border-[#E0A43E]/60 bg-[#261D10] text-xs font-bold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-35"
             >
-              [Q] Buy 2×
+              [Q] {quote('coaxium', 'buy', 2)}
             </button>
             <button
               type="button"
@@ -1055,7 +1074,7 @@ export const TradeArbitrageGame: React.FC<{
               onClick={() => handleOrder('coaxium', 'buy', 99)}
               className="min-h-[40px] rounded-lg border border-[#E0A43E]/40 bg-[#1C160D] text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E] disabled:opacity-35"
             >
-              Buy Max
+              Max · {quote('coaxium', 'buy', 99)}
             </button>
             <button
               type="button"
@@ -1063,7 +1082,7 @@ export const TradeArbitrageGame: React.FC<{
               onClick={() => handleOrder('coaxium', 'sell', 2)}
               className="min-h-[40px] rounded-lg border border-[#2C3A4F] bg-[#18222F] text-xs font-bold text-white hover:border-[#4EBA87] disabled:opacity-35"
             >
-              [W] Sell 2×
+              [W] {quote('coaxium', 'sell', 2)}
             </button>
             <button
               type="button"
@@ -1071,7 +1090,7 @@ export const TradeArbitrageGame: React.FC<{
               onClick={() => handleOrder('coaxium', 'sell', 99)}
               className="min-h-[40px] rounded-lg border border-[#2C3A4F] bg-[#18222F] text-xs font-semibold text-[#7BE3B5] hover:border-[#4EBA87] disabled:opacity-35"
             >
-              Sell All
+              All · {quote('coaxium', 'sell', 99)}
             </button>
           </div>
         </div>
@@ -1089,7 +1108,7 @@ export const TradeArbitrageGame: React.FC<{
               onClick={() => handleOrder('bacta', 'buy', 2)}
               className="min-h-[40px] rounded-lg border border-[#38BDF8]/60 bg-[#0F2436] text-xs font-bold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-35"
             >
-              [A] Buy 2×
+              [A] {quote('bacta', 'buy', 2)}
             </button>
             <button
               type="button"
@@ -1097,7 +1116,7 @@ export const TradeArbitrageGame: React.FC<{
               onClick={() => handleOrder('bacta', 'buy', 99)}
               className="min-h-[40px] rounded-lg border border-[#38BDF8]/40 bg-[#0B1B29] text-xs font-semibold text-[#38BDF8] hover:border-[#38BDF8] disabled:opacity-35"
             >
-              Buy Max
+              Max · {quote('bacta', 'buy', 99)}
             </button>
             <button
               type="button"
@@ -1105,7 +1124,7 @@ export const TradeArbitrageGame: React.FC<{
               onClick={() => handleOrder('bacta', 'sell', 2)}
               className="min-h-[40px] rounded-lg border border-[#2C3A4F] bg-[#18222F] text-xs font-bold text-white hover:border-[#4EBA87] disabled:opacity-35"
             >
-              [S] Sell 2×
+              [S] {quote('bacta', 'sell', 2)}
             </button>
             <button
               type="button"
@@ -1113,7 +1132,7 @@ export const TradeArbitrageGame: React.FC<{
               onClick={() => handleOrder('bacta', 'sell', 99)}
               className="min-h-[40px] rounded-lg border border-[#2C3A4F] bg-[#18222F] text-xs font-semibold text-[#7BE3B5] hover:border-[#4EBA87] disabled:opacity-35"
             >
-              Sell All
+              All · {quote('bacta', 'sell', 99)}
             </button>
           </div>
         </div>

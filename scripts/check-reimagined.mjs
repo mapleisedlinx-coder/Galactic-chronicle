@@ -35,6 +35,101 @@ try {
     }));
   }, elder);
   await page.goto('http://127.0.0.1:4183/');
+  {
+    // Isolate practice from career saves and avoid a fixed RNG in randomized puzzles.
+    const familyPage = page;
+    page = await browser.newPage({viewport:{width:320,height:800},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(7000);
+    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    await page.addInitScript(state => {
+      const key = 'sw_life_sim_save_slots_v2';
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+        slot_1: {slotId:'slot_1', updatedAt:new Date().toISOString(), state}
+      }));
+    }, elder);
+    const save = () => page.evaluate(() => localStorage.getItem('sw_life_sim_save_slots_v2'));
+    await page.goto('http://127.0.0.1:4183/');
+    await byId('open-arcade').waitFor();
+    const before = await save();
+    assert.ok(before);
+    await tap('open-arcade');
+    const cards = page.locator('.gc-cards button');
+    await cards.first().waitFor();
+    const ids = await cards.evaluateAll(nodes => nodes.map(node => node.dataset.testid));
+    assert.equal(new Set(ids).size, 29);
+    await page.screenshot({path:'ui-checks/arcade-320.png'});
+    for (const id of ids) {
+      await tap(id);
+      await byId('arena').getByRole('meter').first().waitFor();
+      assert.equal(await byId('arena').getAttribute('data-game'),id.slice(5));
+      if (id === 'play-smuggler_run' || id === 'play-podrace_boost') {
+        const canvas = byId('arena').locator('canvas').first();
+        await canvas.tap({position:{x:12,y:50}});
+        const lanes = byId('arena').locator('button[aria-pressed]');
+        assert.equal(await lanes.first().getAttribute('aria-pressed'),'true');
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await lanes.nth(1).getAttribute('aria-pressed'),'true');
+        await byId('arena').getByRole('button',{name:/minigame audio/i}).tap();
+        assert.equal(await lanes.nth(1).getAttribute('aria-pressed'),'true');
+      }
+      if (id === 'play-trade_arbitrage') {
+        const market = byId('trade-arbitrage-game');
+        await market.getByRole('button',{name:/Buy 2 · 440 cr/i}).tap();
+        assert.match(await market.innerText(),/HELD: 2/);
+      }
+      if (id === 'play-bacta_surgery') {
+        const clinic = byId('bacta-surgery-game');
+        await clinic.getByRole('button',{name:/GEL|SUT|DEF/i}).last().tap();
+        assert.equal(await clinic.getByRole('meter').getAttribute('aria-valuenow'),'1');
+      }
+      if (['play-smuggler_run','play-podrace_boost','play-turret_defense','play-tactical_skirmish','play-cantina_pazaak'].includes(id))
+        await page.screenshot({path:'ui-checks/'+id+'.png'});
+      await tap('arena-exit');
+      await byId('arena').waitFor({state:'detached'});
+    }
+    console.log('Mounted and exited all 29 arenas, tested flight taps, keyboard steering and audio.');
+    await page.setViewportSize({width:390,height:840});
+    await tap('play-hyperdrive_calib');
+    await byId('hyperdrive-calib-game').waitFor();
+    await page.keyboard.down('Space');
+    await page.keyboard.down('Space');
+    await page.keyboard.up('Space');
+    assert.match(await byId('hyperdrive-calib-game').innerText(),/2\/4\) /);
+    for (let i=0;i<3;i++) await page.keyboard.press('Space');
+    await tap('retry-game');
+    await byId('hyperdrive-calib-game').waitFor();
+    // Leave during the result delay. A late finish must never replace the next game.
+    await page.evaluate(() => {
+      for(let i=0;i<4;i++) window.dispatchEvent(new KeyboardEvent('keydown',{key:' '}));
+      document.querySelector('[data-testid="arena-exit"]').click();
+    });
+    await tap('play-quickdraw_duel');
+    for(let i=0;i<2;i++) {
+      await byId('arena').getByText('DRAW · Fire now',{exact:true}).waitFor();
+      await page.keyboard.press('Space');
+    }
+    await byId('practice-result').waitFor();
+    assert.match(await byId('practice-result').innerText(),/Mastery run|Success/i);
+    await page.screenshot({path:'ui-checks/arcade-win.png'});
+    await page.keyboard.press('Escape');
+    await cards.first().waitFor();
+    await page.setViewportSize({width:1280,height:840});
+    await page.screenshot({path:'ui-checks/arcade-desktop.png'});
+    await page.getByRole('button',{name:'Flight & tech',exact:true}).click();
+    assert.equal(await cards.count(),6);
+    await byId('play-smuggler_run').click();
+    await page.keyboard.press('Escape');
+    await byId('close-arcade').click();
+    assert.equal(await save(),before);
+    await page.reload();
+    await byId('open-arcade').waitFor();
+    assert.equal(await save(),before);
+    assert.deepEqual(errors,[]);
+    console.log('Practice retry, queued finish, Quickdraw feint, victory, filter and reload preserved old save.');
+    await page.close();
+    page = familyPage;
+    await page.bringToFront();
+  }
   await tap('title-continue-btn');
   await tap('mobile-tab-self');
   await tap('life-subtab-family');
