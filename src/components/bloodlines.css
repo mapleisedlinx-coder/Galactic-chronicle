@@ -1,8 +1,8 @@
 .bl-launch, .bl-book {
-  background: #141425;
-  color: #f7f1e9;
-  border: 1px solid #74617b;
-  border-radius: 17px;
+  background: var(--dp-surface, #141425);
+  color: var(--dp-ink, #f7f1e9);
+  border: 1px solid var(--dp-border, #74617b);
+  border-radius: var(--dp-radius-lg, 17px);
   font-size: 14px;
   line-height: 1.45;
   text-align: left;
@@ -60,8 +60,8 @@
   z-index: 2;
   color: #ffce94;
   padding: 6px 13px;
-  background: #151526;
-  border-bottom: 1px solid #514056;
+  background: var(--dp-surface-elevated, #151526);
+  border-bottom: 1px solid var(--dp-border, #514056);
   font: 18px Georgia,serif;
 }
 .bl-book header > svg { flex: none; }

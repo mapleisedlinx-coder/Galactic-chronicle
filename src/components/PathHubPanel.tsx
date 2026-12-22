@@ -40,6 +40,9 @@ import type { GameActionId } from './ActionLauncherGrid';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import { YouthHubCard } from './YouthHubCard';
+import { UnifiedCommandDesk } from './UnifiedCommandDesk';
+import { buildCareerCommandDesk } from '../engine/commandDesk';
+import { checkForceDuelAccess } from '../engine/ageAndRoleGates';
 
 const CareerPanel = lazy(() =>
   import('./CareerPanel').then((m) => ({ default: m.CareerPanel }))
@@ -273,6 +276,49 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     }
   };
 
+  const hasMilitary = Boolean(
+    state.militaryCombat ||
+      state.fleetCommand?.hullName ||
+      (currentJob &&
+        /trooper|pilot|admiral|general|commander|captain|lieutenant|officer|marine|soldier|fleet|navy|army/i.test(
+          currentJob.title,
+        )),
+  );
+  const canForceDuel = checkForceDuelAccess(state).allowed;
+  const careerDesk = useMemo(
+    () =>
+      buildCareerCommandDesk(state, catalog, {
+        promoEligible,
+        hasActiveJob: Boolean(currentJob),
+        hasMilitary,
+        canForceDuel,
+      }),
+    [state, catalog, promoEligible, currentJob, hasMilitary, canForceDuel],
+  );
+
+  const handleCareerDeskAction = (actionId: string) => {
+    if (actionId === 'career_promote') {
+      handleSelectTile('duty');
+      if (promoEligible) props.onPromote();
+      return;
+    }
+    if (actionId === 'career_duty') {
+      handleSelectTile('duty');
+      return;
+    }
+    if (actionId === 'career_jobs') {
+      handleSelectTile('jobs');
+      return;
+    }
+    if (actionId === 'career_ops') {
+      handleSelectTile(opsUnlocked ? 'ops' : 'missions');
+      return;
+    }
+    if (actionId === 'career_duel') {
+      props.onSelectAction('force_duel');
+    }
+  };
+
   return (
     <div className="datapad-stack" data-testid="path-hub-panel">
       {/* Ages 0–5: Direct Youth Hub without adult operations clutter (unless inducted as a Jedi Youngling) */}
@@ -312,6 +358,8 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
             activeId={validTile}
             onChange={handleSelectTile}
           />}
+
+          <UnifiedCommandDesk model={careerDesk} onAction={handleCareerDeskAction} />
 
           <Suspense
             fallback={

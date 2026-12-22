@@ -133,6 +133,9 @@ import {
   executeRegimeStabilityAction,
   performPoliticalAction,
 } from './engine';
+import { checkForceDuelAccess } from './ageAndRoleGates';
+import { createForceDuelSession, commitForceDuelOutcome } from './expansion/duels';
+import { checkFunMinigameEligibility } from './catalogIndex';
 
 function createLocalFileFetcher() {
   return async (url: string): Promise<unknown> => {
@@ -1232,6 +1235,40 @@ test('comprehensive age locks enforce canonical thresholds across Chronicle, Exc
   assert.equal(applyTacticalShowdownOutcome(teen16, sabaccWin).meritDelta, 0);
   assert.equal(applyTacticalShowdownOutcome(teen16, senateWin).meritDelta, 0);
   assert.ok(applyTacticalShowdownOutcome(teen16, duelWin).meritDelta > 0);
+
+  // Non-Force-sensitive adults cannot fight lightsaber duels, but can still run naval blockade showdowns
+  const nonForceAdult = { ...adult18, forceSensitive: false, forceLevel: 0 };
+  assert.equal(checkForceDuelAccess(nonForceAdult).allowed, false);
+  assert.match(checkForceDuelAccess(nonForceAdult).reason ?? '', /Force sensitivity/i);
+  assert.equal(checkForceDuelAccess(adult18).allowed, true);
+  assert.equal(applyTacticalShowdownOutcome(nonForceAdult, duelWin).meritDelta, 0);
+  const saberDuelSession = { ...createForceDuelSession(nonForceAdult), outcome: 'victory' as const };
+  assert.equal(commitForceDuelOutcome(nonForceAdult, saberDuelSession).success, false);
+  const saberMinigame = {
+    id: 'test_lightsaber_duel',
+    name: 'Lightsaber Form Sparring',
+    type: 'lightsaber_duel' as const,
+    title: 'Lightsaber Form Sparring',
+    subtitle: 'Blade clash',
+    description: 'Practice blade forms against an opponent.',
+    category: 'combat' as const,
+    requiresForceSensitive: false,
+    minAge: 16,
+    cost: 0,
+    primaryStat: 'combat' as const,
+    rewardCredits: 250,
+    rewardStats: { combat: 2 },
+    failStats: { morale: -2 },
+  };
+  assert.equal(checkFunMinigameEligibility(nonForceAdult, saberMinigame).eligible, false);
+  assert.equal(checkFunMinigameEligibility(adult18, saberMinigame).eligible, true);
+  const blockadeWin = {
+    ...createTacticalShowdownSession(nonForceAdult, 'blockade'),
+    finished: true,
+    won: true,
+    playerMomentum: 80,
+  };
+  assert.ok(applyTacticalShowdownOutcome(nonForceAdult, blockadeWin).meritDelta > 0);
 
   // 4. Stronghold Wing Upgrade (Age 18+) & Fleet Expansion (Age 18+)
   assert.equal(upgradeStrongholdWing(baseChild, 'bacta_suite').success, false);

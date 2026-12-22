@@ -4,6 +4,12 @@ import {
   drawTrooperSprite,
   type StarParticle,
 } from './shared';
+import {
+  paintAtmosphereMotes,
+  paintBackdrop,
+  paintCornerBevels,
+  paintVignette,
+} from './canvasArt';
 import type { CapitalShipArchetype } from '../../engine/eraLoreProfile';
 import type { CoverLevel, SquadUnit } from '../../engine/xcomSquadEngine';
 import type { EawBuildStructure } from '../../engine/empireAtWarEngine';
@@ -556,41 +562,57 @@ export function drawTempleDuelBackdrop(
   time: number,
   darkTheme: boolean
 ): void {
-  drawSpaceBackdrop(
+  // Painted carved basalt temple sanctum backdrop
+  paintBackdrop(ctx, w, h, 'sanctum', {
+    dim: darkTheme ? 0.42 : 0.3,
+    tint: darkTheme ? 'rgba(92, 18, 32, 0.28)' : 'rgba(14, 42, 74, 0.24)',
+    driftX: Math.sin(time * 0.2) * 5,
+    zoom: 1.05,
+  });
+  void drawSpaceBackdrop;
+  void stars;
+
+  // Soft overhead shafts of moonlight / crimson light
+  const shaft = ctx.createLinearGradient(w * 0.5, 0, w * 0.5, h * 0.85);
+  shaft.addColorStop(0, darkTheme ? 'rgba(240, 113, 113, 0.20)' : 'rgba(125, 211, 252, 0.18)');
+  shaft.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shaft;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.36, 0);
+  ctx.lineTo(w * 0.64, 0);
+  ctx.lineTo(w * 0.82, h * 0.86);
+  ctx.lineTo(w * 0.18, h * 0.86);
+  ctx.closePath();
+  ctx.fill();
+
+  // Ambient floating embers / dust motes
+  paintAtmosphereMotes(
     ctx,
     w,
     h,
-    stars,
     time,
-    darkTheme ? [240, 113, 113] : [56, 189, 248],
-    darkTheme ? [251, 146, 60] : [192, 132, 252]
+    18,
+    darkTheme ? 'rgba(252, 165, 165, 0.65)' : 'rgba(186, 230, 253, 0.6)',
+    -12
   );
 
-  // Architectural Temple / Throne Room Pillars
-  const pillarFill = darkTheme ? '#180E14' : '#0E1A2A';
-  const pillarBorder = darkTheme ? '#3B1E28' : '#1E344D';
-  for (const px of [38, w * 0.5 - 8, w - 54]) {
-    ctx.fillStyle = pillarFill;
-    ctx.strokeStyle = pillarBorder;
-    ctx.lineWidth = 1.2;
-    ctx.fillRect(px, 10, 16, h - 38);
-    ctx.strokeRect(px, 10, 16, h - 38);
-  }
-
-  // Reflective Obsidian / Marble Duel Floor
+  // Subtle carved duel floor horizon for duelist grounding
   const floorY = h - 34;
   const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
-  floorGrad.addColorStop(0, darkTheme ? '#1D1016' : '#0F1C2D');
-  floorGrad.addColorStop(1, '#06090F');
+  floorGrad.addColorStop(0, darkTheme ? 'rgba(29, 12, 18, 0.72)' : 'rgba(12, 24, 38, 0.72)');
+  floorGrad.addColorStop(1, 'rgba(5, 8, 14, 0.92)');
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, floorY, w, 34);
 
-  ctx.strokeStyle = darkTheme ? 'rgba(240, 113, 113, 0.35)' : 'rgba(56, 189, 248, 0.35)';
+  ctx.strokeStyle = darkTheme ? 'rgba(240, 113, 113, 0.5)' : 'rgba(56, 189, 248, 0.5)';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.moveTo(12, floorY);
-  ctx.lineTo(w - 12, floorY);
+  ctx.moveTo(14, floorY);
+  ctx.lineTo(w - 14, floorY);
   ctx.stroke();
+
+  paintVignette(ctx, w, h, 0.48);
+  paintCornerBevels(ctx, w, h, darkTheme ? 'rgba(240, 113, 113, 0.45)' : 'rgba(56, 189, 248, 0.42)');
 }
 
 export function drawTatooineDesertBackdrop(
@@ -599,61 +621,52 @@ export function drawTatooineDesertBackdrop(
   h: number,
   time: number
 ): void {
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#160B1A');
-  sky.addColorStop(0.55, '#3E1C22');
-  sky.addColorStop(1, '#632D1B');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
+  // Painted sunlit sandstone canyon texture tinted for golden-hour standoff
+  paintBackdrop(ctx, w, h, 'canyon', {
+    dim: 0.24,
+    tint: 'rgba(120, 46, 24, 0.26)',
+    driftX: Math.sin(time * 0.16) * 4,
+    zoom: 1.06,
+  });
 
-  // Twin Suns with warm atmospheric glow
-  const sunA = ctx.createRadialGradient(w * 0.38, h * 0.34, 4, w * 0.38, h * 0.34, 34);
+  // Dusk sky wash across upper half
+  const skyWash = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+  skyWash.addColorStop(0, 'rgba(24, 10, 22, 0.78)');
+  skyWash.addColorStop(0.55, 'rgba(72, 28, 28, 0.45)');
+  skyWash.addColorStop(1, 'rgba(120, 52, 24, 0)');
+  ctx.fillStyle = skyWash;
+  ctx.fillRect(0, 0, w, h * 0.62);
+
+  // Twin Suns with warm atmospheric bloom
+  const sunA = ctx.createRadialGradient(w * 0.39, h * 0.31, 4, w * 0.39, h * 0.31, 36);
   sunA.addColorStop(0, '#FEF08A');
-  sunA.addColorStop(0.45, 'rgba(245, 158, 11, 0.45)');
+  sunA.addColorStop(0.45, 'rgba(245, 158, 11, 0.46)');
   sunA.addColorStop(1, 'rgba(245, 158, 11, 0)');
   ctx.fillStyle = sunA;
   ctx.beginPath();
-  ctx.arc(w * 0.38, h * 0.34, 34, 0, Math.PI * 2);
+  ctx.arc(w * 0.39, h * 0.31, 36, 0, Math.PI * 2);
   ctx.fill();
 
-  const sunB = ctx.createRadialGradient(w * 0.56, h * 0.42, 3, w * 0.56, h * 0.42, 22);
+  const sunB = ctx.createRadialGradient(w * 0.56, h * 0.39, 3, w * 0.56, h * 0.39, 24);
   sunB.addColorStop(0, '#FCA5A5');
-  sunB.addColorStop(0.5, 'rgba(239, 68, 68, 0.38)');
+  sunB.addColorStop(0.45, 'rgba(239, 68, 68, 0.38)');
   sunB.addColorStop(1, 'rgba(239, 68, 68, 0)');
   ctx.fillStyle = sunB;
   ctx.beginPath();
-  ctx.arc(w * 0.56, h * 0.42, 22, 0, Math.PI * 2);
+  ctx.arc(w * 0.56, h * 0.39, 24, 0, Math.PI * 2);
   ctx.fill();
 
-  // Drifting sand/dust motes
-  ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
-  for (let i = 0; i < 20; i++) {
-    const dx = ((i * 53 + time * (26 + (i % 4) * 9)) % (w + 20)) - 10;
-    const dy = h * 0.45 + ((i * 29) % (h * 0.45)) + Math.sin(time * 2 + i) * 3;
-    ctx.fillRect(dx, dy, 3, 1.5);
-  }
+  // Warm sand floor grounding strip
+  const sandFloor = ctx.createLinearGradient(0, h * 0.72, 0, h);
+  sandFloor.addColorStop(0, 'rgba(42, 18, 14, 0.15)');
+  sandFloor.addColorStop(1, 'rgba(20, 9, 10, 0.78)');
+  ctx.fillStyle = sandFloor;
+  ctx.fillRect(0, h * 0.72, w, h * 0.28);
 
-  // Distant Mesa & Sand Floor
-  ctx.fillStyle = '#190C13';
-  ctx.beginPath();
-  ctx.moveTo(0, h * 0.78);
-  ctx.lineTo(w * 0.14, h * 0.63);
-  ctx.lineTo(w * 0.28, h * 0.71);
-  ctx.lineTo(w * 0.48, h * 0.65);
-  ctx.lineTo(w * 0.68, h * 0.70);
-  ctx.lineTo(w * 0.85, h * 0.60);
-  ctx.lineTo(w, h * 0.74);
-  ctx.lineTo(w, h);
-  ctx.lineTo(0, h);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = 'rgba(224, 164, 62, 0.32)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(0, h * 0.78);
-  ctx.lineTo(w, h * 0.78);
-  ctx.stroke();
+  // Drifting golden desert dust
+  paintAtmosphereMotes(ctx, w, h, time, 20, 'rgba(253, 224, 130, 0.45)', -6);
+  paintVignette(ctx, w, h, 0.45);
+  paintCornerBevels(ctx, w, h, 'rgba(224, 164, 62, 0.45)');
 }
 
 // ============================================================================

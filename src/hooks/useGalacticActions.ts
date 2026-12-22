@@ -4,7 +4,7 @@ import { loadHallOfFame } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
 import type { GalacticHubActionId } from '../components/GalacticHubDrawer';
 import { GAME_ACTION_CATALOG, getActionLockTag } from '../components/ActionLauncherGrid';
-import { AGE_GATES } from '../engine/ageAndRoleGates';
+import { AGE_GATES, checkForceDuelAccess } from '../engine/ageAndRoleGates';
 import { completeTutorialStep } from '../components/HolocronTutorialCoach';
 import { PRIMARY_TAB_LABELS, pushNavFrame } from '../engine/navigation';
 import type { useTabRouting } from './useTabRouting';
@@ -149,10 +149,18 @@ export function useGalacticActions(
             scrollTargetId: 'story-saga-holocron',
           });
           break;
-        case 'force_duel':
+        case 'force_duel': {
+          if (!state) break;
+          const gate = checkForceDuelAccess(state);
+          if (!gate.allowed) {
+            playDatapadTone('alert');
+            showFeedback(gate.reason ?? 'Requires Force sensitivity to fight a lightsaber duel.');
+            break;
+          }
           setInlineJumpLabel(null);
           setForceDuelModalOpen(true);
           break;
+        }
         case 'bounty_hunt':
           setInlineJumpLabel(null);
           setBountyHuntModalOpen(true);

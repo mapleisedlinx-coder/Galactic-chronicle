@@ -96,11 +96,8 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Check catalogs, engine dependencies and types
-        run: npm run lint
-
-      - name: Run all game tests including save migrations and release smoke tests
-        run: npm test
+      - name: Run release smoke checks (versions, catalogs, architecture, types, tests)
+        run: npm run smoke
 
       - name: Resolve release metadata
         id: meta

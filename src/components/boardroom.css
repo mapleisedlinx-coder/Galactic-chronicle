@@ -12,11 +12,11 @@
 }
 .br-launch {
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--dp-radius-md, 14px);
   padding: 13px 15px;
   color: #ffcf87;
-  background: linear-gradient(120deg, #372b27, #142335 70%);
-  border: 1px solid #70543c;
+  background: linear-gradient(120deg, #2b221e, var(--dp-surface-elevated, #142335) 72%);
+  border: 1px solid var(--dp-border, #70543c);
   text-align: left;
 }
 .br-launch span {

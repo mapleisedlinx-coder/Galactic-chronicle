@@ -1,4 +1,5 @@
 import { RunMeter } from './RunMeter';
+import { describeToleranceBand } from '../../engine/minigames/runtime';
 import React, { useEffect, useRef, useState } from 'react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import {
@@ -8,6 +9,8 @@ import {
   quenchBeskarHeat,
 } from '../../engine/minigameLogic';
 import { playDatapadTone } from '../../engine/sound';
+import { paintBackdrop, paintCornerBevels, paintVignette } from './canvasArt';
+import { ForgeAnvilCanvas, TraumaScannerCanvas } from './PaintedGameWidgets';
 import {
   createStarfield,
   drawFacetedMonolith,
@@ -151,11 +154,21 @@ export const BeskarForgingGame: React.FC<{
 
   const activeBand = getBeskarBandForFold(foldIndex);
   const inZone = heat >= activeBand.min && heat <= activeBand.max;
+  const bandMid = (activeBand.min + activeBand.max) / 2;
+  const bandHalf = (activeBand.max - activeBand.min) / 2;
+  const tolerance = describeToleranceBand(heat, bandMid, bandHalf * 0.45, bandHalf);
 
   return (
     <div className="space-y-3.5" data-testid="beskar-forging-game">
-      <RunMeter label="Forged" value={progress} max={100}
-        cue={integrity < 40 ? 'Fragile · time each strike' : progress >= 75 ? 'Hold integrity above 40' : 'Aim for at least 75'} alert={integrity < 40} />
+      <RunMeter
+        label="Forged"
+        value={progress}
+        max={100}
+        symbol={tolerance.symbol}
+        phaseLabel={inZone ? 'TEMPER ZONE' : heat > activeBand.max ? 'OVERHEATED' : 'COLD'}
+        cue={integrity < 40 ? 'Fragile · time each strike' : progress >= 75 ? 'Hold integrity above 40' : 'Aim for at least 75'}
+        alert={integrity < 40}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#3C2C22] bg-[#160F0B] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#F4D18C] font-bold uppercase">
           Mandalorian Covert Foundry · {eraLore.eraLabel}
@@ -173,44 +186,13 @@ export const BeskarForgingGame: React.FC<{
       </div>
 
       <div className="rounded-2xl border border-[#3C2C22] bg-[#140E0C] p-4 space-y-3">
-        <svg viewBox="0 0 360 110" className="w-full h-26 rounded-lg">
-          <defs>
-            <radialGradient id="forgeEmber" cx="50%" cy="62%" r="55%">
-              <stop offset="0%" stopColor={heat > activeBand.max ? '#EF4444' : '#F59E0B'} stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#140E0C" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="ingotMolten" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor={heat > activeBand.max ? '#DC2626' : inZone ? '#D97706' : '#7C2D12'} />
-              <stop offset="50%" stopColor={heat > activeBand.max ? '#FCA5A5' : inZone ? '#FDE047' : '#C2410C'} />
-              <stop offset="100%" stopColor={heat > activeBand.max ? '#DC2626' : inZone ? '#D97706' : '#7C2D12'} />
-            </linearGradient>
-          </defs>
-          <rect x="0" y="0" width="360" height="110" fill="url(#forgeEmber)" />
-          {/* Mandalorian Horned Anvil */}
-          <path d="M44 74 L90 70 L270 70 L316 74 L286 90 L74 90 Z" fill="#1E293B" stroke="#64748B" strokeWidth="1.6" />
-          <rect x="112" y="90" width="136" height="12" rx="2" fill="#0F172A" stroke="#475569" strokeWidth="1.2" />
-          {/* Molten Beskar Ingot with Damascus Wave Striations */}
-          <rect
-            x="112"
-            y="46"
-            width="136"
-            height="24"
-            rx="5"
-            fill="url(#ingotMolten)"
-            stroke="#FEF08A"
-            strokeWidth="2"
-          />
-          <path d="M124 54 Q150 50 180 54 T236 54" fill="none" stroke="#FFFBEB" strokeOpacity="0.55" strokeWidth="1.2" />
-          <path d="M128 61 Q155 57 180 61 T232 61" fill="none" stroke="#FFFBEB" strokeOpacity="0.45" strokeWidth="1.2" />
-          {sparkPulse && (
-            <g transform="translate(180,44)">
-              <circle r="24" fill="#FDE047" opacity="0.52" />
-              <line x1="-34" y1="-18" x2="34" y2="14" stroke="#FEF08A" strokeWidth="2.8" />
-              <line x1="34" y1="-18" x2="-34" y2="14" stroke="#FB923C" strokeWidth="2.8" />
-              <line x1="0" y1="-26" x2="0" y2="20" stroke="#FFFFFF" strokeWidth="2" />
-            </g>
-          )}
-        </svg>
+        <ForgeAnvilCanvas
+          heat={heat}
+          bandMin={activeBand.min}
+          bandMax={activeBand.max}
+          sparkPulse={sparkPulse}
+          progress={progress}
+        />
 
         <div className="space-y-1">
           <div className="flex justify-between font-mono-tabular text-[11px]">
@@ -226,12 +208,12 @@ export const BeskarForgingGame: React.FC<{
                     : 'text-[#E0A43E]'
               }
             >
-              {heat}% {inZone ? '· TEMPER ZONE' : heat > activeBand.max ? '· OVERHEATED' : '· COLD'}
+              {heat}% · {tolerance.symbol} {inZone ? 'TEMPER ZONE' : heat > activeBand.max ? 'OVERHEATED' : 'COLD'}
             </span>
           </div>
           <div className="relative h-6 w-full rounded-lg border border-[#2C3A4F] bg-[#0B1017] overflow-hidden">
             <div
-              className="absolute top-0 bottom-0 bg-[#4EBA87]/25 border-x border-[#4EBA87]"
+              className="gc-band-hatch absolute top-0 bottom-0 border-x-2 border-dashed border-[#4EBA87]"
               style={{
                 left: `${activeBand.min}%`,
                 width: `${activeBand.max - activeBand.min}%`,
@@ -496,61 +478,7 @@ export const BactaSurgeryGame: React.FC<{
       </div>
 
       <div className="rounded-xl border border-[#233834] bg-[#081316] p-3">
-        <svg viewBox="0 0 380 124" className="w-full h-30">
-          <rect
-            x="16"
-            y="12"
-            width="348"
-            height="100"
-            rx="12"
-            fill="none"
-            stroke="#1E3B35"
-            strokeDasharray="4 4"
-          />
-          <line x1="50" y1="64" x2="330" y2="64" stroke="#183430" strokeWidth="2" />
-          {nodes.map((n) => (
-            <g key={n.id} onClick={() => stabilize(n.id)} className="cursor-pointer">
-              <circle cx={n.x} cy={n.y} r="29" fill="transparent"
-                stroke={!n.stable && n.tool === activeTool ? '#93dcff' : 'transparent'}
-                strokeWidth="2" strokeDasharray="4 4" />
-              <circle
-                cx={n.x}
-                cy={n.y}
-                r={n.critical ? 21 : 18}
-                fill={
-                  n.stable
-                    ? 'rgba(78,186,135,0.28)'
-                    : n.critical
-                      ? 'rgba(240,113,113,0.45)'
-                      : 'rgba(224,164,62,0.28)'
-                }
-                stroke={n.stable ? '#4EBA87' : n.critical ? '#F07171' : '#E0A43E'}
-                strokeWidth="2.5"
-              />
-              <text
-                x={n.x}
-                y={n.y - 2}
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontSize="8.5"
-                fontFamily="monospace"
-                fontWeight="bold"
-              >
-                {n.stable ? 'SEALED' : `${n.id + 1}:${toolBadge(n.tool)}`}
-              </text>
-              <text
-                x={n.x}
-                y={n.y + 8}
-                textAnchor="middle"
-                fill="#CBD5E1"
-                fontSize="7.5"
-                fontFamily="monospace"
-              >
-                {n.stable ? 'OK' : n.critical ? 'CRIT!' : 'TREAT'}
-              </text>
-            </g>
-          ))}
-        </svg>
+        <TraumaScannerCanvas nodes={nodes} activeTool={activeTool} onTreat={stabilize} />
         <div className="grid grid-cols-3 gap-1.5">
           {nodes.map(n => <button key={n.id} type="button" disabled={n.stable} onClick={() => stabilize(n.id)}
             aria-label={n.label + ' · ' + toolBadge(n.tool)}
@@ -643,7 +571,10 @@ export const ForceTelekinesisGame: React.FC<{
       const cx = W / 2;
       const cy = H / 2;
 
-      drawSpaceBackdrop(ctx, W, H, stars, elapsed, [56, 189, 248], [78, 186, 135]);
+      paintBackdrop(ctx, W, H, 'sanctum', { dim: 0.36, zoom: 1.05 });
+      paintVignette(ctx, W, H, 0.42);
+      void stars;
+      void drawSpaceBackdrop;
 
       const dist = Math.hypot(orbRef.current.x - cx, orbRef.current.y - cy);
       const inRing = dist <= 54;
@@ -912,11 +843,11 @@ export const KyberResonanceGame: React.FC<{
         }
       }
 
-      const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 12, W / 2, H / 2, W * 0.6);
-      bgGrad.addColorStop(0, coh >= 78 ? '#0B2420' : '#0A192B');
-      bgGrad.addColorStop(1, '#04080F');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
+      paintBackdrop(ctx, W, H, 'sanctum', {
+        dim: 0.44,
+        tint: coh >= 78 ? 'rgba(16, 185, 129, 0.16)' : 'rgba(14, 165, 233, 0.1)',
+      });
+      paintCornerBevels(ctx, W, H, coh >= 78 ? 'rgba(52,211,153,0.55)' : 'rgba(56,189,248,0.4)');
 
       // Rotating Crystal Mandala Centerpiece
       ctx.save();

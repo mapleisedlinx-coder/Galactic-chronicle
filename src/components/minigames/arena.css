@@ -10,11 +10,13 @@
   padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
   border: none;
   overscroll-behavior: contain;
-  background: radial-gradient(ellipse at 70% 0, #153043, transparent 60%), #070d16;
+  background: #070d16;
   color: #f1f6ff;
   font-size: 14px;
 }
 body:has(.gc-practice[open]) { overflow: hidden }
+.gc-practice-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden }
+.gc-shelf, .gc-result { position: relative; z-index: 1 }
 .gc-shelf { max-width: 1080px; margin: 0 auto }
 .gc-shelf header, .gc-record, .gc-shelf nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
 .gc-shelf header {
@@ -22,10 +24,10 @@ body:has(.gc-practice[open]) { overflow: hidden }
   flex-wrap: nowrap;
   position: sticky;
   top: calc(-1 * max(16px, env(safe-area-inset-top)));
-  z-index: 1;
+  z-index: 2;
   margin: min(-16px, calc(-1 * env(safe-area-inset-top))) -14px 0;
   padding: max(16px, env(safe-area-inset-top)) 14px 10px;
-  background: #0a1724;
+  background: rgba(10, 20, 32, 0.96);
   border-bottom: 1px solid #233548;
 }
 .gc-shelf header small { letter-spacing: .05em; font-size: 9px }
@@ -52,18 +54,27 @@ body:has(.gc-practice[open]) { overflow: hidden }
   align-items: center;
   text-align: left;
   color: var(--signal);
-  padding: 16px 12px;
-  background: radial-gradient(circle at 10% 50%, color-mix(in srgb, var(--signal) 14%, transparent), transparent 45%),
-    repeating-linear-gradient(120deg,#ffffff03 0 1px,transparent 1px 12px), #0d1825;
+  padding: 14px 12px;
+  border: 1px solid rgba(110, 145, 180, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.34);
+  background: radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--signal) 16%, transparent), transparent 48%),
+    linear-gradient(180deg, rgba(20, 32, 46, 0.92), rgba(10, 18, 28, 0.94));
 }
 .gc-cards strong { display: block; font-size: 17px; color: white; margin: 1px 0 4px }
 .gc-cards span span { display: block; color: #bcd0e4; font-size: 13px; line-height: 1.35 }
-.gc-cards button:hover { border-color: var(--signal) }
-.gc-result { text-align: center; max-width: 360px; margin: 8vh auto; padding: 28px; border: 1px solid #304962; border-radius: 16px; background: #0c1827 }
-.gc-result svg { color: var(--signal); margin: 0 auto 14px }
+.gc-cards button:hover { border-color: var(--signal); box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 0 18px color-mix(in srgb, var(--signal) 22%, transparent) }
+.gc-result { text-align: center; max-width: 380px; margin: 8vh auto; padding: 28px; border: 1px solid #304962; border-radius: 16px; background: rgba(12, 24, 39, 0.94); box-shadow: 0 20px 50px rgba(0,0,0,0.5) }
+.gc-result canvas, .gc-result svg { color: var(--signal); display: block; margin: 0 auto 14px }
 .gc-result h1, .gc-result p { margin-bottom: 18px }
 .gc-result button { display: block; width: 100%; margin-top: 8px }
-.gc-objective { border-left: 3px solid var(--signal); padding: 1px 0 1px 10px; line-height: 1.35; font-size: 14px }
+.gc-objective {
+  border: 1px solid color-mix(in srgb, var(--signal) 34%, #1e2d3f);
+  border-radius: 10px;
+  background: rgba(12, 22, 34, 0.85);
+  padding: 8px 12px;
+  line-height: 1.35;
+  font-size: 14px;
+}
 .gc-objective strong { color: var(--signal) }
 .gc-objective p { font-size: 13px; color: #c2d0e3; margin-top: 3px }
 .gc-arena-note { padding: 6px 8px max(6px,env(safe-area-inset-bottom)); color: #abbed6; font-size: 12px; text-align: center; border-top: 1px solid #203144 }
@@ -81,11 +92,34 @@ body:has(.gc-practice[open]) { overflow: hidden }
 .gc-meter i { display: block; height: 100%; background: currentColor; box-shadow: 0 0 10px currentColor }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-reduce-motion=true]) .gc-meter i { transition: width 110ms linear }
-  html:not([data-reduce-motion=true]) .gc-cards button:hover svg:first-child { transform: scale(1.08); transition: transform .2s ease-out }
+  html:not([data-reduce-motion=true]) .gc-cards button:hover canvas:first-child { transform: scale(1.08); transition: transform .2s ease-out }
 }
 @media (max-height: 500px) {
   .gc-arena-note { display: none }
   .gc-arena header { padding-block: 1px }
+}
+.gc-undo-btn, .gc-pause-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #3c546e;
+  background: #101c2a;
+  color: #e6f1ff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gc-undo-btn:disabled { opacity: 0.35; cursor: not-allowed }
+.gc-pause-btn[aria-pressed=true] { border-color: #e0a43e; background: #261b0b; color: #fde68a }
+.gc-band-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(78, 186, 135, 0.28),
+    rgba(78, 186, 135, 0.28) 5px,
+    rgba(78, 186, 135, 0.08) 5px,
+    rgba(78, 186, 135, 0.08) 10px
+  );
 }
 @media (max-width: 400px) {
   .gc-cards button { gap: 8px; padding: 10px }

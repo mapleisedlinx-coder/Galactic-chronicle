@@ -650,7 +650,16 @@ export function checkGearForgeAccess(state: CharacterState): GateCheckResult {
 }
 
 export function checkForceDuelAccess(state: CharacterState): GateCheckResult {
-  return checkActiveExpansionStatus(state, AGE_GATES.FORCE_DUEL, 'fight tactical duels');
+  const base = checkActiveExpansionStatus(state, AGE_GATES.FORCE_DUEL, 'fight lightsaber & Force duels');
+  if (!base.allowed) return base;
+  if (!state.forceSensitive) {
+    return {
+      allowed: false,
+      minAge: AGE_GATES.FORCE_DUEL,
+      reason: 'Requires Force sensitivity to fight a lightsaber duel.',
+    };
+  }
+  return base;
 }
 
 export function checkBountyHuntAccess(state: CharacterState): GateCheckResult {

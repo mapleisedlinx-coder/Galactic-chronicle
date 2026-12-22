@@ -364,8 +364,19 @@ test('Showdown outcomes record Nemeses, force_echo_mark requires Force sensitivi
   const denied = adoptTransformationArc(nonForce, 'force_echo_mark');
   assert.equal(denied.success, false);
 
-  // Tactical showdown populates Nemesis Memory Ledger automatically
-  const showdown = createTacticalShowdownSession(nonForce, 'duel');
+  // Non-Force character cannot fight a lightsaber duel showdown
+  const blockedDuel = {
+    ...createTacticalShowdownSession(nonForce, 'duel'),
+    finished: true,
+    won: true,
+    playerMomentum: 82,
+  };
+  const deniedDuel = applyTacticalShowdownOutcome(nonForce, blockedDuel);
+  assert.equal(deniedDuel.meritDelta, 0);
+  assert.equal(deniedDuel.creditsDelta, 0);
+
+  // Tactical blockade showdown populates Nemesis Memory Ledger for non-Force pilots
+  const showdown = createTacticalShowdownSession(nonForce, 'blockade');
   const finishedShowdown = { ...showdown, finished: true, won: true, playerMomentum: 82 };
   const afterShowdown = applyTacticalShowdownOutcome(nonForce, finishedShowdown).state;
   assert.ok(

@@ -1,4 +1,7 @@
 import { RunMeter } from './RunMeter';
+import { createSingleFireGuard, describeToleranceBand } from '../../engine/minigames/runtime';
+import { BackdropCanvas } from './BackdropCanvas';
+import { ConduitTileCanvas, KyberCrystalCanvas } from './PaintedGameWidgets';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   createAstromechCircuitPuzzle,
@@ -55,6 +58,7 @@ export const TractorEscapeGame: React.FC<{
   const stRef = useRef(st);
   stRef.current = st;
   const doneRef = useRef(false);
+  const guardRef = useRef(createSingleFireGuard());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pulseRef = useRef<{ kind: 'boost' | 'overload' | 'vent' | null; ttl: number }>({
     kind: null,
@@ -64,7 +68,7 @@ export const TractorEscapeGame: React.FC<{
 
   const commit = (next: ReturnType<typeof createTractorEscapeState>) => {
     setSt(next);
-    if (next.finished && !doneRef.current) {
+    if (next.finished && !doneRef.current && guardRef.current.tryFire()) {
       doneRef.current = true;
       playDatapadTone(next.won ? 'victory' : 'alert');
       window.setTimeout(() => onFinish(next.won, scoreTractorEscape(next)), 650);
@@ -332,10 +336,18 @@ export const TractorEscapeGame: React.FC<{
     return () => window.cancelAnimationFrame(raf);
   }, []);
 
+  const thermal = describeToleranceBand(st.heat, 35, 25, 40);
   return (
     <div className="space-y-3" data-testid="tractor-escape-game">
-      <RunMeter label="Escape" value={st.distance} max={100}
-        cue={st.overheated || st.heat > 80 ? 'Vent now' : st.emittersRemaining ? 'Overload the emitters' : 'Clear to boost'} alert={st.heat > 80} />
+      <RunMeter
+        label="Escape"
+        value={st.distance}
+        max={100}
+        symbol={st.overheated ? '!' : thermal.symbol}
+        phaseLabel={st.overheated ? 'LOCKOUT' : st.heat >= 75 ? 'OVERHEAT' : 'SAFE'}
+        cue={st.overheated || st.heat > 80 ? 'Vent now' : st.emittersRemaining ? 'Overload the emitters' : 'Clear to boost'}
+        alert={st.heat > 80}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#F4A6A6] font-bold uppercase">
           Tractor Well: {eraLore.tractorShip}
@@ -347,7 +359,7 @@ export const TractorEscapeGame: React.FC<{
           SEPARATION: {Math.round(st.distance)}% · EMITTERS: {st.emittersRemaining}/3
         </span>
         <span className={st.overheated || st.heat >= 80 ? 'text-[#F07171] font-bold' : 'text-[#E0A43E]'}>
-          HEAT: {st.heat}% {st.overheated ? '· LOCKOUT' : ''}
+          {thermal.symbol} HEAT: {st.heat}% {st.overheated ? '· LOCKOUT' : ''}
         </span>
         <div className="flex items-center gap-2">
           <span className="text-[#38BDF8]">ION: {st.overboostCharge}%</span>
@@ -453,22 +465,21 @@ export const AstromechCircuitGame: React.FC<{
         </span>
       </div>
 
-      <div className="rounded-2xl border border-[#23384C] bg-[#070E18] p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between font-mono-tabular text-[10px] uppercase text-[#7DD3FC]">
+      <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 p-3.5 space-y-2.5">
+        <BackdropCanvas backdrop="durasteel" dim={0.58} moteCount={8} moteColor="rgba(56,189,248,0.35)" />
+        <div className="relative flex items-center justify-between font-mono-tabular text-[10px] uppercase text-[#7DD3FC]">
           <span>▶ POWER INTAKE (ROW 1, COL 1 WEST)</span>
           <span className={power.poweredOutput ? 'text-[#4EBA87] font-bold' : 'text-[#94A3B8]'}>
             HYPERDRIVE RELAY (ROW 4, COL 4 EAST) ▶
           </span>
         </div>
 
-        <div className="grid grid-cols-4 gap-2 max-w-[336px] mx-auto">
+        <div className="relative grid grid-cols-4 gap-2 max-w-[336px] mx-auto">
           {grid.map((row, r) =>
             row.map((tile, c) => {
               const key = `${r},${c}`;
               const powered = poweredSet.has(key);
               const [n, e, s, w] = getTilePorts(tile);
-              const strokeCol = powered ? '#38BDF8' : '#475569';
-              const coreCol = powered ? '#E0F2FE' : '#64748B';
               const isIntake = r === 0 && c === 0;
               const isRelay = r === 3 && c === 3;
 
@@ -488,55 +499,14 @@ export const AstromechCircuitGame: React.FC<{
                         : 'border-[#253447] bg-[#0D1622] hover:border-[#4EA8DE]'
                   }`}
                 >
-                  <svg viewBox="0 0 60 60" className="w-full h-full">
-                    {/* Subtle PCB trace pattern */}
-                    <rect x="3" y="3" width="54" height="54" rx="6" fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="1" />
-                    {/* Port conduits */}
-                    {n && (
-                      <>
-                        <line x1="30" y1="30" x2="30" y2="2" stroke={strokeCol} strokeWidth="9" strokeLinecap="round" />
-                        <line x1="30" y1="30" x2="30" y2="2" stroke={coreCol} strokeWidth="3" strokeLinecap="round" />
-                      </>
-                    )}
-                    {e && (
-                      <>
-                        <line x1="30" y1="30" x2="58" y2="30" stroke={strokeCol} strokeWidth="9" strokeLinecap="round" />
-                        <line x1="30" y1="30" x2="58" y2="30" stroke={coreCol} strokeWidth="3" strokeLinecap="round" />
-                      </>
-                    )}
-                    {s && (
-                      <>
-                        <line x1="30" y1="30" x2="30" y2="58" stroke={strokeCol} strokeWidth="9" strokeLinecap="round" />
-                        <line x1="30" y1="30" x2="30" y2="58" stroke={coreCol} strokeWidth="3" strokeLinecap="round" />
-                      </>
-                    )}
-                    {w && (
-                      <>
-                        <line x1="30" y1="30" x2="2" y2="30" stroke={strokeCol} strokeWidth="9" strokeLinecap="round" />
-                        <line x1="30" y1="30" x2="2" y2="30" stroke={coreCol} strokeWidth="3" strokeLinecap="round" />
-                      </>
-                    )}
-                    {/* Center junction hub */}
-                    <circle
-                      cx="30"
-                      cy="30"
-                      r={tile.booster ? 10 : 7}
-                      fill={tile.booster ? (powered ? '#E0A43E' : '#422B0D') : powered ? '#0EA5E9' : '#1E293B'}
-                      stroke={tile.booster ? '#FDE68A' : powered ? '#BAE6FD' : '#64748B'}
-                      strokeWidth="2"
-                    />
-                    {tile.booster && (
-                      <text x="30" y="33" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="bold" fontFamily="monospace">
-                        ⚡
-                      </text>
-                    )}
-                    {isIntake && (
-                      <polygon points="1,24 9,30 1,36" fill="#4EBA87" />
-                    )}
-                    {isRelay && (
-                      <polygon points="51,24 59,30 51,36" fill={power.poweredOutput ? '#4EBA87' : '#E0A43E'} />
-                    )}
-                  </svg>
+                  <ConduitTileCanvas
+                    ports={[n, e, s, w]}
+                    powered={powered}
+                    booster={tile.booster}
+                    isIntake={isIntake}
+                    isRelay={isRelay}
+                    relayLit={power.poweredOutput}
+                  />
                 </button>
               );
             })
@@ -1453,12 +1423,8 @@ export const HolocronAlchemyGame: React.FC<{
         <span className="text-[#E0A43E]">PULSES: {st.moves}</span>
       </div>
 
-      <div className="relative rounded-2xl border border-[#24394E] bg-[#070E18] p-4 space-y-3 overflow-hidden">
-        {/* Sacred geometric holocron backdrop */}
-        <svg viewBox="0 0 260 200" className="pointer-events-none absolute inset-0 w-full h-full opacity-20">
-          <polygon points="130,10 238,100 130,190 22,100" fill="none" stroke="#38BDF8" strokeWidth="1.2" />
-          <circle cx="130" cy="100" r="64" fill="none" stroke="#E0A43E" strokeWidth="1" strokeDasharray="5 4" />
-        </svg>
+      <div className="relative rounded-2xl border border-sky-900/60 bg-[#070E18] p-4 space-y-3 overflow-hidden">
+        <BackdropCanvas backdrop="sanctum" dim={0.44} moteCount={16} moteColor="rgba(125,211,252,0.48)" />
 
         <div className="relative grid grid-cols-3 gap-2.5 max-w-[264px] mx-auto">
           {st.grid.map((row, r) =>
@@ -1478,30 +1444,7 @@ export const HolocronAlchemyGame: React.FC<{
                       : 'border-[#3B2632] bg-[#160F17] hover:border-[#E0A43E]/70'
                   }`}
                 >
-                  <svg viewBox="0 0 48 48" className="w-11 h-11">
-                    <polygon
-                      points="24,4 40,24 24,44 8,24"
-                      fill={lit ? '#38BDF8' : '#2E1E2B'}
-                      stroke={lit ? '#E0F2FE' : '#8B5CF6'}
-                      strokeWidth="2"
-                    />
-                    <polygon
-                      points="24,11 32,24 24,37 16,24"
-                      fill={lit ? '#BAE6FD' : '#4C1D95'}
-                      opacity="0.85"
-                    />
-                    <text
-                      x="24"
-                      y="27"
-                      textAnchor="middle"
-                      fill={lit ? '#07131D' : '#CBD5E1'}
-                      fontSize="9.5"
-                      fontWeight="bold"
-                      fontFamily="monospace"
-                    >
-                      {num}
-                    </text>
-                  </svg>
+                  <KyberCrystalCanvas lit={lit} index={num} />
                 </button>
               );
             })

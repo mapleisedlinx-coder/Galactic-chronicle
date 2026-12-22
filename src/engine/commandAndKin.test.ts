@@ -114,10 +114,32 @@ test('Navigator is optional, reduces fares and arrival standing and never stacks
   }
 });
 
-test('star ports have stable scenery, both silhouettes and four palettes',()=>{
+test('star ports have stable scenery, four station profiles and four palettes',()=>{
   const sky=(system:string)=>renderToStaticMarkup(createElement(OrbitalSky,{system}));
   const scenes=c.planets!.map(p=>sky(p.id));
   assert.equal(sky('coruscant'),sky('coruscant'));
-  for(const profile of ['wheel','spire']) assert.ok(scenes.some(v=>v.includes('data-profile="'+profile+'"')));
+  for(const profile of ['wheel','spire','drydock','relay']) assert.ok(scenes.some(v=>v.includes('data-profile="'+profile+'"')));
   assert.equal(new Set(scenes.map(v=>v.match(/stop-color="([^"]+)"/)?.[1])).size,4);
+});
+
+test('expanded intelligence and engineering specialties and allied/embargoed faction bands persist across reload',()=>{
+  const s=start();
+  const allied=dispatchOffer({...s,factionRep:{[faction.id]:65}},faction);
+  const embargoed=dispatchOffer({...s,factionRep:{[faction.id]:-65}},faction);
+  assert.equal(allied.kind,'allied');
+  assert.equal(embargoed.kind,'embargoed');
+  const hired=applyForJob({...s,stats:{health:95,morale:95,charisma:95,intellect:95,combat:95},
+    factionRep:{...s.factionRep,galactic_republic:95}},'cw_rep_navy_cadet',c);
+  const promotion=promoteCharacter({...hired.state,yearsInCurrentJob:10,promotionMerit:100},c,'cw_rep_navy_ensign');
+  const base=reload(promotion.state);
+  const job=c.jobs.find(j=>j.id===base.currentJobId)!;
+  const intel=reload(signCommission(base,'intelligence',job));
+  const eng=reload(signCommission(base,'engineering',job));
+  assert.equal(intel.commission,'intelligence');
+  assert.equal(eng.commission,'engineering');
+  assert.equal(signCommission(intel,'engineering',job),intel);
+  assert.equal(dispatchOffer(intel,faction).score,dispatchOffer(base,faction).score+15);
+  assert.equal(orders(eng,c,'space','sol')[0].attack,orders(base,c,'space','sol')[0].attack+2);
+  const savedAllied=reload(answerDispatch({...s,factionRep:{[faction.id]:65}},c,faction.id,'favor'));
+  assert.equal(savedAllied.dispatches?.[0].encounter,'allied');
 });

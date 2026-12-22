@@ -128,7 +128,7 @@ export function orders(s: Life,c: GameCatalog,theater: MilitaryTheater,wing: Win
       rewardMerit:base.rewardMerit+(s.commission==='field'?3:0)+(order==='hold'?4:0), rewardCredits:base.rewardCredits+f.stage*100,
     };
     return { order,label,fuel,kits,seats,held,deployment,fleetCover,intel,
-      attack:attack+(s.commission==='field'?4:0)+(fleetCover?4:0)+(intel?3:0)+((officer!.morale??70)>=80?2:0),
+      attack:attack+(s.commission==='field'?4:s.commission==='engineering'?2:0)+(fleetCover?4:0)+(intel?3:0)+((officer!.morale??70)>=80?2:0),
       defense:defense+(engineer && order==='escort'?5:0), retreat:Math.min(Math.max(0,s.credits),computeMilitaryRetreatCost(active!.rankTier)) };
   }
   return [

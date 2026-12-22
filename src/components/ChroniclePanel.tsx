@@ -1,9 +1,11 @@
 import { Starhaven } from './Starhaven';
 import { LastLight } from './LastLight';
 import { Afterlight, LivingGalaxy } from './LazyConsoles';
-import React from 'react';
-import { Suspense } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import { AlertTriangle, Award, Coins, Radio } from 'lucide-react';
+import { UnifiedCommandDesk } from './UnifiedCommandDesk';
+import { buildChronicleCommandDesk } from '../engine/commandDesk';
+import { LivingTestamentModal } from './LivingTestamentModal';
 import { formatGalacticYear, formatTempEraEventEffectSummary } from '../engine/engine';
 import { TabActionGrid } from './TabActionGrid';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -51,6 +53,25 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
     storyTiles,
   } = panel;
 
+  const [testamentOpen, setTestamentOpen] = useState(false);
+  const chronicleDesk = useMemo(
+    () => buildChronicleCommandDesk(state, catalog),
+    [state, catalog],
+  );
+  const handleChronicleDeskAction = (actionId: string) => {
+    if (actionId === 'chronicle_testament') {
+      setTestamentOpen(true);
+      return;
+    }
+    if (actionId === 'chronicle_history') {
+      if (activeSubTab !== 'feed') handleSelectSubTab('feed');
+      setLogOpen(true);
+      requestAnimationFrame(() =>
+        document.getElementById('chronicle-log')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      );
+    }
+  };
+
   return (
       <div className="datapad-stack">
         {/* Single-Row Segmented Bar (Top of Story Tab) */}
@@ -78,6 +99,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         />
 
         {turnControls}
+
+        <UnifiedCommandDesk model={chronicleDesk} onAction={handleChronicleDeskAction} />
 
         {/* ============================================================
             1. FEED — Immediately above the fold, zero stacked clutter
@@ -337,6 +360,14 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               onClose={() => setStoryReaderState((prev) => ({ ...prev, open: false }))}
             />
           </Suspense>
+        )}
+
+        {testamentOpen && onCommitExpansionState && (
+          <LivingTestamentModal
+            state={state}
+            commit={onCommitExpansionState}
+            onClose={() => setTestamentOpen(false)}
+          />
         )}
       </div>
     );

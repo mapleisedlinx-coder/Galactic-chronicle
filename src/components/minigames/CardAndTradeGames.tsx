@@ -28,6 +28,15 @@ import {
 import { playDatapadTone } from '../../engine/sound';
 import { drawHoloScanlinesAndBrackets } from './shared';
 import { drawHoloDejarikCreature } from './combatCanvasShared';
+import { BackdropCanvas } from './BackdropCanvas';
+import { paintBackdrop, paintCornerBevels, paintVignette } from './canvasArt';
+import {
+  clearUndoStack,
+  createSingleFireGuard,
+  createUndoStack,
+  popUndoSnapshot,
+  pushUndoSnapshot,
+} from '../../engine/minigames/runtime';
 
 // ============================================================================
 // 1. STAR WARS OUTLAWS KESSEL SABACC (Sand & Blood Decks, Sylops, Impostor Dice, Shift Tokens & Cheats)
@@ -180,10 +189,11 @@ export const SabaccGame: React.FC<{
         </span>
       </div>
 
-      {/* 4-Player Outlaws Cantina Table */}
-      <div className="relative rounded-2xl border border-[#2C4A3E] bg-[radial-gradient(ellipse_at_center,_#12382A_0%,_#081B14_70%,_#05110C_100%)] p-3.5 space-y-3 overflow-hidden">
+      {/* 4-Player Outlaws Cantina Table — Painted Emerald Baize & Mahogany */}
+      <div className="relative rounded-2xl border border-[#7c5c38] p-3.5 space-y-3 overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.48)]">
+        <BackdropCanvas backdrop="cantina" dim={0.34} moteColor="rgba(244,209,140,0.34)" moteCount={12} cornerColor="rgba(224,164,62,0.55)" />
         {/* 3 Syndicate Rivals */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="relative z-10 grid grid-cols-3 gap-2">
           {session.seats.slice(1).map((seat) => {
             const revealed =
               seat.peekedByPlayer || session.phase === 'round_reveal' || session.phase === 'match_over';
@@ -208,7 +218,7 @@ export const SabaccGame: React.FC<{
         </div>
 
         {/* Center Discard Wells */}
-        <div className="flex items-center justify-center gap-6 py-1 border-y border-[#1B3A2E]">
+        <div className="relative z-10 flex items-center justify-center gap-6 py-1.5 border-y border-[#E0A43E]/25 bg-[#051410]/45 rounded-lg">
           <div className="flex flex-col items-center gap-1">
             <span className="text-[9px] font-mono-tabular uppercase text-[#F4D18C]">Sand Discard</span>
             {renderKesselCard(session.sandDiscard, false, true)}
@@ -218,7 +228,7 @@ export const SabaccGame: React.FC<{
             <div className="text-xs font-bold text-white">
               {session.cookTheBooksActive ? '6-6 COOKED!' : '1-1 PRIME'}
             </div>
-            <div className="text-[9px] text-[#94A3B8]">or Sylop Pair</div>
+            <div className="text-[9px] text-[#CBD5E1]">or Sylop Pair</div>
           </div>
           <div className="flex flex-col items-center gap-1">
             <span className="text-[9px] font-mono-tabular uppercase text-[#FCA5A5]">Blood Discard</span>
@@ -227,7 +237,7 @@ export const SabaccGame: React.FC<{
         </div>
 
         {/* Player Hand */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             {renderKesselCard(playerSeat.sandCard, false, false)}
             {renderKesselCard(playerSeat.bloodCard, false, false)}
@@ -241,7 +251,7 @@ export const SabaccGame: React.FC<{
 
         {/* Double Draw Choice */}
         {session.doubleDrawCards && (
-          <div className="rounded-xl border border-[#38BDF8] bg-[#0B2030] p-2.5 space-y-1.5">
+          <div className="relative z-10 rounded-xl border border-[#38BDF8] bg-[#0B2030]/92 p-2.5 space-y-1.5">
             <div className="text-[10px] font-mono-tabular uppercase text-[#7DD3FC]">
               Double Draw Cheat — Pick 1 Card to Slip Into Hand:
             </div>
@@ -262,7 +272,7 @@ export const SabaccGame: React.FC<{
 
         {/* Impostor Dice Reveal */}
         {session.phase === 'impostor_dice' && session.impostorDiceRoll && (
-          <div className="rounded-xl border border-[#E0A43E] bg-[#21180D] p-2.5 space-y-2">
+          <div className="relative z-10 rounded-xl border border-[#E0A43E] bg-[#21180D]/92 p-2.5 space-y-2">
             <div className="text-xs font-bold text-[#F4D18C]">
               IMPOSTOR DICE REVEAL — Pick Die Value or Rig Magnetic Dice:
             </div>
@@ -382,14 +392,16 @@ export const CantinaPazaakGame: React.FC<{
 }> = ({ onFinish, lore }) => {
   const eraLore = lore ?? getEraCombatLore();
   const [pazaak, setPazaak] = useState(() => createPazaakMatch());
+  const [turnUndo, setTurnUndo] = useState(() => createUndoStack<ReturnType<typeof createPazaakMatch>>(6));
   const doneRef = useRef(false);
+  const guardRef = useRef(createSingleFireGuard());
 
   const pSum = sumCards(pazaak.playerTable);
   const dSum = sumCards(pazaak.dealerTable);
 
   const triggerNext = (nextState: ReturnType<typeof createPazaakMatch>) => {
     setPazaak(nextState);
-    if (nextState.matchFinished && !doneRef.current) {
+    if (nextState.matchFinished && !doneRef.current && guardRef.current.tryFire()) {
       doneRef.current = true;
       const score = nextState.matchWon
         ? Math.min(
@@ -403,25 +415,38 @@ export const CantinaPazaakGame: React.FC<{
   };
 
   const handlePlaySide = (idx: number) => {
-    if (doneRef.current || pazaak.matchFinished) return;
+    if (doneRef.current || pazaak.matchFinished || pazaak.sidePlayedThisTurn) return;
+    setTurnUndo((u) => pushUndoSnapshot(u, pazaak));
     playDatapadTone('sabacc');
     triggerNext(playPazaakSideCard(pazaak, idx));
   };
 
   const handleFlipSide = (idx: number) => {
     if (doneRef.current || pazaak.matchFinished) return;
+    setTurnUndo((u) => pushUndoSnapshot(u, pazaak));
     playDatapadTone('nav');
     setPazaak((prev) => flipPazaakSideCard(prev, idx));
   };
 
+  const handleUndoPazaak = () => {
+    if (doneRef.current || pazaak.matchFinished) return;
+    const { stack, snapshot } = popUndoSnapshot(turnUndo);
+    if (!snapshot) return;
+    setTurnUndo(stack);
+    setPazaak(snapshot);
+    playDatapadTone('tap');
+  };
+
   const handleEndTurn = () => {
     if (doneRef.current || pazaak.matchFinished) return;
+    setTurnUndo((u) => clearUndoStack(u));
     playDatapadTone('tap');
     triggerNext(pazaakEndTurnOrStand(pazaak, false));
   };
 
   const handleStand = () => {
     if (doneRef.current || pazaak.matchFinished) return;
+    setTurnUndo((u) => clearUndoStack(u));
     playDatapadTone('sabacc');
     triggerNext(pazaakEndTurnOrStand(pazaak, true));
   };
@@ -440,6 +465,8 @@ export const CantinaPazaakGame: React.FC<{
         handleEndTurn();
       } else if (e.key.toLowerCase() === 's') {
         handleStand();
+      } else if (e.key.toLowerCase() === 'z') {
+        handleUndoPazaak();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -485,9 +512,10 @@ export const CantinaPazaakGame: React.FC<{
         </span>
       </div>
 
-      <div className="rounded-2xl border border-[#2C3A4F] bg-[#09121B] p-4 space-y-3">
+      <div className="relative rounded-2xl border border-[#7c5c38] p-4 space-y-3 overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.48)]">
+        <BackdropCanvas backdrop="cantina" dim={0.38} moteColor="rgba(125,211,252,0.28)" moteCount={10} cornerColor="rgba(224,164,62,0.5)" />
         {/* Opponent 9-Slot Table */}
-        <div className="space-y-1.5">
+        <div className="relative z-10 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-mono-tabular">
             <span className="text-[#F4A6A6]">
               {eraLore.syndicateRivals[0]} · Side Cards Left: {pazaak.dealerSideHand.length}
@@ -499,10 +527,10 @@ export const CantinaPazaakGame: React.FC<{
           {renderTableGrid(pazaak.dealerTable)}
         </div>
 
-        <div className="border-t border-[#1D2B3A]" />
+        <div className="relative z-10 border-t border-[#E0A43E]/25" />
 
         {/* Player 9-Slot Table */}
-        <div className="space-y-1.5">
+        <div className="relative z-10 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-mono-tabular">
             <span className="text-[#4EBA87]">
               Your Table ({pazaak.playerTable.length}/9 slots)
@@ -523,7 +551,7 @@ export const CantinaPazaakGame: React.FC<{
         </div>
 
         {/* Player +/- Side Deck with Polarity Flip */}
-        <div className="border-t border-[#1D2B3A] pt-2.5 space-y-1.5">
+        <div className="relative z-10 border-t border-[#E0A43E]/25 pt-2.5 space-y-1.5">
           <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
             <span>Side Deck (1 per turn · ± cards can flip sign)</span>
             <span>{pazaak.sidePlayedThisTurn ? 'SIDE CARD USED THIS TURN' : 'READY'}</span>
@@ -564,19 +592,28 @@ export const CantinaPazaakGame: React.FC<{
           </div>
         </div>
 
-        <p className="text-xs text-center text-[#CBD5E1] font-medium pt-0.5">
+        <p className="relative z-10 text-xs text-center text-[#F1F5F9] font-medium pt-0.5 bg-[#051410]/55 rounded-md py-1 px-2">
           {pazaak.statusMessage}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          data-testid="pazaak-undo"
+          disabled={pazaak.matchFinished || turnUndo.past.length === 0}
+          onClick={handleUndoPazaak}
+          className="gc-undo-btn"
+        >
+          Undo [Z]
+        </button>
         <button
           type="button"
           disabled={pazaak.matchFinished}
           onClick={handleEndTurn}
           className="min-h-[46px] rounded-xl border border-[#2C3A4F] bg-[#16202C] text-xs font-bold text-white hover:border-[#4EA8DE] disabled:opacity-40"
         >
-          End Turn &amp; Draw [E]
+          End Turn [E]
         </button>
         <button
           type="button"
@@ -584,7 +621,7 @@ export const CantinaPazaakGame: React.FC<{
           onClick={handleStand}
           className="min-h-[46px] rounded-xl bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-40"
         >
-          Stand ({pSum}/20) [S]
+          Stand ({pSum}) [S]
         </button>
       </div>
     </div>
@@ -677,11 +714,12 @@ export const DiplomacyDejarikGame: React.FC<{
       const cx = W / 2;
       const cy = H * 0.62;
 
-      const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, W * 0.6);
-      bg.addColorStop(0, '#0D2234');
-      bg.addColorStop(1, '#040911');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
+      paintBackdrop(ctx, W, H, 'sanctum', {
+        dim: 0.42,
+        tint: 'rgba(12, 36, 58, 0.3)',
+        driftX: Math.sin(time * 0.18) * 5,
+        zoom: 1.05,
+      });
 
       // Concentric Glowing Dejarik Holo-Table Rings
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
@@ -733,7 +771,9 @@ export const DiplomacyDejarikGame: React.FC<{
       ctx.textAlign = 'center';
       ctx.fillText(`RIVAL PIECE: ${DIPLOMACY_ROUNDS[roundIdxRef.current].piece}`, cx, 22);
 
-      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(56, 189, 248, 0.4)');
+      paintVignette(ctx, W, H, 0.42);
+      paintCornerBevels(ctx, W, H, 'rgba(56, 189, 248, 0.48)');
+      void drawHoloScanlinesAndBrackets;
       raf = window.requestAnimationFrame(loop);
     };
     raf = window.requestAnimationFrame(loop);
@@ -881,8 +921,10 @@ export const TradeArbitrageGame: React.FC<{
 }> = ({ onFinish, lore }) => {
   const eraLore = lore ?? getEraCombatLore();
   const [trade, setTrade] = useState(() => createTradeArbitrageState());
+  const [tradeUndo, setTradeUndo] = useState(() => createUndoStack<ReturnType<typeof createTradeArbitrageState>>(12));
   const chartRef = useRef<HTMLCanvasElement | null>(null);
   const doneRef = useRef(false);
+  const guardRef = useRef(createSingleFireGuard());
 
   const netWorth = getTradeNetWorth(trade);
   const quote = (commodity: 'coaxium' | 'bacta', action: 'buy' | 'sell', qty: number) => {
@@ -895,7 +937,7 @@ export const TradeArbitrageGame: React.FC<{
 
   const checkFinish = (next: ReturnType<typeof createTradeArbitrageState>) => {
     setTrade(next);
-    if (next.finished && !doneRef.current) {
+    if (next.finished && !doneRef.current && guardRef.current.tryFire()) {
       doneRef.current = true;
       const finalWorth = getTradeNetWorth(next);
       const score = scoreTradeArbitrage(finalWorth, next.targetCredits);
@@ -906,12 +948,25 @@ export const TradeArbitrageGame: React.FC<{
 
   const handleOrder = (commodity: 'coaxium' | 'bacta', action: 'buy' | 'sell', qty: number) => {
     if (doneRef.current || trade.finished) return;
+    const next = executeTradeOrder(trade, commodity, action, qty);
+    if (next === trade) return;
+    setTradeUndo((u) => pushUndoSnapshot(u, trade));
     playDatapadTone(action === 'buy' ? 'tap' : 'credits');
-    setTrade((prev) => executeTradeOrder(prev, commodity, action, qty));
+    setTrade(next);
+  };
+
+  const handleUndoTrade = () => {
+    if (doneRef.current || trade.finished) return;
+    const { stack, snapshot } = popUndoSnapshot(tradeUndo);
+    if (!snapshot) return;
+    setTradeUndo(stack);
+    setTrade(snapshot);
+    playDatapadTone('tap');
   };
 
   const handleAdvanceTick = () => {
     if (doneRef.current || trade.finished) return;
+    setTradeUndo((u) => clearUndoStack(u));
     playDatapadTone('nav');
     checkFinish(stepTradeMarket(trade));
   };
@@ -924,6 +979,7 @@ export const TradeArbitrageGame: React.FC<{
       else if (k === 'w') handleOrder('coaxium', 'sell', 2);
       else if (k === 'a') handleOrder('bacta', 'buy', 2);
       else if (k === 's') handleOrder('bacta', 'sell', 2);
+      else if (k === 'z') handleUndoTrade();
       else if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         handleAdvanceTick();
@@ -941,11 +997,11 @@ export const TradeArbitrageGame: React.FC<{
 
     const W = canvas.width;
     const H = canvas.height;
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#07111D');
-    bg.addColorStop(1, '#040910');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    paintBackdrop(ctx, W, H, 'durasteel', {
+      dim: 0.64,
+      tint: 'rgba(8, 22, 34, 0.32)',
+      zoom: 1.03,
+    });
 
     // Subtle exchange grid lines
     ctx.strokeStyle = 'rgba(78, 168, 222, 0.14)';
@@ -1009,7 +1065,8 @@ export const TradeArbitrageGame: React.FC<{
 
     drawSeries(trade.coaxiumHistory, '#E0A43E', '224, 164, 62', 'CX');
     drawSeries(trade.bactaHistory, '#38BDF8', '56, 189, 248', 'BC');
-    drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(78, 186, 135, 0.35)');
+    paintVignette(ctx, W, H, 0.38);
+    paintCornerBevels(ctx, W, H, 'rgba(78, 186, 135, 0.46)');
   }, [trade.coaxiumHistory, trade.bactaHistory]);
 
   return (
@@ -1138,16 +1195,30 @@ export const TradeArbitrageGame: React.FC<{
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-[#CBD5E1] truncate">{trade.lastActionNote}</span>
-        <button
-          type="button"
-          disabled={trade.finished}
-          onClick={handleAdvanceTick}
-          className="min-h-[44px] px-4 rounded-xl bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] shrink-0 disabled:opacity-40"
-        >
-          {trade.tick >= trade.maxTicks ? 'Closing Bell [Space]' : 'Next Market Tick [Space]'}
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-[#CBD5E1] truncate min-w-0 flex-1">
+          {tradeUndo.past.length > 0 ? `${tradeUndo.past.length} staged · ` : ''}
+          {trade.lastActionNote}
+        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            data-testid="trade-undo"
+            disabled={trade.finished || tradeUndo.past.length === 0}
+            onClick={handleUndoTrade}
+            className="gc-undo-btn"
+          >
+            Undo last [Z]
+          </button>
+          <button
+            type="button"
+            disabled={trade.finished}
+            onClick={handleAdvanceTick}
+            className="min-h-[44px] px-4 rounded-xl bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] shrink-0 disabled:opacity-40"
+          >
+            {trade.tick >= trade.maxTicks ? 'Closing Bell [Space]' : 'Next Market Tick [Space]'}
+          </button>
+        </div>
       </div>
     </div>
   );

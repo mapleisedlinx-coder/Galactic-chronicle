@@ -10,7 +10,7 @@ import { playDatapadTone } from '../engine/sound';
 import type { CharacterState } from '../engine/types';
 import { buildDynastySuccessionTransition } from '../engine/cinematicTransitions';
 import { executeFrontLineBlockadeRun } from '../engine/galacticExpansion';
-import { AGE_GATES } from '../engine/ageAndRoleGates';
+import { AGE_GATES, checkForceDuelAccess } from '../engine/ageAndRoleGates';
 import { saveLastSubTab } from '../engine/navigation';
 import type { useTabRouting } from './useTabRouting';
 import type { useGameModals } from './useGameModals';
@@ -46,6 +46,7 @@ export function useExpansionActions(
   const {
     forceDuelModalOpen,
     setForceDuelModalOpen,
+    setTacticalShowdownModalOpen,
     bountyHuntModalOpen,
     setConvoyOpsModal,
     setDynastyModal,
@@ -95,10 +96,14 @@ export function useExpansionActions(
           targetPlanetId: planetId,
         });
       } else {
-        setForceDuelModalOpen(true);
+        if (checkForceDuelAccess(state).allowed) {
+          setForceDuelModalOpen(true);
+        } else {
+          setTacticalShowdownModalOpen(true);
+        }
       }
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback, setForceDuelModalOpen, setTacticalShowdownModalOpen]
   );
 
   const handleExpansionCommit = useCallback(

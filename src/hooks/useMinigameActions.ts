@@ -15,33 +15,49 @@ export function useMinigameActions() {
 
   const [activeMinigame, setActiveMinigame] = useState<ActiveMinigameConfig | null>(null);
 
-  const handleLaunchFunMinigame = useCallback((mg: FunMinigameDef) => {
-    playDatapadTone(
-      mg.type === 'force_telekinesis'
-        ? 'force'
-        : mg.type === 'sabacc' || mg.type === 'cantina_pazaak'
-          ? 'sabacc'
-          : 'confirm'
-    );
-    setActiveMinigame({
-      mode: 'fun',
-      id: mg.id,
-      type: mg.type,
-      title: mg.name,
-      subtitle: mg.description,
-    });
-  }, []);
+  const handleLaunchFunMinigame = useCallback(
+    (mg: FunMinigameDef) => {
+      if ((mg.requiresForceSensitive || mg.type === 'lightsaber_duel') && state && !state.forceSensitive) {
+        playDatapadTone('alert');
+        showFeedback('Requires Force sensitivity to fight a lightsaber duel.');
+        return;
+      }
+      playDatapadTone(
+        mg.type === 'force_telekinesis'
+          ? 'force'
+          : mg.type === 'sabacc' || mg.type === 'cantina_pazaak'
+            ? 'sabacc'
+            : 'confirm'
+      );
+      setActiveMinigame({
+        mode: 'fun',
+        id: mg.id,
+        type: mg.type,
+        title: mg.name,
+        subtitle: mg.description,
+      });
+    },
+    [state, showFeedback]
+  );
 
-  const handleLaunchJobMinigame = useCallback((mg: JobMinigameDef) => {
-    playDatapadTone('confirm');
-    setActiveMinigame({
-      mode: 'job',
-      id: mg.id,
-      type: mg.type,
-      title: mg.title,
-      subtitle: mg.subtitle,
-    });
-  }, []);
+  const handleLaunchJobMinigame = useCallback(
+    (mg: JobMinigameDef) => {
+      if (mg.type === 'lightsaber_duel' && state && !state.forceSensitive) {
+        playDatapadTone('alert');
+        showFeedback('Requires Force sensitivity to fight a lightsaber duel.');
+        return;
+      }
+      playDatapadTone('confirm');
+      setActiveMinigame({
+        mode: 'job',
+        id: mg.id,
+        type: mg.type,
+        title: mg.title,
+        subtitle: mg.subtitle,
+      });
+    },
+    [state, showFeedback]
+  );
 
   const handleLaunchCrimeMinigame = useCallback((crime: CrimeSidegig) => {
     playDatapadTone('crime');

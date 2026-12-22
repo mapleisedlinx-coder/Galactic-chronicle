@@ -30,6 +30,7 @@ import {
   setSoundMuted,
   subscribeSoundMute,
 } from '../engine/sound';
+import { preloadAllBackdrops } from './minigames/canvasArt';
 import {
   CantinaPazaakGame,
   DiplomacyDejarikGame,
@@ -201,6 +202,7 @@ const Arena: React.FC<MinigameModalProps> = ({
   const lore = useMemo(() => getEraCombatLore(eraId, factionId), [eraId, factionId]);
 
   useEffect(() => {
+    preloadAllBackdrops();
     setMuted(isSoundMuted());
     return subscribeSoundMute(setMuted);
   }, []);

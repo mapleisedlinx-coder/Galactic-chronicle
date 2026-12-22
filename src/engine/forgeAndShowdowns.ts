@@ -3,6 +3,7 @@ import forgeUpgradesJson from '../data/forge_upgrades.json';
 import {
   AGE_GATES,
   checkForceDuelAccess,
+  checkFrontLineOpAccess,
   checkSabaccAccess,
   checkStarshipHomeAccess,
 } from './ageAndRoleGates';
@@ -557,7 +558,9 @@ export function applyTacticalShowdownOutcome(
               reason: `Senate Debate showdowns require Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`,
             }
           : { allowed: true, reason: null }
-        : checkForceDuelAccess(state);
+        : session.mode === 'blockade'
+          ? checkFrontLineOpAccess(state)
+          : checkForceDuelAccess(state);
   if (!gate.allowed) {
     return {
       state,

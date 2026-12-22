@@ -105,6 +105,7 @@ import type { RealEstateState, UnderworldCantinaState, YouthFocusTrackId } from 
 import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldStoryState } from './world';
 
 export interface CharacterState {
+  unifiedHorizon?: import('../crossSystemRipples').UnifiedHorizonState;
   dock?: import('../dockside').Dockside;
   familyTrait?: import('../commandAndKin').Trait;
   commission?: import('../commandAndKin').Path;
@@ -420,5 +421,7 @@ export interface CharacterState {
   npcMemoryLedger?: NpcMemoryEntry[];
   /** Star Wars Ace Pilot & Fleet Commander progression, salvage parts, and equipped combat perks */
   combatProgression?: CombatProgressionState;
+  /** v7.0.0 Sovereign Horizon state: proactive yearly dispatches, rival showdowns, and Living Testament */
+  sovereignHorizon?: import('../livingDrama').SovereignHorizonState;
   chronicle: ChronicleEntry[];
 }

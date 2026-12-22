@@ -3,6 +3,7 @@ import { SheetGrabHandle } from './UnifiedSheetModal';
 import {
   Cpu,
   Landmark,
+  Lock,
   Shield,
   Sparkles,
   Swords,
@@ -68,7 +69,9 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
   onClose,
   breadcrumbBar,
 }) => {
-  const [kind, setKind] = useState<SkillEncounterKind>(initialKind);
+  const [kind, setKind] = useState<SkillEncounterKind>(
+    initialKind === 'lightsaber_forms' && !state.forceSensitive ? 'terminal_slicing' : initialKind
+  );
   const [autoResolve, setAutoResolve] = useState<boolean>(
     Boolean(state.skillEncounterStats?.autoResolvePreferred)
   );
@@ -179,7 +182,12 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
       return;
     }
     if (kind === 'lightsaber_forms') {
-      const score = state.stats.combat + (state.forceSensitive ? state.forceLevel * 0.45 : 0);
+      if (!state.forceSensitive) {
+        setFeedback('Requires Force sensitivity to fight a lightsaber duel. Choose Slicing Grid or Senate Votes instead.');
+        playDatapadTone('alert');
+        return;
+      }
+      const score = state.stats.combat + state.forceLevel * 0.45;
       const won = score >= 45;
       commitEncounterResult(
         'lightsaber_forms',
@@ -221,6 +229,11 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
   };
 
   const handleDuelStance = (playerStance: SaberStance) => {
+    if (!state.forceSensitive) {
+      setFeedback('Requires Force sensitivity to fight a lightsaber duel. Choose Slicing Grid or Senate Votes instead.');
+      playDatapadTone('alert');
+      return;
+    }
     if (alreadyRanThisYear) {
       setFeedback('You already completed a tactical skill encounter this year.');
       return;
@@ -438,7 +451,7 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
               <button
                 type="button"
                 data-testid="skill-encounter-autoresolve-btn"
-                disabled={alreadyRanThisYear}
+                disabled={alreadyRanThisYear || (kind === 'lightsaber_forms' && !state.forceSensitive)}
                 onClick={handleAutoResolve}
                 className="min-h-[40px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-45"
               >
@@ -462,6 +475,17 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
           {/* 1. Lightsaber Form Stance Duel */}
           {kind === 'lightsaber_forms' && (
             <div className="space-y-3" data-testid="skill-lightsaber-panel">
+              {!state.forceSensitive && (
+                <div
+                  data-testid="skill-lightsaber-locked-banner"
+                  className="rounded-xl border border-[#D98A2B]/40 bg-[#1B150E] px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#F4D18C]"
+                >
+                  <Lock className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />
+                  <span>
+                    Requires Force sensitivity to fight a lightsaber duel. Switch to Slicing Grid or Senate Votes.
+                  </span>
+                </div>
+              )}
               <div className="rounded-xl border border-[#243449] bg-[#101824] p-3.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="text-sm font-bold text-white">Best-of-3 Lightsaber Form Stance Clash</div>
@@ -479,9 +503,9 @@ export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalPr
                   <button
                     key={s.id}
                     type="button"
-                    disabled={alreadyRanThisYear}
+                    disabled={alreadyRanThisYear || !state.forceSensitive}
                     onClick={() => handleDuelStance(s.id)}
-                    className="min-h-[82px] text-left rounded-xl border border-[#2A3C54] bg-[#0F1724] hover:border-[#E0A43E] p-3 space-y-1 transition-colors disabled:opacity-45"
+                    className="min-h-[82px] text-left rounded-xl border border-[#2A3C54] bg-[#0F1724] hover:border-[#E0A43E] p-3 space-y-1 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     <div className="font-bold text-xs text-[#FDE68A] inline-flex items-center gap-1.5">
                       <Shield className="w-3.5 h-3.5" aria-hidden="true" />

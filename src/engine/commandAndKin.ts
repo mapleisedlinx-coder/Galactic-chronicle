@@ -4,21 +4,26 @@ import { makeUniqueChronicleId } from './chronicleIds';
 import { clamp } from './enginePrimitives';
 import type { CharacterState as Life, FactionData, GameCatalog, JobData } from './types';
 
-export type Path = 'field' | 'logistics';
+export type Path = 'field' | 'logistics' | 'intelligence' | 'engineering';
 export type Trait = 'offered' | 'navigator' | 'declined';
 type Answer = 'favor' | 'betrayal';
-type Encounter = 'trusted' | 'neutral' | 'hostile';
+type Encounter = 'allied' | 'trusted' | 'neutral' | 'hostile' | 'embargoed';
 export type Dispatch = { faction:string; year:number; answer:Answer; encounter:Encounter };
 export const paths = {
   field: {name:'Field command',reward:'+4 attack and +3 victory merit on Frontlines missions.'},
   logistics: {name:'Logistics',reward:'Frontlines resupply costs 100 cr instead of 150. Save 10 percentage points on fleet repairs, up to the 55% cap.'},
+  intelligence: {name:'Naval intelligence',reward:'+15 faction dispatch offer score and +4 extra standing when honoring faction dispatches.'},
+  engineering: {name:'Fleet engineering',reward:'Save 12 percentage points on fleet repairs (up to 55% cap) and +2 attack on Frontlines missions.'},
 } as const;
+
+const VALID_ENCOUNTERS = new Set<string>(['allied','trusted','neutral','hostile','embargoed']);
+export const VALID_PATHS = new Set<string>(Object.keys(paths));
 
 export function restoreDispatches(raw?:Dispatch[]) {
   if (!Array.isArray(raw)) return;
   return raw.slice(0,12).filter(d=>d && typeof d.faction==='string' && d.faction.length<=100 &&
     Number.isSafeInteger(d.year) && (d.answer==='favor'||d.answer==='betrayal') &&
-    ['trusted','neutral','hostile'].includes(d.encounter))
+    VALID_ENCOUNTERS.has(d.encounter))
     .map(({year,faction,answer,encounter})=>({year,faction,answer,encounter}));
 }
 
@@ -59,6 +64,13 @@ export function signCommission(s:Life,path:Path,job?:JobData):Life {
 export const supplyPrice=(s:Life)=>s.commission==='logistics'?100:150;
 
 const letters={
+  allied: {
+    title:'The sector cipher briefing',
+    body:'High command entrusts you with an unencrypted relief corridor schedule. A syndicate envoy asks to buy the patrol gap.',
+    favor:'Guard the relief corridor',betrayal:'Auction the patrol gap',pay:1600,price:2400,
+    kept:'Every freighter clears the block untouched. Command flags your dossier for commendation.',
+    broken:'Raiders ambush the vanguard at dawn. Counter-intelligence opens a quiet inquiry.',
+  },
   trusted: {
     title:'A seat on the relief flight',
     body:'A dispatcher puts your name on the passenger list. The last seat belongs to a stranded medic. A broker wants to buy it.',
@@ -80,23 +92,37 @@ const letters={
     kept:'The freighter departs. The inspector writes a recommendation in the margin of your file.',
     broken:'The crew is detained. The inspector files your statement alongside the old charges.',
   },
+  embargoed: {
+    title:'Warrant on the landing pad',
+    body:'Port security locks your berth pending review. Post an escrow bond for a neutral harbor pilot or buy forged clearance out of the ring.',
+    favor:'Post bond and answer the summons',betrayal:'Buy forged clearance',pay:-450,price:750,
+    kept:'The magistrate drops one old grievance after your testimony.',
+    broken:'Patrol boats log your transponder fleeing the cordon.',
+  },
 } as const;
+
+export function encounterLabel(kind:Encounter):string {
+  return ({allied:'Allied',trusted:'Trusted',neutral:'Neutral',hostile:'Hostile',embargoed:'Embargoed'})[kind];
+}
 
 export function dispatchOffer(s:Life, faction:FactionData) {
   const last=s.dispatches?.find(d=>d.faction===faction.id);
   const rep=s.factionRep[faction.id]??faction.startingRep??0;
-  // Memory shifts the next offer, but the player can still repair standing through other systems.
-  const score=rep+(last?.answer==='favor'?15:last?-15:0);
-  const kind:Encounter=score>=20?'trusted':score<=-20?'hostile':'neutral';
+  // Memory shifts the next offer, and Naval Intelligence deepens diplomatic leverage.
+  const intelBonus=s.commission==='intelligence'?15:0;
+  const score=rep+(last?.answer==='favor'?15:last?-15:0)+intelBonus;
+  const kind:Encounter=score>=60?'allied':score>=20?'trusted':score<=-60?'embargoed':score<=-20?'hostile':'neutral';
   const lock=decisionLock(s) || (s.age<16?'Requires age 16.':
     s.dispatches?.some(d=>d.year===s.currentYear)?'One dispatch per year.':
     last && s.currentYear-last.year<2?'This faction will contact you next year.':
     !hasActionPoints(s)?'Requires 1 action.':'');
   const story=letters[kind];
+  const favorBonus=s.commission==='intelligence'?4:0;
   const choices=(['favor','betrayal'] as const).map(id=>{
     const loyal=id==='favor';
     const credits=loyal?story.pay:story.price;
-    const change=clamp(rep+(loyal?15:-20),-100,100)-rep;
+    const rawDelta=loyal?15+favorBonus:-20;
+    const change=clamp(rep+rawDelta,-100,100)-rep;
     return {id,label:story[id],credits,change,body:loyal?story.kept:story.broken,
       lock:lock || (credits<0 && s.credits < -credits?'Requires '+(-credits)+' cr.':'')};
   });
@@ -120,6 +146,6 @@ export function answerDispatch(s:Life,c:GameCatalog,factionId:string,answer:Answ
     faction.shortName+' · '+offer.title,choice.body+' '+choice.credits+' cr. Standing '+offer.rep+' → '+(offer.rep+choice.change)+'.');
 }
 export function dispatchMemory(d:Dispatch) {
-  const letter=letters[d.encounter];
+  const letter=letters[d.encounter]??letters.neutral;
   return letter.title+' · '+(d.answer==='favor'?letter.kept:letter.broken);
 }

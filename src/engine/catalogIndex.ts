@@ -843,7 +843,7 @@ export function checkFunMinigameEligibility(
   if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
     reasons.push('Resolve active alert first');
   }
-  if (mg.requiresForceSensitive && !state.forceSensitive) {
+  if ((mg.requiresForceSensitive || mg.type === 'lightsaber_duel') && !state.forceSensitive) {
     reasons.push('Requires Force Sensitivity');
   }
   if (state.age < mg.minAge) reasons.push(`Unlocks at Age ${mg.minAge}+`);

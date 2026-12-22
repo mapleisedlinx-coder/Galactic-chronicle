@@ -1,10 +1,10 @@
 /* Reimagined · the same section hierarchy on touch and keyboard. */
 .ri-resume, .ri-life {
-  color: #f5f8ff;
+  color: var(--dp-ink, #ECEFF4);
   isolation: isolate;
-  border: 1px solid #486079;
-  border-radius: 18px;
-  background: #0b1624 center / cover;
+  border: 1px solid var(--dp-border, rgba(203, 218, 236, 0.14));
+  border-radius: var(--dp-radius-lg, 16px);
+  background: var(--dp-surface, #10151D) center / cover;
   overflow: hidden;
   overflow-wrap: anywhere;
   text-align: left;
@@ -234,10 +234,10 @@
 .ri-scene .ri-role { margin: -6px 0 -8px; }
 .ri-resume[data-testid='title-continue-card'] { background-position: center; background-size: cover; }
 .ri-resume .font-mono-tabular.text-xs { white-space: normal; overflow: visible; }
-.ri-report { padding: 12px; background: #0f2032; border-radius: 12px; }
+.ri-report { padding: 13px; background: var(--dp-surface-alt, #0B0F16); border: 1px solid var(--dp-border, rgba(203, 218, 236, 0.13)); border-radius: var(--dp-radius-md, 12px); }
 .ri-report h3 { font-size: 16px; line-height: 1.35; font-weight: bold; margin-top: 6px; }
 .ri-report dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: 12px 0; }
-.ri-report dt { color: #adc3d9; font-size: 12px; }
+.ri-report dt { color: var(--dp-ink-muted, #96A3B3); font-size: 12px; }
 .ri-report dd { font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; }
 .ri-report p { color: #d8e6f5; font-size: 13px; line-height: 1.5; }
 .ri-report button { display: inline-flex; gap: 6px; align-items: center; color: #a2dcff; font-size: 13px; }

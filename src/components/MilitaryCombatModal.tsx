@@ -73,6 +73,8 @@ import {
 } from '../engine/combatMaps';
 import { AnimatedEventScene } from './AnimatedEventScene';
 import { CombatLootCard } from './CombatOverhaulUI';
+import { TacticalStanceHud } from './TacticalStanceHud';
+import { mapMilitaryIntentToTriangle } from '../engine/tacticalStance';
 import { CombatMapBriefingCard } from './CombatMapBriefingCard';
 import { SpaceRtsArena } from './minigames/SpaceRtsArena';
 import { XcomSquadArena } from './minigames/XcomSquadArena';
@@ -1140,7 +1142,7 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 </div>
               </div>
 
-              {/* Enemy Intent Warning Banner */}
+              {/* Enemy Intent Warning Banner & v7.0 Stance Triangle Tell */}
               <div
                 data-testid="enemy-intent-banner"
                 className="rounded-xl border border-[#8A6525] bg-[#1C160C] px-3.5 py-2.5 space-y-1"
@@ -1150,6 +1152,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 </div>
                 <p className="text-xs text-[#E2E8F0]">{session.enemyIntentWarning}</p>
               </div>
+              <TacticalStanceHud
+                tell={mapMilitaryIntentToTriangle(session.enemyIntent)}
+                momentum={session.momentum}
+              />
 
               {/* Command Order Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

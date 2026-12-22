@@ -1,4 +1,5 @@
 import { RunMeter } from './RunMeter';
+import { createSingleFireGuard } from '../../engine/minigames/runtime';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AUREBESH_GLYPHS,
@@ -20,6 +21,8 @@ import {
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import { playDatapadTone } from '../../engine/sound';
 import { snapCanvasXToLane } from '../../engine/combatInteractive';
+import { paintBackdrop, paintCornerBevels, paintShadedStarfighter, paintVignette } from './canvasArt';
+import { BackdropCanvas } from './BackdropCanvas';
 import {
   createStarfield,
   drawGlowBolt,
@@ -40,13 +43,14 @@ export const TrenchTorpedoRunGame: React.FC<{
   const stRef = useRef(st);
   stRef.current = st;
   const doneRef = useRef(false);
+  const guardRef = useRef(createSingleFireGuard());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const torpedoFlashRef = useRef(0);
 
   const commit = (next: ReturnType<typeof createTrenchTorpedoState>) => {
     setSt(next);
-    if (next.finished && !doneRef.current) {
+    if (next.finished && !doneRef.current && guardRef.current.tryFire()) {
       doneRef.current = true;
       playDatapadTone(next.won ? 'victory' : 'alert');
       window.setTimeout(() => onFinish(next.won, scoreTrenchTorpedo(next)), 650);
@@ -145,11 +149,33 @@ export const TrenchTorpedoRunGame: React.FC<{
 
       drawSpaceBackdrop(ctx, W, H, stars, t, [56, 189, 248], [240, 113, 113]);
 
-      // Trench armor walls
-      ctx.fillStyle = '#0F172A';
+      // Brushed durasteel trench armor walls with rivets & caution strips
+      const leftWallG = ctx.createLinearGradient(0, 0, 56, 0);
+      leftWallG.addColorStop(0, '#090e15');
+      leftWallG.addColorStop(0.65, '#1f2937');
+      leftWallG.addColorStop(1, '#334155');
+      ctx.fillStyle = leftWallG;
       ctx.fillRect(0, 0, 52, H);
+
+      const rightWallG = ctx.createLinearGradient(W, 0, W - 56, 0);
+      rightWallG.addColorStop(0, '#090e15');
+      rightWallG.addColorStop(0.65, '#1f2937');
+      rightWallG.addColorStop(1, '#334155');
+      ctx.fillStyle = rightWallG;
       ctx.fillRect(W - 52, 0, 52, H);
-      ctx.strokeStyle = '#334155';
+
+      // Scrolling bulkhead ribs & running lights
+      const wallScroll = (t * 165) % 44;
+      for (let ry = -44 + wallScroll; ry < H + 44; ry += 44) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(4, ry, 44, 6);
+        ctx.fillRect(W - 48, ry, 44, 6);
+        ctx.fillStyle = 'rgba(224, 164, 62, 0.55)';
+        ctx.fillRect(44, ry + 14, 4, 8);
+        ctx.fillRect(W - 48, ry + 14, 4, 8);
+      }
+
+      ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(52, 0);
@@ -163,7 +189,7 @@ export const TrenchTorpedoRunGame: React.FC<{
 
       // Lane dividers scrolling
       const scroll = (t * 140) % 36;
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
       ctx.setLineDash([14, 22]);
       ctx.lineDashOffset = -scroll;
       for (let i = 1; i <= 2; i++) {
@@ -180,8 +206,8 @@ export const TrenchTorpedoRunGame: React.FC<{
       const lockReady = cur.progress >= 75 && cur.lockCharge >= 60;
       ctx.save();
       ctx.strokeStyle = lockReady ? '#4EBA87' : '#E0A43E';
-      ctx.fillStyle = lockReady ? 'rgba(78, 186, 135, 0.2)' : 'rgba(224, 164, 62, 0.14)';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = lockReady ? 'rgba(78, 186, 135, 0.22)' : 'rgba(224, 164, 62, 0.16)';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.arc(tx, 34, 18 + Math.sin(t * 6) * 2, 0, Math.PI * 2);
       ctx.fill();
@@ -204,16 +230,18 @@ export const TrenchTorpedoRunGame: React.FC<{
         drawGlowBolt(ctx, pxCur + 6, H - 46, tx, 38, '#4EBA87', 4.5);
       }
 
-      // Player Starfighter
+      // Shaded Player Starfighter
       const px = laneCenters[cur.lane];
-      drawPlayerStarfighterSprite(ctx, px, H - 36, 0.92, true, 0);
+      void drawPlayerStarfighterSprite;
+      paintShadedStarfighter(ctx, px, H - 38, 0.88, 0, cur.progress >= 50, '#38bdf8');
 
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.82)';
       ctx.font = 'bold 9px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('DRAG/TAP LANES · SWIPE ↑ BOOST OR FIRE TORPEDO', W / 2, H - 8);
 
-      drawHoloScanlinesAndBrackets(ctx, W, H, lockReady ? 'rgba(78, 186, 135, 0.55)' : 'rgba(56, 189, 248, 0.4)');
+      paintVignette(ctx, W, H, 0.42);
+      paintCornerBevels(ctx, W, H, lockReady ? 'rgba(78, 186, 135, 0.7)' : 'rgba(56, 189, 248, 0.5)');
       raf = window.requestAnimationFrame(loop);
     };
 
@@ -397,8 +425,21 @@ export const HyperwaveInterceptGame: React.FC<{
       phase += dt * 6;
       const W = canvas.width;
       const H = canvas.height;
-      ctx.fillStyle = '#060D16';
-      ctx.fillRect(0, 0, W, H);
+      paintBackdrop(ctx, W, H, 'orbital', {
+        dim: 0.68,
+        driftX: Math.sin(phase * 0.08) * 5,
+        zoom: 1.05,
+      });
+
+      // Subtle oscilloscope grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = 45; gx < W; gx += 45) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
 
       const cur = stRef.current;
       ([0, 1, 2] as SignalBand[]).forEach((band) => {
@@ -411,11 +452,14 @@ export const HyperwaveInterceptGame: React.FC<{
               ? '#38BDF8'
               : pkt === 'hunter_trace'
                 ? '#F07171'
-                : '#475569';
+                : '#64748B';
         const amp = pkt === 'hunter_trace' ? 12 : pkt === 'cipher_burst' ? 11 : pkt === 'allied_intel' ? 9 : 3;
         const freq = pkt === 'hunter_trace' ? 0.085 : 0.04 + band * 0.014;
+        ctx.save();
+        ctx.shadowColor = col;
+        ctx.shadowBlur = pkt ? 10 : 0;
         ctx.strokeStyle = col;
-        ctx.lineWidth = pkt ? 2.2 : 1;
+        ctx.lineWidth = pkt ? 2.6 : 1.2;
         ctx.beginPath();
         for (let x = 0; x <= W; x += 6) {
           const y = yMid + Math.sin(x * freq + phase + band * 2) * amp;
@@ -423,8 +467,10 @@ export const HyperwaveInterceptGame: React.FC<{
           else ctx.lineTo(x, y);
         }
         ctx.stroke();
+        ctx.restore();
       });
-      drawHoloScanlinesAndBrackets(ctx, W, H, 'rgba(56, 189, 248, 0.35)');
+      paintVignette(ctx, W, H, 0.45);
+      paintCornerBevels(ctx, W, H, 'rgba(56, 189, 248, 0.5)');
       raf = window.requestAnimationFrame(loop);
     };
     raf = window.requestAnimationFrame(loop);
@@ -656,41 +702,44 @@ export const ImperialCodeCylinderGame: React.FC<{
         <span className="text-[#E0A43E] font-bold uppercase">{eraLore.codeAgency} · Chain Cipher</span>
       </div>
 
-      {/* Active 4-Slot Probe Entry */}
-      <div className="grid grid-cols-4 gap-2">
-        {draft.map((glyph, i) => (
-          <button
-            key={i}
-            type="button"
-            disabled={st.finished}
-            aria-pressed={cursor === i}
-            onClick={() => setCursor(i)}
-            className={`min-h-[52px] rounded-xl border px-2 py-2 text-center font-mono-tabular text-xs font-bold transition-colors ${
-              cursor === i
-                ? 'border-[#38BDF8] bg-[#132638] text-white'
-                : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1]'
-            }`}
-          >
-            <div className="text-[10px] text-[#7B8BA0]">SLOT {i + 1}</div>
-            <div>{glyph}</div>
-          </button>
-        ))}
-      </div>
+      {/* Active 4-Slot Probe Entry & Glyph Palette on Painted Durasteel Plate */}
+      <div className="relative rounded-2xl border border-[#3a4b61] p-3 space-y-2.5 overflow-hidden">
+        <BackdropCanvas backdrop="durasteel" dim={0.62} moteColor="rgba(224,164,62,0.28)" moteCount={10} cornerColor="rgba(56,189,248,0.5)" />
+        <div className="relative z-10 grid grid-cols-4 gap-2">
+          {draft.map((glyph, i) => (
+            <button
+              key={i}
+              type="button"
+              disabled={st.finished}
+              aria-pressed={cursor === i}
+              onClick={() => setCursor(i)}
+              className={`min-h-[54px] rounded-xl border px-2 py-2 text-center font-mono-tabular text-xs font-bold transition-colors backdrop-blur-[1px] ${
+                cursor === i
+                  ? 'border-[#38BDF8] bg-[#132638]/92 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                  : 'border-[#334459] bg-[#0D131B]/86 text-[#CBD5E1]'
+              }`}
+            >
+              <div className="text-[10px] text-[#7DD3FC]">SLOT {i + 1}</div>
+              <div>{glyph}</div>
+            </button>
+          ))}
+        </div>
 
-      {/* Aurebesh Glyph Palette */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-        {AUREBESH_GLYPHS.map((g, idx) => (
-          <button
-            key={g}
-            type="button"
-            disabled={st.finished}
-            onClick={() => pickGlyph(g)}
-            className="min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#16202C] px-2 text-xs font-semibold text-[#E6EDF5] hover:border-[#E0A43E] disabled:opacity-45"
-          >
-            <span className="text-[10px] text-[#7B8BA0] mr-1">[{idx + 1}]</span>
-            {g}
-          </button>
-        ))}
+        {/* Aurebesh Glyph Palette */}
+        <div className="relative z-10 grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+          {AUREBESH_GLYPHS.map((g, idx) => (
+            <button
+              key={g}
+              type="button"
+              disabled={st.finished}
+              onClick={() => pickGlyph(g)}
+              className="min-h-[44px] rounded-lg border border-[#3c4f68] bg-[#121c28]/90 px-2 text-xs font-semibold text-[#E6EDF5] hover:border-[#E0A43E] disabled:opacity-45"
+            >
+              <span className="text-[10px] text-[#E0A43E] mr-1">[{idx + 1}]</span>
+              {g}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Previous Probes History */}
@@ -765,16 +814,21 @@ export const CarboniteCalibrationGame: React.FC<{
       const H = canvas.height;
       const ok = cur.temperature >= 38 && cur.temperature <= 62 && cur.pressure >= 38 && cur.pressure <= 62;
 
-      const bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.6);
-      bg.addColorStop(0, ok ? '#0D2926' : cur.temperature > 65 ? '#2D1412' : '#0B1D2E');
-      bg.addColorStop(1, '#050A12');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
+      paintBackdrop(ctx, W, H, 'durasteel', {
+        dim: 0.44,
+        tint: ok ? 'rgba(14, 62, 54, 0.34)' : cur.temperature > 65 ? 'rgba(92, 26, 20, 0.38)' : 'rgba(14, 42, 72, 0.36)',
+        zoom: 1.04,
+      });
 
-      // Animated Carbonite Freezing Pit + Pistons
+      // Brushed Metallic Hydraulic Pistons
       const pistonInset = 32 + (cur.pressure / 100) * 60;
-      ctx.fillStyle = '#1E293B';
-      ctx.strokeStyle = '#64748B';
+      const pGrad = ctx.createLinearGradient(0, H / 2 - 20, 0, H / 2 + 20);
+      pGrad.addColorStop(0, '#64748B');
+      pGrad.addColorStop(0.35, '#CBD5E1');
+      pGrad.addColorStop(0.75, '#334155');
+      pGrad.addColorStop(1, '#0F172A');
+      ctx.fillStyle = pGrad;
+      ctx.strokeStyle = '#0F172A';
       ctx.lineWidth = 2;
       ctx.fillRect(0, H / 2 - 18, pistonInset, 36);
       ctx.strokeRect(0, H / 2 - 18, pistonInset, 36);
@@ -783,21 +837,25 @@ export const CarboniteCalibrationGame: React.FC<{
 
       // Central Carbonite Chamber Cylinder
       const glow = ok ? '#4EBA87' : cur.temperature > 65 ? '#F07171' : '#38BDF8';
+      const chamberG = ctx.createLinearGradient(W / 2 - 58, 0, W / 2 + 58, 0);
+      chamberG.addColorStop(0, `${glow}33`);
+      chamberG.addColorStop(0.5, `${glow}18`);
+      chamberG.addColorStop(1, `${glow}44`);
       ctx.strokeStyle = glow;
-      ctx.fillStyle = `${glow}22`;
-      ctx.lineWidth = 2.4;
+      ctx.fillStyle = chamberG;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.roundRect(W / 2 - 58, 18, 116, H - 36, 10);
+      ctx.roundRect(W / 2 - 58, 16, 116, H - 32, 10);
       ctx.fill();
       ctx.stroke();
 
       // Rising cryo vapor particles
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 16; i++) {
         const px = W / 2 - 44 + ((i * 23 + Math.sin(t * 2 + i) * 14) % 88);
-        const py = H - 20 - (((t * 34 + i * 19) % (H - 40)));
-        ctx.fillStyle = ok ? 'rgba(123, 227, 181, 0.5)' : 'rgba(125, 211, 252, 0.45)';
+        const py = H - 18 - (((t * 34 + i * 19) % (H - 36)));
+        ctx.fillStyle = ok ? 'rgba(123, 227, 181, 0.58)' : 'rgba(125, 211, 252, 0.52)';
         ctx.beginPath();
-        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -806,7 +864,9 @@ export const CarboniteCalibrationGame: React.FC<{
       ctx.textAlign = 'center';
       ctx.fillText(ok ? 'STASIS LOCK NOMINAL' : 'CALIBRATING TIBANNA VAPOR', W / 2, H / 2 + 4);
 
-      drawHoloScanlinesAndBrackets(ctx, W, H, `${glow}66`);
+      paintVignette(ctx, W, H, 0.44);
+      paintCornerBevels(ctx, W, H, `${glow}aa`);
+      void drawHoloScanlinesAndBrackets;
       raf = window.requestAnimationFrame(loop);
     };
     raf = window.requestAnimationFrame(loop);

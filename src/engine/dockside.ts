@@ -203,6 +203,12 @@ export function answerErrand(s:Life,k:keyof typeof responses):Life {
 }
 
 export type Reminder='inquiry'|'mail'|'rest'|'port'|'promotion';
+export interface DeadlineForecast {
+  id: Reminder;
+  title: string;
+  stake: string;
+  urgent: boolean;
+}
 export function deadlines(s:Life,promotable:boolean):Reminder[] {
   if(!s.alive||s.prison||s.pendingEventId||s.pendingTransitionId||s.pendingCareerMilestoneId||s.dock?.dismissed===s.currentYear) return [];
   const list:Reminder[]=[];
@@ -212,4 +218,52 @@ export function deadlines(s:Life,promotable:boolean):Reminder[] {
   if(s.dock?.inquiry && !investigation(s).lock) list.push('inquiry');
   if(promotable && !s.pendingPromotionOffer) list.push('promotion');
   return list.slice(0,3);
+}
+export function describeMissedDeadline(s:Life,id:Reminder):DeadlineForecast {
+  if (id === 'port') {
+    return {
+      id,
+      title: 'The docks need orders',
+      stake: 'Skipping costs 4 arrivals (-60 cr/yr revenue) and 3 jobs at Hearth Quay.',
+      urgent: true,
+    };
+  }
+  if (id === 'rest') {
+    return {
+      id,
+      title: 'Make time for rest',
+      stake: `Health is ${s.stats.health}/100. Advancing without rest risks worsening recovery next year.`,
+      urgent: true,
+    };
+  }
+  if (id === 'mail') {
+    return {
+      id,
+      title: 'A letter needs an answer',
+      stake: 'An unanswered message may expire and hurt standing or miss a Legend lead.',
+      urgent: true,
+    };
+  }
+  if (id === 'inquiry') {
+    return {
+      id,
+      title: 'The board is in session',
+      stake: 'Delays your Lantern Inquiry progress by one full galactic year.',
+      urgent: false,
+    };
+  }
+  return {
+    id,
+    title: 'A promotion is available',
+    stake: 'You can advance in rank now before the next annual review cycle.',
+    urgent: false,
+  };
+}
+export function yearAdvanceForecast(s:Life,items:Reminder[]) {
+  const unusedActions = Math.max(0, s.actionsRemaining ?? 0);
+  const forecasts = items.map(id => describeMissedDeadline(s, id));
+  const summary = unusedActions > 0
+    ? `${unusedActions} unused ${unusedActions === 1 ? 'action' : 'actions'} remaining · ${items.length} ${items.length === 1 ? 'opportunity' : 'opportunities'} open`
+    : `${items.length} ${items.length === 1 ? 'opportunity' : 'opportunities'} open before next year`;
+  return { unusedActions, forecasts, summary };
 }

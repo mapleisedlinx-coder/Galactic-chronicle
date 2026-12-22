@@ -1,9 +1,113 @@
 {
-  "version": "6.5.0",
-  "codename": "Practice Arcade",
-  "releasedLabel": "Version 6.5",
-  "summary": "Fly the canyon, face a quickdraw rival or learn the trading floor. Try all 29 games from the title screen without risking your character’s savings.",
+  "version": "7.0.0",
+  "codename": "Sovereign Horizon",
+  "releasedLabel": "Version 7.0",
+  "summary": "Command every tab from Unified Command Desks with live 178-world hotspots, fight telegraphed Stance Triangle & Momentum clashes across Force Duels, Military Ops, and Rival Showdowns, respond to proactive yearly dispatches, and seal your dynasty's Living Testament.",
   "highlights": [
+    {
+      "id": "v700_desks",
+      "category": "upgrades",
+      "title": "Unified Command Desks & Hotspots",
+      "metric": "All 5 tabs",
+      "summary": "Career, Galaxy, Empire, and Chronicle now open with matching Command Desks featuring one-tap yearly operations, live 178-world hyperlane hotspots, direct Pre-Year Ledger controls, and harmonized visual styling.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v700_stance",
+      "category": "careers",
+      "title": "Stance Triangle & Momentum Combat",
+      "metric": "Press · Guard · Counter",
+      "summary": "Read non-color telegraphed enemy tells (▲ Press, ■ Guard, ◆ Counter) to counter strikes, charge Momentum to 100%, and unleash Overdrive finishers across Force Duels, Military tactical rounds, and Rival Showdowns.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v700_drama",
+      "category": "events",
+      "title": "Proactive Dispatches & Showdowns",
+      "metric": "Living NPCs",
+      "summary": "Rivals, allies, and family now intrude proactively in the Year Brief's Drama tab with high-stakes favors, ambushes, and playable Rival Showdowns that reshape credits, standing, and relationships.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v700_testament",
+      "category": "upgrades",
+      "title": "Living Testament & Heir Reserve",
+      "metric": "Seamless v6.7 migration",
+      "summary": "Designate your successor, author a dynasty motto for your epitaph, and endow an estate trust reserve from Chronicle or Drama dispatches—with automatic migration for all v6.7 save slots.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v670_brief",
+      "category": "upgrades",
+      "title": "Unified Year Brief & Drawer",
+      "metric": "1 dashboard",
+      "summary": "Vitals, priorities, projected balance, cross-system favors, and Arcade Mastery live in one calm Year Brief on desktop and mobile, with secondary panels grouped in a collapsible categorized drawer.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v670_ledger",
+      "category": "upgrades",
+      "title": "Pre-Year Ledger & Cost Controls",
+      "metric": "Full forecast",
+      "summary": "Review exact annual income, upkeep spikes, loans, and impound notices before +1 Yr. Mothball your fleet to cut upkeep 85%, issue an Emergency Sector War Bond, or appeal a court-martial right from the ledger.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v670_ripples",
+      "category": "events",
+      "title": "Cross-System Ripple Ledger",
+      "metric": "6 favors + echoes",
+      "summary": "Progress in Tycoon, Hearth Quay, Lantern Station, Letters, Frontlines, and Horizons now pays off across modes through redeemable cross-system favors and live passive echoes.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v670_mastery",
+      "category": "careers",
+      "title": "Arcade Mastery Career Perks",
+      "metric": "5 ranks · +1 AP",
+      "summary": "Winning the 29 minigames during a live life builds Arcade Mastery ranks and 6 wing synergies—scaling duty pay and promotion merit, paying Ace/Legend annual stipends, and unlocking an annual Focus Surge (+1 AP).",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v660_command",
+      "category": "careers",
+      "title": "Two new command tracks",
+      "metric": "4 specialties",
+      "summary": "Add Naval Intelligence (+15 dispatch score and +4 standing on favors) and Fleet Engineering (12% repair discount and +2 Frontlines attack) alongside Field command and Logistics.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v660_dispatches",
+      "category": "events",
+      "title": "Deeper faction standing",
+      "metric": "5 bands",
+      "summary": "Faction dispatches now track Allied, Trusted, Neutral, Hostile, and Embargoed bands that persist cleanly across reloads and shape future offers.",
+      "jumpTarget": "factions"
+    },
+    {
+      "id": "v660_readiness",
+      "category": "upgrades",
+      "title": "Command clarity before +1 Yr",
+      "metric": "Live preview",
+      "summary": "See quantified stakes before advancing a year, reach your latest promotion in two taps in the Career menu, and read the fleet readiness breakdown equation (Ready + Repairing + Unavailable = Total).",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v660_orbit",
+      "category": "artwork",
+      "title": "New orbital skylines",
+      "metric": "4 stations",
+      "summary": "Drydock and Relay orbital stations join the Wheel and Spire across Starhaven and Fleet Command, backed by higher-contrast scrims for crisp labels on bright or dark skies.",
+      "jumpTarget": "starhaven"
+    },
+    {
+      "id": "v660_arcade",
+      "category": "upgrades",
+      "title": "Smoother Arcade rework",
+      "metric": "29 games",
+      "summary": "Fixed-timestep simulation, single-fire payout guards, Pause/Resume in Smuggler Run, pre-commit Undo in Pazaak and Trade Arbitrage, and non-color lock and thermal cues across crafting, turret, and escape games.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v650_arcade",
       "category": "upgrades",

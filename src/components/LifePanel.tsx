@@ -1,9 +1,12 @@
 import { Bloodlines } from './Bloodlines';
 import { GhostSignal } from './GhostSignal';
-import { AssetSummary, LifeOverview } from './LifeOverview';
+import { LifeOverview } from './LifeOverview';
 import { Letters, TradeWinds } from './LazyConsoles';
 import { FamilyAlbum } from './FamilyAlbum';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { UnifiedCommandDesk } from './UnifiedCommandDesk';
+import { buildEmpireCommandDesk } from '../engine/commandDesk';
+import { PreYearLedgerModal } from './PreYearLedgerModal';
 import { CollapsibleSection } from './CollapsibleSection';
 import { SandboxSystemsPanel } from './SandboxSystemsPanel';
 import type { SandboxSectionId } from './SandboxSystemsPanel';
@@ -71,6 +74,25 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
     selfTiles,
   } = panel;
 
+  const [empireLedgerOpen, setEmpireLedgerOpen] = useState(false);
+  const empireDesk = useMemo(
+    () => (assets ? buildEmpireCommandDesk(state, catalog) : null),
+    [assets, state, catalog],
+  );
+  const handleEmpireDeskAction = (actionId: string) => {
+    if (actionId === 'empire_ledger') {
+      setEmpireLedgerOpen(true);
+      return;
+    }
+    if (actionId === 'empire_wealth') {
+      handleSelectTile('wealth');
+      return;
+    }
+    if (actionId === 'empire_gear') {
+      handleSelectTile('gear');
+    }
+  };
+
   return (
     <div className="datapad-stack" data-testid="life-hub">
       {assets && !selfTiles.length && <p className="text-sm p-3">Your gear becomes available at age six.</p>}
@@ -88,7 +110,9 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
         activeId={activeTile}
         onChange={handleSelectTile}
       />}
-      {assets && <AssetSummary state={state} />}
+      {assets && empireDesk && (
+        <UnifiedCommandDesk model={empireDesk} onAction={handleEmpireDeskAction} />
+      )}
       {!assets && activeTile === 'overview' && onCommitExpansionState &&
         <LifeOverview state={state} catalog={catalog} commit={onCommitExpansionState} travel={onTravelPlanet} />}
 
@@ -314,6 +338,15 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
         state={state}
         initialTab={state.activeScenario ? 'scenarios' : 'achievements'}
       />
+
+      {empireLedgerOpen && onCommitExpansionState && (
+        <PreYearLedgerModal
+          state={state}
+          catalog={catalog}
+          commit={onCommitExpansionState}
+          onClose={() => setEmpireLedgerOpen(false)}
+        />
+      )}
     </div>
   );
 });

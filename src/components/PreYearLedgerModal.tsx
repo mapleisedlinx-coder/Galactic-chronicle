@@ -1,0 +1,340 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
+import { formatGalacticYear } from '../engine/enginePrimitives';
+import {
+  buildPreYearLedger,
+  issueEmergencyWarBond,
+  redeemAssetBuyback,
+  resolveCourtMartialAppeal,
+  toggleFleetMothball,
+} from '../engine/preYearLedger';
+import type { CharacterState, GameCatalog } from '../engine/types';
+import type { ExpansionCommitFn } from './ExpansionPanels';
+import './unifiedHorizon.css';
+
+interface Props {
+  state: CharacterState;
+  catalog: GameCatalog;
+  commit: ExpansionCommitFn;
+  onClose: () => void;
+  onAdvanceYear?: () => void;
+}
+
+const fmtCr = (n: number, signed = false) => {
+  const abs = Math.abs(n).toLocaleString();
+  if (n < 0) return `−${abs} cr`;
+  if (signed && n > 0) return `+${abs} cr`;
+  return `${abs} cr`;
+};
+
+export const PreYearLedgerModal: React.FC<Props> = ({
+  state,
+  catalog,
+  commit,
+  onClose,
+  onAdvanceYear,
+}) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const report = useMemo(() => buildPreYearLedger(state, catalog), [state, catalog]);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+    if (!el.open) el.showModal();
+    return () => {
+      if (el.open) el.close();
+    };
+  }, []);
+
+  const handleMothball = () => {
+    const res = toggleFleetMothball(state);
+    commit(res.state, res.message, res.success ? 'confirm' : 'alert');
+  };
+
+  const handleWarBond = () => {
+    const res = issueEmergencyWarBond(state, catalog);
+    commit(res.state, res.message, res.success ? 'confirm' : 'alert');
+  };
+
+  const handleAppeal = (mode: 'personal_defense' | 'legal_counsel' | 'accept_sentence') => {
+    const res = resolveCourtMartialAppeal(state, mode, catalog);
+    commit(res.state, res.message, res.overturned ? 'confirm' : 'alert');
+  };
+
+  const handleRedeemBuyback = (id: string) => {
+    const res = redeemAssetBuyback(state, id);
+    commit(res.state, res.message, res.success ? 'confirm' : 'alert');
+  };
+
+  const content = (
+    <dialog
+      ref={dialogRef}
+      className="uh-dialog"
+      data-testid="pre-year-ledger-modal"
+      aria-label="Pre-Year Ledger"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
+    >
+      <div className="uh-dialog-shell">
+        <header className="uh-dialog-head">
+          <div>
+            <div className="uh-kicker">
+              <span>Pre-Year Ledger</span>
+              <span aria-hidden="true">·</span>
+              <span>{formatGalacticYear(state.currentYear)}</span>
+              <span aria-hidden="true">·</span>
+              <span>Age {state.age}</span>
+            </div>
+            <h2 className="uh-brief-title">Annual Forecast &amp; Cost Controls</h2>
+          </div>
+          <button
+            type="button"
+            className="uh-action-btn"
+            aria-label="Close Pre-Year Ledger"
+            data-testid="close-pre-year-ledger"
+            onClick={onClose}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="uh-dialog-body">
+          <section className="uh-kpi-strip" aria-label="Projected annual balance">
+            <div>
+              <small>Current balance</small>
+              <strong className="uh-num">{fmtCr(report.openingCredits)}</strong>
+            </div>
+            <div>
+              <small>Projected net ({report.projectedNet >= 0 ? 'Surplus' : 'Deficit'})</small>
+              <strong
+                className={`uh-num ${report.projectedNet >= 0 ? 'uh-pos' : 'uh-neg'}`}
+                data-testid="ledger-projected-net"
+              >
+                {fmtCr(report.projectedNet, true)}
+              </strong>
+            </div>
+            <div>
+              <small>Estimated closing</small>
+              <strong
+                className={`uh-num ${report.projectedClosing >= 0 ? '' : 'uh-neg'}`}
+                data-testid="ledger-projected-closing"
+              >
+                {fmtCr(report.projectedClosing)}
+              </strong>
+            </div>
+          </section>
+
+          {report.spikeReason && (
+            <div className="uh-alert-strip" role="status" data-testid="ledger-spike-warning">
+              <span>{report.spikeReason}</span>
+            </div>
+          )}
+
+          <div className="uh-ledger-cols">
+            <section aria-label="Projected income">
+              <h3 className="uh-section-heading">
+                Income · <span className="uh-num uh-pos">{fmtCr(report.totalIncome, true)}</span>
+              </h3>
+              {report.incomeLines.length > 0 ? (
+                <table className="uh-ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Source</th>
+                      <th>Estimate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.incomeLines.map((line) => (
+                      <tr key={line.id}>
+                        <td>
+                          {line.label}
+                          {line.note && <span className="uh-ledger-note">{line.note}</span>}
+                        </td>
+                        <td className="uh-num uh-pos">{fmtCr(line.amount, true)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="uh-empty">No recurring annual income is scheduled for this year.</p>
+              )}
+            </section>
+
+            <section aria-label="Projected expenses">
+              <h3 className="uh-section-heading">
+                Expenses · <span className="uh-num uh-neg">{fmtCr(-report.totalExpenses)}</span>
+              </h3>
+              {report.expenseLines.length > 0 ? (
+                <table className="uh-ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Bill</th>
+                      <th>Estimate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.expenseLines.map((line) => (
+                      <tr key={line.id}>
+                        <td>
+                          {line.label}
+                          {line.note && <span className="uh-ledger-note">{line.note}</span>}
+                        </td>
+                        <td className={`uh-num ${line.spike ? 'uh-neg' : ''}`}>
+                          {fmtCr(-line.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="uh-empty">No recurring bills are due this year.</p>
+              )}
+            </section>
+          </div>
+
+          <section aria-label="Cost control and recovery actions">
+            <h3 className="uh-section-heading">Controls &amp; Emergency Recovery</h3>
+            <div className="uh-list">
+              {report.fleet.hasFleet && (
+                <div className="uh-row" data-testid="ledger-fleet-lever">
+                  <div className="uh-row-main">
+                    <div className="uh-row-meta">
+                      Fleet Drydock · {report.fleet.mothballed ? 'Mothballed (−85% upkeep)' : 'Active duty'}
+                    </div>
+                    <div className="uh-row-title">
+                      {report.fleet.mothballed ? 'Mobilize Capital Fleet' : 'Mothball Capital Fleet'}
+                    </div>
+                    <p className="uh-row-desc">
+                      {report.fleet.mothballed
+                        ? `Pay ${report.fleet.mobilizationCost.toLocaleString()} cr refit to restore 100% Combat Readiness and resume fleet patrols.`
+                        : `Cut fleet upkeep by ${report.fleet.mothballSavings.toLocaleString()} cr/yr immediately. Pauses patrol income and naval sorties until mobilized.`}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="uh-action-btn"
+                    data-testid="ledger-toggle-mothball"
+                    disabled={report.fleet.mothballed && !report.fleet.canMobilize}
+                    onClick={handleMothball}
+                  >
+                    {report.fleet.mothballed ? 'Mobilize' : 'Mothball'}
+                  </button>
+                </div>
+              )}
+
+              <div className="uh-row" data-testid="ledger-warbond-lever">
+                <div className="uh-row-main">
+                  <div className="uh-row-meta">
+                    Liquidity Reserve · {report.warBond.annualRatePct}% APR · Once per year
+                  </div>
+                  <div className="uh-row-title">Emergency Sector War Bond</div>
+                  <p className="uh-row-desc">
+                    {report.warBond.eligible
+                      ? `Draw +${report.warBond.payout.toLocaleString()} cr immediately to avoid overdraft penalties. Adds ${report.warBond.principalAdded.toLocaleString()} cr bond principal to active loans.`
+                      : report.warBond.reason}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="uh-action-btn"
+                  data-testid="ledger-issue-warbond"
+                  disabled={!report.warBond.eligible}
+                  onClick={handleWarBond}
+                >
+                  Draw +{report.warBond.payout.toLocaleString()} cr
+                </button>
+              </div>
+
+              {report.courtMartial.pending && (
+                <div className="uh-row" data-testid="ledger-courtmartial-lever">
+                  <div className="uh-row-main">
+                    <div className="uh-row-meta uh-neg">
+                      Tribunal Summons · Fine {report.courtMartial.pending.penaltyCredits.toLocaleString()} cr
+                    </div>
+                    <div className="uh-row-title">{report.courtMartial.pending.charge}</div>
+                    <p className="uh-row-desc">
+                      Proposed sentence: {report.courtMartial.pending.proposedDemotionTitle}. Appeal before the verdict executes.
+                    </p>
+                    <div className="uh-drawer-filters">
+                      <button
+                        type="button"
+                        data-testid="ledger-appeal-personal"
+                        onClick={() => handleAppeal('personal_defense')}
+                      >
+                        Personal Defense ({report.courtMartial.personalOddsPct}% odds · Free)
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="ledger-appeal-counsel"
+                        disabled={state.credits < report.courtMartial.counselFee}
+                        onClick={() => handleAppeal('legal_counsel')}
+                      >
+                        Retain Counsel ({report.courtMartial.counselOddsPct}% odds · {report.courtMartial.counselFee.toLocaleString()} cr)
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="ledger-appeal-accept"
+                        onClick={() => handleAppeal('accept_sentence')}
+                      >
+                        Accept Verdict
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {report.buybacks.map((lien) => (
+                <div className="uh-row" key={lien.id} data-testid={`ledger-buyback-${lien.id}`}>
+                  <div className="uh-row-main">
+                    <div className="uh-row-meta uh-warn-text">
+                      Impound Escrow · Due before {formatGalacticYear(lien.deadlineYear)}
+                    </div>
+                    <div className="uh-row-title">Redeem {lien.assetName}</div>
+                    <p className="uh-row-desc">
+                      {lien.lenderName} holds a foreclosure lien. Pay {lien.buybackPrice.toLocaleString()} cr to recover title before permanent seizure.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="uh-action-btn"
+                    disabled={state.credits < lien.buybackPrice}
+                    onClick={() => handleRedeemBuyback(lien.id)}
+                  >
+                    Pay {lien.buybackPrice.toLocaleString()} cr
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <footer className="uh-dialog-foot">
+          <button type="button" className="uh-action-btn" onClick={onClose}>
+            Return to year
+          </button>
+          {onAdvanceYear && (
+            <button
+              type="button"
+              className="uh-action-btn uh-primary"
+              data-testid="ledger-advance-year"
+              onClick={() => {
+                onClose();
+                onAdvanceYear();
+              }}
+            >
+              Advance one year
+            </button>
+          )}
+        </footer>
+      </div>
+    </dialog>
+  );
+
+  return createPortal(content, document.body);
+};

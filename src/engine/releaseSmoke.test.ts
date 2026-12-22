@@ -6,7 +6,8 @@ import {buildCatalogForEra} from './testCatalog';
 import {createHeirFromDynastyVault} from './galacticExpansion';
 import {continueAsChild} from './dynastySuccession';
 import {acceptGrant} from './infiniteLives';
-import {hullRoster,readinessGroups} from './fleetExpansion';
+import {hullRoster,readinessGroups,summarizeHullReadiness} from './fleetExpansion';
+import {yearAdvanceForecast} from './dockside';
 import {computeNextTurnDirective} from './navigation';
 import {computeCombatReadinessSummary} from './tacticalFeedback';
 import {takeRest} from './infiniteLives';
@@ -44,6 +45,11 @@ test('6.0 task force has seven unique hulls before and after drydock and reload'
   function counts(life:Life) {
     const rows=hullRoster(life);
     const n=readinessGroups.map(key=>rows.filter(v=>v.status===key).length);
+    const sum=summarizeHullReadiness(rows);
+    assert.equal(sum.ready,n[0]);
+    assert.equal(sum.repairing,n[1]);
+    assert.equal(sum.unavailable,n[2]);
+    assert.equal(sum.total,7);
     assert.equal(n.reduce((a,b)=>a+b),7);
     assert.equal(new Set(rows.map(v=>v.id)).size,7);
     return n;
@@ -92,4 +98,14 @@ test('6.0 funded heir retains age, difficulty, family history and one grant on b
   }
   assert.equal(createHeirFromDynastyVault(s,c,'Newcomer').age,18);
   assert.throws(()=>createHeirFromDynastyVault(s,c,'Rin',s.eraId,'missing'));
+});
+
+test('6.6 age-up preview quantifies missed stakes and unused actions clearly',()=>{
+  const s=fixture('fleet');
+  const forecast=yearAdvanceForecast({...s,actionsRemaining:2,stats:{...s.stats,health:22}},['port','rest','promotion']);
+  assert.equal(forecast.unusedActions,2);
+  assert.match(forecast.summary,/2 unused actions/);
+  assert.equal(forecast.forecasts.length,3);
+  assert.match(forecast.forecasts[0].stake,/4 arrivals/);
+  assert.match(forecast.forecasts[1].stake,/22\/100/);
 });

@@ -1,4 +1,6 @@
 import { readDock } from '../dockside';
+import { readUnifiedHorizon } from '../crossSystemRipples';
+import { readSovereignHorizon } from '../livingDrama';
 import { restoreDispatches } from '../commandAndKin';
 import { readLine } from '../infiniteLives';
 import { readCards } from '../immersion';
@@ -173,10 +175,18 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
     dock: readDock(parsed.dock),
+    unifiedHorizon: readUnifiedHorizon(parsed.unifiedHorizon),
+    sovereignHorizon: readSovereignHorizon(parsed.sovereignHorizon),
     lifeLine: readLine(parsed.lifeLine),
     familyTrait: (parsed.generation ?? 1)>1 ?
       (parsed.familyTrait==='navigator' || parsed.familyTrait==='declined' ? parsed.familyTrait : 'offered') : undefined,
-    commission: parsed.commission==='field' || parsed.commission==='logistics' ? parsed.commission : undefined,
+    commission:
+      parsed.commission==='field' ||
+      parsed.commission==='logistics' ||
+      parsed.commission==='intelligence' ||
+      parsed.commission==='engineering'
+        ? parsed.commission
+        : undefined,
     dispatches: restoreDispatches(parsed.dispatches),
     fleetCommand: parsed.fleetCommand && {
       ...parsed.fleetCommand,

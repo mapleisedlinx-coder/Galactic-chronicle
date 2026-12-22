@@ -38,6 +38,7 @@ import {
   checkCrewActionAccess,
   checkDynastyHeirAccess,
   checkForceDuelAccess,
+  checkFrontLineOpAccess,
   checkGalacticExchangeAccess,
   checkGearForgeAccess,
   checkHyperlaneConvoyAccess,
@@ -692,11 +693,13 @@ interface ActionLauncherButtonProps {
 }
 
 export function getActionLockTag(actionId: GameActionId, state: CharacterState): string | null {
-  const formatGate = (gate: { allowed: boolean; minAge?: number }) => {
+  const formatGate = (gate: { allowed: boolean; minAge?: number; reason?: string | null }) => {
     if (gate.allowed) return null;
     if (!state.alive) return 'Deceased';
     if (state.prison) return 'In Prison';
-    return gate.minAge ? `Age ${gate.minAge}+` : 'Locked';
+    if (gate.minAge && state.age < gate.minAge) return `Age ${gate.minAge}+`;
+    if (gate.reason && /force/i.test(gate.reason)) return 'Force Only';
+    return 'Locked';
   };
 
   switch (actionId) {
@@ -735,7 +738,7 @@ export function getActionLockTag(actionId: GameActionId, state: CharacterState):
       if (state.prison) return 'In Prison';
       return formatGate(checkGalacticExchangeAccess(state.age));
     case 'tactical_showdowns':
-      return formatGate(checkForceDuelAccess(state));
+      return formatGate(checkFrontLineOpAccess(state));
     case 'canon_divergence':
       if (!state.alive) return 'Deceased';
       if (state.prison) return 'In Prison';

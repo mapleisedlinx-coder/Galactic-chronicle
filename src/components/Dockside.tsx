@@ -1,13 +1,15 @@
-import {useEffect,useRef,useState} from 'react';
-import { CalendarClock, ChevronRight, Anchor, Radio, Archive, Users } from 'lucide-react';
+import {useEffect,useMemo,useRef,useState} from 'react';
+import { CalendarClock, ChevronRight, Anchor, Radio, Archive, Users, Wallet } from 'lucide-react';
 import {formatGalacticYear as year} from '../engine/enginePrimitives';
 import {RelayArt, RelayProgress} from './Relay';
 import {workshopView, workshopAction} from '../engine/workshop';
 import {planPort,portLock,portCost,plans,startPort,endings,rescueOptions,rescue,evacuation,retireMate,
-  candidates,dockLock,answerErrand,responses,replyLock,type Reminder,type Keepsake} from '../engine/dockside';
+  candidates,dockLock,answerErrand,responses,replyLock,yearAdvanceForecast,type Reminder,type Keepsake} from '../engine/dockside';
 import {keepsakes,pinKeepsake} from '../engine/infiniteLives';
-import type {CharacterState as Life} from '../engine/types';
+import {buildPreYearLedger} from '../engine/preYearLedger';
+import type {CharacterState as Life, GameCatalog} from '../engine/types';
 import type {ExpansionCommitFn} from './ExpansionPanels';
+import {PreYearLedgerModal} from './PreYearLedgerModal';
 import './commandAndKin.css';
 
 type Props={s:Life;commit:ExpansionCommitFn};
@@ -166,16 +168,80 @@ const prompts={
   port:['The docks need orders','Avoid losing four arrivals and three jobs.'],
   promotion:['A promotion is available','Check the posting before your next review.'],
 };
-export function YearPreview({items,choose}:{items:Reminder[];choose:(id:Reminder|'cancel'|'advance')=>void}) {
+export function YearPreview({
+  state,
+  catalog,
+  commit,
+  items,
+  choose,
+}:{
+  state?:Life;
+  catalog?:GameCatalog;
+  commit?:ExpansionCommitFn;
+  items:Reminder[];
+  choose:(id:Reminder|'cancel'|'advance')=>void;
+}) {
   const ref=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{const el=ref.current!;el.showModal();return ()=>el.close()},[]);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
+  useEffect(()=>{
+    const el=ref.current;
+    if(!el) return;
+    if(!ledgerOpen && !el.open) el.showModal();
+    if(ledgerOpen && el.open) el.close();
+    return ()=>{if(el.open) el.close();};
+  },[ledgerOpen]);
+  const forecast = state ? yearAdvanceForecast(state, items) : null;
+  const ledger = useMemo(
+    () => (state && catalog ? buildPreYearLedger(state, catalog) : null),
+    [state, catalog],
+  );
+  const netLabel = ledger
+    ? (ledger.projectedNet >= 0
+      ? `+${ledger.projectedNet.toLocaleString()} cr`
+      : `−${Math.abs(ledger.projectedNet).toLocaleString()} cr`)
+    : null;
+
+  if (ledgerOpen && state && catalog && commit) {
+    return (
+      <PreYearLedgerModal
+        state={state}
+        catalog={catalog}
+        commit={commit}
+        onClose={() => setLedgerOpen(false)}
+        onAdvanceYear={() => choose('advance')}
+      />
+    );
+  }
+
   return <dialog className="il-book" ref={ref} data-testid="year-preview" aria-label="Before you age up"
     onKeyDown={e=>e.stopPropagation()} onCancel={()=>choose('cancel')}>
     <div className="il-body"><section className="ck-card">
       <small><CalendarClock size={16}/> Before you age up</small>
       <h3>This year’s opportunities</h3>
-      {items.map(k=><button key={k} data-testid={'review-'+k} onClick={()=>choose(k)}>
-        {prompts[k][0]} <ChevronRight size={14}/><span>{prompts[k][1]}</span></button>)}
+      {forecast && (
+        <p className="ck-stakes ck-tabular" data-testid="year-preview-summary">
+          {forecast.summary}
+        </p>
+      )}
+      {ledger && commit && (
+        <button
+          type="button"
+          data-testid="review-open-ledger"
+          onClick={() => setLedgerOpen(true)}
+        >
+          <Wallet size={15}/> Open Pre-Year Ledger &amp; Controls ({netLabel}) <ChevronRight size={14}/>
+          <span>
+            {ledger.spikeReason ?? `Income +${ledger.totalIncome.toLocaleString()} cr · Bills −${ledger.totalExpenses.toLocaleString()} cr · Mothball fleet or draw war bonds`}
+          </span>
+        </button>
+      )}
+      {items.map(k=>{
+        const detail = forecast?.forecasts.find(f=>f.id===k);
+        return <button key={k} data-testid={'review-'+k} onClick={()=>choose(k)}>
+          {detail?.title ?? prompts[k][0]} <ChevronRight size={14}/>
+          <span>{detail ? detail.stake : prompts[k][1]}</span>
+        </button>;
+      })}
       <button data-testid="review-advance" onClick={()=>choose('advance')}>Advance one year</button>
       <button data-testid="review-cancel" onClick={()=>choose('cancel')}>Stay this year · Don’t remind me again</button>
     </section></div>

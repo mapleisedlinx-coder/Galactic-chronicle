@@ -18,6 +18,7 @@ import {
   drawTieFighterSprite,
   prefersReducedMotion,
 } from './shared';
+import { paintBackdrop, paintCornerBevels, paintVignette } from './canvasArt';
 import { XcomSquadArena } from './XcomSquadArena';
 import {
   drawDuelistSprite,
@@ -472,8 +473,15 @@ export const TurretDefenseGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="turret-defense-game">
-      <RunMeter label="Down" value={kills} max={GOAL_KILLS}
-        cue={heat >= 75 ? 'Vent now' : 'Hold to fire · drag to aim'} alert={heat >= 75} />
+      <RunMeter
+        label="Down"
+        value={kills}
+        max={GOAL_KILLS}
+        symbol={heat >= 80 ? '!' : heat >= 55 ? '◇' : '◆'}
+        phaseLabel={heat >= 80 ? 'OVERHEAT' : heat >= 55 ? 'WARM' : 'NOMINAL'}
+        cue={heat >= 75 ? 'Vent now' : 'Hold to fire · drag to aim'}
+        alert={heat >= 75}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1.5 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           {eraLore.allied.capitalShip} · Quad-Laser Gunner
@@ -486,8 +494,8 @@ export const TurretDefenseGame: React.FC<{
         <span className="text-[#4EBA87]">
           WAVE {wave}/3 · KILLS: {kills}/{GOAL_KILLS}
         </span>
-        <span className={heat >= 80 ? 'text-[#F07171] font-bold' : 'text-[#7DD3FC]'}>
-          CANNON HEAT: {heat}% · COMBO x{Math.max(1, combo)}
+        <span className={heat >= 80 ? 'text-[#F07171] font-bold' : heat >= 55 ? 'text-[#E0A43E] font-bold' : 'text-[#7DD3FC]'}>
+          {heat >= 80 ? '! ' : heat >= 55 ? '◇ ' : '◆ '}HEAT: {heat}% · COMBO x{Math.max(1, combo)}
         </span>
         <span className="text-[#E0A43E]">
           HULL: {shields}/3 ({'●'.repeat(Math.max(0, shields))}{'○'.repeat(Math.max(0, 3 - shields))})
@@ -1083,46 +1091,121 @@ export const QuickdrawDuelGame: React.FC<{
         27
       );
 
-      // Left Gunslinger (Player) with cape sway & holster ring
-      const sway = Math.sin(time * 3.2) * 1.6;
+      // Helper to paint shaded outlaw gunslinger silhouette with cape & holster
+      const paintGunslinger = (
+        gx: number,
+        facing: 1 | -1,
+        primaryHex: string,
+        rimHex: string,
+        cloakDark: string,
+        twitching: boolean
+      ) => {
+        const footY = H - 30;
+        const bob = Math.sin(time * 3.1 + (facing === 1 ? 0 : 1.8)) * 1.4;
+        const capeSway = Math.sin(time * 4.2 + (facing === 1 ? 0.5 : 2.2)) * 5;
+        ctx.save();
+        ctx.translate(gx, footY);
+        ctx.scale(facing, 1);
+
+        // Soft cast shadow on desert sand
+        ctx.fillStyle = 'rgba(12, 6, 4, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(-4, 2, 30, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Flowing windblown poncho / duster tail
+        const cloakG = ctx.createLinearGradient(-28, -74, 18, 0);
+        cloakG.addColorStop(0, rimHex);
+        cloakG.addColorStop(0.28, primaryHex);
+        cloakG.addColorStop(1, cloakDark);
+        ctx.fillStyle = cloakG;
+        ctx.beginPath();
+        ctx.moveTo(-8, -64 + bob);
+        ctx.lineTo(-28 - capeSway, -6);
+        ctx.lineTo(-10, -2);
+        ctx.lineTo(14, -4);
+        ctx.lineTo(16, -46 + bob);
+        ctx.lineTo(10, -64 + bob);
+        ctx.closePath();
+        ctx.fill();
+
+        // Armored boots & stance legs
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-10, -22, 7, 22);
+        ctx.fillRect(4, -22, 7, 22);
+        ctx.strokeStyle = rimHex;
+        ctx.globalAlpha = 0.4;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(11, -22);
+        ctx.lineTo(11, 0);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Leather gunbelt & glowing buckle + holstered blaster
+        ctx.fillStyle = '#291a12';
+        ctx.fillRect(-12, -32 + bob, 26, 6);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(3, -31 + bob, 5, 4);
+        // Blaster pistol at ready / twitching hip hand
+        const handLift = twitching ? -9 : 0;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(8, -28 + bob + handLift, twitching ? 18 : 11, 4);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(8, -25 + bob + handLift, 5, 6);
+
+        // Broad-shouldered poncho drape
+        ctx.fillStyle = primaryHex;
+        ctx.beginPath();
+        ctx.moveTo(-16, -50 + bob);
+        ctx.quadraticCurveTo(0, -68 + bob, 16, -50 + bob);
+        ctx.lineTo(18, -32 + bob);
+        ctx.lineTo(-18, -32 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = rimHex;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        // Head, shadowy scarf & wide outlaw hat / bounty helm
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, -70 + bob, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rimHex;
+        ctx.fillRect(1, -72 + bob, 6, 2.4);
+
+        // Outlaw wide-brimmed hat silhouette with rim highlight
+        ctx.fillStyle = cloakDark;
+        ctx.beginPath();
+        ctx.ellipse(0, -77 + bob, 19, 4.5, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-9, -77 + bob);
+        ctx.lineTo(-6, -90 + bob);
+        ctx.lineTo(6, -89 + bob);
+        ctx.lineTo(9, -77 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = rimHex;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-18, -77 + bob);
+        ctx.lineTo(18, -79 + bob);
+        ctx.stroke();
+
+        ctx.restore();
+      };
+
+      // Left Gunslinger (Player)
       const lx = W * 0.2;
-      const baseFootY = H - 34;
-      const headY = baseFootY - 68;
-      ctx.fillStyle = '#162A3E';
-      ctx.strokeStyle = '#38BDF8';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(lx, headY + sway, 10.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(lx - 18, baseFootY);
-      ctx.lineTo(lx - 10, headY + 13 + sway);
-      ctx.lineTo(lx + 10, headY + 13 + sway);
-      ctx.lineTo(lx + 18, baseFootY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      paintGunslinger(lx, 1, '#1e3a5f', '#7dd3fc', '#0b1626', p === 'draw');
 
       // Right Gunslinger (Rival) + Target Bullseye Zone
       const twitchOffset = p === 'twitch' ? -6 : 0;
       const rx = W * 0.8 + twitchOffset;
       const ry = H * 0.56;
-      ctx.fillStyle = '#3B151D';
-      ctx.strokeStyle = '#F07171';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(rx, headY + sway, 10.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(rx - 18, baseFootY);
-      ctx.lineTo(rx - 10, headY + 13 + sway);
-      ctx.lineTo(rx + 10, headY + 13 + sway);
-      ctx.lineTo(rx + 18, baseFootY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      paintGunslinger(rx, -1, '#4c1d24', '#fca5a5', '#1d0a0d', p === 'twitch' || p === 'draw');
 
       // Deadeye Aiming Ring on Rival when DRAW is active
       if (p === 'draw') {
@@ -1797,13 +1880,13 @@ export const LaserVaultHeistGame: React.FC<{
         }
       }
 
-      // Vault Blueprint Floor with radial schematic lighting
-      const vaultBg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.7);
-      vaultBg.addColorStop(0, '#0C1A2B');
-      vaultBg.addColorStop(1, '#050A12');
-      ctx.fillStyle = vaultBg;
-      ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+      // Vault Painted Durasteel Floor + Tactical Schematic Grid
+      paintBackdrop(ctx, W, H, 'durasteel', {
+        dim: 0.56,
+        tint: 'rgba(10, 26, 42, 0.34)',
+        zoom: 1.03,
+      });
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
       ctx.lineWidth = 1;
       for (let gx = 30; gx < W; gx += 30) {
         ctx.beginPath();
@@ -1972,7 +2055,8 @@ export const LaserVaultHeistGame: React.FC<{
       ctx.stroke();
       ctx.restore();
 
-      drawHoloScanlinesAndBrackets(ctx, W, H, detected ? 'rgba(240, 113, 113, 0.5)' : 'rgba(56, 189, 248, 0.35)');
+      paintVignette(ctx, W, H, 0.44);
+      paintCornerBevels(ctx, W, H, detected ? 'rgba(240, 113, 113, 0.72)' : 'rgba(56, 189, 248, 0.48)');
       rafId = window.requestAnimationFrame(loop);
     };
 

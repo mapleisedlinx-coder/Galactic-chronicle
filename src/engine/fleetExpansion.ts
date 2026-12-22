@@ -296,7 +296,8 @@ export function computeFleetAggregateModifiers(state: CharacterState): FleetAggr
   }
 
   const hangarLv = state.stronghold?.wingLevels?.orbital_hangar ?? 0;
-  repairDiscountPct = Math.min(55, repairDiscountPct + hangarLv * 6 + (state.commission === 'logistics' ? 10 : 0));
+  const commissionDiscount = state.commission === 'engineering' ? 12 : state.commission === 'logistics' ? 10 : 0;
+  repairDiscountPct = Math.min(55, repairDiscountPct + hangarLv * 6 + commissionDiscount);
   upkeepDiscountPct = Math.min(40, upkeepDiscountPct + hangarLv * 4);
 
   const officerRetentionMult = Math.max(0.65, 1 - Math.min(35, readinessRetentionPct) / 100);
@@ -1588,4 +1589,16 @@ export function hullRoster(s:CharacterState):HullRow[] {
     row('flagship',fc.callsign||fc.hullName,fc.hullId,fc.readiness,'Flagship'),
     ...(fc.escortShips??[]).filter(Boolean).map(v=>row(v.id,v.name||v.hullName,v.hullId,v.integrity,'Escort')),
   ];
+}
+
+export function summarizeHullReadiness(roster: HullRow[]) {
+  let ready = 0;
+  let repairing = 0;
+  let unavailable = 0;
+  for (const row of roster) {
+    if (row.status === 'Ready') ready += 1;
+    else if (row.status === 'Repairing') repairing += 1;
+    else unavailable += 1;
+  }
+  return { ready, repairing, unavailable, total: ready + repairing + unavailable };
 }

@@ -12,6 +12,7 @@ import { applyScaledStatMods } from '../statGrowth';
 import { clamp, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 import { checkFunMinigameEligibility, getJobById, getMinigamesForJob } from '../catalogIndex';
+import { getArcadeMasterySummary } from '../arcadeMastery';
 import { attemptPrisonEscape, commitCrimeSidegig } from '../prisonAndCrime';
 
 // Incarceration, crime sidegigs, prison labor, and escape live in ./prisonAndCrime.
@@ -157,11 +158,16 @@ export function applyMinigameOutcome(
   const mg = jobMinigames.find((m) => m.id === payload.id) ?? jobMinigames[0];
   if (!mg) return { state, success: false, message: 'Duty minigame not found.' };
 
+  const arcadeMastery = getArcadeMasterySummary(state);
   const rawBonus = payload.won ? mg.bonusCredits : Math.round(mg.bonusCredits * 0.2);
-  const bonusCredits = payload.won && isMastery ? Math.round(rawBonus * 1.45) : rawBonus;
+  const masteryMult = payload.won ? 1 + arcadeMastery.dutyCreditBonusPct / 100 : 1;
+  const baseBonusCredits = payload.won && isMastery ? Math.round(rawBonus * 1.45) : rawBonus;
+  const bonusCredits = Math.round(baseBonusCredits * masteryMult);
   const nextCredits = state.credits + bonusCredits;
   const repGain = payload.won ? (isMastery ? 11 : 7) : -2;
-  const meritGain = payload.won ? (isMastery ? 34 : 22) : 6;
+  const meritGain = payload.won
+    ? (isMastery ? 34 : 22) + arcadeMastery.dutyMeritBonus
+    : 6;
   const nextMerit = clamp((state.promotionMerit ?? 0) + meritGain, 0, 100);
   const nextRep = { ...state.factionRep };
   nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);

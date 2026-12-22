@@ -1712,7 +1712,7 @@ function AppInner({ resume }: { resume: boolean }) {
         </div>
       </main>
 
-      {Array.isArray(review) && <YearPreview items={review} choose={id=>{
+      {Array.isArray(review) && <YearPreview state={state} catalog={catalog} commit={handleCommitExpansionState} items={review} choose={id=>{
         setReview(undefined);
         if(id==='advance') return advanceOneYear();
         if(id==='cancel') return commitState({...state,dock:{...state.dock,dismissed:state.currentYear}});

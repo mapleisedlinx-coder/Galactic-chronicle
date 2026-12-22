@@ -1,4 +1,5 @@
 import { estatePay } from '../bloodlines';
+import { getArcadeMasteryStipend } from '../arcadeMastery';
 import { stationPay } from '../starhaven';
 import { workshopPay } from '../homecoming';
 import { settleYear } from '../annualBudget';
@@ -40,7 +41,7 @@ import { getEducationSalaryMultiplier } from './education';
 // Keep the forecast and the actual turn on the same rates. Random dividends,
 // incidents and changes of job or government can still change the final receipt.
 export function annualHoldings(state:CharacterState, catalog:GameCatalog) {
-  let assetIncome=workshopPay(state)+stationPay(state)+estatePay(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
+  let assetIncome=workshopPay(state)+stationPay(state)+estatePay(state)+getArcadeMasteryStipend(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
   for (const id of state.ownedAssetIds) {
     const a=catalog.life.assets.find(v=>v.id===id);
     if (!a) continue;

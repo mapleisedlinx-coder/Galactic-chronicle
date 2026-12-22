@@ -1,6 +1,6 @@
 .hz-open, .hz-panel {
-  --hz-ink:#f7f7ed;--hz-gold:#ffd590;--hz-soft:#b8ced0;--hz-aqua:#8cf4cf;
-  background:#0e1b22;color:var(--hz-ink);border:1px solid #38625f;border-radius:16px;
+  --hz-ink:var(--dp-ink, #f7f7ed);--hz-gold:#ffd590;--hz-soft:#b8ced0;--hz-aqua:#8cf4cf;
+  background:var(--dp-surface, #0e1b22);color:var(--hz-ink);border:1px solid var(--dp-border, #38625f);border-radius:var(--dp-radius-lg, 16px);
   font-size:14px;line-height:1.45;overflow-wrap:anywhere;text-align:left;
 }
 .hz-open,.hz-panel header,.hz-money,.hz-panel nav,.hz-choice,.hz-search,.hz-find,.hz-panel .hz-go {
@@ -23,7 +23,7 @@ body:has(.hz-panel[open]) {overflow:hidden}
 }
 .hz-panel::backdrop {background:#030b11de}
 .hz-panel header {
-  position:sticky;top:0;padding:5px 13px;z-index:2;background:#0d2026;border-bottom:1px solid #39535b;
+  position:sticky;top:0;padding:5px 13px;z-index:2;background:var(--dp-surface-elevated, #0d2026);border-bottom:1px solid var(--dp-border, #39535b);
   color:var(--hz-aqua);font-size:18px;font-weight:720;
 }
 .hz-panel header button {margin-left:auto;display:grid;place-items:center;width:44px}

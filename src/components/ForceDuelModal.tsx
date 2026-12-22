@@ -42,6 +42,8 @@ import {
   phaseTwistToCutIn,
   type ClashCutInBanner,
 } from './CombatOverhaulUI';
+import { TacticalStanceHud } from './TacticalStanceHud';
+import { mapForceDuelStanceToTriangle } from '../engine/tacticalStance';
 import { createStarfield, drawGlowBolt, drawHoloScanlinesAndBrackets, prefersReducedMotion } from './minigames/shared';
 import {
   drawArenaPropNode,
@@ -1226,6 +1228,10 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
 
               {session.outcome === 'ongoing' ? (
                 <>
+                  <TacticalStanceHud
+                    tell={mapForceDuelStanceToTriangle(session.enemyStance)}
+                    momentum={momentum.meter}
+                  />
                   {/* Timing Bar, Combo Momentum / Overdrive & Interactive Arena Props */}
                   <div className="space-y-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

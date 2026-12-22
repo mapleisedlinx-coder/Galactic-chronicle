@@ -399,11 +399,12 @@ test('Regression: Crew bonding & safe-house once-per-year cooldown, non-Force du
   assert.equal(aged.expansionState?.crew[0].interactedThisYear, false);
   assert.equal(aged.expansionState?.strongholdSafeHouseActive, false);
 
-  // Non-Force-sensitive character does not gain Force level from dueling
+  // Non-Force-sensitive character cannot fight or commit a lightsaber duel
   const duel = createForceDuelSession(state);
   const wonDuel = { ...duel, outcome: 'victory' as const };
   const duelRes = commitForceDuelOutcome(state, wonDuel);
-  assert.equal(duelRes.success, true);
+  assert.equal(duelRes.success, false);
+  assert.match(duelRes.message, /Force sensitivity/i);
   assert.equal(duelRes.state.forceLevel, 0);
 
   // Penniless eligible parent does not conjure 500 free credits for heir, and parent-only state resets cleanly

@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import { BriefcaseBusiness, ChevronDown, History, Mail, Medal, Navigation, PackageOpen, Swords } from 'lucide-react';
 import { formatGalacticYear } from '../engine/enginePrimitives';
-import { answerDispatch, commissionLock, decisionLock, dispatchMemory, dispatchOffer, latestPromotion,
+import { answerDispatch, commissionLock, decisionLock, dispatchMemory, dispatchOffer, encounterLabel, latestPromotion,
   navigatorChoice, paths, signCommission, type Path } from '../engine/commandAndKin';
 import type {CharacterState as Life, FactionData, GameCatalog, JobData} from '../engine/types';
 import type {ExpansionCommitFn} from './ExpansionPanels';
@@ -43,10 +43,14 @@ export function Dispatches({s,c,commit,factions}:Props & {c:GameCatalog;factions
       {factions.map(f=><option key={f.id} value={f.id}>{f.name} ({s.factionRep[f.id]??f.startingRep})</option>)}
     </select>
     {v.last && <div className="ck-receipt" data-testid="dispatch-memory">
-      <b>{formatGalacticYear(v.last.year)} · {v.last.answer==='favor'?'Favor remembered':'Betrayal remembered'}</b>
+      <b>{formatGalacticYear(v.last.year)} · {v.last.answer==='favor'?'Favor remembered':'Betrayal remembered'} · {encounterLabel(v.last.encounter)}</b>
       <p>{dispatchMemory(v.last)}</p>
     </div>}
-    <p>Standing {v.rep}{v.last && (v.last.answer==='favor'?' + 15 for a favor':' − 15 for a betrayal')} · Offer score {v.score}</p>
+    <p className="ck-tabular">
+      <span className="ck-band" data-kind={v.kind}>{encounterLabel(v.kind)}</span> · Standing {v.rep}
+      {v.last && (v.last.answer==='favor'?' + 15 favor':' − 15 betrayal')}
+      {s.commission==='intelligence'?' + 15 intel':''} · Offer score {v.score}
+    </p>
     {!cooling && <>
       <h3>{v.title}</h3><p>{v.body}</p>
       {v.choices.map(a=><button type="button" key={a.id} data-testid={'dispatch-'+a.id} disabled={!!a.lock}
@@ -54,12 +58,12 @@ export function Dispatches({s,c,commit,factions}:Props & {c:GameCatalog;factions
           const next=answerDispatch(s,c,faction.id,a.id);
           if(next!==s) commit(next,next.chronicle[0].body,'confirm');
         }}>
-        {a.label} <span>{a.credits>0?'+':''}{a.credits} cr · {a.change>0?'+':''}{a.change} standing</span>
+        {a.label} <span className="ck-tabular">{a.credits>0?'+':''}{a.credits} cr · {a.change>0?'+':''}{a.change} standing</span>
         {!v.lock && a.lock && <span>{a.lock}</span>}
       </button>)}
     </>}
     {v.lock && <b>{v.lock}</b>}
-    <details><summary>How offers change</summary><p>At +20 you get a trusted assignment. At −20 or below you face an inspection. Other scores bring courier work. Take one dispatch each year. Each faction waits two years before writing again.</p></details>
+    <details><summary>How offers change</summary><p>At +60 you receive an Allied briefing. At +20 you get a Trusted assignment. At −20 you face a Hostile inspection, and at −60 an Embargoed warrant. Other scores bring courier work. Take one dispatch each year; each faction waits two years before writing again.</p></details>
   </section>;
 }
 
@@ -68,7 +72,7 @@ export function Specialty({s,commit,job}:Props & {job?:JobData}) {
   return <section className="ck-card" data-testid="officer-specialty">
     <small><Medal size={15}/> Officer specialty</small>
     {s.commission?<><h3>{paths[s.commission].name}</h3><p>{paths[s.commission].reward}</p></>:<>
-      <p>{lock || 'First promotion earned. Choose one specialty for this life.'}</p>
+      <p>{lock || 'First promotion earned. Choose one permanent specialty for this commission.'}</p>
       {(Object.keys(paths) as Path[]).map(id=><button key={id} type="button" disabled={!!lock} data-testid={'officer-'+id}
         onClick={()=>commit(signCommission(s,id,job),paths[id].name+' selected','promote')}>
         {paths[id].name}<span>{paths[id].reward}</span></button>)}
@@ -87,9 +91,15 @@ export function CareerMenu({s,c,job,tile,select,ops,eligible,count,showAllUnlock
   const locked=(['fleet_covert','syndicate','sovereignty','supremacy'] as const).filter(k=>!gates[k].unlocked);
   const title=job?.title??s.electionState?.heldOffice?.officeTitle??(s.retirement?'Retired':'Independent civilian');
   return <section className="ck-card ck-career" data-testid="career-menu">
-    <small><BriefcaseBusiness size={16}/> {job?'Tier '+job.rankTier+' · '+s.yearsInCurrentJob+' yr in role':'Career'}
-      {eligible?' · Promotion ready':s.electionState?.activeCampaign?' · Campaign active':''}</small>
+    <small className="ck-tabular"><BriefcaseBusiness size={16}/> {job?'Tier '+job.rankTier+' · '+s.yearsInCurrentJob+' yr in role':'Career'}
+      {eligible?' · Promotion ready':s.electionState?.activeCampaign?' · Campaign active':''}
+      {s.commission?' · '+paths[s.commission].name:''}</small>
     <h3>{title}</h3>
+    {last && (
+      <p className="ck-tabular" data-testid="career-latest-promotion">
+        Latest promotion · <b>{last.title}</b> · Tier {last.rankTier} · {formatGalacticYear(last.startYear)}
+      </p>
+    )}
     <nav aria-label="Career sections" className="ck-actions">
       <button type="button" data-testid="path-subtab-duty" aria-pressed={duty}
         onClick={()=>select('duty')}>Current role</button>
@@ -101,9 +111,9 @@ export function CareerMenu({s,c,job,tile,select,ops,eligible,count,showAllUnlock
     {history && <div className="ck-receipt" data-testid="career-recent-list">
       <small><History size={15}/> Latest promotion</small>
       <b>{last?last.title+' · Tier '+last.rankTier+' · '+formatGalacticYear(last.startYear):'No promotions recorded yet.'}</b>
-      {s.commission && <p>{paths[s.commission].name}</p>}
+      {s.commission && <p>{paths[s.commission].name} · {paths[s.commission].reward}</p>}
       <div className="ck-log">{s.careerHistory.slice().reverse().map((j,i)=>
-        <p key={i}>{formatGalacticYear(j.startYear)} · {j.title} · T{j.rankTier}</p>)}</div>
+        <p key={i} className="ck-tabular">{formatGalacticYear(j.startYear)} · {j.title} · T{j.rankTier}</p>)}</div>
     </div>}
     {!duty && <div className="ck-actions">
       <button type="button" aria-pressed={tile==='jobs'} onClick={()=>select('jobs')}>Jobs · {count}</button>

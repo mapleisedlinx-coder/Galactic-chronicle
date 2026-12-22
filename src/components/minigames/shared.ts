@@ -1,4 +1,5 @@
 import { isReduceMotionEnabled } from '../../engine/motionPreferences';
+import { paintBackdrop } from './canvasArt';
 
 export function prefersReducedMotion(): boolean {
   return isReduceMotionEnabled();
@@ -34,29 +35,26 @@ export function drawSpaceBackdrop(
   accentRgb: [number, number, number] = [56, 189, 248],
   secondaryRgb: [number, number, number] = [224, 164, 62]
 ): void {
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#04080F');
-  bg.addColorStop(0.55, '#070F1C');
-  bg.addColorStop(1, '#04070D');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
+  paintBackdrop(ctx, w, h, 'orbital', {
+    dim: 0.42,
+    driftX: prefersReducedMotion() ? 0 : Math.sin(time * 0.14) * 10,
+    zoom: 1.06,
+  });
 
-  // Primary nebula cloud
+  // Subtle era-keyed nebula glow layered over painted orbital plate
   const neb1 = ctx.createRadialGradient(w * 0.24, h * 0.28, 6, w * 0.24, h * 0.28, w * 0.45);
-  neb1.addColorStop(0, `rgba(${accentRgb[0]}, ${accentRgb[1]}, ${accentRgb[2]}, 0.16)`);
-  neb1.addColorStop(0.55, `rgba(${accentRgb[0]}, ${accentRgb[1]}, ${accentRgb[2]}, 0.05)`);
+  neb1.addColorStop(0, `rgba(${accentRgb[0]}, ${accentRgb[1]}, ${accentRgb[2]}, 0.14)`);
   neb1.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = neb1;
   ctx.fillRect(0, 0, w, h);
 
-  // Secondary warm nebula accent
   const neb2 = ctx.createRadialGradient(w * 0.8, h * 0.74, 4, w * 0.8, h * 0.74, w * 0.36);
-  neb2.addColorStop(0, `rgba(${secondaryRgb[0]}, ${secondaryRgb[1]}, ${secondaryRgb[2]}, 0.12)`);
+  neb2.addColorStop(0, `rgba(${secondaryRgb[0]}, ${secondaryRgb[1]}, ${secondaryRgb[2]}, 0.11)`);
   neb2.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = neb2;
   ctx.fillRect(0, 0, w, h);
 
-  // Twinkling stars
+  // Twinkling foreground parallax stars
   for (let i = 0; i < stars.length; i++) {
     const s = stars[i];
     const twinkle = 0.65 + 0.35 * Math.sin(time * 2.4 + i * 1.7);

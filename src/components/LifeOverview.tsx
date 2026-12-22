@@ -4,24 +4,13 @@ import { InfiniteLives } from './InfiniteLives';
 import { Horizons } from './Horizons';
 import { LifeScene } from './LifeScene';
 import { orderPriorities } from '../engine/reimagined';
-import {PortraitStudio} from './PortraitStudio';
 import React, { useContext, useMemo, useState } from 'react';
 import {
   Archive,
   ArrowUpRight,
-  BookOpen,
-  Briefcase,
-  ChevronRight,
+  ChevronDown,
   Clock3,
   HeartPulse,
-  Mail,
-  Orbit,
-  Radio,
-  RadioTower,
-  Scale,
-  Rocket,
-  Users,
-  Wallet,
 } from 'lucide-react';
 import { DirectoryContext } from './wayfinding';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -42,27 +31,10 @@ import { lifePriorities } from '../engine/lifePriorities';
 import { LifeChaptersCard } from './LifeChaptersCard';
 import { Butterfly } from './Butterfly';
 import { LivingGalaxy5Card } from './LivingGalaxy5Card';
+import { UnifiedYearBrief } from './UnifiedYearBrief';
 import './lifeOverview.css';
 
-const icons: Record<string, typeof Users> = {
-  beacon: RadioTower,
-  tribunal: Scale,
-  ships: Rocket,
-  bacta: HeartPulse,
-  health: HeartPulse,
-  letters: Mail,
-  role: Briefcase,
-  jobs: Briefcase,
-  youth: BookOpen,
-  recorder: Archive,
-  debt: Wallet,
-  winds: Orbit,
-  'last-seat': Radio,
-  log: BookOpen,
-  dispatch: Radio,
-  wars: Orbit,
-  'living-galaxy': Orbit,
-};
+type DrawerCategory = 'all' | 'world' | 'family' | 'timelines';
 const signed = (n: number) => (n > 0 ? '+' : '') + n;
 type Props = { state: Life; catalog: GameCatalog; commit: ExpansionCommitFn };
 
@@ -321,6 +293,7 @@ export function AssetSummary({ state: s }: { state: Life }) {
 
 export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
   const { state: s, catalog: c } = props;
+  const [drawerCategory, setDrawerCategory] = useState<DrawerCategory>('all');
   const destinations = useContext(DirectoryContext);
   const links = useMemo(
     () => new Map(destinations.filter((d) => !d.locked).map((d) => [d.id, d.action])),
@@ -338,81 +311,72 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
         : s.retirement
           ? 'Retired'
           : 'Civilian');
+  const showWorld = drawerCategory === 'all' || drawerCategory === 'world';
+  const showFamily = drawerCategory === 'all' || drawerCategory === 'family';
+  const showTimelines = drawerCategory === 'all' || drawerCategory === 'timelines';
   return (
     <div className="lc" data-testid="life-overview">
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
         {!s.prison && <LifeStory key={s.id+':'+s.currentYear} state={s} catalog={c} />}
       </LifeScene>
-      <details className="life-tools" data-life-tools="" key={String(inStory(s))} open={!inStory(s) || !!s.prison}>
-        <summary data-testid="life-tools">Activities, goals and records</summary>
-        <div className="lc">
-      {!s.prison && <Horizons key={'horizons-'+s.id} {...props} />}
-      <InfiniteLives key={s.id} state={s} commit={props.commit}/>
-      <Butterfly life={s}/>
-      <section className="lc-panel ri-agenda">
-        <PortraitStudio key={s.id} state={s} commit={props.commit} title={title}/>
-        <button
-          className="lc-vitals"
-          onClick={links.get('jump-health')}
-          aria-label="Open health and wellness"
-        >
-          {(
-            [
-              ['Health', s.stats.health],
-              ['Morale', s.stats.morale],
-              ['Stress', s.deepLife?.stress ?? 0],
-            ] as const
-          ).map(([label, value]) => (
-            <div key={label}>
-              <small>
-                {label} <b>{value}</b>
-              </small>
-              <div>
-                <i
-                  style={{
-                    width: value + '%',
-                    background: (label === 'Stress' ? value >= 65 : value < 40)
-                      ? '#ff9379'
-                      : undefined,
-                  }}
-                />
-              </div>
-            </div>
-          ))}
-        </button>
-        <div className="lc-list">
-          <span className="lc-kicker">
-            This year{' '}
-            <em>
-              {s.sandboxRules?.unlimitedActions ? 'Unlimited AP' : s.actionsRemaining + ' AP left'}
-            </em>
+
+      <UnifiedYearBrief
+        state={s}
+        catalog={c}
+        title={title}
+        priorities={priorities}
+        links={links}
+        commit={props.commit}
+      />
+
+      <details
+        className="life-tools uh-drawer"
+        data-life-tools=""
+        data-testid="subsystem-drawer"
+        key={String(inStory(s))}
+        open={!inStory(s) || !!s.prison}
+      >
+        <summary data-testid="life-tools">
+          <span>
+            Subsystems, stories &amp; records
+            <span className="uh-drawer-sub"> · Horizons, Living Galaxy, Family &amp; Timelines</span>
           </span>
-          {priorities.map((v) => {
-            const Icon = icons[v.key] ?? Users;
-            return (
+          <ChevronDown size={16} aria-hidden="true" />
+        </summary>
+        <div className="uh-drawer-body">
+          <div className="uh-drawer-filters" role="group" aria-label="Filter subsystems">
+            {(
+              [
+                ['all', 'All subsystems'],
+                ['world', 'Stories & World'],
+                ['family', 'Family & Legacy'],
+                ['timelines', 'Timelines & Atlas'],
+              ] as const
+            ).map(([cat, label]) => (
               <button
-                key={v.key}
-                data-testid={'priority-' + v.key}
-                onClick={links.get('jump-' + v.key)}
-                className={v.urgent ? 'lc-warn' : ''}
+                key={cat}
+                type="button"
+                data-testid={`drawer-filter-${cat}`}
+                aria-pressed={drawerCategory === cat}
+                onClick={() => setDrawerCategory(cat)}
               >
-                <Icon size={18} />
-                <div>
-                  <b>{v.title}</b>
-                  <small>{v.detail}</small>
-                </div>
-                <ChevronRight size={15} />
+                {label}
               </button>
-            );
-          })}
-        </div>
-      </section>
-      <div className="ri-galaxy min-w-0">
-        <LivingGalaxy5Card state={s} catalog={c} onCommitState={props.commit} />
-      </div>
-      <Visits {...props} />
-      <LifeChaptersCard state={s} catalog={c} commit={props.commit} />
-      <FamilyArchive state={s} />
+            ))}
+          </div>
+          <div className="lc">
+            {showTimelines && !s.prison && <Horizons key={'horizons-'+s.id} {...props} />}
+            {showFamily && <InfiniteLives key={s.id} state={s} commit={props.commit} />}
+            {showTimelines && <Butterfly life={s} />}
+            {showWorld && (
+              <div className="ri-galaxy min-w-0">
+                <LivingGalaxy5Card state={s} catalog={c} onCommitState={props.commit} />
+              </div>
+            )}
+            {showFamily && <Visits {...props} />}
+            {showWorld && <LifeChaptersCard state={s} catalog={c} commit={props.commit} />}
+            {showFamily && <FamilyArchive state={s} />}
+          </div>
         </div>
       </details>
     </div>

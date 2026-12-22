@@ -6,11 +6,13 @@ import {
   Dices,
   Flame,
   Gavel,
+  Lock,
   Rocket,
   Swords,
   Trophy,
   X,
 } from 'lucide-react';
+import { checkForceDuelAccess } from '../engine/ageAndRoleGates';
 import type {
   CharacterState,
   GameCatalog,
@@ -126,8 +128,11 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
   onClose,
   breadcrumbBar,
 }) => {
+  const duelGate = checkForceDuelAccess(state);
   const [view, setView] = useState<'arena' | 'rivals'>('arena');
-  const [mode, setMode] = useState<TacticalShowdownMode>(initialMode);
+  const [mode, setMode] = useState<TacticalShowdownMode>(
+    initialMode === 'duel' && !duelGate.allowed ? 'blockade' : initialMode
+  );
   const [session, setSession] = useState<TacticalShowdownSession | null>(null);
   const [importInput, setImportInput] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
@@ -246,6 +251,11 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
   const startShowdown = (targetMode: TacticalShowdownMode, rival?: ShadowRivalDossier) => {
     if (!state.alive || state.prison) {
       setNotice(state.prison ? 'Cannot enter showdowns while imprisoned.' : 'Character is deceased.');
+      return;
+    }
+    if (targetMode === 'duel' && !duelGate.allowed) {
+      setNotice(duelGate.reason ?? 'Requires Force sensitivity to fight a lightsaber duel.');
+      playDatapadTone('alert');
       return;
     }
     setMode(targetMode);
@@ -558,24 +568,35 @@ export const TacticalShowdownModal: React.FC<TacticalShowdownModalProps> = ({
                 {(['duel', 'senate', 'blockade', 'sabacc'] as TacticalShowdownMode[]).map((m) => {
                   const meta = MODE_META[m];
                   const Icon = meta.icon;
+                  const duelLocked = m === 'duel' && !duelGate.allowed;
                   return (
                     <button
                       key={m}
                       type="button"
                       data-testid={`start-showdown-${m}`}
+                      disabled={duelLocked}
+                      title={duelLocked ? duelGate.reason ?? undefined : undefined}
                       onClick={() => startShowdown(m)}
-                      className={`min-h-[88px] rounded-xl border ${meta.accentBorder} bg-[#0F1724] p-3.5 text-left hover:bg-[#142033] transition-colors space-y-1.5`}
+                      className={`min-h-[88px] rounded-xl border ${
+                        duelLocked ? 'border-white/[0.08] opacity-55 cursor-not-allowed' : `${meta.accentBorder} hover:bg-[#142033]`
+                      } bg-[#0F1724] p-3.5 text-left transition-colors space-y-1.5`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${meta.accentText}`}>
-                          <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${duelLocked ? 'text-[#8C9BAE]' : meta.accentText}`}>
+                          {duelLocked ? (
+                            <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          )}
                           <span>{meta.label}</span>
                         </span>
                         <span className="font-mono-tabular text-[11px] text-[#8C9BAE]">
-                          {stats?.winsByMode?.[m] ?? 0} wins
+                          {duelLocked ? 'Force only' : `${stats?.winsByMode?.[m] ?? 0} wins`}
                         </span>
                       </div>
-                      <p className="text-xs text-[#94A3B8] leading-snug">{meta.subtitle}</p>
+                      <p className="text-xs text-[#94A3B8] leading-snug">
+                        {duelLocked ? duelGate.reason : meta.subtitle}
+                      </p>
                     </button>
                   );
                 })}

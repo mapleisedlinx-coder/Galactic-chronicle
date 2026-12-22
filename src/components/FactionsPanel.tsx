@@ -80,6 +80,8 @@ import {
   resolveGalaxySubTab,
   type GalaxySubTab,
 } from '../engine/subTabNavigation';
+import { UnifiedCommandDesk } from './UnifiedCommandDesk';
+import { buildGalaxyCommandDesk } from '../engine/commandDesk';
 
 export type GalaxyTileId =
   | 'holomap'
@@ -306,6 +308,22 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
 
     const galaxyTiles = allGalaxyTiles.filter((t) => visibleGalaxyIds.includes(t.id));
 
+    const galaxyDesk = useMemo(() => buildGalaxyCommandDesk(state, catalog), [state, catalog]);
+    const handleGalaxyDeskAction = (actionId: string) => {
+      if (actionId.startsWith('galaxy_travel:')) {
+        const pid = actionId.slice('galaxy_travel:'.length);
+        onTravelPlanet?.(pid);
+        return;
+      }
+      if (actionId === 'galaxy_factions') {
+        handleSelectTile('factions');
+        return;
+      }
+      if (actionId === 'galaxy_map') {
+        handleSelectTile('holomap');
+      }
+    };
+
     return (
       <div className="datapad-stack">
         {/* Single-Row Segmented Bar — Tier-locked Senate hidden until unlocked */}
@@ -333,6 +351,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             </>
           }
         />
+
+        <UnifiedCommandDesk model={galaxyDesk} onAction={handleGalaxyDeskAction} />
 
         {/* ============================================================
             1. HOLOMAP — Collapsible Star Chart & Travel Hub
