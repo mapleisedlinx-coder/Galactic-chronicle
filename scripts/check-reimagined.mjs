@@ -435,7 +435,7 @@ try {
   await byId('answer-vote-buy').waitFor({state:'detached'});
   await tap('answer-vote-vote');
   assert.match(await byId('story-result').innerText(), /Elected/);
-  await tap('answer-orders-clinic');
+  await tap('answer-orders-order-clinic');
   assert.match(await byId('story-result').innerText(), /night clinics/);
   assert.equal(await byId('life-tools').evaluate(el => el.parentElement.open), false);
   console.log('6.3 finished the campaign, counted votes and funded clinics directly on My Life.');
