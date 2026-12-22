@@ -1,7 +1,7 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "7.0.0",
+  "version": "7.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -10,7 +10,7 @@
     "clean": "rm -rf dist server.js",
     "test": "node scripts/test-game.mjs",
     "smoke": "node scripts/release-smoke.mjs",
-    "lint": "node scripts/check-catalogs.mjs && node scripts/check-architecture.mjs && tsc --noEmit"
+    "lint": "node scripts/check-catalogs.mjs && node scripts/check-visual-assets.mjs && node scripts/check-architecture.mjs && tsc --noEmit"
   },
   "dependencies": {
     "@capacitor/core": "7.6.11",

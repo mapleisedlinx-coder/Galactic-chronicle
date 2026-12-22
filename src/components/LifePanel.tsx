@@ -7,6 +7,7 @@ import React, { useMemo, useState } from 'react';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
 import { buildEmpireCommandDesk } from '../engine/commandDesk';
 import { PreYearLedgerModal } from './PreYearLedgerModal';
+import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import { CollapsibleSection } from './CollapsibleSection';
 import { SandboxSystemsPanel } from './SandboxSystemsPanel';
 import type { SandboxSectionId } from './SandboxSystemsPanel';
@@ -135,24 +136,63 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
 
       <HomeLifeView panel={panel} />
 
-      {activeTile === 'family' && !state.prison && onCommitExpansionState && (
-        <Bloodlines key={state.id} state={state} commit={onCommitExpansionState} />
-      )}
-      {activeTile === 'family' && !state.prison && state.age >= 14 && onCommitExpansionState && (
-        <GhostSignal state={state} commit={onCommitExpansionState} />
-      )}
-      {activeTile === 'family' && !state.prison && (
-        <FamilyAlbum state={state} catalog={catalog} onVisit={id=>{
-          selectRelative(id);
-          setOpenWeddingRelId(null);
-          setConfirmSwitchChildId(null);
-          if (!isSectionOpen('social')) toggleSection('social');
-          requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-testid="relationship-picker"]')?.focus()));
-        }}/>
-      )}
-      {activeTile === 'family' && onCommitExpansionState && (
-        <Letters state={state} commit={onCommitExpansionState} />
-      )}
+      {activeTile === 'family' && (() => {
+        const familyTabs: UnifiedConsoleTabItem[] = [];
+        if (!state.prison && onCommitExpansionState) {
+          familyTabs.push({
+            id: 'bloodlines',
+            label: 'Bloodlines',
+            content: <Bloodlines key={state.id} state={state} commit={onCommitExpansionState} />,
+          });
+        }
+        if (!state.prison && state.age >= 14 && onCommitExpansionState) {
+          familyTabs.push({
+            id: 'ghost_signal',
+            label: 'Ghost Signal',
+            content: <GhostSignal state={state} commit={onCommitExpansionState} />,
+          });
+        }
+        if (!state.prison) {
+          familyTabs.push({
+            id: 'family_album',
+            label: 'Family Tree',
+            content: (
+              <FamilyAlbum
+                state={state}
+                catalog={catalog}
+                onVisit={(id) => {
+                  selectRelative(id);
+                  setOpenWeddingRelId(null);
+                  setConfirmSwitchChildId(null);
+                  if (!isSectionOpen('social')) toggleSection('social');
+                  requestAnimationFrame(() =>
+                    requestAnimationFrame(() =>
+                      document.querySelector<HTMLElement>('[data-testid="relationship-picker"]')?.focus()
+                    )
+                  );
+                }}
+              />
+            ),
+          });
+        }
+        if (onCommitExpansionState) {
+          familyTabs.push({
+            id: 'letters',
+            label: 'Letters',
+            content: <Letters state={state} commit={onCommitExpansionState} />,
+          });
+        }
+
+        return (
+          <UnifiedConsoleTabs
+            sectionId="life_family"
+            testIdPrefix="life-family-consoles"
+            title="Household & Correspondence Consoles"
+            subtitle="Bloodlines, Ghost Signal, Family Tree, and Letters unified into one switcher"
+            tabs={familyTabs}
+          />
+        );
+      })()}
       <ChildhoodView panel={panel} />
 
       {/* 1. Detention Lockdown & Prison Operations (Auto-shown when Incarcerated) */}

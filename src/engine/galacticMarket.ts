@@ -9,6 +9,7 @@ import { makeMonotonicChronicleId } from './chronicleIds';
 import { getStarshipDeckBonuses } from './forgeAndShowdowns';
 import { getCanonDivergenceBonusSummary } from './canonDivergence';
 import { getLivingCompanionBonuses } from './livingCompanions';
+import { evaluateBorderShiftImpact } from './borderShiftImpact';
 import type {
   CharacterState,
   GalacticCommodityDef,
@@ -116,6 +117,7 @@ export function getGalacticMarketQuotes(
     (state.militaryCombat?.deploymentsUsedThisYear ?? 0) > 0;
 
   const embargo = underBlockade(state);
+  const borderImpact = catalog ? evaluateBorderShiftImpact(state, catalog, state.currentPlanetId) : null;
   return COMMODITIES.map((def) => {
     let mult = 1.0;
     let reason = 'Standard sector exchange parity';
@@ -157,6 +159,17 @@ export function getGalacticMarketQuotes(
     if (regional.cargo && !def.illegal) {
       mult *= 1 + regional.cargo / 100;
       reason = `${planet?.region} supply ${percent(regional.cargo)} · ${reason}`;
+    }
+    if (borderImpact && borderImpact.isFlipped) {
+      const borderMult = def.illegal
+        ? borderImpact.contrabandMultiplier
+        : borderImpact.marketPriceMultiplier;
+      if (borderMult !== 1) {
+        mult *= borderMult;
+      }
+      if (borderImpact.marketReason) {
+        reason = `${borderImpact.marketReason} · ${reason}`;
+      }
     }
     const wave = (deterministicHash(`${state.currentPlanetId}:${state.currentYear}:${def.id}`) - 0.5) * 0.8 * def.volatility;
     mult = clamp(mult * (1 + wave), 0.52, 2.05);

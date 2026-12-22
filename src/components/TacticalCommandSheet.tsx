@@ -21,6 +21,11 @@ import type { QuickJumpDestination as Link } from './DatapadQuickJumpModal';
 import { searchEntries, type Shortcuts } from '../engine/wayfinder';
 import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
 import { focusPanel } from './wayfinding';
+import {
+  applyGraphicsPrefsToDocument,
+  loadGraphicsPrefs,
+  saveGraphicsPrefs,
+} from '../engine/graphicsPreferences';
 
 const groups = [
   ['Life', 'Health, home, family', Heart, '#91e3c4'],
@@ -65,7 +70,19 @@ export function TacticalCommandSheet({
     onDismiss: onClose,
   });
   const [query, setQuery] = useState(''),
-    [group, filter] = useState('');
+    [group, filter] = useState(''),
+    [oledEnabled, setOledEnabled] = useState<boolean>(() => Boolean(loadGraphicsPrefs().oled));
+
+  function handleToggleOled() {
+    const nextOled = !oledEnabled;
+    const current = loadGraphicsPrefs();
+    const updated = saveGraphicsPrefs({
+      ...current,
+      oled: nextOled,
+    });
+    applyGraphicsPrefsToDocument(updated);
+    setOledEnabled(Boolean(updated.oled));
+  }
   const [page] = useState(() =>
     Array.from(document.querySelectorAll<HTMLElement>('main [data-wf-section]')).filter(
       (el) => el.getClientRects().length && !el.closest('dialog,[role=dialog]'),
@@ -282,6 +299,14 @@ export function TacticalCommandSheet({
                 </>
               )}
               <p>Tap the pin beside a feature to keep it on your dashboard.</p>
+              <button
+                className="wf-wide"
+                aria-pressed={oledEnabled}
+                data-testid="toggle-oled-mode-btn"
+                onClick={handleToggleOled}
+              >
+                True Black OLED Mode <b>{oledEnabled ? 'On' : 'Off'}</b>
+              </button>
               <button
                 className="wf-wide"
                 aria-pressed={showAllUnlocked}

@@ -11,6 +11,7 @@ import {
 } from '../engine/preYearLedger';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
+import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
 import './unifiedHorizon.css';
 
 interface Props {
@@ -36,14 +37,27 @@ export const PreYearLedgerModal: React.FC<Props> = ({
   onAdvanceYear,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const report = useMemo(() => buildPreYearLedger(state, catalog), [state, catalog]);
+
+  useSheetSwipeDismiss({
+    cardRef: shellRef,
+    scrollRef: bodyRef,
+    enabled: true,
+    onDismiss: onClose,
+  });
 
   useEffect(() => {
     const el = dialogRef.current;
+    const prevFocus = document.activeElement;
     if (!el) return;
     if (!el.open) el.showModal();
     return () => {
       if (el.open) el.close();
+      if (prevFocus instanceof HTMLElement && prevFocus.isConnected) {
+        prevFocus.focus({ preventScroll: true });
+      }
     };
   }, []);
 
@@ -81,7 +95,8 @@ export const PreYearLedgerModal: React.FC<Props> = ({
         if (e.target === dialogRef.current) onClose();
       }}
     >
-      <div className="uh-dialog-shell">
+      <div ref={shellRef} className="uh-dialog-shell datapad-sheet-card">
+        <SheetGrabHandle className="bg-[#0B0F16]" onDismiss={onClose} />
         <header className="uh-dialog-head">
           <div>
             <div className="uh-kicker">

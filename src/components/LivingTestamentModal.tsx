@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { readSovereignHorizon, updateLivingTestament } from '../engine/livingDrama';
 import type { CharacterState } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
+import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
 import './unifiedHorizon.css';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 
 export const LivingTestamentModal: React.FC<Props> = ({ state, commit, onClose }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const shellRef = useRef<HTMLFormElement>(null);
   const sh = readSovereignHorizon(state.sovereignHorizon);
   const livingHeirs = state.relationships.filter((r) => r.alive && r.role === 'Child');
   const [heirId, setHeirId] = useState<string>(
@@ -24,12 +26,22 @@ export const LivingTestamentModal: React.FC<Props> = ({ state, commit, onClose }
   );
   const [addReserve, setAddReserve] = useState<number>(0);
 
+  useSheetSwipeDismiss({
+    cardRef: shellRef,
+    enabled: true,
+    onDismiss: onClose,
+  });
+
   useEffect(() => {
     const el = dialogRef.current;
+    const prevFocus = document.activeElement;
     if (!el) return;
     if (!el.open) el.showModal();
     return () => {
       if (el.open) el.close();
+      if (prevFocus instanceof HTMLElement && prevFocus.isConnected) {
+        prevFocus.focus({ preventScroll: true });
+      }
     };
   }, []);
 
@@ -60,7 +72,8 @@ export const LivingTestamentModal: React.FC<Props> = ({ state, commit, onClose }
         if (e.target === dialogRef.current) onClose();
       }}
     >
-      <form className="uh-dialog-shell" onSubmit={handleSave}>
+      <form ref={shellRef} className="uh-dialog-shell datapad-sheet-card" onSubmit={handleSave}>
+        <SheetGrabHandle className="bg-[#0B0F16]" onDismiss={onClose} />
         <header className="uh-dialog-head">
           <div>
             <div className="uh-kicker">

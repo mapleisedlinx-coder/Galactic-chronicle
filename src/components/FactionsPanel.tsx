@@ -16,6 +16,7 @@ import {
   Landmark,
   Lock,
   Shield,
+  Ship,
 } from 'lucide-react';
 import type {
   CharacterState,
@@ -63,6 +64,7 @@ import {
 import { TradeWinds } from './LazyConsoles';
 import { type ExpansionCommitFn } from './ExpansionPanels';
 import { Odyssey } from './Odyssey';
+import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import { GalaxyMapPanel } from './GalaxyMapPanel';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import type { GameActionId } from './ActionLauncherGrid';
@@ -82,6 +84,7 @@ import {
 } from '../engine/subTabNavigation';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
 import { buildGalaxyCommandDesk } from '../engine/commandDesk';
+import { FleetSupplyChainMatrix } from './FleetSupplyChainMatrix';
 
 export type GalaxyTileId =
   | 'holomap'
@@ -357,10 +360,38 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         {/* ============================================================
             1. HOLOMAP — Collapsible Star Chart & Travel Hub
            ============================================================ */}
-        {activeTile === 'holomap' && onCommitState && onTravelPlanet && (
-          <Odyssey state={state} catalog={catalog} commit={onCommitState} travel={onTravelPlanet} />
-        )}
-        {activeTile === 'holomap' && onCommitState && <Farshore state={state} commit={onCommitState} />}
+        {activeTile === 'holomap' && onCommitState && (() => {
+          const frontierTabs: UnifiedConsoleTabItem[] = [];
+          if (onTravelPlanet) {
+            frontierTabs.push({
+              id: 'odyssey',
+              label: 'Odyssey',
+              content: (
+                <Odyssey
+                  state={state}
+                  catalog={catalog}
+                  commit={onCommitState}
+                  travel={onTravelPlanet}
+                />
+              ),
+            });
+          }
+          frontierTabs.push({
+            id: 'farshore',
+            label: 'Farshore',
+            content: <Farshore state={state} commit={onCommitState} />,
+          });
+          return (
+            <UnifiedConsoleTabs
+              sectionId="galaxy_frontier"
+              testIdPrefix="galaxy-frontier-consoles"
+              title="Frontier Expedition Consoles"
+              subtitle="Odyssey travel journal and Farshore deep-space expeditions"
+              defaultOpen={false}
+              tabs={frontierTabs}
+            />
+          );
+        })()}
         {activeTile === 'holomap' && (
           <CollapsibleSection
             id="factions-holomap"
@@ -734,6 +765,32 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             )}
             </CollapsibleSection>
           </div>
+        )}
+
+        {/* ============================================================
+            2B. FLEET SUPPLY CHAIN MANAGEMENT MATRIX
+           ============================================================ */}
+        {activeTile === 'factions' && (
+          <CollapsibleSection
+            id="factions-supply-chain"
+            sectionKey="galaxy_supply_chain"
+            defaultOpen
+            testId="factions-supply-chain-section"
+            title="Fleet Supply Chain Matrix"
+            subtitle="Track hyperlane convoy routes, faction trade standings, and regional escort readiness"
+            meta={`${warEconomy.activeTradePacts} Pacts · ×${warEconomy.legalCargoMultiplier.toFixed(2)} Cargo`}
+            metaAccentClass="text-[#3FA372]"
+            icon={<Ship className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+            borderClass="border-white/[0.11]"
+            bgClass="bg-[#11151B]"
+          >
+            <FleetSupplyChainMatrix
+              state={state}
+              catalog={catalog}
+              onCommitState={onCommitState}
+              onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
+            />
+          </CollapsibleSection>
         )}
 
         {/* ============================================================

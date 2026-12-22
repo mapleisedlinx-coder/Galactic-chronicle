@@ -5,6 +5,7 @@ import {
   Briefcase,
   ChevronRight,
   HeartPulse,
+  History,
   Mail,
   Orbit,
   Radio,
@@ -27,9 +28,14 @@ import {
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { PortraitStudio } from './PortraitStudio';
+import {
+  getActiveEraPrologue,
+  getPendingEraPrologueCarryovers,
+} from '../engine/eraPrologues';
 import { PreYearLedgerModal } from './PreYearLedgerModal';
 import { RivalShowdownModal } from './RivalShowdownModal';
 import { LivingTestamentModal } from './LivingTestamentModal';
+import { EraPrologueModal } from './EraPrologueModal';
 import './unifiedHorizon.css';
 
 interface PriorityItem {
@@ -79,6 +85,7 @@ export const UnifiedYearBrief: React.FC<Props> = ({
   const [activeTab, setActiveTab] = useState<'drama' | 'ripples' | 'arcade'>('drama');
   const [ledgerOpen, setLedgerOpen] = useState(false);
   const [testamentOpen, setTestamentOpen] = useState(false);
+  const [prologueOpen, setPrologueOpen] = useState(false);
   const [activeShowdown, setActiveShowdown] = useState<YearlyDispatch | null>(null);
 
   const ledger = useMemo(() => buildPreYearLedger(state, catalog), [state, catalog]);
@@ -86,6 +93,8 @@ export const UnifiedYearBrief: React.FC<Props> = ({
   const mastery = useMemo(() => getArcadeMasterySummary(state), [state]);
   const dispatches = useMemo(() => deriveYearlyDispatches(state), [state]);
   const sh = useMemo(() => readSovereignHorizon(state.sovereignHorizon), [state.sovereignHorizon]);
+  const activePrologue = useMemo(() => getActiveEraPrologue(state, catalog), [state, catalog]);
+  const pendingCarryovers = useMemo(() => getPendingEraPrologueCarryovers(state), [state]);
 
   const openDispatchCount = dispatches.filter((d) => !d.resolved).length;
 
@@ -188,6 +197,48 @@ export const UnifiedYearBrief: React.FC<Props> = ({
                 </div>
               ))}
             </button>
+
+            {activePrologue && (
+              <div
+                className="uh-alert-strip"
+                data-testid="brief-era-prologue-spotlight"
+                style={{ borderColor: 'rgba(224, 164, 62, 0.5)', background: '#171209' }}
+              >
+                <div className="min-w-0">
+                  <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E] inline-flex items-center gap-1">
+                    <History size={12} aria-hidden="true" />
+                    <span>
+                      {activePrologue.prologue.kicker} · {activePrologue.careerLensLabel}
+                    </span>
+                  </div>
+                  <div className="text-xs font-semibold text-white">
+                    {activePrologue.prologue.title}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="uh-action-btn uh-primary"
+                  data-testid="open-era-prologue-modal"
+                  onClick={() => setPrologueOpen(true)}
+                >
+                  Make Turning-Point Choice
+                </button>
+              </div>
+            )}
+
+            {!activePrologue && pendingCarryovers.length > 0 && (
+              <div
+                className="uh-alert-strip"
+                data-testid="brief-era-carryover-queued"
+                style={{ borderColor: 'rgba(78, 168, 222, 0.45)', background: '#0E1722' }}
+              >
+                <span className="text-xs text-[#CBD5E1]">
+                  <strong className="text-[#7DD3FC]">Turning-Point Echo Queued:</strong>{' '}
+                  {pendingCarryovers[0].choiceLabel} resolves in{' '}
+                  {formatGalacticYear(pendingCarryovers[0].carryoverYear)}.
+                </span>
+              </div>
+            )}
 
             {(ledger.deficitWarning || urgentRecoveryCount > 0) && (
               <div className="uh-alert-strip" data-testid="brief-recovery-banner">
@@ -488,6 +539,17 @@ export const UnifiedYearBrief: React.FC<Props> = ({
           state={state}
           commit={commit}
           onClose={() => setTestamentOpen(false)}
+        />
+      )}
+
+      {prologueOpen && activePrologue && (
+        <EraPrologueModal
+          open={prologueOpen}
+          state={state}
+          catalog={catalog}
+          activePrologue={activePrologue}
+          onCommitState={commit}
+          onClose={() => setPrologueOpen(false)}
         />
       )}
     </>

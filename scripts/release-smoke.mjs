@@ -30,7 +30,7 @@ try {
   }
 }
 
-console.log('Running lint (catalogs, architecture, TypeScript)...');
+console.log('Running lint (catalogs, visual assets, architecture, TypeScript)...');
 execFileSync('npm', ['run', 'lint'], { stdio: 'inherit' });
 
 console.log('Running game test suite...');

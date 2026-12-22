@@ -9,6 +9,7 @@ import { LivingTestamentModal } from './LivingTestamentModal';
 import { formatGalacticYear, formatTempEraEventEffectSummary } from '../engine/engine';
 import { TabActionGrid } from './TabActionGrid';
 import { CollapsibleSection } from './CollapsibleSection';
+import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import { hasPendingRoutineDecision } from '../engine/training';
 import { AnnualRoutineStrip } from './AnnualRoutineStrip';
 import { ExpansionPacksDesk } from './ExpansionPacksDesk';
@@ -316,25 +317,68 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
            ============================================================ */}
         {activeSubTab === 'play' && (
           <div className="space-y-3">
-            {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (
-              <>
-                {state.age >= 16 && <Starhaven state={state} commit={onCommitExpansionState} />}
-                {state.age >= 6 && <LastLight state={state} catalog={catalog} commit={onCommitExpansionState} />}
-                <ExpansionPacksDesk
-                  state={state}
-                  catalog={catalog}
-                  onCommitState={(next, msg, tone) =>
-                    onCommitExpansionState(
-                      next,
-                      msg ?? 'Expansion dispatch resolved.',
-                      tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
-                    )
-                  }
+            {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (() => {
+              const storyTabs: UnifiedConsoleTabItem[] = [];
+              if (state.age >= 16) {
+                storyTabs.push({
+                  id: 'starhaven',
+                  label: 'Starhaven',
+                  content: <Starhaven state={state} commit={onCommitExpansionState} />,
+                });
+              }
+              if (state.age >= 6) {
+                storyTabs.push({
+                  id: 'last_light',
+                  label: 'Last Light',
+                  content: (
+                    <LastLight state={state} catalog={catalog} commit={onCommitExpansionState} />
+                  ),
+                });
+              }
+              storyTabs.push({
+                id: 'expansion_packs',
+                label: 'Dispatches',
+                content: (
+                  <ExpansionPacksDesk
+                    state={state}
+                    catalog={catalog}
+                    onCommitState={(next, msg, tone) =>
+                      onCommitExpansionState(
+                        next,
+                        msg ?? 'Expansion dispatch resolved.',
+                        tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+                      )
+                    }
+                  />
+                ),
+              });
+              storyTabs.push({
+                id: 'afterlight',
+                label: 'Afterlight',
+                content: <Afterlight state={state} commit={onCommitExpansionState} />,
+              });
+              storyTabs.push({
+                id: 'living_galaxy',
+                label: 'Living Galaxy',
+                content: (
+                  <LivingGalaxy
+                    state={state}
+                    catalog={catalog}
+                    commit={onCommitExpansionState}
+                    advance={onAgeUp}
+                  />
+                ),
+              });
+              return (
+                <UnifiedConsoleTabs
+                  sectionId="chronicle_story"
+                  testIdPrefix="chronicle-story-consoles"
+                  title="Story & Horizon Consoles"
+                  subtitle="Starhaven, Last Light, Expansion Dispatches, Afterlight, and Living Galaxy"
+                  tabs={storyTabs}
                 />
-                <Afterlight state={state} commit={onCommitExpansionState} />
-                <LivingGalaxy state={state} catalog={catalog} commit={onCommitExpansionState} advance={onAgeUp}/>
-              </>
-            ) : (
+              );
+            })() : (
               <p className="p-4 text-sm text-slate-300">
                 {state.prison ? 'Adventures resume after release.' : 'Finish the current decision to resume adventures.'}
               </p>

@@ -1,9 +1,41 @@
 {
-  "version": "7.0.0",
-  "codename": "Sovereign Horizon",
-  "releasedLabel": "Version 7.0",
-  "summary": "Command every tab from Unified Command Desks with live 178-world hotspots, fight telegraphed Stance Triangle & Momentum clashes across Force Duels, Military Ops, and Rival Showdowns, respond to proactive yearly dispatches, and seal your dynasty's Living Testament.",
+  "version": "7.1.0",
+  "codename": "Living Meridian",
+  "releasedLabel": "Version 7.1",
+  "summary": "Consolidate overlapping legacy sub-consoles into single-lens tab switchers across Career, My Life, Galaxy, and Chronicle, cascade living border shifts into markets, travel customs, jobs, and the Fleet Supply Chain Matrix, spotlight playable Era-Transition Prologues inside the Year Brief, and polish mobile swipe sheets, True Black OLED mode, and era-matched art audits.",
   "highlights": [
+    {
+      "id": "v710_consoles",
+      "category": "upgrades",
+      "title": "Consolidated Sub-Console Switchers",
+      "metric": "Zero stacked clutter",
+      "summary": "Overlapping side consoles across Career (Frontlines, Beacon, Service, Affairs, Boardroom), My Life (Bloodlines, Ghost Signal, Family Tree, Letters), Galaxy (Odyssey, Farshore), and Chronicle (Starhaven, Last Light, Dispatches, Afterlight, Living Galaxy) now share unified single-lens tab switchers with duplicate mounts removed.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v710_borders",
+      "category": "events",
+      "title": "Living Border Shifts & Supply Matrix",
+      "metric": "4 linked systems",
+      "summary": "Planetary flips and active sieges now ripple consistently into Galactic Exchange quotes, pre-departure Quick-Travel customs & inspection advisories, Career accreditation transfer notices when a world changes hands, and the new Galaxy Fleet Supply Chain Matrix—all respecting Canon Lock.",
+      "jumpTarget": "factions"
+    },
+    {
+      "id": "v710_prologues",
+      "category": "events",
+      "title": "Year Brief Era-Transition Prologues",
+      "metric": "4 turning points",
+      "summary": "Playable turning-point prologues (Order 66, Endor, Yuuzhan Vong, Starkiller) now surface directly in the Year Brief with a dedicated turning-point briefing sheet previewing immediate stakes, next-era carryover, and named NPC witnesses.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v710_mobile_oled",
+      "category": "artwork",
+      "title": "Swipe Sheets, True Black OLED & Art Audit",
+      "metric": "15 eras · 19 crests",
+      "summary": "Added mobile swipe-to-dismiss handles and focus restoration across Pre-Year Ledger, Living Testament, and Rival Showdown sheets, extended True Black OLED surfaces with a one-tap toggle in the Command Sheet, enforced non-Force lightsaber duel guards, and added an automated visual asset audit to release checks.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v700_desks",
       "category": "upgrades",

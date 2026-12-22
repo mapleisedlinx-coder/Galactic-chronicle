@@ -14,6 +14,7 @@ import { commitRivalShowdownResult, type YearlyDispatch } from '../engine/living
 import type { CharacterState } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { TacticalStanceHud } from './TacticalStanceHud';
+import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
 import './unifiedHorizon.css';
 
 interface Props {
@@ -27,6 +28,7 @@ const STANCES: TacticalStance[] = ['press', 'guard', 'counter'];
 
 export const RivalShowdownModal: React.FC<Props> = ({ state, dispatch, commit, onClose }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
   const committedRef = useRef(false);
   const [resultMessage, setResultMessage] = useState<string | null>(null);
   const [session, setSession] = useState<RivalShowdownSession>(() =>
@@ -43,12 +45,23 @@ export const RivalShowdownModal: React.FC<Props> = ({ state, dispatch, commit, o
     }),
   );
 
+  const canSwipeDismiss = session.outcome !== 'ongoing';
+  useSheetSwipeDismiss({
+    cardRef: shellRef,
+    enabled: canSwipeDismiss,
+    onDismiss: onClose,
+  });
+
   useEffect(() => {
     const el = dialogRef.current;
+    const prevFocus = document.activeElement;
     if (!el) return;
     if (!el.open) el.showModal();
     return () => {
       if (el.open) el.close();
+      if (prevFocus instanceof HTMLElement && prevFocus.isConnected) {
+        prevFocus.focus({ preventScroll: true });
+      }
     };
   }, []);
 
@@ -102,7 +115,11 @@ export const RivalShowdownModal: React.FC<Props> = ({ state, dispatch, commit, o
         if (e.target === dialogRef.current) onClose();
       }}
     >
-      <div className="uh-dialog-shell">
+      <div ref={shellRef} className="uh-dialog-shell datapad-sheet-card">
+        <SheetGrabHandle
+          className="bg-[#0B0F16]"
+          onDismiss={canSwipeDismiss ? onClose : undefined}
+        />
         <header className="uh-dialog-head">
           <div>
             <div className="uh-kicker">

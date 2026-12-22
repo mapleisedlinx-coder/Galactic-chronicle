@@ -42,6 +42,7 @@ import { InteractiveGalaxyHolomap } from './InteractiveGalaxyHolomap';
 import { SceneBackdropBanner } from './SceneBackdropBanner';
 import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
 import { getPlanetTravelPreview } from '../engine/worldStoryEngine';
+import { evaluateBorderShiftImpact } from '../engine/borderShiftImpact';
 
 interface QuickTravelPanelProps {
   state: CharacterState;
@@ -597,6 +598,67 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="text-[#E0A43E]">{travelPreview.storyBadgeLabel}</span>
+                  </div>
+                );
+              })()}
+              {(() => {
+                const borderImpact = evaluateBorderShiftImpact(
+                  state,
+                  catalog,
+                  activeSelectedEntry.planet.id
+                );
+                const tariffText =
+                  borderImpact.customsTariffDeltaPct === 0
+                    ? 'Standard'
+                    : borderImpact.customsTariffDeltaPct > 0
+                      ? `+${borderImpact.customsTariffDeltaPct}% Corridor`
+                      : `${borderImpact.customsTariffDeltaPct}% Tariff`;
+                const tariffTone =
+                  borderImpact.customsTariffDeltaPct >= 8
+                    ? 'text-[#4EBA87]'
+                    : borderImpact.customsTariffDeltaPct <= -12
+                      ? 'text-[#F07171]'
+                      : 'text-[#CBD5E1]';
+                const riskTone =
+                  borderImpact.inspectionRiskPct >= 55
+                    ? 'text-[#F07171]'
+                    : borderImpact.inspectionRiskPct >= 34
+                      ? 'text-[#E0A43E]'
+                      : 'text-[#7DD3FC]';
+                return (
+                  <div
+                    data-testid="quick-travel-border-shift-strip"
+                    className="mt-1.5 rounded-lg border border-white/[0.08] bg-[#0B121C] px-2.5 py-2 space-y-1 font-mono-tabular text-[11px]"
+                  >
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[#9FB0C3]">
+                      <span>
+                        Authority:{' '}
+                        <strong className="text-white">{borderImpact.controllerName}</strong>
+                        {borderImpact.isFlipped && (
+                          <span className="text-[#38BDF8]"> · Border Shift</span>
+                        )}
+                        {borderImpact.underSiege && (
+                          <span className="text-[#F07171]"> · Siege</span>
+                        )}
+                        {borderImpact.canonLocked && (
+                          <span className="text-[#94A3B8]"> · Canon Locked</span>
+                        )}
+                      </span>
+                      <span aria-hidden="true" className="text-[#475569]">·</span>
+                      <span>
+                        Customs: <strong className={tariffTone}>{tariffText}</strong>
+                      </span>
+                      <span aria-hidden="true" className="text-[#475569]">·</span>
+                      <span>
+                        Inspection:{' '}
+                        <strong className={riskTone}>{borderImpact.inspectionRiskPct}%</strong>
+                      </span>
+                    </div>
+                    {borderImpact.localHeatWarning && (
+                      <div className="text-[11px] text-[#F4D18C] font-sans leading-snug">
+                        {borderImpact.localHeatWarning}
+                      </div>
+                    )}
                   </div>
                 );
               })()}

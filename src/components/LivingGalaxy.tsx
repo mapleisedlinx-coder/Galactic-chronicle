@@ -1,5 +1,4 @@
 import { position } from '../engine/pulseModel';
-import { Boardroom } from './Boardroom';
 import { localEconomy } from '../engine/regions';
 import React, { useState, useRef, useEffect } from 'react';
 import {
@@ -476,7 +475,9 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
                 : 'Vocations & holdings'
             }
           >
-            <Boardroom state={s} catalog={c} commit={commit} />
+            <p className="text-xs text-[#94A3B8]">
+              Executive Boardroom &amp; corporate charters are managed in Career → Active Duty Consoles.
+            </p>
             <p>Rank up at 3 and 6 XP. A vocation pays alongside your regular job.</p>
             <p className="world-good">Projected net · {credits(worldIncome(s, w, localEconomy(s, c).business))} per year</p>
             {w.firms.map((f) => (

@@ -21,6 +21,12 @@ import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
 import { Frontlines } from './Frontlines';
 import { BeaconCommand } from './BeaconCommand';
 import { MilitaryOperationsDesk } from './MilitaryOperationsDesk';
+import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
+import {
+  evaluateBorderShiftImpact,
+  resolveDisplacedCareerAction,
+  type DisplacedCareerActionId,
+} from '../engine/borderShiftImpact';
 import { UnderworldSyndicateTab } from './UnderworldSyndicateTab';
 import { CareerSovereigntySection } from './CareerSovereigntySection';
 import { CareerSupremacySection } from './CareerSupremacySection';
@@ -106,36 +112,148 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
         />
       )}
 
-      {activeSubTab === 'duty' && !state.prison && onCommitExpansionState && onLaunchMilitaryDeployment &&
-        ((militaryBranch && state.age>=16) || state.frontlines) && (
-          <Frontlines key={'frontlines-'+state.id} state={state} catalog={catalog}
-            commit={onCommitExpansionState} deploy={onLaunchMilitaryDeployment} />
-      )}
-      {activeSubTab === 'duty' && !state.prison && onCommitExpansionState && onLaunchMilitaryDeployment &&
-        (militaryBranch || state.beacon || Boolean(state.militaryCombat?.kiaMemorials?.length)) && (
-          <BeaconCommand key={'beacon-'+state.id} state={state} catalog={catalog}
-            commit={onCommitExpansionState} deploy={onLaunchMilitaryDeployment} />
-        )}
+      {(() => {
+        if (activeSubTab !== 'duty' && activeSubTab !== 'jobs') return null;
+        const borderImpact = evaluateBorderShiftImpact(state, catalog, state.currentPlanetId);
+        if (!borderImpact.currentJobDisplaced || !onCommitExpansionState) return null;
+        const handleResolveDisplaced = (actionId: DisplacedCareerActionId) => {
+          const res = resolveDisplacedCareerAction(state, catalog, actionId);
+          onCommitExpansionState(res.state, res.message, res.success ? 'confirm' : 'hazard');
+        };
+        return (
+          <section
+            data-testid="career-border-displacement-card"
+            aria-label="Regime change and accreditation notice"
+            className="rounded-xl border border-[#D98A2B]/55 bg-[#17120A] p-3.5 sm:p-4 space-y-2.5"
+          >
+            <div className="space-y-0.5">
+              <div className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#E0A43E]">
+                Border Shift · Accreditation Notice
+              </div>
+              <h3 className="text-sm font-bold text-white">
+                {borderImpact.controllerName} now holds {borderImpact.planetName}
+              </h3>
+              <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                Your {borderImpact.currentJobFactionName ?? 'faction'} post is displaced under the
+                new local administration. Choose how to resolve your accreditation.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {borderImpact.transferOptions.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`career-displaced-action-${opt.id}`}
+                  disabled={!opt.available}
+                  onClick={() => handleResolveDisplaced(opt.id)}
+                  className="min-h-[44px] rounded-lg border border-white/[0.12] bg-[#0D131D] hover:border-[#E0A43E] px-3 py-2 text-left space-y-0.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <div className="text-xs font-semibold text-white">
+                    {opt.label}
+                    {opt.costCredits > 0 ? ` (${opt.costCredits.toLocaleString()} cr)` : ''}
+                  </div>
+                  <div className="text-[11px] text-[#9FB0C3] leading-snug">
+                    {opt.unavailableReason ?? opt.summary}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
-      {activeSubTab === 'duty' && onCommitExpansionState && (militaryBranch || state.serviceRecord) && (
-        <ServiceDesk state={state} job={currentJob} promotion={promoCheck} commit={onCommitExpansionState}
-          openPromotion={() => {
-            setOpenAssignment(true);
-            requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="promotion-branches-section"]')?.scrollIntoView({block:'center'}));
-          }}
-          deploy={onLaunchMilitaryDeployment && militaryBranch && currentJob ?
-            <MilitaryOperationsDesk state={state} catalog={catalog} currentJob={currentJob} branch={militaryBranch}
-              disabled={!state.alive || Boolean(state.prison)} onLaunchDeployment={onLaunchMilitaryDeployment}
-              onOpenShips={onSelectAction ? () => onSelectAction('ship_quarters') : undefined}/> : null}
-        />
-      )}
+      {activeSubTab === 'duty' && onCommitExpansionState && (() => {
+        const dutyTabs: UnifiedConsoleTabItem[] = [];
+        if (!state.prison && onLaunchMilitaryDeployment && ((militaryBranch && state.age >= 16) || state.frontlines)) {
+          dutyTabs.push({
+            id: 'frontlines',
+            label: 'Frontlines',
+            content: (
+              <Frontlines
+                key={'frontlines-' + state.id}
+                state={state}
+                catalog={catalog}
+                commit={onCommitExpansionState}
+                deploy={onLaunchMilitaryDeployment}
+              />
+            ),
+          });
+        }
+        if (
+          !state.prison &&
+          onLaunchMilitaryDeployment &&
+          (militaryBranch || state.beacon || Boolean(state.militaryCombat?.kiaMemorials?.length))
+        ) {
+          dutyTabs.push({
+            id: 'beacon',
+            label: 'Beacon',
+            content: (
+              <BeaconCommand
+                key={'beacon-' + state.id}
+                state={state}
+                catalog={catalog}
+                commit={onCommitExpansionState}
+                deploy={onLaunchMilitaryDeployment}
+              />
+            ),
+          });
+        }
+        if (militaryBranch || state.serviceRecord) {
+          dutyTabs.push({
+            id: 'service',
+            label: 'Service Desk',
+            content: (
+              <ServiceDesk
+                state={state}
+                job={currentJob}
+                promotion={promoCheck}
+                commit={onCommitExpansionState}
+                openPromotion={() => {
+                  setOpenAssignment(true);
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector<HTMLElement>('[data-testid="promotion-branches-section"]')
+                      ?.scrollIntoView({ block: 'center' })
+                  );
+                }}
+                deploy={
+                  onLaunchMilitaryDeployment && militaryBranch && currentJob ? (
+                    <MilitaryOperationsDesk
+                      state={state}
+                      catalog={catalog}
+                      currentJob={currentJob}
+                      branch={militaryBranch}
+                      disabled={!state.alive || Boolean(state.prison)}
+                      onLaunchDeployment={onLaunchMilitaryDeployment}
+                      onOpenShips={onSelectAction ? () => onSelectAction('ship_quarters') : undefined}
+                    />
+                  ) : null
+                }
+              />
+            ),
+          });
+        }
+        dutyTabs.push({
+          id: 'affairs',
+          label: 'Affairs',
+          content: <AffairsDesk key={state.id} life={state} catalog={catalog} />,
+        });
+        dutyTabs.push({
+          id: 'boardroom',
+          label: 'Boardroom',
+          content: <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />,
+        });
 
-      {activeSubTab === 'duty' && onCommitExpansionState && (
-        <>
-          <AffairsDesk key={state.id} life={state} catalog={catalog} />
-          <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />
-        </>
-      )}
+        return (
+          <UnifiedConsoleTabs
+            sectionId="career_duty"
+            testIdPrefix="career-duty-consoles"
+            title="Active Duty & Executive Consoles"
+            subtitle="Switch between service desks, frontlines, affairs, and executive boardroom in one space"
+            tabs={dutyTabs}
+          />
+        );
+      })()}
 
       {(activeSubTab === 'duty' || activeSubTab === 'jobs') && state.pinnedCareerGoal && (
         <PinnedCareerGoalCard
