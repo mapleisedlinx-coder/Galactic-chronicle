@@ -17,7 +17,18 @@
 body:has(.gc-practice[open]) { overflow: hidden }
 .gc-shelf { max-width: 1080px; margin: 0 auto }
 .gc-shelf header, .gc-record, .gc-shelf nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
-.gc-shelf header { justify-content: space-between }
+.gc-shelf header {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  position: sticky;
+  top: calc(-1 * max(16px, env(safe-area-inset-top)));
+  z-index: 1;
+  margin: min(-16px, calc(-1 * env(safe-area-inset-top))) -14px 0;
+  padding: max(16px, env(safe-area-inset-top)) 14px 10px;
+  background: #0a1724;
+  border-bottom: 1px solid #233548;
+}
+.gc-shelf header small { letter-spacing: .05em; font-size: 9px }
 .gc-shelf h1, .gc-result h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 750; line-height: 1.2 }
 .gc-practice small { color: var(--signal); font: 600 10px/1.5 monospace; text-transform: uppercase; letter-spacing: .09em }
 .gc-practice button { min-height: 44px }

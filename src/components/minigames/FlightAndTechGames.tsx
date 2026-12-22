@@ -1231,8 +1231,8 @@ export const CargoSmuggleGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="cargo-smuggle-game">
-      <RunMeter label="Packed" value={grid.filter(Boolean).length} max={TARGET_CELLS}
-        cue={grid.filter(Boolean).length >= 12 ? 'Minimum met · aim for 14' : 'Need ' + (12 - grid.filter(Boolean).length) + ' more cells'} alert={movesLeft <= 2} />
+      <RunMeter label="Packed" value={filledCount} max={TARGET_CELLS}
+        cue={filledCount >= 12 ? 'Minimum met · aim for 14' : 'Need ' + (12 - filledCount) + ' more cells'} alert={movesLeft <= 2} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Docking Bay: {eraLore.cantinaVenue}

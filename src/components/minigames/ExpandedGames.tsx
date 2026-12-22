@@ -478,6 +478,8 @@ export const AstromechCircuitGame: React.FC<{
                   type="button"
                   onClick={() => handleRotate(r, c)}
                   aria-label={`Rotate conduit row ${r + 1} col ${c + 1}`}
+                  aria-description={[powered ? 'Powered' : 'Offline', tile.booster ? 'Booster' : '',
+                    n && 'North', e && 'East', s && 'South', w && 'West'].filter(Boolean).join(' ')}
                   className={`relative aspect-square rounded-xl border p-1 transition-all active:scale-95 ${
                     powered
                       ? 'border-[#38BDF8]/80 bg-[#0D2234] shadow-[0_0_14px_rgba(56,189,248,0.28)]'
@@ -1468,6 +1470,7 @@ export const HolocronAlchemyGame: React.FC<{
                   type="button"
                   disabled={st.finished}
                   onClick={() => pulseNode(r, c)}
+                  aria-pressed={lit}
                   aria-label={`Channel Kyber node ${num}`}
                   className={`aspect-square rounded-xl border flex flex-col items-center justify-center transition-all active:scale-95 ${
                     lit

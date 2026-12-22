@@ -478,6 +478,7 @@ export const BactaSurgeryGame: React.FC<{
         ).map((t) => (
           <button
             key={t.id}
+            aria-pressed={activeTool === t.id}
             type="button"
             onClick={() => {
               setActiveTool(t.id);
@@ -509,6 +510,9 @@ export const BactaSurgeryGame: React.FC<{
           <line x1="50" y1="64" x2="330" y2="64" stroke="#183430" strokeWidth="2" />
           {nodes.map((n) => (
             <g key={n.id} onClick={() => stabilize(n.id)} className="cursor-pointer">
+              <circle cx={n.x} cy={n.y} r="29" fill="transparent"
+                stroke={!n.stable && n.tool === activeTool ? '#93dcff' : 'transparent'}
+                strokeWidth="2" strokeDasharray="4 4" />
               <circle
                 cx={n.x}
                 cy={n.y}
@@ -547,9 +551,16 @@ export const BactaSurgeryGame: React.FC<{
             </g>
           ))}
         </svg>
-        <p className="text-[11px] text-center text-[#94A3B8]">
-          Tap trauma nodes or press [1–6]! Matching the node&apos;s tool tag (GEL/SUT/DEF) grants bonus stability.
-        </p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {nodes.map(n => <button key={n.id} type="button" disabled={n.stable} onClick={() => stabilize(n.id)}
+            aria-label={n.label + ' · ' + toolBadge(n.tool)}
+            className="min-h-[44px] rounded-lg bg-[#162838] text-xs disabled:opacity-50">
+            {n.id + 1} · {n.stable ? 'OK' : toolBadge(n.tool)}
+            {!n.stable && <span className="block text-[11px]" style={{ color: n.critical ? '#ff9385' : '#b6ddec' }}>
+              {n.critical ? 'Urgent' : n.tool === activeTool ? 'Match' : 'Treat'}
+            </span>}
+          </button>)}
+        </div>
       </div>
     </div>
   );
@@ -676,6 +687,15 @@ export const ForceTelekinesisGame: React.FC<{
       orbRef.current.x = Math.max(24, Math.min(W - 24, orbRef.current.x + orbRef.current.vx * dt));
       orbRef.current.y = Math.max(24, Math.min(H - 24, orbRef.current.y + orbRef.current.vy * dt));
 
+      // A short trajectory gives the player a chance to brake before overshooting.
+      ctx.save();
+      ctx.strokeStyle = '#cbeaffbb';
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(orbRef.current.x, orbRef.current.y);
+      ctx.lineTo(orbRef.current.x + orbRef.current.vx * 0.4, orbRef.current.y + orbRef.current.vy * 0.4);
+      ctx.stroke();
+      ctx.restore();
       drawFacetedMonolith(ctx, orbRef.current.x, orbRef.current.y, inRing, elapsed);
       drawHoloScanlinesAndBrackets(ctx, W, H, inRing ? 'rgba(78, 186, 135, 0.45)' : 'rgba(56, 189, 248, 0.35)');
 

@@ -663,6 +663,7 @@ export const ImperialCodeCylinderGame: React.FC<{
             key={i}
             type="button"
             disabled={st.finished}
+            aria-pressed={cursor === i}
             onClick={() => setCursor(i)}
             className={`min-h-[52px] rounded-xl border px-2 py-2 text-center font-mono-tabular text-xs font-bold transition-colors ${
               cursor === i
@@ -699,13 +700,13 @@ export const ImperialCodeCylinderGame: React.FC<{
             No probes transmitted yet. Select 4 Aurebesh glyphs and Transmit Probe.
           </p>
         ) : (
-          st.attempts.map((att, idx) => (
+          [...st.attempts].reverse().map((att, idx) => (
             <div
               key={idx}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E2937] bg-[#111720] px-2.5 py-1.5 text-xs font-mono-tabular"
             >
               <span className="text-[#CBD5E1]">
-                #{idx + 1}: {att.guess.join(' · ')}
+                #{st.attempts.length - idx}: {att.guess.join(' · ')}
               </span>
               <span className="flex items-center gap-2">
                 <span className="text-[#4EBA87]">{att.exact} Exact</span>
@@ -838,6 +839,10 @@ export const CarboniteCalibrationGame: React.FC<{
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const forecast = (action: Parameters<typeof stepCarboniteCalibration>[1]) => {
+    const next = stepCarboniteCalibration(st, action, () => 0.5);
+    return <span className="block mt-1 text-xs text-white">≈ {next.temperature}% / {next.pressure}%</span>;
+  };
   const tempOk = st.temperature >= 38 && st.temperature <= 62;
   const pressOk = st.pressure >= 38 && st.pressure <= 62;
 
@@ -929,6 +934,7 @@ export const CarboniteCalibrationGame: React.FC<{
           className="min-h-[48px] rounded-xl border border-[#2C3A4F] bg-[#16202C] px-3 text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8] disabled:opacity-45"
         >
           [Q] Cool Temp / +Pressure
+          {forecast('cool_pressurize')}
         </button>
         <button
           type="button"
@@ -937,6 +943,7 @@ export const CarboniteCalibrationGame: React.FC<{
           className="min-h-[48px] rounded-xl border border-[#2C3A4F] bg-[#16202C] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-45"
         >
           [W] Heat Temp / +Pressure
+          {forecast('heat_pressurize')}
         </button>
         <button
           type="button"
@@ -945,6 +952,7 @@ export const CarboniteCalibrationGame: React.FC<{
           className="min-h-[48px] rounded-xl border border-[#2C3A4F] bg-[#16202C] px-3 text-xs font-semibold text-[#93C5FD] hover:border-[#38BDF8] disabled:opacity-45"
         >
           [A] Cool Temp / -Bleed
+          {forecast('cool_bleed')}
         </button>
         <button
           type="button"
@@ -953,6 +961,7 @@ export const CarboniteCalibrationGame: React.FC<{
           className="min-h-[48px] rounded-xl border border-[#2C3A4F] bg-[#16202C] px-3 text-xs font-semibold text-[#FCA5A5] hover:border-[#F07171] disabled:opacity-45"
         >
           [S] Heat Temp / -Bleed
+          {forecast('heat_bleed')}
         </button>
       </div>
     </div>
