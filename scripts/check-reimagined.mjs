@@ -19,7 +19,7 @@ try {
     if (!await summary.evaluate(el=>el.parentElement.open)) await summary.tap();
   };
   const tap = async name => {
-    if (['lives','butterfly','horizons'].includes(name)) await openTools();
+    if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
   // An old family save can reach Succession Preview without creating a new child.
@@ -207,6 +207,8 @@ try {
   await byId('lg5-last-feedback').waitFor();
   await byId('lg5-active-beat').waitFor({state:'detached'});
   await page.reload();
+  // Timelines is also available directly on the title screen, outside My Life.
+  await byId('title-continue-btn').waitFor();
   await tap('butterfly');
   await byId('bf-diff').waitFor();
   assert.ok((await byId('bf-pair').innerText()).includes('Second chance'));
