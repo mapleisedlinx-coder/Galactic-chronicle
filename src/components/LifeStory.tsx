@@ -3,10 +3,14 @@ import { ChevronLeft, ChevronRight, Orbit, Sparkles } from 'lucide-react';
 import { useGameState } from '../context/GameStateContext';
 import { ambitions, progress } from '../engine/infiniteLives';
 import { busy, freeTime, inStory } from '../engine/lifeFlow';
-import { lifeStories, type Response } from '../engine/lifeStories';
+import { lifeStories, type Response, type Story } from '../engine/lifeStories';
 import { playDatapadTone } from '../engine/sound';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import './lifeStory.css';
+
+// A story can change its choices in place, such as a campaign leading to a ballot.
+// Hide only the step already answered, so a follow-up can appear in the same year.
+const stepKey = (story: Story) => [story.id, ...story.choices.map(o => o.id)].join(':');
 
 export function LifeStory({state:s,catalog:c}:{state:Life;catalog:GameCatalog}) {
   const { commitState }=useGameState();
@@ -16,7 +20,7 @@ export function LifeStory({state:s,catalog:c}:{state:Life;catalog:GameCatalog}) 
   const [selected,select]=useState('');
   const [receipt,report]=useState('');
   const [answered,mark]=useState<string[]>([]);
-  const remaining=stories.filter(v=>!answered.includes(v.id));
+  const remaining=stories.filter(v=>!answered.includes(stepKey(v)));
   const available=remaining.slice(0,Math.max(3,remaining.filter(v=>v.priority===0).length));
   const current=available.find(v=>v.id===selected)??available[0];
   const index=available.indexOf(current);
@@ -34,7 +38,7 @@ export function LifeStory({state:s,catalog:c}:{state:Life;catalog:GameCatalog}) 
     commitState(next,o.decision);
     report(log?.body??o.label);
     select('');
-    mark(ids=>[...ids,current.id]);
+    mark(ids=>[...ids,stepKey(current)]);
   }
   const move=(by:number)=>{
     select(available[(index+by+available.length)%available.length].id);

@@ -229,7 +229,7 @@ function civicStories(s:Life,c:GameCatalog,tell:Tell) {
   if (!seat) scene('council','A seat on the council','Run for office on '+(here?.name??s.homeworld)+'. Choose a pledge and count the votes this year.',/^promise-/);
   else if (!seat.remaining) scene('vote',seat.name+' goes to the polls','You have '+poll+'% support. Voting closes this year.',/^(files|debate|buy|vote)$/,0);
   else {
-    scene('orders','The council at '+seat.name,'The treasury has '+seat.budget+' budget left. You have '+seat.remaining+' years in office.',/^order-/,1);
+    scene('orders','The council at '+seat.name,'The treasury has '+seat.budget+' budget left. You have '+seat.remaining+' years in office.',/^order-/,0);
     scene('treaty','Delegates from '+seat.partner.name,'The other side wants a commitment before the next session.',/^(talk-|match|counter|walk)/,seat.offer?1:4);
   }
 }

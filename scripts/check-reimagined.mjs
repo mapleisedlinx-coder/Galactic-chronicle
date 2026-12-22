@@ -199,7 +199,7 @@ try {
   await tap('bf-create');
   await byId('bf-play-slot_2').waitFor();
   await tap('bf-play-slot_2');
-  await openTools();
+  // Resuming a pending decision opens its panel. A second tap can close it.
   await byId('lg5-active-beat').waitFor();
   assert.equal(await byId('lg5-active-beat').locator('h3').innerText(),before);
   const alternate = byId('lg5-active-beat').locator('button:enabled').nth(1);
@@ -414,6 +414,31 @@ try {
   assert.equal(await byId('sa-order-docks').count(),0);
   await tap('sa-close');
   console.log('Shadows saved the witness. Ascendancy restored the election and budget.');
+  // Start a campaign, then finish the election and first budget without reopening Career.
+  await page.close();
+  page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await page.addInitScript(() => { Math.random = () => 0.82; });
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('redline');
+  await tap('rl-career');
+  await tap('mobile-tab-path');
+  await tap('path-subtab-duty');
+  await tap('ascendancy');
+  await tap('sa-promise-clinic');
+  await tap('sa-close');
+  await tap('mobile-tab-self');
+  await tap('answer-vote-buy');
+  await byId('answer-vote-buy').waitFor({state:'detached'});
+  await tap('answer-vote-vote');
+  assert.match(await byId('story-result').innerText(), /Elected/);
+  await tap('answer-orders-clinic');
+  assert.match(await byId('story-result').innerText(), /night clinics/);
+  assert.equal(await byId('life-tools').evaluate(el => el.parentElement.open), false);
+  console.log('6.3 finished the campaign, counted votes and funded clinics directly on My Life.');
   // A new company uses real credits and a real shipment order, with no save injection.
   await page.close();
   page = await browser.newPage({
