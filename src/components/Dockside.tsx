@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import { CalendarClock, ChevronRight, Anchor, Radio, Archive, Users } from 'lucide-react';
 import {formatGalacticYear as year} from '../engine/enginePrimitives';
-import {planPort,portLock,plans,startPort,endings,rescueOptions,rescue,evacuation,retireMate,
+import {RelayArt, RelayProgress} from './Relay';
+import {workshopView, workshopAction} from '../engine/workshop';
+import {planPort,portLock,portCost,plans,startPort,endings,rescueOptions,rescue,evacuation,retireMate,
   candidates,dockLock,answerErrand,responses,replyLock,type Reminder,type Keepsake} from '../engine/dockside';
 import {keepsakes,pinKeepsake} from '../engine/infiniteLives';
 import type {CharacterState as Life} from '../engine/types';
@@ -34,6 +36,21 @@ export function PromiseLetter(props:Props) {
   </section>;
 }
 
+function WorkshopCard(props:Props) {
+  const {s}=props;
+  const view=workshopView(s);
+  return <section className="ck-card" data-testid="workshop-card">
+    <small>Second Shift · Repair workshop</small>
+    <h3>{view.title}</h3>
+    <p>{view.text}</p>
+    <RelayProgress work={s.dock?.workshop}/>
+    {view.choices.map(o=><button key={o.id} type="button" data-testid={'workshop-'+o.id}
+      disabled={!!o.lock} onClick={()=>perform(props,workshopAction(s,o.id))}>
+      {o.label}<span>{o.detail}</span>{o.lock&&<span>{o.lock}</span>}
+    </button>)}
+  </section>;
+}
+
 export function Dockside(props:Props) {
   const {s}=props;
   const p=s.dock?.port??startPort(s);
@@ -43,6 +60,7 @@ export function Dockside(props:Props) {
   const {lock,extra,reserve,condition}=evacuation(s);
   const portReason=portLock(s);
   return <>
+    <WorkshopCard {...props}/>
     <section className="ck-card" data-testid="quay">
       <small><Anchor size={16}/> Hearth Quay · Year {p.year} of 3</small>
       <h3>{p.ending?({community:'The workers own the port',company:'Corporate takeover',closed:'Port closed'})[p.ending]:
@@ -57,11 +75,11 @@ export function Dockside(props:Props) {
         </details>
         {p.selected&&<b>{plans[p.selected].title} · {signed(-plans[p.selected].cost)} cr booked</b>}
         {portReason?<p>{portReason}</p>:keys(plans).map(k=>{
-          const a=plans[k];
-          return <button key={k} data-testid={'port-'+k} disabled={p.cash<a.cost} onClick={()=>perform(props,planPort(s,k))}>
-            {a.title} · {signed(-a.cost)} cr
+          const a=plans[k],cost=portCost(s,k);
+          return <button key={k} data-testid={'port-'+k} disabled={p.cash<cost} onClick={()=>perform(props,planPort(s,k))}>
+            {a.title} · {signed(-cost)} cr
             <span>Next year · {signed(a.traffic)} arrivals · {signed(a.jobs)} jobs{k==='deal'?' · Company rights':''}</span>
-            {p.cash<a.cost&&<span>Insufficient port funds</span>}
+            {p.cash<cost&&<span>Insufficient port funds</span>}
           </button>;
         })}
       </>}
@@ -97,6 +115,7 @@ export function Dockside(props:Props) {
 }
 
 function ObjectArt({art}:{art:Keepsake['art']}) {
+  if(art==='relay')return <RelayArt/>;
   return <svg width="74" height="60" viewBox="0 0 100 76" fill="none" aria-hidden="true">
     {art==='badge'?<g stroke="#ffe3a6" strokeWidth="2">
       <path d="M49 53 12 33 6 18 49 29 94 18 88 33Z" fill="#94683d"/>
@@ -129,7 +148,7 @@ export function TrophyWall({s,commit}:Props) {
         aria-label={p.owner+' · '+p.caption}><ObjectArt art={p.art}/>{p.owner}</button>:<div key={i}>◇</div>;
     })}</div>
     {item?<><div className="ck-receipt" data-testid="trophy-story">
-      <ObjectArt art={item.art}/><small>{{ticket:'Boarding pass',badge:'Flight badge',sketch:'Field sketch'}[item.art]}</small>
+      <ObjectArt art={item.art}/><small>{{ticket:'Boarding pass',badge:'Flight badge',sketch:'Field sketch',relay:'Power relay'}[item.art]}</small>
       <b>{item.owner} · {year(item.year)}</b><p>{item.caption}</p></div>
       <button data-testid="pin-trophy" disabled={!pinned&&pins.length>=3} onClick={()=>commit(pinKeepsake(s,item.id),pinned?'Unpinned':'Pinned','confirm')}>
         {pinned?'Remove from wall':pins.length>=3?'Unpin another keepsake first':'Pin for future generations'}</button>

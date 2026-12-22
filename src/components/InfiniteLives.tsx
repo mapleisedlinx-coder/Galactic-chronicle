@@ -6,7 +6,7 @@ import { Aperture, Check, ChevronRight, HeartHandshake, Infinity as Loop, Landma
 import { formatGalacticYear, getPlayableChildren } from '../engine/enginePrimitives';
 import { hasActionPoints } from '../engine/actionPoints';
 import { acceptGrant, ambitions, canAct, chapter, chooseGoal, GRANT, NOW, progress, ready, settle,
-  takeRest, type Ambition } from '../engine/infiniteLives';
+  restedHealth, takeRest, type Ambition } from '../engine/infiniteLives';
 import type { CharacterState as Life } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import './infiniteLives.css';
@@ -72,7 +72,7 @@ export function Ledger({s,commit,close,initial='Goals'}:{s:Life;commit:Expansion
         <p>Rest once a year. An injury still needs treatment in the Med-Bay.</p>
         <button disabled={!allowed || restYear===s.currentYear || !hasActionPoints(s)}
           onClick={()=>apply(takeRest(s),'Time to recover')}>
-          {restYear===s.currentYear?'Already rested this year':'Rest to '+Math.max(32,s.stats.health+12)+' health · 1 AP'}
+          {restYear===s.currentYear?'Already rested this year':'Rest to '+restedHealth(s)+' health · 1 AP'}
         </button>
       </section>}
       <section className="il-focus" aria-live="polite" data-testid="il-focus">

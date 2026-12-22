@@ -6,6 +6,7 @@ import { busy, freeTime, inStory } from '../engine/lifeFlow';
 import { lifeStories, type Response, type Story } from '../engine/lifeStories';
 import { playDatapadTone } from '../engine/sound';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
+import { RelayProgress } from './Relay';
 import './lifeStory.css';
 
 // A story can change its choices in place, such as a campaign leading to a ballot.
@@ -27,7 +28,7 @@ export function LifeStory({state:s,catalog:c}:{state:Life;catalog:GameCatalog}) 
   const {goal,reward,lastActivity}=s.lifeLine??{};
   const last=lastActivity?.year===s.currentYear-1?lastActivity:undefined;
   const news=s.chronicle.find(e=>e.year===s.currentYear &&
-    /^(dock_|inquiry_|home_|horizons_|frontlines_|mail_|house_|affairs_|command_|lives_)/.test(e.id));
+    /^(workshop_|dock_|inquiry_|home_|horizons_|frontlines_|mail_|house_|affairs_|command_|lives_)/.test(e.id));
   if (s.sandboxRules?.challenge!=null) return null;
   function respond(o:Response) {
     if (o.lock) return;
@@ -80,6 +81,7 @@ export function LifeStory({state:s,catalog:c}:{state:Life;catalog:GameCatalog}) 
           </nav>}
         </div>
         <h3>{current.title}</h3><p>{current.text}</p>
+        {current.id==='workshop' && <RelayProgress work={s.dock?.workshop}/>}
         {current.choices.map(o=><button type="button" key={o.id} className="story-answer"
           disabled={!!o.lock} data-testid={'answer-'+current.id+'-'+o.id} onClick={()=>respond(o)}>
           <b>{o.label}</b><span>{o.detail}</span>{o.lock && <em>{o.lock}</em>}

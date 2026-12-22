@@ -1,9 +1,10 @@
 import type { CharacterState as Life, GameCatalog } from './types';
 import type { Decision } from './butterfly';
+import { workshopAction, workshopView } from './workshop';
 import { busy, inStory } from './lifeFlow';
 import { hash } from './livingWorld';
 import { ambitions, chooseGoal, ready, settle, type Ambition } from './infiniteLives';
-import { candidates, evacuation, planPort, plans, portLock, replyLock, answerErrand,
+import { candidates, evacuation, planPort, plans, portCost, portLock, replyLock, answerErrand,
   rescue, rescueOptions, responses, retireMate, startPort } from './dockside';
 import { answerFile, collectEvidence, exhibits, fileInquiry, findings, investigation, proof } from './lanternInquiry';
 import { answerDispatch, commissionLock, dispatchOffer, navigatorChoice, paths, signCommission } from './commandAndKin';
@@ -51,9 +52,9 @@ function dockStories(s:Life,tell:Tell) {
         'The dockers offer you a three-year lease. Your first order starts the clock.')+
         ' Port funds · '+p.cash+' cr. '+p.jobs+' jobs, '+p.traffic+' arrivals.',
       keys(plans).map(id=>{
-        const plan=plans[id];
-        return {id,label:plan.title,detail:signed(-plan.cost)+' port cr · '+signed(plan.jobs)+' jobs · +'+plan.traffic+' arrivals',
-          lock:p.cash<plan.cost?'Insufficient port funds':'',run:()=>planPort(s,id)};
+        const plan=plans[id], cost=portCost(s,id);
+        return {id,label:plan.title,detail:signed(-cost)+' port cr · '+signed(plan.jobs)+' jobs · +'+plan.traffic+' arrivals',
+          lock:p.cash<cost?'Insufficient port funds':'',run:()=>planPort(s,id)};
       }),port?0:4);
   }
   const ship=evacuation(s);
@@ -248,6 +249,12 @@ export function lifeStories(s:Life,c:GameCatalog):Story[] {
       id:o.id,label:o.label,detail:o.summary,lock:o.disabled?o.disabledReason||'Unavailable':'',
       run:()=>resolveLivingGalaxy5Decision(s,o.id,c).state})),1);
   }
+  if (s.age>=16) {
+    const bench=workshopView(s);
+    if (bench.featured) tell('workshop',bench.title,bench.text,bench.choices.map(o=>({
+      ...o,run:()=>workshopAction(s,o.id)
+    })),1);
+  }
   personalStories(s,tell);
   dockStories(s,tell);
   workStories(s,c,tell);
@@ -272,7 +279,7 @@ export function lifeStories(s:Life,c:GameCatalog):Story[] {
       goals.map(id=>({id,label:ambitions[id].name,detail:ambitions[id].task,run:()=>chooseGoal(s,id)})));
   }
   const offset=hash(s.id)+s.age;
-  const rank=(v:Story)=>v.priority===0?0:v.priority===1 && s.age%3!==2?1:
+  const rank=(v:Story)=>v.priority===0?0:v.id==='workshop'?0.5:v.priority===1 && s.age%3!==2?1:
     (v.priority===2 && s.age%2===0 || v.priority===3 && s.age%3===0)?2:4;
   const split=offset%Math.max(1,list.length);
   return [...list.slice(split),...list.slice(0,split)].sort((a,b)=>rank(a)-rank(b));

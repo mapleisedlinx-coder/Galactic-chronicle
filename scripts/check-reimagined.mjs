@@ -769,6 +769,62 @@ try {
   await page.getByText('Age 27',{exact:true}).first().waitFor();
   assert.equal(await byId('year-preview').count(),0);
   console.log('Dockside, pinning, appointment, rest, annual order links and one-year advance passed');
+  // A pre-6.4 heir already has the invitation. Use the real +1 Yr and save slot.
+  await page.close();
+  page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  await page.addInitScript(state=>{
+    Math.random=()=>.82;
+    const key='sw_life_sim_save_slots_v2';
+    state.dock={letter:'To Ren from Sol · We served three tours. My workshop is open. Bring your own gloves.'};
+    state.stats.health=90;
+    if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+      slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+    }));
+  },historic);
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('title-continue-btn');
+  const bench=byId('story-workshop');
+  await bench.waitFor();
+  assert.match(await bench.innerText(),/To Ren from Sol/);
+  await tap('answer-workshop-join');
+  await byId('answer-workshop-wind').waitFor();
+  assert.match(await byId('story-plan').innerText(),/Wind the copper coil/);
+  await tap('mobile-ageup-btn');
+  await byId('story-memory').waitFor();
+  assert.match(await byId('story-memory').innerText(),/Forty turns/);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.dock.workshop?.stage==='wound');
+  await page.reload();
+  await tap('title-continue-btn');
+  await byId('answer-workshop-test').waitFor();
+  assert.match(await bench.innerText(),/1 of 2 shifts/);
+  await tap('answer-workshop-test');
+  await byId('answer-workshop-clinic').waitFor();
+  for(const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    await bench.scrollIntoViewIfNeeded();
+    assert.ok(await bench.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.equal(await bench.locator('button[data-testid^="answer-workshop-"]').count(),3);
+    await page.screenshot({path:'ui-checks/relay-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('answer-workshop-quay');
+  await bench.waitFor({state:'detached'});
+  assert.match(await byId('story-result').innerText(),/700 cr/);
+  assert.equal(await byId('life-tools').evaluate(el=>el.parentElement.open),false);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.dock.workshop?.stage==='quay');
+  await page.reload();
+  await tap('title-continue-btn');
+  await tap('lives');
+  await tap('il-Dockside');
+  assert.match(await byId('workshop-card').innerText(),/Relay delivered/i);
+  assert.equal(await byId('workshop-card').locator('button').count(),0);
+  assert.match(await byId('port-repair').innerText(),/250 cr/);
+  await tap('il-Trophies');
+  assert.match(await byId('trophy-story').innerText(),/Power relay/i);
+  await tap('il-close');
+  console.log('6.4 restored a family letter, advanced one automatic shift, tested the relay and verified the discount and trophy after reload.');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
 } catch (error) {

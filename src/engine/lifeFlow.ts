@@ -1,4 +1,5 @@
 import type { CharacterState as Life, GameCatalog } from './types';
+import { workshopAction, workshopView } from './workshop';
 import { worldMenu } from './worldActions';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canTakeFreeRoutine, hasActionPoints } from './actionPoints';
@@ -38,6 +39,11 @@ export function freeTime(s: Life, c: GameCatalog): Activity | undefined {
   const promise = due(s);
   if (promise && ap && !mailLocked(s) && (s.mail?.lastAge ?? -1) < s.age) {
     return { title:'Keep your promise to '+promise.name, ap:1, run:()=>answer(s,promise.id,'kept') };
+  }
+  // The player chooses whether to enrol and where the relay goes. Only lessons can run on Auto.
+  if (ap && s.dock?.workshop) {
+    const lesson=workshopView(s).choices.find(o=>!o.lock && (o.id==='wind' || o.id==='test'));
+    if (lesson) return {title:lesson.label,ap:1,run:()=>workshopAction(s,lesson.id)};
   }
   const place = c.planets.find(p=>p.id===s.currentPlanetId);
   if (place && s.lifeLine?.goal === 'skies' && !s.lifeLine.reward &&

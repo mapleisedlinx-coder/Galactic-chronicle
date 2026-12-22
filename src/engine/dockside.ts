@@ -10,12 +10,15 @@ import {legendAlert} from './legends';
 import {hasActionPoints,spendActionPoint} from './actionPoints';
 import {makeUniqueChronicleId} from './chronicleIds';
 
+import {readWorkshop, workshopYear, type Workshop} from './workshop';
+
 export const plans={
   repair:{title:'Repair the freight lifts',cost:400,traffic:7,jobs:3},
   fees:{title:'Cut landing fees',cost:180,traffic:5,jobs:1},
   deal:{title:'Sign an exclusive route',cost:-300,traffic:10,jobs:-5},
 };
 type Plan=keyof typeof plans;
+export const portCost=(s:Life,k:Plan)=>plans[k].cost-(k==='repair'&&s.dock?.workshop?.stage==='quay'?150:0);
 interface Port {
   started:number; cash:number; traffic:number; jobs:number; year:number;
   corporate:boolean; selected?:Plan; report?:string; ending?:'community'|'company'|'closed';
@@ -33,9 +36,10 @@ export const rescueOptions={
 type Route=keyof typeof rescueOptions;
 interface Rescue {route:Route; year:number; ship?:string; letter?:string}
 interface Veteran {id:string; name:string; event:string; year:number; trust:number; scene?:string}
-export interface Keepsake {id:string;owner:string;year:number;caption:string;art:'badge'|'sketch'|'ticket'}
+export interface Keepsake {id:string;owner:string;year:number;caption:string;art:'badge'|'sketch'|'ticket'|'relay'}
 type PromiseNote={id:string;name:string;parent:string;text:string;year:number};
 export interface Dockside {
+  workshop?:Workshop;
   inquiry?: Inquiry; familyFile?: FamilyFile;
   dismissed?:number; port?:Port; rescue?:Rescue; veteran?:Veteran;
   errand?:PromiseNote; pins?:Keepsake[]; letter?:string;
@@ -45,6 +49,7 @@ const year=Number.isSafeInteger;
 export function readDock(d?:Dockside):Dockside|undefined {
   if(!d || typeof d!=='object') return;
   const ok:Dockside={};
+  if (d.workshop) ok.workshop=readWorkshop(d.workshop);
   if (d.inquiry) ok.inquiry = readInquiry(d.inquiry);
   if (d.familyFile) ok.familyFile = readFamilyFile(d.familyFile);
   const {port:p,rescue:r,veteran:v,errand:e}=d;
@@ -59,7 +64,7 @@ export function readDock(d?:Dockside):Dockside|undefined {
     (!v.scene||validText(v.scene))) ok.veteran=v;
   if(e && year(e.year) && [e.id,e.name,e.parent,e.text].every(validText)) ok.errand=e;
   if(Array.isArray(d.pins)) ok.pins=d.pins.filter(k=>k && year(k.year) && [k.id,k.owner,k.caption].every(validText) &&
-    ['badge','sketch','ticket'].includes(k.art)).slice(0,3);
+    ['badge','sketch','ticket','relay'].includes(k.art)).slice(0,3);
   return ok;
 }
 function record(s:Life,delta:Dockside,title:string,body:string):Life {
@@ -73,8 +78,8 @@ export const portLock=(s:Life)=>dockLock(s)||(s.age<18?'Take a lease at age 18.'
   s.dock?.port?.selected?'Orders placed. Advance one year for the report.':'');
 export function planPort(s:Life,k:Plan):Life {
   const p=s.dock?.port??startPort(s);
-  if(portLock(s)||!Object.hasOwn(plans,k)||plans[k].cost>p.cash) return s;
-  return record(s,{port:{...p,selected:k,cash:p.cash-plans[k].cost}},'Hearth Quay · Year '+p.year,
+  if(portLock(s)||!Object.hasOwn(plans,k)||portCost(s,k)>p.cash) return s;
+  return record(s,{port:{...p,selected:k,cash:p.cash-portCost(s,k)}},'Hearth Quay · Year '+p.year,
     plans[k].title+'. The crews will report at year end.');
 }
 function closeBooks(s:Life,p:Port) {
@@ -154,7 +159,7 @@ export function dockYear(s:Life):Life {
     const morale=clamp(s.stats.morale+(lost?0:v.trust>=55?6:3),0,100);
     s=record({...s,stats:{...s.stats,morale}},{veteran:{...v,scene}},lost?'In remembrance':'After the uniform',scene+' '+v.event);
   }
-  return ruleOnInquiry(s);
+  return workshopYear(ruleOnInquiry(s));
 }
 
 export function inheritDock(parent:Life,heir:Life):Dockside {
