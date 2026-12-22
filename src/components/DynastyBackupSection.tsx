@@ -3,6 +3,7 @@ import { Archive, CheckCircle2, Download, RotateCcw, Upload, X } from 'lucide-re
 import type { CharacterState } from '../engine/types';
 import {
   exportCharacterSaveJson,
+  migrateCharacterState,
 } from '../engine/engine';
 import {
   exportFullDynastyBundleJson,
@@ -116,11 +117,14 @@ export const DynastyBackupSection: React.FC<DynastyBackupSectionProps> = ({
         res.restoredPreferences ? 'Preferences' : null,
       ].filter(Boolean);
       const summary = `Restored Dynasty Archive (${parts.join(' · ')}).`;
+      const safePrimary = res.primaryState
+        ? (migrateCharacterState(res.primaryState) ?? res.primaryState)
+        : null;
       setPendingRawJson(null);
       setRawJsonInput('');
       setShowPasteBox(false);
       setFeedback(summary);
-      onRestored(res.primaryState, summary);
+      onRestored(safePrimary, summary);
     } else {
       playDatapadTone('alert');
       setFeedback(res.error ?? 'Restore failed.');

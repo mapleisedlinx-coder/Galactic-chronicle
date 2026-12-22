@@ -577,15 +577,22 @@ it('applies ship bay tier buffs, idempotent 3-phase approach/objective effects, 
   assert.equal(baseSession.momentum, 10);
   assert.ok(baseSession.playerMaxIntegrity >= 122);
 
-  // Switching approaches must replace prior approach deltas cleanly without double stacking
-  const stealth = applyMilitaryApproachToSession(baseSession, 'stealth_spoof');
+  // Switching approaches repeatedly must never accumulate enemyPower rounding drift
+  const oddSession = {
+    ...baseSession,
+    baseEnemyPower: 15,
+    deployment: { ...baseSession.deployment, enemyPower: 15 },
+  };
+  const stealth = applyMilitaryApproachToSession(oddSession, 'stealth_spoof');
   const stealthAgain = applyMilitaryApproachToSession(stealth, 'stealth_spoof');
   assert.equal(stealthAgain, stealth);
-  assert.equal(stealth.tacticalResource, baseSession.tacticalResource + 1);
-  const spearhead = applyMilitaryApproachToSession(stealth, 'spearhead_assault');
-  assert.equal(spearhead.playerAttackBonus, baseSession.playerAttackBonus + 7);
-  assert.equal(spearhead.momentum, baseSession.momentum + 15);
-  assert.equal(spearhead.tacticalResource, baseSession.tacticalResource);
+  assert.equal(stealth.tacticalResource, oddSession.tacticalResource + 1);
+  const recon = applyMilitaryApproachToSession(stealth, 'recon_lock');
+  const spearhead = applyMilitaryApproachToSession(recon, 'spearhead_assault');
+  assert.equal(spearhead.deployment.enemyPower, 15);
+  assert.equal(spearhead.playerAttackBonus, oddSession.playerAttackBonus + 7);
+  assert.equal(spearhead.momentum, oddSession.momentum + 15);
+  assert.equal(spearhead.tacticalResource, oddSession.tacticalResource);
 
   // Phase 3 salvage objective grants +25% victory credits
   const wonBase: typeof baseSession = { ...spearhead, id: 'obj_win_base', outcome: 'victory' };
@@ -597,7 +604,7 @@ it('applies ship bay tier buffs, idempotent 3-phase approach/objective effects, 
   const salvageResult = applyMilitaryBattleOutcome(upgradedState, wonSalvage, catalog, () => 0.5);
   assert.ok(salvageResult.summary.creditsDelta > baseResult.summary.creditsDelta);
 
-  // KIA squadmate replacement clears KIA status and restores billet readiness
+  // KIA squadmate replacement clears KIA status and restores billet readiness with default morale
   const kiaState: CharacterState = {
     ...upgradedState,
     militaryCombat: {
@@ -610,7 +617,10 @@ it('applies ship bay tier buffs, idempotent 3-phase approach/objective effects, 
   assert.equal(supportOptions(kiaState)[1].status, 'kia');
   const recruited = recruitReplacementSquadmate(kiaState, 'orin', () => 0.3);
   const replacedOrin = supportOptions(recruited)[1];
+  const squadOrin = ensureMilitarySquadmates(recruited)[1];
   assert.equal(replacedOrin.status, 'ready');
+  assert.equal(replacedOrin.morale, 70);
+  assert.equal(squadOrin.morale, 70);
   assert.equal(replacedOrin.tours, 0);
   assert.equal(replacedOrin.trust, 35);
 });

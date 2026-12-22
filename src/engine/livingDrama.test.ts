@@ -97,4 +97,38 @@ test('commitRivalShowdownResult and updateLivingTestament persist cleanly throug
   const migratedV67 = migrateCharacterState(legacyV67);
   assert.ok(migratedV67);
   assert.deepEqual(migratedV67.sovereignHorizon?.resolvedDispatchKeys, []);
+
+  // Defeating a tracked active rival updates status to 'defeated' and syncs peakCredits
+  const withTrackedRival = {
+    ...life,
+    credits: life.peakCredits,
+    rivals: [
+      {
+        id: 'rival_tracked_1',
+        name: 'Vex Ordo',
+        title: 'Guild Tracker',
+        species: 'Human',
+        factionId: 'bounty_hunters_guild',
+        kind: 'bounty_hunter' as const,
+        threatLevel: 3,
+        bountyAmount: 900,
+        status: 'active' as const,
+        spawnYear: life.currentYear - 1,
+        lastEncounterYear: life.currentYear - 1,
+        reason: 'Contract dispute',
+      },
+    ],
+  };
+  const trackedDispatch = deriveYearlyDispatches(withTrackedRival).find((d) => d.kind === 'rival')!;
+  const defeated = commitRivalShowdownResult(withTrackedRival, {
+    dispatchId: trackedDispatch.id,
+    rivalId: 'rival_tracked_1',
+    rivalName: 'Vex Ordo',
+    outcome: 'victory',
+    countersLanded: 1,
+    overdriveUsed: false,
+  });
+  assert.equal(defeated.state.rivals?.[0].status, 'defeated');
+  assert.equal(defeated.state.rivals?.[0].resolvedOutcome, 'defeated');
+  assert.equal(defeated.state.peakCredits, defeated.state.credits);
 });

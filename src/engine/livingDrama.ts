@@ -400,6 +400,7 @@ export function resolveYearlyDispatch(
   const nextState: CharacterState = {
     ...state,
     credits: nextCredits,
+    peakCredits: Math.max(state.peakCredits, nextCredits),
     stats: nextStats,
     galactic_heat: nextHeat,
     deepLife: nextDeepLife,
@@ -512,7 +513,14 @@ export function commitRivalShowdownResult(
     nextHeat = clamp(nextHeat - 8, 0, 100);
     if (Array.isArray(state.rivals)) {
       nextRivals = state.rivals.map((r) =>
-        r.id === params.rivalId ? { ...r, active: false } : r,
+        r.id === params.rivalId
+          ? {
+              ...r,
+              status: 'defeated' as const,
+              resolvedOutcome: 'defeated' as const,
+              lastEncounterYear: state.currentYear,
+            }
+          : r,
       );
     }
     message = `Besting ${params.rivalName} in a Stance Showdown earned +${bounty.toLocaleString()} cr, +4 combat, +8 morale, and +8 merit.`;
@@ -532,6 +540,7 @@ export function commitRivalShowdownResult(
     state: {
       ...state,
       credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, nextCredits),
       stats: nextStats,
       galactic_heat: nextHeat,
       promotionMerit: nextMerit,

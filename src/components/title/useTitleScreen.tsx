@@ -594,6 +594,48 @@ export function useTitleScreen({
     });
   };
 
+  const handleQuickAdultStart = () => {
+    playDatapadTone('confirm');
+    const next = generateRandomCharacterSetup(catalog, {
+      eraId: selectedEraId,
+      startingYear: clampedStartYear,
+      name,
+      gender,
+      speciesId,
+      factionId,
+      forceMode,
+      originId,
+    });
+    const nextEraObj = catalog.eras.find((e) => e.id === next.eraId) ?? selectedEra;
+    const nextSpeciesObj = nextEraObj.speciesPool.find((s) => s.id === next.speciesId);
+    const homePool = nextSpeciesObj?.homeworlds ?? [];
+    const chosenHomeworld =
+      homePool.length > 0 ? homePool[Math.floor(Math.random() * homePool.length)] : undefined;
+    const seed = generateFamilyBackgroundSeed(catalog, {
+      characterName: next.name,
+      eraId: next.eraId,
+      speciesId: next.speciesId,
+      homeworld: chosenHomeworld || 'Coruscant',
+      factionId: next.factionId,
+      originId: next.originId,
+      startingAge: 18,
+      forceSensitive: next.forceMode === 'yes',
+    });
+    onStartNew({
+      name: next.name,
+      gender: next.gender,
+      eraId: next.eraId,
+      startingYear: next.startingYear,
+      speciesId: next.speciesId,
+      homeworld: chosenHomeworld,
+      factionId: next.factionId,
+      originId: next.originId,
+      startingAge: 18,
+      forceSensitive: next.forceMode === 'random' ? undefined : next.forceMode === 'yes',
+      familySeed: seed,
+    });
+  };
+
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (viewMode === 'step1') {
@@ -725,6 +767,7 @@ export function useTitleScreen({
     handleSelectNameStyle,
     handleRandomizeCharacter,
     handleQuickRandomStart,
+    handleQuickAdultStart,
     handleSubmit,
     focus,
     savedWorld,

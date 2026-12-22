@@ -167,6 +167,7 @@ export interface MilitaryBattleSession {
   theater: MilitaryTheater;
   scale: MilitaryCommandScale;
   deployment: MilitaryDeploymentOption;
+  baseEnemyPower?: number;
   unitDesignation: string;
   round: number;
   maxRounds: number;

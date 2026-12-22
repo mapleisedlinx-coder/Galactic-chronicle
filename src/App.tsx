@@ -15,6 +15,7 @@ import {
   getJobById,
   getWarAndDiplomacyEconomyModifiers,
   loadGameState,
+  migrateCharacterState,
   registerElectedOfficeJobFromState,
   registerProceduralStateContent,
   saveGameState,
@@ -524,8 +525,9 @@ function AppInner({ resume }: { resume: boolean }) {
 
   const requestedResume = useRef<string | undefined>(undefined);
   const handleContinue = useCallback(async (overrideState?: CharacterState, openPriority = false) => {
-    const target = overrideState ?? savedState;
-    if (!target) return;
+    const rawTarget = overrideState ?? savedState;
+    if (!rawTarget) return;
+    const target = migrateCharacterState(rawTarget) ?? rawTarget;
     playDatapadTone('confirm');
     registerProceduralStateContent(target);
     registerElectedOfficeJobFromState(target, catalog ?? undefined);

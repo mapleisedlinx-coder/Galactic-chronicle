@@ -5,6 +5,8 @@ import {
   resolveEraPrologueChoice,
   type ActiveEraPrologueView,
 } from '../engine/eraPrologues';
+import { capture, recordAnswer } from '../engine/butterfly';
+import { getActiveSaveSlotId } from '../engine/saveSlots';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { triggerDatapadHaptic } from '../engine/haptics';
 import { playDatapadTone } from '../engine/sound';
@@ -36,11 +38,20 @@ export const EraPrologueModal: React.FC<EraPrologueModalProps> = ({
   const carryoverYearLabel = formatGalacticYear(state.currentYear + 1);
 
   const handleChoose = (choiceId: string) => {
+    const chosenOpt = activePrologue.choices.find((o) => o.id === choiceId);
+    const decision = {
+      kind: 'Era' as const,
+      key: activePrologue.prologue.id,
+      title: activePrologue.prologue.title,
+      choice: chosenOpt?.displayLabel ?? choiceId,
+    };
     const res = resolveEraPrologueChoice(state, activePrologue.prologue.id, choiceId, catalog);
     if (res.success) {
+      capture(getActiveSaveSlotId(), state, decision, () => {});
+      const committed = recordAnswer(res.state, decision);
       playDatapadTone('holonet');
       triggerDatapadHaptic('promote');
-      onCommitState(res.state, res.message, 'confirm');
+      onCommitState(committed, res.message, 'confirm');
       onClose();
     } else {
       setFeedback(res.message);

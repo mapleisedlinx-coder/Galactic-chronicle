@@ -49,6 +49,7 @@ type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'selectedEra'
   | 'browseEra'
   | 'handleQuickRandomStart'
+  | 'handleQuickAdultStart'
   | 'focus'
   | 'savedWorld'
   | 'savedEra'
@@ -79,6 +80,7 @@ export function LandingView({ panel }: { panel: Props }) {
     selectedEra,
     browseEra,
     handleQuickRandomStart,
+    handleQuickAdultStart,
     focus,
     savedWorld,
     savedEra,
@@ -207,9 +209,24 @@ export function LandingView({ panel }: { panel: Props }) {
                   className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
-                  <span>Random life</span>
+                  <span>Random life (Age 0)</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                data-testid="title-adult-start-btn"
+                onClick={handleQuickAdultStart}
+                className="aaa-cta-secondary flex w-full items-center justify-between gap-2 rounded-lg px-4 min-h-[48px] text-sm font-semibold border-[#E2A138]/40"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
+                  <span>Quick adult start (Age 18)</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#F4D18C]">
+                  Careers &amp; travel ready <ArrowRight size={16} />
+                </span>
+              </button>
 
               <button type="button" className="aaa-cta-secondary flex w-full items-center justify-between gap-2 rounded-lg px-4 min-h-[48px] text-sm font-semibold"
                 data-testid="open-arcade" onClick={() => setPractice(true)}>

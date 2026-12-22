@@ -2,6 +2,7 @@ import { CollapsibleSection } from '../CollapsibleSection';
 import { Dice5, Search } from 'lucide-react';
 import { CHARACTER_GENDERS, getGenderLabel, getSpeciesHeritageProfile } from '../../engine/engine';
 import type { ForceSensitivityMode, NameGenerationStyle } from '../../engine/characterRandomizer';
+import { STARTING_AGE_PRESETS } from '../../engine/youthFastTrack';
 import { playDatapadTone } from '../../engine/sound';
 import { CharacterAvatar } from '../CharacterAvatar';
 import type { useTitleScreen } from './useTitleScreen';
@@ -21,6 +22,8 @@ type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'setForceMode'
   | 'gender'
   | 'setGender'
+  | 'sandboxRules'
+  | 'setSandboxRules'
   | 'homeworldQuery'
   | 'setHomeworldQuery'
   | 'selectedEra'
@@ -45,6 +48,8 @@ export function IdentityStepView({ panel }: { panel: Props }) {
     setForceMode,
     gender,
     setGender,
+    sandboxRules,
+    setSandboxRules,
     homeworldQuery,
     setHomeworldQuery,
     selectedEra,
@@ -52,6 +57,7 @@ export function IdentityStepView({ panel }: { panel: Props }) {
     handleRandomizeName,
     handleSelectNameStyle,
   } = panel;
+  const selectedStartingAge = sandboxRules.startingAge ?? 0;
 
   return (
     <>
@@ -64,7 +70,7 @@ export function IdentityStepView({ panel }: { panel: Props }) {
                   gender={gender}
                   speciesId={speciesId}
                   factionId={factionId}
-                  age={18}
+                  age={selectedStartingAge}
                   forceSensitive={forceMode === 'yes'}
                   forceAlignment={0}
                   forceLevel={forceMode === 'yes' ? 35 : 0}
@@ -72,7 +78,7 @@ export function IdentityStepView({ panel }: { panel: Props }) {
                 />
                 <div className="min-w-0 space-y-1">
                   <div className="font-mono-tabular text-[11px] text-[#D98A2B]">
-                    CITIZEN DOSSIER · {selectedEra.name}
+                    CITIZEN DOSSIER · {selectedEra.name} · AGE {selectedStartingAge}
                   </div>
                   <div className="font-display text-2xl font-bold text-[#ECEFF4] truncate">
                     {name.trim() || 'Unnamed Citizen'}
@@ -237,6 +243,49 @@ export function IdentityStepView({ panel }: { panel: Props }) {
                   </div>
                 </CollapsibleSection>
               </div>
+
+              {/* Starting Age Preset */}
+              <CollapsibleSection
+                sectionKey="creator_starting_age"
+                defaultOpen={true}
+                title="Starting Age & Pacing"
+                meta={`Age ${selectedStartingAge}`}
+                metaAccentClass="text-[#F4D18C]"
+                borderClass="border-white/[0.1]"
+                bgClass="bg-[#11151B]"
+                compact
+              >
+                <div className="p-4 space-y-2" data-testid="starting-age-selector">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {STARTING_AGE_PRESETS.map((preset) => {
+                      const active = selectedStartingAge === preset.age;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          data-testid={`starting-age-${preset.age}`}
+                          aria-pressed={active}
+                          onClick={() => {
+                            playDatapadTone('nav');
+                            setSandboxRules((prev) => ({ ...prev, startingAge: preset.age }));
+                          }}
+                          className={`min-h-[60px] rounded-md border p-3 text-left space-y-1 transition-colors ${
+                            active
+                              ? 'border-[#D98A2B] bg-[#D98A2B]/15 text-[#F4D18C]'
+                              : 'border-white/[0.1] bg-[#090B0E] text-[#CBD5E1] hover:border-[#D98A2B]/60'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold">{preset.label}</span>
+                            <span className="font-mono-tabular text-[10px] text-[#7DD3FC]">{preset.tag}</span>
+                          </div>
+                          <p className="text-[11px] text-[#96A3B3] leading-snug">{preset.subtitle}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </CollapsibleSection>
 
               {/* Species & Homeworld */}
               <CollapsibleSection

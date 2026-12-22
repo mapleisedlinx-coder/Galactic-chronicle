@@ -34,6 +34,10 @@ import {
   retreatFromMilitaryBattle,
   supportOptions,
 } from '../engine/militaryCombat';
+import {
+  computeBattleStakesBrief,
+  evaluateApproachBaySynergies,
+} from '../engine/battleReadiness';
 import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
 import {
   rollCombatLoot,
@@ -212,6 +216,18 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   const squadOptions = useMemo(
     () => (characterState ? supportOptions(characterState) : []),
     [characterState]
+  );
+  const activeWingman = useMemo(
+    () => squadOptions.find((s) => s.id === session.wing) ?? null,
+    [squadOptions, session.wing]
+  );
+  const approachSynergies = useMemo(
+    () => evaluateApproachBaySynergies(shipBayBuffs, activeWingman?.name),
+    [shipBayBuffs, activeWingman?.name]
+  );
+  const battleStakesBrief = useMemo(
+    () => computeBattleStakesBrief(session, resolvedRankTier, selectedObjective, activeWingman?.name),
+    [session, resolvedRankTier, selectedObjective, activeWingman?.name]
   );
   const kiaMemorials = characterState?.militaryCombat?.kiaMemorials ?? [];
 
@@ -755,6 +771,21 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                         <div className="font-mono-tabular text-[10px] text-[#86EFAC] pt-0.5">
                           {opt.summary}
                         </div>
+                        {(() => {
+                          const syn = approachSynergies[opt.id];
+                          if (!syn) return null;
+                          return (
+                            <div
+                              data-testid={`approach-synergy-${opt.id}`}
+                              className={`text-[10px] leading-snug pt-1 border-t border-white/[0.06] ${
+                                syn.unlocked ? 'text-[#7DD3FC]' : 'text-[#F5B041]'
+                              }`}
+                            >
+                              <div className="font-mono-tabular font-semibold">{syn.badgeText}</div>
+                              {syn.lockHint && <div className="text-[#94A3B8]">{syn.lockHint}</div>}
+                            </div>
+                          );
+                        })()}
                       </button>
                     );
                   })}
@@ -1354,6 +1385,15 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                     ? 'Your forces broke enemy resistance. Direct how command prioritizes the final sweep.'
                     : 'Forces are disengaging from the combat zone. Choose how to safeguard survivors or recover telemetry.'}
                 </p>
+                <div
+                  data-testid="military-objective-ribbon-preview"
+                  className="pt-2 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                >
+                  <span className="font-mono-tabular text-[#FDE68A]">
+                    Service Record: {battleStakesBrief.campaignRibbonPreview}
+                  </span>
+                  <span className="text-[#86EFAC]">{battleStakesBrief.wingmanSurvivalNote}</span>
+                </div>
               </div>
 
               {session.deployment.front && <p className="text-sm text-amber-200">
@@ -1619,14 +1659,19 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
 
           {phase === 'engagement' && (
             <>
-              <span className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
-                {session.unitDesignation} · {isSpace ? lore.allied.capitalShip : lore.allied.squadUnit}
-              </span>
+              <div className="min-w-0 space-y-0.5" data-testid="military-retreat-preview">
+                <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
+                  {session.unitDesignation} · {isSpace ? lore.allied.capitalShip : lore.allied.squadUnit}
+                </div>
+                <div className="text-[10px] text-[#CBD5E1] truncate">
+                  {battleStakesBrief.objectiveLostLabel} · {battleStakesBrief.wingmanSurvivalNote}
+                </div>
+              </div>
               <button
                 type="button"
                 data-testid="military-retreat-btn"
                 onClick={handleRetreat}
-                className="min-h-[48px] px-4 py-2 rounded-lg border border-[#3B4D64] bg-[#131D2B] text-xs font-medium text-[#CBD5E1] hover:text-white inline-flex items-center gap-1.5 transition-colors"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[#3B4D64] bg-[#131D2B] text-xs font-medium text-[#CBD5E1] hover:text-white inline-flex items-center gap-1.5 transition-colors shrink-0"
               >
                 <Flag className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>

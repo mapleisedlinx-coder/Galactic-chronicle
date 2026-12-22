@@ -1,9 +1,41 @@
 {
-  "version": "7.1.0",
-  "codename": "Living Meridian",
-  "releasedLabel": "Version 7.1",
-  "summary": "Consolidate overlapping legacy sub-consoles into single-lens tab switchers across Career, My Life, Galaxy, and Chronicle, cascade living border shifts into markets, travel customs, jobs, and the Fleet Supply Chain Matrix, spotlight playable Era-Transition Prologues inside the Year Brief, and polish mobile swipe sheets, True Black OLED mode, and era-matched art audits.",
+  "version": "7.2.0",
+  "codename": "Meridian Forge",
+  "releasedLabel": "Version 7.2",
+  "summary": "Eliminate early-childhood drag with Starting Age presets (Age 0 / 12 / 18), Quick Adult Start, one-tap Coming-of-Age Fast-Track, and prominent Ages 12–15 Career Apprenticeships; deepen 3-phase battles with Ship Bay synergy unlocks and retreat/ribbon previews; elevate House Marriage Pacts, Force-Child Year Brief alerts, What-If Timeline branching inside Chronicle, and planetary City Districts, Smuggling Rings, and Senate Policy Wars.",
   "highlights": [
+    {
+      "id": "v720_onboarding",
+      "category": "upgrades",
+      "title": "Starting Ages, Fast-Track & Apprenticeships",
+      "metric": "Age 0 · 12 · 18",
+      "summary": "Pick Birth (0), Apprentice (12), or Young Adult (18) directly during character creation, launch a Quick Adult (Age 18) life in one tap from the title screen, skip routine childhood years with Coming-of-Age Fast-Track, and enroll in Ages 12–15 Apprenticeships with Mentor, Rival, and Tier 1–2 interview previews.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v720_battles_pacts",
+      "category": "combat",
+      "title": "3-Phase Battle Readiness & Dynastic Pacts",
+      "metric": "Bay unlocks · Feuds",
+      "summary": "Phase 1 military approaches now expose exact Flagship Bay unlocks (Holo-Table, Armory, Med-Bay) and upgrade lock hints, Phase 2/3 preview retreat repair costs, named wingman survival, and contested-world campaign ribbons, and House Marriage Pacts & Force-Sensitive Child dilemmas now surface previews and Year Brief alerts.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v720_whatif_branching",
+      "category": "events",
+      "title": "Chronicle What-If Timeline Studio",
+      "metric": "Side-by-side diffs",
+      "summary": "The Butterfly Effect Timeline Studio now lives directly inside Chronicle, auto-bookmarking Era Prologues and House Marriage Pacts so you can fork into a separate save slot without touching your original life and compare Era, Career, Heirs, Worlds, House Pact, and Senate Laws side by side.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v720_districts_senate",
+      "category": "events",
+      "title": "City Districts, Smuggling Rings & Senate Wars",
+      "metric": "178 living worlds",
+      "summary": "Surface Districts now track live Law Level, Living Cost, Local Festivals/Hazards, and border-aware Smuggling Ring vs Civic Watch runs, while the Senate Floor gains a Policy War Room where House Marriage Pact coalition votes, Syndicate backchannels, and HoloNet speeches swing galactic laws.",
+      "jumpTarget": "factions"
+    },
     {
       "id": "v710_consoles",
       "category": "upgrades",

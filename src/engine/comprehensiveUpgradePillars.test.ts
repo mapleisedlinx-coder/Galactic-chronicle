@@ -273,6 +273,35 @@ describe('Comprehensive Upgrade Pillar 2 — Marriage Pacts, Force Children & Dy
     assert.equal(overruled.success, true);
     assert.equal(overruled.honoredPreference, false);
     assert.equal(overruled.state.forceChildDecisions?.[forceChild.id]?.honoredPreference, false);
+
+    // Temple enrollment grants +6 Republic/Jedi standing
+    const templeChoice = resolveForceChildEraChoice(
+      republicParent,
+      forceChild.id,
+      'approach_temple',
+      catalog
+    );
+    assert.equal(templeChoice.success, true);
+    assert.equal(
+      templeChoice.state.factionRep.galactic_republic,
+      (republicParent.factionRep.galactic_republic ?? 0) + 6
+    );
+
+    // Detained parents cannot commit Force-child decisions
+    const detainedParent = {
+      ...republicParent,
+      prison: {
+        facilityName: 'Detention Block',
+        rulingFactionId: 'galactic_republic',
+        yearsRemaining: 2,
+        totalSentence: 2,
+        securityLevel: 2,
+        crimeReason: 'Contraband',
+        escapeAttempts: 0,
+      },
+    };
+    const blocked = resolveForceChildEraChoice(detainedParent, forceChild.id, 'approach_temple', catalog);
+    assert.equal(blocked.success, false);
   });
 
   it('evaluates generational Dynasty Family Chronicle Milestones accurately', () => {

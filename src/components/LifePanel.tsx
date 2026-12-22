@@ -134,6 +134,8 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
         </>
       )}
 
+      <ChildhoodView panel={panel} />
+
       <HomeLifeView panel={panel} />
 
       {activeTile === 'family' && (() => {
@@ -193,7 +195,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
           />
         );
       })()}
-      <ChildhoodView panel={panel} />
 
       {/* 1. Detention Lockdown & Prison Operations (Auto-shown when Incarcerated) */}
       <DetentionView panel={panel} />

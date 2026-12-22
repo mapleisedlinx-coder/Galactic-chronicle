@@ -4,6 +4,7 @@ import { Afterlight, LivingGalaxy } from './LazyConsoles';
 import React, { Suspense, useMemo, useState } from 'react';
 import { AlertTriangle, Award, Coins, Radio } from 'lucide-react';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
+import { Butterfly } from './Butterfly';
 import { buildChronicleCommandDesk } from '../engine/commandDesk';
 import { LivingTestamentModal } from './LivingTestamentModal';
 import { formatGalacticYear, formatTempEraEventEffectSummary } from '../engine/engine';
@@ -102,6 +103,24 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         {turnControls}
 
         <UnifiedCommandDesk model={chronicleDesk} onAction={handleChronicleDeskAction} />
+
+        {/* Playable What-If Timeline Branching & Side-by-Side Outcome Comparison */}
+        <div
+          data-testid="chronicle-butterfly-hub"
+          className="rounded-xl border border-[#243449] bg-[#0D141F] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="min-w-0 space-y-0.5">
+            <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#7DD3FC]">
+              What-If Timeline Studio · Side-by-Side Outcome Diff
+            </div>
+            <p className="text-xs text-[#CBD5E1] leading-snug">
+              Fork from any recorded turning point or today into a separate save slot without touching your original life, then compare credits, allies, careers, and borders side by side.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <Butterfly life={state} />
+          </div>
+        </div>
 
         {/* ============================================================
             1. FEED — Immediately above the fold, zero stacked clutter

@@ -7,7 +7,9 @@ import {
   proposeMarriageWithPact,
   resolveForceChildEraChoice,
 } from '../engine/dynastyPactsAndMilestones';
-import { getActiveLivingSpouse, isKinIneligibleForRomance } from '../engine/deepLifeEngine';
+import { getActiveLivingSpouse, isAdultCompanion, isKinIneligibleForRomance } from '../engine/deepLifeEngine';
+import { capture, recordAnswer } from '../engine/butterfly';
+import { getActiveSaveSlotId } from '../engine/saveSlots';
 import { triggerDatapadHaptic } from '../engine/haptics';
 import { CollapsibleSection } from './CollapsibleSection';
 
@@ -33,6 +35,7 @@ export const MarriagePactAndForceChildCard: React.FC<MarriagePactAndForceChildCa
       (state.relationships ?? []).filter(
         (r) =>
           r.alive !== false &&
+          isAdultCompanion(r) &&
           !isKinIneligibleForRomance(r) &&
           r.affinity >= 55 &&
           !/spouse/i.test(r.role ?? '')
@@ -59,16 +62,25 @@ export const MarriagePactAndForceChildCard: React.FC<MarriagePactAndForceChildCa
   }, [state, catalog]);
 
   const showPactBuilder = !livingSpouse && state.age >= 18 && eligiblePartners.length > 0;
+  const showPactPreview = !livingSpouse && state.age >= 18 && eligiblePartners.length === 0 && !state.activeMarriagePact;
   const showActivePact = Boolean(state.activeMarriagePact);
-  if (!showPactBuilder && !showActivePact && forceChildPrompts.length === 0) return null;
+  if (!showPactBuilder && !showPactPreview && !showActivePact && forceChildPrompts.length === 0) return null;
 
   const handleSealPact = () => {
     if (!effectivePartnerId) return;
     const res = proposeMarriageWithPact(state, effectivePartnerId, selectedPactId, withPrenup);
     setNotice(res.message);
     if (res.ok) {
+      const decision = {
+        kind: 'Story' as const,
+        key: `marriage_pact:${selectedPactId}:${effectivePartnerId}`,
+        title: `House Marriage Pact (${activeOption?.houseLabel ?? selectedPactId})`,
+        choice: activeOption?.title ?? selectedPactId,
+      };
+      capture(getActiveSaveSlotId(), state, decision, () => {});
+      const committed = recordAnswer(res.state, decision);
       triggerDatapadHaptic('promote');
-      onCommitState(res.state, res.message, 'confirm');
+      onCommitState(committed, res.message, 'confirm');
     } else {
       triggerDatapadHaptic('alert');
     }
@@ -95,7 +107,9 @@ export const MarriagePactAndForceChildCard: React.FC<MarriagePactAndForceChildCa
           ? `${forceChildPrompts.length} Force Heir${forceChildPrompts.length === 1 ? '' : 's'}`
           : state.activeMarriagePact
             ? state.activeMarriagePact.houseLabel
-            : 'Alliance Available'
+            : showPactPreview
+              ? 'Preview · Need 55+ Bond'
+              : 'Alliance Available'
       }
       icon={<HeartHandshake className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />}
       borderClass="border-[#243449]"
@@ -127,6 +141,43 @@ export const MarriagePactAndForceChildCard: React.FC<MarriagePactAndForceChildCa
             <p className="text-[#CBD5E1]">Obligations: {state.activeMarriagePact.obligations}</p>
             <p className="text-[#94A3B8]">Estate Rights: {state.activeMarriagePact.estateRights}</p>
             <p className="text-[#FCA5A5]">Inherited Feud: {state.activeMarriagePact.inheritedFeud}</p>
+          </div>
+        )}
+
+        {/* Preview of House Marriage Pacts before reaching 55+ bond with an adult companion */}
+        {showPactPreview && (
+          <div
+            data-testid="marriage-pact-preview-card"
+            className="rounded-xl border border-[#243449] bg-[#0B121C] p-3.5 space-y-2.5"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="text-xs font-bold text-[#FDE68A]">
+                Dynastic Marriage Pacts (Unlock at 55+ Companion Bond)
+              </div>
+              <span className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                Coalition Votes · Estate Rights · Feuds
+              </span>
+            </div>
+            <p className="text-[11px] text-[#94A3B8] leading-relaxed">
+              Court any adult companion to 55+ closeness to sign a formal House Pact that grants Senate coalition leverage and estate dowries—or keep independent vows with zero inherited feuds.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {pactOptions.map((opt) => (
+                <div
+                  key={opt.id}
+                  className="rounded-lg border border-[#1E2E42] bg-[#0E1724] p-2.5 text-[11px] space-y-1"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold text-white min-w-0">{opt.title}</span>
+                    <span className="font-mono-tabular text-[10px] text-[#E0A43E] whitespace-nowrap shrink-0">
+                      {opt.costCredits.toLocaleString()} cr
+                    </span>
+                  </div>
+                  <div className="text-[#86EFAC]">{opt.politicalSupport}</div>
+                  <div className="text-[#FCA5A5]">Feud: {opt.inheritedFeud}</div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -211,7 +262,7 @@ export const MarriagePactAndForceChildCard: React.FC<MarriagePactAndForceChildCa
               <button
                 type="button"
                 data-testid="seal-marriage-pact-btn"
-                disabled={!activeOption.canAfford}
+                disabled={!state.alive || Boolean(state.prison) || !activeOption.canAfford}
                 onClick={handleSealPact}
                 className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold hover:bg-[#EBBA61] disabled:opacity-45"
               >
@@ -261,7 +312,7 @@ export const MarriagePactAndForceChildCard: React.FC<MarriagePactAndForceChildCa
                     key={opt.id}
                     type="button"
                     data-testid={`force-child-choice-${prompt.childId}-${opt.id}`}
-                    disabled={state.credits < opt.costCredits}
+                    disabled={!state.alive || Boolean(state.prison) || state.credits < opt.costCredits}
                     onClick={() => handleForceChoice(prompt.childId, opt.id)}
                     className="min-h-[48px] rounded-lg border border-[#4C3B73] bg-[#1A1530] hover:border-[#C084FC] p-3 text-left space-y-1 transition-colors disabled:opacity-45"
                   >

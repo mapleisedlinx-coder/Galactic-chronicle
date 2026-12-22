@@ -41,7 +41,7 @@ export const RANDOM_FIRST_NAMES = [
   'Theron', 'Lana', 'Arcann', 'Vaylin', 'Senya', 'Koth', 'Jolee', 'Juhani', 'Carth', 'Mission',
   'Zaalbar', 'Atton', 'Visas', 'Mira', 'Brianna', 'Mical', 'Bao-Dur', 'Meetra', 'Nomi', 'Ulic',
   'Cay', 'Exar', 'Zannah', 'Bane', 'Tenebrous', 'Venamis', 'Stellan', 'Bell', 'Loden', 'Keeve',
-  'Vernestra', 'Imri', 'Reath', 'Cohmac', 'Orla', 'kantam', 'Affie', 'Leox', 'Marchion', 'Lourna',
+  'Vernestra', 'Imri', 'Reath', 'Cohmac', 'Orla', 'Kantam', 'Affie', 'Leox', 'Marchion', 'Lourna',
   'Porter', 'Burryaga', 'Dagan', 'Santari', 'Bode', 'Cere', 'Eno', 'Greez', 'Trilla', 'Taron',
   'Quinlan', 'Asajj', 'Barriss', 'Luminara', 'Aayla', 'Kit', 'Plo', 'Shaak', 'Adi', 'Depa',
   'Caleb', 'Hera', 'Garazeb', 'Kanan', 'Rex', 'Fives', 'Echo', 'Hunter', 'Tech', 'Crosshair',
@@ -120,7 +120,7 @@ export const SPECIES_NAME_PROFILES: Record<string, SpeciesNameProfile> = {
   twilek: {
     firstNames: [
       'Hera', 'Aayla', 'Cham', 'Numa', 'Oola', 'Mission', 'Bib', 'Orn', 'Lyn’ra', 'Vette',
-      'Tann’el', 'dia', 'Xiaan', 'Tott', 'Nolaa', 'Koyi', 'Sinya', 'Astraal', 'Shakka', 'Rianna',
+      'Tann’el', 'Dia', 'Xiaan', 'Tott', 'Nolaa', 'Koyi', 'Sinya', 'Astraal', 'Shakka', 'Rianna',
     ],
     lastNames: [
       'Syndulla', 'Secura', 'Vao', 'Fortuna', 'Taa', 'Doneeta', 'Tarkona', 'Mateil', 'Saren', 'Koth',
@@ -135,8 +135,8 @@ export const SPECIES_NAME_PROFILES: Record<string, SpeciesNameProfile> = {
   },
   sith_pureblood: {
     firstNames: [
-      'Exar', 'Marka', 'Naga', 'Ludo', 'Vitiate', 'Vowrawn', 'Scourge', 'Adas', 'kaox', 'Simus',
-      'tulak', 'Kallig', 'Vindican', 'Lana', 'Malgus', 'Zash', 'Baras', 'Jadus', 'Acina', 'Xalek',
+      'Exar', 'Marka', 'Naga', 'Ludo', 'Vitiate', 'Vowrawn', 'Scourge', 'Adas', 'Kaox', 'Simus',
+      'Tulak', 'Kallig', 'Vindican', 'Lana', 'Malgus', 'Zash', 'Baras', 'Jadus', 'Acina', 'Xalek',
     ],
     lastNames: [
       'Ragnos', 'Sadow', 'Kressh', 'Hord', 'Nadd', 'Dreypa', 'Muur', 'Pall', 'Krayt', 'Zannah',
@@ -195,7 +195,7 @@ export const SPECIES_NAME_PROFILES: Record<string, SpeciesNameProfile> = {
   },
   mirialan: {
     firstNames: [
-      'Luminara', 'Barriss', 'Vernestra', 'Hylo', 'azlin', 'Oliviah', 'Zevon', 'Sora', 'Nadia', 'Lyra',
+      'Luminara', 'Barriss', 'Vernestra', 'Hylo', 'Azlin', 'Oliviah', 'Zevon', 'Sora', 'Nadia', 'Lyra',
       'Maren', 'Kira', 'Aryn', 'Dara', 'Elen', 'Lira', 'Nera', 'Pella', 'Reya', 'Yara',
     ],
     lastNames: [

@@ -29,13 +29,25 @@ function Comparison({ original, branch, active, play }: {
   const a = original?.life, b = branch.life;
   const world = (s: Life) => catalog.planets.find(v => v.id === s.currentPlanetId)?.name ?? s.currentPlanetId;
   const faction = (s: Life) => catalog.factions.find(v => v.id === s.factionId)?.shortName ?? s.factionId;
+  const eraName = (s: Life) => catalog.eras.find(v => v.id === s.eraId)?.shortName ?? s.eraId;
+  const jobTitle = (s: Life) => catalog.jobs.find(v => v.id === s.currentJobId)?.title ?? 'Unemployed';
+  const livingHeirs = (s: Life) =>
+    (s.relationships ?? []).filter(r => r.alive !== false && (r.isChild || /child|son|daughter|heir/i.test(r.role ?? ''))).length;
+  const worldsVisited = (s: Life) => (s.expansionState?.visitedPlanetIds?.length ?? 1);
   const rows = [
+    ['Era', eraName],
     ['Year', (s: Life) => year(s.currentYear)],
     ['Age', (s: Life) => s.age + (s.alive ? '' : ' · Died')],
-    ['World', world], ['Allegiance', faction],
+    ['World', world],
+    ['Worlds visited', worldsVisited],
+    ['Allegiance', faction],
+    ['Career', jobTitle],
     ['Credits', (s: Life) => s.credits.toLocaleString()],
     ['Morale', (s: Life) => s.stats.morale],
     ['Heat', (s: Life) => s.galactic_heat ?? 0],
+    ['Living heirs', livingHeirs],
+    ['House pact', (s: Life) => s.activeMarriagePact?.houseLabel ?? 'Independent'],
+    ['Senate laws', (s: Life) => s.senateChamberState?.billsPassedCount ?? 0],
     ['Public trust', (s: Life) => s.affairs?.trust ?? 50],
     ['Sources', (s: Life) => s.affairs?.crew.length ?? 0],
     ['Council', (s: Life) => s.affairs?.seat?.remaining ? s.affairs.seat.name : '—'],

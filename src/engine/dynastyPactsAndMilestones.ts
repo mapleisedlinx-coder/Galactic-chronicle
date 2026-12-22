@@ -330,6 +330,9 @@ export function resolveForceChildEraChoice(
   choiceId: string,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; honoredPreference: boolean; message: string } {
+  if (!state.alive || state.prison) {
+    return { state, success: false, honoredPreference: false, message: 'Cannot make Force-heir decisions right now.' };
+  }
   const child = (state.relationships ?? []).find((r) => r.id === childId && r.alive !== false);
   if (!child) {
     return { state, success: false, honoredPreference: false, message: 'Living child not found.' };
@@ -385,9 +388,29 @@ export function resolveForceChildEraChoice(
         ...prevBonus,
         forceLevel: (prevBonus.forceLevel ?? 0) + choice.forceBonus,
         intellect: (prevBonus.intellect ?? 0) + choice.intellectBonus,
+        ...(choice.id === 'keep_family_tutelage'
+          ? { charisma: (prevBonus.charisma ?? 0) + 4 }
+          : {}),
       },
     };
   });
+
+  const nextFactionRep = { ...(state.factionRep ?? {}) };
+  if (choice.id === 'approach_temple') {
+    const targets = ['galactic_republic', 'jedi_order'].filter((fid) => nextFactionRep[fid] !== undefined);
+    const applyIds = targets.length > 0 ? targets : [state.factionId];
+    for (const fid of applyIds) {
+      nextFactionRep[fid] = clamp((nextFactionRep[fid] ?? 0) + 6, -100, 100);
+    }
+  } else if (choice.id === 'new_republic_praxeum') {
+    const targetId = nextFactionRep.new_republic !== undefined ? 'new_republic' : state.factionId;
+    nextFactionRep[targetId] = clamp((nextFactionRep[targetId] ?? 0) + 6, -100, 100);
+  }
+
+  const nextStats =
+    choice.id === 'keep_family_tutelage'
+      ? { ...state.stats, charisma: clamp(state.stats.charisma + 4, 0, 100) }
+      : state.stats;
 
   const memNote = honoredPreference
     ? `${child.name} deeply remembers that you honored their wish (${choice.label}).`
@@ -399,6 +422,8 @@ export function resolveForceChildEraChoice(
     ...state,
     credits: state.credits - choice.costCredits,
     galactic_heat: clamp((state.galactic_heat ?? 0) + choice.heatDelta, 0, 100),
+    stats: nextStats,
+    factionRep: nextFactionRep,
     relationships: nextRels,
     forceChildDecisions: {
       ...(state.forceChildDecisions ?? {}),

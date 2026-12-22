@@ -157,6 +157,7 @@ export function createMilitaryBattleSession(
     scale,
     rankTier,
     deployment,
+    baseEnemyPower: deployment.enemyPower,
     shipBayBuffs,
     unitDesignation,
     round: 1,

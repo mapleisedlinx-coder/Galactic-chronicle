@@ -65,6 +65,10 @@ import { TradeWinds } from './LazyConsoles';
 import { type ExpansionCommitFn } from './ExpansionPanels';
 import { Odyssey } from './Odyssey';
 import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
+import {
+  executeSenatePolicyWarTactic,
+  getSenatePolicyWarBrief,
+} from '../engine/districtAndSenateOps';
 import { GalaxyMapPanel } from './GalaxyMapPanel';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import type { GameActionId } from './ActionLauncherGrid';
@@ -1261,6 +1265,64 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                       </div>
                       <div className="font-mono-tabular text-[10px] text-[#1E2937]">Enact Law</div>
                     </button>
+                  </div>
+                );
+              })()}
+
+              {/* Senate Policy War Room (House Marriage Pact Coalition Votes & Backchannel Lobbying) */}
+              {(() => {
+                const warBrief = getSenatePolicyWarBrief(state, catalog);
+                return (
+                  <div
+                    data-testid="senate-policy-war-room"
+                    className="border-t border-white/[0.1] pt-3 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#7DD3FC]">
+                        Senate Policy War Room · Coalition Leverage
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#FDE68A]">
+                        {warBrief.housePactLabel
+                          ? `${warBrief.housePactLabel} (+${warBrief.housePactVotesBonus} Votes)`
+                          : 'No House Pact (+0 Votes)'}
+                        {' · '}Faction +{warBrief.factionCoalitionBonus}
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-[#94A3B8] leading-snug">
+                      {warBrief.ripplePreview}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {warBrief.tactics.map((tactic) => (
+                        <button
+                          key={tactic.id}
+                          type="button"
+                          data-testid={`senate-war-tactic-${tactic.id}`}
+                          disabled={senateActionsLocked || !tactic.canAfford || !onCommitState}
+                          title={senateLockTitle}
+                          onClick={() => {
+                            if (!onCommitState) return;
+                            const res = executeSenatePolicyWarTactic(state, catalog, tactic.id);
+                            onCommitState(res.state, res.message, res.success ? 'promote' : 'alert');
+                          }}
+                          className="min-h-[54px] rounded-lg border border-white/[0.12] bg-[#0B111A] hover:border-[#7DD3FC] p-2.5 text-left space-y-1 transition-colors disabled:opacity-45"
+                        >
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-xs font-semibold text-white leading-tight">
+                              {tactic.label}
+                            </span>
+                            <span className="font-mono-tabular text-[10px] text-[#86EFAC] shrink-0">
+                              +{tactic.projectedSwingPct}%
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-[#94A3B8] leading-snug">
+                            {tactic.detail}
+                          </div>
+                          <div className="font-mono-tabular text-[10px] text-[#E0A43E]">
+                            {tactic.costCredits > 0 ? `${tactic.costCredits.toLocaleString()} cr · 1 AP` : 'Free · 1 AP'}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 );
               })()}

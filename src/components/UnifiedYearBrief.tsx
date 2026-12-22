@@ -4,6 +4,7 @@ import {
   BookOpen,
   Briefcase,
   ChevronRight,
+  FastForward,
   HeartPulse,
   History,
   Mail,
@@ -12,6 +13,7 @@ import {
   RadioTower,
   Rocket,
   Scale,
+  Sparkles,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -19,6 +21,8 @@ import { formatGalacticYear } from '../engine/enginePrimitives';
 import { buildPreYearLedger } from '../engine/preYearLedger';
 import { deriveCrossSystemRipples, redeemCrossSystemFavor } from '../engine/crossSystemRipples';
 import { claimArcadeFocusSurge, getArcadeMasterySummary } from '../engine/arcadeMastery';
+import { getForceChildEraPrompt } from '../engine/dynastyPactsAndMilestones';
+import { fastForwardToYouthMilestone } from '../engine/youthFastTrack';
 import {
   deriveYearlyDispatches,
   readSovereignHorizon,
@@ -114,6 +118,21 @@ export const UnifiedYearBrief: React.FC<Props> = ({
   const handleFocusSurge = () => {
     const res = claimArcadeFocusSurge(state);
     commit(res.state, res.message, res.success ? 'confirm' : 'alert');
+  };
+
+  const pendingForceChildPrompt = useMemo(() => {
+    for (const rel of state.relationships ?? []) {
+      if (rel.alive === false) continue;
+      if (!rel.isChild && !/child|son|daughter|heir/i.test(rel.role ?? '')) continue;
+      const prompt = getForceChildEraPrompt(state, rel, catalog);
+      if (prompt && !prompt.existingDecision) return prompt;
+    }
+    return null;
+  }, [state, catalog]);
+
+  const handleYouthFastTrack = (targetAge: 12 | 16) => {
+    const res = fastForwardToYouthMilestone(state, catalog, targetAge);
+    commit(res.state, res.stoppedReason, res.reachedTarget ? 'confirm' : 'nav');
   };
 
   const handleResolveDispatch = (dispatch: YearlyDispatch, optionId: 'primary' | 'secondary' | 'showdown') => {
@@ -239,6 +258,75 @@ export const UnifiedYearBrief: React.FC<Props> = ({
                 </span>
               </div>
             )}
+
+            {pendingForceChildPrompt && (
+              <div
+                className="uh-alert-strip"
+                data-testid="brief-force-child-dilemma"
+                style={{ borderColor: 'rgba(192, 132, 252, 0.5)', background: '#161026' }}
+              >
+                <div className="min-w-0">
+                  <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#C084FC] inline-flex items-center gap-1">
+                    <Sparkles size={12} aria-hidden="true" />
+                    <span>Force-Sensitive Heir · {pendingForceChildPrompt.eraContextLabel}</span>
+                  </div>
+                  <div className="text-xs font-semibold text-white">
+                    {pendingForceChildPrompt.childName} (Age {pendingForceChildPrompt.childAge}) prefers:{' '}
+                    {pendingForceChildPrompt.childPreferenceLabel}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="uh-action-btn"
+                  onClick={links.get('jump-family')}
+                >
+                  Decide in Family
+                </button>
+              </div>
+            )}
+
+            {state.age < 16 &&
+              state.alive &&
+              !state.prison &&
+              !state.pendingEventId &&
+              !state.pendingTransitionId &&
+              !state.pendingCareerMilestoneId && (
+                <div
+                  className="uh-alert-strip"
+                  data-testid="brief-youth-fast-track"
+                  style={{ borderColor: 'rgba(224, 164, 62, 0.35)', background: '#13110C' }}
+                >
+                  <div className="min-w-0">
+                    <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E] inline-flex items-center gap-1">
+                      <FastForward size={12} aria-hidden="true" />
+                      <span>Childhood Fast-Track</span>
+                    </div>
+                    <div className="text-xs text-[#CBD5E1]">
+                      Skip routine early years (pauses automatically for major events).
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 shrink-0">
+                    {state.age < 12 && (
+                      <button
+                        type="button"
+                        className="uh-action-btn"
+                        data-testid="brief-skip-age-12"
+                        onClick={() => handleYouthFastTrack(12)}
+                      >
+                        To Age 12
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="uh-action-btn uh-primary"
+                      data-testid="brief-skip-age-16"
+                      onClick={() => handleYouthFastTrack(16)}
+                    >
+                      To Age 16
+                    </button>
+                  </div>
+                </div>
+              )}
 
             {(ledger.deficitWarning || urgentRecoveryCount > 0) && (
               <div className="uh-alert-strip" data-testid="brief-recovery-banner">

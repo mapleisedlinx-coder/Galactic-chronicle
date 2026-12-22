@@ -105,7 +105,9 @@ export function applyMilitaryApproachToSession(
 
   const prev = session.approachId ? options.find((o) => o.id === session.approachId) : undefined;
   const prevPowerMult = prev?.enemyPowerMult ?? 1;
-  const baseEnemyPower = Math.max(1, Math.round(session.deployment.enemyPower / prevPowerMult));
+  const baseEnemyPower =
+    session.baseEnemyPower ??
+    Math.max(1, Math.round(session.deployment.enemyPower / prevPowerMult));
 
   const nextAttackBonus = clamp(
     session.playerAttackBonus - (prev?.attackDelta ?? 0) + next.attackDelta,
@@ -130,6 +132,7 @@ export function applyMilitaryApproachToSession(
 
   return {
     ...session,
+    baseEnemyPower,
     approachId: next.id,
     approachLabel: next.title,
     playerAttackBonus: nextAttackBonus,
