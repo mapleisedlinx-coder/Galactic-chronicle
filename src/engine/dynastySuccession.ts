@@ -78,6 +78,8 @@ import type {
   EstateWillPlanId,
   GameCatalog,
   HeirMentorshipFocus,
+  HousingTierId,
+  PortfolioHolding,
   ReconciledWillState,
   RelationshipRecord,
   StatModifiers,
@@ -433,9 +435,13 @@ export function reconcileWillDirectives(parent: CharacterState): ReconciledWillS
 
   // Legacy saves initialized primary_heir before any explicit will was filed.
   const effectiveDirective: WillDirectiveId =
-    rawDirective === 'primary_heir' && !willFiled && !parent.designatedHeirId
-      ? 'equal_children'
-      : rawDirective ?? 'equal_children';
+    plan === 'charitable_relief' && !willFiled
+      ? 'galactic_charity'
+      : plan === 'eldest_heir_vault' && !willFiled
+        ? 'primary_heir'
+        : rawDirective === 'primary_heir' && !willFiled && !parent.designatedHeirId
+          ? 'equal_children'
+          : rawDirective ?? 'equal_children';
 
   // Charity triggers from either field without ever stacking the +5 INT / +5 CHA / +6 Light perk twice.
   const grantsCharityBonus =
@@ -461,15 +467,15 @@ export function reconcileWillDirectives(parent: CharacterState): ReconciledWillS
   const labelMap: Record<UnifiedWillDirectiveId, { label: string; summary: string }> = {
     equal_children: {
       label: 'Equal Family Split',
-      summary: 'Divides net estate evenly among living children; designated heir holds starships & properties.',
+      summary: 'Divides net credits, starships, properties, and venues evenly among living children (stronghold to primary heir).',
     },
     primary_heir: {
       label: 'Primary Heir Vault',
-      summary: 'Transfers 100% of net credits, ships, stronghold, and portfolio to your designated heir.',
+      summary: 'Transfers 100% of net credits, ships, properties, stronghold, and portfolio to your designated heir.',
     },
     spouse_and_heirs: {
       label: '50% Spouse / 50% Heirs',
-      summary: 'Reserves half of the net estate for your living spouse before splitting the remainder.',
+      summary: 'Reserves half of net credits for your living spouse before dividing remaining cash, ships, and properties evenly across children.',
     },
     institution_endowment: {
       label: 'Institution Endowment',
@@ -477,7 +483,7 @@ export function reconcileWillDirectives(parent: CharacterState): ReconciledWillS
     },
     galactic_charity: {
       label: 'Galactic Relief Endowment',
-      summary: 'Donates credits to Outer Rim relief (+5 INT, +5 CHA, +6 Light once to your heir).',
+      summary: 'Donates estate to Outer Rim relief (+5 INT, +5 CHA, +6 Light once to your heir).',
     },
   };
 
@@ -577,6 +583,35 @@ export function designateDynastyHeir(
   };
 }
 
+function getOrderedDistributionChildIds(
+  children: RelationshipRecord[],
+  beneficiaryId?: string
+): string[] {
+  const ordered = [
+    ...(beneficiaryId ? [beneficiaryId] : []),
+    ...children.map((c) => c.id).filter((id) => id !== beneficiaryId),
+  ];
+  return Array.from(new Set(ordered));
+}
+
+function distributeEstateItems<T>(
+  items: T[],
+  orderedChildIds: string[],
+  targetChildId: string | undefined,
+  splitEqually: boolean,
+  isPrimaryCustodian: boolean
+): T[] {
+  if (items.length === 0) return [];
+  if (splitEqually) {
+    if (orderedChildIds.length === 0 || !targetChildId) return [];
+    const idx = orderedChildIds.indexOf(targetChildId);
+    if (idx === -1) return [];
+    const divisor = orderedChildIds.length;
+    return items.filter((_, i) => i % divisor === idx);
+  }
+  return isPrimaryCustodian ? [...items] : [];
+}
+
 export function calculateChildInheritance(
   parent: CharacterState,
   isPosthumous = !parent.alive,
@@ -593,6 +628,7 @@ export function calculateChildInheritance(
   const beneficiaryId = chosen?.id ?? (parent.designatedHeirId ? eldest?.id : children[0]?.id);
   const target = childId ?? beneficiaryId;
   const primary = target === beneficiaryId;
+  const orderedChildIds = getOrderedDistributionChildIds(children, beneficiaryId);
   const debt = (parent.debtState?.activeLoans ?? []).reduce(
     (n, l) => n + Math.max(0, l.principalRemaining),
     0
@@ -622,6 +658,41 @@ export function calculateChildInheritance(
           : 0
         : Math.floor(balance / count);
   const custodian = isPosthumous && primary && directive !== 'galactic_charity';
+  const splitEqually =
+    isPosthumous && (directive === 'equal_children' || directive === 'spouse_and_heirs');
+
+  const uniqueStarships = [...new Set(parent.ownedStarshipIds ?? [])];
+  // Exclude the free starter berth ('spaceport_bunk') so equal-split children don't trade a real property for a $0 bunk.
+  const heritableAssetIds = [...new Set(parent.ownedAssetIds ?? [])].filter(
+    (id) => id !== 'spaceport_bunk'
+  );
+  const ownedRealEstateIds = (parent.realEstate?.properties ?? [])
+    .filter((p) => p.ownership === 'owned')
+    .map((p) => p.id);
+  const ownedVenueIds = (parent.ownedVenues ?? []).map((v) => v.id);
+
+  const starshipIds = isPosthumous
+    ? distributeEstateItems(uniqueStarships, orderedChildIds, target, splitEqually, custodian)
+    : [];
+  const assetIds = isPosthumous
+    ? distributeEstateItems(heritableAssetIds, orderedChildIds, target, splitEqually, custodian)
+    : [];
+  const realEstatePropertyIds = isPosthumous
+    ? distributeEstateItems(ownedRealEstateIds, orderedChildIds, target, splitEqually, custodian)
+    : [];
+  const venueIds =
+    directive === 'galactic_charity'
+      ? []
+      : isPosthumous
+        ? distributeEstateItems(ownedVenueIds, orderedChildIds, target, splitEqually, custodian)
+        : distributeEstateItems(
+            ownedVenueIds,
+            orderedChildIds,
+            target,
+            directive !== 'primary_heir',
+            primary
+          );
+
   const testament = parent.sovereignHorizon?.testament;
   const trustReserve = Math.max(0, Math.round(testament?.trustReserveCredits ?? 0));
   const testamentDesignatedAlive = Boolean(
@@ -636,6 +707,7 @@ export function calculateChildInheritance(
           : 0
         : Math.floor(trustReserve / count)
       : 0;
+  const vaultRecipientId = beneficiaryId ?? eldest?.id;
 
   return {
     debt,
@@ -643,9 +715,11 @@ export function calculateChildInheritance(
     gift,
     beneficiaryId,
     directive,
-    creditsShare: base + (target === eldest?.id ? vault : 0) + trustBonus,
-    starshipIds: custodian ? [...new Set(parent.ownedStarshipIds ?? [])] : [],
-    assetIds: custodian ? [...new Set(parent.ownedAssetIds ?? [])] : [],
+    creditsShare: base + (target === vaultRecipientId ? vault : 0) + trustBonus,
+    starshipIds,
+    assetIds,
+    realEstatePropertyIds,
+    venueIds,
     isPosthumous,
     childrenCount: children.length,
     trustBonus,
@@ -799,8 +873,11 @@ export function getSuccessionReadinessPreview(
     backupHeirId: backupHeir?.id,
     backupHeirName: backupHeir?.name ?? null,
     usingBackupFallback,
-    starshipsCount: parent.ownedStarshipIds?.length ?? 0,
-    assetsCount: parent.ownedAssetIds?.length ?? 0,
+    starshipsCount: new Set(parent.ownedStarshipIds ?? []).size,
+    assetsCount:
+      new Set((parent.ownedAssetIds ?? []).filter((id) => id !== 'spaceport_bunk')).size +
+      (parent.realEstate?.properties ?? []).filter((p) => p.ownership === 'owned').length +
+      (parent.ownedVenues ?? []).length,
     hasStronghold: Boolean(parent.stronghold),
     testamentTrustCredits: Math.max(0, Math.round(parent.sovereignHorizon?.testament?.trustReserveCredits ?? 0)),
     testamentMotto: parent.sovereignHorizon?.testament?.motto ?? null,
@@ -951,6 +1028,17 @@ export function continueAsChild(
     });
   }
 
+  const orderedChildIds = getOrderedDistributionChildIds(children, inheritance.beneficiaryId);
+  const splitEqually =
+    isPosthumous &&
+    (inheritance.directive === 'equal_children' || inheritance.directive === 'spouse_and_heirs');
+  const childDistIndex = orderedChildIds.indexOf(child.id);
+  const childDistCount = Math.max(1, orderedChildIds.length);
+  const totalPropertiesCount =
+    inheritance.assetIds.length +
+    (inheritance.realEstatePropertyIds?.length ?? 0) +
+    (inheritance.venueIds?.length ?? 0);
+
   const starterAsset = catalog.life.assets.find((a) => a.price === 0);
   const ownedAssetIds = isPosthumous
     ? Array.from(
@@ -962,6 +1050,50 @@ export function continueAsChild(
     : starterAsset
       ? [starterAsset.id]
       : [];
+
+  const inheritedOwnedRealEstate = isPosthumous
+    ? (parentState.realEstate?.properties ?? [])
+        .filter(
+          (p) =>
+            p.ownership === 'owned' &&
+            (inheritance.realEstatePropertyIds ?? []).includes(p.id)
+        )
+        .map((p) => ({
+          ...p,
+          installedFurnishings: [...(p.installedFurnishings ?? [])],
+        }))
+    : [];
+  const primaryInheritedResidence =
+    inheritedOwnedRealEstate.find((p) => p.mode === 'residence') ??
+    inheritedOwnedRealEstate[0] ??
+    null;
+  const inheritedHousingTierId: HousingTierId =
+    primaryInheritedResidence?.tier === 4
+      ? 'planetary_estate'
+      : primaryInheritedResidence?.tier === 3
+        ? 'core_spire'
+        : primaryInheritedResidence?.tier === 2
+          ? 'sector_apartment'
+          : 'spacer_berth';
+
+  const inheritedPortfolio: Record<string, PortfolioHolding> = (() => {
+    if (!isPosthumous || inheritance.directive === 'galactic_charity') return {};
+    const source = parentState.portfolio ?? {};
+    if (!splitEqually) {
+      return inheritance.custodian ? { ...source } : {};
+    }
+    const split: Record<string, PortfolioHolding> = {};
+    for (const [ticker, holding] of Object.entries(source)) {
+      const whole = Math.floor(holding.shares / childDistCount);
+      const rem = holding.shares % childDistCount;
+      const shareCount =
+        whole + (childDistIndex >= 0 && childDistIndex < rem ? 1 : 0);
+      if (shareCount > 0) {
+        split[ticker] = { shares: shareCount, avgCost: holding.avgCost };
+      }
+    }
+    return split;
+  })();
 
   const highestRank = parentState.careerHistory.reduce(
     (best, cur) => (cur.rankTier > best.rankTier ? cur : best),
@@ -981,6 +1113,11 @@ export function continueAsChild(
   if (inheritance.starshipIds.length > 0) {
     inheritanceNotes.push(
       `${inheritance.starshipIds.length} family starship${inheritance.starshipIds.length === 1 ? '' : 's'}`
+    );
+  }
+  if (totalPropertiesCount > 0) {
+    inheritanceNotes.push(
+      `${totalPropertiesCount} estate propert${totalPropertiesCount === 1 ? 'y' : 'ies'}`
     );
   }
   const testamentMotto = parentState.sovereignHorizon?.testament?.motto ?? null;
@@ -1113,11 +1250,35 @@ export function continueAsChild(
     ownedStarshipIds: inheritance.starshipIds,
     completedEducationIds: [],
     activeEducation: null,
-    ownedPets: isPosthumous ? (parentState.ownedPets ?? []).map((p) => ({ ...p })) : [],
-    tamedCreatures: isPosthumous ? (parentState.tamedCreatures ?? []).map((c) => ({ ...c })) : [],
-    portfolio: isPosthumous ? { ...(parentState.portfolio ?? {}) } : {},
+    ownedPets: isPosthumous
+      ? distributeEstateItems(
+          (parentState.ownedPets ?? []).map((p) => ({ ...p })),
+          orderedChildIds,
+          child.id,
+          splitEqually,
+          inheritance.custodian
+        )
+      : [],
+    tamedCreatures: isPosthumous
+      ? distributeEstateItems(
+          (parentState.tamedCreatures ?? []).map((c) => ({ ...c })),
+          orderedChildIds,
+          child.id,
+          splitEqually,
+          inheritance.custodian
+        )
+      : [],
+    portfolio: inheritedPortfolio,
     marketPrices: { ...(parentState.marketPrices ?? {}) },
-    ownedEndgameProjectIds: isPosthumous ? [...(parentState.ownedEndgameProjectIds ?? [])] : [],
+    ownedEndgameProjectIds: isPosthumous
+      ? distributeEstateItems(
+          [...(parentState.ownedEndgameProjectIds ?? [])],
+          orderedChildIds,
+          child.id,
+          splitEqually,
+          inheritance.custodian
+        )
+      : [],
     unlockedRibbonIds: [],
     crimeNotoriety: 0,
     prisonGang: null,
@@ -1125,7 +1286,13 @@ export function continueAsChild(
     minigameStats: emptyMinigameStats(),
     unlockedMilestoneIds: isPosthumous ? [...(parentState.unlockedMilestoneIds ?? [])] : [],
     ownedUniqueGear: isPosthumous
-      ? (parentState.ownedUniqueGear ?? []).map((g) => ({ ...g }))
+      ? distributeEstateItems(
+          (parentState.ownedUniqueGear ?? []).map((g) => ({ ...g })),
+          orderedChildIds,
+          child.id,
+          splitEqually,
+          inheritance.custodian
+        )
       : [],
     relationships: childRelationships,
     actionsRemaining: 3,
@@ -1177,7 +1344,7 @@ export function continueAsChild(
     },
     stronghold: inheritance.custodian ? parentState.stronghold ?? null : null,
     loadout: (() => {
-      if (!isPosthumous || !parentState.loadout) {
+      if (!isPosthumous || !inheritance.custodian || !parentState.loadout) {
         return {
           ownedItemIds: [],
           equippedBySlot: {},
@@ -1199,7 +1366,11 @@ export function continueAsChild(
         equippedBySlot,
       };
     })(),
-    shipUpgradesByShipId: { ...(parentState.shipUpgradesByShipId ?? {}) },
+    shipUpgradesByShipId: Object.fromEntries(
+      Object.entries(parentState.shipUpgradesByShipId ?? {}).filter(([sid]) =>
+        inheritance.starshipIds.includes(sid)
+      )
+    ),
     frontier: (() => {
       if (inheritance.starshipIds.length === 0 || !parentState.frontier) return undefined;
       const inheritedLoadouts: Record<
@@ -1238,9 +1409,10 @@ export function continueAsChild(
           lastCrisisYear: parentState.galacticState.lastCrisisYear ?? null,
         }
       : undefined,
-    underworldNetwork: isPosthumous
-      ? inheritUnderworldNetworkForHeir(parentState, catalog)
-      : undefined,
+    underworldNetwork:
+      isPosthumous && inheritance.custodian
+        ? inheritUnderworldNetworkForHeir(parentState, catalog)
+        : undefined,
     canonDivergences: inheritCanonDivergencesForHeir(parentState),
     divergenceEngine: inheritDivergenceEngineForHeir(parentState),
     diplomaticSummitState: inheritDiplomaticSummitsForHeir(parentState),
@@ -1253,9 +1425,21 @@ export function continueAsChild(
         : inherited;
     })(),
     ancestralEchoes: inheritAncestralEchoesForHeir(parentState, catalog),
-    shipInterior: parentState.shipInterior
-      ? { ...parentState.shipInterior, lastRoomActionYear: {} }
-      : undefined,
+    shipInterior:
+      inheritance.starshipIds.length > 0 && parentState.shipInterior
+        ? { ...parentState.shipInterior, lastRoomActionYear: {} }
+        : undefined,
+    realEstate:
+      inheritedOwnedRealEstate.length > 0
+        ? {
+            properties: inheritedOwnedRealEstate,
+            primaryPropertyId: primaryInheritedResidence?.id ?? null,
+            stewardAutoCollect: Boolean(parentState.realEstate?.stewardAutoCollect),
+            lastHouseholdActivityYear: null,
+            sharedDinnersHosted: 0,
+            totalRentCollected: 0,
+          }
+        : undefined,
     everydayExpanded: parentState.everydayExpanded
       ? {
           ...parentState.everydayExpanded,
@@ -1267,7 +1451,7 @@ export function continueAsChild(
     ...inheritForgeAssetsForHeir(parentState),
     livingCompanions: inheritLivingCompanionsForHeir(parentState),
     galacticMarket: inheritGalacticMarketForHeir(parentState),
-    housingTierId: 'spacer_berth',
+    housingTierId: inheritedHousingTierId,
     youthTrackId: null,
     activeInjury: null,
     mythicActionsUsedThisYear: [],
@@ -1291,7 +1475,10 @@ export function continueAsChild(
     },
     holoNetNews: getHoloNetNewsHistory(parentState, catalog),
     ...(() => {
-      const inheritedDynasty = buildInheritedHolocronAndDroidsForChild(parentState);
+      const inheritedDynasty = buildInheritedHolocronAndDroidsForChild(
+        parentState,
+        inheritance.venueIds
+      );
       const inheritedSystems27 = buildInheritedSystems2To7ForChild(parentState);
       return {
         station: parentState.station,

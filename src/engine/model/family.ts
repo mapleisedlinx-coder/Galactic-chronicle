@@ -93,6 +93,8 @@ export interface ChildInheritancePreview {
   creditsShare: number;
   starshipIds: string[];
   assetIds: string[];
+  realEstatePropertyIds?: string[];
+  venueIds?: string[];
   isPosthumous: boolean;
   childrenCount: number;
   trustBonus?: number;

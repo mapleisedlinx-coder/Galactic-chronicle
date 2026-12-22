@@ -1120,6 +1120,10 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               <div className="divide-y divide-white/[0.08]">
                 {children.map((child) => {
                   const share = calculateChildInheritance(state,true,child.id);
+                  const propsCount =
+                    share.assetIds.length +
+                    (share.realEstatePropertyIds?.length ?? 0) +
+                    (share.venueIds?.length ?? 0);
                   const firstName = child.name.split(' ')[0] ?? child.name;
                   return (
                     <div
@@ -1131,7 +1135,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                           {child.name}
                         </div>
                         <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                          {child.role} · Age {child.age ?? 0} · {child.species} · {share.creditsShare.toLocaleString()} cr · {share.starshipIds.length} ships
+                          {child.role} · Age {child.age ?? 0} · {child.species} · {share.creditsShare.toLocaleString()} cr · {share.starshipIds.length} ships · {propsCount} properties
                           {child.forceSensitive ? ' · Force-Attuned' : ''}
                         </div>
                       </div>

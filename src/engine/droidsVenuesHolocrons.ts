@@ -1368,7 +1368,10 @@ export function executeHolocronLegacyAction(
  * 2) Family Cantina & Syndicate Venue Empire properties!
  * 3) Recorded Jedi/Sith Holocrons and the parent's Luminous Force Ghost / Sith Wraith spirit!
  */
-export function buildInheritedHolocronAndDroidsForChild(parentState: CharacterState): {
+export function buildInheritedHolocronAndDroidsForChild(
+  parentState: CharacterState,
+  allowedVenueIds?: string[]
+): {
   inheritedDroids: CustomDroidRecord[];
   inheritedHolocronLegacy: HolocronLegacyState;
   inheritedVenues: OwnedVenueRecord[];
@@ -1380,10 +1383,13 @@ export function buildInheritedHolocronAndDroidsForChild(parentState: CharacterSt
     lastTaskYear: undefined,
   }));
 
-  const inheritedVenues = (parentState.ownedVenues ?? []).map((v) => ({
-    ...v,
-    lastEventYear: undefined,
-  }));
+  const venueFilter = allowedVenueIds ? new Set(allowedVenueIds) : null;
+  const inheritedVenues = (parentState.ownedVenues ?? [])
+    .filter((v) => !venueFilter || venueFilter.has(v.id))
+    .map((v) => ({
+      ...v,
+      lastEventYear: undefined,
+    }));
 
   const parentLegacy = ensureHolocronLegacyState(parentState);
   const inheritedHolocrons: HolocronArtifactRecord[] = [

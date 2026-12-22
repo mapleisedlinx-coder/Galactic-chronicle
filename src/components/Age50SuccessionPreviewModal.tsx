@@ -47,17 +47,17 @@ const UNIFIED_WILL_OPTIONS: Array<{
   {
     id: 'equal_children',
     title: 'Equal Family Split',
-    desc: 'Splits net liquid credits evenly across living children; primary heir receives ships & realty.',
+    desc: 'Divides net credits, starships, properties & venues evenly across all living children (stronghold to primary heir).',
   },
   {
     id: 'primary_heir',
     title: 'Primary Heir Vault',
-    desc: 'Directs 100% of net credits, ships, stronghold & +15% vault bonus to your designated heir.',
+    desc: 'Directs 100% of net credits, ships, properties, stronghold & +15% vault bonus to your designated heir.',
   },
   {
     id: 'spouse_and_heirs',
     title: '50% Spouse / 50% Heirs',
-    desc: 'Reserves half of the net estate for your living spouse before dividing the balance.',
+    desc: 'Reserves half of net credits for your living spouse before dividing remaining cash, ships & properties evenly across children.',
   },
   {
     id: 'institution_endowment',
@@ -411,8 +411,17 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                           {heir.posthumousPreview.creditsShare.toLocaleString()} cr
                         </div>
                         <div className="text-[#CBD5E1]">
-                          {heir.posthumousPreview.starshipIds.length} Ships ·{' '}
-                          {heir.posthumousPreview.assetIds.length} Properties
+                          {heir.posthumousPreview.starshipIds.length}{' '}
+                          {heir.posthumousPreview.starshipIds.length === 1 ? 'Ship' : 'Ships'} ·{' '}
+                          {heir.posthumousPreview.assetIds.length +
+                            (heir.posthumousPreview.realEstatePropertyIds?.length ?? 0) +
+                            (heir.posthumousPreview.venueIds?.length ?? 0)}{' '}
+                          {heir.posthumousPreview.assetIds.length +
+                            (heir.posthumousPreview.realEstatePropertyIds?.length ?? 0) +
+                            (heir.posthumousPreview.venueIds?.length ?? 0) ===
+                          1
+                            ? 'Property'
+                            : 'Properties'}
                           {heir.posthumousPreview.custodian && preview.hasStronghold
                             ? ' · Stronghold'
                             : ''}
