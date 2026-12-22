@@ -82,7 +82,7 @@ interface PathHubPanelProps {
   onActivitiesSubTabChange?: (tab: ActivitiesSubTabId) => void;
   jobsLoading: boolean;
   onApplyJob: (jobId: string) => void;
-  onPromote: (targetJobId?: string) => void;
+  onPromote: (targetJobId?: string, dilemmaChoiceId?: string) => void;
   onResign: () => void;
   onRetire: () => void;
   onEndRetirement: () => void;

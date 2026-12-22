@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { getActionRepeatPreview } from '../../engine/actionPoints';
 import {
   ArrowUpRight,
   Briefcase,
+  Check,
   ChevronRight,
   Coins,
   Crown,
@@ -113,6 +115,8 @@ export function AssignmentView({ panel }: { panel: Props }) {
     unlockedDirectivesCount,
     currentMerit,
   } = panel;
+
+  const [selectedDilemmaByJob, setSelectedDilemmaByJob] = useState<Record<string, string>>({});
 
   return (
     <>
@@ -789,168 +793,272 @@ export function AssignmentView({ panel }: { panel: Props }) {
               </div>
             )}
 
-            {/* Branching Promotion Paths with Rigor Progress & Investiture Impact Preview */}
+            {/* Branching Promotion Paths with Track-Tailored Checklist, Payoff & Dilemma */}
             {promoCheck.options.length > 0 ? (
               <div
                 data-testid="promotion-branches-section"
-                className="border-t border-[#1E2937] pt-3.5 space-y-2.5"
+                className="border-t border-[#1E2937] pt-3.5 space-y-3"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
                     {promoCheck.options.length > 1
-                      ? `Promotion Board & Investiture (${promoCheck.options.length} Career Paths)`
-                      : 'Next Career Rank & Investiture Preview'}
+                      ? `Promotion Paths (${promoCheck.options.length} Tracks Open)`
+                      : 'Next Rank & Readiness'}
                   </div>
                   <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                    Duty Merit: <strong className="text-[#38BDF8]">{currentMerit}/100</strong> (Every 40 Merit cuts 1 yr tenure, max -2 yrs)
+                    Duty Merit <strong className="text-[#38BDF8]">{currentMerit}/100</strong>
                   </div>
                 </div>
                 <div
                   className={`grid grid-cols-1 ${
                     promoCheck.options.length > 1 ? 'sm:grid-cols-2' : ''
-                  } gap-2.5`}
+                  } gap-3`}
                 >
                   {promoCheck.options.map((opt) => {
                     const effYrs = opt.effectiveYearsRequired ?? currentJob.promotionPath.yearsRequired;
                     const baseYrs = opt.baseYearsRequired ?? effYrs;
                     const yrsServed = opt.yearsServed ?? state.yearsInCurrentJob;
                     const tenurePct = Math.min(100, Math.round((yrsServed / Math.max(1, effYrs)) * 100));
-                    const reqMerit = opt.requiredMerit ?? 0;
-                    const meritDone = currentMerit >= reqMerit;
-                    const tenureDone = yrsServed >= effYrs;
-                    const repDone = (opt.currentRep ?? 0) >= (opt.reqRep ?? 0);
                     const preview = opt.rewardPreview;
+                    const trackId = opt.trackId ?? preview?.trackId ?? 'civilian';
+                    const trackLabel = opt.trackLabel ?? preview?.trackLabel ?? 'Career Track';
+                    const darkForce = trackId === 'force' && state.forceAlignment <= -20;
+                    const trackAccentText = darkForce
+                      ? 'text-[#F87171]'
+                      : trackId === 'senate'
+                        ? 'text-[#38BDF8]'
+                        : trackId === 'force'
+                          ? 'text-[#7DD3FC]'
+                          : trackId === 'syndicate'
+                            ? 'text-[#4EBA87]'
+                            : 'text-[#E0A43E]';
+                    const trackBarBg = darkForce
+                      ? 'bg-[#F87171]'
+                      : trackId === 'senate'
+                        ? 'bg-[#38BDF8]'
+                        : trackId === 'force'
+                          ? 'bg-[#7DD3FC]'
+                          : trackId === 'syndicate'
+                            ? 'bg-[#4EBA87]'
+                            : 'bg-[#E0A43E]';
+                    const trackBtnBg = darkForce
+                      ? 'bg-[#EF4444] text-[#090D12] hover:bg-[#F87171]'
+                      : trackId === 'senate' || trackId === 'force'
+                        ? 'bg-[#38BDF8] text-[#090D12] hover:bg-[#7DD3FC]'
+                        : trackId === 'syndicate'
+                          ? 'bg-[#4EBA87] text-[#090D12] hover:bg-[#6EE7B7]'
+                          : 'bg-[#E0A43E] text-[#090D12] hover:bg-[#EBBA61]';
+                    const trackActiveRow = darkForce
+                      ? 'border-[#F87171] bg-[#F87171]/10'
+                      : trackId === 'senate' || trackId === 'force'
+                        ? 'border-[#38BDF8] bg-[#38BDF8]/10'
+                        : trackId === 'syndicate'
+                          ? 'border-[#4EBA87] bg-[#4EBA87]/10'
+                          : 'border-[#E0A43E] bg-[#E0A43E]/10';
+
                     const requiredPromoPlanets = getRequiredPlanetsForJob(opt.targetJob, catalog);
                     const isOnRequiredPromoPlanet =
                       requiredPromoPlanets.length === 0 ||
                       requiredPromoPlanets.some((p) => p.id === state.currentPlanetId);
                     const primaryPromoPlanet = requiredPromoPlanets[0] ?? null;
+
+                    const checklist = opt.checklist ?? [];
+                    const unmetCount = checklist.filter((item) => !item.met).length;
                     const gapAnalysis = !opt.eligible
                       ? getPromotionGapAnalysis(state, catalog, opt.targetJob.id)
                       : null;
+
+                    const dilemma = opt.eligible ? preview?.dilemma : undefined;
+                    const defaultChoice = dilemma
+                      ? (dilemma.choices.find((c) => c.isDefault) ?? dilemma.choices[0])
+                      : undefined;
+                    const activeChoice = dilemma
+                      ? (dilemma.choices.find((c) => c.id === selectedDilemmaByJob[opt.targetJob.id]) ??
+                        defaultChoice)
+                      : undefined;
+                    const baseBonus = preview?.signingBonusCredits ?? 0;
+                    const displayedBonus = activeChoice
+                      ? Math.round((baseBonus * activeChoice.signingBonusMult) / 50) * 50
+                      : baseBonus;
+                    const salaryRaise =
+                      preview?.salaryRaise ?? Math.max(0, opt.targetJob.salary - currentJob.salary);
 
                     return (
                       <div
                         key={opt.targetJob.id}
                         data-testid={`promotion-card-${opt.targetJob.id}`}
-                        className="rounded-xl border border-[#253142] bg-[#0E141D] p-3.5 flex flex-col justify-between gap-3"
+                        className="rounded-xl border border-[#253142] bg-[#0E141D] p-3.5 sm:p-4 flex flex-col justify-between gap-3.5"
                       >
-                        <div className="space-y-2">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-sm font-bold text-white">
-                              {opt.targetJob.title}
-                            </span>
-                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] shrink-0">
-                              {opt.targetJob.salary.toLocaleString()} cr/yr
-                            </span>
-                          </div>
-                          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#94A3B8]">
-                            <span>{opt.targetJob.rankLabel}</span>
-                            <span>
-                              Tenure: <strong className="text-white">{yrsServed}/{effYrs} yrs</strong>
+                        <div className="space-y-3">
+                          {/* Unboxed Header & Track Metadata */}
+                          <div className="space-y-1">
+                            <div className={`font-mono-tabular text-[11px] font-semibold ${trackAccentText}`}>
+                              {trackLabel}
+                              {preview?.standingLabel ? ` · ${preview.standingLabel}` : ''}
                               {opt.fastTrackActive && baseYrs > effYrs
-                                ? ` (Fast-Tracked from ${baseYrs} yrs)`
+                                ? ` · Fast-Tracked (${baseYrs}y → ${effYrs}y)`
                                 : ''}
-                            </span>
-                          </div>
-
-                          {/* Promotion Gate Checklist */}
-                          <div className="flex flex-wrap gap-1.5 font-mono-tabular text-[10px]">
-                            <span
-                              className={`rounded px-1.5 py-0.5 border ${
-                                tenureDone
-                                  ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
-                                  : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
-                              }`}
-                            >
-                              {tenureDone ? '✓' : '•'} Tenure {yrsServed}/{effYrs}y
-                            </span>
-                            {reqMerit > 0 && (
-                              <span
-                                className={`rounded px-1.5 py-0.5 border ${
-                                  meritDone
-                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
-                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
-                                }`}
-                              >
-                                {meritDone ? '✓' : '•'} Merit {currentMerit}/{reqMerit}
+                            </div>
+                            <div className="flex items-baseline justify-between gap-2">
+                              <span className="text-base font-bold text-white leading-tight">
+                                {opt.targetJob.title}
                               </span>
-                            )}
-                            {(opt.reqRep ?? 0) > 0 && (
-                              <span
-                                className={`rounded px-1.5 py-0.5 border ${
-                                  repDone
-                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
-                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
-                                }`}
-                              >
-                                {repDone ? '✓' : '•'} Rep {opt.currentRep}/{opt.reqRep}
+                              <span className="font-mono-tabular text-xs font-semibold text-[#6EE7B7] shrink-0">
+                                {opt.targetJob.salary.toLocaleString()} cr/yr
+                                {salaryRaise > 0 && (
+                                  <span className="ml-1 text-[#86EFAC]">
+                                    (+{salaryRaise.toLocaleString()})
+                                  </span>
+                                )}
                               </span>
-                            )}
-                            {requiredPromoPlanets.length > 0 && (
-                              <span
-                                className={`rounded px-1.5 py-0.5 border ${
-                                  isOnRequiredPromoPlanet
-                                    ? 'border-[#275442] bg-[#10241C] text-[#4EBA87]'
-                                    : 'border-[#3B262B] bg-[#1C1216] text-[#F4A6A6]'
-                                }`}
-                              >
-                                {isOnRequiredPromoPlanet ? '✓' : '•'} Planet:{' '}
-                                {requiredPromoPlanets.map((p) => p.name).join(' / ')}
-                              </span>
-                            )}
+                            </div>
+                            <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                              {/^tier\s+/i.test(opt.targetJob.rankLabel)
+                                ? opt.targetJob.rankLabel
+                                : `Tier ${opt.targetJob.rankTier} · ${opt.targetJob.rankLabel}`}
+                              {opt.trackNote ? ` · ${opt.trackNote}` : ''}
+                            </div>
                           </div>
 
                           {/* Tenure Progress Bar */}
                           <div className="h-1.5 w-full rounded-full bg-[#182230] overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
-                                opt.eligible ? 'bg-[#4EBA87]' : 'bg-[#E0A43E]'
+                                opt.eligible ? 'bg-[#4EBA87]' : trackBarBg
                               }`}
                               style={{ width: `${Math.max(8, tenurePct)}%` }}
                             />
                           </div>
 
-                          {/* Promotion Investiture Impact Preview Box */}
-                          {preview && (
-                            <div className="rounded-lg border border-[#1E2B3D] bg-[#121A26] p-2.5 space-y-1">
-                              <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
-                                Rank Investiture Rewards on Promotion:
+                          {/* Unboxed Tabular Readiness Checklist */}
+                          {checklist.length > 0 && (
+                            <div
+                              data-testid={`promotion-checklist-${opt.targetJob.id}`}
+                              className="border-t border-[#1E2937] pt-2.5 space-y-1.5"
+                            >
+                              <div className="flex items-baseline justify-between gap-2 font-mono-tabular text-[10px] uppercase tracking-wider text-[#94A3B8]">
+                                <span>Readiness Checklist</span>
+                                <span className={unmetCount === 0 ? 'text-[#4EBA87]' : 'text-[#F4D18C]'}>
+                                  {unmetCount === 0 ? 'Ready' : `${unmetCount} remaining`}
+                                </span>
                               </div>
-                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tabular text-[11px]">
-                                <span className="text-[#4EBA87]">
-                                  +{preview.signingBonusCredits.toLocaleString()} cr Signing Bonus
+                              <div className="divide-y divide-[#182230]">
+                                {checklist.map((item, idx) => (
+                                  <div
+                                    key={`${item.kind}-${item.label}-${idx}`}
+                                    className="py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs"
+                                  >
+                                    <div className="min-w-0 space-y-0.5">
+                                      <div className="flex items-baseline gap-2">
+                                        <span
+                                          className={`font-mono-tabular text-[11px] font-semibold ${
+                                            item.met ? 'text-[#4EBA87]' : 'text-[#FCA5A5]'
+                                          }`}
+                                        >
+                                          {item.met ? '✓ Met' : '• Short'}
+                                        </span>
+                                        <span className="font-medium text-[#E2E8F0]">{item.label}</span>
+                                      </div>
+                                      {item.note && (
+                                        <div className="font-mono-tabular text-[10px] text-[#94A3B8] pl-11">
+                                          {item.note}
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0 ml-auto">
+                                      <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                                        {item.currentText} / {item.requiredText}
+                                      </span>
+                                      {!item.met &&
+                                        (item.shortcut === 'duty_op' || item.shortcut === 'train_stat') &&
+                                        jobOperations.length > 0 && (
+                                          <button
+                                            type="button"
+                                            disabled={dutyDisabled}
+                                            onClick={() =>
+                                              onExecuteJobOperation(
+                                                (jobOperations[1] ?? jobOperations[0]).id
+                                              )
+                                            }
+                                            className="min-h-[32px] px-2 rounded border border-[#38BDF8]/45 bg-transparent text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#0F2233] disabled:opacity-40 whitespace-nowrap"
+                                          >
+                                            {item.shortcutLabel}
+                                          </button>
+                                        )}
+                                      {!item.met &&
+                                        item.shortcut === 'travel_planet' &&
+                                        item.planetId &&
+                                        onTravelPlanet && (
+                                          <button
+                                            type="button"
+                                            onClick={() => onTravelPlanet(item.planetId!)}
+                                            className="min-h-[32px] px-2 rounded border border-[#4EA8DE]/50 bg-transparent text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#0F2233] whitespace-nowrap"
+                                          >
+                                            {item.shortcutLabel}
+                                          </button>
+                                        )}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Flattened Payoff & Perks Summary */}
+                          {preview && (
+                            <div className="border-t border-[#1E2937] pt-2.5 space-y-1">
+                              <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                                On Promotion
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-tabular text-[11px] text-[#CBD5E1]">
+                                <span className="font-semibold text-[#4EBA87]">
+                                  +{displayedBonus.toLocaleString()} cr bonus
                                 </span>
-                                <span className="text-[#F4D18C]">
-                                  Galactic Impact: {preview.currentImpactPct}% → {preview.newImpactPct}%
-                                </span>
-                                <span className="text-[#CBD5E1]">
+                                {(preview.currentImpactPct > 0 || preview.newImpactPct > 0) && (
+                                  <>
+                                    <span className="text-[#475569]" aria-hidden="true"> · </span>
+                                    <span className="text-[#F4D18C]">
+                                      Impact {preview.currentImpactPct}% → {preview.newImpactPct}%
+                                    </span>
+                                  </>
+                                )}
+                                <span className="text-[#475569]" aria-hidden="true"> · </span>
+                                <span>
                                   {preview.statGainSummary} · +{preview.factionRepGain} Rep
                                 </span>
                               </div>
-                              {preview.newlyUnlockedDirectivesCount > 0 && (
-                                <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
-                                  Unlocks +{preview.newlyUnlockedDirectivesCount} New Galactic Command Directive{preview.newlyUnlockedDirectivesCount === 1 ? '' : 's'}
+                              {preview.unlockedDutySummary && (
+                                <div className="font-mono-tabular text-[11px] text-[#9FB0C3]">
+                                  Duties: {preview.unlockedDutySummary}
                                 </div>
                               )}
                               {preview.investitureCommendationName && (
-                                <div className="font-mono-tabular text-[10px] text-[#E0A43E]">
-                                  Conferred Regalia: {preview.investitureCommendationName}
+                                <div className={`font-mono-tabular text-[11px] ${trackAccentText}`}>
+                                  Regalia: {preview.investitureCommendationName}
+                                  {preview.commendationSummary ? ` (${preview.commendationSummary})` : ''}
+                                </div>
+                              )}
+                              {preview.newlyUnlockedDirectivesCount > 0 && (
+                                <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                                  Unlocks +{preview.newlyUnlockedDirectivesCount} galactic command directive
+                                  {preview.newlyUnlockedDirectivesCount === 1 ? '' : 's'}
                                 </div>
                               )}
                             </div>
                           )}
 
-                          {/* Actionable Promotion Gap Breakdown & 1-Tap Prep Shortcuts */}
-                          {!opt.eligible && gapAnalysis && gapAnalysis.gaps.length > 0 && (
-                            <div
-                              data-testid={`promotion-gap-${opt.targetJob.id}`}
-                              className="rounded-lg border border-[#3B2A2E] bg-[#151118] p-2.5 space-y-2"
-                            >
-                              <div className="font-mono-tabular text-[11px] font-semibold text-[#F4D18C]">
-                                Promotion Gap Prep ({gapAnalysis.gaps.length} remaining)
-                              </div>
-                              <div className="space-y-1.5">
+                          {/* Fallback Gap Prep list only if checklist wasn't populated */}
+                          {checklist.length === 0 &&
+                            !opt.eligible &&
+                            gapAnalysis &&
+                            gapAnalysis.gaps.length > 0 && (
+                              <div
+                                data-testid={`promotion-gap-${opt.targetJob.id}`}
+                                className="border-t border-[#1E2937] pt-2.5 space-y-1.5"
+                              >
+                                <div className="font-mono-tabular text-[11px] font-semibold text-[#F4D18C]">
+                                  Gap Prep ({gapAnalysis.gaps.length} remaining)
+                                </div>
                                 {gapAnalysis.gaps.map((gap, gIdx) => (
                                   <div
                                     key={`${gap.kind}-${gIdx}`}
@@ -959,38 +1067,71 @@ export function AssignmentView({ panel }: { panel: Props }) {
                                     <span className="font-mono-tabular text-[#E2E8F0]">
                                       {gap.label}
                                     </span>
-                                    {(gap.shortcut === 'duty_op' || gap.shortcut === 'train_stat') &&
-                                      jobOperations.length > 0 && (
-                                        <button
-                                          type="button"
-                                          disabled={dutyDisabled}
-                                          onClick={() =>
-                                            onExecuteJobOperation(
-                                              (jobOperations[1] ?? jobOperations[0]).id
-                                            )
-                                          }
-                                          className="min-h-[36px] px-2.5 rounded-md border border-[#38BDF8]/50 bg-[#0F2233] text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#16314A] disabled:opacity-40 whitespace-nowrap"
-                                        >
-                                          {gap.shortcutLabel}
-                                        </button>
-                                      )}
-                                    {gap.shortcut === 'travel_planet' &&
-                                      gap.planetId &&
-                                      onTravelPlanet && (
-                                        <button
-                                          type="button"
-                                          onClick={() => onTravelPlanet(gap.planetId!)}
-                                          className="min-h-[36px] px-2.5 rounded-md border border-[#4EA8DE]/55 bg-[#0F2233] text-[11px] font-semibold text-[#7DD3FC] hover:bg-[#16314A] whitespace-nowrap"
-                                        >
-                                          {gap.shortcutLabel}
-                                        </button>
-                                      )}
                                   </div>
                                 ))}
+                              </div>
+                            )}
+
+                          {/* Inline Pivotal Promotion Dilemma (only when eligible) */}
+                          {dilemma && (
+                            <div
+                              data-testid={`inline-dilemma-${opt.targetJob.id}`}
+                              className="border-t border-[#1E2937] pt-2.5 space-y-2"
+                            >
+                              <div className="space-y-0.5">
+                                <div className={`font-mono-tabular text-[10px] font-semibold uppercase tracking-wider ${trackAccentText}`}>
+                                  {dilemma.title}
+                                </div>
+                                <div className="text-xs text-[#CBD5E1] leading-snug">
+                                  {dilemma.prompt}
+                                </div>
+                              </div>
+                              <div className="space-y-1.5">
+                                {dilemma.choices.map((choice) => {
+                                  const isSelected = activeChoice?.id === choice.id;
+                                  const cBonus = Math.round((baseBonus * choice.signingBonusMult) / 50) * 50;
+                                  return (
+                                    <button
+                                      key={choice.id}
+                                      type="button"
+                                      data-testid={`inline-dilemma-choice-${choice.id}`}
+                                      aria-pressed={isSelected}
+                                      onClick={() =>
+                                        setSelectedDilemmaByJob((prev) => ({
+                                          ...prev,
+                                          [opt.targetJob.id]: choice.id,
+                                        }))
+                                      }
+                                      className={`w-full min-h-[48px] rounded-lg border px-3 py-2 text-left transition-colors space-y-0.5 ${
+                                        isSelected
+                                          ? trackActiveRow
+                                          : 'border-[#1E2937] bg-[#121A26] hover:border-[#334155]'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="flex items-center gap-1.5 text-xs font-bold text-white">
+                                          {isSelected && (
+                                            <Check className={`w-3.5 h-3.5 shrink-0 ${trackAccentText}`} aria-hidden="true" />
+                                          )}
+                                          <span>{choice.label}</span>
+                                        </span>
+                                        <span className="font-mono-tabular text-[11px] font-semibold text-[#F4D18C] shrink-0">
+                                          +{cBonus.toLocaleString()} cr
+                                        </span>
+                                      </div>
+                                      <div className="font-mono-tabular text-[10px] leading-snug">
+                                        <span className="text-[#6EE7B7]">{choice.upsideSummary}</span>
+                                        <span className="text-[#475569] mx-1" aria-hidden="true"> · </span>
+                                        <span className="text-[#FCA5A5]">{choice.tradeoffSummary}</span>
+                                      </div>
+                                    </button>
+                                  );
+                                })}
                               </div>
                             </div>
                           )}
                         </div>
+
                         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           {!isOnRequiredPromoPlanet && primaryPromoPlanet && onTravelPlanet && (
                             <button
@@ -1005,15 +1146,17 @@ export function AssignmentView({ panel }: { panel: Props }) {
                           <button
                             type="button"
                             disabled={!opt.eligible}
-                            onClick={() => onPromote(opt.targetJob.id)}
-                            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] flex-1 rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                            onClick={() => onPromote(opt.targetJob.id, activeChoice?.id)}
+                            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] flex-1 rounded-lg px-3 text-xs font-bold transition-colors whitespace-nowrap ${
                               opt.eligible
-                                ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                                : 'border border-[#253142] bg-[#17202C] text-[#64748B] cursor-not-allowed'
+                                ? trackBtnBg
+                                : 'border border-[#253142] bg-[#141C26] text-[#64748B] cursor-not-allowed'
                             }`}
                           >
                             <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            Promote to {opt.targetJob.title}
+                            {opt.eligible && activeChoice
+                              ? `Confirm: ${activeChoice.label}`
+                              : `Promote to ${opt.targetJob.title}`}
                           </button>
                         </div>
                       </div>

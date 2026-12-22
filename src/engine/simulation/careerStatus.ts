@@ -16,17 +16,17 @@ import {
 } from '../catalogIndex';
 import { checkJobEligibility, getRequiredPlanetsForJob } from './employment';
 import { checkPromotionEligibility, getPromotionOptions } from './promotions';
+import { getTrackStandingLabel } from './promotionTracks';
 
-export function getCareerStandingLabel(merit: number, yearsInJob: number): {
+export function getCareerStandingLabel(
+  merit: number,
+  yearsInJob: number,
+  trackId?: import('../types').PromotionTrackId
+): {
   label: string;
   colorClass: string;
 } {
-  const score = merit + yearsInJob * 4;
-  if (score >= 100) return { label: 'Corps Exemplar', colorClass: 'text-[#4EBA87]' };
-  if (score >= 70) return { label: 'Distinguished', colorClass: 'text-[#7DD3FC]' };
-  if (score >= 40) return { label: 'Commended', colorClass: 'text-[#E0A43E]' };
-  if (score >= 15) return { label: 'Reliable', colorClass: 'text-[#CBD5E1]' };
-  return { label: 'Probationary', colorClass: 'text-[#94A3B8]' };
+  return getTrackStandingLabel(merit, yearsInJob, trackId);
 }
 
 export function getUnderworldSyndicateSummary(
@@ -183,5 +183,8 @@ export function getPromotionGapAnalysis(
       : gaps.length > 0
         ? `${gaps.length} gate${gaps.length === 1 ? '' : 's'} remaining: ${gaps.map((g) => g.label).join(' · ')}`
         : opt.reasons.join(' · '),
+    trackId: opt.trackId,
+    trackLabel: opt.trackLabel,
+    checklist: opt.checklist,
   };
 }

@@ -184,6 +184,9 @@ export interface PromotionGapAnalysis {
   ready: boolean;
   gaps: PromotionGapEntry[];
   summaryText: string;
+  trackId?: import('./catalog').PromotionTrackId;
+  trackLabel?: string;
+  checklist?: import('./catalog').PromotionChecklistItem[];
 }
 
 export interface RegimeStabilitySummary {

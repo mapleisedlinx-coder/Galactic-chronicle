@@ -65,10 +65,10 @@ export function useCareerActions() {
   );
 
   const handlePromote = useCallback(
-    (targetJobId?: string) => {
+    (targetJobId?: string, dilemmaChoiceId?: string) => {
       if (!state) return;
       const prevJob = getJobById(catalog, state.currentJobId);
-      const res = promoteCharacter(state, catalog, targetJobId);
+      const res = promoteCharacter(state, catalog, targetJobId, dilemmaChoiceId);
       playDatapadTone(res.success ? 'promote' : 'alert');
       if (res.success) {
         const promotedJob = getJobById(catalog, res.state.currentJobId);

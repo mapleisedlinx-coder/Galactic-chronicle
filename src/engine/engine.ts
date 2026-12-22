@@ -42,6 +42,10 @@ export {
   promoteCharacter,
 } from './simulation/promotions';
 export {
+  getPromotionTrackProfile,
+  resolvePromotionTrack,
+} from './simulation/promotionTracks';
+export {
   getPoliticalApexJob,
   getPoliticalMenuSummary,
   isPoliticalJob,

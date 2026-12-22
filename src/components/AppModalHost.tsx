@@ -170,7 +170,7 @@ export interface AppModalHostProps {
   handleResolveCareerMilestone: (choiceId: string) => void;
   handleResolveEvent: (choiceId: string) => void;
   handleResolveBlueOption: (blueOption: BlueOptionMatch) => void;
-  handlePromote: () => void;
+  handlePromote: (targetJobId?: string, dilemmaChoiceId?: string) => void;
   handleDismissPromotionOffer: () => void;
   handleDismissElectionResolution: () => void;
   activeMinigame: ActiveMinigameConfig | null;

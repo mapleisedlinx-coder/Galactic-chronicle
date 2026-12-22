@@ -6,6 +6,7 @@ import type {
   GameCatalog,
   JobData,
   PromotionBranchOption,
+  PromotionChecklistItem,
   UnlockedMilestoneItem,
 } from '../types';
 import { getUnderworldPromotionBonuses, isUnderworldFaction } from '../underworldSmuggling';
@@ -19,12 +20,26 @@ import {
   evaluateStatCheck,
   findTriggeredCareerMilestone,
   getCharacterCareerTier,
-  getJobArchetype,
   getJobById,
   getPlanetById,
 } from '../catalogIndex';
 import { getRequiredPlanetsForJob } from './employment';
 import { isPoliticalJob } from './politicalActions';
+import {
+  buildPromotionDilemma,
+  buildTrackPerks,
+  computeMomentumMeritSeed,
+  formatStatGainSummary,
+  getPromotionTrackProfile,
+  getTrackBaseStatGains,
+  getTrackCommendation,
+  getTrackSigningBonus,
+  getTrackStandingLabel,
+  getTrackTenureAndMeritTargets,
+  getTrackUnlockedDutySummary,
+  resolveDilemmaChoice,
+  resolvePromotionTrack,
+} from './promotionTracks';
 
 export function getBranchTargetIds(job: JobData): string[] {
   const list =
@@ -38,29 +53,6 @@ export function getBranchTargetIds(job: JobData): string[] {
   return Array.from(new Set(list));
 }
 
-const INVESTITURE_COMMENDATION_NAMES: Record<number, { title: string; stipend: number; bonus: number }> = {
-  3: { title: 'Planetary Officer’s Signet & Garrison Warrant', stipend: 600, bonus: 3 },
-  5: { title: 'Sector Command Baton & Diplomatic Immunity Seal', stipend: 1400, bonus: 5 },
-  7: { title: 'High Command Oversector Medallion & War-Chest Charter', stipend: 2800, bonus: 7 },
-  9: { title: 'Grand Council Sovereign Scepter & Fleet Endowment', stipend: 4500, bonus: 9 },
-  10: { title: 'Apex Galactic Sovereign Regalia & Eternal Treasury Seal', stipend: 6500, bonus: 12 },
-  11: { title: 'Supreme High Command Seal & Armada Charter', stipend: 7500, bonus: 13 },
-  12: { title: 'Mythic Galactic Sovereign Mantle & Deep-Core Star Charter', stipend: 8500, bonus: 14 },
-  13: { title: 'Sovereign Conclave Holocron & Grand Dynasty Charter', stipend: 9600, bonus: 15 },
-  14: { title: 'Grand Armada Baton & Oversector Regency Mandate', stipend: 10800, bonus: 16 },
-  15: { title: 'Eternal Apex Crown & Transcendent Galactic Mandate', stipend: 12000, bonus: 18 },
-  16: { title: 'Over-Sector Suzerain Scepter & Tributary Warrant', stipend: 13500, bonus: 19 },
-  17: { title: 'Superweapon Deterrence Key & Dreadnought Crest', stipend: 15000, bonus: 20 },
-  18: { title: 'Dynastic Regent Seal & Five-Doctrine Covenant', stipend: 16800, bonus: 21 },
-  19: { title: 'Pan-Galactic Conclave Primarch Reliquary', stipend: 18500, bonus: 22 },
-  20: { title: 'Tier XX Eternal Cosmic Sovereign Regalia', stipend: 21000, bonus: 24 },
-};
-
-function computePromotionSigningBonus(nextJob: JobData): number {
-  const tierFactor = 0.35 + clamp(nextJob.rankTier, 1, 20) * 0.08;
-  return Math.max(500, Math.round((nextJob.salary * tierFactor) / 50) * 50);
-}
-
 function evaluateSinglePromotionTarget(
   state: CharacterState,
   currentJob: JobData,
@@ -68,19 +60,57 @@ function evaluateSinglePromotionTarget(
   catalog?: GameCatalog
 ): PromotionBranchOption {
   const reasons: string[] = [];
+  const checklist: PromotionChecklistItem[] = [];
+  const trackId = resolvePromotionTrack(targetJob);
+  const trackProfile = getPromotionTrackProfile(trackId);
+
   if (!state.alive) reasons.push('Character is no longer living');
   if (state.prison) reasons.push('Unavailable while incarcerated');
-  if (!targetJob.era.includes(state.eraId)) reasons.push('Rank unavailable in current era');
+  if (!targetJob.era.includes(state.eraId)) {
+    reasons.push('Rank unavailable in current era');
+    checklist.push({
+      kind: 'era',
+      label: 'Galactic Era',
+      currentText: state.eraId,
+      requiredText: targetJob.era.join(', '),
+      met: false,
+      shortcut: 'none',
+      shortcutLabel: '',
+    });
+  }
 
   const nextMinAge = targetJob.requirements.minAge ?? targetJob.requirements.min_age ?? 0;
-  if (state.age < nextMinAge) reasons.push(`Requires Age ${nextMinAge}+`);
+  if (nextMinAge > 0) {
+    const ageMet = state.age >= nextMinAge;
+    if (!ageMet) reasons.push(`Requires Age ${nextMinAge}+`);
+    checklist.push({
+      kind: 'age',
+      label: 'Minimum Age',
+      currentText: `${state.age}`,
+      requiredText: `${nextMinAge}+`,
+      met: ageMet,
+      shortcut: 'age_up',
+      shortcutLabel: ageMet ? '' : `Advance +${nextMinAge - state.age} yr`,
+    });
+  }
 
   if (
     Array.isArray(targetJob.requirements.species) &&
-    targetJob.requirements.species.length > 0 &&
-    !targetJob.requirements.species.includes(state.speciesId)
+    targetJob.requirements.species.length > 0
   ) {
-    reasons.push(`Restricted to ${targetJob.requirements.species.join('/')} species`);
+    const spMet = targetJob.requirements.species.includes(state.speciesId);
+    if (!spMet) {
+      reasons.push(`Restricted to ${targetJob.requirements.species.join('/')} species`);
+    }
+    checklist.push({
+      kind: 'species',
+      label: 'Species Eligibility',
+      currentText: state.speciesId,
+      requiredText: targetJob.requirements.species.join(' / '),
+      met: spMet,
+      shortcut: 'none',
+      shortcutLabel: '',
+    });
   }
 
   const isJediYounglingToPadawanEarly =
@@ -91,43 +121,41 @@ function evaluateSinglePromotionTarget(
 
   if (catalog && !isJediYounglingToPadawanEarly) {
     const requiredPlanets = getRequiredPlanetsForJob(targetJob, catalog);
-    if (
-      requiredPlanets.length > 0 &&
-      !requiredPlanets.some((p) => p.id === state.currentPlanetId)
-    ) {
+    if (requiredPlanets.length > 0) {
+      const planetMet = requiredPlanets.some((p) => p.id === state.currentPlanetId);
       const currentPlanet = getPlanetById(catalog, state.currentPlanetId);
       const requiredLabel = requiredPlanets.map((p) => p.name).join(' or ');
-      reasons.push(
-        `Requires traveling to ${requiredLabel} (currently on ${currentPlanet?.name ?? state.currentPlanetId})`
-      );
+      if (!planetMet) {
+        reasons.push(
+          `Requires traveling to ${requiredLabel} (currently on ${currentPlanet?.name ?? state.currentPlanetId})`
+        );
+      }
+      const primaryDest = requiredPlanets[0];
+      checklist.push({
+        kind: 'planet',
+        label: 'Posting World',
+        currentText: currentPlanet?.name ?? state.homeworld,
+        requiredText: requiredLabel,
+        met: planetMet,
+        shortcut: planetMet ? 'none' : 'travel_planet',
+        shortcutLabel: planetMet ? '' : `Travel to ${primaryDest.name}`,
+        planetId: primaryDest.id,
+        planetName: primaryDest.name,
+      });
     }
   }
 
   const targetTier = clamp(targetJob.rankTier, 1, 20);
-  const isJediYounglingToPadawan =
-    currentJob.faction === 'jedi_order' &&
-    currentJob.rankTier === 1 &&
-    targetTier === 2 &&
-    /padawan|journeyer/i.test(targetJob.title);
-  // Tier-scaled base tenure: climbing high galactic hierarchies demands years of sustained service
-  const tierTenureFloor = isJediYounglingToPadawan
+  const trackTargets = getTrackTenureAndMeritTargets(
+    trackId,
+    targetTier,
+    currentJob,
+    targetJob,
+    state
+  );
+  const baseYearsRequired = isJediYounglingToPadawanEarly
     ? 1
-    : targetTier >= 13
-      ? 12
-      : targetTier >= 11
-        ? 10
-        : targetTier >= 9
-          ? 9
-          : targetTier >= 7
-            ? 7
-            : targetTier >= 5
-              ? 6
-              : targetTier >= 3
-                ? 4
-                : 3;
-  const baseYearsRequired = isJediYounglingToPadawan
-    ? 1
-    : Math.max(currentJob.promotionPath.yearsRequired, tierTenureFloor);
+    : Math.max(currentJob.promotionPath.yearsRequired, trackTargets.tierTenureFloor);
 
   const promoBoost = isPoliticalJob(currentJob)
     ? clamp(state.politicalPromotionBoost ?? 0, 0, 60)
@@ -140,7 +168,6 @@ function evaluateSinglePromotionTarget(
     state.stats.charisma,
     state.forceSensitive ? state.forceLevel : 0
   );
-  // Exceptional Mastery (80+ primary stat & 80+ rep) or high Duty Merit (40/80+) trims tenure without trivializing the climb
   const eventFastTrack = isEventPromotionFastTrackActive(state);
   const hasHeroicMastery = maxPrimaryStat >= 80 && rawRep >= 80;
   const meritDiscount = Math.min(2, Math.floor(meritPoints / 40));
@@ -158,79 +185,99 @@ function evaluateSinglePromotionTarget(
     politicalDiscount +
     masteryDiscount +
     eventFastTrackDiscount +
-    underworldTenureDiscount;
+    underworldTenureDiscount +
+    trackTargets.extraTenureDiscount;
   const minFloorYears =
     promoBoost >= 40
       ? 0
-      : isJediYounglingToPadawan
+      : isJediYounglingToPadawanEarly
         ? 1
-        : eventFastTrack || underworldTenureDiscount > 0
-          ? Math.max(1, currentJob.promotionPath.yearsRequired - 1, Math.ceil(baseYearsRequired * 0.5) - 1)
-          : Math.max(2, currentJob.promotionPath.yearsRequired, Math.ceil(baseYearsRequired * 0.5));
+        : eventFastTrack || underworldTenureDiscount > 0 || trackTargets.extraTenureDiscount > 0
+          ? Math.max(1, Math.min(currentJob.promotionPath.yearsRequired, baseYearsRequired) - 1)
+          : Math.max(1, Math.min(currentJob.promotionPath.yearsRequired, Math.ceil(baseYearsRequired * 0.5)));
   const effectiveYearsRequired = Math.max(
     minFloorYears,
     baseYearsRequired - totalDiscount
   );
   const fastTrackActive =
-    effectiveYearsRequired < baseYearsRequired || eventFastTrack || underworldTenureDiscount > 0;
+    effectiveYearsRequired < baseYearsRequired ||
+    eventFastTrack ||
+    underworldTenureDiscount > 0 ||
+    trackTargets.extraTenureDiscount > 0;
 
-  if (state.yearsInCurrentJob < effectiveYearsRequired) {
+  const tenureMet = state.yearsInCurrentJob >= effectiveYearsRequired;
+  if (!tenureMet) {
     const left = effectiveYearsRequired - state.yearsInCurrentJob;
     reasons.push(
       `Need ${left} more year${left === 1 ? '' : 's'} in current role (${state.yearsInCurrentJob}/${effectiveYearsRequired} yrs — earn Duty Merit to fast-track)`
     );
   }
+  checklist.push({
+    kind: 'tenure',
+    label: 'Tenure',
+    currentText: `${state.yearsInCurrentJob} yrs`,
+    requiredText: `${effectiveYearsRequired} yrs`,
+    met: tenureMet,
+    note: fastTrackActive && baseYearsRequired > effectiveYearsRequired
+      ? `Fast-tracked from ${baseYearsRequired} yrs`
+      : undefined,
+    shortcut: tenureMet ? 'none' : 'age_up',
+    shortcutLabel: tenureMet
+      ? ''
+      : `Advance +${effectiveYearsRequired - state.yearsInCurrentJob} yr${effectiveYearsRequired - state.yearsInCurrentJob === 1 ? '' : 's'}`,
+  });
 
-  // Proven on-the-job excellence (Duty Merit) required from Tier 3 onward unless bypassed by political coup
-  const baseRequiredMerit =
-    promoBoost >= 40
-      ? 0
-      : targetTier >= 13
-        ? 95
-        : targetTier >= 11
-          ? 85
-          : targetTier >= 9
-            ? 70
-            : targetTier >= 7
-              ? 55
-              : targetTier >= 5
-                ? 40
-                : targetTier >= 3
-                  ? 20
-                  : 0;
+  // Track-scaled Duty Merit requirement (Syndicate discounts via controlled routes; Senate bypasses via coup)
+  const baseRequiredMerit = promoBoost >= 40 ? 0 : trackTargets.baseRequiredMerit;
   const underworldMeritDiscount = underworldBonus?.promotionMeritBonus ?? 0;
   const requiredMerit = Math.max(
     0,
     baseRequiredMerit - (eventFastTrack ? 5 : 0) - underworldMeritDiscount
   );
-  if (requiredMerit > 0 && meritPoints < requiredMerit) {
-    reasons.push(
-      `Requires ${requiredMerit}+ Duty Merit (${meritPoints}/${requiredMerit} — run Duty Minigames or Active Operations)`
-    );
+  if (requiredMerit > 0) {
+    const meritMet = meritPoints >= requiredMerit;
+    if (!meritMet) {
+      reasons.push(
+        `Requires ${requiredMerit}+ Duty Merit (${meritPoints}/${requiredMerit} — run Duty Minigames or Active Operations)`
+      );
+    }
+    checklist.push({
+      kind: 'merit',
+      label: trackId === 'syndicate' ? 'Street Leverage Merit' : trackId === 'force' ? 'Order Merit' : 'Duty Merit',
+      currentText: `${meritPoints}`,
+      requiredText: `${requiredMerit}`,
+      met: meritMet,
+      note:
+        underworldMeritDiscount > 0
+          ? `-${underworldMeritDiscount} from smuggling lanes`
+          : undefined,
+      shortcut: meritMet ? 'none' : 'duty_op',
+      shortcutLabel: meritMet ? '' : 'Run Field Op (+Merit)',
+    });
   }
 
-  // Tier-scaled faction standing floor so mid/high/mythic ranks require genuine loyalty
-  const tierRepFloor =
-    targetTier >= 11
-      ? 65
-      : targetTier >= 9
-        ? 55
-        : targetTier >= 7
-          ? 42
-          : targetTier >= 5
-            ? 28
-            : targetTier >= 3
-              ? 15
-              : -100;
+  // Track-scaled faction standing floor
   const reqRep = Math.max(
     currentJob.promotionPath.minFactionRep ?? -100,
     targetJob.requirements.minFactionRep ?? targetJob.requirements.reputation ?? -100,
-    tierRepFloor
+    trackTargets.tierRepFloor
   );
   const effectiveFactionRep =
     rawRep + Math.floor(promoBoost / 4) + Math.floor(meritPoints / 15) + (eventFastTrack ? 5 : 0);
-  if (reqRep > -100 && effectiveFactionRep < reqRep) {
-    reasons.push(`Requires ${reqRep}+ faction standing (Current: ${effectiveFactionRep})`);
+  if (reqRep > -100) {
+    const repMet = effectiveFactionRep >= reqRep;
+    if (!repMet) {
+      reasons.push(`Requires ${reqRep}+ faction standing (Current: ${effectiveFactionRep})`);
+    }
+    checklist.push({
+      kind: 'rep',
+      label: trackId === 'senate' ? 'Coalition Standing' : trackId === 'syndicate' ? 'Cartel Standing' : 'Faction Standing',
+      currentText: `${effectiveFactionRep}`,
+      requiredText: `${reqRep}`,
+      met: repMet,
+      shortcut: repMet ? 'none' : 'duty_op',
+      shortcutLabel: repMet ? '' : 'Run Duty Op (+Rep)',
+    });
   }
 
   const reqForce = Math.max(
@@ -246,8 +293,29 @@ function evaluateSinglePromotionTarget(
   ).current;
   if (targetJob.requirements.force.requiredSensitive && !state.forceSensitive) {
     reasons.push('Requires Force Sensitivity');
-  } else if (reqForce > 0 && effForceForPromo < reqForce) {
-    reasons.push(`Requires Force Attunement ${reqForce}+`);
+    checklist.push({
+      kind: 'force',
+      label: 'Force Sensitivity',
+      currentText: 'Latent',
+      requiredText: 'Sensitive',
+      met: false,
+      shortcut: 'force_train',
+      shortcutLabel: 'Seek Force Awakening',
+    });
+  } else if (reqForce > 0) {
+    const forceMet = effForceForPromo >= reqForce;
+    if (!forceMet) {
+      reasons.push(`Requires Force Attunement ${reqForce}+`);
+    }
+    checklist.push({
+      kind: 'force',
+      label: 'Force Attunement',
+      currentText: `${effForceForPromo}`,
+      requiredText: `${reqForce}+`,
+      met: forceMet,
+      shortcut: forceMet ? 'none' : 'force_train',
+      shortcutLabel: forceMet ? '' : 'Train Force Power',
+    });
   }
 
   const perfStats: Record<string, number> = {
@@ -272,16 +340,9 @@ function evaluateSinglePromotionTarget(
               : targetTier >= 3
                 ? 34
                 : 0;
-  const targetArch = getJobArchetype(targetJob);
-  const primaryArchetypeStat =
-    targetArch === 'politics_intel' || targetArch === 'artisan_merchant'
-      ? 'charisma'
-      : targetArch === 'civilian_tech'
-        ? 'intellect'
-        : 'combat';
   if (tierStatFloor > 0 && !targetJob.requirements.force.requiredSensitive) {
-    perfStats[primaryArchetypeStat] = Math.max(
-      perfStats[primaryArchetypeStat] ?? 0,
+    perfStats[trackTargets.primaryStat] = Math.max(
+      perfStats[trackTargets.primaryStat] ?? 0,
       tierStatFloor
     );
   }
@@ -293,24 +354,37 @@ function evaluateSinglePromotionTarget(
           ? evaluateStatCheck(state, { stat: key, threshold: reqVal }, catalog).current
           : (state.stats[key as keyof typeof state.stats] ?? 0);
       const val = effStat + (key === 'charisma' ? charismaBoost : 0);
-      if (val < reqVal) {
-        reasons.push(`Requires ${key[0].toUpperCase() + key.slice(1)} ${reqVal}+`);
+      const statLabel = key[0].toUpperCase() + key.slice(1);
+      const statMet = val >= reqVal;
+      if (!statMet) {
+        reasons.push(`Requires ${statLabel} ${reqVal}+`);
       }
+      checklist.push({
+        kind: 'stat',
+        label: statLabel,
+        currentText: `${val}`,
+        requiredText: `${reqVal}+`,
+        met: statMet,
+        shortcut: statMet ? 'none' : 'train_stat',
+        shortcutLabel: statMet ? '' : `Boost ${statLabel}`,
+      });
     }
   }
 
-  // Compute rich Promotion Reward Preview so every promotion clearly shows its impact
+  // Compute tailored Promotion Reward Preview & Pivotal Dilemma
   const currentImpactPct = catalog
     ? getTierAuthorityProfile(state, catalog).impactPct
     : getTierImpactPercentage(currentJob.rankTier);
   const targetIsApex = targetTier >= 12;
   const newImpactPct = getTierImpactPercentage(targetJob.rankTier, targetIsApex);
-  const signingBonusCredits = computePromotionSigningBonus(targetJob);
+  const signingBonusCredits = getTrackSigningBonus(trackId, targetJob);
+  const salaryRaise = Math.max(0, targetJob.salary - currentJob.salary);
   const factionRepGain = clamp(3 + Math.round(targetTier * 1.3), 4, 18);
-  const statBump = targetTier >= 16 ? 6 : targetTier >= 8 ? 5 : targetTier >= 5 ? 4 : 3;
-  const commendation = INVESTITURE_COMMENDATION_NAMES[targetTier]?.title ?? null;
+  const baseStatGains = getTrackBaseStatGains(trackId, targetTier, state.forceSensitive);
+  const commendationDef = getTrackCommendation(trackId, targetTier);
+  const standing = getTrackStandingLabel(meritPoints, state.yearsInCurrentJob, trackId);
+  const unlockedDutySummary = getTrackUnlockedDutySummary(trackId, targetTier);
 
-  // Count how many new strategic objectives unlock across Tiers 1-20 at targetJob's tier
   const curEffTier = catalog
     ? getTierAuthorityProfile(state, catalog).effectiveAuthorityTier
     : clamp(currentJob.rankTier, 1, 20);
@@ -319,6 +393,15 @@ function evaluateSinglePromotionTarget(
   const newlyUnlockedDirectivesCount = directiveUnlockTiers.filter(
     (t) => t > curEffTier && t <= nextEffTier
   ).length;
+  const perks = buildTrackPerks(
+    trackId,
+    targetTier,
+    salaryRaise,
+    commendationDef,
+    unlockedDutySummary,
+    newlyUnlockedDirectivesCount
+  );
+  const dilemma = buildPromotionDilemma(trackId, targetJob, state);
 
   return {
     targetJob,
@@ -332,14 +415,26 @@ function evaluateSinglePromotionTarget(
     meritPoints,
     requiredMerit,
     fastTrackActive,
+    trackId,
+    trackLabel: trackProfile.label,
+    trackNote: trackTargets.trackNote,
+    checklist,
     rewardPreview: {
       signingBonusCredits,
       currentImpactPct,
       newImpactPct,
       factionRepGain,
-      statGainSummary: `+${statBump} Command Stats, +${10 + targetTier} Morale`,
+      statGainSummary: formatStatGainSummary(baseStatGains),
       newlyUnlockedDirectivesCount,
-      investitureCommendationName: commendation,
+      investitureCommendationName: commendationDef?.title ?? null,
+      trackId,
+      trackLabel: trackProfile.label,
+      standingLabel: standing.label,
+      salaryRaise,
+      unlockedDutySummary,
+      commendationSummary: commendationDef?.summary,
+      perks,
+      dilemma,
     },
   };
 }
@@ -404,7 +499,8 @@ export function checkPromotionEligibility(
 export function promoteCharacter(
   state: CharacterState,
   catalog: GameCatalog,
-  targetJobId?: string
+  targetJobId?: string,
+  dilemmaChoiceId?: string
 ): { state: CharacterState; success: boolean; message: string } {
   const check = checkPromotionEligibility(state, catalog, targetJobId);
   if (!check.eligible || !check.nextJob) {
@@ -415,13 +511,20 @@ export function promoteCharacter(
   const chosenOption =
     check.options.find((o) => o.targetJob.id === nextJob.id) ?? check.options[0];
   const preview = chosenOption?.rewardPreview;
+  const trackId = chosenOption?.trackId ?? resolvePromotionTrack(nextJob);
+  const trackProfile = getPromotionTrackProfile(trackId);
+  const dilemma = preview?.dilemma ?? buildPromotionDilemma(trackId, nextJob, state);
+  const chosenStance = resolveDilemmaChoice(dilemma, dilemmaChoiceId);
 
-  const signingBonus = preview?.signingBonusCredits ?? computePromotionSigningBonus(nextJob);
+  const baseSigningBonus = preview?.signingBonusCredits ?? getTrackSigningBonus(trackId, nextJob);
+  const signingBonus = Math.max(
+    250,
+    Math.round((baseSigningBonus * chosenStance.signingBonusMult) / 50) * 50
+  );
   const nextCredits = state.credits + signingBonus;
   const targetTier = clamp(nextJob.rankTier, 1, 20);
-  const statBump = targetTier >= 16 ? 6 : targetTier >= 8 ? 5 : targetTier >= 5 ? 4 : 3;
-  const moraleBump = 10 + targetTier;
-  const repBump = preview?.factionRepGain ?? clamp(3 + Math.round(targetTier * 1.3), 4, 18);
+  const baseRepBump = preview?.factionRepGain ?? clamp(3 + Math.round(targetTier * 1.3), 4, 18);
+  const repBump = Math.max(0, baseRepBump + chosenStance.repDelta);
   const hegemonyBump =
     targetTier >= 16
       ? 14
@@ -444,31 +547,30 @@ export function promoteCharacter(
   const nextPower = { ...gState.factionPowerBalance };
   nextPower[nextJob.faction] = clamp((nextPower[nextJob.faction] ?? 45) + hegemonyBump, 5, 100);
 
-  // Grant a Procedural Investiture Commendation item at major tier thresholds (Tier 3, 5, 7, 9, 10)
-  // if not already owned, so every major milestone rank grants permanent passive power & stipend!
+  // Branch-authentic Investiture Commendation item at milestone tiers
   let nextOwnedGear = [...(state.ownedUniqueGear ?? [])];
-  const commDef = INVESTITURE_COMMENDATION_NAMES[targetTier];
+  const commDef = getTrackCommendation(trackId, targetTier);
   const commItemId = `investiture_tier_${targetTier}_${nextJob.faction}`;
   let commendationGrantedLabel = '';
   if (commDef && !nextOwnedGear.some((g) => g.itemId === commItemId)) {
     const newCommItem: UnlockedMilestoneItem = {
       milestoneId: `ms_${commItemId}`,
-      path: isPoliticalJob(nextJob) ? 'political' : 'military',
+      path: trackId === 'senate' ? 'political' : 'military',
       rewardType: 'unique_gear',
       itemId: commItemId,
       itemName: commDef.title,
-      itemDescription: `Investiture regalia conferred upon elevation to Tier ${targetTier} (${nextJob.title}).`,
+      itemDescription: `${trackProfile.label} regalia conferred upon elevation to Tier ${targetTier} (${nextJob.title}).`,
       annualStipend: commDef.stipend,
       passiveBonus: {
-        type: 'all_checks',
+        type: commDef.bonusType,
         value: commDef.bonus,
-        summary: `+${commDef.bonus} to all Stat & Command Checks from Tier ${targetTier} Investiture`,
+        summary: commDef.summary,
       },
       unlockedYear: state.currentYear,
       unlockedJobTitle: nextJob.title,
     };
     nextOwnedGear = [newCommItem, ...nextOwnedGear];
-    commendationGrantedLabel = ` Conferred "${commDef.title}" (+${commDef.stipend.toLocaleString()} cr/yr stipend, +${commDef.bonus} All Checks).`;
+    commendationGrantedLabel = ` Conferred "${commDef.title}" (${commDef.summary}).`;
   }
 
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
@@ -487,27 +589,69 @@ export function promoteCharacter(
   const newImpact = preview?.newImpactPct ?? getTierImpactPercentage(nextJob.rankTier);
   const unlockedDirs = preview?.newlyUnlockedDirectivesCount ?? 0;
 
-  const promoVitals = applyScaledStatMods(state, {
-    intellect: statBump,
-    combat: statBump,
-    charisma: statBump,
-    morale: moraleBump,
-    forceLevel: state.forceSensitive ? Math.ceil(statBump * 0.8) : 0,
-  });
+  const baseGains = getTrackBaseStatGains(trackId, targetTier, state.forceSensitive);
+  const totalStatMods = {
+    intellect: baseGains.intellect + (chosenStance.statDeltas.intellect ?? 0),
+    combat: baseGains.combat + (chosenStance.statDeltas.combat ?? 0),
+    charisma: baseGains.charisma + (chosenStance.statDeltas.charisma ?? 0),
+    morale: baseGains.morale + (chosenStance.statDeltas.morale ?? 0),
+    forceLevel: state.forceSensitive
+      ? baseGains.forceLevel + (chosenStance.statDeltas.forceLevel ?? 0)
+      : 0,
+  };
+  const promoVitals = applyScaledStatMods(state, totalStatMods);
   const promoGainParts: string[] = [];
+  if (promoVitals.applied.combat > 0) promoGainParts.push(`+${promoVitals.applied.combat} CMB`);
   if (promoVitals.applied.intellect > 0) promoGainParts.push(`+${promoVitals.applied.intellect} INT`);
-  if (promoVitals.applied.combat > 0) promoGainParts.push(`+${promoVitals.applied.combat} CBM`);
   if (promoVitals.applied.charisma > 0) promoGainParts.push(`+${promoVitals.applied.charisma} CHR`);
   if (promoVitals.applied.forceLevel > 0) promoGainParts.push(`+${promoVitals.applied.forceLevel} FRC`);
   const promoStatNote = promoGainParts.length > 0 ? promoGainParts.join(', ') : 'Command experience logged';
+
+  const nextHeat = clamp((state.galactic_heat ?? 0) + (chosenStance.heatDelta ?? 0), 0, 100);
+  const nextCorruption = clamp(
+    (state.politicalCorruption ?? 0) + (chosenStance.corruptionDelta ?? 0),
+    0,
+    100
+  );
+  const nextAlignment = clamp(
+    (state.forceAlignment ?? 0) + (chosenStance.alignmentDelta ?? 0),
+    -100,
+    100
+  );
+  const momentumMerit = computeMomentumMeritSeed(
+    state.promotionMerit ?? 0,
+    chosenOption?.requiredMerit ?? 0,
+    trackId,
+    targetTier + 1,
+    chosenStance
+  );
+
+  const tradeoffNotes: string[] = [];
+  if (chosenStance.heatDelta) {
+    tradeoffNotes.push(`${chosenStance.heatDelta > 0 ? '+' : ''}${chosenStance.heatDelta} Heat`);
+  }
+  if (chosenStance.corruptionDelta) {
+    tradeoffNotes.push(
+      `${chosenStance.corruptionDelta > 0 ? '+' : ''}${chosenStance.corruptionDelta} Corruption`
+    );
+  }
+  if (chosenStance.alignmentDelta) {
+    tradeoffNotes.push(
+      `${chosenStance.alignmentDelta > 0 ? '+' : ''}${chosenStance.alignmentDelta} Alignment`
+    );
+  }
+  if (momentumMerit > 0) {
+    tradeoffNotes.push(`${momentumMerit} Merit Momentum`);
+  }
+  const tradeoffClause = tradeoffNotes.length > 0 ? ` (${tradeoffNotes.join(', ')})` : '';
 
   const entry: ChronicleEntry = {
     id: makeLogId('promo', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: targetTier >= 5 ? 'milestone' : 'career',
-    title: `Rank Investiture: Promoted to ${nextJob.title} (Tier ${nextJob.rankTier})`,
-    body: `Command recognized your service record with elevation to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} cr/yr). Received +${signingBonus.toLocaleString()} cr Signing Bonus, ${promoStatNote}, +${repBump} Standing, and +${hegemonyBump}% Faction Hegemony. Galactic Impact rose from ${oldImpact}% → ${newImpact}%${unlockedDirs > 0 ? ` (${unlockedDirs} new Galactic Command Directive${unlockedDirs === 1 ? '' : 's'} unlocked!)` : ''}.${commendationGrantedLabel}`,
+    title: `${trackProfile.shortLabel} Investiture: ${nextJob.title} (Tier ${nextJob.rankTier})`,
+    body: `${chosenStance.chronicleNote} Elevated to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} cr/yr). Stance: "${chosenStance.label}"${tradeoffClause}. Received +${signingBonus.toLocaleString()} cr Signing Bonus, ${promoStatNote}, +${repBump} Standing, and +${hegemonyBump}% Faction Hegemony. Galactic Impact rose from ${oldImpact}% → ${newImpact}%${unlockedDirs > 0 ? ` (${unlockedDirs} new Galactic Command Directive${unlockedDirs === 1 ? '' : 's'} unlocked!)` : ''}.${commendationGrantedLabel}${chosenStance.rivalTensionNote ? ` ${chosenStance.rivalTensionNote}` : ''}`,
   };
 
   const syncedPromoForcePath = syncJediOrderTitleForJob(
@@ -527,10 +671,13 @@ export function promoteCharacter(
     retirement: null,
     pendingPromotionOffer: null,
     politicalPromotionBoost: 0,
-    promotionMerit: 0,
+    promotionMerit: momentumMerit,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     factionRep: nextRep,
+    galactic_heat: nextHeat,
+    politicalCorruption: nextCorruption,
+    forceAlignment: nextAlignment,
     ownedUniqueGear: nextOwnedGear,
     forceLevel: promoVitals.forceLevel,
     forcePathState: syncedPromoForcePath ?? state.forcePathState,
@@ -553,8 +700,9 @@ export function promoteCharacter(
   return {
     success: true,
     message: triggeredMilestone
-      ? `Promoted to ${nextJob.title} (+${signingBonus.toLocaleString()} cr Signing Bonus, Impact ${oldImpact}% → ${newImpact}%) — Career Milestone unlocked: ${triggeredMilestone.title}!`
-      : `Promoted to ${nextJob.title}! +${signingBonus.toLocaleString()} cr Signing Bonus · Galactic Impact ${oldImpact}% → ${newImpact}% · ${promoStatNote}.`,
+      ? `Promoted to ${nextJob.title} (${chosenStance.label}, +${signingBonus.toLocaleString()} cr) — Career Milestone: ${triggeredMilestone.title}!`
+      : `Promoted to ${nextJob.title} via "${chosenStance.label}"! +${signingBonus.toLocaleString()} cr · Impact ${oldImpact}% → ${newImpact}% · ${promoStatNote}.`,
     state: syncedPromoState,
   };
 }
+

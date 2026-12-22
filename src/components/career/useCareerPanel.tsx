@@ -50,6 +50,7 @@ import {
   getTierAuthorityProfile,
   getUnderworldSyndicateSummary,
   getUpcomingCareerMilestonesForEra,
+  resolvePromotionTrack,
 } from '../../engine/engine';
 import type { ExpansionCommitFn } from '../ExpansionPanels';
 import type { GameActionId } from '../ActionLauncherGrid';
@@ -75,7 +76,7 @@ export interface CareerPanelProps {
   onSubTabChange?: (tab: CareerSubTabId) => void;
   jobsLoading?: boolean;
   onApplyJob: (jobId: string) => void;
-  onPromote: (targetJobId?: string) => void;
+  onPromote: (targetJobId?: string, dilemmaChoiceId?: string) => void;
   onResign: () => void;
   onRetire: () => void;
   onEndRetirement: () => void;
@@ -335,8 +336,13 @@ export function useCareerPanel({
     [currentJob, state, catalog]
   );
   const standingBadge = useMemo(
-    () => getCareerStandingLabel(state.promotionMerit ?? 0, state.yearsInCurrentJob),
-    [state.promotionMerit, state.yearsInCurrentJob]
+    () =>
+      getCareerStandingLabel(
+        state.promotionMerit ?? 0,
+        state.yearsInCurrentJob,
+        currentJob ? resolvePromotionTrack(currentJob) : undefined
+      ),
+    [state.promotionMerit, state.yearsInCurrentJob, currentJob]
   );
 
   const activeEraJobCount = useMemo(

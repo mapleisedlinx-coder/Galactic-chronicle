@@ -185,6 +185,52 @@ export interface JobData {
   description: string;
 }
 
+export type PromotionTrackId =
+  | 'military'
+  | 'senate'
+  | 'force'
+  | 'syndicate'
+  | 'civilian';
+
+export interface PromotionDilemmaChoice {
+  id: string;
+  label: string;
+  tagline: string;
+  upsideSummary: string;
+  tradeoffSummary: string;
+  isDefault?: boolean;
+  signingBonusMult: number;
+  statDeltas: Partial<Record<'intellect' | 'combat' | 'charisma' | 'forceLevel' | 'morale', number>>;
+  repDelta: number;
+  heatDelta?: number;
+  corruptionDelta?: number;
+  alignmentDelta?: number;
+  meritSeedPct?: number;
+  rivalTensionNote?: string;
+  chronicleNote: string;
+}
+
+export interface PromotionDilemma {
+  id: string;
+  trackId: PromotionTrackId;
+  title: string;
+  prompt: string;
+  choices: PromotionDilemmaChoice[];
+}
+
+export interface PromotionChecklistItem {
+  kind: 'tenure' | 'merit' | 'rep' | 'stat' | 'force' | 'planet' | 'age' | 'species' | 'era';
+  label: string;
+  currentText: string;
+  requiredText: string;
+  met: boolean;
+  note?: string;
+  shortcut: 'duty_op' | 'travel_planet' | 'age_up' | 'train_stat' | 'force_train' | 'none';
+  shortcutLabel: string;
+  planetId?: string;
+  planetName?: string;
+}
+
 export interface PromotionRewardPreview {
   signingBonusCredits: number;
   currentImpactPct: number;
@@ -193,6 +239,14 @@ export interface PromotionRewardPreview {
   statGainSummary: string;
   newlyUnlockedDirectivesCount: number;
   investitureCommendationName: string | null;
+  trackId?: PromotionTrackId;
+  trackLabel?: string;
+  standingLabel?: string;
+  salaryRaise?: number;
+  unlockedDutySummary?: string;
+  commendationSummary?: string;
+  perks?: string[];
+  dilemma?: PromotionDilemma;
 }
 
 export interface PromotionBranchOption {
@@ -207,6 +261,10 @@ export interface PromotionBranchOption {
   meritPoints?: number;
   requiredMerit?: number;
   fastTrackActive?: boolean;
+  trackId?: PromotionTrackId;
+  trackLabel?: string;
+  trackNote?: string;
+  checklist?: PromotionChecklistItem[];
   rewardPreview?: PromotionRewardPreview;
 }
 
