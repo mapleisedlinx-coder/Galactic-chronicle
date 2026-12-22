@@ -803,7 +803,7 @@ try {
   await byId('answer-workshop-clinic').waitFor();
   for(const width of [320,390,1280]) {
     await page.setViewportSize({width,height:844});
-    await bench.scrollIntoViewIfNeeded();
+    await bench.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     assert.ok(await bench.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     assert.equal(await bench.locator('button[data-testid^="answer-workshop-"]').count(),3);
     await page.screenshot({path:'ui-checks/relay-'+width+'.png'});
