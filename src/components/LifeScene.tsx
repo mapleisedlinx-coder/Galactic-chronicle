@@ -17,9 +17,10 @@ type Props = {
   catalog: GameCatalog;
   title: string;
   focus?: Priority;
+  children?: React.ReactNode;
 };
 
-export function LifeScene({ state: s, catalog, title, focus }: Props) {
+export function LifeScene({ state: s, catalog, title, focus, children }: Props) {
   const links = useContext(DirectoryContext);
   const action = (key: string) => links.find(d => d.id === 'jump-' + key && !d.locked)?.action;
   const reportId = useId();
@@ -47,7 +48,7 @@ export function LifeScene({ state: s, catalog, title, focus }: Props) {
   const scene = isLocal ? local?.kind : undefined;
   const main = focus && action(focus.key);
   return (
-    <section className="ri-life" aria-label="Life at a glance">
+    <section className={children ? "ri-life story-home" : "ri-life"} aria-label="Life at a glance">
       <div className="ri-scene" data-condition={scene} data-testid="life-scene">
         <img key={view.art} src={view.art} alt="" className="ri-backdrop" />
         <div className="ri-weather" aria-hidden="true">
@@ -90,6 +91,7 @@ export function LifeScene({ state: s, catalog, title, focus }: Props) {
         </div>
       </div>
       {open && <Lookout life={s} catalog={catalog} initial={cue.stage} close={()=>toggle(false)}/>}
+      {children}
       <div className="ri-brief">
         {focus && main && (
           <button type="button" className="ri-lead" data-testid={'priority-' + focus.key}

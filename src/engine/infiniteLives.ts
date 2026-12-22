@@ -24,6 +24,8 @@ type RecordOfLife = {
   goal?: Ambition; reward?: Settlement; promise?: string;
 };
 export type LifeLine = {
+  manual?: boolean;
+  lastActivity?: { year:number; title:string; text:string };
   goal?: Ambition; reward?: Settlement; grant?: boolean; restYear?: number;
   recent?: string[]; history?: RecordOfLife[];
 };
@@ -42,7 +44,11 @@ export function readLine(raw?: LifeLine): LifeLine | undefined {
       ...(typeof item.promise==='string'?{promise:item.promise.slice(0,240)}:{}),
       ...(validGoal(goal) ? {goal,reward:settlement(reward)} : {})});
   }
+  const day = raw.lastActivity;
   return {
+    ...(raw.manual === true ? {manual:true} : {}),
+    ...(day && Number.isSafeInteger(day.year) && typeof day.title === 'string' && typeof day.text === 'string'
+      ? {lastActivity:{year:day.year,title:day.title.slice(0,110),text:day.text.slice(0,360)}} : {}),
     history, grant:raw.grant===true && history[0]?.reward==='heir',
     restYear:Number.isSafeInteger(raw.restYear) ? raw.restYear : undefined,
     recent:Array.isArray(raw.recent) ? raw.recent.slice(0,RECENT).filter(x=>typeof x==='string' && x.length<=160) : [],
@@ -72,7 +78,7 @@ export function inheritLine(parent: Life, heir: Life): Life {
   const {goal,reward,history=[]} = parent.lifeLine ?? {};
   const record = {name:parent.name, generation:parent.generation ?? 1, age:parent.age, year:parent.currentYear,
     title:chapter(parent),goal,reward};
-  return {...heir,dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
+  return {...heir,dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{manual:parent.lifeLine?.manual,history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
 }
 
 function note(s: Life, title:string, body:string): Life {

@@ -13,7 +13,15 @@ try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const errors = [];
   const byId = name => page.getByTestId(name);
-  const tap = name => byId(name).tap();
+  const openTools = async () => {
+    const summary = byId('life-tools');
+    await summary.waitFor({state:'attached'});
+    if (!await summary.evaluate(el=>el.parentElement.open)) await summary.tap();
+  };
+  const tap = async name => {
+    if (['lives','horizons'].includes(name)) await openTools();
+    await byId(name).tap();
+  };
   // An old family save can reach Succession Preview without creating a new child.
   const elder = JSON.parse(await readFile('scripts/fixtures/family.json','utf8'));
   page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
@@ -177,6 +185,7 @@ try {
   await page.reload();
   await tap('title-continue-btn');
   await byId('life-scene').waitFor();
+  await openTools();
   await byId('lg5-last-feedback').waitFor();
   assert.equal(await byId('lg5-active-beat').count(), 0);
   // Live UI only. Replay the completed story on disk and then return to it.
@@ -190,6 +199,7 @@ try {
   await tap('bf-create');
   await byId('bf-play-slot_2').waitFor();
   await tap('bf-play-slot_2');
+  // Resuming a pending decision opens its panel. A second tap can close it.
   await byId('lg5-active-beat').waitFor();
   assert.equal(await byId('lg5-active-beat').locator('h3').innerText(),before);
   const alternate = byId('lg5-active-beat').locator('button:enabled').nth(1);
@@ -197,6 +207,8 @@ try {
   await byId('lg5-last-feedback').waitFor();
   await byId('lg5-active-beat').waitFor({state:'detached'});
   await page.reload();
+  // Timelines is also available directly on the title screen, outside My Life.
+  await byId('title-continue-btn').waitFor();
   await tap('butterfly');
   await byId('bf-diff').waitFor();
   assert.ok((await byId('bf-pair').innerText()).includes('Second chance'));
@@ -212,6 +224,7 @@ try {
   await page.setViewportSize({width:390,height:844});
   await tap('bf-play-slot_1');
   await byId('life-scene').waitFor();
+  await openTools();
   await byId('lg5-last-feedback').waitFor();
   assert.equal(await byId('lg5-active-beat').count(),0);
   await tap('butterfly');
@@ -401,6 +414,31 @@ try {
   assert.equal(await byId('sa-order-docks').count(),0);
   await tap('sa-close');
   console.log('Shadows saved the witness. Ascendancy restored the election and budget.');
+  // Start a campaign, then finish the election and first budget without reopening Career.
+  await page.close();
+  page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await page.addInitScript(() => { Math.random = () => 0.82; });
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('redline');
+  await tap('rl-career');
+  await tap('mobile-tab-path');
+  await tap('path-subtab-duty');
+  await tap('ascendancy');
+  await tap('sa-promise-clinic');
+  await tap('sa-close');
+  await tap('mobile-tab-self');
+  await tap('answer-vote-buy');
+  await byId('answer-vote-buy').waitFor({state:'detached'});
+  await tap('answer-vote-vote');
+  assert.match(await byId('story-result').innerText(), /Elected/);
+  await tap('answer-orders-order-clinic');
+  assert.match(await byId('story-result').innerText(), /night clinics/);
+  assert.equal(await byId('life-tools').evaluate(el => el.parentElement.open), false);
+  console.log('6.3 finished the campaign, counted votes and funded clinics directly on My Life.');
   // A new company uses real credits and a real shipment order, with no save injection.
   await page.close();
   page = await browser.newPage({
@@ -639,6 +677,54 @@ try {
   assert.match(await byId('trophy-story').innerText(),/Ren Voss/);
   await page.screenshot({path:'ui-checks/command-wall.png'});
   await tap('il-close');
+  // Ordinary +1 Yr uses a real activity and answers a port decision without opening any desk.
+  await page.close();
+  page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  await page.addInitScript(state=>{
+    Math.random=()=>.82;
+    const key='sw_life_sim_save_slots_v2';
+    state.stats.health=22;
+    state.dock={port:{started:-1,year:2,cash:800,traffic:15,jobs:15,corporate:false}};
+    if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+      slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+    }));
+  },historic);
+  await page.goto('http://127.0.0.1:4183/');
+  await tap('title-continue-btn');
+  await tap('mobile-tab-self');
+  const story=byId('life-story');
+  await story.waitFor();
+  assert.equal(await byId('story-auto').getAttribute('aria-checked'),'true');
+  assert.equal(await byId('life-tools').evaluate(el=>el.parentElement.open),false);
+  assert.match(await byId('story-plan').innerText(),/recover/i);
+  await byId('story-port').waitFor();
+  for(const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    assert.ok(await story.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.ok(await byId('answer-port-fees').evaluate(el=>el.getBoundingClientRect().height>=44));
+    await story.scrollIntoViewIfNeeded();
+    await page.screenshot({path:'ui-checks/story-'+width+'.png'});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('answer-port-fees');
+  await byId('story-result').waitFor();
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  await tap('mobile-tab-path');
+  await tap('mobile-ageup-btn');
+  await byId('story-memory').waitFor();
+  assert.match(await byId('story-memory').innerText(),/Health rose to 34/);
+  assert.equal(await byId('year-preview').count(),0);
+  await page.waitForFunction(()=>{
+    const saved=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state;
+    return saved?.age===27 && saved.lifeLine?.lastActivity?.year===0 && saved.dock?.port?.traffic===20;
+  });
+  await page.reload();
+  await tap('title-continue-btn');
+  await byId('story-memory').waitFor();
+  assert.match(await byId('story-memory').innerText(),/Health rose to 34/);
+  console.log('6.3 verified inline response, spare-time rest, return from Career, single advance and reload');
   // Resume a lease with orders due, an unfulfilled appointment and an unused rest.
   await page.close();
   page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
@@ -658,6 +744,9 @@ try {
   },historic);
   await page.goto('http://127.0.0.1:4183/');
   await tap('title-continue-btn');
+  await tap('mobile-tab-self');
+  await tap('story-auto');
+  assert.equal(await byId('story-auto').getAttribute('aria-checked'),'false');
   await tap('mobile-ageup-btn');
   await byId('year-preview').waitFor();
   await page.screenshot({path:'ui-checks/command-year.png'});

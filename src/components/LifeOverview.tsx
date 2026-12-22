@@ -1,3 +1,5 @@
+import { LifeStory } from './LifeStory';
+import { inStory } from '../engine/lifeFlow';
 import { InfiniteLives } from './InfiniteLives';
 import { Horizons } from './Horizons';
 import { LifeScene } from './LifeScene';
@@ -338,7 +340,12 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
           : 'Civilian');
   return (
     <div className="lc" data-testid="life-overview">
-      <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus} />
+      <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
+        {!s.prison && <LifeStory key={s.id+':'+s.currentYear} state={s} catalog={c} />}
+      </LifeScene>
+      <details className="life-tools" data-life-tools="" key={String(inStory(s))} open={!inStory(s) || !!s.prison}>
+        <summary data-testid="life-tools">Activities, goals and records</summary>
+        <div className="lc">
       {!s.prison && <Horizons key={'horizons-'+s.id} {...props} />}
       <InfiniteLives key={s.id} state={s} commit={props.commit}/>
       <Butterfly life={s}/>
@@ -406,6 +413,8 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
       <Visits {...props} />
       <LifeChaptersCard state={s} catalog={c} commit={props.commit} />
       <FamilyArchive state={s} />
+        </div>
+      </details>
     </div>
   );
 }

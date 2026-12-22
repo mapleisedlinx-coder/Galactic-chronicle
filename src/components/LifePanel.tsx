@@ -77,7 +77,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
       {selfTiles.length > 0 && <TabActionGrid
         ariaLabel={assets ? 'Empire sections' : 'My Life sections'}
         sectionKey={assets ? 'menu_subtabs_assets' : 'menu_subtabs_life-subtab'}
-        related={state.prison ? undefined :
+        related={state.prison || activeTile === 'overview' ? undefined :
           activeTile === 'family' ? [['signal','Ghost Signal'], ['workshop','Droids'], ['people','Relationships'], ['family','Parenting'], ['visits','Visits']] :
           activeTile === 'living' ? [['daily','Activities'], ['bacta','Med-bay'], ['school','Education']] :
           activeTile === 'wealth' ? [['market','Inventory'], ['debt','Credit'], ['ships','Shipyard']] :

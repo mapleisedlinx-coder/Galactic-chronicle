@@ -4,6 +4,7 @@ import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
 import { DirectoryContext, useDirectory } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
+import { inStory } from './engine/lifeFlow';
 import { deadlines } from './engine/dockside';
 import type { Reminder } from './engine/dockside';
 import {
@@ -574,10 +575,16 @@ function AppInner({ resume }: { resume: boolean }) {
   const [review, setReview] = useState<Reminder[]|Reminder>();
   const handleAgeUp = useCallback(() => {
     if (!state || review || state.electionState?.pendingResolution) return;
+    if (inStory(state) && !state.prison) {
+      if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
+      handleSwitchTab('self',{targetSubTab:'overview',scrollY:0});
+      advanceOneYear();
+      return;
+    }
     const list=deadlines(state,!!state.currentJobId && checkPromotionEligibility(state,catalog).eligible);
     if(list.length) setReview(list);
     else advanceOneYear();
-  }, [state,catalog,review,advanceOneYear]);
+  }, [state,catalog,review,advanceOneYear,handleSwitchTab]);
 
   const {
     transitionResolving,

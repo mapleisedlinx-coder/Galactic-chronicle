@@ -6,6 +6,7 @@ import {
   resolveGalacticOpportunity,
   rollWartimeSurpriseEngagement,
 } from '../engine/engine';
+import { spendFreeTime } from '../engine/lifeFlow';
 import { runSmartYears } from '../engine/annualRoutine';
 import {
   computeStateEventDeltas,
@@ -79,7 +80,7 @@ export function useTurnController({
   const handleAgeUp = useCallback(() => {
     if (!state || hasBlockingPendingDecision(state)) return;
 
-    const next = ageUpYear(state, catalog);
+    const next = ageUpYear(spendFreeTime(state,catalog), catalog);
     const ageSignal = detectAgeUpEventSignal(state, next, catalog);
     if (ageSignal) {
       setActiveEventSignal(ageSignal);
