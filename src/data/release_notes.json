@@ -1,9 +1,25 @@
 {
-  "version": "6.4.0",
-  "codename": "Second Shift",
-  "releasedLabel": "Version 6.4",
-  "summary": "A former squadmate left you a workbench. Spend two years building a power relay, then decide who gets it.",
+  "version": "6.5.0",
+  "codename": "Practice Arcade",
+  "releasedLabel": "Version 6.5",
+  "summary": "Fly the canyon, face a quickdraw rival or learn the trading floor. Try all 29 games from the title screen without risking your character’s savings.",
   "highlights": [
+    {
+      "id": "v650_arcade",
+      "category": "upgrades",
+      "title": "Try a free run",
+      "metric": "29 games",
+      "summary": "Open Practice arcade on the title screen. Retry a game or collect wins across six groups. Session scores reset when you close the arcade.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v650_controls",
+      "category": "upgrades",
+      "title": "Fly by touch",
+      "metric": "Live guidance",
+      "summary": "Slide across lanes, hold to fire the turret and watch the new gauges for cooling, lock and timing cues. These controls also work during a life.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v640_workshop",
       "category": "events",

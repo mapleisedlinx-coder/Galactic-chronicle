@@ -1,3 +1,4 @@
+import { RunMeter } from './RunMeter';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AUREBESH_GLYPHS,
@@ -224,6 +225,8 @@ export const TrenchTorpedoRunGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="trench-torpedo-game">
+      <RunMeter label="Run" value={st.progress} max={100}
+        cue={st.lane !== st.targetLane ? 'Move ' + (st.lane > st.targetLane ? 'left' : 'right') : st.progress >= 75 && st.lockCharge >= 60 ? 'In range · fire now' : 'Hold this lane for lock'} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1.5 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Craft: {eraLore.allied.starfighter}
@@ -298,6 +301,7 @@ export const TrenchTorpedoRunGame: React.FC<{
             steerToLane(lane);
           }
         }}
+        onPointerCancel={() => { dragStartRef.current = null; }}
         onPointerUp={(e) => {
           if (e.currentTarget.hasPointerCapture(e.pointerId)) {
             e.currentTarget.releasePointerCapture(e.pointerId);
@@ -476,6 +480,8 @@ export const HyperwaveInterceptGame: React.FC<{
 
   return (
     <div className="space-y-3">
+      <RunMeter label="Intel" value={st.captured} max={st.targetCaptures}
+        cue={st.traceRisk > 70 ? 'Go dark' : (st.maxTicks - st.tick) + ' ticks left'} alert={st.traceRisk > 70} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Intercepting: {eraLore.enemy.factionName} HoloNet Relay
@@ -641,6 +647,8 @@ export const ImperialCodeCylinderGame: React.FC<{
 
   return (
     <div className="space-y-3">
+      <RunMeter label="Probes" value={st.maxAttempts - st.attempts.length} max={st.maxAttempts}
+        cue={'Editing slot ' + (cursor + 1) + ' of 4'} alert={st.attempts.length + 1 >= st.maxAttempts} />
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
         <span className="text-[#94A3B8]">
           Probes Used: <strong className="text-[#38BDF8]">{st.attempts.length} / {st.maxAttempts}</strong>
@@ -835,6 +843,8 @@ export const CarboniteCalibrationGame: React.FC<{
 
   return (
     <div className="space-y-3">
+      <RunMeter label="Stable" value={st.stableCycles} max={st.targetStableCycles}
+        cue={(tempOk ? 'Heat OK' : st.temperature > 62 ? 'Cool' : 'Heat') + ' · ' + (pressOk ? 'Pressure OK' : st.pressure > 62 ? 'Bleed' : 'Pressurize')} alert={!tempOk || !pressOk} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Cryo-Freeze Facility · {eraLore.eraLabel}

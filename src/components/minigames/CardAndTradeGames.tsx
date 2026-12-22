@@ -1,3 +1,4 @@
+import { RunMeter } from './RunMeter';
 import React, { useEffect, useRef, useState } from 'react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
 import {
@@ -168,6 +169,8 @@ export const SabaccGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="sabacc-board">
+      <RunMeter label="Suspicion" value={session.suspicion} max={100}
+        cue={session.suspicion >= 60 ? 'High risk · play it safe' : 'A lower pair beats a higher pair'} alert={session.suspicion >= 60} />
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-[#94A3B8]">
         <span className="text-[#E0A43E] font-bold">
           {eraLore.cantinaVenue} · KESSEL SABACC · TURN {session.turn}/{session.maxTurns}
@@ -471,6 +474,8 @@ export const CantinaPazaakGame: React.FC<{
 
   return (
     <div className="space-y-3.5" data-testid="pazaak-board">
+      <RunMeter label="Table" value={pSum} max={20}
+        cue={pSum > 20 ? 'Cut ' + (pSum - 20) + ' to avoid a bust' : pSum === 20 ? 'Perfect · stand' : 'Room for +' + (20 - pSum)} alert={pSum > 20} />
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs text-[#94A3B8]">
         <span>
           {eraLore.cantinaVenue} · SET {pazaak.roundNumber} · BEST OF 3
@@ -784,6 +789,8 @@ export const DiplomacyDejarikGame: React.FC<{
 
   return (
     <div className="space-y-3.5" data-testid="diplomacy-senate-game">
+      <RunMeter label="Wins" value={wins} max={3}
+        cue={composure <= 25 ? 'Protect composure' : leverage >= 55 ? 'Hold the majority' : 'Need ' + (55 - leverage) + '% more leverage'} alert={composure <= 25} />
       {/* Dual Non-Hue-Only Telemetry Meters */}
       <div className="grid grid-cols-2 gap-3 text-[11px] font-mono-tabular">
         <div>
@@ -997,6 +1004,8 @@ export const TradeArbitrageGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="trade-arbitrage-game">
+      <RunMeter label="Worth" value={netWorth} max={trade.targetCredits}
+        cue={netWorth >= trade.targetCredits ? 'Target met · protect gains' : (trade.targetCredits - netWorth) + ' cr short'} />
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#94A3B8]">
           MARKET TICK {trade.tick}/{trade.maxTicks} · CASH: {trade.credits.toLocaleString()} CR

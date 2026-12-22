@@ -1,3 +1,4 @@
+import { RunMeter } from './RunMeter';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   createAstromechCircuitPuzzle,
@@ -333,6 +334,8 @@ export const TractorEscapeGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="tractor-escape-game">
+      <RunMeter label="Escape" value={st.distance} max={100}
+        cue={st.overheated || st.heat > 80 ? 'Vent now' : st.emittersRemaining ? 'Overload the emitters' : 'Clear to boost'} alert={st.heat > 80} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#F4A6A6] font-bold uppercase">
           Tractor Well: {eraLore.tractorShip}
@@ -433,6 +436,8 @@ export const AstromechCircuitGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="astromech-circuit-game">
+      <RunMeter label="Boosters" value={power.boostersPowered} max={2}
+        cue={poweredSet.size + ' tiles powered · ' + moves + ' moves'} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Astromech Interface: {eraLore.companionDroid}
@@ -855,6 +860,8 @@ export const BountyTrackingGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="bounty-tracking-game">
+      <RunMeter label="Probes" value={st.probesRemaining} max={5}
+        cue={mode === 'capture' ? 'Tap to capture' : st.probesRemaining ? 'Tap to scan' : 'Switch to capture'} alert={mode === 'capture'} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#E0A43E] font-bold uppercase">
           Bounty Puck · {eraLore.eraLabel}
@@ -899,6 +906,7 @@ export const BountyTrackingGame: React.FC<{
             }
             if (cell) handleCellClick(cell.gx, cell.gy);
           }}
+          onPointerCancel={() => { hoverCellRef.current = null; }}
           onPointerLeave={() => {
             hoverCellRef.current = null;
           }}
@@ -1244,6 +1252,8 @@ export const ShieldFrequencyDefenseGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="shield-defense-game">
+      <RunMeter label="Salvo" value={st.wave} max={st.maxWaves}
+        cue={st.blockedCount + ' blocked · ' + st.capacitors + ' charge left'} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Deflectors: {eraLore.allied.capitalShip}
@@ -1304,6 +1314,7 @@ export const ShieldFrequencyDefenseGame: React.FC<{
               setQuad(info.quad);
             }
           }}
+          onPointerCancel={() => { draggingRef.current = false; }}
           onPointerUp={(e) => {
             if (e.currentTarget.hasPointerCapture(e.pointerId)) {
               e.currentTarget.releasePointerCapture(e.pointerId);
@@ -1424,6 +1435,8 @@ export const HolocronAlchemyGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="holocron-alchemy-game">
+      <RunMeter label="Lit" value={litCount} max={9}
+        cue={st.stability <= 35 ? 'Stability low' : (9 - litCount) + ' dark crystals'} alert={st.stability <= 35} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Holocron Vault: {eraLore.duelArena}

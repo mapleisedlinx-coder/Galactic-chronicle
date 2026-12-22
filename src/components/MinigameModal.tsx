@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { arcade, runGate, wings } from '../engine/arcade';
+import './minigames/arena.css';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Box,
   Cpu,
   Crosshair,
-  Flame,
   Gauge,
   Hammer,
   KeyRound,
@@ -84,6 +85,7 @@ interface MinigameModalProps {
   eraId?: string;
   factionId?: string;
   bestScore?: number;
+  practice?: boolean;
   onComplete: (result: { won: boolean; score: number }) => void;
   onCancel: () => void;
 }
@@ -105,7 +107,7 @@ const CONTROL_HINTS: Record<MinigameType, string> = {
   cargo_smuggle: 'Press [R] to rotate polyomino crate · Pack onto 2×BAY shielded tiles',
   holo_decrypt: 'Select ring [1–3] and rotate [A/D] or [-45°/+45°] (Inner nudges Middle)',
   force_telekinesis: 'Center monolith in 2D vortex with [WASD/Arrows] · [Space] Force Anchor',
-  tactical_skirmish: 'XCOM 2 Squad Grid: Tap Blue/Gold tiles to move · Tap enemies to Fire · Use Overwatch & Thermals',
+  tactical_skirmish: 'Squad grid · Tap Blue/Gold tiles to move · Tap enemies to Fire · Use Overwatch & Thermals',
   laser_vault_heist: 'Move [WASD/Arrows] or tap floor · [Space] EMP Cloak · Grab 3 Cores & Exit',
   trade_arbitrage: 'Keys [Q/W] Buy/Sell Coaxium · [A/S] Buy/Sell Bacta · [Space] Next Tick',
   kyber_resonance: 'Tune Frequency [A/D] & Amplitude [W/S] · [Space] Harmonic Focus Pulse',
@@ -120,14 +122,81 @@ const CONTROL_HINTS: Record<MinigameType, string> = {
   carbonite_calibration: 'Valve combos [Q/W/A/S] — hold BOTH Temp & Pressure in 38–62% for 4 cycles',
 };
 
-export const MinigameModal: React.FC<MinigameModalProps> = ({
+const games = {
+  sabacc: SabaccGame,
+  cantina_pazaak: CantinaPazaakGame,
+  quickdraw_duel: QuickdrawDuelGame,
+  turret_defense: TurretDefenseGame,
+  beskar_forging: BeskarForgingGame,
+  smuggler_run: SmugglerRunGame,
+  starfighter_lock: StarfighterLockGame,
+  slicer_override: SlicerOverrideGame,
+  lightsaber_duel: LightsaberDuelGame,
+  hyperdrive_calib: HyperdriveCalibGame,
+  diplomacy_senate: DiplomacyDejarikGame,
+  podrace_boost: PodraceBoostGame,
+  bacta_surgery: BactaSurgeryGame,
+  cargo_smuggle: CargoSmuggleGame,
+  holo_decrypt: HoloDecryptGame,
+  force_telekinesis: ForceTelekinesisGame,
+  tactical_skirmish: TacticalSkirmishGame,
+  laser_vault_heist: LaserVaultHeistGame,
+  trade_arbitrage: TradeArbitrageGame,
+  kyber_resonance: KyberResonanceGame,
+  tractor_escape: TractorEscapeGame,
+  astromech_circuit: AstromechCircuitGame,
+  bounty_tracking: BountyTrackingGame,
+  shield_frequency_defense: ShieldFrequencyDefenseGame,
+  holocron_alchemy: HolocronAlchemyGame,
+  trench_torpedo_run: TrenchTorpedoRunGame,
+  hyperwave_intercept: HyperwaveInterceptGame,
+  imperial_code_cylinder: ImperialCodeCylinderGame,
+  carbonite_calibration: CarboniteCalibrationGame,
+} satisfies Record<MinigameType, React.ComponentType<{
+  lore?: ReturnType<typeof getEraCombatLore>;
+  onFinish: (won: boolean, score: number) => void;
+}>>;
+
+export const MinigameModal: React.FC<MinigameModalProps> = (props) => (
+  <Arena key={props.config.mode + '/' + props.config.id + '/' + props.config.type} {...props} />
+);
+
+const Arena: React.FC<MinigameModalProps> = ({
   config,
   eraId,
   factionId,
   bestScore,
+  practice,
   onComplete,
   onCancel,
 }) => {
+  const Game = games[config.type];
+  const guide = arcade[config.type];
+  const gate = useRef(runGate());
+  const latest = useRef({ onComplete, onCancel });
+  useLayoutEffect(() => { latest.current = { onComplete, onCancel }; });
+  const finish = useCallback((won: boolean, score: number) => {
+    if (gate.current()) latest.current.onComplete({ won, score });
+  }, []);
+  const leave = useCallback(() => {
+    if (gate.current()) latest.current.onCancel();
+  }, []);
+  useLayoutEffect(() => {
+    gate.current = runGate();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        leave();
+      }
+    };
+    window.addEventListener('keydown', key, true);
+    return () => {
+      gate.current();
+      window.removeEventListener('keydown', key, true);
+    };
+  }, [leave]);
+
   const [muted, setMuted] = useState(() => isSoundMuted());
   const lore = useMemo(() => getEraCombatLore(eraId, factionId), [eraId, factionId]);
 
@@ -178,24 +247,27 @@ export const MinigameModal: React.FC<MinigameModalProps> = ({
 
   return (
     <div
+      data-testid="arena"
+      data-game={config.type}
+      style={{ '--signal': wings[guide.wing][1] } as React.CSSProperties}
       role="dialog"
       aria-modal="true"
       aria-labelledby="minigame-modal-title"
-      className="fixed inset-0 z-50 pt-safe-top flex flex-col bg-[#05080F] text-[#E6EDF5] h-[100dvh] w-full overflow-hidden"
+      className="gc-arena fixed inset-0 z-50 pt-safe-top flex flex-col bg-[#05080F] text-[#E6EDF5] h-[100dvh] w-full overflow-hidden"
     >
       <div className="w-full max-w-5xl mx-auto h-full flex flex-col bg-[#0B111B] sm:border-x sm:border-[#1E2C3E] overflow-hidden">
         {/* Compact Full-Viewport Arena Top Bar */}
         <header className="shrink-0 flex items-center justify-between gap-2 border-b border-[#1E2937] bg-[#0E1623] px-3.5 py-2.5 sm:px-5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="shrink-0">
-              {iconMap[config.type] ?? <Flame className="w-5 h-5 text-[#E0A43E]" />}
+              {iconMap[config.type]}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E]">
-                <span>{lore.eraLabel}</span>
+                <span>{practice ? "Practice" : lore.eraLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  {config.mode === 'job'
+                  {practice ? wings[guide.wing][0] : config.mode === 'job'
                     ? 'Duty Op'
                     : config.mode === 'crime'
                       ? 'Underworld Heist'
@@ -221,119 +293,34 @@ export const MinigameModal: React.FC<MinigameModalProps> = ({
               type="button"
               aria-label={muted ? 'Unmute minigame audio' : 'Mute minigame audio'}
               onClick={toggleMute}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#19222E] hover:text-white"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#19222E] hover:text-white"
             >
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
             <button
               type="button"
               aria-label="Abort minigame"
-              onClick={onCancel}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#19222E] hover:text-white"
+              onClick={leave} data-testid="arena-exit"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#19222E] hover:text-white"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </header>
 
-        {/* Scrollable Full-Screen Game Theater */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-3.5 py-3.5 sm:px-6 sm:py-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 py-3 sm:px-6 sm:py-4">
           <div className="max-w-3xl mx-auto space-y-3">
-            <p className="text-xs text-[#94A3B8]">{config.subtitle}</p>
-
-            {config.type === 'sabacc' && (
-              <SabaccGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'cantina_pazaak' && (
-              <CantinaPazaakGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'quickdraw_duel' && (
-              <QuickdrawDuelGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'turret_defense' && (
-              <TurretDefenseGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'beskar_forging' && (
-              <BeskarForgingGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'smuggler_run' && (
-              <SmugglerRunGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'starfighter_lock' && (
-              <StarfighterLockGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'slicer_override' && (
-              <SlicerOverrideGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'lightsaber_duel' && (
-              <LightsaberDuelGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'hyperdrive_calib' && (
-              <HyperdriveCalibGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'diplomacy_senate' && (
-              <DiplomacyDejarikGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'podrace_boost' && (
-              <PodraceBoostGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'bacta_surgery' && (
-              <BactaSurgeryGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'cargo_smuggle' && (
-              <CargoSmuggleGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'holo_decrypt' && (
-              <HoloDecryptGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'force_telekinesis' && (
-              <ForceTelekinesisGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'tactical_skirmish' && (
-              <TacticalSkirmishGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'laser_vault_heist' && (
-              <LaserVaultHeistGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'trade_arbitrage' && (
-              <TradeArbitrageGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'kyber_resonance' && (
-              <KyberResonanceGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'tractor_escape' && (
-              <TractorEscapeGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'astromech_circuit' && (
-              <AstromechCircuitGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'bounty_tracking' && (
-              <BountyTrackingGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'shield_frequency_defense' && (
-              <ShieldFrequencyDefenseGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'holocron_alchemy' && (
-              <HolocronAlchemyGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'trench_torpedo_run' && (
-              <TrenchTorpedoRunGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'hyperwave_intercept' && (
-              <HyperwaveInterceptGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'imperial_code_cylinder' && (
-              <ImperialCodeCylinderGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
-            {config.type === 'carbonite_calibration' && (
-              <CarboniteCalibrationGame lore={lore} onFinish={(won, score) => onComplete({ won, score })} />
-            )}
+            <div className="gc-objective">
+              <strong>{guide.goal}</strong>
+              <p>{guide.touch}</p>
+              {!practice && config.mode !== 'fun' && config.mode !== 'escape' && <p>{config.subtitle}</p>}
+            </div>
+            <div className="gc-playfield"><Game lore={lore} onFinish={finish} /></div>
+            <p className="text-center text-xs text-slate-300 pb-2">{CONTROL_HINTS[config.type]}</p>
           </div>
         </div>
-
-        {/* Compact Bottom Control Bar */}
-        <footer className="shrink-0 border-t border-[#1E2937] bg-[#0D1420] px-3.5 py-2 text-[11px] font-mono-tabular text-[#7B8BA0] text-center">
-          {CONTROL_HINTS[config.type]} · Score 90+ unlocks Mastery Bonus
+        <footer className="gc-arena-note">
+          {practice ? 'Practice only · No costs or rewards' : 'Win with 90+ points for mastery'}
         </footer>
       </div>
     </div>

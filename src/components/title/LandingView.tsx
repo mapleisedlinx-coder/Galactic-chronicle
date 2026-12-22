@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react';
 import { landscape } from '../../engine/reimagined';
 import { Starhaven } from '../Starhaven';
 import { GhostSignal } from '../GhostSignal';
@@ -53,6 +54,8 @@ type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'savedEra'
 >;
 
+const Practice = lazy(() => import('../minigames/Practice'));
+
 export function LandingView({ panel }: { panel: Props }) {
   const {
     catalog,
@@ -80,6 +83,7 @@ export function LandingView({ panel }: { panel: Props }) {
     savedWorld,
     savedEra,
   } = panel;
+  const [practice, setPractice] = useState(false);
 
   return (
     <>
@@ -206,6 +210,15 @@ export function LandingView({ panel }: { panel: Props }) {
                   <span>Random life</span>
                 </button>
               </div>
+
+              <button type="button" className="aaa-cta-secondary flex w-full items-center justify-between gap-2 rounded-lg px-4 min-h-[48px] text-sm font-semibold"
+                data-testid="open-arcade" onClick={() => setPractice(true)}>
+                <span>Practice arcade</span>
+                <span className="inline-flex items-center gap-2 text-xs text-sky-200">29 games <ArrowRight size={16} /></span>
+              </button>
+              {practice && <Suspense fallback={<p role="status">Opening arcade…</p>}>
+                <Practice close={() => setPractice(false)} />
+              </Suspense>}
 
               <section aria-label="Featured adventures" className="sh-featured">
               <Starhaven full={populatedSlotCount === saveSlots.length}

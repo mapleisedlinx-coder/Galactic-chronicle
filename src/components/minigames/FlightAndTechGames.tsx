@@ -1,3 +1,6 @@
+import { canyon, paintVector, steering } from './flightDeck';
+import { prefersReducedMotion } from './shared';
+import { RunMeter } from './RunMeter';
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCw } from 'lucide-react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
@@ -39,6 +42,7 @@ export const SmugglerRunGame: React.FC<{
   const setLane = (l: number) => {
     if (doneRef.current) return;
     const clamped = Math.max(0, Math.min(3, l));
+    if (shipLaneRef.current === clamped) return;
     shipLaneRef.current = clamped;
     setShipLane(clamped);
     playDatapadTone('nav');
@@ -68,6 +72,7 @@ export const SmugglerRunGame: React.FC<{
     let tractorLane = (safeLaneA + 1) % 4;
     let obstacleY = -28;
     let shipX = (canvas.width / 4) * 1 + canvas.width / 8;
+    const reduced = prefersReducedMotion();
     let flashRed = 0;
     let flashGreen = 0;
     let time = 0;
@@ -89,13 +94,13 @@ export const SmugglerRunGame: React.FC<{
       const W = canvas.width;
       const H = canvas.height;
       for (const s of stars) {
-        s.y += (s.speed * 3.1) * dt;
+        if (!reduced) s.y += s.speed * 3.1 * dt;
         if (s.y > H) {
           s.y = -4;
           s.x = Math.random() * W;
         }
       }
-      drawSpaceBackdrop(ctx, W, H, stars, time, [56, 189, 248], [78, 186, 135]);
+      drawSpaceBackdrop(ctx, W, H, stars, reduced ? 0 : time, [56, 189, 248], [78, 186, 135]);
 
       // 4-lane dividers + tractor beam column warning
       const tractorGrad = ctx.createLinearGradient(0, 0, 0, H);
@@ -113,6 +118,8 @@ export const SmugglerRunGame: React.FC<{
         ctx.stroke();
       }
 
+      paintVector(ctx, W * (shipLaneRef.current + 0.5) / 4,
+        shipLaneRef.current === safeLaneA || shipLaneRef.current === safeLaneB, H);
       const speed = 152 + gateRef.current * 18;
       obstacleY += speed * dt;
 
@@ -169,9 +176,9 @@ export const SmugglerRunGame: React.FC<{
 
       const targetX = (W / 4) * shipLaneRef.current + W / 8;
       const dx = targetX - shipX;
-      shipX += dx * Math.min(1, dt * 15);
+      shipX += dx * (reduced ? 1 : 1 - Math.exp(-16 * dt));
       const shipY = H - 36;
-      const bankTilt = Math.max(-0.24, Math.min(0.24, dx * 0.0045));
+      const bankTilt = reduced ? 0 : Math.max(-0.24, Math.min(0.24, dx * 0.0045));
 
       drawPlayerStarfighterSprite(ctx, shipX, shipY, 0.96, true, bankTilt);
 
@@ -212,12 +219,12 @@ export const SmugglerRunGame: React.FC<{
         rollNextWave();
       }
 
-      if (flashRed > 0) {
+      if (!reduced && flashRed > 0) {
         ctx.fillStyle = `rgba(240, 113, 113, ${flashRed})`;
         ctx.fillRect(0, 0, W, H);
         flashRed = Math.max(0, flashRed - dt * 1.4);
       }
-      if (flashGreen > 0) {
+      if (!reduced && flashGreen > 0) {
         ctx.fillStyle = `rgba(78, 186, 135, ${flashGreen})`;
         ctx.fillRect(0, 0, W, H);
         flashGreen = Math.max(0, flashGreen - dt * 1.4);
@@ -233,6 +240,8 @@ export const SmugglerRunGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="smuggler-run-game">
+      <RunMeter label="Cleared" value={gate - 1} max={TOTAL_GATES}
+        cue={shields === 1 ? 'Last shield · play safe' : 'Gold gates give extra points'} alert={shields === 1} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Blockade Runner: {eraLore.allied.starfighter}
@@ -249,6 +258,8 @@ export const SmugglerRunGame: React.FC<{
       </div>
 
       <canvas
+        {...steering(4, setLane)}
+        aria-label="Run lanes · slide to steer"
         ref={canvasRef}
         width={560}
         height={280}
@@ -256,10 +267,11 @@ export const SmugglerRunGame: React.FC<{
       />
 
       <div className="grid grid-cols-4 gap-2">
-        {['[1] Port-Out', '[2] Port-In', '[3] Star-In', '[4] Star-Out'].map((label, idx) => (
+        {['1 · Left', '2 · Mid L', '3 · Mid R', '4 · Right'].map((label, idx) => (
           <button
             key={label}
             type="button"
+            aria-pressed={shipLane === idx}
             onClick={() => setLane(idx)}
             className={`min-h-[46px] rounded-xl border text-xs font-bold uppercase tracking-wider transition-all active:scale-95 ${
               shipLane === idx
@@ -297,6 +309,7 @@ export const PodraceBoostGame: React.FC<{
   const changeLane = (next: number) => {
     if (doneRef.current) return;
     const clamped = Math.max(0, Math.min(2, next));
+    if (podLaneRef.current === clamped) return;
     podLaneRef.current = clamped;
     setLane(clamped);
     playDatapadTone('nav');
@@ -316,9 +329,12 @@ export const PodraceBoostGame: React.FC<{
       if (e.key === ' ') boostingRef.current = false;
     };
     window.addEventListener('keydown', onDown);
+    const release = () => { boostingRef.current = false; };
+    window.addEventListener('blur', release);
     window.addEventListener('keyup', onUp);
     return () => {
       window.removeEventListener('keydown', onDown);
+      window.removeEventListener('blur', release);
       window.removeEventListener('keyup', onUp);
     };
   }, []);
@@ -339,6 +355,7 @@ export const PodraceBoostGame: React.FC<{
     let gateLane = (rockLane + 1) % 3;
     let rockY = -20;
     let podX = canvas.width / 2;
+    const reduced = prefersReducedMotion();
     let flashRed = 0;
     let scrollOffset = 0;
     let time = 0;
@@ -354,35 +371,8 @@ export const PodraceBoostGame: React.FC<{
 
       const stalled = curHeat >= 96;
       const spd = stalled ? 95 : boostingRef.current ? 260 : 155;
-      scrollOffset = (scrollOffset + spd * dt) % 44;
-
-      // Tatooine desert canyon floor gradient
-      const floorGrad = ctx.createLinearGradient(0, 0, 0, H);
-      floorGrad.addColorStop(0, '#1B110D');
-      floorGrad.addColorStop(0.5, '#2A1811');
-      floorGrad.addColorStop(1, '#180E0A');
-      ctx.fillStyle = floorGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Scrolling canyon floor dust & speed striations
-      ctx.strokeStyle = 'rgba(224, 164, 62, 0.14)';
-      ctx.lineWidth = 1;
-      for (let sy = scrollOffset - 44; sy < H; sy += 44) {
-        ctx.beginPath();
-        ctx.moveTo(32, sy);
-        ctx.lineTo(W - 32, sy);
-        ctx.stroke();
-      }
-
-      // Layered canyon cliff walls on left & right
-      ctx.fillStyle = '#422316';
-      ctx.fillRect(0, 0, 32, H);
-      ctx.fillRect(W - 32, 0, 32, H);
-      ctx.fillStyle = '#5C311E';
-      for (let sy = scrollOffset - 44; sy < H; sy += 44) {
-        ctx.fillRect(0, sy, 24, 16);
-        ctx.fillRect(W - 24, sy + 10, 24, 16);
-      }
+      if (!reduced) scrollOffset += spd * dt;
+      canyon(ctx, W, H, scrollOffset, !reduced && boostingRef.current && !stalled);
 
       dist += (stalled ? 6.5 : boostingRef.current ? 20.5 : 12.2) * dt;
       rivalDist += 11.4 * dt;
@@ -419,6 +409,8 @@ export const PodraceBoostGame: React.FC<{
       const laneX = (idx: number) => 84 + idx * ((W - 168) / 2);
       const rockX = laneX(rockLane);
       const gateX = laneX(gateLane);
+
+      paintVector(ctx, laneX(podLaneRef.current), podLaneRef.current !== rockLane, H);
 
       // Glowing Coolant / Boost Energy Gate
       ctx.save();
@@ -458,7 +450,7 @@ export const PodraceBoostGame: React.FC<{
       ctx.fill();
 
       const targetX = laneX(podLaneRef.current);
-      podX += (targetX - podX) * Math.min(1, dt * 14);
+      podX += (targetX - podX) * (reduced ? 1 : 1 - Math.exp(-15 * dt));
       const podY = H - 36;
 
       drawPodracerSprite(ctx, podX, podY, boostingRef.current && !stalled, time);
@@ -490,7 +482,7 @@ export const PodraceBoostGame: React.FC<{
         gateLane = (rockLane + 1 + Math.floor(Math.random() * 2)) % 3;
       }
 
-      if (flashRed > 0) {
+      if (!reduced && flashRed > 0) {
         ctx.fillStyle = `rgba(240, 113, 113, ${flashRed})`;
         ctx.fillRect(0, 0, W, H);
         flashRed = Math.max(0, flashRed - dt * 1.3);
@@ -506,6 +498,8 @@ export const PodraceBoostGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="podrace-boost-game">
+      <RunMeter label="Race" value={progress} max={100}
+        cue={heat >= 80 ? 'Release boost to cool' : rivalProgress > progress ? 'Behind · take a boost gate' : 'Ahead by ' + (progress - rivalProgress) + '%'} alert={heat >= 80} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#3C2B22] bg-[#160F0B] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#F4D18C] font-bold uppercase">{eraLore.fathierTrack} · Pod Circuit</span>
         <span className="text-[#FCA5A5] uppercase">Pace Rival: {eraLore.syndicateRivals[0]}</span>
@@ -522,6 +516,8 @@ export const PodraceBoostGame: React.FC<{
         </span>
       </div>
       <canvas
+        {...steering(3, changeLane)}
+        aria-label="Race lanes · slide to steer"
         ref={canvasRef}
         width={560}
         height={275}
@@ -532,6 +528,7 @@ export const PodraceBoostGame: React.FC<{
           <button
             key={lbl}
             type="button"
+            aria-pressed={lane === idx}
             onClick={() => changeLane(idx)}
             className={`min-h-[46px] rounded-xl border text-xs font-bold ${
               lane === idx
@@ -550,6 +547,8 @@ export const PodraceBoostGame: React.FC<{
           }}
           onPointerUp={() => (boostingRef.current = false)}
           onPointerLeave={() => (boostingRef.current = false)}
+          onPointerCancel={() => (boostingRef.current = false)}
+          style={{ touchAction: "none" }}
           className="min-h-[46px] rounded-xl bg-[#38BDF8] text-xs font-bold text-[#07111A] active:scale-95"
         >
           HOLD BOOST
@@ -642,7 +641,7 @@ export const HyperdriveCalibGame: React.FC<{
     const onKey = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        lockDial();
+        if (!e.repeat) lockDial();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -655,6 +654,8 @@ export const HyperdriveCalibGame: React.FC<{
 
   return (
     <div className="space-y-4" data-testid="hyperdrive-calib-game">
+      <RunMeter label="Locks" value={hits} max={3}
+        cue={hits === 3 ? 'Aim for gold' : 'Need ' + (3 - hits) + ' in ' + (4 - stage) + ' tries'} alert={stage > hits} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Motivator Core: {eraLore.allied.capitalShip}
@@ -850,6 +851,8 @@ export const SlicerOverrideGame: React.FC<{
 
   return (
     <div className="space-y-3.5" data-testid="slicer-override-game">
+      <RunMeter label="Trace" value={inputIdx} max={sequence.length}
+        cue={phase === 'showing' ? 'Watch the order' : phase === 'input' ? 'Tap node ' + (inputIdx + 1) + ' in the sequence' : 'Trace ended'} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Breaching: {eraLore.codeAgency} Firewall
@@ -1010,6 +1013,8 @@ export const HoloDecryptGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="holo-decrypt-game">
+      <RunMeter label="Seconds" value={timeLeft} max={24}
+        cue={timeLeft <= 6 ? 'Last few turns' : 'Inner ring moves two rings'} alert={timeLeft <= 6} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Encrypted Cylinder: {eraLore.codeAgency}
@@ -1226,6 +1231,8 @@ export const CargoSmuggleGame: React.FC<{
 
   return (
     <div className="space-y-3" data-testid="cargo-smuggle-game">
+      <RunMeter label="Packed" value={grid.filter(Boolean).length} max={TARGET_CELLS}
+        cue={grid.filter(Boolean).length >= 12 ? 'Minimum met · aim for 14' : 'Need ' + (12 - grid.filter(Boolean).length) + ' more cells'} alert={movesLeft <= 2} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
           Docking Bay: {eraLore.cantinaVenue}

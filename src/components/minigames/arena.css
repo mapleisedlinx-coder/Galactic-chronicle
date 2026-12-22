@@ -1,0 +1,83 @@
+.gc-practice {
+  --signal: #78dafc;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+  border: none;
+  overscroll-behavior: contain;
+  background: radial-gradient(ellipse at 70% 0, #153043, transparent 60%), #070d16;
+  color: #f1f6ff;
+  font-size: 14px;
+}
+body:has(.gc-practice[open]) { overflow: hidden }
+.gc-shelf { max-width: 1080px; margin: 0 auto }
+.gc-shelf header, .gc-record, .gc-shelf nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.gc-shelf header { justify-content: space-between }
+.gc-shelf h1, .gc-result h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 750; line-height: 1.2 }
+.gc-practice small { color: var(--signal); font: 600 10px/1.5 monospace; text-transform: uppercase; letter-spacing: .09em }
+.gc-practice button { min-height: 44px }
+.gc-shelf button, .gc-result button {
+  border: 1px solid #334359;
+  background: #0e1a28;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.gc-shelf > p, .gc-result p { color: #b5c7de; margin-top: 8px }
+.gc-shelf nav { margin: 14px 0 20px; gap: 6px }
+.gc-shelf nav button { font-size: 13px; border-radius: 24px }
+.gc-shelf button[aria-pressed=true], .gc-result button:first-of-type { background: var(--signal); color: #081320; font-weight: bold }
+.gc-record { margin: 14px 0; color: #aec2d9; gap: 24px }
+.gc-record b { color: white; margin-left: 5px; font-variant-numeric: tabular-nums }
+.gc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px }
+.gc-cards button {
+  display: grid;
+  grid-template-columns: 58px 1fr 16px;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  color: var(--signal);
+  padding: 16px 12px;
+  background: radial-gradient(circle at 10% 50%, color-mix(in srgb, var(--signal) 14%, transparent), transparent 45%),
+    repeating-linear-gradient(120deg,#ffffff03 0 1px,transparent 1px 12px), #0d1825;
+}
+.gc-cards strong { display: block; font-size: 17px; color: white; margin: 1px 0 4px }
+.gc-cards span span { display: block; color: #bcd0e4; font-size: 13px; line-height: 1.35 }
+.gc-cards button:hover { border-color: var(--signal) }
+.gc-result { text-align: center; max-width: 360px; margin: 8vh auto; padding: 28px; border: 1px solid #304962; border-radius: 16px; background: #0c1827 }
+.gc-result svg { color: var(--signal); margin: 0 auto 14px }
+.gc-result h1, .gc-result p { margin-bottom: 18px }
+.gc-result button { display: block; width: 100%; margin-top: 8px }
+.gc-objective { border-left: 3px solid var(--signal); padding: 1px 0 1px 10px; line-height: 1.35; font-size: 14px }
+.gc-objective strong { color: var(--signal) }
+.gc-objective p { font-size: 13px; color: #c2d0e3; margin-top: 3px }
+.gc-arena-note { padding: 6px 8px max(6px,env(safe-area-inset-bottom)); color: #abbed6; font-size: 12px; text-align: center; border-top: 1px solid #203144 }
+.gc-playfield { overflow-wrap: anywhere; font-size: 14px }
+.gc-playfield canvas { max-width: 100% }
+.gc-playfield button { touch-action: manipulation }
+.gc-playfield :is(button[class*="min-h-[2"], button[class*="min-h-[3"], button[class*="min-h-[40"]) { min-block-size: 44px }
+.gc-playfield button:active:not(:disabled) { filter: brightness(1.3) }
+.gc-playfield button:focus-visible, .gc-practice button:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.gc-meter { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; font-size: 12px; line-height: 1.3; color: var(--signal) }
+.gc-meter[data-alert=true] { color: #ffb482 }
+.gc-meter strong { font-variant-numeric: tabular-nums }
+.gc-meter span { color: #e5ecf6; text-align: right }
+.gc-meter div { grid-column: 1/-1; height: 6px; border-radius: 3px; overflow: hidden; background: #26354b }
+.gc-meter i { display: block; height: 100%; background: currentColor; box-shadow: 0 0 10px currentColor }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion=true]) .gc-meter i { transition: width 110ms linear }
+  html:not([data-reduce-motion=true]) .gc-cards button:hover svg:first-child { transform: scale(1.08); transition: transform .2s ease-out }
+}
+@media (max-height: 500px) {
+  .gc-arena-note { display: none }
+  .gc-arena header { padding-block: 1px }
+}
+@media (max-width: 400px) {
+  .gc-cards button { gap: 8px; padding: 10px }
+  .gc-shelf nav button { padding-inline: 9px; font-size: 12px }
+  .gc-playfield .grid > button { padding-inline: 4px; letter-spacing: normal }
+}
