@@ -1055,3 +1055,23 @@ export {
   getTierBandBadgeText,
 } from './simulation/careerBands';
 export type { CareerBandDescriptor, CareerBandId } from './simulation/careerBands';
+export {
+  SOVEREIGN_AGENDA_MIN_TIER,
+  applyRegimeStabilityBoost,
+  computeBaselineStabilityScore,
+  ensureSovereignAgendaState,
+  getSovereignStabilityBand,
+  getYearlySovereignAgenda,
+  readSovereignAgendaState,
+  resolveYearlySovereignAgenda,
+} from './sovereignAgenda';
+export type {
+  SovereignAgendaChoice,
+  SovereignAgendaHistoryEntry,
+  SovereignAgendaState,
+  SovereignStabilityBand,
+  SovereignStabilityBandId,
+  YearlySovereignAgendaItem,
+  YearlySovereignAgendaSnapshot,
+} from './sovereignAgenda';
+

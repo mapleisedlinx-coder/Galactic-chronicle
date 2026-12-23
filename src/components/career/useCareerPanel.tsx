@@ -1,7 +1,8 @@
 import { isOutOfActions } from '../../engine/actionPoints';
 import { useEffect, useMemo, useState } from 'react';
-import { Briefcase, Crown, Landmark, Rocket, Route, ShieldCheck } from 'lucide-react';
+import { Briefcase, Crown, Landmark, Rocket, Route } from 'lucide-react';
 import type { SubTabItem } from '../SubTabBar';
+import type { SovereignLensId } from '../SovereignCommandRoom';
 import { useCollapsiblePreference } from '../../hooks/useCollapsiblePreference';
 import type {
   CareerPathMilestone,
@@ -50,6 +51,7 @@ import {
   getTierAuthorityProfile,
   getUnderworldSyndicateSummary,
   getUpcomingCareerMilestonesForEra,
+  getYearlySovereignAgenda,
   resolvePromotionTrack,
 } from '../../engine/engine';
 import type { ExpansionCommitFn } from '../ExpansionPanels';
@@ -137,6 +139,9 @@ export function useCareerPanel({
   rallyCelebration = null,
 }: CareerPanelProps) {
   const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>('duty');
+  const [sovereignLens, setSovereignLens] = useState<SovereignLensId>(() =>
+    initialOpsDesk === 'sovereignty' ? 'staff' : 'reign'
+  );
   const availableOps = useMemo<PathOpsDeskId[]>(
     () =>
       unlockedOps && unlockedOps.length > 0
@@ -144,24 +149,63 @@ export function useCareerPanel({
         : ['syndicate', 'fleet_covert', 'sovereignty', 'supremacy'],
     [unlockedOps]
   );
-  const [selectedOpsDesk, setSelectedOpsDesk] = useState<PathOpsDeskId>(
-    () => (initialOpsDesk && availableOps.includes(initialOpsDesk) ? initialOpsDesk : availableOps[0])
+  // Collapse separate 'sovereignty' + 'supremacy' desks into ONE unified Sovereign Command Room desk
+  const visibleOpsDesks = useMemo<PathOpsDeskId[]>(() => {
+    const out: PathOpsDeskId[] = [];
+    let hasSovereignRoom = false;
+    for (const id of availableOps) {
+      if (id === 'sovereignty' || id === 'supremacy') {
+        if (!hasSovereignRoom) {
+          hasSovereignRoom = true;
+          out.push(availableOps.includes('supremacy') ? 'supremacy' : id);
+        }
+      } else {
+        out.push(id);
+      }
+    }
+    return out;
+  }, [availableOps]);
+
+  const normalizeOpsDesk = (desk: PathOpsDeskId | undefined): PathOpsDeskId => {
+    if (desk === 'sovereignty' || desk === 'supremacy') {
+      return visibleOpsDesks.includes('supremacy')
+        ? 'supremacy'
+        : visibleOpsDesks.includes('sovereignty')
+          ? 'sovereignty'
+          : visibleOpsDesks[0];
+    }
+    if (desk && visibleOpsDesks.includes(desk)) return desk;
+    return visibleOpsDesks[0];
+  };
+
+  const [selectedOpsDesk, setSelectedOpsDesk] = useState<PathOpsDeskId>(() =>
+    normalizeOpsDesk(initialOpsDesk)
   );
   useEffect(() => {
-    if (initialOpsDesk && availableOps.includes(initialOpsDesk)) {
-      setSelectedOpsDesk(initialOpsDesk);
-    } else if (!availableOps.includes(selectedOpsDesk)) {
-      setSelectedOpsDesk(availableOps[0]);
+    if (initialOpsDesk === 'sovereignty') {
+      setSovereignLens('staff');
+    } else if (initialOpsDesk === 'supremacy') {
+      setSovereignLens('reign');
     }
-  }, [initialOpsDesk, availableOps, selectedOpsDesk]);
+    if (initialOpsDesk && availableOps.includes(initialOpsDesk)) {
+      setSelectedOpsDesk(normalizeOpsDesk(initialOpsDesk));
+    } else if (!visibleOpsDesks.includes(selectedOpsDesk)) {
+      setSelectedOpsDesk(visibleOpsDesks[0]);
+    }
+  }, [initialOpsDesk, availableOps, visibleOpsDesks, selectedOpsDesk]);
 
   const rawSubTab = controlledSubTab ?? localSubTab;
   const activeSubTab: Exclude<CareerSubTabId, 'ops'> =
     rawSubTab === 'ops' ? selectedOpsDesk : rawSubTab;
   const setActiveSubTab = (tab: CareerSubTabId) => {
+    if (tab === 'sovereignty') {
+      setSovereignLens('staff');
+    } else if (tab === 'supremacy') {
+      setSovereignLens('reign');
+    }
     if (tab === 'syndicate' || tab === 'fleet_covert' || tab === 'sovereignty' || tab === 'supremacy') {
       if (availableOps.includes(tab)) {
-        setSelectedOpsDesk(tab);
+        setSelectedOpsDesk(normalizeOpsDesk(tab));
       }
       if (controlledSubTab === 'ops') {
         onSubTabChange?.('ops');
@@ -173,6 +217,11 @@ export function useCareerPanel({
   };
   useEffect(() => {
     if (requestedSubTab?.tab) {
+      if (requestedSubTab.tab === 'sovereignty') {
+        setSovereignLens('staff');
+      } else if (requestedSubTab.tab === 'supremacy') {
+        setSovereignLens('reign');
+      }
       setLocalSubTab(requestedSubTab.tab);
     }
   }, [requestedSubTab]);
@@ -366,6 +415,14 @@ export function useCareerPanel({
   const unlockedDirectivesCount = galacticDirectives.filter((d) => d.unlocked).length;
   const currentMerit = state.promotionMerit ?? 0;
 
+  const sovereignAgendaSnap = useMemo(
+    () => getYearlySovereignAgenda(state, catalog),
+    [state, catalog]
+  );
+  const sovereignAgendaPending = Boolean(
+    sovereignAgendaSnap.unlocked && !sovereignAgendaSnap.resolvedThisYear
+  );
+
   const careerSubTabs: SubTabItem<
     'duty' | 'sovereignty' | 'supremacy' | 'syndicate' | 'fleet_covert' | 'jobs'
   >[] = [
@@ -376,22 +433,17 @@ export function useCareerPanel({
       badge: currentJob ? `Tier ${currentJob.rankTier}` : undefined,
     },
     {
-      id: 'sovereignty',
-      label: 'Leadership',
-      icon: ShieldCheck,
-      badge: `${commandHierarchy.subordinates.length}/${maxSubordinates}`,
-    },
-    {
       id: 'supremacy',
-      label: 'Supremacy',
+      label: 'Sovereign Room',
       icon: Crown,
-      badge:
-        sovereigntySummary.rankTier >= 16
+      badge: sovereignAgendaPending
+        ? 'Agenda'
+        : sovereigntySummary.rankTier >= 16
           ? `T${sovereigntySummary.rankTier}/20`
           : sovereigntySummary.sovereigntyLevel > 0
             ? `Ech ${sovereigntySummary.sovereigntyRoman}`
-            : 'T16–20',
-      alert: apexJobLadder.some((step) => step.eligibleToPromote),
+            : 'Command',
+      alert: sovereignAgendaPending || apexJobLadder.some((step) => step.eligibleToPromote),
     },
     {
       id: 'syndicate',
@@ -450,8 +502,12 @@ export function useCareerPanel({
     jobsLoading,
     rallyCelebration,
     availableOps,
+    visibleOpsDesks,
     selectedOpsDesk,
     setSelectedOpsDesk,
+    sovereignLens,
+    setSovereignLens,
+    sovereignAgendaPending,
     rawSubTab,
     activeSubTab,
     setActiveSubTab,

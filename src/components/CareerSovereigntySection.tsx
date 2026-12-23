@@ -69,6 +69,8 @@ interface CareerSovereigntySectionProps {
   ) => void;
   onCommitExpansionState?: ExpansionCommitFn;
   onMythicAction: (actionId: MythicSovereignActionId) => void;
+  /** When embedded inside SovereignCommandRoom, omits outer collapsible wrapper and duplicate sovereignty banner */
+  embedded?: boolean;
 }
 
 export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> = ({
@@ -88,6 +90,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
   onExecuteDirective,
   onCommitExpansionState,
   onMythicAction,
+  embedded = false,
 }) => {
   const [openSovereignty, toggleSovereignty] = useCollapsiblePreference('path_career_sovereignty', true);
   const [openCommandHierarchy, toggleCommandHierarchy] = useCollapsiblePreference(
@@ -201,18 +204,33 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
     onCommitExpansionState(res.state, res.message, res.success ? 'hazard' : 'alert');
   };
 
-  return (
-    <CollapsibleSection
-      testId="sovereignty-summary-section"
-      title="Leadership — Command & Cabinet"
-      subtitle={`Subordinate Council (${commandHierarchy.subordinates.length}/${maxSubordinates}) · ${doctrineCabinet.occupiedSlots}/${doctrineCabinet.maxSlots} Doctrine Slots · Tier ${sovereigntySummary.rankTierRoman} Command`}
-      meta={`${sovereigntySummary.unlockedCount}/${sovereigntySummary.totalDirectives} Directives`}
-      icon={<ShieldCheck className="h-4 w-4 text-[#E0A43E]" />}
-      open={openSovereignty}
-      onToggle={toggleSovereignty}
-    >
-      <div className="space-y-4" data-testid="sovereignty-visual-summary">
-        {/* Leadership Overview Banner & 4 Command Telemetry Cards */}
+  const body = (
+    <div className="space-y-4" data-testid="sovereignty-visual-summary">
+      {embedded ? (
+        <div className="rounded-xl border border-[#243245] bg-[#0D131D] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#CBD5E1]">
+            <span>
+              Staff <strong className="text-[#E0A43E]">{commandHierarchy.subordinates.length}/{maxSubordinates}</strong>
+            </span>
+            <span className="text-[#475569]" aria-hidden="true">·</span>
+            <span>
+              Doctrines <strong className="text-[#7DD3FC]">{doctrineCabinet.occupiedSlots}/{doctrineCabinet.maxSlots}</strong>
+            </span>
+            <span className="text-[#475569]" aria-hidden="true">·</span>
+            <span>
+              Policies <strong className="text-[#4EBA87]">{commandHierarchy.activePolicyIds.length}/{maxCommandPolicies}</strong>
+            </span>
+            <span className="text-[#475569]" aria-hidden="true">·</span>
+            <span>
+              Directives <strong className="text-white">{sovereigntySummary.unlockedCount}/{sovereigntySummary.totalDirectives}</strong>
+            </span>
+          </div>
+          <span className="text-[11px] text-[#94A3B8]">
+            Scrutiny {doctrineCabinet.scrutinyScore}/100 ({doctrineCabinet.scrutinyLabel})
+          </span>
+        </div>
+      ) : (
+        /* Leadership Overview Banner & 4 Command Telemetry Cards */
         <div className="rounded-xl border border-[#2C3A4E] bg-gradient-to-br from-[#141D29] via-[#111722] to-[#0D121A] p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -313,6 +331,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
             </div>
           )}
         </div>
+      )}
 
         {/* 1. Expanded Subordinate Council & Delegation Desk */}
         {onCommitExpansionState && (
@@ -1208,7 +1227,9 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                         {isDynasty
                           ? item.enacted
                             ? 'Manage Laws'
-                            : 'Enact in Supremacy'
+                            : embedded
+                              ? 'Open Dynasty Lens'
+                              : 'Enact in Supremacy'
                           : isMythic
                             ? item.usedThisYear
                               ? 'Enacted'
@@ -1229,6 +1250,23 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
           </div>
         </div>
       </div>
+  );
+
+  if (embedded) {
+    return body;
+  }
+
+  return (
+    <CollapsibleSection
+      testId="sovereignty-summary-section"
+      title="Leadership — Command & Cabinet"
+      subtitle={`Subordinate Council (${commandHierarchy.subordinates.length}/${maxSubordinates}) · ${doctrineCabinet.occupiedSlots}/${doctrineCabinet.maxSlots} Doctrine Slots · Tier ${sovereigntySummary.rankTierRoman} Command`}
+      meta={`${sovereigntySummary.unlockedCount}/${sovereigntySummary.totalDirectives} Directives`}
+      icon={<ShieldCheck className="h-4 w-4 text-[#E0A43E]" />}
+      open={openSovereignty}
+      onToggle={toggleSovereignty}
+    >
+      {body}
     </CollapsibleSection>
   );
 };

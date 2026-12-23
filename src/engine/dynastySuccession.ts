@@ -1474,6 +1474,7 @@ export function continueAsChild(
       inheritedMotto: testamentMotto,
       inheritedTrustCredits: inheritance.trustBonus ?? 0,
     },
+    sovereignAgenda: undefined,
     parentSummary: {
       name: parentState.name,
       eraId: parentState.eraId,

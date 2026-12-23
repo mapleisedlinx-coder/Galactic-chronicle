@@ -28,8 +28,7 @@ import {
   type DisplacedCareerActionId,
 } from '../engine/borderShiftImpact';
 import { UnderworldSyndicateTab } from './UnderworldSyndicateTab';
-import { CareerSovereigntySection } from './CareerSovereigntySection';
-import { CareerSupremacySection } from './CareerSupremacySection';
+import { SovereignCommandRoom } from './SovereignCommandRoom';
 import { useCareerPanel } from './career/useCareerPanel';
 import type { CareerPanelProps } from './career/useCareerPanel';
 import { AssignmentView } from './career/AssignmentView';
@@ -54,13 +53,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
     onCommitExpansionState,
     onLaunchMilitaryDeployment,
     hideHeaderNav,
-    availableOps,
+    visibleOpsDesks,
     selectedOpsDesk,
     setSelectedOpsDesk,
+    sovereignLens,
+    setSovereignLens,
+    sovereignAgendaPending,
     rawSubTab,
     activeSubTab,
     setActiveSubTab,
-    selectedScenarioId,
     setSelectedScenarioId,
     openCareerPath,
     toggleCareerPath,
@@ -93,18 +94,16 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
           ariaLabel="Job sections"
           testIdPrefix="career-subtab"
           items={careerSubTabs}
-          activeId={activeSubTab}
+          activeId={activeSubTab === 'sovereignty' ? 'supremacy' : activeSubTab}
           onChange={setActiveSubTab}
           summary={
             <>
               <span className="text-[#D98A2B] font-semibold">
-                {activeSubTab === 'sovereignty'
-                  ? 'Leadership · Command & Cabinet'
-                  : activeSubTab === 'supremacy'
-                    ? 'Supremacy · Apex & Galaxy'
-                    : activeSubTab === 'syndicate'
-                      ? 'Syndicate · Underworld & Smuggling'
-                      : sovereigntySummary.sovereigntyTitle}
+                {activeSubTab === 'sovereignty' || activeSubTab === 'supremacy'
+                  ? 'Sovereign Command Room · Reign, Staff & Dynasty'
+                  : activeSubTab === 'syndicate'
+                    ? 'Syndicate · Underworld & Smuggling'
+                    : sovereigntySummary.sovereigntyTitle}
               </span>{' '}
               · Tier {sovereigntySummary.rankTierRoman} · Merit {currentMerit}/100
             </>
@@ -267,52 +266,37 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
         />
       )}
 
-      {rawSubTab === 'ops' && availableOps.length > 1 && (
+      {rawSubTab === 'ops' && visibleOpsDesks.length > 1 && (
         <CareerOpsDeskSwitcher
-          availableOps={availableOps}
+          availableOps={visibleOpsDesks}
           selectedOpsDesk={selectedOpsDesk}
+          sovereignAgendaPending={sovereignAgendaPending}
           onSelect={setSelectedOpsDesk}
         />
       )}
 
-      {/* LEADERSHIP TAB (Command & Cabinet: Subordinate Council, 5-Slot Doctrine Chamber, Policy Charters & Directives) */}
-      {activeSubTab === 'sovereignty' && (
-        <CareerSovereigntySection
+      {/* UNIFIED SOVEREIGN COMMAND ROOM (3-Lens Switcher: Reign & Crises, Staff & Decrees, Dynasty + Yearly Sovereign Agenda) */}
+      {(activeSubTab === 'sovereignty' || activeSubTab === 'supremacy') && (
+        <SovereignCommandRoom
           state={state}
           catalog={catalog}
           currentJob={currentJob}
           currentFaction={currentFaction}
           dutyDisabled={dutyDisabled}
-          sovereigntySummary={sovereigntySummary}
-          tierAuthority={tierAuthority}
-          apexJobLadder={apexJobLadder}
-          divergenceScenarios={divergenceScenarios}
-          selectedScenarioId={selectedScenarioId}
-          onSelectScenarioId={setSelectedScenarioId}
-          activeScenarioId={activeScenarioId}
-          activeScenario={activeScenario}
-          onOpenSupremacy={() => setActiveSubTab('supremacy')}
-          onExecuteDirective={onExecuteDirective}
-          onCommitExpansionState={onCommitExpansionState}
-          onMythicAction={handleMythicAction}
-        />
-      )}
-
-      {/* SUPREMACY TAB (Apex & Galaxy: 7-Echelon Matrix I–VII, Tier 16–20 Prerogatives, Dynastic Succession Laws, Mythic Powers XIII–XX & Crisis War Room) */}
-      {activeSubTab === 'supremacy' && (
-        <CareerSupremacySection
-          state={state}
-          catalog={catalog}
-          currentFaction={currentFaction}
-          dutyDisabled={dutyDisabled}
+          activeLens={sovereignLens}
+          onSelectLens={setSovereignLens}
           sovereigntySummary={sovereigntySummary}
           tierAuthority={tierAuthority}
           apexJobLadder={apexJobLadder}
           galacticState={galacticState}
-          onOpenSovereignty={() => setActiveSubTab('sovereignty')}
+          divergenceScenarios={divergenceScenarios}
+          activeScenarioId={activeScenarioId}
+          activeScenario={activeScenario}
+          onSelectScenarioId={setSelectedScenarioId}
           onOpenSyndicate={() => setActiveSubTab('syndicate')}
           onPromote={onPromote}
           onSelectAction={onSelectAction}
+          onExecuteDirective={onExecuteDirective}
           onCommitExpansionState={onCommitExpansionState}
           onMythicAction={handleMythicAction}
         />
@@ -738,15 +722,16 @@ type OpsDeskId = 'syndicate' | 'fleet_covert' | 'sovereignty' | 'supremacy';
 const OPS_DESK_LABELS: Record<OpsDeskId, string> = {
   syndicate: 'Syndicate',
   fleet_covert: 'Fleet',
-  sovereignty: 'Command',
-  supremacy: 'Rule',
+  sovereignty: 'Sovereign Room',
+  supremacy: 'Sovereign Room',
 };
 
 const CareerOpsDeskSwitcher: React.FC<{
   availableOps: OpsDeskId[];
   selectedOpsDesk: OpsDeskId;
+  sovereignAgendaPending?: boolean;
   onSelect: (deskId: OpsDeskId) => void;
-}> = ({ availableOps, selectedOpsDesk, onSelect }) => {
+}> = ({ availableOps, selectedOpsDesk, sovereignAgendaPending = false, onSelect }) => {
   const [isOpen, toggleOpen] = useCollapsiblePreference('menu_ops_desk_switcher', true);
   return (
     <section
@@ -786,22 +771,27 @@ const CareerOpsDeskSwitcher: React.FC<{
           style={{ gridTemplateColumns: `repeat(${availableOps.length}, minmax(0, 1fr))` }}
         >
           {availableOps.map((deskId) => {
-            const active = selectedOpsDesk === deskId;
+            const isSovereignDesk = deskId === 'sovereignty' || deskId === 'supremacy';
+            const active =
+              selectedOpsDesk === deskId ||
+              (isSovereignDesk &&
+                (selectedOpsDesk === 'sovereignty' || selectedOpsDesk === 'supremacy'));
             return (
               <button
                 key={deskId}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                data-testid={`ops-desk-${deskId}`}
+                data-testid={isSovereignDesk ? 'ops-desk-sovereign' : `ops-desk-${deskId}`}
                 onClick={() => onSelect(deskId)}
-                className={`min-h-[40px] rounded-md px-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`min-h-[44px] rounded-md px-2 text-xs font-semibold whitespace-nowrap transition-colors ${
                   active
                     ? 'bg-[#D98A2B] text-[#090B0E]'
                     : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
                 }`}
               >
                 {OPS_DESK_LABELS[deskId]}
+                {isSovereignDesk && sovereignAgendaPending && !active ? ' · Agenda' : ''}
               </button>
             );
           })}

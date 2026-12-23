@@ -23,6 +23,7 @@ import {
   checkPromotionEligibility,
   getJobById,
   getJobsForEra,
+  getYearlySovereignAgenda,
 } from '../engine/engine';
 import { isActiveJediYouthApprentice } from '../engine/jediYounglingRecruitment';
 import {
@@ -256,8 +257,20 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
       id: 'ops',
       label: 'Operations',
       icon: Crown,
-      badge: unlockedOps.length > 1 ? unlockedOps.length : undefined,
-      alert: Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30),
+      badge: (() => {
+        const agendaSnap = getYearlySovereignAgenda(state, catalog);
+        if (agendaSnap.unlocked && !agendaSnap.resolvedThisYear) return 'Agenda';
+        const collapsedCount =
+          unlockedOps.filter((d) => d !== 'sovereignty' && d !== 'supremacy').length +
+          (unlockedOps.some((d) => d === 'sovereignty' || d === 'supremacy') ? 1 : 0);
+        return collapsedCount > 1 ? collapsedCount : undefined;
+      })(),
+      alert:
+        Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30) ||
+        (() => {
+          const agendaSnap = getYearlySovereignAgenda(state, catalog);
+          return Boolean(agendaSnap.unlocked && !agendaSnap.resolvedThisYear);
+        })(),
     },
   ];
 

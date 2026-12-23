@@ -31,6 +31,7 @@ import {
   BookOpen,
   Briefcase,
   ChevronDown,
+  ChevronRight,
   Compass,
   Heart,
   Landmark,
@@ -91,7 +92,7 @@ import {
   saveLastSubTab,
   shouldIgnoreTabSwipeTarget,
 } from './engine/navigation';
-import type { NavFrame, PrimaryTabId, TurnDirective } from './engine/navigation';
+import type { NavFrame, PrimaryTabId, TabBadgeItem, TurnDirective } from './engine/navigation';
 import { useTurnController } from './hooks/useTurnController';
 import { PlayTimeline } from './components/Butterfly';
 import { HubLocation } from './components/TabActionGrid';
@@ -277,6 +278,7 @@ function AppInner({ resume }: { resume: boolean }) {
     handleTakeOvertime,
   } = battles;
 
+  const [hoveredDesktopTab, setHoveredDesktopTab] = useState<PrimaryTabId | null>(null);
   const prevPhaseRef = useRef<GamePhase | null>(null);
   const swipeTouchRef = useRef<{
     x: number;
@@ -785,6 +787,8 @@ function AppInner({ resume }: { resume: boolean }) {
     () => (state ? computeTabBadges(state, catalog, unreadEventNotice) : null),
     [state, catalog, unreadEventNotice]
   );
+  const activeTabBadge = tabBadges?.[activeTab] ?? null;
+  const hoveredDesktopBadge = hoveredDesktopTab ? tabBadges?.[hoveredDesktopTab] ?? null : null;
 
   const nextTurnDirective = useMemo(
     () => (state ? computeNextTurnDirective(state, catalog) : null),
@@ -794,6 +798,16 @@ function AppInner({ resume }: { resume: boolean }) {
   const prioritySuggestions = useMemo(
     () => (state ? computePrioritySuggestions(state, catalog, nextTurnDirective?.id) : []),
     [state, catalog, nextTurnDirective]
+  );
+
+  const handleJumpToBadgeItem = useCallback(
+    (item: TabBadgeItem) => {
+      handleSwitchTab(item.targetTab, {
+        targetSubTab: item.targetSubTab,
+        scrollTargetId: item.scrollTargetId,
+      });
+    },
+    [handleSwitchTab]
   );
 
   const handleExecuteTurnDirective = useCallback(
@@ -809,6 +823,8 @@ function AppInner({ resume }: { resume: boolean }) {
           targetSubTab: directive.targetSubTab,
           scrollTargetId: ({
             active_galactic_siege: 'factions-sieges',
+            canon_flashpoint_ready: 'galaxy-canon-divergence',
+            yearly_sovereign_agenda: 'yearly-sovereign-agenda-card',
             promotion_ready: 'career-assignment-section',
             medical_alert: 'medbay-recovery-panel',
             detention_lockdown: 'life-prison',
@@ -1330,90 +1346,143 @@ function AppInner({ resume }: { resume: boolean }) {
             </Suspense>}
 
             {/* Desktop navigation (Collapsible) */}
-            <nav
-              aria-label="Primary tactical sections"
-              data-testid="desktop-primary-nav"
-              data-collapsed={openDesktopNav ? 'false' : 'true'}
-              className="hidden lg:flex items-center gap-1 rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0F1319)] p-1 transition-colors"
-            >
-              {openDesktopNav ? (
-                <div className="grid grid-cols-5 gap-1 flex-1 min-w-0">
-                  {PRIMARY_TAB_ORDER.map(id => {
-                    const tab = {id, icon: tabIcons[id], label: stageTabLabels[id]};
-                    const Icon = tab.icon;
-                    const active = activeTab === tab.id;
-                    const badge = tabBadges?.[tab.id];
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        data-testid={`desktop-tab-${tab.id}`}
-                        onClick={() => primary(tab.id)}
-                        aria-current={active ? 'page' : undefined}
-                        className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold transition-colors whitespace-nowrap ${
-                          active
-                            ? 'bg-[var(--theme-accent,#D98A2B)] text-[#090B0E]'
-                            : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{tab.label}</span>
-                        {badge && badge.count > 0 && badge.label && (
-                          <span
-                            data-testid={`desktop-tab-badge-${tab.id}`}
-                            className={`font-mono-tabular text-[11px] font-bold leading-none ${
-                              active
-                                ? 'text-[#090B0E]/75'
-                                : badge.alert
-                                  ? 'text-[#F5A3A3]'
-                                  : 'text-[var(--theme-accent,#D98A2B)]'
-                            }`}
-                          >
-                            · {badge.label}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
+            <div className="hidden lg:block relative">
+              <nav
+                aria-label="Primary tactical sections"
+                data-testid="desktop-primary-nav"
+                data-collapsed={openDesktopNav ? 'false' : 'true'}
+                className="flex items-center gap-1 rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0F1319)] p-1 transition-colors"
+              >
+                {openDesktopNav ? (
+                  <div className="flex items-center gap-1 flex-1 min-w-0">
+                    {PRIMARY_TAB_ORDER.map(id => {
+                      const tab = {id, icon: tabIcons[id], label: stageTabLabels[id]};
+                      const Icon = tab.icon;
+                      const active = activeTab === tab.id;
+                      const badge = tabBadges?.[tab.id];
+                      const hasBadge = Boolean(badge && badge.count > 0);
+                      const chipText = badge ? (badge.count > 9 ? '9+' : String(badge.count)) : '';
+                      const tabTooltip =
+                        badge && badge.summary
+                          ? `${tab.label} (${badge.alert ? 'Alert' : 'Ready'}): ${badge.summary}`
+                          : tab.label;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          data-testid={`desktop-tab-${tab.id}`}
+                          onClick={() => primary(tab.id)}
+                          onMouseEnter={() => {
+                            if (badge?.summary) setHoveredDesktopTab(tab.id);
+                          }}
+                          onMouseLeave={() => {
+                            setHoveredDesktopTab((prev) => (prev === tab.id ? null : prev));
+                          }}
+                          onFocus={() => {
+                            if (badge?.summary) setHoveredDesktopTab(tab.id);
+                          }}
+                          onBlur={() => {
+                            setHoveredDesktopTab((prev) => (prev === tab.id ? null : prev));
+                          }}
+                          aria-current={active ? 'page' : undefined}
+                          aria-label={tabTooltip}
+                          title={tabTooltip}
+                          className={`min-h-[44px] flex-auto inline-flex items-center justify-center gap-1.5 rounded-md px-2 text-[13px] font-semibold transition-colors whitespace-nowrap ${
+                            active
+                              ? 'bg-[var(--theme-accent,#D98A2B)] text-[#090B0E]'
+                              : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span>{tab.label}</span>
+                          {hasBadge && badge && (
+                            <span
+                              data-testid={`desktop-tab-badge-${tab.id}`}
+                              data-alert={badge.alert ? 'true' : 'false'}
+                              aria-hidden="true"
+                              className={`font-mono-tabular text-[11px] font-extrabold leading-none min-w-[20px] h-[20px] px-1 rounded-md border inline-flex items-center justify-center shrink-0 tracking-tight ${
+                                badge.alert
+                                  ? active
+                                    ? 'bg-[#7F1D1D] text-[#FEE2E2] border-[#FCA5A5]'
+                                    : 'bg-[#6E1A1A] text-[#FEE2E2] border-[#F87171]'
+                                  : active
+                                    ? 'bg-[#261A0B] text-[#FEF3C7] border-[#FCD34D]'
+                                    : 'bg-[#3F290E] text-[#FEF3C7] border-[#F5B942]'
+                              }`}
+                            >
+                              {chipText}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playDatapadTone('nav');
+                      toggleDesktopNav();
+                    }}
+                    aria-expanded={false}
+                    data-testid="desktop-primary-nav-collapsed-summary"
+                    className="flex-1 min-h-[44px] px-3 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F7FB]">
+                      <span>{stageTabLabels[activeTab]}</span>
+                      <span className="font-mono-tabular text-[11px] font-normal text-[#8FA0B5]">
+                        · Primary Navigation
+                      </span>
+                    </span>
+                  </button>
+                )}
                 <button
                   type="button"
+                  data-testid="desktop-primary-nav-toggle"
+                  aria-expanded={openDesktopNav}
+                  aria-label={`${openDesktopNav ? 'Collapse' : 'Expand'} primary navigation tabs`}
                   onClick={() => {
                     playDatapadTone('nav');
                     toggleDesktopNav();
                   }}
-                  aria-expanded={false}
-                  data-testid="desktop-primary-nav-collapsed-summary"
-                  className="flex-1 min-h-[44px] px-3 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors"
+                  className="min-w-[44px] min-h-[44px] rounded-md border border-white/[0.1] bg-[#07090D] hover:border-[var(--theme-accent,#D98A2B)] flex items-center justify-center text-[#A3B2C5] shrink-0 transition-colors"
                 >
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F7FB]">
-                    <span>{stageTabLabels[activeTab]}</span>
-                    <span className="font-mono-tabular text-[11px] font-normal text-[#8FA0B5]">
-                      · Primary Navigation
-                    </span>
-                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-150 ${
+                      openDesktopNav ? 'rotate-180' : 'rotate-0'
+                    }`}
+                    aria-hidden="true"
+                  />
                 </button>
-              )}
-              <button
-                type="button"
-                data-testid="desktop-primary-nav-toggle"
-                aria-expanded={openDesktopNav}
-                aria-label={`${openDesktopNav ? 'Collapse' : 'Expand'} primary navigation tabs`}
-                onClick={() => {
-                  playDatapadTone('nav');
-                  toggleDesktopNav();
-                }}
-                className="min-w-[44px] min-h-[44px] rounded-md border border-white/[0.1] bg-[#07090D] hover:border-[var(--theme-accent,#D98A2B)] flex items-center justify-center text-[#A3B2C5] shrink-0 transition-colors"
-              >
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-150 ${
-                    openDesktopNav ? 'rotate-180' : 'rotate-0'
+              </nav>
+
+              {openDesktopNav && hoveredDesktopTab && hoveredDesktopBadge?.summary && (
+                <div
+                  role="tooltip"
+                  data-testid={`desktop-tab-tooltip-${hoveredDesktopTab}`}
+                  data-alert={hoveredDesktopBadge.alert ? 'true' : 'false'}
+                  className={`pointer-events-none absolute left-0 right-0 top-full mt-1.5 z-40 rounded-lg border px-3.5 py-2 flex items-center gap-2 text-xs shadow-2xl ${
+                    hoveredDesktopBadge.alert
+                      ? 'border-[#F87171]/80 bg-[#241013] text-[#FEE2E2]'
+                      : 'border-[#F5B942]/75 bg-[#1B140A] text-[#FEF3C7]'
                   }`}
-                  aria-hidden="true"
-                />
-              </button>
-            </nav>
+                >
+                  <span
+                    className={`font-mono-tabular text-[10px] font-extrabold px-1.5 py-0.5 rounded border leading-none shrink-0 ${
+                      hoveredDesktopBadge.alert
+                        ? 'bg-[#7F1D1D] text-[#FEE2E2] border-[#F87171]'
+                        : 'bg-[#3F290E] text-[#FEF3C7] border-[#F5B942]'
+                    }`}
+                  >
+                    {hoveredDesktopBadge.alert ? 'Alert' : 'Ready'} · {hoveredDesktopBadge.count > 9 ? '9+' : hoveredDesktopBadge.count}
+                  </span>
+                  <span className="font-semibold text-white shrink-0">
+                    {stageTabLabels[hoveredDesktopTab]}:
+                  </span>
+                  <span className="truncate">{hoveredDesktopBadge.summary}</span>
+                </div>
+              )}
+            </div>
 
             {shortcuts.pinned.length > 0 && (
               <section
@@ -1502,6 +1571,105 @@ function AppInner({ resume }: { resume: boolean }) {
               >
                 {feedback}
               </div>
+            )}
+
+            {/* Active Tab Badge Summary Line (clickable jump to referenced feature) */}
+            {activeTabBadge && activeTabBadge.count > 0 && activeTabBadge.items.length > 0 && (
+              activeTabBadge.items.length === 1 ? (
+                <button
+                  type="button"
+                  data-testid="active-tab-badge-summary"
+                  data-alert={activeTabBadge.alert ? 'true' : 'false'}
+                  onClick={() => handleJumpToBadgeItem(activeTabBadge.items[0])}
+                  className={`w-full text-left rounded-lg border px-3.5 py-2.5 min-h-[44px] flex items-center justify-between gap-2.5 text-xs leading-snug transition-colors cursor-pointer group ${
+                    activeTabBadge.alert
+                      ? 'border-[#F87171]/55 bg-[#261215] text-[#FEE2E2] hover:bg-[#31161A] hover:border-[#FCA5A5]'
+                      : 'border-[#F5B942]/50 bg-[#1D160B] text-[#FEF3C7] hover:bg-[#271E0F] hover:border-[#FCD34D]'
+                  }`}
+                >
+                  <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+                    <span
+                      className={`font-mono-tabular text-[11px] font-extrabold px-1.5 py-0.5 rounded border leading-none shrink-0 ${
+                        activeTabBadge.alert
+                          ? 'bg-[#7F1D1D] text-[#FEE2E2] border-[#F87171]'
+                          : 'bg-[#3F290E] text-[#FEF3C7] border-[#F5B942]'
+                      }`}
+                    >
+                      {activeTabBadge.alert ? 'Alert' : 'Ready'} ·{' '}
+                      {activeTabBadge.count > 9 ? '9+' : activeTabBadge.count}
+                    </span>
+                    <span className="font-semibold text-[#F8FAFC]">{stageTabLabels[activeTab]}:</span>
+                    <span
+                      data-testid="badge-summary-item-0"
+                      className={`underline-offset-2 group-hover:underline ${
+                        activeTabBadge.alert ? 'text-[#FECACA]' : 'text-[#FDE68A]'
+                      }`}
+                    >
+                      {activeTabBadge.items[0].text}
+                    </span>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-0.5 font-mono-tabular text-[11px] font-semibold shrink-0 ${
+                      activeTabBadge.alert ? 'text-[#FCA5A5]' : 'text-[#FCD34D]'
+                    }`}
+                  >
+                    <span>Open</span>
+                    <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
+                </button>
+              ) : (
+                <div
+                  data-testid="active-tab-badge-summary"
+                  data-alert={activeTabBadge.alert ? 'true' : 'false'}
+                  role="region"
+                  aria-label={`${stageTabLabels[activeTab]} notifications`}
+                  className={`rounded-lg border px-3.5 py-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs leading-snug ${
+                    activeTabBadge.alert
+                      ? 'border-[#F87171]/50 bg-[#261215] text-[#FEE2E2]'
+                      : 'border-[#F5B942]/45 bg-[#1D160B] text-[#FEF3C7]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleJumpToBadgeItem(activeTabBadge.items[0])}
+                    className="inline-flex items-center gap-2 shrink-0 hover:opacity-90 cursor-pointer"
+                  >
+                    <span
+                      className={`font-mono-tabular text-[11px] font-extrabold px-1.5 py-0.5 rounded border leading-none shrink-0 ${
+                        activeTabBadge.alert
+                          ? 'bg-[#7F1D1D] text-[#FEE2E2] border-[#F87171]'
+                          : 'bg-[#3F290E] text-[#FEF3C7] border-[#F5B942]'
+                      }`}
+                    >
+                      {activeTabBadge.alert ? 'Alert' : 'Ready'} ·{' '}
+                      {activeTabBadge.count > 9 ? '9+' : activeTabBadge.count}
+                    </span>
+                    <span className="font-semibold text-[#F8FAFC]">{stageTabLabels[activeTab]}:</span>
+                  </button>
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
+                    {activeTabBadge.items.map((item, idx) => (
+                      <React.Fragment key={`${item.text}-${idx}`}>
+                        {idx > 0 && (
+                          <span className="opacity-45 select-none" aria-hidden="true">·</span>
+                        )}
+                        <button
+                          type="button"
+                          data-testid={`badge-summary-item-${idx}`}
+                          onClick={() => handleJumpToBadgeItem(item)}
+                          className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 -mx-0.5 transition-colors cursor-pointer underline decoration-dotted underline-offset-2 hover:decoration-solid ${
+                            item.urgent || activeTabBadge.alert
+                              ? 'text-[#FECACA] hover:bg-[#7F1D1D]/55 hover:text-white'
+                              : 'text-[#FDE68A] hover:bg-[#3F290E]/70 hover:text-white'
+                          }`}
+                        >
+                          <span>{item.text}</span>
+                          <ChevronRight className="w-3 h-3 shrink-0 opacity-80" aria-hidden="true" />
+                        </button>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+              )
             )}
 
             {/* Active section */}

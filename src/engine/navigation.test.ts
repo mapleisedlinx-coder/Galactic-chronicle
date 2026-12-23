@@ -169,8 +169,22 @@ test('computeTabBadges surfaces unread story, active campaigns, and prison cell 
   const baseBadges = computeTabBadges(char, catalog, 'galactic');
   assert.equal(baseBadges.chronicle.alert, true);
   assert.equal(baseBadges.chronicle.label, 'New');
+  assert.deepEqual(baseBadges.chronicle.reasons, ['Unread galactic event']);
+  assert.equal(baseBadges.chronicle.summary, 'Unread galactic event');
+  assert.deepEqual(baseBadges.chronicle.items[0], {
+    text: 'Unread galactic event',
+    targetTab: 'chronicle',
+    targetSubTab: 'feed',
+    scrollTargetId: 'chronicle-log',
+    urgent: true,
+  });
   assert.equal(baseBadges.path.count, computeTabBadges({ ...char, actionsRemaining: 0 }, catalog).path.count);
-  assert.equal(computeTabBadges({ ...char, stats: { ...char.stats, health: 74 } }, catalog).self.alert, true);
+  const lowHpBadges = computeTabBadges({ ...char, stats: { ...char.stats, health: 74 } }, catalog);
+  assert.equal(lowHpBadges.self.alert, true);
+  assert.ok(lowHpBadges.self.reasons.includes('Low health (below 75)'));
+  assert.ok(lowHpBadges.self.summary?.includes('Low health (below 75)'));
+  assert.equal(lowHpBadges.self.items[0]?.targetSubTab, 'living');
+  assert.equal(lowHpBadges.self.items[0]?.scrollTargetId, 'medbay-recovery-panel');
 
   // Imprisoned character shows Cell alert on Self tab and 0 open actions on Path tab
   char = {
@@ -190,6 +204,9 @@ test('computeTabBadges surfaces unread story, active campaigns, and prison cell 
   assert.equal(detention.targetSubTab, 'cell');
   assert.equal(prisonBadges.self.alert, true);
   assert.equal(prisonBadges.self.label, 'Cell');
+  assert.equal(prisonBadges.self.summary, 'Incarcerated (2 yr left)');
+  assert.equal(prisonBadges.self.items[0]?.targetSubTab, 'cell');
+  assert.equal(prisonBadges.self.items[0]?.scrollTargetId, 'life-prison');
 
   // Companion quest-ready alerts surface cleanly on Self tab and unread galactic event alerts on Chronicle tab
   const baseCompanions = ensureLivingCompanionState(char);
@@ -216,8 +233,11 @@ test('computeTabBadges surfaces unread story, active campaigns, and prison cell 
   assert.equal(activeBadges.chronicle.alert, true);
   assert.equal(activeBadges.chronicle.label, 'New');
   assert.equal(activeBadges.self.count, 1);
+  assert.equal(activeBadges.self.summary, '1 companion quest ready');
+  assert.equal(activeBadges.self.items[0]?.targetSubTab, 'family');
+  assert.equal(activeBadges.self.items[0]?.scrollTargetId, 'life-living-companions');
 
-  // Deceased character with living child shows Heir badge
+  // Deceased character with living child shows Heir badge and reason
   const deadWithHeir = {
     ...char,
     alive: false,
@@ -241,7 +261,12 @@ test('computeTabBadges surfaces unread story, active campaigns, and prison cell 
   };
   const deadBadges = computeTabBadges(deadWithHeir, catalog, null);
   assert.equal(deadBadges.self.label, 'Heir');
+  assert.equal(deadBadges.self.summary, 'Living heir ready to continue dynasty');
+  assert.equal(deadBadges.self.items[0]?.targetSubTab, 'family');
+  assert.equal(deadBadges.self.items[0]?.scrollTargetId, 'life-social');
   assert.equal(deadBadges.path.count, 0);
+  assert.equal(deadBadges.path.summary, null);
+  assert.deepEqual(deadBadges.path.items, []);
 });
 
 test('navigation frame stack pushes, deduplicates, pops, and builds breadcrumb trails', () => {

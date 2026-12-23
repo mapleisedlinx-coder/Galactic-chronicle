@@ -429,5 +429,7 @@ export interface CharacterState {
   combatProgression?: CombatProgressionState;
   /** v7.0.0 Sovereign Horizon state: proactive yearly dispatches, rival showdowns, and Living Testament */
   sovereignHorizon?: import('../livingDrama').SovereignHorizonState;
+  /** Yearly Sovereign Agenda & Regime Stability state */
+  sovereignAgenda?: import('../sovereignAgenda').SovereignAgendaState;
   chronicle: ChronicleEntry[];
 }

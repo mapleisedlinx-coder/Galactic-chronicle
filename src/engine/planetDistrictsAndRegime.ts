@@ -4,6 +4,7 @@ import { getCurrentPlanet, getFactionById } from './catalogIndex';
 import { clamp, makeLogId, type RngFn } from './enginePrimitives';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
 import { getTierAuthorityProfile } from './governance/authority';
+import { applyRegimeStabilityBoost } from './sovereignAgenda';
 import { applyScaledStatMods } from './statGrowth';
 import type {
   CharacterState,
@@ -147,6 +148,7 @@ export function executeRegimeStabilityAction(
         factionPowerBalance: nextPower,
         planetControlOverrides: nextPlanetControllers,
       },
+      sovereignAgenda: applyRegimeStabilityBoost(state, catalog, 8),
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };

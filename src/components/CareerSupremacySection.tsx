@@ -60,6 +60,8 @@ interface CareerSupremacySectionProps {
   onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
   onMythicAction: (actionId: MythicSovereignActionId) => void;
+  /** When embedded inside SovereignCommandRoom, splits stacked panels cleanly across Reign & Dynasty lenses */
+  viewMode?: 'full' | 'reign' | 'dynasty';
 }
 
 export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
@@ -77,6 +79,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
   onSelectAction,
   onCommitExpansionState,
   onMythicAction,
+  viewMode = 'full',
 }) => {
   const [openSupremacy, toggleSupremacy] = useCollapsiblePreference('path_career_supremacy', true);
   const [apexExplorerKey, setApexExplorerKey] = useState<string>('mine');
@@ -148,28 +151,31 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
     onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
   };
 
-  return (
-    <CollapsibleSection
-      testId="supremacy-summary-section"
-      title="Supremacy — Apex & Galaxy"
-      subtitle={`Echelon ${sovereigntySummary.sovereigntyRoman}: ${sovereigntySummary.sovereigntyTitle} · ${sovereigntySummary.jobTitle} (Tier ${sovereigntySummary.rankTierRoman}/XX)`}
-      meta={`Echelon ${sovereigntySummary.sovereigntyLevel}/7 · ${sovereigntySummary.impactPct}% Impact`}
-      icon={<Crown className="h-4 w-4 text-[#E0A43E]" />}
-      open={openSupremacy}
-      onToggle={toggleSupremacy}
-    >
+  const showReign = viewMode === 'full' || viewMode === 'reign';
+  const showDynasty = viewMode === 'full' || viewMode === 'dynasty';
+  const isEmbedded = viewMode !== 'full';
+
+  const content = (
+    <>
       <div className="space-y-4" data-testid="supremacy-visual-summary">
-        <SupremacyReignBanner
-          roleCard={roleCard}
-          thronePerks={thronePerks}
-          lastReaction={state.lastGalaxyReaction}
-          onOpenCharter={() => setCharterOpen(true)}
-        />
+        {showReign && (
+          <>
+            <SupremacyReignBanner
+              roleCard={roleCard}
+              thronePerks={thronePerks}
+              lastReaction={state.lastGalaxyReaction}
+              onOpenCharter={() => setCharterOpen(true)}
+            />
 
-        <SupremacyRoleCard roleCard={roleCard} />
+            {(!isEmbedded || (!thronePerks.isActive && !thronePerks.isThreshold)) && (
+              <SupremacyRoleCard roleCard={roleCard} />
+            )}
+          </>
+        )}
 
-        {/* Top Supremacy Level Banner & 4 Telemetry Cards */}
-        <div className="rounded-xl border border-[#2C3A4E] bg-gradient-to-br from-[#141D29] via-[#111722] to-[#0D121A] p-4">
+        {/* Top Supremacy Level Banner & 4 Telemetry Cards (standalone full mode only) */}
+        {viewMode === 'full' && (
+          <div className="rounded-xl border border-[#2C3A4E] bg-gradient-to-br from-[#141D29] via-[#111722] to-[#0D121A] p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-tabular text-[11px]">
@@ -310,11 +316,12 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                 </>
               )}
             </div>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Tier 16–20 Apex & Cosmic Sovereignty Job Ladder */}
-        {apexJobLadder.length > 0 && (
+        {showDynasty && apexJobLadder.length > 0 && (
           <div
             data-testid="supremacy-apex-job-ladder"
             className="rounded-xl border border-[#E0A43E]/40 bg-[#0B121C] p-4 space-y-3"
@@ -435,7 +442,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
         )}
 
         {/* All-Faction Era Tier XVI–XX Apex Ladder Explorer */}
-        {allFactionApexLadders.length > 0 && (
+        {showDynasty && allFactionApexLadders.length > 0 && (
           <div
             data-testid="supremacy-era-apex-explorer"
             className="rounded-xl border border-[#222D3D] bg-[#0B111B] p-4 space-y-3"
@@ -523,6 +530,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
         )}
 
         {/* 7-Stage Sovereignty Echelon Matrix */}
+        {showDynasty && (
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
@@ -612,8 +620,10 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
             })}
           </div>
         </div>
+        )}
 
         {/* Consolidated Regime Stability & Galaxy Control War Room */}
+        {showReign && (
         <div
           data-testid="sovereignty-war-room"
           className="rounded-xl border border-[#2C3A4E] bg-[#0B111A] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -666,9 +676,10 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
             </button>
           )}
         </div>
+        )}
 
         {/* Diplomatic Summit & Treaty Negotiation Chamber */}
-        {onSelectAction && (
+        {showReign && onSelectAction && (
           <div
             data-testid="career-sovereignty-summit-launcher"
             className="rounded-xl border border-[#2A3B52] bg-[#0C1420] p-4 flex flex-wrap items-center justify-between gap-3"
@@ -698,7 +709,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
         )}
 
         {/* Sovereign Statecraft Prerogatives */}
-        {onCommitExpansionState && (
+        {showReign && onCommitExpansionState && (
           <SovereigntyStatecraftDeck
             options={statecraftOptions}
             credits={state.credits}
@@ -710,7 +721,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
         )}
 
         {/* Tier XVIII–XX Dynastic Succession Laws & Automatic Heir Investiture */}
-        {onCommitExpansionState && (
+        {showDynasty && onCommitExpansionState && (
           <div
             data-testid="dynastic-succession-laws-panel"
             className="rounded-xl border border-[#38BDF8]/40 bg-[#0C1420] p-4 space-y-3"
@@ -801,7 +812,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
         )}
 
         {/* Tier XIII–XX Mythic & Transcendent Sovereign Powers */}
-        {onCommitExpansionState && tierAuthority.rankTier >= 10 && (
+        {showReign && onCommitExpansionState && tierAuthority.rankTier >= 10 && (
           <div
             data-testid="mythic-sovereign-powers"
             className="rounded-xl border border-[#E0A43E]/40 bg-[#141410] p-4 space-y-3"
@@ -861,7 +872,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
         )}
 
         {/* Active Divergent Timeline / Preserved Regime Banner & Playable 3-Stage Crisis Campaign */}
-        {galacticState.activeAlternateEra && (
+        {showReign && galacticState.activeAlternateEra && (
           <div
             data-testid="career-alternate-era-banner"
             className={`rounded-xl border px-4 py-3.5 space-y-2.5 ${
@@ -977,6 +988,24 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
           onClose={() => setCharterOpen(false)}
         />
       )}
+    </>
+  );
+
+  if (isEmbedded) {
+    return content;
+  }
+
+  return (
+    <CollapsibleSection
+      testId="supremacy-summary-section"
+      title="Supremacy — Apex & Galaxy"
+      subtitle={`Echelon ${sovereigntySummary.sovereigntyRoman}: ${sovereigntySummary.sovereigntyTitle} · ${sovereigntySummary.jobTitle} (Tier ${sovereigntySummary.rankTierRoman}/XX)`}
+      meta={`Echelon ${sovereigntySummary.sovereigntyLevel}/7 · ${sovereigntySummary.impactPct}% Impact`}
+      icon={<Crown className="h-4 w-4 text-[#E0A43E]" />}
+      open={openSupremacy}
+      onToggle={toggleSupremacy}
+    >
+      {content}
     </CollapsibleSection>
   );
 };

@@ -1,5 +1,5 @@
-import React from 'react';
-import { BookOpen, Briefcase, Compass, FastForward, Heart, Landmark } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { BookOpen, Briefcase, Compass, FastForward, Heart, Landmark, X } from 'lucide-react';
 import type { PrimaryTabId } from '../engine/navigation';
 
 export type PrimaryNavTab = PrimaryTabId;
@@ -7,6 +7,9 @@ export type PrimaryNavTab = PrimaryTabId;
 interface TabBadgeInfo {
   count: number;
   alert?: boolean;
+  label?: string | null;
+  reasons?: string[];
+  summary?: string | null;
 }
 
 export interface MobileBottomDockProps {
@@ -31,37 +34,138 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
   onAgeUp,
 }) => {
   const icons = { self: Heart, path: Briefcase, galaxy: Compass, assets: Landmark, chronicle: BookOpen };
+  const [hoveredTab, setHoveredTab] = useState<PrimaryNavTab | null>(null);
+  const [pinnedPreviewTab, setPinnedPreviewTab] = useState<PrimaryNavTab | null>(null);
+
+  useEffect(() => {
+    setPinnedPreviewTab(null);
+  }, [activeTab]);
+
+  const previewTabId = hoveredTab ?? pinnedPreviewTab;
+  const previewBadge = previewTabId ? tabBadges?.[previewTabId] : null;
+  const previewReason =
+    previewBadge?.summary ||
+    (previewTabId === 'chronicle' && unreadEventNotice
+      ? unreadEventNotice === 'galactic'
+        ? 'Unread galactic event'
+        : 'Unread personal event'
+      : null);
+  const previewAlert = Boolean(
+    previewBadge?.alert || (previewTabId === 'chronicle' && unreadEventNotice === 'galactic')
+  );
+
   function section(id: PrimaryNavTab) {
     const Icon = icons[id];
     const badge = tabBadges?.[id];
     const unread = id === 'chronicle' && unreadEventNotice;
     const label = stageTabLabels[id];
+    const isAlert = Boolean(badge?.alert || (unread && unreadEventNotice === 'galactic'));
+    const reasonText =
+      badge?.summary ||
+      (unread ? (unreadEventNotice === 'galactic' ? 'Unread galactic event' : 'Unread personal event') : null);
+    const hasIndicator = Boolean((badge && badge.count > 0) || unread);
+    const chipText = badge && badge.count > 0 ? (badge.count > 9 ? '9+' : String(badge.count)) : '•';
+    const fullTitle = reasonText
+      ? `${label} (${isAlert ? 'Alert' : 'Ready'}): ${reasonText}`
+      : label;
+
     return (
-      <button type="button" className="ri-destination"
-        data-testid={'mobile-tab-' + id} aria-current={activeTab === id ? 'page' : undefined}
-        aria-label={unread ? label + ', new event' : label}
-        onClick={() => onSelectTab(id)}>
+      <button
+        type="button"
+        className="ri-destination"
+        data-testid={'mobile-tab-' + id}
+        aria-current={activeTab === id ? 'page' : undefined}
+        aria-label={fullTitle}
+        title={fullTitle}
+        onMouseEnter={() => {
+          if (reasonText) setHoveredTab(id);
+        }}
+        onMouseLeave={() => {
+          setHoveredTab((prev) => (prev === id ? null : prev));
+        }}
+        onFocus={() => {
+          if (reasonText) setHoveredTab(id);
+        }}
+        onBlur={() => {
+          setHoveredTab((prev) => (prev === id ? null : prev));
+        }}
+        onClick={() => {
+          if (activeTab === id && reasonText) {
+            setPinnedPreviewTab((prev) => (prev === id ? null : id));
+          } else {
+            setPinnedPreviewTab(null);
+          }
+          onSelectTab(id);
+        }}
+      >
         <span className="ri-icon">
           <Icon size={19} aria-hidden />
-          {badge && badge.count > 0 ? (
-            <sup data-testid={'mobile-tab-badge-' + id} data-alert={!!badge.alert}>
-              {badge.count > 9 ? '9+' : badge.count}
+          {hasIndicator && (
+            <sup
+              data-testid={'mobile-tab-badge-' + id}
+              data-alert={isAlert ? 'true' : 'false'}
+              aria-hidden="true"
+            >
+              {chipText}
             </sup>
-          ) : unread && <sup data-alert>•</sup>}
+          )}
         </span>
         <span>{label}</span>
       </button>
     );
   }
+
   return (
-    <nav aria-label="Mobile navigation and age up" data-testid="mobile-bottom-dock"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe holo-glass-bar">
+    <nav
+      aria-label="Mobile navigation and age up"
+      data-testid="mobile-bottom-dock"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe holo-glass-bar"
+    >
+      {previewTabId && previewReason && (
+        <div
+          data-testid="mobile-badge-preview"
+          data-alert={previewAlert ? 'true' : 'false'}
+          role="status"
+          className="ri-dock-preview"
+        >
+          <div className="min-w-0 flex items-center gap-2">
+            <span
+              className={`font-mono-tabular text-[10px] font-extrabold px-1.5 py-0.5 rounded border leading-none shrink-0 ${
+                previewAlert
+                  ? 'bg-[#7F1D1D] text-[#FEE2E2] border-[#F87171]'
+                  : 'bg-[#3F290E] text-[#FEF3C7] border-[#F5B942]'
+              }`}
+            >
+              {previewAlert ? 'Alert' : 'Ready'}
+            </span>
+            <span className="truncate">
+              <strong className="text-white">{stageTabLabels[previewTabId]}:</strong> {previewReason}
+            </span>
+          </div>
+          {pinnedPreviewTab === previewTabId && (
+            <button
+              type="button"
+              aria-label="Dismiss notification summary"
+              onClick={() => setPinnedPreviewTab(null)}
+              className="shrink-0 p-1 rounded text-current opacity-80 hover:opacity-100"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
       <div className="ri-dock">
         {section('self')}
         {section('path')}
-        <button type="button" className="ri-age" disabled={!alive || turnBlocked}
-          onClick={onAgeUp} aria-label="Advance 1 Year" data-testid="mobile-ageup-btn"
-          data-eligible-ageup={alive && !turnBlocked ? 'true' : 'false'}>
+        <button
+          type="button"
+          className="ri-age"
+          disabled={!alive || turnBlocked}
+          onClick={onAgeUp}
+          aria-label="Advance 1 Year"
+          data-testid="mobile-ageup-btn"
+          data-eligible-ageup={alive && !turnBlocked ? 'true' : 'false'}
+        >
           <FastForward size={17} aria-hidden />
           +1 Yr
         </button>
