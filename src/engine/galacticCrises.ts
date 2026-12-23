@@ -51,6 +51,7 @@ export const GALACTIC_CRISIS_TEMPLATES: GalacticCrisisTemplateDef[] = CRISES_CAT
 export const GALACTIC_CRISIS_STANCES: GalacticCrisisStanceDef[] = CRISES_CATALOG.stances;
 
 const ADULT_CRISIS_AGE = 16;
+export const CRISIS_QUIET_PERIOD_YEARS = 6;
 
 function formatYearLabel(year: number): string {
   if (year < 0) return `${Math.abs(year)} BBY`;
@@ -526,12 +527,18 @@ export function stepAnnualGalacticCrises(
 
   let updatedLastCrisisYear = lastCrisisYear;
 
-  // Trigger a new multi-year crisis if fewer than 2 are active and cooldown allows (immediate on first check or every 2+ yrs)
-  const yearsSinceLast =
+  // Trigger a new multi-year crisis immediately on the very first check, then enforce a quiet-period cooldown
+  const isInitialCrisis = updatedLastCrisisYear === null && nextHistory.length === 0;
+  const lastResolvedYear = nextHistory[0]?.resolvedYear ?? null;
+  const yearsSinceStart =
     updatedLastCrisisYear !== null ? Math.abs(nextYear - updatedLastCrisisYear) : 99;
+  const yearsSinceResolved =
+    lastResolvedYear !== null ? Math.abs(nextYear - lastResolvedYear) : yearsSinceStart;
+  const yearsSinceQuiet = Math.min(yearsSinceStart, yearsSinceResolved);
   const shouldAttemptSpawn =
-    remainingCrises.length === 0 ||
-    (remainingCrises.length < 2 && yearsSinceLast >= 2 && rng() < 0.52);
+    isInitialCrisis ||
+    (remainingCrises.length === 0 && yearsSinceQuiet >= CRISIS_QUIET_PERIOD_YEARS && rng() < 0.42) ||
+    (remainingCrises.length === 1 && yearsSinceStart >= 9 && rng() < 0.18);
 
   if (shouldAttemptSpawn) {
     const spawned = spawnGalacticCrisis(

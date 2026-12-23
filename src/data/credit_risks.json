@@ -133,7 +133,7 @@
       "min_age": 6,
       "max_age": 13,
       "force_sensitive_only": false,
-      "weight": 15,
+      "weight": 3,
       "prompt": "Behind the local schoolyard, an older teen flashes a shimmering gold-edge Grand Master holocard and offers to trade it for your saved-up credit chips.",
       "choices": [
         {
@@ -177,7 +177,7 @@
       "min_age": 4,
       "max_age": 12,
       "force_sensitive_only": false,
-      "weight": 15,
+      "weight": 3,
       "prompt": "While racing a toy repulsor glider down the hallway, you clip the household protocol droid's knee servo, sending sparks across the entryway floor.",
       "choices": [
         {
@@ -221,7 +221,7 @@
       "min_age": 11,
       "max_age": 17,
       "force_sensitive_only": false,
-      "weight": 16,
+      "weight": 4,
       "prompt": "You took the family utility landspeeder for a quick spin behind the moisture farm—and clipped a parked cargo crate, denting the forward repulsor vane.",
       "choices": [
         {
@@ -265,7 +265,7 @@
       "min_age": 8,
       "max_age": 17,
       "force_sensitive_only": false,
-      "weight": 15,
+      "weight": 3,
       "prompt": "Near the bustling starport market, a fast-talking Rodian bumps your shoulder while an accomplice eyes your belt pouch.",
       "choices": [
         {
@@ -317,7 +317,7 @@
       "min_age": 7,
       "max_age": 16,
       "force_sensitive_only": false,
-      "weight": 14,
+      "weight": 3,
       "prompt": "Your neighborhood academy issues an unexpected invoice for updated astrogation holo-slates, lab gear, and off-campus excursion transit.",
       "choices": [
         {
@@ -353,7 +353,7 @@
       "min_age": 13,
       "max_age": 17,
       "force_sensitive_only": false,
-      "weight": 14,
+      "weight": 3,
       "prompt": "Older hangar apprentices invite you to bet on a back-bay pit-droid wrestling match—claiming the rust-bucket challenger has a 'secret turbo-servo.'",
       "choices": [
         {
@@ -397,7 +397,7 @@
       "min_age": 5,
       "max_age": 14,
       "force_sensitive_only": false,
-      "weight": 14,
+      "weight": 3,
       "prompt": "At the glowing street bazaar, a charismatic merchant demonstrates a buzzing miniature lightsaber lamp and motorized speeder toy that every kid on the block wants.",
       "choices": [
         {
@@ -440,7 +440,7 @@
       "category": "personal",
       "min_age": 18,
       "force_sensitive_only": false,
-      "weight": 16,
+      "weight": 4,
       "prompt": "Your wrist-link chirps with red Banking Clan alerts: an off-world slicer syndicate has cloned your encrypted chit signature and initiated rapid orbital transfers.",
       "choices": [
         {
@@ -483,7 +483,7 @@
       "category": "underworld",
       "min_age": 18,
       "force_sensitive_only": false,
-      "weight": 15,
+      "weight": 3,
       "prompt": "Two scarred Nikto enforcers block your docking bay ramp, tapping stun-pikes and insisting your local assets owe retroactive Cartel protection dues.",
       "choices": [
         {
@@ -526,7 +526,7 @@
       "category": "personal",
       "min_age": 20,
       "force_sensitive_only": false,
-      "weight": 15,
+      "weight": 3,
       "prompt": "A sharp-suited Corellian broker invites you into an exclusive 'Corellian Run Transit Bond' syndicate promising guaranteed 40% annual dividends before the prospectus closes.",
       "choices": [
         {
@@ -569,7 +569,7 @@
       "category": "personal",
       "min_age": 18,
       "force_sensitive_only": false,
-      "weight": 15,
+      "weight": 3,
       "prompt": "Port inspectors slap an amber safety clamp on your personal transport's coolant manifold, warning of imminent hyperdrive radiation leakage unless repaired immediately.",
       "choices": [
         {
@@ -612,7 +612,7 @@
       "category": "personal",
       "min_age": 21,
       "force_sensitive_only": false,
-      "weight": 14,
+      "weight": 3,
       "prompt": "A rival shipping baron serves you a sector magistrate writ accusing your associates of cargo interference and HoloNet slander, demanding hefty restitution.",
       "choices": [
         {
@@ -655,7 +655,7 @@
       "category": "personal",
       "min_age": 18,
       "force_sensitive_only": false,
-      "weight": 15,
+      "weight": 3,
       "prompt": "Sector revenue assessors flag mismatches in your multi-year planetary transit stamps and luxury domicile declarations, slapping a tax lien notice on your datapad.",
       "choices": [
         {
@@ -698,7 +698,7 @@
       "category": "personal",
       "min_age": 22,
       "force_sensitive_only": false,
-      "weight": 14,
+      "weight": 3,
       "prompt": "A cousin from your homeworld sends an urgent encrypted holo-message: heavy bacta bills and an unpaid freighter note threaten to land them in a Hutt labor camp.",
       "choices": [
         {
@@ -734,7 +734,7 @@
       "category": "personal",
       "min_age": 20,
       "force_sensitive_only": false,
-      "weight": 14,
+      "weight": 3,
       "prompt": "Nar Shaddaa dock masters forward an eye-watering invoice for luxury suites, Corellian reserve, and starfighter docking racked up under a cloned copy of your ID.",
       "choices": [
         {

@@ -1,5 +1,6 @@
 import { dockYear } from '../dockside';
 import { accidentRisk, rememberDraw } from '../infiniteLives';
+import { getDeadEndEraAftermathMilestone } from './eraPacing';
 import { advanceBeacon } from '../beacon';
 import { advanceHome } from '../homecoming';
 import { advanceGalaxy } from '../galaxyPulse';
@@ -310,6 +311,20 @@ export function ageUpYear(
         pushLog('milestone', ms.title, ms.description);
       }
     }
+    if (!isDivergentTimeline) {
+      const hasOutgoingTransition = catalog.transitions.some((tr) => tr.from_era === era.id);
+      const aftermath = getDeadEndEraAftermathMilestone(
+        era,
+        nextYear,
+        nextAge,
+        triggeredMilestones,
+        hasOutgoingTransition
+      );
+      if (aftermath) {
+        triggeredMilestones.push(aftermath.key);
+        pushLog('milestone', aftermath.entry.title, aftermath.entry.body);
+      }
+    }
   }
 
   // Childhood maturation vs Adult economy
@@ -322,6 +337,9 @@ export function ageUpYear(
     );
   }
   if (!isNowAdult) {
+    if (nextAge >= 4) {
+      credits += 120;
+    }
     applyYearScaled({ intellect: 1, combat: 1, charisma: 1 }, 1);
     const activeYouth = getYouthTrackById(state.youthTrackId);
     if (activeYouth) {
@@ -716,23 +734,32 @@ export function ageUpYear(
         bestShipCombat * 0.001;
       const eventRiskShift = getActiveEventRiskLevelDelta(baseCycleState);
       const eventRiskMultiplier = clamp(1 + eventRiskShift * 0.25, 0.55, 1.75);
+      const difficultyRiskMult =
+        state.sandboxRules?.difficulty === 'casual'
+          ? 0.55
+          : state.sandboxRules?.difficulty === 'survival'
+            ? 2.2
+            : 1;
       const fatalityChance = Math.max(
-        0.0008,
+        0.0004,
         activeJob.riskLevel.annualFatalityChance *
           0.28 *
           eventRiskMultiplier *
+          difficultyRiskMult *
           (1 - Math.min(0.82, survivalBonus))
       );
       const injuryChance = Math.max(
-        0.008,
+        0.005,
         activeJob.riskLevel.annualInjuryChance *
           0.65 *
           eventRiskMultiplier *
+          difficultyRiskMult *
           (1 - Math.min(0.65, survivalBonus))
       );
 
       if (rng() < fatalityChance) {
-        if (health >= 38) {
+        const rescueHealthThreshold = state.sandboxRules?.difficulty === 'survival' ? 65 : 38;
+        if (health >= rescueHealthThreshold) {
           // Second-chance survival: healthy characters survive a lethal career roll with a severe wound instead of instant death
           const severeWound = 18 + Math.floor(rng() * 10);
           health = Math.max(18, health - severeWound);
@@ -789,7 +816,15 @@ export function ageUpYear(
   }
 
   if (alive && !state.sandboxRules?.noAgeLimit && nextAge >= state.lifespanMin - 15) {
-    const ageDecay = nextAge >= state.lifespanMin ? 6 : 2;
+    const diff = state.sandboxRules?.difficulty;
+    const baseAgeDecay = nextAge >= state.lifespanMin ? 6 : 2;
+    const ageDecay =
+      diff === 'casual'
+        ? Math.max(1, baseAgeDecay - 1)
+        : diff === 'survival'
+          ? baseAgeDecay + 2
+          : baseAgeDecay;
+    const naturalMult = diff === 'casual' ? 0.7 : diff === 'survival' ? 1.45 : 1;
     health = clamp(health - ageDecay, 0, 100);
     if (health <= 0 || nextAge >= state.lifespanMax) {
       alive = false;
@@ -797,7 +832,7 @@ export function ageUpYear(
       pushLog('death', 'Into the Force', causeOfDeath);
     } else if (nextAge >= state.lifespanMin) {
       const span = Math.max(1, state.lifespanMax - state.lifespanMin);
-      const naturalChance = ((nextAge - state.lifespanMin) / span) * 0.38;
+      const naturalChance = ((nextAge - state.lifespanMin) / span) * 0.38 * naturalMult;
       if (rng() < naturalChance) {
         alive = false;
         health = 0;

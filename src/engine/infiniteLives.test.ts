@@ -72,12 +72,12 @@ test('family trail stays bounded and malformed saves cannot manufacture an unbac
   assert.deepEqual(clean.recent,['a']);
   assert.equal(clean.grant,false);
 });
-test('ordinary draws avoid the last four while sparse pools and mandatory events remain playable',()=>{
+test('ordinary draws avoid the last ten while sparse pools and mandatory events remain playable',()=>{
   const s=start();
-  for (const id of ['v','w','x','y','z']) s.lifeLine=rememberDraw(s,id);
+  for (const id of ['e1','e2','e3','e4','e5','e6','e7','e8','e9','e10','e11']) s.lifeLine=rememberDraw(s,id);
   const recent=reload(s).lifeLine!.recent;
-  assert.deepEqual(recent,['z','y','x','w']);
-  const pool=['z','w','v'].map(id=>({id} as EventData));
+  assert.deepEqual(recent,['e11','e10','e9','e8','e7','e6','e5','e4','e3','e2']);
+  const pool=['e11','e8','e1'].map(id=>({id} as EventData));
   assert.deepEqual(freshPool(pool,recent),[pool[2]]);
   assert.deepEqual(freshPool(pool.slice(0,2),recent),[pool[1]]);
   assert.deepEqual(freshPool([pool[0]],recent),[pool[0]]);

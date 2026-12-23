@@ -3,6 +3,7 @@ import { Dice5, Search } from 'lucide-react';
 import { CHARACTER_GENDERS, getGenderLabel, getSpeciesHeritageProfile } from '../../engine/engine';
 import type { ForceSensitivityMode, NameGenerationStyle } from '../../engine/characterRandomizer';
 import { STARTING_AGE_PRESETS } from '../../engine/youthFastTrack';
+import { getEraPacingGuidance } from '../../engine/simulation/eraPacing';
 import { playDatapadTone } from '../../engine/sound';
 import { CharacterAvatar } from '../CharacterAvatar';
 import type { useTitleScreen } from './useTitleScreen';
@@ -284,6 +285,31 @@ export function IdentityStepView({ panel }: { panel: Props }) {
                       );
                     })}
                   </div>
+                  {(() => {
+                    const pacing = getEraPacingGuidance(selectedEra);
+                    if (!pacing.isShortEra || !pacing.noteText) return null;
+                    return (
+                      <div
+                        data-testid="creator-short-era-guidance"
+                        className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D98A2B]/35 bg-[#D98A2B]/10 px-3 py-2 text-[11px] text-[#F4D18C]"
+                      >
+                        <span className="leading-snug flex-1 min-w-[200px]">{pacing.noteText}</span>
+                        {selectedStartingAge !== 18 && (
+                          <button
+                            type="button"
+                            data-testid="use-age-18-btn"
+                            onClick={() => {
+                              playDatapadTone('confirm');
+                              setSandboxRules((prev) => ({ ...prev, startingAge: 18 }));
+                            }}
+                            className="shrink-0 min-h-[34px] px-3 rounded-md border border-[#D98A2B] bg-[#090B0E] text-[11px] font-semibold text-[#F4D18C] hover:bg-[#D98A2B]/20"
+                          >
+                            Use Age 18 Start
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               </CollapsibleSection>
 

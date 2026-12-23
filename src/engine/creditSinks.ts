@@ -27,7 +27,7 @@ export const OVERDRAFT_RATE = 0.15;
 export const OVERDRAFT_MIN_FEE = 120;
 export const WEALTH_TITHE_THRESHOLD = 150000;
 export const WEALTH_TITHE_RATE = 0.015;
-export const WEALTH_TITHE_CAP = 25000;
+export const WEALTH_TITHE_CAP = 250000;
 
 export function ensureDebtState(state: Pick<CharacterState, 'debtState'>): DebtAndCreditSinkState {
   const existing = state.debtState;

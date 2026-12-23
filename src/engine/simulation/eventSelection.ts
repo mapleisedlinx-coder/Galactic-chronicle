@@ -69,10 +69,19 @@ export function selectWeightedEvent(
   const eligible = freshPool(candidates,state.lifeLine?.recent);
   if (eligible.length === 0) return null;
 
-  const totalWeight = eligible.reduce((sum, ev) => sum + Math.max(1, ev.weight), 0);
+  const getEffectiveWeight = (ev: EventData): number => {
+    const base = Math.max(1, ev.weight);
+    if (!ev.id.startsWith('univ_')) return base;
+    if (isMinor && state.credits < 250) {
+      return Math.max(0.4, base * 0.25);
+    }
+    return Math.max(1, base * 0.5);
+  };
+
+  const totalWeight = eligible.reduce((sum, ev) => sum + getEffectiveWeight(ev), 0);
   let roll = rng() * totalWeight;
   for (const ev of eligible) {
-    roll -= Math.max(1, ev.weight);
+    roll -= getEffectiveWeight(ev);
     if (roll <= 0) return ev;
   }
   return eligible[eligible.length - 1];

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { TOTAL_CHARTED_WORLDS, TOTAL_PLAYABLE_EVENTS, TOTAL_PLAYABLE_JOBS } from '../../engine/catalog';
 import { formatGalacticYear, loadHallOfFame } from '../../engine/engine';
+import { getEraPacingGuidance } from '../../engine/simulation/eraPacing';
 import { playDatapadTone } from '../../engine/sound';
 import { CharacterAvatar } from '../CharacterAvatar';
 import { EraBackdropImage } from '../DatapadEmblem';
@@ -379,6 +380,22 @@ export function LandingView({ panel }: { panel: Props }) {
                     <button type="button" aria-label="Next era" onClick={()=>browseEra(1)}><ArrowRight size={17}/></button>
                   </div>
                   <p className="text-xs text-[#96A3B3] leading-relaxed">{selectedEra.summary}</p>
+                  {(() => {
+                    const pacing = getEraPacingGuidance(selectedEra);
+                    if (!pacing.badgeText) return null;
+                    return (
+                      <div
+                        data-testid="era-pacing-hint"
+                        className={`text-[11px] font-medium leading-snug border-l-2 pl-2.5 ${
+                          pacing.isShortEra
+                            ? 'border-[#D98A2B] text-[#F4D18C]'
+                            : 'border-[#6BA8D9]/70 text-[#96A3B3]'
+                        }`}
+                      >
+                        {pacing.badgeText}
+                      </div>
+                    );
+                  })()}
                   <div className="grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-3 font-mono-tabular">
                     <div>
                       <div className="text-[10px] text-[#64748B]">CAREERS</div>

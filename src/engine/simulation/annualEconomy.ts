@@ -72,8 +72,17 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
     getEducationSalaryMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct)));
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
+  const activeJob=detained ? undefined : getJobById(catalog,state.currentJobId);
+  const rankTier=activeJob?.rankTier ?? 0;
+  const rankLifestyle=age<ADULT_AGE || detained ? 0 :
+    rankTier>=12
+      ? Math.round((rankTier-10)*(rankTier-10)*1800)
+      : Math.max(0,rankTier-3)*650;
+  const wealthLifestyle=age<ADULT_AGE || detained ? 0 :
+    Math.round(Math.max(0,state.credits-250000)*0.03);
   const raw=age<ADULT_AGE || detained ? 0 : getEraAdjustedLivingCost(cost,eraId) *
-    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state)*lg5Eco.livingCostMultiplier;
+    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state)*lg5Eco.livingCostMultiplier +
+    rankLifestyle + wealthLifestyle;
   const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));
   return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw)};
 }

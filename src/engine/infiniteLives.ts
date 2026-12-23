@@ -33,7 +33,7 @@ export type LifeLine = {
 const validGoal = (a: unknown): a is Ambition => typeof a === 'string' && Object.hasOwn(ambitions,a);
 const settlement = (r: unknown) => r === 'now' || r === 'heir' ? r : undefined;
 const MAX_LIVES = 12;
-const RECENT = 4;
+const RECENT = 10;
 export function readLine(raw?: LifeLine): LifeLine | undefined {
   if (!raw || typeof raw !== 'object') return;
   const history: RecordOfLife[] = [];
@@ -136,11 +136,12 @@ export function rememberDraw(s:Life,id:string): LifeLine {
 
 export function accidentRisk(s:Life, health:number, wartime:boolean) {
   const difficulty=s.sandboxRules?.difficulty;
-  const base=wartime ? 0.0012 : 0.0005;
-  if (difficulty==='survival' || s.sandboxRules?.challenge!=null) return health<30 ? 0.035 : base;
+  if (difficulty==='survival' || s.sandboxRules?.challenge!=null) {
+    return health<30 ? 0.035 : wartime ? 0.011 : 0.0055;
+  }
   if (s.age<4 && health>=30) return 0;
-  if (difficulty==='casual') return health<30 ? 0.007 : base/2;
-  return health<30 ? 0.02 : base;
+  if (difficulty==='casual') return health<30 ? 0.007 : wartime ? 0.0005 : 0.0002;
+  return health<30 ? 0.02 : wartime ? 0.003 : 0.0014;
 }
 
 // Store a snapshot on pinning. The twelve-life roll may later forget the owner.
