@@ -8,6 +8,7 @@ import type {
   LoreEntry,
 } from '../engine/types';
 import { formatGalacticYear, getHousingTierById } from '../engine/engine';
+import { getNearMissGoals } from '../engine/simulation/addictiveLoops';
 import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { EraBackdropImage } from './DatapadEmblem';
@@ -248,6 +249,27 @@ export const AppRightRail: React.FC<AppRightRailProps> = ({
             >
               {state.galactic_heat ?? 0}/100
             </span>
+          </div>
+          <div className="border-t border-white/[0.08] pt-2.5 mt-2.5 space-y-2" data-testid="almost-unlocked-goals">
+            <div className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#E0A43E]">
+              Almost Unlocked
+            </div>
+            {getNearMissGoals(state, catalog).map((goal) => (
+              <div key={goal.id} className="space-y-1">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-[#CBD5E1] font-medium truncate">{goal.label}</span>
+                  <span className="font-mono-tabular text-[10px] text-[#8FA0B5] shrink-0">
+                    {goal.currentText} / {goal.targetText}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-[#090F18] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#E0A43E] to-[#FCD34D] transition-[width] duration-300"
+                    style={{ width: `${Math.max(4, goal.progressPct)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </CollapsibleSection>

@@ -32,6 +32,7 @@ import { LifeChaptersCard } from './LifeChaptersCard';
 import { Butterfly } from './Butterfly';
 import { LivingGalaxy5Card } from './LivingGalaxy5Card';
 import { UnifiedYearBrief } from './UnifiedYearBrief';
+import { MomentumHookCard } from './MomentumHookCard';
 import './lifeOverview.css';
 
 type DrawerCategory = 'all' | 'world' | 'family' | 'timelines';
@@ -319,6 +320,8 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
         {!s.prison && <LifeStory key={s.id+':'+s.currentYear} state={s} catalog={c} />}
       </LifeScene>
+
+      <MomentumHookCard state={s} catalog={c} commit={props.commit} />
 
       <UnifiedYearBrief
         state={s}

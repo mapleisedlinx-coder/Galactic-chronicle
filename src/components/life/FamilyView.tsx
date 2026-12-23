@@ -28,6 +28,11 @@ import {
   toggleRoommate,
 } from '../../engine/engine';
 import { computeRelationshipMilestoneInfo, performFamilyCheckIn } from '../../engine/tacticalFeedback';
+import {
+  DYNASTY_ROLE_META,
+  appointAdultChildToDynastyRole,
+  type DynastyChildRole,
+} from '../../engine/simulation/livingArcs';
 import { isOutOfActions } from '../../engine/actionPoints';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { MarriagePactAndForceChildCard } from '../MarriagePactAndForceChildCard';
@@ -550,6 +555,39 @@ export function FamilyView({ panel }: { panel: Props }) {
                               Bring to {currentPlanet.name}
                             </button>
                           )}
+                        </div>
+                      )}
+
+                      {isChild && rel.alive !== false && (rel.age ?? 0) >= 18 && (
+                        <div
+                          className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center gap-1.5"
+                          data-testid={`dynasty-roles-${rel.id}`}
+                        >
+                          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#94A3B8] mr-1">
+                            Dynasty Role:
+                          </span>
+                          {(['fleet_officer', 'business_partner', 'political_aide'] as DynastyChildRole[]).map((role) => {
+                            const active = (rel.loreBio ?? '').includes(`[DYNASTY_ROLE:${role}]`);
+                            const meta = DYNASTY_ROLE_META[role];
+                            return (
+                              <button
+                                key={role}
+                                type="button"
+                                data-testid={`appoint-child-${role}-${rel.id}`}
+                                title={meta.shortBonus}
+                                onClick={() =>
+                                  runExpansion(appointAdultChildToDynastyRole(state, rel.id, role), 'confirm')
+                                }
+                                className={`min-h-[34px] px-2.5 rounded-md border text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                                  active
+                                    ? 'border-[#4EBA87] bg-[#10241C] text-[#86EFAC]'
+                                    : 'border-[#2C3A4F] bg-[#131C28] text-[#CBD5E1] hover:border-[#E0A43E]'
+                                }`}
+                              >
+                                {active ? `Active: ${meta.label}` : meta.label}
+                              </button>
+                            );
+                          })}
                         </div>
                       )}
 

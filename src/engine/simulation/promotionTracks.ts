@@ -160,43 +160,58 @@ function applyApexTierScaling(
     primaryStat: 'intellect' | 'combat' | 'charisma';
     extraTenureDiscount: number;
     trackNote: string;
-  }
+  },
+  degreeCount = 0
 ) {
-  if (targetTier < 14) return result;
-  if (targetTier >= 20) {
+  const eduTenureCut = targetTier >= 12 ? Math.min(2, degreeCount) : 0;
+  const eduMeritCut = targetTier >= 12 ? Math.min(8, degreeCount * 4) : 0;
+  if (targetTier < 14) {
+    if (eduTenureCut === 0 && eduMeritCut === 0) return result;
     return {
       ...result,
-      tierTenureFloor: result.tierTenureFloor + 4,
-      baseRequiredMerit: 100,
-      tierRepFloor: Math.max(result.tierRepFloor, 90),
-      extraTenureDiscount: 0,
-      trackNote: 'Apex command rank demands flawless merit (100), elite standing (90+), and extended tenure.',
+      tierTenureFloor: Math.max(2, result.tierTenureFloor - eduTenureCut),
+      baseRequiredMerit: Math.max(0, result.baseRequiredMerit - eduMeritCut),
+      trackNote: `${result.trackNote} Degree credentials trimmed ${eduTenureCut} yr & ${eduMeritCut} merit.`,
     };
   }
-  if (targetTier >= 18) {
-    return {
-      ...result,
-      tierTenureFloor: result.tierTenureFloor + 3,
-      baseRequiredMerit: Math.max(result.baseRequiredMerit, 98),
-      tierRepFloor: Math.max(result.tierRepFloor, 84),
-      trackNote: 'High Council / Flag rank demands near-perfect merit (98+) and sector-wide standing (84+).',
-    };
-  }
-  if (targetTier >= 16) {
-    return {
-      ...result,
-      tierTenureFloor: result.tierTenureFloor + 2,
-      baseRequiredMerit: Math.max(result.baseRequiredMerit, 96),
-      tierRepFloor: Math.max(result.tierRepFloor, 78),
-      trackNote: 'Senior command echelon requires sustained tenure, merit (96+), and strong backing (78+).',
-    };
-  }
+  const scaled =
+    targetTier >= 20
+      ? {
+          ...result,
+          tierTenureFloor: result.tierTenureFloor + 4,
+          baseRequiredMerit: 100,
+          tierRepFloor: Math.max(result.tierRepFloor, 90),
+          extraTenureDiscount: 0,
+          trackNote: 'Apex command rank demands flawless merit (100), elite standing (90+), and extended tenure.',
+        }
+      : targetTier >= 18
+        ? {
+            ...result,
+            tierTenureFloor: result.tierTenureFloor + 3,
+            baseRequiredMerit: Math.max(result.baseRequiredMerit, 98),
+            tierRepFloor: Math.max(result.tierRepFloor, 84),
+            trackNote: 'High Council / Flag rank demands near-perfect merit (98+) and sector-wide standing (84+).',
+          }
+        : targetTier >= 16
+          ? {
+              ...result,
+              tierTenureFloor: result.tierTenureFloor + 2,
+              baseRequiredMerit: Math.max(result.baseRequiredMerit, 96),
+              tierRepFloor: Math.max(result.tierRepFloor, 78),
+              trackNote: 'Senior command echelon requires sustained tenure, merit (96+), and strong backing (78+).',
+            }
+          : {
+              ...result,
+              tierTenureFloor: result.tierTenureFloor + 1,
+              baseRequiredMerit: Math.max(result.baseRequiredMerit, 92),
+              tierRepFloor: Math.max(result.tierRepFloor, 72),
+              trackNote: 'Upper executive echelon requires extra tenure, merit (92+), and firm backing (72+).',
+            };
+  if (eduTenureCut === 0 && eduMeritCut === 0) return scaled;
   return {
-    ...result,
-    tierTenureFloor: result.tierTenureFloor + 1,
-    baseRequiredMerit: Math.max(result.baseRequiredMerit, 92),
-    tierRepFloor: Math.max(result.tierRepFloor, 72),
-    trackNote: 'Upper executive echelon requires extra tenure, merit (92+), and firm backing (72+).',
+    ...scaled,
+    tierTenureFloor: Math.max(4, scaled.tierTenureFloor - eduTenureCut),
+    baseRequiredMerit: Math.max(82, scaled.baseRequiredMerit - eduMeritCut),
   };
 }
 
@@ -231,6 +246,7 @@ export function getTrackTenureAndMeritTargets(
     };
   }
 
+  const degreeCount = state.completedEducationIds?.length ?? 0;
   switch (trackId) {
     case 'military': {
       const combatEdge = state.stats.combat >= 75 && (state.factionRep[currentJob.faction] ?? 0) >= 40 ? 1 : 0;
@@ -243,7 +259,7 @@ export function getTrackTenureAndMeritTargets(
         trackNote: combatEdge
           ? 'Combat Mastery trimmed 1 year off your command billet wait.'
           : 'Run combat & field ops to build Duty Merit and shorten tenure.',
-      });
+      }, degreeCount);
     }
     case 'senate': {
       const charismaEdge = state.stats.charisma >= 75 ? 1 : 0;
@@ -256,7 +272,7 @@ export function getTrackTenureAndMeritTargets(
         trackNote: charismaEdge
           ? 'High Charisma (75+) trimmed 1 year off Senate review.'
           : 'Coalition standing & Charisma (75+) carry more weight than raw wait time.',
-      });
+      }, degreeCount);
     }
     case 'force': {
       const completedTrials = state.forcePathState?.completedJediTrialIds?.length ?? 0;
@@ -270,7 +286,7 @@ export function getTrackTenureAndMeritTargets(
         trackNote: trialEdge
           ? 'Force Trials & deep attunement accelerated your Order elevation (-1 yr).'
           : 'Deepen Force attunement or pass trials to advance with minimal waiting.',
-      });
+      }, degreeCount);
     }
     case 'syndicate': {
       const heatSafeEdge = (state.galactic_heat ?? 0) <= 25 && (state.underworldNetwork?.routesControlledCount ?? 0) >= 1 ? 1 : 0;
@@ -283,7 +299,7 @@ export function getTrackTenureAndMeritTargets(
         trackNote: heatSafeEdge
           ? 'Clean routes and low heat gave you a fast-track Syndicate vouch (-1 yr).'
           : 'Control smuggling lanes to slash both Merit and wait requirements.',
-      });
+      }, degreeCount);
     }
     case 'civilian':
     default: {
@@ -295,7 +311,7 @@ export function getTrackTenureAndMeritTargets(
         primaryStat: arch === 'artisan_merchant' ? 'charisma' : 'intellect',
         extraTenureDiscount: 0,
         trackNote: 'Sustained service record and guild standing earn steady advancement.',
-      });
+      }, degreeCount);
     }
   }
 }

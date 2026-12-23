@@ -8,7 +8,7 @@ import { ADULT_AGE, MIN_MARRIAGE_AGE } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 import { evaluateStatCheck } from '../catalogIndex';
 
-export const RANDOM_EVENT_CHANCE = 0.65;
+export const RANDOM_EVENT_CHANCE = 0.78;
 
 export function selectWeightedEvent(
   state: CharacterState,

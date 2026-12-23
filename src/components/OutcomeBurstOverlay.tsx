@@ -3,10 +3,12 @@ import {
   AlertTriangle,
   Award,
   Coins,
+  Flame,
   Rocket,
   Skull,
   Sparkles,
   Trophy,
+  Zap,
 } from 'lucide-react';
 import type { OutcomeBurstConfig, OutcomeBurstKind } from '../engine/eventAnimations';
 
@@ -72,6 +74,20 @@ const BURST_THEME: Record<
     iconClass: 'text-[#F87171]',
     streakClass: 'burst-crimson-scan',
     Icon: AlertTriangle,
+  },
+  jackpot: {
+    edgeClass: 'burst-edge-jackpot',
+    pillClass: 'border-[#FCD34D] bg-[#241A06]/95 text-[#FFFBEB] shadow-[0_0_38px_rgba(252,211,77,0.6)]',
+    iconClass: 'text-[#FCD34D]',
+    streakClass: 'burst-gold-rays',
+    Icon: Zap,
+  },
+  streak: {
+    edgeClass: 'burst-edge-victory',
+    pillClass: 'border-[#FB923C]/90 bg-[#241307]/95 text-[#FFEDD5] shadow-[0_0_32px_rgba(251,146,60,0.48)]',
+    iconClass: 'text-[#FDBA74]',
+    streakClass: 'burst-gold-rays',
+    Icon: Flame,
   },
 };
 

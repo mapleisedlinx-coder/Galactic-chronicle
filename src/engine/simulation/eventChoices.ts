@@ -1,4 +1,6 @@
 import { applyStoryEnginePostChoice, recordCharacterToHallOfLegends } from '../storyEngine';
+import { applyLivingArcPostChoice } from './livingArcs';
+import { applyMomentumFromOutcome } from './addictiveLoops';
 import { ensureElectionState } from '../elections';
 import {
   GALACTIC_SECTOR_IMPACT_MIN_TIER,
@@ -507,6 +509,14 @@ export function resolveEventChoice(
       catalog,
       rng
     );
+
+    nextState = applyLivingArcPostChoice(nextState, event.id, choice.id);
+
+    nextState = applyMomentumFromOutcome(state, nextState, {
+      passed: statEval.passed,
+      eventId: event.id,
+      isWindfall: event.id.startsWith('lucky_break_') && statEval.passed && nextState.credits > state.credits,
+    });
 
     nextState = syncNpcMemoryFromEventResolution(
       nextState,

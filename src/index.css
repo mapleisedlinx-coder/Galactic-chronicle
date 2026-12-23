@@ -1429,6 +1429,11 @@ html:has([data-sheet-open]) {
   animation: burst-edge-fade 600ms ease-out both;
 }
 
+.burst-edge-jackpot {
+  box-shadow: inset 0 0 92px rgba(252, 211, 77, 0.62), inset 0 0 36px rgba(251, 146, 60, 0.38);
+  animation: burst-edge-fade 740ms ease-out both;
+}
+
 .burst-edge-force {
   box-shadow: inset 0 0 72px rgba(125, 211, 252, 0.42), inset 0 0 28px rgba(168, 85, 247, 0.25);
   animation: burst-edge-fade 620ms ease-out both;

@@ -33,6 +33,7 @@ import { CharacterAvatar } from './CharacterAvatar';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from './FactionAndRankSvg';
 import { AnnualApAllowances } from './AnnualApAllowances';
 import { getAnnualApSummary } from '../engine/actionPoints';
+import { getMomentumState, getNextYearHooks, getStreakTierInfo } from '../engine/simulation/addictiveLoops';
 
 interface VitalsSidebarProps {
   state: CharacterState;
@@ -997,14 +998,49 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             !state.pendingTransitionId &&
             !state.pendingCareerMilestoneId &&
             !state.electionState?.pendingResolution;
+          const nextHooks = state.alive ? getNextYearHooks(state, catalog).slice(0, 2) : [];
+          const mom = getMomentumState(state);
+          const streakTier = getStreakTierInfo(mom.streak);
           return (
             <div className="hidden lg:block pt-0.5 space-y-2">
+              {nextHooks.length > 0 && (
+                <div
+                  data-testid="next-year-hooks"
+                  className="rounded-xl border border-white/[0.08] bg-[#080E17]/85 px-2.5 py-2 space-y-1.5"
+                >
+                  {nextHooks.map((hook) => (
+                    <div key={hook.id} className="space-y-0.5">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular">
+                        <span className="font-semibold truncate" style={{ color: hook.accentHex }}>
+                          {hook.label}
+                        </span>
+                        {hook.progressPct !== undefined && (
+                          <span className="text-[#8FA0B5] shrink-0">{hook.progressPct}%</span>
+                        )}
+                      </div>
+                      {hook.progressPct !== undefined && (
+                        <div className="h-1 w-full rounded-full bg-[#111A27] overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-[width] duration-300"
+                            style={{ width: `${Math.max(4, hook.progressPct)}%`, backgroundColor: hook.accentHex }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="flex items-stretch gap-2">
                 <button
                   type="button"
                   disabled={!canAgeUp}
                   onClick={onAgeUp}
                   data-eligible-ageup={canAgeUp ? 'true' : 'false'}
+                  style={
+                    canAgeUp && mom.streak >= 4
+                      ? { boxShadow: `0 4px 22px ${streakTier.accentHex}55` }
+                      : undefined
+                  }
                   className={`flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--theme-accent,#D98A2B)] px-3 py-3 text-sm font-bold text-[#090B0E] shadow-[0_4px_18px_rgba(var(--theme-accent-rgb,217,138,43),0.28)] hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--theme-accent,#D98A2B)] transition-all ${
                     canAgeUp ? 'btn-age-breathe' : ''
                   }`}
@@ -1013,17 +1049,29 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                   <ChevronRight className="w-4 h-4 relative z-10" aria-hidden="true" />
                 </button>
                 {onFastForward && (
-                  <button
-                    type="button"
-                    disabled={!canAgeUp}
-                    onClick={() => onFastForward(5)}
-                    data-testid="fast-forward-5-btn"
-                    title="Skip ahead up to 5 years (pauses automatically on events, promotions, or injuries)"
-                    className="min-h-[48px] px-3 inline-flex items-center justify-center gap-1 rounded-xl border border-[var(--theme-border,rgba(255,255,255,0.15))] bg-[var(--theme-surface-alt,#121B28)] text-xs font-bold text-[#E6EDF5] hover:border-[var(--theme-accent,#D98A2B)] hover:text-[var(--theme-accent,#D98A2B)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
-                  >
-                    <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>+5 Yrs</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      disabled={!canAgeUp}
+                      onClick={() => onFastForward(5)}
+                      data-testid="fast-forward-5-btn"
+                      title="Skip ahead up to 5 years (pauses automatically on events, promotions, or injuries)"
+                      className="min-h-[48px] px-2.5 inline-flex items-center justify-center gap-1 rounded-xl border border-[var(--theme-border,rgba(255,255,255,0.15))] bg-[var(--theme-surface-alt,#121B28)] text-xs font-bold text-[#E6EDF5] hover:border-[var(--theme-accent,#D98A2B)] hover:text-[var(--theme-accent,#D98A2B)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
+                    >
+                      <FastForward className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>+5</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!canAgeUp}
+                      onClick={() => onFastForward(10)}
+                      data-testid="next-event-btn"
+                      title="Fast-forward until the next decision, milestone, or up to 10 years"
+                      className="min-h-[48px] px-2.5 inline-flex items-center justify-center gap-1 rounded-xl border border-[#6BA8D9]/40 bg-[#0F1B29] text-xs font-bold text-[#BAE6FD] hover:border-[#6BA8D9] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
+                    >
+                      <span>Next</span>
+                    </button>
+                  </>
                 )}
               </div>
               <p className="text-center font-mono-tabular text-[11px] text-[#8A9BB0]">

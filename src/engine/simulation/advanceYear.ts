@@ -1,6 +1,7 @@
 import { dockYear } from '../dockside';
 import { accidentRisk, rememberDraw } from '../infiniteLives';
 import { getDeadEndEraAftermathMilestone } from './eraPacing';
+import { evaluateLivingArcEvent, tickDynastyRolesOnAgeUp } from './livingArcs';
 import { advanceBeacon } from '../beacon';
 import { advanceHome } from '../homecoming';
 import { advanceGalaxy } from '../galaxyPulse';
@@ -57,6 +58,7 @@ import {
 } from '../canonDivergence';
 import { getAnnualTreatyDividendTotal, tickDiplomaticSummitsOnAgeUp } from '../diplomaticSummit';
 import { evaluateNemesisRetaliationEvent } from '../shadowGalaxyRivals';
+import { evaluateLuckyBreakEvent, tickMomentumYear } from './addictiveLoops';
 import { advanceReactiveDivergenceOnAgeUp, evaluateDivergenceAftermathEvent } from '../divergenceEngine';
 import { crystallizeAncestralEchoOnDeath } from '../ancestralEchoes';
 import { advanceLegacyInstitutionOnAgeUp } from '../legacyInstitutionEngine';
@@ -1240,6 +1242,7 @@ export function ageUpYear(
     const premium=getAnnualInsurancePremiumTotal(nextState);
     if(nextState.credits>=premium) districtAndInsurance+=premium;
     nextState = tickAnnualDeepLife(nextState, rng);
+    nextState = tickDynastyRolesOnAgeUp(nextState);
     if (nextAge <= 16) {
       nextState = applyAnnualYouthFocusGrowth(nextState, nextAge);
     }
@@ -1409,6 +1412,35 @@ export function ageUpYear(
           ...nextState,
           pendingEventId: reactiveEvent.id,
           pendingProceduralEvent: reactiveEvent,
+        };
+      }
+    }
+    const canRunLivingArc =
+      !nextState.pendingTransitionId &&
+      nextAge >= 10 &&
+      !procStep.triggeredAnnualCrisisEventId &&
+      (!nextState.pendingEventId || (!nextState.pendingProceduralEvent && rng() < 0.45));
+    if (canRunLivingArc) {
+      const livingArcEvent = evaluateLivingArcEvent(nextState, catalog, rng);
+      if (livingArcEvent) {
+        registerProceduralJobsAndEvents([], [livingArcEvent]);
+        nextState = {
+          ...nextState,
+          pendingEventId: livingArcEvent.id,
+          pendingProceduralEvent: livingArcEvent,
+        };
+      }
+    }
+    // Variable-ratio Lucky Break / High-Stakes windfall events with pity timer
+    nextState = tickMomentumYear(nextState);
+    if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 16) {
+      const luckyEv = evaluateLuckyBreakEvent(nextState, catalog, rng);
+      if (luckyEv) {
+        registerProceduralJobsAndEvents([], [luckyEv]);
+        nextState = {
+          ...nextState,
+          pendingEventId: luckyEv.id,
+          pendingProceduralEvent: luckyEv,
         };
       }
     }

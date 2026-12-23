@@ -433,5 +433,23 @@ export interface CharacterState {
   sovereignAgenda?: import('../sovereignAgenda').SovereignAgendaState;
   /** Persistent Band-Threshold Charters sworn upon crossing Tier VI, Tier XIV, and Tier XV */
   swornBandCharters?: import('./catalog').SwornBandChartersMap;
+  /** Hot streak momentum, clutch shields, jackpot pity counter, and yearly gambit record */
+  momentum?: MomentumState;
   chronicle: ChronicleEntry[];
+}
+
+export interface MomentumState {
+  streak: number;
+  bestStreak: number;
+  shields: number;
+  yearsSinceWindfall: number;
+  lastGambitYear?: number;
+  lastGambitResult?: {
+    tier: 'bust' | 'win' | 'hot' | 'jackpot';
+    label: string;
+    creditsDelta: number;
+  } | null;
+  totalJackpots: number;
+  lifetimeGambitNet: number;
+  milestoneFlags?: string[];
 }

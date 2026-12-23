@@ -1087,10 +1087,12 @@ export function tickAnnualDeepLife(
   const baseIllnessChance = isDroid
     ? 0
     : state.speciesId === 'kel_dor'
-      ? 0.035
+      ? 0.045
       : state.speciesId === 'zabrak'
-        ? 0.04
-        : 0.065;
+        ? 0.055
+        : state.age >= 60
+          ? 0.11
+          : 0.085;
   if (!isDroid && activeIllnesses.length < 2 && state.age >= 10 && rng() < baseIllnessChance) {
     const cyberCount = (state.loadout?.ownedItemIds ?? []).filter((id) => /cyber|implant|prosthetic/i.test(id)).length;
     const pool = CATALOG.illnesses.filter((ill) => {

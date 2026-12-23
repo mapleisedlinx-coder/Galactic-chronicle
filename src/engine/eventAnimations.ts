@@ -16,7 +16,9 @@ export type OutcomeBurstKind =
   | 'credits'
   | 'hazard'
   | 'underworld'
-  | 'ribbon';
+  | 'ribbon'
+  | 'jackpot'
+  | 'streak';
 
 export interface OutcomeBurstConfig {
   id: number;
@@ -133,6 +135,16 @@ export function resolveOutcomeBurstFromDiff(
   const heatDelta = next.galactic_heat - prev.galactic_heat;
   const died = prev.alive && !next.alive;
   const arrested = !prev.prison && Boolean(next.prison);
+  const prevStreak = prev.momentum?.streak ?? 0;
+  const nextStreak = next.momentum?.streak ?? 0;
+  const crossedStreakTier =
+    (prevStreak < 2 && nextStreak >= 2) ||
+    (prevStreak < 4 && nextStreak >= 4) ||
+    (prevStreak < 7 && nextStreak >= 7) ||
+    (prevStreak < 10 && nextStreak >= 10);
+  const jackpotGained =
+    (next.momentum?.totalJackpots ?? 0) > (prev.momentum?.totalJackpots ?? 0) ||
+    creditsDelta >= 8000;
 
   const tokens: string[] = [];
   if (creditsDelta !== 0) {
@@ -256,6 +268,25 @@ export function resolveOutcomeBurstFromDiff(
       kind: 'hazard',
       title: 'CRITICAL HAZARD',
       detail: tokens.slice(0, 2).join(' · ') || `${healthDelta} Health`,
+    };
+  }
+
+  if (jackpotGained && creditsDelta > 0) {
+    return {
+      id: seqId,
+      kind: 'jackpot',
+      title: 'GALACTIC JACKPOT!',
+      detail: tokens.slice(0, 2).join(' · '),
+    };
+  }
+
+  if (crossedStreakTier) {
+    const mult = nextStreak >= 10 ? '2.25x' : nextStreak >= 7 ? '1.85x' : nextStreak >= 4 ? '1.50x' : '1.25x';
+    return {
+      id: seqId,
+      kind: 'streak',
+      title: `HOT STREAK x${nextStreak} · ${mult}`,
+      detail: tokens.slice(0, 2).join(' · ') || 'Momentum Multiplier Active',
     };
   }
 
