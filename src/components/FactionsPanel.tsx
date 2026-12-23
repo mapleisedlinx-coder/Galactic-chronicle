@@ -212,8 +212,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     const eraLore = era ? getLoreForEra(state.eraId, catalog) : [];
     const activeSieges = state.activeSieges ?? [];
     const { activeCrises, crisisHistory } = ensureGalacticCrisesState(galacticState);
-    const warsAlertCount = activeCrises.length + activeSieges.length;
     const isChild = state.age < ADULT_AGE;
+    const warsAlertCount = isChild ? 0 : activeCrises.length + activeSieges.length;
     const yearsUntilConflictAge = Math.max(0, ADULT_AGE - state.age);
     const siegeActionsLocked =
       isChild ||
@@ -354,7 +354,11 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               >
                 {galacticState.timelineMode === 'divergent' ? 'Divergent' : 'Canon'}
               </span>{' '}
-              · <span title={warEconomy.summaryLabel}>{warEconomy.activeSieges} {warEconomy.activeSieges === 1 ? 'siege' : 'sieges'} · {warEconomy.activeTradePacts} trade pacts</span>
+              · <span title={isChild ? 'Trade pacts active' : warEconomy.summaryLabel}>
+                {isChild
+                  ? `${warEconomy.activeTradePacts} trade pacts`
+                  : `${warEconomy.activeSieges} ${warEconomy.activeSieges === 1 ? 'siege' : 'sieges'} · ${warEconomy.activeTradePacts} trade pacts`}
+              </span>
             </>
           }
         />
@@ -441,8 +445,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                   ? `${activeCrises.length} Active`
                   : `${crisisHistory.length} Resolved`
               }
-              metaAccentClass={activeCrises.length > 0 ? 'text-[#E0A43E]' : 'text-[#96A3B3]'}
-              icon={<Flame className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />}
+              metaAccentClass={activeCrises.length > 0 && !isChild ? 'text-[#E0A43E]' : 'text-[#96A3B3]'}
+              icon={<Flame className={`w-4 h-4 ${isChild ? 'text-[#96A3B3]' : 'text-[#E0A43E]'}`} aria-hidden="true" />}
               borderClass="border-white/[0.11]"
               bgClass="bg-[#11151B]"
             >
@@ -658,9 +662,9 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               testId="factions-sieges-section"
               title="Sector Sieges & Warfronts"
               subtitle="Active orbital blockades, planetary assaults, and sector frontlines"
-              meta={activeSieges.length > 0 ? `${activeSieges.length} Active` : 'Sectors Quiet'}
-              metaAccentClass={activeSieges.length > 0 ? 'text-[#F5A3A3]' : 'text-[#96A3B3]'}
-              icon={<Crosshair className="w-4 h-4 text-[#F5A3A3]" aria-hidden="true" />}
+              meta={isChild ? 'Read-Only' : activeSieges.length > 0 ? `${activeSieges.length} Active` : 'Sectors Quiet'}
+              metaAccentClass={activeSieges.length > 0 && !isChild ? 'text-[#F5A3A3]' : 'text-[#96A3B3]'}
+              icon={<Crosshair className={`w-4 h-4 ${isChild ? 'text-[#96A3B3]' : 'text-[#F5A3A3]'}`} aria-hidden="true" />}
               borderClass="border-white/[0.11]"
               bgClass="bg-[#11151B]"
             >

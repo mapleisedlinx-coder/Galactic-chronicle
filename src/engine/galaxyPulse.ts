@@ -9,6 +9,7 @@ import {
 } from './livingWorld';
 import { MAX_HOLONET_ARCHIVE_ITEMS } from './holoNetNews';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { ADULT_AGE } from './enginePrimitives';
 import { resolvePlanetFactionController } from './galacticCrises';
 import {
   shifts,
@@ -287,7 +288,8 @@ function frontiers(s: Life, c: GameCatalog, w: World, p: Pulse, wire: Wire) {
           flagName(c, v.a) +
           ' seized a customs relay at ' +
           target.name +
-          ' during treaty renewal. Intervene in Galaxy → Wars.';
+          ' during treaty renewal.' +
+          (s.age >= ADULT_AGE ? ' Intervene in Galaxy → Wars.' : '');
         const crisis = {
           id: 'pulse/' + year + '/' + key(v),
           templateId: 'hyperlane_blockade',

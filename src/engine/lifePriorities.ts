@@ -4,7 +4,7 @@ import { housePriority } from './bloodlines';
 import { nextJourney, cardsFor } from './odyssey';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { checkPromotionEligibility } from './simulation/promotions';
-import { getPlayableChildren } from './enginePrimitives';
+import { ADULT_AGE, getPlayableChildren } from './enginePrimitives';
 import { due } from './letters';
 import { invitations, home, supportFrom } from './homecoming';
 import { evaluatePinnedGoalProgress, getTodayGoalOption, goalDestination } from './todayDeck';
@@ -136,7 +136,7 @@ export function lifePriorities(
   if (story && [3, 10, 25].includes(s.currentYear - story.start))
     add('last-seat', 'A message from Ryloth', 'Read the latest chapter of The Last Seat');
   if (shift) add('last-seat', shift + ' at your port', 'See what changed in the local economy');
-  if (s.age >= 13 && s.activeSieges?.length)
+  if (s.age >= ADULT_AGE && s.activeSieges?.length)
     add('wars', 'Siege in progress', 'See the front lines');
   if (s.age >= 50 && children.length && !children.some((r) => r.id === s.designatedHeirId))
     add('people', 'Choose an heir', children.length + ' eligible · Preview the estate');

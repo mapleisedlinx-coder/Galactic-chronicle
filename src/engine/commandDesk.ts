@@ -11,6 +11,7 @@
 import type { CharacterState, GameCatalog } from './types';
 import { buildPreYearLedger } from './preYearLedger';
 import { deriveYearlyDispatches, readSovereignHorizon } from './livingDrama';
+import { ADULT_AGE } from './enginePrimitives';
 import { getArcadeMasterySummary } from './arcadeMastery';
 
 export interface CommandDeskMetric {
@@ -50,7 +51,7 @@ export function deriveGalaxyHotspot(
   catalog: GameCatalog,
 ): GalaxyHotspotSignal {
   const planets = catalog.planets;
-  const activeSiege = (state.activeSieges ?? [])[0];
+  const activeSiege = state.age >= ADULT_AGE ? (state.activeSieges ?? [])[0] : undefined;
   if (activeSiege) {
     const siegePlanet = catalog.planets.find((p) => p.id === activeSiege.planetId);
     if (siegePlanet) {
@@ -185,7 +186,8 @@ export function buildGalaxyCommandDesk(
   const currentPid = state.currentPlanetId ?? state.birthPlanetId;
   const planet = catalog.planets.find((p) => p.id === currentPid);
   const hotspot = deriveGalaxyHotspot(state, catalog);
-  const siegeCount = (state.activeSieges ?? []).length;
+  const isChild = state.age < ADULT_AGE;
+  const siegeCount = isChild ? 0 : (state.activeSieges ?? []).length;
 
   return {
     domain: 'galaxy',
@@ -194,11 +196,13 @@ export function buildGalaxyCommandDesk(
     subtitle: hotspot.detail,
     metrics: [
       { label: 'Current world', value: planet?.name ?? state.homeworld },
-      {
-        label: 'Active sieges',
-        value: `${siegeCount}`,
-        tone: siegeCount > 0 ? 'negative' : 'neutral',
-      },
+      isChild
+        ? { label: 'Sector status', value: 'Protected', tone: 'neutral' }
+        : {
+            label: 'Active sieges',
+            value: `${siegeCount}`,
+            tone: siegeCount > 0 ? 'negative' : 'neutral',
+          },
       {
         label: 'Galactic heat',
         value: `${state.galactic_heat ?? 0}/100`,

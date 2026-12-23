@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
-import { createCharacter } from './engine';
+import { buildCatalogForEra } from './testCatalog';
+import { ADULT_AGE, ageUpYear, createCharacter, ensureGalacticTimelineState } from './engine';
+import { buildGalaxyCommandDesk, deriveGalaxyHotspot } from './commandDesk';
+import { lifePriorities } from './lifePriorities';
+import { buildTodayPriorityDeck } from './todayDeck';
 import { ensureLivingCompanionState, getAllLivingCompanions } from './livingCompanions';
 import {
   PRIMARY_TAB_ORDER,
   buildBreadcrumbTrail,
   computeNextTurnDirective,
+  computePrioritySuggestions,
   computeTabBadges,
   createDefaultNavigationPrefs,
   detectHorizontalSwipe,
@@ -326,3 +331,139 @@ test('detectHorizontalSwipe and getAdjacentTab enforce distance, vertical domina
   assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[3], 'next'), 'chronicle');
   assert.equal(getAdjacentTab(PRIMARY_TAB_ORDER[3], 'prev'), 'galaxy');
 });
+
+test('kids under ADULT_AGE do not receive siege, conquest, or crisis notifications while adults do', () => {
+  const catalog = buildCatalogForEra('clone_wars');
+  const planet = catalog.planets[0];
+  assert.ok(planet, 'Hydrated clone_wars catalog should include planets');
+  const base = createCharacter(
+    catalog,
+    {
+      name: 'Lyra Young',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      startingAge: 0,
+    },
+    () => 0.4
+  );
+
+  const siegeFixture = {
+    id: 'siege_test_kid_gate',
+    planetId: planet.id,
+    planetName: planet.name,
+    attackerFactionId: 'cis',
+    defenderFactionId: 'galactic_republic',
+    startedYear: base.currentYear,
+    yearsActive: 1,
+    intensity: 2 as const,
+    warfrontProgress: 50,
+    blockadeActive: true,
+    playerParticipatedThisYear: false,
+  };
+
+  const crisisFixture = {
+    id: 'crisis_test_kid_gate',
+    templateId: 'hyperlane_blockade' as const,
+    title: 'Corellian Run Stand-off',
+    summary: 'Rival fleets contest the trade lane.',
+    category: 'blockade' as const,
+    eraId: base.eraId,
+    startedYear: base.currentYear,
+    yearsElapsed: 0,
+    totalYears: 3,
+    challengerFactionId: 'cis',
+    defenderFactionId: 'galactic_republic',
+    worldsAtStake: [{ planetId: planet.id, planetName: planet.name }],
+    escalation: 45,
+    playerStanceTakenThisYear: null,
+    playerInterventionCount: 0,
+  };
+
+  const withConflict = {
+    ...base,
+    activeSieges: [siegeFixture],
+    galacticState: {
+      ...ensureGalacticTimelineState(base, catalog),
+      activeCrises: [crisisFixture],
+      crisisHistory: [],
+      lastCrisisYear: base.currentYear,
+    },
+  };
+
+  for (const childAge of [0, 10, 13, 15]) {
+    const child = { ...withConflict, age: childAge };
+    const badges = computeTabBadges(child, catalog, null);
+    assert.equal(badges.galaxy.alert, false, `Age ${childAge} galaxy badge should not be urgent`);
+    assert.equal(
+      badges.galaxy.items.some((item) => /siege|conquest/i.test(item.text)),
+      false,
+      `Age ${childAge} galaxy badge items should not mention sieges or conquests`
+    );
+
+    const suggestions = computePrioritySuggestions(child, catalog);
+    assert.equal(
+      suggestions.some((s) => s.id === 'active_galactic_siege'),
+      false,
+      `Age ${childAge} should not get active_galactic_siege priority suggestion`
+    );
+
+    const priorities = lifePriorities(child, catalog);
+    assert.equal(
+      priorities.some((p) => p.key === 'wars'),
+      false,
+      `Age ${childAge} should not get Siege in progress life priority`
+    );
+
+    const hotspot = deriveGalaxyHotspot(child, catalog);
+    assert.doesNotMatch(hotspot.headline, /Active Siege/i);
+
+    const desk = buildGalaxyCommandDesk(child, catalog);
+    assert.equal(desk.metrics[1]?.label, 'Sector status');
+    assert.equal(desk.metrics[1]?.tone, 'neutral');
+
+    const deck = buildTodayPriorityDeck(child, catalog, 12);
+    assert.equal(
+      deck.cards.some((card) => card.tierLabel === 'Galactic Crisis'),
+      false,
+      `Age ${childAge} should not receive a Galactic Crisis intervene card`
+    );
+  }
+
+  // Advancing years during childhood must not emit "Galactic Crisis Erupts" chronicle entries
+  const childForYear = {
+    ...base,
+    age: 8,
+    pendingEventId: null,
+    pendingTransitionId: null,
+    pendingCareerMilestoneId: null,
+  };
+  const aged = ageUpYear(childForYear, catalog, () => 0.01);
+  assert.equal(
+    aged.chronicle.some((entry) => /Galactic Crisis Erupts/i.test(entry.title)),
+    false,
+    'Kids should not receive Galactic Crisis Erupts chronicle entries on age up'
+  );
+
+  // At ADULT_AGE (16), siege alerts and hotspots surface normally
+  const adult = { ...withConflict, age: ADULT_AGE };
+  const adultBadges = computeTabBadges(adult, catalog, null);
+  assert.equal(adultBadges.galaxy.alert, true);
+  assert.ok(adultBadges.galaxy.items.some((item) => /1 active siege/i.test(item.text)));
+
+  const adultSuggestions = computePrioritySuggestions(adult, catalog);
+  assert.ok(adultSuggestions.some((s) => s.id === 'active_galactic_siege'));
+
+  const adultPriorities = lifePriorities(adult, catalog);
+  assert.ok(adultPriorities.some((p) => p.key === 'wars'));
+
+  const adultHotspot = deriveGalaxyHotspot(adult, catalog);
+  assert.match(adultHotspot.headline, /Active Siege/i);
+
+  const adultDesk = buildGalaxyCommandDesk(adult, catalog);
+  assert.equal(adultDesk.metrics[1]?.label, 'Active sieges');
+  assert.equal(adultDesk.metrics[1]?.tone, 'negative');
+
+  const adultDeck = buildTodayPriorityDeck(adult, catalog, 12);
+  assert.ok(adultDeck.cards.some((card) => card.tierLabel === 'Galactic Crisis'));
+});
+

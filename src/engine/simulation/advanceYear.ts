@@ -1024,8 +1024,10 @@ export function ageUpYear(
       rng
     );
     finalGalacticState = crisisStep.galacticState;
-    for (const clog of crisisStep.logEntries) {
-      chronicle.unshift(clog);
+    if (nextAge >= ADULT_AGE) {
+      for (const clog of crisisStep.logEntries) {
+        chronicle.unshift(clog);
+      }
     }
   }
 

@@ -56,6 +56,7 @@ import {
   getForgedGearBonuses,
 } from '../engine/galacticExpansion';
 import {
+  ADULT_AGE,
   ensureStoryEngineState,
   getCurrentPlanet,
   getLegacyScore,
@@ -301,7 +302,7 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
     hoverBorderClass: 'hover:border-[#38BDF8]',
     drawerTestId: 'hub-card-holomap',
     getLiveStat: (state) => {
-      const sieges = (state.activeSieges ?? []).length;
+      const sieges = state.age >= ADULT_AGE ? (state.activeSieges ?? []).length : 0;
       const flipped = Object.keys(state.galacticState?.planetControlOverrides ?? {}).length;
       if (sieges > 0) return `${sieges} active war${sieges === 1 ? '' : 's'}`;
       return flipped > 0 ? `${flipped} flipped` : 'Live map';

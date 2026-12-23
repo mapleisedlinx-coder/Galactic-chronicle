@@ -63,8 +63,10 @@ export function FleetTacticalBattleModal({
   const [outcomeReport, setOutcomeReport] = useState<FleetTacticalOutcomeReport | null>(null);
   const [outcomeMessage, setOutcomeMessage] = useState<string>('');
   const [prizeHandled, setPrizeHandled] = useState(false);
+  const [postBattleState, setPostBattleState] = useState<CharacterState | null>(null);
 
-  const fleet = state.fleetCommand;
+  const latestState = postBattleState ?? state;
+  const fleet = latestState.fleetCommand;
   const fleetCatalog = getFleetCatalogData();
   const escorts = fleet?.escortShips ?? [];
 
@@ -96,6 +98,7 @@ export function FleetTacticalBattleModal({
   const handleFinishBattle = (result: { won: boolean; summary: string; state: SpaceRtsState }) => {
     const res = commitFleetTacticalBattleOutcome(state, result.state, seed.context, catalog);
     if (res.success && res.report) {
+      setPostBattleState(res.state);
       setOutcomeReport(res.report);
       setOutcomeMessage(res.message);
       onCommitState?.(
@@ -494,11 +497,9 @@ export function FleetTacticalBattleModal({
                         data-testid="fleet-tactical-capture-btn"
                         disabled={escorts.length >= fleetCatalog.maxEscorts}
                         onClick={() => {
-                          commitFleetAction(
-                            onCommitState,
-                            resolveBattlePrizeDecision(state, 'capture'),
-                            'victory'
-                          );
+                          const res = resolveBattlePrizeDecision(latestState, 'capture');
+                          commitFleetAction(onCommitState, res, 'victory');
+                          if (res.success) setPostBattleState(res.state);
                           setPrizeHandled(true);
                         }}
                         className={`min-h-[44px] flex-1 rounded-lg px-3 text-xs font-semibold whitespace-nowrap ${
@@ -515,11 +516,9 @@ export function FleetTacticalBattleModal({
                         type="button"
                         data-testid="fleet-tactical-scrap-btn"
                         onClick={() => {
-                          commitFleetAction(
-                            onCommitState,
-                            resolveBattlePrizeDecision(state, 'scrap'),
-                            'confirm'
-                          );
+                          const res = resolveBattlePrizeDecision(latestState, 'scrap');
+                          commitFleetAction(onCommitState, res, 'confirm');
+                          if (res.success) setPostBattleState(res.state);
                           setPrizeHandled(true);
                         }}
                         className="min-h-[44px] flex-1 rounded-lg border border-[#D98A2B]/60 bg-[#1A150E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#D98A2B] whitespace-nowrap"

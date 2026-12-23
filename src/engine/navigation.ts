@@ -2,7 +2,7 @@ import { frontPriority } from './frontlines';
 import type { CharacterState, GameCatalog } from './types';
 import { hasActionPoints, isOutOfActions } from './actionPoints';
 import { checkPromotionEligibility } from './simulation/promotions';
-import { getPlayableChildren } from './enginePrimitives';
+import { ADULT_AGE, getPlayableChildren } from './enginePrimitives';
 import { MEDBAY_PATCH_COST } from './simulation/medicalCare';
 import { ensureSagaExpansionState } from './saga/state';
 import {
@@ -584,9 +584,9 @@ export function computePrioritySuggestions(
     });
   }
 
-  // 6. Active Galactic Siege or Planetary Conquest
+  // 6. Active Galactic Siege or Planetary Conquest (Age 16+)
   const saga = ensureSagaExpansionState(state, catalog);
-  if ((state.activeSieges ?? []).length > 0 || saga.activeConquest) {
+  if (state.age >= ADULT_AGE && ((state.activeSieges ?? []).length > 0 || saga.activeConquest)) {
     push({
       id: 'active_galactic_siege',
       label: saga.activeConquest ? 'Planetary Conquest' : 'Active Sector Siege',
@@ -1071,8 +1071,9 @@ export function computeTabBadges(
   }
   if (!state.prison && youthItems.length > 0) pathItems.push(...youthItems);
 
-  const activeSiegesCount = (state.activeSieges ?? []).length;
-  const activeConquestCount = saga.activeConquest ? 1 : 0;
+  const canSeeWarAlerts = state.age >= ADULT_AGE;
+  const activeSiegesCount = canSeeWarAlerts ? (state.activeSieges ?? []).length : 0;
+  const activeConquestCount = canSeeWarAlerts && saga.activeConquest ? 1 : 0;
   const openFlashpointsCount =
     state.age >= 13
       ? getCanonFlashpointsForCharacter(state, catalog).filter((fp) => fp.eligible && !fp.enacted)

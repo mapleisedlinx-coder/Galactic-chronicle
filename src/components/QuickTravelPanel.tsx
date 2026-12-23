@@ -22,6 +22,7 @@ import type {
   VenueTypeId,
 } from '../engine/types';
 import {
+  ADULT_AGE,
   computeAllPlanetsMarketDemand,
   computeLoreMasterySummary,
   ensureGalacticTimelineState,
@@ -732,7 +733,7 @@ export const QuickTravelPanel: React.FC<QuickTravelPanelProps> = ({
             {activeSelectedEntry.planet.description}
           </p>
 
-          {selectedSiege && (
+          {selectedSiege && state.age >= ADULT_AGE && (
             <div className="rounded-lg border border-[#5A2930] bg-[#1F1216] px-3 py-2 font-mono-tabular text-xs text-[#FCA5A5]">
               Orbital Siege Active:{' '}
               {getFactionById(catalog, selectedSiege.attackerFactionId)?.shortName ??

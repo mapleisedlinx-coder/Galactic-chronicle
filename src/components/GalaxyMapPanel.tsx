@@ -4,6 +4,7 @@ import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { BookOpen, Box, Globe2, Home, Lock, Navigation } from 'lucide-react';
 import type { CharacterState, GameCatalog, LoreCategory, QuickTravelPlanetEntry } from '../engine/types';
 import {
+  ADULT_AGE,
   ensureGalacticTimelineState,
   formatPlanetServiceLabel,
   getFactionById,
@@ -271,7 +272,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
             </p>
           )}
 
-          {selectedSiege && (
+          {selectedSiege && state.age >= ADULT_AGE && (
             <div className="rounded-lg border border-[#5A2930] bg-[#1F1216] px-3 py-2 font-mono-tabular text-xs text-[#FCA5A5]">
               Orbital Siege Active:{' '}
               {getFactionById(catalog, selectedSiege.attackerFactionId)?.shortName ??
@@ -290,7 +291,9 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
               .join(' · ')}
           </div>
 
-          {onLaunchPlanetaryConquest && activeEntry.controllerId !== state.factionId && (
+          {onLaunchPlanetaryConquest &&
+            state.age >= ADULT_AGE &&
+            activeEntry.controllerId !== state.factionId && (
             <div className="pt-1">
               <button
                 type="button"

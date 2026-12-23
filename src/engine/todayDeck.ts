@@ -598,7 +598,7 @@ export function buildTodayPriorityDeck(
   }
 
   // 3. ACTIVE STORYLINES & CRISES
-  const relevantCrises = getRelevantActiveCrises(state);
+  const relevantCrises = state.age >= ADULT_AGE ? getRelevantActiveCrises(state) : [];
   if (relevantCrises.length > 0) {
     const lead = relevantCrises[0];
     storyCards.push({
