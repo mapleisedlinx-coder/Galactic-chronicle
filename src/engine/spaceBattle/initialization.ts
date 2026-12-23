@@ -6,10 +6,20 @@ import {
   RTS_WORLD_H,
   RTS_WORLD_W,
   buildFormationSlots,
+  getFlagshipUnit,
   getPopCost,
+  makeFleetUnit,
   resolveTierFleetOrderOfBattle,
 } from './units';
-import type { SpaceRtsReinforcementOption, SpaceRtsSpeedMultiplier, SpaceRtsState } from './units';
+import type {
+  BlockadeMode,
+  HyperdriveBlockadeState,
+  SpaceRtsReinforcementOption,
+  SpaceRtsSpeedMultiplier,
+  SpaceRtsState,
+  SpaceRtsUnit,
+  WingCommandState,
+} from './units';
 
 export interface SpaceRtsShipModuleModifiers {
   firepowerBonus?: number;
@@ -49,6 +59,16 @@ export function createSpaceRtsState(
     planetName?: string | null;
     locationName?: string | null;
     scenarioTitle?: string | null;
+    blockadeMode?: BlockadeMode;
+    wingReserves?: number;
+    wingMaxReserves?: number;
+    customAlliedUnits?: SpaceRtsUnit[];
+    customEnemyUnits?: SpaceRtsUnit[];
+    customPopCap?: number;
+    customStartingCp?: number;
+    customMaxCp?: number;
+    customEchelonLabel?: string;
+    alliedInterdictorUnitId?: string | null;
   }
 ): SpaceRtsState {
   const difficulty = options?.difficulty ?? 'standard';
@@ -67,42 +87,85 @@ export function createSpaceRtsState(
   const mods = options?.shipModuleModifiers;
   const ace = options?.acePerkModifiers;
 
-  const alliedUnitsRaw = buildFormationSlots(
-    oob.alliedClasses,
-    'allied',
-    lore,
-    allyScale,
-    oob.hasDreadnought
-  );
   const aceDmgMult = 1 + Math.min(0.55, (ace?.damagePct ?? 0) * 0.01);
   const aceShdMult = 1 + Math.min(0.55, (ace?.shieldCapacityPct ?? 0) * 0.01);
   const aceHardpointMult = 1 + Math.min(0.65, (ace?.hardpointDamagePct ?? 0) * 0.01);
   const aceCooldownScale = Math.max(0.55, 1 - Math.min(45, ace?.cooldownReductionPct ?? 0) * 0.01);
 
-  const dmgMult = (1 + Math.min(0.45, (mods?.firepowerBonus ?? 0) * 0.014)) * aceDmgMult;
-  const shdMult = (1 + Math.min(0.55, (mods?.shieldCapacityBonus ?? 0) * 0.0075)) * aceShdMult;
-  const hullMult = 1 + Math.min(0.35, ((mods?.hullIntegrityBonus ?? 0) + (mods?.mitigationPct ?? 0) * 0.5) * 0.01);
-  const alliedUnits = alliedUnitsRaw.map((u) => {
-    const nextMaxHp = Math.round(u.maxHp * hullMult);
-    const nextMaxShield = Math.round(u.maxShield * shdMult);
-    return {
-      ...u,
-      damage: Math.round(u.damage * dmgMult),
-      hp: nextMaxHp,
-      maxHp: nextMaxHp,
-      shield: nextMaxShield,
-      maxShield: nextMaxShield,
-    };
-  });
-  const enemyUnits = buildFormationSlots(
-    oob.enemyClasses,
-    'enemy',
-    lore,
-    enemyScale,
-    oob.hasDreadnought && difficulty === 'elite'
-  );
+  const alliedUnits = options?.customAlliedUnits
+    ? options.customAlliedUnits
+    : (() => {
+        const alliedUnitsRaw = buildFormationSlots(
+          oob.alliedClasses,
+          'allied',
+          lore,
+          allyScale,
+          oob.hasDreadnought
+        );
+        const dmgMult = (1 + Math.min(0.45, (mods?.firepowerBonus ?? 0) * 0.014)) * aceDmgMult;
+        const shdMult = (1 + Math.min(0.55, (mods?.shieldCapacityBonus ?? 0) * 0.0075)) * aceShdMult;
+        const hullMult = 1 + Math.min(0.35, ((mods?.hullIntegrityBonus ?? 0) + (mods?.mitigationPct ?? 0) * 0.5) * 0.01);
+        return alliedUnitsRaw.map((u) => {
+          const nextMaxHp = Math.round(u.maxHp * hullMult);
+          const nextMaxShield = Math.round(u.maxShield * shdMult);
+          if (u.shieldArcs) {
+            const nextArcMax = Math.max(1, Math.round(nextMaxShield / 4));
+            return {
+              ...u,
+              damage: Math.round(u.damage * dmgMult),
+              hp: nextMaxHp,
+              maxHp: nextMaxHp,
+              shield: nextArcMax * 4,
+              maxShield: nextArcMax * 4,
+              shieldArcs: {
+                fore: nextArcMax,
+                port: nextArcMax,
+                starboard: nextArcMax,
+                aft: nextArcMax,
+                maxPerArc: nextArcMax,
+                focusedArc: u.shieldArcs.focusedArc,
+              },
+            };
+          }
+          return {
+            ...u,
+            damage: Math.round(u.damage * dmgMult),
+            hp: nextMaxHp,
+            maxHp: nextMaxHp,
+            shield: nextMaxShield,
+            maxShield: nextMaxShield,
+          };
+        });
+      })();
+
+  const enemyUnits = options?.customEnemyUnits
+    ? options.customEnemyUnits
+    : (() => {
+        const built = buildFormationSlots(
+          oob.enemyClasses,
+          'enemy',
+          lore,
+          enemyScale,
+          oob.hasDreadnought && difficulty === 'elite'
+        );
+        if (options?.blockadeMode === 'break_blockade' && !built.some((u) => u.isInterdictor)) {
+          const interdictor = makeFleetUnit(
+            'enemy',
+            'capital',
+            RTS_WORLD_W - 156,
+            RTS_WORLD_H * 0.24,
+            lore,
+            enemyScale,
+            0,
+            { isInterdictor: true }
+          );
+          built.push(interdictor);
+        }
+        return built;
+      })();
 
   const hasEnemyCapital = enemyUnits.some((u) => u.unitClass === 'capital');
+  const enemyInterdictor = enemyUnits.find((u) => u.isInterdictor);
   const hpBase = Math.round(78 * enemyScale * (oob.rankTier >= 17 ? 1.25 : 1));
   const enemyHardpoints: EawHardpoint[] = hasEnemyCapital
     ? [
@@ -148,6 +211,19 @@ export function createSpaceRtsState(
         },
       ]
     : [];
+
+  if (enemyInterdictor || options?.blockadeMode === 'break_blockade') {
+    enemyHardpoints.push({
+      id: 'gravity_well',
+      label: 'Gravity Well Projector',
+      effectText: 'Lifts hyperspace blockade',
+      hp: Math.round(hpBase * 0.95),
+      maxHp: Math.round(hpBase * 0.95),
+      destroyed: false,
+      relX: 0.06,
+      relY: -0.02,
+    });
+  }
 
   const reinforcementCatalog: SpaceRtsReinforcementOption[] = [
     {
@@ -195,6 +271,7 @@ export function createSpaceRtsState(
     .filter((u) => !u.isFlagship || alliedUnits.length === 1)
     .map((u) => u.id);
   const popUsed = alliedUnits.reduce((sum, u) => sum + getPopCost(u.unitClass), 0);
+  const popCap = Math.max(oob.popCap, options?.customPopCap ?? 0, popUsed + 6);
 
   const relayOwners: Record<string, 'allied' | 'enemy' | 'neutral'> = {};
   const pylonCooldowns: Record<string, number> = {};
@@ -202,6 +279,47 @@ export function createSpaceRtsState(
     if (z.kind === 'relay') relayOwners[z.id] = 'neutral';
     if (z.kind === 'defense_pylon') pylonCooldowns[z.id] = 2.4;
   }
+
+  const allyLead = getFlagshipUnit(alliedUnits, 'allied');
+  const gwRadius = 470;
+  const gwActive = Boolean(enemyInterdictor && options?.blockadeMode === 'break_blockade');
+  const hyperspaceLocked = Boolean(
+    gwActive &&
+      enemyInterdictor &&
+      allyLead &&
+      Math.hypot(allyLead.x - enemyInterdictor.x, allyLead.y - enemyInterdictor.y) <= gwRadius
+  );
+
+  const blockade: HyperdriveBlockadeState | undefined = options?.blockadeMode
+    ? {
+        mode: options.blockadeMode,
+        interdictorUnitId: enemyInterdictor?.id ?? null,
+        alliedInterdictorUnitId: options.alliedInterdictorUnitId ?? null,
+        gravityWellX: enemyInterdictor?.x ?? RTS_WORLD_W - 156,
+        gravityWellY: enemyInterdictor?.y ?? RTS_WORLD_H * 0.5,
+        gravityWellRadius: gwRadius,
+        gravityWellActive: gwActive,
+        hyperspaceLocked,
+        alliedOverloadCooldown: 0,
+        alliedOverloadMaxCooldown: 24,
+        alliedOverloadTimer: 0,
+      }
+    : undefined;
+
+  const wingCommand: WingCommandState | undefined =
+    options?.wingReserves !== undefined
+      ? {
+          wingStance: 'intercept',
+          hangarReserves: Math.max(0, options.wingReserves),
+          maxReserves: Math.max(options.wingReserves, options.wingMaxReserves ?? options.wingReserves),
+          scrambleCooldown: 0,
+          scrambleMaxCooldown: 10,
+          interceptorsLaunched: 0,
+          torpedoesIntercepted: 0,
+        }
+      : undefined;
+
+  const echelonLabel = options?.customEchelonLabel ?? oob.echelonLabel;
 
   return {
     width: RTS_WORLD_W,
@@ -215,7 +333,7 @@ export function createSpaceRtsState(
     pylonCooldowns,
     rankTier: oob.rankTier,
     difficulty,
-    echelonLabel: oob.echelonLabel,
+    echelonLabel,
     formation: 'wedge',
     elapsed: 0,
     paused: Boolean(options?.startPaused),
@@ -231,10 +349,10 @@ export function createSpaceRtsState(
     aceHardpointMult: aceHardpointMult,
     aceCpRateBonus: ace?.cpRateBonus ?? 0,
     powerMode: 'balanced',
-    commandPoints: oob.startingCommandPoints,
-    maxCommandPoints: oob.maxCommandPoints,
+    commandPoints: options?.customStartingCp ?? oob.startingCommandPoints,
+    maxCommandPoints: options?.customMaxCp ?? oob.maxCommandPoints,
     popUsed,
-    popCap: oob.popCap,
+    popCap,
     units,
     projectiles: [],
     enemyHardpoints,
@@ -284,9 +402,11 @@ export function createSpaceRtsState(
     alliedShipsLost: 0,
     highestSingleHit: 0,
     lastCallout: options?.startPaused
-      ? `${oob.echelonLabel} ready in Tactical Pause — select a hardpoint or plot moves, then Resume!`
-      : `${oob.echelonLabel} deployed! Use Task-Force groups or tap space to maneuver.`,
+      ? `${echelonLabel} ready in Tactical Pause — select a hardpoint or plot moves, then Resume!`
+      : `${echelonLabel} deployed! Use Task-Force groups or tap space to maneuver.`,
     pendingEvents: [],
     reinforcementCatalog,
+    wingCommand,
+    blockade,
   };
 }

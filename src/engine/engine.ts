@@ -1088,4 +1088,18 @@ export {
   recordSwornBandCharter,
 } from './bandThresholdDilemmas';
 export type { AggregatedBandCharterEffects } from './bandThresholdDilemmas';
+export {
+  FLEET_THEATER_BLOCKADE_CONFIG,
+  checkFleetTacticalLaunchEligibility,
+  commitFleetTacticalBattleOutcome,
+  mapFleetShipClassToRtsClass,
+  seedFleetTacticalSimulation,
+} from './fleetTacticalBridge';
+export type {
+  FleetTacticalCommitResult,
+  FleetTacticalLaunchContext,
+  FleetTacticalOutcomeReport,
+  FleetTacticalSeedResult,
+  FleetTheaterBlockadeConfig,
+} from './fleetTacticalBridge';
 

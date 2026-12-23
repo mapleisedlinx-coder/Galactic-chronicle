@@ -2,14 +2,24 @@ import type { ResolvedEraCombatLore } from '../eraLoreProfile';
 import type { EawHardpointId, EawPowerMode } from '../empireAtWarEngine';
 import { matchesSpaceTaskForceGroup } from '../combatEchelons';
 import type { SpaceTaskForceGroupId } from '../combatEchelons';
-import { getFlagshipUnit, getHardpointWorldPos, makeFleetUnit, nextId } from './units';
+import {
+  equalizeShieldArcState,
+  getFlagshipUnit,
+  getHardpointHostUnit,
+  getHardpointWorldPos,
+  makeFleetUnit,
+  nextId,
+  syncUnitTotalShieldFromArcs,
+} from './units';
 import type {
   FleetFormationId,
+  ShieldArcQuadrant,
   SpaceRtsProjectile,
   SpaceRtsSpeedMultiplier,
   SpaceRtsState,
   SpaceRtsUnit,
   SpaceRtsUnitClass,
+  WingStance,
 } from './units';
 
 export function cycleSpaceRtsSpeed(current: SpaceRtsSpeedMultiplier): SpaceRtsSpeedMultiplier {
@@ -47,7 +57,11 @@ export function getSpaceRtsLiveObjective(state: SpaceRtsState): {
 } {
   if (state.finished) {
     return {
-      step: state.won ? 'Orbital Supremacy Achieved' : 'Task Force Forced to Withdraw',
+      step: state.won
+        ? 'Orbital Supremacy Achieved'
+        : state.retreated
+          ? 'Tactical Hyperspace Withdrawal Executed'
+          : 'Task Force Forced to Withdraw',
       detail: state.lastCallout,
       urgency: state.won ? 'victory' : 'warning',
     };
@@ -58,8 +72,8 @@ export function getSpaceRtsLiveObjective(state: SpaceRtsState): {
       step: `ALERT (${Math.ceil(urgentAlert.countdownSec)}s): ${urgentAlert.label}`,
       detail:
         urgentAlert.kind === 'broadside'
-          ? 'Shift Reactor to Shields or fire Shield Overcharge to absorb the incoming salvo!'
-          : 'Hostile ships jumping in on the right flank — prepare escorts or Ion Overload!',
+          ? 'Reinforce facing shield arc or fire Shield Overcharge to absorb the incoming salvo!'
+          : 'Hostile ships jumping in on the right flank — prepare interceptors or Ion Overload!',
       urgency: 'warning',
     };
   }
@@ -69,6 +83,14 @@ export function getSpaceRtsLiveObjective(state: SpaceRtsState): {
       step: 'Step 1: Destroy Enemy Shield Generator',
       detail: 'Tap SHIELDS below (or on enemy capital) so Bombers & Fleet strip enemy deflectors.',
       urgency: 'normal',
+    };
+  }
+  const gravityWellHp = state.enemyHardpoints.find((h) => h.id === 'gravity_well' && !h.destroyed);
+  if (gravityWellHp && state.blockade?.gravityWellActive) {
+    return {
+      step: 'Break Blockade: Neutralize Gravity Well Projector',
+      detail: 'Destroy the Interdictor Gravity Well hardpoint to unlock Hyperspace Reinforcements & retreat.',
+      urgency: 'warning',
     };
   }
   const turboOrHangar = state.enemyHardpoints.find(
@@ -219,8 +241,18 @@ export function issueRtsAttackOrder(
   hardpointId?: EawHardpointId | null
 ): SpaceRtsState {
   if (state.finished) return state;
-  const target = state.units.find((u) => u.id === targetUnitId && u.side === 'enemy' && u.alive);
-  if (!target) return state;
+  const baseTarget = state.units.find((u) => u.id === targetUnitId && u.side === 'enemy' && u.alive);
+  if (!baseTarget) return state;
+
+  const hpTarget =
+    baseTarget.unitClass === 'capital' || hardpointId === 'gravity_well'
+      ? hardpointId ?? state.focusedHardpointId
+      : null;
+
+  const hpDef = hpTarget ? state.enemyHardpoints.find((h) => h.id === hpTarget && !h.destroyed) : null;
+  const resolvedTarget = hpDef
+    ? getHardpointHostUnit(hpDef.id, state.units, baseTarget) ?? baseTarget
+    : baseTarget;
 
   const activeSel =
     state.selectedUnitIds.length > 0
@@ -228,18 +260,11 @@ export function issueRtsAttackOrder(
       : state.units.filter((u) => u.side === 'allied' && u.alive).map((u) => u.id);
   const selSet = new Set(activeSel);
 
-  const hpTarget =
-    target.unitClass === 'capital'
-      ? hardpointId ?? state.focusedHardpointId
-      : null;
-
-  const hpDef = hpTarget ? state.enemyHardpoints.find((h) => h.id === hpTarget && !h.destroyed) : null;
-
   const units = state.units.map((u) => {
     if (!selSet.has(u.id) || !u.alive) return u;
     return {
       ...u,
-      targetUnitId: target.id,
+      targetUnitId: resolvedTarget.id,
       targetHardpointId: hpDef ? hpDef.id : null,
       moveTarget: null,
     };
@@ -252,7 +277,7 @@ export function issueRtsAttackOrder(
     units,
     lastCallout: hpDef
       ? `Weapons locked on enemy ${hpDef.label} — ${selSet.size} unit${selSet.size === 1 ? '' : 's'} engaging!`
-      : `Focus fire ordered on hostile ${target.name}!`,
+      : `Focus fire ordered on hostile ${resolvedTarget.name}!`,
   };
 }
 
@@ -270,12 +295,202 @@ export function setRtsPowerMode(state: SpaceRtsState, mode: EawPowerMode): Space
   };
 }
 
+export function setCapitalShieldFocus(
+  state: SpaceRtsState,
+  quadrant: ShieldArcQuadrant | null
+): SpaceRtsState {
+  if (state.finished) return state;
+  let updatedAny = false;
+  const units = state.units.map((u) => {
+    if (u.side !== 'allied' || !u.alive || !u.shieldArcs) return u;
+    updatedAny = true;
+    return {
+      ...u,
+      shieldArcs: {
+        ...u.shieldArcs,
+        focusedArc: quadrant,
+      },
+    };
+  });
+  if (!updatedAny) return state;
+
+  const label = quadrant
+    ? `${quadrant.charAt(0).toUpperCase()}${quadrant.slice(1)} Shield Arc reinforced (+85% recharge priority).`
+    : 'Capital deflector grid balanced across all 4 shield quadrants.';
+
+  return {
+    ...state,
+    units,
+    lastCallout: label,
+  };
+}
+
+export function equalizeCapitalShields(state: SpaceRtsState): SpaceRtsState {
+  if (state.finished) return state;
+  let updatedAny = false;
+  const units = state.units.map((u) => {
+    if (u.side !== 'allied' || !u.alive || !u.shieldArcs) return u;
+    updatedAny = true;
+    const nextArcs = equalizeShieldArcState(u.shieldArcs);
+    return syncUnitTotalShieldFromArcs({
+      ...u,
+      shieldArcs: nextArcs,
+    });
+  });
+  if (!updatedAny) return state;
+
+  return {
+    ...state,
+    units,
+    lastCallout: 'Shields equalized across Fore, Port, Starboard, and Aft deflector banks.',
+  };
+}
+
+export function scrambleInterceptorWing(
+  state: SpaceRtsState,
+  lore: ResolvedEraCombatLore
+): { state: SpaceRtsState; launched: boolean; message: string } {
+  if (state.finished) {
+    return { state, launched: false, message: 'Battle already resolved.' };
+  }
+  const wc = state.wingCommand;
+  if (!wc) {
+    return { state, launched: false, message: 'No carrier hangar reserves configured.' };
+  }
+  if (wc.hangarReserves <= 0) {
+    return { state, launched: false, message: 'Hangar reserves depleted — no standby interceptors left.' };
+  }
+  if (wc.scrambleCooldown > 0) {
+    return {
+      state,
+      launched: false,
+      message: `Flight deck cycling (${Math.ceil(wc.scrambleCooldown)}s until next wing scramble).`,
+    };
+  }
+
+  const flagship = getFlagshipUnit(state.units, 'allied');
+  const launchX = flagship ? flagship.x + 28 : 138;
+  const launchY = flagship ? flagship.y : state.height * 0.5;
+  const launchCount = Math.min(2, wc.hangarReserves);
+  const launchedUnits: SpaceRtsUnit[] = [];
+
+  for (let i = 0; i < launchCount; i += 1) {
+    const offsetY = (i === 0 ? -1 : 1) * 22;
+    const fighter = makeFleetUnit(
+      'allied',
+      'fighter',
+      launchX,
+      Math.max(36, Math.min(state.height - 36, launchY + offsetY)),
+      lore,
+      1.08,
+      0,
+      {
+        isWingInterceptor: true,
+        customName: `${lore.allied.starfighter} Interceptor`,
+      }
+    );
+    launchedUnits.push(fighter);
+  }
+
+  const msg = `Scrambled ${launchCount} ${lore.allied.starfighter} interceptor${launchCount > 1 ? 's' : ''} (${wc.wingStance.toUpperCase()} stance)!`;
+  return {
+    launched: true,
+    message: msg,
+    state: {
+      ...state,
+      units: [...state.units, ...launchedUnits],
+      wingCommand: {
+        ...wc,
+        hangarReserves: wc.hangarReserves - launchCount,
+        scrambleCooldown: wc.scrambleMaxCooldown,
+        interceptorsLaunched: wc.interceptorsLaunched + launchCount,
+      },
+      lastCallout: msg,
+      pendingEvents: [
+        ...state.pendingEvents,
+        {
+          kind: 'hyperspace',
+          x: launchX,
+          y: launchY,
+          color: '#38BDF8',
+          text: 'INTERCEPTORS SCRAMBLED',
+        },
+      ],
+    },
+  };
+}
+
+export function setWingStance(state: SpaceRtsState, stance: WingStance): SpaceRtsState {
+  if (!state.wingCommand) return state;
+  const notes: Record<WingStance, string> = {
+    intercept: 'Fighter Wings ordered to INTERCEPT — hunting hostile bombers & starfighters.',
+    escort: 'Fighter Wings ordered to ESCORT — screening flagship against incoming torpedoes.',
+    flank: 'Fighter Wings ordered to FLANK — diving behind weakened hostile shield arcs & projectors.',
+  };
+  return {
+    ...state,
+    wingCommand: {
+      ...state.wingCommand,
+      wingStance: stance,
+    },
+    lastCallout: notes[stance],
+  };
+}
+
+export function initiateHyperspaceRetreat(
+  state: SpaceRtsState
+): { state: SpaceRtsState; retreated: boolean; message: string } {
+  if (state.finished) {
+    return { state, retreated: false, message: 'Battle already resolved.' };
+  }
+  if (state.blockade?.gravityWellActive && state.blockade.hyperspaceLocked) {
+    const msg =
+      'Hyperspace jump locked by hostile Interdictor Gravity Well! Destroy the Gravity Well Projector or move flagship outside the field.';
+    return {
+      state: { ...state, lastCallout: msg },
+      retreated: false,
+      message: msg,
+    };
+  }
+  const allyLead = getFlagshipUnit(state.units, 'allied');
+  const msg = `${allyLead?.name ?? 'Task Force'} jumped to hyperspace — disciplined tactical withdrawal completed.`;
+  return {
+    retreated: true,
+    message: msg,
+    state: {
+      ...state,
+      finished: true,
+      won: false,
+      retreated: true,
+      lastCallout: msg,
+      pendingEvents: [
+        ...state.pendingEvents,
+        {
+          kind: 'hyperspace',
+          x: allyLead?.x ?? 120,
+          y: allyLead?.y ?? state.height * 0.5,
+          color: '#7DD3FC',
+          text: 'HYPERSPACE WITHDRAWAL',
+        },
+      ],
+    },
+  };
+}
+
 export function callRtsReinforcement(
   state: SpaceRtsState,
   unitClass: SpaceRtsUnitClass,
   lore: ResolvedEraCombatLore
 ): { state: SpaceRtsState; deployed: boolean; message: string } {
   if (state.finished) return { state, deployed: false, message: 'Battle already resolved.' };
+  if (state.blockade?.gravityWellActive && state.blockade.hyperspaceLocked) {
+    return {
+      state,
+      deployed: false,
+      message:
+        'Hyperspace corridor locked by enemy Interdictor Gravity Well — scramble hangar wings or neutralize the Gravity Well Projector!',
+    };
+  }
   const option = state.reinforcementCatalog.find((r) => r.unitClass === unitClass);
   if (!option) return { state, deployed: false, message: 'Reinforcement unavailable.' };
   if (state.commandPoints < option.cpCost) {
@@ -329,7 +544,8 @@ export function fireConcentratedFleetBarrage(
         null
       : null;
 
-  const targetPos = activeHp ? getHardpointWorldPos(enemyLead, activeHp) : { x: enemyLead.x, y: enemyLead.y };
+  const hpHost = activeHp ? getHardpointHostUnit(activeHp.id, state.units, enemyLead) ?? enemyLead : enemyLead;
+  const targetPos = activeHp ? getHardpointWorldPos(hpHost, activeHp) : { x: enemyLead.x, y: enemyLead.y };
   const allies = state.units.filter((u) => u.side === 'allied' && u.alive);
   const barrageProjectiles: SpaceRtsProjectile[] = [];
 
@@ -351,7 +567,7 @@ export function fireConcentratedFleetBarrage(
       color: '#FDE047',
       damage: ally.unitClass === 'capital' ? 24 : ally.unitClass === 'frigate' ? 16 : 10,
       bypassesShield: true,
-      targetUnitId: enemyLead.id,
+      targetUnitId: hpHost.id,
       targetHardpointId: activeHp?.id ?? null,
       life: dist / speed + 0.08,
       maxLife: dist / speed + 0.08,
@@ -364,7 +580,7 @@ export function fireConcentratedFleetBarrage(
       ...state,
       barrageCooldown: state.barrageMaxCooldown,
       projectiles: [...state.projectiles, ...barrageProjectiles],
-      lastCallout: `CONCENTRATE ALL FIRE! Full ${lore.allied.factionName} salvo locked on ${activeHp?.label ?? enemyLead.name}!`,
+      lastCallout: `CONCENTRATE ALL FIRE! Full ${lore.allied.factionName} salvo locked on ${activeHp?.label ?? hpHost.name}!`,
       pendingEvents: [
         ...state.pendingEvents,
         { kind: 'barrage', x: targetPos.x, y: targetPos.y, color: '#FDE047', text: 'CONCENTRATE FIRE!' },

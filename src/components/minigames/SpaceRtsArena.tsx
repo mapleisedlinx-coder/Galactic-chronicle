@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Compass,
+  CornerUpLeft,
   Crosshair,
   FastForward,
   HelpCircle,
@@ -10,6 +12,7 @@ import {
   Radio,
   Rocket,
   Shield,
+  ShieldAlert,
   Target,
   Users,
   Zap,
@@ -34,37 +37,46 @@ import {
   type ClashCutInBanner,
 } from '../CombatOverhaulUI';
 import {
+  activateGravityWellOverload,
   activateShieldOvercharge,
   autoResolveSpaceRts,
   callRtsReinforcement,
   createSpaceRtsState,
   cycleSpaceRtsSpeed,
+  equalizeCapitalShields,
   fireConcentratedFleetBarrage,
   fireIonCannonOverload,
   getFlagshipUnit,
+  getHardpointHostUnit,
   getHardpointWorldPos,
   getSpaceRtsLiveObjective,
   getSpaceTaskForceCounts,
+  initiateHyperspaceRetreat,
   issueRtsAttackOrder,
   issueRtsMoveOrder,
   launchProtonTorpedoRun,
   RTS_WORLD_H,
   RTS_WORLD_W,
+  scrambleInterceptorWing,
   selectAllAlliedRtsUnits,
   selectRtsTaskForceGroup,
   selectRtsUnits,
+  setCapitalShieldFocus,
   setRtsFormation,
   setRtsPowerMode,
   setSpaceRtsAutoPause,
   setSpaceRtsPaused,
+  setWingStance,
   stepSpaceRtsTick,
   type FleetFormationId,
+  type ShieldArcQuadrant,
   type SpaceRtsAcePerkModifiers,
   type SpaceRtsShipModuleModifiers,
   type SpaceRtsSpeedMultiplier,
   type SpaceRtsState,
   type SpaceRtsUnit,
   type SpaceRtsUnitClass,
+  type WingStance,
 } from '../../engine/spaceRtsEngine';
 import type { SpaceTaskForceGroupId } from '../../engine/combatEchelons';
 import {
@@ -110,6 +122,8 @@ export interface SpaceRtsArenaProps {
   scenarioTitle?: string | null;
   canvasTestId?: string;
   externalQuickPlaySignal?: number;
+  initialRtsState?: SpaceRtsState;
+  onWithdraw?: () => void;
   onStateChange?: (state: SpaceRtsState) => void;
   onFinish: (result: { won: boolean; summary: string; state: SpaceRtsState }) => void;
 }
@@ -196,6 +210,8 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   scenarioTitle,
   canvasTestId = 'military-battlefield-canvas',
   externalQuickPlaySignal = 0,
+  initialRtsState,
+  onWithdraw,
   onStateChange,
   onFinish,
 }) => {
@@ -203,6 +219,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
 
   const initialState = useMemo(
     () =>
+      initialRtsState ??
       createSpaceRtsState(lore, {
         difficulty,
         rankTier,
@@ -221,6 +238,7 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         scenarioTitle,
       }),
     [
+      initialRtsState,
       lore,
       difficulty,
       rankTier,
@@ -618,6 +636,18 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
                 scale: 1.15,
               });
             }
+          } else if (ev.kind === 'intercept') {
+            spawnBurstParticles(vfx.particles, ev.x, ev.y, '#7DD3FC', 9, 115);
+            vfx.callouts.push({
+              x: ev.x,
+              y: ev.y - 14,
+              vy: -20,
+              text: ev.text ?? 'INTERCEPTED',
+              color: '#7DD3FC',
+              life: 0.9,
+              maxLife: 0.9,
+              scale: 0.95,
+            });
           }
         }
         simRef.current = { ...next, pendingEvents: [] };
@@ -917,6 +947,61 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       const selSet = new Set(next.selectedUnitIds);
       const enemyCap = next.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
 
+      // 1c. Draw Interdictor Hyperdrive Blockade Gravity Well Perimeter
+      if (next.blockade && next.blockade.gravityWellActive) {
+        ctx.save();
+        const gx = next.blockade.gravityWellX;
+        const gy = next.blockade.gravityWellY;
+        const gr = next.blockade.gravityWellRadius;
+        const wellGrad = ctx.createRadialGradient(gx, gy, 24, gx, gy, gr);
+        wellGrad.addColorStop(0, 'rgba(244, 63, 94, 0.08)');
+        wellGrad.addColorStop(0.75, 'rgba(217, 138, 43, 0.06)');
+        wellGrad.addColorStop(1, 'rgba(244, 63, 94, 0.14)');
+        ctx.fillStyle = wellGrad;
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = next.blockade.hyperspaceLocked
+          ? 'rgba(251, 146, 60, 0.72)'
+          : 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const wellLabel = next.blockade.hyperspaceLocked
+          ? 'GRAVITY WELL · HYPERSPACE LOCKED'
+          : 'GRAVITY WELL FIELD';
+        ctx.font = 'bold 8.5px monospace';
+        ctx.textAlign = 'center';
+        const wlWidth = ctx.measureText(wellLabel).width + 12;
+        const wlX = Math.max(wlWidth / 2 + 10, Math.min(RTS_WORLD_W - wlWidth / 2 - 10, gx));
+        const wlY = Math.min(RTS_WORLD_H - 14, Math.max(56, gy + gr * 0.78));
+        ctx.fillStyle = 'rgba(18, 10, 14, 0.86)';
+        ctx.fillRect(wlX - wlWidth / 2, wlY - 9, wlWidth, 13);
+        ctx.fillStyle = 'rgba(253, 186, 116, 0.95)';
+        ctx.fillText(wellLabel, wlX, wlY);
+        ctx.restore();
+      }
+
+      if (next.blockade && next.blockade.alliedOverloadTimer > 0) {
+        const allyLeadVfx = getFlagshipUnit(next.units, 'allied');
+        if (allyLeadVfx && allyLeadVfx.alive) {
+          ctx.save();
+          const pulseR = 72 + Math.sin(time * 7) * 8;
+          ctx.strokeStyle = 'rgba(217, 138, 43, 0.78)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(allyLeadVfx.x, allyLeadVfx.y, pulseR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       // 2. Draw RTS Move Waypoints & Attack Lock Vectors for Selected Allied Ships
       for (const u of next.units) {
         if (!u.alive || u.side !== 'allied' || !selSet.has(u.id)) continue;
@@ -946,7 +1031,8 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             if (tgt.unitClass === 'capital' && u.targetHardpointId) {
               const hp = next.enemyHardpoints.find((h) => h.id === u.targetHardpointId && !h.destroyed);
               if (hp) {
-                const pos = getHardpointWorldPos(tgt, hp);
+                const hpHost = getHardpointHostUnit(hp.id, next.units, enemyCap) ?? tgt;
+                const pos = getHardpointWorldPos(hpHost, hp);
                 tx = pos.x;
                 ty = pos.y;
               }
@@ -997,13 +1083,46 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
             ctx,
             u.x,
             u.y,
-            u.isDreadnought ? 1.38 : 1.14,
+            u.isDreadnought ? 1.38 : u.isInterdictor ? 0.96 : 1.14,
             u.side === 'allied',
             u.side === 'allied' ? lore.allied.capitalArchetype : lore.enemy.capitalArchetype,
             u.side === 'allied' ? lore.allied.boltColor : lore.enemy.boltColor,
             u.shield > 0,
             time
           );
+
+          // Draw 4-Arc Directional Shield Quadrants (Fore, Port, Starboard, Aft)
+          if (u.shieldArcs) {
+            const arcR = u.radius + 10;
+            const arcs: Array<{ key: ShieldArcQuadrant; start: number; end: number }> = [
+              { key: 'fore', start: -Math.PI / 4, end: Math.PI / 4 },
+              { key: 'starboard', start: Math.PI / 4, end: (3 * Math.PI) / 4 },
+              { key: 'aft', start: (3 * Math.PI) / 4, end: (5 * Math.PI) / 4 },
+              { key: 'port', start: -(3 * Math.PI) / 4, end: -Math.PI / 4 },
+            ];
+            for (const aDef of arcs) {
+              const val = u.shieldArcs[aDef.key];
+              const ratio = u.shieldArcs.maxPerArc > 0 ? val / u.shieldArcs.maxPerArc : 0;
+              const isFocused = u.shieldArcs.focusedArc === aDef.key;
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(u.x, u.y, arcR, u.angle + aDef.start + 0.08, u.angle + aDef.end - 0.08);
+              if (val <= 0.5) {
+                ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = 'rgba(248, 113, 113, 0.55)';
+                ctx.lineWidth = 1.6;
+              } else {
+                ctx.strokeStyle = isFocused
+                  ? '#FDE047'
+                  : u.side === 'allied'
+                    ? `rgba(56, 189, 248, ${0.32 + ratio * 0.62})`
+                    : `rgba(248, 113, 113, ${0.28 + ratio * 0.56})`;
+                ctx.lineWidth = isFocused ? 3.4 : 2.1;
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
         } else if (u.unitClass === 'frigate' || u.unitClass === 'corvette') {
           drawRtsEscortShip(
             ctx,
@@ -1050,30 +1169,44 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         }
 
         // Clear Tactical Side & Role Callout Tags (always know who is yours!)
-        if (u.isFlagship || u.unitClass === 'capital' || u.unitClass === 'bomber' || u.unitClass === 'frigate') {
+        if (
+          u.isFlagship ||
+          u.isInterdictor ||
+          u.unitClass === 'capital' ||
+          u.unitClass === 'bomber' ||
+          u.unitClass === 'frigate'
+        ) {
           ctx.save();
-          ctx.font = u.isFlagship ? 'bold 9.5px monospace' : 'bold 8px monospace';
+          ctx.font = u.isFlagship || u.isInterdictor ? 'bold 9px monospace' : 'bold 8px monospace';
           ctx.textAlign = 'center';
-          const roleTag = u.isFlagship
+          const roleTag = u.isInterdictor
             ? u.side === 'allied'
-              ? '★ YOUR FLAGSHIP'
-              : '✕ ENEMY FLAGSHIP'
-            : u.unitClass === 'capital'
+              ? 'ALLY INTERDICTOR'
+              : 'INTERDICTOR'
+            : u.isFlagship
               ? u.side === 'allied'
-                ? 'ALLY CRUISER'
-                : 'HOSTILE CRUISER'
-              : u.unitClass === 'bomber'
+                ? '★ YOUR FLAGSHIP'
+                : '✕ ENEMY FLAGSHIP'
+              : u.unitClass === 'capital'
                 ? u.side === 'allied'
-                  ? 'BOMBER'
-                  : 'E-BOMBER'
-                : u.side === 'allied'
-                  ? 'FRIGATE'
-                  : 'E-FRIGATE';
-          const tagY = u.unitClass === 'capital' ? u.y - u.radius - 12 : u.y + u.radius + 12;
+                  ? 'ALLY CRUISER'
+                  : 'HOSTILE CRUISER'
+                : u.unitClass === 'bomber'
+                  ? u.side === 'allied'
+                    ? 'BOMBER'
+                    : 'E-BOMBER'
+                  : u.side === 'allied'
+                    ? 'FRIGATE'
+                    : 'E-FRIGATE';
+          const tagY = u.unitClass === 'capital' ? u.y - u.radius - 13 : u.y + u.radius + 12;
           const textW = ctx.measureText(roleTag).width + 8;
           ctx.fillStyle = u.side === 'allied' ? 'rgba(7, 25, 42, 0.84)' : 'rgba(42, 12, 18, 0.84)';
           ctx.fillRect(u.x - textW / 2, tagY - 8, textW, 11);
-          ctx.fillStyle = u.side === 'allied' ? '#7DD3FC' : '#FCA5A5';
+          ctx.fillStyle = u.isInterdictor
+            ? '#FDE68A'
+            : u.side === 'allied'
+              ? '#7DD3FC'
+              : '#FCA5A5';
           ctx.fillText(roleTag, u.x, tagY);
           ctx.restore();
         }
@@ -1090,10 +1223,12 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
         drawShieldImpactRipple(ctx, sr.x, sr.y, sr.radius, sr.angle, sr.life / sr.maxLife, sr.color);
       }
 
-      // 4. Draw Targetable Empire at War Hardpoints on Enemy Capital Ship
-      if (enemyCap) {
+      // 4. Draw Targetable Empire at War Hardpoints on Enemy Capital / Interdictor Ships
+      if (next.enemyHardpoints.length > 0) {
         for (const hp of next.enemyHardpoints) {
-          const pos = getHardpointWorldPos(enemyCap, hp);
+          const hpHost = getHardpointHostUnit(hp.id, next.units, enemyCap);
+          if (!hpHost || !hpHost.alive) continue;
+          const pos = getHardpointWorldPos(hpHost, hp);
           const ratio = hp.maxHp > 0 ? hp.hp / hp.maxHp : 0;
           const focused = next.focusedHardpointId === hp.id && !hp.destroyed;
 
@@ -1133,7 +1268,9 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
                 ? 'TURBO'
                 : hp.id === 'hangar'
                   ? 'HNGR'
-                  : 'ENGN';
+                  : hp.id === 'gravity_well'
+                    ? 'GRAV'
+                    : 'ENGN';
           ctx.fillText(hp.destroyed ? 'DEAD' : tag, pos.x, pos.y + 3);
           ctx.restore();
         }
@@ -1245,17 +1382,17 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
       return;
     }
 
-    // 1. Check if player tapped a glowing Enemy Capital Hardpoint
+    // 1. Check if player tapped a glowing Enemy Capital / Interdictor Hardpoint
     const enemyCap = cur.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
-    if (enemyCap) {
-      for (const hp of cur.enemyHardpoints) {
-        if (hp.destroyed) continue;
-        const pos = getHardpointWorldPos(enemyCap, hp);
-        if (Math.hypot(x - pos.x, y - pos.y) <= 26) {
-          playDatapadTone('laser');
-          syncHudNow(issueRtsAttackOrder(cur, enemyCap.id, hp.id));
-          return;
-        }
+    for (const hp of cur.enemyHardpoints) {
+      if (hp.destroyed) continue;
+      const hpHost = getHardpointHostUnit(hp.id, cur.units, enemyCap);
+      if (!hpHost || !hpHost.alive) continue;
+      const pos = getHardpointWorldPos(hpHost, hp);
+      if (Math.hypot(x - pos.x, y - pos.y) <= 26) {
+        playDatapadTone('laser');
+        syncHudNow(issueRtsAttackOrder(cur, hpHost.id, hp.id));
+        return;
       }
     }
 
@@ -1305,9 +1442,10 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
   const handleSelectHardpoint = (hpId: EawHardpointId) => {
     const cur = simRef.current;
     const enemyCap = cur.units.find((u) => u.side === 'enemy' && u.unitClass === 'capital' && u.alive);
-    if (!enemyCap) return;
+    const hpHost = getHardpointHostUnit(hpId, cur.units, enemyCap);
+    if (!hpHost || !hpHost.alive) return;
     playDatapadTone('laser');
-    syncHudNow(issueRtsAttackOrder(cur, enemyCap.id, hpId));
+    syncHudNow(issueRtsAttackOrder(cur, hpHost.id, hpId));
   };
 
   const handlePowerMode = (mode: EawPowerMode) => {
@@ -1552,6 +1690,68 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
               Fleet: <strong className="text-[#86EFAC]">{alliedFleet.length} Active</strong>
             </span>
           </div>
+          {alliedCap?.shieldArcs && (
+            <div className="pt-1.5 border-t border-white/[0.06] space-y-1" data-testid="space-rts-shield-wheel">
+              <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#94A3B8]">
+                <span className="inline-flex items-center gap-1 text-[#7DD3FC] font-semibold">
+                  <Compass className="w-3 h-3" aria-hidden="true" />
+                  <span>Shield Arcs (Tap to Reinforce)</span>
+                </span>
+                <button
+                  type="button"
+                  data-testid="space-rts-equalize-shields-btn"
+                  disabled={hudState.finished}
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    syncHudNow(equalizeCapitalShields(simRef.current));
+                  }}
+                  className="min-h-[30px] px-2 rounded border border-[#2C425E] bg-[#0B1422] text-[10px] font-semibold text-[#FDE68A] hover:border-[#E0A43E] disabled:opacity-40"
+                >
+                  Equalize
+                </button>
+              </div>
+              <div className="grid grid-cols-4 gap-1 font-mono-tabular text-[10px]">
+                {([
+                  { id: 'fore', label: 'Fore' },
+                  { id: 'port', label: 'Port' },
+                  { id: 'starboard', label: 'Stbd' },
+                  { id: 'aft', label: 'Aft' },
+                ] as Array<{ id: ShieldArcQuadrant; label: string }>).map((arc) => {
+                  const arcs = alliedCap.shieldArcs!;
+                  const pct =
+                    arcs.maxPerArc > 0
+                      ? Math.max(0, Math.round((arcs[arc.id] / arcs.maxPerArc) * 100))
+                      : 0;
+                  const focused = arcs.focusedArc === arc.id;
+                  return (
+                    <button
+                      key={arc.id}
+                      type="button"
+                      data-testid={`space-rts-arc-${arc.id}`}
+                      aria-pressed={focused}
+                      disabled={hudState.finished}
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        syncHudNow(setCapitalShieldFocus(simRef.current, focused ? null : arc.id));
+                      }}
+                      className={`min-h-[44px] px-1.5 py-1 rounded border text-center transition-colors ${
+                        focused
+                          ? 'border-[#E0A43E] bg-[#261D0E] text-[#FDE68A]'
+                          : pct <= 0
+                            ? 'border-[#5C2229] bg-[#1A0D11] text-[#FCA5A5]'
+                            : 'border-[#223449] bg-[#0B131F] text-[#CBD5E1] hover:border-[#38BDF8]'
+                      }`}
+                    >
+                      <div className="font-semibold leading-tight">{arc.label}</div>
+                      <div className={pct <= 0 ? 'text-[#FCA5A5]' : focused ? 'text-[#FDE047]' : 'text-[#7DD3FC]'}>
+                        {pct}%
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <div
@@ -1968,13 +2168,19 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
               <span>Hyperspace Reinforcements</span>
             </span>
             <span>
-              CP {Math.floor(hudState.commandPoints)} · Pop {hudState.popUsed}/{hudState.popCap}
+              {hudState.blockade?.gravityWellActive && hudState.blockade.hyperspaceLocked
+                ? 'LOCKED BY GRAVITY WELL'
+                : `CP ${Math.floor(hudState.commandPoints)} · Pop ${hudState.popUsed}/${hudState.popCap}`}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-1.5">
             {hudState.reinforcementCatalog.map((opt) => {
+              const hyperspaceLocked = Boolean(
+                hudState.blockade?.gravityWellActive && hudState.blockade.hyperspaceLocked
+              );
               const affordable =
+                !hyperspaceLocked &&
                 hudState.commandPoints >= opt.cpCost &&
                 hudState.popUsed + opt.popCost <= hudState.popCap &&
                 !hudState.finished;
@@ -2017,6 +2223,177 @@ export const SpaceRtsArena: React.FC<SpaceRtsArenaProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Fleet Command Wing Scramble & Hyperdrive Blockade Controls */}
+      {(hudState.wingCommand || hudState.blockade) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          {hudState.wingCommand && (
+            <div
+              data-testid="space-rts-wing-panel"
+              className="rounded-xl border border-[#1E2C3E] bg-[#0D1522] p-3 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular">
+                <span className="font-semibold text-[#7DD3FC]">
+                  Interceptor Wing Hangar
+                </span>
+                <span className="text-[#94A3B8]">
+                  Reserves {hudState.wingCommand.hangarReserves}/{hudState.wingCommand.maxReserves}
+                  {hudState.wingCommand.torpedoesIntercepted > 0
+                    ? ` · ${hudState.wingCommand.torpedoesIntercepted} Intercepted`
+                    : ''}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-1.5">
+                <button
+                  type="button"
+                  data-testid="space-rts-scramble-wing-btn"
+                  disabled={
+                    hudState.finished ||
+                    hudState.wingCommand.hangarReserves <= 0 ||
+                    hudState.wingCommand.scrambleCooldown > 0
+                  }
+                  onClick={() => {
+                    const res = scrambleInterceptorWing(simRef.current, lore);
+                    if (res.launched) {
+                      playDatapadTone('hyperspace');
+                      syncHudNow(res.state);
+                    } else {
+                      playDatapadTone('alert');
+                      syncHudNow({ ...simRef.current, lastCallout: res.message });
+                    }
+                  }}
+                  className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-bold transition-colors ${
+                    hudState.wingCommand.hangarReserves > 0 && hudState.wingCommand.scrambleCooldown <= 0
+                      ? 'border-[#38BDF8] bg-[#102840] text-white hover:bg-[#173657]'
+                      : 'border-[#1E2B3B] bg-[#0B121D] text-[#64748B]'
+                  }`}
+                >
+                  {hudState.wingCommand.hangarReserves <= 0
+                    ? 'Empty'
+                    : hudState.wingCommand.scrambleCooldown > 0
+                      ? `Deck (${Math.ceil(hudState.wingCommand.scrambleCooldown)}s)`
+                      : 'Scramble Wing'}
+                </button>
+                {([
+                  { id: 'intercept', label: 'Intercept' },
+                  { id: 'escort', label: 'Escort' },
+                  { id: 'flank', label: 'Flank' },
+                ] as Array<{ id: WingStance; label: string }>).map((st) => {
+                  const active = hudState.wingCommand!.wingStance === st.id;
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      data-testid={`space-rts-wing-stance-${st.id}`}
+                      aria-pressed={active}
+                      disabled={hudState.finished}
+                      onClick={() => {
+                        playDatapadTone('nav');
+                        syncHudNow(setWingStance(simRef.current, st.id));
+                      }}
+                      className={`min-h-[44px] px-2 rounded-lg border text-[11px] font-semibold transition-colors ${
+                        active
+                          ? 'border-[#4EBA87] bg-[#0D251E] text-[#86EFAC]'
+                          : 'border-[#233246] bg-[#101824] text-[#CBD5E1]'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {hudState.blockade && (
+            <div
+              data-testid="space-rts-blockade-panel"
+              className="rounded-xl border border-[#1E2C3E] bg-[#0D1522] p-3 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular">
+                <span className="font-semibold text-[#FDE68A] inline-flex items-center gap-1">
+                  <ShieldAlert className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
+                  <span>Hyperdrive Blockade Grid</span>
+                </span>
+                <span
+                  data-testid="space-rts-blockade-status"
+                  className={
+                    hudState.blockade.gravityWellActive && hudState.blockade.hyperspaceLocked
+                      ? 'text-[#FCA5A5] font-semibold'
+                      : 'text-[#86EFAC] font-semibold'
+                  }
+                >
+                  {hudState.blockade.gravityWellActive && hudState.blockade.hyperspaceLocked
+                    ? 'HYPERSPACE LOCKED'
+                    : 'HYPERSPACE CLEAR'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  data-testid="space-rts-gravity-overload-btn"
+                  disabled={
+                    hudState.finished || hudState.blockade.alliedOverloadCooldown > 0
+                  }
+                  onClick={() => {
+                    const res = activateGravityWellOverload(simRef.current);
+                    if (res.activated) {
+                      playDatapadTone('hyperspace');
+                      syncHudNow(res.state);
+                    } else {
+                      playDatapadTone('alert');
+                      syncHudNow({ ...simRef.current, lastCallout: res.message });
+                    }
+                  }}
+                  className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-bold transition-colors ${
+                    hudState.blockade.alliedOverloadCooldown <= 0
+                      ? 'border-[#E0A43E] bg-[#261D0E] text-[#FDE68A] hover:bg-[#352812]'
+                      : 'border-[#1E2B3B] bg-[#0B121D] text-[#64748B]'
+                  }`}
+                >
+                  {hudState.blockade.alliedOverloadTimer > 0
+                    ? `Gravity Surge (${Math.ceil(hudState.blockade.alliedOverloadTimer)}s)`
+                    : hudState.blockade.alliedOverloadCooldown > 0
+                      ? `Projectors (${Math.ceil(hudState.blockade.alliedOverloadCooldown)}s)`
+                      : 'Gravity Surge'}
+                </button>
+                <button
+                  type="button"
+                  data-testid="space-rts-withdraw-btn"
+                  disabled={
+                    hudState.finished ||
+                    (hudState.blockade.gravityWellActive && hudState.blockade.hyperspaceLocked)
+                  }
+                  onClick={() => {
+                    const res = initiateHyperspaceRetreat(simRef.current);
+                    if (res.retreated) {
+                      playDatapadTone('hyperspace');
+                      syncHudNow(res.state);
+                      onWithdraw?.();
+                      triggerFinishIfNeeded(res.state);
+                    } else {
+                      playDatapadTone('alert');
+                      syncHudNow(res.state);
+                    }
+                  }}
+                  className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                    hudState.blockade.gravityWellActive && hudState.blockade.hyperspaceLocked
+                      ? 'border-[#47222A] bg-[#190D12] text-[#94A3B8] cursor-not-allowed'
+                      : 'border-[#38BDF8]/65 bg-[#0F2235] text-[#7DD3FC] hover:bg-[#173452]'
+                  }`}
+                >
+                  <CornerUpLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {hudState.blockade.gravityWellActive && hudState.blockade.hyperspaceLocked
+                      ? 'Jump Locked'
+                      : 'Hyperspace Withdraw'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

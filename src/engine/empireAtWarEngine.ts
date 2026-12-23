@@ -5,7 +5,7 @@ import type { MilitaryBattleSession } from './types';
 // STAR WARS: EMPIRE AT WAR — SPACE & GROUND TACTICAL LAYER
 // ============================================================================
 
-export type EawHardpointId = 'shields' | 'hangar' | 'turbolasers' | 'engines';
+export type EawHardpointId = 'shields' | 'hangar' | 'turbolasers' | 'engines' | 'gravity_well';
 export type EawPowerMode = 'balanced' | 'weapons' | 'shields' | 'engines';
 export type EawReinforcementUnitId = 'corvette' | 'bombers' | 'frigate' | 'gunship' | 'walker' | 'commandos';
 export type EawBuildStructure = 'none' | 'anti_infantry_turret' | 'anti_vehicle_turret' | 'bacta_station';

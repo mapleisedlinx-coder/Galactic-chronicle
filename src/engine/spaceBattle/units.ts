@@ -12,6 +12,45 @@ export type FleetFormationId = 'wedge' | 'screen' | 'broadside' | 'swarm';
 
 export type SpaceRtsSpeedMultiplier = 0.5 | 1 | 2;
 
+export type ShieldArcQuadrant = 'fore' | 'port' | 'starboard' | 'aft';
+
+export interface ShieldArcState {
+  fore: number;
+  port: number;
+  starboard: number;
+  aft: number;
+  maxPerArc: number;
+  focusedArc: ShieldArcQuadrant | null;
+}
+
+export type WingStance = 'intercept' | 'escort' | 'flank';
+
+export interface WingCommandState {
+  wingStance: WingStance;
+  hangarReserves: number;
+  maxReserves: number;
+  scrambleCooldown: number;
+  scrambleMaxCooldown: number;
+  interceptorsLaunched: number;
+  torpedoesIntercepted: number;
+}
+
+export type BlockadeMode = 'skirmish' | 'break_blockade' | 'hold_blockade';
+
+export interface HyperdriveBlockadeState {
+  mode: BlockadeMode;
+  interdictorUnitId: string | null;
+  alliedInterdictorUnitId: string | null;
+  gravityWellX: number;
+  gravityWellY: number;
+  gravityWellRadius: number;
+  gravityWellActive: boolean;
+  hyperspaceLocked: boolean;
+  alliedOverloadCooldown: number;
+  alliedOverloadMaxCooldown: number;
+  alliedOverloadTimer: number;
+}
+
 export interface SpaceRtsIncomingAlert {
   id: string;
   kind: 'broadside' | 'reinforcement' | 'hangar';
@@ -38,6 +77,8 @@ export interface SpaceRtsUnit {
   maxHp: number;
   shield: number;
   maxShield: number;
+  /** Optional 4-quadrant directional shields for capital ships */
+  shieldArcs?: ShieldArcState;
   range: number;
   damage: number;
   fireInterval: number;
@@ -45,6 +86,11 @@ export interface SpaceRtsUnit {
   alive: boolean;
   isFlagship?: boolean;
   isDreadnought?: boolean;
+  isInterdictor?: boolean;
+  isWingInterceptor?: boolean;
+  /** Maps back to FleetCommandState escortShips[].id when launched from Fleet Command */
+  sourceEscortId?: string;
+  hullId?: string;
   /** Hyperspace drop-in visual timer (seconds remaining) */
   hyperspaceTimer: number;
   /** Player or AI waypoint target */
@@ -75,7 +121,7 @@ export interface SpaceRtsProjectile {
 }
 
 export interface SpaceRtsEvent {
-  kind: 'explosion' | 'hardpoint_destroyed' | 'hyperspace' | 'barrage' | 'hit';
+  kind: 'explosion' | 'hardpoint_destroyed' | 'hyperspace' | 'barrage' | 'hit' | 'intercept';
   x: number;
   y: number;
   color: string;
@@ -83,6 +129,7 @@ export interface SpaceRtsEvent {
   targetUnitId?: string;
   shieldAbsorbed?: boolean;
   impactAngle?: number;
+  impactQuadrant?: ShieldArcQuadrant;
 }
 
 export interface SpaceRtsReinforcementOption {
@@ -156,6 +203,7 @@ export interface SpaceRtsState {
   enemyBroadsideTimer: number;
   finished: boolean;
   won: boolean;
+  retreated?: boolean;
   totalDamageDealt: number;
   totalDamageTaken: number;
   totalShieldsRestored: number;
@@ -166,6 +214,8 @@ export interface SpaceRtsState {
   lastCallout: string;
   pendingEvents: SpaceRtsEvent[];
   reinforcementCatalog: SpaceRtsReinforcementOption[];
+  wingCommand?: WingCommandState;
+  blockade?: HyperdriveBlockadeState;
 }
 
 export const RTS_WORLD_W = 720;
@@ -177,6 +227,94 @@ let rtsSeq = 1;
 export function nextId(prefix: string): string {
   rtsSeq += 1;
   return `${prefix}_${rtsSeq}`;
+}
+
+export function normalizeAngleRad(angle: number): number {
+  let a = angle;
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a <= -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+export function createShieldArcState(
+  totalShield: number,
+  focusedArc: ShieldArcQuadrant | null = null
+): ShieldArcState {
+  const maxPerArc = totalShield > 0 ? Math.max(1, Math.round(totalShield / 4)) : 0;
+  return {
+    fore: maxPerArc,
+    port: maxPerArc,
+    starboard: maxPerArc,
+    aft: maxPerArc,
+    maxPerArc,
+    focusedArc,
+  };
+}
+
+export function equalizeShieldArcState(arcs: ShieldArcState): ShieldArcState {
+  const sum = Math.max(0, arcs.fore + arcs.port + arcs.starboard + arcs.aft);
+  const each = Math.min(arcs.maxPerArc, sum / 4);
+  return {
+    ...arcs,
+    fore: each,
+    port: each,
+    starboard: each,
+    aft: each,
+    focusedArc: null,
+  };
+}
+
+export function syncUnitTotalShieldFromArcs(unit: SpaceRtsUnit): SpaceRtsUnit {
+  if (!unit.shieldArcs) return unit;
+  const a = unit.shieldArcs;
+  const total = Math.max(0, a.fore + a.port + a.starboard + a.aft);
+  const maxTotal = Math.max(0, a.maxPerArc * 4);
+  return {
+    ...unit,
+    shield: Math.min(maxTotal, total),
+    maxShield: maxTotal,
+  };
+}
+
+export function resolveImpactQuadrant(
+  targetX: number,
+  targetY: number,
+  targetAngle: number,
+  fromX: number,
+  fromY: number
+): ShieldArcQuadrant {
+  const rel = normalizeAngleRad(Math.atan2(fromY - targetY, fromX - targetX) - targetAngle);
+  if (Math.abs(rel) <= Math.PI / 4) return 'fore';
+  if (rel > Math.PI / 4 && rel <= (3 * Math.PI) / 4) return 'starboard';
+  if (rel < -Math.PI / 4 && rel >= -(3 * Math.PI) / 4) return 'port';
+  return 'aft';
+}
+
+export function resolveImpactQuadrantFromIncomingVector(
+  targetAngle: number,
+  vx: number,
+  vy: number
+): ShieldArcQuadrant {
+  if (vx === 0 && vy === 0) return 'fore';
+  const rel = normalizeAngleRad(Math.atan2(-vy, -vx) - targetAngle);
+  if (Math.abs(rel) <= Math.PI / 4) return 'fore';
+  if (rel > Math.PI / 4 && rel <= (3 * Math.PI) / 4) return 'starboard';
+  if (rel < -Math.PI / 4 && rel >= -(3 * Math.PI) / 4) return 'port';
+  return 'aft';
+}
+
+export function getHardpointHostUnit(
+  hardpointId: EawHardpointId | null | undefined,
+  units: SpaceRtsUnit[],
+  fallbackEnemyLead?: SpaceRtsUnit
+): SpaceRtsUnit | undefined {
+  if (hardpointId === 'gravity_well') {
+    const interdictor =
+      units.find((u) => u.side === 'enemy' && u.alive && u.isInterdictor) ??
+      units.find((u) => u.side === 'enemy' && u.isInterdictor);
+    if (interdictor) return interdictor;
+  }
+  return fallbackEnemyLead ?? getFlagshipUnit(units, 'enemy');
 }
 
 export function getHardpointWorldPos(
@@ -266,7 +404,15 @@ export function makeFleetUnit(
   lore: ResolvedEraCombatLore,
   statScale = 1,
   hyperspaceTimer = 0,
-  opts?: { isFlagship?: boolean; isDreadnought?: boolean }
+  opts?: {
+    isFlagship?: boolean;
+    isDreadnought?: boolean;
+    isInterdictor?: boolean;
+    isWingInterceptor?: boolean;
+    sourceEscortId?: string;
+    hullId?: string;
+    customName?: string;
+  }
 ): SpaceRtsUnit {
   const profile = side === 'allied' ? lore.allied : lore.enemy;
   const facing = side === 'allied' ? 0 : Math.PI;
@@ -286,13 +432,17 @@ export function makeFleetUnit(
     }
   > = {
     capital: {
-      name: opts?.isDreadnought ? `Super ${profile.capitalShip}` : profile.capitalShip,
-      speed: 10,
-      radius: opts?.isDreadnought ? 52 : 44,
-      hp: Math.round(280 * statScale * dreadMult),
-      shield: Math.round(130 * statScale * dreadMult),
+      name: opts?.isDreadnought
+        ? `Super ${profile.capitalShip}`
+        : opts?.isInterdictor
+          ? `Interdictor ${profile.capitalShip}`
+          : profile.capitalShip,
+      speed: opts?.isInterdictor ? 9 : 10,
+      radius: opts?.isDreadnought ? 52 : opts?.isInterdictor ? 38 : 44,
+      hp: Math.round((opts?.isInterdictor ? 210 : 280) * statScale * dreadMult),
+      shield: Math.round((opts?.isInterdictor ? 108 : 130) * statScale * dreadMult),
       range: 340,
-      damage: Math.round(16 * statScale * (opts?.isDreadnought ? 1.25 : 1)),
+      damage: Math.round((opts?.isInterdictor ? 12 : 16) * statScale * (opts?.isDreadnought ? 1.25 : 1)),
       fireInterval: 2.05,
     },
     frigate: {
@@ -327,20 +477,22 @@ export function makeFleetUnit(
     },
     fighter: {
       name: profile.starfighter,
-      speed: 52,
+      speed: opts?.isWingInterceptor ? 58 : 52,
       radius: 11,
-      hp: Math.round(34 * statScale),
-      shield: Math.round(14 * statScale),
+      hp: Math.round((opts?.isWingInterceptor ? 38 : 34) * statScale),
+      shield: Math.round((opts?.isWingInterceptor ? 18 : 14) * statScale),
       range: 155,
-      damage: Math.round(6 * statScale),
-      fireInterval: 0.85,
+      damage: Math.round((opts?.isWingInterceptor ? 7 : 6) * statScale),
+      fireInterval: opts?.isWingInterceptor ? 0.78 : 0.85,
     },
   };
 
   const bp = blueprints[unitClass];
+  const shieldArcs = unitClass === 'capital' ? createShieldArcState(bp.shield) : undefined;
+  const maxShield = shieldArcs ? shieldArcs.maxPerArc * 4 : bp.shield;
   return {
     id: nextId(`${side}_${unitClass}`),
-    name: bp.name,
+    name: opts?.customName ?? bp.name,
     unitClass,
     side,
     x,
@@ -352,8 +504,9 @@ export function makeFleetUnit(
     radius: bp.radius,
     hp: bp.hp,
     maxHp: bp.hp,
-    shield: bp.shield,
-    maxShield: bp.shield,
+    shield: maxShield,
+    maxShield,
+    shieldArcs,
     range: bp.range,
     damage: bp.damage,
     fireInterval: bp.fireInterval,
@@ -361,6 +514,10 @@ export function makeFleetUnit(
     alive: true,
     isFlagship: Boolean(opts?.isFlagship),
     isDreadnought: Boolean(opts?.isDreadnought),
+    isInterdictor: Boolean(opts?.isInterdictor),
+    isWingInterceptor: Boolean(opts?.isWingInterceptor),
+    sourceEscortId: opts?.sourceEscortId,
+    hullId: opts?.hullId,
     hyperspaceTimer,
     moveTarget: null,
     targetUnitId: null,

@@ -1,15 +1,26 @@
 import type { ResolvedEraCombatLore } from '../eraLoreProfile';
 import type { EawHardpointId, EawPowerMode } from '../empireAtWarEngine';
 import { resolveSpaceDifficultyConfig } from '../combatEchelons';
-import { getFlagshipUnit, getHardpointWorldPos, getPopCost, makeFleetUnit, nextId } from './units';
+import {
+  getFlagshipUnit,
+  getHardpointHostUnit,
+  getHardpointWorldPos,
+  getPopCost,
+  makeFleetUnit,
+  nextId,
+  resolveImpactQuadrantFromIncomingVector,
+  syncUnitTotalShieldFromArcs,
+} from './units';
 import type {
   FleetFormationId,
+  ShieldArcQuadrant,
   SpaceRtsEvent,
   SpaceRtsIncomingAlert,
   SpaceRtsProjectile,
   SpaceRtsState,
   SpaceRtsUnit,
   SpaceRtsUnitClass,
+  WingStance,
 } from './units';
 import { callRtsReinforcement, fireConcentratedFleetBarrage } from './orders';
 
@@ -50,16 +61,23 @@ function getEffectiveDamage(
   return Math.max(2, Math.round(dmg));
 }
 
-function pickAutoTarget(unit: SpaceRtsUnit, allUnits: SpaceRtsUnit[]): SpaceRtsUnit | null {
+function pickAutoTarget(
+  unit: SpaceRtsUnit,
+  allUnits: SpaceRtsUnit[],
+  wingStance?: WingStance
+): SpaceRtsUnit | null {
   const enemies = allUnits.filter((u) => u.side !== unit.side && u.alive);
   if (enemies.length === 0) return null;
+
+  const isAlliedInterceptor =
+    unit.side === 'allied' && (unit.isWingInterceptor || unit.unitClass === 'fighter') && wingStance;
 
   return enemies.reduce((best, cand) => {
     const scoreTarget = (t: SpaceRtsUnit) => {
       const dist = Math.hypot(t.x - unit.x, t.y - unit.y);
       const woundedBonus =
         unit.side === 'enemy' ? (1 - t.hp / Math.max(1, t.maxHp)) * -110 : (1 - t.hp / Math.max(1, t.maxHp)) * -45;
-      const rolePref =
+      let rolePref =
         (unit.unitClass === 'bomber' && (t.unitClass === 'capital' || t.unitClass === 'frigate') ? -155 : 0) +
         ((unit.unitClass === 'corvette' || unit.unitClass === 'fighter') &&
         (t.unitClass === 'fighter' || t.unitClass === 'bomber')
@@ -68,10 +86,35 @@ function pickAutoTarget(unit: SpaceRtsUnit, allUnits: SpaceRtsUnit[]): SpaceRtsU
         (unit.side === 'enemy' && unit.unitClass === 'frigate' && (t.unitClass === 'frigate' || t.unitClass === 'bomber')
           ? -95
           : 0);
+
+      if (isAlliedInterceptor) {
+        if (wingStance === 'intercept' && (t.unitClass === 'bomber' || t.unitClass === 'fighter')) {
+          rolePref -= 220;
+        } else if (wingStance === 'flank' && (t.isInterdictor || t.unitClass === 'capital')) {
+          rolePref -= t.isInterdictor ? 260 : 190;
+        }
+      }
+
       return dist + rolePref + woundedBonus;
     };
     return scoreTarget(cand) < scoreTarget(best) ? cand : best;
   });
+}
+
+function pointToSegmentDist(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number
+): number {
+  const vx = bx - ax;
+  const vy = by - ay;
+  const lenSq = vx * vx + vy * vy;
+  if (lenSq <= 0.0001) return Math.hypot(px - ax, py - ay);
+  const t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / lenSq));
+  return Math.hypot(px - (ax + t * vx), py - (ay + t * vy));
 }
 
 /**
@@ -103,11 +146,16 @@ export function stepSpaceRtsTick(
   let lastCallout = state.lastCallout;
   let popUsed = state.popUsed;
   let focusedHardpointId = state.focusedHardpointId;
+  let wingCommand = state.wingCommand ? { ...state.wingCommand } : undefined;
 
-  const units = state.units.map((u) => ({ ...u }));
+  const units: SpaceRtsUnit[] = state.units.map((u) => ({
+    ...u,
+    shieldArcs: u.shieldArcs ? { ...u.shieldArcs } : undefined,
+  }));
   const projectiles: SpaceRtsProjectile[] = [];
 
-  const enemyLeadId = getFlagshipUnit(units, 'enemy')?.id;
+  const enemyLead = getFlagshipUnit(units, 'enemy');
+  const enemyLeadId = enemyLead?.id;
 
   const mapZones = state.mapZones ?? [];
   const nextRelayOwners: Record<string, 'allied' | 'enemy' | 'neutral'> = {
@@ -117,11 +165,40 @@ export function stepSpaceRtsTick(
     ...(state.pylonCooldowns ?? {}),
   };
 
-  // 1. Advance projectiles and apply impacts (including asteroid/debris/pylon occlusion)
+  const escortInterceptors =
+    wingCommand?.wingStance === 'escort'
+      ? units.filter((u) => u.side === 'allied' && u.alive && (u.isWingInterceptor || u.unitClass === 'fighter'))
+      : [];
+
+  // 1. Advance projectiles and apply impacts (including asteroid/debris/pylon occlusion & wing escort point-defense)
   for (const p of state.projectiles) {
     const nextLife = p.life - dt;
     const nx = p.x + p.vx * dt;
     const ny = p.y + p.vy * dt;
+
+    // Wing Escort Point-Defense intercepts enemy torpedoes/ion bolts near allied fighters
+    if (
+      wingCommand &&
+      wingCommand.wingStance === 'escort' &&
+      p.side === 'enemy' &&
+      (p.kind === 'torpedo' || p.kind === 'ion') &&
+      escortInterceptors.length > 0
+    ) {
+      const interceptedBy = escortInterceptors.find(
+        (fighter) => pointToSegmentDist(fighter.x, fighter.y, p.x, p.y, nx, ny) <= 62
+      );
+      if (interceptedBy) {
+        wingCommand.torpedoesIntercepted += 1;
+        events.push({
+          kind: 'intercept',
+          x: nx,
+          y: ny,
+          color: '#7DD3FC',
+          text: 'TORPEDO INTERCEPTED',
+        });
+        continue;
+      }
+    }
 
     // Check if projectile strikes solid asteroid core, wreckage hulk, or shield pylon
     let occluded = false;
@@ -149,7 +226,24 @@ export function stepSpaceRtsTick(
           !(target.side === 'enemy' && target.unitClass === 'capital' && target.id === enemyLeadId && shieldsDestroyed);
 
         let shieldAbsorbed = false;
-        if (canUseShield && target.shield > 0) {
+        let impactQuadrant: ShieldArcQuadrant | undefined;
+
+        if (target.shieldArcs) {
+          impactQuadrant = resolveImpactQuadrantFromIncomingVector(target.angle, p.vx, p.vy);
+        }
+
+        if (canUseShield && target.shieldArcs && impactQuadrant) {
+          const arcVal = target.shieldArcs[impactQuadrant];
+          if (arcVal > 0) {
+            const absorbed = Math.min(arcVal, remainingDmg);
+            target.shieldArcs[impactQuadrant] = Math.max(0, arcVal - absorbed);
+            remainingDmg -= absorbed;
+            shieldAbsorbed = absorbed > 0;
+            const synced = syncUnitTotalShieldFromArcs(target);
+            target.shield = synced.shield;
+            target.maxShield = synced.maxShield;
+          }
+        } else if (canUseShield && target.shield > 0) {
           const absorbed = Math.min(target.shield, remainingDmg);
           target.shield -= absorbed;
           remainingDmg -= absorbed;
@@ -160,10 +254,11 @@ export function stepSpaceRtsTick(
           target.hp = Math.max(0, target.hp - remainingDmg);
         }
 
-        // Apply direct damage to targeted enemy lead Capital Ship Hardpoint
-        if (hasHardpoints && target.side === 'enemy' && target.unitClass === 'capital' && target.id === enemyLeadId) {
-          const hpId = p.targetHardpointId ?? focusedHardpointId;
-          const hp = hardpoints.find((h) => h.id === hpId && !h.destroyed);
+        // Apply direct damage to targeted enemy capital ship hardpoint (routing gravity_well to Interdictor if present)
+        const expectedHpId = p.targetHardpointId ?? focusedHardpointId;
+        const hpHost = getHardpointHostUnit(expectedHpId, units, enemyLead);
+        if (hasHardpoints && target.side === 'enemy' && target.unitClass === 'capital' && target.id === hpHost?.id) {
+          const hp = hardpoints.find((h) => h.id === expectedHpId && !h.destroyed);
           if (hp) {
             const baseHpFactor = p.kind === 'torpedo' || p.kind === 'ion' ? 1.15 : 0.72;
             const hpDmg = Math.round(p.damage * baseHpFactor * (state.aceHardpointMult ?? 1));
@@ -182,6 +277,12 @@ export function stepSpaceRtsTick(
               lastCallout = `${hp.label} DESTROYED! ${hp.effectText}.`;
               if (hp.id === 'shields') {
                 target.shield = 0;
+                if (target.shieldArcs) {
+                  target.shieldArcs.fore = 0;
+                  target.shieldArcs.port = 0;
+                  target.shieldArcs.starboard = 0;
+                  target.shieldArcs.aft = 0;
+                }
               }
               const nextHp = hardpoints.find((h) => !h.destroyed);
               if (nextHp) focusedHardpointId = nextHp.id;
@@ -196,7 +297,7 @@ export function stepSpaceRtsTick(
           totalDamageTaken += p.damage;
         }
 
-        const impactAngle = Math.atan2(p.y - target.y, p.x - target.x);
+        const impactAngle = Math.atan2(-p.vy, -p.vx);
         events.push({
           kind: 'hit',
           x: nx,
@@ -205,6 +306,7 @@ export function stepSpaceRtsTick(
           targetUnitId: target.id,
           shieldAbsorbed,
           impactAngle,
+          impactQuadrant,
         });
 
         if (target.hp <= 0) {
@@ -218,6 +320,15 @@ export function stepSpaceRtsTick(
           });
           if (target.side === 'enemy') {
             enemyShipsDestroyed += 1;
+            if (target.isInterdictor) {
+              const gwHp = hardpoints.find((h) => h.id === 'gravity_well' && !h.destroyed);
+              if (gwHp) {
+                gwHp.hp = 0;
+                gwHp.destroyed = true;
+                hardpointsDestroyed += 1;
+                lastCallout = `${target.name} destroyed — Interdictor Gravity Well collapsed! Hyperspace unlocked!`;
+              }
+            }
           } else {
             alliedShipsLost += 1;
             const popBack = getPopCost(target.unitClass);
@@ -256,7 +367,6 @@ export function stepSpaceRtsTick(
     } else if (z.kind === 'defense_pylon') {
       const nextCd = Math.max(0, (nextPylonCooldowns[z.id] ?? 2.4) - dt);
       if (nextCd <= 0) {
-        // Pylon fires a defensive ion pulse at the nearest ship inside perimeter
         let nearest: SpaceRtsUnit | null = null;
         let bestD = z.radius * 2.7;
         for (const u of units) {
@@ -300,7 +410,7 @@ export function stepSpaceRtsTick(
     }
   }
 
-  // 2. Unit movement, scarcer shield regeneration, map-zone effects, smarter enemy AI, and firing
+  // 2. Unit movement, directional shield regeneration, map-zone effects, smarter enemy AI, and firing
   const diffCfg = resolveSpaceDifficultyConfig(state.difficulty ?? 'standard');
   const shieldRegenMult =
     (state.powerMode === 'shields' ? 1.9 : 1.0) *
@@ -312,6 +422,9 @@ export function stepSpaceRtsTick(
     (z) => z.kind === 'relay' && nextRelayOwners[z.id] !== 'enemy'
   );
   let relayRaidersAssigned = 0;
+
+  const allyLeadNowForEscort = getFlagshipUnit(units, 'allied');
+  const enemyOverloadSlowMult = state.blockade && state.blockade.alliedOverloadTimer > 0 ? 0.65 : 1.0;
 
   for (const u of units) {
     if (!u.alive) continue;
@@ -346,21 +459,47 @@ export function stepSpaceRtsTick(
       !inIonNebula &&
       u.maxShield > 0 &&
       !(u.side === 'enemy' && u.unitClass === 'capital' && u.id === enemyLeadId && shieldsDestroyed);
+
     if (inIonNebula && u.shield > 0) {
-      u.shield = Math.max(0, u.shield - 6.5 * dt);
+      if (u.shieldArcs) {
+        const drainEach = (6.5 * dt) / 4;
+        u.shieldArcs.fore = Math.max(0, u.shieldArcs.fore - drainEach);
+        u.shieldArcs.port = Math.max(0, u.shieldArcs.port - drainEach);
+        u.shieldArcs.starboard = Math.max(0, u.shieldArcs.starboard - drainEach);
+        u.shieldArcs.aft = Math.max(0, u.shieldArcs.aft - drainEach);
+        const synced = syncUnitTotalShieldFromArcs(u);
+        u.shield = synced.shield;
+      } else {
+        u.shield = Math.max(0, u.shield - 6.5 * dt);
+      }
     } else if (allowShieldRegen && u.shield < u.maxShield) {
       const regen =
         (u.unitClass === 'capital' ? 3.0 : 1.35) * (u.side === 'allied' ? shieldRegenMult : 0.95) * dt;
       const before = u.shield;
-      u.shield = Math.min(u.maxShield, u.shield + regen);
-      if (u.side === 'allied') totalShieldsRestored += u.shield - before;
+      if (u.shieldArcs) {
+        const a = u.shieldArcs;
+        const arcRate = (arcKey: ShieldArcQuadrant) => {
+          if (!a.focusedArc) return regen * 0.25;
+          return a.focusedArc === arcKey ? regen * (1.85 / 4) : regen * (0.5 / 4);
+        };
+        a.fore = Math.min(a.maxPerArc, a.fore + arcRate('fore'));
+        a.port = Math.min(a.maxPerArc, a.port + arcRate('port'));
+        a.starboard = Math.min(a.maxPerArc, a.starboard + arcRate('starboard'));
+        a.aft = Math.min(a.maxPerArc, a.aft + arcRate('aft'));
+        const synced = syncUnitTotalShieldFromArcs(u);
+        u.shield = synced.shield;
+        u.maxShield = synced.maxShield;
+      } else {
+        u.shield = Math.min(u.maxShield, u.shield + regen);
+      }
+      if (u.side === 'allied') totalShieldsRestored += Math.max(0, u.shield - before);
     }
 
     let target = u.targetUnitId
       ? units.find((t) => t.id === u.targetUnitId && t.alive) ?? null
       : null;
     if (!target) {
-      target = pickAutoTarget(u, units);
+      target = pickAutoTarget(u, units, wingCommand?.wingStance);
     }
 
     let destX: number | null = null;
@@ -372,12 +511,33 @@ export function stepSpaceRtsTick(
       destY = u.moveTarget.y;
       stopDist = 10;
     } else if (
+      u.side === 'allied' &&
+      (u.isWingInterceptor || u.unitClass === 'fighter') &&
+      wingCommand?.wingStance === 'escort' &&
+      allyLeadNowForEscort &&
+      allyLeadNowForEscort.alive
+    ) {
+      // Escort stance keeps interceptors screening tightly around allied flagship
+      const closeThreat =
+        target && Math.hypot(target.x - allyLeadNowForEscort.x, target.y - allyLeadNowForEscort.y) <= 135
+          ? target
+          : null;
+      if (closeThreat) {
+        destX = closeThreat.x;
+        destY = closeThreat.y;
+        stopDist = Math.max(u.range * 0.72, u.radius + closeThreat.radius + 20);
+      } else {
+        const orbitAngle = state.elapsed * 1.45 + (u.id.length % 5) * 1.25;
+        destX = allyLeadNowForEscort.x + Math.cos(orbitAngle) * 58;
+        destY = allyLeadNowForEscort.y + Math.sin(orbitAngle) * 44;
+        stopDist = 14;
+      }
+    } else if (
       u.side === 'enemy' &&
       (u.unitClass === 'corvette' || u.unitClass === 'fighter') &&
       unownedEnemyRelays.length > 0 &&
       relayRaidersAssigned < 2
     ) {
-      // Smarter Enemy AI: fast escorts actively contest neutral/allied Orbital Relays
       const relay = unownedEnemyRelays[relayRaidersAssigned % unownedEnemyRelays.length];
       relayRaidersAssigned += 1;
       destX = relay.x;
@@ -385,18 +545,27 @@ export function stepSpaceRtsTick(
       stopDist = Math.max(14, relay.radius * 0.55);
     } else if (u.unitClass === 'capital') {
       if (!(u.side === 'enemy' && u.id === enemyLeadId && enginesDestroyed)) {
-        destX = u.side === 'allied' ? 114 : state.width - 118;
+        destX = u.side === 'allied' ? 114 : u.isInterdictor ? state.width - 154 : state.width - 118;
         const offsetPhase = u.isFlagship ? 0 : 1.4;
         destY =
           (u.isFlagship ? state.height * 0.5 : Math.min(state.height - 65, Math.max(65, u.y))) +
-          Math.sin(state.elapsed * 0.45 + offsetPhase + (u.side === 'allied' ? 0 : 1.8)) * 42;
+          Math.sin(state.elapsed * 0.45 + offsetPhase + (u.side === 'allied' ? 0 : 1.8)) * 34;
         stopDist = 6;
       }
     } else if (target) {
       destX = target.x;
       destY = target.y;
-      // Enemy bombers & fighters flank slightly around central obstacles instead of flying straight in
-      if (u.side === 'enemy' && (u.unitClass === 'bomber' || u.unitClass === 'fighter')) {
+      if (
+        u.side === 'allied' &&
+        (u.isWingInterceptor || u.unitClass === 'fighter') &&
+        wingCommand?.wingStance === 'flank' &&
+        target.unitClass === 'capital'
+      ) {
+        // Flank stance dives onto top/bottom flanks of enemy capital/interdictor
+        const flankDir = u.y < target.y ? -1 : 1;
+        destX = Math.min(state.width - 42, target.x + 28);
+        destY = Math.max(36, Math.min(state.height - 36, target.y + flankDir * 44));
+      } else if (u.side === 'enemy' && (u.unitClass === 'bomber' || u.unitClass === 'fighter')) {
         const flankOffset = (u.y < state.height * 0.5 ? -1 : 1) * 38;
         if (Math.hypot(target.x - u.x, target.y - u.y) > u.range * 0.85) {
           destY = Math.max(36, Math.min(state.height - 36, target.y + flankOffset));
@@ -415,7 +584,10 @@ export function stepSpaceRtsTick(
           u.side === 'allied' && state.formation === 'swarm' && (u.unitClass === 'fighter' || u.unitClass === 'bomber')
             ? 1.25
             : 1.0;
-        const effSpeed = u.speed * zoneSpeedMult * (u.side === 'allied' ? baseSpeedMult * swarmBonus : 1.0);
+        const effSpeed =
+          u.speed *
+          zoneSpeedMult *
+          (u.side === 'allied' ? baseSpeedMult * swarmBonus : enemyOverloadSlowMult);
         u.vx = (dx / dist) * effSpeed;
         u.vy = (dy / dist) * effSpeed;
         u.x = Math.max(36, Math.min(state.width - 36, u.x + u.vx * dt));
@@ -446,9 +618,11 @@ export function stepSpaceRtsTick(
       let aimX = target.x;
       let aimY = target.y;
       let hpId: EawHardpointId | null = null;
-      if (hasHardpoints && u.side === 'allied' && target.unitClass === 'capital' && target.id === enemyLeadId) {
+      const desiredHpId = u.targetHardpointId ?? focusedHardpointId;
+      const expectedHost = getHardpointHostUnit(desiredHpId, units, enemyLead);
+      if (hasHardpoints && u.side === 'allied' && target.unitClass === 'capital' && target.id === expectedHost?.id) {
         const wantedHp =
-          hardpoints.find((h) => h.id === (u.targetHardpointId ?? focusedHardpointId) && !h.destroyed) ??
+          hardpoints.find((h) => h.id === desiredHpId && !h.destroyed) ??
           hardpoints.find((h) => !h.destroyed) ??
           null;
         if (wantedHp) {
@@ -519,10 +693,16 @@ export function stepSpaceRtsTick(
     lastCallout = `Hostile Hangar Bay scrambled ${spawned.name}! Destroy the Hangar hardpoint to stop waves.`;
   }
 
-  let enemyReinforceTimer = state.enemyReinforceTimer - dt;
+  const enemyReinforcePaused = Boolean(state.blockade && state.blockade.alliedOverloadTimer > 0);
+  let enemyReinforceTimer = enemyReinforcePaused ? state.enemyReinforceTimer : state.enemyReinforceTimer - dt;
   let enemyReinforcementsLeft = state.enemyReinforcementsLeft;
   let reinforcementArrivedNow = false;
-  if (enemyReinforcementsLeft > 0 && enemyReinforceTimer <= 0 && units.some((u) => u.side === 'enemy' && u.alive)) {
+  if (
+    !enemyReinforcePaused &&
+    enemyReinforcementsLeft > 0 &&
+    enemyReinforceTimer <= 0 &&
+    units.some((u) => u.side === 'enemy' && u.alive)
+  ) {
     enemyReinforcementsLeft -= 1;
     enemyReinforceTimer = 22.0;
     reinforcementArrivedNow = true;
@@ -586,7 +766,41 @@ export function stepSpaceRtsTick(
     }
   }
 
-  // 3b. Build 3-second advance tactical threat telegraphs so the player always sees attacks coming
+  // 3b. Update Interceptor Wing cooldown & Interdictor Gravity Well Blockade field
+  if (wingCommand) {
+    wingCommand.scrambleCooldown = Math.max(0, wingCommand.scrambleCooldown - dt);
+  }
+
+  let nextBlockade = state.blockade ? { ...state.blockade } : undefined;
+  if (nextBlockade) {
+    nextBlockade.alliedOverloadCooldown = Math.max(0, nextBlockade.alliedOverloadCooldown - dt);
+    nextBlockade.alliedOverloadTimer = Math.max(0, nextBlockade.alliedOverloadTimer - dt);
+
+    const liveInterdictor = nextBlockade.interdictorUnitId
+      ? units.find((u) => u.id === nextBlockade!.interdictorUnitId && u.alive)
+      : units.find((u) => u.side === 'enemy' && u.alive && u.isInterdictor);
+    const gwHp = hardpoints.find((h) => h.id === 'gravity_well');
+    const gwActive =
+      nextBlockade.mode === 'break_blockade' &&
+      Boolean(liveInterdictor && (!gwHp || !gwHp.destroyed));
+
+    if (liveInterdictor) {
+      nextBlockade.gravityWellX = liveInterdictor.x;
+      nextBlockade.gravityWellY = liveInterdictor.y;
+    }
+    nextBlockade.gravityWellActive = gwActive;
+
+    const allyLeadNow = getFlagshipUnit(units, 'allied');
+    nextBlockade.hyperspaceLocked = Boolean(
+      gwActive &&
+        allyLeadNow &&
+        allyLeadNow.alive &&
+        Math.hypot(allyLeadNow.x - nextBlockade.gravityWellX, allyLeadNow.y - nextBlockade.gravityWellY) <=
+          nextBlockade.gravityWellRadius
+    );
+  }
+
+  // 3c. Build 3-second advance tactical threat telegraphs so the player always sees attacks coming
   const incomingAlerts: SpaceRtsIncomingAlert[] = [];
   if (enemyCap && !turboDestroyed && enemyBroadsideTimer > 0 && enemyBroadsideTimer <= 3.0) {
     incomingAlerts.push({
@@ -599,7 +813,7 @@ export function stepSpaceRtsTick(
       color: '#FB923C',
     });
   }
-  if (enemyReinforcementsLeft > 0 && enemyReinforceTimer > 0 && enemyReinforceTimer <= 3.0) {
+  if (!enemyReinforcePaused && enemyReinforcementsLeft > 0 && enemyReinforceTimer > 0 && enemyReinforceTimer <= 3.0) {
     incomingAlerts.push({
       id: 'alert_reinforce',
       kind: 'reinforcement',
@@ -611,7 +825,7 @@ export function stepSpaceRtsTick(
     });
   }
 
-  // 4. Victory / Defeat Check (supports single-ship Tiers 1-8 and Multi-Capital Grand Armadas)
+  // 4. Victory / Defeat Check
   const hadAlliedCapital = units.some((u) => u.side === 'allied' && u.unitClass === 'capital');
   const hadEnemyCapital = units.some((u) => u.side === 'enemy' && u.unitClass === 'capital');
 
@@ -638,7 +852,7 @@ export function stepSpaceRtsTick(
     lastCallout = `${state.echelonLabel} LOST! Surviving squadrons jumping to emergency rally point.`;
   }
 
-  // 4b. Auto-Pause on Major Tactical Shifts (if enabled & battle still active)
+  // 4b. Auto-Pause on Major Tactical Shifts
   let nextPaused: boolean = state.paused;
   let nextPauseReason = state.pauseReason;
   let flagshipLowShieldAlerted = state.flagshipLowShieldAlerted ?? false;
@@ -656,7 +870,7 @@ export function stepSpaceRtsTick(
     } else if (shieldLowNow && !flagshipLowShieldAlerted) {
       flagshipLowShieldAlerted = true;
       nextPaused = true;
-      nextPauseReason = 'FLAGSHIP SHIELDS BELOW 25% — Shift Power to Shields or trigger Shield Overcharge!';
+      nextPauseReason = 'FLAGSHIP SHIELDS BELOW 25% — Reinforce facing Shield Arc or trigger Shield Overcharge!';
     }
   }
 
@@ -702,6 +916,8 @@ export function stepSpaceRtsTick(
     highestSingleHit,
     lastCallout,
     pendingEvents: events,
+    wingCommand,
+    blockade: nextBlockade,
   };
 }
 

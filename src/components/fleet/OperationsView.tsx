@@ -1,4 +1,5 @@
-import { Crosshair, Lock, Navigation, Shield, Swords } from 'lucide-react';
+import { useState } from 'react';
+import { Crosshair, Lock, Navigation, Rocket, Shield, Swords } from 'lucide-react';
 import { CollapsibleSection } from '../CollapsibleSection';
 import {
   clearResolvedBattle,
@@ -12,6 +13,8 @@ import {
   startTacticalNavalBattle,
 } from '../../engine/engine';
 import { recordNemesisEncounter } from '../../engine/chronicleSystems';
+import type { FleetBattleTheaterId } from '../../engine/types';
+import { FleetTacticalBattleModal } from './FleetTacticalBattleModal';
 import { commitFleetAction } from './useFleetCommandDeck';
 import type { useFleetCommandDeck } from './useFleetCommandDeck';
 
@@ -69,6 +72,7 @@ export function OperationsView({ panel }: { panel: Props }) {
     activePatrolId,
     activePatrolDef,
   } = panel;
+  const [tacticalTheaterId, setTacticalTheaterId] = useState<FleetBattleTheaterId | null>(null);
   if (!fleet) return null;
 
   return (
@@ -96,9 +100,22 @@ export function OperationsView({ panel }: { panel: Props }) {
                             {activeBattle.enemyCommander}
                           </div>
                         </div>
-                        <div className="font-mono-tabular text-xs text-[#7DD3FC]">
-                          Tactical Edge {activeBattle.tacticalEdge >= 0 ? '+' : ''}
-                          {activeBattle.tacticalEdge}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="font-mono-tabular text-xs text-[#7DD3FC]">
+                            Tactical Edge {activeBattle.tacticalEdge >= 0 ? '+' : ''}
+                            {activeBattle.tacticalEdge}
+                          </div>
+                          {activeBattle.phase <= 3 && !locked && !ageLocked && !logistics.mothballed && (
+                            <button
+                              type="button"
+                              data-testid="launch-live-active-battle-btn"
+                              onClick={() => setTacticalTheaterId(activeBattle.theaterId)}
+                              className="min-h-[44px] px-3.5 rounded-lg bg-[#D98A2B] text-[#090B0E] text-xs font-bold hover:bg-[#E79B3C] inline-flex items-center gap-1.5 whitespace-nowrap"
+                            >
+                              <Rocket className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Command Live Engagement</span>
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -344,35 +361,55 @@ export function OperationsView({ panel }: { panel: Props }) {
                                 Standing · Capture Eligible
                               </div>
                             </div>
-                            <button
-                              type="button"
-                              disabled={disabled}
-                              data-testid={`start-battle-${theater.id}`}
-                              onClick={() =>
-                                commitFleetAction(
-                                  onCommitState,
-                                  startTacticalNavalBattle(state, theater.id, catalog),
-                                  'confirm'
-                                )
-                              }
-                              className={`min-h-[44px] w-full rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
-                                disabled
-                                  ? 'border border-white/[0.08] bg-[#141C26] text-[#64748B] cursor-not-allowed'
-                                  : 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E59C40]'
-                              }`}
-                            >
-                              {ageLocked
-                                ? 'Requires Age 18+'
-                                : logistics.mothballed
-                                  ? 'Mothballed in Drydock'
-                                  : ongoing
-                                    ? 'Battle in Progress'
-                                    : usedThisYear
-                                      ? 'Battle Logged'
-                                      : lowReady
-                                        ? 'Needs Repairs (<40%)'
-                                        : 'Start Battle'}
-                            </button>
+                            <div className="flex flex-col sm:flex-row gap-2">
+                              <button
+                                type="button"
+                                disabled={disabled}
+                                data-testid={`launch-tactical-${theater.id}`}
+                                onClick={() => setTacticalTheaterId(theater.id)}
+                                className={`min-h-[44px] flex-1 rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center justify-center gap-1.5 ${
+                                  disabled
+                                    ? 'border border-white/[0.08] bg-[#141C26] text-[#64748B] cursor-not-allowed'
+                                    : 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E59C40]'
+                                }`}
+                              >
+                                <Rocket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>
+                                  {ageLocked
+                                    ? 'Requires Age 18+'
+                                    : logistics.mothballed
+                                      ? 'Mothballed in Drydock'
+                                      : ongoing
+                                        ? 'Battle in Progress'
+                                        : usedThisYear
+                                          ? 'Battle Logged'
+                                          : lowReady
+                                            ? 'Needs Repairs (<40%)'
+                                            : noActions
+                                              ? '0 AP Left'
+                                              : 'Launch Tactical Command'}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={disabled}
+                                data-testid={`start-battle-${theater.id}`}
+                                onClick={() =>
+                                  commitFleetAction(
+                                    onCommitState,
+                                    startTacticalNavalBattle(state, theater.id, catalog),
+                                    'confirm'
+                                  )
+                                }
+                                className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                                  disabled
+                                    ? 'border border-white/[0.08] bg-[#141C26] text-[#64748B] cursor-not-allowed'
+                                    : 'border border-white/[0.14] bg-[#121923] text-[#CBD5E1] hover:border-[#D98A2B] hover:text-white'
+                                }`}
+                              >
+                                Phase Deck
+                              </button>
+                            </div>
                           </div>
                         );
                       })}
@@ -595,6 +632,15 @@ export function OperationsView({ panel }: { panel: Props }) {
                     </div>
                   </CollapsibleSection>
                 </div>
+              )}
+              {tacticalTheaterId && (
+                <FleetTacticalBattleModal
+                  state={state}
+                  catalog={catalog}
+                  theaterId={tacticalTheaterId}
+                  onCommitState={onCommitState}
+                  onClose={() => setTacticalTheaterId(null)}
+                />
               )}
     </>
   );
