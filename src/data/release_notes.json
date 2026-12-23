@@ -1,9 +1,33 @@
 {
-  "version": "7.2.0",
-  "codename": "Meridian Forge",
-  "releasedLabel": "Version 7.2",
-  "summary": "Eliminate early-childhood drag with Starting Age presets (Age 0 / 12 / 18), Quick Adult Start, one-tap Coming-of-Age Fast-Track, and prominent Ages 12–15 Career Apprenticeships; deepen 3-phase battles with Ship Bay synergy unlocks and retreat/ribbon previews; elevate House Marriage Pacts, Force-Child Year Brief alerts, What-If Timeline branching inside Chronicle, and planetary City Districts, Smuggling Rings, and Senate Policy Wars.",
+  "version": "7.3.0",
+  "codename": "Sovereign Crown",
+  "releasedLabel": "Version 7.3",
+  "summary": "Unify late-game leadership inside the 3-lens Sovereign Command Room with Yearly Sovereign Agendas and Regime Stability, swear lasting Band Charters across 15 track-specific promotion dilemmas at Tier 6, Tier 14, and Tier 15, and surface inline bonus breakdowns linking Force Orders & Holocrons, Tycoon Depots & Syndicate Shields, Gen 2+ Living Testaments, and Ship Deck Conquest Readiness.",
   "highlights": [
+    {
+      "id": "v730_sovereign_command",
+      "category": "careers",
+      "title": "Sovereign Command Room & Yearly Agenda",
+      "metric": "3 lenses · Stability",
+      "summary": "Leadership and Supremacy now converge in one Sovereign Command Room with Reign & Crises, Staff & Decrees, and Dynasty lenses, anchored by high-stakes Yearly Sovereign Agendas and live Regime Stability tracking.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v730_band_charters",
+      "category": "careers",
+      "title": "Tier 6, 14 & 15 Band-Threshold Charters",
+      "metric": "15 dilemmas · 45 stances",
+      "summary": "Crossing into Tier 6, Tier 14, or Tier 15 across Military, Senate, Force (Light & Dark), Syndicate, or Civilian paths opens a dedicated Band Ascension decision that swears a lasting Band Charter with ongoing annual effects.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v730_cross_synergies",
+      "category": "upgrades",
+      "title": "Live Cross-System Synergy Breakdowns",
+      "metric": "4 linked engines",
+      "summary": "See Jedi Trials, Order titles & Holocrons directly in Force Duels; Tycoon Depots & Syndicate Lane Shields in Supply and Smuggling boards; Gen 2+ Living Testament escrows in Succession & Drama; and Ship Deck refits in War Room Conquest briefings.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v720_onboarding",
       "category": "upgrades",

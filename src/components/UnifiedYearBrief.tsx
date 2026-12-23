@@ -429,6 +429,24 @@ export const UnifiedYearBrief: React.FC<Props> = ({
                   </div>
                 </div>
 
+                {(sh.inheritedMotto || (sh.inheritedTrustCredits ?? 0) > 0) && (
+                  <div className="uh-row" data-testid="brief-inherited-charter">
+                    <div className="uh-row-main">
+                      <div className="uh-row-meta">
+                        Generation {state.generation ?? 1} · Inherited Dynasty Charter
+                      </div>
+                      <h3 className="uh-row-title">
+                        {sh.inheritedMotto ? `“${sh.inheritedMotto}”` : 'Ancestral Trust Carryover'}
+                      </h3>
+                      <p className="uh-row-desc">
+                        {(sh.inheritedTrustCredits ?? 0) > 0
+                          ? `Inherited +${sh.inheritedTrustCredits!.toLocaleString()} cr escrowed trust reserve from the previous generation.`
+                          : 'Your dynasty motto guides yearly Gen 2+ Succession & Legacy dispatches.'}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 {dispatches.length > 0 ? (
                   <div className="uh-list">
                     {dispatches.map((d) => (

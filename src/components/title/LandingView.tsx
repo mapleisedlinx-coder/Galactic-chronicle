@@ -25,6 +25,7 @@ import { CharacterAvatar } from '../CharacterAvatar';
 import { EraBackdropImage } from '../DatapadEmblem';
 import { LightboxCueBadge } from '../ImageLightbox';
 import { APP_VERSION } from '../../engine/appUpdater';
+import releaseNotesJson from '../../data/release_notes.json';
 import type { useTitleScreen } from './useTitleScreen';
 
 type Props = Pick<ReturnType<typeof useTitleScreen>,
@@ -95,8 +96,11 @@ export function LandingView({ panel }: { panel: Props }) {
             {/* Left Primary Launch Column */}
             <div className="wf-welcome lg:col-span-7 space-y-6">
               <div className="space-y-3.5">
-                <div className="font-mono-tabular text-xs font-medium text-[#E2A138] tracking-[0.14em] uppercase">
-                   {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS
+                <div
+                  data-testid="title-version-eyebrow"
+                  className="font-mono-tabular text-xs font-medium text-[#E2A138] tracking-[0.14em] uppercase"
+                >
+                   {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS · v{APP_VERSION} {releaseNotesJson.codename}
                 </div>
                 <h1 className="font-display text-5xl sm:text-7xl font-extrabold uppercase tracking-[0.015em] text-[#F4F7FB] leading-[0.96] [text-wrap:balance] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
                   Galactic <span>Chronicle</span>

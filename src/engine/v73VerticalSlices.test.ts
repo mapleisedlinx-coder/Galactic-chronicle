@@ -331,5 +331,12 @@ describe('v7.3 Vertical Slice 4: Ship Deck Refits & Staffed Crew feed Planetary 
     assert.ok(afterConquest.xcomAimBonus > beforeConquest.xcomAimBonus);
     assert.ok(afterConquest.xcomHpBonus > beforeConquest.xcomHpBonus);
     assert.equal(afterConquest.shipDeckSummary?.staffedStationsCount, 2);
+
+    const partialExpState = {
+      ...updated,
+      expansionState: { duelStats: { duelsFought: 1, duelsWon: 1, duelsLost: 0, masteredFormIds: [], criticalClashes: 0 } },
+    } as unknown as CharacterState;
+    const safeBonuses = getSagaCombatBonuses(partialExpState);
+    assert.equal(safeBonuses.shipDeckSummary?.staffedStationsCount, 2);
   });
 });

@@ -56,7 +56,13 @@ export function getSagaCombatBonuses(state: CharacterState): SagaCombatBonuses {
   }
 
   // 2. Mandalorian Beskar Forge & Darksaber bonuses
-  for (const pieceId of saga.mandalorianCreed.forgedPieceIds) {
+  const forgedPieceIds = Array.isArray(saga.mandalorianCreed?.forgedPieceIds)
+    ? saga.mandalorianCreed.forgedPieceIds
+    : [];
+  const ralliedClanIds = Array.isArray(saga.mandalorianCreed?.ralliedClanIds)
+    ? saga.mandalorianCreed.ralliedClanIds
+    : [];
+  for (const pieceId of forgedPieceIds) {
     const piece = sagaCatalog.mandalorianForgePieces.find((p) => p.id === pieceId);
     if (!piece) continue;
     bonuses.xcomHpBonus += piece.xcomHpBonus ?? 0;
@@ -64,16 +70,17 @@ export function getSagaCombatBonuses(state: CharacterState): SagaCombatBonuses {
     bonuses.xcomDamageBonus += piece.xcomDamageBonus ?? 0;
     if (piece.id === 'whistling_birds') bonuses.xcomExtraGrenades += 1;
   }
-  if (saga.mandalorianCreed.holdsDarksaber) {
+  if (saga.mandalorianCreed?.holdsDarksaber) {
     bonuses.xcomDamageBonus += 2;
     bonuses.xcomAimBonus += 6;
     bonuses.rtsFleetAttackPct += 8;
   }
-  bonuses.rtsFleetDefensePct += saga.mandalorianCreed.ralliedClanIds.length * 3;
+  bonuses.rtsFleetDefensePct += ralliedClanIds.length * 3;
 
   // 3. Sworn Ally Companion synergies
-  for (const comp of exp.crew) {
-    const prog = saga.loyaltyProgress[comp.id];
+  const loyaltyProgress = saga.loyaltyProgress ?? {};
+  for (const comp of exp.crew ?? []) {
+    const prog = loyaltyProgress[comp.id];
     if (!prog?.swornAlly) continue;
     const arc =
       sagaCatalog.companionLoyaltyArcs.find((a) => a.companionId === comp.id) ??
@@ -92,7 +99,7 @@ export function getSagaCombatBonuses(state: CharacterState): SagaCombatBonuses {
   }
 
   // 4. Living Heirloom Tier Bonuses
-  for (const heirloom of saga.livingHeirlooms) {
+  for (const heirloom of saga.livingHeirlooms ?? []) {
     if (heirloom.category === 'weapon') {
       bonuses.xcomDamageBonus += Math.max(1, heirloom.tier - 1);
       bonuses.xcomAimBonus += heirloom.tier * 2;
@@ -107,8 +114,11 @@ export function getSagaCombatBonuses(state: CharacterState): SagaCombatBonuses {
   }
 
   // 5. Conquered worlds supply line bonus
-  bonuses.rtsFleetAttackPct += Math.min(20, saga.conqueredPlanetIds.length * 3);
-  bonuses.rtsFleetDefensePct += Math.min(20, saga.conqueredPlanetIds.length * 3);
+  const conqueredCount = Array.isArray(saga.conqueredPlanetIds)
+    ? saga.conqueredPlanetIds.length
+    : 0;
+  bonuses.rtsFleetAttackPct += Math.min(20, conqueredCount * 3);
+  bonuses.rtsFleetDefensePct += Math.min(20, conqueredCount * 3);
 
   // 6. Starship Deck Rooms & Crew Duty Station Readiness
   const shipDeck = getShipConquestReadinessBonuses(state);

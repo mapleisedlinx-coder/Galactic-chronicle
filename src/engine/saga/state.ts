@@ -50,48 +50,56 @@ export function getFactionById(catalog: GameCatalog, factionId: string) {
 }
 
 export function getExpansionSlice(state: CharacterState) {
-  return (
-    state.expansionState ?? {
-      crew: [],
-      strongholdSafeHouseActive: false,
-      sabaccHandsWon: 0,
-      sabaccHandsPlayed: 0,
-      sabaccNetCredits: 0,
-      activeRumors: [],
-      forgedArsenal: [],
-      duelStats: {
-        duelsFought: 0,
-        duelsWon: 0,
-        duelsLost: 0,
-        masteredFormIds: [],
-        criticalClashes: 0,
-      },
-      bountyStats: {
-        huntsCompleted: 0,
-        capturedAliveCount: 0,
-        eliminatedCount: 0,
-        rivalHuntersDefeated: 0,
-        totalBountyCredits: 0,
-      },
-      convoyHistory: [],
-      proxyEspionage: {
-        covertIntel: 20,
-        plantedMoles: [],
-        coupsExecuted: 0,
-        bribedEnclaves: [],
-      },
-      dynastyVault: {
-        dynastyName: state.dynastyName || state.name.split(' ').slice(-1)[0] || 'Skywalker',
-        generationNumber: state.generation ?? 1,
-        vaultedItemIds: [],
-        vaultedFlagshipId: state.ownedStarshipIds?.[0] ?? null,
-        ancestors: [],
-      },
-      visitedPlanetIds: state.currentPlanetId ? [state.currentPlanetId] : [],
-      factionsServed: state.factionId ? [state.factionId] : [],
-      factionsBetrayed: [],
-    }
-  );
+  const dynastyName = state.dynastyName || state.name.split(' ').slice(-1)[0] || 'Skywalker';
+  const raw = state.expansionState;
+  return {
+    crew: Array.isArray(raw?.crew) ? raw.crew : [],
+    strongholdSafeHouseActive: raw?.strongholdSafeHouseActive ?? false,
+    sabaccHandsWon: raw?.sabaccHandsWon ?? 0,
+    sabaccHandsPlayed: raw?.sabaccHandsPlayed ?? 0,
+    sabaccNetCredits: raw?.sabaccNetCredits ?? 0,
+    activeRumors: Array.isArray(raw?.activeRumors) ? raw.activeRumors : [],
+    forgedArsenal: Array.isArray(raw?.forgedArsenal) ? raw.forgedArsenal : [],
+    duelStats: {
+      duelsFought: raw?.duelStats?.duelsFought ?? 0,
+      duelsWon: raw?.duelStats?.duelsWon ?? 0,
+      duelsLost: raw?.duelStats?.duelsLost ?? 0,
+      masteredFormIds: Array.isArray(raw?.duelStats?.masteredFormIds) ? raw.duelStats.masteredFormIds : [],
+      criticalClashes: raw?.duelStats?.criticalClashes ?? 0,
+    },
+    bountyStats: {
+      huntsCompleted: raw?.bountyStats?.huntsCompleted ?? 0,
+      capturedAliveCount: raw?.bountyStats?.capturedAliveCount ?? 0,
+      eliminatedCount: raw?.bountyStats?.eliminatedCount ?? 0,
+      rivalHuntersDefeated: raw?.bountyStats?.rivalHuntersDefeated ?? 0,
+      totalBountyCredits: raw?.bountyStats?.totalBountyCredits ?? 0,
+    },
+    convoyHistory: Array.isArray(raw?.convoyHistory) ? raw.convoyHistory : [],
+    proxyEspionage: {
+      covertIntel: raw?.proxyEspionage?.covertIntel ?? 20,
+      plantedMoles: Array.isArray(raw?.proxyEspionage?.plantedMoles) ? raw.proxyEspionage.plantedMoles : [],
+      coupsExecuted: raw?.proxyEspionage?.coupsExecuted ?? 0,
+      bribedEnclaves: Array.isArray(raw?.proxyEspionage?.bribedEnclaves) ? raw.proxyEspionage.bribedEnclaves : [],
+    },
+    dynastyVault: {
+      dynastyName: raw?.dynastyVault?.dynastyName || dynastyName,
+      generationNumber: raw?.dynastyVault?.generationNumber ?? state.generation ?? 1,
+      vaultedItemIds: Array.isArray(raw?.dynastyVault?.vaultedItemIds) ? raw.dynastyVault.vaultedItemIds : [],
+      vaultedFlagshipId: raw?.dynastyVault?.vaultedFlagshipId ?? state.ownedStarshipIds?.[0] ?? null,
+      ancestors: Array.isArray(raw?.dynastyVault?.ancestors) ? raw.dynastyVault.ancestors : [],
+    },
+    visitedPlanetIds: Array.isArray(raw?.visitedPlanetIds)
+      ? raw.visitedPlanetIds
+      : state.currentPlanetId
+        ? [state.currentPlanetId]
+        : [],
+    factionsServed: Array.isArray(raw?.factionsServed)
+      ? raw.factionsServed
+      : state.factionId
+        ? [state.factionId]
+        : [],
+    factionsBetrayed: Array.isArray(raw?.factionsBetrayed) ? raw.factionsBetrayed : [],
+  };
 }
 
 export function ensureTimelineSlice(state: CharacterState) {

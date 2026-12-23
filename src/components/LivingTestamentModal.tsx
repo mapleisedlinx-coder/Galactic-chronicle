@@ -114,6 +114,24 @@ export const LivingTestamentModal: React.FC<Props> = ({ state, commit, onClose }
             </div>
           </div>
 
+          {(sh.inheritedMotto || (sh.inheritedTrustCredits ?? 0) > 0) && (
+            <div className="uh-row" data-testid="living-testament-inherited-charter">
+              <div className="uh-row-main">
+                <div className="uh-row-meta">
+                  Inherited Dynasty Charter · Gen {state.generation ?? 1}
+                </div>
+                <h3 className="uh-row-title">
+                  {sh.inheritedMotto ? `“${sh.inheritedMotto}”` : 'Ancestral Lineage Active'}
+                </h3>
+                <p className="uh-row-desc">
+                  {(sh.inheritedTrustCredits ?? 0) > 0
+                    ? `${sh.inheritedTrustCredits!.toLocaleString()} cr received from your predecessor’s escrowed trust.`
+                    : 'Your predecessor’s Living Testament motto anchors your dynasty dispatch.'}
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="uh-field">
             <label htmlFor="uh-testament-heir">Designated Successor</label>
             {livingHeirs.length > 0 ? (

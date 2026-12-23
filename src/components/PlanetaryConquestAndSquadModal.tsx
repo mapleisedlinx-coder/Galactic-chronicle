@@ -192,6 +192,32 @@ export const PlanetaryConquestAndSquadModal: React.FC<PlanetaryConquestAndSquadM
             </div>
           </div>
 
+          <div
+            data-testid="warroom-ship-deck-feed"
+            className="rounded-xl border border-[#1E2C3E] bg-[#0D1420] px-3.5 py-2.5 flex flex-wrap items-baseline justify-between gap-2 text-[11px]"
+          >
+            <span className="font-semibold text-[#CBD5E1]">
+              Flagship Deck &amp; Crew Stations
+            </span>
+            <span className="font-mono-tabular text-[#7DD3FC]">
+              {bonuses.shipDeckSummary &&
+              (bonuses.shipDeckSummary.upgradedRoomsCount > 0 ||
+                bonuses.shipDeckSummary.staffedStationsCount > 0)
+                ? [
+                    `${bonuses.shipDeckSummary.upgradedRoomsCount} Refit Bay${bonuses.shipDeckSummary.upgradedRoomsCount === 1 ? '' : 's'} · ${bonuses.shipDeckSummary.staffedStationsCount}/5 Staffed`,
+                    bonuses.rtsIonCooldownScale < 1
+                      ? `Ion CD x${bonuses.rtsIonCooldownScale.toFixed(2)}`
+                      : null,
+                    bonuses.xcomDamageBonus > 0 ? `+${bonuses.xcomDamageBonus} Ground Dmg` : null,
+                    bonuses.xcomExtraMedkits > 0 ? `+${bonuses.xcomExtraMedkits} Medkit` : null,
+                    bonuses.xcomExtraGrenades > 0 ? `+${bonuses.xcomExtraGrenades} Grenade` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : 'No refit bays or crew duty stations assigned yet (Configure in Empire → Ship Quarters)'}
+            </span>
+          </div>
+
           {tab === 'conquest' && (
             <div className="space-y-4">
               {conq ? (

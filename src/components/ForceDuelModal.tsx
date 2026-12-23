@@ -9,6 +9,7 @@ import {
 import { getEraCombatLore } from '../engine/eraLoreProfile';
 import {
   commitForceDuelOutcome,
+  computeForceDuelTrainingBonuses,
   createForceDuelSession,
   ensureGalacticExpansionState,
   EXPANSION_CATALOG,
@@ -226,6 +227,7 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
   const duelGate = checkForceDuelAccess(state);
   const exp = ensureGalacticExpansionState(state);
   const eraOpponents = getEraDuelOpponents(state.eraId);
+  const trainingBonuses = useMemo(() => computeForceDuelTrainingBonuses(state), [state]);
   const lore = useMemo(
     () => getEraCombatLore(state.eraId, state.factionId),
     [state.eraId, state.factionId]
@@ -1047,6 +1049,44 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
                 </p>
               </div>
 
+              <div
+                data-testid="force-duel-training-synergy"
+                className="rounded-xl border border-[#24374F] bg-[#0B131F] p-3.5 space-y-2"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-xs font-semibold text-white">
+                    Order, Trials &amp; Holocron Edge
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                    {trainingBonuses.summaryLabels.length > 0
+                      ? [
+                          trainingBonuses.hpBonus > 0 ? `+${trainingBonuses.hpBonus} HP` : null,
+                          trainingBonuses.forcePoolBonus > 0
+                            ? `+${trainingBonuses.forcePoolBonus} Force`
+                            : null,
+                          trainingBonuses.attackBonus > 0 ? `+${trainingBonuses.attackBonus} Atk` : null,
+                          trainingBonuses.mitigationBonusPct > 0
+                            ? `+${trainingBonuses.mitigationBonusPct}% Guard`
+                            : null,
+                          trainingBonuses.critBonusPct > 0
+                            ? `+${trainingBonuses.critBonusPct}% Crit`
+                            : null,
+                          trainingBonuses.forceCostDiscount > 0
+                            ? `-${trainingBonuses.forceCostDiscount} Power Cost`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')
+                      : 'No Force Order or Holocron perks active yet'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#94A3B8] leading-relaxed">
+                  {trainingBonuses.summaryLabels.length > 0
+                    ? trainingBonuses.summaryLabels.join(' · ')
+                    : 'Complete Jedi Trials, earn a Jedi/Sith title, choose a Force Specialization, master Forms, or attune a Holocron to gain passive duel edges.'}
+                </p>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {eraOpponents.map((opp) => (
                   <div
@@ -1130,6 +1170,18 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
                       Round {session.round}/{session.maxRounds}
                     </span>
                   </div>
+                  {(session.trainingSummary?.length || trainingBonuses.summaryLabels.length > 0) && (
+                    <div
+                      data-testid="force-duel-active-training"
+                      className="font-mono-tabular text-[10px] text-[#7DD3FC] truncate"
+                    >
+                      Order Edge:{' '}
+                      {(session.trainingSummary?.length
+                        ? session.trainingSummary
+                        : trainingBonuses.summaryLabels
+                      ).join(' · ')}
+                    </div>
+                  )}
                 </div>
 
                 <div
@@ -1268,8 +1320,17 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {EXPANSION_CATALOG.lightsaberForms.map((form) => {
+                        const costDiscount = Math.max(
+                          0,
+                          session.forceCostDiscount ?? trainingBonuses.forceCostDiscount
+                        );
+                        const effectiveForceDelta =
+                          form.forceDelta < 0
+                            ? Math.min(0, form.forceDelta + costDiscount)
+                            : form.forceDelta;
                         const affordable =
-                          form.forceDelta >= 0 || session.forcePool >= Math.abs(form.forceDelta);
+                          effectiveForceDelta >= 0 ||
+                          session.forcePool >= Math.abs(effectiveForceDelta);
                         const isCounter = form.countersStance === session.enemyStance;
                         return (
                           <button
@@ -1291,14 +1352,19 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
                                 {form.numeral} · {form.name}
                               </span>
                               <span className="font-mono-tabular text-[11px] text-[#C4B5FD]">
-                                {form.forceDelta >= 0
-                                  ? `+${form.forceDelta} Force`
-                                  : `${form.forceDelta} Force`}
+                                {effectiveForceDelta >= 0
+                                  ? `+${effectiveForceDelta} Force`
+                                  : `${effectiveForceDelta} Force`}
                               </span>
                             </div>
                             <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5">
-                              Dmg ~{form.baseDamage + session.playerBonusAttack} · Mit {form.defenseMitigation}%
-                              {isCounter ? ' · COUNTER ADVANTAGE' : ''}
+                              Dmg ~{form.baseDamage + session.playerBonusAttack} · Mit{' '}
+                              {Math.min(
+                                82,
+                                form.defenseMitigation +
+                                  (session.mitigationBonusPct ?? trainingBonuses.mitigationBonusPct)
+                              )}
+                              %{isCounter ? ' · COUNTER ADVANTAGE' : ''}
                             </div>
                           </button>
                         );
@@ -1314,7 +1380,12 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {EXPANSION_CATALOG.duelForcePowers.map((power) => {
-                        const affordable = session.forcePool >= power.cost;
+                        const costDiscount = Math.max(
+                          0,
+                          session.forceCostDiscount ?? trainingBonuses.forceCostDiscount
+                        );
+                        const effectiveCost = Math.max(4, power.cost - costDiscount);
+                        const affordable = session.forcePool >= effectiveCost;
                         return (
                           <button
                             key={power.id}
@@ -1330,7 +1401,9 @@ export const ForceDuelModal: React.FC<ForceDuelModalProps> = ({
                           >
                             <div className="text-xs font-semibold text-white">{power.name}</div>
                             <div className="font-mono-tabular text-[10px] text-[#C4B5FD] mt-0.5">
-                              -{power.cost} Force · {power.damage} Dmg
+                              -{effectiveCost} Force
+                              {effectiveCost < power.cost ? ` (base -${power.cost})` : ''} ·{' '}
+                              {power.damage} Dmg
                               {power.heal > 0 ? ` · +${power.heal} HP` : ''}
                             </div>
                           </button>

@@ -265,6 +265,38 @@ export const UnderworldSyndicateTab: React.FC<UnderworldSyndicateTabProps> = ({
         {/* VIEW 1: DYNAMIC INFLUENCE-BASED SMUGGLING ROUTE CONTROL */}
         {innerView === 'routes' && (
           <div className="space-y-3" data-testid="smuggling-routes-board">
+            {summary.tycoonSynergy && (() => {
+              const syn = summary.tycoonSynergy;
+              const totalTariffBonusPct = syn.routeDividendBonusPct + syn.scarcityDividendBonusPct;
+              const convoyOddsPct = Math.round(syn.convoyOddsBonus * 100);
+              const arbitrageBonus = syn.controlledLanes * 80 + syn.monopolyLanes * 60;
+              return (
+                <div
+                  data-testid="syndicate-tycoon-synergy"
+                  className="rounded-xl border border-[#243449] bg-[#0B121C] px-3.5 py-2.5 space-y-1"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-xs font-semibold text-white">
+                      Tycoon Depots &amp; Scarcity Coupling
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#6EE7B7]">
+                      {totalTariffBonusPct > 0
+                        ? `+${totalTariffBonusPct}% Tariff Yield`
+                        : 'No Depot Bonus Active'}
+                      {convoyOddsPct > 0 ? ` · +${convoyOddsPct}% Convoy Odds` : ''}
+                      {syn.supplyShieldPct > 0
+                        ? ` · -${syn.supplyShieldPct}% Supply Disruption`
+                        : ''}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#94A3B8] leading-relaxed">
+                    {syn.depotCount > 0 || syn.scarceRegionCount > 0 || arbitrageBonus > 0
+                      ? `${syn.depotCount} Corporate Freight Depot${syn.depotCount === 1 ? '' : 's'} · ${syn.scarceRegionCount} Scarce Trade Region${syn.scarceRegionCount === 1 ? '' : 's'} · +${arbitrageBonus.toLocaleString()} cr Tycoon arbitrage (${syn.controlledLanes} controlled lane${syn.controlledLanes === 1 ? '' : 's'})`
+                      : 'Build Corporate Freight Depots in Tycoon · Boardroom or exploit scarce Trade Winds regions to amplify smuggling tariffs and Ghost Convoy payouts.'}
+                  </p>
+                </div>
+              );
+            })()}
             {summary.routes.map((route) => {
               const isExpanded = expandedRouteId === route.def.id;
               const opsLeft = Math.max(0, route.maxOpsPerYear - route.state.opsUsedThisYear);

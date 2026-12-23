@@ -24,6 +24,7 @@ import {
   assignCrewDutyStation,
   ensureShipInteriorState,
   getAssignableShipRoster,
+  getShipConquestReadinessBonuses,
   getShipDeckOperationalBonuses,
   getShipRoomCompanionVignette,
   getShipRoomTier,
@@ -986,6 +987,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   upgradeDef && roomTier < 3 ? upgradeDef.upgradeCosts[roomTier as 1 | 2] : 0;
                 const assignableRoster = getAssignableShipRoster(state);
                 const deckBonuses = getShipDeckOperationalBonuses(state);
+                const conquestFeed = getShipConquestReadinessBonuses(state);
                 const errandDone = shipInterior.lastErrandYear === state.currentYear;
 
                 return (
@@ -1090,6 +1092,35 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                             </label>
                           );
                         })}
+                      </div>
+                      <div
+                        data-testid="ship-conquest-readiness-feed"
+                        className="border-t border-white/[0.08] pt-2 text-[11px] flex flex-wrap items-baseline justify-between gap-2"
+                      >
+                        <span className="font-semibold text-[#CBD5E1]">
+                          Conquest Readiness Feed ({conquestFeed.upgradedRoomsCount} Refit Bays ·{' '}
+                          {conquestFeed.staffedStationsCount}/5 Stations)
+                        </span>
+                        <span className="font-mono-tabular text-[#86EFAC]">
+                          {conquestFeed.upgradedRoomsCount > 0 ||
+                          conquestFeed.staffedStationsCount > 0
+                            ? [
+                                `RTS +${conquestFeed.rtsFleetAttackPct}% ATK / +${conquestFeed.rtsFleetDefensePct}% DEF`,
+                                conquestFeed.rtsIonCooldownScale < 1
+                                  ? `Ion CD x${conquestFeed.rtsIonCooldownScale.toFixed(2)}`
+                                  : null,
+                                `Squad +${conquestFeed.xcomAimBonus} Aim / +${conquestFeed.xcomHpBonus} HP${conquestFeed.xcomDamageBonus > 0 ? ` / +${conquestFeed.xcomDamageBonus} Dmg` : ''}`,
+                                conquestFeed.xcomExtraMedkits > 0
+                                  ? `+${conquestFeed.xcomExtraMedkits} Medkit`
+                                  : null,
+                                conquestFeed.xcomExtraGrenades > 0
+                                  ? `+${conquestFeed.xcomExtraGrenades} Grenade`
+                                  : null,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')
+                            : 'Refit compartments or staff duty stations to feed orbital RTS & ground XCOM conquest buffs.'}
+                        </span>
                       </div>
                     </div>
 

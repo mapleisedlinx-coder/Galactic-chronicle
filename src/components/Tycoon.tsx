@@ -5,7 +5,7 @@ import type { Board, statement } from '../engine/companies';
 import { buyMarketAsset, getMarketPrice, sellMarketAsset } from '../engine/engine';
 import type { Company } from '../engine/livingWorld';
 import { marketLabel } from '../engine/regions';
-import { buildings, capacity, inputFor, plans, routeQuote } from '../engine/tycoon';
+import { buildings, capacity, inputFor, plans, routeQuote, syndicateSupplyShield } from '../engine/tycoon';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
@@ -25,6 +25,7 @@ export function Supply({ s, b, f, action, books }: Desk & { books: ReturnType<ty
   const current = ports.find(p => p.id === dispatch?.to);
   const quote = routeQuote(s, s.world!, f, b, port);
   const home = routeQuote(s, s.world!, f, b, b.hq);
+  const shield = syndicateSupplyShield(s);
   const paused = f.crisis || b.losses >= 2;
   const crate = inputFor(f.kind);
   return <>
@@ -47,6 +48,12 @@ export function Supply({ s, b, f, action, books }: Desk & { books: ReturnType<ty
           : lots.length ? 'Reserve' : 'No stock'}</b>
       </div>
     </section>
+    <p data-testid="tycoon-syndicate-shield">
+      <strong>Syndicate Lane Shield:</strong>{' '}
+      {shield.controlledLanes > 0
+        ? `${shield.controlledLanes} controlled lane${shield.controlledLanes === 1 ? '' : 's'} (${shield.monopolyLanes} monopol${shield.monopolyLanes === 1 ? 'y' : 'ies'}) · -${shield.shieldPct}% disruption loss · +${cash(shield.arbitrageBonus)} route arbitrage.`
+        : 'Inactive — control smuggling lanes in Career → Syndicate to cut disruption losses up to 55% and boost route trade quotes.'}
+    </p>
     {paused ? <p>Operations paused. Stock stays in storage until you reopen.</p> :
       books.yard.disruption > 0 ?
         <p className="br-alert">Shortfall at {b.hq.name} · −{cash(books.yard.disruption)}.

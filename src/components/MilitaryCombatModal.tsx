@@ -935,6 +935,38 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                 </fieldset>
               )}
 
+              {sagaBonuses?.shipDeckSummary &&
+                (sagaBonuses.shipDeckSummary.upgradedRoomsCount > 0 ||
+                  sagaBonuses.shipDeckSummary.staffedStationsCount > 0) && (
+                  <div
+                    data-testid="military-ship-deck-feed"
+                    className="rounded-xl border border-[#1E3148] bg-[#0B1422] px-3.5 py-2.5 flex flex-wrap items-baseline justify-between gap-2 text-[11px]"
+                  >
+                    <span className="font-semibold text-white">
+                      Flagship Deck &amp; Crew Stations ({sagaBonuses.shipDeckSummary.upgradedRoomsCount} Refit Bays ·{' '}
+                      {sagaBonuses.shipDeckSummary.staffedStationsCount}/5 Staffed)
+                    </span>
+                    <span className="font-mono-tabular text-[#86EFAC]">
+                      {isSpace
+                        ? `RTS +${sagaBonuses.rtsFleetAttackPct}% ATK · +${sagaBonuses.rtsFleetDefensePct}% DEF · Ion CD x${sagaBonuses.rtsIonCooldownScale.toFixed(2)}`
+                        : [
+                            `Squad +${sagaBonuses.xcomAimBonus} Aim · +${sagaBonuses.xcomHpBonus} HP`,
+                            sagaBonuses.xcomDamageBonus > 0
+                              ? `+${sagaBonuses.xcomDamageBonus} Dmg`
+                              : null,
+                            sagaBonuses.xcomExtraMedkits > 0
+                              ? `+${sagaBonuses.xcomExtraMedkits} Medkit`
+                              : null,
+                            sagaBonuses.xcomExtraGrenades > 0
+                              ? `+${sagaBonuses.xcomExtraGrenades} Grenade`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                    </span>
+                  </div>
+                )}
+
               {/* Command Mode Selector */}
               <div className="rounded-xl border border-[#243B54] bg-[#0C1624] p-3.5 space-y-2">
                 <div className="text-xs font-semibold text-white">Engagement Execution Mode</div>

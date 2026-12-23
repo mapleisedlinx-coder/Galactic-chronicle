@@ -235,23 +235,39 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
 
           {(preview.spouseReserve > 0 ||
             preview.institutionEndowmentGift > 0 ||
-            preview.charityAllocation > 0) && (
-            <div className="flex flex-wrap gap-2 font-mono-tabular text-[11px] text-[#FDE68A]">
+            preview.charityAllocation > 0 ||
+            preview.testamentTrustCredits > 0 ||
+            Boolean(preview.testamentMotto)) && (
+            <div
+              data-testid="succession-testament-allocations"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 font-mono-tabular text-[11px] text-[#FDE68A]"
+            >
               {preview.spouseReserve > 0 && (
-                <span className="rounded-md bg-black/35 px-2 py-1">
+                <span>
                   Spouse Reserve ({preview.livingSpouseName ?? 'Spouse'}):{' '}
                   {preview.spouseReserve.toLocaleString()} cr
                 </span>
               )}
               {preview.institutionEndowmentGift > 0 && (
-                <span className="rounded-md bg-black/35 px-2 py-1">
+                <span>
                   Institution Gift ({preview.institutionName ?? 'Order'}):{' '}
                   {preview.institutionEndowmentGift.toLocaleString()} cr
                 </span>
               )}
               {preview.charityAllocation > 0 && (
-                <span className="rounded-md bg-black/35 px-2 py-1">
+                <span>
                   Charity Relief Pool: {preview.charityAllocation.toLocaleString()} cr
+                </span>
+              )}
+              {preview.testamentTrustCredits > 0 && (
+                <span data-testid="succession-testament-trust">
+                  Living Testament Escrow: +{preview.testamentTrustCredits.toLocaleString()} cr to{' '}
+                  {preview.primaryHeirName ?? 'Heir'}
+                </span>
+              )}
+              {preview.testamentMotto && (
+                <span data-testid="succession-testament-motto" className="text-[#CBD5E1]">
+                  Dynasty Motto: “{preview.testamentMotto}”
                 </span>
               )}
             </div>
