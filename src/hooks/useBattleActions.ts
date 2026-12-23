@@ -11,6 +11,7 @@ import {
 import { playDatapadTone } from '../engine/sound';
 import type {
   CharacterState,
+  FleetBattleTheaterId,
   MilitaryBattleSession,
   MilitaryDeploymentOption,
   WartimeSurpriseEngagement,
@@ -39,6 +40,10 @@ export function useBattleActions(modals: ReturnType<typeof useGameModals>) {
 
   const [activeMilitaryBattle, setActiveMilitaryBattle] =
     useState<MilitaryBattleSession | null>(null);
+  const [activeSurpriseFleetAmbush, setActiveSurpriseFleetAmbush] = useState<{
+    theaterId: FleetBattleTheaterId;
+    nemesisName?: string;
+  } | null>(null);
   const [pendingSurpriseBattle, setPendingSurpriseBattle] =
     useState<WartimeSurpriseEngagement | null>(null);
 
@@ -223,6 +228,15 @@ export function useBattleActions(modals: ReturnType<typeof useGameModals>) {
 
   const handleAcceptSurpriseBattle = useCallback(() => {
     if (!state || !pendingSurpriseBattle) return;
+    if (pendingSurpriseBattle.isFleetNemesisAmbush && state.fleetCommand) {
+      const theaterId: FleetBattleTheaterId =
+        pendingSurpriseBattle.fleetTheaterId ?? 'pirate_armada_clash';
+      const nemesisName = pendingSurpriseBattle.nemesisName;
+      setPendingSurpriseBattle(null);
+      playDatapadTone('hyperspace');
+      setActiveSurpriseFleetAmbush({ theaterId, nemesisName });
+      return;
+    }
     const session = createMilitaryBattleSession(state, pendingSurpriseBattle.deployment, catalog);
     setPendingSurpriseBattle(null);
     playDatapadTone('confirm');
@@ -261,6 +275,8 @@ export function useBattleActions(modals: ReturnType<typeof useGameModals>) {
   return {
     activeMilitaryBattle,
     setActiveMilitaryBattle,
+    activeSurpriseFleetAmbush,
+    setActiveSurpriseFleetAmbush,
     pendingSurpriseBattle,
     setPendingSurpriseBattle,
     activeConquestBattle,

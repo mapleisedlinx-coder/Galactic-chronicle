@@ -261,6 +261,8 @@ function AppInner({ resume }: { resume: boolean }) {
   const {
     activeMilitaryBattle,
     setActiveMilitaryBattle,
+    activeSurpriseFleetAmbush,
+    setActiveSurpriseFleetAmbush,
     pendingSurpriseBattle,
     setPendingSurpriseBattle,
     activeConquestBattle,
@@ -1938,6 +1940,8 @@ function AppInner({ resume }: { resume: boolean }) {
         handleCompleteMinigame={handleCompleteMinigame}
         activeMilitaryBattle={activeMilitaryBattle}
         setActiveMilitaryBattle={setActiveMilitaryBattle}
+        activeSurpriseFleetAmbush={activeSurpriseFleetAmbush}
+        setActiveSurpriseFleetAmbush={setActiveSurpriseFleetAmbush}
         activeConquestBattle={activeConquestBattle}
         setActiveConquestBattle={setActiveConquestBattle}
         handleFinishMilitaryBattle={handleFinishMilitaryBattle}

@@ -12,6 +12,11 @@ import {
 import { getActiveModularShipBonuses } from '../engine/frontier';
 import { getDestinyBonuses } from '../engine/destinies';
 import { benefit as hasLastLightBenefit } from '../engine/lastLight';
+import {
+  formatCampaignHonorTheaterLabel,
+  formatGalacticYear,
+  getAllCampaignVictoryRibbons,
+} from '../engine/engine';
 import type {
   CharacterState,
   GameCatalog,
@@ -97,6 +102,7 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
   const lastLightActive = hasLastLightBenefit(state, 1);
   const destinyPower = isSpace ? destinyBonuses.spaceCombatPower : destinyBonuses.groundCombatPower;
   const streakBonusPct = Math.min(45, Math.max(0, mc.currentStreak) * 15);
+  const campaignRibbons = useMemo(() => getAllCampaignVictoryRibbons(state), [state]);
 
   return (
     <CollapsibleSection
@@ -241,6 +247,30 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
           <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">
             {mc.medals.map((m) => m.name).join(' · ')}
           </span>
+        </div>
+      )}
+
+      {/* Earned Sector Campaign Victory Ribbons */}
+      {campaignRibbons.length > 0 && (
+        <div
+          data-testid="military-campaign-ribbons-strip"
+          className="border-b border-[#1A2636] pb-2.5 space-y-1 text-xs"
+        >
+          <div className="inline-flex items-center gap-1.5 font-semibold text-[#7DD3FC]">
+            <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Sector Campaign Victory Ribbons ({campaignRibbons.length})</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 font-mono-tabular text-[11px]">
+            {campaignRibbons.slice(0, 6).map((r) => (
+              <div key={r.id} className="flex items-baseline justify-between gap-2 text-[#CBD5E1]">
+                <span className="truncate text-[#ECEFF4]">{r.title}</span>
+                <span className="text-[#8C9BAE] shrink-0">
+                  {formatCampaignHonorTheaterLabel(r.theater)} · {formatGalacticYear(r.yearEarned)}
+                  {r.nemesisDefeated ? ' · Nemesis' : r.decisive ? ' · Decisive' : ''}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

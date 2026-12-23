@@ -25,6 +25,7 @@ import type {
   CharacterState,
   EraTransition,
   EventData,
+  FleetBattleTheaterId,
   JobData,
   MilitaryBattleCommitSummary,
   MilitaryBattleSession,
@@ -57,6 +58,11 @@ const HolocronLegacyPosterModal = lazy(() =>
 );
 const MilitaryCombatModal = lazy(() =>
   import('./MilitaryCombatModal').then((m) => ({ default: m.MilitaryCombatModal }))
+);
+const FleetTacticalBattleModal = lazy(() =>
+  import('./fleet/FleetTacticalBattleModal').then((m) => ({
+    default: m.FleetTacticalBattleModal,
+  }))
 );
 const HyperspaceEncounterModal = lazy(() =>
   import('./StarshipQuartersAndTransitPanel').then((m) => ({
@@ -185,6 +191,16 @@ export interface AppModalHostProps {
   handleCompleteMinigame: (result: { won: boolean; score: number }) => void;
   activeMilitaryBattle: MilitaryBattleSession | null;
   setActiveMilitaryBattle: (next: MilitaryBattleSession | null) => void;
+  activeSurpriseFleetAmbush: {
+    theaterId: FleetBattleTheaterId;
+    nemesisName?: string;
+  } | null;
+  setActiveSurpriseFleetAmbush: (
+    next: {
+      theaterId: FleetBattleTheaterId;
+      nemesisName?: string;
+    } | null
+  ) => void;
   activeConquestBattle: {
     stage: 'orbital_blockade' | 'ground_assault';
     planetId: string;
@@ -295,6 +311,8 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
   handleCompleteMinigame,
   activeMilitaryBattle,
   setActiveMilitaryBattle,
+  activeSurpriseFleetAmbush,
+  setActiveSurpriseFleetAmbush,
   activeConquestBattle,
   setActiveConquestBattle,
   handleFinishMilitaryBattle,
@@ -528,6 +546,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           <MilitaryCombatModal
             initialSession={activeMilitaryBattle}
             characterState={state}
+            catalog={catalog}
             eraId={state.eraId}
             factionId={state.factionId}
             conquestStage={activeConquestBattle?.stage ?? null}
@@ -542,6 +561,22 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
               setActiveMilitaryBattle(null);
               setActiveConquestBattle(null);
             }}
+          />
+        )}
+
+        {activeSurpriseFleetAmbush && phase === 'playing' && (
+          <FleetTacticalBattleModal
+            state={state}
+            catalog={catalog}
+            theaterId={activeSurpriseFleetAmbush.theaterId}
+            nemesisName={activeSurpriseFleetAmbush.nemesisName}
+            isNemesisAmbush
+            onCommitState={(nextState, msg, tone) => {
+              commitState(nextState);
+              if (msg) showFeedback(msg);
+              if (tone) playDatapadTone(tone === 'alert' ? 'alert' : 'victory');
+            }}
+            onClose={() => setActiveSurpriseFleetAmbush(null)}
           />
         )}
 
@@ -883,7 +918,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
         )}
       </Suspense>
 
-      {pendingSurpriseBattle && !activeMilitaryBattle && phase === 'playing' && (
+      {pendingSurpriseBattle && !activeMilitaryBattle && !activeSurpriseFleetAmbush && phase === 'playing' && (
         <div
           role="dialog"
           aria-modal="true"
@@ -894,10 +929,13 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-2xl sm:rounded-2xl border border-[#7F2929] bg-[#0B111A] p-5 text-white space-y-4">
             <div className="space-y-1.5">
               <div className="font-mono-tabular text-xs font-semibold text-[#F87171]">
-                Wartime Flashpoint ·{' '}
-                {pendingSurpriseBattle.deployment.theater === 'space'
-                  ? 'Naval Space Engagement'
-                  : 'Army Ground Engagement'}
+                {pendingSurpriseBattle.isFleetNemesisAmbush
+                  ? `Nemesis Admiral Ambush · Tier ${pendingSurpriseBattle.nemesisGrudgeTier ?? 2}/4`
+                  : `Wartime Flashpoint · ${
+                      pendingSurpriseBattle.deployment.theater === 'space'
+                        ? 'Naval Space Engagement'
+                        : 'Army Ground Engagement'
+                    }`}
               </div>
               <h3 id="wartime-surprise-title" className="text-base font-semibold text-white">
                 {pendingSurpriseBattle.alertHeadline}
@@ -914,8 +952,17 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
                   {pendingSurpriseBattle.deployment.enemyForceName}
                 </strong>
               </div>
+              {pendingSurpriseBattle.isFleetNemesisAmbush &&
+                pendingSurpriseBattle.nemesisRefitLabels &&
+                pendingSurpriseBattle.nemesisRefitLabels.length > 0 && (
+                  <div className="text-[#FDE68A]">
+                    Active Refits: {pendingSurpriseBattle.nemesisRefitLabels.join(' · ')}
+                  </div>
+                )}
               <div className="text-[#86EFAC]">
-                Bonus Yield: +25% Credits, Merit & Warfront Shift · Costs 0 Annual Actions
+                {pendingSurpriseBattle.isFleetNemesisAmbush
+                  ? 'Bonus Yield: Nemesis Bounty + Sector Victory Ribbon · Costs 0 Annual Actions'
+                  : 'Bonus Yield: +25% Credits, Merit & Warfront Shift · Costs 0 Annual Actions'}
               </div>
             </div>
 
@@ -934,7 +981,9 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
                 onClick={handleAcceptSurpriseBattle}
                 className="min-h-[48px] sm:flex-1 px-4 py-2.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs sm:text-sm font-semibold hover:bg-[#EBBA61] active:scale-[0.98] transition-all"
               >
-                Take Command
+                {pendingSurpriseBattle.isFleetNemesisAmbush && state.fleetCommand
+                  ? 'Take Fleet Command'
+                  : 'Take Command'}
               </button>
             </div>
           </div>

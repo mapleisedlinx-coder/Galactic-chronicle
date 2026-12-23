@@ -82,6 +82,22 @@ export interface MilitaryShipBayBuffs {
   summaryParts: string[];
 }
 
+export type CampaignHonorTheater = 'fleet' | 'space' | 'ground';
+
+export interface CampaignVictoryRibbonRecord {
+  id: string;
+  title: string;
+  sectorName: string;
+  planetId?: string | null;
+  theater: CampaignHonorTheater;
+  battleTitle: string;
+  enemyCommander?: string;
+  yearEarned: number;
+  ageEarned: number;
+  nemesisDefeated?: boolean;
+  decisive: boolean;
+}
+
 export interface MilitaryCombatState {
   wingRecord?: Partial<Record<'sol'|'orin'|'renn',{tours:number; readyYear:number; lastPost:string}>>;
   squadmates?: MilitarySquadmateRecord[];
@@ -95,6 +111,7 @@ export interface MilitaryCombatState {
   currentStreak: number;
   bestStreak: number;
   medals: MilitaryMedalRecord[];
+  campaignRibbons?: CampaignVictoryRibbonRecord[];
   deploymentsUsedThisYear: number;
   lastSurpriseYear: number | null;
   totalDamageDealt: number;
@@ -198,6 +215,7 @@ export interface MilitaryBattleCommitSummary {
   repDelta: number;
   warfrontNote: string | null;
   newMedal: MilitaryMedalRecord | null;
+  earnedRibbon?: CampaignVictoryRibbonRecord | null;
   injurySustained: ActiveInjuryState | null;
   headline: string;
   battleStats: MilitaryBattleStats;
@@ -217,4 +235,10 @@ export interface WartimeSurpriseEngagement {
   branch: MilitaryBranchClassification;
   alertHeadline: string;
   alertBody: string;
+  isFleetNemesisAmbush?: boolean;
+  fleetTheaterId?: import('./fleetAndGuilds').FleetBattleTheaterId;
+  nemesisName?: string;
+  nemesisCallsign?: string;
+  nemesisGrudgeTier?: 1 | 2 | 3 | 4;
+  nemesisRefitLabels?: string[];
 }

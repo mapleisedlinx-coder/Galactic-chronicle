@@ -38,6 +38,10 @@ import {
   computeBattleStakesBrief,
   evaluateApproachBaySynergies,
 } from '../engine/battleReadiness';
+import {
+  computeMilitaryTacticalBreakdown,
+  formatCampaignHonorTheaterLabel,
+} from '../engine/engine';
 import { playDatapadTone, playEraCombatSfx } from '../engine/sound';
 import {
   rollCombatLoot,
@@ -56,6 +60,7 @@ import {
 import { getActiveAcePerkModifiers } from '../engine/acePerksEngine';
 import type {
   CharacterState,
+  GameCatalog,
   MilitaryApproachTacticId,
   MilitaryBattleCommitSummary,
   MilitaryBattleSession,
@@ -86,6 +91,7 @@ import { XcomSquadArena } from './minigames/XcomSquadArena';
 interface MilitaryCombatModalProps {
   initialSession: MilitaryBattleSession;
   characterState?: CharacterState;
+  catalog?: GameCatalog;
   eraId?: string;
   factionId?: string;
   conquestStage?: 'orbital_blockade' | 'ground_assault' | null;
@@ -113,6 +119,7 @@ type EngagementMode = 'live_arena' | 'tactical_rounds';
 export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   initialSession,
   characterState,
+  catalog,
   eraId,
   factionId,
   conquestStage = null,
@@ -228,6 +235,10 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
   const battleStakesBrief = useMemo(
     () => computeBattleStakesBrief(session, resolvedRankTier, selectedObjective, activeWingman?.name),
     [session, resolvedRankTier, selectedObjective, activeWingman?.name]
+  );
+  const militaryBreakdown = useMemo(
+    () => computeMilitaryTacticalBreakdown(characterState, session, catalog),
+    [characterState, session, catalog]
   );
   const kiaMemorials = characterState?.militaryCombat?.kiaMemorials ?? [];
 
@@ -729,6 +740,45 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                       </div>
                     </div>
                   </div>
+
+                  {militaryBreakdown.rows.length > 0 && (
+                    <div
+                      data-testid="military-tactical-breakdown"
+                      className="rounded-lg border border-[#1E2E42] bg-[#0B121D] p-3 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-1.5">
+                        <span className="text-xs font-semibold text-white">
+                          Combat Odds &amp; Modifier Breakdown
+                        </span>
+                        <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
+                          Allied {militaryBreakdown.alliedEffectivePower} vs Enemy {militaryBreakdown.enemyEffectivePower} ·{' '}
+                          <strong className="text-[#86EFAC]">
+                            {militaryBreakdown.oddsPct}% ({militaryBreakdown.oddsLabel})
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="divide-y divide-white/[0.06]">
+                        {militaryBreakdown.rows.map((row) => (
+                          <div
+                            key={row.id}
+                            className="py-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 text-[11px]"
+                          >
+                            <div className="min-w-0">
+                              <span className="font-semibold text-[#ECEFF4]">{row.label}</span>
+                              <span className="text-[#64748B] mx-1.5">·</span>
+                              <span className="text-[#94A3B8]">{row.source}</span>
+                              {row.unlockHint && (
+                                <div className="text-[10px] text-[#F5B041]">{row.unlockHint}</div>
+                              )}
+                            </div>
+                            <span className="font-mono-tabular text-[#86EFAC] shrink-0">
+                              {row.effectText}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1627,6 +1677,27 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
               </div>
 
               {lootDrops.length > 0 && <CombatLootCard drops={lootDrops} />}
+
+              {commitSummary.earnedRibbon && (
+                <div
+                  data-testid="military-ribbon-award"
+                  className="rounded-xl border border-[#38BDF8]/45 bg-[#0D1A26] p-3.5 flex items-start gap-3"
+                >
+                  <Award className="h-5 w-5 text-[#7DD3FC] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <div className="text-xs font-semibold text-[#7DD3FC]">
+                      Sector Campaign Victory Ribbon · {formatCampaignHonorTheaterLabel(commitSummary.earnedRibbon.theater)}
+                    </div>
+                    <div className="text-sm font-semibold text-white mt-0.5">
+                      {commitSummary.earnedRibbon.title}
+                    </div>
+                    <p className="font-mono-tabular text-[11px] text-[#CBD5E1] mt-0.5">
+                      {commitSummary.earnedRibbon.sectorName}
+                      {commitSummary.earnedRibbon.decisive ? ' · Decisive Citation' : ''}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {commitSummary.newMedal && (
                 <div className="rounded-xl border border-[#8A6525] bg-[#1C160C] p-3.5 flex items-start gap-3">

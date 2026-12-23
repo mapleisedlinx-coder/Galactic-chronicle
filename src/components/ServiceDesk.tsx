@@ -7,6 +7,11 @@ import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { CharacterState, JobData, PromotionBranchOption } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { MAX_MILITARY_DEPLOYMENTS_PER_YEAR } from '../engine/militaryCombat';
+import {
+  formatCampaignHonorTheaterLabel,
+  formatGalacticYear,
+  getAllCampaignVictoryRibbons,
+} from '../engine/engine';
 import './service.css';
 
 const count = (n: number, label: string) => n + ' ' + label + (n === 1 ? '' : 's');
@@ -191,6 +196,32 @@ export function ServiceDesk({ state, job, promotion, commit, openPromotion, depl
             tour awards the ribbon of the officer you backed most. The last choice breaks a tie. Each
             ribbon type adds +1 merit with its officer.
           </p>
+          {(() => {
+            const campaignRibbons = getAllCampaignVictoryRibbons(state);
+            if (campaignRibbons.length === 0) return null;
+            return (
+              <div data-testid="service-campaign-ribbons" className="space-y-1.5 pt-2 border-t border-white/10">
+                <small>Sector Campaign Victory Ribbons ({campaignRibbons.length})</small>
+                {campaignRibbons.map((r) => (
+                  <div key={r.id} className="svc-member">
+                    <div>
+                      <b>{r.title}</b>
+                      <span>
+                        {r.sectorName} · {r.battleTitle}
+                      </span>
+                    </div>
+                    <div>
+                      <Award size={16} />
+                      <span>
+                        {formatCampaignHonorTheaterLabel(r.theater)} · {formatGalacticYear(r.yearEarned)}
+                        {r.nemesisDefeated ? ' · Nemesis' : r.decisive ? ' · Decisive' : ''}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       )}
     </section>

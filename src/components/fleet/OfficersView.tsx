@@ -22,6 +22,13 @@ type Props = Pick<ReturnType<typeof useFleetCommandDeck>,
   | 'officers'
 >;
 
+const ROLE_TACTICAL_EFFECT: Record<string, string> = {
+  tactician: 'Live RTS: +20 Starting CP · +12% Firepower Coordination',
+  wing_commander: 'Live RTS: +2 Interceptor Wing Reserves · Dogfight Screening',
+  chief_engineer: 'Live RTS: +15% Shield Arc Capacity · Drydock Repair Discount',
+  boarding_captain: 'Live RTS: +20% Hardpoint Breach & Prize Capture Lock',
+};
+
 export function OfficersView({ panel }: { panel: Props }) {
   const {
     state,
@@ -57,6 +64,7 @@ export function OfficersView({ panel }: { panel: Props }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {OFFICER_ROLES_ORDER.map((slot) => {
                         const assigned = officers.find((o) => o.role === slot.role);
+                        const rtsRoleEffect = ROLE_TACTICAL_EFFECT[slot.role] ?? '';
                         return (
                           <div
                             key={slot.role}
@@ -78,11 +86,23 @@ export function OfficersView({ panel }: { panel: Props }) {
                                     XP {assigned.xp} · {assigned.battlesFought} Actions · -
                                     {assigned.annualSalary.toLocaleString()} cr/yr
                                   </div>
+                                  {rtsRoleEffect && (
+                                    <div className="font-mono-tabular text-[10px] text-[#86EFAC] mt-0.5">
+                                      {rtsRoleEffect}
+                                    </div>
+                                  )}
                                 </>
                               ) : (
-                                <div className="text-xs text-[#64748B] mt-1">
-                                  Billet Vacant — Recruit from Academy Dossiers below.
-                                </div>
+                                <>
+                                  <div className="text-xs text-[#64748B] mt-1">
+                                    Billet Vacant — Recruit from Academy Dossiers below.
+                                  </div>
+                                  {rtsRoleEffect && (
+                                    <div className="font-mono-tabular text-[10px] text-[#94A3B8] mt-0.5">
+                                      Unlocks: {rtsRoleEffect}
+                                    </div>
+                                  )}
+                                </>
                               )}
                             </div>
                             {assigned && (

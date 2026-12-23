@@ -1096,10 +1096,44 @@ export {
   seedFleetTacticalSimulation,
 } from './fleetTacticalBridge';
 export type {
+  FleetNemesisEscalationSummary,
   FleetTacticalCommitResult,
   FleetTacticalLaunchContext,
   FleetTacticalOutcomeReport,
   FleetTacticalSeedResult,
   FleetTheaterBlockadeConfig,
 } from './fleetTacticalBridge';
-
+export {
+  awardCampaignVictoryRibbon,
+  buildCampaignRibbonId,
+  formatCampaignHonorTheaterLabel,
+  getAllCampaignVictoryRibbons,
+  normalizeSectorName,
+} from './campaignRibbons';
+export type { AwardCampaignRibbonInput } from './campaignRibbons';
+export {
+  NEMESIS_GRUDGE_TIERS,
+  NEMESIS_REFIT_CATALOG,
+  deriveNemesisRefits,
+  escalateNemesisAdmiral,
+  findEligibleAmbushNemesis,
+  inferNemesisGrudgeTier,
+  resolveActiveNemesisForFleet,
+} from './fleetNemesis';
+export type {
+  NemesisGrudgeTierDef,
+  NemesisRefitDef,
+  ResolvedFleetNemesis,
+} from './fleetNemesis';
+export {
+  computeFleetTacticalBreakdown,
+  computeFleetTacticalModifiers,
+  computeMilitaryTacticalBreakdown,
+} from './tacticalBreakdown';
+export type {
+  FleetTacticalBreakdown,
+  FleetTacticalNumericModifiers,
+  MilitaryTacticalBreakdown,
+  TacticalModifierCategory,
+  TacticalModifierRow,
+} from './tacticalBreakdown';

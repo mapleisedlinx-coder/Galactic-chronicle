@@ -61,6 +61,14 @@ export interface NpcMemoryEntry {
   arcStage?: number;
 }
 
+export type NemesisRefitId =
+  | 'reinforced_arcs'
+  | 'gravity_projectors'
+  | 'hunter_interceptors'
+  | 'heavy_broadsides';
+
+export type NemesisGrudgeTier = 1 | 2 | 3 | 4;
+
 export interface NemesisMemoryEntry {
   id: string;
   name: string;
@@ -69,6 +77,12 @@ export interface NemesisMemoryEntry {
   encounters: number;
   lastSeenYear: number;
   adaptationNote: string;
+  grudgeTier?: NemesisGrudgeTier;
+  refits?: NemesisRefitId[];
+  callsign?: string;
+  defeats?: number;
+  victories?: number;
+  ambushReadyYear?: number;
 }
 
 export interface CharacterScarRecord {

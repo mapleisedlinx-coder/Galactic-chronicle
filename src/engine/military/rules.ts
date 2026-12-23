@@ -219,6 +219,7 @@ export function ensureMilitaryCombatState(
     currentStreak: typeof raw.currentStreak === 'number' ? raw.currentStreak : 0,
     bestStreak: typeof raw.bestStreak === 'number' ? raw.bestStreak : 0,
     medals: Array.isArray(raw.medals) ? raw.medals : [],
+    ...(Array.isArray(raw.campaignRibbons) ? { campaignRibbons: raw.campaignRibbons } : {}),
     deploymentsUsedThisYear:
       typeof raw.deploymentsUsedThisYear === 'number' ? raw.deploymentsUsedThisYear : 0,
     lastSurpriseYear: typeof raw.lastSurpriseYear === 'number' ? raw.lastSurpriseYear : null,

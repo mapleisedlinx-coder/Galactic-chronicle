@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import {
   commitFleetTacticalBattleOutcome,
+  formatCampaignHonorTheaterLabel,
   getFleetCatalogData,
   resolveBattlePrizeDecision,
   seedFleetTacticalSimulation,
@@ -32,6 +33,8 @@ interface FleetTacticalBattleModalProps {
   state: CharacterState;
   catalog: GameCatalog;
   theaterId: FleetBattleTheaterId;
+  nemesisName?: string;
+  isNemesisAmbush?: boolean;
   onCommitState?: FleetDeckCommitFn;
   onClose: () => void;
 }
@@ -44,11 +47,16 @@ export function FleetTacticalBattleModal({
   state,
   catalog,
   theaterId,
+  nemesisName,
+  isNemesisAmbush = false,
   onCommitState,
   onClose,
 }: FleetTacticalBattleModalProps) {
   const [seed] = useState<FleetTacticalSeedResult | null>(() =>
-    seedFleetTacticalSimulation(state, theaterId, catalog)
+    seedFleetTacticalSimulation(state, theaterId, catalog, {
+      preferredNemesisName: nemesisName,
+      isNemesisAmbush,
+    })
   );
   const [stage, setStage] = useState<ModalStage>('BRIEFING');
   const [quickPlaySignal, setQuickPlaySignal] = useState(0);
@@ -210,21 +218,85 @@ export function FleetTacticalBattleModal({
                   </div>
 
                   <div className="rounded-lg border border-[#47222A] bg-[#140B10] p-3 space-y-1.5">
-                    <div className="font-mono-tabular text-[11px] text-[#FCA5A5] font-semibold">
-                      HOSTILE ARMADA
+                    <div className="flex items-center justify-between gap-2 font-mono-tabular text-[11px]">
+                      <span className="text-[#FCA5A5] font-semibold">
+                        {seed.nemesis.isExistingNemesis ? 'NEMESIS ADMIRAL DOSSIER' : 'HOSTILE ARMADA'}
+                      </span>
+                      <span className="text-[#FDE68A]">
+                        Tier {seed.nemesis.grudgeTier}/4 · {seed.nemesis.tierTitle}
+                      </span>
                     </div>
                     <div className="text-sm font-bold text-[#FCA5A5]">
                       {seed.context.enemyCallsign}
                     </div>
                     <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
-                      Hull: {seed.context.enemyHullName} · Cmdr. {seed.context.enemyCommander}
+                      Hull: {seed.context.enemyHullName} · {seed.nemesis.name}
                     </div>
+                    {seed.nemesis.isExistingNemesis && (
+                      <div className="font-mono-tabular text-[11px] text-[#86EFAC]">
+                        Record: {seed.nemesis.defeats}W - {seed.nemesis.victories}L · Nemesis Bounty +
+                        {seed.nemesis.bountyCredits.toLocaleString()} cr
+                      </div>
+                    )}
+                    {seed.nemesis.refitMetas.length > 0 && (
+                      <div className="pt-1 border-t border-white/[0.08] space-y-1">
+                        {seed.nemesis.refitMetas.map((refit) => (
+                          <div key={refit.id} className="text-[11px] text-[#FDE68A]">
+                            <span className="font-semibold">{refit.label}:</span>{' '}
+                            <span className="text-[#CBD5E1] font-mono-tabular">{refit.shortTag}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     {hasBlockade && (
                       <div className="text-[11px] text-[#FDE68A] inline-flex items-center gap-1">
                         <ShieldAlert className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
                         <span>Enemy Interdictor projecting Gravity Well — destroys hyperspace jumps until neutralized.</span>
                       </div>
                     )}
+                  </div>
+                </div>
+
+                {/* Itemized Tactical Force & Modifier Breakdown */}
+                <div
+                  data-testid="fleet-tactical-breakdown"
+                  className="rounded-lg border border-[#1E2E42] bg-[#080E16] p-3 space-y-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2">
+                    <span className="text-xs font-bold text-[#ECEFF4]">
+                      Tactical Force &amp; Modifier Breakdown
+                    </span>
+                    <span className="font-mono-tabular text-[11px] font-semibold text-[#7DD3FC]">
+                      Allied {seed.breakdown.alliedEffectivePower} vs Enemy {seed.breakdown.enemyEffectivePower} ·{' '}
+                      <span className="text-[#86EFAC]">
+                        {seed.breakdown.oddsPct}% ({seed.breakdown.oddsLabel})
+                      </span>
+                    </span>
+                  </div>
+                  <div className="divide-y divide-white/[0.06]">
+                    {seed.breakdown.rows.map((row) => (
+                      <div
+                        key={row.id}
+                        className="py-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-semibold text-[#ECEFF4]">{row.label}</span>
+                          <span className="text-[#64748B] mx-1.5">·</span>
+                          <span className="text-[#94A3B8]">{row.source}</span>
+                          {row.unlockHint && (
+                            <div className="text-[10px] text-[#F5B041]">{row.unlockHint}</div>
+                          )}
+                        </div>
+                        <div className="font-mono-tabular text-right shrink-0">
+                          <span className={row.powerContribution >= 0 ? 'text-[#86EFAC]' : 'text-[#FCA5A5]'}>
+                            {row.effectText}
+                          </span>
+                          <span className="text-[#64748B] ml-2">
+                            ({row.powerContribution >= 0 ? `+${row.powerContribution}` : row.powerContribution} pwr)
+                          </span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -343,6 +415,57 @@ export function FleetTacticalBattleModal({
                       <div className="text-[#9BEBC5] inline-flex items-center gap-1.5">
                         <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{outcomeReport.officerPromotions.join(' · ')}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {outcomeReport.earnedRibbon && (
+                  <div
+                    data-testid="fleet-tactical-ribbon-award"
+                    className="rounded-lg border border-[#D98A2B]/55 bg-[#17120A] p-3 flex items-start gap-2.5 text-xs"
+                  >
+                    <Award className="w-4 h-4 text-[#D98A2B] shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="space-y-0.5">
+                      <div className="font-mono-tabular text-[10px] font-bold text-[#D98A2B] uppercase tracking-wider">
+                        Campaign Victory Ribbon Awarded · {formatCampaignHonorTheaterLabel(outcomeReport.earnedRibbon.theater)}
+                      </div>
+                      <div className="text-sm font-bold text-white">
+                        {outcomeReport.earnedRibbon.title}
+                      </div>
+                      <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
+                        {outcomeReport.earnedRibbon.sectorName}
+                        {outcomeReport.earnedRibbon.decisive ? ' · Decisive Citation' : ''}
+                        {outcomeReport.earnedRibbon.nemesisDefeated ? ' · Nemesis Defeated' : ''}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {outcomeReport.nemesisEscalation && (
+                  <div
+                    data-testid="fleet-tactical-nemesis-escalation"
+                    className="rounded-lg border border-[#47222A] bg-[#140B10] p-3 space-y-1 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px]">
+                      <span className="font-bold text-[#FCA5A5]">
+                        Nemesis Ledger: {outcomeReport.nemesisEscalation.name}
+                      </span>
+                      <span className="text-[#FDE68A]">
+                        Tier {outcomeReport.nemesisEscalation.previousTier} → Tier {outcomeReport.nemesisEscalation.newTier} ({outcomeReport.nemesisEscalation.tierTitle})
+                      </span>
+                    </div>
+                    {outcomeReport.nemesisEscalation.bountyAwarded > 0 && (
+                      <div className="font-mono-tabular text-[11px] text-[#86EFAC]">
+                        Nemesis Bounty Claimed: +{outcomeReport.nemesisEscalation.bountyAwarded.toLocaleString()} cr
+                      </div>
+                    )}
+                    {outcomeReport.nemesisEscalation.newlyFittedLabels.length > 0 && (
+                      <div className="text-[11px] text-[#CBD5E1]">
+                        Next-Clash Flagship Refits Installed:{' '}
+                        <span className="text-[#FDE68A]">
+                          {outcomeReport.nemesisEscalation.newlyFittedLabels.join(' · ')}
+                        </span>
                       </div>
                     )}
                   </div>

@@ -168,6 +168,8 @@ export interface FleetActiveBattleState {
   repEarned?: number;
   prizeOffer?: FleetPrizeOffer | null;
   prizeResolved?: boolean;
+  nemesisTier?: 1 | 2 | 3 | 4;
+  nemesisRefits?: import('./progression').NemesisRefitId[];
   log: FleetBattleLogEntry[];
 }
 
@@ -201,6 +203,7 @@ export interface FleetCommandState {
   activeBattle?: FleetActiveBattleState | null;
   lastMajorBattleYear?: number;
   battleStats?: FleetBattleRecordStats;
+  campaignRibbons?: import('./combat').CampaignVictoryRibbonRecord[];
 }
 
 // ============================================================================

@@ -1,9 +1,13 @@
-import { useState } from 'react';
-import { Crosshair, Lock, Navigation, Rocket, Shield, Swords } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Award, Crosshair, Lock, Navigation, Rocket, Shield, Swords } from 'lucide-react';
 import { CollapsibleSection } from '../CollapsibleSection';
 import {
   clearResolvedBattle,
+  computeFleetTacticalBreakdown,
   executeFleetOperation,
+  formatCampaignHonorTheaterLabel,
+  formatGalacticYear,
+  getAllCampaignVictoryRibbons,
   getTacticalPhaseOptions,
   isFleetFormationUnlocked,
   resolveBattlePrizeDecision,
@@ -73,12 +77,103 @@ export function OperationsView({ panel }: { panel: Props }) {
     activePatrolDef,
   } = panel;
   const [tacticalTheaterId, setTacticalTheaterId] = useState<FleetBattleTheaterId | null>(null);
+  const tacticalBreakdown = useMemo(
+    () =>
+      fleet
+        ? computeFleetTacticalBreakdown(
+            state,
+            activeBattle?.theaterId ?? theaters[0]?.id ?? 'pirate_armada_clash',
+            catalog
+          )
+        : null,
+    [state, fleet, activeBattle?.theaterId, theaters, catalog]
+  );
+  const campaignRibbons = useMemo(() => getAllCampaignVictoryRibbons(state), [state]);
   if (!fleet) return null;
 
   return (
     <>
               {subView === 'ops' && (
                 <div className="space-y-3" data-testid="fleet-view-ops">
+                  {/* TASK FORCE COMBAT READINESS & NEMESIS THREAT BREAKDOWN */}
+                  {tacticalBreakdown && (
+                    <div
+                      data-testid="fleet-tactical-readiness-panel"
+                      className="rounded-lg border border-white/[0.1] bg-[#0B111A] p-3.5 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/[0.08] pb-2">
+                        <div>
+                          <div className="text-xs font-bold text-[#ECEFF4]">
+                            Task Force Combat Projection &amp; Modifiers
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
+                            Allied {tacticalBreakdown.alliedEffectivePower} vs Enemy {tacticalBreakdown.enemyEffectivePower} ·{' '}
+                            <span className="text-[#86EFAC] font-semibold">
+                              {tacticalBreakdown.oddsPct}% ({tacticalBreakdown.oddsLabel})
+                            </span>
+                          </div>
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-right">
+                          <span className="text-[#FCA5A5] font-semibold">
+                            {tacticalBreakdown.nemesis.name}
+                          </span>{' '}
+                          <span className="text-[#FDE68A]">
+                            · Tier {tacticalBreakdown.nemesis.grudgeTier}/4 ({tacticalBreakdown.nemesis.tierTitle})
+                          </span>
+                          {tacticalBreakdown.nemesis.refitMetas.length > 0 && (
+                            <div className="text-[10px] text-[#94A3B8]">
+                              Refits: {tacticalBreakdown.nemesis.refitMetas.map((r) => r.shortTag).join(' · ')}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+                        {tacticalBreakdown.rows.map((row) => (
+                          <div
+                            key={row.id}
+                            className="flex items-baseline justify-between gap-2 border-b border-white/[0.05] pb-1"
+                          >
+                            <div className="min-w-0">
+                              <span className="font-semibold text-[#CBD5E1]">{row.label}</span>
+                              {row.unlockHint && (
+                                <div className="text-[10px] text-[#D98A2B] truncate">{row.unlockHint}</div>
+                              )}
+                            </div>
+                            <span
+                              className={`font-mono-tabular shrink-0 ${
+                                row.powerContribution >= 0 ? 'text-[#7DD3FC]' : 'text-[#FCA5A5]'
+                              }`}
+                            >
+                              {row.powerContribution >= 0 ? `+${row.powerContribution}` : row.powerContribution} pwr
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {campaignRibbons.length > 0 && (
+                        <div
+                          data-testid="fleet-campaign-ribbons-strip"
+                          className="pt-1 border-t border-white/[0.08] flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]"
+                        >
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#D98A2B]">
+                            <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Sector Ribbons ({campaignRibbons.length}):</span>
+                          </span>
+                          <span className="font-mono-tabular text-[#CBD5E1]">
+                            {campaignRibbons
+                              .slice(0, 4)
+                              .map(
+                                (r) =>
+                                  `${r.title} (${formatCampaignHonorTheaterLabel(r.theater)}, ${formatGalacticYear(r.yearEarned)})`
+                              )
+                              .join(' · ')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* ACTIVE 3-PHASE TACTICAL BATTLE DECK */}
                   {activeBattle && (
                     <div

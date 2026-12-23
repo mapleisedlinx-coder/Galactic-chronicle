@@ -1,9 +1,41 @@
 {
-  "version": "7.3.0",
-  "codename": "Sovereign Crown",
-  "releasedLabel": "Version 7.3",
-  "summary": "Unify late-game leadership inside the 3-lens Sovereign Command Room with Yearly Sovereign Agendas and Regime Stability, swear lasting Band Charters across 15 track-specific promotion dilemmas at Tier 6, Tier 14, and Tier 15, and surface inline bonus breakdowns linking Force Orders & Holocrons, Tycoon Depots & Syndicate Shields, Gen 2+ Living Testaments, and Ship Deck Conquest Readiness.",
+  "version": "7.4.0",
+  "codename": "Iron Nemesis",
+  "releasedLabel": "Version 7.4",
+  "summary": "Deepen tactical fleet and military command with itemized Combat Odds & Modifier Breakdowns across Fleet Command and Military Operations, escalating 4-tier Nemesis Admirals armed with tactical flagship refits and surprise hyperspace ambushes, Sector Campaign Victory Ribbons persisted across Service Record and Chronicle, and live combat couplings from personal attributes, Bridge Officers, and Ship Interior stations.",
   "highlights": [
+    {
+      "id": "v740_tactical_breakdown",
+      "category": "upgrades",
+      "title": "Itemized Tactical Odds & Modifier Breakdowns",
+      "metric": "1:1 combat math",
+      "summary": "Both Fleet Command and Military Operations now surface exact Allied vs Enemy power odds and line-by-line combat contributions from Combat/Intellect attributes, Flagship Readiness, Escorts, Bridge Officers, Capital Loadouts, and Ship Interior Crew Stations with clear unlock hints.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v740_nemesis_admirals",
+      "category": "events",
+      "title": "Escalating Nemesis Admirals & Blockade Ambushes",
+      "metric": "4 grudge tiers · 4 refits",
+      "summary": "Repeated fleet clashes escalate rival admirals from Marked Adversary to Iron Nemesis, equipping their flagships with Reinforced Deflector Grids, Mass-Shadow Gravity Projectors, Hunter-Killer Wing Racks, or Quad Broadsides—plus bounties and surprise 0-AP ambushes on Age Up.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v740_campaign_ribbons",
+      "category": "careers",
+      "title": "Sector Campaign Victory Ribbons & Honors",
+      "metric": "Armada · Space · Ground",
+      "summary": "Win battles across Fleet Command, Naval Space, and Ground Assault theaters to earn and upgrade Sector Campaign Victory Ribbons with Decisive and Nemesis Defeated citations, displayed across Military Ops, Service Record, Fleet Ops, and Chronicle.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v740_rts_couplings",
+      "category": "upgrades",
+      "title": "Officer & Ship Deck Live RTS Couplings",
+      "metric": "Synced bridges & bays",
+      "summary": "Personal Combat and Intellect stats, Ship Interior upgrades and crew stations, Flagship Readiness, and Bridge Officers (Tactician CP, Wing Commander reserves, Chief Engineer shields, Boarding Captain breach) now feed directly into live Empire at War tactical battles.",
+      "jumpTarget": "career"
+    },
     {
       "id": "v730_sovereign_command",
       "category": "careers",

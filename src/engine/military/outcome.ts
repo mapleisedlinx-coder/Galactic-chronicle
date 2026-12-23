@@ -6,8 +6,10 @@ import { generateRandomCitizenName } from '../characterRandomizer';
 import { getUnresolvedNpcMemories, recordNpcMemory } from '../npcMemory';
 import { ensureGalacticTimelineState } from '../governance/timeline';
 import { applyScaledStatMods } from '../statGrowth';
+import { awardCampaignVictoryRibbon } from '../campaignRibbons';
 import type {
   ActiveInjuryState,
+  CampaignVictoryRibbonRecord,
   CharacterState,
   ChronicleEntry,
   GameCatalog,
@@ -104,6 +106,7 @@ export function applyMilitaryBattleOutcome(
   let statMods: Partial<Record<'combat' | 'intellect' | 'charisma' | 'morale' | 'health', number>> = {};
   let warfrontNote: string | null = null;
   let newMedal: MilitaryMedalRecord | null = null;
+  let earnedRibbon: CampaignVictoryRibbonRecord | null = null;
   let injurySustained: ActiveInjuryState | null = null;
 
   const rankTier = Math.max(1, session.rankTier ?? state.highestRankTier ?? 1);
@@ -174,6 +177,18 @@ export function applyMilitaryBattleOutcome(
       session.deployment.title
     );
 
+    const ribbonRes = awardCampaignVictoryRibbon(mc.campaignRibbons, {
+      sectorName: session.deployment.locationName,
+      planetId: session.deployment.targetPlanetId,
+      theater: session.theater,
+      battleTitle: session.deployment.title,
+      enemyCommander: session.deployment.enemyForceName,
+      yearEarned: state.currentYear,
+      ageEarned: state.age,
+      decisive: playerPct >= 0.75,
+    });
+    earnedRibbon = ribbonRes.awarded;
+
     nextMilitary = {
       ...nextMilitary,
       battlesWon: mc.battlesWon + 1,
@@ -182,6 +197,7 @@ export function applyMilitaryBattleOutcome(
       currentStreak: nextStreak,
       bestStreak: Math.max(mc.bestStreak, nextStreak),
       medals: newMedal ? [newMedal, ...mc.medals] : mc.medals,
+      campaignRibbons: ribbonRes.ribbons,
     };
 
     // Galactic warfront shift: push active sieges, boost faction hegemony, and capture border worlds on Elite wins
@@ -372,6 +388,7 @@ export function applyMilitaryBattleOutcome(
   if (meritDelta !== 0) bodyParts.push(`${meritDelta > 0 ? '+' : ''}${meritDelta} Duty Merit.`);
   if (warfrontNote) bodyParts.push(warfrontNote);
   if (newMedal) bodyParts.push(`Awarded ${newMedal.name}!`);
+  if (earnedRibbon) bodyParts.push(`Earned ${earnedRibbon.title}.`);
   if (injurySustained) bodyParts.push(`Sustained ${injurySustained.name} — seek Bacta therapy.`);
   if (forgedNpcSummary) bodyParts.push(forgedNpcSummary);
   nextMilitary.receipts = [session.id, ...(mc.receipts ?? [])].slice(0, 40);
@@ -493,6 +510,7 @@ export function applyMilitaryBattleOutcome(
       repDelta,
       warfrontNote,
       newMedal,
+      earnedRibbon,
       injurySustained,
       headline,
       battleStats,
