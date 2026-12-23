@@ -1066,7 +1066,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                   htmlFor="divergence-scenario-select"
                   className="block font-mono-tabular text-[10px] uppercase tracking-wider text-[#38BDF8]"
                 >
-                  Sovereign Throne Blueprint (Tier 12+)
+                  Sovereign Throne Blueprint (Tier 15+)
                 </label>
                 <select
                   id="divergence-scenario-select"

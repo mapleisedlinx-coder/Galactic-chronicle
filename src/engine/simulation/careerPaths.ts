@@ -270,17 +270,27 @@ export function getCareerPathSummary(
       }
     : resolvePromoOrJobsShortcut();
 
-  // Milestone 12: Tier 12 Supreme Apex Authority
-  const m12Reached = currentTier >= 12;
-  const m12Shortcut = m12Reached
+  // Milestone 13: Tier 13 High Seat & Senior Command
+  const m13Reached = currentTier >= 13;
+  const m13Shortcut = m13Reached
     ? {
         type: 'open_supremacy' as CareerPathShortcutType,
-        label: 'Open Supremacy Throne Panel',
+        label: 'Inspect Threshold Path (Tier 14)',
         disabledReason: null,
       }
     : resolvePromoOrJobsShortcut();
 
-  // Milestone 15: Tier 15 Emperor / Supreme Sovereign
+  // Milestone 14: Tier 14 Threshold of Supremacy
+  const m14Reached = currentTier >= 14;
+  const m14Shortcut = m14Reached
+    ? {
+        type: 'open_supremacy' as CareerPathShortcutType,
+        label: 'View Threshold Status (25% Impact)',
+        disabledReason: null,
+      }
+    : resolvePromoOrJobsShortcut();
+
+  // Milestone 15: Tier 15 True Supremacy Sovereign
   const m15Reached = isSovereign;
   let m15Shortcut: {
     type: CareerPathShortcutType;
@@ -294,7 +304,7 @@ export function getCareerPathSummary(
       label: 'Open Mythic Sovereign Powers',
       disabledReason: null,
     };
-  } else if (m12Reached && sovereignDir?.unlocked) {
+  } else if (m14Reached && sovereignDir?.unlocked) {
     const costShortfall =
       state.credits < sovereignDir.costCredits
         ? `Need ${sovereignDir.costCredits.toLocaleString()} cr`
@@ -357,30 +367,41 @@ export function getCareerPathSummary(
   ];
 
   const m10Ladder = findShortestLadderToTier(currentJob ?? null, 10, catalog);
-  const m12Ladder = findShortestLadderToTier(currentJob ?? null, 12, catalog);
-  const m12Requirements: CareerPathRequirement[] = [
-    ...buildPromotionRequirements(12),
+  const m13Ladder = findShortestLadderToTier(currentJob ?? null, 13, catalog);
+  const m14Ladder = findShortestLadderToTier(currentJob ?? null, 14, catalog);
+  const m13Requirements: CareerPathRequirement[] = [
+    ...buildPromotionRequirements(13),
     {
-      id: 'tier_12_ladder',
-      label:
-        m12Reached
-          ? `Supreme Apex Office Held (${currentJob?.title ?? 'Tier 12+'})`
-          : m12Ladder.length > 0
-            ? `${m12Ladder.length} rank${m12Ladder.length === 1 ? '' : 's'} remaining on ladder to Tier 12`
-            : currentJob
-              ? 'Switch to a Supreme-track career on Job Board if branch caps below Tier 12'
-              : 'Commission into a faction career first',
-      met: m12Reached,
+      id: 'tier_13_ladder',
+      label: m13Reached
+        ? `High Seat Reached (${currentJob?.title ?? 'Tier 13+'})`
+        : m13Ladder.length > 0
+          ? `${m13Ladder.length} rank${m13Ladder.length === 1 ? '' : 's'} remaining on ladder to Tier 13`
+          : currentJob
+            ? 'Switch to a high-command track on Job Board if branch caps below Tier 14'
+            : 'Commission into a faction career first',
+      met: m13Reached,
+    },
+  ];
+  const m14Requirements: CareerPathRequirement[] = [
+    ...buildPromotionRequirements(14),
+    {
+      id: 'tier_14_impact',
+      label: 'Reach 25% Galactic Impact (Threshold of Supremacy)',
+      met: m14Reached,
+      detail: m14Reached
+        ? `Active (${currentJob?.title ?? 'Tier 14+'})`
+        : `Current: Tier ${currentTier} / 14 (0% Galactic Impact until Tier 14)`,
     },
   ];
 
   const throneCost = sovereignDir?.costCredits ?? 5000;
   const m15Requirements: CareerPathRequirement[] = [
     {
-      id: 'tier_15_tier12_gate',
-      label: 'Hold Rank Tier 12+ Supreme Office',
-      met: m12Reached,
-      detail: m12Reached ? `Cleared (${currentJob?.title ?? 'Tier 12+'})` : `Current: Tier ${currentTier} / 12`,
+      id: 'tier_15_tier14_gate',
+      label: 'Cross Tier 14 Threshold of Supremacy',
+      met: currentTier >= 14,
+      detail: currentTier >= 14 ? `Cleared (${currentJob?.title ?? 'Tier 14+'})` : `Current: Tier ${currentTier} / 14`,
     },
     {
       id: 'tier_15_resources',
@@ -390,13 +411,13 @@ export function getCareerPathSummary(
     },
     {
       id: 'tier_15_directive',
-      label: 'Reach Rank Tier 15+ or Execute Claim Sovereign Throne',
+      label: 'Reach Rank Tier 15+ to Claim True Supremacy',
       met: m15Reached,
       detail: isSovereign
-        ? `Crowned in ${altEra?.name ?? currentJob?.title ?? 'Sovereign Office'}`
+        ? `Crowned in ${altEra?.name ?? currentJob?.title ?? 'True Supremacy'}`
         : sovereignDir?.unlocked
           ? `${sovereignDir.successChance}% Ascension Odds`
-          : 'Locked until Rank Tier 12+',
+          : 'Unlocks Throne stipend, +1 AP, Galaxy Reactions & Heir Title at Tier 15',
     },
   ];
 
@@ -477,19 +498,34 @@ export function getCareerPathSummary(
       shortcutDisabledReason: m10Shortcut.disabledReason,
     },
     {
-      tier: 12,
-      tierRoman: 'XII',
-      title: 'Supreme Apex Office',
-      shortLabel: 'T12 Apex',
-      subtitle: 'Supreme faction head of state or commander (Grand Moff, Grand Admiral, Supreme Chancellor, Dark Lord, or Grand Master).',
-      reached: m12Reached,
-      unlockSummary: 'Unlocks 3 Doctrine Slots, Claim Sovereign Throne & Era Override',
-      requirements: m12Requirements,
-      ladderPreview: m12Ladder,
-      shortcutType: m12Shortcut.type,
-      shortcutLabel: m12Shortcut.label,
-      shortcutTargetJobId: m12Shortcut.targetJobId,
-      shortcutDisabledReason: m12Shortcut.disabledReason,
+      tier: 13,
+      tierRoman: 'XIII',
+      title: 'High Command Seat',
+      shortLabel: 'T13 High Seat',
+      subtitle: 'Top pre-Supremacy command office (Presiding Chancellor, Arch-Chancellor, High General, First Admiral, or High Overlord).',
+      reached: m13Reached,
+      unlockSummary: 'Unlocks 3 Doctrine Slots & Senior High Command',
+      requirements: m13Requirements,
+      ladderPreview: m13Ladder,
+      shortcutType: m13Shortcut.type,
+      shortcutLabel: m13Shortcut.label,
+      shortcutTargetJobId: m13Shortcut.targetJobId,
+      shortcutDisabledReason: m13Shortcut.disabledReason,
+    },
+    {
+      tier: 14,
+      tierRoman: 'XIV',
+      title: 'Threshold of Supremacy',
+      shortLabel: 'T14 Threshold',
+      subtitle: 'First galactic-scale rank (25% Galactic Impact). One final promotion crosses into True Supremacy with Throne perks.',
+      reached: m14Reached,
+      unlockSummary: 'Unlocks 25% Galactic Impact & Threshold Mandate Dilemma',
+      requirements: m14Requirements,
+      ladderPreview: m14Ladder,
+      shortcutType: m14Shortcut.type,
+      shortcutLabel: m14Shortcut.label,
+      shortcutTargetJobId: m14Shortcut.targetJobId,
+      shortcutDisabledReason: m14Shortcut.disabledReason,
     },
     {
       tier: 15,

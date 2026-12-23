@@ -84,7 +84,7 @@ function makeTestChar(catalog: GameCatalog, overrides: Partial<CharacterState> =
   };
 }
 
-test('scales yearly AP capacity strictly between 3 and 7 by life stage and rank tier', async () => {
+test('scales yearly AP capacity 3–7 base and adds +1/+2 Sovereign AP at Tier 15–20', async () => {
   const catalog = await getCatalog();
   assert.equal(calculateYearlyApCapacity({ age: 0, highestRankTier: 1, currentJobId: null }, catalog), 3);
   assert.equal(calculateYearlyApCapacity({ age: 11, highestRankTier: 1, currentJobId: null }, catalog), 3);
@@ -97,7 +97,9 @@ test('scales yearly AP capacity strictly between 3 and 7 by life stage and rank 
   assert.equal(calculateYearlyApCapacity({ age: 25, highestRankTier: 5, currentJobId: null }, catalog), 6);
   assert.equal(calculateYearlyApCapacity({ age: 25, highestRankTier: 7, currentJobId: null }, catalog), 6);
   assert.equal(calculateYearlyApCapacity({ age: 25, highestRankTier: 8, currentJobId: null }, catalog), 7);
-  assert.equal(calculateYearlyApCapacity({ age: 40, highestRankTier: 15, currentJobId: null }, catalog), 7);
+  assert.equal(calculateYearlyApCapacity({ age: 40, highestRankTier: 14, currentJobId: null }, catalog), 7);
+  assert.equal(calculateYearlyApCapacity({ age: 40, highestRankTier: 15, currentJobId: null }, catalog), 8);
+  assert.equal(calculateYearlyApCapacity({ age: 40, highestRankTier: 18, currentJobId: null }, catalog), 9);
 });
 
 test('syncYearlyApCapacity grants delta AP on rank promotion increase', async () => {

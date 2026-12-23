@@ -6,9 +6,9 @@ import { findJobInStateOrCatalog } from './registry';
  * Generates High-Tier Era Transition choices:
  * - At Rank Tier 6+ (all factions & eras): "Faction Preservation / Survival" so officers
  *   (e.g., Imperial Commodores, Generals, Jedi Masters, Moffs) can help their faction survive
- *   instead of dissolving, keeping their current rank & tenure so they can promote up to Tier 12+.
- * - Strictly at Rank Tier 12+: "Claim Sovereign Throne / Timeline Divergence" so supreme leaders
- *   can rewrite galactic history and ascend as Tier 15 Emperor / Supreme Sovereign.
+ *   instead of dissolving, keeping their current rank & tenure so they can promote up to Tier 15+.
+ * - Strictly at Rank Tier 15+: "Claim Sovereign Throne / Timeline Divergence" so supreme leaders
+ *   can rewrite galactic history and ascend into True Supremacy.
  */
 export function getHighTierTransitionChoices(
   transition: EraTransition,
@@ -36,7 +36,7 @@ export function getHighTierTransitionChoices(
       stat_changes: { intellect: 5, charisma: 4, combat: 4, morale: 10 },
       reputation_changes: { [state.factionId]: 22 },
       death_chance: 3,
-      outcome_text: `As ${roleLabel} (Tier ${profile.rankTier}), you shore up ${facName}'s emergency command grid—preventing systemic collapse and holding your current post so you can keep climbing toward Tier 12+ Sovereignty.`,
+      outcome_text: `As ${roleLabel} (Tier ${profile.rankTier}), you shore up ${facName}'s emergency command grid—preventing systemic collapse and holding your current post so you can keep climbing toward Tier 15+ Sovereignty.`,
       isFactionPreservation: true,
       minRankTier: 6,
       divergenceScenarioId:
@@ -52,7 +52,7 @@ export function getHighTierTransitionChoices(
       reputation_changes: { galactic_republic: 25, jedi_order: 25, cis_separatists: -15 },
       force_alignment_delta: 12,
       death_chance: 5,
-      outcome_text: `Executing emergency protocols as ${roleLabel} (Tier ${profile.rankTier}), you sever the inhibitor-chip broadcast across your sector and keep ${facName} intact rather than letting it dissolve. You retain your rank and can promote toward Tier 12+ to claim Supreme Sovereignty.`,
+      outcome_text: `Executing emergency protocols as ${roleLabel} (Tier ${profile.rankTier}), you sever the inhibitor-chip broadcast across your sector and keep ${facName} intact rather than letting it dissolve. You retain your rank and can promote toward Tier 15+ to claim Supreme Sovereignty.`,
       isFactionPreservation: true,
       minRankTier: 6,
       divergenceScenarioId:
@@ -67,7 +67,7 @@ export function getHighTierTransitionChoices(
       stat_changes: { intellect: 5, combat: 5, morale: 10 },
       reputation_changes: { cis_separatists: 25, galactic_republic: -20 },
       death_chance: 5,
-      outcome_text: `Acting swiftly as ${roleLabel} (Tier ${profile.rankTier}), you isolate the Mustafar deactivation override and keep Separatist droid armies operational—saving the Confederacy from dissolution while keeping your rank to advance toward Tier 12+ leadership.`,
+      outcome_text: `Acting swiftly as ${roleLabel} (Tier ${profile.rankTier}), you isolate the Mustafar deactivation override and keep Separatist droid armies operational—saving the Confederacy from dissolution while keeping your rank to advance toward Tier 15+ leadership.`,
       isFactionPreservation: true,
       minRankTier: 6,
       divergenceScenarioId: 'div_cw_confederate_commonwealth',
@@ -84,7 +84,7 @@ export function getHighTierTransitionChoices(
       stat_changes: { intellect: 5, combat: 5, charisma: 4, morale: 10 },
       reputation_changes: { galactic_empire: 25, rebel_alliance: -25 },
       death_chance: 4,
-      outcome_text: `As ${roleLabel} (Tier ${profile.rankTier}), you secure Imperial hypercomm relays, stabilize sector moffs and fleet formations, and keep the Galactic Empire intact instead of fragmenting or dissolving. You remain at your current rank (${roleLabel}) with full career progression open up to Tier 12+ to later claim the Imperial Throne.`,
+      outcome_text: `As ${roleLabel} (Tier ${profile.rankTier}), you secure Imperial hypercomm relays, stabilize sector moffs and fleet formations, and keep the Galactic Empire intact instead of fragmenting or dissolving. You remain at your current rank (${roleLabel}) with full career progression open up to Tier 15+ to later claim the Imperial Throne.`,
       isFactionPreservation: true,
       minRankTier: 6,
       divergenceScenarioId: 'div_imp_thrawn_ascendancy',
@@ -98,18 +98,18 @@ export function getHighTierTransitionChoices(
       stat_changes: { intellect: 4, combat: 4, charisma: 4, morale: 10 },
       reputation_changes: { [state.factionId]: 24 },
       death_chance: 4,
-      outcome_text: `Wielding your Tier ${profile.rankTier} authority as ${roleLabel}, you rally ${facName}'s loyal fleets and governors to hold your sectors intact and survive ${transition.title} without dissolving. You keep your exact rank and tenure, and can climb through your faction ladder to Tier 12+ to later claim the Emperor / Supreme Sovereign throne.`,
+      outcome_text: `Wielding your Tier ${profile.rankTier} authority as ${roleLabel}, you rally ${facName}'s loyal fleets and governors to hold your sectors intact and survive ${transition.title} without dissolving. You keep your exact rank and tenure, and can climb through your faction ladder to Tier 15+ to later claim the Emperor / Supreme Sovereign throne.`,
       isFactionPreservation: true,
       minRankTier: 6,
     };
   }
 
-  // Sub-Tier-12 officers (Tier 6-11) can ONLY preserve their faction—never claim Emperor / Supreme Sovereign!
-  if (profile.rankTier < 12) {
+  // Sub-Tier-15 officers (Tier 6-14) can preserve their faction; True Supremacy begins at Tier 15+
+  if (profile.rankTier < 15) {
     return [preservationChoice];
   }
 
-  // Tier 12+ Supreme Leaders ALSO unlock the Sovereign Throne / Timeline Divergence override
+  // Tier 15+ True Supremacy Leaders ALSO unlock the Sovereign Throne / Timeline Divergence override
   let divergenceChoice: TransitionChoice;
   if (transition.id === 'trans_22_bby_geonosis' && (state.factionId === 'galactic_republic' || state.factionId === 'jedi_order')) {
     divergenceChoice = {

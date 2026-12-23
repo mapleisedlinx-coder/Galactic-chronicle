@@ -67,24 +67,28 @@ export function getEraHorizonForecast(
       : `${currentFactionName} → Transforms into ${projectedFactionName}`;
 
   const canPreserveFaction = rankTier >= 6;
-  const canClaimSupremeThrone = rankTier >= 12;
+  const canClaimSupremeThrone = rankTier >= 15;
 
   const survivalReadinessLabel = canPreserveFaction
     ? `Tier ${rankTier}/6+ Ready — Can keep ${currentFactionName} alive`
     : `Locked (Tier ${rankTier}/6) — Need Tier 6+ to prevent collapse`;
   const throneReadinessLabel = canClaimSupremeThrone
-    ? `Tier ${rankTier}/12+ Ready — Can claim Emperor / Supreme Throne`
-    : `Locked (Tier ${rankTier}/12) — Reach Tier 12+ to claim Throne`;
+    ? `Tier ${rankTier}/15+ Ready — True Supremacy Throne unlocked`
+    : rankTier >= 14
+      ? `Threshold (Tier 14/15) — One more rank for True Supremacy`
+      : `Locked (Tier ${rankTier}/15) — Reach Tier 15+ to claim Throne`;
 
   let recommendedStep = 'Advance your career to Tier 6+ before the era shift to keep your faction intact.';
   if (isDivergentTimeline) {
     recommendedStep = canClaimSupremeThrone
-      ? 'Sovereign authority active — enforce Sector Stability and Mythic Directives in Career.'
-      : 'Faction preserved — promote through your career ladder to Tier 12+ to claim the Supreme Throne.';
+      ? 'True Supremacy active — enforce Sector Stability, Throne Perks, and Mythic Directives.'
+      : rankTier >= 14
+        ? 'Threshold of Supremacy reached — one final promotion unlocks True Supremacy.'
+        : 'Faction preserved — promote through your career ladder to Tier 15+ for True Supremacy.';
   } else if (canClaimSupremeThrone) {
-    recommendedStep = 'Supreme Throne unlocked — seize Sovereign Command or reshape the coming transition.';
+    recommendedStep = 'True Supremacy unlocked — seize Sovereign Command or reshape the coming transition.';
   } else if (canPreserveFaction) {
-    recommendedStep = `Tier ${rankTier} grants Faction Preservation! Prepare credits/hegemony or promote toward Tier 12+ for the Throne.`;
+    recommendedStep = `Tier ${rankTier} grants Faction Preservation! Promote toward Tier 14 (Threshold) and Tier 15 (True Supremacy).`;
   }
 
   return {

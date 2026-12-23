@@ -75,7 +75,7 @@ export function readBeacon(v?: Beacon): Beacon | undefined {
 export function commandRole(job: JobData) {
   const t = job.rankTier;
   const name = job.title + ' ' + job.rankLabel;
-  if (/grand admiral|supreme commander/i.test(name) || t >= 14)
+  if (/grand admiral|first admiral|high commander|supreme commander/i.test(name) || t >= 14)
     return ['Grand Admiral', 'Divert the sector reserve', 8, 12, 12] as const;
   if (/admiral/i.test(name) || (t >= 10 && classifyMilitaryCareer(job) === 'navy'))
     return ['Admiral', 'Split the blockade fleet', 9, 6, 11] as const;

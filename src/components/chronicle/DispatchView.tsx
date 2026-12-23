@@ -222,7 +222,7 @@ export function DispatchView({ panel }: { panel: Props }) {
                         </span>
                       </div>
                       <div>
-                        Supreme Throne (Tier 12+):{' '}
+                        True Supremacy (Tier 15+):{' '}
                         <span
                           className={
                             eraForecast.canClaimSupremeThrone ? 'text-[#6BA8D9]' : 'text-[#F4D18C]'

@@ -299,6 +299,12 @@ export interface CharacterState {
   activeInjury?: ActiveInjuryState | null;
   /** Inherited starting rank tier granted by a parent's Tier 14+ Dynastic Heir Investiture or Succession Law */
   heirAppointedTier?: number;
+  /** Inherited dynasty prestige title granted when succeeding a Tier 15+ Sovereign parent */
+  inheritedSupremacyTitle?: string | null;
+  /** Highest Supremacy milestone tier (15, 16, 18, 20) already acknowledged via Ascension Modal */
+  acknowledgedSupremacyTier?: number;
+  /** Most recent live Galaxy Reaction from rival factions & vassals under True Supremacy (Tier 15+) */
+  lastGalaxyReaction?: import('./sovereignty').SupremacyGalaxyReaction | null;
   /** Enacted Tier 18–20 binding Dynastic Succession Law */
   dynasticSuccessionLaw?: DynasticSuccessionLawId | null;
   /** Mythic Sovereign actions already enacted this year */

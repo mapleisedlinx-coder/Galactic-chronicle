@@ -745,7 +745,7 @@ export function getGalacticDirectivesForCharacter(
       id: 'preserve_faction_regime',
       title: `Preserve ${facShort} Order & Defy Collapse`,
       subtitle: isPreservedPendingThrone || isActiveSovereign
-        ? `Reinforce ${state.galacticState?.activeAlternateEra?.shortName ?? facShort} defenses and garrison supply lines while advancing your career toward Tier 12+ Sovereignty.`
+        ? `Reinforce ${state.galacticState?.activeAlternateEra?.shortName ?? facShort} defenses and garrison supply lines while advancing your career toward Tier 15+ True Supremacy.`
         : `Mobilize loyal fleets and sector governors to prevent ${facShort} from dissolving on its canonical collapse date—preserving your current rank and tenure.`,
       loreReference: `Canon/Legends Contingency: ${facShort} Continuity & Emergency Holdout Protocol`,
       minTier: 6,
@@ -766,27 +766,29 @@ export function getGalacticDirectivesForCharacter(
       title: isActiveSovereign
         ? `Consolidate ${state.galacticState!.activeAlternateEra!.shortName}`
         : isPreservedPendingThrone
-          ? `Claim the Sovereign Throne — Ascend as Supreme Sovereign`
+          ? `Claim True Supremacy — Ascend to the Sovereign Throne`
           : tpl.divergeTitle,
       subtitle: isActiveSovereign
         ? `Expand your active alternate era (${state.galacticState!.activeAlternateEra!.name}) without overwriting your reign, or select a new custom blueprint to pivot.`
         : isPreservedPendingThrone
-          ? `Your faction survived collapse—now wield Tier 12+ Supreme Authority to claim the Emperor / Supreme Sovereign throne!`
+          ? `Your faction survived collapse—now wield Tier 15+ True Supremacy to claim the Sovereign Throne!`
           : tpl.divergeSub,
       loreReference: tpl.divergeLore,
-      minTier: 12,
-      unlocked: rawTier >= 12,
+      minTier: 15,
+      unlocked: rawTier >= 15,
       lockReason:
-        rawTier >= 12
+        rawTier >= 15
           ? null
-          : `Unlocks at Rank Tier 12+ (Current: Tier ${rawTier} — Preserve your faction at Tier 6+ and promote to Tier 12+ to claim the Emperor / Supreme Sovereign throne)`,
+          : rawTier >= 14
+            ? `Threshold of Supremacy reached (Tier 14/15). One final promotion unlocks True Supremacy & the Sovereign Throne.`
+            : `Unlocks at Rank Tier 15+ (Current: Tier ${rawTier} — Preserve your faction at Tier 6+ and climb past Tier 14 Threshold)`,
       costCredits: Math.max(5000, Math.round((salaryBase * 0.6) / 100) * 100),
       rewardCredits: Math.max(16500, Math.round(salaryBase * 2.2)),
       impactScaleLabel: isActiveSovereign
         ? `CONSOLIDATE ERA · Fortify Hegemony (+${divergeShift}% Hegemony)`
-        : `SOVEREIGN THRONE · Claim Emperor / Supreme Rule (+${divergeShift}% Hegemony)`,
+        : `TRUE SUPREMACY · Claim Sovereign Throne (+${divergeShift}% Hegemony)`,
       factionPowerShift: divergeShift,
-      successChance: computeOdds(12, 68),
+      successChance: computeOdds(15, 68),
       primaryStat: tpl.primaryStat,
       isTimelineDivergence: true,
     },

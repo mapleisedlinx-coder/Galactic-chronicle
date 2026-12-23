@@ -12,6 +12,9 @@ import {
 import { CollapsibleSection } from './CollapsibleSection';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { SovereigntyStatecraftDeck } from './SovereigntyStatecraftDeck';
+import { SupremacyAscensionModal } from './SupremacyAscensionModal';
+import { SupremacyReignBanner } from './SupremacyReignBanner';
+import { SupremacyRoleCard } from './SupremacyRoleCard';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
 import type {
@@ -25,6 +28,7 @@ import type {
 } from '../engine/types';
 import {
   advanceAlternateEraCrisis,
+  buildSupremacyRoleCard,
   enactDynasticSuccessionLaw,
   ensureGalacticTimelineState,
   executeRegimeStabilityAction,
@@ -37,6 +41,7 @@ import {
   getRegimeStabilitySummary,
   getSovereigntyStatecraftOptions,
   getSovereigntySummaryForCharacter,
+  getSupremacyThronePerks,
   getTierAuthorityProfile,
 } from '../engine/engine';
 
@@ -80,6 +85,16 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
     setApexExplorerKey('mine');
   }, [state.id, state.eraId]);
 
+  const [charterOpen, setCharterOpen] = useState(false);
+
+  const roleCard = useMemo(
+    () => buildSupremacyRoleCard(state, catalog),
+    [state, catalog]
+  );
+  const thronePerks = useMemo(
+    () => getSupremacyThronePerks(state, catalog),
+    [state, catalog]
+  );
   const allFactionApexLadders = useMemo(
     () => getAllFactionApexLaddersForEra(state, catalog),
     [state, catalog]
@@ -144,6 +159,15 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
       onToggle={toggleSupremacy}
     >
       <div className="space-y-4" data-testid="supremacy-visual-summary">
+        <SupremacyReignBanner
+          roleCard={roleCard}
+          thronePerks={thronePerks}
+          lastReaction={state.lastGalaxyReaction}
+          onOpenCharter={() => setCharterOpen(true)}
+        />
+
+        <SupremacyRoleCard roleCard={roleCard} />
+
         {/* Top Supremacy Level Banner & 4 Telemetry Cards */}
         <div className="rounded-xl border border-[#2C3A4E] bg-gradient-to-br from-[#141D29] via-[#111722] to-[#0D121A] p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -505,7 +529,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
               7-Echelon Sovereignty Matrix (Tiers I–XX)
             </span>
             <span className="font-mono-tabular text-[11px] text-[#64748B]">
-              Echelon V (Tier XII–XV) · VI (XVI–XVII Superweapons) · VII (XVIII–XX Eternal Hegemony)
+              Threshold (Tier XIV) · True Supremacy (Tier XV) · VI (XVI–XVII) · VII (XVIII–XX Eternal Hegemony)
             </span>
           </div>
           <div
@@ -695,10 +719,10 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7DD3FC]">
                   <Scale className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                  Dynastic Succession Laws &amp; Automatic Heir Investiture (Tier XVIII–XX)
+                  Dynastic Succession Laws &amp; Automatic Heir Investiture (Tier XV–XX)
                 </div>
                 <p className="text-[11px] text-[#94A3B8] mt-0.5">
-                  Reaching Tier XVIII+ automatically invests heirs at Tier VIII+ (Tier X+ at Tier XX). Ratify a Constitutional Succession Law below to guarantee up to Tier XII heir standing and Dynasty Vault protection.
+                  Reaching True Supremacy (Tier XV+) automatically invests heirs with a Dynastic Title and Tier V+ standing (Tier VIII+ at Tier XVIII, Tier XII+ at Tier XX). Ratify a Constitutional Succession Law below for additional Dynasty Vault protection.
                 </p>
               </div>
               <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
@@ -706,10 +730,12 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                 <strong>
                   {dynastyLaws.find((l) => l.enacted)?.title ??
                     (tierAuthority.rankTier >= 20
-                      ? 'Auto Tier X Floor'
+                      ? 'Auto Tier XII Floor'
                       : tierAuthority.rankTier >= 18
                         ? 'Auto Tier VIII Floor'
-                        : 'Unenacted (Tier XVIII+)')}
+                        : tierAuthority.rankTier >= 15
+                          ? 'Auto Tier V Floor'
+                          : 'Unenacted (Tier XV+)')}
                 </strong>
               </span>
             </div>
@@ -863,7 +889,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
               </span>
               <span className="font-mono-tabular text-[11px] text-[#F4D18C]">
                 {galacticState.activeAlternateEra.sovereignClaimed === false
-                  ? `Tier XII+ Required for Throne (Current: Tier ${tierAuthority.rankTier})`
+                  ? `Tier XV+ Required for True Supremacy (Current: Tier ${tierAuthority.rankTier})`
                   : `Divergence ×${galacticState.divergenceCount} · Salary ×${galacticState.activeAlternateEra.salaryMultiplier.toFixed(2)}`}
               </span>
             </div>
@@ -940,6 +966,17 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
           </div>
         )}
       </div>
+
+      {charterOpen && (
+        <SupremacyAscensionModal
+          state={state}
+          catalog={catalog}
+          milestoneTier={Math.max(15, roleCard.tier)}
+          replayMode
+          onClaim={() => setCharterOpen(false)}
+          onClose={() => setCharterOpen(false)}
+        />
+      )}
     </CollapsibleSection>
   );
 };

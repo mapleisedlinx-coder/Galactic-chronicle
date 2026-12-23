@@ -43,6 +43,7 @@ import { getHeirloomById } from './expandedSystems';
 import { inheritSector } from './farshore';
 import { inheritForgeAssetsForHeir } from './forgeAndShowdowns';
 import { ensureFrontierState } from './frontier/state';
+import { getSupremacyThronePerks } from './governance/supremacy';
 import { inheritHorizons } from './horizonAtlas';
 import { inheritHouse } from './bloodlines';
 import { inheritHome } from './homecoming';
@@ -1182,11 +1183,15 @@ export function continueAsChild(
     : 0;
 
   const parentBestTier = parentState.highestRankTier ?? 1;
+  const parentSupremacyPerks = getSupremacyThronePerks(parentState, catalog);
   const inheritedApexTier = Math.max(
     1,
     parentState.heirAppointedTier ?? 1,
-    parentBestTier >= 20 ? 10 : parentBestTier >= 18 ? 8 : 1
+    parentSupremacyPerks.heirStartingTier,
+    parentBestTier >= 20 ? 12 : parentBestTier >= 18 ? 8 : parentBestTier >= 15 ? 5 : 1
   );
+  const inheritedSupremacyTitle =
+    parentSupremacyPerks.heirTitle ?? parentState.inheritedSupremacyTitle ?? null;
 
   const openingEntry: ChronicleEntry = {
     id: makeLogId('heir', parentState.currentYear, childAge, 1),
@@ -1201,8 +1206,11 @@ export function continueAsChild(
       : `${parentState.name} passed the family datapad to ${child.name} (Age ${childAge}, ${species.name}) on ${childActivePlanet?.name ?? childHomeworld} in ${formatGalacticYear(parentState.currentYear)} during ${era.name}.${inheritanceClause}${
           childForceSensitive ? ' A quiet resonance in the Force guides your path ahead.' : ''
         }`) +
-      (inheritedApexTier >= 8
-        ? ` Dynastic Investiture grants Tier ${inheritedApexTier} starting commission eligibility.`
+      (inheritedSupremacyTitle
+        ? ` Inherited Dynasty Title: ${inheritedSupremacyTitle}.`
+        : '') +
+      (inheritedApexTier >= 5
+        ? ` Dynastic Prestige grants Tier ${inheritedApexTier} starting commission eligibility.`
         : '') +
       ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
   };
@@ -1244,6 +1252,7 @@ export function continueAsChild(
     currentJobId: null,
     yearsInCurrentJob: 0,
     highestRankTier: inheritedApexTier,
+    inheritedSupremacyTitle,
     retirement: null,
     careerHistory: [],
     ownedAssetIds,

@@ -208,7 +208,7 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 5362);
+  assert.equal(totalJobs, 9506);
 
   // Verify transitions.json covers all 7 fixed trigger years and valid target job IDs
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -571,11 +571,18 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   assert.equal(branches.length, 2, 'Stormtrooper Private must offer Corporal OR Death Trooper branch');
   assert.deepEqual(
     branches.map((b) => b.targetJob.id).sort(),
-    ['imp_death_trooper_specops', 'imp_stormtrooper_cpl']
+    ['imp_stormtrooper_br2_b2', 'imp_stormtrooper_cpl']
   );
 
-  // Branch B works: Death Trooper (Spec-Ops)
-  const asSpecOps = promoteCharacter(trooper, empCatalog, 'imp_death_trooper_specops');
+  // Branch B works: Private (T1) -> Spec-Ops Candidate (T2) -> Death Trooper (T3)
+  const asSpecOpsStep = promoteCharacter(trooper, empCatalog, 'imp_stormtrooper_br2_b2');
+  assert.equal(asSpecOpsStep.success, true);
+  assert.equal(asSpecOpsStep.state.currentJobId, 'imp_stormtrooper_br2_b2');
+  const asSpecOps = promoteCharacter(
+    { ...asSpecOpsStep.state, yearsInCurrentJob: 6, promotionMerit: 95 },
+    empCatalog,
+    'imp_death_trooper_specops'
+  );
   assert.equal(asSpecOps.success, true);
   assert.equal(asSpecOps.state.currentJobId, 'imp_death_trooper_specops');
 
@@ -1039,6 +1046,8 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
     'cw_rep_loyalist_leader',
     'cw_rep_vice_chair',
     'cw_rep_chancellor_chief_of_staff',
+    'cw_rep_chancellor_chief_of_staff_b10',
+    'cw_rep_chancellor_chief_of_staff_b11',
     'cw_rep_supreme_chancellor',
   ];
   for (const nextId of cwSenateLadder) {
@@ -1081,6 +1090,8 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
     're_imp_pol_minister_commerce',
     're_imp_pol_regional_moff',
     're_imp_pol_grand_moff',
+    're_imp_pol_grand_moff_b9',
+    're_imp_pol_grand_moff_b10',
     're_imp_pol_ruling_councilor',
     're_imp_pol_grand_vizier',
   ];
@@ -1115,9 +1126,13 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
 
   const indEngLadder = [
     'gcw_ind_droid_repair_tech',
+    'gcw_ind_droid_repair_tech_b3',
     'gcw_ind_droid_architect',
+    'gcw_ind_droid_architect_b5',
     'gcw_ind_drydock_chief',
+    'gcw_ind_drydock_chief_b7',
     'gcw_ind_shipyard_director',
+    'gcw_ind_shipyard_director_b9',
     'gcw_ind_shipyard_magnate',
   ];
   for (const nextId of indEngLadder) {
@@ -1151,9 +1166,13 @@ test('Expanded Independent careers and full-stack Political ladders work end-to-
 
   const indPolLadder = [
     'gcw_ind_pol_municipal_councilor',
+    'gcw_ind_pol_municipal_councilor_b3',
     'gcw_ind_pol_planetary_mayor',
+    'gcw_ind_pol_planetary_mayor_b5',
     'gcw_ind_pol_prime_minister',
+    'gcw_ind_pol_prime_minister_b7',
     'gcw_ind_pol_summit_envoy',
+    'gcw_ind_pol_summit_envoy_b9',
     'gcw_ind_pol_coalition_chair',
   ];
   for (const nextId of indPolLadder) {
@@ -1180,16 +1199,18 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   const senatorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_galactic_senator');
   const chancellorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor');
 
+  const chancellorApexJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor_t15');
   assert.equal(isPoliticalJob(cloneJob), false);
   assert.equal(isPoliticalJob(droidJob), false);
   assert.equal(isPoliticalJob(aideJob), true);
   assert.equal(isPoliticalJob(senatorJob), true);
   assert.equal(isPoliticalJob(chancellorJob), true);
+  assert.equal(isPoliticalJob(chancellorApexJob), true);
 
-  assert.equal(getPoliticalApexJob(aideJob, cwCatalog)?.id, 'cw_rep_supreme_chancellor');
+  assert.equal(getPoliticalApexJob(aideJob, cwCatalog)?.id, 'cw_rep_supreme_chancellor_t15');
   assert.equal(isSenatorTierOrHigher(aideJob, cwCatalog), false);
   assert.equal(isSenatorTierOrHigher(senatorJob, cwCatalog), true);
-  assert.equal(isSenatorTierOrHigher(chancellorJob, cwCatalog), false); // already at apex
+  assert.equal(isSenatorTierOrHigher(chancellorApexJob, cwCatalog), false); // already at apex
 
   // 2) Junior political role (Senate Aide): Campaign/Lobby, Bribe, Draft Legislation work; Vote of No Confidence is locked
   let politician = createCharacter(
@@ -1207,7 +1228,7 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   const aideMenu = getPoliticalMenuSummary(politician, cwCatalog);
   assert.equal(aideMenu.isPoliticalRole, true);
   assert.equal(aideMenu.canCallVoteOfNoConfidence, false);
-  assert.equal(aideMenu.apexJob?.id, 'cw_rep_supreme_chancellor');
+  assert.equal(aideMenu.apexJob?.id, 'cw_rep_supreme_chancellor_t15');
 
   // Blocked Vote of No Confidence at Tier 1/2
   const blockedVote = performPoliticalAction(politician, 'vote_no_confidence', cwCatalog, fixedRng(0.01));
@@ -1290,13 +1311,13 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
 
   const senMenu = getPoliticalMenuSummary(senator, cwCatalog);
   assert.equal(senMenu.canCallVoteOfNoConfidence, true);
-  assert.equal(senMenu.apexJob?.id, 'cw_rep_supreme_chancellor');
+  assert.equal(senMenu.apexJob?.id, 'cw_rep_supreme_chancellor_t15');
   assert.ok(senMenu.voteSuccessChance >= 8 && senMenu.voteSuccessChance <= 78);
 
-  // Winning Vote of No Confidence jumps directly from Tier 6 Senator -> Tier 10 Supreme Chancellor!
+  // Winning Vote of No Confidence jumps directly from Senator -> Tier 15 Sovereign Apex!
   const voncWin = performPoliticalAction(senator, 'vote_no_confidence', cwCatalog, fixedRng(0.01));
   assert.equal(voncWin.outcome, 'success');
-  assert.equal(voncWin.state.currentJobId, 'cw_rep_supreme_chancellor');
+  assert.equal(voncWin.state.currentJobId, 'cw_rep_supreme_chancellor_t15');
   assert.equal(voncWin.state.politicalPromotionBoost, 0);
   // Once at Supreme Chancellor, Vote of No Confidence is marked as already holding Supreme Office
   const apexMenu = getPoliticalMenuSummary(voncWin.state, cwCatalog);

@@ -147,8 +147,8 @@ test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era
     factionId: 'galactic_republic',
   });
   const highJob =
-    catalog.jobs.find((j) => j.rankTier >= 12 && j.faction === 'galactic_republic') ??
-    catalog.jobs.find((j) => j.rankTier >= 12)!;
+    catalog.jobs.find((j) => j.rankTier >= 15 && j.faction === 'galactic_republic') ??
+    catalog.jobs.find((j) => j.rankTier >= 15)!;
   state = {
     ...state,
     age: 38,
@@ -210,9 +210,9 @@ test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era
 test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sovereign Override on trans_22_bby_geonosis', async () => {
   const catalog = await loadFullEraCatalog('late_republic');
   const chancellorJob = catalog.jobs.find(
-    (j) => j.faction === 'galactic_republic' && j.rankTier >= 12
+    (j) => j.faction === 'galactic_republic' && j.rankTier >= 15
   )!;
-  assert.ok(chancellorJob, 'Late Republic has Tier 12+ Galactic Republic job');
+  assert.ok(chancellorJob, 'Late Republic has Tier 15+ Galactic Republic job');
 
   let state = createCharacter(catalog, {
     name: 'Finis Organa',
@@ -257,7 +257,7 @@ test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sover
 test('Fix 5: Self-reformation guard consolidates active alternate era instead of overwriting it', async () => {
   const catalog = await loadFullEraCatalog('late_republic');
   const chancellorJob = catalog.jobs.find(
-    (j) => j.faction === 'galactic_republic' && j.rankTier >= 12
+    (j) => j.faction === 'galactic_republic' && j.rankTier >= 15
   )!;
   let state = createCharacter(catalog, {
     name: 'Sovereign Bail',
@@ -306,8 +306,8 @@ test('Fix 5: Self-reformation guard consolidates active alternate era instead of
 test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternate-Era Crisis Campaign', async () => {
   const catalog = await loadFullEraCatalog('age_of_rebellion');
   const apexJob =
-    catalog.jobs.find((j) => j.rankTier >= 12 && j.faction === 'galactic_empire') ??
-    catalog.jobs.find((j) => j.rankTier >= 12)!;
+    catalog.jobs.find((j) => j.rankTier >= 15 && j.faction === 'galactic_empire') ??
+    catalog.jobs.find((j) => j.rankTier >= 15)!;
   let state = createCharacter(catalog, {
     name: 'Empress Mara',
     eraId: 'age_of_rebellion',
@@ -657,7 +657,7 @@ test('More Fixes: Dynasty inherits alternate timeline, Holo-Net News IDs are 100
 
   // 2. Dynasty continuation preserves parent's galacticState (alternate era & pacts)
   const catalog = await loadFullEraCatalog('late_republic');
-  const apexJob = catalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 12)!;
+  const apexJob = catalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 15)!;
   let parent = createCharacter(catalog, {
     name: 'Dynasty Founder',
     eraId: 'late_republic',

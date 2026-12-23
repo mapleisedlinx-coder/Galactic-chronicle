@@ -78,6 +78,10 @@ import {
 import { getWarAndDiplomacyEconomyModifiers } from '../economyModifiers';
 import { stepProceduralGalacticYear } from '../governance/annualPolitics';
 import {
+  evaluateSupremacyGalaxyReaction,
+  getSupremacyThronePerks,
+} from '../governance/supremacy';
+import {
   createInjuryForCharacter,
   getHousingTierById,
   getSpouseCareerInfo,
@@ -525,10 +529,13 @@ export function ageUpYear(
       senateLawFx.annualStipendDelta +
       getAnnualTreatyDividendTotal(state) +
       getAnnualOfficeStipend(state);
+  const supremacyPerks = nextPrison ? null : getSupremacyThronePerks(state, catalog);
+  const supremacyStipend = supremacyPerks?.isActive ? supremacyPerks.annualStipendCredits : 0;
   const milestoneStipend =
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
     (nextPrison ? 0 : procStep.decreeRevenue) +
-    senateStipend;
+    senateStipend +
+    supremacyStipend;
   const { taxAndInterest, net:netCredits } = settleYear(
     state, credits, Boolean(nextPrison), salaryEarned, senateLawFx.taxCostPct,
     pensionEarned + milestoneStipend, assetIncome + crewBonus.annualCargoIncome,
@@ -960,6 +967,34 @@ export function ageUpYear(
     }
   }
 
+  let nextGalaxyReaction = state.lastGalaxyReaction ?? null;
+  if (alive && !matchedTransition && !nextPrison && supremacyPerks?.isActive) {
+    const annualReaction = evaluateSupremacyGalaxyReaction(
+      { ...state, eraId: nextEraId, currentYear: nextYear, galacticState: finalGalacticState },
+      catalog,
+      'annual',
+      nextYear,
+      rng
+    );
+    if (annualReaction) {
+      nextGalaxyReaction = annualReaction;
+      credits = Math.max(0, credits + annualReaction.tributeDelta);
+      finalGalacticState = {
+        ...finalGalacticState,
+        galacticStability: clamp(
+          finalGalacticState.galacticStability + annualReaction.stabilityDelta,
+          0,
+          100
+        ),
+      };
+      pushLog(
+        'faction',
+        `Galaxy Reaction: ${annualReaction.headline}`,
+        annualReaction.summary
+      );
+    }
+  }
+
   if (alive && !matchedTransition && !nextPrison) {
     const crisisStep = stepAnnualGalacticCrises(
       {
@@ -1071,6 +1106,7 @@ export function ageUpYear(
     activeEducation: nextActiveEducation,
     completedEducationIds: nextCompletedEducationIds,
     galacticState: finalGalacticState,
+    lastGalaxyReaction: nextGalaxyReaction,
     rivals: nextRivals,
     mentorship: nextMentorship,
     activeSieges: nextActiveSieges,

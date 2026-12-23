@@ -265,6 +265,67 @@ export interface SovereigntyVisualSummary {
   tierActions: SovereigntyTierActionItem[];
 }
 
+export type SupremacyStage = 'citizen' | 'climbing' | 'threshold' | 'supreme' | 'apex';
+
+export type SupremacyReactionKind = 'tribute' | 'pushback' | 'concord';
+
+export interface SupremacyGalaxyReaction {
+  year: number;
+  headline: string;
+  summary: string;
+  rivalFactionId: string;
+  rivalFactionName: string;
+  tributeDelta: number;
+  stabilityDelta: number;
+  kind: SupremacyReactionKind;
+}
+
+export interface SupremacyTrackProfile {
+  trackCategory: CareerAuthorityTrack;
+  trackLabel: string;
+  seatName: string;
+  sovereignTitle: string;
+  apexTitle: string;
+  heirTitleBase: string;
+  heirTitleApex: string;
+  stipendName: string;
+  baseStipendT15: number;
+  stipendStepPerTier: number;
+  accentHex: string;
+  roleMeaning: string;
+}
+
+export interface SupremacyThronePerks {
+  isActive: boolean;
+  isThreshold: boolean;
+  tier: number;
+  annualStipendCredits: number;
+  stipendName: string;
+  bonusAp: number;
+  heirTitle: string | null;
+  heirStartingTier: number;
+  perkSummary: string;
+}
+
+export interface SupremacyRoleCard {
+  tier: number;
+  tierRoman: string;
+  stage: SupremacyStage;
+  stageLabel: string;
+  scopeLabel: string;
+  seatTitle: string;
+  trackLabel: string;
+  accentHex: string;
+  impactPct: number;
+  plainSummary: string;
+  powers: string[];
+  perks: string[];
+  limits: string[];
+  nextMilestoneTier: number | null;
+  nextMilestoneLabel: string;
+  nextUnlockSummary: string;
+}
+
 export type SovereigntyStatecraftActionId =
   | 'convene_sector_assembly'
   | 'charter_hyperlane_compact'

@@ -176,9 +176,15 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                 <strong>{tierAuthority.rankTier >= 6 ? 'Ready' : `Locked (Tier ${tierAuthority.rankTier}/6)`}</strong>
               </span>
               <span className="text-[#475569]" aria-hidden="true">·</span>
-              <span className={tierAuthority.rankTier >= 12 ? 'text-[#38BDF8]' : 'text-[#CBD5E1]'}>
-                Supreme Throne (Tier 12+):{' '}
-                <strong>{tierAuthority.rankTier >= 12 ? 'Ready' : `Locked (Tier ${tierAuthority.rankTier}/12)`}</strong>
+              <span className={tierAuthority.rankTier >= 15 ? 'text-[#38BDF8]' : tierAuthority.rankTier >= 14 ? 'text-[#F4D18C]' : 'text-[#CBD5E1]'}>
+                True Supremacy (Tier 15+):{' '}
+                <strong>
+                  {tierAuthority.rankTier >= 15
+                    ? 'Ready'
+                    : tierAuthority.rankTier >= 14
+                      ? 'Threshold (14/15)'
+                      : `Locked (Tier ${tierAuthority.rankTier}/15)`}
+                </strong>
               </span>
             </div>
           </div>
@@ -301,7 +307,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                         Faction Survival · Tier {choice.minRankTier ?? 6}+ Command Continuity
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#7DD3FC]">
-                        Prevents Collapse · Promote to Tier XII+ for Throne
+                        Prevents Collapse · Promote to Tier XV+ for Throne
                       </span>
                     </div>
                   )}

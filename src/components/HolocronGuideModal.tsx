@@ -101,13 +101,13 @@ const GUIDE_TOPICS: GuideTopicCard[] = [
     category: 'eras_careers',
     title: 'Tier 1–20 Career Ladders & Timeline Divergence',
     subtitle: 'Jedi Youngling at Age 4 · Eternal Cosmic Sovereign at Tier 20',
-    body: 'Every active faction across all 15 eras features a 20-tier career ladder spanning 7 Sovereignty Echelons, scaling Galactic Impact from 5% at Tier I up to 100% at Tier XX.',
+    body: 'Every active faction across all 15 eras features a 20-tier career ladder spanning 7 Sovereignty Echelons, scaling Galactic Impact from 0% (Tiers 1–13) to 25% at the Tier 14 Threshold and 45%–100% under True Supremacy (Tiers 15–20).',
     bullets: [
-      'Jedi Order Path: Induct as a Jedi Youngling (Age 4, Tier 1) -> Padawan Learner (Age 12, Tier 2) -> Jedi Knight -> Master -> Grand Master (Tier 12) -> Cosmic Force Apex (Tier 20).',
-      'Leadership & Supremacy (Tiers 1–20): Unlock up to 6 Subordinate Council seats, 5 Constitutional Doctrine Slots, 6 Policy Charters, Vassal Tribute, Superweapons, and Dynastic Succession Laws (Tiers 18–20).',
-      'Rewrite Canon (Timeline Divergence): Reach Tier 12+ and execute the Diverge Timeline directive (or claim the Sovereign Throne during an Era Transition) to launch an Alternate-History Era!',
+      'Jedi Order Path: Induct as a Jedi Youngling (Age 4, Tier 1) -> Padawan Learner (Age 12, Tier 2) -> Jedi Knight -> Master -> High Council (Tier 14 Threshold) -> Grand Master Sovereign (Tier 15+) -> Cosmic Force Apex (Tier 20).',
+      'Leadership & Supremacy (Tiers 1–20): Tier 6+ unlocks Faction Preservation. Tier 15+ True Supremacy grants Throne income, +1 to +2 bonus annual AP, live Galaxy Reactions, and Dynasty Heir Prestige.',
+      'Rewrite Canon (Timeline Divergence): Reach Tier 15+ True Supremacy and execute the Diverge Timeline directive (or claim the Sovereign Throne during an Era Transition) to launch an Alternate-History Era!',
     ],
-    keywords: 'careers jobs promotions tier 20 echelon grand master emperor youngling padawan era transition timeline divergence dynasty',
+    keywords: 'careers jobs promotions tier 20 echelon grand master emperor youngling padawan era transition timeline divergence dynasty supremacy',
   },
   {
     id: 'topic_force_mando_duels',

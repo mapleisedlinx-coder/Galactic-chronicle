@@ -235,7 +235,7 @@ const CIVILIAN_EXCLUSION_RE =
   /\b(senator|senate|diplomat|diplomatic|chancellor|minister|commerce|merchant|trader|banker|magnate|proprietor|doctor|medic|surgeon|healer|journalist|holonet|media|podracer|swoop racer|motorsport|cantina|bartender|farmer|homestead|archivist|librarian|scholar|scientist|professor|engineer|mechanic|droidsmith|smuggler|spice runner|freighter captain|blockade-runner|bounty hunter|assassin|crime lord|vigo|kajidic|syndicate boss|clerk|magistrate|jurist|lawyer|actor|musician|chef|hospitality)\b/i;
 
 const COMBINED_ARMS_RE =
-  /\b(jedi knight & general|jedi master & high general|jedi general|high general|supreme commander|grand moff|theater directorate|mythic ascendancy|alliance general|marshal commander|warmaster|mand'alor|mandalor|alor|crusader commander|sith lord of war)\b/i;
+  /\b(jedi knight & general|jedi master & high general|jedi general|first general|high commander|supreme commander|grand moff|theater directorate|mythic ascendancy|alliance general|marshal commander|warmaster|mand'alor|mandalor|alor|crusader commander|sith lord of war)\b/i;
 
 const NAVY_RE =
   /\b(navy|naval|fleet|armada|admiral|commodore|starfighter|wing commander|squadron|x-wing|y-wing|a-wing|b-wing|tie\b|tie\/|v-wing|arc-170|bomber|interceptor|venator|star destroyer|cruiser|frigate|corvette|dreadnought|carrier|helmsman|bridge officer|picket|patrol wing|defense fleet|navigation corps|ensign|gunnery officer|orbital defense|spacecraft commander|capital ship|mon calamari cruiser)\b/i;
@@ -255,19 +255,22 @@ export function classifyMilitaryCareer(
   const titleAndLabel = `${job.title ?? ''} ${job.rankLabel ?? ''} ${job.id ?? ''}`;
   const fullText = `${titleAndLabel} ${job.description ?? ''}`;
 
-  // Strong rankLabel branch overrides (most accurate signal across all 1,582 careers)
+  // Strong rankLabel / canonical army-navy ID branch overrides
   const labelSuffix = (job.rankLabel ?? '').split('·')[1]?.trim() ?? '';
+  const jobIdLower = (job.id ?? '').toLowerCase();
   if (
     /\b(Republic Navy|Imperial Navy|Alliance Fleet|First Order Navy|Expansionary Defense Fleet|Chiss Patrol Wing|Chiss Picket Division|Chiss Heavy Cruiser Command|Chiss Task Force Command|Chiss Sector Fleet|Chiss Fleet High Command|CSA Picket Armada|Mythic Grand Armada)\b/i.test(
       labelSuffix
-    )
+    ) ||
+    /_navy_t\d+/.test(jobIdLower)
   ) {
     return 'navy';
   }
   if (
     /\b(Imperial Army|GAR Clone Army|GAR Spec-Ops|Alliance Army|Republic Army|First Order Army|Mandalorian Army|Sith Imperial Army|Separatist Army|Espos Tactical Division)\b/i.test(
       labelSuffix
-    )
+    ) ||
+    /_army_t\d+/.test(jobIdLower)
   ) {
     return 'army';
   }

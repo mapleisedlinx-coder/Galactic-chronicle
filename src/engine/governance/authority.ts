@@ -10,12 +10,11 @@ import type {
 import { findJobInStateOrCatalog } from './registry';
 
 /**
- * Strict Very-High-Tier Galactic Impact Curve:
- * - Tiers 0–11 hold 0% galactic-scale alteration: choices deeply affect personal survival,
- *   family, crew, precinct, and local operations, never reshaping galactic canon.
- * - Tiers 12–13 (Supreme Head of State / Conclave) unlock sector & warfront galactic impact (25%–38%).
- * - Tiers 14–15 (Grand Imperial / Eternal Sovereign) unlock full Canon Divergence (52%–65%).
- * - Tiers 16–20 (Hegemon & Cosmic Apex) culminate at 75%–100% Galactic Impact.
+ * Strict High-Tier Galactic Impact Curve:
+ * - Tiers 0–13 hold 0% galactic-scale alteration: choices deeply affect personal survival,
+ *   family, crew, precinct, and sector operations without bending galactic canon.
+ * - Tier 14 (Threshold of Supremacy) unlocks first galactic sector impact (25%).
+ * - Tiers 15–20 (True Supremacy) unlock full Canon Divergence, Throne Perks, and Galaxy Reactions (45%–100%).
  */
 const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: string }> = {
   0: {
@@ -46,17 +45,17 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
   5: {
     pct: 0,
     scope: 'Tier 5 · Local System Command (0% Galactic Impact)',
-    desc: 'Senior local commander. Operations remain tactical; true galactic impact unlocks at Tier 12+.',
+    desc: 'Senior local commander. Operations remain tactical; Tier 6 unlocks Faction Preservation.',
   },
   6: {
     pct: 0,
     scope: 'Tier 6 · Regional Officer / Envoy (0% Galactic Impact)',
-    desc: 'Respected regional figure whose choices ripple locally while galactic history moves above your station.',
+    desc: 'Unlocks Faction Preservation during era crises. True galactic impact begins at Tier 14+.',
   },
   7: {
     pct: 0,
     scope: 'Tier 7 · Senior Theater Commander (0% Galactic Impact)',
-    desc: 'Senior command clearance with serious personal stakes; galactic-scale influence begins at Tier 12+.',
+    desc: 'Senior command clearance with Doctrine Cabinet access; Threshold of Supremacy begins at Tier 14.',
   },
   8: {
     pct: 0,
@@ -66,56 +65,56 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
   9: {
     pct: 0,
     scope: 'Tier 9 · High Council Elder / Admiral (0% Galactic Impact)',
-    desc: 'Formidable institutional voice nearing supreme rank; Tier 12+ unlocks true galactic impact.',
+    desc: 'Formidable institutional voice nearing the Threshold of Supremacy at Tier 14.',
   },
   10: {
     pct: 0,
     scope: 'Tier 10 · Senior Moff / Directorate Chief (0% Galactic Impact)',
-    desc: 'Commands vast sector resources under executive authority; two ranks below galactic-altering power.',
+    desc: 'Commands vast sector resources under executive authority; still beneath galactic-altering power.',
   },
   11: {
     pct: 0,
     scope: 'Tier 11 · High Sovereign Designate (0% Galactic Impact)',
-    desc: 'Standing at the threshold of supreme office. Reach Tier 12+ to bend galactic fronts and Tier 14+ to rewrite canon.',
+    desc: 'Senior executive leader approaching the Tier 14 Threshold of Supremacy.',
   },
   12: {
-    pct: 25,
-    scope: 'Tier 12 · Supreme Galactic Head of State & Grand Command (25% Galactic Impact)',
-    desc: 'Supreme Chancellor, Grand Moff, Mand’alor, or Grand Master—the first rank with genuine galactic warfront impact.',
+    pct: 0,
+    scope: 'Tier 12 · Grand Executive / Head of Command (0% Galactic Impact)',
+    desc: 'Commands great faction institutions, though rival blocs still limit galactic reach until Tier 14+.',
   },
   13: {
-    pct: 38,
-    scope: 'Tier 13 · Mythic Sovereign Conclave & Grand High Command (38% Galactic Impact)',
-    desc: 'High Syndic Prime or Conclave leader forging multi-system concords across contested galactic fronts.',
+    pct: 0,
+    scope: 'Tier 13 · Mythic Conclave Leader (0% Galactic Impact)',
+    desc: 'Unlocks Multi-System Sector Concords one step below the Tier 14 Threshold of Supremacy.',
   },
   14: {
-    pct: 52,
-    scope: 'Tier 14 · Grand Imperial & Ascendancy Sovereign (52% Galactic Impact)',
-    desc: 'Grand Admiral or Sovereign Apex—unlocks Canon Divergence flashpoints capable of rewriting galactic history.',
+    pct: 25,
+    scope: 'Tier 14 · Threshold of Supremacy (25% Galactic Impact)',
+    desc: 'First rank with true galactic-scale sector impact. Unlocks Heir Investiture; one more rank claims True Supremacy.',
   },
   15: {
-    pct: 65,
-    scope: 'Tier 15 · Mythic Transcendent Galactic Apex Sovereign (65% Galactic Impact)',
-    desc: 'Eternal Emperor or Transcendent Grand Master mobilizing galactic armadas and siege-shattering decrees.',
+    pct: 45,
+    scope: 'Tier 15 · True Supremacy Sovereign (45% Galactic Impact)',
+    desc: 'Full Sovereign Seat unlocked: Throne stipend, +1 bonus annual AP, live Galaxy Reactions, Canon Divergence, and Heir Prestige.',
   },
   16: {
-    pct: 75,
-    scope: 'Tier 16 · Oversector Vassal Suzerain & Hegemon (75% Galactic Impact)',
+    pct: 60,
+    scope: 'Tier 16 · Oversector Vassal Suzerain & Hegemon (60% Galactic Impact)',
     desc: 'Echelon VI Galactic Hegemon compelling rival star systems into tributary vassalage with 5 Policy Charter slots.',
   },
   17: {
-    pct: 84,
-    scope: 'Tier 17 · Orbital Superweapon & Deterrence Architect (84% Galactic Impact)',
+    pct: 72,
+    scope: 'Tier 17 · Orbital Superweapon & Deterrence Architect (72% Galactic Impact)',
     desc: 'Commander of star-system deterrence arrays capable of shattering hostile coalitions across entire sectors.',
   },
   18: {
-    pct: 91,
-    scope: 'Tier 18 · Dynastic Sovereign-Regent & 5-Slot Cabinet (91% Galactic Impact)',
-    desc: 'Echelon VII Founder of binding Dynastic Succession Laws commanding 5 Doctrine Slots and 6 Council seats.',
+    pct: 84,
+    scope: 'Tier 18 · Dynastic Sovereign-Regent & 5-Slot Cabinet (84% Galactic Impact)',
+    desc: 'Echelon VII Founder of binding Dynastic Succession Laws with +2 bonus AP (9/yr), 5 Doctrine Slots, and 6 Council seats.',
   },
   19: {
-    pct: 96,
-    scope: 'Tier 19 · Transcendent Force & Galactic Conclave Sovereign (96% Galactic Impact)',
+    pct: 93,
+    scope: 'Tier 19 · Transcendent Force & Galactic Conclave Sovereign (93% Galactic Impact)',
     desc: 'Convener of pan-galactic Force and High-Command conclaves unifying entire quadrants under a single banner.',
   },
   20: {
@@ -127,7 +126,7 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
 
 export function isSupremeJobTitle(job: JobData | undefined): boolean {
   if (!job) return false;
-  return job.rankTier >= 12;
+  return job.rankTier >= 15;
 }
 
 export function getTierImpactPercentage(rankTier: number, _isTrackApex = false): number {
@@ -162,7 +161,7 @@ export function getJobTrackInfo(
 
   if (validNext.length === 0) {
     return {
-      isTrackApex: job.rankTier >= 12,
+      isTrackApex: job.rankTier >= 15,
       maxTrackTier: job.rankTier,
     };
   }
@@ -190,14 +189,14 @@ export function getJobTrackInfo(
   }
 
   return {
-    isTrackApex: job.rankTier >= 12,
+    isTrackApex: job.rankTier >= 15,
     maxTrackTier: maxTier,
   };
 }
 
 export function isSupremeJob(job: JobData | undefined, _catalog: GameCatalog): boolean {
-  // Supreme office is a tier gate. No promotion graph traversal is needed.
-  return !!job && job.rankTier >= 12;
+  // True Supremacy is a Tier 15+ gate. No promotion graph traversal is needed.
+  return !!job && job.rankTier >= 15;
 }
 
 export function classifyCareerAuthorityTrack(job: JobData | undefined): {
@@ -242,7 +241,7 @@ export function classifyCareerAuthorityTrack(job: JobData | undefined): {
   }
 
   if (
-    /\b(senate|senator|senatorial|aide|diplomat|diplomatic|attach[eé]|chancellor|moff|governor|minister|ministry|ambassador|representative|magistrate|justice|mayor|vizier|prefect|commissar|councilor|chief of state|head of state|parliament|legislat|legislation|legislative|lobbyist|envoy|delegate|compnor|isb|intelligence|spy|agent|watcher|fulcrum|speaker|chair|treaty)\b/.test(
+    /\b(senate|senator|senatorial|aide|diplomat|diplomatic|attach[eé]|chancellor|arch-chancellor|moff|governor|minister|ministry|ambassador|representative|magistrate|justice|mayor|vizier|prefect|commissar|councilor|chief of state|head of state|parliament|legislat|legislation|legislative|lobbyist|envoy|delegate|compnor|isb|intelligence|spy|agent|watcher|fulcrum|speaker|chair|treaty|sovereign|protector|emperor|empress|suzerain|dynastic|luminary)\b/.test(
       combined
     )
   ) {

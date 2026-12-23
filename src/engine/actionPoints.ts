@@ -2,9 +2,9 @@ import { clampRange as clamp } from './limits';
 import type { AnnualApLedger, CharacterState, GameCatalog } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
 
-/** Life-stage & rank yearly AP bounds (strictly clamped to 3–7). */
+/** Life-stage & rank yearly AP bounds (base 3–7; True Supremacy Tier 15–17 adds +1 = 8, Tier 18–20 adds +2 = 9). */
 export const MIN_YEARLY_AP = 3;
-export const MAX_YEARLY_AP = 7;
+export const MAX_YEARLY_AP = 9;
 
 /** Maximum explicit overtime crunch AP allowed per year. */
 export const MAX_OVERTIME_AP_PER_YEAR = 2;
@@ -209,13 +209,15 @@ function resolveEffectiveRankTier(
 }
 
 /**
- * Calculates yearly AP capacity strictly clamped to [3, 7]:
+ * Calculates yearly AP capacity strictly clamped to [3, 9]:
  * - Age 0–11 (Childhood): 3 AP
  * - Age 12–17 (Youth / Apprentice): 4 AP
  * - Age 18+, Tier 1–2 (or unranked): 4 AP
  * - Age 18+, Tier 3–4 (Established): 5 AP
  * - Age 18+, Tier 5–7 (Senior / Influential): 6 AP
- * - Age 18+, Tier 8+ (Apex / Sovereign / High Council): 7 AP
+ * - Age 18+, Tier 8–14 (High Command / Threshold): 7 AP
+ * - Age 18+, Tier 15–17 (True Supremacy): 8 AP (+1 Sovereign AP)
+ * - Age 18+, Tier 18–20 (Cosmic Apex): 9 AP (+2 Sovereign AP)
  */
 export function calculateYearlyApCapacity(
   state: Pick<CharacterState, 'age' | 'highestRankTier' | 'currentJobId'>,
@@ -226,7 +228,9 @@ export function calculateYearlyApCapacity(
   if (age < 18) return 4;
   const tier = resolveEffectiveRankTier(state, catalog);
   let capacity = 4;
-  if (tier >= 8) capacity = 7;
+  if (tier >= 18) capacity = 9;
+  else if (tier >= 15) capacity = 8;
+  else if (tier >= 8) capacity = 7;
   else if (tier >= 5) capacity = 6;
   else if (tier >= 3) capacity = 5;
   return clamp(capacity, MIN_YEARLY_AP, MAX_YEARLY_AP);

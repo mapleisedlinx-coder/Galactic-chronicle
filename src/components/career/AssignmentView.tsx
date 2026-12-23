@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { getActionRepeatPreview } from '../../engine/actionPoints';
 import {
   ArrowUpRight,
@@ -18,18 +18,22 @@ import {
 import { CollapsibleSection } from '../CollapsibleSection';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from '../FactionAndRankSvg';
 import { ActivitySceneThumb } from '../SceneBackdropBanner';
+import { SupremacyAscensionModal } from '../SupremacyAscensionModal';
+import { SupremacyReignBanner } from '../SupremacyReignBanner';
 import { CINEMATIC_SCENES, resolveOperationSceneVisual } from '../../engine/visualAtmosphere';
 import { isJediYounglingJob } from '../../engine/jediYounglingRecruitment';
 import {
   ADULT_AGE,
   MIN_RETIREMENT_AGE,
   MIN_RETIREMENT_SERVICE_YEARS,
+  buildSupremacyRoleCard,
   computeActiveSenateLawEffects,
   evaluateStatCheck,
   formatGalacticYear,
   getEffectiveJobSalaryWithTempEvent,
   getPromotionGapAnalysis,
   getRequiredPlanetsForJob,
+  getSupremacyThronePerks,
   getTravelCost,
 } from '../../engine/engine';
 import { RISK_LABEL } from './useCareerPanel';
@@ -117,6 +121,15 @@ export function AssignmentView({ panel }: { panel: Props }) {
   } = panel;
 
   const [selectedDilemmaByJob, setSelectedDilemmaByJob] = useState<Record<string, string>>({});
+  const [charterOpen, setCharterOpen] = useState(false);
+  const supremacyRoleCard = useMemo(
+    () => buildSupremacyRoleCard(state, catalog),
+    [state, catalog]
+  );
+  const supremacyThronePerks = useMemo(
+    () => getSupremacyThronePerks(state, catalog),
+    [state, catalog]
+  );
 
   return (
     <>
@@ -181,10 +194,10 @@ export function AssignmentView({ panel }: { panel: Props }) {
                   <span
                     data-testid="career-tier-impact-badge"
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono-tabular text-xs font-semibold ${
-                      tierAuthority.impactPct >= 80
-                        ? 'border-[#38BDF8]/70 bg-[#0F2437] text-[#7DD3FC]'
-                        : tierAuthority.impactPct >= 45
-                          ? 'border-[#E0A43E]/70 bg-[#221A10] text-[#F4D18C]'
+                      tierAuthority.rankTier >= 15
+                        ? 'border-[#E0A43E]/70 bg-[#221A10] text-[#F4D18C]'
+                        : tierAuthority.rankTier >= 14
+                          ? 'border-[#38BDF8]/70 bg-[#0F2437] text-[#7DD3FC]'
                           : 'border-[#2C3A4F] bg-[#131C28] text-[#94A3B8]'
                     }`}
                   >
@@ -267,6 +280,27 @@ export function AssignmentView({ panel }: { panel: Props }) {
                   </button>
                 </div>
               </div>
+              {(supremacyThronePerks.isActive || supremacyThronePerks.isThreshold) && (
+                <div className="mt-3">
+                  <SupremacyReignBanner
+                    roleCard={supremacyRoleCard}
+                    thronePerks={supremacyThronePerks}
+                    lastReaction={state.lastGalaxyReaction}
+                    onOpenCharter={() => setCharterOpen(true)}
+                    compact
+                  />
+                </div>
+              )}
+              {charterOpen && (
+                <SupremacyAscensionModal
+                  state={state}
+                  catalog={catalog}
+                  milestoneTier={Math.max(15, supremacyRoleCard.tier)}
+                  replayMode
+                  onClaim={() => setCharterOpen(false)}
+                  onClose={() => setCharterOpen(false)}
+                />
+              )}
             </div>
 
             {/* Politics Action Menu — shown whenever the player holds a political job */}
@@ -1079,6 +1113,11 @@ export function AssignmentView({ panel }: { panel: Props }) {
                               className="border-t border-[#1E2937] pt-2.5 space-y-2"
                             >
                               <div className="space-y-0.5">
+                                {dilemma.bandLabel && (
+                                  <div className="font-mono-tabular text-[10px] font-semibold text-[#F4D18C]">
+                                    {dilemma.bandLabel}
+                                  </div>
+                                )}
                                 <div className={`font-mono-tabular text-[10px] font-semibold uppercase tracking-wider ${trackAccentText}`}>
                                   {dilemma.title}
                                 </div>

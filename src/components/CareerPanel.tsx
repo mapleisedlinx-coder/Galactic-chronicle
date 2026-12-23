@@ -416,43 +416,63 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
                 const stepTier = idx + 1;
                 const filled = careerPath.currentTier >= stepTier;
                 const isCurrent = careerPath.currentTier === stepTier;
-                const isTranscendentZone = stepTier >= 16;
-                const isApexZone = stepTier >= 12;
+                const isSupremacyZone = stepTier >= 15;
+                const isThresholdZone = stepTier === 14;
+                const isPreserveZone = stepTier >= 6 && stepTier <= 13;
                 const isMilestone =
                   stepTier === 1 ||
                   stepTier === 3 ||
                   stepTier === 6 ||
                   stepTier === 10 ||
-                  stepTier === 12 ||
+                  stepTier === 13 ||
+                  stepTier === 14 ||
                   stepTier === 15 ||
                   stepTier === 18 ||
                   stepTier === 20;
                 return (
                   <div key={stepTier} className="flex flex-col items-center gap-1">
                     <div
-                      title={`Tier ${stepTier}${isMilestone ? ' Milestone' : ''}`}
+                      title={`Tier ${stepTier}${
+                        isSupremacyZone
+                          ? ' · True Supremacy'
+                          : isThresholdZone
+                            ? ' · Threshold of Supremacy'
+                            : isPreserveZone
+                              ? ' · Faction Preservation'
+                              : ' · Local Service'
+                      }${isMilestone ? ' Milestone' : ''}`}
                       className={`h-3 w-full rounded-sm transition-colors duration-200 ${
                         filled
-                          ? isTranscendentZone
-                            ? 'bg-gradient-to-r from-[#38BDF8] to-[#E0A43E]'
-                            : isApexZone
-                              ? 'bg-[#38BDF8]'
-                              : 'bg-[#E0A43E]'
-                          : isMilestone
-                            ? 'bg-[#263448]'
-                            : 'bg-[#17202D]'
+                          ? isSupremacyZone
+                            ? 'bg-[#E0A43E]'
+                            : isThresholdZone
+                              ? 'bg-[#F4D18C]'
+                              : isPreserveZone
+                                ? 'bg-[#38BDF8]'
+                                : 'bg-[#64748B]'
+                          : isThresholdZone
+                            ? 'bg-[#3A2D18] border border-[#E0A43E]/40'
+                            : isMilestone
+                              ? 'bg-[#263448]'
+                              : 'bg-[#17202D]'
                       } ${isCurrent ? 'ring-2 ring-white/80' : ''}`}
                     />
                     <span
                       className={`font-mono-tabular text-[10px] leading-none ${
                         isMilestone
-                          ? stepTier >= 12
+                          ? isSupremacyZone
                             ? filled
-                              ? 'font-bold text-[#38BDF8]'
-                              : 'font-bold text-[#7DD3FC]'
-                            : filled
+                              ? 'font-bold text-[#FDE68A]'
+                              : 'font-bold text-[#E0A43E]'
+                            : isThresholdZone
                               ? 'font-bold text-[#F4D18C]'
-                              : 'font-semibold text-[#E0A43E]'
+                              : isPreserveZone
+                                ? filled
+                                  ? 'font-bold text-[#7DD3FC]'
+                                  : 'font-semibold text-[#38BDF8]'
+                                : filled
+                                  ? 'font-bold text-white'
+                                  : 'font-semibold text-[#CBD5E1]'
                           : filled
                             ? 'text-[#CBD5E1]'
                             : 'text-[#64748B]'
@@ -465,8 +485,22 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
               })}
             </div>
 
-            {/* 8 Interactive Milestone Nodes (T1, T3, T6, T10, T12, T15, T18, T20) */}
-            <div className="pt-2 grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+            {/* Unboxed 4-band legend */}
+            <div
+              data-testid="career-band-legend"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono-tabular text-[#94A3B8] pt-1"
+            >
+              <span><strong className="text-[#CBD5E1]">T1–5</strong> Local</span>
+              <span aria-hidden="true" className="text-[#475569]">·</span>
+              <span><strong className="text-[#7DD3FC]">T6–13</strong> Preserve</span>
+              <span aria-hidden="true" className="text-[#475569]">·</span>
+              <span><strong className="text-[#F4D18C]">T14</strong> Threshold</span>
+              <span aria-hidden="true" className="text-[#475569]">·</span>
+              <span><strong className="text-[#FDE68A]">T15–20</strong> Supremacy</span>
+            </div>
+
+            {/* 9 Interactive Milestone Nodes (T1, T3, T6, T10, T13, T14, T15, T18, T20) */}
+            <div className="pt-2 grid grid-cols-3 gap-2">
               {careerPath.milestones.map((m) => {
                 const isSelected = activeCareerMilestone.tier === m.tier;
                 const isReached = m.status === 'reached';
@@ -486,9 +520,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
                     onClick={() => setSelectedMilestoneTier(m.tier)}
                     className={`min-h-[54px] rounded-lg border px-1.5 py-2 text-center flex flex-col items-center justify-center gap-0.5 transition-all active:scale-[0.98] ${
                       isSelected
-                        ? m.tier >= 12
-                          ? 'border-[#38BDF8] bg-[#10253A] ring-1 ring-[#38BDF8]/70'
-                          : 'border-[#E0A43E] bg-[#221A0F] ring-1 ring-[#E0A43E]/70'
+                        ? m.tier >= 14
+                          ? 'border-[#E0A43E] bg-[#221A0F] ring-1 ring-[#E0A43E]/70'
+                          : m.tier >= 6
+                            ? 'border-[#38BDF8] bg-[#10253A] ring-1 ring-[#38BDF8]/70'
+                            : 'border-[#CBD5E1] bg-[#18212F] ring-1 ring-[#CBD5E1]/50'
                         : isReached
                           ? 'border-[#2B4E42] bg-[#10201A] hover:border-[#4EBA87]'
                           : isCurrentGoal
@@ -630,9 +666,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
                       )}
                       <span
                         className={
-                          step.rankTier >= 12
-                            ? 'font-semibold text-[#38BDF8]'
-                            : 'text-[#F4D18C]'
+                          step.rankTier >= 15
+                            ? 'font-semibold text-[#F4D18C]'
+                            : step.rankTier >= 14
+                              ? 'font-semibold text-[#38BDF8]'
+                              : 'text-[#CBD5E1]'
                         }
                       >
                         {step.title} (T{step.rankTier})

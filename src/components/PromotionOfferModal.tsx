@@ -383,6 +383,14 @@ export const PromotionOfferModal: React.FC<PromotionOfferModalProps> = ({
               className="space-y-2.5 border-t border-[#1E2937] pt-3.5"
             >
               <div className="space-y-0.5">
+                {dilemma.bandLabel && (
+                  <div
+                    data-testid="promotion-band-threshold-label"
+                    className="font-mono-tabular text-[11px] font-semibold text-[#F4D18C]"
+                  >
+                    {dilemma.bandLabel}
+                  </div>
+                )}
                 <div className={`font-mono-tabular text-[11px] font-semibold uppercase tracking-wider ${trackStyle.text}`}>
                   {dilemma.title}
                 </div>

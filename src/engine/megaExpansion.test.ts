@@ -141,9 +141,9 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   const blockedTier1Fork = enactReactiveDivergenceFork(tier1Adult, BASE_CATALOG, 'order_survival', 'fracture_open');
   assert.equal(blockedTier1Fork.success, false);
 
-  let tier12Cmd = makeTestCharacter({ age: 28, highestRankTier: 12 });
-  tier12Cmd = recordDivergenceInput(
-    tier12Cmd,
+  let tier14Cmd = makeTestCharacter({ age: 28, highestRankTier: 14 });
+  tier14Cmd = recordDivergenceInput(
+    tier14Cmd,
     {
       source: 'lore_master',
       threadId: 'order_survival',
@@ -152,23 +152,23 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
     },
     BASE_CATALOG
   );
-  const blockedTier12Fracture = enactReactiveDivergenceFork(
-    tier12Cmd,
+  const blockedTier14Fracture = enactReactiveDivergenceFork(
+    tier14Cmd,
     BASE_CATALOG,
     'order_survival',
     'fracture_open'
   );
-  assert.equal(blockedTier12Fracture.success, false, 'Tier 12 cannot permanently fracture canon (requires Tier 14+)');
-  const allowedTier12Stabilize = enactReactiveDivergenceFork(
-    tier12Cmd,
+  assert.equal(blockedTier14Fracture.success, false, 'Tier 14 cannot permanently fracture canon (requires Tier 15+)');
+  const allowedTier14Stabilize = enactReactiveDivergenceFork(
+    tier14Cmd,
     BASE_CATALOG,
     'order_survival',
     'stabilize_canon'
   );
-  assert.equal(allowedTier12Stabilize.success, true, 'Tier 12 Sector Command can enact Stabilize Canon');
+  assert.equal(allowedTier14Stabilize.success, true, 'Tier 14 Threshold can enact Stabilize Canon');
 
-  // 3. Tier 14+ Apex Sovereign unlocks full Lore Master causal steering & Canon Divergence Forks
-  let ch = makeTestCharacter({ age: 28, highestRankTier: 14 });
+  // 3. Tier 15+ True Supremacy unlocks full Lore Master causal steering & Canon Divergence Forks
+  let ch = makeTestCharacter({ age: 28, highestRankTier: 15 });
   const initialDiv = ensureReactiveDivergenceState(ch);
   assert.equal(initialDiv.threads.length, 18);
 
@@ -191,7 +191,7 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   assert.equal(res.secondaryThread, 'rim_independence');
   assert.equal(res.entry?.linkedThreadId, 'order_survival');
   assert.equal(res.entry?.secondaryThreadId, 'rim_independence');
-  assert.ok(res.entry?.oracleReply.includes('Apex Sovereign Tier 14'));
+  assert.ok(res.entry?.oracleReply.includes('Apex Sovereign Tier 15'));
 
   ch = res.state;
   const afterDiv = ensureReactiveDivergenceState(ch);
@@ -204,7 +204,7 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
 
   const narration = buildDivergenceNarrationScript(ch, BASE_CATALOG);
   assert.ok(narration.includes(ch.name));
-  assert.ok(narration.includes('Rank Tier 14'));
+  assert.ok(narration.includes('Rank Tier 15'));
   assert.ok(narration.includes(afterDiv.timelineBranchTitle));
 
   // Push order_survival past 65% and enact a reactive fork

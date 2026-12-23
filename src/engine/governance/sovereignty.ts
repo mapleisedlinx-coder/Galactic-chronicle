@@ -30,7 +30,7 @@ export function getSovereigntySummaryForCharacter(
 
   const effTier = profile.effectiveAuthorityTier;
   const rawTier = profile.rankTier;
-  const isSupreme = rawTier >= 12 || profile.isTrackApex;
+  const isSupreme = rawTier >= 15 || profile.isTrackApex;
 
   let sovereigntyLevel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 0;
   let sovereigntyRoman: '0' | 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII' = '0';
@@ -43,25 +43,28 @@ export function getSovereigntySummaryForCharacter(
     sovereigntyRoman = 'VII';
     sovereigntyTitle = 'Transcendent Apex Sovereign';
     sovereigntySubtitle =
-      `Echelon VII Cosmic Dominion — 5 Doctrine Slots, 6 Subordinate Council seats, 6 Policy Charters, Dynastic Succession Laws, Force Conclaves, and Tier XX Eternal Galactic Pax.`;
+      'Echelon VII Cosmic Dominion — +2 bonus AP/yr (9 total), 5 Doctrine Slots, 6 Subordinate Council seats, Dynastic Succession Laws, and Tier XX Eternal Galactic Pax.';
   } else if (rawTier >= 16) {
     sovereigntyLevel = 6;
     sovereigntyRoman = 'VI';
     sovereigntyTitle = 'Galactic Hegemon & Suzerain';
     sovereigntySubtitle =
-      `Echelon VI Hegemony — 5 Policy Charters, Sector Vassal Subjugation (Tier XVI), and Orbital Superweapon Deterrence (Tier XVII). Advance to Tiers XVIII–XX for Echelon VII.`;
+      'Echelon VI Hegemony — True Supremacy active with +1 bonus AP/yr, 5 Policy Charters, Sector Vassal Subjugation (Tier XVI), and Orbital Superweapons (Tier XVII).';
   } else if (isSupreme) {
     sovereigntyLevel = 5;
     sovereigntyRoman = 'V';
-    sovereigntyTitle = 'Supreme Galactic Sovereign';
+    sovereigntyTitle = 'True Supremacy Sovereign';
     sovereigntySubtitle =
-      `Echelon V Supreme Office — Full core directive access including Timeline Divergence, plus Tier XIII–XV Mythic Sovereign Prerogatives. Advance to Tiers XVI–XX for Echelons VI–VII.`;
+      'Echelon V True Supremacy (Tier XV) — Throne stipend, +1 bonus AP/yr, live Galaxy Reactions, Canon Divergence, and Heir Prestige active.';
   } else if (effTier >= 7) {
     sovereigntyLevel = 4;
     sovereigntyRoman = 'IV';
-    sovereigntyTitle = 'Oversector & Galactic High Command';
+    sovereigntyTitle =
+      effTier >= 14 ? 'Threshold of Supremacy (Tier XIV)' : 'Oversector & Galactic High Command';
     sovereigntySubtitle =
-      'High Command clearance unlocking Supreme Galactic Decrees, Multi-System Theater Offensives, High Command Purges, and Sovereign Mega-Projects. Promote to Tier XII+ to claim the Emperor / Supreme Sovereign Throne.';
+      effTier >= 14
+        ? 'You have reached the Threshold of Supremacy (25% Galactic Impact) and Heir Investiture. Advance one rank to Tier XV to claim True Supremacy.'
+        : 'High Command clearance unlocking Supreme Decrees, Theater Offensives, and Mega-Projects. Reach Tier XIV for Threshold impact and Tier XV for True Supremacy.';
   } else if (effTier >= 5) {
     sovereigntyLevel = 3;
     sovereigntyRoman = 'III';
@@ -195,7 +198,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'I',
       title: 'Local & District',
       tierRangeLabel: 'Tiers I–II',
-      impactRangeLabel: '5%–10% Impact',
+      impactRangeLabel: '0% Galactic Impact',
       minTier: 1,
       maxTier: 2,
       unlockedActions: [
@@ -208,7 +211,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'II',
       title: 'Planetary Rule',
       tierRangeLabel: 'Tiers III–IV',
-      impactRangeLabel: '15%–20% Impact',
+      impactRangeLabel: '0% Galactic Impact',
       minTier: 3,
       maxTier: 4,
       unlockedActions: [
@@ -221,7 +224,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'III',
       title: 'Sector Command',
       tierRangeLabel: 'Tiers V–VI',
-      impactRangeLabel: '25%–32% Impact · 2 Policies',
+      impactRangeLabel: '0% Impact · Faction Preservation (T6+)',
       minTier: 5,
       maxTier: 6,
       unlockedActions: [
@@ -234,31 +237,30 @@ export function getSovereigntySummaryForCharacter(
     {
       echelon: 4,
       roman: 'IV',
-      title: 'High Command',
-      tierRangeLabel: 'Tiers VII–XI',
-      impactRangeLabel: '40%–70% Impact · 3 Policies',
+      title: 'High Command & Threshold',
+      tierRangeLabel: 'Tiers VII–XIV',
+      impactRangeLabel: '0% → 25% Impact (Threshold T14)',
       minTier: 7,
-      maxTier: 11,
+      maxTier: 14,
       unlockedActions: [
         DIRECTIVE_CATEGORY_LABELS.supreme_decree,
         DIRECTIVE_CATEGORY_LABELS.theater_offensive,
-        DIRECTIVE_CATEGORY_LABELS.purge_high_command,
-        DIRECTIVE_CATEGORY_LABELS.commission_superproject,
+        'Multi-System Concord (Tier XIII)',
+        'Threshold of Supremacy & Heir Investiture (Tier XIV)',
       ],
     },
     {
       echelon: 5,
       roman: 'V',
-      title: 'Supreme Sovereign',
-      tierRangeLabel: 'Tiers XII–XV',
-      impactRangeLabel: '75%–88% Impact · 4 Doctrines · 4 Policies',
-      minTier: 12,
+      title: 'True Supremacy',
+      tierRangeLabel: 'Tier XV',
+      impactRangeLabel: '45% Impact · Throne Perks · +1 AP',
+      minTier: 15,
       maxTier: 15,
       unlockedActions: [
         DIRECTIVE_CATEGORY_LABELS.diverge_timeline,
-        'Multi-System Concord (Tier XIII)',
-        'Dynastic Heir Investiture (Tier XIV)',
         'Galactic Armada Mobilization (Tier XV)',
+        'Throne Stipend, Galaxy Reactions & Heir Title',
       ],
     },
     {
@@ -266,7 +268,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'VI',
       title: 'Galactic Hegemon',
       tierRangeLabel: 'Tiers XVI–XVII',
-      impactRangeLabel: '91%–94% Impact · 5 Policies · Vassals',
+      impactRangeLabel: '60%–72% Impact · +1 AP · Vassals',
       minTier: 16,
       maxTier: 17,
       unlockedActions: [
@@ -279,7 +281,7 @@ export function getSovereigntySummaryForCharacter(
       roman: 'VII',
       title: 'Cosmic Apex Sovereign',
       tierRangeLabel: 'Tiers XVIII–XX',
-      impactRangeLabel: '96%–100% Impact · 5 Doctrines · 6 Council · 6 Policies',
+      impactRangeLabel: '84%–100% Impact · +2 AP · 6 Council',
       minTier: 18,
       maxTier: 20,
       unlockedActions: [

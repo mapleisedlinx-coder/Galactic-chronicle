@@ -1,6 +1,10 @@
 import React, { Suspense, lazy } from 'react';
 import { useGameState } from '../context/GameStateContext';
-import { loadHallOfFame } from '../engine/engine';
+import {
+  applySupremacyAscensionAck,
+  getPendingSupremacyAscensionTier,
+  loadHallOfFame,
+} from '../engine/engine';
 import { checkLocalLoreMasterAccess } from '../engine/ageAndRoleGates';
 import { playDatapadTone } from '../engine/sound';
 import { OutcomeBurstOverlay } from './OutcomeBurstOverlay';
@@ -158,6 +162,9 @@ const PromotionCommendationModal = lazy(() =>
 );
 const PromotionOfferModal = lazy(() =>
   import('./PromotionOfferModal').then((m) => ({ default: m.PromotionOfferModal }))
+);
+const SupremacyAscensionModal = lazy(() =>
+  import('./SupremacyAscensionModal').then((m) => ({ default: m.SupremacyAscensionModal }))
 );
 
 export interface AppModalHostProps {
@@ -448,6 +455,35 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
               onDismiss={handleDismissElectionResolution}
             />
           )}
+
+        {!pendingTransition &&
+          !pendingCareerMilestone &&
+          !pendingEvent &&
+          !activeCinematicTransition &&
+          !pendingPromotionShowcase &&
+          !state.pendingPromotionOffer &&
+          !state.electionState?.pendingResolution &&
+          phase === 'playing' &&
+          (() => {
+            const pendingSupremacyTier = getPendingSupremacyAscensionTier(state, catalog);
+            if (pendingSupremacyTier === null) return null;
+            return (
+              <SupremacyAscensionModal
+                state={state}
+                catalog={catalog}
+                milestoneTier={pendingSupremacyTier}
+                onClaim={() => {
+                  const res = applySupremacyAscensionAck(state, catalog);
+                  handleExpansionCommit(
+                    res.state,
+                    res.milestoneTier === 15
+                      ? 'True Supremacy claimed — Throne perks and live Galaxy Reactions are now active.'
+                      : `Sovereign Tier ${res.milestoneTier} milestone acknowledged.`
+                  );
+                }}
+              />
+            );
+          })()}
 
         {activeMinigame && phase === 'playing' && (
           <MinigameModal

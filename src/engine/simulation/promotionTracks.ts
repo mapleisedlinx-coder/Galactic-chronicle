@@ -388,31 +388,36 @@ export function getTrackBaseStatGains(
 
 export function getTrackUnlockedDutySummary(trackId: PromotionTrackId, targetTier: number): string {
   if (trackId === 'military') {
-    if (targetTier >= 9) return 'Full armada & sector theater command authority';
-    if (targetTier >= 6) return 'Capital ship wing briefings & theater war-room access';
+    if (targetTier >= 15) return 'True Supremacy armada command, live Galaxy Reactions & +AP capacity';
+    if (targetTier === 14) return 'Threshold of Supremacy — 25% Galactic Impact & strategic warfront orders';
+    if (targetTier >= 6) return 'Faction Preservation war-room, sector fleets & collapse resistance';
     if (targetTier >= 3) return 'Squad-level combat operations & garrison warrants';
     return 'Front-line patrol assignments & combat commendations';
   }
   if (trackId === 'senate') {
-    if (targetTier >= 9) return 'Supreme executive decrees & galactic treaty sponsorship';
-    if (targetTier >= 6) return 'Senate floor voting blocs & immunity protections';
+    if (targetTier >= 15) return 'True Supremacy executive decrees, Treasury Grant & +AP capacity';
+    if (targetTier === 14) return 'Threshold of Supremacy — 25% Galactic Impact & constitutional mandate';
+    if (targetTier >= 6) return 'Faction Preservation voting blocs, cabinet seats & immunity';
     if (targetTier >= 3) return 'Subcommittee drafting, patronage & lobbying power';
     return 'Legislative aide briefs & coalition outreach';
   }
   if (trackId === 'force') {
-    if (targetTier >= 9) return 'Order Council decrees & lineage holocron stewardship';
-    if (targetTier >= 6) return 'Apprentice training authority & high-tier trials';
+    if (targetTier >= 15) return 'True Supremacy Order sovereignty, Sanctum tithes & +AP capacity';
+    if (targetTier === 14) return 'Threshold of Supremacy — 25% Galactic Impact & Order-wide sway';
+    if (targetTier >= 6) return 'Faction Preservation mastery, apprentice training & high trials';
     if (targetTier >= 3) return 'Solo Order missions & deeper Force technique study';
     return 'Attunement mentorship & temple/sanctum studies';
   }
   if (trackId === 'syndicate') {
-    if (targetTier >= 9) return 'Rim-wide cartel tribute, vaults & kingpin decrees';
-    if (targetTier >= 6) return 'High-margin shadow routes & syndicate front operations';
-    if (targetTier >= 3) return 'Protected smuggling corridors & crew intimidation cuts';
+    if (targetTier >= 15) return 'True Supremacy cartel hegemony, Vault tribute & +AP capacity';
+    if (targetTier === 14) return 'Threshold of Supremacy — 25% Galactic Impact & Rim-wide leverage';
+    if (targetTier >= 6) return 'Faction Preservation smuggling corridors & shadow front control';
+    if (targetTier >= 3) return 'Protected routes & crew intimidation cuts';
     return 'Underworld runs, spice contracts & fence access';
   }
-  if (targetTier >= 9) return 'Sector-wide consortium charters & flagship endowments';
-  if (targetTier >= 6) return 'Executive research/commerce budgets & director contracts';
+  if (targetTier >= 15) return 'True Supremacy consortium sovereignty, dividends & +AP capacity';
+  if (targetTier === 14) return 'Threshold of Supremacy — 25% Galactic Impact & sector charters';
+  if (targetTier >= 6) return 'Faction Preservation director budgets & executive protection';
   if (targetTier >= 3) return 'Licensed specialist contracts & guild voting weight';
   return 'Expanded guild commissions & steady stipends';
 }
@@ -461,6 +466,183 @@ export function buildTrackPerks(
   return perks;
 }
 
+function buildBandThresholdDilemma(
+  thresholdTier: 6 | 14 | 15,
+  trackId: PromotionTrackId,
+  targetJob: JobData,
+  darkLeaning: boolean
+): PromotionDilemma {
+  const trackWords: Record<PromotionTrackId, { seat: string; base: string }> = {
+    military: { seat: 'Fleet & Theater Command', base: 'warfront' },
+    senate: { seat: 'Chancellery & Senate Floor', base: 'chamber' },
+    force: { seat: 'High Sanctum & Order Council', base: 'order' },
+    syndicate: { seat: 'Outer Rim Cartel Table', base: 'syndicate' },
+    civilian: { seat: 'Consortium Directorate', base: 'guild' },
+  };
+  const tw = trackWords[trackId];
+
+  if (thresholdTier === 6) {
+    return {
+      id: `dilemma_band6_${trackId}_${targetJob.id}`,
+      trackId,
+      bandThresholdTier: 6,
+      bandLabel: 'Band Transition · Faction Preservation (Tier VI)',
+      title: `Preservation Charter — ${tw.seat}`,
+      prompt: `Entering Tier VI promotes you into Faction Preservation as ${targetJob.title}. You can now shield your faction from collapse. How do you anchor your new authority?`,
+      choices: [
+        {
+          id: `b6_${trackId}_fortify`,
+          label: 'Fortify Institutional Continuity',
+          tagline: 'Build loyal reserves that outlast crises',
+          upsideSummary: '+8 Standing · +6 Morale · +15% merit seed',
+          tradeoffSummary: 'Standard signing stipend',
+          isDefault: true,
+          signingBonusMult: 1.0,
+          statDeltas: { intellect: 2, charisma: 2, morale: 6 },
+          repDelta: 8,
+          meritSeedPct: 0.15,
+          chronicleNote: `Entered Faction Preservation (${targetJob.title}) by anchoring durable reserves and loyal command staff.`,
+        },
+        {
+          id: `b6_${trackId}_warchest`,
+          label: 'Levy an Emergency War Chest',
+          tagline: 'Fund preservation orders with early credits',
+          upsideSummary: '+35% Signing Bonus · +10% merit seed',
+          tradeoffSummary: '+6 Scrutiny/Heat from aggressive levies',
+          signingBonusMult: 1.35,
+          statDeltas: { charisma: 2, morale: 3 },
+          repDelta: 2,
+          heatDelta: 6,
+          meritSeedPct: 0.1,
+          chronicleNote: `Entered Faction Preservation by raising a rapid-response reserve fund.`,
+        },
+        {
+          id: `b6_${trackId}_purge`,
+          label: 'Centralize Command Loyalty',
+          tagline: 'Sweep aside hesitant rivals inside the ranks',
+          upsideSummary: '+3 Combat · +20% merit seed · +15% stipend',
+          tradeoffSummary: 'Rival factions note the crackdown (-2 Rep)',
+          signingBonusMult: 1.15,
+          statDeltas: { combat: 3, intellect: 1, forceLevel: trackId === 'force' ? 2 : 0 },
+          repDelta: -2,
+          heatDelta: trackId === 'syndicate' ? 8 : 4,
+          alignmentDelta: trackId === 'force' ? (darkLeaning ? -6 : -3) : undefined,
+          meritSeedPct: 0.2,
+          rivalTensionNote: 'Ousted mid-tier officers quietly resent the consolidation.',
+          chronicleNote: `Entered Faction Preservation with a hardline consolidation of the ${tw.base}.`,
+        },
+      ],
+    };
+  }
+
+  if (thresholdTier === 14) {
+    return {
+      id: `dilemma_band14_${trackId}_${targetJob.id}`,
+      trackId,
+      bandThresholdTier: 14,
+      bandLabel: 'Band Transition · Threshold of Supremacy (Tier XIV)',
+      title: `Threshold Mandate — ${tw.seat}`,
+      prompt: `${targetJob.title} stands on the Threshold of Supremacy (25% Galactic Impact). One promotion remains before True Supremacy. How do you prepare the final ascent?`,
+      choices: [
+        {
+          id: `b14_${trackId}_coalition`,
+          label: 'Bind a Multi-Sector Coalition',
+          tagline: 'Secure broad legitimacy before claiming Sovereignty',
+          upsideSummary: '+10 Standing · +3 Charisma · +18% merit seed',
+          tradeoffSummary: 'Standard Threshold stipend',
+          isDefault: true,
+          signingBonusMult: 1.0,
+          statDeltas: { charisma: 3, intellect: 2, morale: 7 },
+          repDelta: 10,
+          meritSeedPct: 0.18,
+          chronicleNote: `Crossed the Threshold of Supremacy (${targetJob.title}) backed by a broad sector coalition.`,
+        },
+        {
+          id: `b14_${trackId}_treasury`,
+          label: 'Consolidate Sovereign Reserves',
+          tagline: 'Stockpile capital for the coming reign',
+          upsideSummary: '+45% Signing Bonus · +2 Intellect',
+          tradeoffSummary: 'Tighter scrutiny (+8 Heat)',
+          signingBonusMult: 1.45,
+          statDeltas: { intellect: 2, morale: 4 },
+          repDelta: 3,
+          heatDelta: 8,
+          meritSeedPct: 0.12,
+          chronicleNote: `Secured massive Threshold reserves ahead of claiming the Sovereign Seat.`,
+        },
+        {
+          id: `b14_${trackId}_mandate`,
+          label: 'Seize Emergency Threshold Powers',
+          tagline: 'Accelerate straight toward Tier XV Supremacy',
+          upsideSummary: '+25% merit seed · +3 Combat · +20% stipend',
+          tradeoffSummary: 'Elevated pushback (-3 Rep · +10 Heat)',
+          signingBonusMult: 1.2,
+          statDeltas: { combat: 3, charisma: 2, forceLevel: trackId === 'force' ? 3 : 0 },
+          repDelta: -3,
+          heatDelta: 10,
+          alignmentDelta: trackId === 'force' ? -8 : undefined,
+          meritSeedPct: 0.25,
+          rivalTensionNote: 'Rival sectors brace against your impending Supremacy.',
+          chronicleNote: `Invoked emergency Threshold powers to clear the final gate to True Supremacy.`,
+        },
+      ],
+    };
+  }
+
+  return {
+    id: `dilemma_band15_${trackId}_${targetJob.id}`,
+    trackId,
+    bandThresholdTier: 15,
+    bandLabel: 'Band Transition · True Supremacy (Tier XV)',
+    title: `Inaugural Edict — True Supremacy`,
+    prompt: `You are ascending to ${targetJob.title} (45% Galactic Impact · +1 AP/yr · Throne Stipend · Heir Title). Which edict defines the first year of your Sovereign reign?`,
+    choices: [
+      {
+        id: `b15_${trackId}_pax`,
+        label: 'Proclaim an Accord of Stability',
+        tagline: 'Greet the galaxy with legitimacy and calm',
+        upsideSummary: '+12 Standing · +10 Morale · +20% merit seed',
+        tradeoffSummary: 'Standard Sovereign accession grant',
+        isDefault: true,
+        signingBonusMult: 1.0,
+        statDeltas: { charisma: 4, intellect: 3, morale: 10, forceLevel: trackId === 'force' ? 3 : 0 },
+        repDelta: 12,
+        heatDelta: -8,
+        meritSeedPct: 0.2,
+        chronicleNote: `Inaugurated True Supremacy as ${targetJob.title} with a galaxy-wide accord of stability.`,
+      },
+      {
+        id: `b15_${trackId}_tribute`,
+        label: 'Exact Sovereign Tribute',
+        tagline: 'Open the reign with overwhelming treasury influx',
+        upsideSummary: '+50% Sovereign Bonus · +3 Charisma',
+        tradeoffSummary: 'Rivals grow wary (+12 Heat)',
+        signingBonusMult: 1.5,
+        statDeltas: { charisma: 3, intellect: 2, morale: 6 },
+        repDelta: 4,
+        heatDelta: 12,
+        meritSeedPct: 0.14,
+        chronicleNote: `Opened True Supremacy by exacting formal sovereign tribute across aligned sectors.`,
+      },
+      {
+        id: `b15_${trackId}_dominion`,
+        label: 'Declare Iron Dominion',
+        tagline: 'Project absolute resolve over rival coalitions',
+        upsideSummary: '+5 Combat · +25% stipend · +25% merit seed',
+        tradeoffSummary: 'Heightened rivalry (-2 Rep · +14 Heat)',
+        signingBonusMult: 1.25,
+        statDeltas: { combat: 5, intellect: 2, forceLevel: trackId === 'force' ? 4 : 0 },
+        repDelta: -2,
+        heatDelta: 14,
+        alignmentDelta: trackId === 'force' ? -10 : undefined,
+        meritSeedPct: 0.25,
+        rivalTensionNote: 'Opposing factions mobilize against your iron dominion.',
+        chronicleNote: `Claimed True Supremacy under a banner of iron dominion.`,
+      },
+    ],
+  };
+}
+
 export function buildPromotionDilemma(
   trackId: PromotionTrackId,
   targetJob: JobData,
@@ -468,6 +650,10 @@ export function buildPromotionDilemma(
 ): PromotionDilemma {
   const tier = clamp(targetJob.rankTier, 1, 20);
   const darkLeaning = state.forceAlignment <= -20;
+
+  if (tier === 6 || tier === 14 || tier === 15) {
+    return buildBandThresholdDilemma(tier, trackId, targetJob, darkLeaning);
+  }
 
   switch (trackId) {
     case 'military':

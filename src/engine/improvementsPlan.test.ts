@@ -39,10 +39,10 @@ test('getEraHorizonForecast projects approaching transition, faction transformat
     (j) => j.faction === 'galactic_republic' && j.rankTier <= 2
   )!;
   const repGeneral = cwCatalog.jobs.find(
-    (j) => j.faction === 'galactic_republic' && j.rankTier >= 7 && j.rankTier < 12
+    (j) => j.faction === 'galactic_republic' && j.rankTier >= 7 && j.rankTier < 14
   )!;
   const repChancellor = cwCatalog.jobs.find(
-    (j) => j.faction === 'galactic_republic' && j.rankTier >= 12
+    (j) => j.faction === 'galactic_republic' && j.rankTier >= 15
   )!;
 
   let rookie = createCharacter(
@@ -116,7 +116,7 @@ test('getPromotionGapAnalysis reports exact missing gates and prep shortcuts', a
 test('getRegimeStabilitySummary and executeRegimeStabilityAction require Tier 6+ and boost hegemony/planet control', async () => {
   const cwCatalog = await loadEraCatalogFromDisk('clone_wars');
   const rookieJob = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier === 1)!;
-  const apexJob = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 12)!;
+  const apexJob = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 15)!;
 
   let char = createCharacter(
     cwCatalog,

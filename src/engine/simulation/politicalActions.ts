@@ -70,6 +70,9 @@ export function isPoliticalJob(job: JobData | undefined): boolean {
   return (
     job.id.includes('_pol_') ||
     getJobArchetype(job) === 'politics_intel' ||
+    /_(senat|chancellor|moff|governor|minister|ambassador|vizier|chief_of_state|head_of_state|high_chair|parliament|legislat|diplomat)/.test(
+      job.id.toLowerCase()
+    ) ||
     /senat|chancellor|moff|governor|minister|ambassador|representative|magistrate|mayor|vizier|prefect|commissar|councilor|chief of state|head of state|parliament|legislat|diplomat|lobbyist|civic|policy|envoy|delegate/.test(
       combined
     )
@@ -90,7 +93,7 @@ export function getPoliticalApexJob(
   let hops = 0;
 
   while (hops < 25) {
-    if (current.rankTier >= 12) break;
+    if (current.rankTier >= 15) break;
     const nextId = current.promotionPath.nextJobId;
     if (!nextId || visited.has(nextId)) break;
     const nextJob = getJobById(catalog, nextId);

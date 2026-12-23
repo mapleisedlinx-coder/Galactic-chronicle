@@ -487,6 +487,19 @@ export {
   registerProceduralStateContent,
   repealGalacticDecree,
   stepProceduralGalacticYear,
+  SUPREMACY_APEX_TIER,
+  SUPREMACY_MILESTONES,
+  SUPREMACY_THRESHOLD_TIER,
+  SUPREMACY_TIER,
+  applySupremacyAscensionAck,
+  buildSupremacyRoleCard,
+  evaluateSupremacyGalaxyReaction,
+  getPendingSupremacyAscensionTier,
+  getSupremacyBonusApForTier,
+  getSupremacyEffectiveTier,
+  getSupremacyMilestoneForTier,
+  getSupremacyThronePerks,
+  getSupremacyTrackProfile,
 } from './proceduralLoreEngine';
 export {
   VENUE_SHORT_LABELS,
@@ -1035,3 +1048,10 @@ export {
   getTodayGoalOption,
   setPinnedTodayGoal,
 } from './todayDeck';
+export {
+  CAREER_BANDS,
+  getBandThresholdCrossed,
+  getCareerBandForTier,
+  getTierBandBadgeText,
+} from './simulation/careerBands';
+export type { CareerBandDescriptor, CareerBandId } from './simulation/careerBands';

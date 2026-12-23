@@ -84,7 +84,7 @@ export interface TransitionContinuationResolution {
   preservedPromotionMerit: number;
 }
 
-export type CareerPathMilestoneTier = 1 | 3 | 6 | 10 | 12 | 15 | 18 | 20;
+export type CareerPathMilestoneTier = 1 | 3 | 6 | 10 | 13 | 14 | 15 | 18 | 20;
 
 export type CareerPathShortcutType =
   | 'open_jobs'

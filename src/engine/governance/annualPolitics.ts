@@ -202,11 +202,13 @@ export function evaluateDivergenceEngine(
   const rankTitle = currentJob?.title ?? `Tier ${profile.rankTier} Commander`;
   const reasons: string[] = [];
 
-  if (profile.rankTier < 12) {
+  if (profile.rankTier < 15) {
     reasons.push(
-      profile.rankTier >= 6
-        ? `Claiming the Emperor / Supreme Sovereign throne requires Rank Tier 12+ (Current: Tier ${profile.rankTier}). Faction Preservation is available at Tier 6+ to prevent collapse while you promote to Tier 12+.`
-        : `Requires Rank Tier 12+ to claim Sovereign Timeline Divergence (Current: Tier ${profile.rankTier}). Tier 6+ unlocks Faction Preservation.`
+      profile.rankTier >= 14
+        ? `Threshold of Supremacy reached (Tier ${profile.rankTier}). Claiming True Supremacy & Timeline Divergence requires Rank Tier 15+.`
+        : profile.rankTier >= 6
+          ? `Claiming True Supremacy requires Rank Tier 15+ (Current: Tier ${profile.rankTier}). Faction Preservation is available at Tier 6+ while you climb.`
+          : `Requires Rank Tier 15+ to claim True Supremacy Timeline Divergence (Current: Tier ${profile.rankTier}). Tier 6+ unlocks Faction Preservation.`
     );
     return {
       isEligibleForDivergence: false,
@@ -214,7 +216,7 @@ export function evaluateDivergenceEngine(
       rankTitle,
       unconventionalChoicesCount: 0,
       statRequirementSummary:
-        'Requires Tier 12+ Sovereign Rank & High Command Stats (Intellect/Combat/Charisma 65+)',
+        'Requires Tier 15+ True Supremacy & High Command Stats (Intellect/Combat/Charisma 65+)',
       forcedBranchAvailable: false,
       reasons,
       divergenceChoices: [],

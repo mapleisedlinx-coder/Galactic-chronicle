@@ -142,7 +142,7 @@ export function executeGalacticDirective(
       eraIds: [state.eraId],
       factionIds: [state.factionId],
       summary: preservedEra.summary,
-      body: `${state.name} (${currentJob?.title ?? 'Tier 6+ Commander'}) reinforced ${facName} continuity against predetermined collapse—retaining their current posting (${currentJob?.title ?? 'Unassigned'}) while paving the road to Tier 12+ Sovereignty.`,
+      body: `${state.name} (${currentJob?.title ?? 'Tier 6+ Commander'}) reinforced ${facName} continuity against predetermined collapse—retaining their current posting (${currentJob?.title ?? 'Unassigned'}) while paving the road to Tier 15+ True Supremacy.`,
       keyFigures: [state.name, ...(currentFaction ? [currentFaction.name] : [])],
     };
     if (!existingAlt) {
@@ -155,7 +155,7 @@ export function executeGalacticDirective(
       age: state.age,
       type: 'milestone',
       title: `Faction Preserved: ${facName} Holds the Line`,
-      body: `[Tier ${profile.rankTier} Command Continuity] You fortified ${facName} supply lines and chain of command (+${directive.factionPowerShift}% Hegemony), preventing canonical collapse while retaining your rank as ${currentJob?.title ?? 'Commander'}. Advance to Rank Tier 12+ to claim the Emperor / Supreme Sovereign throne.`,
+      body: `[Tier ${profile.rankTier} Command Continuity] You fortified ${facName} supply lines and chain of command (+${directive.factionPowerShift}% Hegemony), preventing canonical collapse while retaining your rank as ${currentJob?.title ?? 'Commander'}. Advance to Rank Tier 15+ to claim True Supremacy.`,
     };
 
     const presStatPatch = applyAttributeModPatch(apDir.state, {
@@ -167,7 +167,7 @@ export function executeGalacticDirective(
       success: true,
       outcome: 'success',
       divergedTimeline: false,
-      message: `${facName} order preserved! You kept your posting (${currentJob?.title ?? 'Rank Tier ' + profile.rankTier}) and prevented faction collapse. Promote to Tier 12+ to claim the Sovereign Throne.`,
+      message: `${facName} order preserved! You kept your posting (${currentJob?.title ?? 'Rank Tier ' + profile.rankTier}) and prevented faction collapse. Promote to Tier 15+ to claim True Supremacy.`,
       state: {
         ...apDir.state,
         ...presStatPatch,
@@ -190,14 +190,14 @@ export function executeGalacticDirective(
     };
   }
 
-  // Special Case: Sovereign Timeline Divergence & Throne Claim strictly at Tier 12+
+  // Special Case: Sovereign Timeline Divergence & Throne Claim strictly at Tier 15+
   if (directiveId === 'diverge_timeline') {
-    if (profile.rankTier < 12) {
+    if (profile.rankTier < 15) {
       return {
         state,
         success: false,
         outcome: 'blocked',
-        message: `Requires Rank Tier 12+ to claim the Emperor / Supreme Sovereign throne (Current: Tier ${profile.rankTier}). Use Tier 6+ Faction Preservation to keep your faction alive while promoting to Tier 12+.`,
+        message: `Requires Rank Tier 15+ to claim True Supremacy & the Sovereign Throne (Current: Tier ${profile.rankTier}). Use Tier 6+ Faction Preservation while climbing past the Tier 14 Threshold.`,
       };
     }
 

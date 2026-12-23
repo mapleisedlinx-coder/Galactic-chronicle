@@ -85,7 +85,7 @@ export function JobBoardView({ panel }: { panel: Props }) {
               Elected Offices & Appointments ({electionOverview.regime.label})
             </div>
             <div className="text-xs text-[#94A3B8]">
-              Any adult citizen can declare candidacy from Municipal Councilor (Tier I) up to Supreme Chancellor (Tier VI).
+              Any adult citizen can declare candidacy from Municipal Councilor (Tier I) up to senior elected offices and Presiding Chancellor.
             </div>
           </div>
           <button

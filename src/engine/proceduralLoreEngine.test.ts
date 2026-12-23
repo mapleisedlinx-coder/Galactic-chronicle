@@ -102,20 +102,29 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
     'annex_planet',
   ]);
 
-  // Tier 12 Supreme Chancellor -> 25% galactic impact (entry to high-tier galactic sway), all 13 core directives unlocked
+  // Tier 14 Threshold -> 25% galactic impact; Tier 15 True Supremacy -> 45% impact, all 13 core directives unlocked
+  const thresholdState = {
+    ...unassigned,
+    currentJobId: 'cw_rep_supreme_chancellor_t14',
+    highestRankTier: 14,
+  };
+  const tier14 = getTierAuthorityProfile(thresholdState, catalog);
+  assert.equal(tier14.rankTier, 14);
+  assert.equal(tier14.impactPct, 25);
+
   const chancellorState = {
     ...unassigned,
-    currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 12,
+    currentJobId: 'cw_rep_supreme_chancellor_t15',
+    highestRankTier: 15,
   };
-  const tier12 = getTierAuthorityProfile(chancellorState, catalog);
-  assert.equal(tier12.rankTier, 12);
-  assert.equal(tier12.impactPct, 25);
-  assert.equal(tier12.trackCategory, 'political');
+  const tier15 = getTierAuthorityProfile(chancellorState, catalog);
+  assert.equal(tier15.rankTier, 15);
+  assert.equal(tier15.impactPct, 45);
+  assert.equal(tier15.trackCategory, 'political');
 
-  const tier12Directives = getGalacticDirectivesForCharacter(chancellorState, catalog);
-  assert.equal(tier12Directives.length, 13);
-  assert.equal(tier12Directives.every((d) => d.unlocked), true);
+  const tier15Directives = getGalacticDirectivesForCharacter(chancellorState, catalog);
+  assert.equal(tier15Directives.length, 13);
+  assert.equal(tier15Directives.every((d) => d.unlocked), true);
 
   // Tier 20 Cosmic Apex -> 100% impact
   const tier20Job = catalog.jobs.find((j) => j.rankTier === 20)!;
@@ -156,11 +165,11 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
   assert.equal(blockedDecree.success, false);
   assert.equal(blockedDecree.outcome, 'blocked');
 
-  // Tier 12 Supreme Chancellor executing high-tier directives
+  // Tier 15 True Supremacy leader executing high-tier directives
   const supremeChar = {
     ...baseChar,
-    currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 12,
+    currentJobId: 'cw_rep_supreme_chancellor_t15',
+    highestRankTier: 15,
     credits: 250000,
     stats: {
       health: 95,
@@ -275,17 +284,17 @@ test('Divergent timeline suspends predetermined Order 66 era transition at 19 BB
   const rookieOutcome = getTransitionOutcomeForCharacter(order66, rookie, catalog);
   assert.equal(rookieOutcome.choices.length, 3);
 
-  // Tier 12+ Supreme Chancellor gets the Sovereign Timeline Divergence choice AND Faction Preservation choice
+  // Tier 15+ True Supremacy leader gets the Sovereign Timeline Divergence choice AND Faction Preservation choice
   const highGeneral = {
     ...rookie,
     name: 'Chancellor Kaelen Vey',
-    currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 12,
+    currentJobId: 'cw_rep_supreme_chancellor_t15',
+    highestRankTier: 15,
   };
   const generalOutcome = getTransitionOutcomeForCharacter(order66, highGeneral, catalog);
   assert.equal(generalOutcome.choices.length, 5);
   const divChoice = generalOutcome.choices.find((c) => c.isTimelineDivergence);
-  assert.ok(divChoice, 'Expected Sovereign Timeline Divergence choice for Tier 12 leader');
+  assert.ok(divChoice, 'Expected Sovereign Timeline Divergence choice for Tier 15 leader');
   const preserveChoice = generalOutcome.choices.find((c) => c.isFactionPreservation);
   assert.ok(preserveChoice, 'Expected Faction Preservation choice for Tier 6+ leader');
 
@@ -435,8 +444,8 @@ test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Targ
       factionId: 'galactic_republic',
       startingAge: 44,
     }),
-    currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 12,
+    currentJobId: 'cw_rep_supreme_chancellor_t15',
+    highestRankTier: 15,
     credits: 450000,
     actionsRemaining: 3,
     stats: {
@@ -559,7 +568,7 @@ test('DivergenceEngine function checks high-tier stat thresholds and allows forc
   assert.equal(rookieEval.isEligibleForDivergence, false);
   assert.ok(rookieEval.reasons.length > 0);
 
-  // High-tier Supreme Chancellor (Tier 12) meeting stats successfully evaluates and permits forcing the divergent branch
+  // High-tier Supreme Chancellor (Tier 15) meeting stats successfully evaluates and permits forcing the divergent branch
   const chancellor = {
     ...createCharacter(catalog, {
       name: 'Supreme Chancellor Valorum',
@@ -567,14 +576,14 @@ test('DivergenceEngine function checks high-tier stat thresholds and allows forc
       factionId: 'galactic_republic',
       startingAge: 50,
     }),
-    currentJobId: 'cw_rep_supreme_chancellor',
-    highestRankTier: 12,
+    currentJobId: 'cw_rep_supreme_chancellor_t15',
+    highestRankTier: 15,
     stats: { health: 95, morale: 95, intellect: 90, combat: 85, charisma: 95 },
     factionRep: { galactic_republic: 80 },
   };
   const chancellorEval = evaluateDivergenceEngine(chancellor, order66, catalog);
   assert.equal(chancellorEval.isEligibleForDivergence, true);
-  assert.equal(chancellorEval.effectiveAuthorityTier, 12);
+  assert.equal(chancellorEval.effectiveAuthorityTier, 15);
   assert.equal(chancellorEval.forcedBranchAvailable, true);
   assert.ok(chancellorEval.divergenceChoices.length > 0);
   assert.ok(chancellorEval.divergenceChoices[0].isTimelineDivergence);
@@ -710,24 +719,24 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(lvl3.echelons[2].status, 'active');
   assert.equal(lvl3.echelons[3].status, 'locked');
 
-  // Supreme Chancellor (Tier 12) -> Sovereignty Level 5 (Echelon V), 25% galactic impact, isSupreme: true, 13/21 objectives
+  // True Supremacy (Tier 15) -> Sovereignty Level 5 (Echelon V), 45% galactic impact, isSupreme: true, 16/21 objectives
   const lvl5 = getSovereigntySummaryForCharacter(
-    { ...baseChar, currentJobId: 'cw_rep_supreme_chancellor', highestRankTier: 12 },
+    { ...baseChar, currentJobId: 'cw_rep_supreme_chancellor_t15', highestRankTier: 15 },
     catalog
   );
   assert.equal(lvl5.sovereigntyLevel, 5);
   assert.equal(lvl5.sovereigntyRoman, 'V');
-  assert.equal(lvl5.impactPct, 25);
+  assert.equal(lvl5.impactPct, 45);
   assert.equal(lvl5.echelons.length, 7);
   assert.equal(lvl5.isSupreme, true);
-  assert.equal(lvl5.unlockedCount, 13);
+  assert.equal(lvl5.unlockedCount, 15);
   assert.equal(lvl5.totalDirectives, 21);
-  assert.equal(lvl5.nextUnlockTier, 13);
-  assert.equal(lvl5.nextUnlockTierRoman, 'Tier XIII');
+  assert.equal(lvl5.nextUnlockTier, 16);
+  assert.equal(lvl5.nextUnlockTierRoman, 'Tier XVI');
   assert.equal(lvl5.echelons[4].status, 'active');
   assert.equal(lvl5.echelons[5].status, 'locked');
 
-  // Tier 16 -> Echelon VI (75% Galactic Impact), next unlock Tier XVII
+  // Tier 16 -> Echelon VI (60% Galactic Impact), next unlock Tier XVII
   const t16Job = catalog.jobs.find((j) => j.rankTier === 16)!;
   const lvl6 = getSovereigntySummaryForCharacter(
     { ...baseChar, currentJobId: t16Job.id, highestRankTier: 16 },
@@ -735,7 +744,7 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   );
   assert.equal(lvl6.sovereigntyLevel, 6);
   assert.equal(lvl6.sovereigntyRoman, 'VI');
-  assert.equal(lvl6.impactPct, 75);
+  assert.equal(lvl6.impactPct, 60);
   assert.equal(lvl6.nextUnlockTier, 17);
   assert.equal(lvl6.echelons[5].status, 'active');
 
@@ -851,9 +860,9 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
   assert.equal(preservedRes.state.galacticState?.activeAlternateEra?.preservedOnly, true);
   assert.equal(preservedRes.state.galacticState?.activeAlternateEra?.sovereignClaimed, false);
 
-  // Player continues promoting through the Imperial ladder from Tier 9 -> Tier 10 -> Tier 11 -> Tier 12
+  // Player continues promoting through the Imperial ladder from Tier 9 -> Tier 15 True Supremacy
   let risingImp = { ...preservedRes.state, actionsRemaining: 10 };
-  while ((getJobById(gcwCatalog, risingImp.currentJobId!)?.rankTier ?? 0) < 12) {
+  while ((getJobById(gcwCatalog, risingImp.currentJobId!)?.rankTier ?? 0) < 15) {
     const opts = getPromotionOptions({ ...risingImp, yearsInCurrentJob: 15, promotionMerit: 100 }, gcwCatalog);
     assert.ok(opts.length > 0, `Expected promotion options from ${risingImp.currentJobId}`);
     const nextOpt = opts.sort((a, b) => b.targetJob.rankTier - a.targetJob.rankTier)[0];
@@ -865,14 +874,14 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
     assert.equal(pRes.success, true, `Failed promoting to ${nextOpt.targetJob.id}: ${pRes.message}`);
     risingImp = pRes.state;
   }
-  const tier12Job = getJobById(gcwCatalog, risingImp.currentJobId!);
-  assert.ok(tier12Job && tier12Job.rankTier >= 12, 'Commodore promoted cleanly to Tier 12+');
+  const tier15Job = getJobById(gcwCatalog, risingImp.currentJobId!);
+  assert.ok(tier15Job && tier15Job.rankTier >= 15, 'Commodore promoted cleanly to Tier 15+');
 
-  // Once at Tier 12+ inside the preserved Empire, Claim Sovereign Throne unlocks & crowns Tier 15 Emperor!
-  const tier12Directives = getGalacticDirectivesForCharacter(risingImp, gcwCatalog);
-  const claimThroneDir = tier12Directives.find((d) => d.id === 'diverge_timeline');
+  // Once at Tier 15+ inside the preserved Empire, Claim True Supremacy unlocks!
+  const tier15Directives = getGalacticDirectivesForCharacter(risingImp, gcwCatalog);
+  const claimThroneDir = tier15Directives.find((d) => d.id === 'diverge_timeline');
   assert.equal(claimThroneDir?.unlocked, true);
-  assert.match(claimThroneDir?.title ?? '', /Claim the Sovereign Throne/i);
+  assert.match(claimThroneDir?.title ?? '', /Claim True Supremacy/i);
 
   const crownedRes = executeGalacticDirective(
     {
@@ -946,7 +955,7 @@ test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, 
   assert.equal(path0.maxTier, 20);
   assert.equal(path0.progressPct, 0);
   assert.equal(path0.nextMilestoneTier, 1);
-  assert.deepEqual(path0.milestones.map((m) => m.tier), [1, 3, 6, 10, 12, 15, 18, 20]);
+  assert.deepEqual(path0.milestones.map((m) => m.tier), [1, 3, 6, 10, 13, 14, 15, 18, 20]);
   assert.equal(path0.milestones[0].status, 'current_goal');
   assert.equal(path0.milestones[0].shortcutType, 'open_jobs');
 
@@ -992,26 +1001,25 @@ test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, 
     true
   );
 
-  // 3. Tier 12+ Supreme Officer -> T12 reached, T15 is current_goal with claim_throne shortcut
-  const tier12Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier === 12)!;
-  assert.ok(tier12Job);
+  // 3. Tier 15+ True Supremacy Officer -> T15 reached, T18 is next milestone (or claim_throne shortcut before divergence)
+  const tier14Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier === 14)!;
+  const tier15Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier === 15)!;
+  assert.ok(tier14Job && tier15Job);
   const apexChar = {
     ...preserved.state,
-    currentJobId: tier12Job.id,
-    highestRankTier: tier12Job.rankTier,
+    currentJobId: tier15Job.id,
+    highestRankTier: tier15Job.rankTier,
     actionsRemaining: 4,
     credits: 500000,
     pendingCareerMilestoneId: null,
     pendingEventId: null,
     pendingTransitionId: null,
   };
-  const path12 = getCareerPathSummary(apexChar, gcwCatalog);
-  assert.equal(path12.currentTier, tier12Job.rankTier);
-  assert.equal(path12.nextMilestoneTier, 15);
-  const m15Path12 = path12.milestones.find((m) => m.tier === 15)!;
-  assert.equal(m15Path12.status, 'current_goal');
-  assert.equal(m15Path12.shortcutType, 'claim_throne');
-  assert.equal(m15Path12.shortcutDisabledReason, null);
+  const path14 = getCareerPathSummary({ ...apexChar, currentJobId: tier14Job.id, highestRankTier: 14 }, gcwCatalog);
+  assert.equal(path14.currentTier, 14);
+  assert.equal(path14.nextMilestoneTier, 15);
+  const m15Path14 = path14.milestones.find((m) => m.tier === 15)!;
+  assert.equal(m15Path14.status, 'current_goal');
 
   // 4. Tier 15 Sovereign -> T15 reached, T18 is next milestone (75%)
   const crowned = executeGalacticDirective(apexChar, 'diverge_timeline', gcwCatalog, () => 0.1);
@@ -1217,7 +1225,7 @@ test('Doctrine Chamber: faction/era tailoring, gear-assisted gates, slot caps, i
 
 test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma with impeachment, world seizure, and legacy migration', async () => {
   const cwCatalog = await loadFullEraCatalog('clone_wars');
-  const chancellorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor')!;
+  const chancellorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor_t15')!;
   const chancellor = {
     ...createCharacter(cwCatalog, {
       name: 'Chancellor Vex',
@@ -1342,18 +1350,19 @@ test('20-Tier Strategic Alignment: Alternate-Era ladders climb to Tier 20, Tier 
     factionRep: { galactic_republic: 95 },
   };
 
-  // Diverging at Tier 12 creates Tier 15 Sovereign + procedural Tier 16..20 promotion ladder
-  const div12 = executeGalacticDirective(
-    { ...base, currentJobId: repTier12.id, highestRankTier: 12 },
+  // Diverging at Tier 15 creates Tier 15 Sovereign + procedural Tier 16..20 promotion ladder
+  const repTier15 = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor_t15')!;
+  const div15 = executeGalacticDirective(
+    { ...base, currentJobId: repTier15.id, highestRankTier: 15 },
     'diverge_timeline',
     cwCatalog,
     () => 0.1
   );
-  assert.equal(div12.success, true);
-  const altJobs12 = div12.state.galacticState!.activeAlternateEra!.proceduralJobs;
-  assert.equal(altJobs12[0].rankTier, 15);
-  assert.ok(altJobs12[0].promotionPath.nextJobId?.startsWith('alt_hegemon_'));
-  assert.equal(altJobs12[altJobs12.length - 1].rankTier, 20);
+  assert.equal(div15.success, true);
+  const altJobs15 = div15.state.galacticState!.activeAlternateEra!.proceduralJobs;
+  assert.equal(altJobs15[0].rankTier, 15);
+  assert.ok(altJobs15[0].promotionPath.nextJobId?.startsWith('alt_hegemon_'));
+  assert.equal(altJobs15[altJobs15.length - 1].rankTier, 20);
 
   // Diverging at Tier 18 preserves Tier 18 rank and chains to Tiers 19-20
   const div18 = executeGalacticDirective(

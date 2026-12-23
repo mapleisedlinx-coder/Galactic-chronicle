@@ -215,6 +215,8 @@ export interface PromotionDilemma {
   trackId: PromotionTrackId;
   title: string;
   prompt: string;
+  bandThresholdTier?: 6 | 14 | 15;
+  bandLabel?: string;
   choices: PromotionDilemmaChoice[];
 }
 

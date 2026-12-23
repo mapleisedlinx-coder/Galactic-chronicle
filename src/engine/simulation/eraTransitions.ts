@@ -420,7 +420,7 @@ export function resolveEraTransition(
       age: state.age,
       type: 'milestone',
       title: `FACTION PRESERVED: ${preservedEra.name}`,
-      body: `${choice.outcome_text} You remain ${currentJob?.title ?? `Tier ${profile.rankTier} Officer`} (Tier ${profile.rankTier}) with full promotion access toward Tier 12+ Sovereignty.`,
+      body: `${choice.outcome_text} You remain ${currentJob?.title ?? `Tier ${profile.rankTier} Officer`} (Tier ${profile.rankTier}) with full promotion access toward Tier 15+ True Supremacy.`,
     };
 
     const preservedState: CharacterState = {
@@ -459,14 +459,14 @@ export function resolveEraTransition(
     };
   }
 
-  // Handle Tier 12+ Sovereign Timeline Divergence Choice inside Era Transition
+  // Handle Tier 15+ True Supremacy Timeline Divergence Choice inside Era Transition
   if (choice.isTimelineDivergence) {
     const profile = getTierAuthorityProfile(state, catalog);
-    if (profile.rankTier < 12) {
+    if (profile.rankTier < 15) {
       return {
         state,
         success: false,
-        message: `Requires Rank Tier 12+ to claim the Emperor / Supreme Sovereign throne (Current: Tier ${profile.rankTier}). Choose Faction Preservation to keep your faction alive while promoting to Tier 12+.`,
+        message: `Requires Rank Tier 15+ to claim True Supremacy & the Sovereign Throne (Current: Tier ${profile.rankTier}). Choose Faction Preservation while promoting past the Tier 14 Threshold.`,
         nextEraId: state.eraId,
       };
     }

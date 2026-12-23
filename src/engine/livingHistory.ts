@@ -42,13 +42,13 @@ const FALLBACK_CLIMATE: EraClimateProfile = {
 };
 
 /**
- * Strict Very-High-Tier Galactic Impact Thresholds:
- * - Tiers 0–11: Personal & local/operational consequences ONLY (0% galactic canon alteration).
- * - Tiers 12–13: Sector & warfront strategic impact (Moffs, Grand Admirals, High Council, Mand'alor).
- * - Tiers 14–20: Full galactic regime & Canon Divergence authority.
+ * Strict High-Tier Galactic Impact Thresholds:
+ * - Tiers 0–13: Personal & operational/sector duties ONLY (0% galactic canon alteration).
+ * - Tier 14: Threshold of Supremacy — first galactic sector & warfront impact (25%).
+ * - Tiers 15–20: True Supremacy — full galactic regime, Throne Perks & Canon Divergence authority.
  */
-export const GALACTIC_SECTOR_IMPACT_MIN_TIER = 12;
-export const GALACTIC_CANON_IMPACT_MIN_TIER = 14;
+export const GALACTIC_SECTOR_IMPACT_MIN_TIER = 14;
+export const GALACTIC_CANON_IMPACT_MIN_TIER = 15;
 
 export function getAllEraClimates(): EraClimateProfile[] {
   return Object.values(ERA_CLIMATES_MAP);
@@ -77,19 +77,19 @@ export function getDecisionImpactScope(rankTier: number): {
   if (rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER) {
     return {
       scope: 'galactic',
-      label: 'Galactic Sovereign Scope',
+      label: 'True Supremacy Scope',
       canAffectGalaxy: true,
       canRewriteCanon: true,
-      hint: 'Your apex rank (Tier 14+) lets major decisions shift galactic history and canon.',
+      hint: 'Your True Supremacy rank (Tier 15+) lets major decisions shift galactic history and canon.',
     };
   }
   if (rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER) {
     return {
       scope: 'sector',
-      label: 'Sector High-Command Scope',
+      label: 'Threshold of Supremacy Scope',
       canAffectGalaxy: true,
       canRewriteCanon: false,
-      hint: 'Your Tier 12–13 command shapes sector fronts; Tier 14+ unlocks full Canon Divergence.',
+      hint: 'Tier 14 shapes sector fronts (25% Impact); Tier 15+ unlocks True Supremacy and full Canon Divergence.',
     };
   }
   if (rankTier >= 5) {
@@ -98,7 +98,7 @@ export function getDecisionImpactScope(rankTier: number): {
       label: 'Personal & Local Scope',
       canAffectGalaxy: false,
       canRewriteCanon: false,
-      hint: 'Decisions ripple across your life, crew, and precinct. Galactic impact unlocks at Tier 12+.',
+      hint: 'Decisions ripple across your life, crew, and sector. Threshold of Supremacy unlocks at Tier 14+.',
     };
   }
   return {
@@ -106,7 +106,7 @@ export function getDecisionImpactScope(rankTier: number): {
     label: 'Personal Life Scope',
     canAffectGalaxy: false,
     canRewriteCanon: false,
-    hint: 'Choices shape your survival, family, debts, and reputation. Galactic impact requires Tier 12+.',
+    hint: 'Choices shape your survival, family, debts, and reputation. Galactic impact begins at Tier 14+.',
   };
 }
 
