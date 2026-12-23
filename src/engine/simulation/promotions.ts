@@ -23,6 +23,12 @@ import {
   getJobById,
   getPlanetById,
 } from '../catalogIndex';
+import {
+  buildSwornBandCharterRecord,
+  computeBandCharterAnnualEffects,
+  recordSwornBandCharter,
+} from '../bandThresholdDilemmas';
+import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 import { getRequiredPlanetsForJob } from './employment';
 import { isPoliticalJob } from './politicalActions';
 import {
@@ -401,7 +407,7 @@ function evaluateSinglePromotionTarget(
     unlockedDutySummary,
     newlyUnlockedDirectivesCount
   );
-  const dilemma = buildPromotionDilemma(trackId, targetJob, state);
+  const dilemma = buildPromotionDilemma(trackId, targetJob, state, currentJob.rankTier);
 
   return {
     targetJob,
@@ -513,7 +519,9 @@ export function promoteCharacter(
   const preview = chosenOption?.rewardPreview;
   const trackId = chosenOption?.trackId ?? resolvePromotionTrack(nextJob);
   const trackProfile = getPromotionTrackProfile(trackId);
-  const dilemma = preview?.dilemma ?? buildPromotionDilemma(trackId, nextJob, state);
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const dilemma =
+    preview?.dilemma ?? buildPromotionDilemma(trackId, nextJob, state, currentJob?.rankTier ?? 0);
   const chosenStance = resolveDilemmaChoice(dilemma, dilemmaChoiceId);
 
   const baseSigningBonus = preview?.signingBonusCredits ?? getTrackSigningBonus(trackId, nextJob);
@@ -525,7 +533,7 @@ export function promoteCharacter(
   const targetTier = clamp(nextJob.rankTier, 1, 20);
   const baseRepBump = preview?.factionRepGain ?? clamp(3 + Math.round(targetTier * 1.3), 4, 18);
   const repBump = Math.max(0, baseRepBump + chosenStance.repDelta);
-  const hegemonyBump =
+  const baseHegemonyBump =
     targetTier >= 16
       ? 14
       : targetTier >= 12
@@ -539,6 +547,7 @@ export function promoteCharacter(
               : targetTier >= 3
                 ? 2
                 : 1;
+  const hegemonyBump = Math.max(0, baseHegemonyBump + (chosenStance.hegemonyDelta ?? 0));
 
   const nextRep = { ...state.factionRep };
   nextRep[nextJob.faction] = clamp((nextRep[nextJob.faction] ?? 0) + repBump, -100, 100);
@@ -618,15 +627,44 @@ export function promoteCharacter(
     -100,
     100
   );
-  const momentumMerit = computeMomentumMeritSeed(
+  const rawMomentumMerit = computeMomentumMeritSeed(
     state.promotionMerit ?? 0,
     chosenOption?.requiredMerit ?? 0,
     trackId,
     targetTier + 1,
     chosenStance
   );
+  const existingCharterFx = computeBandCharterAnnualEffects(state);
+  const momentumMerit =
+    existingCharterFx.meritGainBonusPct > 0
+      ? Math.round(rawMomentumMerit * (1 + existingCharterFx.meritGainBonusPct / 100))
+      : rawMomentumMerit;
+
+  const swornCharterRecord = dilemma.bandThresholdTier
+    ? buildSwornBandCharterRecord(
+        dilemma.bandThresholdTier,
+        trackId,
+        chosenStance,
+        nextJob.title,
+        nextJob.faction,
+        state.currentYear
+      )
+    : null;
+  const nextSwornBandCharters = swornCharterRecord
+    ? recordSwornBandCharter(state.swornBandCharters, swornCharterRecord)
+    : state.swornBandCharters;
 
   const tradeoffNotes: string[] = [];
+  if (chosenStance.stabilityDelta) {
+    tradeoffNotes.push(
+      `${chosenStance.stabilityDelta > 0 ? '+' : ''}${chosenStance.stabilityDelta} Stability`
+    );
+  }
+  if (chosenStance.hegemonyDelta) {
+    tradeoffNotes.push(
+      `${chosenStance.hegemonyDelta > 0 ? '+' : ''}${chosenStance.hegemonyDelta}% Hegemony`
+    );
+  }
   if (chosenStance.heatDelta) {
     tradeoffNotes.push(`${chosenStance.heatDelta > 0 ? '+' : ''}${chosenStance.heatDelta} Heat`);
   }
@@ -644,14 +682,19 @@ export function promoteCharacter(
     tradeoffNotes.push(`${momentumMerit} Merit Momentum`);
   }
   const tradeoffClause = tradeoffNotes.length > 0 ? ` (${tradeoffNotes.join(', ')})` : '';
+  const charterClause = swornCharterRecord
+    ? ` Sworn Band Charter: "${swornCharterRecord.title}" (${swornCharterRecord.passiveSummary}).`
+    : '';
 
   const entry: ChronicleEntry = {
     id: makeLogId('promo', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: targetTier >= 5 ? 'milestone' : 'career',
-    title: `${trackProfile.shortLabel} Investiture: ${nextJob.title} (Tier ${nextJob.rankTier})`,
-    body: `${chosenStance.chronicleNote} Elevated to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} cr/yr). Stance: "${chosenStance.label}"${tradeoffClause}. Received +${signingBonus.toLocaleString()} cr Signing Bonus, ${promoStatNote}, +${repBump} Standing, and +${hegemonyBump}% Faction Hegemony. Galactic Impact rose from ${oldImpact}% → ${newImpact}%${unlockedDirs > 0 ? ` (${unlockedDirs} new Galactic Command Directive${unlockedDirs === 1 ? '' : 's'} unlocked!)` : ''}.${commendationGrantedLabel}${chosenStance.rivalTensionNote ? ` ${chosenStance.rivalTensionNote}` : ''}`,
+    title: swornCharterRecord
+      ? `${dilemma.bandLabel ?? `${trackProfile.shortLabel} Ascension`}: ${nextJob.title} (Tier ${nextJob.rankTier})`
+      : `${trackProfile.shortLabel} Investiture: ${nextJob.title} (Tier ${nextJob.rankTier})`,
+    body: `${chosenStance.chronicleNote} Elevated to ${nextJob.rankLabel} (${nextJob.salary.toLocaleString()} cr/yr). Stance: "${chosenStance.label}"${tradeoffClause}. Received +${signingBonus.toLocaleString()} cr Signing Bonus, ${promoStatNote}, +${repBump} Standing, and +${hegemonyBump}% Faction Hegemony. Galactic Impact rose from ${oldImpact}% → ${newImpact}%${unlockedDirs > 0 ? ` (${unlockedDirs} new Galactic Command Directive${unlockedDirs === 1 ? '' : 's'} unlocked!)` : ''}.${charterClause}${commendationGrantedLabel}${chosenStance.rivalTensionNote ? ` ${chosenStance.rivalTensionNote}` : ''}`,
   };
 
   const syncedPromoForcePath = syncJediOrderTitleForJob(
@@ -659,7 +702,7 @@ export function promoteCharacter(
     nextJob
   );
 
-  const nextState: CharacterState = {
+  let nextState: CharacterState = {
     ...state,
     currentJobId: nextJob.id,
     yearsInCurrentJob: 0,
@@ -683,6 +726,7 @@ export function promoteCharacter(
     forcePathState: syncedPromoForcePath ?? state.forcePathState,
     stats: promoVitals.stats,
     statProgress: promoVitals.statProgress,
+    swornBandCharters: nextSwornBandCharters,
     galacticState: {
       ...gState,
       factionPowerBalance: nextPower,
@@ -690,6 +734,13 @@ export function promoteCharacter(
     careerHistory: updatedHistory,
     chronicle: [entry, ...state.chronicle].slice(0, 120),
   };
+
+  if (typeof chosenStance.stabilityDelta === 'number' && chosenStance.stabilityDelta !== 0) {
+    nextState = {
+      ...nextState,
+      sovereignAgenda: applyRegimeStabilityBoost(nextState, catalog, chosenStance.stabilityDelta),
+    };
+  }
 
   const syncedPromoState = syncYearlyApCapacity(nextState, catalog, { refillOnIncrease: true });
   const triggeredMilestone = findTriggeredCareerMilestone(syncedPromoState, nextJob, catalog);
@@ -701,7 +752,9 @@ export function promoteCharacter(
     success: true,
     message: triggeredMilestone
       ? `Promoted to ${nextJob.title} (${chosenStance.label}, +${signingBonus.toLocaleString()} cr) — Career Milestone: ${triggeredMilestone.title}!`
-      : `Promoted to ${nextJob.title} via "${chosenStance.label}"! +${signingBonus.toLocaleString()} cr · Impact ${oldImpact}% → ${newImpact}% · ${promoStatNote}.`,
+      : swornCharterRecord
+        ? `Ascended to ${nextJob.title} — Sworn "${swornCharterRecord.title}" (+${signingBonus.toLocaleString()} cr · Impact ${oldImpact}% → ${newImpact}%).`
+        : `Promoted to ${nextJob.title} via "${chosenStance.label}"! +${signingBonus.toLocaleString()} cr · Impact ${oldImpact}% → ${newImpact}% · ${promoStatNote}.`,
     state: syncedPromoState,
   };
 }

@@ -1,10 +1,19 @@
+import { useState } from 'react';
 import { focusPanel } from '../wayfinding';
 import { History, Landmark, Vote } from 'lucide-react';
+import { BandAscensionModal } from '../BandAscensionModal';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { MobileJobBoardView } from '../../ui.js';
 import { clearCareerGoal, pinCareerGoal } from '../../engine/careerGoalPlanner';
 import type { JobData } from '../../engine/types';
-import { ADULT_AGE, formatGalacticYear, getFactionById } from '../../engine/engine';
+import {
+  ADULT_AGE,
+  formatGalacticYear,
+  getDirectJobBandDilemma,
+  getFactionById,
+  getJobById,
+  type DirectJobBandDilemmaContext,
+} from '../../engine/engine';
 import type { useCareerPanel } from './useCareerPanel';
 
 type Props = Pick<ReturnType<typeof useCareerPanel>,
@@ -42,8 +51,40 @@ export function JobBoardView({ panel }: { panel: Props }) {
     electionOverview,
   } = panel;
 
+  const [pendingDirectBand, setPendingDirectBand] =
+    useState<DirectJobBandDilemmaContext | null>(null);
+
+  const handleApplyWithBandCheck = (jobId: string) => {
+    const bandCtx = getDirectJobBandDilemma(state, jobId, catalog);
+    if (bandCtx) {
+      setPendingDirectBand(bandCtx);
+      return;
+    }
+    onApplyJob(jobId);
+  };
+
+  const currentJobTier = getJobById(catalog, state.currentJobId)?.rankTier ?? 0;
+
   return (
     <>
+      {pendingDirectBand && (
+        <BandAscensionModal
+          state={state}
+          catalog={catalog}
+          targetJob={pendingDirectBand.job}
+          dilemma={pendingDirectBand.dilemma}
+          baseSigningBonus={pendingDirectBand.baseSigningBonus}
+          salaryDelta={pendingDirectBand.salaryDelta}
+          previousTier={currentJobTier}
+          mode="apply"
+          onConfirm={(choiceId) => {
+            const jobId = pendingDirectBand.job.id;
+            setPendingDirectBand(null);
+            onApplyJob(jobId, choiceId);
+          }}
+          onCancel={() => setPendingDirectBand(null)}
+        />
+      )}
       {activeSubTab === 'jobs' && (
       <>
       <CollapsibleSection
@@ -59,7 +100,7 @@ export function JobBoardView({ panel }: { panel: Props }) {
           state={state}
           catalog={catalog}
           jobsLoading={jobsLoading}
-          onApplyJob={onApplyJob}
+          onApplyJob={handleApplyWithBandCheck}
           onTravelPlanet={onTravelPlanet}
           onTogglePinGoal={(job: JobData) => {
             if (!onCommitExpansionState) return;

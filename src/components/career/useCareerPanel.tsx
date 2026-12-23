@@ -77,7 +77,7 @@ export interface CareerPanelProps {
   initialOpsDesk?: PathOpsDeskId;
   onSubTabChange?: (tab: CareerSubTabId) => void;
   jobsLoading?: boolean;
-  onApplyJob: (jobId: string) => void;
+  onApplyJob: (jobId: string, dilemmaChoiceId?: string) => void;
   onPromote: (targetJobId?: string, dilemmaChoiceId?: string) => void;
   onResign: () => void;
   onRetire: () => void;

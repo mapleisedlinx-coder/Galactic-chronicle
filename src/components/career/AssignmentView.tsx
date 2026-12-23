@@ -18,8 +18,10 @@ import {
 import { CollapsibleSection } from '../CollapsibleSection';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from '../FactionAndRankSvg';
 import { ActivitySceneThumb } from '../SceneBackdropBanner';
+import { BandAscensionModal } from '../BandAscensionModal';
 import { SupremacyAscensionModal } from '../SupremacyAscensionModal';
 import { SupremacyReignBanner } from '../SupremacyReignBanner';
+import type { PromotionBranchOption } from '../../engine/types';
 import { CINEMATIC_SCENES, resolveOperationSceneVisual } from '../../engine/visualAtmosphere';
 import { isJediYounglingJob } from '../../engine/jediYounglingRecruitment';
 import {
@@ -119,6 +121,11 @@ export function AssignmentView({ panel }: { panel: Props }) {
     unlockedDirectivesCount,
     currentMerit,
   } = panel;
+
+  const [pendingBandPromo, setPendingBandPromo] = useState<{
+    option: PromotionBranchOption;
+    initialChoiceId?: string;
+  } | null>(null);
 
   const [selectedDilemmaByJob, setSelectedDilemmaByJob] = useState<Record<string, string>>({});
   const [charterOpen, setCharterOpen] = useState(false);
@@ -1115,6 +1122,11 @@ export function AssignmentView({ panel }: { panel: Props }) {
                                 <div className="text-xs text-[#CBD5E1] leading-snug">
                                   {dilemma.prompt}
                                 </div>
+                                {dilemma.bandUnlockHighlights && dilemma.bandUnlockHighlights.length > 0 && (
+                                  <div className="font-mono-tabular text-[10px] text-[#9FB0C3] pt-0.5">
+                                    Unlocks: {dilemma.bandUnlockHighlights.join(' · ')}
+                                  </div>
+                                )}
                               </div>
                               <div className="space-y-1.5">
                                 {dilemma.choices.map((choice) => {
@@ -1154,6 +1166,17 @@ export function AssignmentView({ panel }: { panel: Props }) {
                                         <span className="text-[#475569] mx-1" aria-hidden="true"> · </span>
                                         <span className="text-[#FCA5A5]">{choice.tradeoffSummary}</span>
                                       </div>
+                                      {choice.charterTitle && (
+                                        <div className="font-mono-tabular text-[10px] text-[#CBD5E1]">
+                                          <span className={trackAccentText}>Charter: {choice.charterTitle}</span>
+                                          {choice.charterPassiveSummary ? (
+                                            <>
+                                              <span className="text-[#475569] mx-1" aria-hidden="true"> · </span>
+                                              <span className="text-[#9FB0C3]">{choice.charterPassiveSummary}</span>
+                                            </>
+                                          ) : null}
+                                        </div>
+                                      )}
                                     </button>
                                   );
                                 })}
@@ -1175,8 +1198,18 @@ export function AssignmentView({ panel }: { panel: Props }) {
                           )}
                           <button
                             type="button"
+                            data-testid={`promote-branch-btn-${opt.targetJob.id}`}
                             disabled={!opt.eligible}
-                            onClick={() => onPromote(opt.targetJob.id, activeChoice?.id)}
+                            onClick={() => {
+                              if (dilemma?.bandThresholdTier) {
+                                setPendingBandPromo({
+                                  option: opt,
+                                  initialChoiceId: activeChoice?.id,
+                                });
+                              } else {
+                                onPromote(opt.targetJob.id, activeChoice?.id);
+                              }
+                            }}
                             className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] flex-1 rounded-lg px-3 text-xs font-bold transition-colors whitespace-nowrap ${
                               opt.eligible
                                 ? trackBtnBg
@@ -1184,9 +1217,11 @@ export function AssignmentView({ panel }: { panel: Props }) {
                             }`}
                           >
                             <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                            {opt.eligible && activeChoice
-                              ? `Confirm: ${activeChoice.label}`
-                              : `Promote to ${opt.targetJob.title}`}
+                            {opt.eligible && dilemma?.bandThresholdTier
+                              ? `Ascend to Tier ${opt.targetJob.rankTier} — Review Band Charter`
+                              : opt.eligible && activeChoice
+                                ? `Confirm: ${activeChoice.label}`
+                                : `Promote to ${opt.targetJob.title}`}
                           </button>
                         </div>
                       </div>
@@ -1291,6 +1326,25 @@ export function AssignmentView({ panel }: { panel: Props }) {
         )}
         </div>
       </CollapsibleSection>
+      {pendingBandPromo && pendingBandPromo.option.rewardPreview?.dilemma && (
+        <BandAscensionModal
+          state={state}
+          catalog={catalog}
+          targetJob={pendingBandPromo.option.targetJob}
+          dilemma={pendingBandPromo.option.rewardPreview.dilemma}
+          initialChoiceId={pendingBandPromo.initialChoiceId}
+          baseSigningBonus={pendingBandPromo.option.rewardPreview.signingBonusCredits}
+          salaryDelta={pendingBandPromo.option.rewardPreview.salaryRaise ?? 0}
+          previousTier={currentJob?.rankTier ?? 0}
+          mode="promote"
+          onConfirm={(choiceId) => {
+            const jobId = pendingBandPromo.option.targetJob.id;
+            setPendingBandPromo(null);
+            onPromote(jobId, choiceId);
+          }}
+          onCancel={() => setPendingBandPromo(null)}
+        />
+      )}
     </>
   );
 }

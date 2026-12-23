@@ -395,6 +395,11 @@ export const PromotionOfferModal: React.FC<PromotionOfferModalProps> = ({
                   {dilemma.title}
                 </div>
                 <p className="text-xs sm:text-sm text-[#E2E8F0] leading-snug">{dilemma.prompt}</p>
+                {dilemma.bandUnlockHighlights && dilemma.bandUnlockHighlights.length > 0 && (
+                  <div className="font-mono-tabular text-[11px] text-[#9FB0C3] pt-0.5">
+                    Band Unlocks: {dilemma.bandUnlockHighlights.join(' · ')}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -440,6 +445,19 @@ export const PromotionOfferModal: React.FC<PromotionOfferModalProps> = ({
                         <span className="text-[#475569] mx-1.5" aria-hidden="true"> · </span>
                         <span className="text-[#FCA5A5]">Trade-off: {choice.tradeoffSummary}</span>
                       </div>
+                      {choice.charterTitle && (
+                        <div className="font-mono-tabular text-[11px] leading-snug pt-0.5 border-t border-white/[0.06] mt-1">
+                          <span className={`font-semibold ${trackStyle.text}`}>
+                            Lasting Charter: {choice.charterTitle}
+                          </span>
+                          {choice.charterPassiveSummary ? (
+                            <>
+                              <span className="text-[#475569] mx-1.5" aria-hidden="true">·</span>
+                              <span className="text-[#CBD5E1]">{choice.charterPassiveSummary}</span>
+                            </>
+                          ) : null}
+                        </div>
+                      )}
                       {choice.rivalTensionNote && (
                         <div className="font-mono-tabular text-[10px] text-[#F4D18C]">
                           Risk: {choice.rivalTensionNote}
@@ -461,9 +479,11 @@ export const PromotionOfferModal: React.FC<PromotionOfferModalProps> = ({
               className={`w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold shadow-[0_4px_16px_rgba(0,0,0,0.28)] active:scale-[0.99] transition-all ${trackStyle.button}`}
             >
               <span>
-                {activeChoice
-                  ? `Confirm: ${activeChoice.label}`
-                  : `Promote to ${activeTarget.title}`}
+                {activeChoice && dilemma?.bandThresholdTier
+                  ? `Swear "${activeChoice.charterTitle ?? activeChoice.label}" & Ascend`
+                  : activeChoice
+                    ? `Confirm: ${activeChoice.label}`
+                    : `Promote to ${activeTarget.title}`}
               </span>
               <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>

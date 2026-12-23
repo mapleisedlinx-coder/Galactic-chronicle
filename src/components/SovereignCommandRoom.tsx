@@ -17,6 +17,8 @@ import type {
   MythicSovereignActionId,
 } from '../engine/types';
 import {
+  BAND_THRESHOLD_META,
+  computeBandCharterAnnualEffects,
   ensureCommandHierarchyState,
   ensureGalacticTimelineState,
   formatGalacticYear,
@@ -27,6 +29,7 @@ import {
   getPlayableChildren,
   getRegimeStabilitySummary,
   getSovereigntySummaryForCharacter,
+  getSwornBandChartersList,
   getTierAuthorityProfile,
   getYearlySovereignAgenda,
   resolveYearlySovereignAgenda,
@@ -119,6 +122,8 @@ export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
     () => getRegimeStabilitySummary(state, catalog),
     [state, catalog]
   );
+  const swornBandCharters = useMemo(() => getSwornBandChartersList(state), [state]);
+  const bandCharterEffects = useMemo(() => computeBandCharterAnnualEffects(state), [state]);
   const commandHierarchy = useMemo(() => ensureCommandHierarchyState(state), [state]);
   const commandProfile = useMemo(() => getEffectiveCommandTier(state, catalog), [state, catalog]);
   const dynastyLaws = useMemo(
@@ -483,6 +488,79 @@ export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
               </>
             ) : null}
           </div>
+
+          {/* Sworn Band Charters Ledger Strip */}
+          {swornBandCharters.length > 0 && (() => {
+            const summaryParts: string[] = [];
+            if (bandCharterEffects.annualStabilityDelta !== 0) {
+              summaryParts.push(
+                `${bandCharterEffects.annualStabilityDelta > 0 ? '+' : ''}${bandCharterEffects.annualStabilityDelta} Stability/yr`
+              );
+            }
+            if (bandCharterEffects.annualRepDelta !== 0) {
+              summaryParts.push(
+                `${bandCharterEffects.annualRepDelta > 0 ? '+' : ''}${bandCharterEffects.annualRepDelta} Standing/yr`
+              );
+            }
+            if (bandCharterEffects.annualStipendBonusPct > 0) {
+              summaryParts.push(`+${bandCharterEffects.annualStipendBonusPct}% Pay/yr`);
+            }
+            if (bandCharterEffects.meritGainBonusPct > 0) {
+              summaryParts.push(`+${bandCharterEffects.meritGainBonusPct}% Merit`);
+            }
+            if (bandCharterEffects.annualHeatDelta !== 0) {
+              summaryParts.push(
+                `${bandCharterEffects.annualHeatDelta > 0 ? '+' : ''}${bandCharterEffects.annualHeatDelta} Heat/yr`
+              );
+            }
+
+            return (
+              <section
+                data-testid="sovereign-band-charters"
+                aria-label="Sworn Band Charters"
+                className="rounded-xl border border-[#243245] bg-[#0D131D] p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#E0A43E]">
+                    Sworn Band Charters ({swornBandCharters.length})
+                  </div>
+                  {summaryParts.length > 0 && (
+                    <div className="font-mono-tabular text-[11px] text-[#6EE7B7]">
+                      {summaryParts.join(' · ')}
+                    </div>
+                  )}
+                </div>
+                <div className="divide-y divide-white/[0.07]">
+                  {swornBandCharters.map((charter) => {
+                    const meta = BAND_THRESHOLD_META[charter.bandTier];
+                    return (
+                      <div
+                        key={charter.bandTier}
+                        data-testid={`sovereign-band-charter-${charter.bandTier}`}
+                        className="py-2 first:pt-0 last:pb-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="text-xs sm:text-sm font-semibold text-white">
+                            <span className="font-mono-tabular text-[#F4D18C]">
+                              Tier {meta.roman}
+                            </span>
+                            <span className="text-[#475569] mx-1.5" aria-hidden="true">·</span>
+                            <span>{charter.title}</span>
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                            {charter.bandLabel} · {charter.jobTitle} ({formatGalacticYear(charter.swornYear)})
+                          </div>
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#CBD5E1] shrink-0">
+                          {charter.passiveSummary}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })()}
 
           {/* Core Reign, Stability War Room, Statecraft Deck, Mythic Powers & Crisis Campaign */}
           <CareerSupremacySection

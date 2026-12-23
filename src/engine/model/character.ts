@@ -431,5 +431,7 @@ export interface CharacterState {
   sovereignHorizon?: import('../livingDrama').SovereignHorizonState;
   /** Yearly Sovereign Agenda & Regime Stability state */
   sovereignAgenda?: import('../sovereignAgenda').SovereignAgendaState;
+  /** Persistent Band-Threshold Charters sworn upon crossing Tier VI, Tier XIV, and Tier XV */
+  swornBandCharters?: import('./catalog').SwornBandChartersMap;
   chronicle: ChronicleEntry[];
 }

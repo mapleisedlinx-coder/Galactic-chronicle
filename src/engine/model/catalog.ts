@@ -192,6 +192,34 @@ export type PromotionTrackId =
   | 'syndicate'
   | 'civilian';
 
+export type BandThresholdTier = 6 | 14 | 15;
+
+export interface BandCharterPassiveEffects {
+  annualStabilityDelta?: number;
+  annualRepDelta?: number;
+  annualStipendBonusPct?: number;
+  meritGainBonusPct?: number;
+  annualHeatDelta?: number;
+}
+
+export interface SwornBandCharter {
+  bandTier: BandThresholdTier;
+  trackId: PromotionTrackId;
+  choiceId: string;
+  title: string;
+  stanceLabel: string;
+  bandLabel: string;
+  passiveSummary: string;
+  stabilityDelta: number;
+  hegemonyDelta: number;
+  swornYear: number;
+  jobTitle: string;
+  factionId: string;
+  effects: BandCharterPassiveEffects;
+}
+
+export type SwornBandChartersMap = Partial<Record<BandThresholdTier, SwornBandCharter>>;
+
 export interface PromotionDilemmaChoice {
   id: string;
   label: string;
@@ -206,6 +234,11 @@ export interface PromotionDilemmaChoice {
   corruptionDelta?: number;
   alignmentDelta?: number;
   meritSeedPct?: number;
+  stabilityDelta?: number;
+  hegemonyDelta?: number;
+  charterTitle?: string;
+  charterPassiveSummary?: string;
+  charterEffects?: BandCharterPassiveEffects;
   rivalTensionNote?: string;
   chronicleNote: string;
 }
@@ -215,8 +248,9 @@ export interface PromotionDilemma {
   trackId: PromotionTrackId;
   title: string;
   prompt: string;
-  bandThresholdTier?: 6 | 14 | 15;
+  bandThresholdTier?: BandThresholdTier;
   bandLabel?: string;
+  bandUnlockHighlights?: string[];
   choices: PromotionDilemmaChoice[];
 }
 

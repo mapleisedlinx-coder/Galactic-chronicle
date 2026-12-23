@@ -130,6 +130,8 @@ import {
 import { evaluateLifeRibbons, getLegacyScore } from '../legacyAndCharity';
 import { RANDOM_EVENT_CHANCE, selectWeightedEvent } from './eventSelection';
 import { isPoliticalJob } from './politicalActions';
+import { computeBandCharterAnnualEffects } from '../bandThresholdDilemmas';
+import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 import { annualHoldings, annualRates, getAnnualEconomyBreakdown } from './annualEconomy';
 
 /**
@@ -529,13 +531,25 @@ export function ageUpYear(
       senateLawFx.annualStipendDelta +
       getAnnualTreatyDividendTotal(state) +
       getAnnualOfficeStipend(state);
+  const charterFx = nextPrison ? null : computeBandCharterAnnualEffects(state);
+  const charterStipend =
+    charterFx && charterFx.annualStipendBonusPct > 0 && salaryEarned > 0
+      ? Math.round((salaryEarned * charterFx.annualStipendBonusPct) / 100)
+      : 0;
+  if (charterFx && charterFx.annualHeatDelta !== 0) {
+    galacticHeat = clamp(galacticHeat + charterFx.annualHeatDelta, 0, 100);
+  }
+  if (charterFx && charterFx.annualRepDelta !== 0) {
+    nextRep[nextFactionId] = clamp((nextRep[nextFactionId] ?? 0) + charterFx.annualRepDelta, -100, 100);
+  }
   const supremacyPerks = nextPrison ? null : getSupremacyThronePerks(state, catalog);
   const supremacyStipend = supremacyPerks?.isActive ? supremacyPerks.annualStipendCredits : 0;
   const milestoneStipend =
     (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
     (nextPrison ? 0 : procStep.decreeRevenue) +
     senateStipend +
-    supremacyStipend;
+    supremacyStipend +
+    charterStipend;
   const { taxAndInterest, net:netCredits } = settleYear(
     state, credits, Boolean(nextPrison), salaryEarned, senateLawFx.taxCostPct,
     pensionEarned + milestoneStipend, assetIncome + crewBonus.annualCargoIncome,
@@ -1391,6 +1405,16 @@ export function ageUpYear(
     }
     // Interlocking Chronicle Systems annual tick (Annual Fate Dice, Sawtooth Galactic Director, Relief Years, Fleet Logistics)
     nextState = tickChronicleSystemsOnAgeUp(nextState, catalog, rng);
+    if (charterFx && charterFx.annualStabilityDelta !== 0) {
+      nextState = {
+        ...nextState,
+        sovereignAgenda: applyRegimeStabilityBoost(
+          nextState,
+          catalog,
+          charterFx.annualStabilityDelta
+        ),
+      };
+    }
   }
 
   // Run automatic Age-Up Promotion Check after stats, tenure, and era/faction event resolve

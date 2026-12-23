@@ -52,16 +52,28 @@ export function useCareerActions() {
   const rallyBurstSeqRef = useRef(0);
 
   const handleApplyJob = useCallback(
-    (jobId: string) => {
+    (jobId: string, dilemmaChoiceId?: string) => {
       if (!state) return;
-      const res = applyForJob(state, jobId, catalog);
-      playDatapadTone(res.success ? 'confirm' : 'alert');
+      const res = applyForJob(state, jobId, catalog, dilemmaChoiceId);
+      const crossedBand =
+        res.success &&
+        Boolean(dilemmaChoiceId || res.state.swornBandCharters !== state.swornBandCharters);
+      playDatapadTone(res.success ? (crossedBand ? 'promote' : 'confirm') : 'alert');
       if (res.success) {
+        if (crossedBand) {
+          const appliedJob = getJobById(catalog, res.state.currentJobId);
+          triggerBurstFromDiff(state, res.state, {
+            source: 'promotion',
+            labelOverride: appliedJob
+              ? `Tier ${appliedJob.rankTier} · ${appliedJob.title}`
+              : undefined,
+          });
+        }
         commitState(res.state);
       }
       showFeedback(res.message);
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
   );
 
   const handlePromote = useCallback(

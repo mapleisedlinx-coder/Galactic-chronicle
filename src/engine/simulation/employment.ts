@@ -1,5 +1,15 @@
+import { syncYearlyApCapacity } from '../actionPoints';
+import {
+  buildBandThresholdDilemmaForTrack,
+  buildSwornBandCharterRecord,
+  detectCrossedBandThreshold,
+  recordSwornBandCharter,
+} from '../bandThresholdDilemmas';
 import { redeemReference } from '../fieldNotes';
 import { ensureElectionState, isElectedOfficeJobId } from '../elections';
+import { ensureGalacticTimelineState } from '../governance/timeline';
+import { applyRegimeStabilityBoost } from '../sovereignAgenda';
+import { applyScaledStatMods } from '../statGrowth';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -7,10 +17,12 @@ import type {
   GameCatalog,
   JobData,
   PlanetData,
+  PromotionDilemma,
 } from '../types';
 import { syncJediOrderTitleForJob } from '../institutions/forcePath';
 import {
   ADULT_AGE,
+  clamp,
   closeCurrentCareerEntry,
   getForceAlignmentTag,
   makeLogId,
@@ -23,6 +35,11 @@ import {
   getJobById,
   getPlanetById,
 } from '../catalogIndex';
+import {
+  getTrackSigningBonus,
+  resolveDilemmaChoice,
+  resolvePromotionTrack,
+} from './promotionTracks';
 
 // Career tier, cumulative service years, and pension helpers are re-exported from ./catalogIndex.
 const JOB_PLANET_TITLE_MATCHERS: ReadonlyArray<{ planetId: string; regex: RegExp }> = [
@@ -221,11 +238,50 @@ export function checkJobEligibility(
   return { eligible: reasons.length === 0, reasons };
 }
 
+export interface DirectJobBandDilemmaContext {
+  job: JobData;
+  dilemma: PromotionDilemma;
+  baseSigningBonus: number;
+  salaryDelta: number;
+}
+
+/**
+ * Inspects whether directly applying for a job crosses an unsworn Band Threshold
+ * (Tier 6, Tier 14, or Tier 15). Used by the UI to trigger the Band Ascension Modal
+ * before committing `applyForJob(state, jobId, catalog, dilemmaChoiceId)`.
+ */
+export function getDirectJobBandDilemma(
+  state: CharacterState,
+  jobId: string,
+  catalog: GameCatalog
+): DirectJobBandDilemmaContext | null {
+  const job = getJobById(catalog, jobId);
+  if (!job) return null;
+  const check = checkJobEligibility(state, job, catalog);
+  if (!check.eligible) return null;
+
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const prevTier = currentJob?.rankTier ?? 0;
+  const crossedBand = detectCrossedBandThreshold(
+    prevTier,
+    job.rankTier,
+    state.swornBandCharters
+  );
+  if (!crossedBand) return null;
+
+  const trackId = resolvePromotionTrack(job);
+  const dilemma = buildBandThresholdDilemmaForTrack(crossedBand, trackId, job, state);
+  const baseSigningBonus = getTrackSigningBonus(trackId, job);
+  const salaryDelta = Math.max(0, job.salary - (currentJob?.salary ?? 0));
+  return { job, dilemma, baseSigningBonus, salaryDelta };
+}
+
 // closeCurrentCareerEntry is re-exported from ./enginePrimitives.
 export function applyForJob(
   state: CharacterState,
   jobId: string,
-  catalog: GameCatalog
+  catalog: GameCatalog,
+  dilemmaChoiceId?: string
 ): { state: CharacterState; success: boolean; message: string } {
   const job = getJobById(catalog, jobId);
   if (!job) {
@@ -235,6 +291,20 @@ export function applyForJob(
   if (!check.eligible) {
     return { state, success: false, message: check.reasons[0] ?? 'Not eligible for this role.' };
   }
+
+  const currentJob = getJobById(catalog, state.currentJobId);
+  const prevTier = currentJob?.rankTier ?? 0;
+  const crossedBand = detectCrossedBandThreshold(
+    prevTier,
+    job.rankTier,
+    state.swornBandCharters
+  );
+
+  const trackId = resolvePromotionTrack(job);
+  const bandDilemma = crossedBand
+    ? buildBandThresholdDilemmaForTrack(crossedBand, trackId, job, state)
+    : null;
+  const chosenStance = bandDilemma ? resolveDilemmaChoice(bandDilemma, dilemmaChoiceId) : null;
 
   const faction = getFactionById(catalog, job.faction);
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
@@ -254,10 +324,12 @@ export function applyForJob(
     id: makeLogId('job', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
-    type: 'career',
-    title: returningFromRetirement
-      ? `Returned from Retirement: ${job.title}`
-      : `Commissioned: ${job.title}`,
+    type: bandDilemma ? 'milestone' : 'career',
+    title: bandDilemma
+      ? `${bandDilemma.bandLabel ?? 'Band Ascension'}: ${job.title}`
+      : returningFromRetirement
+        ? `Returned from Retirement: ${job.title}`
+        : `Commissioned: ${job.title}`,
     body: returningFromRetirement
       ? `Came out of retirement to accept a ${job.rankLabel} post with ${faction?.name ?? job.faction} at ${job.salary.toLocaleString()} credits per year. Retirement pension is suspended while on active duty.`
       : `Accepted a ${job.rankLabel} post with ${faction?.name ?? job.faction} at ${job.salary.toLocaleString()} credits per year.`,
@@ -280,7 +352,78 @@ export function applyForJob(
       : null;
 
   const unlockedTier = getCharacterCareerTier(state, catalog);
-  const syncedForcePath = syncJediOrderTitleForJob(state, job);
+
+  let nextCredits = state.credits;
+  let nextRep = state.factionRep;
+  let nextHeat = state.galactic_heat ?? 0;
+  let nextCorruption = state.politicalCorruption ?? 0;
+  let nextAlignment = state.forceAlignment ?? 0;
+  let nextStats = state.stats;
+  let nextStatProgress = state.statProgress;
+  let nextForceLevel = state.forceLevel;
+  let nextGalacticState = state.galacticState;
+  let nextSwornBandCharters = state.swornBandCharters;
+  let bandClause = '';
+  let swornCharterTitle = '';
+
+  if (bandDilemma && chosenStance) {
+    const baseSigningBonus = getTrackSigningBonus(trackId, job);
+    const signingBonus = Math.max(
+      250,
+      Math.round((baseSigningBonus * chosenStance.signingBonusMult) / 50) * 50
+    );
+    nextCredits += signingBonus;
+
+    const repCopy = { ...state.factionRep };
+    repCopy[job.faction] = clamp((repCopy[job.faction] ?? 0) + chosenStance.repDelta, -100, 100);
+    nextRep = repCopy;
+
+    nextHeat = clamp(nextHeat + (chosenStance.heatDelta ?? 0), 0, 100);
+    nextCorruption = clamp(nextCorruption + (chosenStance.corruptionDelta ?? 0), 0, 100);
+    nextAlignment = clamp(nextAlignment + (chosenStance.alignmentDelta ?? 0), -100, 100);
+
+    const vitals = applyScaledStatMods(state, {
+      intellect: chosenStance.statDeltas.intellect ?? 0,
+      combat: chosenStance.statDeltas.combat ?? 0,
+      charisma: chosenStance.statDeltas.charisma ?? 0,
+      morale: chosenStance.statDeltas.morale ?? 0,
+      forceLevel: state.forceSensitive ? chosenStance.statDeltas.forceLevel ?? 0 : 0,
+    });
+    nextStats = vitals.stats;
+    nextStatProgress = vitals.statProgress;
+    nextForceLevel = vitals.forceLevel;
+
+    if (chosenStance.hegemonyDelta) {
+      const gState = ensureGalacticTimelineState(state, catalog);
+      const nextPower = { ...gState.factionPowerBalance };
+      nextPower[job.faction] = clamp(
+        (nextPower[job.faction] ?? 45) + chosenStance.hegemonyDelta,
+        5,
+        100
+      );
+      nextGalacticState = {
+        ...gState,
+        factionPowerBalance: nextPower,
+      };
+    }
+
+    const charterRecord = buildSwornBandCharterRecord(
+      crossedBand!,
+      trackId,
+      chosenStance,
+      job.title,
+      job.faction,
+      state.currentYear
+    );
+    nextSwornBandCharters = recordSwornBandCharter(state.swornBandCharters, charterRecord);
+    swornCharterTitle = charterRecord.title;
+    bandClause = ` ${chosenStance.chronicleNote} Sworn Band Charter: "${charterRecord.title}" (${charterRecord.passiveSummary}). Accession grant: +${signingBonus.toLocaleString()} cr.`;
+  }
+
+  const syncedForcePath = syncJediOrderTitleForJob(
+    { ...state, forceLevel: nextForceLevel },
+    job
+  );
 
   const prevHeldOffice = state.electionState?.heldOffice ?? null;
   const vacatedOfficeNote = prevHeldOffice
@@ -288,7 +431,7 @@ export function applyForJob(
     : '';
   const finalEntry: ChronicleEntry = {
     ...newEntry,
-    body: `${newEntry.body}${vacatedOfficeNote}${
+    body: `${newEntry.body}${bandClause}${vacatedOfficeNote}${
       escortedPlanet ? ` Jedi Seekers escorted you to the Temple enclave on ${escortedPlanet.name}.` : ''
     }`,
   };
@@ -300,7 +443,7 @@ export function applyForJob(
       }
     : state.electionState;
 
-  const nextState: CharacterState = {
+  let nextState: CharacterState = {
     ...state,
     factionId: nextFactionId,
     currentPlanetId: escortedPlanet ? escortedPlanet.id : state.currentPlanetId,
@@ -310,11 +453,33 @@ export function applyForJob(
     retirement: null,
     politicalPromotionBoost: 0,
     pendingPromotionOffer: null,
+    credits: nextCredits,
+    peakCredits: Math.max(state.peakCredits, nextCredits),
+    factionRep: nextRep,
+    galactic_heat: nextHeat,
+    politicalCorruption: nextCorruption,
+    forceAlignment: nextAlignment,
+    stats: nextStats,
+    statProgress: nextStatProgress,
+    forceLevel: nextForceLevel,
+    galacticState: nextGalacticState,
+    swornBandCharters: nextSwornBandCharters,
     forcePathState: syncedForcePath ?? state.forcePathState,
     electionState: nextElectionState,
     careerHistory: updatedHistory,
     chronicle: [finalEntry, ...state.chronicle].slice(0, 120),
   };
+
+  if (chosenStance?.stabilityDelta) {
+    nextState = {
+      ...nextState,
+      sovereignAgenda: applyRegimeStabilityBoost(nextState, catalog, chosenStance.stabilityDelta),
+    };
+  }
+
+  if (bandDilemma) {
+    nextState = syncYearlyApCapacity(nextState, catalog, { refillOnIncrease: true });
+  }
 
   const triggeredMilestone = findTriggeredCareerMilestone(nextState, job, catalog, false);
   if (triggeredMilestone && !nextState.pendingCareerMilestoneId) {
@@ -325,10 +490,12 @@ export function applyForJob(
     success: true,
     message: triggeredMilestone
       ? `Assigned as ${job.title} — Career Milestone unlocked: ${triggeredMilestone.title}!`
-      : prevHeldOffice
-        ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
-        : `Assigned as ${job.title}.`,
-    state: redeemReference(nextState,job),
+      : swornCharterTitle
+        ? `Commissioned as ${job.title} — Sworn "${swornCharterTitle}"!`
+        : prevHeldOffice
+          ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
+          : `Assigned as ${job.title}.`,
+    state: redeemReference(nextState, job),
   };
 }
 

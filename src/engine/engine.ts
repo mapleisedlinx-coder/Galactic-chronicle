@@ -32,9 +32,11 @@ export { createCharacter } from './simulation/characterCreation';
 export {
   applyForJob,
   checkJobEligibility,
+  getDirectJobBandDilemma,
   getRequiredPlanetsForJob,
   resignFromJob,
 } from './simulation/employment';
+export type { DirectJobBandDilemmaContext } from './simulation/employment';
 export { checkRetirementEligibility, endRetirement, retireFromCareer } from './simulation/retirement';
 export {
   checkPromotionEligibility,
@@ -1074,4 +1076,16 @@ export type {
   YearlySovereignAgendaItem,
   YearlySovereignAgendaSnapshot,
 } from './sovereignAgenda';
+export {
+  BAND_THRESHOLD_META,
+  BAND_THRESHOLD_TIERS,
+  buildBandThresholdDilemmaForTrack,
+  buildSwornBandCharterRecord,
+  computeBandCharterAnnualEffects,
+  detectCrossedBandThreshold,
+  getSwornBandChartersList,
+  readSwornBandCharters,
+  recordSwornBandCharter,
+} from './bandThresholdDilemmas';
+export type { AggregatedBandCharterEffects } from './bandThresholdDilemmas';
 

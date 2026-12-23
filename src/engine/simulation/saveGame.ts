@@ -2,6 +2,7 @@ import { readDock } from '../dockside';
 import { readUnifiedHorizon } from '../crossSystemRipples';
 import { readSovereignHorizon } from '../livingDrama';
 import { readSovereignAgendaState } from '../sovereignAgenda';
+import { readSwornBandCharters } from '../bandThresholdDilemmas';
 import { restoreDispatches } from '../commandAndKin';
 import { readLine } from '../infiniteLives';
 import { readCards } from '../immersion';
@@ -179,6 +180,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     unifiedHorizon: readUnifiedHorizon(parsed.unifiedHorizon),
     sovereignHorizon: readSovereignHorizon(parsed.sovereignHorizon),
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
+    swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),
     lifeLine: readLine(parsed.lifeLine),
     familyTrait: (parsed.generation ?? 1)>1 ?
       (parsed.familyTrait==='navigator' || parsed.familyTrait==='declined' ? parsed.familyTrait : 'offered') : undefined,
