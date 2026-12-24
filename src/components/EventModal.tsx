@@ -58,6 +58,16 @@ import {
   getPlayableChildren,
 } from '../engine/engine';
 import { getEventEntranceClasses } from '../engine/eventAnimations';
+import {
+  LEGACY_PERKS,
+  computeLifeScorecard,
+  loadLegacyVault,
+  recordCompletedLifeToVault,
+  saveLegacyVault,
+  toggleLegacyPerk,
+  unlockLegacyPerk,
+  type LegacyPerkVault,
+} from '../engine/simulation/legacyScorecard';
 import { resolveGalacticOrCareerEventScene } from '../engine/animatedEventScenes';
 import { getEventSceneImage } from '../engine/visualAtmosphere';
 import { AnimatedEventScene } from './AnimatedEventScene';
@@ -975,6 +985,7 @@ interface GameOverModalProps {
   catalog: GameCatalog;
   onStartFresh: () => void;
   onContinueAsChild: (childId: string) => void;
+  onReplayEra?: (eraId: string, factionId: string, speciesId: string, dynastySurname: string) => void;
   onOpenHallOfFame?: () => void;
 }
 
@@ -983,9 +994,44 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   catalog,
   onStartFresh,
   onContinueAsChild,
+  onReplayEra,
   onOpenHallOfFame,
 }) => {
   const [epitaphOpen, setEpitaphOpen] = useState(false);
+  const scorecard = useMemo(() => computeLifeScorecard(state, catalog), [state, catalog]);
+  const [vault, setVault] = useState<LegacyPerkVault>(() => loadLegacyVault());
+  const [newlyAwardedTokens, setNewlyAwardedTokens] = useState<number>(0);
+  const [perkNotice, setPerkNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const current = loadLegacyVault();
+    const { vault: nextVault, newlyAwarded } = recordCompletedLifeToVault(current, state, scorecard);
+    if (newlyAwarded) {
+      saveLegacyVault(nextVault);
+      setNewlyAwardedTokens(scorecard.tokensEarned);
+    }
+    setVault(nextVault);
+  }, [state, scorecard]);
+
+  const handleUnlockPerk = (perkId: string) => {
+    const res = unlockLegacyPerk(vault, perkId);
+    setPerkNotice(res.message);
+    if (!res.success) {
+      playDatapadTone('alert');
+      return;
+    }
+    saveLegacyVault(res.vault);
+    setVault(res.vault);
+    playDatapadTone('tycoon_deal');
+  };
+
+  const handleTogglePerk = (perkId: string) => {
+    const next = toggleLegacyPerk(vault, perkId);
+    saveLegacyVault(next);
+    setVault(next);
+    playDatapadTone('nav');
+  };
+
   const epitaphData = useMemo(
     () => (epitaphOpen ? buildHoloEpitaphFromCharacter(state, catalog) : null),
     [epitaphOpen, state, catalog]
@@ -996,6 +1042,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
     { title: 'Independent Citizen', rankTier: 0 }
   );
   const children = getPlayableChildren(state);
+  const dynastySurname =
+    state.dynastyName || state.name.trim().split(/\s+/).slice(-1)[0] || 'Voss';
 
   const generation = state.generation ?? 1;
   const legacyScore = getLegacyScore(state, catalog);
@@ -1062,6 +1110,131 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Executive Dynasty Scorecard (v7.5) */}
+          <section
+            data-testid="gameover-scorecard-section"
+            aria-label="Executive Dynasty Scorecard"
+            className="rounded-lg border border-[#E0A43E]/35 bg-[#12161F] p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#F0C468]">
+                  Executive Dynasty Scorecard
+                </div>
+                <p className="text-xs text-[#CBD5E1] mt-0.5 leading-snug">
+                  {scorecard.headline}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <div
+                  data-testid="gameover-grade-badge"
+                  className="font-display text-3xl font-black leading-none text-[#FCD34D]"
+                >
+                  {scorecard.grade}
+                </div>
+                <div className="font-mono-tabular text-[10px] text-[#96A3B3] mt-0.5">
+                  {scorecard.totalScore}/100
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {scorecard.axes.map((axis) => (
+                <div key={axis.id} className="space-y-1">
+                  <div className="flex items-baseline justify-between gap-2 text-[11px]">
+                    <span className="font-semibold text-[#ECEFF4]">{axis.label}</span>
+                    <span className="font-mono-tabular text-[#9BB0C6] truncate">
+                      {axis.highlight} · {axis.score}
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#090C12] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#D98A2B] to-[#FCD34D]"
+                      style={{ width: `${Math.max(6, axis.score)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Persistent Legacy Perks Vault */}
+            <div className="border-t border-white/[0.08] pt-3 space-y-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-xs font-bold text-[#F5F8FC]">
+                  Dynasty Legacy Perks
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#F0C468]" data-testid="legacy-token-balance">
+                  {vault.tokens} Tokens
+                  {newlyAwardedTokens > 0 ? ` (+${newlyAwardedTokens} earned)` : ''}
+                  {vault.livesCompleted > 0 ? ` · ${vault.livesCompleted} lives` : ''}
+                </span>
+              </div>
+
+              {perkNotice && (
+                <div className="text-[11px] text-[#FDE68A]">{perkNotice}</div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {LEGACY_PERKS.map((perk) => {
+                  const unlocked = vault.unlockedPerkIds.includes(perk.id);
+                  const active = vault.activePerkIds.includes(perk.id);
+                  const canAfford = vault.tokens >= perk.cost;
+                  return (
+                    <div
+                      key={perk.id}
+                      className={`rounded-md border p-2.5 flex flex-col justify-between gap-2 ${
+                        active
+                          ? 'border-[#4EBA87]/45 bg-[#0D1E17]'
+                          : unlocked
+                            ? 'border-white/15 bg-[#10151F]'
+                            : 'border-white/[0.08] bg-[#0B0F17]'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-baseline justify-between gap-1.5">
+                          <span className="text-[11px] font-bold text-[#ECEFF4]">
+                            {perk.name}
+                          </span>
+                          <span className="font-mono-tabular text-[10px] text-[#F0C468]">
+                            {unlocked ? (active ? 'Active' : 'Off') : `${perk.cost} tok`}
+                          </span>
+                        </div>
+                        <div className="text-[10px] font-semibold text-[#CBD5E1] mt-0.5">
+                          {perk.shortEffect}
+                        </div>
+                        <p className="text-[10px] text-[#96A3B3] leading-snug mt-0.5">
+                          {perk.description}
+                        </p>
+                      </div>
+                      {unlocked ? (
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePerk(perk.id)}
+                          className="min-h-[30px] rounded border border-white/15 bg-[#151D2B] text-[10px] font-semibold text-[#ECEFF4] hover:border-[#E0A43E]/60"
+                        >
+                          {active ? 'Disable for Next Life' : 'Enable for Next Life'}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!canAfford}
+                          onClick={() => handleUnlockPerk(perk.id)}
+                          className={`min-h-[30px] rounded border text-[10px] font-semibold ${
+                            canAfford
+                              ? 'border-[#E0A43E]/70 bg-[#251B09] text-[#FEF08A] hover:brightness-110'
+                              : 'border-white/10 bg-[#0D121B] text-[#64748B] cursor-not-allowed'
+                          }`}
+                        >
+                          Unlock Perk ({perk.cost} Tokens)
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
 
           {state.lifeLine && (state.lifeLine.goal || state.lifeLine.history?.length) ? <FamilyTrail s={state}/> : null}
           {state.world && <CompareLives state={state} />}
@@ -1178,7 +1351,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               <span>Holo-Epitaph (.png)</span>
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className={`grid grid-cols-1 ${onReplayEra ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2`}>
             {onOpenHallOfFame && (
               <button
                 type="button"
@@ -1190,12 +1363,25 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 <span>Hall of Fame</span>
               </button>
             )}
+            {onReplayEra && (
+              <button
+                type="button"
+                data-testid="gameover-replay-era-btn"
+                onClick={() =>
+                  onReplayEra(state.eraId, state.factionId, state.speciesId, dynastySurname)
+                }
+                className="min-h-[46px] inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E0A43E]/65 bg-[#231A0B] text-xs font-bold text-[#FEF08A] hover:brightness-110 whitespace-nowrap px-3"
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Replay Era</span>
+              </button>
+            )}
             <button
               type="button"
               data-start="true"
               onClick={onStartFresh}
               className={`min-h-[46px] rounded-md text-sm font-bold whitespace-nowrap ${
-                onOpenHallOfFame ? '' : 'sm:col-span-2'
+                !onOpenHallOfFame && !onReplayEra ? 'sm:col-span-2' : ''
               } ${
                 children.length > 0
                   ? 'border border-white/[0.16] bg-[#171D26] text-[#ECEFF4] hover:border-[#D98A2B]'

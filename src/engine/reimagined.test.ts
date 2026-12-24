@@ -21,7 +21,7 @@ const start = (startingAge = 18) => createCharacter(catalog, {
 
 test('five hubs keep existing save keys and adapt for children', () => {
   assert.deepEqual(PRIMARY_TAB_ORDER.map(id => PRIMARY_TAB_LABELS[id]),
-    ['My Life', 'Career', 'Galaxy', 'Empire', 'Chronicle']);
+    ['My Life', 'Career', 'Galaxy', 'Assets', 'Chronicle']);
   assert.deepEqual(['life','career','factions','assets','story'].map(migrateLegacyTabId), PRIMARY_TAB_ORDER);
   assert.equal(migrateLegacyTabId('empire'), 'assets');
   assert.equal(getLifeStageProfile(start(4), false).tabLabels.path, 'Grow');

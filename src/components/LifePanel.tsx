@@ -2,6 +2,7 @@ import { Bloodlines } from './Bloodlines';
 import { GhostSignal } from './GhostSignal';
 import { LifeOverview } from './LifeOverview';
 import { Letters, TradeWinds } from './LazyConsoles';
+import { ConsortiumDesk } from './ConsortiumDesk';
 import { FamilyAlbum } from './FamilyAlbum';
 import React, { useMemo, useState } from 'react';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
@@ -98,7 +99,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
     <div className="datapad-stack" data-testid="life-hub">
       {assets && !selfTiles.length && <p className="text-sm p-3">Your gear becomes available at age six.</p>}
       {selfTiles.length > 0 && <TabActionGrid
-        ariaLabel={assets ? 'Empire sections' : 'My Life sections'}
+        ariaLabel={assets ? 'Assets sections' : 'My Life sections'}
         sectionKey={assets ? 'menu_subtabs_assets' : 'menu_subtabs_life-subtab'}
         related={state.prison || activeTile === 'overview' ? undefined :
           activeTile === 'family' ? [['signal','Ghost Signal'], ['workshop','Droids'], ['people','Relationships'], ['family','Parenting'], ['visits','Visits']] :
@@ -119,6 +120,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
 
       {activeTile === 'wealth' && onCommitExpansionState && !state.prison && (
         <>
+          <ConsortiumDesk state={state} catalog={catalog} commit={onCommitExpansionState} />
           <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
           <RecoveryAndAliasPanel
             state={state}

@@ -304,7 +304,7 @@ export function evaluateLivingArcEvent(
     const childName = makeChildName(state, rng);
     return {
       id: `arc_family_child__${encodeURIComponent(childName)}`,
-      title: `A New Voice in the Household`,
+      title: `A New Voice in the Household: ${childName}`,
       category: 'personal',
       min_age: 22,
       max_age: 42,
@@ -481,7 +481,8 @@ export function evaluateLivingArcEvent(
   if (state.currentJobId && age >= 19 && isArcCooldownReady(state, 'arc_career_moment', 5) && rng() < 0.45) {
     const job = getJobById(catalog, state.currentJobId);
     if (job) {
-      return buildCareerDefiningMoment(state, job.title, resolvePromotionTrack(job), rng);
+      const moment = buildCareerDefiningMoment(state, job.title, resolvePromotionTrack(job), rng);
+      if (!uniq.has(moment.id)) return moment;
     }
   }
 
@@ -495,11 +496,11 @@ function buildCareerDefiningMoment(
   rng: RngFn
 ): EventData {
   const repGain = { [state.factionId]: 7 };
-  const yr = state.currentYear;
   switch (track) {
     case 'force':
       return {
-        id: `arc_career_moment_force_${yr}`,
+        id: `arc_career_moment_force`,
+        unique: true,
         title: `Defining Duty: Council Testimony`,
         category: 'career',
         min_age: 18,
@@ -514,7 +515,8 @@ function buildCareerDefiningMoment(
       };
     case 'senate':
       return {
-        id: `arc_career_moment_senate_${yr}`,
+        id: `arc_career_moment_senate`,
+        unique: true,
         title: `Defining Duty: Tie-Breaker Vote`,
         category: 'career',
         min_age: 18,
@@ -529,7 +531,8 @@ function buildCareerDefiningMoment(
       };
     case 'syndicate':
       return {
-        id: `arc_career_moment_synd_${yr}`,
+        id: `arc_career_moment_synd`,
+        unique: true,
         title: `Defining Duty: Turf Arbitration`,
         category: 'underworld',
         min_age: 18,
@@ -544,7 +547,8 @@ function buildCareerDefiningMoment(
       };
     case 'military':
       return {
-        id: `arc_career_moment_mil_${yr}`,
+        id: `arc_career_moment_mil`,
+        unique: true,
         title: `Defining Duty: Forward Recon Gambit`,
         category: 'career',
         min_age: 18,
@@ -560,7 +564,8 @@ function buildCareerDefiningMoment(
     default: {
       const bizFlavor = rng() < 0.5;
       return {
-        id: `arc_career_moment_civ_${yr}`,
+        id: bizFlavor ? 'arc_career_moment_civ_bid' : 'arc_career_moment_civ_pitch',
+        unique: true,
         title: bizFlavor ? 'Defining Duty: Hostile Bid' : 'Defining Duty: Breakthrough Pitch',
         category: 'career',
         min_age: 18,

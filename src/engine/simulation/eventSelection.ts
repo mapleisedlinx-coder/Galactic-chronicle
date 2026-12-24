@@ -66,8 +66,18 @@ export function selectWeightedEvent(
     return true;
   });
 
-  const eligible = freshPool(candidates,state.lifeLine?.recent);
-  if (eligible.length === 0) return null;
+  const poolAfterRecent = freshPool(candidates, state.lifeLine?.recent);
+  if (poolAfterRecent.length === 0) return null;
+  const seenIds = new Set(state.triggeredUniqueEvents ?? []);
+  const seenTitles = new Set(
+    (state.chronicle ?? [])
+      .filter((c) => c.type === 'event' || c.type === 'milestone')
+      .map((c) => c.title)
+  );
+  const unseenThisLife = poolAfterRecent.filter(
+    (ev) => !seenIds.has(`seen:${ev.id}`) && !seenTitles.has(ev.title)
+  );
+  const eligible = unseenThisLife.length > 0 ? unseenThisLife : poolAfterRecent;
 
   const getEffectiveWeight = (ev: EventData): number => {
     const base = Math.max(1, ev.weight);

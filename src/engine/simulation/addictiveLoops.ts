@@ -142,7 +142,7 @@ export function getStreakTierInfo(streak: number): StreakTierInfo {
 export function applyMomentumFromOutcome(
   prevState: CharacterState,
   resolvedState: CharacterState,
-  opts: { passed: boolean; eventId: string; isWindfall?: boolean }
+  opts: { passed: boolean; eventId: string; isWindfall?: boolean; hadStatCheck?: boolean }
 ): CharacterState {
   if (!resolvedState.alive) return resolvedState;
 
@@ -154,9 +154,13 @@ export function applyMomentumFromOutcome(
 
   const severeSetback =
     !opts.passed ||
-    healthDelta <= -14 ||
-    (creditsDelta <= -2500 && moraleDelta <= -4) ||
+    healthDelta <= -10 ||
+    moraleDelta <= -8 ||
+    (creditsDelta <= -1500 && moraleDelta <= -2) ||
     (!prevState.prison && Boolean(resolvedState.prison));
+
+  const isRoutineZeroRisk = opts.hadStatCheck === false && !opts.isWindfall;
+  const minorFriction = healthDelta < 0 || moraleDelta < 0 || creditsDelta < 0;
 
   const positiveBeat =
     !severeSetback &&
@@ -186,9 +190,17 @@ export function applyMomentumFromOutcome(
       nextStreak = 0;
     }
   } else if (positiveBeat) {
-    const streakStep = opts.isWindfall ? 2 : 1;
-    nextStreak = m.streak + streakStep;
-    nextBest = Math.max(nextBest, nextStreak);
+    // Routine safe choices warm up streaks to x3; pushing into Blazing (x4+) requires real stat checks, windfalls, or gambits.
+    // Above x5, playing it safe or taking minor hits cools momentum by 1 so high streaks stay genuinely tense!
+    if (isRoutineZeroRisk && m.streak >= 3) {
+      nextStreak = m.streak >= 6 ? m.streak - 1 : m.streak;
+    } else if (m.streak >= 6 && minorFriction && !opts.isWindfall) {
+      nextStreak = Math.max(4, m.streak - 1);
+    } else {
+      const streakStep = opts.isWindfall ? 2 : 1;
+      nextStreak = m.streak + streakStep;
+      nextBest = Math.max(nextBest, nextStreak);
+    }
     // Grant Clutch Save shield when crossing 5 or 10 streak
     if (m.streak < 5 && nextStreak >= 5 && nextShields < 2) {
       nextShields += 1;
@@ -269,10 +281,12 @@ export function applyMomentumFromOutcome(
 export function tickMomentumYear(state: CharacterState): CharacterState {
   if (!state.alive) return state;
   const m = getMomentumState(state);
+  const cooledStreak = m.streak >= 9 ? m.streak - 1 : m.streak;
   return {
     ...state,
     momentum: {
       ...m,
+      streak: cooledStreak,
       yearsSinceWindfall: m.yearsSinceWindfall + 1,
     },
   };
@@ -540,7 +554,7 @@ export function spinYearlyGambit(
     tier === 'bust'
       ? m.shields > 0
         ? m.streak
-        : Math.max(0, m.streak - 1)
+        : Math.max(0, m.streak - 2)
       : m.streak + streakDelta;
   const nextShields =
     tier === 'bust' && m.shields > 0

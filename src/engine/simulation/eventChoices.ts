@@ -1,5 +1,7 @@
 import { applyStoryEnginePostChoice, recordCharacterToHallOfLegends } from '../storyEngine';
 import { applyLivingArcPostChoice } from './livingArcs';
+import { applyNpcBetrayalPostChoice } from './npcAutonomy';
+import { applyLivingPulsePostChoice } from './livingPulse';
 import { applyMomentumFromOutcome } from './addictiveLoops';
 import { ensureElectionState } from '../elections';
 import {
@@ -91,7 +93,7 @@ export function resolveEventChoice(
       outcome.force_alignment_delta ?? 0
     );
     let health = vitals.stats.health;
-    const credits = state.credits + (outcome.credits_delta ?? 0);
+    let credits = state.credits + (outcome.credits_delta ?? 0);
 
     const factionRep = { ...state.factionRep };
     for (const [fid, delta] of Object.entries(outcome.reputation_delta ?? {})) {
@@ -389,18 +391,57 @@ export function resolveEventChoice(
 
     let alive = state.alive;
     let causeOfDeath = state.causeOfDeath;
+    const medEvacGuard =
+      !state.prison &&
+      state.age < 56 &&
+      state.stats.health >= 12 &&
+      state.sandboxRules?.difficulty !== 'survival' &&
+      state.sandboxRules?.challenge == null;
     if (outcome.death_chance > 0 && rng() * 100 < outcome.death_chance) {
-      health = 0;
-      alive = false;
-      causeOfDeath = `Perished during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
+      if (medEvacGuard && outcome.death_chance < 55) {
+        health = 22;
+        const evacFee = Math.min(Math.max(0, credits), 1000);
+        credits -= evacFee;
+        extraCrisisLogs.push({
+          id: makeLogId('medevac', state.currentYear, state.age, state.chronicle.length + 5),
+          year: state.currentYear,
+          age: state.age,
+          type: 'warning',
+          title: 'Emergency Bacta Med-Evac',
+          body: `You were pulled back from the brink during "${event.title}"! Emergency bacta responders stabilized you at 22 Health${evacFee > 0 ? ` (−${evacFee.toLocaleString()} cr)` : ''}.`,
+        });
+      } else {
+        health = 0;
+        alive = false;
+        causeOfDeath = `Perished during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
+      }
     } else if (health <= 0) {
-      alive = false;
-      causeOfDeath = `Died from wounds suffered during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
+      if (medEvacGuard && outcome.death_chance < 55) {
+        health = 22;
+        const evacFee = Math.min(Math.max(0, credits), 1000);
+        credits -= evacFee;
+        extraCrisisLogs.push({
+          id: makeLogId('medevac', state.currentYear, state.age, state.chronicle.length + 5),
+          year: state.currentYear,
+          age: state.age,
+          type: 'warning',
+          title: 'Emergency Bacta Med-Evac',
+          body: `Critical wounds during "${event.title}" nearly proved fatal, but rapid med-evac kept you alive at 22 Health${evacFee > 0 ? ` (−${evacFee.toLocaleString()} cr)` : ''}.`,
+        });
+      } else {
+        alive = false;
+        causeOfDeath = `Died from wounds suffered during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
+      }
     }
 
-    const triggeredUniqueEvents = event.unique
-      ? Array.from(new Set([...state.triggeredUniqueEvents, event.id]))
-      : state.triggeredUniqueEvents;
+    const seenTag = `seen:${event.id}`;
+    const triggeredUniqueEvents = Array.from(
+      new Set([
+        ...state.triggeredUniqueEvents,
+        ...(event.unique ? [event.id] : []),
+        seenTag,
+      ])
+    );
 
     const checkPrefix = choice.stat_check
       ? `[${formatStatCheckLabel(choice.stat_check)} — ${statEval.passed ? 'Passed' : 'Failed'}] `
@@ -511,11 +552,17 @@ export function resolveEventChoice(
     );
 
     nextState = applyLivingArcPostChoice(nextState, event.id, choice.id);
+    nextState = applyNpcBetrayalPostChoice(nextState, event.id, choice.id);
+    nextState = applyLivingPulsePostChoice(nextState, event.id, choice.id, statEval.passed, catalog, rng);
 
     nextState = applyMomentumFromOutcome(state, nextState, {
       passed: statEval.passed,
       eventId: event.id,
-      isWindfall: event.id.startsWith('lucky_break_') && statEval.passed && nextState.credits > state.credits,
+      hadStatCheck: Boolean(choice.stat_check),
+      isWindfall:
+        (event.id.startsWith('lucky_break_') || event.id.startsWith('lp_wild_')) &&
+        statEval.passed &&
+        nextState.credits > state.credits,
     });
 
     nextState = syncNpcMemoryFromEventResolution(
@@ -606,18 +653,36 @@ export function resolveEventChoice(
 
   let alive = state.alive;
   let causeOfDeath = state.causeOfDeath;
+  const legacyMedEvacGuard =
+    !state.prison &&
+    state.age < 56 &&
+    state.stats.health >= 12 &&
+    state.sandboxRules?.difficulty !== 'survival' &&
+    state.sandboxRules?.challenge == null;
   if (eff.fatalChance && rng() < eff.fatalChance) {
-    health = 0;
-    alive = false;
-    causeOfDeath = `Perished during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
+    if (legacyMedEvacGuard && eff.fatalChance < 0.55) {
+      health = 22;
+    } else {
+      health = 0;
+      alive = false;
+      causeOfDeath = `Perished during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
+    }
   } else if (health <= 0) {
-    alive = false;
-    causeOfDeath = `Died from wounds suffered during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
+    if (legacyMedEvacGuard && (eff.fatalChance ?? 0) < 0.55) {
+      health = 22;
+    } else {
+      alive = false;
+      causeOfDeath = `Died from wounds suffered during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
+    }
   }
 
-  const triggeredUniqueEvents = event.unique
-    ? Array.from(new Set([...state.triggeredUniqueEvents, event.id]))
-    : state.triggeredUniqueEvents;
+  const triggeredUniqueEvents = Array.from(
+    new Set([
+      ...state.triggeredUniqueEvents,
+      ...(event.unique ? [event.id] : []),
+      `seen:${event.id}`,
+    ])
+  );
 
   const outcomeText = choice.outcomeText ?? 'Event resolved.';
   const entry: ChronicleEntry = {

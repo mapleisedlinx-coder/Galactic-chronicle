@@ -35,6 +35,7 @@ import {
   getStarshipById,
 } from '../catalogIndex';
 import { getEducationSalaryMultiplier } from './education';
+import { getTycoonAnnualEconomy } from './tycoonEmpire';
 
 // Underworld crime helpers, endgame projects/charity/ribbons, and lore queries live in ./prisonAndCrime, ./legacyAndCharity, and ./loreQueries.
 
@@ -121,13 +122,15 @@ export function getAnnualEconomyBreakdown(
   const strongholdEco = getStrongholdAnnualEconomy(state);
   const venueDroidEco = getAnnualVenueAndDroidEconomy(state, catalog);
   const systems27Eco = getAnnualSystems2To7Economy(state);
+  const tycoonEco = getTycoonAnnualEconomy(state);
   assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep + systems27Eco.fleetUpkeep;
   assetIncome +=
     venueDroidEco.venueIncome +
     venueDroidEco.droidIncome +
     systems27Eco.sponsorshipIncome +
     systems27Eco.hyperlaneRoyalties +
-    systems27Eco.fleetPatrolIncome;
+    systems27Eco.fleetPatrolIncome +
+    tycoonEco.annualDividend;
 
   for (const pet of state.ownedPets ?? []) {
     if(pet.age+1<=pet.maxLifespan) assetUpkeep += pet.annualUpkeep;
@@ -164,7 +167,7 @@ export function getAnnualEconomyBreakdown(
   const strongholdIncome = state.prison ? 0 : strongholdEco.income;
   const freight=nextYear ? state.winds?.manifest?.quote??0 : 0;
   const {taxAndInterest, adjustedSectorTax, net:recurring}=settleYear(state,state.credits,!!state.prison,
-    salary,senateLawFx.taxCostPct,pension+milestoneStipend,
+    salary,senateLawFx.taxCostPct - tycoonEco.taxReliefPct,pension+milestoneStipend,
     assetIncome+starshipIncome+endgameIncome+crewIncome+strongholdIncome,livingCost,effectiveUpkeep,age);
   // Rent and premiums settle before freight arrives and only if affordable.
   const available=state.credits+recurring;

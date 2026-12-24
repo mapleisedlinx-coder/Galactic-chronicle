@@ -2,7 +2,9 @@ import React from 'react';
 import {
   AlertTriangle,
   Award,
+  Building2,
   Coins,
+  Crown,
   Flame,
   Rocket,
   Skull,
@@ -88,6 +90,20 @@ const BURST_THEME: Record<
     iconClass: 'text-[#FDBA74]',
     streakClass: 'burst-gold-rays',
     Icon: Flame,
+  },
+  tycoon: {
+    edgeClass: 'burst-edge-tycoon',
+    pillClass: 'border-[#F59E0B] bg-[#1E1607]/95 text-[#FEF3C7] shadow-[0_0_36px_rgba(245,158,11,0.52)]',
+    iconClass: 'text-[#FBBF24]',
+    streakClass: 'burst-gold-rays',
+    Icon: Building2,
+  },
+  dynasty: {
+    edgeClass: 'burst-edge-dynasty',
+    pillClass: 'border-[#C084FC]/90 bg-[#1B1028]/95 text-[#F3E8FF] shadow-[0_0_34px_rgba(192,132,252,0.48)]',
+    iconClass: 'text-[#D8B4FE]',
+    streakClass: 'burst-kyber-ring',
+    Icon: Crown,
   },
 };
 

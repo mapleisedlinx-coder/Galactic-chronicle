@@ -665,6 +665,21 @@ function AppInner({ resume }: { resume: boolean }) {
     setPhase('title');
   }, [cancelPendingSave, setFeedback, setPhase, setSavedState, setState]);
 
+  const handleReplayEra = useCallback(
+    (eraId: string, factionId: string, speciesId: string, dynastySurname: string) => {
+      const firstPool = ['Kaelen', 'Lyra', 'Voren', 'Sera', 'Dax', 'Mira', 'Orin', 'Talia'];
+      const picked = firstPool[Math.floor(Math.random() * firstPool.length)];
+      void handleStartNew({
+        name: `${picked} ${dynastySurname}`,
+        eraId,
+        factionId,
+        speciesId,
+        startingAge: 18,
+      });
+    },
+    [handleStartNew]
+  );
+
   // Desktop keyboard shortcuts: [Space] to advance +1 year, [1]-[5] to switch Datapad tabs
   useSessionInput(navigation, modals, games, handleAgeUp);
 
@@ -1985,6 +2000,7 @@ function AppInner({ resume }: { resume: boolean }) {
         handleContinue={handleContinue}
         handleResetSave={handleResetSave}
         handleContinueAsChild={handleContinueAsChild}
+        handleReplayEra={handleReplayEra}
       />
 
       {/* Offline Mode Banner */}

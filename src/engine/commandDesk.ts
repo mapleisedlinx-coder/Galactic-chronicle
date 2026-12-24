@@ -245,7 +245,7 @@ export function buildEmpireCommandDesk(
 
   return {
     domain: 'empire',
-    kicker: `Empire Command · ${propertyCount} estates · ${shipCount} ships`,
+    kicker: `Assets Command · ${propertyCount} estates · ${shipCount} ships`,
     title: `${state.credits.toLocaleString()} cr Liquid Treasury`,
     subtitle:
       ledger.spikeReason ??

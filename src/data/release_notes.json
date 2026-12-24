@@ -1,9 +1,97 @@
 {
-  "version": "7.4.0",
-  "codename": "Iron Nemesis",
-  "releasedLabel": "Version 7.4",
-  "summary": "Deepen tactical fleet and military command with itemized Combat Odds & Modifier Breakdowns across Fleet Command and Military Operations, escalating 4-tier Nemesis Admirals armed with tactical flagship refits and surprise hyperspace ambushes, Sector Campaign Victory Ribbons persisted across Service Record and Chronicle, and live combat couplings from personal attributes, Bridge Officers, and Ship Interior stations.",
+  "version": "7.6.0",
+  "codename": "Living Pulse",
+  "releasedLabel": "Version 7.6",
+  "summary": "A 200-life benchmark-driven overhaul designed to surpass classic life-sim pacing across every year of a character's story: eliminating unfair early deaths with Emergency Bacta Med-Evac guards, populating a vibrant Living Cast of classmates, bosses, coworkers, admirers, and rivals, filling childhood years with zero-repeat Star Wars micro-dilemmas, delivering proactive Boss Promotions, workplace sabotage, romantic sparks, and outrageous Star Wars wildcard beats on Age Up, tightening Hot Streak tension and Executive Scorecard grading, renaming the Assets tab cleanly, and adding a BitLife-speed One-Tap Quick-Life Strip right on the main screen.",
   "highlights": [
+    {
+      "id": "v760_quick_life_strip",
+      "category": "upgrades",
+      "title": "One-Tap Quick-Life Action Strip on My Life",
+      "metric": "4 instant moves · 1 screen",
+      "summary": "Play through most of a life right from My Life with four crisp one-tap moves beneath Momentum: Work Harder / Study Hard, Social Spark (meet new people or spark romance), Side Hustle / Pull Prank, and Med-Bay Check—complete with inline outcomes, AP tracking, and sound cues.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v760_living_cast_and_childhood",
+      "category": "events",
+      "title": "Organic Living Cast & Zero Dead Childhood Years",
+      "metric": "8–14 cast · 18 youth beats",
+      "summary": "Characters now naturally build a bustling circle of Classmates, Supervisors, Coworkers, Admirers, and Sector Rivals across their life while ages 5–17 feature 18 distinct, zero-repeat Star Wars childhood and teen dilemmas—slashing empty youth years and repeat popups across entire lifespans.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v760_organic_careers_and_wildcards",
+      "category": "careers",
+      "title": "Proactive Boss Promotions, Office Drama & Star Wars Wildcards",
+      "metric": "Auto-climb · 8 wildcard beats",
+      "summary": "Advancing years now proactively surfaces Boss Performance Reviews and rank-advancing Promotion Offers, Recruiter Hires, Coworker Sabotage, Romantic Sparks, Growing Family choices, unstarved Betrayals & Proxy Raids, and outrageous Star Wars wildcard beats.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v760_mortality_streaks_scorecard",
+      "category": "upgrades",
+      "title": "Fair Lifespan Survival, Tense Hot Streaks & Calibrated S+ Scorecards",
+      "metric": "Med-Evac Guard · S+ to C",
+      "summary": "Added Emergency Bacta Med-Evac survival guards so healthy citizens under 55 survive non-suicidal random hazards instead of abrupt early deaths, tightened Hot Streak multipliers so Blazing x4+ requires genuine stat checks or gambits, and calibrated Executive Scorecard grading so standout lives earn A, A+, S, and S+.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v760_assets_tab_rename",
+      "category": "upgrades",
+      "title": "Assets Command Navigation Polish",
+      "metric": "Cleaner top-level nav",
+      "summary": "Renamed the primary Empire tab to Assets across navigation bars, command headers, search shortcuts, and guides so personal holdings stay distinct from the Galactic Empire faction.",
+      "jumpTarget": "empire"
+    },
+    {
+      "id": "v750_consortium_tycoon",
+      "category": "upgrades",
+      "title": "Golden Consortium Desk: M&A, Galactic IPOs & Ancestral Estates",
+      "metric": "6 targets · 4 estate tiers",
+      "summary": "Launch friendly mergers or hostile takeovers across six galactic conglomerates, take your Consortium public on the Core Exchange for an instant cash raise and permanent +24% subsidiary dividends, crown and upgrade a 4-tier Ancestral House Seat (Civic Villa to Sovereign Spire), and host Annual Dynastic Galas—all inherited by your heirs and reconciled 1:1 in the Pre-Year Ledger.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v750_dynasty_politics",
+      "category": "events",
+      "title": "Dynasty Politics, Commercial Charters & Rival Proxy Raids",
+      "metric": "House Clout · 4 pacts",
+      "summary": "Convert corporate wealth into House Clout by backing allied Senate candidates, enacting permanent Commercial Charters for dividend and tax shelter bonuses, forging multi-generation Noble House Alliances, and fending off interactive rival proxy raids.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v750_scorecard_legacy_perks",
+      "category": "upgrades",
+      "title": "End-of-Life Executive Scorecard, Legacy Perks & Instant Era Replay",
+      "metric": "S+ to C · 6 persistent perks",
+      "summary": "Every completed life now closes with a graded Executive Dynasty Scorecard across Wealth, Career, Dynasty, and Momentum axes, awarding persistent Legacy Tokens to unlock cross-life Legacy Perks (Old Money, Diplomat Pedigree, Streak Savant, Academy Prodigy, Consortium Seal, Iron Bloodline) plus one-tap Replay Era.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v750_npc_autonomy_betrayals",
+      "category": "events",
+      "title": "Autonomous NPC Circle: Weddings, Grandchildren & Betrayals",
+      "metric": "Multi-gen bloodlines",
+      "summary": "Adult children independently marry and welcome grandchildren, relatives and friends climb careers and send contract referrals, and fractured relationships can trigger high-stakes inner-circle betrayals where you choose to expose, forgive, or trap rivals with false intel.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v750_streaks_arcs_audio",
+      "category": "upgrades",
+      "title": "Hot Streaks, Holo-Spin, Living Life Arcs & Custom Chimes",
+      "metric": "Up to 2.25x · 4 new cues",
+      "summary": "Chain consecutive wins into Hot Streaks with Clutch Streak Shields, spin the yearly Holo-Spin gambit, track Almost Unlocked goals and Next-Year Hooks, experience reactive multi-beat Living Life Arcs and Dynasty Child Roles, and celebrate deals, jackpots, and betrayals with dedicated Web Audio chimes and Tycoon/Dynasty screen bursts.",
+      "jumpTarget": "chronicle"
+    },
+    {
+      "id": "v750_era_economy_balance",
+      "category": "upgrades",
+      "title": "6-Point Era Pacing, Mortality & Economy Balance Pass",
+      "metric": "All eras tuned",
+      "summary": "Rebalanced lifespan survival and medical relief, smoothed high-rank lifestyle upkeep, tightened childhood siege/hazard filters so minors stay focused on youth arcs, and tuned late-era career pacing across 100-life simulations.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v740_tactical_breakdown",
       "category": "upgrades",

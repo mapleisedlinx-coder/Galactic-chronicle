@@ -46,8 +46,10 @@ export const MomentumHookCard: React.FC<MomentumHookCardProps> = ({
       setSpinning(false);
       if (!outcome.success) return;
       if (outcome.tier === 'jackpot') {
-        playDatapadTone('victory');
-      } else if (outcome.tier === 'hot' || outcome.tier === 'win') {
+        playDatapadTone('jackpot');
+      } else if (outcome.tier === 'hot') {
+        playDatapadTone('streak_up');
+      } else if (outcome.tier === 'win') {
         playDatapadTone('confirm');
       } else {
         playDatapadTone('alert');

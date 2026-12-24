@@ -47,6 +47,7 @@ import { getSupremacyThronePerks } from './governance/supremacy';
 import { inheritHorizons } from './horizonAtlas';
 import { inheritHouse } from './bloodlines';
 import { inheritHome } from './homecoming';
+import { inheritTycoonEmpireForHeir } from './simulation/tycoonEmpire';
 import { ensureGalacticCrisesState } from './galacticCrises';
 import { inheritGalacticMarketForHeir } from './galacticMarket';
 import { buildInheritedSystems2To7ForChild } from './operations/annualOperations';
@@ -1567,6 +1568,7 @@ export function continueAsChild(
   hydratedChildState = inheritHome(parentState, hydratedChildState, dispute);
   hydratedChildState = inheritHorizons(parentState, hydratedChildState);
   hydratedChildState = inheritHouse(parentState, hydratedChildState);
+  hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState);
   hydratedChildState = inheritLine(parentState, hydratedChildState);
 
   return {

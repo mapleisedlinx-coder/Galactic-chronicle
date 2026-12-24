@@ -1434,6 +1434,16 @@ html:has([data-sheet-open]) {
   animation: burst-edge-fade 740ms ease-out both;
 }
 
+.burst-edge-tycoon {
+  box-shadow: inset 0 0 88px rgba(245, 158, 11, 0.54), inset 0 0 32px rgba(252, 211, 77, 0.34);
+  animation: burst-edge-fade 700ms ease-out both;
+}
+
+.burst-edge-dynasty {
+  box-shadow: inset 0 0 84px rgba(192, 132, 252, 0.48), inset 0 0 32px rgba(224, 164, 62, 0.3);
+  animation: burst-edge-fade 700ms ease-out both;
+}
+
 .burst-edge-force {
   box-shadow: inset 0 0 72px rgba(125, 211, 252, 0.42), inset 0 0 28px rgba(168, 85, 247, 0.25);
   animation: burst-edge-fade 620ms ease-out both;
@@ -1720,6 +1730,9 @@ html:has([data-sheet-open]) {
   :root:not([data-reduce-motion='false']) .burst-callout-pop,
   :root:not([data-reduce-motion='false']) .burst-edge-hyperspace,
   :root:not([data-reduce-motion='false']) .burst-edge-victory,
+  :root:not([data-reduce-motion='false']) .burst-edge-jackpot,
+  :root:not([data-reduce-motion='false']) .burst-edge-tycoon,
+  :root:not([data-reduce-motion='false']) .burst-edge-dynasty,
   :root:not([data-reduce-motion='false']) .burst-edge-force,
   :root:not([data-reduce-motion='false']) .burst-edge-credits,
   :root:not([data-reduce-motion='false']) .burst-edge-underworld,

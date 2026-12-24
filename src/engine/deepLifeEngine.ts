@@ -1072,27 +1072,38 @@ export function tickAnnualDeepLife(
     nextCredits -= premiumTotal;
   }
 
-  // 2. Active illnesses drain health/morale until treated
-  const activeIllnesses: ActiveIllnessRecord[] = dl.activeIllnesses.map((item) => {
+  // 2. Active illnesses drain health/morale until treated (with natural immune recovery for non-terminal cases)
+  const activeIllnesses: ActiveIllnessRecord[] = [];
+  for (const item of dl.activeIllnesses) {
     const def = CATALOG.illnesses.find((d) => d.id === item.id);
-    if (def) {
-      nextHealth -= def.annualHealthPenalty;
-      nextMorale -= def.annualMoralePenalty;
+    const nextYears = item.yearsActive + 1;
+    const canSelfRecover =
+      state.sandboxRules?.difficulty !== 'survival' &&
+      ((item.severity !== 'severe' && nextYears >= 2 && rng() < 0.45) ||
+        (state.age < 60 && nextYears >= 4 && rng() < 0.6));
+    if (canSelfRecover) {
+      logs.push(`Recovery: Your immune system cleared ${item.name} naturally.`);
+      continue;
     }
-    return { ...item, yearsActive: item.yearsActive + 1 };
-  });
+    if (def) {
+      const scaledPenalty = Math.max(2, Math.round(def.annualHealthPenalty * 0.55));
+      nextHealth -= scaledPenalty;
+      nextMorale -= Math.max(1, Math.round(def.annualMoralePenalty * 0.65));
+    }
+    activeIllnesses.push({ ...item, yearsActive: nextYears });
+  }
 
   // 3. Organic plague / illness exposure (droids are immune; Kel Dor antiox lowers risk)
   const isDroid = state.speciesId === 'droid';
   const baseIllnessChance = isDroid
     ? 0
     : state.speciesId === 'kel_dor'
-      ? 0.045
+      ? 0.02
       : state.speciesId === 'zabrak'
-        ? 0.055
+        ? 0.024
         : state.age >= 60
-          ? 0.11
-          : 0.085;
+          ? 0.065
+          : 0.032;
   if (!isDroid && activeIllnesses.length < 2 && state.age >= 10 && rng() < baseIllnessChance) {
     const cyberCount = (state.loadout?.ownedItemIds ?? []).filter((id) => /cyber|implant|prosthetic/i.test(id)).length;
     const pool = CATALOG.illnesses.filter((ill) => {
@@ -1109,7 +1120,7 @@ export function tickAnnualDeepLife(
         contractedYear: state.currentYear,
         yearsActive: 0,
       });
-      nextStress = clamp(nextStress + 10, 0, 100);
+      nextStress = clamp(nextStress + 8, 0, 100);
       logs.push(`Health Alert: Contracted ${picked.name}. ${picked.loreFlavor}`);
     }
   }
@@ -1158,12 +1169,15 @@ export function tickAnnualDeepLife(
     nextChronicle = appendChronicle({ ...state, chronicle: nextChronicle }, 'life', msg);
   }
 
+  const healthFloor =
+    state.age < 60 && !state.prison && state.sandboxRules?.difficulty !== 'survival' ? 18 : 0;
+
   let updated: CharacterState = {
     ...state,
     credits: nextCredits,
     stats: {
       ...state.stats,
-      health: clamp(nextHealth, 0, 100),
+      health: clamp(nextHealth, healthFloor, 100),
       morale: clamp(nextMorale, 0, 100),
     },
     deepLife: {

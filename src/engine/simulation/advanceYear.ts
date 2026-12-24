@@ -59,6 +59,19 @@ import {
 import { getAnnualTreatyDividendTotal, tickDiplomaticSummitsOnAgeUp } from '../diplomaticSummit';
 import { evaluateNemesisRetaliationEvent } from '../shadowGalaxyRivals';
 import { evaluateLuckyBreakEvent, tickMomentumYear } from './addictiveLoops';
+import {
+  evaluateTycoonRivalEvent,
+  getTycoonAnnualEconomy,
+  tickTycoonEmpireYear,
+} from './tycoonEmpire';
+import { evaluateNpcBetrayalEvent, tickNpcAutonomyYear } from './npcAutonomy';
+import {
+  evaluateChildhoodPulseEvent,
+  evaluateOrganicCareerEvent,
+  evaluateRomanticFamilyPulseEvent,
+  evaluateWildcardLifeEvent,
+  tickLivingCastYear,
+} from './livingPulse';
 import { advanceReactiveDivergenceOnAgeUp, evaluateDivergenceAftermathEvent } from '../divergenceEngine';
 import { crystallizeAncestralEchoOnDeath } from '../ancestralEchoes';
 import { advanceLegacyInstitutionOnAgeUp } from '../legacyInstitutionEngine';
@@ -570,8 +583,12 @@ export function ageUpYear(
     senateStipend +
     supremacyStipend +
     charterStipend;
+  const tycoonEco = nextPrison ? { annualDividend: 0, annualCloutYield: 0, taxReliefPct: 0, annualMorale: 0 } : getTycoonAnnualEconomy(state);
+  if (!nextPrison && tycoonEco.annualDividend > 0) {
+    assetIncome += tycoonEco.annualDividend;
+  }
   const { taxAndInterest, net:netCredits } = settleYear(
-    state, credits, Boolean(nextPrison), salaryEarned, senateLawFx.taxCostPct,
+    state, credits, Boolean(nextPrison), salaryEarned, senateLawFx.taxCostPct - tycoonEco.taxReliefPct,
     pensionEarned + milestoneStipend, assetIncome + crewBonus.annualCargoIncome,
     baseLivingCost, assetUpkeep + crewBonus.annualUpkeep
   );
@@ -760,11 +777,12 @@ export function ageUpYear(
       );
 
       if (rng() < fatalityChance) {
-        const rescueHealthThreshold = state.sandboxRules?.difficulty === 'survival' ? 65 : 38;
+        const rescueHealthThreshold =
+          state.sandboxRules?.difficulty === 'survival' ? 65 : nextAge < 56 ? 15 : 38;
         if (health >= rescueHealthThreshold) {
           // Second-chance survival: healthy characters survive a lethal career roll with a severe wound instead of instant death
-          const severeWound = 18 + Math.floor(rng() * 10);
-          health = Math.max(18, health - severeWound);
+          const severeWound = 16 + Math.floor(rng() * 8);
+          health = Math.max(22, health - severeWound);
           pushLog(
             'warning',
             `Narrow Escape in the Line of Duty — ${activeJob.title}`,
@@ -788,6 +806,13 @@ export function ageUpYear(
     }
   }
 
+  // Natural annual physical recovery for young & prime-age citizens (prevents minor wounds from snowballing into early death)
+  if (alive && !matchedTransition && !nextPrison && nextAge < 60 && health >= 25 && health < 86) {
+    const activeIllnessCount = state.deepLife?.activeIllnesses?.length ?? 0;
+    const naturalRecovery = activeIllnessCount === 0 ? 6 : 3;
+    health = clamp(health + naturalRecovery, 1, 86);
+  }
+
   // Lore-accurate premature death & natural aging checks (skipped during fixed era crisis pause)
   if (alive && !matchedTransition) {
     const wartimeEras = ['mandalorian_wars', 'clone_wars', 'age_of_rebellion', 'rise_of_first_order'];
@@ -795,25 +820,41 @@ export function ageUpYear(
     const prematureRisk = accidentRisk(state,health,isWartime);
 
     if (rng() < prematureRisk) {
-      alive = false;
-      health = 0;
-      const prematureCauses =
-        nextAge < 16
-          ? [
-              `Succumbed to an Outer Rim Krytos-strain fever on ${state.homeworld} at age ${nextAge}.`,
-              `Caught in stray orbital skirmish debris during a turbulent year on ${state.homeworld}.`,
-            ]
-          : isWartime
+      const canSurviveNearMiss =
+        state.sandboxRules?.difficulty !== 'survival' &&
+        state.sandboxRules?.challenge == null &&
+        nextAge < 58 &&
+        health >= 28;
+      if (canSurviveNearMiss) {
+        const injuryHit = 12 + Math.floor(rng() * 8);
+        health = clamp(health - injuryHit, 30, 100);
+        morale = clamp(morale - 6, 0, 100);
+        pushLog(
+          'warning',
+          'Narrow Escape from Disaster',
+          `A sudden hazard on ${state.homeworld} nearly turned fatal, but emergency bacta med-droids stabilized you in time (−${injuryHit} Health).`
+        );
+      } else {
+        alive = false;
+        health = 0;
+        const prematureCauses =
+          nextAge < 16
             ? [
-                `Perished in an unexpected starport orbital bombardment during wartime (${formatGalacticYear(nextYear)}).`,
-                `Lost when a commercial shuttle's hyperdrive ruptured mid-jump along the Rim (${formatGalacticYear(nextYear)}).`,
+                `Succumbed to an Outer Rim Krytos-strain fever on ${state.homeworld} at age ${nextAge}.`,
+                `Caught in stray orbital skirmish debris during a turbulent year on ${state.homeworld}.`,
               ]
-            : [
-                `Killed in a high-speed swoop canyon collision on ${state.homeworld} (${formatGalacticYear(nextYear)}).`,
-                `Succumbed suddenly to untreated Blue Shadow toxin exposure in the lower levels (${formatGalacticYear(nextYear)}).`,
-              ];
-      causeOfDeath = prematureCauses[Math.floor(rng() * prematureCauses.length)] ?? prematureCauses[0];
-      pushLog('death', 'Untimely Passing', causeOfDeath);
+            : isWartime
+              ? [
+                  `Perished in an unexpected starport orbital bombardment during wartime (${formatGalacticYear(nextYear)}).`,
+                  `Lost when a commercial shuttle's hyperdrive ruptured mid-jump along the Rim (${formatGalacticYear(nextYear)}).`,
+                ]
+              : [
+                  `Killed in a high-speed swoop canyon collision on ${state.homeworld} (${formatGalacticYear(nextYear)}).`,
+                  `Succumbed suddenly to untreated Blue Shadow toxin exposure in the lower levels (${formatGalacticYear(nextYear)}).`,
+                ];
+        causeOfDeath = prematureCauses[Math.floor(rng() * prematureCauses.length)] ?? prematureCauses[0];
+        pushLog('death', 'Untimely Passing', causeOfDeath);
+      }
     }
   }
 
@@ -1347,8 +1388,10 @@ export function ageUpYear(
     return finishBudget(advanceLegends(advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, nextState, catalog)), catalog))));
   }
 
-  // STEP 3: Trigger Guaranteed Age 4 Jedi Seeker Recruitment, Regime Scrutiny Audit Crisis, or weighted event
+  // STEP 3: Grow Living Cast organically & trigger guaranteed/high-drama/weighted events
   if (alive && !nextPrison) {
+    nextState = tickLivingCastYear(nextState, catalog, rng);
+
     if (shouldTriggerAge4JediSeekerEvent(nextState, catalog)) {
       const seekerEvent = buildAge4JediSeekerEvent(nextState, catalog);
       if (seekerEvent) {
@@ -1370,13 +1413,30 @@ export function ageUpYear(
           pendingProceduralEvent: turningPoint.event,
         };
       } else {
-        const eventChance = (nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE) * (state.sandboxRules?.frequency ?? 1);
-        if (rng() < eventChance) {
-          const picked = selectWeightedEvent(nextState, catalog, rng);
-          if (picked) {
-            nextState.lifeLine = rememberDraw(nextState,picked.id);
-            nextState.pendingEventId = picked.id;
-            nextState.pendingProceduralEvent = getRegisteredProceduralEvent(picked.id) ?? null;
+        // Unstarved priority lane for personal drama: Betrayals, Proxy Raids, Career Popups, Romance/Family & Wildcards
+        let personalPulseEv = null;
+        if (nextAge >= 18) {
+          personalPulseEv =
+            evaluateTycoonRivalEvent(nextState, rng) ??
+            evaluateNpcBetrayalEvent(nextState, rng) ??
+            evaluateOrganicCareerEvent(nextState, catalog, rng) ??
+            evaluateRomanticFamilyPulseEvent(nextState, catalog, rng) ??
+            (rng() < 0.18 ? evaluateWildcardLifeEvent(nextState, catalog, rng) : null);
+        }
+
+        if (personalPulseEv) {
+          registerProceduralJobsAndEvents([], [personalPulseEv]);
+          nextState.pendingEventId = personalPulseEv.id;
+          nextState.pendingProceduralEvent = personalPulseEv;
+        } else {
+          const eventChance = (nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE) * (state.sandboxRules?.frequency ?? 1);
+          if (rng() < eventChance) {
+            const picked = selectWeightedEvent(nextState, catalog, rng);
+            if (picked) {
+              nextState.lifeLine = rememberDraw(nextState, picked.id);
+              nextState.pendingEventId = picked.id;
+              nextState.pendingProceduralEvent = getRegisteredProceduralEvent(picked.id) ?? null;
+            }
           }
         }
       }
@@ -1433,6 +1493,8 @@ export function ageUpYear(
     }
     // Variable-ratio Lucky Break / High-Stakes windfall events with pity timer
     nextState = tickMomentumYear(nextState);
+    nextState = tickTycoonEmpireYear(nextState);
+    nextState = tickNpcAutonomyYear(nextState, rng);
     if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 16) {
       const luckyEv = evaluateLuckyBreakEvent(nextState, catalog, rng);
       if (luckyEv) {
@@ -1441,6 +1503,18 @@ export function ageUpYear(
           ...nextState,
           pendingEventId: luckyEv.id,
           pendingProceduralEvent: luckyEv,
+        };
+      }
+    }
+    // Zero Dead Childhood Years: ages 5-17 receive crisp Star Wars childhood/teen beats whenever a year would be empty
+    if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 5 && nextAge <= 17 && rng() < 0.94) {
+      const childPulse = evaluateChildhoodPulseEvent(nextState, catalog, rng);
+      if (childPulse) {
+        registerProceduralJobsAndEvents([], [childPulse]);
+        nextState = {
+          ...nextState,
+          pendingEventId: childPulse.id,
+          pendingProceduralEvent: childPulse,
         };
       }
     }

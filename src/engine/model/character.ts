@@ -435,7 +435,27 @@ export interface CharacterState {
   swornBandCharters?: import('./catalog').SwornBandChartersMap;
   /** Hot streak momentum, clutch shields, jackpot pity counter, and yearly gambit record */
   momentum?: MomentumState;
+  /** v7.5 Golden Consortium: subsidiaries, IPO status, Ancestral House Seat, and Dynasty Politics */
+  tycoonEmpire?: TycoonEmpireState;
   chronicle: ChronicleEntry[];
+}
+
+export interface TycoonEmpireState {
+  consortiumName: string;
+  acquiredSubsidiaryIds: string[];
+  ipoPublic: boolean;
+  ipoYear?: number;
+  ipoValuation?: number;
+  ancestralSeatPropertyId: string | null;
+  ancestralSeatTier: 0 | 1 | 2 | 3 | 4;
+  lastGalaYear?: number;
+  houseClout: number;
+  enactedCharterIds: string[];
+  alliedHouseIds: string[];
+  backedCandidatesCount: number;
+  lastNpcAutonomyYear?: number;
+  lastBetrayalYear?: number;
+  totalAcquisitions: number;
 }
 
 export interface MomentumState {

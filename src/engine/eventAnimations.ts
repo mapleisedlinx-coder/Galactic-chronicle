@@ -18,7 +18,9 @@ export type OutcomeBurstKind =
   | 'underworld'
   | 'ribbon'
   | 'jackpot'
-  | 'streak';
+  | 'streak'
+  | 'tycoon'
+  | 'dynasty';
 
 export interface OutcomeBurstConfig {
   id: number;
@@ -145,6 +147,15 @@ export function resolveOutcomeBurstFromDiff(
   const jackpotGained =
     (next.momentum?.totalJackpots ?? 0) > (prev.momentum?.totalJackpots ?? 0) ||
     creditsDelta >= 8000;
+  const prevEmp = prev.tycoonEmpire;
+  const nextEmp = next.tycoonEmpire;
+  const ipoLaunched = !prevEmp?.ipoPublic && Boolean(nextEmp?.ipoPublic);
+  const subAcquired =
+    (nextEmp?.acquiredSubsidiaryIds?.length ?? 0) > (prevEmp?.acquiredSubsidiaryIds?.length ?? 0);
+  const dynastyExpanded =
+    (nextEmp?.ancestralSeatTier ?? 0) > (prevEmp?.ancestralSeatTier ?? 0) ||
+    (nextEmp?.enactedCharterIds?.length ?? 0) > (prevEmp?.enactedCharterIds?.length ?? 0) ||
+    (nextEmp?.alliedHouseIds?.length ?? 0) > (prevEmp?.alliedHouseIds?.length ?? 0);
 
   const tokens: string[] = [];
   if (creditsDelta !== 0) {
@@ -268,6 +279,24 @@ export function resolveOutcomeBurstFromDiff(
       kind: 'hazard',
       title: 'CRITICAL HAZARD',
       detail: tokens.slice(0, 2).join(' · ') || `${healthDelta} Health`,
+    };
+  }
+
+  if (ipoLaunched || subAcquired) {
+    return {
+      id: seqId,
+      kind: 'tycoon',
+      title: ipoLaunched ? 'GALACTIC IPO LAUNCHED!' : 'CONSORTIUM ACQUISITION',
+      detail: context.labelOverride ?? (tokens.slice(0, 2).join(' · ') || 'Consortium Expanded'),
+    };
+  }
+
+  if (dynastyExpanded) {
+    return {
+      id: seqId,
+      kind: 'dynasty',
+      title: 'DYNASTY ASCENDANCY',
+      detail: context.labelOverride ?? (tokens.slice(0, 2).join(' · ') || 'House Standing Elevated'),
     };
   }
 

@@ -214,7 +214,7 @@ export const PlanetaryConquestAndSquadModal: React.FC<PlanetaryConquestAndSquadM
                   ]
                     .filter(Boolean)
                     .join(' · ')
-                : 'No refit bays or crew duty stations assigned yet (Configure in Empire → Ship Quarters)'}
+                : 'No refit bays or crew duty stations assigned yet (Configure in Assets → Ship Quarters)'}
             </span>
           </div>
 

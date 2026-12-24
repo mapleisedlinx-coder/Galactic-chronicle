@@ -31,7 +31,7 @@ export const PRIMARY_TAB_LABELS: Record<PrimaryTabId, string> = {
   self: 'My Life',
   path: 'Career',
   galaxy: 'Galaxy',
-  assets: 'Empire',
+  assets: 'Assets',
   chronicle: 'Chronicle',
 };
 
@@ -161,7 +161,7 @@ export function getLifeStageProfile(
         self: isIncarcerated ? 'Cell' : 'My Life',
         path: isYouth ? 'Youth' : 'Career',
         galaxy: 'Galaxy',
-        assets: 'Empire',
+        assets: 'Assets',
       },
       visibleSelfSubTabs: [
         'family_daily',
@@ -199,7 +199,7 @@ export function getLifeStageProfile(
         self: isIncarcerated ? 'Cell' : 'My Life',
         path: isJediYoungling ? 'Temple' : 'Grow',
         galaxy: 'Galaxy',
-        assets: 'Empire',
+        assets: 'Assets',
       },
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
@@ -228,7 +228,7 @@ export function getLifeStageProfile(
         self: isIncarcerated ? 'Cell' : 'My Life',
         path: 'Youth',
         galaxy: 'Galaxy',
-        assets: 'Empire',
+        assets: 'Assets',
       },
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
@@ -253,7 +253,7 @@ export function getLifeStageProfile(
       self: isIncarcerated ? 'Cell' : 'My Life',
       path: 'Career',
       galaxy: 'Galaxy',
-      assets: 'Empire',
+      assets: 'Assets',
     },
     visibleSelfSubTabs: isIncarcerated
       ? ['gear_force_crime', 'family_daily']

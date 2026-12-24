@@ -57,6 +57,7 @@ import {
 import type { RngFn } from '../enginePrimitives';
 import { getActiveFactionsForEra, getEraById, resolveHomeworldPlanet } from '../catalogIndex';
 import { getRequiredPlanetsForJob } from './employment';
+import { applyActiveLegacyPerksToNewLife } from './legacyScorecard';
 
 // Primitives, catalog indices, and validation live in ./enginePrimitives and ./catalogIndex.
 export function createCharacter(
@@ -536,7 +537,8 @@ export function createCharacter(
   );
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const withWinds = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
-  const ready = { ...withWinds, livingGalaxy5: ensureLivingGalaxy5(withWinds, catalog, rng) };
+  const withLg5 = { ...withWinds, livingGalaxy5: ensureLivingGalaxy5(withWinds, catalog, rng) };
+  const ready = applyActiveLegacyPerksToNewLife(withLg5);
   if (options.stationStart) {
     return { ...ready, station: { founder: ready.name, turns: [] } };
   }

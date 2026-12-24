@@ -120,7 +120,11 @@ export type DatapadToneKind =
   | 'sabacc'
   | 'holonet'
   | 'beskar'
-  | 'victory';
+  | 'victory'
+  | 'jackpot'
+  | 'streak_up'
+  | 'tycoon_deal'
+  | 'betrayal';
 
 interface ToneLayer {
   type: OscillatorType;
@@ -189,6 +193,10 @@ const TONE_TO_HAPTIC: Partial<Record<DatapadHapticKind | DatapadToneKind, Datapa
   holonet: 'confirm',
   beskar: 'heavy',
   victory: 'victory',
+  jackpot: 'victory',
+  streak_up: 'promote',
+  tycoon_deal: 'confirm',
+  betrayal: 'alert',
 };
 
 export function playDatapadTone(kind: DatapadToneKind): void {
@@ -572,6 +580,96 @@ export function playDatapadTone(kind: DatapadToneKind): void {
         delay: 0.04,
         duration: 0.19,
         gainPeak: 0.024,
+      });
+      break;
+
+    case 'jackpot':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 523,
+        steps: [
+          { freq: 659, at: 0.055 },
+          { freq: 784, at: 0.11 },
+          { freq: 1046, at: 0.17 },
+          { freq: 1318, at: 0.24 },
+        ],
+        duration: 0.38,
+        gainPeak: 0.062,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 1046,
+        steps: [
+          { freq: 1568, at: 0.12 },
+          { freq: 2093, at: 0.24 },
+        ],
+        delay: 0.04,
+        duration: 0.34,
+        gainPeak: 0.034,
+      });
+      break;
+
+    case 'streak_up':
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 587,
+        steps: [
+          { freq: 740, at: 0.05 },
+          { freq: 880, at: 0.1 },
+          { freq: 1175, at: 0.15 },
+        ],
+        duration: 0.24,
+        gainPeak: 0.048,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 1175,
+        endFreq: 1480,
+        delay: 0.1,
+        duration: 0.15,
+        gainPeak: 0.024,
+      });
+      break;
+
+    case 'tycoon_deal':
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 440,
+        steps: [
+          { freq: 659, at: 0.055 },
+          { freq: 880, at: 0.115 },
+        ],
+        duration: 0.23,
+        gainPeak: 0.05,
+      });
+      scheduleTone(ctx, now, {
+        type: 'sine',
+        startFreq: 1318,
+        endFreq: 1760,
+        delay: 0.09,
+        duration: 0.17,
+        gainPeak: 0.026,
+      });
+      break;
+
+    case 'betrayal':
+      scheduleTone(ctx, now, {
+        type: 'sawtooth',
+        startFreq: 311,
+        steps: [
+          { freq: 233, at: 0.08 },
+          { freq: 174, at: 0.16 },
+        ],
+        duration: 0.28,
+        gainPeak: 0.044,
+      });
+      scheduleTone(ctx, now, {
+        type: 'triangle',
+        startFreq: 466,
+        endFreq: 220,
+        delay: 0.03,
+        duration: 0.25,
+        gainPeak: 0.026,
       });
       break;
   }

@@ -291,6 +291,7 @@ export interface AppModalHostProps {
   handleContinue: (overrideState?: CharacterState) => Promise<void>;
   handleResetSave: () => void;
   handleContinueAsChild: (childId: string) => void;
+  handleReplayEra?: (eraId: string, factionId: string, speciesId: string, dynastySurname: string) => void;
 }
 
 export const AppModalHost: React.FC<AppModalHostProps> = ({
@@ -355,6 +356,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
   handleContinue,
   handleResetSave,
   handleContinueAsChild,
+  handleReplayEra,
 }) => {
   const {
     state,
@@ -1037,6 +1039,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             catalog={catalog}
             onStartFresh={handleResetSave}
             onContinueAsChild={handleContinueAsChild}
+            onReplayEra={handleReplayEra}
             onOpenHallOfFame={() => {
               setHallOfFameEntries(loadHallOfFame());
               dispatchModal({ type: 'open', modal: 'hallOfFame' });
