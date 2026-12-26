@@ -46,13 +46,13 @@ function alignmentValueForTags(tags?: ForceAlignmentTag[]): number {
   return 0;
 }
 
-test('All 11 eras & all careers: strict DAG integrity (zero cycles, zero tier regressions, zero orphan Tier 2+ tracks, zero non-Force mid-ladder dead-ends)', () => {
+test('every career is reachable from Tier 1 with no cycles, rank jumps, regressions or non-Force dead ends', () => {
   const planetIds = new Set(PLANETS.map((p) => p.id));
   let totalJobsChecked = 0;
 
   for (const era of BASE_CATALOG.eras) {
-    const jobs = jobsForEra(era.id);
     const catalog = buildCatalogForEra(era.id);
+    const { jobs } = catalog;
     const activeFactions = new Set(getActiveFactionsForEra(catalog, era.id).map((f) => f.id));
     const jobMap = new Map<string, JobData>();
 
@@ -91,7 +91,6 @@ test('All 11 eras & all careers: strict DAG integrity (zero cycles, zero tier re
       );
     }
 
-    const incoming = new Set<string>();
     const adj = new Map<string, string[]>();
 
     for (const job of jobs) {
@@ -104,10 +103,9 @@ test('All 11 eras & all careers: strict DAG integrity (zero cycles, zero tier re
         const target = jobMap.get(targetId);
         assert.ok(target, `[${era.id}] Job ${job.id} promotes to missing job "${targetId}"`);
         assert.ok(
-          target.rankTier >= job.rankTier,
-          `[${era.id}] Rank regression: ${job.id} (T${job.rankTier}) -> ${target.id} (T${target.rankTier})`
+          target.rankTier >= job.rankTier && target.rankTier <= job.rankTier + 1,
+          `[${era.id}] Invalid promotion step: ${job.id} (T${job.rankTier}) -> ${target.id} (T${target.rankTier})`
         );
-        incoming.add(targetId);
       }
 
       // Non-Force jobs below Tier 12 apex must not have ONLY Force-required outgoing promotions
@@ -123,54 +121,33 @@ test('All 11 eras & all careers: strict DAG integrity (zero cycles, zero tier re
       }
     }
 
-    // Cycle check + zero orphaned Tier 2+ tracks + full BFS reachability from Tier 1
-    const reachableFromTier1 = new Set<string>();
-    const queue = jobs.filter((j) => (j.rankTier || 1) <= 1).map((j) => j.id);
-    for (const id of queue) reachableFromTier1.add(id);
-    while (queue.length > 0) {
-      const cur = queue.shift()!;
-      for (const nxt of adj.get(cur) ?? []) {
-        if (!reachableFromTier1.has(nxt)) {
-          reachableFromTier1.add(nxt);
-          queue.push(nxt);
-        }
-      }
+    // Visiting from Tier 1 also detects orphans. Check each shared path only once.
+    const active = new Set<string>();
+    const reached = new Set<string>();
+    function visit(id: string) {
+      if (reached.has(id)) return;
+      assert.ok(!active.has(id), `[${era.id}] Promotion cycle detected involving ${id}`);
+      active.add(id);
+      for (const next of adj.get(id) ?? []) visit(next);
+      active.delete(id);
+      reached.add(id);
     }
-
+    for (const job of jobs) if (job.rankTier === 1) visit(job.id);
     for (const job of jobs) {
-      if ((job.rankTier || 1) >= 2) {
-        assert.ok(
-          incoming.has(job.id),
-          `[${era.id}] Orphan Tier ${job.rankTier} job ${job.id} (${job.title}) has no incoming promotion path`
-        );
-        assert.ok(
-          reachableFromTier1.has(job.id),
-          `[${era.id}] Tier ${job.rankTier} job ${job.id} (${job.title}) is unreachable from any Tier 1 entry job`
-        );
-      }
-
-      const visited = new Set<string>();
-      const stack = [...(adj.get(job.id) ?? [])];
-      while (stack.length > 0) {
-        const cur = stack.pop()!;
-        assert.notEqual(cur, job.id, `[${era.id}] Promotion cycle detected involving ${job.id}`);
-        if (visited.has(cur)) continue;
-        visited.add(cur);
-        stack.push(...(adj.get(cur) ?? []));
-      }
+      assert.ok(reached.has(job.id), `[${era.id}] Tier ${job.rankTier} job ${job.id} unreachable from Tier 1`);
     }
   }
 
   assert.ok(totalJobsChecked >= 1500, `Expected 1500+ total jobs audited, got ${totalJobsChecked}`);
 });
 
-test('All 11 eras & every career: every Tier 1 job is hireable and every promotion edge is promotable', () => {
+test('Every Tier 1 job is hireable and every promotion edge is promotable', () => {
   let totalHires = 0;
   let totalPromos = 0;
 
   for (const era of BASE_CATALOG.eras) {
-    const jobs = jobsForEra(era.id);
     const catalog = buildCatalogForEra(era.id);
+    const { jobs } = catalog;
 
     for (const job of jobs) {
       const req = job.requirements;
@@ -252,7 +229,7 @@ test('All 11 eras & every career: every Tier 1 job is hireable and every promoti
   assert.ok(totalPromos >= 1200, `Expected 1200+ promotion edges verified, got ${totalPromos}`);
 });
 
-test('All 5 Galactic Era Transitions: faction/job validity, non-Force filtering, and child transition safety', () => {
+test('All Galactic Era Transitions: faction/job validity, non-Force filtering, and child transition safety', () => {
   for (const tr of TRANSITIONS) {
     const toJobs = jobsForEra(tr.to_era);
     const mergedCatalog = buildCatalogForEra(tr.from_era, toJobs);
@@ -479,7 +456,7 @@ test('Auxiliary life systems enforce alive, prison, and age guards across Droids
   );
 });
 
-test('Live multi-decade playthrough simulation across all 11 eras (Force & non-Force) runs cleanly with zero invariant violations', () => {
+test('Live multi-decade playthrough simulation across all eras (Force & non-Force) runs cleanly with zero invariant violations', () => {
   for (let eraIdx = 0; eraIdx < BASE_CATALOG.eras.length; eraIdx++) {
     const era = BASE_CATALOG.eras[eraIdx];
 

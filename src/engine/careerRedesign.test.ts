@@ -18,7 +18,7 @@ import {
 } from './simulation/promotionTracks';
 import type { JobData, PromotionTrackId } from './types';
 
-test('all 15 era job catalogs satisfy +1 tier steps, no pre-T15 Supreme/Sovereign titles, and strictly rising salaries', () => {
+test('all job catalogs reserve Supreme/Sovereign titles for tier 15+ and increase average pay by tier', () => {
   const dataDir = path.resolve(process.cwd(), 'public/data');
   const files = readdirSync(dataDir)
     .filter((f) => f.startsWith('jobs_') && f.endsWith('.json'))
@@ -27,7 +27,6 @@ test('all 15 era job catalogs satisfy +1 tier steps, no pre-T15 Supreme/Sovereig
 
   for (const file of files) {
     const jobs = JSON.parse(readFileSync(path.join(dataDir, file), 'utf-8')) as JobData[];
-    const byId = new Map(jobs.map((j) => [j.id, j]));
     const sums = new Map<number, number>();
     const counts = new Map<number, number>();
 
@@ -41,27 +40,6 @@ test('all 15 era job catalogs satisfy +1 tier steps, no pre-T15 Supreme/Sovereig
           /\b(supreme|sovereign)\b/i.test(job.title),
           false,
           `${file} ${job.id} (T${job.rankTier}) should not use Supreme/Sovereign title: "${job.title}"`
-        );
-      }
-
-      const nextId = job.promotionPath?.nextJobId;
-      if (nextId) {
-        const nextJob = byId.get(nextId);
-        assert.ok(nextJob, `${file} ${job.id} missing nextJobId ${nextId}`);
-        const stepDiff = nextJob.rankTier - job.rankTier;
-        assert.ok(
-          stepDiff >= 0 && stepDiff <= 1,
-          `${file} ${job.id} (T${job.rankTier}) jumps to ${nextId} (T${nextJob.rankTier})`
-        );
-      }
-
-      for (const brId of job.promotionPath?.branchJobIds ?? []) {
-        const brJob = byId.get(brId);
-        assert.ok(brJob, `${file} ${job.id} missing branchJobId ${brId}`);
-        const brDiff = brJob.rankTier - job.rankTier;
-        assert.ok(
-          brDiff >= 0 && brDiff <= 1,
-          `${file} ${job.id} (T${job.rankTier}) branch jumps to ${brId} (T${brJob.rankTier})`
         );
       }
 

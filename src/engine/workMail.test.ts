@@ -53,13 +53,16 @@ test('all six workplace files lead to playable mail, with 30 distinct authored o
     due.workplace!.reputationStyle=style==='Team Player'?'High-Flyer':'Team Player';
     const letter=workMail(due,c)[0];
     assert.equal(letter.key,'letter-'+arc);
-    assert.equal(letter.choices.length,3);
+    assert.deepEqual(letter.choices.map(o=>o.id),['crew','deal','name'],arc);
     assert.equal(letter.choices[2].label,workLetters[arc].byName[style]![0]);
     for (const o of letter.choices) {
       const reply=load(act(due,letter.key,o.id));
       const end=reply.workplace!.memories[0].reply!;
       assert.equal(end.action,o.id);
-      endings.add(end.ending.split(' · ')[0].replace(/ (Free|1 AP)$/,''));
+      const scene=workLetters[arc];
+      const expected=end.action==='name' ? scene.byName[style]! : scene[end.action];
+      assert.ok(end.ending.startsWith(expected[1]+' '),arc+' / '+choice+' / '+o.id);
+      endings.add(expected[1]);
       assert.equal(reply.actionsRemaining,due.actionsRemaining-(o.id==='crew'?1:0));
       assert.equal(answerWorkMail(reply,c,letter.key,'deal').state,reply);
       assert.equal(workMail(year(reply),c).length,0);
@@ -115,22 +118,32 @@ test('legacy files need no invented contact and unavailable people cannot be rep
 test('completed ties and matching projects can cover a shift without using visits or spare actions',()=>{
   const s=pending();
   s.actionsRemaining=0;
-  const submit=(v:Life)=>answerWorkMail(v,c,'letter-credit_theft','crew');
-  assert.equal(submit(s).state,s);
-  const p={kind:'school' as const,owner:s.id,partnerId:'friend',partner:'Jo',planet:'kamino',name:s.name,
+  const key='letter-credit_theft';
+  const project={kind:'school' as const,owner:s.id,partnerId:'friend',partner:'Jo',planet:'kamino',name:s.name,
     place:'Kamino',route:'local' as const,started:19,first:19,opened:20,visits:2,lastVisit:21};
-  s.lifeLine={project:p};
-  assert.equal(submit(s).state,s);
-  const here={...s,currentPlanetId:'kamino'};
-  assert.ok(submit(here).success);
-  assert.deepEqual(submit(here).state.lifeLine?.project,p);
-  const mobile={...s,lifeLine:{project:{...p,route:'mobile' as const}}};
-  assert.ok(submit(mobile).success);
-  assert.equal(submit(mobile).state.actionsRemaining,0);
-  s.relationships[1].closeTie={owner:s.id,kind:'rival',started:18,path:'learn',decided:19,finished:20};
-  assert.match(submit(s).message,/Mira Pell/);
-  assert.equal(submit(s).state.actionsRemaining,0);
-  assert.ok(submit({...s,lifeLine:{project:{...p,kind:'clinic'}}}).success);
+  const local={...s,lifeLine:{project}};
+  const here={...local,currentPlanetId:project.planet};
+  const mobile={...s,lifeLine:{project:{...project,route:'mobile' as const}}};
+  const wrongKind={...here,lifeLine:{project:{...project,kind:'clinic' as const}}};
+
+  for (const blocked of [s,local,wrongKind]) {
+    const result=answerWorkMail(blocked,c,key,'crew');
+    assert.equal(result.success,false);
+    assert.equal(result.state,blocked);
+  }
+  for (const supported of [here,mobile]) {
+    const result=act(supported,key,'crew');
+    assert.equal(result.actionsRemaining,0);
+    assert.deepEqual(result.lifeLine?.project,supported.lifeLine.project);
+  }
+
+  // The original contact can cover a shift even when the local project cannot.
+  const tied=structuredClone(wrongKind);
+  tied.relationships[1].closeTie={owner:s.id,kind:'rival',started:18,path:'learn',decided:19,finished:20};
+  const covered=answerWorkMail(tied,c,key,'crew');
+  assert.ok(covered.success);
+  assert.match(covered.message,/Mira Pell/);
+  assert.equal(covered.state.actionsRemaining,0);
 });
 
 test('paid and free choices respect pending decisions, death, challenges and stale input',()=>{
@@ -149,7 +162,8 @@ test('paid and free choices respect pending decisions, death, challenges and sta
 });
 
 test('a reference changes real raise odds once, survives blocks and caps, and is spent even on a loss',()=>{
-  const s=load(act(pending(),'letter-credit_theft','crew'));
+  const due=pending();
+  const s=load(act(due,'letter-credit_theft','crew'));
   const forecast=raiseForecast(s);
   assert.equal(forecast.count,1);
   assert.equal(forecast.chance,Math.min(92,forecast.base+15));
@@ -168,4 +182,9 @@ test('a reference changes real raise odds once, survives blocks and caps, and is
   const max={...s,workplace:{...s.workplace!,salaryBonusPct:30}};
   assert.equal(attempt(max,0).state,max);
   assert.equal(raiseForecast(max).count,1);
+
+  const atMax={...due,workplace:{...due.workplace!,salaryBonusPct:30}};
+  const paid=act(atMax,'letter-credit_theft','crew');
+  assert.equal(paid.credits,atMax.credits+350);
+  assert.equal(raiseForecast(paid).count,0);
 });

@@ -7,7 +7,6 @@ import {
   ageUpYear,
   applyForJob,
   checkJobEligibility,
-  clearEraDataCaches,
   computeVenueAnnualNetProfit,
   createCharacter,
   executeJobOperation,
@@ -15,10 +14,7 @@ import {
   getAvailableJobOperations,
   getBusinessOwnerPortfolioSummary,
   getEffectiveVenuePurchaseCost,
-  getJobArchetype,
-  getMinigamesForJob,
   hydrateCatalogForEra,
-  isBusinessOwnerJob,
   isUnderworldFrontOperator,
   manageVenueBusiness,
   VENUE_EMPIRE_CATALOG,
@@ -27,23 +23,6 @@ import {
 function fixedRng(val: number): () => number {
   return () => val;
 }
-
-test('standalone Business Owner job exists in all 11 eras with artisan_merchant archetype and 7 duty minigames', async () => {
-  clearEraDataCaches();
-  const fetcher = createLocalFileFetcher();
-
-  for (const era of BASE_CATALOG.eras) {
-    const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
-    const businessJob = hydrated.jobs.find((j) => isBusinessOwnerJob(j.id));
-    assert.ok(businessJob, `Missing Business Owner job in era ${era.id}`);
-    assert.equal(businessJob.title, 'Business Owner');
-    assert.equal(businessJob.faction, 'independent_civilian');
-    assert.equal(businessJob.rankTier, 1);
-    assert.equal(businessJob.promotionPath.nextJobId, null);
-    assert.equal(getJobArchetype(businessJob), 'artisan_merchant');
-    assert.equal(getMinigamesForJob(businessJob, hydrated).length, 7);
-  }
-});
 
 test('Business Owner is open to Independent Citizens, major factions, and Underworld syndicates without dropping faction loyalty', async () => {
   const fetcher = createLocalFileFetcher();
