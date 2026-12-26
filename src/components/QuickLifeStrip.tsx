@@ -90,7 +90,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="ct-actions grid grid-cols-2 lg:grid-cols-4 gap-2">
         <button
           type="button"
           data-testid="quick-act-work"
@@ -126,7 +126,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
               Social Spark
             </span>
             <span className="block text-[10px] text-[#8FA0B5] truncate">
-              Meet or bond · 1 AP
+              Meet or bond · {state.sandboxRules?.unlimitedActions ? 'Free' : '1 AP'}
             </span>
           </span>
         </button>

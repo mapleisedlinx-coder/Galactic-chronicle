@@ -46,3 +46,11 @@
 .gc-ties button small { display: block; font-size: 12px; margin-top: 3px; font-weight: 400; color: #b7d6ea }
 .gc-ties .ct-inner .ct-romance { background: #281e36; color: #f9d9e8; border-color: #644365 }
 .gc-ties .ct-romance svg { display: inline; vertical-align: middle; margin-right: 5px }
+
+/* Preserve the full action and cost labels in narrow My Life columns. */
+.ct-actions { container-type: inline-size }
+@container (max-width: 330px) {
+  .ct-actions button { padding-inline: 6px; justify-content: center; text-align: center }
+  .ct-actions button > span:first-child { display: none }
+  .ct-actions button .truncate { white-space: normal; overflow-wrap: anywhere }
+}

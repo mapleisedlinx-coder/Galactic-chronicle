@@ -124,10 +124,21 @@ try {
       if (id === 'play-smuggler_run' || id === 'play-podrace_boost') {
         const canvas = byId('arena').locator('canvas').first();
         await canvas.tap({position:{x:12,y:50}});
-        const lanes = byId('arena').locator('button[aria-pressed]');
+        const lanes = byId('arena').getByRole('button', {
+          name: id === 'play-smuggler_run' ? /^[1-4] · (Left|Mid L|Mid R|Right)$/i : /^(Left|Center|Right)$/i
+        });
+        assert.equal(await lanes.count(), id === 'play-smuggler_run' ? 4 : 3);
         assert.equal(await lanes.first().getAttribute('aria-pressed'),'true');
         await page.keyboard.press('ArrowRight');
         assert.equal(await lanes.nth(1).getAttribute('aria-pressed'),'true');
+        if (id === 'play-smuggler_run') {
+          await tap('smuggler-pause');
+          assert.equal(await byId('smuggler-pause').getAttribute('aria-pressed'),'true');
+          await page.keyboard.press('ArrowLeft');
+          assert.equal(await lanes.nth(1).getAttribute('aria-pressed'),'true');
+          await page.keyboard.press('p');
+          assert.equal(await byId('smuggler-pause').getAttribute('aria-pressed'),'false');
+        }
         await byId('arena').getByRole('button',{name:/minigame audio/i}).tap();
         assert.equal(await lanes.nth(1).getAttribute('aria-pressed'),'true');
       }
@@ -287,7 +298,7 @@ try {
     });
     assert.equal(await byId('scene-' + name).getAttribute('aria-pressed'), 'true');
   }
-  const labels = ['My Life', 'Career', 'Galaxy', 'Empire', 'Chronicle'];
+  const labels = ['My Life', 'Career', 'Galaxy', 'Assets', 'Chronicle'];
   const tabs = ['self', 'path', 'galaxy', 'assets', 'chronicle'];
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 840 });
