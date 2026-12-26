@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = process.cwd();
 const errors = [];
 
-function checkFile(relPath, label) {
+function checkFile(relPath, label, minBytes = 1) {
   const cleaned = relPath.replace(/^\.\//, '');
   const full = path.resolve(root, cleaned);
   if (!existsSync(full)) {
@@ -14,8 +14,8 @@ function checkFile(relPath, label) {
     return;
   }
   const stat = statSync(full);
-  if (stat.size <= 0) {
-    errors.push(`${label}: empty file ${cleaned}`);
+  if (!stat.isFile() || stat.size < minBytes) {
+    errors.push(`${label}: expected a file of at least ${minBytes} bytes at ${cleaned}`);
   }
 }
 
@@ -30,7 +30,7 @@ if (!Array.isArray(eras) || eras.length < 15) {
       errors.push(`Era "${era.id}": missing bannerImage`);
       continue;
     }
-    checkFile(era.bannerImage, `Era "${era.id}" bannerImage`);
+    checkFile(era.bannerImage, `Era "${era.id}" bannerImage`, 1001);
     if (seenBanners.has(era.bannerImage)) {
       errors.push(
         `Era "${era.id}" duplicates bannerImage "${era.bannerImage}" already used by "${seenBanners.get(era.bannerImage)}"`
@@ -47,7 +47,7 @@ if (!Array.isArray(factions) || factions.length === 0) {
   errors.push('factions.json is empty or invalid');
 } else {
   for (const fac of factions) {
-    checkFile(`src/assets/factions/${fac.id}.svg`, `Faction "${fac.id}" crest`);
+    checkFile(`src/assets/factions/${fac.id}.svg`, `Faction "${fac.id}" crest`, 201);
   }
 }
 

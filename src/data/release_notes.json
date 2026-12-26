@@ -1,9 +1,33 @@
 {
-  "version": "8.0.0",
-  "codename": "Line of Work",
-  "releasedLabel": "Version 8.0",
-  "summary": "Streamlines the core My Life and Career loop while overhauling workplace life: one unified Daily Hub on My Life, Current Role on top of Career with extra desks folded below, a Workplace Desk with Boss/Coworker/Rival cast, 6 multi-beat workplace stories, raise negotiations, and interactive promotion reviews.",
+  "version": "8.1.0",
+  "codename": "Word Gets Around",
+  "releasedLabel": "Version 8.1",
+  "summary": "Your old dispatch plan turns up in a flight school. Three officers got credit. The cadet who saved the ship didn’t. What you did the first time changes what you can do now.",
   "highlights": [
+    {
+      "id": "v810_work_mail",
+      "title": "Work mail comes to My Life",
+      "metric": "6 returning stories",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Decide a workplace dispute, read the outcome the next year and hear from the crew again. Messages can wait, even if you leave your job."
+    },
+    {
+      "id": "v810_word",
+      "title": "The reputation you earned",
+      "metric": "4 styles · 30 endings",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "An old decision unlocks a personal response. Help the crew, take a deal or use your reputation. A finished Close Tie or an open Common Ground project can cover the action cost."
+    },
+    {
+      "id": "v810_references",
+      "title": "A letter in your corner",
+      "metric": "Up to +15 percentage points",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "See your actual odds before asking for a raise. A reference helps one attempt and waits if you already have maximum odds. Workplace bonds stay with the original person when the team changes."
+    },
     {
       "id": "v800_daily_hub",
       "category": "upgrades",

@@ -22,6 +22,66 @@ try {
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // An 8.0 workplace record with no contact ID. Respond on My Life, then spend the reference in Career.
+  {
+    const pilot=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(12000);
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    await page.addInitScript(state=>{
+      Math.random=()=>.96;
+      const key='sw_life_sim_save_slots_v2';
+      state.currentJobId='gcw_reb_cell_courier';
+      state.yearsInCurrentJob=1;
+      state.promotionMerit=12;
+      state.workplace={
+        salaryBonusPct:0,reviewsPassed:0,completedArcIds:['credit_theft'],reputationStyle:'Cutthroat',
+        memories:[{id:'credit_theft',year:-1,age:25,title:'Stolen Operational Brief',
+          jobTitle:'Dispatch Courier',outcome:'The board corrected the file.',reputationTag:'Principled'}],
+      };
+      if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+        slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+      }));
+    },pilot);
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    const mail=byId('work-mail');
+    await byId('wm-crew').waitFor();
+    assert.match(await byId('wm-history').innerText(),/Stolen Operational Brief/);
+    assert.match(await byId('wm-name').innerText(),/Principled/);
+    for(const width of [320,390,1280]){
+      await page.setViewportSize({width,height:844});
+      await mail.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await mail.evaluate(el=>el.scrollWidth<=el.clientWidth+1 &&
+        [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
+      await page.screenshot({path:'ui-checks/work-mail-'+width+'.png'});
+    }
+    await page.setViewportSize({width:390,height:844});
+    await tap('wm-next');
+    assert.equal(await byId('wm-toggle').getAttribute('aria-expanded'),'true');
+    await byId('wm-bold').waitFor();
+    await tap('wm-next');
+    await tap('wm-crew');
+    assert.match(await byId('wm-result').innerText(),/Raise reference/);
+    await tap('wm-done');
+    await tap('wm-collaborate');
+    await page.waitForFunction(()=>{
+      const wp=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.workplace;
+      return wp.memories[0]?.reply?.action==='crew' && wp.activeArc?.choice==='collaborate';
+    });
+    await page.reload();
+    await tap('title-continue-btn');
+    await tap('mobile-tab-path');
+    await tap('path-subtab-duty');
+    assert.match(await byId('raise-forecast').innerText(),/1 reference/);
+    await tap('workplace-negotiate-raise');
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.workplace.memories[0].reply.used);
+    assert.ok(await byId('workplace-negotiate-raise').isDisabled());
+    await byId('workplace-memories').locator('summary').tap();
+    assert.match(await byId('record-credit_theft').innerText(),/cadet/);
+    await page.close();
+    console.log('8.1 Work mail restored an old record, honored the original style, saved an inline decision and used one reference.');
+  }
   // Build with a friend from an old save. Let the normal +1 Yr work the first shift.
   {
     const pilot=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));

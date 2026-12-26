@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [8.1 · Word Gets Around](docs/word-gets-around.md) brings workplace choices home to My Life. Your reputation opens a new route years later, and references can help you negotiate a raise. [Market research](docs/market-8.1.md)
+
 - [8.0 · Line of Work](docs/line-of-work.md) streamlines My Life into one Daily Hub, puts Current Role on top of Career, and adds Workplace Stories, raise negotiations, and interactive Promotion Reviews.
 
 - [7.9 · Bonded Horizons](docs/bonded-horizons.md) adds Close Ties wartime callbacks, heir archives, Bacta Line relief synergy, five new Cross-System Ripple favors, and five new multi-beat expansion packs.
@@ -22,7 +24,7 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 - [Code guide for 6.1.1](docs/architecture.md) maps each system and screen to its implementation and tests.
 
-- **[Living Galaxy roadmap for 5.0–8.0](Comprehensive%20Upgrade.md#living-galaxy-roadmap)** covers the release sequence and the first playable scenario.
+- **[Living Galaxy roadmap for 5.0–8.1](Comprehensive%20Upgrade.md#living-galaxy-roadmap)** covers the release sequence and the first playable scenario.
 - [Release notes](src/data/release_notes.json) describe shipped changes.
 - [Player guides](docs/) explain individual systems, including [Command & Kin](docs/command-and-kin.md), [Infinite Lives](docs/infinite-lives.md), [Immersion](docs/immersion.md), [Shadows & Ascendancy](docs/shadows-ascendancy.md), [Butterfly Effect](docs/butterfly-effect.md), [Tycoon](docs/tycoon.md), [Horizons](docs/horizons.md), [Frontlines](docs/frontlines.md), [Bloodlines](docs/bloodlines.md), [Reimagined](docs/reimagined.md), [The Living Galaxy](docs/the-living-galaxy.md), [Odyssey](docs/odyssey.md), [Starhaven](docs/starhaven.md) and [The Ninth Beacon](docs/the-ninth-beacon.md).
 - [Agent instructions](AGENTS.md) point future contributors to the shared plan.

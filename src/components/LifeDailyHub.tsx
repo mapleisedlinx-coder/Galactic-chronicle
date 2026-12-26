@@ -21,7 +21,8 @@ import { deriveCrossSystemRipples } from '../engine/crossSystemRipples';
 import { deriveYearlyDispatches } from '../engine/livingDrama';
 import { getActiveEraPrologue } from '../engine/eraPrologues';
 import { getForceChildEraPrompt } from '../engine/dynastyPactsAndMilestones';
-import { isWorkplaceConsequenceReady, getPromotionReviewSummary } from '../engine/workplaceStories';
+import { WorkMail } from './WorkMail';
+import { getPromotionReviewSummary } from '../engine/workplaceStories';
 import { playDatapadTone } from '../engine/sound';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { QuickLifeStrip } from './QuickLifeStrip';
@@ -84,7 +85,6 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
 
   const [briefOpen, setBriefOpen] = useState<boolean>(() => urgentAlerts > 0);
 
-  const workplaceDue = isWorkplaceConsequenceReady(state);
   const promoSummary = useMemo(
     () => getPromotionReviewSummary(state, catalog),
     [state, catalog]
@@ -226,8 +226,9 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
         )}
       </div>
 
-      {/* Inline Workplace Callout when Promotion or Workplace Arc Follow-up is Ready */}
-      {!state.prison && (workplaceDue || promoSummary.eligible) && openCareer && (
+      <WorkMail key={state.id + '/' + state.age} state={state} catalog={catalog} commit={commit}/>
+      {/* Promotion review still uses the full checklist on Career. */}
+      {!state.prison && promoSummary.eligible && openCareer && (
         <div
           data-testid="daily-hub-workplace-callout"
           className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E0A43E]/40 bg-[#18130B] px-3 py-2"
@@ -235,9 +236,7 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
           <div className="flex items-center gap-2 min-w-0 text-xs text-[#F5E6C8]">
             <Briefcase className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
             <span className="truncate">
-              {workplaceDue
-                ? 'Workplace story follow-up ready on your Career Desk.'
-                : `Promotion Review ready: ${promoSummary.nextJob?.title ?? 'Next Rank'}.`}
+              Promotion Review ready · {promoSummary.nextJob?.title ?? 'Next Rank'}
             </span>
           </div>
           <button

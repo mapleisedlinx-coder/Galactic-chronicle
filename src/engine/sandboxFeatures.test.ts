@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import test from 'node:test';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   ADULT_AGE,
@@ -31,15 +30,6 @@ import {
   upgradeStrongholdWing,
 } from './engine';
 import { MIN_SIEGE_INTERVENTION_AGE } from './sandboxFeatures';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    const raw = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(raw);
-  };
-}
 
 function seqRng(values: number[]): () => number {
   let i = 0;

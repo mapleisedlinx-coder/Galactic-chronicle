@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import {
   MAX_BONUS_AP_PER_YEAR,
   MAX_OVERTIME_AP_PER_YEAR,
@@ -40,15 +39,6 @@ import { parseImportedSaveJson } from './saveSlots';
 import { performFamilyCheckIn } from './tacticalFeedback';
 import { buildTodayPriorityDeck } from './todayDeck';
 import type { CharacterState, GameCatalog } from './types';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
-    const data = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(data);
-  };
-}
 
 let cachedCatalog: GameCatalog | null = null;
 async function getCatalog(): Promise<GameCatalog> {

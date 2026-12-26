@@ -18,6 +18,7 @@ import {
   ensureWorkplaceState,
   getNextAvailableWorkplaceArcId,
   getPromotionReviewSummary,
+  raiseForecast,
   getWorkplaceRoster,
   isWorkplaceConsequenceReady,
   meetWorkplaceTeam,
@@ -74,7 +75,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
     }
     playDatapadTone(soundTone);
     setFeedback({ text: res.message, tone: 'confirm' });
-    commit(res.state, res.message, soundTone === 'promote' ? 'confirm' : 'confirm');
+    commit(res.state, res.message, 'confirm');
   };
 
   if (!review.currentJob) {
@@ -113,6 +114,8 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
   const nextArcDef = !activeArc && nextArcId ? WORKPLACE_ARCS[nextArcId] : null;
   const teamRaisedThisYear = wp.lastSupportYear === state.currentYear;
   const raiseAskedThisYear = wp.lastRaiseYear === state.currentYear;
+
+  const forecast = raiseForecast(state,wp);
 
   const reviewApproaches: Array<{
     id: PromotionReviewApproach;
@@ -258,7 +261,15 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               </span>
             </div>
             <div className="text-[11px] text-[#96A6BA] mt-0.5">
-              Charisma &amp; Boss bond check · +4% to +6% permanent salary bonus
+              {wp.salaryBonusPct >= 30 ? 'Pay band complete' :
+                <span data-testid="raise-forecast">
+                  {forecast.chance}% chance · +{forecast.step}% permanent pay on success
+                  {forecast.count > 0 && <span className="block text-[#95E3CF] mt-1">
+                    {forecast.count} {forecast.count === 1 ? 'reference' : 'references'} · {forecast.reference
+                      ? forecast.base + '% → ' + forecast.chance + '% with one letter'
+                      : 'Saved while odds are at 92%'}
+                  </span>}
+                </span>}
             </div>
           </button>
         </div>
@@ -367,6 +378,12 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
                     {m.title} · <span className="text-[#7DD3FC]">{m.reputationTag}</span>
                   </div>
                   <p className="text-[11px] text-[#9FB0C3] mt-0.5">{m.outcome}</p>
+                  {m.reply ? <p className="text-xs text-[#B3DBD3] mt-1" data-testid={'record-'+m.id}>
+                    Age {m.reply.age} · {m.reply.ending}
+                    {m.reply.action === 'crew' && !m.reply.used && ' · Reference available'}
+                  </p> : <p className="text-xs text-[#D7C28B] mt-1">
+                    {m.age < state.age ? 'Work mail waiting on My Life' : 'Check Work mail next year'}
+                  </p>}
                 </div>
               ))}
             </div>
