@@ -779,8 +779,10 @@ try {
   page = undefined;
   // Load a 6.0 slot in a fresh profile. Navigate using only visible game controls.
   const historic=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
-  // Compare the warm spire and cool wheel in separate profiles.
-  for (const [system,profile] of [['corellia','spire'],[historic.currentPlanetId,'wheel']]) {
+  // Check all four OrbitalSky silhouettes and keep the original save last for repairs.
+  for (const [system,profile] of [
+    ['corellia','relay'], ['bespin','spire'], ['endor','drydock'], [historic.currentPlanetId,'wheel'],
+  ]) {
     await page?.close();
     page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
     page.setDefaultTimeout(15000);
