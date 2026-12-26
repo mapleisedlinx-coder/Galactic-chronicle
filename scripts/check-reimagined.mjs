@@ -22,6 +22,67 @@ try {
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // Build with a friend from an old save. Let the normal +1 Yr work the first shift.
+  {
+    const pilot=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(12000);
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    await page.addInitScript(state=>{
+      Math.random=()=>.82;
+      const key='sw_life_sim_save_slots_v2';
+      state.stats.health=90;
+      state.relationships.push({id:'cofounder',name:'Sol Neri',species:'Human',role:'Friend',affinity:76,age:26,alive:true});
+      state.lifeLine={legacyPass:{kind:'freight',route:'local',name:'Tala',partner:'Jo',place:'Taris'}};
+      if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+        slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+      }));
+    },pilot);
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    await tap('ground-redeem');
+    await byId('ground-pass').waitFor({state:'detached'});
+    assert.match(await byId('quick-life-feedback').innerText(),/800 cr/);
+    await tap('ties-toggle');
+    await byId('ties-person').selectOption('cofounder');
+    await tap('ground-plans');
+    await tap('plan-school');
+    await tap('ground-cancel');
+    await tap('ground-plans');
+    await tap('plan-freight');
+    assert.match(await byId('story-plan').innerText(),/Chart the empty cargo runs/);
+    await tap('mobile-ageup-btn');
+    await byId('story-memory').waitFor();
+    assert.match(await byId('story-memory').innerText(),/six empty holds/);
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.lifeLine.project?.first===26);
+    await page.reload();
+    await tap('title-continue-btn');
+    const project=byId('common-ground');
+    await byId('ground-mobile').waitFor();
+    assert.match(await project.innerText(),/Sol Neri/);
+    assert.equal(await byId('ground-pass').count(),0);
+    for(const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      await project.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await project.evaluate(el=>el.scrollWidth<=el.clientWidth+1 &&
+        [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
+      await page.screenshot({path:'ui-checks/common-ground-'+width+'.png'});
+    }
+    await page.setViewportSize({width:390,height:844});
+    await tap('ground-mobile');
+    await tap('ground-shift');
+    await tap('ground-visit');
+    assert.match(await byId('quick-life-feedback').innerText(),/400 cr/);
+    assert.ok(await byId('ground-visit').isDisabled());
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.lifeLine.project?.visits===1);
+    await page.reload();
+    await tap('title-continue-btn');
+    await byId('ground-visit').waitFor();
+    assert.ok(await byId('ground-visit').isDisabled());
+    assert.match(await project.innerText(),/2 left/);
+    await page.close();
+    console.log('7.8 Common Ground verified a family pass, changed plans, automatic shift, player route, opening day and one saved dividend.');
+  }
   // A saved crew at three stages. These are real UI actions in a private profile.
   {
     const pilot = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));

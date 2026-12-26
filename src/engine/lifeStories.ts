@@ -1,3 +1,5 @@
+import { canPlan, planProject, siteKeys, sites } from './commonGround';
+import { memory } from './closeTies';
 import type { CharacterState as Life, GameCatalog } from './types';
 import type { Decision } from './butterfly';
 import { workshopAction, workshopView } from './workshop';
@@ -255,6 +257,18 @@ export function lifeStories(s:Life,c:GameCatalog):Story[] {
       ...o,run:()=>workshopAction(s,o.id)
     })),1);
   }
+  // A single invitation on the year a shared story ends. Other contacts can
+  // always be selected directly in Close Ties, even in manual mode.
+  const founder = !s.lifeLine?.project && s.relationships.find(r =>
+    memory(s,r)?.finished === s.age && canPlan(s,r));
+  if (founder && c.planets.some(p => p.id === s.currentPlanetId)) {
+    tell('ground',founder.name + ' has a set of keys',
+      'An empty hangar is yours to share. Pick one project for this life. You can change plans until the first shift.',
+      siteKeys.map(kind => ({
+        id:kind,label:sites[kind].name,detail:sites[kind].pitch + ' Free plan · Two shifts of 1 AP',
+        run:()=>planProject(s,c,founder.id,kind),
+      })),1);
+  }
   personalStories(s,tell);
   dockStories(s,tell);
   workStories(s,c,tell);
@@ -279,7 +293,7 @@ export function lifeStories(s:Life,c:GameCatalog):Story[] {
       goals.map(id=>({id,label:ambitions[id].name,detail:ambitions[id].task,run:()=>chooseGoal(s,id)})));
   }
   const offset=hash(s.id)+s.age;
-  const rank=(v:Story)=>v.priority===0?0:v.id==='workshop'?0.5:v.priority===1 && s.age%3!==2?1:
+  const rank=(v:Story)=>v.priority===0?0:v.id==='workshop'?0.5:v.id==='ground'?0.75:v.priority===1 && s.age%3!==2?1:
     (v.priority===2 && s.age%2===0 || v.priority===3 && s.age%3===0)?2:4;
   const split=offset%Math.max(1,list.length);
   return [...list.slice(split),...list.slice(0,split)].sort((a,b)=>rank(a)-rank(b));

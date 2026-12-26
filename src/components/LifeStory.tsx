@@ -28,7 +28,7 @@ export function LifeStory({state:s,catalog:c}:{state:Life;catalog:GameCatalog}) 
   const {goal,reward,lastActivity}=s.lifeLine??{};
   const last=lastActivity?.year===s.currentYear-1?lastActivity:undefined;
   const news=s.chronicle.find(e=>e.year===s.currentYear &&
-    /^(ties_|workshop_|dock_|inquiry_|home_|horizons_|frontlines_|mail_|house_|affairs_|command_|lives_)/.test(e.id));
+    /^(ground_|ties_|workshop_|dock_|inquiry_|home_|horizons_|frontlines_|mail_|house_|affairs_|command_|lives_)/.test(e.id));
   if (s.sandboxRules?.challenge!=null) return null;
   function respond(o:Response) {
     if (o.lock) return;
