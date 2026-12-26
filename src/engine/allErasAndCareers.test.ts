@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCatalogForEra, makeSeededRng, JOBS_BY_ERA, MILESTONES, TRANSITIONS, FORCE_POWERS, PLANETS } from './testCatalog';
+import { buildCatalogForEra, makeSeededRng, jobsForEra, MILESTONES, TRANSITIONS, FORCE_POWERS, PLANETS } from './testCatalog';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
@@ -51,7 +51,7 @@ test('All 11 eras & all careers: strict DAG integrity (zero cycles, zero tier re
   let totalJobsChecked = 0;
 
   for (const era of BASE_CATALOG.eras) {
-    const jobs = JOBS_BY_ERA[era.id];
+    const jobs = jobsForEra(era.id);
     const catalog = buildCatalogForEra(era.id);
     const activeFactions = new Set(getActiveFactionsForEra(catalog, era.id).map((f) => f.id));
     const jobMap = new Map<string, JobData>();
@@ -169,7 +169,7 @@ test('All 11 eras & every career: every Tier 1 job is hireable and every promoti
   let totalPromos = 0;
 
   for (const era of BASE_CATALOG.eras) {
-    const jobs = JOBS_BY_ERA[era.id];
+    const jobs = jobsForEra(era.id);
     const catalog = buildCatalogForEra(era.id);
 
     for (const job of jobs) {
@@ -254,7 +254,7 @@ test('All 11 eras & every career: every Tier 1 job is hireable and every promoti
 
 test('All 5 Galactic Era Transitions: faction/job validity, non-Force filtering, and child transition safety', () => {
   for (const tr of TRANSITIONS) {
-    const toJobs = JOBS_BY_ERA[tr.to_era];
+    const toJobs = jobsForEra(tr.to_era);
     const mergedCatalog = buildCatalogForEra(tr.from_era, toJobs);
     const toActiveFactions = new Set(
       getActiveFactionsForEra(mergedCatalog, tr.to_era).map((f) => f.id)
@@ -518,7 +518,7 @@ test('Live multi-decade playthrough simulation across all 11 eras (Force & non-F
         assert.ok(!Number.isNaN(state.credits), `[${era.id}] NaN credits at age ${state.age}`);
         if (state.currentJobId) {
           assert.ok(
-            JOBS_BY_ERA[state.eraId].some((j) => j.id === state.currentJobId) ||
+            jobsForEra(state.eraId).some((j) => j.id === state.currentJobId) ||
               Boolean(state.galacticState?.activeAlternateEra),
             `[${era.id}->${state.eraId}] Orphan currentJobId "${state.currentJobId}" at age ${state.age}`
           );
@@ -535,7 +535,7 @@ test('Live multi-decade playthrough simulation across all 11 eras (Force & non-F
         if (state.pendingTransitionId) {
           const tr = TRANSITIONS.find((t) => t.id === state.pendingTransitionId);
           assert.ok(tr, `[${era.id}] Missing transition ${state.pendingTransitionId}`);
-          const nextCatalog = buildCatalogForEra(tr.from_era, JOBS_BY_ERA[tr.to_era]);
+          const nextCatalog = buildCatalogForEra(tr.from_era, jobsForEra(tr.to_era));
           const outcome = getTransitionOutcomeForCharacter(tr, state, nextCatalog);
           const tres = resolveEraTransition(state, outcome.choices[0].id, nextCatalog, rng);
           assert.equal(tres.success, true, `[${era.id}] Transition resolution failed: ${tres.message}`);

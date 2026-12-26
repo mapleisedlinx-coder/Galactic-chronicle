@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
@@ -18,15 +17,6 @@ import {
   checkForcePathActionAccess,
   checkGearForgeAccess,
 } from './ageAndRoleGates';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
-    const data = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(data);
-  };
-}
 
 const JEDI_ERA_PROGRESSION_EXPECTATIONS: Array<{
   eraId: string;

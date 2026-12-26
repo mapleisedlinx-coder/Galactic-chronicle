@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   CAREER_BANDS,
@@ -16,14 +17,6 @@ import {
   getTrackUnlockedDutySummary,
 } from './simulation/promotionTracks';
 import type { JobData, PromotionTrackId } from './types';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    return JSON.parse(readFileSync(fullPath, 'utf-8'));
-  };
-}
 
 test('all 15 era job catalogs satisfy +1 tier steps, no pre-T15 Supreme/Sovereign titles, and strictly rising salaries', () => {
   const dataDir = path.resolve(process.cwd(), 'public/data');

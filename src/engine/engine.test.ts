@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG, ERA_JOB_COUNTS, TOTAL_PLAYABLE_JOBS } from './catalog';
 import {
   generateRandomCharacterSetup,
@@ -136,16 +137,6 @@ import {
 } from './engine';
 
 const fixedRng = (value: number) => () => value;
-
-function createLocalFileFetcher(recordCalls?: string[]) {
-  return async (url: string): Promise<unknown> => {
-    if (recordCalls) recordCalls.push(url);
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    const raw = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(raw);
-  };
-}
 
 test('all 11 per-era job & event files and transitions.json pass full cross-reference validation', async () => {
   clearEraDataCaches();

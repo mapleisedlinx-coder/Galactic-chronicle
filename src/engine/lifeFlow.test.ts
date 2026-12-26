@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ageUpYear, createCharacter, importGameStateFromJson, migrateCharacterState } from './engine';
-import { buildCatalogForEra, JOBS_BY_ERA, makeSeededRng } from './testCatalog';
+import { buildCatalogForEra, makeSeededRng } from './testCatalog';
+import { BASE_CATALOG } from './catalog';
 import { freeTime, spendFreeTime } from './lifeFlow';
 import { lifeStories } from './lifeStories';
 import { inheritLine, readLine } from './infiniteLives';
@@ -134,7 +135,7 @@ test('council and company actions preserve their prices and political checkpoint
 
 test('new lives across every era only use available time and never spend personal funds automatically',()=>{
   const seen=new Set<string>();
-  for(const eraId of Object.keys(JOBS_BY_ERA)) {
+  for(const {id:eraId} of BASE_CATALOG.eras) {
     const catalog=buildCatalogForEra(eraId);
     const s=createCharacter(catalog,{name:'Ari Vale',speciesId:'human',eraId,startingAge:0,livingGalaxy:true},makeSeededRng(48));
     for(const age of [0,5,10,15,16,18,24,39,64]) {

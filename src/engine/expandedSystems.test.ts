@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   HALL_OF_FAME_STORAGE_KEY,
@@ -36,15 +35,6 @@ import {
   travelToPlanet,
   validateCatalog,
 } from './engine';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', cleanRel);
-    const content = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(content);
-  };
-}
 
 function fixedRng(val: number): () => number {
   return () => val;
