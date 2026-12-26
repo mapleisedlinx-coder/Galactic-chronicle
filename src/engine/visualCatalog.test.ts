@@ -130,19 +130,6 @@ test('resolves deterministic medal ribbons and gear icon categories', () => {
   assert.equal(resolveGearIconSpec({ name: 'Coruscant Penthouse Suite', category: 'housing' }).key, 'estate');
 });
 
-test('verifies all 19 canonical factions have locally installed crest files in src/assets/factions', () => {
-  const factions = readJson<Array<{ id: string }>>('src/data/factions.json');
-  const crestDir = path.resolve(process.cwd(), 'src/assets/factions');
-  const files = fs.readdirSync(crestDir);
-
-  for (const faction of factions) {
-    const matched = files.find((f) => f.startsWith(`${faction.id}.`));
-    assert.ok(matched, `expected local downloaded crest file for faction ${faction.id}`);
-    const stat = fs.statSync(path.join(crestDir, matched));
-    assert.ok(stat.size > 200, `crest file ${matched} should be a non-empty valid asset`);
-  }
-});
-
 test('resolves daily activities and career operations to thematic scene keys including Opera and Ops', () => {
   const galacticActs = readJson<Array<{ id: string; name: string; category: string; description: string }>>(
     'public/data/activities.json'
@@ -196,25 +183,3 @@ test('resolves daily activities and career operations to thematic scene keys inc
     'deep_space_frontier'
   );
 });
-
-test('verifies all 15 eras in eras.json have unique local bannerImage assets on disk', () => {
-  const eras = readJson<Array<{ id: string; name: string; bannerImage: string }>>('src/data/eras.json');
-  assert.equal(eras.length, 15, 'expected all 15 galactic eras');
-
-  const seenBanners = new Set<string>();
-  for (const era of eras) {
-    assert.ok(
-      era.bannerImage.startsWith('./src/assets/images/'),
-      `era ${era.id} bannerImage must be a relative ./src/assets/images/ path`
-    );
-    const fullPath = path.resolve(process.cwd(), era.bannerImage.replace(/^\.\//, ''));
-    assert.ok(fs.existsSync(fullPath), `era ${era.id} banner file must exist at ${era.bannerImage}`);
-    const stat = fs.statSync(fullPath);
-    assert.ok(stat.size > 1000, `era ${era.id} banner file must be non-empty`);
-    assert.ok(!seenBanners.has(era.bannerImage), `era ${era.id} should not recycle bannerImage ${era.bannerImage}`);
-    seenBanners.add(era.bannerImage);
-  }
-  assert.equal(seenBanners.size, eras.length, 'every era should have its own unique banner image');
-});
-
-

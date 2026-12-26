@@ -32,11 +32,24 @@ export interface ActiveWorkplaceArc {
   decidedYear?: number;
   stage: 'decide' | 'consequence';
   choice?: WorkplaceChoiceId;
+  counterpartId?: string;
   counterpartName: string;
   counterpartRole: 'Boss' | 'Coworker' | 'Rival';
 }
 
+export type WorkReply = 'crew' | 'deal' | 'name';
+export interface WorkEnding {
+  action: WorkReply;
+  age: number;
+  year: number;
+  ending: string;
+  used?: boolean;
+}
+
 export interface WorkplaceMemory {
+  counterpartId?: string;
+  counterpartName?: string;
+  reply?: WorkEnding;
   id: WorkplaceArcId;
   title: string;
   year: number;
@@ -455,20 +468,29 @@ export function sanitizeWorkplaceState(raw: unknown): WorkplaceState | undefined
         )
       )
     : [];
-  const memories: WorkplaceMemory[] = Array.isArray(src.memories)
-    ? src.memories
-        .filter((m): m is WorkplaceMemory => Boolean(m && typeof m === 'object'))
-        .map((m) => ({
-          id: VALID_ARC_IDS.includes(m.id) ? m.id : 'credit_theft',
-          title: typeof m.title === 'string' ? m.title.slice(0, 96) : 'Workplace Record',
-          year: Number.isSafeInteger(m.year) ? m.year : 0,
-          age: Number.isSafeInteger(m.age) ? m.age : 18,
-          jobTitle: typeof m.jobTitle === 'string' ? m.jobTitle.slice(0, 96) : 'Role',
-          outcome: typeof m.outcome === 'string' ? m.outcome.slice(0, 220) : '',
-          reputationTag: VALID_STYLES.includes(m.reputationTag) ? m.reputationTag : 'Team Player',
-        }))
-        .slice(0, 12)
-    : [];
+  const memories: WorkplaceMemory[] = [];
+  const seen = new Set<WorkplaceArcId>();
+  for (const m of Array.isArray(src.memories) ? src.memories : []) {
+    if (!m || !VALID_ARC_IDS.includes(m.id) || seen.has(m.id)) continue;
+    seen.add(m.id);
+    const r = m.reply;
+    // A broken receipt must never turn back into a fresh payout.
+    if (r !== undefined && (!r || !['crew','deal','name'].includes(r.action) ||
+        !Number.isSafeInteger(r.age) || !Number.isSafeInteger(r.year) || r.age <= m.age ||
+        typeof r.ending !== 'string' || !r.ending)) continue;
+    memories.push({
+      id: m.id,
+      title: typeof m.title === 'string' ? m.title.slice(0,96) : WORKPLACE_ARCS[m.id].title,
+      year: Number.isSafeInteger(m.year) ? m.year : 0,
+      age: Number.isSafeInteger(m.age) ? m.age : 18,
+      jobTitle: typeof m.jobTitle === 'string' ? m.jobTitle.slice(0,96) : 'Role',
+      outcome: typeof m.outcome === 'string' ? m.outcome.slice(0,220) : '',
+      reputationTag: VALID_STYLES.includes(m.reputationTag) ? m.reputationTag : 'Team Player',
+      ...(typeof m.counterpartId === 'string' && m.counterpartId ? {counterpartId:m.counterpartId} : {}),
+      ...(typeof m.counterpartName === 'string' && m.counterpartName ? {counterpartName:m.counterpartName.slice(0,96)} : {}),
+      ...(r ? {reply:{action:r.action, age:r.age, year:r.year, ending:r.ending.slice(0,440), used:r.used === true}} : {}),
+    });
+  }
 
   let activeArc: ActiveWorkplaceArc | null = null;
   if (src.activeArc && typeof src.activeArc === 'object') {
@@ -500,6 +522,7 @@ export function sanitizeWorkplaceState(raw: unknown): WorkplaceState | undefined
             : {}),
           stage: a.stage,
           ...(choice ? { choice } : {}),
+          ...(typeof a.counterpartId === 'string' && a.counterpartId ? {counterpartId:a.counterpartId} : {}),
           counterpartName:
             typeof a.counterpartName === 'string' && a.counterpartName
               ? a.counterpartName
@@ -693,7 +716,7 @@ export function startWorkplaceArc(
   const def = WORKPLACE_ARCS[nextId];
   let working = state;
   let roster = getWorkplaceRoster(working);
-  if (roster.teamCount === 0) {
+  if (roster.teamCount < 3) {
     const met = meetWorkplaceTeam(working, catalog);
     if (met.success) {
       working = met.state;
@@ -714,6 +737,7 @@ export function startWorkplaceArc(
     startedYear: working.currentYear,
     startedAge: working.age,
     stage: 'decide',
+    counterpartId: counterpart?.id,
     counterpartName: counterpart?.name ?? `Senior ${def.preferredRole}`,
     counterpartRole:
       counterpart?.role === 'Boss' || counterpart?.role === 'Coworker' || counterpart?.role === 'Rival'
@@ -734,21 +758,22 @@ export function startWorkplaceArc(
   };
 }
 
-function adjustCounterpartBond(
+// A former rival can become a friend. Never transfer the bond to a replacement
+// in the same role. Before 8.1 a pending case only stored a display name.
+export function workplaceContact(
   rels: RelationshipRecord[],
-  name: string,
-  role: 'Boss' | 'Coworker' | 'Rival',
-  delta: number
-): RelationshipRecord[] {
-  let matched = false;
-  const updated = rels.map((r) => {
-    if (!matched && r.alive !== false && (r.name === name || r.role === role)) {
-      matched = true;
-      return { ...r, affinity: clampInteger(r.affinity + delta, 0, 100) };
-    }
-    return r;
-  });
-  return updated;
+  source: { counterpartId?: string; counterpartName?: string }
+) {
+  const matches = rels.filter(r => source.counterpartId
+    ? r.id === source.counterpartId
+    : !!source.counterpartName && r.name === source.counterpartName);
+  const person = matches.length === 1 ? matches[0] : undefined;
+  return person && person.alive !== false && !person.detained ? person : undefined;
+}
+
+function adjustCounterpartBond(rels: RelationshipRecord[], arc: ActiveWorkplaceArc, delta: number) {
+  const person = workplaceContact(rels,arc);
+  return rels.map(r => r === person ? { ...r, affinity:clampInteger(r.affinity + delta,0,100) } : r);
 }
 
 export function resolveWorkplaceArcChoice(
@@ -765,13 +790,13 @@ export function resolveWorkplaceArcChoice(
     return { success: false, state, message: 'No active workplace decision is waiting.' };
   }
   const def = WORKPLACE_ARCS[arc.id];
+  if (!VALID_CHOICES.includes(choice)) return {success:false,state,message:'Unknown workplace choice.'};
   const spec = def.choices[choice];
   const job = getJobById(catalog, state.currentJobId);
 
   const nextRels = adjustCounterpartBond(
     state.relationships,
-    arc.counterpartName,
-    arc.counterpartRole,
+    arc,
     Math.round(spec.bondDelta / 2)
   );
   const nextStress = clampInteger((state.deepLife?.stress ?? 10) + spec.stressDelta, 0, 100);
@@ -846,8 +871,7 @@ export function claimWorkplaceConsequence(
   const nextSalaryPct = clampInteger(wp.salaryBonusPct + spec.salaryPctFollowUp, 0, 30);
   const nextRels = adjustCounterpartBond(
     state.relationships,
-    arc.counterpartName,
-    arc.counterpartRole,
+    arc,
     spec.bondDelta - Math.round(spec.bondDelta / 2)
   );
   const factionKey = job?.faction ?? state.factionId ?? 'independent_civilian';
@@ -863,10 +887,12 @@ export function claimWorkplaceConsequence(
 
   const memory: WorkplaceMemory = {
     id: arc.id,
+    counterpartId: arc.counterpartId ?? workplaceContact(state.relationships,arc)?.id,
+    counterpartName: arc.counterpartName,
     title: def.title,
     year: state.currentYear,
     age: state.age,
-    jobTitle: job?.title ?? arc.jobTitle,
+    jobTitle: arc.jobTitle,
     outcome: spec.followUpOutcome,
     reputationTag: spec.reputationTag,
   };
@@ -902,6 +928,21 @@ export function claimWorkplaceConsequence(
       chronicle: [entry, ...state.chronicle].slice(0, 120),
     },
   };
+}
+
+// One recommendation can help a real attempt. Blocked attempts and a natural
+// 92% chance preserve every letter. The same forecast drives the desk and roll.
+export function raiseForecast(s: CharacterState, wp = ensureWorkplaceState(s)) {
+  const boss = getWorkplaceRoster(s).boss;
+  const score = s.stats.charisma * .45 + (s.promotionMerit ?? 0) * .35 +
+    (boss?.affinity ?? 50) * .25 + s.yearsInCurrentJob * 3;
+  const base = Math.min(92, Math.max(28, Math.round(score * 100) / 100));
+  const references = wp.memories.filter(m => m.reply?.action === 'crew' && !m.reply.used &&
+    wp.completedArcIds.includes(m.id));
+  const reference = base < 92 && wp.salaryBonusPct < 30 ? references.at(-1) : undefined;
+  const chance = Math.min(92, base + (reference ? 15 : 0));
+  const step = Math.min(30 - wp.salaryBonusPct, s.stats.charisma >= 65 || (s.promotionMerit ?? 0) >= 75 ? 6 : 4);
+  return { base, chance, step, reference, count:references.length, boss };
 }
 
 export function performWorkplaceAction(
@@ -973,18 +1014,15 @@ export function performWorkplaceAction(
   if (!ap.allowed) return { success: false, state, message: ap.message };
 
   const working = ap.state;
-  const roster = getWorkplaceRoster(working);
-  const bossBond = roster.boss?.affinity ?? 50;
-  const score =
-    working.stats.charisma * 0.45 +
-    (working.promotionMerit ?? 0) * 0.35 +
-    bossBond * 0.25 +
-    working.yearsInCurrentJob * 3;
-  const chance = Math.min(0.92, Math.max(0.28, score / 100));
-  const won = rng() < chance;
-
-  if (won) {
-    const step = working.stats.charisma >= 65 || (working.promotionMerit ?? 0) >= 75 ? 6 : 4;
+  const { chance, step, reference, boss } = raiseForecast(working,wp);
+  const reviewed = {
+    ...wp,
+    lastRaiseYear: working.currentYear,
+    memories: wp.memories.map(m => m === reference && m.reply
+      ? {...m,reply:{...m.reply,used:true}} : m),
+  };
+  const letter = reference ? ' Reference used · ' + reference.title + '.' : '';
+  if (rng() < chance / 100) {
     const nextPct = clampInteger(wp.salaryBonusPct + step, 0, 30);
     const signingLump = Math.max(150, Math.round(job.salary * (step / 100)));
     const nextCredits = working.credits + signingLump;
@@ -995,11 +1033,11 @@ export function performWorkplaceAction(
       age: working.age,
       type: 'career' as const,
       title: `Raise Approved · +${step}% Pay Band`,
-      body: `Your pay review succeeded on ${job.title}: permanent +${step}% salary bonus (now +${nextPct}%) plus +${signingLump.toLocaleString()} cr retroactive adjustment.`,
+      body: `Your pay review succeeded on ${job.title}: permanent +${step}% salary bonus (now +${nextPct}%) plus +${signingLump.toLocaleString()} cr retroactive adjustment.` + letter,
     };
     return {
       success: true,
-      message: `Raise approved! +${step}% salary bonus (total +${nextPct}%) and +${signingLump.toLocaleString()} cr.`,
+      message: `Raise approved! +${step}% salary bonus (total +${nextPct}%) and +${signingLump.toLocaleString()} cr.` + letter,
       state: {
         ...working,
         credits: nextCredits,
@@ -1007,18 +1045,19 @@ export function performWorkplaceAction(
         stats: vitals.stats,
         statProgress: vitals.statProgress,
         annualStatGains: vitals.annualStatGains,
-        workplace: { ...wp, salaryBonusPct: nextPct, lastRaiseYear: working.currentYear },
+        workplace: { ...reviewed, salaryBonusPct: nextPct },
         chronicle: [entry, ...working.chronicle].slice(0, 120),
       },
     };
   }
 
   const nextRels = working.relationships.map((r) =>
-    r.alive !== false && r.role === 'Boss'
+    r === boss
       ? { ...r, affinity: clampInteger(r.affinity - 4, 0, 100) }
       : r
   );
   const nextMerit = clampInteger((working.promotionMerit ?? 0) + 4, 0, 100);
+  const deferred = 'Pay review deferred. +4 merit.' + (boss ? ' −4 bond with ' + boss.name + '.' : '') + letter;
   const nextStress = clampInteger((working.deepLife?.stress ?? 10) + 4, 0, 100);
   const entry = {
     id: makeUniqueChronicleId('workplace_raise', working.currentYear, working.chronicle, working.age),
@@ -1026,17 +1065,17 @@ export function performWorkplaceAction(
     age: working.age,
     type: 'career' as const,
     title: `Pay Review Deferred · ${job.title}`,
-    body: `Budgeting held the line on base pay this year, though leadership logged your metrics (+4 merit, −4 Boss bond).`,
+    body: deferred,
   };
   return {
     success: true,
-    message: 'Pay raise deferred this year — logged +4 promotion merit (−4 Boss bond).',
+    message: deferred,
     state: {
       ...working,
       relationships: nextRels,
       promotionMerit: nextMerit,
       ...(working.deepLife ? { deepLife: { ...working.deepLife, stress: nextStress } } : {}),
-      workplace: { ...wp, lastRaiseYear: working.currentYear },
+      workplace: reviewed,
       chronicle: [entry, ...working.chronicle].slice(0, 120),
     },
   };
@@ -1314,7 +1353,7 @@ export function tickWorkplaceYear(state: CharacterState, catalog: GameCatalog): 
       age: next.age,
       type: 'career' as const,
       title: `Workplace Follow-Up · ${def.title}`,
-      body: `${def.followUpLead} Open Career → Workplace Desk to resolve the outcome.`,
+      body: `${def.followUpLead} Read the outcome on My Life or at the Workplace Desk.`,
     };
     next = {
       ...next,

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildCatalogForEra, makeSeededRng, JOBS_BY_ERA, MILESTONES, TRANSITIONS } from './testCatalog';
+import { buildCatalogForEra, makeSeededRng, jobsForEra, MILESTONES, TRANSITIONS } from './testCatalog';
 import { ageUpYear, applyForJob, checkEventChoiceAvailable, createCharacter, executeJobOperation,
   getAvailableJobOperations, getEventById, getPromotionOptions, getTransitionOutcomeForCharacter,
   migrateCharacterState, promoteCharacter, resolveCareerMilestone, resolveEraTransition, resolveEventChoice } from './engine';
@@ -37,7 +37,7 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
       if (!catalog.jobs.some(j=>j.era.includes(s.eraId))) catalog=buildCatalogForEra(s.eraId);
       if(s.pendingTransitionId) {
         const tr=TRANSITIONS.find(t=>t.id===s.pendingTransitionId)!;
-        const next=buildCatalogForEra(tr.from_era,JOBS_BY_ERA[tr.to_era]);
+        const next=buildCatalogForEra(tr.from_era,jobsForEra(tr.to_era));
         const outcome=getTransitionOutcomeForCharacter(tr,s,next);
         const result=resolveEraTransition(s,outcome.choices[0].id,next,rng);
         assert.ok(result.success,result.message);

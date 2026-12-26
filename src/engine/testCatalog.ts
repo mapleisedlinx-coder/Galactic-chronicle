@@ -18,18 +18,27 @@ export const TRANSITIONS = readJson<EraTransition[]>('transitions.json');
 export const MILESTONES = readJson<CareerMilestoneData[]>('career_milestones.json');
 export const FORCE_POWERS = readJson<ForcePowerData[]>('force_powers.json');
 
-export const JOBS_BY_ERA: Record<string, JobData[]> = {};
-const EVENTS_BY_ERA: Record<string, EventData[]> = {};
-for (const era of BASE_CATALOG.eras) {
-  JOBS_BY_ERA[era.id] = readJson<JobData[]>(`jobs_${era.id}.json`);
-  EVENTS_BY_ERA[era.id] = readJson<EventData[]>(`events_${era.id}.json`);
+// Each test file runs in its own process. Most only play one era.
+function eraLoader<T>(kind: 'jobs' | 'events') {
+  const rows = new Map<string, T[]>();
+  return (eraId: string): T[] => {
+    const cached = rows.get(eraId);
+    if (cached) return cached;
+    if (!BASE_CATALOG.eras.some(era => era.id === eraId)) throw new Error('Unknown test era ' + eraId);
+    const data = readJson<T[]>(kind + '_' + eraId + '.json');
+    rows.set(eraId, data);
+    return data;
+  };
 }
+
+export const jobsForEra = eraLoader<JobData>('jobs');
+const eventsForEra = eraLoader<EventData>('events');
 
 export function buildCatalogForEra(eraId: string, extraJobs: JobData[] = []): GameCatalog {
   return {
     ...BASE_CATALOG,
-    jobs: [...JOBS_BY_ERA[eraId], ...extraJobs],
-    events: [...BASE_CATALOG.events, ...EVENTS_BY_ERA[eraId]],
+    jobs: [...jobsForEra(eraId), ...extraJobs],
+    events: [...BASE_CATALOG.events, ...eventsForEra(eraId)],
     planets: PLANETS,
     starships: STARSHIPS,
     activities: ACTIVITIES,

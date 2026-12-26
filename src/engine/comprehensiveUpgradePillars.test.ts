@@ -1,7 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   adoptOuterRimAlias,
@@ -32,15 +31,6 @@ import {
   triggerCourtMartialNotice,
 } from './engine';
 import type { CharacterState } from './types';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    const raw = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(raw);
-  };
-}
 
 const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {
   fetcher: createLocalFileFetcher(),

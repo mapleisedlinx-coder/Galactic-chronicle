@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import { clearEraDataCaches, createCharacter, hydrateCatalogForEra } from './engine';
 import {
@@ -12,15 +11,6 @@ import {
 } from './eventSignals';
 
 const fixedRng = (value: number) => () => value;
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    const raw = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(raw);
-  };
-}
 
 test('eventSignals computes accurate Character Event deltas and derives category-specific Datapad visual modes', async () => {
   clearEraDataCaches();

@@ -1,3 +1,4 @@
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { leads, serve, serviceBrief, staff } from './serviceRecord';
 import {
   pickSupport, supportOptions,
@@ -11,8 +12,6 @@ import {
   syncNpcMemoryFromEventResolution,
 } from './npcMemory';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { describe, it } from 'node:test';
 import { BASE_CATALOG } from './catalog';
 import {
@@ -31,15 +30,6 @@ import {
   rollWartimeSurpriseEngagement,
 } from './engine';
 import type { CharacterState, GameCatalog, SectorSiegeRecord } from './types';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    const raw = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(raw);
-  };
-}
 
 async function loadFullEraCatalog(eraId: string): Promise<GameCatalog> {
   return hydrateCatalogForEra(BASE_CATALOG, eraId, { fetcher: createLocalFileFetcher() });

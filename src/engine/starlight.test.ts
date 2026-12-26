@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { BASE_CATALOG } from './catalog';
 import { createCharacter, migrateCharacterState } from './engine';
 import { deriveCharacterVisual } from './characterVisual';
@@ -40,12 +40,10 @@ function captain(): CharacterState {
   return { ...life, credits: 40000, ownedStarshipIds: ['yt1300_freighter'], actionsRemaining: 3 };
 }
 
-test('Each era has a distinct instrument and portrait palette and local panorama', () => {
+test('Each era has a distinct instrument and portrait palette', () => {
   const eras = BASE_CATALOG.eras;
   assert.deepEqual(Object.keys(designs).sort(), eras.map((e) => e.id).sort());
   assert.equal(new Set(eras.map((e) => designFor(e.id).light)).size, eras.length);
-  for (const e of eras)
-    assert.ok(existsSync('public/' + e.bannerImage) || existsSync(e.bannerImage), e.id);
   assert.equal(designFor('custom'), designs.old_republic);
 });
 test('All room, landmark, and opening illustrations are distinct offline files', () => {

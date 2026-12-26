@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
@@ -38,15 +37,6 @@ import {
 } from './engine';
 import { getMaxDoctrineSlotsForTier } from './doctrineChamber';
 import type { GameCatalog } from './types';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    const raw = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(raw);
-  };
-}
 
 async function loadFullEraCatalog(eraId: string): Promise<GameCatalog> {
   return hydrateCatalogForEra(BASE_CATALOG, eraId, { fetcher: createLocalFileFetcher() });

@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import type { CharacterState } from './types';
 import { BASE_CATALOG } from './catalog';
 import {
@@ -29,15 +28,6 @@ import {
 import { buildInheritedChronicleSystemsForChild } from './chronicleSystems';
 import { getAvailableOfficerCandidates } from './fleetExpansion';
 import { getFlagshipUnit } from './spaceRtsEngine';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
-    const data = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(data);
-  };
-}
 
 async function createAdmiralState(overrides?: Partial<CharacterState>) {
   const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {

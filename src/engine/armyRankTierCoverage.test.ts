@@ -44,12 +44,15 @@ test('All 15 eras: every army career promotion ladder progresses strictly one ra
     const jobs = loadEraJobs(file);
     const jobMap = new Map<string, JobData>(jobs.map((j) => [j.id, j]));
 
+    // Shared promotion paths need their edge and salary checks only once per era.
+    const checked = new Set<string>();
     for (const job of jobs) {
+      const branch = classifyMilitaryCareer(job);
       const isGeneratedArmy = /_army_t\d+(_\d+)?$/.test(job.id);
       if (isGeneratedArmy) {
         totalGeneratedArmyRanks++;
         assert.equal(
-          classifyMilitaryCareer(job),
+          branch,
           'army',
           `[${file}] Generated army rank ${job.id} (${job.title}) must classify as 'army'`,
         );
@@ -63,16 +66,14 @@ test('All 15 eras: every army career promotion ladder progresses strictly one ra
         );
       }
 
-      if (classifyMilitaryCareer(job) !== 'army') continue;
+      if (branch !== 'army') continue;
       totalArmyJobs++;
 
       if (EXCLUDED_FACTIONS.has(job.faction) || EXCLUDED_ID_RE.test(job.id)) continue;
 
-      // Walk the full primary promotion chain from this army job to its terminal tier
       let cur: JobData | undefined = job;
-      const seen = new Set<string>();
-      while (cur && !seen.has(cur.id)) {
-        seen.add(cur.id);
+      while (cur && !checked.has(cur.id)) {
+        checked.add(cur.id);
         const nextId = cur.promotionPath?.nextJobId || cur.promotion_path;
         if (!nextId) break;
         const nxt = jobMap.get(nextId);

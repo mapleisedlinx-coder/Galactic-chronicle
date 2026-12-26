@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   createCharacter,
@@ -20,15 +19,6 @@ import {
   resolveInitialCinematicPhase,
   resolveNextCinematicPhase,
 } from './cinematicTransitions';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
-    const data = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(data);
-  };
-}
 
 test('buildPlanetTravelTransition produces hyperspace voyage metadata for planetary travel', async () => {
   const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'high_republic', {

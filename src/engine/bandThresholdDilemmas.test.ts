@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   BAND_THRESHOLD_TIERS,
@@ -23,15 +22,6 @@ import {
 } from './engine';
 import { buildPromotionDilemma } from './simulation/promotionTracks';
 import type { CharacterState, GameCatalog, JobData, PromotionTrackId } from './types';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const abs = path.resolve(process.cwd(), 'public', rel);
-    const body = await readFile(abs, 'utf8');
-    return JSON.parse(body);
-  };
-}
 
 function makeDummyJob(id: string, tier: number, faction = 'galactic_republic'): JobData {
   return {

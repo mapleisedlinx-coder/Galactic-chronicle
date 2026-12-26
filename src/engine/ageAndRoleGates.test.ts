@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import { generateFamilyBackgroundSeed } from './familyLore';
 import {
@@ -136,15 +135,6 @@ import {
 import { checkForceDuelAccess } from './ageAndRoleGates';
 import { createForceDuelSession, commitForceDuelOutcome } from './expansion/duels';
 import { checkFunMinigameEligibility } from './catalogIndex';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
-    const data = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(data);
-  };
-}
 
 test('0-year-old infant is protected from adult routines, speeder bikes, solo travel, apartments, and underworld systems', async () => {
   const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'age_of_rebellion', {

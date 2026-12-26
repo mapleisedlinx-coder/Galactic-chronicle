@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG, ERA_JOB_COUNTS, TOTAL_PLAYABLE_JOBS } from './catalog';
 import {
   generateRandomCharacterSetup,
   generateRandomCitizenName,
   type CharacterCreatorSetup,
 } from './characterRandomizer';
+import type { GameCatalog } from './types';
 import { deriveCharacterVisual } from './characterVisual';
 import {
   ADOPTION_COST,
@@ -53,6 +55,7 @@ import {
   getEraJobsUrl,
   getForcePowersUrl,
   getJobArchetype,
+  isBusinessOwnerJob,
   getMilestoneAnnualStipendTotal,
   getMinigamesForJob,
   getPlanetsUrl,
@@ -137,17 +140,69 @@ import {
 
 const fixedRng = (value: number) => () => value;
 
-function createLocalFileFetcher(recordCalls?: string[]) {
-  return async (url: string): Promise<unknown> => {
-    if (recordCalls) recordCalls.push(url);
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    const raw = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(raw);
-  };
+const FORCE_GAMES = new Set(['lightsaber_duel', 'force_telekinesis', 'kyber_resonance', 'holocron_alchemy']);
+const CRIME_FACTIONS = new Set([
+  'hutt_cartel',
+  'bounty_hunters_guild',
+  'crimson_dawn',
+  'pyke_syndicate',
+  'black_sun',
+  'zann_consortium',
+  'exchange',
+]);
+
+const CURATED_ERAS = new Set([
+  'dawn_of_jedi', 'great_hyperspace_war', 'mandalorian_wars', 'jedi_civil_war',
+  'new_sith_wars', 'late_republic', 'new_jedi_order', 'legacy_era',
+]);
+
+function checkEraJobs(catalog: GameCatalog, era: string, seen: Set<string>) {
+  const categories = new Map<string, number>();
+  const factions = new Map<string, number>();
+  const owner = catalog.jobs.find(job => isBusinessOwnerJob(job.id));
+  assert.ok(owner, `Missing Business Owner job in era ${era}`);
+  assert.equal(owner.title, 'Business Owner');
+  assert.equal(owner.faction, 'independent_civilian');
+  assert.equal(owner.rankTier, 1);
+  assert.equal(owner.promotionPath.nextJobId, null);
+  assert.equal(getJobArchetype(owner), 'artisan_merchant');
+
+  for (const job of catalog.jobs) {
+    assert.ok(!seen.has(job.id), `Duplicate job ID "${job.id}" across era files`);
+    seen.add(job.id);
+    factions.set(job.faction, (factions.get(job.faction) ?? 0) + 1);
+    const category = getJobArchetype(job);
+    categories.set(category, (categories.get(category) ?? 0) + 1);
+    const games = getMinigamesForJob(job, catalog);
+    assert.equal(games.length, 7, `Job ${job.id} must expose 7 duty minigames`);
+
+    const criminal = CRIME_FACTIONS.has(job.faction) || category === 'underworld_bounty';
+    if (criminal) assert.notEqual(category, 'force_order', `Crime job ${job.id} classified as force_order`);
+    if (criminal || category === 'military_combat') {
+      for (const game of games) {
+        assert.ok(!FORCE_GAMES.has(game.type), `Job ${job.id} cannot use Force minigame ${game.type}`);
+      }
+    }
+  }
+
+  for (const faction of getActiveFactionsForEra(catalog, era)) {
+    assert.ok((factions.get(faction.id) ?? 0) >= 2, `Era ${era} faction ${faction.id} needs at least 2 jobs`);
+  }
+  const independent = factions.get('independent_civilian') ?? 0;
+  const minimum = CURATED_ERAS.has(era) ? 3 : 32;
+  assert.ok(independent >= minimum, `Era ${era} needs ${minimum} independent jobs, got ${independent}`);
+
+  for (const category of [
+    'politics_intel', 'civilian_tech', 'medical_science', 'artisan_merchant',
+    'military_combat', 'pilot_navy', 'force_order', 'underworld_bounty',
+  ]) {
+    const count = categories.get(category) ?? 0;
+    const required = category === 'politics_intel' && !CURATED_ERAS.has(era) ? 18 : 4;
+    assert.ok(count >= required, `Era ${era} needs ${required} ${category} careers, got ${count}`);
+  }
 }
 
-test('all 11 per-era job & event files and transitions.json pass full cross-reference validation', async () => {
+test('each era has valid careers, minigames, events, milestone triggers and transition targets', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const globalJobIds = new Set<string>();
@@ -173,45 +228,24 @@ test('all 11 per-era job & event files and transitions.json pass full cross-refe
     totalJobs += hydrated.jobs.length;
     jobsByEra.set(era.id, new Set(hydrated.jobs.map((j) => j.id)));
 
-    const activeFactions = getActiveFactionsForEra(hydrated, era.id);
-    for (const fac of activeFactions) {
-      const facJobs = hydrated.jobs.filter((j) => j.faction === fac.id);
-      assert.ok(facJobs.length >= 2, `Era ${era.id} faction ${fac.id} must have >= 2 career tiers`);
-    }
-
-    // Verify every single job across all 11 eras gets 7 tailored interactive minigames
-    for (const job of hydrated.jobs) {
-      assert.ok(!globalJobIds.has(job.id), `Duplicate job ID "${job.id}" across era files`);
-      globalJobIds.add(job.id);
-      const jobMinigames = getMinigamesForJob(job, hydrated);
-      assert.equal(jobMinigames.length, 7, `Job ${job.id} must expose 7 duty minigames`);
-    }
-
-    // Verify all 8 career categories have multi-tier coverage in every era
-    const REQUIRED_CATEGORIES = [
-      'politics_intel',
-      'civilian_tech',
-      'medical_science',
-      'artisan_merchant',
-      'military_combat',
-      'pilot_navy',
-      'force_order',
-      'underworld_bounty',
-    ];
-    for (const category of REQUIRED_CATEGORIES) {
-      const catCount = hydrated.jobs.filter((j) => getJobArchetype(j) === category).length;
-      assert.ok(
-        catCount >= 4,
-        `Era ${era.id} category ${category} must have >= 4 careers, got ${catCount}`
-      );
-    }
+    checkEraJobs(hydrated, era.id, globalJobIds);
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
   assert.equal(totalJobs, 9506);
 
-  // Verify transitions.json covers all 7 fixed trigger years and valid target job IDs
+  // Shared milestone and transition registries reference jobs in other eras.
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
+
+  for (const ms of cwHydrated.careerMilestones) {
+    for (const jid of ms.trigger_job_ids) {
+      assert.ok(
+        globalJobIds.has(jid),
+        `Career milestone "${ms.id}" references nonexistent job ID "${jid}"`
+      );
+    }
+  }
+
   const years = cwHydrated.transitions.map((t) => t.trigger_year).sort((a, b) => a - b);
   assert.deepEqual(years, [-3959, -22, -19, 0, 4, 34, 36]);
 
@@ -765,16 +799,9 @@ test('Expansion Part A: planets travel, starship hangar & hyperdrive discount, a
   assert.equal(checkWithPowers.bonus, 8);
 });
 
-test('career_milestones.json validates all trigger job IDs across all 7 eras and unlocks command ships, unique gear, and passive bonuses across all 4 paths', async () => {
+test('Career milestones unlock command ships, unique gear, and passive bonuses across all 4 paths', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
-
-  // Gather every real job ID across all 7 eras to guarantee zero broken trigger_job_ids
-  const allJobIds = new Set<string>();
-  for (const era of BASE_CATALOG.eras) {
-    const jobs = await loadJobsForEra(era.id, { fetcher });
-    for (const j of jobs) allJobIds.add(j.id);
-  }
 
   const empCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'reign_of_empire', { fetcher });
   assert.equal(empCatalog.careerMilestones.length, 33);
@@ -782,15 +809,6 @@ test('career_milestones.json validates all trigger job IDs across all 7 eras and
   assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'civilian').length, 9);
   assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'political').length, 7);
   assert.equal(empCatalog.careerMilestones.filter((m) => m.path === 'force').length, 8);
-
-  for (const ms of empCatalog.careerMilestones) {
-    for (const jid of ms.trigger_job_ids) {
-      assert.ok(
-        allJobIds.has(jid),
-        `Career milestone "${ms.id}" references nonexistent job ID "${jid}"`
-      );
-    }
-  }
 
   // 1) Military Path: Promote Imperial Commander -> Star Destroyer Captain triggers flagship milestone
   let admiral = createCharacter(
@@ -982,37 +1000,9 @@ test('Quick-Travel Astrogation summary accurately distinguishes Home Base, comme
   assert.equal(afterJumpSummary.homeBasePlanet?.id, 'csilla');
 });
 
-test('Expanded Independent careers and full-stack Political ladders work end-to-end across all 7 eras', async () => {
+test('Political career ladders work end-to-end', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
-
-  // 1) Verify the 7 core expanded eras have >= 32 independent_civilian jobs and >= 18 political/gov jobs,
-  //    and the 3 new eras each have dedicated independent & political/diplomatic ladders
-  const newCuratedEras = new Set([
-    'dawn_of_jedi',
-    'great_hyperspace_war',
-    'mandalorian_wars',
-    'jedi_civil_war',
-    'new_sith_wars',
-    'late_republic',
-    'new_jedi_order',
-    'legacy_era',
-  ]);
-  for (const era of BASE_CATALOG.eras) {
-    const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
-    const indJobs = hydrated.jobs.filter((j) => j.faction === 'independent_civilian');
-    const polJobs = hydrated.jobs.filter((j) => getJobArchetype(j) === 'politics_intel');
-    const minInd = newCuratedEras.has(era.id) ? 3 : 32;
-    const minPol = newCuratedEras.has(era.id) ? 1 : 18;
-    assert.ok(
-      indJobs.length >= minInd,
-      `Era ${era.id} should have >= ${minInd} independent_civilian jobs, got ${indJobs.length}`
-    );
-    assert.ok(
-      polJobs.length >= minPol,
-      `Era ${era.id} should have >= ${minPol} politics_intel jobs, got ${polJobs.length}`
-    );
-  }
 
   // 2) Full 10-tier Clone Wars Republic Senate & Supreme Chancellery climb
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -1559,7 +1549,6 @@ test('Android WebView / APK export audit: relative ./ paths across engine fetch 
   ];
   for (const url of urls) {
     assert.ok(url.startsWith('./data/'), `Expected relative ./data/ URL, got "${url}"`);
-    assert.ok(!url.startsWith('/'), `Root-relative URL "${url}" breaks offline Android WebView`);
   }
 
   for (const era of BASE_CATALOG.eras) {
@@ -2401,7 +2390,7 @@ test('v2.0 Expanded systems: Academies, Pets, Galactic Exchange, Resale, Notorie
   void prisonYardWorkout;
 });
 
-test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters cleanly by character context and search query', async () => {
+test('Galactic Codex lore covers all eras, core factions/planets, and filters cleanly by character context and search query', async () => {
   clearEraDataCaches();
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -2427,7 +2416,7 @@ test('Galactic Codex lore covers all 10 eras, core factions/planets, and filters
     assert.ok(count >= 4, `Expected at least 4 entries in category ${cat}, got ${count}`);
   }
 
-  // Every single one of the 10 eras has an era overview + at least 1 battles_legends entry
+  // Every era has an era overview + at least 1 battles_legends entry
   for (const era of cwCatalog.eras) {
     const eraLore = getLoreForEra(era.id, cwCatalog);
     assert.ok(eraLore.length >= 2, `Expected >= 2 lore entries for era ${era.id}, got ${eraLore.length}`);
@@ -2690,57 +2679,7 @@ test('Expanded life-sim mechanics: 18 Character Origins, Minigame Mastery stats,
   assert.equal(medRes.state.actionsRemaining, injured.actionsRemaining - 1);
 });
 
-test('All 1,514 jobs across 11 eras and all 28 crimes receive role-appropriate minigames with zero Jedi/Force games on crime or non-Force military roles', async () => {
-  clearEraDataCaches();
-  const fetcher = createLocalFileFetcher();
-  const FORCE_GAMES = new Set(['lightsaber_duel', 'force_telekinesis', 'kyber_resonance', 'holocron_alchemy']);
-  const CRIME_FACTIONS = new Set([
-    'hutt_cartel',
-    'bounty_hunters_guild',
-    'crimson_dawn',
-    'pyke_syndicate',
-    'black_sun',
-    'zann_consortium',
-    'exchange',
-  ]);
-
-  let totalJobsAudited = 0;
-  for (const era of BASE_CATALOG.eras) {
-    const hydrated = await hydrateCatalogForEra(BASE_CATALOG, era.id, { fetcher });
-    for (const job of hydrated.jobs) {
-      totalJobsAudited += 1;
-      const arch = getJobArchetype(job);
-      const games = getMinigamesForJob(job, hydrated);
-      assert.equal(games.length, 7, `Job ${job.id} (${job.title}) should have 7 duty minigames`);
-
-      if (CRIME_FACTIONS.has(job.faction) || arch === 'underworld_bounty') {
-        assert.notEqual(
-          arch,
-          'force_order',
-          `Crime job ${job.id} (${job.title}) must not map to force_order`
-        );
-        for (const g of games) {
-          assert.equal(
-            FORCE_GAMES.has(g.type),
-            false,
-            `Crime job ${job.id} (${job.title}) must not include Jedi/Force minigame ${g.type}`
-          );
-        }
-      }
-
-      if (arch === 'military_combat') {
-        for (const g of games) {
-          assert.equal(
-            FORCE_GAMES.has(g.type),
-            false,
-            `Military job ${job.id} (${job.title}) must use blaster/tactical minigames, not ${g.type}`
-          );
-        }
-      }
-    }
-  }
-  assert.equal(totalJobsAudited, TOTAL_PLAYABLE_JOBS);
-
+test('Crime side gigs never assign Force minigames', () => {
   for (const crime of BASE_CATALOG.crimes) {
     assert.equal(
       FORCE_GAMES.has(crime.minigameType),

@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import { createCharacter, ensureGalacticTimelineState, hydrateCatalogForEra } from './engine';
 import { ensureGalacticExpansionState } from './travelLog';
@@ -13,15 +12,6 @@ import {
 import { toggleFleetMothball } from './chronicleSystems';
 import { setFleetPatrolDirective } from './fleetExpansion';
 import type { CharacterState } from './types';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
-    const data = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(data);
-  };
-}
 
 test('buildFleetSupplyChainMatrix computes all 5 canon convoy routes, active trade standings, and 9 regional escort readiness rows', async () => {
   const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {

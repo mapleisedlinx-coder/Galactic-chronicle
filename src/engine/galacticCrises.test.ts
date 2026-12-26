@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
@@ -13,15 +12,6 @@ import {
   interveneInGalacticCrisis,
   stepAnnualGalacticCrises,
 } from './engine';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const rel = url.replace(/^(?:\.\/|\/)+/, '');
-    const fullPath = path.resolve(process.cwd(), 'public', rel);
-    const raw = await fs.readFile(fullPath, 'utf-8');
-    return JSON.parse(raw);
-  };
-}
 
 afterEach(() => {
   clearEraDataCaches();

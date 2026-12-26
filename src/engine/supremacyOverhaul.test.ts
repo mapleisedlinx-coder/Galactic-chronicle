@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import { calculateYearlyApCapacity } from './actionPoints';
 import {
@@ -20,15 +19,6 @@ import {
   hydrateCatalogForEra,
 } from './engine';
 import type { CharacterState, GameCatalog, JobData } from './types';
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
-    const data = await readFile(filePath, 'utf-8');
-    return JSON.parse(data);
-  };
-}
 
 async function getHydratedCatalog(eraId = 'clone_wars'): Promise<GameCatalog> {
   return hydrateCatalogForEra(BASE_CATALOG, eraId, {

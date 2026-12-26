@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   MEET_NEIGHBOR_COST,
@@ -39,15 +38,6 @@ import { OPERA_ARTS_ENTRY_COST, competePodracingOrArts } from './everydayExpande
 
 function fixedRng(val: number): () => number {
   return () => val;
-}
-
-function createLocalFileFetcher() {
-  return async (url: string): Promise<unknown> => {
-    const cleanRel = url.replace(/^(?:\.\/|\/)+/, '');
-    const filePath = path.resolve(process.cwd(), 'public', cleanRel);
-    const data = await fs.readFile(filePath, 'utf-8');
-    return JSON.parse(data);
-  };
 }
 
 test('Planetary Living Almanac covers all charted worlds and all eras', async () => {
