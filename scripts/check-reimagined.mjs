@@ -56,6 +56,8 @@ try {
       await page.setViewportSize({width,height:844});
       await ties.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await ties.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.ok(await page.locator('.ct-actions button span.truncate').evaluateAll(labels =>
+        labels.length === 8 && labels.every(el => el.scrollWidth <= el.clientWidth + 1)), 'Quick actions clipped at '+width);
       await page.screenshot({path:'ui-checks/close-ties-'+width+'.png'});
     }
     await page.setViewportSize({width:390,height:844});
@@ -441,8 +443,10 @@ try {
   assert.ok(await byId('career-menu').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.screenshot({path:'ui-checks/command-career.png'});
   await tap('career-recent');
+  await tap('career-duty-consoles-tab-service');
   await tap('service-Record');
   await byId('officer-specialty').waitFor();
+  await tap('career-duty-consoles-tab-frontlines');
   await tap('frontlines');
   const front = byId('front-panel');
   await front.waitFor();
@@ -472,6 +476,7 @@ try {
   await page.locator('.im-air[data-stage="Return"]').waitFor();
   assert.match(await byId('front-debrief').innerText(), /Tev Orin made it back/);
   await tap('military-aar-close-btn');
+  await tap('career-duty-consoles-tab-frontlines');
   await tap('frontlines');
   await tap('front-Record');
   await front.getByText(/Objective lost/).waitFor();
@@ -480,6 +485,7 @@ try {
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
+  await tap('career-duty-consoles-tab-frontlines');
   await tap('frontlines');
   await tap('front-Record');
   assert.match(await front.innerText(), /Objective lost/);
@@ -546,6 +552,7 @@ try {
   await tap('rl-career');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-affairs');
   await tap('shadows');
   await tap('sa-hire0');
   await tap('sa-trace');
@@ -556,6 +563,7 @@ try {
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-affairs');
   await tap('shadows');
   await tap('sa-rescue');
   assert.match(await byId('sa-last').innerText(),/Nera Venn/);
@@ -574,6 +582,7 @@ try {
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-affairs');
   await tap('ascendancy');
   assert.match(await byId('sa-last').innerText(),/night clinics/);
   assert.equal(await byId('sa-order-docks').count(),0);
@@ -592,6 +601,7 @@ try {
   await tap('rl-career');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-affairs');
   await tap('ascendancy');
   await tap('sa-promise-clinic');
   await tap('sa-close');
@@ -617,6 +627,7 @@ try {
   await tap('rl-career');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-boardroom');
   await tap('boardroom');
   await tap('br-firm0');
   await tap('br-Supply');
@@ -650,6 +661,7 @@ try {
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-boardroom');
   await tap('boardroom');
   await tap('br-Supply');
   assert.match(await byId('br-order').innerText(), /Relief/);

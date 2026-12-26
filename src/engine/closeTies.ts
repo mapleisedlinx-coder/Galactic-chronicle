@@ -155,5 +155,5 @@ export function answerTie(s: Life, id: string, action: TieAction) {
   const updated: Person = { ...r, role, affinity, closeTie: changed };
   const state = note({ ...next, relationships: next.relationships.map(p => p === r ? updated : p) },
     'ties_answer', story.title + ' · ' + r.name, body);
-  return { success: true, state, message: body };
+  return { success: true, state, message: r.name + ' · ' + body };
 }

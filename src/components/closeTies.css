@@ -52,5 +52,11 @@
 @container (max-width: 330px) {
   .ct-actions button { padding-inline: 6px; justify-content: center; text-align: center }
   .ct-actions button > span:first-child { display: none }
-  .ct-actions button .truncate { white-space: normal; overflow-wrap: anywhere }
+}
+.ct-actions button .truncate { white-space: normal; overflow-wrap: anywhere }
+@media (min-width: 1024px) {
+  @container (max-width: 660px) {
+    .ct-actions button { padding-inline: 5px; justify-content: center; text-align: center }
+    .ct-actions button > span:first-child { display: none }
+  }
 }
