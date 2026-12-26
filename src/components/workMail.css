@@ -53,8 +53,8 @@
   align-items: center;
   gap: 6px;
 }
-.gc-mail .wm-from { justify-content: space-between; flex-wrap: wrap; color: #b6daea; font-size: 12px }
-.gc-mail .wm-next { justify-content: center; color: #9adeee; background: #182c41; border-radius: 9px; padding: 6px 12px }
+.gc-mail .wm-from { justify-content: space-between; color: #b6daea; font-size: 12px }
+.gc-mail .wm-next { flex: none; justify-content: center; color: #9adeee; background: #182c41; border-radius: 9px; padding: 6px 12px }
 .gc-mail .wm-past { border-left: 2px solid #e3ac63; padding-left: 9px; color: #f6d59c; font-size: 12px }
 .gc-mail .wm-option {
   display: block;

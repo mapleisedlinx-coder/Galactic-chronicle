@@ -58,6 +58,7 @@ try {
     }
     await page.setViewportSize({width:390,height:844});
     await tap('wm-next');
+    assert.equal(await byId('wm-toggle').getAttribute('aria-expanded'),'true');
     await byId('wm-bold').waitFor();
     await tap('wm-next');
     await tap('wm-crew');

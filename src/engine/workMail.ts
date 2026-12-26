@@ -8,7 +8,7 @@ import { applyScaledStatMods } from './statGrowth';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { workLetters } from './workLetters';
 import {
-  WORKPLACE_ARCS, claimWorkplaceConsequence, ensureWorkplaceState, getNextAvailableWorkplaceArcId,
+  WORKPLACE_ARCS, claimWorkplaceConsequence, ensureWorkplaceState, getNextAvailableWorkplaceArcId, getWorkplaceRoster,
   isWorkplaceConsequenceReady, resolveWorkplaceArcChoice, startWorkplaceArc, workplaceContact,
   type WorkplaceMemory, type WorkReply, type WorkplaceArcId, type WorkplaceChoiceId,
 } from './workplaceStories';
@@ -117,11 +117,13 @@ export function workMail(s: Life, c: GameCatalog): WorkItem[] {
   const id = arc?.id ?? (job && getNextAvailableWorkplaceArcId(s));
   if (id && (!arc || arc.stage === 'decide')) {
     const def=WORKPLACE_ARCS[id];
+    const team=getWorkplaceRoster(s);
+    const person=def.preferredRole==='Rival'?team.rival:def.preferredRole==='Boss'?team.boss:team.coworker;
     items.push({
       key:'decision-'+id, kind:'decision', arc:id, title:def.title,
-      source:arc ? arc.counterpartName+' · '+arc.jobTitle : def.preferredRole+' · '+job!.title,
+      source:arc ? arc.counterpartName+' · '+arc.jobTitle : (person?.name ?? def.preferredRole)+' · '+job!.title,
       text:def.setup, choices:Object.values(def.choices).map(o=>({
-        id:o.id,label:o.label,detail:'Free · '+signed(o.meritImmediate)+' merit · '+o.reputationTag,
+        id:o.id,label:o.label,detail:'Free · '+signed(Math.min(o.meritImmediate,100-(s.promotionMerit ?? 0)))+' merit · '+o.reputationTag,
       })),
     });
   }

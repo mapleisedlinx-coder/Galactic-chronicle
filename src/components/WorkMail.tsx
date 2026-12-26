@@ -22,6 +22,7 @@ export function WorkMail({state:s, catalog, commit}: {
   const lock=socialLock(s);
   const title=receipt?.title ?? item?.title;
   const next=()=> {
+    toggle(true);
     select(items[(items.indexOf(item)+1)%items.length].key);
     setReceipt(undefined);
   };
@@ -53,8 +54,8 @@ export function WorkMail({state:s, catalog, commit}: {
       </> : <>
         <div className="wm-from">
           <strong>{item.source}</strong>
-          {items.length>1 && <button type="button" className="wm-next" data-testid="wm-next" onClick={next}>
-            {items.indexOf(item)+1} / {items.length} <ArrowRight size={15} aria-label="Next message"/>
+          {items.length>1 && <button type="button" className="wm-next" data-testid="wm-next" aria-label="Next message" onClick={next}>
+            {items.indexOf(item)+1} / {items.length} <ArrowRight size={15} aria-hidden/>
           </button>}
         </div>
         {item.history && <p className="wm-past" data-testid="wm-history">{item.history}</p>}
