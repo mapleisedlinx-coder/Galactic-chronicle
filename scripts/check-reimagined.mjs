@@ -22,6 +22,65 @@ try {
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // A saved crew at three stages. These are real UI actions in a private profile.
+  {
+    const pilot = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(9000);
+    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    await page.addInitScript(state => {
+      Math.random = () => .82;
+      const key = 'sw_life_sim_save_slots_v2';
+      const person = {age:26,species:'Human',alive:true,affinity:72};
+      state.relationships.push(
+        {...person,id:'shift',name:'Sol Rian',role:'Coworker',closeTie:{owner:state.id,kind:'work',started:25}},
+        {...person,id:'rival',name:'Vela Tan',role:'Rival',affinity:28,
+          closeTie:{owner:state.id,kind:'rival',started:24,decided:25,path:'give'}},
+        {...person,id:'friend__1',name:'Ina Sol',role:'Friend'}
+      );
+      if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+        slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+      }));
+    },pilot);
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    const ties = byId('close-ties');
+    const person = byId('ties-person');
+    await byId('ties-return').waitFor();
+    await tap('ties-collect');
+    await byId('ties-finished').waitFor();
+    assert.match(await ties.innerText(),/Friend/i);
+    await person.selectOption('shift');
+    await byId('ties-choose').waitFor();
+    for (const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      await ties.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await ties.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await page.screenshot({path:'ui-checks/close-ties-'+width+'.png'});
+    }
+    await page.setViewportSize({width:390,height:844});
+    await tap('ties-give');
+    await byId('ties-waiting').waitFor();
+    await person.selectOption('friend__1');
+    await tap('ties-visit');
+    await byId('ties-waiting').waitFor();
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.relationships
+      .some(r=>r.id==='friend__1' && r.closeTie && r.role==='Friend'));
+    await page.reload();
+    await tap('title-continue-btn');
+    await tap('ties-toggle');
+    await person.selectOption('rival');
+    await byId('ties-finished').waitFor();
+    assert.equal(await byId('ties-collect').count(),0);
+    await person.selectOption('shift');
+    assert.match(await byId('ties-waiting').innerText(),/retrieving it/i);
+    await person.selectOption('friend__1');
+    await tap('ties-court');
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.relationships
+      .some(r=>r.id==='friend__1' && r.role==='Partner'));
+    await page.close();
+    console.log('7.7 Close Ties verified a rivalry, two visits, explicit courtship and saved decisions across three widths.');
+  }
   // An old family save can reach Succession Preview without creating a new child.
   const elder = JSON.parse(await readFile('scripts/fixtures/family.json','utf8'));
   page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});

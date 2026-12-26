@@ -1,3 +1,5 @@
+import { CloseTies } from './CloseTies';
+import { socialLock } from '../engine/closeTies';
 import React, { useState } from 'react';
 import { Briefcase, GraduationCap, HeartHandshake, HeartPulse, Sparkles } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -112,7 +114,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         <button
           type="button"
           data-testid="quick-act-social"
-          disabled={disabled}
+          disabled={disabled || !!socialLock(state)}
           onClick={() => dispatchResult(runQuickSocialSpark(state, catalog))}
           className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#A78BFA]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
@@ -124,7 +126,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
               Social Spark
             </span>
             <span className="block text-[10px] text-[#8FA0B5] truncate">
-              Meet or bond · +Morale
+              Meet or bond · 1 AP
             </span>
           </span>
         </button>
@@ -170,9 +172,10 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         </button>
       </div>
 
+      <CloseTies key={state.id + '/' + state.age} state={state} catalog={catalog} dispatch={dispatchResult} />
       {lastBeat && (
         <div
-          data-testid="quick-life-feedback"
+          role="status" data-testid="quick-life-feedback"
           className={`text-xs px-2.5 py-1.5 rounded-lg border ${
             lastBeat.tone === 'alert'
               ? 'border-[#F87171]/30 bg-[#261116]/70 text-[#FCA5A5]'

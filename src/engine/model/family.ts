@@ -4,6 +4,8 @@ import type { EstateWillPlanId } from './divergence';
 import type { WillDirectiveId } from './world';
 
 export interface RelationshipRecord {
+  closeTie?: import('../tieStories').CloseTie;
+  friendsOnlyWith?: string;
   id: string;
   name: string;
   role: string;

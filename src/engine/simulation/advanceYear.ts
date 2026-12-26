@@ -6,6 +6,7 @@ import { advanceBeacon } from '../beacon';
 import { advanceHome } from '../homecoming';
 import { advanceGalaxy } from '../galaxyPulse';
 import { calculateYearlyApCapacity, createEmptyAnnualApLedger } from '../actionPoints';
+import { announceTies } from '../closeTies';
 import { followUp } from '../fieldNotes';
 import { settleYear } from '../annualBudget';
 import { expireOverdueBuybacksOnAgeUp } from '../recoveryArcs';
@@ -1378,7 +1379,7 @@ export function ageUpYear(
     const expected = getAnnualEconomyBreakdown(state,catalog,true).net;
     const shipped = state.winds?.manifest && end.winds?.completed === state.winds.completed+1;
     const shipment = shipped ? end.winds!.net - state.winds!.net + state.winds!.manifest!.cost : 0;
-    return enforceAttributeHardCaps({...followUp(end), lastBudget: {
+    return enforceAttributeHardCaps({...announceTies(followUp(end)), lastBudget: {
       year:nextYear, expected, recurring:netCredits-districtAndInsurance, events:dispatchCredits+eraPressureTick.creditsDelta+rippleTick.creditsDelta, actual:end.credits-state.credits, shipment,
     }});
   };
