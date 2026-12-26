@@ -1,9 +1,33 @@
 {
-  "version": "7.7.0",
-  "codename": "Close Ties",
-  "releasedLabel": "Version 7.7",
-  "summary": "Choose someone on My Life and see what happens when you show up again next year. A classmate can become a lifelong friend, a rival can offer a truce, and a quiet favor can give you time back.",
+  "version": "7.8.0",
+  "codename": "Common Ground",
+  "releasedLabel": "Version 7.8",
+  "summary": "An empty hangar, a set of keys and a person you trust. Build something together on your current world and leave a piece of it to the next generation.",
   "highlights": [
+    {
+      "id": "v780_founders",
+      "category": "events",
+      "title": "Two names over the door",
+      "metric": "3 projects · 6 outcomes",
+      "summary": "Open Close Ties on My Life. With a trusted contact, turn an old hangar into a night clinic, flight school or freight co-op. A finished story can also bring an invitation straight to your year.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v780_shifts",
+      "category": "upgrades",
+      "title": "Your crew takes a shift",
+      "metric": "2 years · 1 AP per shift",
+      "summary": "Work a shift yourself or leave a spare action for Auto. Decide between stronger benefits on the founding world and a smaller benefit anywhere. Your crew can finish from the original plans if a co-founder is gone.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v780_legacy",
+      "category": "upgrades",
+      "title": "A family pass",
+      "metric": "3 visits · 1 heir pass",
+      "summary": "Come back once a year for care, training or a dividend. The next heir receives a separate pass with both founders’ names, even after all three visits are used.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v770_ties",
       "category": "events",

@@ -1,0 +1,73 @@
+.gc-ground {
+  --mint: #92e4cc;
+  background: #0c1922;
+  border: 1px solid #29504f;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e0f1f3;
+  text-align: left;
+  container-type: inline-size;
+}
+.gc-ground header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1px solid #254248;
+  background:
+    linear-gradient(105deg, #112d34 15%, #10303b80),
+    repeating-linear-gradient(90deg, #7bd4c614 0 1px, transparent 1px 20px),
+    repeating-linear-gradient(0deg, #7bd4c614 0 1px, transparent 1px 20px);
+}
+.gc-ground .cg-seal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #4d9289;
+  border-radius: 50%;
+  background: #0b202b;
+  color: var(--mint);
+}
+.gc-ground h3 { font-size: 16px; font-weight: 700; line-height: 1.3; color: white }
+.gc-ground small { display: block; color: #b4ccd4; font-size: 12px; font-weight: 450 }
+.gc-ground header small { color: var(--mint) }
+.gc-ground .cg-track { flex: none; margin-left: auto; font-size: 12px; color: #ffd093; text-align: right }
+.cg-track div { display: flex; gap: 3px; margin-top: 4px }
+.cg-track i { width: 28px; height: 4px; border-radius: 3px; background: #38505d }
+.cg-track i.on { background: #ffd093 }
+.cg-content, .cg-pass, .cg-plans .cg-list { display: grid; gap: 9px; padding: 11px; grid-template-columns: minmax(0,1fr) }
+.cg-routes { display: grid; gap: 8px }
+.gc-ground button {
+  padding: 10px 12px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 650;
+  background: #153736;
+  color: #dbfff3;
+  text-align: left;
+  border: 1px solid #3d8076;
+  border-radius: 10px;
+  white-space: normal;
+}
+.gc-ground button small { margin-top: 3px }
+.gc-ground :is(.cg-back, .cg-routes button + button) { background: #15273c; border-color: #385675; color: #e2eeff }
+.gc-ground button.cg-back { background: transparent; border: none; padding: 4px; text-align: center }
+.gc-ground button:hover:enabled { border-color: var(--mint) }
+.gc-ground button:disabled { opacity: .55 }
+.gc-ground button:focus-visible { outline: 2px solid #ffce82; outline-offset: 2px }
+.cg-plans svg, .gc-ground :is(small,strong) svg { display: inline; vertical-align: middle; margin-right: 4px }
+.gc-ties .cg-plans > button { background: #143334; border-color: #396c66; color: #bcfce8 }
+.gc-ties .cg-plans > button svg:last-child { float: right; margin-top: 2px }
+.cg-plans .cg-list { background: #0a1524; padding: 10px; border-radius: 10px }
+.cg-plans .cg-list button small:last-child { color: #9de1cd }
+@container (min-width: 470px) {
+  .cg-routes { grid-template-columns: 1fr 1fr }
+}
+@container (max-width: 285px) {
+  .gc-ground .cg-seal { display: none }
+}

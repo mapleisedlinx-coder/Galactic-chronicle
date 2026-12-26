@@ -1,3 +1,4 @@
+import { inheritProject, readPass, readProject, type LegacyPass, type Project } from './commonGround';
 import { relayCaption } from './workshop';
 import {inheritDock, type Keepsake} from './dockside';
 import type { CharacterState as Life, EventData } from './types';
@@ -25,6 +26,7 @@ type RecordOfLife = {
   goal?: Ambition; reward?: Settlement; promise?: string;
 };
 export type LifeLine = {
+  project?: Project; legacyPass?: LegacyPass;
   manual?: boolean;
   lastActivity?: { year:number; title:string; text:string };
   goal?: Ambition; reward?: Settlement; grant?: boolean; restYear?: number;
@@ -34,7 +36,7 @@ const validGoal = (a: unknown): a is Ambition => typeof a === 'string' && Object
 const settlement = (r: unknown) => r === 'now' || r === 'heir' ? r : undefined;
 const MAX_LIVES = 12;
 const RECENT = 10;
-export function readLine(raw?: LifeLine): LifeLine | undefined {
+export function readLine(raw?: LifeLine, owner?: string, age?: number): LifeLine | undefined {
   if (!raw || typeof raw !== 'object') return;
   const history: RecordOfLife[] = [];
   if (Array.isArray(raw.history)) for (const item of raw.history.slice(0,MAX_LIVES)) {
@@ -46,7 +48,13 @@ export function readLine(raw?: LifeLine): LifeLine | undefined {
       ...(validGoal(goal) ? {goal,reward:settlement(reward)} : {})});
   }
   const day = raw.lastActivity;
+  const project = readProject(raw.project);
+  const legacyPass = readPass(raw.legacyPass);
+  const validProject = project && (owner === undefined || project.owner === owner) &&
+    (age === undefined || (project.lastVisit ?? project.opened ?? project.first ?? project.started) <= age);
   return {
+    ...(validProject ? {project} : {}),
+    ...(legacyPass ? {legacyPass} : {}),
     ...(raw.manual === true ? {manual:true} : {}),
     ...(day && Number.isSafeInteger(day.year) && typeof day.title === 'string' && typeof day.text === 'string'
       ? {lastActivity:{year:day.year,title:day.title.slice(0,110),text:day.text.slice(0,360)}} : {}),
@@ -79,7 +87,7 @@ export function inheritLine(parent: Life, heir: Life): Life {
   const {goal,reward,history=[]} = parent.lifeLine ?? {};
   const record = {name:parent.name, generation:parent.generation ?? 1, age:parent.age, year:parent.currentYear,
     title:chapter(parent),goal,reward};
-  return {...heir,dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{manual:parent.lifeLine?.manual,history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
+  return {...heir,dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{legacyPass:inheritProject(parent),manual:parent.lifeLine?.manual,history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
 }
 
 function note(s: Life, title:string, body:string): Life {

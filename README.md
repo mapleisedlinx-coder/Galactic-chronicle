@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [7.8 · Common Ground](docs/common-ground.md) lets two people build a clinic, flight school or freight co-op and pass its benefits to an heir.
+
 - [7.7 · Close Ties](docs/close-ties.md) brings seven returning stories, favors and deliberate relationship choices to My Life.
 
 - [6.5 · Practice Arcade](docs/practice-arcade.md) opens all 29 games for free practice with live guidance and touch controls.
@@ -16,7 +18,7 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 - [Code guide for 6.1.1](docs/architecture.md) maps each system and screen to its implementation and tests.
 
-- **[Living Galaxy roadmap for 5.0–7.7](Comprehensive%20Upgrade.md#living-galaxy-roadmap)** covers the release sequence and the first playable scenario.
+- **[Living Galaxy roadmap for 5.0–7.8](Comprehensive%20Upgrade.md#living-galaxy-roadmap)** covers the release sequence and the first playable scenario.
 - [Release notes](src/data/release_notes.json) describe shipped changes.
 - [Player guides](docs/) explain individual systems, including [Command & Kin](docs/command-and-kin.md), [Infinite Lives](docs/infinite-lives.md), [Immersion](docs/immersion.md), [Shadows & Ascendancy](docs/shadows-ascendancy.md), [Butterfly Effect](docs/butterfly-effect.md), [Tycoon](docs/tycoon.md), [Horizons](docs/horizons.md), [Frontlines](docs/frontlines.md), [Bloodlines](docs/bloodlines.md), [Reimagined](docs/reimagined.md), [The Living Galaxy](docs/the-living-galaxy.md), [Odyssey](docs/odyssey.md), [Starhaven](docs/starhaven.md) and [The Ninth Beacon](docs/the-ninth-beacon.md).
 - [Agent instructions](AGENTS.md) point future contributors to the shared plan.

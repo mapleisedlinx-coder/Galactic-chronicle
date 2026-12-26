@@ -1,3 +1,5 @@
+import { ProjectPlans } from './CommonGround';
+import { canPlan } from '../engine/commonGround';
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Heart, Users } from 'lucide-react';
 import { getBonusApStatus, hasActionPoints } from '../engine/actionPoints';
@@ -20,6 +22,7 @@ const stages = { new: 'Spend time', waiting: 'Next year', choose: 'Reply', retur
 export function CloseTies({ state: s, catalog, dispatch }: Props) {
   const people = tieContacts(s);
   const due = people.filter(p => ['choose','return'].includes(tieStage(s,p))).length;
+  const possible = people.some(p => canPlan(s,p));
   const [open, setOpen] = useState(due > 0);
   const [selected, select] = useState('');
   const r = people.find(person => person.id === selected) ?? people[0];
@@ -45,7 +48,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
     <button type="button" className="ct-head" data-testid="ties-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
       <Users size={17} aria-hidden />
       <strong>Close Ties</strong>
-      <span>{due ? due + ' waiting' : 'Choose someone'}</span>
+      <span>{due ? due + ' waiting' : possible ? 'Build together' : 'Choose someone'}</span>
       {open ? <ChevronUp size={17}/> : <ChevronDown size={17}/>}
     </button>
     {open && <div className="ct-inner">
@@ -56,7 +59,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
           <select aria-label="Choose someone" data-testid="ties-person" value={r.id}
             onChange={e => select(e.target.value)}>
             {people.map(p => <option value={p.id} key={p.id}>
-              {p.name} · {stages[tieStage(s,p)]}
+              {p.name} · {stages[tieStage(s,p)]}{canPlan(s,p) ? ' · Build' : ''}
             </option>)}
           </select>
           <div className="ct-bond">
@@ -105,6 +108,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
           select(r.id);
           dispatch(runQuickSocialSpark(s, catalog, Math.random, r.id));
         }}>Spend time with {r.name} · {price}</button>}
+      {canPlan(s,r) && <ProjectPlans key={r.id} s={s} catalog={catalog} person={r} dispatch={dispatch}/>}
       {romance && <button type="button" data-testid="ties-court" className="ct-romance" disabled={paid}
         onClick={() => {
           select(r.id);

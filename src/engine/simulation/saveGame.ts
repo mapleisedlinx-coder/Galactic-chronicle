@@ -181,7 +181,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     sovereignHorizon: readSovereignHorizon(parsed.sovereignHorizon),
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
     swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),
-    lifeLine: readLine(parsed.lifeLine),
+    lifeLine: readLine(parsed.lifeLine, parsed.id, parsed.age),
     familyTrait: (parsed.generation ?? 1)>1 ?
       (parsed.familyTrait==='navigator' || parsed.familyTrait==='declined' ? parsed.familyTrait : 'offered') : undefined,
     commission:

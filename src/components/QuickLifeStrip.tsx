@@ -1,3 +1,4 @@
+import { CommonGround } from './CommonGround';
 import { CloseTies } from './CloseTies';
 import { socialLock } from '../engine/closeTies';
 import React, { useState } from 'react';
@@ -172,6 +173,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         </button>
       </div>
 
+      <CommonGround s={state} dispatch={dispatchResult} />
       <CloseTies key={state.id + '/' + state.age} state={state} catalog={catalog} dispatch={dispatchResult} />
       {lastBeat && (
         <div

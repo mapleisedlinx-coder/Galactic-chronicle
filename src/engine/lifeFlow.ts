@@ -1,3 +1,4 @@
+import { projectShift, shiftTitle } from './commonGround';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { workshopAction, workshopView } from './workshop';
 import { worldMenu } from './worldActions';
@@ -45,6 +46,9 @@ export function freeTime(s: Life, c: GameCatalog): Activity | undefined {
     const lesson=workshopView(s).choices.find(o=>!o.lock && (o.id==='wind' || o.id==='test'));
     if (lesson) return {title:lesson.label,ap:1,run:()=>workshopAction(s,lesson.id)};
   }
+  // Construction may use spare time. Design choices and visits always belong to the player.
+  const shift = shiftTitle(s);
+  if (shift) return {title:shift,ap:1,run:()=>projectShift(s)};
   const place = c.planets.find(p=>p.id===s.currentPlanetId);
   if (place && s.lifeLine?.goal === 'skies' && !s.lifeLine.reward &&
       (s.postcards?.length ?? 0)<MAX_CARDS && !s.postcards?.some(p=>p.planet===place.id)) {
