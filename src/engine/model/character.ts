@@ -106,6 +106,8 @@ import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldSt
 
 export interface CharacterState {
   unifiedHorizon?: import('../crossSystemRipples').UnifiedHorizonState;
+  closeTieArchive?: import('../tieStories').CloseTieArchiveEntry[];
+  closeTieCallbacks?: Record<string, string>;
   dock?: import('../dockside').Dockside;
   familyTrait?: import('../commandAndKin').Trait;
   commission?: import('../commandAndKin').Path;
@@ -437,6 +439,8 @@ export interface CharacterState {
   momentum?: MomentumState;
   /** v7.5 Golden Consortium: subsidiaries, IPO status, Ancestral House Seat, and Dynasty Politics */
   tycoonEmpire?: TycoonEmpireState;
+  /** v8.0 Line of Work: recurring workplace arcs, negotiated salary bonus, and promotion reviews */
+  workplace?: import('../workplaceStories').WorkplaceState;
   chronicle: ChronicleEntry[];
 }
 

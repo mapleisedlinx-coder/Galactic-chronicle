@@ -338,6 +338,373 @@
           ]
         }
       ]
+    },
+    {
+      "id": "museum_curator_provenance",
+      "category": "civilian_career",
+      "title": "Vault Provenance Audit",
+      "subtitle": "2-Beat Civilian Career · Relic Authentication & Repatriation",
+      "entryCondition": {
+        "minAge": 18
+      },
+      "repeatLimit": 2,
+      "eraFallback": "Sector museums and antiquities houses contend with disputed star-era relics in every regime.",
+      "outcomeEffect": "Builds archival reputation (+4 Intellect, +6 Faction Rep) and logs a curator ally in NPC Memory.",
+      "steps": [
+        {
+          "id": "beat_1_inspect",
+          "prompt": "Beat 1 of 2 · Authenticate the Crate: An anonymous collector offers an undocumented astrolabe whose alloy matches looted Mid-Rim temple vaults.",
+          "choices": [
+            {
+              "id": "run_spectroscopy",
+              "label": "Run Full Isotope Provenance Scan (140 cr)",
+              "detail": "Establish airtight provenance (-140 cr, +3 Intellect, +4 Promotion Merit).",
+              "costCredits": 140,
+              "effects": {
+                "intellect": 3,
+                "promotionMerit": 4
+              }
+            },
+            {
+              "id": "consult_guild_records",
+              "label": "Cross-Check Older Dockside Manifests",
+              "detail": "Slower trace with zero credit outlay (+2 Intellect, +2 Charisma).",
+              "effects": {
+                "intellect": 2,
+                "charisma": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "beat_2_disposition",
+          "prompt": "Beat 2 of 2 · Decide the Relic's Home: Your scan proves the astrolabe belongs to a displaced frontier parish, while a wealthy donor bids for private display.",
+          "choices": [
+            {
+              "id": "repatriate_relic",
+              "label": "Repatriate the Astrolabe with Public Citation",
+              "detail": "+650 cr archival stipend, +6 Faction Rep, +6 Morale; parish archivist remembers you.",
+              "effects": {
+                "credits": 650,
+                "factionRep": 6,
+                "morale": 6,
+                "npcMemory": {
+                  "npcId": "pack_curator_archivist",
+                  "npcName": "Sora Velis",
+                  "role": "Mid-Rim Chief Archivist",
+                  "relation": "ally",
+                  "note": "Remembers your integrity when you returned the looted astrolabe to its home archive."
+                }
+              }
+            },
+            {
+              "id": "broker_shared_loan",
+              "label": "Negotiate a Funded Touring Exhibition",
+              "detail": "+950 cr endowment, +3 Charisma, +4 Intellect, +3 Faction Rep.",
+              "effects": {
+                "credits": 950,
+                "charisma": 3,
+                "intellect": 4,
+                "factionRep": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xenobiology_terraforming_survey",
+      "category": "civilian_career",
+      "title": "Frontier Biosphere Survey",
+      "subtitle": "2-Beat Science & Terraforming · Field Sampling & Colony Charter",
+      "entryCondition": {
+        "minAge": 18
+      },
+      "repeatLimit": 2,
+      "eraFallback": "Outer Rim colony boards always need soil chemists and xenobiologists to keep marginal worlds breathable.",
+      "outcomeEffect": "Improves frontier science credentials (+5 Intellect, +750 cr) and records a survey partner in NPC Memory.",
+      "steps": [
+        {
+          "id": "beat_1_sample",
+          "prompt": "Beat 1 of 2 · Spore Bloom on the Moisture Ridge: A terraforming station's filtration towers are clogging with a resilient native moss.",
+          "choices": [
+            {
+              "id": "culture_symbiote",
+              "label": "Culture the Moss to Test Water-Purification Yield",
+              "detail": "Methodical lab work (+3 Intellect, +3 Morale).",
+              "effects": {
+                "intellect": 3,
+                "morale": 3
+              }
+            },
+            {
+              "id": "deploy_field_probes",
+              "label": "Charter Aerial Moisture Probes (200 cr)",
+              "detail": "Map the entire watershed quickly (-200 cr, +4 Intellect, +5 Promotion Merit).",
+              "costCredits": 200,
+              "effects": {
+                "intellect": 4,
+                "promotionMerit": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "beat_2_charter",
+          "prompt": "Beat 2 of 2 · Colony Charter Recommendation: The moss actually neutralizes heavy-metal runoff if left undisturbed, slowing quarry expansion by one season.",
+          "choices": [
+            {
+              "id": "protect_watershed",
+              "label": "Certify a Protected Bio-Filter Zone",
+              "detail": "+750 cr science grant, +6 Morale, +5 Faction Rep; botanist ally recorded.",
+              "effects": {
+                "credits": 750,
+                "morale": 6,
+                "factionRep": 5,
+                "npcMemory": {
+                  "npcId": "pack_xeno_botanist",
+                  "npcName": "Dr. Kaelen Orin",
+                  "role": "Colony Terraforming Lead",
+                  "relation": "favor",
+                  "note": "Owes you a research favor after your watershed charter saved the colony's clean aquifers."
+                }
+              }
+            },
+            {
+              "id": "hybrid_harvest",
+              "label": "License Controlled Bio-Filter Cartridges",
+              "detail": "+1,150 cr patent payout, +3 Intellect, +3 Charisma.",
+              "effects": {
+                "credits": 1150,
+                "intellect": 3,
+                "charisma": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "podracing_team_chief",
+      "category": "civilian_career",
+      "title": "Canyon Circuit Pit Chief",
+      "subtitle": "2-Beat Swoop & Podracing · Telemetry Calibration & Heat Final",
+      "entryCondition": {
+        "minAge": 18
+      },
+      "repeatLimit": 2,
+      "eraFallback": "From Rim canyon circuits to Core swoop tracks, every racing paddock trades in precision turbines and nerve.",
+      "outcomeEffect": "Earns circuit purse credits, mechanical standing (+4 Intellect/Combat), and a paddock ally.",
+      "steps": [
+        {
+          "id": "beat_1_qualify",
+          "prompt": "Beat 1 of 2 · Pre-Heat Turbine Inspection: Your crew's port binder oscillates at full thrust minutes before qualifying closes.",
+          "choices": [
+            {
+              "id": "machine_custom_baffle",
+              "label": "Fabricate a Balanced Coolant Baffle (160 cr)",
+              "detail": "Reliable qualifying run (-160 cr, +3 Intellect, +2 Morale).",
+              "costCredits": 160,
+              "effects": {
+                "intellect": 3,
+                "morale": 2
+              }
+            },
+            {
+              "id": "trim_power_coupler",
+              "label": "Re-Route Energy Binders on the Grid",
+              "detail": "High-nerve trackside fix (+3 Combat, +3 Charisma).",
+              "effects": {
+                "combat": 3,
+                "charisma": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "beat_2_final",
+          "prompt": "Beat 2 of 2 · Final Lap Wind Shear: Crosswinds sweep the mesa straightaway as a rival pod crowds your pilot's starboard intake.",
+          "choices": [
+            {
+              "id": "call_clean_slipstream",
+              "label": "Call the High Slipstream Line Over Comms",
+              "detail": "+1,100 cr podium share, +5 Morale, +4 Faction Rep; chief mechanic backs you.",
+              "effects": {
+                "credits": 1100,
+                "morale": 5,
+                "factionRep": 4,
+                "npcMemory": {
+                  "npcId": "pack_paddock_pilot",
+                  "npcName": "Breeka Sol",
+                  "role": "Rim Circuit Pilot",
+                  "relation": "ally",
+                  "note": "Credits your calm comms call for taking the canyon final without a scratch."
+                }
+              }
+            },
+            {
+              "id": "prioritize_engine_safety",
+              "label": "Cut Afterburners & Finish Intact for Sponsors",
+              "detail": "+650 cr sponsor bonus, +3 Intellect, -4 Heat, +4 Morale.",
+              "effects": {
+                "credits": 650,
+                "intellect": 3,
+                "heat": -4,
+                "morale": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rim_smuggler_shadow_trace",
+      "category": "bounty_syndicate",
+      "title": "Shadow Relief Corridor",
+      "subtitle": "2-Beat Rim Underworld · Transponder Audit & Blockade Drop",
+      "entryCondition": {
+        "minAge": 18
+      },
+      "repeatLimit": 2,
+      "eraFallback": "Uncharted Rim slip-routes open wherever tariffs spike or blockades tighten around Outer Rim ports.",
+      "outcomeEffect": "Unlocks the Shadow Relief Corridor route tag, lowers or trades heat, and logs a fixer contact.",
+      "steps": [
+        {
+          "id": "beat_1_transponder",
+          "prompt": "Beat 1 of 2 · Cold-Drift Beacon: A freelance broker offers encrypted beacon timing around a sector customs cordon.",
+          "choices": [
+            {
+              "id": "verify_beacon_drift",
+              "label": "Cross-Check Beacon Harmonics Yourself",
+              "detail": "Spot patrol traps early (+3 Intellect, -3 Heat).",
+              "effects": {
+                "intellect": 3,
+                "heat": -3
+              }
+            },
+            {
+              "id": "buy_clean_codes",
+              "label": "Buy Fresh Dockside Clearance Codes (220 cr)",
+              "detail": "Smooth harbor transit (-220 cr, +3 Charisma, +4 Faction Rep).",
+              "costCredits": 220,
+              "effects": {
+                "charisma": 3,
+                "factionRep": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "beat_2_drop",
+          "prompt": "Beat 2 of 2 · Midnight Unload: Two freighters wait at the shadow buoy—one carries clinic generators, the other luxury syndicate spice.",
+          "choices": [
+            {
+              "id": "escort_generators",
+              "label": "Escort the Clinic Generators First",
+              "detail": "+850 cr relief fee, +6 Morale, -4 Heat; tags Shadow Relief Corridor.",
+              "effects": {
+                "credits": 850,
+                "morale": 6,
+                "heat": -4,
+                "contestedRouteTag": "shadow_relief_corridor",
+                "npcMemory": {
+                  "npcId": "pack_shadow_fixer",
+                  "npcName": "Lira Vance",
+                  "role": "Rim Blockade Runner",
+                  "relation": "favor",
+                  "note": "Remembers you put frontier clinics ahead of easy spice margins on the shadow corridor."
+                }
+              }
+            },
+            {
+              "id": "split_broker_cut",
+              "label": "Broker Both Manifests & Take the Syndicate Cut",
+              "detail": "+1,450 cr payout, +3 Charisma, +7 Heat; tags Shadow Relief Corridor.",
+              "effects": {
+                "credits": 1450,
+                "charisma": 3,
+                "heat": 7,
+                "contestedRouteTag": "shadow_relief_corridor"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twilek_ryloth_clan_charter",
+      "category": "species_homeworld",
+      "title": "Ryloth Head-Clan Compact",
+      "subtitle": "2-Beat Species & Homeworld · Bright Lands Council & Trade Pledge",
+      "entryCondition": {
+        "minAge": 18,
+        "speciesIds": ["twilek"],
+        "orHomeworldIds": ["ryloth"],
+        "orFactionIds": ["rebel_alliance", "new_republic", "independent_civilian"]
+      },
+      "repeatLimit": 1,
+      "eraFallback": "Across every era, Ryloth's subterranean dome clans negotiate fiercely to protect their twilight-zone settlements.",
+      "outcomeEffect": "Secures Ryloth clan patronage (+8 Faction Rep, +4 Charisma) and records a Twi'lek envoy in NPC Memory.",
+      "steps": [
+        {
+          "id": "beat_1_council",
+          "prompt": "Beat 1 of 2 · Twilight Dome Hearing: Elders of Kala'uun debate whether to open their ryll-refining domes to independent Rim freighters.",
+          "choices": [
+            {
+              "id": "speak_for_self_rule",
+              "label": "Draft a Clan-Owned Freight Charter",
+              "detail": "Protects local autonomy (+4 Charisma, +4 Faction Rep).",
+              "effects": {
+                "charisma": 4,
+                "factionRep": 4
+              }
+            },
+            {
+              "id": "audit_export_tariffs",
+              "label": "Audit Off-World Broker Tariffs",
+              "detail": "Exposes hidden skimming (+4 Intellect, +300 cr fee).",
+              "effects": {
+                "intellect": 4,
+                "credits": 300
+              }
+            }
+          ]
+        },
+        {
+          "id": "beat_2_compact",
+          "prompt": "Beat 2 of 2 · Seal the Bright Lands Compact: The head-clans ask who will cosign the trade corridor guarantee.",
+          "choices": [
+            {
+              "id": "cosign_clan_charter",
+              "label": "Cosign the Ryloth Self-Reliance Compact",
+              "detail": "+800 cr clan honorarium, +8 Faction Rep, +7 Morale; envoy ally recorded.",
+              "effects": {
+                "credits": 800,
+                "factionRep": 8,
+                "morale": 7,
+                "npcMemory": {
+                  "npcId": "pack_ryloth_envoy",
+                  "npcName": "Numa Syndulla-Vex",
+                  "role": "Ryloth Dome Envoy",
+                  "relation": "ally",
+                  "note": "Stands beside your house after you secured fair trade terms for Kala'uun."
+                }
+              }
+            },
+            {
+              "id": "establish_medical_reserve",
+              "label": "Dedicate a Share to Rim Medical Convoys",
+              "detail": "+500 cr stipend, +6 Morale, -6 Heat, +6 Faction Rep.",
+              "effects": {
+                "credits": 500,
+                "morale": 6,
+                "heat": -6,
+                "factionRep": 6
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "legacyScenarios": [
@@ -361,6 +728,20 @@
       "badgeTitle": "Galactic Border Architect",
       "description": "Reshape or witness 10+ planetary border shifts across crises, wars, or coalitions before retirement.",
       "startingRuleSummary": "10+ Border Shifts · Dynamic Galactic Politics"
+    },
+    {
+      "id": "legacy_bacta_lifeline",
+      "title": "Keeper of the Bacta Line",
+      "badgeTitle": "Bacta Line Lifeline",
+      "description": "Deliver a medical relief convoy along the Bacta Line and visit the frontier clinic—or carry an inherited relief ledger across generations.",
+      "startingRuleSummary": "Bacta Line Relief Run · Clinic Visit or Inherited Ledger"
+    },
+    {
+      "id": "legacy_circle_of_trust",
+      "title": "Architect of Close Ties",
+      "badgeTitle": "Keeper of Close Ties",
+      "description": "See at least 3 Close Ties through to their ending in one lifetime, turning everyday bonds into lasting galactic support.",
+      "startingRuleSummary": "3+ Completed Close Ties · Enduring Circle"
     }
   ],
   "marriagePacts": [

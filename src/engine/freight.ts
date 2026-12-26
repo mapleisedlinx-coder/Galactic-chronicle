@@ -1,5 +1,6 @@
 import { spendActionPoint } from './actionPoints';
 import { settleBacta, choices, type Choice, type Order } from './bacta';
+import { getCloseTieBactaAssist } from './closeTies';
 import { getEffectivePlanetController } from './governance/timeline';
 import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
@@ -206,14 +207,18 @@ export function findBacta(s:Life,c:GameCatalog,only?:string) {
       const q=quote(s,c,hub.port,'bacta_vials');
       if(!q || q.blocked || q.dest.region!==clinic.region) continue;
       const issuer = getEffectivePlanetController(s,clinic.id,c);
-      const fee=s.lastLight?.ledger==='wipe' ? 0 : 100;
+      const tieAssist = getCloseTieBactaAssist(s);
+      const baseFee=s.lastLight?.ledger==='wipe' ? 0 : 100;
+      const fee=tieAssist ? Math.max(0, baseFee - tieAssist.feeDiscount) : baseFee;
+      const heatCost=tieAssist ? Math.max(2, 8 - tieAssist.heatDiscount) : 8;
+      const reliefPayout=tieAssist ? q.relief + tieAssist.payoutBonus : q.relief;
       const locked = {
         sign:'',
         scrub:fee>0 && s.credits<fee ? 'Need '+credits(fee-s.credits)+' more.' : '',
         broadcast:s.sandboxRules?.history==='fixed' ? 'Canon Lock is active.' :
           crisis.playerStanceTakenThisYear===s.currentYear ? 'Intervention already spent this year.' : '',
       };
-      return {crisis,clinic,issuer,fee,q,locked,id:crisis.id+'/'+clinic.id};
+      return {crisis,clinic,issuer,fee,heatCost,reliefPayout,tieAssist,q,locked,id:crisis.id+'/'+clinic.id};
     }
   }
 }
@@ -221,7 +226,7 @@ export type Offer = NonNullable<ReturnType<typeof findBacta>>;
 export function sendBacta(s:Life,c:GameCatalog,shown:Offer,choice:Choice|'decline'): Life {
   const a=findBacta(s,c,shown.crisis.id);
   if (!a || a.id!==shown.id || a.q.dest.id!==shown.q.dest.id || a.q.source.id!==shown.q.source.id ||
-    a.issuer!==shown.issuer || a.fee!==shown.fee || a.q.relief!==shown.q.relief) return s;
+    a.issuer!==shown.issuer || a.fee!==shown.fee || a.reliefPayout!==shown.reliefPayout || a.heatCost!==shown.heatCost) return s;
   if(choice==='decline'){
     const w=liveMarkets(s,c);
     return {...s,winds:{...w,declined:[a.crisis.id,...(w.declined??[])].slice(0,32)}};
@@ -231,12 +236,14 @@ export function sendBacta(s:Life,c:GameCatalog,shown:Offer,choice:Choice|'declin
   if(next===s || !next.winds?.manifest) return s;
   const cost=choice==='scrub'?a.fee:0;
   const bacta:Order={id:a.id,crisis:a.crisis.id,clinic:a.clinic.id,issuer:a.issuer,era:s.eraId,
-    choice,port:a.q.dest.id,payout:a.q.relief,ledger:s.lastLight?.ledger};
+    choice,port:a.q.dest.id,payout:a.reliefPayout,ledger:s.lastLight?.ledger,
+    ...(a.tieAssist ? { tieAssistName: a.tieAssist.contactName } : {})};
   const g=s.galacticState!;
+  const assistNote = a.tieAssist ? ` Assisted by ${a.tieAssist.contactName}.` : '';
   return {...next,credits:next.credits-cost,
-    galactic_heat:choice==='broadcast'?Math.min(100,s.galactic_heat+8):s.galactic_heat,
+    galactic_heat:choice==='broadcast'?Math.min(100,s.galactic_heat+a.heatCost):s.galactic_heat,
     galacticState:choice==='broadcast'?{...g,activeCrises:g.activeCrises!.map(v=>v.id!==a.crisis.id?v:
       {...v,playerStanceTakenThisYear:s.currentYear,playerInterventionCount:v.playerInterventionCount+1})}:g,
-    winds:{...next.winds,manifest:{...next.winds.manifest,cost,bacta}},
-    chronicle:entry(s,'The Bacta Line · '+a.clinic.name,choices[choice]+'. Via '+a.q.dest.name+' · '+credits(cost)+' paid · '+credits(a.q.relief)+' due next year.')};
+    winds:{...next.winds,manifest:{...next.winds.manifest,cost,quote:a.reliefPayout,bacta}},
+    chronicle:entry(s,'The Bacta Line · '+a.clinic.name,choices[choice]+'. Via '+a.q.dest.name+' · '+credits(cost)+' paid · '+credits(a.reliefPayout)+' due next year.'+assistNote)};
 }

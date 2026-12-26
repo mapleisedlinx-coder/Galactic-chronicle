@@ -19,12 +19,14 @@ interface QuickLifeStripProps {
   state: CharacterState;
   catalog: GameCatalog;
   commit: ExpansionCommitFn;
+  embedded?: boolean;
 }
 
 export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
   state,
   catalog,
   commit,
+  embedded = false,
 }) => {
   const [lastBeat, setLastBeat] = useState<{ text: string; tone: QuickLifeActionResult['tone'] } | null>(null);
 
@@ -69,8 +71,12 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
     <section
       data-testid="quick-life-strip"
       aria-label="Quick life actions"
-      className="col-span-full rounded-2xl border border-white/10 bg-[#0C1420]/90 p-3 sm:p-3.5 space-y-2.5"
-      style={{ gridColumn: '1 / -1' }}
+      className={
+        embedded
+          ? 'space-y-2.5'
+          : 'col-span-full rounded-2xl border border-white/10 bg-[#0C1420]/90 p-3 sm:p-3.5 space-y-2.5'
+      }
+      style={embedded ? undefined : { gridColumn: '1 / -1' }}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">

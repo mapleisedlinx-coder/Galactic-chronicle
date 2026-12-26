@@ -527,7 +527,15 @@ describe('Comprehensive Upgrade Pillar 4 — Data-Driven Expansion Packs & Legac
     const synced = syncLegacyScenarioBadges(richSurvivor, catalog);
     assert.equal(synced.expansionPackState?.unlockedLegacyBadges.length, 3);
     const statuses = evaluateLegacyScenarioStatuses(synced, catalog);
-    assert.equal(statuses.every((s) => s.unlocked), true);
+    const coreIds = new Set([
+      'legacy_fugitive_padawan',
+      'legacy_rim_trade_dynasty',
+      'legacy_border_architect',
+    ]);
+    assert.equal(
+      statuses.filter((s) => coreIds.has(s.id)).every((s) => s.unlocked),
+      true
+    );
   });
 
   it('sanitizes legacy/partial relationships during migrateCharacterState and guards canCourtRelationship', () => {

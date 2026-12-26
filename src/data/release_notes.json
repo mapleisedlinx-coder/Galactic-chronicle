@@ -1,9 +1,73 @@
 {
-  "version": "7.8.0",
-  "codename": "Common Ground",
-  "releasedLabel": "Version 7.8",
-  "summary": "An empty hangar, a set of keys and a person you trust. Build something together on your current world and leave a piece of it to the next generation.",
+  "version": "8.0.0",
+  "codename": "Line of Work",
+  "releasedLabel": "Version 8.0",
+  "summary": "Streamlines the core My Life and Career loop while overhauling workplace life: one unified Daily Hub on My Life, Current Role on top of Career with extra desks folded below, a Workplace Desk with Boss/Coworker/Rival cast, 6 multi-beat workplace stories, raise negotiations, and interactive promotion reviews.",
   "highlights": [
+    {
+      "id": "v800_daily_hub",
+      "category": "upgrades",
+      "title": "Streamlined My Life Daily Hub",
+      "metric": "3 clean surfaces",
+      "summary": "Merged Momentum, Holo-Spin, Quick Actions, Common Ground, Close Ties, Workplace alerts, and the Year Brief into one cohesive Daily Hub so My Life feels crisp and uncluttered while keeping every subsystem one tap away.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v800_career_reorg",
+      "category": "upgrades",
+      "title": "Career Reorganized: Current Role on Top",
+      "metric": "Role-first layout",
+      "summary": "Moved your Workplace Desk, Current Assignment, and Promotion Review straight to the top of Career, with Frontlines, Service Desk, Affairs, Boardroom, and secondary panels folded cleanly below.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v800_workplace_stories",
+      "category": "events",
+      "title": "Workplace Cast, 6 Multi-Beat Stories & Raises",
+      "metric": "6 arcs · +30% raise cap",
+      "summary": "Meet your Boss, Coworker, and Rival on the new Workplace Desk, play six two-year workplace arcs that define your reputation style, back your team for merit, and negotiate permanent annual salary bonuses.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v800_promotion_reviews",
+      "category": "upgrades",
+      "title": "Interactive Promotion Reviews & Checklists",
+      "metric": "3 hearing approaches",
+      "summary": "See every requirement for your next rank at a glance, then present your Promotion Review by Leading with Your Record, Negotiating Senior Pay (+6% permanent raise), or Pitching a Bold Mandate (+15 next-rank merit).",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v790_close_ties_callbacks_archive",
+      "category": "events",
+      "title": "Close Ties Wartime Callbacks & House Ties Archive",
+      "metric": "7 callbacks · Heir archive",
+      "summary": "Finished Close Ties now echo back during galactic crises or high heat with non-blocking wartime dispatches (accept aid or send support for bond and bonus AP), and heirs inherit a permanent House Ties Archive they can honor once per generation.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v790_bacta_line_dossier",
+      "category": "events",
+      "title": "The Bacta Line Relief Dossier & Close Ties Synergy",
+      "metric": "Auto-assists · Nera Venn",
+      "summary": "Completed Close Ties automatically assist Bacta Line relief runs (cutting slicer fees, heat, and boosting payouts). In Trade Winds → Ledger, invite Nera Venn directly into Close Ties or endow the frontier clinic.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v790_cross_system_ripples",
+      "category": "upgrades",
+      "title": "Five New Cross-System Ripple Favors",
+      "metric": "11 total favors",
+      "summary": "Unlock and redeem five new one-shot favors in the Unified Year Brief → Ripples panel from your Close Ties bonds, Rival Truces, Nera Venn’s clinic vouch, and completed Expansion Packs.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v790_expansion_packs_scenarios",
+      "category": "events",
+      "title": "Five New Expansion Packs, Filters & Two Legacy Scenarios",
+      "metric": "12 packs · 5 scenarios",
+      "summary": "Browse Sector Dispatches with category filters (Species & Worlds, Civilian Work, Bounties & Syndicates), play 5 new 2-beat packs, and unlock two new Hall of Fame Legacy Scenarios (Keeper of the Bacta Line & Architect of Close Ties).",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v780_founders",
       "category": "events",

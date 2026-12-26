@@ -37,6 +37,7 @@ import { BusinessView } from './career/BusinessView';
 import { ElectionsView } from './career/ElectionsView';
 import { CommandView } from './career/CommandView';
 import { JobBoardView } from './career/JobBoardView';
+import { WorkplaceDesk } from './WorkplaceDesk';
 
 export type { CareerSubTabId } from './career/useCareerPanel';
 
@@ -161,7 +162,92 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
         );
       })()}
 
-      {activeSubTab === 'duty' && onCommitExpansionState && (() => {
+      {activeSubTab === 'jobs' && state.pinnedCareerGoal && (
+        <PinnedCareerGoalCard
+          state={state}
+          catalog={catalog}
+          onApplyJob={onApplyJob}
+          onTravelPlanet={onTravelPlanet}
+          onCommitExpansionState={onCommitExpansionState}
+          onSelectAction={onSelectAction}
+          onOpenJobsBoard={() => setActiveSubTab('jobs')}
+        />
+      )}
+
+      {rawSubTab === 'ops' && visibleOpsDesks.length > 1 && (
+        <CareerOpsDeskSwitcher
+          availableOps={visibleOpsDesks}
+          selectedOpsDesk={selectedOpsDesk}
+          sovereignAgendaPending={sovereignAgendaPending}
+          onSelect={setSelectedOpsDesk}
+        />
+      )}
+
+      {/* UNIFIED SOVEREIGN COMMAND ROOM (3-Lens Switcher: Reign & Crises, Staff & Decrees, Dynasty + Yearly Sovereign Agenda) */}
+      {(activeSubTab === 'sovereignty' || activeSubTab === 'supremacy') && (
+        <SovereignCommandRoom
+          state={state}
+          catalog={catalog}
+          currentJob={currentJob}
+          currentFaction={currentFaction}
+          dutyDisabled={dutyDisabled}
+          activeLens={sovereignLens}
+          onSelectLens={setSovereignLens}
+          sovereigntySummary={sovereigntySummary}
+          tierAuthority={tierAuthority}
+          apexJobLadder={apexJobLadder}
+          galacticState={galacticState}
+          divergenceScenarios={divergenceScenarios}
+          activeScenarioId={activeScenarioId}
+          activeScenario={activeScenario}
+          onSelectScenarioId={setSelectedScenarioId}
+          onOpenSyndicate={() => setActiveSubTab('syndicate')}
+          onPromote={onPromote}
+          onSelectAction={onSelectAction}
+          onExecuteDirective={onExecuteDirective}
+          onCommitExpansionState={onCommitExpansionState}
+          onMythicAction={handleMythicAction}
+        />
+      )}
+
+      {/* SYNDICATE TAB (Underworld & Smuggling: Vigo / Shadow Vigo Ladders & Dynamic Influence-Based Smuggling Route Control) */}
+      {activeSubTab === 'syndicate' && (
+        <UnderworldSyndicateTab
+          state={state}
+          catalog={catalog}
+          dutyDisabled={dutyDisabled}
+          onApplyJob={onApplyJob}
+          onPromote={onPromote}
+          onCommitExpansionState={onCommitExpansionState}
+          onOpenSupremacy={() => setActiveSubTab('supremacy')}
+        />
+      )}
+
+      {/* v8.0 Line of Work: Current Role, Workplace Desk & Promotion Review on top; extra desks folded below */}
+      {activeSubTab === 'duty' && (
+      <>
+      <WorkplaceDesk
+        state={state}
+        catalog={catalog}
+        commit={onCommitExpansionState}
+        onOpenJobsBoard={() => setActiveSubTab('jobs')}
+      />
+
+      <AssignmentView panel={panel} />
+
+      {state.pinnedCareerGoal && (
+        <PinnedCareerGoalCard
+          state={state}
+          catalog={catalog}
+          onApplyJob={onApplyJob}
+          onTravelPlanet={onTravelPlanet}
+          onCommitExpansionState={onCommitExpansionState}
+          onSelectAction={onSelectAction}
+          onOpenJobsBoard={() => setActiveSubTab('jobs')}
+        />
+      )}
+
+      {onCommitExpansionState && (() => {
         const dutyTabs: UnifiedConsoleTabItem[] = [];
         if (!state.prison && onLaunchMilitaryDeployment && ((militaryBranch && state.age >= 16) || state.frontlines)) {
           dutyTabs.push({
@@ -248,77 +334,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
             sectionId="career_duty"
             testIdPrefix="career-duty-consoles"
             title="Active Duty & Executive Consoles"
-            subtitle="Switch between service desks, frontlines, affairs, and executive boardroom in one space"
+            subtitle="Frontlines, service desk, affairs, and executive boardroom tucked cleanly below your role"
             tabs={dutyTabs}
           />
         );
       })()}
-
-      {(activeSubTab === 'duty' || activeSubTab === 'jobs') && state.pinnedCareerGoal && (
-        <PinnedCareerGoalCard
-          state={state}
-          catalog={catalog}
-          onApplyJob={onApplyJob}
-          onTravelPlanet={onTravelPlanet}
-          onCommitExpansionState={onCommitExpansionState}
-          onSelectAction={onSelectAction}
-          onOpenJobsBoard={() => setActiveSubTab('jobs')}
-        />
-      )}
-
-      {rawSubTab === 'ops' && visibleOpsDesks.length > 1 && (
-        <CareerOpsDeskSwitcher
-          availableOps={visibleOpsDesks}
-          selectedOpsDesk={selectedOpsDesk}
-          sovereignAgendaPending={sovereignAgendaPending}
-          onSelect={setSelectedOpsDesk}
-        />
-      )}
-
-      {/* UNIFIED SOVEREIGN COMMAND ROOM (3-Lens Switcher: Reign & Crises, Staff & Decrees, Dynasty + Yearly Sovereign Agenda) */}
-      {(activeSubTab === 'sovereignty' || activeSubTab === 'supremacy') && (
-        <SovereignCommandRoom
-          state={state}
-          catalog={catalog}
-          currentJob={currentJob}
-          currentFaction={currentFaction}
-          dutyDisabled={dutyDisabled}
-          activeLens={sovereignLens}
-          onSelectLens={setSovereignLens}
-          sovereigntySummary={sovereigntySummary}
-          tierAuthority={tierAuthority}
-          apexJobLadder={apexJobLadder}
-          galacticState={galacticState}
-          divergenceScenarios={divergenceScenarios}
-          activeScenarioId={activeScenarioId}
-          activeScenario={activeScenario}
-          onSelectScenarioId={setSelectedScenarioId}
-          onOpenSyndicate={() => setActiveSubTab('syndicate')}
-          onPromote={onPromote}
-          onSelectAction={onSelectAction}
-          onExecuteDirective={onExecuteDirective}
-          onCommitExpansionState={onCommitExpansionState}
-          onMythicAction={handleMythicAction}
-        />
-      )}
-
-      {/* SYNDICATE TAB (Underworld & Smuggling: Vigo / Shadow Vigo Ladders & Dynamic Influence-Based Smuggling Route Control) */}
-      {activeSubTab === 'syndicate' && (
-        <UnderworldSyndicateTab
-          state={state}
-          catalog={catalog}
-          dutyDisabled={dutyDisabled}
-          onApplyJob={onApplyJob}
-          onPromote={onPromote}
-          onCommitExpansionState={onCommitExpansionState}
-          onOpenSupremacy={() => setActiveSubTab('supremacy')}
-        />
-      )}
-
-      {/* Active Assignment Panel, Visual Career Path & Career Milestones */}
-      {activeSubTab === 'duty' && (
-      <>
-      <AssignmentView panel={panel} />
 
       {/* Career Command Readiness Strip */}
       <ReadinessView panel={panel} />

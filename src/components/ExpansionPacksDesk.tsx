@@ -5,6 +5,7 @@ import {
   advanceExpansionPackStep,
   evaluateLegacyScenarioStatuses,
   getAvailableExpansionPacks,
+  type ExpansionPackDef,
 } from '../engine/expansionPacks';
 import { triggerDatapadHaptic } from '../engine/haptics';
 import { CollapsibleSection } from './CollapsibleSection';
@@ -15,15 +16,46 @@ interface ExpansionPacksDeskProps {
   onCommitState: (nextState: CharacterState, toastMsg?: string, tone?: 'confirm' | 'alert' | 'nav') => void;
 }
 
+type CategoryFilter = 'all' | ExpansionPackDef['category'];
+
+const CATEGORY_TABS: Array<{ id: CategoryFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'species_homeworld', label: 'Species & Worlds' },
+  { id: 'civilian_career', label: 'Civilian Work' },
+  { id: 'bounty_syndicate', label: 'Bounties & Syndicates' },
+];
+
 export const ExpansionPacksDesk: React.FC<ExpansionPacksDeskProps> = ({
   state,
   catalog,
   onCommitState,
 }) => {
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
 
   const cards = useMemo(() => getAvailableExpansionPacks(state, catalog), [state, catalog]);
   const scenarios = useMemo(() => evaluateLegacyScenarioStatuses(state, catalog), [state, catalog]);
+
+  const counts = useMemo(() => {
+    const out: Record<CategoryFilter, number> = {
+      all: cards.length,
+      species_homeworld: 0,
+      civilian_career: 0,
+      bounty_syndicate: 0,
+    };
+    for (const c of cards) {
+      out[c.pack.category] += 1;
+    }
+    return out;
+  }, [cards]);
+
+  const filteredCards = useMemo(
+    () =>
+      categoryFilter === 'all'
+        ? cards
+        : cards.filter((c) => c.pack.category === categoryFilter),
+    [cards, categoryFilter]
+  );
 
   const handleChoose = (packId: string, choiceId: string) => {
     const res = advanceExpansionPackStep(state, packId, choiceId, catalog);
@@ -57,13 +89,55 @@ export const ExpansionPacksDesk: React.FC<ExpansionPacksDeskProps> = ({
           </div>
         )}
 
+        {cards.length > 0 && (
+          <div
+            role="group"
+            aria-label="Filter dispatches by category"
+            className="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
+          >
+            {CATEGORY_TABS.map((tab) => {
+              const active = categoryFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  data-testid={`exp-filter-${tab.id}`}
+                  aria-pressed={active}
+                  onClick={() => setCategoryFilter(tab.id)}
+                  className={`min-h-[40px] rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold text-left transition-colors ${
+                    active
+                      ? 'border-[#38BDF8] bg-[#12263A] text-white'
+                      : 'border-[#1E2E42] bg-[#0A111A] text-[#94A3B8] hover:border-[#334E68] hover:text-white'
+                  }`}
+                >
+                  <span className="block truncate">{tab.label}</span>
+                  <span className="font-mono-tabular text-[10px] text-[#7DD3FC]">
+                    {counts[tab.id]} open
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {cards.length === 0 ? (
           <p className="text-xs text-[#94A3B8]">
             No new sector dispatches available right now. Reach Age 18+ or advance a year for fresh contracts.
           </p>
+        ) : filteredCards.length === 0 ? (
+          <div className="rounded-lg border border-[#1E2E42] bg-[#0A111A] p-3 text-xs text-[#94A3B8] flex flex-wrap items-center justify-between gap-2">
+            <span>No open dispatches in this category for your current background.</span>
+            <button
+              type="button"
+              onClick={() => setCategoryFilter('all')}
+              className="min-h-[36px] rounded-md border border-[#2D4059] bg-[#101A28] px-2.5 text-[#7DD3FC] font-semibold hover:border-[#38BDF8]"
+            >
+              Show all ({cards.length})
+            </button>
+          </div>
         ) : (
           <div className="space-y-3">
-            {cards.map((card) => (
+            {filteredCards.map((card) => (
               <article
                 key={card.pack.id}
                 data-testid={`expansion-pack-card-${card.pack.id}`}
@@ -116,7 +190,7 @@ export const ExpansionPacksDesk: React.FC<ExpansionPacksDeskProps> = ({
             <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Legacy Challenge Scenarios</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {scenarios.map((sc) => (
               <div
                 key={sc.id}

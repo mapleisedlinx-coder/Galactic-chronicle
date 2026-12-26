@@ -46,6 +46,19 @@
 .gc-ties button small { display: block; font-size: 12px; margin-top: 3px; font-weight: 400; color: #b7d6ea }
 .gc-ties .ct-inner .ct-romance { background: #281e36; color: #f9d9e8; border-color: #644365 }
 .gc-ties .ct-romance svg { display: inline; vertical-align: middle; margin-right: 5px }
+.gc-ties .ct-wartime { display: grid; gap: 8px; padding: 11px; border-radius: 12px; background: #191512; border: 1px solid #8a6525; color: #f6e7cb }
+.gc-ties .ct-wartime-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #ffcf89 }
+.gc-ties .ct-wartime strong { color: #fff6e6; font-size: 13px }
+.gc-ties .ct-wartime p { margin: 0; color: #e6d7bd; font-size: 12px }
+.gc-ties .ct-wartime button { background: #2b2116; border-color: #8a6525 }
+.gc-ties .ct-wartime button + button { background: #172132; border-color: #3a526e }
+.gc-ties .ct-archive { border: 1px solid #2a3f57; border-radius: 11px; background: #0b1523; padding: 8px 10px }
+.gc-ties .ct-archive summary { cursor: pointer; font-weight: 650; color: var(--ct-sky); min-height: 28px; display: flex; align-items: center }
+.gc-ties .ct-archive-list { display: grid; gap: 8px; margin-top: 8px }
+.gc-ties .ct-archive-row { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid #1d2f44 }
+.gc-ties .ct-archive-row strong { color: #edf8ff; font-size: 12px }
+.gc-ties .ct-archive-row p { margin: 0; font-size: 12px; color: #adc2d8 }
+.gc-ties .ct-archive-done { font-size: 12px; color: #80d6c1; font-weight: 600 }
 
 /* Preserve the full action and cost labels in narrow My Life columns. */
 .ct-actions { container-type: inline-size }

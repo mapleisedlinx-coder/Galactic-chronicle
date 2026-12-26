@@ -1,5 +1,7 @@
 import { readDock } from '../dockside';
 import { readUnifiedHorizon } from '../crossSystemRipples';
+import { sanitizeCloseTieArchive, sanitizeCloseTieCallbacks } from '../closeTies';
+import { sanitizeWorkplaceState } from '../workplaceStories';
 import { readSovereignHorizon } from '../livingDrama';
 import { readSovereignAgendaState } from '../sovereignAgenda';
 import { readSwornBandCharters } from '../bandThresholdDilemmas';
@@ -178,6 +180,9 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     horizons: readHorizons(parsed.horizons),
     dock: readDock(parsed.dock),
     unifiedHorizon: readUnifiedHorizon(parsed.unifiedHorizon),
+    closeTieArchive: sanitizeCloseTieArchive(parsed.closeTieArchive),
+    closeTieCallbacks: sanitizeCloseTieCallbacks(parsed.closeTieCallbacks),
+    workplace: sanitizeWorkplaceState(parsed.workplace),
     sovereignHorizon: readSovereignHorizon(parsed.sovereignHorizon),
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
     swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),

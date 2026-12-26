@@ -1,9 +1,21 @@
 import { ProjectPlans } from './CommonGround';
 import { canPlan } from '../engine/commonGround';
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Heart, Users } from 'lucide-react';
+import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, Heart, Users } from 'lucide-react';
 import { getBonusApStatus, hasActionPoints } from '../engine/actionPoints';
-import { answerTie, canInvite, memory, socialLock, tieContacts, tieStage, type TieAction } from '../engine/closeTies';
+import {
+  answerTie,
+  canInvite,
+  getActiveWartimeCallback,
+  honorAncestralTie,
+  memory,
+  resolveWartimeCallback,
+  sanitizeCloseTieArchive,
+  socialLock,
+  tieContacts,
+  tieStage,
+  type TieAction,
+} from '../engine/closeTies';
 import { canCourtRelationship, courtCompanion } from '../engine/dynastySuccession';
 import { runQuickSocialSpark, type QuickLifeActionResult } from '../engine/simulation/livingPulse';
 import { tieStories } from '../engine/tieStories';
@@ -21,7 +33,10 @@ const stages = { new: 'Spend time', waiting: 'Next year', choose: 'Reply', retur
 
 export function CloseTies({ state: s, catalog, dispatch }: Props) {
   const people = tieContacts(s);
-  const due = people.filter(p => ['choose','return'].includes(tieStage(s,p))).length;
+  const wartime = getActiveWartimeCallback(s);
+  const archive = sanitizeCloseTieArchive(s.closeTieArchive) ?? [];
+  const honoredThisGen = archive.some(e => e.honoredByHeirId === s.id);
+  const due = people.filter(p => ['choose','return'].includes(tieStage(s,p))).length + (wartime ? 1 : 0);
   const possible = people.some(p => canPlan(s,p));
   const [open, setOpen] = useState(due > 0);
   const [selected, select] = useState('');
@@ -52,6 +67,29 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
       {open ? <ChevronUp size={17}/> : <ChevronDown size={17}/>}
     </button>
     {open && <div className="ct-inner">
+      {wartime && <div className="ct-wartime" data-testid="ties-wartime">
+        <div className="ct-wartime-head">
+          <AlertTriangle size={14} aria-hidden />
+          <span>Wartime Callback · {wartime.crisisTitle}</span>
+        </div>
+        <strong>{wartime.script.headline} · {wartime.contact.name}</strong>
+        <p>{wartime.script.prompt}</p>
+        <button type="button" disabled={!!lock} data-testid="ties-war-accept"
+          onClick={() => {
+            const res = resolveWartimeCallback(s, wartime.contact.id, 'accept');
+            dispatch({ ...res, tone: res.success ? 'confirm' : 'alert' });
+          }}>
+          {wartime.script.acceptLabel}<small>{wartime.script.acceptHint}</small>
+        </button>
+        <button type="button" disabled={!!lock} data-testid="ties-war-aid"
+          onClick={() => {
+            const res = resolveWartimeCallback(s, wartime.contact.id, 'send_aid');
+            dispatch({ ...res, tone: res.success ? 'streak_up' : 'alert' });
+          }}>
+          {wartime.script.aidLabel}<small>{wartime.script.aidHint}</small>
+        </button>
+      </div>}
+
       <div className="ct-person">
         <CharacterAvatar size="sm" id={r.id} name={r.name} age={r.age ?? s.age} speciesId={r.speciesId ?? 'human'}
           factionId="independent_civilian" gender={r.gender} eraId={s.eraId} />
@@ -115,6 +153,33 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
           const result = courtCompanion(s,r.id);
           dispatch({ ...result, tone: result.success ? 'streak_up' : 'alert' });
         }}><Heart size={14} aria-hidden /> Begin a romance · {price}</button>}
+
+      {archive.length > 0 && <details className="ct-archive" data-testid="ties-archive">
+        <summary>
+          <BookOpen size={14} aria-hidden style={{ marginRight: 6 }} />
+          House Ties Archive ({archive.length})
+        </summary>
+        <div className="ct-archive-list">
+          {archive.map((entry, idx) => (
+            <div className="ct-archive-row" key={entry.id}>
+              <strong>{entry.title} · {entry.contactName}</strong>
+              <p>{entry.author} · Age {entry.finishedAge}{entry.truceMade ? ' · Rival truce' : ''}</p>
+              {entry.honoredByHeirId === s.id ? (
+                <span className="ct-archive-done">Honored this generation</span>
+              ) : !honoredThisGen ? (
+                <button type="button" disabled={!!lock} data-testid={`ties-honor-${idx}`}
+                  onClick={() => {
+                    const res = honorAncestralTie(s, entry.id);
+                    dispatch({ ...res, tone: res.success ? 'confirm' : 'alert' });
+                  }}>
+                  Honor family tie<small>Free · +8 morale, +350 cr, +8 bond with closest contact</small>
+                </button>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </details>}
+
       {lock && <p role="status">{lock}</p>}
       {!lock && paid && (stage === 'new' || stage === 'finished') && <p>Advance a year to get more actions.</p>}
     </div>}

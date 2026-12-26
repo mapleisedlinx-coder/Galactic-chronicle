@@ -9,7 +9,7 @@ import {
   type Region,
   type FreightMode,
 } from '../engine/regions';
-import { choices, callback, letter, type Choice } from '../engine/bacta';
+import { choices, callback, followUpBactaDossier, letter, type Choice } from '../engine/bacta';
 import { commodityLabels, findBacta, sendBacta,  credits, signed, quote, dispatch, loads, names } from '../engine/freight';
 import { getWarAndDiplomacyEconomyModifiers } from '../engine/economyModifiers';
 import { formatGalacticYear } from '../engine/engine';
@@ -306,9 +306,12 @@ function Port({ state: s, catalog: c, commit, close, crisisId }: Props & { close
               <p className="bl-voice">Nera Venn · Port medic</p>
               <div className="bl-route">
                 <strong>{current} → {offer.q.dest.name} → {offer.clinic.name} clinic</strong>
-                <span>{s.sandboxRules?.unlimitedActions?'Unlimited AP':'1 AP'} · {formatGalacticYear(s.currentYear+1)} · +{credits(offer.q.relief)}</span>
+                <span>{s.sandboxRules?.unlimitedActions?'Unlimited AP':'1 AP'} · {formatGalacticYear(s.currentYear+1)} · +{credits(offer.reliefPayout)}</span>
                 <span>Guild cargo · +23 supply · +6 morale</span>
               </div>
+              {offer.tieAssist && (
+                <p className="bl-assist" data-testid="bl-tie-assist">{offer.tieAssist.summary}</p>
+              )}
               <p>{callback(s.lastLight?.ledger)}</p>
               {(Object.keys(choices) as Choice[]).map(key=>
                 <button key={key} className="bl-choice" data-testid={'bl-'+key} aria-pressed={decision===key}
@@ -316,11 +319,11 @@ function Port({ state: s, catalog: c, commit, close, crisisId }: Props & { close
                   <b>{choices[key]}</b>
                   <span>{key==='sign' ? 'Free · '+(c.factions.find(f=>f.id===offer.issuer)?.shortName ?? offer.issuer)+' gets the names. +4 reputation. Nera stops sharing sources.'
                     :key==='scrub' ? credits(offer.fee)+' · Protect the crew. Nera will cover one customs penalty.'
-                    :'+8 heat · Publish redacted proof. Uses this year’s intervention. Moves escalation up to 6 points toward 50 if still active.'}</span>
+                    :`+${offer.heatCost} heat · Publish redacted proof. Uses this year’s intervention. Moves escalation up to 6 points toward 50 if still active.`}</span>
                   {offer.locked[key] && <strong>{offer.locked[key]}</strong>}
                 </button>)}
               <button className="tw-primary" data-testid="bl-confirm" disabled={!decision || !!offer.locked[decision]}
-                onClick={()=>decision && decide(decision)}>{decision ? 'Dispatch · Net '+signed(offer.q.relief-(decision==='scrub'?offer.fee:0)) : 'Choose a manifest'}</button>
+                onClick={()=>decision && decide(decision)}>{decision ? 'Dispatch · Net '+signed(offer.reliefPayout-(decision==='scrub'?offer.fee:0)) : 'Choose a manifest'}</button>
               <div className="bl-links">
                 <button onClick={()=>switchToNormal(true)}>Ordinary freight</button>
                 <button data-testid="bl-decline" onClick={()=>decide('decline')}>Decline · No penalty</button>
@@ -429,12 +432,56 @@ function Port({ state: s, catalog: c, commit, close, crisisId }: Props & { close
         </div>
       ) : (
         <div className="tw-body">
-          {!!w.archive?.length && <div data-testid="bl-archive"><small>Family archive · The Bacta Line</small>
-            {w.archive.map(v=><details key={v.id} className="bl-route">
-              <summary>{planet(v.clinic)?.name ?? v.clinic} · {formatGalacticYear(v.year)} · {v.author}</summary>
-              <b>{choices[v.choice]}</b>
-              <p>{v.visited || v.inherited ? letter(v) : 'Visit '+planet(v.clinic)?.name+' for Nera’s letter.'}</p>
-            </details>)}
+          {!!w.archive?.length && <div data-testid="bl-archive"><small>Relief dossier · The Bacta Line</small>
+            {w.archive.map(v=>{
+              const clinicReady = !v.inherited && (v.visited || s.currentPlanetId === v.clinic);
+              return <details key={v.id} className="bl-route">
+                <summary>{planet(v.clinic)?.name ?? v.clinic} · {formatGalacticYear(v.year)} · {v.author}</summary>
+                <span>
+                  {v.inherited ? 'Inherited ledger' : 'Personal convoy'}
+                  {v.tieAssistName ? ` · Backed by ${v.tieAssistName}` : ''}
+                </span>
+                <b>{choices[v.choice]}</b>
+                <p>{v.visited || v.inherited ? letter(v) : 'Visit '+planet(v.clinic)?.name+' for Nera’s letter.'}</p>
+                {clinicReady && (
+                  v.followUp === 'invited_nera' ? (
+                    <span className="bl-followup-note">Nera Venn joined your Close Ties circle.</span>
+                  ) : v.followUp === 'endowed_clinic' ? (
+                    <span className="bl-followup-note">Clinic ward endowed by your house.</span>
+                  ) : (
+                    <div className="bl-followup">
+                      {v.choice !== 'sign' && (
+                        <button
+                          type="button"
+                          className="bl-choice"
+                          data-testid="bl-invite-nera"
+                          onClick={() => {
+                            const res = followUpBactaDossier(s, c, v.id, 'invite_nera');
+                            if (res.success) commit(res.state, res.message, 'confirm');
+                          }}
+                        >
+                          <b>Invite Nera Venn to Close Ties</b>
+                          <span>Free · Adds Nera Venn as a living Friend (74 bond)</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="bl-choice"
+                        data-testid="bl-endow-clinic"
+                        disabled={s.credits < 350}
+                        onClick={() => {
+                          const res = followUpBactaDossier(s, c, v.id, 'endow_clinic');
+                          if (res.success) commit(res.state, res.message, 'confirm');
+                        }}
+                      >
+                        <b>Endow {planet(v.clinic)?.name ?? v.clinic} clinic · 350 cr</b>
+                        <span>+8 morale · +6 faction standing</span>
+                      </button>
+                    </div>
+                  )
+                )}
+              </details>;
+            })}
           </div>}
           <small>Lifetime freight net</small>
           <h2>{signed(w.net)}</h2>

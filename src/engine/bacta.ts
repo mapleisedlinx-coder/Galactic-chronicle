@@ -19,12 +19,14 @@ export interface Order {
   port: string;
   payout: number;
   ledger?: 'wipe' | 'deal';
+  tieAssistName?: string;
 }
 export interface Memory extends Order {
   year: number;
   author: string;
   visited?: boolean;
   inherited?: boolean;
+  followUp?: 'invited_nera' | 'endowed_clinic';
 }
 export function validOrder(x?: Order): x is Order {
   return !!x && [x.crisis,x.clinic,x.issuer,x.era,x.port].every(v=>typeof v==='string' && v.length>0)
@@ -43,7 +45,9 @@ export function letter(a: Memory) {
     : a.choice==='scrub'
       ? 'Our youngest patient drew your freighter on a bandage. She scratched out the registration herself. All twelve workers came back for the night shift.'
       : 'They played your recording at the hearing. Every crate on the screen, every name blacked out. For once, the people who ordered the blockade had to answer questions.';
-  return line + (a.ledger==='wipe' && a.choice==='scrub' ? ' The slicer said you already paid on Kessel.' : '');
+  const kesselNote = a.ledger==='wipe' && a.choice==='scrub' ? ' The slicer said you already paid on Kessel.' : '';
+  const tieNote = a.tieAssistName ? ` ${a.tieAssistName}’s crew kept the outer lane clear.` : '';
+  return line + kesselNote + tieNote;
 }
 export function settleBacta(s: Life, c: GameCatalog, a: Order, departed: number): Life {
   if (!s.winds) return s;
@@ -99,6 +103,112 @@ export function visitClinic(s: Life): Life {
   return {...s,winds:{...s.winds,archive:s.winds.archive!.map(m=>m===a?{...m,visited:true}:m)},
     chronicle:[{id:makeUniqueChronicleId('nera',s.currentYear,s.chronicle,s.age),type:'life' as const,
       year:s.currentYear,age:s.age,title,body:letter(a)},...s.chronicle].slice(0,120)};
+}
+
+export function followUpBactaDossier(
+  s: Life,
+  c: GameCatalog,
+  archiveId: string,
+  action: 'invite_nera' | 'endow_clinic'
+): { success: boolean; state: Life; message: string } {
+  const reject = (message: string) => ({ success: false, state: s, message });
+  if (!s.alive || s.prison) return reject('Unavailable right now.');
+  if (!s.winds?.archive?.length) return reject('No Bacta Line relief records found.');
+  const target = s.winds.archive.find(m => m.id === archiveId);
+  if (!target) return reject('Relief record not found.');
+  if (target.inherited) return reject('Inherited family records are preserved as history.');
+  if (target.followUp) return reject('Follow-up already completed for this relief run.');
+  const canRead = Boolean(target.visited || s.currentPlanetId === target.clinic);
+  if (!canRead) {
+    const clinicName = c.planets.find(p => p.id === target.clinic)?.name ?? target.clinic;
+    return reject(`Visit ${clinicName} to read Nera’s letter first.`);
+  }
+  const clinicName = c.planets.find(p => p.id === target.clinic)?.name ?? target.clinic;
+
+  if (action === 'invite_nera') {
+    if (target.choice === 'sign') {
+      return reject('Nera declined personal contact after the manifest names were signed over.');
+    }
+    const existing = s.relationships.find(r => r.id === 'rel_nera_venn' || r.name === 'Nera Venn');
+    const relationships = existing
+      ? s.relationships.map(r =>
+          r === existing ? { ...r, alive: true, detained: false, affinity: Math.min(100, r.affinity + 12) } : r
+        )
+      : [
+          ...s.relationships,
+          {
+            id: 'rel_nera_venn',
+            name: 'Nera Venn',
+            role: 'Friend',
+            species: 'Human',
+            speciesId: 'human',
+            age: Math.max(24, s.age + 2),
+            affinity: 74,
+            alive: true,
+            occupation: `Port Medic · ${clinicName}`,
+            loreBio: `Port medic from The Bacta Line on ${clinicName} who remembers how you protected her dockworkers.`,
+          },
+        ];
+    const archive = s.winds.archive.map(m =>
+      m.id === archiveId ? { ...m, visited: true, followUp: 'invited_nera' as const } : m
+    );
+    const msg = existing
+      ? `Reconnected with Nera Venn (${clinicName} clinic): +12 bond. Open Close Ties on My Life to catch up.`
+      : `Nera Venn (${clinicName} port medic) joined your Close Ties circle with 74 bond.`;
+    return {
+      success: true,
+      message: msg,
+      state: {
+        ...s,
+        relationships,
+        winds: { ...s.winds, archive },
+        chronicle: [
+          {
+            id: makeUniqueChronicleId('bacta_nera', s.currentYear, s.chronicle, s.age),
+            year: s.currentYear,
+            age: s.age,
+            type: 'life' as const,
+            title: 'Nera Venn Joined Your Circle',
+            body: msg,
+          },
+          ...s.chronicle,
+        ].slice(0, 120),
+      },
+    };
+  }
+
+  const endowmentCost = 350;
+  if (s.credits < endowmentCost) return reject(`Need ${endowmentCost} cr to endow the clinic.`);
+  const factionKey = s.factionId || 'independent_civilian';
+  const archive = s.winds.archive.map(m =>
+    m.id === archiveId ? { ...m, visited: true, followUp: 'endowed_clinic' as const } : m
+  );
+  const msg = `Endowed ${clinicName}’s port clinic (−${endowmentCost} cr): +8 morale and +6 faction standing.`;
+  return {
+    success: true,
+    message: msg,
+    state: {
+      ...s,
+      credits: s.credits - endowmentCost,
+      stats: { ...s.stats, morale: Math.min(100, s.stats.morale + 8) },
+      factionRep: {
+        ...s.factionRep,
+        [factionKey]: Math.min(100, (s.factionRep[factionKey] ?? 0) + 6),
+      },
+      winds: { ...s.winds, archive },
+      chronicle: [
+        {
+          id: makeUniqueChronicleId('bacta_endow', s.currentYear, s.chronicle, s.age),
+          year: s.currentYear,
+          age: s.age,
+          type: 'life' as const,
+          title: `Clinic Endowed · ${clinicName}`,
+          body: msg,
+        },
+        ...s.chronicle,
+      ].slice(0, 120),
+    },
+  };
 }
 
 export function openingConvoy(s: Life, c: GameCatalog):Life {

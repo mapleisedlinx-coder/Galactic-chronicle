@@ -11,6 +11,7 @@ import {
   resolveHomeworldPlanet,
 } from './catalogIndex';
 import { buildInheritedChronicleSystemsForChild } from './chronicleSystems';
+import { archiveCloseTiesForHeir } from './closeTies';
 import { ensureDebtState } from './creditSinks';
 import {
   ensureDeepLifeState,
@@ -1570,6 +1571,10 @@ export function continueAsChild(
   hydratedChildState = inheritHouse(parentState, hydratedChildState);
   hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState);
   hydratedChildState = inheritLine(parentState, hydratedChildState);
+  const archivedTies = archiveCloseTiesForHeir(parentState);
+  if (archivedTies) {
+    hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };
+  }
 
   return {
     state: hydratedChildState,

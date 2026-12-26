@@ -1,6 +1,7 @@
 import expansionCatalog from '../data/expansion_packs.json';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { finishedCloseTies } from './closeTies';
 import { clamp, formatGalacticYear } from './enginePrimitives';
 import { recordNpcMemory } from './npcMemory';
 import type {
@@ -293,6 +294,9 @@ export function evaluateLegacyScenarioStatuses(
     : 0;
   const borderShifts = Object.keys(state.galacticState?.planetControlOverrides ?? {}).length;
   const hasShip = (state.ownedStarshipIds?.length ?? 0) >= 1;
+  const bactaArchive = state.winds?.archive ?? [];
+  const hasBactaClinicOrInherited = bactaArchive.some((m) => m.visited || m.inherited);
+  const completedCloseTieCount = finishedCloseTies(state).length;
 
   return (
     expansionCatalog.legacyScenarios as Array<{
@@ -315,6 +319,16 @@ export function evaluateLegacyScenarioStatuses(
     } else if (sc.id === 'legacy_rim_trade_dynasty') {
       achievedNow = state.peakCredits >= 50_000 && hasShip;
       progressText = `${Math.min(50_000, state.peakCredits).toLocaleString()}/50,000 cr peak · ${hasShip ? 'Ship owned' : 'Need 1 starship'}`;
+    } else if (sc.id === 'legacy_bacta_lifeline') {
+      achievedNow = hasBactaClinicOrInherited;
+      progressText = hasBactaClinicOrInherited
+        ? 'Relief convoy archived & clinic visited'
+        : bactaArchive.length > 0
+          ? 'Convoy delivered · Visit the clinic or pass the ledger on'
+          : '0/1 Bacta Line convoy archived';
+    } else if (sc.id === 'legacy_circle_of_trust') {
+      achievedNow = completedCloseTieCount >= 3;
+      progressText = `${Math.min(3, completedCloseTieCount)}/3 Close Ties completed`;
     } else {
       achievedNow = borderShifts >= 10;
       progressText = `${Math.min(10, borderShifts)}/10 planetary borders reshaped`;

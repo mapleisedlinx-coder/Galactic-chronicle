@@ -302,3 +302,6 @@
 .bl-links { display:flex; justify-content:space-between; gap:10px; font-size:13px; color:#b3dafa; }
 .bl-links button, .tw-primary, .bl-choice { min-height:48px; }
 .bl-scene button:focus-visible { outline: 3px solid #a9e6ff; outline-offset:2px; }
+.bl-assist { padding: 9px 11px; border-radius: 10px; background: #132c36; border: 1px solid #357688; color: #b7f5e8; font-size: 12px; line-height: 1.45; }
+.bl-followup { display: grid; gap: 7px; margin-top: 8px; }
+.bl-followup-note { font-size: 12px; color: #79ead7; font-weight: 600; margin-top: 4px; }

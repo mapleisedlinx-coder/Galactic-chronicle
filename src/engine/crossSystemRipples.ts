@@ -1,5 +1,7 @@
 import { makeUniqueChronicleId } from './chronicleIds';
+import { finishedCloseTies } from './closeTies';
 import { clamp } from './enginePrimitives';
+import { resolveNpcMemoryById } from './npcMemory';
 import type { CharacterState, ChronicleEntry } from './types';
 
 export interface UnifiedHorizonState {
@@ -35,6 +37,11 @@ const VALID_FAVOR_IDS = new Set([
   'favor_letters_vouch',
   'favor_service_commendation',
   'favor_horizons_corridor',
+  'favor_ties_intellect',
+  'favor_ties_charisma',
+  'favor_ties_rival_truce',
+  'favor_bacta_nera_vouch',
+  'favor_expansion_network',
 ]);
 
 export function readUnifiedHorizon(raw?: UnifiedHorizonState): UnifiedHorizonState | undefined {
@@ -117,6 +124,21 @@ function evaluateCrossSystemFavors(state: CharacterState): FavorCheck[] {
       state.farshore?.sites.some(Boolean)
   );
 
+  const doneTies = finishedCloseTies(state);
+  const hasAcademicTie = doneTies.some(
+    ({ tie }) => tie.kind === 'academy' || tie.kind === 'family' || tie.kind === 'child'
+  );
+  const hasCircleTie = doneTies.some(
+    ({ tie }) => tie.kind === 'work' || tie.kind === 'home' || tie.kind === 'friend'
+  );
+  const hasRivalTruce = doneTies.some(({ tie }) => tie.kind === 'rival' && tie.path === 'give');
+  const neraFavor = (state.npcMemoryLedger ?? []).find(
+    (m) => !m.resolved && m.id.startsWith('nera/') && m.kind === 'favor'
+  );
+  const completedPacksTotal = Object.values(
+    state.expansionPackState?.completedCounts ?? {}
+  ).reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0);
+
   const hasFleet = Boolean(state.fleetCommand);
 
   return [
@@ -182,6 +204,58 @@ function evaluateCrossSystemFavors(state: CharacterState): FavorCheck[] {
       actionLabel: 'Submit charts',
       unlocked: hasExploration,
     },
+    {
+      id: 'favor_ties_intellect',
+      sourceSystem: 'Close Ties',
+      targetSystem: 'Career & Stipend',
+      title: 'Scholarly & Kin Endorsement',
+      originDetail: 'A completed academy or household Close Tie vouched for your work to sector reviewers.',
+      payoffSummary: '+10 promotion merit · +550 cr stipend',
+      actionLabel: 'Present endorsement',
+      unlocked: hasAcademicTie,
+    },
+    {
+      id: 'favor_ties_charisma',
+      sourceSystem: 'Close Ties',
+      targetSystem: 'Senate & Standing',
+      title: 'Trusted Circle Backing',
+      originDetail: 'Friends and colleagues from a finished Close Tie opened quiet corridors on your behalf.',
+      payoffSummary: '+8 faction standing · +8 political leverage · −10 heat',
+      actionLabel: 'Call on circle',
+      unlocked: hasCircleTie,
+    },
+    {
+      id: 'favor_ties_rival_truce',
+      sourceSystem: 'Close Ties',
+      targetSystem: hasFleet ? 'Fleet & Grit' : 'Combat & Credits',
+      title: 'Rival Truce Accord',
+      originDetail: 'Settling a Close Tie rivalry by truce turned an old opponent into a reluctant ally.',
+      payoffSummary: hasFleet
+        ? '+14 fleet readiness · +4 combat · −12 stress'
+        : '+650 cr war chest · +4 combat · −12 stress',
+      actionLabel: 'Honor truce',
+      unlocked: hasRivalTruce,
+    },
+    {
+      id: 'favor_bacta_nera_vouch',
+      sourceSystem: 'The Bacta Line',
+      targetSystem: 'Standing & Heat',
+      title: 'Nera Venn Clinic Vouch',
+      originDetail: 'Nera Venn logged your medical relief convoy and will speak to sector magistrates on your behalf.',
+      payoffSummary: '−14 galactic heat · +6 faction standing · +6 morale (resolves clinic favor)',
+      actionLabel: 'Call Nera Venn',
+      unlocked: Boolean(neraFavor),
+    },
+    {
+      id: 'favor_expansion_network',
+      sourceSystem: 'Expansion Packs',
+      targetSystem: 'Career & Credits',
+      title: 'Galactic Network Dividend',
+      originDetail: 'Contacts across multiple completed expansion dispatches pooled a cross-sector referral.',
+      payoffSummary: '+600 cr · +8 promotion merit · +6 faction standing',
+      actionLabel: 'Collect dividend',
+      unlocked: completedPacksTotal >= 2,
+    },
   ];
 }
 
@@ -245,6 +319,34 @@ export function deriveCrossSystemRipples(state: CharacterState): CrossSystemSumm
       payoffSummary: state.dock.port.selected
         ? 'Orders booked for year-end settlement.'
         : 'Needs orders before +1 Yr to avoid losing 4 arrivals and 3 jobs.',
+      status: 'active_echo',
+    });
+  }
+
+  const doneTies = finishedCloseTies(state);
+  if (doneTies.length > 0) {
+    ripples.push({
+      id: 'echo_close_ties',
+      sourceSystem: 'Close Ties',
+      targetSystem: 'Bacta Line & Wartime Crises',
+      title: `${doneTies.length} Completed Close Tie${doneTies.length === 1 ? '' : 's'}`,
+      originDetail: 'Trusted people from your finished Close Ties back relief convoys and check in during galactic crises.',
+      payoffSummary: 'Automatic Bacta Line relief discounts/bonuses & non-blocking wartime callbacks.',
+      status: 'active_echo',
+    });
+  }
+
+  const neraFavor = (state.npcMemoryLedger ?? []).find(
+    (m) => !m.resolved && m.id.startsWith('nera/') && m.kind === 'favor'
+  );
+  if (neraFavor) {
+    ripples.push({
+      id: 'echo_bacta_nera',
+      sourceSystem: 'The Bacta Line',
+      targetSystem: 'Standing & NPC Memory',
+      title: 'Clinic Favor Held by Nera Venn',
+      originDetail: neraFavor.summary,
+      payoffSummary: 'Redeemable anytime for heat clearance, faction standing, and morale.',
       status: 'active_echo',
     });
   }
@@ -365,6 +467,74 @@ export function redeemCrossSystemFavor(
       stats: { ...next.stats, morale: clamp(next.stats.morale + 4, 0, 100) },
     };
     detail = 'Submitted Charted Corridor logs: +500 cr survey grant and +4 morale.';
+  } else if (favorId === 'favor_ties_intellect') {
+    const credits = next.credits + 550;
+    next = {
+      ...next,
+      credits,
+      peakCredits: Math.max(next.peakCredits, credits),
+      promotionMerit: clamp((next.promotionMerit ?? 0) + 10, 0, 100),
+    };
+    detail = 'Presented Scholarly & Kin Endorsement: +10 promotion merit and +550 cr stipend.';
+  } else if (favorId === 'favor_ties_charisma') {
+    next = {
+      ...next,
+      factionRep: bumpRep(next, 8),
+      politicalPromotionBoost: clamp((next.politicalPromotionBoost ?? 0) + 8, 0, 60),
+      galactic_heat: clamp((next.galactic_heat ?? 0) - 10, 0, 100),
+    };
+    detail = 'Called on your Trusted Circle: +8 faction standing, +8 political leverage, and −10 galactic heat.';
+  } else if (favorId === 'favor_ties_rival_truce') {
+    if (next.fleetCommand) {
+      next = {
+        ...next,
+        fleetCommand: {
+          ...next.fleetCommand,
+          readiness: clamp((next.fleetCommand.readiness ?? 0) + 14, 0, 100),
+        },
+        stats: { ...next.stats, combat: clamp(next.stats.combat + 4, 0, 100) },
+        deepLife: next.deepLife
+          ? { ...next.deepLife, stress: clamp((next.deepLife.stress ?? 0) - 12, 0, 100) }
+          : next.deepLife,
+      };
+      detail = 'Honored your Rival Truce Accord: +14 fleet readiness, +4 combat, and −12 stress.';
+    } else {
+      const credits = next.credits + 650;
+      next = {
+        ...next,
+        credits,
+        peakCredits: Math.max(next.peakCredits, credits),
+        stats: { ...next.stats, combat: clamp(next.stats.combat + 4, 0, 100) },
+        deepLife: next.deepLife
+          ? { ...next.deepLife, stress: clamp((next.deepLife.stress ?? 0) - 12, 0, 100) }
+          : next.deepLife,
+      };
+      detail = 'Honored your Rival Truce Accord: +650 cr war chest, +4 combat, and −12 stress.';
+    }
+  } else if (favorId === 'favor_bacta_nera_vouch') {
+    const neraMem = (next.npcMemoryLedger ?? []).find(
+      (m) => !m.resolved && m.id.startsWith('nera/') && m.kind === 'favor'
+    );
+    if (neraMem) {
+      next = resolveNpcMemoryById(next, neraMem.id, next.age);
+    }
+    next = {
+      ...next,
+      galactic_heat: clamp((next.galactic_heat ?? 0) - 14, 0, 100),
+      factionRep: bumpRep(next, 6),
+      stats: { ...next.stats, morale: clamp(next.stats.morale + 6, 0, 100) },
+    };
+    detail = 'Nera Venn vouched for your relief runs: −14 galactic heat, +6 faction standing, and +6 morale.';
+  } else if (favorId === 'favor_expansion_network') {
+    const credits = next.credits + 600;
+    next = {
+      ...next,
+      credits,
+      peakCredits: Math.max(next.peakCredits, credits),
+      promotionMerit: clamp((next.promotionMerit ?? 0) + 8, 0, 100),
+      factionRep: bumpRep(next, 6),
+    };
+    detail = 'Collected your Galactic Network Dividend: +600 cr, +8 promotion merit, and +6 faction standing.';
   }
 
   next = {

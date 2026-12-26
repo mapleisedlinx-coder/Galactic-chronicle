@@ -94,3 +94,85 @@ export type CloseTie = {
   | { path?: undefined; decided?: undefined; finished?: undefined }
   | { path: TiePath; decided: number; finished?: number }
 );
+
+export interface CloseTieArchiveEntry {
+  id: string;
+  author: string;
+  contactName: string;
+  kind: TieKind;
+  title: string;
+  path: TiePath;
+  finishedYear: number;
+  finishedAge: number;
+  truceMade?: boolean;
+  honoredByHeirId?: string;
+}
+
+export interface WartimeCallbackScript {
+  headline: string;
+  prompt: string;
+  acceptLabel: string;
+  acceptHint: string;
+  aidLabel: string;
+  aidHint: string;
+}
+
+export const wartimeCallbackStories: Record<TieKind, WartimeCallbackScript> = {
+  academy: {
+    headline: 'Roof chart still holds',
+    prompt: 'Sent an encrypted star-chart update around the sector blockade using the old dome bearings.',
+    acceptLabel: 'Use their quiet corridor',
+    acceptHint: 'Free · +8 promotion merit · +400 cr · +6 morale',
+    aidLabel: 'Forward safe berth funds (200 cr)',
+    aidHint: '+10 bond · +10 morale · +6 standing · +1 bonus AP if open',
+  },
+  work: {
+    headline: 'Night shift kept the lights on',
+    prompt: 'Flagged an incoming customs audit and offered to route your paperwork through a friendly desk.',
+    acceptLabel: 'Accept the quiet clearance',
+    acceptHint: 'Free · −10 galactic heat · +6 standing · +6 morale',
+    aidLabel: 'Back the night crew (200 cr)',
+    aidHint: '+10 bond · +10 morale · +6 standing · +1 bonus AP if open',
+  },
+  rival: {
+    headline: 'Truce pennant raised on the front',
+    prompt: 'Spotted enemy patrols converging on your sector and shared their flank patrol timings.',
+    acceptLabel: 'Take the flank intel',
+    acceptHint: 'Free · −8 heat · +8 morale · +10 fleet readiness (or +450 cr)',
+    aidLabel: 'Cover their withdrawal (200 cr)',
+    aidHint: '+10 bond · +10 morale · +6 standing · +1 bonus AP if open',
+  },
+  family: {
+    headline: 'Voice over the emergency band',
+    prompt: 'Relayed family contacts along the crisis lane who can shelter cargo and vouch for your name.',
+    acceptLabel: 'Call on the family relay',
+    acceptHint: 'Free · +8 promotion merit · +400 cr · +6 morale',
+    aidLabel: 'Send emergency rations (200 cr)',
+    aidHint: '+10 bond · +10 morale · +6 standing · +1 bonus AP if open',
+  },
+  child: {
+    headline: 'Old repair-shop map returned',
+    prompt: 'Passed along a courier shortcut from the port mechanics who still remember the stowaway droid.',
+    acceptLabel: 'Follow the shortcut',
+    acceptHint: 'Free · +8 promotion merit · +400 cr · +6 morale',
+    aidLabel: 'Fund the repair bay (200 cr)',
+    aidHint: '+10 bond · +10 morale · +6 standing · +1 bonus AP if open',
+  },
+  home: {
+    headline: 'Back table reserved during curfew',
+    prompt: 'Held a quiet meeting room behind the shuttered diner so local magistrates would vouch for you.',
+    acceptLabel: 'Take the back-room vouch',
+    acceptHint: 'Free · −10 galactic heat · +6 standing · +6 morale',
+    aidLabel: 'Stock the community kitchen (200 cr)',
+    aidHint: '+10 bond · +10 morale · +6 standing · +1 bonus AP if open',
+  },
+  friend: {
+    headline: 'Last ferry running dark',
+    prompt: 'Kept a midnight ferry crew on standby to slip your papers and passengers past the cordon.',
+    acceptLabel: 'Slip past the cordon',
+    acceptHint: 'Free · −10 galactic heat · +6 standing · +6 morale',
+    aidLabel: 'Pay the ferry fuel tab (200 cr)',
+    aidHint: '+10 bond · +10 morale · +6 standing · +1 bonus AP if open',
+  },
+};
+
