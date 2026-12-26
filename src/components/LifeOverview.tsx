@@ -323,7 +323,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
       </LifeScene>
 
       <MomentumHookCard state={s} catalog={c} commit={props.commit} />
-      <QuickLifeStrip state={s} catalog={c} commit={props.commit} />
+      <QuickLifeStrip key={s.id + "/" + s.age} state={s} catalog={c} commit={props.commit} />
 
       <UnifiedYearBrief
         state={s}

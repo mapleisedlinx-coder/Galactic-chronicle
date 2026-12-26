@@ -1,0 +1,118 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, Heart, Users } from 'lucide-react';
+import { getBonusApStatus, hasActionPoints } from '../engine/actionPoints';
+import { answerTie, canInvite, memory, socialLock, tieContacts, tieStage, type TieAction } from '../engine/closeTies';
+import { canCourtRelationship, courtCompanion } from '../engine/dynastySuccession';
+import { runQuickSocialSpark, type QuickLifeActionResult } from '../engine/simulation/livingPulse';
+import { tieStories } from '../engine/tieStories';
+import type { CharacterState, GameCatalog } from '../engine/types';
+import { CharacterAvatar } from './CharacterAvatar';
+import './closeTies.css';
+
+interface Props {
+  state: CharacterState;
+  catalog: GameCatalog;
+  dispatch: (result: QuickLifeActionResult) => void;
+}
+
+const stages = { new: 'Spend time', waiting: 'Next year', choose: 'Reply', return: 'Reunion', finished: 'Memory' };
+
+export function CloseTies({ state: s, catalog, dispatch }: Props) {
+  const people = tieContacts(s);
+  const due = people.filter(p => ['choose','return'].includes(tieStage(s,p))).length;
+  const [open, setOpen] = useState(due > 0);
+  const [selected, select] = useState('');
+  const r = people.find(person => person.id === selected) ?? people[0];
+  if (!r || s.sandboxRules?.challenge != null) return null;
+
+  const t = memory(s,r);
+  const story = t && tieStories[t.kind];
+  const stage = tieStage(s,r);
+  const lock = socialLock(s);
+  const unlimited = !!s.sandboxRules?.unlimitedActions;
+  const paid = !!lock || !hasActionPoints(s);
+  const maxBonus = getBonusApStatus(s).capped;
+  const price = unlimited ? 'Free' : '1 AP';
+  const progress = !t ? 0 : stage === 'finished' ? 3 : t.path ? 2 : 1;
+  const romance = canInvite(s,r) && canCourtRelationship(s,r) && r.friendsOnlyWith !== s.id;
+  function reply(action: TieAction) {
+    const result = answerTie(s, r.id, action);
+    if (result.success) select(r.id);
+    dispatch({ ...result, tone: result.success ? 'confirm' : 'alert' });
+  }
+
+  return <div className="gc-ties" data-testid="close-ties">
+    <button type="button" className="ct-head" data-testid="ties-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <Users size={17} aria-hidden />
+      <strong>Close Ties</strong>
+      <span>{due ? due + ' waiting' : 'Choose someone'}</span>
+      {open ? <ChevronUp size={17}/> : <ChevronDown size={17}/>}
+    </button>
+    {open && <div className="ct-inner">
+      <div className="ct-person">
+        <CharacterAvatar size="sm" id={r.id} name={r.name} age={r.age ?? s.age} speciesId={r.speciesId ?? 'human'}
+          factionId="independent_civilian" gender={r.gender} eraId={s.eraId} />
+        <div>
+          <select aria-label="Choose someone" data-testid="ties-person" value={r.id}
+            onChange={e => select(e.target.value)}>
+            {people.map(p => <option value={p.id} key={p.id}>
+              {p.name} · {stages[tieStage(s,p)]}
+            </option>)}
+          </select>
+          <div className="ct-bond">
+            <span>{r.role}</span>
+            <meter min={0} max={100} value={r.affinity} aria-label="Bond" />
+            <span>{r.affinity} bond</span>
+          </div>
+        </div>
+      </div>
+
+      {t && story && <div className="ct-story" data-testid={'ties-' + stage}>
+        <div className="ct-chapter">
+          <span>Age {t.started} · {story.title}</span>
+          <span aria-label={progress + ' of 3 chapters'}>{[1,2,3].map(n =>
+            <i key={n} className={n <= progress ? 'lit' : ''} />)}</span>
+        </div>
+        <p>{story.opening}</p>
+        {t.path && <p>Age {t.decided} · {story[t.path]}</p>}
+        {stage === 'waiting' && <strong>{r.name} will be in touch next year.</strong>}
+        {stage === 'choose' && <>
+          <p>{story.question}</p>
+          <button type="button" disabled={paid} onClick={() => reply('give')} data-testid="ties-give">
+            {story.give}<small>{price} · Stronger bond and a favor next year{t.kind === 'rival' ? ' · Make peace' : ''}</small>
+          </button>
+          <button type="button" disabled={!!lock} onClick={() => reply('learn')} data-testid="ties-learn">
+            {story.learn}<small>Free · Train {story.skill} next year</small>
+          </button>
+        </>}
+        {t.path && (stage === 'return' || stage === 'finished') &&
+          <p>{t.path === 'give' ? story.favor : story.lesson}</p>}
+        {stage === 'return' && (t.path === 'give' ? <>
+          {!unlimited && <button type="button" disabled={!!lock || maxBonus}
+            data-testid="ties-collect" onClick={() => reply('collect')}>Call in the favor · +1 AP</button>}
+          {maxBonus && !unlimited && <p>Annual bonus limit reached. You can keep this favor for next year.</p>}
+          <button type="button" disabled={!!lock} data-testid="ties-remember" onClick={() => reply('remember')}>
+            Enjoy the time together · +12 morale
+          </button>
+        </> : <button type="button" disabled={!!lock} data-testid="ties-collect" onClick={() => reply('collect')}>
+          Practice together · {story.skill} and morale
+        </button>)}
+        {stage === 'finished' && <strong>Shared memory · Age {t.finished}</strong>}
+      </div>}
+
+      {(stage === 'new' || stage === 'finished') && <button type="button" data-testid="ties-visit" disabled={paid}
+        onClick={() => {
+          select(r.id);
+          dispatch(runQuickSocialSpark(s, catalog, Math.random, r.id));
+        }}>Spend time with {r.name} · {price}</button>}
+      {romance && <button type="button" data-testid="ties-court" className="ct-romance" disabled={paid}
+        onClick={() => {
+          select(r.id);
+          const result = courtCompanion(s,r.id);
+          dispatch({ ...result, tone: result.success ? 'streak_up' : 'alert' });
+        }}><Heart size={14} aria-hidden /> Begin a romance · {price}</button>}
+      {lock && <p role="status">{lock}</p>}
+      {!lock && paid && (stage === 'new' || stage === 'finished') && <p>Advance a year to get more actions.</p>}
+    </div>}
+  </div>;
+}

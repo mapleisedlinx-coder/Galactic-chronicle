@@ -1,9 +1,33 @@
 {
-  "version": "7.6.0",
-  "codename": "Living Pulse",
-  "releasedLabel": "Version 7.6",
-  "summary": "A 200-life benchmark-driven overhaul designed to surpass classic life-sim pacing across every year of a character's story: eliminating unfair early deaths with Emergency Bacta Med-Evac guards, populating a vibrant Living Cast of classmates, bosses, coworkers, admirers, and rivals, filling childhood years with zero-repeat Star Wars micro-dilemmas, delivering proactive Boss Promotions, workplace sabotage, romantic sparks, and outrageous Star Wars wildcard beats on Age Up, tightening Hot Streak tension and Executive Scorecard grading, renaming the Assets tab cleanly, and adding a BitLife-speed One-Tap Quick-Life Strip right on the main screen.",
+  "version": "7.7.0",
+  "codename": "Close Ties",
+  "releasedLabel": "Version 7.7",
+  "summary": "Choose someone on My Life and see what happens when you show up again next year. A classmate can become a lifelong friend, a rival can offer a truce, and a quiet favor can give you time back.",
   "highlights": [
+    {
+      "id": "v770_ties",
+      "category": "events",
+      "title": "The people you remember",
+      "metric": "7 stories · 14 endings",
+      "summary": "Save an academy star chart, recover a lost family recording or enter the ring with a rival. Each person keeps a memory of your choices, even after changing jobs.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v770_favors",
+      "category": "upgrades",
+      "title": "A favor returned",
+      "metric": "3 chapters",
+      "summary": "Give someone a day and they can cover for you later. Call in an extra action, spend the time together for morale or follow the free path to train a skill.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v770_spark",
+      "category": "upgrades",
+      "title": "Friends by choice",
+      "metric": "Your call",
+      "summary": "Social Spark can still surprise you with a new friend. Romance now takes a separate choice. A friend who hears you want to stay friends remembers that answer.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v760_quick_life_strip",
       "category": "upgrades",

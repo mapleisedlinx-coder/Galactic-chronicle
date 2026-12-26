@@ -22,6 +22,67 @@ try {
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // A saved crew at three stages. These are real UI actions in a private profile.
+  {
+    const pilot = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(9000);
+    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    await page.addInitScript(state => {
+      Math.random = () => .82;
+      const key = 'sw_life_sim_save_slots_v2';
+      const person = {age:26,species:'Human',alive:true,affinity:72};
+      state.relationships.push(
+        {...person,id:'shift',name:'Sol Rian',role:'Coworker',closeTie:{owner:state.id,kind:'work',started:25}},
+        {...person,id:'rival',name:'Vela Tan',role:'Rival',affinity:28,
+          closeTie:{owner:state.id,kind:'rival',started:24,decided:25,path:'give'}},
+        {...person,id:'friend__1',name:'Ina Sol',role:'Friend'}
+      );
+      if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+        slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}
+      }));
+    },pilot);
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    const ties = byId('close-ties');
+    const person = byId('ties-person');
+    await byId('ties-return').waitFor();
+    await tap('ties-collect');
+    await byId('ties-finished').waitFor();
+    assert.match(await ties.innerText(),/Friend/i);
+    await person.selectOption('shift');
+    await byId('ties-choose').waitFor();
+    for (const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      await ties.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await ties.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert.ok(await page.locator('.ct-actions button span.truncate').evaluateAll(labels =>
+        labels.length === 8 && labels.every(el => el.scrollWidth <= el.clientWidth + 1)), 'Quick actions clipped at '+width);
+      await page.screenshot({path:'ui-checks/close-ties-'+width+'.png'});
+    }
+    await page.setViewportSize({width:390,height:844});
+    await tap('ties-give');
+    await byId('ties-waiting').waitFor();
+    await person.selectOption('friend__1');
+    await tap('ties-visit');
+    await byId('ties-waiting').waitFor();
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.relationships
+      .some(r=>r.id==='friend__1' && r.closeTie && r.role==='Friend'));
+    await page.reload();
+    await tap('title-continue-btn');
+    await tap('ties-toggle');
+    await person.selectOption('rival');
+    await byId('ties-finished').waitFor();
+    assert.equal(await byId('ties-collect').count(),0);
+    await person.selectOption('shift');
+    assert.match(await byId('ties-waiting').innerText(),/retrieving it/i);
+    await person.selectOption('friend__1');
+    await tap('ties-court');
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.relationships
+      .some(r=>r.id==='friend__1' && r.role==='Partner'));
+    await page.close();
+    console.log('7.7 Close Ties verified a rivalry, two visits, explicit courtship and saved decisions across three widths.');
+  }
   // An old family save can reach Succession Preview without creating a new child.
   const elder = JSON.parse(await readFile('scripts/fixtures/family.json','utf8'));
   page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
@@ -65,10 +126,21 @@ try {
       if (id === 'play-smuggler_run' || id === 'play-podrace_boost') {
         const canvas = byId('arena').locator('canvas').first();
         await canvas.tap({position:{x:12,y:50}});
-        const lanes = byId('arena').locator('button[aria-pressed]');
+        const lanes = byId('arena').getByRole('button', {
+          name: id === 'play-smuggler_run' ? /^[1-4] · (Left|Mid L|Mid R|Right)$/i : /^(Left|Center|Right)$/i
+        });
+        assert.equal(await lanes.count(), id === 'play-smuggler_run' ? 4 : 3);
         assert.equal(await lanes.first().getAttribute('aria-pressed'),'true');
         await page.keyboard.press('ArrowRight');
         assert.equal(await lanes.nth(1).getAttribute('aria-pressed'),'true');
+        if (id === 'play-smuggler_run') {
+          await tap('smuggler-pause');
+          assert.equal(await byId('smuggler-pause').getAttribute('aria-pressed'),'true');
+          await page.keyboard.press('ArrowLeft');
+          assert.equal(await lanes.nth(1).getAttribute('aria-pressed'),'true');
+          await page.keyboard.press('p');
+          assert.equal(await byId('smuggler-pause').getAttribute('aria-pressed'),'false');
+        }
         await byId('arena').getByRole('button',{name:/minigame audio/i}).tap();
         assert.equal(await lanes.nth(1).getAttribute('aria-pressed'),'true');
       }
@@ -228,7 +300,7 @@ try {
     });
     assert.equal(await byId('scene-' + name).getAttribute('aria-pressed'), 'true');
   }
-  const labels = ['My Life', 'Career', 'Galaxy', 'Empire', 'Chronicle'];
+  const labels = ['My Life', 'Career', 'Galaxy', 'Assets', 'Chronicle'];
   const tabs = ['self', 'path', 'galaxy', 'assets', 'chronicle'];
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 840 });
@@ -371,8 +443,10 @@ try {
   assert.ok(await byId('career-menu').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.screenshot({path:'ui-checks/command-career.png'});
   await tap('career-recent');
+  await tap('career-duty-consoles-tab-service');
   await tap('service-Record');
   await byId('officer-specialty').waitFor();
+  await tap('career-duty-consoles-tab-frontlines');
   await tap('frontlines');
   const front = byId('front-panel');
   await front.waitFor();
@@ -402,6 +476,7 @@ try {
   await page.locator('.im-air[data-stage="Return"]').waitFor();
   assert.match(await byId('front-debrief').innerText(), /Tev Orin made it back/);
   await tap('military-aar-close-btn');
+  await tap('career-duty-consoles-tab-frontlines');
   await tap('frontlines');
   await tap('front-Record');
   await front.getByText(/Objective lost/).waitFor();
@@ -410,6 +485,7 @@ try {
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
+  await tap('career-duty-consoles-tab-frontlines');
   await tap('frontlines');
   await tap('front-Record');
   assert.match(await front.innerText(), /Objective lost/);
@@ -476,6 +552,7 @@ try {
   await tap('rl-career');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-affairs');
   await tap('shadows');
   await tap('sa-hire0');
   await tap('sa-trace');
@@ -486,6 +563,7 @@ try {
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-affairs');
   await tap('shadows');
   await tap('sa-rescue');
   assert.match(await byId('sa-last').innerText(),/Nera Venn/);
@@ -504,6 +582,7 @@ try {
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-affairs');
   await tap('ascendancy');
   assert.match(await byId('sa-last').innerText(),/night clinics/);
   assert.equal(await byId('sa-order-docks').count(),0);
@@ -522,6 +601,7 @@ try {
   await tap('rl-career');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-affairs');
   await tap('ascendancy');
   await tap('sa-promise-clinic');
   await tap('sa-close');
@@ -547,6 +627,7 @@ try {
   await tap('rl-career');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-boardroom');
   await tap('boardroom');
   await tap('br-firm0');
   await tap('br-Supply');
@@ -580,6 +661,7 @@ try {
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
+  await tap('career-duty-consoles-tab-boardroom');
   await tap('boardroom');
   await tap('br-Supply');
   assert.match(await byId('br-order').innerText(), /Relief/);
@@ -697,8 +779,10 @@ try {
   page = undefined;
   // Load a 6.0 slot in a fresh profile. Navigate using only visible game controls.
   const historic=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
-  // Compare the warm spire and cool wheel in separate profiles.
-  for (const [system,profile] of [['corellia','spire'],[historic.currentPlanetId,'wheel']]) {
+  // Check all four OrbitalSky silhouettes and keep the original save last for repairs.
+  for (const [system,profile] of [
+    ['corellia','relay'], ['bespin','spire'], ['endor','drydock'], [historic.currentPlanetId,'wheel'],
+  ]) {
     await page?.close();
     page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
     page.setDefaultTimeout(15000);

@@ -1,3 +1,5 @@
+import { canInvite, canVisit, eligibleAdult, memory, socialLock, startTie } from '../closeTies';
+import { tieStories } from '../tieStories';
 import { clampInteger as clamp } from '../limits';
 import {
   ADULT_AGE,
@@ -948,7 +950,7 @@ export function evaluateRomanticFamilyPulseEvent(
   }
 
   // B. Partner proposes marriage (ages 21-46)
-  if (!spouse && partner && partner.affinity >= 70 && rng() < 0.28) {
+  if (!spouse && partner && eligibleAdult(partner) && partner.affinity >= 70 && rng() < 0.28) {
     return {
       id: `living_romance_marry__${encodeURIComponent(partner.id)}__${yr}`,
       title: `Proposal Under the Starlight: ${partner.name}`,
@@ -990,13 +992,7 @@ export function evaluateRomanticFamilyPulseEvent(
 
   // C. Single adult sparks romance with a close Friend, Admirer, or Coworker
   if (!spouse && !partner && state.age >= 20 && state.age <= 45) {
-    const sparkTarget = rels.find(
-      (r) =>
-        r.alive !== false &&
-        (r.role === 'Admirer' || r.role === 'Friend' || r.role === 'Coworker') &&
-        r.affinity >= 62 &&
-        (r.age ?? 24) >= MIN_MARRIAGE_AGE
-    );
+    const sparkTarget = rels.find(r => r.friendsOnlyWith !== state.id && canInvite(state, r));
     if (sparkTarget && rng() < 0.26) {
       return {
         id: `living_romance_spark__${encodeURIComponent(sparkTarget.id)}__${yr}`,
@@ -1365,33 +1361,26 @@ export function applyLivingPulsePostChoice(
     };
   }
 
-  // C. Romantic Spark -> Partner
-  if (eventId.startsWith('living_romance_spark__') && choiceId === 'lp_spark_yes') {
-    const targetId = decodeURIComponent(eventId.split('__')[1] ?? '');
-    return {
-      ...state,
-      relationships: state.relationships.map((r) =>
-        r.id === targetId
-          ? { ...r, role: 'Partner', affinity: clamp(r.affinity + 18, 0, 100) }
-          : r
-      ),
-    };
-  }
-
-  // D. Marriage Proposal -> Spouse
-  if (
-    eventId.startsWith('living_romance_marry__') &&
-    (choiceId === 'lp_marry_yes' || choiceId === 'lp_marry_elopement')
-  ) {
-    const targetId = decodeURIComponent(eventId.split('__')[1] ?? '');
-    return {
-      ...state,
-      relationships: state.relationships.map((r) =>
-        r.id === targetId
-          ? { ...r, role: 'Spouse', married: true, affinity: clamp(r.affinity + 15, 0, 100) }
-          : r
-      ),
-    };
+  // Match the original full ID. Underscores survive encodeURIComponent,
+  // so splitting on "__" can select the wrong person in imported saves.
+  if (eventId.startsWith('living_romance_')) {
+    const spark = eventId.startsWith('living_romance_spark__');
+    const prefix = spark ? 'living_romance_spark__' : 'living_romance_marry__';
+    const person = state.relationships.find(r =>
+      eventId === prefix + encodeURIComponent(r.id) + '__' + state.currentYear);
+    if (!person || !checkPassed || state.prison || state.age < MIN_MARRIAGE_AGE || !eligibleAdult(person)) return state;
+    let changed: RelationshipRecord;
+    if (spark) {
+      if (!canInvite(state, person) || person.friendsOnlyWith === state.id) return state;
+      if (choiceId === 'lp_spark_friends') changed = { ...person, friendsOnlyWith: state.id };
+      else if (choiceId === 'lp_spark_yes') changed = { ...person, role: 'Partner', affinity: clamp(person.affinity + 18, 0, 100) };
+      else return state;
+    } else {
+      if (person.role !== 'Partner' || !['lp_marry_yes', 'lp_marry_elopement'].includes(choiceId) ||
+          state.relationships.some(r => r.alive !== false && (r.married || r.role === 'Spouse'))) return state;
+      changed = { ...person, role: 'Spouse', married: true, affinity: clamp(person.affinity + 15, 0, 100) };
+    }
+    return { ...state, relationships: state.relationships.map(r => r === person ? changed : r) };
   }
 
   // E. Welcome Newborn Child
@@ -1571,20 +1560,22 @@ export function runQuickWorkOrStudy(
 export function runQuickSocialSpark(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = Math.random,
+  contactId?: string
 ): QuickLifeActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, tone: 'alert', message: 'Unavailable while detained.' };
+  const lock = socialLock(state);
+  if (lock) return { state, success: false, tone: 'alert', message: lock };
+  const living = state.relationships.filter(canVisit);
+  const chosen = living.find(r => r.id === contactId);
+  if (contactId !== undefined && !chosen) {
+    return { state, success: false, tone: 'alert', message: 'This person is unavailable.' };
   }
   const ap = spendActionPoint(state, 'quick:social_spark');
-  if (!ap.allowed) {
-    return { state, success: false, tone: 'alert', message: 'Out of actions this year — tap Advance 1 Year!' };
-  }
+  if (!ap.allowed) return { state, success: false, tone: 'alert', message: ap.message };
   const s = ap.state;
-  const living = s.relationships.filter((r) => r.alive !== false);
 
-  // Meet someone new if social circle is small or 30% chance under 12 contacts
-  if (living.length < 4 || (living.length < 12 && rng() < 0.3)) {
+  // The original one-tap action can still introduce someone new.
+  if (!chosen && (living.length < 4 || (living.length < 12 && rng() < 0.3))) {
     const era = getEraById(catalog, s.eraId) ?? catalog.eras[0];
     const sp = pick(era?.speciesPool ?? [{ name: 'Human', id: 'human' }], rng);
     const name = makeUniqueNpcName(s.relationships, rng);
@@ -1600,14 +1591,16 @@ export function runQuickSocialSpark(
       alive: true,
       loreBio: `Met during a spontaneous outing on ${s.homeworld}.`,
     };
-    const msg = `Met ${name} (${sp.name}, ${role}) — instant chemistry! +5 Morale, +2 Charisma.`;
+    const newContact = startTie(s, rec);
+    const start = newContact.closeTie;
+    const msg = 'Met ' + name + ' (' + role + '). ' + (start ? tieStories[start.kind].opening : 'You spent the afternoon together.');
     return {
       success: true,
       tone: 'confirm',
       message: msg,
       state: {
         ...s,
-        relationships: [...s.relationships, rec],
+        relationships: [...s.relationships, newContact],
         stats: {
           ...s.stats,
           morale: clamp(s.stats.morale + 5, 0, 100),
@@ -1628,34 +1621,17 @@ export function runQuickSocialSpark(
     };
   }
 
-  // Otherwise deepen bond with an existing living contact
-  const target = pick(living, rng);
-  const boost = 11 + Math.floor(rng() * 6);
-  const newAffinity = clamp(target.affinity + boost, 0, 100);
-  const hasPartnerOrSpouse = living.some((r) => r.role === 'Partner' || r.role === 'Spouse' || r.married);
-  const sparkRomance =
-    s.age >= MIN_MARRIAGE_AGE &&
-    !hasPartnerOrSpouse &&
-    (target.role === 'Admirer' || target.role === 'Friend' || target.role === 'Coworker') &&
-    newAffinity >= 80 &&
-    rng() < 0.55;
-
-  const updatedRels = s.relationships.map((r) =>
-    r.id === target.id
-      ? { ...r, affinity: newAffinity, ...(sparkRomance ? { role: 'Partner' } : {}) }
-      : r
-  );
-  const msg = sparkRomance
-    ? `Sparks flew with ${target.name} — you are now romantic Partners! (+${boost} Bond)`
-    : `Hung out with ${target.name} (${target.role}): +${boost} Bond, +6 Morale, +1 Charisma.`;
-
+  // Friendship never silently commits either character to a romance.
+  const target = chosen ?? pick(living, rng);
+  const affinity = clamp(target.affinity + 11 + Math.floor(rng() * 6), 0, 100);
+  const updated = startTie(s, { ...target, affinity });
+  const opening = !memory(s, target) && updated.closeTie ? tieStories[updated.closeTie.kind].opening : '';
+  const msg = [opening || 'You spent time with ' + target.name + '.', '+' + (affinity - target.affinity) + ' bond.'].join(' ');
   return {
-    success: true,
-    tone: sparkRomance ? 'streak_up' : 'confirm',
-    message: msg,
+    success: true, tone: 'confirm', message: msg,
     state: {
       ...s,
-      relationships: updatedRels,
+      relationships: s.relationships.map(r => r === target ? updated : r),
       stats: {
         ...s.stats,
         morale: clamp(s.stats.morale + 6, 0, 100),
@@ -1664,11 +1640,8 @@ export function runQuickSocialSpark(
       chronicle: [
         {
           id: makeLogId('q_social', s.currentYear, s.age, s.chronicle.length + 1),
-          year: s.currentYear,
-          age: s.age,
-          type: (sparkRomance ? 'milestone' : 'life') as ChronicleEntry['type'],
-          title: sparkRomance ? `New Romance: ${target.name}` : `Quality Time: ${target.name}`,
-          body: msg,
+          year: s.currentYear, age: s.age, type: 'life' as const,
+          title: 'Quality time with ' + target.name, body: msg,
         },
         ...s.chronicle,
       ].slice(0, 120),
