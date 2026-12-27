@@ -93,9 +93,10 @@ export function LandingView({ panel }: { panel: Props }) {
     <>
       {viewMode === 'landing' && (
         <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:py-12">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="fd-menu">
             {/* Left Primary Launch Column */}
-            <div className="wf-welcome lg:col-span-7 space-y-6">
+            <div className="wf-welcome">
+              <div className="fd-launch">
               <div className="space-y-3.5">
                 <div
                   data-testid="title-version-eyebrow"
@@ -159,9 +160,6 @@ export function LandingView({ panel }: { panel: Props }) {
                 </section>
               )}
 
-              {savedState && <Butterfly life={savedState} />}
-              <LastLight />
-
               {/* Primary Launch Buttons */}
               <div className="wf-launch grid grid-cols-2 gap-2">
                 <button
@@ -214,7 +212,7 @@ export function LandingView({ panel }: { panel: Props }) {
                   className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
-                  <span>Random life (Age 0)</span>
+                  <span>Random · Age 0</span>
                 </button>
               </div>
 
@@ -226,13 +224,18 @@ export function LandingView({ panel }: { panel: Props }) {
               >
                 <span className="inline-flex items-center gap-2">
                   <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
-                  <span>Quick adult start (Age 18)</span>
+                  <span>Quick start · Age 18</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#F4D18C]">
                   Careers &amp; travel ready <ArrowRight size={16} />
                 </span>
               </button>
 
+              </div>
+              <div className="fd-stories">
+              <h2 className="fd-heading">Stories &amp; challenges</h2>
+              {savedState && <Butterfly life={savedState} />}
+              <LastLight />
               <button type="button" className="aaa-cta-secondary flex w-full items-center justify-between gap-2 rounded-lg px-4 min-h-[48px] text-sm font-semibold"
                 data-testid="open-arcade" onClick={() => setPractice(true)}>
                 <span>Practice arcade</span>
@@ -331,8 +334,10 @@ export function LandingView({ panel }: { panel: Props }) {
               </div>
             </div>
 
+            </div>
             {/* Right Tactical Era Dossier (Desktop + Compact Mobile Summary) */}
-            <div className="gc-era-feature lg:col-span-5">
+            <div className="gc-era-feature">
+              <h2 className="fd-heading">Explore the eras</h2>
               <div className="aaa-cinema-card aaa-cinema-frame rounded-xl overflow-hidden">
                 <div className="relative h-44 w-full">
                   <EraBackdropImage

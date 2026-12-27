@@ -9,6 +9,7 @@ import './styles/legacyPanels.css';
 import './wayfinder.css';
 import './lastLightTheme.css';
 import './starlight.css';
+import './styles/flightDeck.css';
 
 // Signal healthy boot immediately to Capacitor native OTA updater (10s rollback safety guard)
 void notifyNativeAppReady();

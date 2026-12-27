@@ -14,6 +14,8 @@ interface NextStepBarProps {
   directive: TurnDirective;
   suggestions?: PriorityActionSuggestion[];
   simpleMode: boolean;
+  compact?: boolean;
+  medicalShortcut?: () => void;
   age: number;
   actionsRemaining: number;
   unlimitedActions?: boolean;
@@ -70,6 +72,8 @@ export const NextStepBar: React.FC<NextStepBarProps> = React.memo(
     directive,
     suggestions = [],
     simpleMode,
+    compact,
+    medicalShortcut,
     age,
     actionsRemaining,
     unlimitedActions = false,
@@ -77,6 +81,7 @@ export const NextStepBar: React.FC<NextStepBarProps> = React.memo(
     onExecute,
     onToggleSimpleMode,
   }) => {
+    const [expanded, setExpanded] = React.useState(false);
     const tone = TONE_ACCENTS[directive.tone];
     const apSummary = unlimitedActions
       ? 'Unlimited actions'
@@ -96,7 +101,14 @@ export const NextStepBar: React.FC<NextStepBarProps> = React.memo(
         aria-label="Recommended next step"
         className={`rounded-xl border px-3.5 py-2.5 space-y-2 ${tone.frame}`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        {compact && <button type="button" className="fd-advice" aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}>
+          <span className={tone.label}>{humanizeKicker(directive.kicker)}</span>
+          <strong>{directive.title}</strong>
+          <span>{expanded ? 'Less' : 'Options'}</span>
+        </button>}
+        <div hidden={compact && !expanded}>
+        <div className="fd-priority flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
               <span className={`font-semibold ${tone.label}`}>
@@ -120,7 +132,9 @@ export const NextStepBar: React.FC<NextStepBarProps> = React.memo(
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {/* Clean Simple / Full Mode Segmented Toggle */}
+            {medicalShortcut && <button type="button" className="fd-clinic" onClick={medicalShortcut}>
+              <HeartPulse size={16} aria-hidden /> Care options
+            </button>}
             <div
               role="group"
               aria-label="Interface complexity mode"
@@ -129,7 +143,7 @@ export const NextStepBar: React.FC<NextStepBarProps> = React.memo(
             >
               <button
                 type="button"
-                data-testid="mode-btn-simple"
+                aria-label="Simple mode" data-testid="mode-btn-simple"
                 aria-pressed={simpleMode}
                 onClick={() => {
                   if (!simpleMode) {
@@ -148,7 +162,7 @@ export const NextStepBar: React.FC<NextStepBarProps> = React.memo(
               </button>
               <button
                 type="button"
-                data-testid="mode-btn-full"
+                aria-label="Full mode" data-testid="mode-btn-full"
                 aria-pressed={!simpleMode}
                 onClick={() => {
                   if (simpleMode) {
@@ -220,6 +234,7 @@ export const NextStepBar: React.FC<NextStepBarProps> = React.memo(
             ))}
           </div>
         )}
+        </div>
       </section>
     );
   }

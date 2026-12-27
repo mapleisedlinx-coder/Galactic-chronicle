@@ -2,6 +2,8 @@
 
 ## Living Galaxy roadmap
 
+[8.8.1 Flight Deck](docs/flight-deck.md) · The interface follows allegiance, career and stage of life.
+
 [8.8 The Butterfly Effect](docs/turning-points.md) · Shipped after 8.3.1. [Next steps](#next-steps-after-88) include the unfinished 8.4–8.7 themes.
 
 [8.3.1 maintenance release and code guide](docs/architecture.md) · Engine modules, screen controllers, save compatibility and automated checks.

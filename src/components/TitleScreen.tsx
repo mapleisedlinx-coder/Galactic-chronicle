@@ -56,14 +56,14 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#07090D] text-[#EFF3F8] flex flex-col"
+      className="fd-title relative min-h-[100dvh] w-full overflow-x-clip bg-[#07090D] text-[#EFF3F8] flex flex-col"
       data-testid="title-screen" data-stage={viewMode}
     >
       {/* Full-bleed AAA Tactical Cinema key art backdrop with measured WCAG AA vignette scrim */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div className="fd-panorama pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {!bgFailed && (
           <img
-            src={viewMode === 'landing' ? './art/starlight.webp' : TITLE_BG_SRC}
+            src={viewMode === 'landing' ? './art/flight/frontier.webp' : TITLE_BG_SRC}
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setBgFailed(true)}
@@ -162,7 +162,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
              {viewMode==='landing' && <button type="button" className="sl-pause" onClick={()=>setPaused(!paused)} aria-label={paused?'Resume flyby':'Pause flyby'}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
             {viewMode === 'landing' && (
               <button type="button" className="md:hidden text-xs text-amber-200 min-h-[44px] px-1"
-                aria-label="What’s new in Starlight" onClick={()=>setReleaseNotesOpen(true)}>
+                aria-label="What’s new in Flight Deck" onClick={()=>setReleaseNotesOpen(true)}>
                 v{APP_VERSION}
               </button>
             )}

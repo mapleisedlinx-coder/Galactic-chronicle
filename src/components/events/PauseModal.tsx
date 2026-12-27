@@ -297,8 +297,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                   }`}
                 >
                   {graphicsPrefs.jobThemeEnabled && graphicsPrefs.colorScheme === 'auto'
-                    ? `Job UI Theme: Auto${activeJobThemeLabel ? ` (${activeJobThemeLabel})` : ''}`
-                    : 'Job UI Theme: Classic Datapad'}
+                    ? `Flight Deck${activeJobThemeLabel ? ` (${activeJobThemeLabel})` : ''}`
+                    : 'Classic display · Enable Flight Deck'}
                 </button>
               )}
 

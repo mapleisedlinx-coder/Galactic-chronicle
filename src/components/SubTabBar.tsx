@@ -36,6 +36,18 @@ export function SubTabBar<T extends string>({
     sectionKey ?? `menu_subtabbar_${testIdPrefix ?? ariaLabel.toLowerCase().replace(/\s+/g, '_')}`;
   const [isOpen, toggleOpen] = useCollapsiblePreference(resolvedKey, defaultOpen);
 
+  const rail = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const strip = rail.current;
+    const selected = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!strip || !selected || strip.scrollWidth <= strip.clientWidth) return;
+    const bounds = selected.getBoundingClientRect();
+    const viewport = strip.getBoundingClientRect();
+    if (bounds.left < viewport.left || bounds.right > viewport.right) {
+      strip.scrollLeft += bounds.left - viewport.left - (strip.clientWidth - bounds.width) / 2;
+    }
+  }, [activeId, isOpen, items.length]);
+
   if (items.length <= 1) {
     return summary ? (
       <div className="px-1 font-mono-tabular text-[11px] text-[#96A3B3] leading-relaxed">
@@ -49,7 +61,7 @@ export function SubTabBar<T extends string>({
   return (
     <div
       data-collapsed={isOpen ? 'false' : 'true'}
-      className="space-y-1.5"
+      className="fd-tabs space-y-1.5"
     >
       <div className="sticky sticky-safe-top lg:top-[calc(var(--safe-top,0px)+56px)] z-20 -mx-1 px-1 py-1 bg-[#090B0E]/95">
         <div className="rounded-lg border border-white/[0.11] bg-[#0F1319] p-1 space-y-1">
@@ -88,7 +100,7 @@ export function SubTabBar<T extends string>({
 
           {isOpen && (
             <div
-              role="tablist"
+              role="tablist" ref={rail}
               aria-label={ariaLabel}
               className="flex items-center gap-1 overflow-x-auto sm:flex-wrap sm:overflow-visible no-scrollbar pt-1 border-t border-white/[0.07]"
             >

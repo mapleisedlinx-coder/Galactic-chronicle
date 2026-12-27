@@ -14,6 +14,7 @@ export type JobThemeId =
   | 'civilian_classic';
 
 export interface JobThemeProfile {
+  flightDeck?: boolean;
   id: JobThemeId;
   label: string;
   terminalHeader: string;

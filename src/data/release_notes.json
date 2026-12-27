@@ -1,8 +1,8 @@
 {
-  "version": "8.8.0",
-  "codename": "The Butterfly Effect",
-  "releasedLabel": "Version 8.8",
-  "summary": "A move you teach at school can help you land a job. An argument can bring you to a hearing years later. Follow the choices that shaped your life on My Life, then decide which story to leave your heir.",
+  "version": "8.8.1",
+  "codename": "Flight Deck",
+  "releasedLabel": "Version 8.8.1",
+  "summary": "Your colours follow your allegiance. Your controls follow your work. Open your station to reach the tools you use most.",
   "roadmap": [
     {
       "version": "8.4",
@@ -36,6 +36,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v881_flight",
+      "title": "Your own flight deck",
+      "metric": "19 factions",
+      "category": "career",
+      "jumpTarget": "life",
+      "summary": "See your crest and station above My Life. Tap the station on a phone to reveal shortcuts. Change jobs or allegiance to see your controls or colours change. Choose Classic UI under Career to turn this off."
+    },
     {
       "id": "v88_choice",
       "title": "Choices that come back",

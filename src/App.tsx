@@ -101,6 +101,8 @@ import {
   VitalsSidebar,
 } from './app/lazyViews';
 
+import { FlightDeck } from './components/FlightDeck';
+import { colorsFor, stations } from './engine/flightDeck';
 import { DesktopNavigation } from './app/DesktopNavigation';
 import { SwipeWorkspace } from './app/SwipeWorkspace';
 import { usePresentation } from './hooks/usePresentation';
@@ -545,6 +547,7 @@ function AppInner({ resume }: { resume: boolean }) {
   const {
     graphicsPrefs,
     currentJob,
+    station,
     datapadMode,
     atmosphere,
     activeJobTheme,
@@ -681,13 +684,17 @@ function AppInner({ resume }: { resume: boolean }) {
   const activeAtmosphere = effectiveAtmosphere ?? atmosphere;
   const isJobThemeActive = Boolean(
     effectiveJobTheme &&
-      graphicsPrefs.colorScheme === 'auto' &&
-      effectiveJobTheme.id !== 'civilian_classic'
+      graphicsPrefs.colorScheme === 'auto'
   );
 
   const stageTabLabels = lifeStageProfile?.tabLabels ?? PRIMARY_TAB_LABELS;
   const visiblePrimaryTabs = lifeStageProfile?.visiblePrimaryTabs;
   const simpleMode = navPrefs.simpleMode ?? true;
+  const livery = colorsFor(state.factionId);
+  const stationArt = station === 'free' ? livery.base : stations[station].art;
+  const medicalShortcut = simpleMode && nextTurnDirective?.id === 'medical_alert' &&
+    activeTabBadge?.items.length === 1 && activeTabBadge.items[0].scrollTargetId === 'medbay-recovery-panel'
+    ? activeTabBadge.items[0] : null;
 
   return (
     <HubLocation.Provider value={{section: stageTabLabels[activeTab], place: [(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}}>
@@ -695,11 +702,15 @@ function AppInner({ resume }: { resume: boolean }) {
     <div
       data-testid="datapad-shell"
       data-hub={activeTab}
+      data-faction={state.factionId}
+      data-frame={isJobThemeActive ? livery.frame : 'classic'}
+      data-station={isJobThemeActive ? station : 'classic'}
       data-datapad-mode={datapadMode}
       data-theme-biome={activeAtmosphere.biomeName}
       data-color-scheme={graphicsPrefs.colorScheme}
       data-job-theme={isJobThemeActive && effectiveJobTheme ? effectiveJobTheme.id : 'classic'}
       style={{ ...themeStyle,
+        '--fd-scene': isJobThemeActive ? 'url("' + new URL(stationArt, document.baseURI).href + '")' : 'none',
         '--ri-landscape': 'url("' + landscape(catalog.planets.find(p => p.id === state.currentPlanetId)) + '")',
         '--sl-light': designFor(currentEra?.id ?? state.eraId).light,
         '--sl-metal': designFor(currentEra?.id ?? state.eraId).metal,
@@ -730,7 +741,7 @@ function AppInner({ resume }: { resume: boolean }) {
       <header
         style={
           isJobThemeActive && effectiveJobTheme
-            ? { borderTop: `2px solid ${effectiveJobTheme.accentHex}` }
+            ? { borderTop: '2px solid var(--theme-accent)' }
             : undefined
         }
         className={`sticky top-0 z-30 android-top-bar border-b ${
@@ -803,7 +814,7 @@ function AppInner({ resume }: { resume: boolean }) {
                   <span
                     data-testid="header-job-theme-tag"
                     className="hidden md:inline font-semibold"
-                    style={{ color: effectiveJobTheme.accentHex }}
+                    style={{ color: 'var(--theme-accent)' }}
                   >
                     {' · '}
                     {effectiveJobTheme.terminalHeader}
@@ -912,42 +923,12 @@ function AppInner({ resume }: { resume: boolean }) {
           </div>
         )}
 
-        {/* Job theme controls live with career actions. */}
-        {activeTab === 'path' && isJobThemeActive && effectiveJobTheme && currentJob && (
-          <div
-            data-testid="career-terminal-strip"
-            className="mb-3 rounded-lg border border-[var(--theme-accent-border,rgba(217,138,43,0.45))] bg-[var(--theme-surface,#11151B)] px-3 py-1.5 flex items-center justify-between gap-2 transition-colors"
-            style={{
-              backgroundImage: `linear-gradient(90deg, rgba(${effectiveJobTheme.accentRgb}, 0.14) 0%, transparent 60%)`,
-            }}
-          >
-            <div className="min-w-0 flex items-center gap-2 font-mono-tabular">
-              <span
-                className="text-[10px] font-bold uppercase tracking-wider shrink-0"
-                style={{ color: effectiveJobTheme.accentHex }}
-              >
-                [{effectiveJobTheme.insigniaTag}]
-              </span>
-              <span className="text-[11px] font-semibold text-[#ECEFF4] truncate">
-                {effectiveJobTheme.terminalHeader}
-              </span>
-              <span className="hidden sm:inline text-[11px] text-[#96A3B3] truncate">
-                · {currentJob.title} · {effectiveJobTheme.deskSubtitle}
-              </span>
-            </div>
-            <button
-              type="button"
-              data-testid="career-terminal-classic-toggle"
-              onClick={() =>
-                handleChangeGraphicsPrefs({
-                  jobThemeEnabled: false,
-                })
-              }
-              className="min-h-[28px] px-2 rounded border border-white/15 bg-black/25 font-mono-tabular text-[10px] font-semibold text-[#CBD5E1] hover:text-white whitespace-nowrap shrink-0"
-            >
-              Classic UI
-            </button>
-          </div>
+        {isJobThemeActive && (
+          <FlightDeck
+            state={state} station={station} faction={currentFaction?.shortName ?? currentFaction?.name ?? 'Independent'}
+            tab={activeTab} desktop={desktop} destinations={quickJumpDestinations} visit={visit}
+            classic={() => handleChangeGraphicsPrefs({ jobThemeEnabled: false })}
+          />
         )}
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
@@ -1000,6 +981,8 @@ function AppInner({ resume }: { resume: boolean }) {
                 actionsRemaining={state.actionsRemaining}
                 unlimitedActions={Boolean(state.sandboxRules?.unlimitedActions)}
                 disabled={turnBlocked}
+                compact={!desktop && activeTab !== 'self' && simpleMode}
+                medicalShortcut={medicalShortcut ? () => handleJumpToBadgeItem(medicalShortcut) : undefined}
                 onExecute={handleExecuteTurnDirective}
                 onToggleSimpleMode={handleToggleSimpleMode}
               />
@@ -1052,7 +1035,7 @@ function AppInner({ resume }: { resume: boolean }) {
             )}
 
             {/* Active Tab Badge Summary Line (clickable jump to referenced feature) */}
-            {activeTabBadge && activeTabBadge.count > 0 && activeTabBadge.items.length > 0 && (
+            {!medicalShortcut && activeTabBadge && activeTabBadge.count > 0 && activeTabBadge.items.length > 0 && (
               activeTabBadge.items.length === 1 ? (
                 <button
                   type="button"

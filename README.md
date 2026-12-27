@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [8.8.1 · Flight Deck](docs/flight-deck.md) introduces an illustrated era picker, faction displays and career shortcuts.
+
 - [8.8 · The Butterfly Effect](docs/turning-points.md) brings ten decisions back twice on My Life and lets an heir carry one story forward. [Next steps](Comprehensive%20Upgrade.md#next-steps-after-88)
 
 - [8.3.1 · Code guide](docs/architecture.md) traces a year through the simulation and maps the app, saves and release checks to their source files.

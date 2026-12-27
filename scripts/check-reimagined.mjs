@@ -28,7 +28,18 @@ try {
     await summary.waitFor({state:'attached'});
     if (!await summary.evaluate(el=>el.parentElement.open)) await summary.tap();
   };
+  const openFamilyConsoles = async () => {
+    const drawer = byId('life-more-family-drawer');
+    await drawer.waitFor();
+    if (await drawer.getAttribute('data-collapsed') === 'true') await drawer.locator('button').first().tap();
+    await byId('bloodlines').waitFor();
+  };
   const tap = async name => {
+    if (name.startsWith('career-duty-consoles-tab-')) {
+      const toggle = byId('career-duty-consoles-toggle');
+      await toggle.waitFor();
+      if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.tap();
+    }
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
@@ -106,7 +117,7 @@ try {
       }));
     },next);
     await page.goto('http://127.0.0.1:4183/');
-    await page.getByRole('button',{name:'What’s new in Starlight'}).tap();
+    await page.getByRole('button',{name:'What’s new in Flight Deck'}).tap();
     await byId('release-roadmap').locator('summary').tap();
     assert.match(await byId('release-roadmap').innerText(),/Living Galaxy/);
     await tap('release-briefing-close-btn');
@@ -197,12 +208,20 @@ try {
     },pilot);
     await page.goto('http://127.0.0.1:4183/');
     await tap('title-continue-btn');
+    assert.equal(await byId('datapad-shell').getAttribute('data-station'), 'courier');
+    await tap('deck-toggle');
+    assert.equal(await byId('deck-toggle').getAttribute('aria-expanded'), 'true');
+    assert.ok(await byId('flight-deck').locator('nav button:visible').count() > 0);
+    await tap('deck-toggle');
     const mail=byId('work-mail');
     await byId('wm-crew').waitFor();
     assert.match(await byId('wm-history').innerText(),/Stolen Operational Brief/);
     assert.match(await byId('wm-name').innerText(),/Principled/);
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:844});
+      await byId('flight-deck').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await byId('flight-deck').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await page.screenshot({path:'ui-checks/flight-deck-'+width+'.png'});
       await mail.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await mail.evaluate(el=>el.scrollWidth<=el.clientWidth+1 &&
         [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
@@ -470,6 +489,7 @@ try {
   await tap('title-continue-btn');
   await tap('mobile-tab-self');
   await tap('life-subtab-family');
+  await openFamilyConsoles();
   const social = byId('family-companions-panel');
   await social.waitFor();
   if (await social.getAttribute('data-collapsed') === 'true') await social.locator('button').first().tap();
@@ -664,6 +684,7 @@ try {
   await tap('bf-close');
   console.log('Butterfly Effect replayed a different choice, restored both answers and switched back');
   await tap('life-subtab-family');
+  await openFamilyConsoles();
   await tap('bloodlines');
   const book = byId('bloodlines-book');
   await book.waitFor();
@@ -685,6 +706,7 @@ try {
   await page.reload();
   await tap('title-continue-btn');
   await tap('life-subtab-family');
+  await openFamilyConsoles();
   await tap('bloodlines');
   await book.getByRole('button', {name: 'Archive', exact:true}).tap();
   assert.ok((await book.innerText()).includes('House Orion'));
