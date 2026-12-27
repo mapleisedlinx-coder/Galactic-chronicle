@@ -1,3 +1,4 @@
+import { tuitionQuote } from '../../engine/sharedLife';
 import { BookOpen, GraduationCap } from 'lucide-react';
 import { enrollEducation } from '../../engine/engine';
 import { CollapsibleSection } from '../CollapsibleSection';
@@ -57,7 +58,8 @@ export function EducationView({ panel }: { panel: Props }) {
               {(catalog.life.educationPrograms ?? []).map((prog) => {
                 const done = (state.completedEducationIds ?? []).includes(prog.id);
                 const studying = state.activeEducation?.programId === prog.id;
-                const canAfford = state.credits >= prog.cost;
+                const { sponsor, cost } = tuitionQuote(state, prog.cost);
+                const canAfford = state.credits >= cost;
                 const ageOk = state.age >= prog.minAge;
                 const forceOk = !prog.requiresForceSensitive || state.forceSensitive;
                 const disabled =
@@ -83,7 +85,8 @@ export function EducationView({ panel }: { panel: Props }) {
                       </div>
                       <p className="text-xs text-[#94A3B8] mt-1">{prog.description}</p>
                       <div className="font-mono-tabular text-[11px] text-[#7B8BA0] mt-1.5">
-                        {prog.years} yrs · Age {prog.minAge}+ · Tuition {prog.cost.toLocaleString()} cr
+                        {prog.years} yrs · Age {prog.minAge}+ · Tuition {cost.toLocaleString()} cr
+                        {sponsor && !done && !studying && <span className="text-[#4EBA87]"> · {sponsor.name} saved you {prog.cost - cost} cr</span>}
                         {prog.requiresForceSensitive ? ' · Force-Sensitive' : ''}
                       </div>
                     </div>
@@ -109,7 +112,7 @@ export function EducationView({ panel }: { panel: Props }) {
                             ? 'Requires Force Sensitivity'
                             : !ageOk
                               ? `Age ${prog.minAge}+`
-                              : `Enroll (${prog.cost.toLocaleString()} cr)`}
+                              : `Enroll (${cost.toLocaleString()} cr)`}
                     </button>
                   </div>
                 );

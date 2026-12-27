@@ -1,3 +1,4 @@
+import { afterInteraction } from './sharedLife';
 import { inheritLine } from './infiniteLives';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { inheritAncestralEchoesForHeir } from './ancestralEchoes';
@@ -156,7 +157,7 @@ export function courtCompanion(
     affinity: clamp(rel.affinity + 10, 0, 100),
   };
   const relationships = [...state.relationships];
-  relationships[idx] = updatedRel;
+  relationships[idx] = afterInteraction(state, updatedRel, 'court', 'You decided to become partners.');
 
   const entry: ChronicleEntry = {
     id: makeLogId('romance', state.currentYear, state.age, state.chronicle.length + 1),

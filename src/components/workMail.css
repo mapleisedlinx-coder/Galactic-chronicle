@@ -73,3 +73,10 @@
   .gc-mail .wm-options:has(> :nth-child(3)) { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .gc-mail .wm-option:last-child { grid-column: 1/-1 }
 }
+
+.gc-mail.personal-mail { border-color: #755365 }
+.personal-mail .wm-head { background: linear-gradient(115deg, #3b2338, #1b1e32 85%) }
+.personal-mail .wm-seal { background: #2f1d32; border-color: #915974; color: #ffb8ca }
+.personal-mail .wm-head small { color: #ffc2d1 }
+.personal-mail .wm-past { border-color: #dd8ea7; color: #ffc2d1 }
+.personal-mail .wm-option:enabled:hover { border-color: #ffb8ca }

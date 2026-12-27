@@ -1,3 +1,4 @@
+import { afterInteraction } from '../sharedLife';
 import { clampInteger as clamp } from '../limits';
 import {
   ADULT_AGE,
@@ -705,7 +706,7 @@ export function applyLivingArcPostChoice(
         ...state,
         credits: state.credits - splitLoss,
         relationships: state.relationships.map((r) =>
-          r.id === targetId ? { ...r, role: 'Ex-Spouse', affinity: 22 } : r
+          r.id === targetId ? afterInteraction(state, { ...r, role: 'Ex-Spouse', married: false, affinity: 22 }, 'breakup', 'Your marriage ended.') : r
         ),
       };
     }

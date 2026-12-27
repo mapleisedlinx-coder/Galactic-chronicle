@@ -1,3 +1,4 @@
+import { readSharedLife } from '../sharedLife';
 import { readDock } from '../dockside';
 import { readUnifiedHorizon } from '../crossSystemRipples';
 import { sanitizeCloseTieArchive, sanitizeCloseTieCallbacks } from '../closeTies';
@@ -339,6 +340,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
           .filter((r): r is NonNullable<typeof r> => Boolean(r) && typeof r === 'object')
           .map((r, idx) => ({
             ...r,
+            sharedLife: readSharedLife(r.sharedLife, parsed.id ?? "", parsed.age ?? 0),
             id: typeof r.id === 'string' && r.id ? r.id : `rel_migrated_${idx}`,
             name: typeof r.name === 'string' && r.name ? r.name : 'Galactic Contact',
             role: typeof r.role === 'string' && r.role ? r.role : 'Acquaintance',

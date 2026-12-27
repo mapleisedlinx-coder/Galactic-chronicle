@@ -1,3 +1,4 @@
+import { afterInteraction } from './sharedLife';
 import { clampInteger as clamp } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import {
@@ -1255,7 +1256,7 @@ export function goOnPlanetaryDate(
       },
       relationships: state.relationships.map((r) =>
         r.id === relationshipId
-          ? { ...r, affinity: nextAffinity, role: nextRole }
+          ? afterInteraction(state, { ...r, affinity: nextAffinity, role: nextRole }, 'date', body)
           : r
       ),
       dailyLife: {
@@ -1332,13 +1333,13 @@ export function hostCulturalWedding(
 
   const nextRelationships = state.relationships.map((r) => {
     if (r.id === relationshipId) {
-      return {
+      return afterInteraction(state, {
         ...r,
         married: true,
         role: 'Spouse',
         alive: true,
         affinity: clamp(r.affinity + style.affinityDelta, 0, 100),
-      };
+      }, 'wedding', body);
     }
     if (r.alive !== false) {
       return { ...r, affinity: clamp(r.affinity + 4, 0, 100) };

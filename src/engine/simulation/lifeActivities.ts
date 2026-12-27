@@ -1,3 +1,4 @@
+import { afterInteraction } from '../sharedLife';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import { bactaRecoveryNote } from '../bactaRecovery';
 import {
@@ -191,7 +192,8 @@ export function bondWithRelationship(
   };
 
   const relationships = [...state.relationships];
-  relationships[idx] = updatedRel;
+  relationships[idx] = afterInteraction(state, updatedRel, 'bond',
+    canMarryNow ? 'You exchanged vows under the stars.' : 'You spent a quiet evening together.');
   if (canMarryNow) {
     const inLaws = generateInLawsForSpouse(state, updatedRel);
     if (inLaws.length > 0) {
