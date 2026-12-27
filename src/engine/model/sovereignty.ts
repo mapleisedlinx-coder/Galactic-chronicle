@@ -32,6 +32,7 @@ export interface FactionDiplomacyOption {
 }
 
 export interface SaveSlotSummary {
+  factionId?: string;
   timelineName?: string;
   slotId: string;
   slotIndex: number;

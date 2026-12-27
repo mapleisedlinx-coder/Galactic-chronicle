@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { HubLocation } from './TabActionGrid';
+import { deckLinks, stations } from '../engine/flightDeck';
+import { CINEMATIC_SCENES as scenes } from '../engine/visualAtmosphere';
+import { useContext, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -37,6 +40,12 @@ const groups = [
   ['Story', 'Adventures, history', BookOpen, '#cdbbff'],
   ['Settings', 'Saves, updates', Settings2, '#b8c8da'],
 ] as const;
+const categoryArt = {
+  Life: scenes.frontierHomestead, Work: scenes.legacyCareersBridge, Travel: scenes.orbitalShipyards,
+  Money: scenes.cantinaBazaar, Conflict: scenes.warFleetClash, Galaxy: scenes.eventGalactic,
+  Story: scenes.activityArchives, Settings: scenes.tacticalWarRoom,
+} satisfies Record<(typeof groups)[number][0], string>;
+
 export function shortcutLinks(ids: string[], links: Link[]) {
   return ids.map((id) => links.find((d) => d.id === id)).filter((v): v is Link => !!v);
 }
@@ -89,6 +98,9 @@ export function TacticalCommandSheet({
     ),
   );
   const pins = shortcutLinks(shortcuts.pinned, destinations);
+  const { station, factionId } = useContext(HubLocation);
+  const suggestions = station ? deckLinks(destinations, 'self', station, factionId ?? '', 6)
+    .filter(d => !pins.includes(d)).slice(0, 3) : [];
   const atLimit = shortcuts.pinned.length >= 8;
   const recent = shortcutLinks(shortcuts.recent, destinations).filter((d) => !pins.includes(d));
   const searching = !!query.trim();
@@ -261,10 +273,19 @@ export function TacticalCommandSheet({
                   <div className="wf-favorites">{pins.map(row)}</div>
                 </>
               )}
+              {station && suggestions.length > 0 && (
+                <nav className="sb-suggestions" data-testid="finder-station" aria-label={stations[station].label}>
+                  <h3>{stations[station].label}</h3>
+                  <div>{suggestions.map(d =>
+                    <button key={d.id} type="button" onClick={() => onVisit(d)}>{d.label}</button>
+                  )}</div>
+                </nav>
+              )}
               <h3>Browse by category</h3>
               <div className="wf-groups">
                 {groups.map(([g, h, Icon, color]) => (
                   <button key={g} data-testid={'finder-' + g} onClick={() => filter(g)}>
+                    <img alt="" src={g === 'Work' && station ? stations[station].art : categoryArt[g]} />
                     <Icon size={19} style={{ color }} />
                     <span>
                       <strong>{g}</strong>
@@ -293,7 +314,7 @@ export function TacticalCommandSheet({
                     ],
                     destinations,
                   )
-                    .filter((d) => !d.locked && !pins.includes(d))
+                    .filter((d) => !d.locked && !pins.includes(d) && !suggestions.includes(d))
                     .slice(0, 4)
                     .map(row)}
                 </>

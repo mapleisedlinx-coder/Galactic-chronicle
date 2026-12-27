@@ -73,7 +73,7 @@ if (checkedScenes < 20) {
 // A repeated placeholder must not satisfy several differently named entries.
 const art = new Map();
 for (const [directory, suffix, minimum] of [
-  ['public/art', /\.webp$/, 26],
+  ['public/art', /\.webp$/, 44],
   ['src/assets/images', /\.(webp|jpg)$/, 52],
   ['src/assets/factions', /\.svg$/, factions.length],
   ['public', /^(apple-touch-icon|pwa-[^/]+)\.png$|^icon\.svg$/, 5],

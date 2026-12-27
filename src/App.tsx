@@ -698,7 +698,8 @@ function AppInner({ resume }: { resume: boolean }) {
     ? activeTabBadge.items[0] : null;
 
   return (
-    <HubLocation.Provider value={{section: stageTabLabels[activeTab], place: [(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}}>
+    <HubLocation.Provider value={{section: stageTabLabels[activeTab],
+      station: isJobThemeActive ? station : undefined, factionId: state.factionId, place: [(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}}>
     <DirectoryContext.Provider value={quickJumpDestinations}>
     <div
       data-testid="datapad-shell"
@@ -713,7 +714,7 @@ function AppInner({ resume }: { resume: boolean }) {
       data-job-theme={isJobThemeActive && effectiveJobTheme ? effectiveJobTheme.id : 'classic'}
       style={{ ...themeStyle,
         '--fd-scene': isJobThemeActive ? 'url("' + new URL(stationArt, document.baseURI).href + '")' : 'none',
-        '--ri-landscape': 'url("' + landscape(catalog.planets.find(p => p.id === state.currentPlanetId)) + '")',
+        '--ri-landscape': 'url("' + new URL(landscape(catalog.planets.find(p => p.id === state.currentPlanetId)), document.baseURI).href + '")',
         '--sl-light': designFor(currentEra?.id ?? state.eraId).light,
         '--sl-metal': designFor(currentEra?.id ?? state.eraId).metal,
         '--sl-era': currentEra?.bannerImage ? 'url("' + new URL(currentEra.bannerImage, document.baseURI).href + '")' : 'none',

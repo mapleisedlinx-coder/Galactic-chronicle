@@ -43,6 +43,25 @@ try {
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // The pass is a live preview. Editing it never creates or overwrites a save.
+  {
+    page = await newTouchPage({ width: 1280, height: 850 });
+    await page.goto('http://127.0.0.1:4183/');
+    await byId('title-new-life-btn').waitFor();
+    await page.screenshot({path:'ui-checks/starbound-title.png'});
+    await tap('title-new-life-btn');
+    const index = page.getByLabel('Jump to era');
+    await index.selectOption('age_of_rebellion');
+    await page.locator('[data-livery="rebel_alliance"]').tap();
+    await tap('creator-next-step-btn');
+    await byId('character-name-input').fill('Mira Lor');
+    assert.match(await byId('creator-pass').innerText(), /Mira Lor/);
+    await page.screenshot({path:'ui-checks/starbound-creator.png'});
+    await page.setViewportSize({width:320,height:800});
+    assert.ok(await byId('creator-pass').isHidden());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await page.close();
+  }
   // The My Life timeline works with no credits, AP or automatic spending.
   {
     const life = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
@@ -209,10 +228,19 @@ try {
     await page.goto('http://127.0.0.1:4183/');
     await tap('title-continue-btn');
     assert.equal(await byId('datapad-shell').getAttribute('data-station'), 'courier');
+    await tap('mobile-command-sheet-btn');
+    await byId('finder-station').waitFor();
+    assert.match(await byId('finder-station').innerText(), /dispatch relay/i);
+    await byId('finder-Work').locator('img').evaluate(image => image.decode());
+    assert.match(await byId('finder-Work').locator('img').getAttribute('src'), /stations\/courier\.webp$/);
+    await page.screenshot({path:'ui-checks/starbound-finder.png'});
+    await tap('finder-close');
     const surface = await byId('life-scene').locator('.ri-backdrop').getAttribute('src');
     await tap('scene-duty');
     assert.equal(await byId('scene-duty').getAttribute('aria-pressed'), 'true');
     assert.notEqual(await byId('life-scene').locator('.ri-backdrop').getAttribute('src'), surface);
+    await byId('life-scene').locator('.ri-backdrop').evaluate(image => image.decode());
+    await page.screenshot({path:'ui-checks/starbound-duty.png'});
     await tap('scene-surface');
     await tap('read-year');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'current-year');
@@ -726,6 +754,11 @@ try {
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('beacon-start');
+  await byId('career-menu').waitFor();
+  assert.equal(await byId('datapad-shell').getAttribute('data-station'), 'navy');
+  for (const key of ['duty', 'jobs', 'missions', 'ops']) {
+    assert.ok(await byId('path-subtab-' + key).isVisible(), key);
+  }
   await tap('career-recent');
   await byId('career-recent-list').waitFor();
   assert.ok(await byId('career-menu').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

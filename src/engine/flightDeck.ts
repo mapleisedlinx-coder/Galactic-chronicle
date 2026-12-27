@@ -47,24 +47,24 @@ function station(label: string, art: string, gauge: Gauge, ...links: string[]) {
 }
 
 export const stations = {
-  medical: station('Medical bay', 'starlight/deck-3', 'Health', 'bacta', 'health', 'desk'),
-  courier: station('Dispatch relay', 'hangar', 'Heat', 'local', 'atlas', 'winds'),
-  pilot: station('Flight control', 'starlight/deck-0', 'Merit', 'atlas', 'decks', 'refit'),
-  navy: station('Fleet bridge', 'orbit', 'Merit', 'fleet', 'service', 'command'),
-  infantry: station('Field command', 'starlight/deck-5', 'Combat', 'frontlines', 'loadout', 'service'),
-  engineer: station('Engineering', 'starlight/deck-2', 'Intellect', 'workshop', 'refit', 'desk'),
-  civic: station('Senate gallery', 'coruscant', 'Charisma', 'senate', 'ascendancy', 'factions'),
-  agent: station('Intelligence', 'starlight/deck-1', 'Heat', 'intel', 'shadows', 'local'),
-  science: station('Research lab', 'starlight/deck-3', 'Intellect', 'codex', 'workshop', 'mentors'),
-  merchant: station('Trade exchange', 'mos-eisley', 'Charisma', 'cargo', 'winds', 'stocks'),
-  syndicate: station('Black market', 'storm', 'Heat', 'shadows', 'syndicate', 'crime'),
-  hunter: station('Tracking station', 'bacta', 'Combat', 'guild', 'gear', 'shadows'),
-  force: station('Meditation hall', 'theed', 'Force', 'powers', 'lineage', 'mentors'),
-  young: station('Learning centre', 'sunrise', 'Intellect', 'school', 'youth', 'people'),
-  retired: station('Legacy archive', 'haven', 'Morale', 'legacy', 'album', 'history'),
-  prison: station('Detention block', 'starlight/deck-5', 'Heat', 'cell', 'health', 'people'),
-  free: station('Local network', 'flight/frontier', 'Morale', 'jobs', 'horizons', 'atlas'),
-  work: station('Operations', 'starlight/deck-4', 'Merit', 'desk', 'ranks', 'mentors'),
+  medical: station('Medical bay', 'stations/medical', 'Health', 'bacta', 'health', 'desk'),
+  courier: station('Dispatch relay', 'stations/courier', 'Heat', 'local', 'atlas', 'winds'),
+  pilot: station('Flight control', 'stations/pilot', 'Merit', 'atlas', 'decks', 'refit'),
+  navy: station('Fleet bridge', 'stations/navy', 'Merit', 'fleet', 'service', 'command'),
+  infantry: station('Field command', 'stations/infantry', 'Combat', 'frontlines', 'loadout', 'service'),
+  engineer: station('Engineering', 'stations/engineer', 'Intellect', 'workshop', 'refit', 'desk'),
+  civic: station('Senate gallery', 'stations/civic', 'Charisma', 'senate', 'ascendancy', 'factions'),
+  agent: station('Intelligence', 'stations/agent', 'Heat', 'intel', 'shadows', 'local'),
+  science: station('Research lab', 'stations/science', 'Intellect', 'codex', 'workshop', 'mentors'),
+  merchant: station('Trade exchange', 'stations/merchant', 'Charisma', 'cargo', 'winds', 'stocks'),
+  syndicate: station('Black market', 'stations/syndicate', 'Heat', 'shadows', 'syndicate', 'crime'),
+  hunter: station('Tracking station', 'stations/hunter', 'Combat', 'guild', 'gear', 'shadows'),
+  force: station('Meditation hall', 'stations/force', 'Force', 'powers', 'lineage', 'mentors'),
+  young: station('Learning centre', 'stations/young', 'Intellect', 'school', 'youth', 'people'),
+  retired: station('Legacy archive', 'stations/retired', 'Morale', 'legacy', 'album', 'history'),
+  prison: station('Detention block', 'stations/prison', 'Heat', 'cell', 'health', 'people'),
+  free: station('Local network', 'stations/free', 'Morale', 'jobs', 'horizons', 'atlas'),
+  work: station('Operations', 'stations/work', 'Merit', 'desk', 'ranks', 'mentors'),
 };
 
 export type Station = keyof typeof stations;
@@ -73,14 +73,14 @@ type Life = Pick<CharacterState, 'age' | 'prison' | 'retirement'>;
 // Match specialties before ranks and broad authority tracks. A naval surgeon is a medic.
 const specialties: [RegExp, Station][] = [
   [/medic|bacta|doctor|surgeon|healer|physician|nurse|triage/i, 'medical'],
-  [/courier|messenger|\brunner\b|dispatch rider/i, 'courier'],
-  [/bounty|tracker/i, 'hunter'],
-  [/intelligence|infiltrat|espionage|slicer|operative|spy\b|isb\b/i, 'agent'],
-  [/engineer|mechanic|technician|shipwright|smith|armorer|constructor/i, 'engineer'],
+  [/courier|messenger|dispatch rider|dispatch pilot/i, 'courier'],
+  [/bounty|tracking.fob|tracker|\bhunter\b/i, 'hunter'],
+  [/intelligence|infiltrat|espionage|slicer|operative|cipher agent|\b(spy|isb)\b/i, 'agent'],
+  [/engineer|mechanic|technician|shipwright|smith|armou?rer|constructor|\btech\b/i, 'engineer'],
   [/scientist|research|analyst|biologist|archaeolog|chemist|archivist/i, 'science'],
-  [/smuggl|pirate|enforcer|crime lord|gunrunner|assassin/i, 'syndicate'],
-  [/pilot|aviator|starfighter|squadron|flight lead|\bace\b/i, 'pilot'],
-  [/naval|navy|fleet|admiral|ensign|ship captain|commodore/i, 'navy'],
+  [/smuggl|pirate|enforcer|crime lord|gunrunner|assassin|spice runner|cartel|syndicate/i, 'syndicate'],
+  [/pilot|aviator|starfighter|squadron|wing commander|flight (lead|captain)|\bace\b/i, 'pilot'],
+  [/naval|navy|fleet|admiral|ensign|ship captain|commodore|navigator|bridge officer|(?:destroyer|frigate|cruiser|corvette|dreadnought|carrier) (?:captain|commander)/i, 'navy'],
   [/trooper|infantry|marine|rifle|commando|army|soldier|artillery|guardsman/i, 'infantry'],
   [/senat|politic|diploma|governor|minister|chancellor|ambassador|legislat|administrat/i, 'civic'],
   [/trader|merchant|broker|financ|banker|hauler|freight|cargo/i, 'merchant'],
@@ -89,7 +89,11 @@ const specialties: [RegExp, Station][] = [
 export function stationFor(s: Life, job?: JobData): Station {
   if (s.prison) return 'prison';
   if (!job) return s.age < 18 ? 'young' : s.retirement ? 'retired' : 'free';
-  for (const [pattern, key] of specialties) if (pattern.test(job.title)) return key;
+  // Generated ranks can mask the profession, e.g. Runner (Bounty Ace).
+  const specialty = job.title.match(/\(([^()]+)\)$/)?.[1];
+  for (const title of specialty ? [specialty, job.title] : [job.title]) {
+    for (const [pattern, key] of specialties) if (pattern.test(title)) return key;
+  }
   switch (classifyCareerAuthorityTrack(job).trackCategory) {
     case 'force': return 'force';
     case 'underworld': return 'syndicate';

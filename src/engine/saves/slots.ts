@@ -476,6 +476,7 @@ export function listSaveSlots(catalog?: GameCatalog): SaveSlotSummary[] {
       isEmpty: false,
       updatedAt: record?.updatedAt ?? null,
       characterName: st.name,
+      factionId: st.factionId,
       timelineName: typeof st.timeline?.name === 'string' ? st.timeline.name : undefined,
       eraId: st.eraId,
       eraName,
