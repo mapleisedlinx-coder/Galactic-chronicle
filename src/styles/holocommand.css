@@ -1,0 +1,224 @@
+/* Holocommand: a reading-first operations console with device-specific navigation.
+   All destinations use the existing game state and handlers. The artwork and livery
+   tokens remain tied to the actual allegiance, not the workplace. */
+.datapad-shell[data-interface="starbound"] {
+  --hc-bg: color-mix(in srgb, var(--fd-light) 3%, #090e19);
+  --hc-panel: color-mix(in srgb, var(--fd-light) 6%, #111b29);
+  --hc-edge: color-mix(in srgb, var(--fd-light) 32%, #233344);
+  --hc-copy: #d5e1ef;
+  --hc-heading: #f7eee0;
+  --hc-radius: 12px;
+}
+.datapad-shell[data-frame="citadel"] { --hc-radius: 2px; }
+.datapad-shell[data-frame="sanctum"] { --hc-radius: 22px; }
+.datapad-shell[data-frame="rotunda"] { --hc-radius: 18px; }
+.datapad-shell[data-frame="exchange"] { --hc-radius: 4px 18px; }
+.datapad-shell[data-frame="hangar"] { --hc-radius: 10px 3px; }
+.datapad-shell[data-interface="starbound"] > main { max-width: 1640px; padding-top: 18px; }
+.hc-workspace { gap: 16px; }
+.hc-rail-heading {
+  display: none;
+  color: var(--fd-light);
+  font: 700 10px/1.2 monospace;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hc-edge);
+}
+.hc-rail-heading span { float: right; color: var(--hc-copy); letter-spacing: .04em; }
+.hc-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px 12px;
+  border-bottom: 1px solid var(--hc-edge);
+}
+.hc-section-heading h1 {
+  color: var(--hc-heading);
+  font: 650 clamp(30px, 4vw, 48px)/1.08 var(--font-display);
+  letter-spacing: .015em;
+  margin: 3px 0 5px;
+}
+.hc-eyebrow, .hc-section-indicator {
+  color: var(--fd-light);
+  font: 700 11px/1.4 monospace;
+  letter-spacing: .1em;
+  font-variant-numeric: tabular-nums;
+}
+.hc-section-heading p { color: var(--hc-copy); font-size: 13px; line-height: 1.35; margin: 0; }
+.hc-section-indicator { white-space: nowrap; padding-bottom: 4px; opacity: .85; }
+.datapad-shell[data-interface="starbound"] .hc-workspace .fd-bridge {
+  display: block;
+  min-height: 0;
+  padding: 13px;
+  margin: 0;
+  border: 1px solid var(--hc-edge);
+  border-radius: var(--hc-radius);
+  background: linear-gradient(90deg,#080f1cf5 0%,#080f1c82 60%,#080f1c36 100%),var(--fd-scene) center/cover,var(--hc-panel);
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .fd-station {
+  min-width: 0; padding: 0; gap: 12px;
+}
+.hc-workspace .fd-assignment { flex: 1; min-width: 0; }
+.datapad-shell[data-interface="starbound"] .hc-workspace .fd-assignment strong {
+  font: 650 clamp(18px,2.2vw,25px)/1.15 var(--font-display);
+  text-transform: none;
+  letter-spacing: .02em;
+  overflow-wrap: anywhere;
+}
+.hc-workspace .fd-meter { min-width: 55px; padding-left: 9px; }
+.hc-workspace .fd-bridge nav:not([hidden]) {
+  max-width: none;
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(115px,1fr));
+  gap: 6px;
+  justify-content: stretch;
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .fd-bridge nav button {
+  border: 1px solid var(--hc-edge);
+  border-radius: var(--hc-radius);
+  background: #101b29e8;
+  font-size: 12px;
+  min-height: 48px;
+  padding: 6px 9px;
+}
+.hc-workspace [data-testid="career-terminal-strip"] { margin-top: 8px; }
+
+@media (min-width: 1024px) {
+  .datapad-shell[data-interface="starbound"] .hc-workspace {
+    grid-template-columns: minmax(160px,195px) minmax(0,1fr) minmax(245px,290px);
+    grid-template-areas: "nav story vitals";
+    gap: 22px;
+  }
+  .hc-rail-heading { display: block; }
+  .datapad-shell[data-interface="starbound"] .hc-workspace .sb-navigation {
+    padding: 10px;
+    border: 1px solid var(--hc-edge);
+    border-radius: var(--hc-radius);
+    background: var(--hc-bg);
+    gap: 10px;
+  }
+  .datapad-shell[data-interface="starbound"] .hc-workspace .sb-navigation [data-testid^="desktop-tab-"]:is(button) {
+    min-height: 50px;
+    font: 650 15px/1.2 var(--font-display);
+    letter-spacing: 0;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 10px;
+    clip-path: none;
+  }
+  .datapad-shell[data-interface="starbound"] .hc-workspace .sb-navigation [data-testid^="desktop-tab-"][aria-current="page"]:is(button) {
+    background: var(--hc-panel);
+    color: var(--fd-light);
+    border: 1px solid var(--hc-edge);
+    box-shadow: inset 3px 0 var(--fd-light);
+    clip-path: none;
+  }
+  .hc-workspace .sb-vitals { display: grid; gap: 14px; }
+  .hc-workspace .sb-vitals > aside { min-width: 0; position: static; }
+}
+@media (min-width:1024px) and (max-width:1199px) {
+  .datapad-shell[data-interface="starbound"] .hc-workspace {
+    grid-template-columns: minmax(145px,172px) minmax(0,1fr) minmax(205px,245px);
+    gap: 12px;
+  }
+}
+@media (max-width: 1023px) {
+  .datapad-shell[data-interface="starbound"] > main { padding: 8px 12px calc(142px + var(--safe-bottom,0px)); }
+  .hc-workspace { gap: 0; }
+  .hc-section-heading { padding: 4px 0 9px; }
+  .hc-section-heading h1 { font-size: 30px; }
+  .hc-section-heading p { font-size: 12px; }
+  .hc-section-indicator { display: none; }
+  .datapad-shell[data-interface="starbound"] .hc-workspace .fd-bridge { padding: 8px 10px; }
+  .datapad-shell[data-interface="starbound"] .hc-workspace .fd-station { min-height: 52px; gap: 10px; }
+  .hc-workspace .fd-bridge nav:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hc-workspace .fd-assignment small { font-size: 9px; letter-spacing: .045em; }
+  .hc-turn-dock {
+    background: #0a1420;
+    border-top: 1px solid var(--hc-edge);
+    display: grid;
+    grid-template-columns: 1fr minmax(120px,42%);
+    align-items: center;
+    padding: 5px 10px;
+    gap: 8px;
+  }
+  .hc-turn-context { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
+  .hc-turn-context strong { color: var(--hc-heading); font-weight: 700; white-space: nowrap; font-size: 13px; }
+  .hc-turn-context span { color: var(--hc-copy); font-size: 11px; line-height: 1.2; }
+  .hc-turn-dock .ri-age {
+    display: flex; align-items:center; justify-content:center; gap: 8px;
+    min-height: 48px; border-radius: 7px; background: var(--fd-light); color:#0a111a; font-weight:800; font-size: 15px;
+  }
+  .hc-turn-dock .ri-age:disabled { opacity: .42; cursor: not-allowed; }
+  .datapad-shell[data-interface="starbound"] [data-testid="mobile-bottom-dock"] { height:auto; min-height:0; }
+  .datapad-shell[data-interface="starbound"] [data-testid="mobile-bottom-dock"] .ri-dock { height:auto; }
+  .datapad-shell[data-interface="starbound"] [data-testid="mobile-bottom-dock"] .ri-dock button {
+    min-height: 54px;
+    font-size: clamp(10px,2.9vw,13px);
+    padding-inline: 2px;
+  }
+  .datapad-shell[data-interface="starbound"] [data-testid="mobile-bottom-dock"] .ri-dock button[aria-current="page"] {
+    box-shadow: inset 0 3px var(--fd-light);
+    background: var(--hc-panel);
+  }
+}
+
+/* Restyle common surfaces rather than individual gameplay systems. */
+.datapad-shell[data-interface="starbound"] .hc-workspace :is(.wf-views,.story-home,.aaa-cinema-card,.ck-card,.lc-panel) {
+  border: 1px solid var(--hc-edge);
+  border-radius: var(--hc-radius);
+  background-color: var(--hc-bg);
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views [role=tablist] {
+  padding: 4px; gap: 4px; background: var(--hc-bg);
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views [role=tab] { border-radius: 6px; }
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views [role=tab][aria-selected=true] {
+  background: var(--hc-panel);
+  border-radius: 6px; box-shadow: inset 0 -3px var(--fd-light);
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .story-answer {
+  border: 1px solid var(--hc-edge);
+  border-left: 3px solid var(--fd-light);
+  border-radius: var(--hc-radius);
+  clip-path: none;
+}
+.datapad-shell[data-interface="starbound"] :is(.wf-window,.datapad-sheet-card,.modal-cinema-enter) {
+  border-radius: var(--hc-radius);
+  background-color: var(--hc-bg);
+}
+.datapad-shell[data-interface="starbound"] button:focus-visible,
+.sb-title button:focus-visible {
+  outline: 2px solid var(--fd-light,#ffe3a2); outline-offset: 2px;
+}
+/* Launch console: immediately visible continuation, with adventures and era browsing
+   alongside it on a larger display instead of below a full-screen splash. */
+.sb-title[data-stage="landing"] > main { max-width: 1500px; padding: 36px 28px 48px; }
+.sb-title .fd-menu { grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); gap: 24px; align-items:start; }
+.sb-title .fd-launch {
+  grid-column: 1; grid-row: 1;
+  width: 100%; min-height: 0; padding: 24px;
+  align-content: start; border: 1px solid #ffcc8050;
+  background: linear-gradient(155deg,#091522f5,#050a16de);
+  border-radius: 14px;
+}
+.sb-title .fd-stories { grid-column: 2; grid-row: 1 / span 2; }
+.sb-title .gc-era-feature { grid-column: 1; grid-row: 2; }
+.sb-title .fd-heading { font-size: 25px; text-transform: none; }
+.sb-title .sb-masthead { width:100%; margin-bottom: 8px; gap: 9px; }
+.sb-title .sb-start > button, .sb-title [data-testid="title-continue-btn"] { clip-path: none; border-radius: 8px; }
+.sb-title .sb-index { background: #0c1726; border: 1px solid #fdd9a033; border-radius: 8px; }
+.sb-title .fd-menu :is(.aaa-cinema-card,.ll-call,.gp-poster,.sh-featured > *) { border-radius: 12px; }
+@media(max-width: 900px) {
+  .sb-title[data-stage="landing"] > main { max-width: 620px; padding: clamp(120px,46vw,220px) 12px 28px; }
+  .sb-title .fd-menu { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .sb-title .fd-launch { grid-area: auto; padding: 14px; }
+  .sb-title .fd-stories,.sb-title .gc-era-feature { grid-column: auto; grid-row: auto; }
+  .sb-title .sb-masthead { width:100%; min-width:0; padding-inline:10px; }
+  .sb-title .sb-masthead h1 { min-width:0; max-width:100%; }
+  .sb-title .sb-masthead svg { display:block; max-width:100%; height:auto; }
+}

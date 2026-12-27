@@ -928,22 +928,31 @@ function AppInner({ resume }: { resume: boolean }) {
           </div>
         )}
 
-        {isJobThemeActive && (
-          <FlightDeck
-            state={state} station={station} faction={currentFaction?.shortName ?? currentFaction?.name ?? 'Independent'}
-            tab={activeTab} desktop={desktop} destinations={quickJumpDestinations} visit={visit}
-            classic={() => handleChangeGraphicsPrefs({ jobThemeEnabled: false })}
-          />
-        )}
-
-        <div className="sb-cockpit">
+        <div className="sb-cockpit hc-workspace" data-testid="holocommand-workspace">
           <div className="sb-navigation">
+            <div className="hc-rail-heading" aria-hidden="true">Datapad <span>Navigation</span></div>
             <DesktopNavigation activeTab={activeTab} stageTabLabels={stageTabLabels}
               visibleTabs={visiblePrimaryTabs}
               tabBadges={tabBadges} primary={primary} shortcuts={shortcuts}
               quickJumpDestinations={quickJumpDestinations} setQuickJumpOpen={setQuickJumpOpen} visit={visit} />
 
-          {/* Wide Desktop Right Context Rail */}
+          </div>
+          {/* Desktop status column */}
+          {desktop && <aside className="sb-vitals hidden lg:block">
+            <Suspense fallback={<div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 text-xs font-mono-tabular text-[#96A3B3]">Loading vitals...</div>}>
+              <VitalsSidebar
+                state={state}
+                catalog={catalog}
+                onAgeUp={handleAgeUp}
+                onFastForward={handleFastForward}
+                onMedbayTreat={handleMedbayTreat}
+                onTakeOvertime={handleTakeOvertime}
+                onOpenSuccessionPreview={() => dispatchModal({ type: 'open', modal: 'successionPreview' })}
+                showDesktopAgeButton
+                recentEventSignal={activeEventSignal}
+              />
+            </Suspense>
+            {/* Wide Desktop Right Context Rail */}
           {wide && (
             <AppRightRail
               state={state}
@@ -970,22 +979,6 @@ function AppInner({ resume }: { resume: boolean }) {
               }
             />
           )}
-          </div>
-          {/* Desktop status column */}
-          {desktop && <aside className="sb-vitals hidden lg:block">
-            <Suspense fallback={<div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 text-xs font-mono-tabular text-[#96A3B3]">Loading vitals...</div>}>
-              <VitalsSidebar
-                state={state}
-                catalog={catalog}
-                onAgeUp={handleAgeUp}
-                onFastForward={handleFastForward}
-                onMedbayTreat={handleMedbayTreat}
-                onTakeOvertime={handleTakeOvertime}
-                onOpenSuccessionPreview={() => dispatchModal({ type: 'open', modal: 'successionPreview' })}
-                showDesktopAgeButton
-                recentEventSignal={activeEventSignal}
-              />
-            </Suspense>
           </aside>}
 
           {/* Center Primary Workspace */}
@@ -1005,6 +998,14 @@ function AppInner({ resume }: { resume: boolean }) {
               />
             </Suspense>}
 
+            <header className="hc-section-heading" data-testid="current-section">
+              <div>
+                <span className="hc-eyebrow">{formatGalacticYear(state.currentYear)} · Age {state.age}</span>
+                <h1>{stageTabLabels[activeTab]}</h1>
+                <p>{({self: 'People, decisions and everyday life', path: 'Your calling, duties and progression', galaxy: 'Worlds, factions and events', assets: 'Credits, possessions and investments', chronicle: 'Your record, news and discoveries'})[activeTab]}</p>
+              </div>
+              <span aria-hidden="true" className="hc-section-indicator">{String(['self','path','galaxy','assets','chronicle'].indexOf(activeTab) + 1).padStart(2,'0')} / 05</span>
+            </header>
             {/* Keep a direct route to the current decision above secondary notices. */}
             {activeTab === 'self' && state.alive && !state.prison && state.sandboxRules?.challenge == null && <button type="button" className="sb-decision" data-testid="read-year"
               onClick={() => {
@@ -1033,6 +1034,14 @@ function AppInner({ resume }: { resume: boolean }) {
                 onToggleSimpleMode={handleToggleSimpleMode}
               />
             )}
+            {isJobThemeActive && (
+              <FlightDeck
+                state={state} station={station} faction={currentFaction?.shortName ?? currentFaction?.name ?? 'Independent'}
+                tab={activeTab} desktop={desktop} destinations={quickJumpDestinations} visit={visit}
+                classic={() => handleChangeGraphicsPrefs({ jobThemeEnabled: false })}
+              />
+            )}
+
             {/* Cross-tab / Hub Return Breadcrumb */}
             {navStack.length > 0 && inlineJumpLabel && (
               <ModalBreadcrumbBar
@@ -1380,6 +1389,8 @@ function AppInner({ resume }: { resume: boolean }) {
         tabBadges={tabBadges}
         alive={state.alive}
         turnBlocked={turnBlocked}
+        age={state.age}
+        actionsRemaining={state.sandboxRules?.unlimitedActions ? null : state.actionsRemaining}
         onSelectTab={primary}
         onAgeUp={handleAgeUp}
       />

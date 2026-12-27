@@ -75,6 +75,51 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     await page.close();
   }
+  // Holocommand uses a persistent five-way dock and a separate year control. A
+  // destination switch must not spend credits or age the character.
+  {
+    const life = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    life.age = 24;
+    page = await newTouchPage({width:320,height:844});
+    await page.addInitScript(state => {
+      const key = 'sw_life_sim_save_slots_v2';
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+        slot_1: {slotId:'slot_1', updatedAt:new Date().toISOString(), state},
+      }));
+    },life);
+    await page.goto('http://127.0.0.1:4183/');
+    await byId('title-continue-btn').waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({path:'ui-checks/holocommand-launch-phone.png'});
+    await tap('title-continue-btn');
+    const tabs = ['self','path','galaxy','assets','chronicle'];
+    const names = ['My Life','Career','Galaxy','Assets','Chronicle'];
+    for (const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      const prefix = width < 1024 ? 'mobile' : 'desktop';
+      if (prefix === 'mobile') {
+        const dock = byId('mobile-bottom-dock');
+        assert.equal(await dock.locator('.ri-dock button').count(),5);
+        assert.ok(await dock.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight+1 && [...el.querySelectorAll('.ri-dock button,.hc-turn-dock button')].every(b=>{const box=b.getBoundingClientRect();return box.top>=0 && box.bottom<=innerHeight+1;});}), 'Dock stays entirely within viewport');
+        assert.ok(await dock.locator('.hc-turn-dock').getByTestId('mobile-ageup-btn').isVisible());
+        assert.ok(await dock.locator('.hc-turn-dock').innerText().then(text=>text.includes('Age 24')));
+        assert.ok(await dock.locator('.hc-turn-dock button').evaluate(el=>el.getBoundingClientRect().height >= 48));
+      }
+      for (const [index,id] of tabs.entries()) {
+        await tap(prefix+'-tab-'+id);
+        await byId('current-section').getByRole('heading',{name:names[index],exact:true}).waitFor();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        assert.ok(await byId(prefix+'-tab-'+id).evaluate(el=>el.getBoundingClientRect().height>=44));
+      }
+      await tap(prefix+'-tab-self');
+      await page.screenshot({path:'ui-checks/holocommand-life-'+width+'.png'});
+    }
+    const state = await page.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
+    assert.equal(state.age,life.age);
+    assert.equal(state.credits,life.credits);
+    await page.close();
+    console.log('Holocommand: 5 destinations, separate year control, 3 widths, no age or credit change.');
+  }
   // The My Life timeline works with no credits, AP or automatic spending.
   {
     const life = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
