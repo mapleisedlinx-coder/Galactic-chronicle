@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { ArtGallery } from './ArtGallery';
 import { StarboundMark } from '../StarboundMark';
 import { landscape } from '../../engine/reimagined';
 import { Starhaven } from '../Starhaven';
@@ -176,6 +177,7 @@ export function LandingView({ panel }: { panel: Props }) {
                 <button type="button" onClick={() => jump('stories')}>Stories</button>
                 <button type="button" onClick={() => jump('eras')}>Eras</button>
                 <button type="button" data-testid="open-arcade" onClick={() => setPractice(true)}>Arcade</button>
+                {lightbox && <button type="button" data-testid="jump-gallery" onClick={() => jump('gallery')}>Gallery</button>}
                 <button type="button" onClick={() => setSlotsOpen(true)}>Saves</button>
               </nav>
               </div>
@@ -378,6 +380,7 @@ export function LandingView({ panel }: { panel: Props }) {
                   </div>
                 </div>
               </div>
+              <ArtGallery catalog={catalog}/>
             </div>
           </div>
         </main>

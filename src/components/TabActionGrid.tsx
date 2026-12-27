@@ -1,4 +1,5 @@
 import React from 'react';
+import { viewArt } from '../engine/starlanes';
 import type { Station } from '../engine/flightDeck';
 import { DirectoryContext } from './wayfinding';
 import { ChevronDown, ArrowUpRight } from 'lucide-react';
@@ -55,6 +56,7 @@ export function TabActionGrid<T extends string>({
   const hasOtherAlert = items.some((item) => item.id !== activeId && item.alert);
   const hasMultipleTabs = items.length > 1;
   const expanded = !hasMultipleTabs || isOpen;
+  const scene = viewArt(activeId);
   const heading = (
     <span className="hub-copy">
       {place && <span className="gc-location">{place}</span>}
@@ -75,7 +77,8 @@ export function TabActionGrid<T extends string>({
       data-testid={testIdPrefix + '-grid'}
       className="wf-views"
     >
-      <div className="hub-banner">
+      <div className="hub-banner" data-illustrated={!!scene}>
+        {scene && <img src={scene} alt="" className="sl-banner" data-testid="section-art"/>}
         {hasMultipleTabs ? (
           <button
             type="button"

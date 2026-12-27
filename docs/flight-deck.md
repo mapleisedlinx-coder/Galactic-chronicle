@@ -1,8 +1,16 @@
-# Starbound · 8.8.1
+# Starlanes · 8.8.2
+
+## Explore the art
+
+On the title screen, tap **Gallery**. Choose **Factions** for 19 home bases, **Stations** for 18 places of work and stages of life, or **Life scenes** for 17 moments from a character’s story. Use the arrows to browse and **Zoom** to inspect the details. You can open all 54 illustrations before starting a life.
+
+The 36 new illustrations show up throughout play. Pick an allegiance to see its home base on the character preview. Look for that same place in **Saves**, on your flight deck and in the game menu. Your job still determines what you see on duty. Under **My Life**, tap the expand icon on an illustrated decision to see the scene without choosing a reply.
+
+**Menu** now has direct links to **Display**, **Audio** and **Saves**. Select **Resume Chronicle** to return to the same life.
 
 ## Start a life
 
-Choose **New life** at the hangar. **Stories**, **Eras**, **Arcade** and **Saves** take you directly to each part of the launch screen. Swipe through the illustrated eras or jump to one by name. Each starting allegiance shows its crest, colours and current leader. On a wide screen the live portrait, name, era and homeworld stay beside the choices. Open **Saves** to identify a life by its era, faction, generation and credits. Continuing a save keeps the character's history, career and settings.
+Choose **New life** at the hangar. **Stories**, **Eras**, **Arcade**, **Gallery** and **Saves** take you directly to each part of the launch screen. Swipe through the illustrated eras or jump to one by name. Each starting allegiance shows its crest, colours and current leader. On a wide screen the live portrait, name, era and homeworld stay beside the choices. Open **Saves** to identify a life by its era, faction, generation and credits. Continuing a save keeps the character's history, career and settings.
 
 ## Find your station
 
@@ -41,6 +49,6 @@ The launch panorama, 15 era banners, locations, interiors, arcade backdrops, hul
 
 ## Development
 
-[Flight deck profiles](../src/engine/flightDeck.ts) hold the 19 liveries, station selection and shortcut preferences. [FlightDeck](../src/components/FlightDeck.tsx) renders the instruments. [Station styles](../src/styles/flightDeck.css) and [shared styles](../src/styles/starbound.css) cover launch, character creation, navigation, timeline, consoles and sheets. No new save fields are required.
+[Flight deck profiles](../src/engine/flightDeck.ts) hold the 19 liveries, station selection and shortcut preferences. [FlightDeck](../src/components/FlightDeck.tsx) renders the instruments. [Station styles](../src/styles/flightDeck.css) and [shared styles](../src/styles/starbound.css) cover launch, character creation, navigation, timeline, consoles and sheets. [Starlanes](../src/engine/starlanes.ts) matches scenes to sections and decisions. [Gallery](../src/components/title/ArtGallery.tsx) uses the same files and [shared framing](../src/styles/starlanes.css) as the game. No new save fields are required.
 
 Run `npm run smoke`, then `npm run build` and `node scripts/check-reimagined.mjs` with Playwright Core and Chrome. The browser check uses temporary profiles and writes screenshots to `ui-checks/`. Review a young character, two roles in one faction, a change of allegiance, closed drawers and manual display settings. The gameplay roadmap continues in [Next steps after 8.8](../Comprehensive%20Upgrade.md#next-steps-after-88).

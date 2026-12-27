@@ -80,7 +80,7 @@
   gap: 16px;
   border-radius: var(--fd-radius);
   border: 1px solid var(--fd-line);
-  background: linear-gradient(90deg,#040c16fa 6%,#091320b8 37%,transparent 67%,#07121eb8),var(--fd-scene) center 48%/cover;
+  background: linear-gradient(90deg,#040c16fa 6%,#091320b8 37%,transparent 67%,#07121eb8),var(--sl-base) center 48%/cover;
   min-height: 112px;
   margin-bottom: 16px;
   padding-inline: 24px;
@@ -164,7 +164,7 @@
     padding: 0;
     margin-bottom: 8px;
     min-height: 0;
-    background: linear-gradient(90deg,#060d18f9 1%,#071327bf 48%,#0912223b 71%,#030c19ed),var(--fd-scene) center 48%/cover;
+    background: linear-gradient(90deg,#060d18f9 1%,#071327bf 48%,#0912223b 71%,#030c19ed),var(--sl-base) center 48%/cover;
   }
   .fd-bridge::after { height: 3px; width: 82px; left: 18% }
   .fd-station { width: 100%; min-height: 66px; padding: 7px 11px 7px 15px; gap: 10px }
@@ -421,6 +421,7 @@
 }
 :root:is([data-oled="true"],[data-surface-style="minimal"]) .datapad-shell[data-frame] {
   --fd-scene: none !important;
+  --sl-base: none !important;
   --fd-glass: var(--theme-surface);
   --fd-shade: var(--theme-surface-alt);
 }

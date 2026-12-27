@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [8.8.2 · Starlanes](docs/flight-deck.md) adds 36 illustrations, a gallery and quick links to display, audio and save settings.
+
 - [8.8.1 · Starbound](docs/flight-deck.md) introduces a new launch screen, illustrated eras, career stations, faction displays and direct access to the current year.
 
 - [8.8 · The Butterfly Effect](docs/turning-points.md) brings ten decisions back twice on My Life and lets an heir carry one story forward. [Next steps](Comprehensive%20Upgrade.md#next-steps-after-88)

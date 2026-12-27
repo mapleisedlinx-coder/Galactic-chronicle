@@ -2,6 +2,8 @@
 
 ## Living Galaxy roadmap
 
+[8.8.2 Starlanes](docs/flight-deck.md) · Browse the gallery and see faction home bases and life scenes in character creation, saves, the timeline and the game menu.
+
 [8.8.1 Starbound](docs/flight-deck.md) · The new artwork and navigation follow allegiance, career and stage of life.
 
 [8.8 The Butterfly Effect](docs/turning-points.md) · Shipped after 8.3.1. [Next steps](#next-steps-after-88) include the unfinished 8.4–8.7 themes.

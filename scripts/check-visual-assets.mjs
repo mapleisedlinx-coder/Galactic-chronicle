@@ -73,7 +73,7 @@ if (checkedScenes < 20) {
 // A repeated placeholder must not satisfy several differently named entries.
 const art = new Map();
 for (const [directory, suffix, minimum] of [
-  ['public/art', /\.webp$/, 44],
+  ['public/art', /\.webp$/, 80],
   ['src/assets/images', /\.(webp|jpg)$/, 52],
   ['src/assets/factions', /\.svg$/, factions.length],
   ['public', /^(apple-touch-icon|pwa-[^/]+)\.png$|^icon\.svg$/, 5],
@@ -82,7 +82,7 @@ for (const [directory, suffix, minimum] of [
   if (paths.length < minimum) errors.push(`${directory} contains only ${paths.length} of ${minimum} required assets`);
   for (const file of paths) {
     const location = path.join(directory, file);
-    checkFile(location, 'Starbound artwork', file.endsWith('.svg') ? 200 : 1000);
+    checkFile(location, 'Game artwork', file.endsWith('.svg') ? 200 : 1000);
     const key = readFileSync(location, 'base64');
     if (art.has(key)) errors.push(`${location} duplicates ${art.get(key)}`);
     art.set(key, location);

@@ -1,7 +1,7 @@
 import { CharacterAvatar } from '../CharacterAvatar';
 import { FactionCrestSvg } from '../FactionAndRankSvg';
 import { formatGalacticYear } from '../../engine/enginePrimitives';
-import { colorsFor } from '../../engine/flightDeck';
+import { factionArt } from '../../engine/starlanes';
 import type { useTitleScreen } from './useTitleScreen';
 
 export function CreatorPass({panel}: {panel: ReturnType<typeof useTitleScreen>}) {
@@ -11,7 +11,7 @@ export function CreatorPass({panel}: {panel: ReturnType<typeof useTitleScreen>})
   return (
     <aside className="sb-pass" data-testid="creator-pass" aria-label="Character preview">
       <div className="sb-pass-art">
-        <img src={selectedEra.bannerImage || colorsFor(factionId).base} alt="" />
+        <img src={factionArt(factionId)} alt="" />
         <FactionCrestSvg factionId={factionId} size={48} framed={false}/>
         <b>{formatGalacticYear(clampedStartYear)}</b>
       </div>
