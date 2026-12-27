@@ -1,16 +1,21 @@
 import { clampRange as clamp } from '../limits';
 import { AGE_GATES } from '../ageAndRoleGates';
+import { makeMonotonicChronicleId } from '../chronicleIds';
 import { GALACTIC_CANON_IMPACT_MIN_TIER, GALACTIC_SECTOR_IMPACT_MIN_TIER } from '../livingHistory';
 import type {
   CharacterState,
   DivergenceCausalThread,
   DivergenceInputSource,
+  DivergenceRegionalCompact,
   DivergenceThreadId,
   GameCatalog,
+  HoloNetNewsItem,
   ReactiveDivergenceState,
 } from '../types';
 import {
   PERSONAL_THREAD_PRESSURE_CAP,
+  REGIONAL_INFLUENCE_MIN_TIER,
+  REGIONAL_THREAD_PRESSURE_CAP,
   DIVERGENCE_THREAD_META,
   getThreadMeta,
   deriveThreadStage,
@@ -18,6 +23,7 @@ import {
   getEffectiveDivergenceRankTier,
   ensureReactiveDivergenceState,
 } from './threads';
+import { resolveValidSplinterHomeworld, spawnDivergenceSplinter } from './splinters';
 
 export type GameplayDivergenceSignal =
   | {
@@ -392,16 +398,22 @@ export function recordDivergenceInput(
 
   const current = ensureReactiveDivergenceState(state);
   const rankTier = getEffectiveDivergenceRankTier(state, catalog);
-  const isPersonalOnly = rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER;
+  const isPersonalOnly = rankTier < REGIONAL_INFLUENCE_MIN_TIER;
+  const isRegionalOnly =
+    rankTier >= REGIONAL_INFLUENCE_MIN_TIER && rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER;
   const isLoreOrPulse = input.source === 'lore_master' || input.source === 'age_pulse';
 
   const rawPressure = clamp(Math.round(input.pressureDelta ?? 8), 1, 80);
   const pressure =
-    isPersonalOnly && input.source === 'lore_master'
-      ? Math.min(rawPressure, 8)
+    (isPersonalOnly || isRegionalOnly) && input.source === 'lore_master'
+      ? Math.min(rawPressure, isPersonalOnly ? 8 : 12)
       : rawPressure;
   const threadMaxCap =
-    isPersonalOnly && isLoreOrPulse ? PERSONAL_THREAD_PRESSURE_CAP : 100;
+    isPersonalOnly && isLoreOrPulse
+      ? PERSONAL_THREAD_PRESSURE_CAP
+      : isRegionalOnly && (isLoreOrPulse || input.source === 'regional_maneuver')
+        ? REGIONAL_THREAD_PRESSURE_CAP
+        : 100;
 
   const secondaryId =
     input.secondaryThreadId && input.secondaryThreadId !== input.threadId
@@ -413,7 +425,21 @@ export function recordDivergenceInput(
     0,
     30
   );
-  const divDelta = isPersonalOnly && isLoreOrPulse ? 0 : rawDivDelta;
+  const divDelta =
+    isPersonalOnly && isLoreOrPulse
+      ? 0
+      : isRegionalOnly && input.source === 'lore_master'
+        ? Math.min(2, rawDivDelta)
+        : rawDivDelta;
+
+  const primaryMeta = getThreadMeta(input.threadId);
+  const counterId = primaryMeta.counterThreadId;
+  const shouldTriggerBacklash =
+    input.source !== 'age_pulse' &&
+    input.source !== 'regional_maneuver' &&
+    pressure >= 8 &&
+    counterId !== input.threadId;
+  const counterBacklash = shouldTriggerBacklash ? clamp(Math.round(pressure * 0.35), 2, 16) : 0;
 
   const nextThreads: DivergenceCausalThread[] = current.threads.map((t) => {
     if (t.id === input.threadId) {
@@ -437,7 +463,13 @@ export function recordDivergenceInput(
         ...t,
         progress: nextProgress,
         stage: deriveThreadStage(nextProgress, t.forkChoice),
-        keynoteShift: `Butterfly ripple from ${getThreadMeta(input.threadId).label}: ${input.summary.slice(0, 130)}`,
+        keynoteShift: `Butterfly ripple from ${primaryMeta.label}: ${input.summary.slice(0, 130)}`,
+      };
+    }
+    if (counterBacklash > 0 && t.id === counterId) {
+      return {
+        ...t,
+        counterPressure: clamp((t.counterPressure ?? 0) + counterBacklash, 0, 100),
       };
     }
     return t;
@@ -502,5 +534,256 @@ export function recordDivergenceInput(
     ...state,
     ...(nextGalacticState ? { galacticState: nextGalacticState } : {}),
     divergenceEngine: nextStateEngine,
+  };
+}
+
+export function steerDivergenceThread(
+  state: CharacterState,
+  catalog: GameCatalog,
+  threadId: DivergenceThreadId
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, success: false, message: 'Cannot steer timeline currents while imprisoned.' };
+  }
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return {
+      state,
+      success: false,
+      message: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to steer timeline threads.`,
+    };
+  }
+  const rankTier = getEffectiveDivergenceRankTier(state, catalog);
+  if (rankTier < REGIONAL_INFLUENCE_MIN_TIER) {
+    return {
+      state,
+      success: false,
+      message: `Requires Regional Influence (Tier ${REGIONAL_INFLUENCE_MIN_TIER}+) to steer sector threads directly (Current: Tier ${rankTier}).`,
+    };
+  }
+
+  const current = ensureReactiveDivergenceState(state);
+  const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
+  if (!unlimited && current.lastManeuverYear === state.currentYear) {
+    return {
+      state,
+      success: false,
+      message: 'Already executed a timeline steering maneuver this year.',
+    };
+  }
+  if (!unlimited && state.actionsRemaining < 1) {
+    return { state, success: false, message: 'Requires 1 Action Point to steer a thread.' };
+  }
+
+  const meta = getThreadMeta(threadId);
+  const cap = rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 100 : REGIONAL_THREAD_PRESSURE_CAP;
+  const boost = rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 14 : 11;
+  const divBoost = rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 3 : 1;
+
+  const target = current.threads.find((t) => t.id === threadId);
+  if (!target) {
+    return { state, success: false, message: 'Unknown causal thread.' };
+  }
+  if (target.progress >= cap && (target.counterPressure ?? 0) <= 0) {
+    return {
+      state,
+      success: false,
+      message: `${meta.label} is already at your ${rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 'maximum' : `Regional (${REGIONAL_THREAD_PRESSURE_CAP}%)`} ceiling.`,
+    };
+  }
+
+  let next = recordDivergenceInput(
+    state,
+    {
+      source: 'regional_maneuver',
+      threadId,
+      pressureDelta: boost,
+      divergenceDelta: divBoost,
+      summary: `Directed ${rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 'sector' : 'regional'} leverage onto ${meta.label}.`,
+    },
+    catalog
+  );
+
+  const nextDiv = ensureReactiveDivergenceState(next);
+  const dampenedThreads = nextDiv.threads.map((t) =>
+    t.id === threadId || t.id === meta.counterThreadId
+      ? { ...t, counterPressure: clamp((t.counterPressure ?? 0) - 10, 0, 100) }
+      : t
+  );
+
+  next = {
+    ...next,
+    actionsRemaining: unlimited ? next.actionsRemaining : Math.max(0, next.actionsRemaining - 1),
+    divergenceEngine: {
+      ...nextDiv,
+      threads: dampenedThreads,
+      lastManeuverYear: state.currentYear,
+    },
+  };
+
+  const updatedThread = dampenedThreads.find((t) => t.id === threadId);
+  return {
+    state: next,
+    success: true,
+    message: `Steered ${meta.label} to ${updatedThread?.progress ?? target.progress}% and eased opposing counter-pressure.`,
+  };
+}
+
+export function enactRegionalCompact(
+  state: CharacterState,
+  catalog: GameCatalog,
+  threadId: DivergenceThreadId
+): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) {
+    return { state, success: false, message: 'Character is deceased.' };
+  }
+  if (state.prison) {
+    return { state, success: false, message: 'Cannot sign regional compacts while imprisoned.' };
+  }
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
+    return {
+      state,
+      success: false,
+      message: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to sign a Regional Compact.`,
+    };
+  }
+  if (state.sandboxRules?.history === 'fixed') {
+    return {
+      state,
+      success: false,
+      message: 'Historical timeline mode disables new Regional Compacts.',
+    };
+  }
+
+  const rankTier = getEffectiveDivergenceRankTier(state, catalog);
+  if (rankTier < REGIONAL_INFLUENCE_MIN_TIER) {
+    return {
+      state,
+      success: false,
+      message: `Requires Regional Influence (Tier ${REGIONAL_INFLUENCE_MIN_TIER}+) to sign Regional Compacts.`,
+    };
+  }
+
+  const current = ensureReactiveDivergenceState(state);
+  const target = current.threads.find((t) => t.id === threadId);
+  if (!target) {
+    return { state, success: false, message: 'Unknown causal thread.' };
+  }
+  if (target.progress < 50) {
+    return {
+      state,
+      success: false,
+      message: `${target.label} needs at least 50% pressure before signing a Regional Compact (currently ${target.progress}%).`,
+    };
+  }
+  if (
+    target.regionalCompactYear !== null &&
+    target.regionalCompactYear !== undefined
+  ) {
+    return {
+      state,
+      success: false,
+      message: `A Regional Compact is already active on ${target.label}.`,
+    };
+  }
+
+  const meta = getThreadMeta(threadId);
+  const hw = resolveValidSplinterHomeworld([state.currentPlanetId], state, catalog);
+  const compact: DivergenceRegionalCompact = {
+    id: `cmp_${threadId}_${state.currentYear}`,
+    threadId,
+    title: `${hw.name} ${meta.label} Compact`,
+    summary: `Regional coalition backing ${meta.label} across ${hw.name} (+350 cr/yr dividend, +1 standing sway).`,
+    enactedYear: state.currentYear,
+    homeworldName: hw.name,
+    annualDividend: 350,
+    active: true,
+  };
+
+  const nextThreads = current.threads.map((t) =>
+    t.id === threadId
+      ? {
+          ...t,
+          regionalCompactYear: state.currentYear,
+          keynoteShift: `Regional Compact signed on ${hw.name}: ${meta.compromiseTitle}`,
+        }
+      : t
+  );
+
+  const nextSplinters = spawnDivergenceSplinter(state, catalog, {
+    threadId,
+    foundingCause: `Regional Compact signed on ${hw.name} for ${meta.label}`,
+    posture: 'allied',
+    initialStrength: 45,
+  });
+
+  const nextFactionRep =
+    state.factionId !== 'independent_civilian'
+      ? {
+          ...state.factionRep,
+          [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + 4, -100, 100),
+        }
+      : state.factionRep;
+
+  const newsItem: HoloNetNewsItem = {
+    id: `hn_cmp_${threadId}_${state.currentYear}`,
+    year: state.currentYear,
+    eraId: state.eraId,
+    category: 'politics',
+    headline: `REGIONAL COMPACT: ${compact.title}`,
+    summary: compact.summary,
+    bureau: `${hw.name} Sector Wire`,
+    planetId: hw.id,
+    planetName: hw.name,
+    relatedLoreId: threadId,
+  };
+
+  const nextState: CharacterState = {
+    ...state,
+    factionRep: nextFactionRep,
+    stats: {
+      ...state.stats,
+      morale: clamp(state.stats.morale + 4, 0, 100),
+      charisma: clamp(state.stats.charisma + 1, 0, 100),
+    },
+    divergenceEngine: {
+      ...current,
+      divergenceIndex: clamp(current.divergenceIndex + 4, 0, 100),
+      threads: nextThreads,
+      regionalCompacts: [compact, ...(current.regionalCompacts ?? [])].slice(0, 12),
+      splinters: nextSplinters,
+      inputLog: [
+        {
+          id: `divin_cmp_${state.currentYear}_${current.inputLog.length + 1}`,
+          year: state.currentYear,
+          source: 'regional_maneuver' as const,
+          threadId,
+          pressureDelta: 6,
+          divergenceDelta: 4,
+          summary: compact.summary,
+        },
+        ...current.inputLog,
+      ].slice(0, 60),
+    },
+    holoNetNews: [newsItem, ...(state.holoNetNews ?? [])].slice(0, 28),
+    chronicle: [
+      {
+        id: makeMonotonicChronicleId('div_cmp', state.currentYear, state.age, state.chronicle.length + 1),
+        year: state.currentYear,
+        age: state.age,
+        type: 'milestone' as const,
+        title: `Regional Compact Signed: ${compact.title}`,
+        body: compact.summary,
+      },
+      ...state.chronicle,
+    ].slice(0, 150),
+  };
+
+  return {
+    state: nextState,
+    success: true,
+    message: `Signed ${compact.title}! (+350 cr/yr dividend and allied regional network).`,
   };
 }

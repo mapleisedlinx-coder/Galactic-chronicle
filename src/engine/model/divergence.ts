@@ -285,7 +285,9 @@ export type DivergenceInputSource =
   | 'heist'
   | 'force_trial'
   | 'career'
-  | 'auto_tipping';
+  | 'auto_tipping'
+  | 'regional_maneuver'
+  | 'splinter_diplomacy';
 
 export interface DivergenceInputRecord {
   id: string;
@@ -307,6 +309,8 @@ export interface DivergenceCausalThread {
   forkChoice: DivergenceForkChoice | null;
   forkYear: number | null;
   keynoteShift: string;
+  counterPressure?: number;
+  regionalCompactYear?: number | null;
 }
 
 export interface ReactiveDivergenceRipple {
@@ -321,6 +325,37 @@ export interface ReactiveDivergenceRipple {
   automated?: boolean;
 }
 
+export type DivergenceSplinterPosture = 'allied' | 'contested' | 'hostile';
+export type DivergenceSplinterAction = 'back' | 'contain' | 'parley';
+
+export interface DivergenceSplinterMovement {
+  id: string;
+  name: string;
+  linkedThreadId: DivergenceThreadId;
+  sourceFlashpointId?: string | null;
+  foundingCause: string;
+  homeworldId: string;
+  homeworldName: string;
+  foundedYear: number;
+  foundedEraId: string;
+  activeEraId: string;
+  posture: DivergenceSplinterPosture;
+  strength: number;
+  lastInteractedYear: number | null;
+  eraNotes?: string;
+}
+
+export interface DivergenceRegionalCompact {
+  id: string;
+  threadId: DivergenceThreadId;
+  title: string;
+  summary: string;
+  enactedYear: number;
+  homeworldName: string;
+  annualDividend: number;
+  active: boolean;
+}
+
 export interface ReactiveDivergenceState {
   divergenceIndex: number;
   timelineBranchTitle: string;
@@ -331,6 +366,9 @@ export interface ReactiveDivergenceState {
   aftermathCount: number;
   promptedTurningPointYears?: Record<string, number>;
   autoResolvedCount?: number;
+  splinters?: DivergenceSplinterMovement[];
+  regionalCompacts?: DivergenceRegionalCompact[];
+  lastManeuverYear?: number | null;
 }
 
 export interface ActiveDivergenceWorldEffects {
@@ -341,8 +379,40 @@ export interface ActiveDivergenceWorldEffects {
   activeFractureCount: number;
   activeCompromiseCount: number;
   activeStabilizedCount: number;
+  activeSplinterCount?: number;
+  regionalCompactCount?: number;
+  counterTensionCount?: number;
   dominantBranchSummary: string;
   activeModifiers: string[];
+}
+
+export interface CausalGraphNode {
+  id: string;
+  column: 'catalyst' | 'thread' | 'outcome';
+  label: string;
+  sublabel: string;
+  accentHex: string;
+  threadId?: DivergenceThreadId;
+  splinterId?: string;
+  progress?: number;
+  stage?: 'latent' | 'simmering' | 'critical' | 'fractured';
+  isCounter?: boolean;
+}
+
+export interface CausalGraphEdge {
+  id: string;
+  fromId: string;
+  toId: string;
+  kind: 'catalyst' | 'counter' | 'butterfly' | 'outcome';
+  accentHex: string;
+}
+
+export interface CausalGraphSnapshot {
+  selectedThreadId: DivergenceThreadId;
+  catalysts: CausalGraphNode[];
+  threads: CausalGraphNode[];
+  outcomes: CausalGraphNode[];
+  edges: CausalGraphEdge[];
 }
 
 export type LoreMasterHearingMode =

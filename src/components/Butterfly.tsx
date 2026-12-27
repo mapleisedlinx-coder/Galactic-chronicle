@@ -98,7 +98,17 @@ function Comparison({ original, branch, active, play }: {
   </>;
 }
 
-function Studio({ life, close }: { life: Life; close: () => void }) {
+export function ButterflyTimelinesPane({
+  life,
+  inline = false,
+  onBusyChange,
+  onScrollTop,
+}: {
+  life: Life;
+  inline?: boolean;
+  onBusyChange?: (busy: boolean) => void;
+  onScrollTop?: () => void;
+}) {
   const { flushPendingSave } = useGameState();
   const switchTo = useContext(PlayTimeline);
   function play(slot: SaveSlotId) {
@@ -121,11 +131,13 @@ function Studio({ life, close }: { life: Life; close: () => void }) {
   const [busy, wait] = useState(true);
   const [compare, show] = useState(life.timeline != null);
   const [selected, select] = useState<SaveSlotId>(source);
-  const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef(false);
+
   useEffect(() => {
-    const d = dialog.current!;
-    d.showModal();
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
+
+  useEffect(() => {
     let alive = true;
     flushPendingSave();
     void (async () => {
@@ -141,8 +153,9 @@ function Studio({ life, close }: { life: Life; close: () => void }) {
       if (all.length) setSetup({ history: historyMode(all[0].before) });
       wait(false);
     })();
-    return () => { alive = false; d.close(); };
-  }, []);
+    return () => { alive = false; };
+  }, [flushPendingSave, life, source]);
+
   const free = SAVE_SLOT_IDS.find(id => id !== source && !routes.some(r => r.slot === id));
   const point = points[pick];
   const branches = routes.filter(r => r.life.timeline &&
@@ -153,7 +166,7 @@ function Studio({ life, close }: { life: Life; close: () => void }) {
   const title = name.trim() || histories[setup.history][0] + ' · ' + label(free ?? source);
   function tab(value: boolean) {
     show(value);
-    dialog.current?.scrollTo(0, 0);
+    onScrollTop?.();
   }
   async function create() {
     if (pending.current || !point || !free) return;
@@ -177,70 +190,86 @@ function Studio({ life, close }: { life: Life; close: () => void }) {
       wait(false);
     }
   }
+  return <div className={inline ? 'bf-body bf-inline-pane' : 'bf-body'} data-testid={inline ? 'divergence-timelines-pane' : undefined}>
+    <nav>
+      <button type="button" aria-pressed={!compare} onClick={() => tab(false)} data-testid="bf-branch">Branch</button>
+      <button type="button" aria-pressed={compare} onClick={() => tab(true)} data-testid="bf-compare">Compare · {branches.length}</button>
+    </nav>
+    {notice && <p role="status" className="bf-notice">{notice}</p>}
+    {busy ? <p>Checking save slots…</p> : compare ? target ? <>
+      {branches.length > 1 && <select aria-label="Choose a pair" value={target.slot}
+        onChange={e => select(e.target.value as SaveSlotId)}>
+        {branches.map(v => <option key={v.slot} value={v.slot}>{label(v.slot)} · {v.life.timeline?.name}</option>)}
+      </select>}
+      <Comparison original={parent} branch={target} active={source} play={play}/>
+    </> : <p>Start a branch to compare the two lives here.</p> :
+      locked(life) ? <p>Ironman and challenge lives have one timeline.</p> :
+      !point ? <p>No recorded decisions for this life. Earlier choices cannot be reconstructed.</p> : <>
+        <h3>Where would you go back?</h3>
+        <p>Choose again from your last four recorded decisions, or start from today.</p>
+        {points.map(({point: p}, i) => <button type="button" key={i} className="bf-point" data-testid={'bf-point-' + i}
+          aria-pressed={pick === i} onClick={() => { choose(i); setSetup({history: historyMode(points[i].before)}); }}>
+          <span><small>{p.kind} · {year(p.year)} · Age {p.age}</small>
+            <b>{p.title}</b><small>{p.kind === 'Present' ? 'Keep your current progress' : 'You chose “' + p.choice + '”'}</small></span>
+          {pick === i && <Check size={19} aria-hidden/>}
+        </button>)}
+        <h3>History in the new timeline</h3>
+        <div className="bf-modes">
+          {modeNames.map(history => <button type="button" key={history} data-testid={'bf-' + history}
+            aria-pressed={setup.history === history} onClick={() => setSetup({history})}>{histories[history][0]}</button>)}
+        </div>
+        <p>{histories[setup.history][1]}</p>
+        {setup.history === 'free' && <div className="bf-grid">
+          <label>Grant<select data-testid="bf-grant" value={setup.credits ?? 0}
+            onChange={e => setSetup({...setup, credits:Number(e.target.value)})}>
+            <option value={0}>None</option><option value={10000}>+10,000 cr</option><option value={100000}>+100,000 cr</option>
+          </select></label>
+          <label>Skill · up to +20<select value={setup.talent ?? ''}
+            onChange={e => setSetup({...setup, talent:e.target.value as Setup['talent']})}>
+            <option value="">None</option><option value="intellect">Intellect</option>
+            <option value="charisma">Charisma</option><option value="combat">Combat</option>
+          </select></label>
+          <label>Economy & risk<select value={setup.difficulty ?? point.before.sandboxRules?.difficulty ?? 'standard'}
+            onChange={e => setSetup({...setup, difficulty:e.target.value as Setup['difficulty']})}>
+            <option value="casual">Casual</option><option value="standard">Standard</option><option value="survival">Survival</option>
+          </select></label>
+          <label>Instability<select value={setup.instability ?? point.before.sandboxRules?.instability ?? 1}
+            onChange={e => setSetup({...setup, instability:Number(e.target.value)})}>
+            <option value={0}>Stable</option><option value={1}>Normal</option><option value={3}>Volatile</option>
+          </select></label>
+        </div>}
+        {free ? <>
+          <label>Timeline name<input data-testid="bf-name" value={name} maxLength={36}
+            onChange={e => rename(e.target.value)} placeholder={title}/></label>
+          <button type="button" className="bf-create" data-testid="bf-create" onClick={create}>
+            <GitBranch size={18}/> Create in {label(free)}
+          </button>
+          <small>{label(source)} stays active until you choose Play. No save will be replaced.</small>
+        </> : <p>All five slots are full. Your saves are unchanged. Manage slots on the title screen.</p>}
+      </>}
+  </div>;
+}
+
+function Studio({ life, close }: { life: Life; close: () => void }) {
+  const [source] = useState(getActiveSaveSlotId);
+  const [busy, setBusy] = useState(true);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = dialog.current!;
+    d.showModal();
+    return () => { d.close(); };
+  }, []);
   return <dialog ref={dialog} className="bf-dialog" data-testid="bf-dialog" aria-label="Butterfly Effect"
     onCancel={e => { e.preventDefault(); if (!busy) close(); }} onKeyDown={e => e.stopPropagation()}>
     <header>
       <div><small>{label(source)} · {life.name}</small><h2>Butterfly Effect</h2></div>
       <button aria-label="Close timelines" disabled={busy} onClick={close} data-testid="bf-close"><X size={19}/></button>
     </header>
-    <div className="bf-body">
-      <nav>
-        <button aria-pressed={!compare} onClick={() => tab(false)} data-testid="bf-branch">Branch</button>
-        <button aria-pressed={compare} onClick={() => tab(true)} data-testid="bf-compare">Compare · {branches.length}</button>
-      </nav>
-      {notice && <p role="status" className="bf-notice">{notice}</p>}
-      {busy ? <p>Checking save slots…</p> : compare ? target ? <>
-        {branches.length > 1 && <select aria-label="Choose a pair" value={target.slot}
-          onChange={e => select(e.target.value as SaveSlotId)}>
-          {branches.map(v => <option key={v.slot} value={v.slot}>{label(v.slot)} · {v.life.timeline?.name}</option>)}
-        </select>}
-        <Comparison original={parent} branch={target} active={source} play={play}/>
-      </> : <p>Start a branch to compare the two lives here.</p> :
-        locked(life) ? <p>Ironman and challenge lives have one timeline.</p> :
-        !point ? <p>No recorded decisions for this life. Earlier choices cannot be reconstructed.</p> : <>
-          <h3>Where would you go back?</h3>
-          <p>Choose again from your last four recorded decisions, or start from today.</p>
-          {points.map(({point: p}, i) => <button key={i} className="bf-point" data-testid={'bf-point-' + i}
-            aria-pressed={pick === i} onClick={() => { choose(i); setSetup({history: historyMode(points[i].before)}); }}>
-            <span><small>{p.kind} · {year(p.year)} · Age {p.age}</small>
-              <b>{p.title}</b><small>{p.kind === 'Present' ? 'Keep your current progress' : 'You chose “' + p.choice + '”'}</small></span>
-            {pick === i && <Check size={19} aria-hidden/>}
-          </button>)}
-          <h3>History in the new timeline</h3>
-          <div className="bf-modes">
-            {modeNames.map(history => <button key={history} data-testid={'bf-' + history}
-              aria-pressed={setup.history === history} onClick={() => setSetup({history})}>{histories[history][0]}</button>)}
-          </div>
-          <p>{histories[setup.history][1]}</p>
-          {setup.history === 'free' && <div className="bf-grid">
-            <label>Grant<select data-testid="bf-grant" value={setup.credits ?? 0}
-              onChange={e => setSetup({...setup, credits:Number(e.target.value)})}>
-              <option value={0}>None</option><option value={10000}>+10,000 cr</option><option value={100000}>+100,000 cr</option>
-            </select></label>
-            <label>Skill · up to +20<select value={setup.talent ?? ''}
-              onChange={e => setSetup({...setup, talent:e.target.value as Setup['talent']})}>
-              <option value="">None</option><option value="intellect">Intellect</option>
-              <option value="charisma">Charisma</option><option value="combat">Combat</option>
-            </select></label>
-            <label>Economy & risk<select value={setup.difficulty ?? point.before.sandboxRules?.difficulty ?? 'standard'}
-              onChange={e => setSetup({...setup, difficulty:e.target.value as Setup['difficulty']})}>
-              <option value="casual">Casual</option><option value="standard">Standard</option><option value="survival">Survival</option>
-            </select></label>
-            <label>Instability<select value={setup.instability ?? point.before.sandboxRules?.instability ?? 1}
-              onChange={e => setSetup({...setup, instability:Number(e.target.value)})}>
-              <option value={0}>Stable</option><option value={1}>Normal</option><option value={3}>Volatile</option>
-            </select></label>
-          </div>}
-          {free ? <>
-            <label>Timeline name<input data-testid="bf-name" value={name} maxLength={36}
-              onChange={e => rename(e.target.value)} placeholder={title}/></label>
-            <button className="bf-create" data-testid="bf-create" onClick={create}>
-              <GitBranch size={18}/> Create in {label(free)}
-            </button>
-            <small>{label(source)} stays active until you choose Play. No save will be replaced.</small>
-          </> : <p>All five slots are full. Your saves are unchanged. Manage slots on the title screen.</p>}
-        </>}
-    </div>
+    <ButterflyTimelinesPane
+      life={life}
+      onBusyChange={setBusy}
+      onScrollTop={() => dialog.current?.scrollTo(0, 0)}
+    />
   </dialog>;
 }
 

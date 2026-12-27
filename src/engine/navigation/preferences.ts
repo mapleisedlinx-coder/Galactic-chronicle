@@ -5,6 +5,7 @@ export interface NavigationPrefs {
   initialized?: boolean;
   lastSubTabs: Partial<Record<PrimaryTabId, string>>;
   showAllUnlocked?: boolean;
+  simpleMode?: boolean;
   disableTabSwipe?: boolean;
   recentPlanetIds?: string[];
   bookmarkedPlanetIds?: string[];
@@ -86,6 +87,7 @@ export function createDefaultNavigationPrefs(): NavigationPrefs {
     initialized: true,
     lastSubTabs: {},
     showAllUnlocked: false,
+    simpleMode: true,
     disableTabSwipe: false,
     recentPlanetIds: [],
     bookmarkedPlanetIds: [],
@@ -107,6 +109,7 @@ export function loadNavigationPrefs(): NavigationPrefs {
       initialized: true,
       lastSubTabs: sanitizeSubTabs(parsed.lastSubTabs),
       showAllUnlocked: Boolean(parsed.showAllUnlocked),
+      simpleMode: typeof parsed.simpleMode === 'boolean' ? parsed.simpleMode : true,
       disableTabSwipe: Boolean(parsed.disableTabSwipe),
       recentPlanetIds: sanitizeIdList(parsed.recentPlanetIds, 6),
       bookmarkedPlanetIds: sanitizeIdList(parsed.bookmarkedPlanetIds, 8),
@@ -123,6 +126,7 @@ export function saveNavigationPrefs(prefs: NavigationPrefs): void {
       initialized: true,
       lastSubTabs: sanitizeSubTabs(prefs.lastSubTabs),
       showAllUnlocked: Boolean(prefs.showAllUnlocked),
+      simpleMode: typeof prefs.simpleMode === 'boolean' ? prefs.simpleMode : true,
       disableTabSwipe: Boolean(prefs.disableTabSwipe),
       recentPlanetIds: sanitizeIdList(prefs.recentPlanetIds, 6),
       bookmarkedPlanetIds: sanitizeIdList(prefs.bookmarkedPlanetIds, 8),
@@ -131,6 +135,15 @@ export function saveNavigationPrefs(prefs: NavigationPrefs): void {
   } catch {
     // Ignore storage quota / private mode restrictions
   }
+}
+
+export function toggleSimpleMode(prefs: NavigationPrefs): NavigationPrefs {
+  const next: NavigationPrefs = {
+    ...prefs,
+    simpleMode: !(prefs.simpleMode ?? true),
+  };
+  saveNavigationPrefs(next);
+  return next;
 }
 
 export function recordRecentPlanet(

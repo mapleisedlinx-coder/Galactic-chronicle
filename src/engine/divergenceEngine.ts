@@ -1,7 +1,10 @@
 export {
   PERSONAL_THREAD_PRESSURE_CAP,
+  REGIONAL_INFLUENCE_MIN_TIER,
+  REGIONAL_THREAD_PRESSURE_CAP,
   DIVERGENCE_THREAD_CATEGORIES,
   DIVERGENCE_THREAD_META,
+  getThreadMeta,
   getThreadCategoryForId,
   filterThreadsByCategory,
   getThreadCategoryCounts,
@@ -20,9 +23,18 @@ export {
   inferDivergenceThreadForText,
   recordGameplayDivergenceSignal,
   recordDivergenceInput,
+  steerDivergenceThread,
+  enactRegionalCompact,
 } from './divergence/signals';
 export type { GameplayDivergenceSignal } from './divergence/signals';
 export { enactReactiveDivergenceFork } from './divergence/forks';
+export {
+  spawnDivergenceSplinter,
+  interactWithDivergenceSplinter,
+  carrySplintersAcrossEra,
+  resolveValidSplinterHomeworld,
+} from './divergence/splinters';
+export { buildCausalGraphSnapshot } from './divergence/causalWeb';
 export {
   advanceReactiveDivergenceOnAgeUp,
   evaluateDivergenceAftermathEvent,

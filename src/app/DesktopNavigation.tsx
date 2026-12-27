@@ -11,6 +11,7 @@ import type { Shortcuts } from '../engine/wayfinder';
 
 interface Props {
   activeTab: PrimaryTabId;
+  visibleTabs?: PrimaryTabId[];
   stageTabLabels: Record<PrimaryTabId, string>;
   tabBadges?: Record<PrimaryTabId, TabBadgeInfo> | null;
   primary: (id: PrimaryTabId) => void;
@@ -21,8 +22,11 @@ interface Props {
 }
 
 export function DesktopNavigation({
-  activeTab, stageTabLabels, tabBadges, primary, shortcuts, quickJumpDestinations, setQuickJumpOpen, visit,
+  activeTab, visibleTabs, stageTabLabels, tabBadges, primary, shortcuts, quickJumpDestinations, setQuickJumpOpen, visit,
 }: Props) {
+  const renderedTabs = visibleTabs && visibleTabs.length > 0
+    ? (visibleTabs.includes(activeTab) ? visibleTabs : [...visibleTabs, activeTab])
+    : PRIMARY_TAB_ORDER;
   const [openDesktopNav, toggleDesktopNav] = useCollapsiblePreference('menu_desktop_primary_nav', true);
   const [openPinnedShortcuts, togglePinnedShortcuts] = useCollapsiblePreference('menu_pinned_shortcuts', true);
   const [hoveredDesktopTab, setHoveredDesktopTab] = useState<PrimaryTabId | null>(null);
@@ -39,7 +43,7 @@ export function DesktopNavigation({
       >
         {openDesktopNav ? (
           <div className="flex items-center gap-1 flex-1 min-w-0">
-            {PRIMARY_TAB_ORDER.map(id => {
+            {renderedTabs.map(id => {
               const tab = {id, icon: tabIcons[id], label: stageTabLabels[id]};
               const Icon = tab.icon;
               const active = activeTab === tab.id;

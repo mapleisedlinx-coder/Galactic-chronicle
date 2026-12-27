@@ -17,10 +17,12 @@ import {
   detectHorizontalSwipe,
   getAdjacentTab,
   getLifeStageProfile,
+  getVisiblePrimaryTabs,
   migrateLegacyTabId,
   popNavFrame,
   pushNavFrame,
   saveLastSubTab,
+  toggleSimpleMode,
   type NavFrame,
 } from './navigation';
 
@@ -466,4 +468,71 @@ test('kids under ADULT_AGE do not receive siege, conquest, or crisis notificatio
   const adultDeck = buildTodayPriorityDeck(adult, catalog, 12);
   assert.ok(adultDeck.cards.some((card) => card.tierLabel === 'Galactic Crisis'));
 });
+
+test('simpleMode defaults to true and toggleSimpleMode flips cleanly without mutating input', () => {
+  const initial = createDefaultNavigationPrefs();
+  assert.equal(initial.simpleMode, true);
+
+  const full = toggleSimpleMode(initial);
+  assert.equal(full.simpleMode, false);
+  assert.equal(initial.simpleMode, true);
+
+  const backToSimple = toggleSimpleMode(full);
+  assert.equal(backToSimple.simpleMode, true);
+});
+
+test('getVisiblePrimaryTabs progressively hides advanced tabs by age/prison and respects showAllUnlocked', () => {
+  const catalog = BASE_CATALOG;
+  const base = createCharacter(catalog, {
+    name: 'Mina Youngling',
+    eraId: 'clone_wars',
+    startingAge: 3,
+    forceSensitive: false,
+  });
+
+  // Early childhood (0-5): only My Life, Grow, Chronicle
+  assert.deepEqual(getVisiblePrimaryTabs(base, false), ['self', 'path', 'chronicle']);
+  assert.deepEqual(getLifeStageProfile(base, false).visiblePrimaryTabs, [
+    'self',
+    'path',
+    'chronicle',
+  ]);
+
+  // Youth (6-12): Assets unlocks, Galaxy stays auto-hidden
+  const youth = { ...base, age: 10 };
+  assert.deepEqual(getVisiblePrimaryTabs(youth, false), ['self', 'path', 'assets', 'chronicle']);
+
+  // Teen (13+) and Adult: all 5 tabs visible
+  assert.deepEqual(getVisiblePrimaryTabs({ ...base, age: 15 }, false), PRIMARY_TAB_ORDER);
+  assert.deepEqual(getVisiblePrimaryTabs({ ...base, age: 25 }, false), PRIMARY_TAB_ORDER);
+
+  // Override unlocks all 5 tabs at any age
+  assert.deepEqual(getVisiblePrimaryTabs(base, true), PRIMARY_TAB_ORDER);
+
+  // Prison lockdown focuses solely on Cell and Chronicle
+  const jailed = {
+    ...base,
+    age: 25,
+    prison: {
+      facilityName: 'Narkina 5',
+      rulingFactionId: 'galactic_empire',
+      yearsRemaining: 2,
+      totalSentence: 2,
+      securityLevel: 4,
+      crimeReason: 'Contraband',
+      escapeAttempts: 0,
+    },
+  };
+  assert.deepEqual(getVisiblePrimaryTabs(jailed, false), ['self', 'chronicle']);
+  assert.deepEqual(getVisiblePrimaryTabs(jailed, true), PRIMARY_TAB_ORDER);
+});
+
+test('getAdjacentTab skips auto-hidden tabs when given visibleTabs', () => {
+  const toddlerTabs = ['self', 'path', 'chronicle'] as const;
+  assert.equal(getAdjacentTab('path', 'next', [...toddlerTabs]), 'chronicle');
+  assert.equal(getAdjacentTab('chronicle', 'prev', [...toddlerTabs]), 'path');
+  assert.equal(getAdjacentTab('chronicle', 'next', [...toddlerTabs]), null);
+  assert.equal(getAdjacentTab('self', 'prev', [...toddlerTabs]), null);
+});
+
 

@@ -19,6 +19,8 @@ import type {
 } from '../types';
 
 export const PERSONAL_THREAD_PRESSURE_CAP = 35;
+export const REGIONAL_INFLUENCE_MIN_TIER = 6;
+export const REGIONAL_THREAD_PRESSURE_CAP = 75;
 
 export interface ReactiveDivergenceGateSummary {
   alive: boolean;
@@ -27,7 +29,10 @@ export interface ReactiveDivergenceGateSummary {
   rankTier: number;
   scope: DecisionRippleScope;
   scopeLabel: string;
+  authorityTierLabel: 'Personal' | 'Regional' | 'Sector Command' | 'Apex Sovereign';
   canConsultOracle: boolean;
+  canSteerRegionalThreads: boolean;
+  canEnactRegionalCompact: boolean;
   canSteerSectorThreads: boolean;
   canStabilizeFork: boolean;
   canEnactCanonFork: boolean;
@@ -196,6 +201,15 @@ export function getReactiveDivergenceGateSummary(
     maxStat >= 65 &&
     rep >= 35;
 
+  const authorityTierLabel: ReactiveDivergenceGateSummary['authorityTierLabel'] =
+    rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER
+      ? 'Apex Sovereign'
+      : rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER
+        ? 'Sector Command'
+        : rankTier >= REGIONAL_INFLUENCE_MIN_TIER
+          ? 'Regional'
+          : 'Personal';
+
   let authorityNotice = scopeInfo.hint;
   if (!alive) {
     authorityNotice = 'Character is deceased. Timeline records remain archived for heirs.';
@@ -203,8 +217,10 @@ export function getReactiveDivergenceGateSummary(
     authorityNotice = `Detained at ${state.prison?.facilityName || 'a detention facility'}. Timeline interventions locked until release.`;
   } else if (!ageOk) {
     authorityNotice = `Age ${state.age}/${AGE_GATES.SENATE_FLOOR_POLITICS}: Minors can browse archival threads, while active Chrono Oracle & Fork maneuvers unlock at Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`;
+  } else if (rankTier < REGIONAL_INFLUENCE_MIN_TIER) {
+    authorityNotice = `Personal Scope (Tier ${rankTier}): Local simulations capped at ${PERSONAL_THREAD_PRESSURE_CAP}%. Reach Tier ${REGIONAL_INFLUENCE_MIN_TIER}+ for Regional Maneuvers & Compacts, Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ for Sector Steering, and Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ for Canon Forks.`;
   } else if (rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER) {
-    authorityNotice = `Personal Scope (Tier ${rankTier}): Lore Master runs local simulations (threads capped at ${PERSONAL_THREAD_PRESSURE_CAP}%). Reach Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ for Sector Steering and Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ for Canon Forks.`;
+    authorityNotice = `Regional Influence (Tier ${rankTier}): Can steer threads up to ${REGIONAL_THREAD_PRESSURE_CAP}% and sign Regional Compacts (50%+). Reach Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ to stabilize sector threads and Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ to fracture Galactic Canon.`;
   } else if (rankTier < GALACTIC_CANON_IMPACT_MIN_TIER) {
     authorityNotice = `Sector High Command (Tier ${rankTier}): Can steer threads to 100% and enact Stabilize Canon. Reach Apex Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ to permanently fracture Galactic Canon.`;
   }
@@ -216,12 +232,25 @@ export function getReactiveDivergenceGateSummary(
     rankTier,
     scope: scopeInfo.scope,
     scopeLabel: scopeInfo.label,
+    authorityTierLabel,
     canConsultOracle: alive && !inPrison && ageOk,
+    canSteerRegionalThreads: alive && !inPrison && ageOk && rankTier >= REGIONAL_INFLUENCE_MIN_TIER,
+    canEnactRegionalCompact:
+      alive &&
+      !inPrison &&
+      ageOk &&
+      rankTier >= REGIONAL_INFLUENCE_MIN_TIER &&
+      state.sandboxRules?.history !== 'fixed',
     canSteerSectorThreads: alive && !inPrison && ageOk && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER,
     canStabilizeFork: alive && !inPrison && ageOk && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER,
-    canEnactCanonFork: alive && !inPrison && ageOk && rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER,
+    canEnactCanonFork:
+      alive &&
+      !inPrison &&
+      ageOk &&
+      rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER &&
+      state.sandboxRules?.history !== 'fixed',
     eraDivergenceReady,
-    eraReadinessSummary: `Tier ${rankTier}/12 · Peak Stat ${maxStat}/65 · Standing ${rep}/35`,
+    eraReadinessSummary: `Tier ${rankTier}/${GALACTIC_SECTOR_IMPACT_MIN_TIER} · Peak Stat ${maxStat}/65 · Standing ${rep}/35`,
     authorityNotice,
   };
 }
@@ -243,6 +272,8 @@ export function ensureReactiveDivergenceState(state: CharacterState): ReactiveDi
       forkChoice,
       forkYear: prev?.forkYear ?? null,
       keynoteShift: prev?.keynoteShift ?? meta.domainSummary,
+      counterPressure: clamp(Math.round(prev?.counterPressure ?? 0), 0, 100),
+      regionalCompactYear: prev?.regionalCompactYear ?? null,
     };
   });
 
@@ -254,6 +285,18 @@ export function ensureReactiveDivergenceState(state: CharacterState): ReactiveDi
     0,
     100
   );
+
+  const splinters = Array.isArray(existing?.splinters)
+    ? existing.splinters
+        .filter((s) => s && typeof s.id === 'string' && typeof s.linkedThreadId === 'string')
+        .slice(0, 8)
+    : [];
+
+  const regionalCompacts = Array.isArray(existing?.regionalCompacts)
+    ? existing.regionalCompacts
+        .filter((c) => c && typeof c.id === 'string' && typeof c.threadId === 'string')
+        .slice(0, 12)
+    : [];
 
   return {
     divergenceIndex,
@@ -271,6 +314,9 @@ export function ensureReactiveDivergenceState(state: CharacterState): ReactiveDi
         ? { ...existing.promptedTurningPointYears }
         : {},
     autoResolvedCount: existing?.autoResolvedCount ?? 0,
+    splinters,
+    regionalCompacts,
+    lastManeuverYear: existing?.lastManeuverYear ?? null,
   };
 }
 
@@ -282,10 +328,21 @@ export function computeActiveDivergenceWorldEffects(
   const openFractures = activeRipples.filter((r) => r.forkChoice === 'fracture_open');
   const compromises = activeRipples.filter((r) => r.forkChoice === 'shadow_compromise');
   const stabilized = activeRipples.filter((r) => r.forkChoice === 'stabilize_canon');
+  const activeCompacts = (current.regionalCompacts ?? []).filter((c) => c.active !== false);
+  const activeSplinters = current.splinters ?? [];
+  const counterTensionCount = current.threads.filter((t) => (t.counterPressure ?? 0) >= 35).length;
+
+  const compactDividend = Math.min(
+    1500,
+    activeCompacts.reduce((sum, c) => sum + (c.annualDividend || 350), 0)
+  );
+  const alliedSplinters = activeSplinters.filter((s) => s.posture === 'allied');
+  const hostileSplinters = activeSplinters.filter((s) => s.posture === 'hostile');
+  const splinterDividend = Math.min(1600, alliedSplinters.length * 400);
 
   const annualRippleDividend = Math.min(
-    6000,
-    openFractures.length * 900 + compromises.length * 550
+    7500,
+    openFractures.length * 900 + compromises.length * 550 + compactDividend + splinterDividend
   );
 
   let annualHeatDrift = 0;
@@ -322,9 +379,20 @@ export function computeActiveDivergenceWorldEffects(
     }
   }
 
-  annualHeatDrift = clamp(annualHeatDrift, -4, 3);
-  stabilityAnnualDrift = clamp(stabilityAnnualDrift, -3, 4);
-  repSwayBonus = clamp(repSwayBonus, 0, 5);
+  if (activeCompacts.length > 0) {
+    repSwayBonus += Math.min(2, activeCompacts.length);
+  }
+  if (alliedSplinters.length > 0) {
+    repSwayBonus += Math.min(2, alliedSplinters.length);
+  }
+  if (hostileSplinters.length > 0) {
+    annualHeatDrift += Math.min(2, hostileSplinters.length);
+    stabilityAnnualDrift -= Math.min(2, hostileSplinters.length);
+  }
+
+  annualHeatDrift = clamp(annualHeatDrift, -4, 4);
+  stabilityAnnualDrift = clamp(stabilityAnnualDrift, -4, 4);
+  repSwayBonus = clamp(repSwayBonus, 0, 6);
 
   const activeModifiers: string[] = [];
   if (annualRippleDividend > 0) {
@@ -343,6 +411,21 @@ export function computeActiveDivergenceWorldEffects(
   if (repSwayBonus > 0) {
     activeModifiers.push(`+${repSwayBonus} Annual Faction Standing Sway`);
   }
+  if (activeCompacts.length > 0) {
+    activeModifiers.push(
+      `${activeCompacts.length} Regional Compact${activeCompacts.length > 1 ? 's' : ''} active`
+    );
+  }
+  if (activeSplinters.length > 0) {
+    activeModifiers.push(
+      `${activeSplinters.length} Splinter Movement${activeSplinters.length > 1 ? 's' : ''} active (${alliedSplinters.length} allied · ${hostileSplinters.length} hostile)`
+    );
+  }
+  if (counterTensionCount > 0) {
+    activeModifiers.push(
+      `${counterTensionCount} Counter-Thread${counterTensionCount > 1 ? 's' : ''} pushing back`
+    );
+  }
 
   return {
     annualRippleDividend,
@@ -352,6 +435,9 @@ export function computeActiveDivergenceWorldEffects(
     activeFractureCount: openFractures.length,
     activeCompromiseCount: compromises.length,
     activeStabilizedCount: stabilized.length,
+    activeSplinterCount: activeSplinters.length,
+    regionalCompactCount: activeCompacts.length,
+    counterTensionCount,
     dominantBranchSummary: current.timelineBranchTitle,
     activeModifiers,
   };

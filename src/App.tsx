@@ -67,7 +67,7 @@ import type { NavFrame, PrimaryTabId, TabBadgeItem, TurnDirective } from './engi
 import { useTurnController } from './hooks/useTurnController';
 import { PlayTimeline } from './components/Butterfly';
 import { HubLocation } from './components/TabActionGrid';
-import { TurnDirectiveBar } from './components/TurnDirectiveBar';
+import { NextStepBar } from './components/NextStepBar';
 import {
   SAVE_SLOT_IDS,
   downloadDynastyBackupArchive,
@@ -180,6 +180,7 @@ function AppInner({ resume }: { resume: boolean }) {
     scrollCacheRef,
     restoreScrollForPosition,
     handleToggleShowAllUnlocked,
+    handleToggleSimpleMode,
     handleToggleDisableTabSwipe,
     handleToggleBookmarkPlanet,
     seek,
@@ -685,6 +686,8 @@ function AppInner({ resume }: { resume: boolean }) {
   );
 
   const stageTabLabels = lifeStageProfile?.tabLabels ?? PRIMARY_TAB_LABELS;
+  const visiblePrimaryTabs = lifeStageProfile?.visiblePrimaryTabs;
+  const simpleMode = navPrefs.simpleMode ?? true;
 
   return (
     <HubLocation.Provider value={{section: stageTabLabels[activeTab], place: [(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}}>
@@ -870,6 +873,7 @@ function AppInner({ resume }: { resume: boolean }) {
 
       {/* Main Responsive Tactical Grid (Full-Viewport Touch & Pointer Horizontal Tab Swipe) */}
       <SwipeWorkspace activeTab={activeTab} stageTabLabels={stageTabLabels}
+        visibleTabs={visiblePrimaryTabs}
         disabled={Boolean(navPrefs.disableTabSwipe)} handleSwitchTab={handleSwitchTab}>
         <AppUpdateBanner updater={appUpdater} className="mb-3" />
 
@@ -982,8 +986,24 @@ function AppInner({ resume }: { resume: boolean }) {
             </Suspense>}
 
             <DesktopNavigation activeTab={activeTab} stageTabLabels={stageTabLabels}
+              visibleTabs={visiblePrimaryTabs}
               tabBadges={tabBadges} primary={primary} shortcuts={shortcuts}
               quickJumpDestinations={quickJumpDestinations} setQuickJumpOpen={setQuickJumpOpen} visit={visit} />
+
+            {/* Effortless One-Tap Next Step Bar + Simple / Full Mode Toggle */}
+            {nextTurnDirective && (
+              <NextStepBar
+                directive={nextTurnDirective}
+                suggestions={prioritySuggestions}
+                simpleMode={simpleMode}
+                age={state.age}
+                actionsRemaining={state.actionsRemaining}
+                unlimitedActions={Boolean(state.sandboxRules?.unlimitedActions)}
+                disabled={turnBlocked}
+                onExecute={handleExecuteTurnDirective}
+                onToggleSimpleMode={handleToggleSimpleMode}
+              />
+            )}
             {/* Cross-tab / Hub Return Breadcrumb */}
             {navStack.length > 0 && inlineJumpLabel && (
               <ModalBreadcrumbBar
@@ -1140,14 +1160,6 @@ function AppInner({ resume }: { resume: boolean }) {
             >
               {activeTab === 'chronicle' && (
                 <ChroniclePanel
-                  turnControls={nextTurnDirective && (
-                    <TurnDirectiveBar
-                      directive={nextTurnDirective}
-                      suggestions={prioritySuggestions}
-                      disabled={turnBlocked}
-                      onExecute={handleExecuteTurnDirective}
-                    />
-                  )}
                   interruptWorld={Boolean(pendingSurpriseBattle || activeCinematicTransition || activeMilitaryBattle)}
                   state={state}
                   catalog={catalog}
@@ -1186,6 +1198,7 @@ function AppInner({ resume }: { resume: boolean }) {
 
                   state={state}
                   catalog={catalog}
+                  simpleMode={simpleMode}
                   showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
                   onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
                   onBrowseItems={(category, name) => visitSection('self', 'shop', name, 'life-shop', {category})}
@@ -1236,6 +1249,7 @@ function AppInner({ resume }: { resume: boolean }) {
                 <PathHubPanel
                   state={state}
                   catalog={catalog}
+                  simpleMode={simpleMode}
                   showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
                   onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
                   requestedMode={pathModeRequest}
@@ -1281,6 +1295,7 @@ function AppInner({ resume }: { resume: boolean }) {
                 <FactionsPanel
                   state={state}
                   catalog={catalog}
+                  simpleMode={simpleMode}
                   showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
                   onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
                   requestedSubTab={factionsSubTabRequest}
@@ -1357,6 +1372,7 @@ function AppInner({ resume }: { resume: boolean }) {
 
       <MobileBottomDock
         activeTab={activeTab}
+        visibleTabs={visiblePrimaryTabs}
         unreadEventNotice={unreadEventNotice}
         stageTabLabels={stageTabLabels}
         tabBadges={tabBadges}

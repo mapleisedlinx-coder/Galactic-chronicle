@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 
 interface Props {
   activeTab: PrimaryTabId;
+  visibleTabs?: PrimaryTabId[];
   stageTabLabels: Record<PrimaryTabId, string>;
   disabled: boolean;
   handleSwitchTab: (tab: PrimaryTabId) => void;
@@ -21,7 +22,7 @@ interface Props {
 type Point = { clientX: number; clientY: number };
 
 // Track hints here so moving a pointer does not rerender the entire game.
-export function SwipeWorkspace({ activeTab, stageTabLabels, disabled, handleSwitchTab, children }: Props) {
+export function SwipeWorkspace({ activeTab, visibleTabs, stageTabLabels, disabled, handleSwitchTab, children }: Props) {
   const swipeTouchRef = useRef<{
     x: number;
     y: number;
@@ -39,7 +40,7 @@ export function SwipeWorkspace({ activeTab, stageTabLabels, disabled, handleSwit
     setSwipeHint(null);
     const dir = detectHorizontalSwipe(dx, dy, elapsedMs);
     if (!dir) return;
-    const nextTab = getAdjacentTab(activeTab, dir);
+    const nextTab = getAdjacentTab(activeTab, dir, visibleTabs);
     if (nextTab) {
       playDatapadTone('nav');
       handleSwitchTab(nextTab);
@@ -51,7 +52,7 @@ export function SwipeWorkspace({ activeTab, stageTabLabels, disabled, handleSwit
     const absY = Math.abs(dy);
     if (absX >= 28 && absX > absY * 1.2) {
       const dir: 'next' | 'prev' = dx < 0 ? 'next' : 'prev';
-      const nextTab = getAdjacentTab(activeTab, dir);
+      const nextTab = getAdjacentTab(activeTab, dir, visibleTabs);
       if (nextTab) {
         const label = stageTabLabels[nextTab] ?? PRIMARY_TAB_LABELS[nextTab];
         setSwipeHint((prev) =>

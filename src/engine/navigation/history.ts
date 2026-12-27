@@ -98,11 +98,13 @@ export function detectHorizontalSwipe(
 
 export function getAdjacentTab(
   currentTab: PrimaryTabId,
-  direction: 'next' | 'prev'
+  direction: 'next' | 'prev',
+  visibleTabs: PrimaryTabId[] = PRIMARY_TAB_ORDER
 ): PrimaryTabId | null {
-  const idx = PRIMARY_TAB_ORDER.indexOf(currentTab);
+  const order = visibleTabs.length > 0 ? visibleTabs : PRIMARY_TAB_ORDER;
+  const idx = order.indexOf(currentTab);
   if (idx === -1) return null;
   const nextIdx = direction === 'next' ? idx + 1 : idx - 1;
-  if (nextIdx < 0 || nextIdx >= PRIMARY_TAB_ORDER.length) return null;
-  return PRIMARY_TAB_ORDER[nextIdx];
+  if (nextIdx < 0 || nextIdx >= order.length) return null;
+  return order[nextIdx];
 }

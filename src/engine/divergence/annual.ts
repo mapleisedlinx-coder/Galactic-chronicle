@@ -22,6 +22,7 @@ import {
   computeActiveDivergenceWorldEffects,
 } from './threads';
 import { recordDivergenceInput } from './signals';
+import { spawnDivergenceSplinter } from './splinters';
 
 export function advanceReactiveDivergenceOnAgeUp(
   state: CharacterState,
@@ -106,6 +107,7 @@ export function advanceReactiveDivergenceOnAgeUp(
     const stability = stepped.galacticState?.galacticStability ?? 55;
     let updatedThreads = [...steppedDiv.threads];
     let updatedRipples = [...steppedDiv.ripples];
+    let updatedSplinters = [...(steppedDiv.splinters ?? [])];
     let updatedDivIndex = steppedDiv.divergenceIndex;
     let updatedAutoCount = steppedDiv.autoResolvedCount ?? 0;
     const autoNews: HoloNetNewsItem[] = [];
@@ -156,6 +158,18 @@ export function advanceReactiveDivergenceOnAgeUp(
       updatedDivIndex = clamp(updatedDivIndex + divBoost, 0, 100);
       if (chosenFork === 'fracture_open' || chosenFork === 'shadow_compromise') {
         flippedDivergent = true;
+        updatedSplinters = spawnDivergenceSplinter(
+          {
+            ...stepped,
+            divergenceEngine: { ...steppedDiv, splinters: updatedSplinters },
+          },
+          catalog,
+          {
+            threadId: tipped.id,
+            foundingCause: `Tipping point: ${title}`,
+            initialStrength: chosenFork === 'fracture_open' ? 62 : 48,
+          }
+        );
       }
 
       updatedThreads = updatedThreads.map((t) =>
@@ -218,10 +232,36 @@ export function advanceReactiveDivergenceOnAgeUp(
         timelineBranchTitle: nextBranch,
         threads: updatedThreads,
         ripples: updatedRipples,
+        splinters: updatedSplinters,
         autoResolvedCount: updatedAutoCount,
       },
       holoNetNews: [...autoNews, ...(stepped.holoNetNews ?? [])].slice(0, 28),
       chronicle: [...autoChronicle, ...stepped.chronicle].slice(0, 150),
+    };
+  }
+
+  // Gentle annual evolution of active splinter movements and counter-pressure decay
+  const postTipDiv = ensureReactiveDivergenceState(stepped);
+  if ((postTipDiv.splinters?.length ?? 0) > 0 || postTipDiv.threads.some((t) => (t.counterPressure ?? 0) > 0)) {
+    const evolvedSplinters = (postTipDiv.splinters ?? []).map((s) => {
+      const delta = s.posture === 'allied' ? 1 : s.posture === 'hostile' ? 2 : 0;
+      return {
+        ...s,
+        activeEraId: stepped.eraId,
+        strength: clamp(s.strength + delta, 10, 100),
+      };
+    });
+    const cooledThreads = postTipDiv.threads.map((t) => ({
+      ...t,
+      counterPressure: clamp((t.counterPressure ?? 0) - 2, 0, 100),
+    }));
+    stepped = {
+      ...stepped,
+      divergenceEngine: {
+        ...postTipDiv,
+        threads: cooledThreads,
+        splinters: evolvedSplinters,
+      },
     };
   }
 
@@ -368,6 +408,19 @@ export function inheritDivergenceEngineForHeir(
         : Math.round(t.progress * 0.45),
       t.forkChoice
     ),
+    counterPressure: Math.round((t.counterPressure ?? 0) * 0.5),
+  }));
+
+  const inheritedSplinters = (prev.splinters ?? []).map((s) => ({
+    ...s,
+    strength: clamp(Math.round(s.strength * 0.85), 15, 100),
+    lastInteractedYear: null,
+    eraNotes: s.eraNotes ?? `Endured from ${parentState.name}'s era.`,
+  }));
+
+  const inheritedCompacts = (prev.regionalCompacts ?? []).map((c) => ({
+    ...c,
+    annualDividend: Math.max(200, Math.round((c.annualDividend || 350) * 0.75)),
   }));
 
   return {
@@ -380,5 +433,8 @@ export function inheritDivergenceEngineForHeir(
     aftermathCount: prev.aftermathCount,
     promptedTurningPointYears: {},
     autoResolvedCount: prev.autoResolvedCount ?? 0,
+    splinters: inheritedSplinters,
+    regionalCompacts: inheritedCompacts,
+    lastManeuverYear: null,
   };
 }

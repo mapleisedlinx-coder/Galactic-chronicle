@@ -15,6 +15,7 @@ import {
   saveLastSubTab,
   saveNavigationPrefs,
   toggleBookmarkedPlanet,
+  toggleSimpleMode,
 } from '../engine/navigation';
 import type { LegacyTabId, NavFrame, NavigationPrefs, PrimaryTabId } from '../engine/navigation';
 import type { PathHubMode } from '../components/PathHubPanel';
@@ -93,6 +94,11 @@ export function useTabRouting() {
       saveNavigationPrefs(next);
       return next;
     });
+  }, []);
+
+  const handleToggleSimpleMode = useCallback(() => {
+    playDatapadTone('nav');
+    setNavPrefs((prev) => toggleSimpleMode(prev));
   }, []);
 
   const handleToggleDisableTabSwipe = useCallback(() => {
@@ -318,6 +324,7 @@ export function useTabRouting() {
     scrollCacheRef,
     restoreScrollForPosition,
     handleToggleShowAllUnlocked,
+    handleToggleSimpleMode,
     handleToggleDisableTabSwipe,
     handleToggleBookmarkPlanet,
     seek,

@@ -18,6 +18,7 @@ import {
   generateProceduralAlternateEra,
 } from '../governance/alternateEras';
 import { buildAge4JediSeekerEvent, shouldTriggerAge4JediSeekerEvent } from '../jediYounglingRecruitment';
+import { carrySplintersAcrossEra, ensureReactiveDivergenceState } from '../divergenceEngine';
 import { applyScaledStatMods } from '../statGrowth';
 import {
   ADULT_AGE,
@@ -676,6 +677,20 @@ export function resolveEraTransition(
 
   const transitionedRankTier = continuation.job?.rankTier ?? 1;
 
+  const prevDivState = state.divergenceEngine ? ensureReactiveDivergenceState(state) : null;
+  const carriedDivState =
+    prevDivState && (prevDivState.splinters?.length ?? 0) > 0
+      ? {
+          ...prevDivState,
+          splinters: carrySplintersAcrossEra(
+            prevDivState.splinters,
+            transition.to_era,
+            nextEra?.name ?? transition.to_era,
+            catalog
+          ),
+        }
+      : state.divergenceEngine;
+
   const transitionedState: CharacterState = {
     ...state,
     eraId: transition.to_era,
@@ -698,6 +713,7 @@ export function resolveEraTransition(
     forceAlignment: updatedVitals.forceAlignment,
     triggeredTransitions,
     pendingTransitionId: null,
+    ...(carriedDivState ? { divergenceEngine: carriedDivState } : {}),
     chronicle: prependChronicle(entry, state.chronicle),
   };
 

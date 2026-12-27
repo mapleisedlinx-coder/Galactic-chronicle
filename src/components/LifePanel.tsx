@@ -1,51 +1,120 @@
-import { Bloodlines } from './Bloodlines';
-import { GhostSignal } from './GhostSignal';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
+import { Compass, Rocket } from 'lucide-react';
 import { LifeOverview } from './LifeOverview';
 import { Letters, TradeWinds } from './LazyConsoles';
-import { ConsortiumDesk } from './ConsortiumDesk';
-import { FamilyAlbum } from './FamilyAlbum';
-import React, { useMemo, useState } from 'react';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
 import { buildEmpireCommandDesk } from '../engine/commandDesk';
-import { PreYearLedgerModal } from './PreYearLedgerModal';
 import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import { CollapsibleSection } from './CollapsibleSection';
-import { SandboxSystemsPanel } from './SandboxSystemsPanel';
 import type { SandboxSectionId } from './SandboxSystemsPanel';
-import { LifeCelebrityAndHeirloomSection } from './GalacticSystems2To7Panels';
-import { EverydayLifeHubSection } from './EverydayLifeHubSection';
-import { StarshipQuartersSection } from './StarshipQuartersAndTransitPanel';
-import { AcePerksAndSalvagePanel } from './AcePerksAndSalvagePanel';
-import { SmugglingAndAuctionSection } from './SmugglingAndAuctionSection';
-import { PersonalStoryArcsSection } from './PersonalStoryArcsSection';
 import { TabActionGrid } from './TabActionGrid';
-import { LivingCompanionsView } from './LivingCompanionsModal';
-import { GalacticExchangeView } from './GalacticExchangeModal';
-import { DeepLifeHubSection } from './DeepLifeHubSection';
-import { ChallengesAndFeatsModal } from './ChallengesAndFeatsModal';
 import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { evaluateStrategicGate } from '../engine/progressiveGates';
-import { LifePetsAndDroidsSection } from './LifePetsAndDroidsSection';
-import { LifePossessionsAndVenuesSection } from './LifePossessionsAndVenuesSection';
-import { RecoveryAndAliasPanel } from './RecoveryAndAliasPanel';
 import { useLifePanel } from './life/useLifePanel';
 import type { LifePanelProps } from './life/useLifePanel';
-import { HomeLifeView } from './life/HomeLifeView';
-import { ChildhoodView } from './life/ChildhoodView';
-import { DetentionView } from './life/DetentionView';
-import { DistrictsView } from './life/DistrictsView';
-import { ActivitiesView } from './life/ActivitiesView';
-import { EducationView } from './life/EducationView';
-import { CrimeView } from './life/CrimeView';
-import { CreditView } from './life/CreditView';
-import { ExchangeView } from './life/ExchangeView';
-import { FamilyView } from './life/FamilyView';
-import { RecreationView } from './life/RecreationView';
-import { EquipmentView } from './life/EquipmentView';
-import { ShipyardView } from './life/ShipyardView';
-import { LegacyProjectsView } from './life/LegacyProjectsView';
+
+const Bloodlines = lazy(() => import('./Bloodlines').then((m) => ({ default: m.Bloodlines })));
+const GhostSignal = lazy(() => import('./GhostSignal').then((m) => ({ default: m.GhostSignal })));
+const ConsortiumDesk = lazy(() =>
+  import('./ConsortiumDesk').then((m) => ({ default: m.ConsortiumDesk }))
+);
+const FamilyAlbum = lazy(() => import('./FamilyAlbum').then((m) => ({ default: m.FamilyAlbum })));
+const PreYearLedgerModal = lazy(() =>
+  import('./PreYearLedgerModal').then((m) => ({ default: m.PreYearLedgerModal }))
+);
+const SandboxSystemsPanel = lazy(() =>
+  import('./SandboxSystemsPanel').then((m) => ({ default: m.SandboxSystemsPanel }))
+);
+const LifeCelebrityAndHeirloomSection = lazy(() =>
+  import('./GalacticSystems2To7Panels').then((m) => ({ default: m.LifeCelebrityAndHeirloomSection }))
+);
+const EverydayLifeHubSection = lazy(() =>
+  import('./EverydayLifeHubSection').then((m) => ({ default: m.EverydayLifeHubSection }))
+);
+const StarshipQuartersSection = lazy(() =>
+  import('./StarshipQuartersAndTransitPanel').then((m) => ({ default: m.StarshipQuartersSection }))
+);
+const AcePerksAndSalvagePanel = lazy(() =>
+  import('./AcePerksAndSalvagePanel').then((m) => ({ default: m.AcePerksAndSalvagePanel }))
+);
+const SmugglingAndAuctionSection = lazy(() =>
+  import('./SmugglingAndAuctionSection').then((m) => ({ default: m.SmugglingAndAuctionSection }))
+);
+const PersonalStoryArcsSection = lazy(() =>
+  import('./PersonalStoryArcsSection').then((m) => ({ default: m.PersonalStoryArcsSection }))
+);
+const LivingCompanionsView = lazy(() =>
+  import('./LivingCompanionsModal').then((m) => ({ default: m.LivingCompanionsView }))
+);
+const GalacticExchangeView = lazy(() =>
+  import('./GalacticExchangeModal').then((m) => ({ default: m.GalacticExchangeView }))
+);
+const DeepLifeHubSection = lazy(() =>
+  import('./DeepLifeHubSection').then((m) => ({ default: m.DeepLifeHubSection }))
+);
+const ChallengesAndFeatsModal = lazy(() =>
+  import('./ChallengesAndFeatsModal').then((m) => ({ default: m.ChallengesAndFeatsModal }))
+);
+const LifePetsAndDroidsSection = lazy(() =>
+  import('./LifePetsAndDroidsSection').then((m) => ({ default: m.LifePetsAndDroidsSection }))
+);
+const LifePossessionsAndVenuesSection = lazy(() =>
+  import('./LifePossessionsAndVenuesSection').then((m) => ({
+    default: m.LifePossessionsAndVenuesSection,
+  }))
+);
+const RecoveryAndAliasPanel = lazy(() =>
+  import('./RecoveryAndAliasPanel').then((m) => ({ default: m.RecoveryAndAliasPanel }))
+);
+
+const HomeLifeView = lazy(() =>
+  import('./life/HomeLifeView').then((m) => ({ default: m.HomeLifeView }))
+);
+const ChildhoodView = lazy(() =>
+  import('./life/ChildhoodView').then((m) => ({ default: m.ChildhoodView }))
+);
+const DetentionView = lazy(() =>
+  import('./life/DetentionView').then((m) => ({ default: m.DetentionView }))
+);
+const DistrictsView = lazy(() =>
+  import('./life/DistrictsView').then((m) => ({ default: m.DistrictsView }))
+);
+const ActivitiesView = lazy(() =>
+  import('./life/ActivitiesView').then((m) => ({ default: m.ActivitiesView }))
+);
+const EducationView = lazy(() =>
+  import('./life/EducationView').then((m) => ({ default: m.EducationView }))
+);
+const CrimeView = lazy(() => import('./life/CrimeView').then((m) => ({ default: m.CrimeView })));
+const CreditView = lazy(() =>
+  import('./life/CreditView').then((m) => ({ default: m.CreditView }))
+);
+const ExchangeView = lazy(() =>
+  import('./life/ExchangeView').then((m) => ({ default: m.ExchangeView }))
+);
+const FamilyView = lazy(() =>
+  import('./life/FamilyView').then((m) => ({ default: m.FamilyView }))
+);
+const RecreationView = lazy(() =>
+  import('./life/RecreationView').then((m) => ({ default: m.RecreationView }))
+);
+const EquipmentView = lazy(() =>
+  import('./life/EquipmentView').then((m) => ({ default: m.EquipmentView }))
+);
+const ShipyardView = lazy(() =>
+  import('./life/ShipyardView').then((m) => ({ default: m.ShipyardView }))
+);
+const LegacyProjectsView = lazy(() =>
+  import('./life/LegacyProjectsView').then((m) => ({ default: m.LegacyProjectsView }))
+);
 
 export type { LifeSubTabId, SelfTileId } from './life/useLifePanel';
+
+const SectionFallback = (
+  <div className="rounded-xl border border-white/[0.08] bg-[#10151E] p-4 text-xs font-mono-tabular text-[#94A3B8]">
+    Loading section...
+  </div>
+);
 
 export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
   const panel = useLifePanel(props);
@@ -59,6 +128,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
     onTravelPlanet,
     onCommitExpansionState,
     assets,
+    simpleMode,
     showAllUnlocked,
     activeTile,
     selectRelative,
@@ -77,9 +147,26 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
   } = panel;
 
   const [empireLedgerOpen, setEmpireLedgerOpen] = useState(false);
+  const [drawerOverrides, setDrawerOverrides] = useState<Record<string, boolean>>({});
+  const modePrefix = simpleMode ? 'simple' : 'full';
+  const isAdvancedDrawerOpen = (id: string) => {
+    const key = `${modePrefix}:${id}`;
+    if (Object.prototype.hasOwnProperty.call(drawerOverrides, key)) {
+      return drawerOverrides[key];
+    }
+    return !simpleMode;
+  };
+  const toggleAdvancedDrawer = (id: string) => {
+    const key = `${modePrefix}:${id}`;
+    setDrawerOverrides((prev) => ({
+      ...prev,
+      [key]: !(Object.prototype.hasOwnProperty.call(prev, key) ? prev[key] : !simpleMode),
+    }));
+  };
+
   const empireDesk = useMemo(
-    () => (assets ? buildEmpireCommandDesk(state, catalog) : null),
-    [assets, state, catalog],
+    () => (assets && !simpleMode ? buildEmpireCommandDesk(state, catalog) : null),
+    [assets, simpleMode, state, catalog],
   );
   const handleEmpireDeskAction = (actionId: string) => {
     if (actionId === 'empire_ledger') {
@@ -95,300 +182,467 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
     }
   };
 
+  const travelUnlocked = state.age >= 17 || showAllUnlocked;
+
   return (
     <div className="datapad-stack" data-testid="life-hub">
-      {assets && !selfTiles.length && <p className="text-sm p-3">Your gear becomes available at age six.</p>}
-      {selfTiles.length > 0 && <TabActionGrid
-        ariaLabel={assets ? 'Assets sections' : 'My Life sections'}
-        sectionKey={assets ? 'menu_subtabs_assets' : 'menu_subtabs_life-subtab'}
-        related={state.prison || activeTile === 'overview' ? undefined :
-          activeTile === 'family' ? [['signal','Ghost Signal'], ['workshop','Droids'], ['people','Relationships'], ['family','Parenting'], ['visits','Visits']] :
-          activeTile === 'living' ? [['daily','Activities'], ['bacta','Med-bay'], ['school','Education']] :
-          activeTile === 'wealth' ? [['market','Inventory'], ['debt','Credit'], ['ships','Shipyard']] :
-          activeTile === 'gear' ? [['ships','Shipyard'], ['decks','Interior'], ['atlas','Atlas']] :
-          [['visits','Visits'], ['album','Family tree'], ['recorder','Archive']]}
-        testIdPrefix="life-subtab"
-        items={selfTiles}
-        activeId={activeTile}
-        onChange={handleSelectTile}
-      />}
+      {assets && !selfTiles.length && (
+        <p className="text-sm p-3 text-[#9FB0C3]">Your gear and assets open at age six.</p>
+      )}
+      {selfTiles.length > 0 && (
+        <TabActionGrid
+          ariaLabel={assets ? 'Assets sections' : 'My Life sections'}
+          sectionKey={assets ? 'menu_subtabs_assets' : 'menu_subtabs_life-subtab'}
+          related={
+            simpleMode || state.prison || activeTile === 'overview'
+              ? undefined
+              : activeTile === 'family'
+                ? [
+                    ['signal', 'Ghost Signal'],
+                    ['workshop', 'Droids'],
+                    ['people', 'Relationships'],
+                    ['family', 'Parenting'],
+                    ['visits', 'Visits'],
+                  ]
+                : activeTile === 'living'
+                  ? [
+                      ['daily', 'Activities'],
+                      ['bacta', 'Med-bay'],
+                      ['school', 'Education'],
+                    ]
+                  : activeTile === 'wealth'
+                    ? [
+                        ['market', 'Inventory'],
+                        ['debt', 'Credit'],
+                        ['ships', 'Shipyard'],
+                      ]
+                    : activeTile === 'gear'
+                      ? [
+                          ['ships', 'Shipyard'],
+                          ['decks', 'Interior'],
+                          ['atlas', 'Atlas'],
+                        ]
+                      : [
+                          ['visits', 'Visits'],
+                          ['album', 'Family tree'],
+                          ['recorder', 'Archive'],
+                        ]
+          }
+          testIdPrefix="life-subtab"
+          items={selfTiles}
+          activeId={activeTile}
+          onChange={handleSelectTile}
+        />
+      )}
+
       {assets && empireDesk && (
         <UnifiedCommandDesk model={empireDesk} onAction={handleEmpireDeskAction} />
       )}
-      {!assets && activeTile === 'overview' && onCommitExpansionState &&
-        <LifeOverview state={state} catalog={catalog} commit={onCommitExpansionState} travel={onTravelPlanet} />}
 
-      {activeTile === 'wealth' && onCommitExpansionState && !state.prison && (
-        <>
-          <ConsortiumDesk state={state} catalog={catalog} commit={onCommitExpansionState} />
-          <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
-          <RecoveryAndAliasPanel
-            state={state}
-            catalog={catalog}
-            onCommitState={(next, msg, tone) =>
-              onCommitExpansionState(
-                next,
-                msg ?? 'Updated estate and identity ledger.',
-                tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
-              )
-            }
-          />
-        </>
-      )}
-
-      <ChildhoodView panel={panel} />
-
-      <HomeLifeView panel={panel} />
-
-      {activeTile === 'family' && (() => {
-        const familyTabs: UnifiedConsoleTabItem[] = [];
-        if (!state.prison && onCommitExpansionState) {
-          familyTabs.push({
-            id: 'bloodlines',
-            label: 'Bloodlines',
-            content: <Bloodlines key={state.id} state={state} commit={onCommitExpansionState} />,
-          });
-        }
-        if (!state.prison && state.age >= 14 && onCommitExpansionState) {
-          familyTabs.push({
-            id: 'ghost_signal',
-            label: 'Ghost Signal',
-            content: <GhostSignal state={state} commit={onCommitExpansionState} />,
-          });
-        }
-        if (!state.prison) {
-          familyTabs.push({
-            id: 'family_album',
-            label: 'Family Tree',
-            content: (
-              <FamilyAlbum
-                state={state}
-                catalog={catalog}
-                onVisit={(id) => {
-                  selectRelative(id);
-                  setOpenWeddingRelId(null);
-                  setConfirmSwitchChildId(null);
-                  if (!isSectionOpen('social')) toggleSection('social');
-                  requestAnimationFrame(() =>
-                    requestAnimationFrame(() =>
-                      document.querySelector<HTMLElement>('[data-testid="relationship-picker"]')?.focus()
-                    )
-                  );
-                }}
-              />
-            ),
-          });
-        }
-        if (onCommitExpansionState) {
-          familyTabs.push({
-            id: 'letters',
-            label: 'Letters',
-            content: <Letters state={state} commit={onCommitExpansionState} />,
-          });
-        }
-
-        return (
-          <UnifiedConsoleTabs
-            sectionId="life_family"
-            testIdPrefix="life-family-consoles"
-            title="Household & Correspondence Consoles"
-            subtitle="Bloodlines, Ghost Signal, Family Tree, and Letters unified into one switcher"
-            tabs={familyTabs}
-          />
-        );
-      })()}
-
-      {/* 1. Detention Lockdown & Prison Operations (Auto-shown when Incarcerated) */}
-      <DetentionView panel={panel} />
-
-      {/* 2. Local Surface Districts (Planetary Travel lives in Galaxy > Map) */}
-      <DistrictsView panel={panel} />
-
-      {/* 1.9 Starship Home Quarters, Crew Banter & Hyperlane Routes */}
-      {isSectionVisible('shipyard') && onCommitExpansionState && (
-        <>
-          <StarshipQuartersSection
-            state={state}
-            catalog={catalog}
-            onRunExpansion={runExpansion}
-          />
-          <AcePerksAndSalvagePanel
-            state={state}
-            onRunExpansion={runExpansion}
-          />
-        </>
-      )}
-
-      {/* 7. Daily & Annual Life Activities */}
-      <ActivitiesView panel={panel} />
-
-      {/* 3. Academies & Galactic Education */}
-      <EducationView panel={panel} />
-
-      {onCommitExpansionState && (activeTile === 'living' || activeTile === 'family') && (
-          <DeepLifeHubSection key={activeTile} view={activeTile}
-            state={state}
-            catalog={catalog}
-            onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
-            onOpenFeatsModal={() => setFeatsModalOpen(true)}
-          />
-      )}
-
-      {/* 11. Quarters, Possessions & Asset Resale (Unified Shop + Portfolio Resale) */}
-      {isSectionVisible('shop') && !state.prison && (
-        <LifePossessionsAndVenuesSection
-          key={requestedSubTab?.nonce}
-          target={
-            requestedSubTab?.tab === 'shop' || requestedSubTab?.tab === 'wealth'
-              ? requestedSubTab.inventory
-              : undefined
-          }
-          state={state}
-          catalog={catalog}
-          currentPlanet={currentPlanet}
-          open={isSectionOpen('shop')}
-          onToggle={() => toggleSection('shop')}
-          onPurchaseAsset={onPurchaseAsset}
-          onRunExpansion={runExpansion}
-          onCommitExpansionState={onCommitExpansionState}
-        />
-      )}
-
-      {/* 12. Underworld Operations, Notoriety & Crime Sidegigs (Unified) */}
-      <CrimeView panel={panel} />
-      {isSectionVisible('crime') && !state.prison && onCommitExpansionState && (
-        <SmugglingAndAuctionSection
-          state={state}
-          catalog={catalog}
-          onRunExpansion={runExpansion}
-        />
-      )}
-
-      {/* 3.95 IGBC Credit, Debt & High-Stakes Spending (Age 18+) */}
-      <CreditView panel={panel} />
-
-      {/* 4. Galactic Exchange (Stocks & Commodities) */}
-      <ExchangeView panel={panel} />
-
-      {/* 6. Family, Companions & Deep Social (Unified) */}
-      <FamilyView panel={panel} />
-
-      {/* 3.85 Live Planetary Commodities & Cargo Exchange */}
-      {isSectionVisible('exchange') && (() => {
-        const exchangeGate = evaluateStrategicGate(state, catalog, 'galactic_exchange', showAllUnlocked);
-        return (
-          <CollapsibleSection id="life-galactic-exchange" title="Galactic commodities exchange" defaultOpen={false}>
-            {exchangeGate.unlocked ? (
-              <GalacticExchangeView
-                inline
-                state={state}
-                catalog={catalog}
-                onCommitState={(next, msg) => {
-                  onCommitExpansionState?.(next, msg ?? 'Commodities transaction completed.', 'credits');
-                }}
-                onTravelPlanet={onTravelPlanet}
-                onOpenGalaxyMap={onOpenGalaxyMap}
-              />
-            ) : (
-              <ProgressiveGateCard
-                gate={exchangeGate}
-                onEnableSandbox={onToggleShowAllUnlocked}
-              />
-            )}
-          </CollapsibleSection>
-        );
-      })()}
-
-      {/* 6.6 Multi-Year Personal & Family Story Arcs */}
-      {isSectionVisible('social') && onCommitExpansionState && (
-        <PersonalStoryArcsSection
-          state={state}
-          catalog={catalog}
-          onRunExpansion={runExpansion}
-        />
-      )}
-
-      {/* 5. Pets & Companion Droids */}
-      {isSectionVisible('pets') && (
-        <LifePetsAndDroidsSection
-          state={state}
-          catalog={catalog}
-          open={isSectionOpen('pets')}
-          onToggle={() => toggleSection('pets')}
-          onRunExpansion={runExpansion}
-          onCommitExpansionState={onCommitExpansionState}
-        />
-      )}
-
-      {/* 5.8 Shipboard Living Companions & Droids */}
-      {isSectionVisible('social') && (
-        <CollapsibleSection id="life-living-companions" title="Shipboard companions" defaultOpen={false}>
-          <LivingCompanionsView
-            inline
-            state={state}
-            onCommitState={(next, msg) => {
-              onCommitExpansionState?.(next, msg ?? 'Companion roster updated.', 'confirm');
-            }}
-          />
-        </CollapsibleSection>
-      )}
-
-      {/* 6.5 Everyday Rhythm, Local Table/Festivals & Hobbies Hub */}
-      {isSectionVisible('daily') && onCommitExpansionState && (
-        <EverydayLifeHubSection
-          state={state}
-          catalog={catalog}
-          onRunExpansion={runExpansion}
-        />
-      )}
-
-      {/* 8. Recreation & Holo-Minigames */}
-      <RecreationView panel={panel} />
-
-      {/* 8.9 Combat & Force Readiness Strip (Gear Tile) */}
-      <EquipmentView panel={panel} />
-
-      {/* 10. Era Shipyard & Personal Starships */}
-      <ShipyardView panel={panel} />
-
-      {/* 13. Endgame Megastructures, Memoirs & Life Ribbons */}
-      <LegacyProjectsView panel={panel} />
-
-      {/* #6 Galactic HoloNet Celebrity, Sports & Physical Dynasty Heirloom Vault */}
-      {isSectionVisible('celebrity_fame') && (
-        <LifeCelebrityAndHeirloomSection
-          state={state}
-          open={isSectionOpen('celebrity_fame')}
-          onToggle={() => toggleSection('celebrity_fame')}
-          onCommitState={onCommitExpansionState}
-        />
-      )}
-
-      {/* Expanded Sandbox Systems: Master/Apprentice Lineage, Planetary Trade, Stronghold & Refits, Cybernetics Loadout */}
-      <SandboxSystemsPanel
-        state={state}
-        catalog={catalog}
-        actionsLocked={actionsLocked}
-        isSectionVisible={(id: SandboxSectionId) => isSectionVisible(id)}
-        isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
-        toggleSection={(id: SandboxSectionId) => toggleSection(id)}
-        runExpansion={runExpansion}
-      />
-
-      <ChallengesAndFeatsModal
-        open={featsModalOpen}
-        onClose={() => setFeatsModalOpen(false)}
-        state={state}
-        initialTab={state.activeScenario ? 'scenarios' : 'achievements'}
-      />
-
-      {empireLedgerOpen && onCommitExpansionState && (
-        <PreYearLedgerModal
+      {/* ── OVERVIEW (My Life) ── */}
+      {!assets && activeTile === 'overview' && onCommitExpansionState && (
+        <LifeOverview
           state={state}
           catalog={catalog}
           commit={onCommitExpansionState}
-          onClose={() => setEmpireLedgerOpen(false)}
+          travel={onTravelPlanet}
+          simpleMode={simpleMode}
         />
+      )}
+
+      {/* ── DETENTION LOCKDOWN (Auto-shown when Incarcerated) ── */}
+      {state.prison && (
+        <Suspense fallback={SectionFallback}>
+          <DetentionView panel={panel} />
+        </Suspense>
+      )}
+
+      {/* ── LIVING & HEALTH (Daily Care, Med-Bay, Education, Home) ── */}
+      {!state.prison && activeTile === 'living' && (
+        <Suspense fallback={SectionFallback}>
+          <ChildhoodView panel={panel} />
+          <HomeLifeView panel={panel} />
+          <ActivitiesView panel={panel} />
+          <EducationView panel={panel} />
+
+          <CollapsibleSection
+            id="life-more-living"
+            testId="life-more-living-drawer"
+            title="Local Places, Hobbies & Holocade"
+            subtitle="Planetary districts, local festivals, daily rhythm, and mini-games"
+            open={isAdvancedDrawerOpen('living_more')}
+            onToggle={() => toggleAdvancedDrawer('living_more')}
+            compact
+          >
+            <Suspense fallback={SectionFallback}>
+              <div className="p-3 datapad-stack">
+                <DistrictsView panel={panel} />
+                {onCommitExpansionState && (
+                  <EverydayLifeHubSection
+                    state={state}
+                    catalog={catalog}
+                    onRunExpansion={runExpansion}
+                  />
+                )}
+                {onCommitExpansionState && (
+                  <DeepLifeHubSection
+                    key="living"
+                    view="living"
+                    state={state}
+                    catalog={catalog}
+                    onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
+                    onOpenFeatsModal={() => setFeatsModalOpen(true)}
+                  />
+                )}
+                <RecreationView panel={panel} />
+              </div>
+            </Suspense>
+          </CollapsibleSection>
+        </Suspense>
+      )}
+
+      {/* ── PEOPLE & FAMILY (Household, Relationships, Pets, Story Arcs) ── */}
+      {!state.prison && activeTile === 'family' && (
+        <Suspense fallback={SectionFallback}>
+          <FamilyView panel={panel} />
+
+          {isSectionVisible('pets') && (
+            <LifePetsAndDroidsSection
+              state={state}
+              catalog={catalog}
+              open={isSectionOpen('pets')}
+              onToggle={() => toggleSection('pets')}
+              onRunExpansion={runExpansion}
+              onCommitExpansionState={onCommitExpansionState}
+            />
+          )}
+
+          <CollapsibleSection
+            id="life-more-family"
+            testId="life-more-family-drawer"
+            title="Family Consoles, Companions & Legacy"
+            subtitle="Bloodlines, Ghost Signal, Family Tree, Letters, shipmates, and memoirs"
+            open={isAdvancedDrawerOpen('family_more')}
+            onToggle={() => toggleAdvancedDrawer('family_more')}
+            compact
+          >
+            <Suspense fallback={SectionFallback}>
+              <div className="p-3 datapad-stack">
+                {(() => {
+                  const familyTabs: UnifiedConsoleTabItem[] = [];
+                  if (onCommitExpansionState) {
+                    familyTabs.push({
+                      id: 'bloodlines',
+                      label: 'Bloodlines',
+                      content: <Bloodlines key={state.id} state={state} commit={onCommitExpansionState} />,
+                    });
+                  }
+                  if (state.age >= 14 && onCommitExpansionState) {
+                    familyTabs.push({
+                      id: 'ghost_signal',
+                      label: 'Ghost Signal',
+                      content: <GhostSignal state={state} commit={onCommitExpansionState} />,
+                    });
+                  }
+                  familyTabs.push({
+                    id: 'family_album',
+                    label: 'Family Tree',
+                    content: (
+                      <FamilyAlbum
+                        state={state}
+                        catalog={catalog}
+                        onVisit={(id) => {
+                          selectRelative(id);
+                          setOpenWeddingRelId(null);
+                          setConfirmSwitchChildId(null);
+                          if (!isSectionOpen('social')) toggleSection('social');
+                          requestAnimationFrame(() =>
+                            requestAnimationFrame(() =>
+                              document
+                                .querySelector<HTMLElement>('[data-testid="relationship-picker"]')
+                                ?.focus()
+                            )
+                          );
+                        }}
+                      />
+                    ),
+                  });
+                  if (onCommitExpansionState) {
+                    familyTabs.push({
+                      id: 'letters',
+                      label: 'Letters',
+                      content: <Letters state={state} commit={onCommitExpansionState} />,
+                    });
+                  }
+
+                  return (
+                    <UnifiedConsoleTabs
+                      sectionId="life_family"
+                      testIdPrefix="life-family-consoles"
+                      title="Household & Correspondence Consoles"
+                      subtitle="Bloodlines, Ghost Signal, Family Tree, and Letters unified into one switcher"
+                      tabs={familyTabs}
+                    />
+                  );
+                })()}
+
+                {onCommitExpansionState && (
+                  <PersonalStoryArcsSection
+                    state={state}
+                    catalog={catalog}
+                    onRunExpansion={runExpansion}
+                  />
+                )}
+
+                <CollapsibleSection
+                  id="life-living-companions"
+                  title="Shipboard companions"
+                  defaultOpen={false}
+                >
+                  <LivingCompanionsView
+                    inline
+                    state={state}
+                    onCommitState={(next, msg) => {
+                      onCommitExpansionState?.(next, msg ?? 'Companion roster updated.', 'confirm');
+                    }}
+                  />
+                </CollapsibleSection>
+
+                {onCommitExpansionState && (
+                  <DeepLifeHubSection
+                    key="family"
+                    view="family"
+                    state={state}
+                    catalog={catalog}
+                    onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
+                    onOpenFeatsModal={() => setFeatsModalOpen(true)}
+                  />
+                )}
+
+                <LegacyProjectsView panel={panel} />
+
+                {isSectionVisible('celebrity_fame') && (
+                  <LifeCelebrityAndHeirloomSection
+                    state={state}
+                    open={isSectionOpen('celebrity_fame')}
+                    onToggle={() => toggleSection('celebrity_fame')}
+                    onCommitState={onCommitExpansionState}
+                  />
+                )}
+              </div>
+            </Suspense>
+          </CollapsibleSection>
+        </Suspense>
+      )}
+
+      {/* ── MONEY & SHOP (Everyday Shop, Homes & Venues first; Advanced Finance tucked cleanly) ── */}
+      {!state.prison && activeTile === 'wealth' && (
+        <Suspense fallback={SectionFallback}>
+          {isSectionVisible('shop') && (
+            <LifePossessionsAndVenuesSection
+              key={requestedSubTab?.nonce}
+              target={
+                requestedSubTab?.tab === 'shop' || requestedSubTab?.tab === 'wealth'
+                  ? requestedSubTab.inventory
+                  : undefined
+              }
+              state={state}
+              catalog={catalog}
+              currentPlanet={currentPlanet}
+              open={isSectionOpen('shop')}
+              onToggle={() => toggleSection('shop')}
+              onPurchaseAsset={onPurchaseAsset}
+              onRunExpansion={runExpansion}
+              onCommitExpansionState={onCommitExpansionState}
+            />
+          )}
+
+          <CollapsibleSection
+            id="life-advanced-finance"
+            testId="wealth-advanced-drawer"
+            title="Finance, Trade & Underworld"
+            subtitle="Consortium, Trade Winds, Credits, Stock Exchange, Commodities, and Side-Gigs"
+            open={isAdvancedDrawerOpen('wealth_advanced')}
+            onToggle={() => toggleAdvancedDrawer('wealth_advanced')}
+            compact
+          >
+            <Suspense fallback={SectionFallback}>
+              <div className="p-3 datapad-stack">
+                {onCommitExpansionState && (
+                  <>
+                    <ConsortiumDesk state={state} catalog={catalog} commit={onCommitExpansionState} />
+                    <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
+                    <RecoveryAndAliasPanel
+                      state={state}
+                      catalog={catalog}
+                      onCommitState={(next, msg, tone) =>
+                        onCommitExpansionState(
+                          next,
+                          msg ?? 'Updated estate and identity ledger.',
+                          tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+                        )
+                      }
+                    />
+                  </>
+                )}
+
+                <CreditView panel={panel} />
+                <ExchangeView panel={panel} />
+
+                {isSectionVisible('exchange') &&
+                  (() => {
+                    const exchangeGate = evaluateStrategicGate(
+                      state,
+                      catalog,
+                      'galactic_exchange',
+                      showAllUnlocked
+                    );
+                    return (
+                      <CollapsibleSection
+                        id="life-galactic-exchange"
+                        title="Galactic commodities exchange"
+                        defaultOpen={false}
+                      >
+                        {exchangeGate.unlocked ? (
+                          <GalacticExchangeView
+                            inline
+                            state={state}
+                            catalog={catalog}
+                            onCommitState={(next, msg) => {
+                              onCommitExpansionState?.(
+                                next,
+                                msg ?? 'Commodities transaction completed.',
+                                'credits'
+                              );
+                            }}
+                            onTravelPlanet={onTravelPlanet}
+                            onOpenGalaxyMap={onOpenGalaxyMap}
+                          />
+                        ) : (
+                          <ProgressiveGateCard
+                            gate={exchangeGate}
+                            onEnableSandbox={onToggleShowAllUnlocked}
+                          />
+                        )}
+                      </CollapsibleSection>
+                    );
+                  })()}
+
+                <CrimeView panel={panel} />
+                {isSectionVisible('crime') && onCommitExpansionState && (
+                  <SmugglingAndAuctionSection
+                    state={state}
+                    catalog={catalog}
+                    onRunExpansion={runExpansion}
+                  />
+                )}
+
+                <SandboxSystemsPanel
+                  state={state}
+                  catalog={catalog}
+                  actionsLocked={actionsLocked}
+                  isSectionVisible={(id: SandboxSectionId) => isSectionVisible(id)}
+                  isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
+                  toggleSection={(id: SandboxSectionId) => toggleSection(id)}
+                  runExpansion={runExpansion}
+                />
+              </div>
+            </Suspense>
+          </CollapsibleSection>
+        </Suspense>
+      )}
+
+      {/* ── SHIP & GEAR (Unified Fleet, Interior, Gear & 1-Tap Galaxy Map Bridge) ── */}
+      {!state.prison && activeTile === 'gear' && (
+        <Suspense fallback={SectionFallback}>
+          {onOpenGalaxyMap && (
+            <section
+              data-testid="fleet-galaxy-bridge"
+              className="rounded-xl border border-[#38BDF8]/30 bg-[#0F1622] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#7DD3FC]">
+                  <Rocket className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Travel &amp; Fleet Bridge</span>
+                </div>
+                <p className="text-xs text-[#CBD5E1] font-mono-tabular">
+                  {currentPlanet?.name ?? state.homeworld} · {state.ownedStarshipIds.length}{' '}
+                  {state.ownedStarshipIds.length === 1 ? 'ship' : 'ships'} owned
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="fleet-open-galaxy-map-btn"
+                disabled={!travelUnlocked}
+                onClick={onOpenGalaxyMap}
+                className="min-h-[44px] px-4 rounded-lg border border-[#38BDF8]/50 bg-[#15283C] text-xs font-bold text-[#E0F2FE] hover:bg-[#1C3650] inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-45"
+              >
+                <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{travelUnlocked ? 'Open Galaxy Map & Travel' : 'Travel unlocks at Age 17'}</span>
+              </button>
+            </section>
+          )}
+
+          <EquipmentView panel={panel} />
+          <ShipyardView panel={panel} />
+
+          {isSectionVisible('shipyard') && onCommitExpansionState && (
+            <StarshipQuartersSection
+              state={state}
+              catalog={catalog}
+              onRunExpansion={runExpansion}
+            />
+          )}
+
+          <CollapsibleSection
+            id="life-more-gear"
+            testId="gear-advanced-drawer"
+            title="Ace Perks, Salvage, Stronghold & Cybernetics"
+            subtitle="Pilot perks, salvage refits, planetary strongholds, and cybernetic implants"
+            open={isAdvancedDrawerOpen('gear_more')}
+            onToggle={() => toggleAdvancedDrawer('gear_more')}
+            compact
+          >
+            <Suspense fallback={SectionFallback}>
+              <div className="p-3 datapad-stack">
+                {isSectionVisible('shipyard') && onCommitExpansionState && (
+                  <AcePerksAndSalvagePanel state={state} onRunExpansion={runExpansion} />
+                )}
+                <SandboxSystemsPanel
+                  state={state}
+                  catalog={catalog}
+                  actionsLocked={actionsLocked}
+                  isSectionVisible={(id: SandboxSectionId) => isSectionVisible(id)}
+                  isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
+                  toggleSection={(id: SandboxSectionId) => toggleSection(id)}
+                  runExpansion={runExpansion}
+                />
+              </div>
+            </Suspense>
+          </CollapsibleSection>
+        </Suspense>
+      )}
+
+      {featsModalOpen && (
+        <Suspense fallback={null}>
+          <ChallengesAndFeatsModal
+            open={featsModalOpen}
+            onClose={() => setFeatsModalOpen(false)}
+            state={state}
+            initialTab={state.activeScenario ? 'scenarios' : 'achievements'}
+          />
+        </Suspense>
+      )}
+
+      {empireLedgerOpen && onCommitExpansionState && (
+        <Suspense fallback={null}>
+          <PreYearLedgerModal
+            state={state}
+            catalog={catalog}
+            commit={onCommitExpansionState}
+            onClose={() => setEmpireLedgerOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

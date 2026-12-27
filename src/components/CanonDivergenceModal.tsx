@@ -1,19 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  CheckCircle2,
+  AlertTriangle,
+  Compass,
   GitBranch,
-  Radio,
-  Sparkles,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import type {
   CharacterState,
+  DivergenceForkChoice,
   DivergenceInputSource,
   DivergenceThreadCategory,
+  DivergenceThreadId,
   GameCatalog,
 } from '../engine/types';
+import { useGameState } from '../context/GameStateContext';
 import { SheetGrabHandle } from './UnifiedSheetModal';
 import {
   computeActiveDivergenceWorldEffects,
@@ -24,20 +26,27 @@ import {
 import {
   DIVERGENCE_THREAD_CATEGORIES,
   DIVERGENCE_THREAD_META,
+  enactReactiveDivergenceFork,
+  enactRegionalCompact,
   ensureReactiveDivergenceState,
   filterThreadsByCategory,
   getPinnedActiveThreads,
   getReactiveDivergenceGateSummary,
   getThreadCategoryCounts,
-  getThreadCategoryForId,
+  steerDivergenceThread,
 } from '../engine/divergenceEngine';
 import {
   buildDivergenceNarrationScript,
-  getLoreMasterStrategicForecast,
   speakLocalHolocronNarration,
   stopLocalHolocronNarration,
 } from '../engine/localLoreMaster';
 import { playDatapadTone } from '../engine/sound';
+import { CausalWebGraph } from './divergence/CausalWebGraph';
+import { FlashpointsAndSplintersPane } from './divergence/FlashpointsAndSplintersPane';
+import { LoreOraclePane } from './divergence/LoreOraclePane';
+import { ButterflyTimelinesPane } from './Butterfly';
+
+export type DivergenceHubTabId = 'threads' | 'flashpoints' | 'oracle' | 'timelines';
 
 const SOURCE_LABELS: Record<DivergenceInputSource, string> = {
   election: 'Election',
@@ -51,15 +60,19 @@ const SOURCE_LABELS: Record<DivergenceInputSource, string> = {
   event: 'Story Event',
   skill_encounter: 'Showdown',
   decree: 'Decree',
-  lore_master: 'Lore Archive',
+  lore_master: 'Lore Oracle',
   age_pulse: 'Galactic Drift',
   auto_tipping: 'Tipping Point',
+  regional_maneuver: 'Regional Maneuver',
+  splinter_diplomacy: 'Splinter Diplomacy',
 };
 
 interface CanonDivergenceViewProps {
   state: CharacterState;
   catalog: GameCatalog;
   inline?: boolean;
+  initialTab?: DivergenceHubTabId;
+  onCommitState?: (nextState: CharacterState, toastMsg?: string) => void;
   onOpenLocalLoreMaster?: () => void;
   onClose?: () => void;
   breadcrumbBar?: React.ReactNode;
@@ -69,46 +82,53 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   state,
   catalog,
   inline = false,
-  onOpenLocalLoreMaster,
+  initialTab = 'threads',
+  onCommitState,
   onClose,
   breadcrumbBar,
 }) => {
+  const { commitState } = useGameState();
+  const [activeTab, setActiveTab] = useState<DivergenceHubTabId>(initialTab);
   const [activeCategory, setActiveCategory] = useState<DivergenceThreadCategory | 'all'>('all');
-  const [flashpointScope, setFlashpointScope] = useState<'era' | 'all'>('era');
   const [speaking, setSpeaking] = useState(false);
-  const [audioNotice, setAudioNotice] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const divState = useMemo(() => ensureReactiveDivergenceState(state), [state]);
+  const pinnedThreads = useMemo(
+    () => getPinnedActiveThreads(divState.threads, 3),
+    [divState.threads]
+  );
+  const [selectedThreadId, setSelectedThreadId] = useState<DivergenceThreadId>(
+    () => pinnedThreads[0]?.id ?? divState.threads[0].id
+  );
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
+    return () => {
+      stopLocalHolocronNarration();
+    };
+  }, []);
 
   const flashpoints = useMemo(
     () => getCanonFlashpointsForCharacter(state, catalog),
     [state, catalog]
   );
-  const eraFlashpoints = useMemo(
-    () => flashpoints.filter((fp) => fp.eraMatches || fp.enacted),
+  const eligibleFlashpointCount = useMemo(
+    () => flashpoints.filter((f) => f.eligible && f.eraMatches).length,
     [flashpoints]
   );
-  const visibleFlashpoints = useMemo(() => {
-    if (flashpointScope === 'all' || eraFlashpoints.length === 0) return flashpoints;
-    return eraFlashpoints;
-  }, [flashpointScope, eraFlashpoints, flashpoints]);
-
   const bonusSummary = useMemo(() => getCanonDivergenceBonusSummary(state), [state]);
   const worldEffects = useMemo(() => computeActiveDivergenceWorldEffects(state), [state]);
-  const divState = useMemo(() => ensureReactiveDivergenceState(state), [state]);
   const gateSummary = useMemo(
     () => getReactiveDivergenceGateSummary(state, catalog),
-    [state, catalog]
-  );
-  const forecast = useMemo(
-    () => getLoreMasterStrategicForecast(state, catalog),
     [state, catalog]
   );
   const narrationScript = useMemo(
     () => buildDivergenceNarrationScript(state, catalog),
     [state, catalog]
-  );
-  const pinnedThreads = useMemo(
-    () => getPinnedActiveThreads(divState.threads, 3),
-    [divState.threads]
   );
   const categoryCounts = useMemo(
     () => getThreadCategoryCounts(divState.threads),
@@ -123,13 +143,32 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
     [divState.inputLog]
   );
 
-  const totalAnnualDividend = bonusSummary.annualDividend + worldEffects.annualRippleDividend;
+  const selectedThread = useMemo(
+    () => divState.threads.find((t) => t.id === selectedThreadId) ?? divState.threads[0],
+    [divState.threads, selectedThreadId]
+  );
+  const selectedMeta = useMemo(
+    () => DIVERGENCE_THREAD_META.find((m) => m.id === selectedThread.id) ?? DIVERGENCE_THREAD_META[0],
+    [selectedThread.id]
+  );
+  const counterThread = useMemo(
+    () => divState.threads.find((t) => t.id === selectedMeta.counterThreadId),
+    [divState.threads, selectedMeta.counterThreadId]
+  );
 
-  useEffect(() => {
-    return () => {
-      stopLocalHolocronNarration();
-    };
-  }, []);
+  const totalAnnualDividend = bonusSummary.annualDividend + worldEffects.annualRippleDividend;
+  const splinterCount = divState.splinters?.length ?? 0;
+  const unlimitedAp = Boolean(state.sandboxRules?.unlimitedActions);
+  const steeredThisYear = !unlimitedAp && divState.lastManeuverYear === state.currentYear;
+
+  const commitHubState = (nextState: CharacterState, message: string) => {
+    setFeedback(message);
+    if (onCommitState) {
+      onCommitState(nextState, message);
+    } else {
+      commitState(nextState);
+    }
+  };
 
   const handleToggleNarration = () => {
     if (speaking) {
@@ -140,536 +179,492 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
     const res = speakLocalHolocronNarration(narrationScript, () => setSpeaking(false));
     if (res.supported) {
       setSpeaking(true);
-      setAudioNotice(null);
+      setFeedback(null);
       playDatapadTone('holonet');
     } else {
-      setAudioNotice('Offline speech synthesis is unavailable in this browser.');
+      setFeedback('Offline speech synthesis is unavailable in this browser.');
     }
   };
+
+  const handleSteerThread = () => {
+    const res = steerDivergenceThread(state, catalog, selectedThread.id);
+    if (res.success) {
+      playDatapadTone('confirm');
+      commitHubState(res.state, res.message);
+    } else {
+      playDatapadTone('alert');
+      setFeedback(res.message);
+    }
+  };
+
+  const handleRegionalCompact = () => {
+    const res = enactRegionalCompact(state, catalog, selectedThread.id);
+    if (res.success) {
+      playDatapadTone('holonet');
+      commitHubState(res.state, res.message);
+    } else {
+      playDatapadTone('alert');
+      setFeedback(res.message);
+    }
+  };
+
+  const handleEnactFork = (choice: DivergenceForkChoice) => {
+    const res = enactReactiveDivergenceFork(state, catalog, selectedThread.id, choice);
+    if (res.success) {
+      playDatapadTone('holonet');
+      commitHubState(res.state, res.message);
+    } else {
+      playDatapadTone('alert');
+      setFeedback(res.message);
+    }
+  };
+
+  const tabs: Array<{ id: DivergenceHubTabId; label: string; count?: string }> = [
+    { id: 'threads', label: 'Causal Web & Threads' },
+    {
+      id: 'flashpoints',
+      label: 'Flashpoints & Splinters',
+      count:
+        eligibleFlashpointCount + splinterCount > 0
+          ? `${splinterCount} · ${eligibleFlashpointCount}`
+          : undefined,
+    },
+    { id: 'oracle', label: 'Lore Oracle' },
+    { id: 'timelines', label: 'Timelines' },
+  ];
 
   return (
     <div
       data-testid={inline ? 'canon-divergence-inline' : 'canon-divergence-observatory'}
       className={
         inline
-          ? 'w-full flex flex-col rounded-2xl border border-[#243347] bg-[#0A1018] text-white overflow-hidden'
-          : 'datapad-sheet-card w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-[#243347] bg-[#0A1018] text-white overflow-hidden pb-safe-bottom'
+          ? 'w-full flex flex-col rounded-2xl border border-white/10 bg-[#0A1018] text-white overflow-hidden'
+          : 'datapad-sheet-card w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl border border-white/10 bg-[#0A1018] text-white overflow-hidden pb-safe-bottom'
       }
     >
-      {!inline && <SheetGrabHandle className="bg-[#0E1520]" onDismiss={onClose} />}
+      {!inline && <SheetGrabHandle className="bg-[#0D1420]" onDismiss={onClose} />}
       {breadcrumbBar}
 
-      <header className="shrink-0 border-b border-white/[0.08] bg-[#0E1520] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="font-mono-tabular text-[11px] text-[#7DD3FC] truncate">
-            {divState.timelineBranchTitle} · {divState.divergenceIndex}% Divergence · +
-            {totalAnnualDividend.toLocaleString()} cr/yr
-          </div>
-          <h2 className="font-display text-lg font-bold tracking-wide text-white truncate">
-            Timeline &amp; Divergence Observatory
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleToggleNarration}
-            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#111B29] px-3 text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8]/55 whitespace-nowrap shrink-0"
-          >
-            {speaking ? (
-              <>
-                <VolumeX className="w-3.5 h-3.5 text-[#FCA5A5]" aria-hidden="true" />
-                <span className="hidden sm:inline">Stop Audio</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="w-3.5 h-3.5 text-[#7DD3FC]" aria-hidden="true" />
-                <span className="hidden sm:inline">Listen</span>
-              </>
-            )}
-          </button>
-
-          {onOpenLocalLoreMaster && (
-            <button
-              type="button"
-              data-testid="divergence-open-lore-master-btn"
-              onClick={onOpenLocalLoreMaster}
-              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/40 bg-[#0E2236] px-3 text-xs font-semibold text-[#BAE6FD] hover:bg-[#16314B] whitespace-nowrap shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Lore Archives</span>
-              <span className="sm:hidden">Archives</span>
-            </button>
-          )}
-
-          {!inline && onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close Timeline Observatory"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-white/[0.12] bg-[#101824] text-[#94A3B8] hover:text-white shrink-0"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </header>
-
-      <div
-        className={
-          inline
-            ? 'p-4 sm:p-5 space-y-6'
-            : 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-4 sm:p-5 space-y-6'
-        }
-      >
-        {/* Automated Engine Overview & Live World Impact */}
-        <section
-          data-testid="divergence-autonomous-summary"
-          className="rounded-xl border border-white/[0.09] bg-[#0F1724] p-4 space-y-4"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="space-y-1 min-w-0">
-              <div className="font-mono-tabular text-xs text-[#E0A43E]">
-                Autonomous Timeline Tracking · Tier {gateSummary.rankTier} ({gateSummary.scopeLabel}) ·{' '}
-                {divState.ripples.length} Ripples · {bonusSummary.count} Flashpoints
-              </div>
-              <h3 className="font-display text-xl font-bold text-white leading-tight">
-                {divState.timelineBranchTitle}
-              </h3>
-            </div>
-            <div className="font-mono-tabular text-2xl font-bold text-[#7DD3FC] shrink-0">
-              {divState.divergenceIndex}%
-            </div>
-          </div>
-
-          <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#E0A43E] transition-all"
-              style={{ width: `${divState.divergenceIndex}%` }}
-            />
-          </div>
-
-          <p className="text-xs text-[#B4C3D4] leading-relaxed">
-            This observatory runs automatically in the background. Your elections, Senate laws, planetary conquests,
-            underworld heists, Force rites, and story choices steadily bend galactic currents. When a major thread
-            reaches 65%+ or a canon flashpoint aligns, a Turning-Point Story Event fires directly in your Story feed—and
-            any thread hitting 100% tips on its own.
-          </p>
-
-          {audioNotice && (
-            <div className="text-xs text-[#FDE68A]">{audioNotice}</div>
-          )}
-
-          {/* Live Butterfly-Effect Modifiers + Forecast */}
-          <div
-            data-testid="divergence-strategic-forecast"
-            className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-white/[0.08]"
-          >
-            <div className="space-y-1.5">
-              <div className="font-mono-tabular text-xs font-semibold text-[#6EE7B7]">
-                Live World Effects
-              </div>
-              {worldEffects.activeModifiers.length > 0 || bonusSummary.annualDividend > 0 ? (
-                <ul className="space-y-1 text-xs text-[#CBD5E1]">
-                  {bonusSummary.annualDividend > 0 && (
-                    <li className="font-mono-tabular">
-                      +{bonusSummary.annualDividend.toLocaleString()} cr/yr Enacted Canon Flashpoint Dividends
-                    </li>
-                  )}
-                  {worldEffects.activeModifiers.map((mod) => (
-                    <li key={mod} className="font-mono-tabular">
-                      {mod}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs text-[#8C9EB2] leading-relaxed">
-                  No permanent timeline modifiers yet. As your career, legislation, and conquests build pressure,
-                  active world bonuses and shifts will appear here automatically.
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="font-mono-tabular text-xs font-semibold text-[#FCD34D]">
-                Horizon Watch · {forecast.counterThread.label}
-              </div>
-              <p className="text-xs text-[#B4C3D4] leading-relaxed">
-                {forecast.counterThread.warning}
-              </p>
-              <p className="text-xs text-[#7DD3FC] leading-relaxed">
-                {forecast.nearestFlashpoint
-                  ? `Next era flashpoint on the horizon: ${forecast.nearestFlashpoint.title}.`
-                  : forecast.recommendedNextStep}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Recent Deeds Bending History */}
-        {recentGameplayDeeds.length > 0 && (
-          <section data-testid="divergence-deed-feed" className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-sm font-semibold text-white">Recent Deeds Shaping History</h3>
-              <span className="font-mono-tabular text-xs text-[#8C9EB2]">
-                Auto-logged from gameplay
+      {/* Telemetry Header Ribbon */}
+      <div className="px-4 py-3.5 bg-[#0D1420] border-b border-white/[0.08] space-y-2.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#8FA0B5]">
+              <span className="inline-flex items-center gap-1 font-semibold text-[#38BDF8]">
+                <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Divergence Hub</span>
               </span>
-            </div>
-            <div className="divide-y divide-white/[0.07] border-y border-white/[0.08]">
-              {recentGameplayDeeds.map((entry) => {
-                const threadMeta = DIVERGENCE_THREAD_META.find((m) => m.id === entry.threadId);
-                return (
-                  <div
-                    key={entry.id}
-                    className="py-2.5 flex flex-wrap items-baseline justify-between gap-2 text-xs"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[#E6EDF5] font-medium">{entry.summary}</div>
-                      <div className="font-mono-tabular text-[11px] text-[#8C9EB2]">
-                        {SOURCE_LABELS[entry.source] ?? entry.source} · {threadMeta?.label ?? entry.threadId} ·{' '}
-                        {formatGalacticYear(entry.year)}
-                      </div>
-                    </div>
-                    <div className="font-mono-tabular text-[11px] text-[#7DD3FC] shrink-0">
-                      +{entry.pressureDelta}% pressure
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* Active Historical Ripples */}
-        {divState.ripples.length > 0 && (
-          <section data-testid="divergence-active-ripples" className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-sm font-semibold text-[#6EE7B7]">
-                Active Historical Ripples ({divState.ripples.length})
-              </h3>
-              {(divState.autoResolvedCount ?? 0) > 0 && (
-                <span className="font-mono-tabular text-xs text-[#94A3B8]">
-                  {divState.autoResolvedCount} Autonomous Tipping Point
-                  {divState.autoResolvedCount === 1 ? '' : 's'}
-                </span>
+              <span aria-hidden="true">·</span>
+              <span>{gateSummary.authorityTierLabel} (Tier {gateSummary.rankTier})</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums text-[#E2EAF4]">
+                {divState.divergenceIndex}% divergence
+              </span>
+              {totalAnnualDividend > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums text-[#4EBA87]">
+                    +{totalAnnualDividend.toLocaleString()} cr/yr
+                  </span>
+                </>
               )}
             </div>
-            <div className="divide-y divide-white/[0.07] border-y border-[#4EBA87]/25">
-              {divState.ripples.slice(0, 8).map((r) => (
-                <div key={r.id} className="py-2.5 space-y-0.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#D1FAE5]">{r.title}</span>
-                    <span className="font-mono-tabular text-[11px] text-[#86EFAC]">
-                      {r.automated ? 'Autonomous Tipping Point' : 'Story Turning Point'} ·{' '}
-                      {formatGalacticYear(r.enactedYear)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#A7C4B8] leading-relaxed">{r.summary}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Galactic Historical Threads Telemetry (Read-Only) */}
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-semibold text-white">
-              {divState.threads.length} Galactic Historical Currents
-            </h3>
-            <span className="font-mono-tabular text-xs text-[#94A3B8]">
-              65%+ Story Turning Point · 100% Autonomous Tipping Point
-            </span>
+            <h2
+              data-testid="divergence-branch-title"
+              className="text-base sm:text-lg font-bold text-[#F8FAFC] leading-snug"
+            >
+              {divState.timelineBranchTitle}
+            </h2>
           </div>
 
-          {/* Pinned Top 3 Active Currents */}
-          <div
-            data-testid="divergence-pinned-threads"
-            className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
-          >
-            {pinnedThreads.map((t) => {
-              const meta = DIVERGENCE_THREAD_META.find((m) => m.id === t.id)!;
-              const catMeta = DIVERGENCE_THREAD_CATEGORIES.find((c) => c.id === meta.category);
-              const turningPointPending = t.progress >= 65 && t.forkChoice === null;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  data-testid={`divergence-pinned-${t.id}`}
-                  onClick={() => {
-                    playDatapadTone('nav');
-                    setActiveCategory(meta.category);
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="divergence-narration-btn"
+              onClick={handleToggleNarration}
+              className="min-h-[44px] px-3 rounded-lg border border-white/15 bg-[#121D2D] hover:border-[#38BDF8]/60 text-xs font-semibold text-[#E2EAF4] inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              {speaking ? (
+                <>
+                  <VolumeX className="w-3.5 h-3.5 text-[#FDA4AF]" aria-hidden="true" />
+                  <span>Stop Audio</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                  <span>Listen</span>
+                </>
+              )}
+            </button>
+            {!inline && onClose && (
+              <button
+                type="button"
+                aria-label="Close Divergence Hub"
+                onClick={onClose}
+                className="min-h-[44px] min-w-[44px] rounded-lg border border-white/15 bg-[#121D2D] hover:border-white/30 flex items-center justify-center text-[#CBD5E1]"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <p className="text-xs text-[#94A3B8] leading-relaxed">{gateSummary.authorityNotice}</p>
+
+        {/* Unified 4-Tab Bar */}
+        <div
+          role="tablist"
+          aria-label="Divergence Hub sections"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1"
+        >
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`div-tab-${tab.id}`}
+                onClick={() => setActiveTab(tab.id)}
+                className={`min-h-[44px] px-2.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap truncate ${
+                  active
+                    ? 'border-[#38BDF8] bg-[#112438] text-[#F8FAFC]'
+                    : 'border-white/10 bg-[#0A1018] text-[#94A3B8] hover:text-[#E2EAF4]'
+                }`}
+              >
+                {tab.label}
+                {tab.count ? ` (${tab.count})` : ''}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Inline Feedback Banner */}
+      {feedback && (
+        <div
+          role="status"
+          data-testid="divergence-hub-feedback"
+          className="px-4 py-2.5 bg-[#0F2032] border-b border-[#38BDF8]/30 text-xs text-[#E0F2FE]"
+        >
+          {feedback}
+        </div>
+      )}
+
+      {/* Main Content Body */}
+      <div className={inline ? 'p-4 space-y-5' : 'flex-1 overflow-y-auto p-4 space-y-5'}>
+        {activeTab === 'threads' && (
+          <div className="space-y-5" data-testid="divergence-threads-pane">
+            {/* Interactive Causal Web */}
+            <CausalWebGraph
+              state={state}
+              catalog={catalog}
+              selectedThreadId={selectedThread.id}
+              onSelectThread={setSelectedThreadId}
+              onJumpToSplinters={() => setActiveTab('flashpoints')}
+            />
+
+            {/* Selected Thread Command Inspector */}
+            <section
+              data-testid="divergence-thread-inspector"
+              className="rounded-xl border border-white/10 bg-[#0D1420] p-4 space-y-3.5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-xs text-[#8FA0B5]">
+                    Selected Thread · {selectedMeta.category} · Branch target:{' '}
+                    <span className="text-[#CBD5E1]">{selectedMeta.branchName}</span>
+                  </div>
+                  <h3 className="text-base font-bold text-[#F8FAFC]">{selectedThread.label}</h3>
+                </div>
+                <div className="font-mono tabular-nums text-sm font-bold text-[#38BDF8]">
+                  {selectedThread.progress}% · {selectedThread.stage}
+                </div>
+              </div>
+
+              <div className="h-2 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${selectedThread.progress}%`,
+                    backgroundColor: selectedMeta.accentHex,
                   }}
-                  className={`min-h-[56px] rounded-xl border px-3 py-2.5 text-left transition-colors ${
-                    turningPointPending
-                      ? 'border-[#E0A43E]/60 bg-[#19150C]'
-                      : 'border-white/[0.09] bg-[#0E1622] hover:border-[#38BDF8]/45'
-                  }`}
-                >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs font-semibold text-white truncate">{t.label}</span>
-                    <span
-                      className={`font-mono-tabular text-xs font-bold shrink-0 ${
-                        turningPointPending ? 'text-[#FDE68A]' : 'text-[#7DD3FC]'
+                />
+              </div>
+
+              <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                {selectedThread.keynoteShift}
+              </p>
+
+              {/* Opposing Counter-Thread Tension */}
+              {counterThread && (
+                <div className="rounded-lg border border-white/[0.08] bg-[#090E17] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-1.5 font-semibold text-[#FDA4AF]">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Opposing current: {counterThread.label} (Counter-pressure{' '}
+                        <span className="font-mono tabular-nums">{counterThread.counterPressure ?? 0}%</span>)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#94A3B8]">{selectedMeta.counterWarning}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedThreadId(counterThread.id)}
+                    className="min-h-[40px] px-3 rounded-lg border border-white/15 bg-[#121D2D] hover:border-[#FDA4AF]/60 text-xs font-semibold text-[#E2EAF4] whitespace-nowrap shrink-0"
+                  >
+                    Inspect Counter-Thread
+                  </button>
+                </div>
+              )}
+
+              {/* Direct Maneuver & Fork Action Bar */}
+              <div className="space-y-2 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    data-testid="divergence-steer-btn"
+                    disabled={!gateSummary.canSteerRegionalThreads || steeredThisYear || (!unlimitedAp && state.actionsRemaining < 1)}
+                    onClick={handleSteerThread}
+                    className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/60 bg-[#0F2438] hover:border-[#7DD3FC] disabled:opacity-45 text-xs font-bold text-[#E0F2FE] whitespace-nowrap"
+                  >
+                    {steeredThisYear
+                      ? 'Steered This Year'
+                      : `Steer Thread (${unlimitedAp ? 'Free' : '1 AP'})`}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="divergence-compact-btn"
+                    disabled={
+                      !gateSummary.canEnactRegionalCompact ||
+                      selectedThread.progress < 50 ||
+                      selectedThread.regionalCompactYear != null
+                    }
+                    onClick={handleRegionalCompact}
+                    className="min-h-[44px] px-3 rounded-lg border border-[#E0A43E]/60 bg-[#21180B] hover:border-[#FCD34D] disabled:opacity-45 text-xs font-bold text-[#FDE68A] whitespace-nowrap"
+                  >
+                    {selectedThread.regionalCompactYear != null
+                      ? `Compact Signed (${formatGalacticYear(selectedThread.regionalCompactYear)})`
+                      : 'Sign Regional Compact (50%+)'}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="divergence-open-oracle-btn"
+                    onClick={() => setActiveTab('oracle')}
+                    className="min-h-[44px] px-3 rounded-lg border border-white/15 bg-[#121D2D] hover:border-[#38BDF8]/60 text-xs font-semibold text-[#CBD5E1] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Compass className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                    <span>Consult Lore Oracle</span>
+                  </button>
+                </div>
+
+                {/* Tier 14 / 15 Three-Way Fork Controls */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 border-t border-white/[0.08]">
+                  <button
+                    type="button"
+                    data-testid="divergence-fork-stabilize"
+                    disabled={
+                      !gateSummary.canStabilizeFork ||
+                      selectedThread.progress < 65 ||
+                      selectedThread.forkChoice === 'stabilize_canon'
+                    }
+                    onClick={() => handleEnactFork('stabilize_canon')}
+                    className="min-h-[44px] px-3 rounded-lg border border-[#4EBA87]/50 bg-[#0D1E18] hover:border-[#6EE7B7] disabled:opacity-40 text-xs font-semibold text-[#A7F3D0] text-left"
+                  >
+                    <div className="font-bold">Stabilize Canon (Tier 14+)</div>
+                    <div className="text-[11px] text-[#86EFAC]/80 truncate">
+                      {selectedMeta.stabilizeTitle}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="divergence-fork-compromise"
+                    disabled={
+                      !gateSummary.canEnactCanonFork ||
+                      selectedThread.progress < 65 ||
+                      selectedThread.forkChoice === 'shadow_compromise'
+                    }
+                    onClick={() => handleEnactFork('shadow_compromise')}
+                    className="min-h-[44px] px-3 rounded-lg border border-[#E0A43E]/50 bg-[#1D160B] hover:border-[#FCD34D] disabled:opacity-40 text-xs font-semibold text-[#FDE68A] text-left"
+                  >
+                    <div className="font-bold">Shadow Compromise (Tier 15+)</div>
+                    <div className="text-[11px] text-[#FDE68A]/80 truncate">
+                      {selectedMeta.compromiseTitle}
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="divergence-fork-fracture"
+                    disabled={
+                      !gateSummary.canEnactCanonFork ||
+                      selectedThread.progress < 65 ||
+                      selectedThread.forkChoice === 'fracture_open'
+                    }
+                    onClick={() => handleEnactFork('fracture_open')}
+                    className="min-h-[44px] px-3 rounded-lg border border-[#F43F5E]/50 bg-[#1E0F16] hover:border-[#FDA4AF] disabled:opacity-40 text-xs font-semibold text-[#FECDD3] text-left"
+                  >
+                    <div className="font-bold">Fracture Canon (Tier 15+)</div>
+                    <div className="text-[11px] text-[#FDA4AF]/80 truncate">
+                      {selectedMeta.fractureTitle}
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Live World Effects & Recent Catalysts */}
+            {(worldEffects.activeModifiers.length > 0 || recentGameplayDeeds.length > 0) && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <section className="rounded-xl border border-white/10 bg-[#0D1420] p-3.5 space-y-2">
+                  <h3 className="text-xs font-semibold text-[#E2EAF4]">Active World Modifiers</h3>
+                  {worldEffects.activeModifiers.length === 0 ? (
+                    <p className="text-xs text-[#8FA0B5]">
+                      No active ripple modifiers yet. Sign a Regional Compact or enact a Fork to shift annual dividends, heat, and stability.
+                    </p>
+                  ) : (
+                    <ul className="space-y-1 text-xs text-[#CBD5E1]">
+                      {worldEffects.activeModifiers.map((mod) => (
+                        <li key={mod}>{mod}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+
+                <section className="rounded-xl border border-white/10 bg-[#0D1420] p-3.5 space-y-2">
+                  <h3 className="text-xs font-semibold text-[#E2EAF4]">Recent Causal Catalysts</h3>
+                  {recentGameplayDeeds.length === 0 ? (
+                    <p className="text-xs text-[#8FA0B5]">
+                      Elections, laws, conquests, heists, Force trials, careers, and Lore hearings log here automatically.
+                    </p>
+                  ) : (
+                    <ul className="space-y-1.5 text-xs">
+                      {recentGameplayDeeds.map((d) => (
+                        <li key={d.id} className="text-[#CBD5E1]">
+                          <span className="font-mono tabular-nums text-[11px] text-[#7DD3FC]">
+                            {formatGalacticYear(d.year)} · {SOURCE_LABELS[d.source] ?? d.source} (+{d.pressureDelta}%)
+                          </span>{' '}
+                          — {d.summary}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {/* 18-Thread Directory */}
+            <section className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[#F8FAFC]">
+                  All 18 Historical Currents
+                </h3>
+                <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#0D1420] border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setActiveCategory('all')}
+                    className={`min-h-[36px] px-2.5 rounded-md text-xs font-semibold whitespace-nowrap ${
+                      activeCategory === 'all'
+                        ? 'bg-[#1A2940] text-[#F8FAFC]'
+                        : 'text-[#8FA0B5] hover:text-[#E2EAF4]'
+                    }`}
+                  >
+                    All ({categoryCounts.all})
+                  </button>
+                  {DIVERGENCE_THREAD_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setActiveCategory(cat.id)}
+                      className={`min-h-[36px] px-2.5 rounded-md text-xs font-semibold whitespace-nowrap ${
+                        activeCategory === cat.id
+                          ? 'bg-[#1A2940] text-[#F8FAFC]'
+                          : 'text-[#8FA0B5] hover:text-[#E2EAF4]'
                       }`}
                     >
-                      {t.progress}%
-                    </span>
-                  </div>
-                  <div className="mt-1 font-mono-tabular text-[11px] text-[#94A3B8] truncate">
-                    {catMeta?.label ?? meta.category} ·{' '}
-                    {t.forkChoice
-                      ? 'Resolved'
-                      : turningPointPending
-                        ? 'Turning Point Imminent'
-                        : t.stage}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Interactive Category Filter Controls */}
-          <div
-            data-testid="divergence-category-filter"
-            role="tablist"
-            aria-label="Filter historical currents by galactic domain"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCategory === 'all'}
-              data-testid="divergence-filter-all"
-              onClick={() => {
-                playDatapadTone('nav');
-                setActiveCategory('all');
-              }}
-              className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold font-mono-tabular whitespace-nowrap shrink-0 transition-colors ${
-                activeCategory === 'all'
-                  ? 'border-[#38BDF8] bg-[#0F2438] text-white'
-                  : 'border-[#1E2B3B] bg-[#0C131E] text-[#94A3B8] hover:text-white'
-              }`}
-            >
-              All ({categoryCounts.all})
-            </button>
-            {DIVERGENCE_THREAD_CATEGORIES.map((cat) => {
-              const selected = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  data-testid={`divergence-filter-${cat.id}`}
-                  onClick={() => {
-                    playDatapadTone('nav');
-                    setActiveCategory(cat.id);
-                  }}
-                  className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold font-mono-tabular whitespace-nowrap shrink-0 transition-colors ${
-                    selected
-                      ? 'border-[#38BDF8] bg-[#0F2438] text-white'
-                      : 'border-[#1E2B3B] bg-[#0C131E] text-[#94A3B8] hover:text-white'
-                  }`}
-                >
-                  {cat.label} ({categoryCounts[cat.id]})
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Read-Only Thread Telemetry Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {visibleThreads.map((t) => {
-              const meta = DIVERGENCE_THREAD_META.find((m) => m.id === t.id)!;
-              const catMeta = DIVERGENCE_THREAD_CATEGORIES.find(
-                (c) => c.id === getThreadCategoryForId(t.id)
-              );
-              const turningPointPending = t.progress >= 65 && t.forkChoice === null;
-              return (
-                <div
-                  key={t.id}
-                  data-testid={`divergence-thread-${t.id}`}
-                  className={`rounded-xl border p-3.5 space-y-2 ${
-                    t.stage === 'fractured'
-                      ? 'border-[#4EBA87]/45 bg-[#0C1B17]'
-                      : turningPointPending
-                        ? 'border-[#E0A43E]/55 bg-[#15151C]'
-                        : 'border-white/[0.08] bg-[#0D131D]'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white">{t.label}</div>
-                      <div className="font-mono-tabular text-[11px] text-[#94A3B8] mt-0.5">
-                        {catMeta?.fullLabel ?? meta.category} ·{' '}
-                        {t.forkChoice
-                          ? `${t.forkChoice.replaceAll('_', ' ')} (${t.forkYear ? formatGalacticYear(t.forkYear) : 'Active'})`
-                          : turningPointPending
-                            ? 'Turning Point Pending'
-                            : t.stage}
-                      </div>
-                    </div>
-                    <span className="font-mono-tabular text-xs font-bold text-[#7DD3FC] shrink-0">
-                      {t.progress}%
-                    </span>
-                  </div>
-
-                  <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{
-                        width: `${t.progress}%`,
-                        backgroundColor: meta.accentHex,
-                      }}
-                    />
-                  </div>
-
-                  <p className="text-xs text-[#9FB0C3] leading-snug line-clamp-2">
-                    {t.keynoteShift}
-                  </p>
+                      {cat.label} ({categoryCounts[cat.id]})
+                    </button>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-        </section>
+              </div>
 
-        {/* Era Canon Flashpoints Ledger (Read-Only) */}
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-white">
-              Era Canon Flashpoints ({visibleFlashpoints.length}/{flashpoints.length})
-            </h3>
-            <div
-              role="tablist"
-              aria-label="Filter canon flashpoints by era"
-              data-testid="flashpoint-scope-filter"
-              className="flex items-center gap-1.5"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={flashpointScope === 'era'}
-                data-testid="flashpoint-filter-era"
-                onClick={() => {
-                  playDatapadTone('nav');
-                  setFlashpointScope('era');
-                }}
-                className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold font-mono-tabular whitespace-nowrap transition-colors ${
-                  flashpointScope === 'era'
-                    ? 'border-[#E0A43E] bg-[#1F180D] text-[#FDE68A]'
-                    : 'border-[#1E2B3B] bg-[#0C131E] text-[#94A3B8] hover:text-white'
-                }`}
-              >
-                This Era ({eraFlashpoints.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={flashpointScope === 'all'}
-                data-testid="flashpoint-filter-all"
-                onClick={() => {
-                  playDatapadTone('nav');
-                  setFlashpointScope('all');
-                }}
-                className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold font-mono-tabular whitespace-nowrap transition-colors ${
-                  flashpointScope === 'all'
-                    ? 'border-[#38BDF8] bg-[#0F2438] text-white'
-                    : 'border-[#1E2B3B] bg-[#0C131E] text-[#94A3B8] hover:text-white'
-                }`}
-              >
-                All Eras ({flashpoints.length})
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {visibleFlashpoints.map((fp) => {
-              const { def, enacted, enactedRecord, eligible, unmetReasons, eraMatches } = fp;
-              const linkedMeta = def.linkedThreadId
-                ? DIVERGENCE_THREAD_META.find((m) => m.id === def.linkedThreadId)
-                : null;
-              return (
-                <div
-                  key={def.id}
-                  data-testid={`canon-flashpoint-${def.id}`}
-                  className={`rounded-xl border p-4 space-y-2.5 ${
-                    enacted
-                      ? 'border-[#4EBA87]/55 bg-[#0C1B17]'
-                      : eligible
-                        ? 'border-[#E0A43E]/55 bg-[#161720]'
-                        : 'border-white/[0.08] bg-[#0D131D]'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                        <span
-                          className={
-                            enacted
-                              ? 'text-[#6EE7B7] font-semibold'
-                              : eligible
-                                ? 'text-[#FDE68A] font-semibold'
-                                : 'text-[#8C9BAE]'
-                          }
-                        >
-                          {enacted
-                            ? `Enacted ${formatGalacticYear(enactedRecord!.enactedYear)} · Gen ${enactedRecord!.enactedByGeneration}`
-                            : eligible
-                              ? 'Turning Point Imminent (Auto-triggers in Story)'
-                              : eraMatches
-                                ? 'Era Window Active'
-                                : 'Different Era Window'}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {visibleThreads.map((th) => {
+                  const meta = DIVERGENCE_THREAD_META.find((m) => m.id === th.id);
+                  const isSelected = th.id === selectedThread.id;
+                  return (
+                    <button
+                      key={th.id}
+                      type="button"
+                      data-testid={`thread-row-${th.id}`}
+                      onClick={() => setSelectedThreadId(th.id)}
+                      className={`min-h-[56px] rounded-xl border p-3 text-left transition-colors space-y-1.5 ${
+                        isSelected
+                          ? 'border-[#38BDF8] bg-[#102033]'
+                          : 'border-white/10 bg-[#0D1420] hover:border-white/25'
+                      }`}
+                    >
+                      <div className="flex items-baseline justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#F8FAFC] truncate">{th.label}</span>
+                        <span className="font-mono tabular-nums text-[#CBD5E1] shrink-0">
+                          {th.progress}% · {th.stage}
                         </span>
-                        <span> · Tier {def.minRankTier}+</span>
-                        {linkedMeta && <span> · {linkedMeta.label}</span>}
                       </div>
-                      <h4 className="font-display text-base font-bold text-white">{def.title}</h4>
-                    </div>
-
-                    <div className="font-mono-tabular text-xs font-semibold text-[#6EE7B7] shrink-0">
-                      +{def.annualCreditDividend.toLocaleString()} cr/yr
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-[#CBD5E1] leading-relaxed">{def.summary}</p>
-
-                  <ul className="space-y-1 text-xs text-[#94A3B8] list-disc pl-4">
-                    {def.butterflyEffects.map((eff, i) => (
-                      <li key={i}>{eff}</li>
-                    ))}
-                  </ul>
-
-                  {enacted && enactedRecord ? (
-                    <div className="pt-2.5 border-t border-[#4EBA87]/25 flex items-start gap-2 text-xs text-[#A7F3D0]">
-                      <Radio className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#6EE7B7]" aria-hidden="true" />
-                      <div>
-                        <div className="font-semibold">{enactedRecord.holoNetHeadline}</div>
-                        <div className="text-[#94A3B8] mt-0.5">{enactedRecord.holoNetBureau}</div>
+                      <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${th.progress}%`,
+                            backgroundColor: meta?.accentHex ?? '#38BDF8',
+                          }}
+                        />
                       </div>
-                    </div>
-                  ) : (
-                    <div className="pt-2.5 border-t border-white/[0.07] font-mono-tabular text-xs">
-                      {eligible ? (
-                        <span className="inline-flex items-center gap-1.5 text-[#FDE68A]">
-                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>
-                            Ready — will surface automatically as a Turning-Point Story Event on age-up
-                          </span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-[#9FB0C3]">
-                          <GitBranch className="w-3.5 h-3.5 shrink-0 text-[#64748B]" aria-hidden="true" />
-                          <span>Trigger condition: {unmetReasons[0] ?? 'Progress through this era'}</span>
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                      <div className="text-[11px] text-[#8FA0B5] truncate">
+                        {th.forkChoice
+                          ? `Forked: ${th.forkChoice.replace('_', ' ')}`
+                          : th.regionalCompactYear != null
+                            ? `Regional Compact active (${formatGalacticYear(th.regionalCompactYear)})`
+                            : (th.counterPressure ?? 0) >= 20
+                              ? `Counter-pressure ${th.counterPressure}%`
+                              : th.domainSummary}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
           </div>
-        </section>
+        )}
+
+        {activeTab === 'flashpoints' && (
+          <FlashpointsAndSplintersPane
+            state={state}
+            catalog={catalog}
+            onCommit={commitHubState}
+            onFeedback={setFeedback}
+          />
+        )}
+
+        {activeTab === 'oracle' && (
+          <LoreOraclePane
+            state={state}
+            catalog={catalog}
+            selectedThreadId={selectedThread.id}
+            onCommit={commitHubState}
+            onFeedback={setFeedback}
+          />
+        )}
+
+        {activeTab === 'timelines' && (
+          <div className="rounded-xl border border-white/10 bg-[#0D1420] p-3">
+            <ButterflyTimelinesPane life={state} inline />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -679,37 +674,40 @@ interface CanonDivergenceModalProps {
   open: boolean;
   state: CharacterState;
   catalog: GameCatalog;
+  initialTab?: DivergenceHubTabId;
+  onCommitState?: (nextState: CharacterState, toastMsg?: string) => void;
   onOpenLocalLoreMaster?: () => void;
-  onClose: () => void;
   breadcrumbBar?: React.ReactNode;
+  onClose: () => void;
 }
 
 export const CanonDivergenceModal: React.FC<CanonDivergenceModalProps> = ({
   open,
   state,
   catalog,
+  initialTab = 'threads',
+  onCommitState,
   onOpenLocalLoreMaster,
-  onClose,
   breadcrumbBar,
+  onClose,
 }) => {
   if (!open) return null;
+
   return (
     <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Timeline and Divergence Observatory"
-      data-testid="canon-divergence-modal"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#04070C]/90 sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      aria-label="Unified Divergence Hub"
     >
       <CanonDivergenceView
         state={state}
         catalog={catalog}
+        initialTab={initialTab}
+        onCommitState={onCommitState}
         onOpenLocalLoreMaster={onOpenLocalLoreMaster}
-        onClose={onClose}
         breadcrumbBar={breadcrumbBar}
+        onClose={onClose}
       />
     </div>
   );

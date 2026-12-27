@@ -17,6 +17,7 @@ import {
   getEffectiveDivergenceRankTier,
   ensureReactiveDivergenceState,
 } from './threads';
+import { spawnDivergenceSplinter } from './splinters';
 
 export function enactReactiveDivergenceFork(
   state: CharacterState,
@@ -39,6 +40,16 @@ export function enactReactiveDivergenceFork(
       state,
       success: false,
       message: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to enact historical timeline forks (currently Age ${state.age}).`,
+    };
+  }
+  if (
+    state.sandboxRules?.history === 'fixed' &&
+    (forkChoice === 'fracture_open' || forkChoice === 'shadow_compromise')
+  ) {
+    return {
+      state,
+      success: false,
+      message: 'Historical timeline mode protects canon from fractures. Switch to Living or Divergent history to branch.',
     };
   }
 
@@ -106,21 +117,38 @@ export function enactReactiveDivergenceFork(
     active: true,
   };
 
-  const nextThreads = current.threads.map((t) =>
-    t.id === threadId
-      ? {
-          ...t,
-          progress: forkChoice === 'stabilize_canon' ? Math.max(40, t.progress - 15) : 100,
-          stage: deriveThreadStage(
-            forkChoice === 'stabilize_canon' ? Math.max(40, t.progress - 15) : 100,
-            forkChoice
-          ),
-          forkChoice,
-          forkYear: state.currentYear,
-          keynoteShift: summary,
-        }
-      : t
-  );
+  const counterBacklash =
+    forkChoice === 'fracture_open' ? 22 : forkChoice === 'shadow_compromise' ? 12 : -15;
+
+  const nextThreads = current.threads.map((t) => {
+    if (t.id === threadId) {
+      const nextProg = forkChoice === 'stabilize_canon' ? Math.max(40, t.progress - 15) : 100;
+      return {
+        ...t,
+        progress: nextProg,
+        stage: deriveThreadStage(nextProg, forkChoice),
+        forkChoice,
+        forkYear: state.currentYear,
+        keynoteShift: summary,
+      };
+    }
+    if (t.id === meta.counterThreadId) {
+      return {
+        ...t,
+        counterPressure: clamp((t.counterPressure ?? 0) + counterBacklash, 0, 100),
+      };
+    }
+    return t;
+  });
+
+  const nextSplinters =
+    forkChoice === 'fracture_open' || forkChoice === 'shadow_compromise'
+      ? spawnDivergenceSplinter(state, catalog, {
+          threadId,
+          foundingCause: `${title}: ${summary}`,
+          initialStrength: forkChoice === 'fracture_open' ? 68 : 52,
+        })
+      : (current.splinters ?? []);
 
   const divBoost = forkChoice === 'fracture_open' ? 16 : forkChoice === 'shadow_compromise' ? 10 : -8;
   const nextDiv = clamp(current.divergenceIndex + divBoost, 0, 100);
@@ -171,6 +199,7 @@ export function enactReactiveDivergenceFork(
       timelineBranchTitle: nextBranch,
       threads: nextThreads,
       ripples: nextRipples,
+      splinters: nextSplinters,
     },
     localLoreMaster: {
       ...existingLoreMaster,

@@ -5,7 +5,6 @@ import {
   getPendingSupremacyAscensionTier,
   loadHallOfFame,
 } from '../engine/engine';
-import { checkLocalLoreMasterAccess } from '../engine/ageAndRoleGates';
 import { playDatapadTone } from '../engine/sound';
 import { OutcomeBurstOverlay } from './OutcomeBurstOverlay';
 import { HolocronConceptSheet } from './HolocronConceptPopover';
@@ -82,9 +81,6 @@ const TacticalShowdownModal = lazy(() =>
 );
 const CanonDivergenceModal = lazy(() =>
   import('./CanonDivergenceModal').then((m) => ({ default: m.CanonDivergenceModal }))
-);
-const LocalLoreMasterModal = lazy(() =>
-  import('./LocalLoreMasterModal').then((m) => ({ default: m.LocalLoreMasterModal }))
 );
 const LegacyOrderAndEchoesModal = lazy(() =>
   import('./LegacyOrderAndEchoesModal').then((m) => ({
@@ -637,37 +633,16 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           />
         )}
 
-        {modalFlags.canonDivergence && (
+        {(modalFlags.canonDivergence || modalFlags.localLoreMaster) && (
           <CanonDivergenceModal
-            open={modalFlags.canonDivergence}
+            open={modalFlags.canonDivergence || modalFlags.localLoreMaster}
             state={state}
             catalog={catalog}
-            onOpenLocalLoreMaster={() => {
-              const gate = checkLocalLoreMasterAccess(state);
-              if (!gate.allowed) {
-                playDatapadTone('alert');
-                showFeedback(gate.reason ?? 'Local AI Lore Master is currently locked.');
-                return;
-              }
-              dispatchModal({ type: 'close', modal: 'canonDivergence' });
-              dispatchModal({ type: 'open', modal: 'localLoreMaster' });
-            }}
-            breadcrumbBar={renderModalBreadcrumb('Reactive Divergence Engine')}
-            onClose={() => closeAllNavigationModals(true)}
-          />
-        )}
-
-        {modalFlags.localLoreMaster && (
-          <LocalLoreMasterModal
-            open={modalFlags.localLoreMaster}
-            state={state}
-            catalog={catalog}
+            initialTab={modalFlags.localLoreMaster ? 'oracle' : 'threads'}
             onCommitState={handleExpansionCommit}
-            onOpenCanonDivergence={() => {
-              dispatchModal({ type: 'close', modal: 'localLoreMaster' });
-              dispatchModal({ type: 'open', modal: 'canonDivergence' });
-            }}
-            breadcrumbBar={renderModalBreadcrumb('Local Holocron Lore Master')}
+            breadcrumbBar={renderModalBreadcrumb(
+              modalFlags.localLoreMaster ? 'Divergence Hub · Lore Oracle' : 'Divergence Hub'
+            )}
             onClose={() => closeAllNavigationModals(true)}
           />
         )}

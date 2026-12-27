@@ -1,10 +1,8 @@
 import { LifeStory } from './LifeStory';
 import { inStory } from '../engine/lifeFlow';
-import { InfiniteLives } from './InfiniteLives';
-import { Horizons } from './Horizons';
 import { LifeScene } from './LifeScene';
 import { orderPriorities } from '../engine/reimagined';
-import { useContext, useMemo, useState } from 'react';
+import { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   ArrowUpRight,
@@ -28,15 +26,18 @@ import {
   type Invitation,
 } from '../engine/homecoming';
 import { lifePriorities } from '../engine/lifePriorities';
-import { LifeChaptersCard } from './LifeChaptersCard';
-import { Butterfly } from './Butterfly';
-import { LivingGalaxy5Card } from './LivingGalaxy5Card';
 import { LifeDailyHub } from './LifeDailyHub';
 import './lifeOverview.css';
 
+const InfiniteLives = lazy(() => import('./InfiniteLives').then((m) => ({ default: m.InfiniteLives })));
+const Horizons = lazy(() => import('./Horizons').then((m) => ({ default: m.Horizons })));
+const LifeChaptersCard = lazy(() => import('./LifeChaptersCard').then((m) => ({ default: m.LifeChaptersCard })));
+const Butterfly = lazy(() => import('./Butterfly').then((m) => ({ default: m.Butterfly })));
+const LivingGalaxy5Card = lazy(() => import('./LivingGalaxy5Card').then((m) => ({ default: m.LivingGalaxy5Card })));
+
 type DrawerCategory = 'all' | 'world' | 'family' | 'timelines';
 const signed = (n: number) => (n > 0 ? '+' : '') + n;
-type Props = { state: Life; catalog: GameCatalog; commit: ExpansionCommitFn };
+type Props = { state: Life; catalog: GameCatalog; commit: ExpansionCommitFn; simpleMode?: boolean };
 
 function effects(s: Life, v: Invitation, decision: 'first' | 'second') {
   const c = v[decision];
@@ -292,8 +293,15 @@ export function AssetSummary({ state: s }: { state: Life }) {
 }
 
 export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
-  const { state: s, catalog: c } = props;
+  const { state: s, catalog: c, simpleMode = false } = props;
   const [drawerCategory, setDrawerCategory] = useState<DrawerCategory>('all');
+  const defaultDrawerOpen = Boolean(s.prison) || (!simpleMode && !inStory(s));
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(defaultDrawerOpen);
+
+  useEffect(() => {
+    setDrawerOpen(Boolean(s.prison) || (!simpleMode && !inStory(s)));
+  }, [simpleMode, s.prison, s.id]);
+
   const destinations = useContext(DirectoryContext);
   const links = useMemo(
     () => new Map(destinations.filter((d) => !d.locked).map((d) => [d.id, d.action])),
@@ -333,51 +341,61 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
         className="life-tools uh-drawer"
         data-life-tools=""
         data-testid="subsystem-drawer"
-        key={String(inStory(s))}
-        open={!inStory(s) || !!s.prison}
+        open={drawerOpen}
+        onToggle={(e) => setDrawerOpen(e.currentTarget.open)}
       >
         <summary data-testid="life-tools">
           <span>
-            Subsystems, stories &amp; records
+            {simpleMode ? 'Extra stories & archives' : 'Subsystems, stories & records'}
             <span className="uh-drawer-sub"> · Horizons, Living Galaxy, Family &amp; Timelines</span>
           </span>
           <ChevronDown size={16} aria-hidden="true" />
         </summary>
-        <div className="uh-drawer-body">
-          <div className="uh-drawer-filters" role="group" aria-label="Filter subsystems">
-            {(
-              [
-                ['all', 'All subsystems'],
-                ['world', 'Stories & World'],
-                ['family', 'Family & Legacy'],
-                ['timelines', 'Timelines & Atlas'],
-              ] as const
-            ).map(([cat, label]) => (
-              <button
-                key={cat}
-                type="button"
-                data-testid={`drawer-filter-${cat}`}
-                aria-pressed={drawerCategory === cat}
-                onClick={() => setDrawerCategory(cat)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="lc">
-            {showTimelines && !s.prison && <Horizons key={'horizons-'+s.id} {...props} />}
-            {showFamily && <InfiniteLives key={s.id} state={s} commit={props.commit} />}
-            {showTimelines && <Butterfly life={s} />}
-            {showWorld && (
-              <div className="ri-galaxy min-w-0">
-                <LivingGalaxy5Card state={s} catalog={c} onCommitState={props.commit} />
+        {drawerOpen && (
+          <div className="uh-drawer-body">
+            <div className="uh-drawer-filters" role="group" aria-label="Filter subsystems">
+              {(
+                [
+                  ['all', 'All subsystems'],
+                  ['world', 'Stories & World'],
+                  ['family', 'Family & Legacy'],
+                  ['timelines', 'Timelines & Atlas'],
+                ] as const
+              ).map(([cat, label]) => (
+                <button
+                  key={cat}
+                  type="button"
+                  data-testid={`drawer-filter-${cat}`}
+                  aria-pressed={drawerCategory === cat}
+                  onClick={() => setDrawerCategory(cat)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <Suspense
+              fallback={
+                <div className="p-4 text-xs font-mono-tabular text-[#94A3B8]">
+                  Loading stories &amp; records...
+                </div>
+              }
+            >
+              <div className="lc">
+                {showTimelines && !s.prison && <Horizons key={'horizons-'+s.id} {...props} />}
+                {showFamily && <InfiniteLives key={s.id} state={s} commit={props.commit} />}
+                {showTimelines && <Butterfly life={s} />}
+                {showWorld && (
+                  <div className="ri-galaxy min-w-0">
+                    <LivingGalaxy5Card state={s} catalog={c} onCommitState={props.commit} />
+                  </div>
+                )}
+                {showFamily && <Visits {...props} />}
+                {showWorld && <LifeChaptersCard state={s} catalog={c} commit={props.commit} />}
+                {showFamily && <FamilyArchive state={s} />}
               </div>
-            )}
-            {showFamily && <Visits {...props} />}
-            {showWorld && <LifeChaptersCard state={s} catalog={c} commit={props.commit} />}
-            {showFamily && <FamilyArchive state={s} />}
+            </Suspense>
           </div>
-        </div>
+        )}
       </details>
     </div>
   );

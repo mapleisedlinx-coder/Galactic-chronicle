@@ -69,6 +69,7 @@ export type CareerSubTabId =
 export interface CareerPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  simpleMode?: boolean;
   hideHeaderNav?: boolean;
   requestedSubTab?: { tab: CareerSubTabId; nonce: number } | null;
   activeSubTab?: CareerSubTabId;

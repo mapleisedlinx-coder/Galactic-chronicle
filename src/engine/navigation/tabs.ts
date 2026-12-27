@@ -86,6 +86,7 @@ export interface LifeStageProfile {
   isIncarcerated: boolean;
   isYouth: boolean;
   tabLabels: Record<PrimaryTabId, string>;
+  visiblePrimaryTabs?: PrimaryTabId[];
   visibleSelfSubTabs: Array<
     'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy'
   >;
@@ -93,6 +94,32 @@ export interface LifeStageProfile {
   visibleGalaxySubTabs: Array<'factions' | 'galaxy_sieges' | 'canon_arcs' | 'sovereignty'>;
   nextUnlockAge: number | null;
   nextUnlockSummary: string | null;
+}
+
+/**
+ * Progressively reveals primary navigation tabs as a character grows:
+ * - Imprisoned: Cell (self) + Chronicle
+ * - Ages 0–5: My Life, Grow/Temple, Chronicle (Assets & Galaxy auto-hidden)
+ * - Ages 6–12: Adds Assets (Gear/Keepsakes); Galaxy auto-hidden until Age 13+
+ * - Ages 13+ or showAllUnlocked: All five primary tabs
+ */
+export function getVisiblePrimaryTabs(
+  state: CharacterState,
+  showAllUnlocked = false
+): PrimaryTabId[] {
+  if (showAllUnlocked) {
+    return [...PRIMARY_TAB_ORDER];
+  }
+  if (state.prison) {
+    return ['self', 'chronicle'];
+  }
+  if (state.age <= 5) {
+    return ['self', 'path', 'chronicle'];
+  }
+  if (state.age <= 12) {
+    return ['self', 'path', 'assets', 'chronicle'];
+  }
+  return [...PRIMARY_TAB_ORDER];
 }
 
 export function getLifeStageProfile(
@@ -134,6 +161,7 @@ export function getLifeStageProfile(
 
   const isYouth = age <= 16;
 
+  const visiblePrimaryTabs = getVisiblePrimaryTabs(state, showAllUnlocked);
   if (showAllUnlocked || id === 'adult') {
     return {
       id,
@@ -149,6 +177,7 @@ export function getLifeStageProfile(
         galaxy: 'Galaxy',
         assets: 'Assets',
       },
+      visiblePrimaryTabs,
       visibleSelfSubTabs: [
         'family_daily',
         'gear_force_crime',
@@ -187,6 +216,7 @@ export function getLifeStageProfile(
         galaxy: 'Galaxy',
         assets: 'Assets',
       },
+      visiblePrimaryTabs,
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
         : isJediYoungling
@@ -216,6 +246,7 @@ export function getLifeStageProfile(
         galaxy: 'Galaxy',
         assets: 'Assets',
       },
+      visiblePrimaryTabs,
       visibleSelfSubTabs: isIncarcerated
         ? ['gear_force_crime', 'family_daily']
         : ['family_daily', 'gear_force_crime', 'fame_legacy'],
@@ -241,6 +272,7 @@ export function getLifeStageProfile(
       galaxy: 'Galaxy',
       assets: 'Assets',
     },
+    visiblePrimaryTabs,
     visibleSelfSubTabs: isIncarcerated
       ? ['gear_force_crime', 'family_daily']
       : ['family_daily', 'gear_force_crime', 'trade_market', 'fame_legacy'],

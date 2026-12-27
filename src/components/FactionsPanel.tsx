@@ -1,7 +1,6 @@
-import { Dispatches } from './CommandAndKin';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
-import { Farshore } from './LazyConsoles';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Farshore, TradeWinds } from './LazyConsoles';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronDown,
@@ -61,24 +60,18 @@ import {
   getAnnualTreatyDividendTotal,
   getDiplomaticSummitRankTitle,
 } from '../engine/diplomaticSummit';
-import { TradeWinds } from './LazyConsoles';
 import { type ExpansionCommitFn } from './ExpansionPanels';
-import { Odyssey } from './Odyssey';
 import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import {
   executeSenatePolicyWarTactic,
   getSenatePolicyWarBrief,
 } from '../engine/districtAndSenateOps';
-import { GalaxyMapPanel } from './GalaxyMapPanel';
 import { TabActionGrid, type TabActionTile } from './TabActionGrid';
 import type { GameActionId } from './ActionLauncherGrid';
-import { CanonDivergenceView } from './CanonDivergenceModal';
 import { CollapsibleSection } from './CollapsibleSection';
-import { FactionDossierView } from './FactionDossierView';
 import { FactionCrestSvg } from './FactionAndRankSvg';
 import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { evaluateStrategicGate } from '../engine/progressiveGates';
-import { SenateCoalitionDesk } from './SenateCoalitionDesk';
 import {
   getVisibleGalaxySubTabs,
   isGalaxySenateUnlocked,
@@ -87,7 +80,32 @@ import {
 } from '../engine/subTabNavigation';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
 import { buildGalaxyCommandDesk } from '../engine/commandDesk';
-import { FleetSupplyChainMatrix } from './FleetSupplyChainMatrix';
+
+const Dispatches = lazy(() =>
+  import('./CommandAndKin').then((m) => ({ default: m.Dispatches }))
+);
+const Odyssey = lazy(() => import('./Odyssey').then((m) => ({ default: m.Odyssey })));
+const GalaxyMapPanel = lazy(() =>
+  import('./GalaxyMapPanel').then((m) => ({ default: m.GalaxyMapPanel }))
+);
+const CanonDivergenceView = lazy(() =>
+  import('./CanonDivergenceModal').then((m) => ({ default: m.CanonDivergenceView }))
+);
+const FactionDossierView = lazy(() =>
+  import('./FactionDossierView').then((m) => ({ default: m.FactionDossierView }))
+);
+const SenateCoalitionDesk = lazy(() =>
+  import('./SenateCoalitionDesk').then((m) => ({ default: m.SenateCoalitionDesk }))
+);
+const FleetSupplyChainMatrix = lazy(() =>
+  import('./FleetSupplyChainMatrix').then((m) => ({ default: m.FleetSupplyChainMatrix }))
+);
+
+const GalaxyModuleFallback = (
+  <div className="rounded-xl border border-white/[0.08] bg-[#10151E] p-4 text-xs font-mono-tabular text-[#94A3B8]">
+    Loading galactic module...
+  </div>
+);
 
 export type GalaxyTileId =
   | 'holomap'
@@ -106,6 +124,7 @@ export type FactionsSubTabId =
 interface FactionsPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  simpleMode?: boolean;
   showAllUnlocked?: boolean;
   onToggleShowAllUnlocked?: () => void;
   requestedSubTab?: { tab: FactionsSubTabId; nonce: number } | null;
@@ -144,6 +163,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
   ({
     state,
     catalog,
+    simpleMode = false,
     showAllUnlocked = false,
     onToggleShowAllUnlocked,
     requestedSubTab,
@@ -313,7 +333,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
 
     const galaxyTiles = allGalaxyTiles.filter((t) => visibleGalaxyIds.includes(t.id));
 
-    const galaxyDesk = useMemo(() => buildGalaxyCommandDesk(state, catalog), [state, catalog]);
+    const galaxyDesk = useMemo(
+      () => (!simpleMode ? buildGalaxyCommandDesk(state, catalog) : null),
+      [simpleMode, state, catalog]
+    );
     const handleGalaxyDeskAction = (actionId: string) => {
       if (actionId.startsWith('galaxy_travel:')) {
         const pid = actionId.slice('galaxy_travel:'.length);
@@ -334,9 +357,15 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
         {/* Single-Row Segmented Bar — Tier-locked Senate hidden until unlocked */}
         <TabActionGrid
           ariaLabel="Galaxy sections"
-          related={activeTile === 'holomap' ? [['ships','Shipyard'], ['winds','Trade Winds'], ['wars','Front lines']] :
-            activeTile === 'factions' ? [['wars','Front lines'], ['beacon','Rescue'], ['atlas','Atlas']] :
-            [['factions','Factions'], ['dispatch','News'], ['codex','Lore']]}
+          related={
+            simpleMode
+              ? undefined
+              : activeTile === 'holomap'
+                ? [['ships','Shipyard'], ['winds','Trade Winds'], ['wars','Front lines']]
+                : activeTile === 'factions'
+                  ? [['wars','Front lines'], ['beacon','Rescue'], ['atlas','Atlas']]
+                  : [['factions','Factions'], ['dispatch','News'], ['codex','Lore']]
+          }
           testIdPrefix="factions-subtab"
           items={galaxyTiles}
           activeId={activeTile}
@@ -361,24 +390,54 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
           }
         />
 
-        <UnifiedCommandDesk model={galaxyDesk} onAction={handleGalaxyDeskAction} />
+        {galaxyDesk && <UnifiedCommandDesk model={galaxyDesk} onAction={handleGalaxyDeskAction} />}
 
         {/* ============================================================
-            1. HOLOMAP — Collapsible Star Chart & Travel Hub
+            1. HOLOMAP — Star Chart & Travel Hub first, expeditions below
            ============================================================ */}
-        {activeTile === 'holomap' && onCommitState && (() => {
+        {activeTile === 'holomap' && (
+          <CollapsibleSection
+            id="factions-holomap"
+            sectionKey="galaxy_holomap"
+            defaultOpen
+            testId="factions-holomap-section"
+            title="Galactic Holomap & Hyperlanes"
+            subtitle="Chart sectors, jump between worlds, launch convoys, and inspect planetary control"
+            meta={era?.shortName ?? state.eraId}
+            metaAccentClass="text-[#D98A2B]"
+            icon={<Compass className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+            borderClass="border-white/[0.11]"
+            bgClass="bg-[#11151B]"
+          >
+            <div className="p-2.5 sm:p-3">
+              <Suspense fallback={GalaxyModuleFallback}>
+                <GalaxyMapPanel
+                  state={state}
+                  catalog={catalog}
+                  onTravelPlanet={onTravelPlanet}
+                  onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
+                  onLaunchFrontLineOp={onLaunchFrontLineOp}
+                  onLaunchPlanetaryConquest={onLaunchPlanetaryConquest}
+                />
+              </Suspense>
+            </div>
+          </CollapsibleSection>
+        )}
+        {activeTile === 'holomap' && !simpleMode && onCommitState && (() => {
           const frontierTabs: UnifiedConsoleTabItem[] = [];
           if (onTravelPlanet) {
             frontierTabs.push({
               id: 'odyssey',
               label: 'Odyssey',
               content: (
-                <Odyssey
-                  state={state}
-                  catalog={catalog}
-                  commit={onCommitState}
-                  travel={onTravelPlanet}
-                />
+                <Suspense fallback={GalaxyModuleFallback}>
+                  <Odyssey
+                    state={state}
+                    catalog={catalog}
+                    commit={onCommitState}
+                    travel={onTravelPlanet}
+                  />
+                </Suspense>
               ),
             });
           }
@@ -398,39 +457,17 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             />
           );
         })()}
-        {activeTile === 'holomap' && (
-          <CollapsibleSection
-            id="factions-holomap"
-            sectionKey="galaxy_holomap"
-            defaultOpen
-            testId="factions-holomap-section"
-            title="Galactic Holomap & Hyperlanes"
-            subtitle="Chart sectors, jump between worlds, launch convoys, and inspect planetary control"
-            meta={era?.shortName ?? state.eraId}
-            metaAccentClass="text-[#D98A2B]"
-            icon={<Compass className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
-            borderClass="border-white/[0.11]"
-            bgClass="bg-[#11151B]"
-          >
-            <div className="p-2.5 sm:p-3">
-              <GalaxyMapPanel
-                state={state}
-                catalog={catalog}
-                onTravelPlanet={onTravelPlanet}
-                onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
-                onLaunchFrontLineOp={onLaunchFrontLineOp}
-                onLaunchPlanetaryConquest={onLaunchPlanetaryConquest}
-              />
-            </div>
-          </CollapsibleSection>
-        )}
 
         {/* ============================================================
             2. FACTIONS — Multi-Year Galactic Crises + Sector Sieges
            ============================================================ */}
         {activeTile === 'factions' && (
           <div className="space-y-3">
-            {onCommitState && <Dispatches key={state.id} s={state} c={catalog} factions={activeFactions} commit={onCommitState}/>}
+            {onCommitState && (
+              <Suspense fallback={null}>
+                <Dispatches key={state.id} s={state} c={catalog} factions={activeFactions} commit={onCommitState} />
+              </Suspense>
+            )}
             <CollapsibleSection
               id="factions-crises"
               sectionKey="galaxy_crises"
@@ -780,7 +817,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
           <CollapsibleSection
             id="factions-supply-chain"
             sectionKey="galaxy_supply_chain"
-            defaultOpen
+            defaultOpen={!simpleMode}
             testId="factions-supply-chain-section"
             title="Fleet Supply Chain Matrix"
             subtitle="Track hyperlane convoy routes, faction trade standings, and regional escort readiness"
@@ -790,12 +827,14 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             borderClass="border-white/[0.11]"
             bgClass="bg-[#11151B]"
           >
-            <FleetSupplyChainMatrix
-              state={state}
-              catalog={catalog}
-              onCommitState={onCommitState}
-              onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
-            />
+            <Suspense fallback={GalaxyModuleFallback}>
+              <FleetSupplyChainMatrix
+                state={state}
+                catalog={catalog}
+                onCommitState={onCommitState}
+                onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
+              />
+            </Suspense>
           </CollapsibleSection>
         )}
 
@@ -907,7 +946,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                         onClick={() =>
                           setExpandedFactionId((curr) => (curr === fac.id ? null : fac.id))
                         }
-                        className={`min-h-[40px] px-3 rounded border text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                        className={`min-h-[44px] px-3 rounded border text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
                           isExpanded
                             ? 'border-[#D98A2B] bg-[#1A150E] text-[#ECEFF4]'
                             : 'border-white/[0.12] bg-[#0D1117] text-[#CBD5E1] hover:border-white/25'
@@ -924,7 +963,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
 
                     {/* Expanded Intelligence Dossier + Diplomacy / Defection / Codex */}
                     {isExpanded && (
-                      <FactionDossierView
+                      <Suspense fallback={GalaxyModuleFallback}>
+                        <FactionDossierView
                         faction={fac}
                         dossier={dossier}
                         eraName={era?.name}
@@ -1036,6 +1076,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                           </>
                         }
                       />
+                      </Suspense>
                     )}
                   </article>
                 );
@@ -1411,17 +1452,19 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               )}
 
               {onCommitState && (
-                <SenateCoalitionDesk
-                  state={state}
-                  catalog={catalog}
-                  onCommitState={(next, msg, tone) =>
-                    onCommitState(
-                      next,
-                      msg ?? 'Coalition floor updated.',
-                      tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
-                    )
-                  }
-                />
+                <Suspense fallback={GalaxyModuleFallback}>
+                  <SenateCoalitionDesk
+                    state={state}
+                    catalog={catalog}
+                    onCommitState={(next, msg, tone) =>
+                      onCommitState(
+                        next,
+                        msg ?? 'Coalition floor updated.',
+                        tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+                      )
+                    }
+                  />
+                </Suspense>
               )}
             </div>
           </CollapsibleSection>
@@ -1493,14 +1536,9 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
            ============================================================ */}
         {activeTile === 'timeline' && (
           <div id="galaxy-canon-divergence" className="space-y-3">
-            <CanonDivergenceView
-              inline
-              state={state}
-              catalog={catalog}
-              onOpenLocalLoreMaster={
-                onSelectAction ? () => onSelectAction('local_lore_master') : undefined
-              }
-            />
+            <Suspense fallback={GalaxyModuleFallback}>
+              <CanonDivergenceView inline state={state} catalog={catalog} />
+            </Suspense>
             {era && (
               <CollapsibleSection
                 id="factions-era-timeline"

@@ -4,6 +4,7 @@ export {
   routedTab,
   migrateLegacyTabId,
   getLifeStageProfile,
+  getVisiblePrimaryTabs,
 } from './navigation/tabs';
 export type { PrimaryTabId, LegacyTabId, LifeStageId, LifeStageProfile } from './navigation/tabs';
 export { computeNextTurnDirective, computePrioritySuggestions } from './navigation/priorities';
@@ -13,6 +14,7 @@ export {
   createDefaultNavigationPrefs,
   loadNavigationPrefs,
   saveNavigationPrefs,
+  toggleSimpleMode,
   recordRecentPlanet,
   toggleBookmarkedPlanet,
   saveLastSubTab,

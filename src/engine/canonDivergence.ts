@@ -10,6 +10,7 @@ import {
   getEffectiveDivergenceRankTier,
   recordDivergenceInput,
   recordGameplayDivergenceSignal,
+  spawnDivergenceSplinter,
 } from './divergenceEngine';
 import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
@@ -242,13 +243,33 @@ export function triggerCanonDivergence(
       }, state.chronicle),
   };
 
-  nextState = recordDivergenceInput(nextState, {
-    source: 'canon_flashpoint',
-    threadId: mapFlashpointToThread(def),
-    pressureDelta: 18,
-    divergenceDelta: 12,
-    summary: filledHeadline,
+  const linkedThreadId = mapFlashpointToThread(def);
+  nextState = recordDivergenceInput(
+    nextState,
+    {
+      source: 'canon_flashpoint',
+      threadId: linkedThreadId,
+      pressureDelta: 18,
+      divergenceDelta: 12,
+      summary: filledHeadline,
+    },
+    catalog
+  );
+
+  const postDiv = ensureReactiveDivergenceState(nextState);
+  const nextSplinters = spawnDivergenceSplinter(nextState, catalog, {
+    threadId: linkedThreadId,
+    sourceFlashpointId: def.id,
+    foundingCause: `${def.shortLabel}: ${def.butterflyEffects[0] ?? def.summary}`,
+    initialStrength: 72,
   });
+  nextState = {
+    ...nextState,
+    divergenceEngine: {
+      ...postDiv,
+      splinters: nextSplinters,
+    },
+  };
 
   return {
     state: nextState,

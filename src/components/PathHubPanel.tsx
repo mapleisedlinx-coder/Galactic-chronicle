@@ -71,6 +71,7 @@ function extractOpsDesk(subTab: string | undefined): PathOpsDeskId | undefined {
 interface PathHubPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  simpleMode?: boolean;
   showAllUnlocked: boolean;
   onToggleShowAllUnlocked?: () => void;
   requestedMode?: { mode: PathHubMode; subTab?: string; nonce: number } | null;
@@ -110,8 +111,15 @@ interface PathHubPanelProps {
 }
 
 export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
-  const { state, catalog, showAllUnlocked, requestedMode, careerSubTabRequest, activitiesSubTabRequest } =
-    props;
+  const {
+    state,
+    catalog,
+    simpleMode = false,
+    showAllUnlocked,
+    requestedMode,
+    careerSubTabRequest,
+    activitiesSubTabRequest,
+  } = props;
 
   const isJediYouth = isActiveJediYouthApprentice(state, catalog);
   const isEarlyYounglingView = state.age <= 5 && !showAllUnlocked && isJediYouth;
@@ -362,17 +370,24 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
             tile={validTile} select={handleSelectTile} ops={opsUnlocked} eligible={promoEligible} count={eraJobCount}/> :
           <TabActionGrid
             ariaLabel="Career sections"
-            related={state.age < 18 ? [['youth','Study focus'], ['school','Education']] :
-              validTile === 'duty' ? [['service','Service'], ['role','Assignment'], ['school','Education']] :
-              validTile === 'jobs' ? [['school','Education'], ['history','Past roles']] :
-              [['redline','Redline'], ['garage','Garage'], ['gear','Armory'], ['atlas','Atlas'], ['wars','Front lines']]}
+            related={
+              simpleMode
+                ? undefined
+                : state.age < 18
+                  ? [['youth','Study focus'], ['school','Education']]
+                  : validTile === 'duty'
+                    ? [['service','Service'], ['role','Assignment'], ['school','Education']]
+                    : validTile === 'jobs'
+                      ? [['school','Education'], ['history','Past roles']]
+                      : [['redline','Redline'], ['garage','Garage'], ['gear','Armory'], ['atlas','Atlas'], ['wars','Front lines']]
+            }
             testIdPrefix="path-subtab"
             items={visiblePathTiles}
             activeId={validTile}
             onChange={handleSelectTile}
           />}
 
-          <UnifiedCommandDesk model={careerDesk} onAction={handleCareerDeskAction} />
+          {!simpleMode && <UnifiedCommandDesk model={careerDesk} onAction={handleCareerDeskAction} />}
 
           <Suspense
             fallback={
@@ -402,6 +417,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
               <CareerPanel
                 state={state}
                 catalog={catalog}
+                simpleMode={simpleMode}
                 hideHeaderNav
                 requestedSubTab={props.careerSubTabRequest}
                 activeSubTab={validTile}

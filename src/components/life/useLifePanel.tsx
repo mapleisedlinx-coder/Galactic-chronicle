@@ -74,6 +74,7 @@ export interface LifePanelProps {
   assets?: boolean;
   state: CharacterState;
   catalog: GameCatalog;
+  simpleMode?: boolean;
   showAllUnlocked?: boolean;
   onToggleShowAllUnlocked?: () => void;
   onBrowseItems?: (category: LifeAssetType, name: string) => void;
@@ -144,6 +145,7 @@ export function useLifePanel({
   state,
   catalog,
   assets = false,
+  simpleMode = false,
   showAllUnlocked = false,
   onToggleShowAllUnlocked,
   requestedSubTab,
@@ -204,11 +206,11 @@ export function useLifePanel({
     exchange: false,
     pets: false,
     social: true,
-    daily: false,
+    daily: true,
     minigames: false,
     force: true,
-    shipyard: false,
-    shop: false,
+    shipyard: true,
+    shop: true,
     crime: false,
     celebrity_fame: false,
     endgame: false,
@@ -367,7 +369,7 @@ export function useLifePanel({
     {id: 'overview', label: 'Overview', icon: Compass},
     {
       id: 'living',
-      label: 'Living',
+      label: 'Living & Health',
       icon: Heart,
       alert: Boolean(state.activeInjury || state.stats.health < 75),
       badge: state.activeInjury
@@ -378,20 +380,20 @@ export function useLifePanel({
     },
     {
       id: 'family',
-      label: 'People',
+      label: 'People & Family',
       icon: Users,
       badge: (livingRelationshipsCount + petCompanionCount) || undefined,
     },
     {
       id: 'wealth',
-      label: state.prison ? 'Cell' : 'Wealth',
+      label: state.prison ? 'Cell' : 'Money & Shop',
       icon: state.prison ? ShieldAlert : Coins,
       alert: Boolean(state.prison),
       badge: state.prison ? `${state.prison.yearsRemaining}y` : undefined,
     },
     {
       id: 'gear',
-      label: state.forceSensitive ? 'Gear & Force' : 'Gear',
+      label: state.forceSensitive ? 'Ship & Force' : 'Ship & Gear',
       icon: Sparkles,
       badge: gearBadgeCount > 0 ? gearBadgeCount : undefined,
     },
@@ -442,6 +444,7 @@ export function useLifePanel({
     onCommitExpansionState,
     onOpenSuccessionPreview,
     assets,
+    simpleMode,
     showAllUnlocked,
     activeTile,
     crimeTierFilter,

@@ -14,6 +14,7 @@ interface TabBadgeInfo {
 
 export interface MobileBottomDockProps {
   activeTab: PrimaryNavTab;
+  visibleTabs?: PrimaryNavTab[];
   unreadEventNotice: string | null;
   stageTabLabels: Record<PrimaryNavTab, string>;
   tabBadges?: Partial<Record<PrimaryNavTab, TabBadgeInfo>> | null;
@@ -25,6 +26,7 @@ export interface MobileBottomDockProps {
 
 export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
   activeTab,
+  visibleTabs,
   unreadEventNotice,
   stageTabLabels,
   tabBadges,
@@ -154,25 +156,45 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
           )}
         </div>
       )}
-      <div className="ri-dock">
-        {section('self')}
-        {section('path')}
-        <button
-          type="button"
-          className="ri-age"
-          disabled={!alive || turnBlocked}
-          onClick={onAgeUp}
-          aria-label="Advance 1 Year"
-          data-testid="mobile-ageup-btn"
-          data-eligible-ageup={alive && !turnBlocked ? 'true' : 'false'}
-        >
-          <FastForward size={17} aria-hidden />
-          +1 Yr
-        </button>
-        {section('galaxy')}
-        {section('assets')}
-        {section('chronicle')}
-      </div>
+      {(() => {
+        const defaultTabs: PrimaryNavTab[] = ['self', 'path', 'galaxy', 'assets', 'chronicle'];
+        const tabs =
+          visibleTabs && visibleTabs.length > 0
+            ? visibleTabs.includes(activeTab)
+              ? visibleTabs
+              : [...visibleTabs, activeTab]
+            : defaultTabs;
+        const leftCount = Math.min(2, Math.floor(tabs.length / 2));
+        const leftTabs = tabs.slice(0, leftCount);
+        const rightTabs = tabs.slice(leftCount);
+        const gridCols =
+          tabs.length === 5
+            ? '1fr 1fr .92fr 1fr 1fr 1.15fr'
+            : `${leftTabs.map(() => '1fr').join(' ')} 1fr ${rightTabs.map(() => '1fr').join(' ')}`;
+
+        return (
+          <div className="ri-dock" style={{ gridTemplateColumns: gridCols }}>
+            {leftTabs.map((id) => (
+              <React.Fragment key={id}>{section(id)}</React.Fragment>
+            ))}
+            <button
+              type="button"
+              className="ri-age"
+              disabled={!alive || turnBlocked}
+              onClick={onAgeUp}
+              aria-label="Advance 1 Year"
+              data-testid="mobile-ageup-btn"
+              data-eligible-ageup={alive && !turnBlocked ? 'true' : 'false'}
+            >
+              <FastForward size={17} aria-hidden />
+              +1 Yr
+            </button>
+            {rightTabs.map((id) => (
+              <React.Fragment key={id}>{section(id)}</React.Fragment>
+            ))}
+          </div>
+        );
+      })()}
     </nav>
   );
 };

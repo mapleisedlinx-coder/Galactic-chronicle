@@ -1,0 +1,339 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { BASE_CATALOG } from './catalog';
+import {
+  computeActiveDivergenceWorldEffects,
+  createCharacter,
+  getCanonFlashpointsForCharacter,
+  triggerCanonDivergence,
+} from './engine';
+import {
+  PERSONAL_THREAD_PRESSURE_CAP,
+  REGIONAL_THREAD_PRESSURE_CAP,
+  advanceReactiveDivergenceOnAgeUp,
+  buildCausalGraphSnapshot,
+  carrySplintersAcrossEra,
+  enactReactiveDivergenceFork,
+  enactRegionalCompact,
+  ensureReactiveDivergenceState,
+  getReactiveDivergenceGateSummary,
+  getThreadMeta,
+  inheritDivergenceEngineForHeir,
+  interactWithDivergenceSplinter,
+  recordDivergenceInput,
+  resolveValidSplinterHomeworld,
+  spawnDivergenceSplinter,
+  steerDivergenceThread,
+} from './divergenceEngine';
+import { conductLocalLoreMasterHearing } from './localLoreMaster';
+import type { CharacterState, PlanetData } from './types';
+
+const loadedPlanets: PlanetData[] = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/data/planets.json'), 'utf8')
+);
+const TEST_CATALOG = {
+  ...BASE_CATALOG,
+  planets: loadedPlanets,
+};
+
+function makeCharacter(rankTier: number, age = 28): CharacterState {
+  const base = createCharacter(
+    TEST_CATALOG,
+    {
+      name: 'Kaelen Voss',
+      speciesId: 'human',
+      gender: 'male',
+      eraId: 'clone_wars',
+      factionId: 'galactic_republic',
+      forceSensitive: true,
+      startingAge: age,
+    },
+    () => 0.42
+  );
+  return {
+    ...base,
+    credits: 120000,
+    actionsRemaining: 5,
+    highestRankTier: rankTier,
+    stats: {
+      ...base.stats,
+      intellect: 88,
+      charisma: 86,
+      combat: 84,
+      morale: 80,
+      health: 92,
+    },
+    forceLevel: 75,
+    factionRep: {
+      ...base.factionRep,
+      galactic_republic: 85,
+    },
+  };
+}
+
+describe('Unified Divergence Engine Overhaul', () => {
+  it('enforces Personal Scope (Tier 1) <= 35% cap while unlocking Regional Influence (Tier 6–13) up to 75%', () => {
+    const rookie = makeCharacter(1, 22);
+    const rookieGates = getReactiveDivergenceGateSummary(rookie);
+    assert.equal(rookieGates.canSteerRegionalThreads, false);
+    assert.equal(rookieGates.canEnactRegionalCompact, false);
+    assert.equal(rookieGates.authorityTierLabel, 'Personal');
+
+    const pushedRookie = recordDivergenceInput(
+      rookie,
+      {
+        source: 'lore_master',
+        threadId: 'diplomatic_reform',
+        pressureDelta: 80,
+        divergenceDelta: 25,
+        summary: 'Grassroots civic rally',
+      },
+      TEST_CATALOG
+    );
+    const rookieThread = ensureReactiveDivergenceState(pushedRookie).threads.find(
+      (t) => t.id === 'diplomatic_reform'
+    );
+    assert.ok(
+      (rookieThread?.progress ?? 0) <= PERSONAL_THREAD_PRESSURE_CAP,
+      `Expected Tier 1 thread progress <= ${PERSONAL_THREAD_PRESSURE_CAP}, got ${rookieThread?.progress}`
+    );
+
+    const loreRes = conductLocalLoreMasterHearing(
+      rookie,
+      TEST_CATALOG,
+      'senate_floor',
+      'What if the Republic signed an early armistice?'
+    );
+    assert.equal(loreRes.advisoryOnly, true);
+    assert.equal(ensureReactiveDivergenceState(loreRes.state).divergenceIndex, 0);
+
+    // Mid-career Regional Officer (Tier 8)
+    let officer = makeCharacter(8, 29);
+    const officerGates = getReactiveDivergenceGateSummary(officer);
+    assert.equal(officerGates.canSteerRegionalThreads, true);
+    assert.equal(officerGates.canEnactRegionalCompact, true);
+    assert.equal(officerGates.authorityTierLabel, 'Regional');
+
+    officer = recordDivergenceInput(
+      officer,
+      {
+        source: 'regional_maneuver',
+        threadId: 'diplomatic_reform',
+        pressureDelta: 80,
+        divergenceDelta: 18,
+        summary: 'Secured sector trade corridor charter',
+      },
+      TEST_CATALOG
+    );
+    const officerThread = ensureReactiveDivergenceState(officer).threads.find(
+      (t) => t.id === 'diplomatic_reform'
+    );
+    assert.equal(officerThread?.progress, REGIONAL_THREAD_PRESSURE_CAP);
+
+    // Enact Regional Compact at >= 50%
+    const compactRes = enactRegionalCompact(officer, TEST_CATALOG, 'diplomatic_reform');
+    assert.equal(compactRes.success, true, compactRes.message);
+    const compactDiv = ensureReactiveDivergenceState(compactRes.state);
+    assert.equal((compactDiv.regionalCompacts ?? []).length, 1);
+    assert.equal((compactDiv.splinters ?? []).length, 1);
+    assert.equal((compactDiv.splinters ?? [])[0].posture, 'allied');
+
+    const worldFx = computeActiveDivergenceWorldEffects(compactRes.state);
+    assert.equal(worldFx.regionalCompactCount, 1);
+    assert.ok(worldFx.annualRippleDividend >= 350, 'Regional Compact contributes dividend');
+  });
+
+  it('builds counter-thread backlash on opposing threads and lets Regional steering ease tension', () => {
+    let leader = makeCharacter(10, 31);
+    const counterId = getThreadMeta('diplomatic_reform').counterThreadId;
+
+    leader = recordDivergenceInput(
+      leader,
+      {
+        source: 'diplomatic_summit',
+        threadId: 'diplomatic_reform',
+        pressureDelta: 36,
+        divergenceDelta: 10,
+        summary: 'Brokered Mid Rim decentralization pact',
+      },
+      TEST_CATALOG
+    );
+    const beforeSteer = ensureReactiveDivergenceState(leader);
+    const counter = beforeSteer.threads.find((t) => t.id === counterId);
+    const beforeCounterPressure = counter?.counterPressure ?? 0;
+    assert.ok(
+      beforeCounterPressure > 0,
+      `Pushing diplomatic_reform raises counterPressure on opposing ${counterId}`
+    );
+
+    const steered = steerDivergenceThread(leader, TEST_CATALOG, counterId);
+    assert.equal(steered.success, true, steered.message);
+    const afterSteer = ensureReactiveDivergenceState(steered.state);
+    const counterAfter = afterSteer.threads.find((t) => t.id === counterId);
+    assert.ok(
+      (counterAfter?.counterPressure ?? 999) < beforeCounterPressure,
+      'Steering a thread dampens its counter-pressure backlash'
+    );
+
+    // Second steer in same year blocked
+    const secondSteer = steerDivergenceThread(steered.state, TEST_CATALOG, 'diplomatic_reform');
+    assert.equal(secondSteer.success, false);
+  });
+
+  it('spawns deduplicated splinters with valid catalog homeworlds, supports diplomacy, and carries across eras and heirs', () => {
+    let leader = makeCharacter(15, 36);
+    const validIds = new Set(TEST_CATALOG.planets.map((p) => p.id));
+
+    // Validate fallback homeworld resolution against catalog.planets
+    const fallbackHw = resolveValidSplinterHomeworld(['nonexistent_planet_xyz'], leader, TEST_CATALOG);
+    assert.ok(
+      validIds.has(fallbackHw.id),
+      `Fallback homeworld ${fallbackHw.id} must exist in catalog.planets`
+    );
+
+    // Spawn a splinter movement and verify homeworld validity + deduplication
+    const firstList = spawnDivergenceSplinter(leader, TEST_CATALOG, {
+      threadId: 'rim_independence',
+      posture: 'contested',
+      foundingCause: 'Outer Rim charter declaration',
+      initialStrength: 55,
+    });
+    leader = {
+      ...leader,
+      divergenceEngine: {
+        ...ensureReactiveDivergenceState(leader),
+        splinters: firstList,
+      },
+    };
+    const firstSplinter = firstList[0];
+    assert.ok(firstSplinter, 'Splinter was created');
+    assert.ok(
+      validIds.has(firstSplinter.homeworldId),
+      `Splinter homeworld ${firstSplinter.homeworldId} must exist in catalog.planets`
+    );
+
+    // Duplicate spawn for same thread updates strength in place rather than duplicating
+    const dedupedList = spawnDivergenceSplinter(leader, TEST_CATALOG, {
+      threadId: 'rim_independence',
+      foundingCause: 'Reinforced Rim charter',
+      initialStrength: 68,
+    });
+    assert.equal(dedupedList.length, 1);
+    assert.ok(dedupedList[0].strength > firstSplinter.strength);
+    leader = {
+      ...leader,
+      divergenceEngine: {
+        ...ensureReactiveDivergenceState(leader),
+        splinters: dedupedList,
+      },
+    };
+
+    // Diplomacy interaction (parley)
+    const parley = interactWithDivergenceSplinter(leader, TEST_CATALOG, firstSplinter.id, 'parley');
+    assert.equal(parley.success, true, parley.message);
+    assert.equal(
+      (ensureReactiveDivergenceState(parley.state).splinters ?? [])[0].lastInteractedYear,
+      leader.currentYear
+    );
+
+    // Same-year repeat blocked
+    const repeat = interactWithDivergenceSplinter(
+      parley.state,
+      TEST_CATALOG,
+      firstSplinter.id,
+      'back'
+    );
+    assert.equal(repeat.success, false);
+
+    // Cross-era carry-over
+    const carriedList = carrySplintersAcrossEra(
+      ensureReactiveDivergenceState(parley.state).splinters,
+      'age_of_rebellion',
+      'Age of Rebellion',
+      TEST_CATALOG
+    );
+    assert.equal(carriedList.length, 1);
+    assert.equal(carriedList[0].foundedEraId, 'clone_wars');
+    assert.equal(carriedList[0].activeEraId, 'age_of_rebellion');
+    assert.ok(validIds.has(carriedList[0].homeworldId));
+
+    // Heir inheritance preserves splinters & compacts
+    const inheritedDiv = inheritDivergenceEngineForHeir(parley.state);
+    assert.equal((inheritedDiv.splinters ?? []).length, 1);
+    assert.ok((inheritedDiv.splinters ?? [])[0].strength >= 25);
+
+    // Enacting a Canon Fork spawns linked splinter
+    const primedForFork: CharacterState = {
+      ...leader,
+      divergenceEngine: {
+        ...ensureReactiveDivergenceState(leader),
+        threads: ensureReactiveDivergenceState(leader).threads.map((t) =>
+          t.id === 'order_survival' ? { ...t, progress: 72 } : t
+        ),
+      },
+    };
+    const forked = enactReactiveDivergenceFork(
+      primedForFork,
+      TEST_CATALOG,
+      'order_survival',
+      'fracture_open'
+    );
+    assert.equal(forked.success, true, forked.message);
+    assert.ok(
+      (ensureReactiveDivergenceState(forked.state).splinters ?? []).some(
+        (s) => s.linkedThreadId === 'order_survival'
+      ),
+      'Open fracture spawns a linked splinter movement'
+    );
+
+    // Enacting a canon flashpoint spawns a linked splinter
+    const eraFp = getCanonFlashpointsForCharacter(leader, TEST_CATALOG).find(
+      (fp) => fp.eraMatches && fp.eligible
+    );
+    assert.ok(eraFp, 'Leader has an eligible Clone Wars Canon Flashpoint');
+    const fpState = triggerCanonDivergence(leader, TEST_CATALOG, eraFp!.def.id);
+    assert.equal(fpState.success, true, fpState.message);
+    assert.ok(
+      (ensureReactiveDivergenceState(fpState.state).splinters ?? []).some(
+        (s) => s.sourceFlashpointId === eraFp!.def.id
+      ),
+      'Enacting a Canon Flashpoint spawns a linked splinter movement'
+    );
+  });
+
+  it('builds a valid 3-column Causal Web snapshot linking catalysts, threads, counter-threads, and outcomes', () => {
+    let leader = makeCharacter(14, 34);
+    const counterId = getThreadMeta('diplomatic_reform').counterThreadId;
+
+    leader = recordDivergenceInput(
+      leader,
+      {
+        source: 'legislation',
+        threadId: 'diplomatic_reform',
+        pressureDelta: 55,
+        divergenceDelta: 12,
+        summary: 'Passed Outer Rim Relief Charter',
+      },
+      TEST_CATALOG
+    );
+    leader = advanceReactiveDivergenceOnAgeUp(leader, TEST_CATALOG);
+    const snapshot = buildCausalGraphSnapshot(leader, TEST_CATALOG, 'diplomatic_reform');
+
+    assert.equal(snapshot.selectedThreadId, 'diplomatic_reform');
+    assert.ok(snapshot.catalysts.length >= 1, 'Includes catalyst nodes');
+    assert.ok(
+      snapshot.threads.some((n) => n.threadId === 'diplomatic_reform'),
+      'Includes selected thread node'
+    );
+    assert.ok(
+      snapshot.threads.some((n) => n.threadId === counterId && n.isCounter),
+      'Includes opposing counter-thread node'
+    );
+    assert.ok(snapshot.outcomes.length >= 1, 'Includes downstream outcome nodes');
+    assert.ok(snapshot.edges.some((e) => e.kind === 'counter'), 'Includes counter-pressure edge');
+    assert.ok(snapshot.edges.some((e) => e.kind === 'catalyst'), 'Includes catalyst edge');
+  });
+});

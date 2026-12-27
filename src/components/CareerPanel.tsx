@@ -1,7 +1,5 @@
-import { AffairsDesk } from './AffairsDesk';
 import { Boardroom } from './LazyConsoles';
-import { ServiceDesk } from './ServiceDesk';
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -17,31 +15,63 @@ import { CollapsibleSection } from './CollapsibleSection';
 import { SubTabBar } from './SubTabBar';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { PinnedCareerGoalCard } from './PinnedCareerGoalCard';
-import { CareerFleetAndEspionageSections } from './GalacticSystems2To7Panels';
-import { Frontlines } from './Frontlines';
-import { BeaconCommand } from './BeaconCommand';
-import { MilitaryOperationsDesk } from './MilitaryOperationsDesk';
 import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import {
   evaluateBorderShiftImpact,
   resolveDisplacedCareerAction,
   type DisplacedCareerActionId,
 } from '../engine/borderShiftImpact';
-import { UnderworldSyndicateTab } from './UnderworldSyndicateTab';
-import { SovereignCommandRoom } from './SovereignCommandRoom';
 import { useCareerPanel } from './career/useCareerPanel';
 import type { CareerPanelProps } from './career/useCareerPanel';
 import { AssignmentView } from './career/AssignmentView';
 import { ReadinessView } from './career/ReadinessView';
-import { BusinessView } from './career/BusinessView';
-import { ElectionsView } from './career/ElectionsView';
-import { CommandView } from './career/CommandView';
 import { JobBoardView } from './career/JobBoardView';
 import { WorkplaceDesk } from './WorkplaceDesk';
+
+const AffairsDesk = lazy(() =>
+  import('./AffairsDesk').then((m) => ({ default: m.AffairsDesk }))
+);
+const ServiceDesk = lazy(() =>
+  import('./ServiceDesk').then((m) => ({ default: m.ServiceDesk }))
+);
+const CareerFleetAndEspionageSections = lazy(() =>
+  import('./GalacticSystems2To7Panels').then((m) => ({
+    default: m.CareerFleetAndEspionageSections,
+  }))
+);
+const Frontlines = lazy(() => import('./Frontlines').then((m) => ({ default: m.Frontlines })));
+const BeaconCommand = lazy(() =>
+  import('./BeaconCommand').then((m) => ({ default: m.BeaconCommand }))
+);
+const MilitaryOperationsDesk = lazy(() =>
+  import('./MilitaryOperationsDesk').then((m) => ({ default: m.MilitaryOperationsDesk }))
+);
+const UnderworldSyndicateTab = lazy(() =>
+  import('./UnderworldSyndicateTab').then((m) => ({ default: m.UnderworldSyndicateTab }))
+);
+const SovereignCommandRoom = lazy(() =>
+  import('./SovereignCommandRoom').then((m) => ({ default: m.SovereignCommandRoom }))
+);
+const BusinessView = lazy(() =>
+  import('./career/BusinessView').then((m) => ({ default: m.BusinessView }))
+);
+const ElectionsView = lazy(() =>
+  import('./career/ElectionsView').then((m) => ({ default: m.ElectionsView }))
+);
+const CommandView = lazy(() =>
+  import('./career/CommandView').then((m) => ({ default: m.CommandView }))
+);
+
+const CareerModuleFallback = (
+  <div className="rounded-xl border border-white/[0.08] bg-[#10151E] p-4 text-xs font-mono-tabular text-[#94A3B8]">
+    Loading career console...
+  </div>
+);
 
 export type { CareerSubTabId } from './career/useCareerPanel';
 
 export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
+  const simpleMode = Boolean(props.simpleMode);
   const panel = useCareerPanel(props);
   const {
     state,
@@ -185,42 +215,46 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
 
       {/* UNIFIED SOVEREIGN COMMAND ROOM (3-Lens Switcher: Reign & Crises, Staff & Decrees, Dynasty + Yearly Sovereign Agenda) */}
       {(activeSubTab === 'sovereignty' || activeSubTab === 'supremacy') && (
-        <SovereignCommandRoom
-          state={state}
-          catalog={catalog}
-          currentJob={currentJob}
-          currentFaction={currentFaction}
-          dutyDisabled={dutyDisabled}
-          activeLens={sovereignLens}
-          onSelectLens={setSovereignLens}
-          sovereigntySummary={sovereigntySummary}
-          tierAuthority={tierAuthority}
-          apexJobLadder={apexJobLadder}
-          galacticState={galacticState}
-          divergenceScenarios={divergenceScenarios}
-          activeScenarioId={activeScenarioId}
-          activeScenario={activeScenario}
-          onSelectScenarioId={setSelectedScenarioId}
-          onOpenSyndicate={() => setActiveSubTab('syndicate')}
-          onPromote={onPromote}
-          onSelectAction={onSelectAction}
-          onExecuteDirective={onExecuteDirective}
-          onCommitExpansionState={onCommitExpansionState}
-          onMythicAction={handleMythicAction}
-        />
+        <Suspense fallback={CareerModuleFallback}>
+          <SovereignCommandRoom
+            state={state}
+            catalog={catalog}
+            currentJob={currentJob}
+            currentFaction={currentFaction}
+            dutyDisabled={dutyDisabled}
+            activeLens={sovereignLens}
+            onSelectLens={setSovereignLens}
+            sovereigntySummary={sovereigntySummary}
+            tierAuthority={tierAuthority}
+            apexJobLadder={apexJobLadder}
+            galacticState={galacticState}
+            divergenceScenarios={divergenceScenarios}
+            activeScenarioId={activeScenarioId}
+            activeScenario={activeScenario}
+            onSelectScenarioId={setSelectedScenarioId}
+            onOpenSyndicate={() => setActiveSubTab('syndicate')}
+            onPromote={onPromote}
+            onSelectAction={onSelectAction}
+            onExecuteDirective={onExecuteDirective}
+            onCommitExpansionState={onCommitExpansionState}
+            onMythicAction={handleMythicAction}
+          />
+        </Suspense>
       )}
 
       {/* SYNDICATE TAB (Underworld & Smuggling: Vigo / Shadow Vigo Ladders & Dynamic Influence-Based Smuggling Route Control) */}
       {activeSubTab === 'syndicate' && (
-        <UnderworldSyndicateTab
-          state={state}
-          catalog={catalog}
-          dutyDisabled={dutyDisabled}
-          onApplyJob={onApplyJob}
-          onPromote={onPromote}
-          onCommitExpansionState={onCommitExpansionState}
-          onOpenSupremacy={() => setActiveSubTab('supremacy')}
-        />
+        <Suspense fallback={CareerModuleFallback}>
+          <UnderworldSyndicateTab
+            state={state}
+            catalog={catalog}
+            dutyDisabled={dutyDisabled}
+            onApplyJob={onApplyJob}
+            onPromote={onPromote}
+            onCommitExpansionState={onCommitExpansionState}
+            onOpenSupremacy={() => setActiveSubTab('supremacy')}
+          />
+        </Suspense>
       )}
 
       {/* v8.0 Line of Work: Current Role, Workplace Desk & Promotion Review on top; extra desks folded below */}
@@ -330,21 +364,26 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
         });
 
         return (
-          <UnifiedConsoleTabs
-            sectionId="career_duty"
-            testIdPrefix="career-duty-consoles"
-            title="Active Duty & Executive Consoles"
-            subtitle="Frontlines, service desk, affairs, and executive boardroom tucked cleanly below your role"
-            tabs={dutyTabs}
-          />
+          <Suspense fallback={CareerModuleFallback}>
+            <UnifiedConsoleTabs
+              sectionId="career_duty"
+              testIdPrefix="career-duty-consoles"
+              title="Active Duty & Executive Consoles"
+              subtitle="Frontlines, service desk, affairs, and executive boardroom tucked cleanly below your role"
+              defaultOpen={!simpleMode}
+              tabs={dutyTabs}
+            />
+          </Suspense>
         );
       })()}
 
       {/* Career Command Readiness Strip */}
-      <ReadinessView panel={panel} />
+      {!simpleMode && <ReadinessView panel={panel} />}
 
       {/* Business Owner Portfolio & Venue Operations Hub */}
-      <BusinessView panel={panel} />
+      <Suspense fallback={null}>
+        <BusinessView panel={panel} />
+      </Suspense>
 
       <CollapsibleSection
         testId="career-path-section"
@@ -714,10 +753,10 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
       </CollapsibleSection>
 
       {/* Run for Office — Multi-Tier Galactic Elections & Appointments */}
-      <ElectionsView panel={panel} />
-
-      {/* Command Vessels, Unique Gear & High-Tier Career Milestones */}
-      <CommandView panel={panel} />
+      <Suspense fallback={null}>
+        <ElectionsView panel={panel} />
+        <CommandView panel={panel} />
+      </Suspense>
       </>
       )}
 
@@ -726,12 +765,14 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
 
       {/* #3 Starfighter Squadron & Capital Flagship Command + #5 Secret Identity & Fulcrum Espionage */}
       {activeSubTab === 'fleet_covert' && (
-        <CareerFleetAndEspionageSections
-          state={state}
-          catalog={catalog}
-          onCommitState={onCommitExpansionState}
-          defaultOpen
-        />
+        <Suspense fallback={CareerModuleFallback}>
+          <CareerFleetAndEspionageSections
+            state={state}
+            catalog={catalog}
+            onCommitState={onCommitExpansionState}
+            defaultOpen
+          />
+        </Suspense>
       )}
     </div>
   );

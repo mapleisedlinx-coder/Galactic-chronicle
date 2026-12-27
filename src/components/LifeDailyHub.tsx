@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronUp,
   Flame,
+  GitBranch,
   Shield,
   Sparkles,
   Trophy,
@@ -22,6 +23,11 @@ import { deriveYearlyDispatches } from '../engine/livingDrama';
 import { getActiveEraPrologue } from '../engine/eraPrologues';
 import { getForceChildEraPrompt } from '../engine/dynastyPactsAndMilestones';
 import { getPromotionReviewSummary } from '../engine/workplaceStories';
+import {
+  ensureReactiveDivergenceState,
+  getReactiveDivergenceGateSummary,
+} from '../engine/divergenceEngine';
+import { getCanonFlashpointsForCharacter } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { QuickLifeStrip } from './QuickLifeStrip';
@@ -89,6 +95,42 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
     [state, catalog]
   );
   const openCareer = links.get('jump-role') ?? links.get('jump-jobs');
+  const openDivergence = links.get('jump-canon_divergence') ?? links.get('jump-timeline');
+
+  const divergenceSummary = useMemo(() => {
+    if (state.age < 13) return null;
+    const divState = ensureReactiveDivergenceState(state);
+    const gates = getReactiveDivergenceGateSummary(state);
+    const criticalThreads = divState.threads.filter((t) => t.progress >= 70).length;
+    const readyCompacts = gates.canEnactRegionalCompact
+      ? divState.threads.filter((t) => t.progress >= 50 && !t.regionalCompactYear).length
+      : 0;
+    const activeSplinters = (divState.splinters ?? []).length;
+    const eligibleFlashpoints = getCanonFlashpointsForCharacter(state, catalog).filter(
+      (fp) => fp.eligible && fp.eraMatches
+    ).length;
+
+    const callouts: string[] = [];
+    if (criticalThreads > 0) {
+      callouts.push(`${criticalThreads} critical thread${criticalThreads > 1 ? 's' : ''}`);
+    }
+    if (eligibleFlashpoints > 0) {
+      callouts.push(`${eligibleFlashpoints} flashpoint${eligibleFlashpoints > 1 ? 's' : ''} ready`);
+    }
+    if (activeSplinters > 0) {
+      callouts.push(`${activeSplinters} splinter${activeSplinters > 1 ? 's' : ''} active`);
+    }
+    if (readyCompacts > 0 && callouts.length < 2) {
+      callouts.push(`${readyCompacts} compact${readyCompacts > 1 ? 's' : ''} ready`);
+    }
+    return {
+      branchTitle: divState.timelineBranchTitle,
+      divergenceIndex: Math.round(divState.divergenceIndex),
+      scopeLabel: gates.authorityTierLabel,
+      calloutText: callouts.length > 0 ? callouts.join(' · ') : `${gates.authorityTierLabel} scope`,
+      hasAlert: criticalThreads > 0 || eligibleFlashpoints > 0 || activeSplinters > 0,
+    };
+  }, [state, catalog]);
 
   if (!state.alive) return null;
 
@@ -242,6 +284,47 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
             className="min-h-[44px] px-3 rounded-lg border border-[#E0A43E]/60 bg-[#261D0D] text-xs font-bold text-[#FDE68A] hover:border-[#FCD34D] whitespace-nowrap"
           >
             Open Workplace Desk
+          </button>
+        </div>
+      )}
+
+      {/* Compact Divergence Hub Quick-Launch Strip (Age 13+) */}
+      {!state.prison && divergenceSummary && openDivergence && (
+        <div
+          data-testid="daily-hub-divergence-strip"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.11] bg-[#0F1722] px-3 py-2"
+        >
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <GitBranch
+              className={`w-4 h-4 shrink-0 ${
+                divergenceSummary.hasAlert ? 'text-[#D98A2B]' : 'text-[#38BDF8]'
+              }`}
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
+                <span className="font-semibold text-[#ECEFF4] truncate">
+                  {divergenceSummary.branchTitle}
+                </span>
+                <span className="font-mono-tabular text-[11px] font-bold text-[#38BDF8] whitespace-nowrap">
+                  {divergenceSummary.divergenceIndex}% divergence
+                </span>
+              </div>
+              <div className="text-[11px] text-[#94A3B8] truncate">
+                {divergenceSummary.calloutText}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            data-testid="daily-hub-open-divergence"
+            onClick={() => {
+              playDatapadTone('nav');
+              openDivergence();
+            }}
+            className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/40 bg-[#122234] hover:border-[#38BDF8]/80 text-xs font-semibold text-[#E0F2FE] whitespace-nowrap transition-colors"
+          >
+            Open Divergence Hub
           </button>
         </div>
       )}
