@@ -1,3 +1,4 @@
+import { remember } from './sharedLife';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { getJobById } from './catalogIndex';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -169,7 +170,7 @@ export function answerWorkMail(s: Life,c: GameCatalog,key: string,choice: string
     stats:stats.stats,statProgress:stats.statProgress,annualStatGains:stats.annualStatGains,
     galactic_heat:(next.galactic_heat ?? 0)+fx.heat,
     promotionMerit:(next.promotionMerit ?? 0)+fx.merit,
-    relationships:next.relationships.map(r=>r.id===fx.person?.id && fx.bond ? {...r,affinity:r.affinity+fx.bond} : r),
+    relationships:next.relationships.map(r=>r.id===fx.person?.id ? remember(s, {...r,affinity:r.affinity+fx.bond}, entry.body) : r),
     workplace:{...wp,memories:wp.memories.map(v=>v.id===m.id ?
       {...v,reply:{action,age:s.age,year:s.currentYear,ending,used:!fx.reference}} : v)},
     chronicle:[entry,...next.chronicle].slice(0,120),

@@ -1,9 +1,33 @@
 {
-  "version": "8.1.0",
-  "codename": "Word Gets Around",
-  "releasedLabel": "Version 8.1",
-  "summary": "Your old dispatch plan turns up in a flight school. Three officers got credit. The cadet who saved the ship didn’t. What you did the first time changes what you can do now.",
+  "version": "8.2.0",
+  "codename": "People Remember",
+  "releasedLabel": "Version 8.2",
+  "summary": "A classmate asks you to keep a secret. Three years later the academy asks for a reference. Eight years after that, you recognise a name on an evacuation list.",
   "highlights": [
+    {
+      "id": "v820_mail",
+      "title": "Personal mail in My Life",
+      "metric": "15 story topics",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Friends invite you out, parents react to your job or new home, and people remember birthdays and anniversaries. Reply for free or leave a message for later."
+    },
+    {
+      "id": "v820_trust",
+      "title": "Who kept the secret?",
+      "metric": "11 years of consequences",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "A classmate’s trust can lead to a tuition bursary and a safer way through an evacuation. Breaking it puts your reputation on the line."
+    },
+    {
+      "id": "v820_memories",
+      "title": "Shared memories",
+      "metric": "12 recent moments per person",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Read your history with each contact. Work through a fight, set a boundary or cut contact. Friends form bonds of their own and former partners pursue new careers."
+    },
     {
       "id": "v810_work_mail",
       "title": "Work mail comes to My Life",

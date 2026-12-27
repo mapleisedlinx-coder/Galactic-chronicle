@@ -1,3 +1,4 @@
+import { tuitionQuote, remember } from '../sharedLife';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
 import { makeLogId } from '../enginePrimitives';
 
@@ -40,8 +41,9 @@ export function enrollEducation(
   if (prog.requiresForceSensitive && !state.forceSensitive) {
     return { state, success: false, message: 'Requires Force sensitivity.' };
   }
-  if (state.credits < prog.cost) {
-    return { state, success: false, message: `Tuition requires ${prog.cost.toLocaleString()} cr.` };
+  const { sponsor, cost } = tuitionQuote(state, prog.cost);
+  if (state.credits < cost) {
+    return { state, success: false, message: `Tuition requires ${cost.toLocaleString()} cr.` };
   }
   const entry: ChronicleEntry = {
     id: makeLogId('edu_enroll', state.currentYear, state.age, state.chronicle.length + 1),
@@ -49,14 +51,18 @@ export function enrollEducation(
     age: state.age,
     type: 'career',
     title: `Enrolled: ${prog.name}`,
-    body: `Paid ${prog.cost.toLocaleString()} credits tuition to begin ${prog.name} (${prog.years}-year program).`,
+    body: `Paid ${cost.toLocaleString()} credits tuition to begin ${prog.name} (${prog.years}-year program).` +
+      (sponsor ? ' ' + sponsor.name + ' secured a ' + (prog.cost - cost) + ' cr bursary.' : ''),
   };
   return {
     success: true,
     message: `Enrolled in ${prog.name} (${prog.years} years).`,
     state: {
       ...state,
-      credits: state.credits - prog.cost,
+      credits: state.credits - cost,
+      relationships: sponsor ? state.relationships.map(r => r !== sponsor ? r :
+        remember(state, { ...r, sharedLife: { ...sponsor.sharedLife!, tuition: false } },
+          'Their recommendation helped you enter ' + prog.name + '.')) : state.relationships,
       activeEducation: {
         programId: prog.id,
         programName: prog.name,

@@ -1,3 +1,4 @@
+import { afterInteraction, isParent } from './sharedLife';
 import { clampRange as clamp } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canTakeFreeRoutine, hasActionPoints, markFreeRoutineUsed } from './actionPoints';
@@ -595,13 +596,13 @@ export function performFamilyCheckIn(
     return { state, success: false, message: 'No living family or close contacts to check in with.' };
   }
 
+  const sender = state.relationships.find(r => r.alive !== false && !r.detained && isParent(r))
+    ?? state.relationships.find(r => r.alive !== false && !r.detained);
   const updatedRelationships = state.relationships.map((rel) =>
     rel.alive === false
       ? rel
-      : {
-          ...rel,
-          affinity: clamp(rel.affinity + 4, 0, 100),
-        }
+      : afterInteraction(state, { ...rel, affinity: clamp(rel.affinity + 4, 0, 100) },
+          rel === sender ? 'checkIn' : 'gather', 'You caught up on a family call.')
   );
 
   const nextMorale = clamp(state.stats.morale + 3, 0, 100);

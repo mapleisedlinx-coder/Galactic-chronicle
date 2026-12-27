@@ -22,6 +22,7 @@ import { deriveYearlyDispatches } from '../engine/livingDrama';
 import { getActiveEraPrologue } from '../engine/eraPrologues';
 import { getForceChildEraPrompt } from '../engine/dynastyPactsAndMilestones';
 import { WorkMail } from './WorkMail';
+import { PersonalMail } from './PersonalMail';
 import { getPromotionReviewSummary } from '../engine/workplaceStories';
 import { playDatapadTone } from '../engine/sound';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -226,6 +227,7 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
         )}
       </div>
 
+      <PersonalMail catalog={catalog} key={state.id + "/" + state.age} state={state} commit={commit}/>
       <WorkMail key={state.id + '/' + state.age} state={state} catalog={catalog} commit={commit}/>
       {/* Promotion review still uses the full checklist on Career. */}
       {!state.prison && promoSummary.eligible && openCareer && (

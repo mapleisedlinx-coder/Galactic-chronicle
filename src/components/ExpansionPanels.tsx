@@ -1,3 +1,4 @@
+import { tuitionQuote } from '../engine/sharedLife';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useState } from 'react';
 import {
@@ -177,7 +178,8 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
               {(catalog.life.educationPrograms ?? []).map((prog) => {
                 const done = (state.completedEducationIds ?? []).includes(prog.id);
                 const studying = state.activeEducation?.programId === prog.id;
-                const canAfford = state.credits >= prog.cost;
+                const { sponsor, cost } = tuitionQuote(state, prog.cost);
+                const canAfford = state.credits >= cost;
                 const ageOk = state.age >= prog.minAge;
                 const forceOk = !prog.requiresForceSensitive || state.forceSensitive;
                 const disabled = done || Boolean(state.activeEducation) || !canAfford || !ageOk || !forceOk || Boolean(state.prison) || !state.alive;
@@ -196,7 +198,8 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                       </div>
                       <p className="text-xs text-[#94A3B8] mt-1">{prog.description}</p>
                       <div className="font-mono-tabular text-[11px] text-[#7B8BA0] mt-1.5">
-                        {prog.years} yrs · Age {prog.minAge}+ · Tuition {prog.cost.toLocaleString()} cr
+                        {prog.years} yrs · Age {prog.minAge}+ · Tuition {cost.toLocaleString()} cr
+                        {sponsor && !done && !studying && <span className="text-[#4EBA87]"> · {sponsor.name} saved you {prog.cost - cost} cr</span>}
                       </div>
                     </div>
                     <button
@@ -213,7 +216,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                               : 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                       }`}
                     >
-                      {done ? 'Degree Earned' : studying ? 'Enrolled' : `Enroll (${prog.cost.toLocaleString()} cr)`}
+                      {done ? 'Degree Earned' : studying ? 'Enrolled' : `Enroll (${cost.toLocaleString()} cr)`}
                     </button>
                   </div>
                 );

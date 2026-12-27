@@ -10,7 +10,7 @@ const server = await preview({ preview: { host: '127.0.0.1', port: 4183, strictP
 let browser, page;
 await mkdir('ui-checks', { recursive: true });
 try {
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }), headless: true });
   const errors = [];
   const byId = name => page.getByTestId(name);
   const openTools = async () => {
@@ -22,6 +22,48 @@ try {
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // 8.2 — a saved argument with no AP. Reply, leave the receipt and restore the same life.
+  {
+    const pilot = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
+    page.setDefaultTimeout(12000);
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(state => {
+      const key = 'sw_life_sim_save_slots_v2';
+      state.actionsRemaining = 0;
+      state.relationships.push({
+        id: 'home', role: 'Parent', name: 'Tara Voss', species: 'Human', age: 54, affinity: 42,
+        sharedLife: { owner: state.id, moments: [], mail: { argue: { age: 25, due: 26 } } },
+      });
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+        slot_1: { slotId: 'slot_1', updatedAt: new Date().toISOString(), state },
+      }));
+    },pilot);
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    const mail = byId('personal-mail');
+    await byId('reply-argue-0').waitFor();
+    assert.match(await mail.innerText(), /Tara Voss/);
+    for (const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      await mail.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await mail.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+        [...el.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44)));
+      await page.screenshot({path:'ui-checks/personal-mail-' + width + '.png'});
+    }
+    await page.setViewportSize({width:390,height:844});
+    await tap('reply-argue-0');
+    await mail.getByRole('button',{ name:'Done' }).tap();
+    await mail.waitFor({state:'detached'});
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2'))
+      .slot_1.state.relationships.find(r => r.id === 'home').sharedLife.mail.argue.answered === 26);
+    await page.reload();
+    await tap('title-continue-btn');
+    await byId('life-tools').waitFor({state:'attached'});
+    assert.equal(await mail.count(), 0);
+    await page.close();
+    console.log('8.2 Personal mail works at three widths. Free reply persisted after closing and reloading.');
+  }
   // An 8.0 workplace record with no contact ID. Respond on My Life, then spend the reference in Career.
   {
     const pilot=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
@@ -896,7 +938,7 @@ try {
   console.log('Immersion restored a home postcard, matched the forecast on arrival, switched motion and toggled ambience');
   // Start a fresh browser process after the scenes and 3D map checks.
   await browser.close();
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }), headless: true });
   page = undefined;
   // Load a 6.0 slot in a fresh profile. Navigate using only visible game controls.
   const historic=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));

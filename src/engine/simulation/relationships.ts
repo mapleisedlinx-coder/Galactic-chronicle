@@ -1,3 +1,5 @@
+import { afterInteraction, isParent } from '../sharedLife';
+import { makeUniqueChronicleId } from '../chronicleIds';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import { divorceSpouse, isLivingSpouseRelationship } from '../deepLifeEngine';
 import type { CharacterState, ChronicleEntry, RelationshipInteractionType } from '../types';
@@ -26,7 +28,7 @@ export function interactWithRelationship(
     };
   }
 
-  const isParentRel = rel.role === 'Parent' || rel.role === 'Guardian';
+  const isParentRel = isParent(rel);
   if (action === 'breakup' && isParentRel) {
     return {
       state,
@@ -69,7 +71,11 @@ export function interactWithRelationship(
       message: `Parted ways with ${rel.name}.`,
       state: {
         ...apRel.state,
-        relationships: state.relationships.filter((r) => r.id !== relId),
+        relationships: rel.role === 'Partner'
+          ? state.relationships.map(r => r !== rel ? r : afterInteraction(state,
+              { ...r, role: 'Former Partner', married: false, affinity: Math.max(0, r.affinity - 25) },
+              'breakup', entry.body))
+          : state.relationships.filter((r) => r.id !== relId),
         stats: { ...apRel.state.stats, morale: clamp(apRel.state.stats.morale - 6, 0, 100) },
         chronicle: [entry, ...state.chronicle].slice(0, 120),
       },
@@ -182,6 +188,21 @@ export function interactWithRelationship(
       : '';
 
   const nextCredits = state.credits - cost + effCreditsGain;
+  const moments = {
+    gift: 'You gave ' + rel.name + ' a keepsake.',
+    compliment: 'You told ' + rel.name + ' what you admired about them.',
+    deep_talk: 'You stayed up talking over caf with ' + rel.name + '.',
+    argue: 'You and ' + rel.name + ' parted on angry terms.',
+    mentor_child: 'You spent the afternoon teaching ' + rel.name + '.',
+    seek_advice: msg,
+    ask_loan: effCreditsGain ? rel.name + ' sent you ' + effCreditsGain + ' credits.' : msg,
+  };
+  const moment = moments[action];
+  extraEntry ??= {
+    id: makeUniqueChronicleId('relationship', state.currentYear, state.chronicle, state.age),
+    year: state.currentYear, age: state.age, type: 'life',
+    title: rel.name + ' · ' + action.replace('_', ' '), body: moment,
+  };
   const relVitals = applyScaledStatMods(apSpend.state, {
     morale: scaleRewardByMultiplier(moraleDelta, relMult),
     charisma: scaleRewardByMultiplier(charismaDelta, relMult),
@@ -198,10 +219,11 @@ export function interactWithRelationship(
       relationships: state.relationships.map((r) => {
         if (r.id !== relId) return r;
         const nextAffinity = clamp(r.affinity + effAffinityDelta, 0, 100);
+        const contact = afterInteraction(state, r, action, moment);
         if (action === 'mentor_child') {
           const prevBonuses = r.mentorStatBonuses ?? {};
           return {
-            ...r,
+            ...contact,
             affinity: nextAffinity,
             mentorshipPoints: (r.mentorshipPoints ?? 0) + 1,
             mentorStatBonuses: {
@@ -212,16 +234,16 @@ export function interactWithRelationship(
         }
         if (action === 'seek_advice') {
           return {
-            ...r,
+            ...contact,
             affinity: nextAffinity,
             lastAdvisedYear: state.currentYear,
           };
         }
-        return { ...r, affinity: nextAffinity };
+        return { ...contact, affinity: nextAffinity };
       }),
       stats: relVitals.stats,
       statProgress: relVitals.statProgress,
-      chronicle: extraEntry ? [extraEntry, ...state.chronicle].slice(0, 120) : state.chronicle,
+      chronicle: [extraEntry, ...state.chronicle].slice(0, 120),
     },
   };
 }

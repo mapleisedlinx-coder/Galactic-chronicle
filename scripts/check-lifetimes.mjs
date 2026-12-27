@@ -1,0 +1,78 @@
+// Run with node --import tsx scripts/check-lifetimes.mjs [count] [start index].
+// Exercise real year transitions and reply to one personal message per year.
+import assert from 'node:assert/strict';
+import { BASE_CATALOG } from '../src/engine/catalog.ts';
+import { buildCatalogForEra, makeSeededRng, jobsForEra, TRANSITIONS, MILESTONES } from '../src/engine/testCatalog.ts';
+import {
+  createCharacter, ageUpYear, resolveEventChoice, getEventById, resolveEraTransition,
+  getTransitionOutcomeForCharacter, resolveCareerMilestone, migrateCharacterState,
+} from '../src/engine/engine.ts';
+import { answerPersonalMail, personalMail } from '../src/engine/personalMail.ts';
+import { socialLock } from '../src/engine/closeTies.ts';
+
+const count = Number(process.argv[2] ?? 1000);
+const start = Number(process.argv[3] ?? 0);
+const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
+const results = { lives: 0, years: 0, replies: 0, restores: 0, topics: {} };
+for (let i = start; i < start + count; i++) {
+  const era = BASE_CATALOG.eras[i % BASE_CATALOG.eras.length];
+  const rng = makeSeededRng(82000 + i);
+  let s = createCharacter(catalogs.get(era.id), {
+    name: 'Case ' + i, eraId: era.id, speciesId: 'human', forceSensitive: i % 2 === 0,
+  }, rng);
+  while (s.alive) {
+    const label = 'case ' + i + ' age ' + s.age + ' era ' + s.eraId;
+    if (s.pendingTransitionId) {
+      const tr = TRANSITIONS.find(t => t.id === s.pendingTransitionId);
+      const c = buildCatalogForEra(tr.from_era, jobsForEra(tr.to_era));
+      const route = getTransitionOutcomeForCharacter(tr,s,c).choices[0];
+      s = resolveEraTransition(s,route.id,c,rng).state;
+    }
+    const c = catalogs.get(s.eraId);
+    if (s.pendingCareerMilestoneId) {
+      const ms = MILESTONES.find(m => m.id === s.pendingCareerMilestoneId);
+      s = resolveCareerMilestone(s,ms.choices[0].id,c).state;
+    }
+    for (let n = 0; s.pendingEventId && n < 10; n++) {
+      const event = getEventById(c,s.pendingEventId) ?? s.pendingProceduralEvent;
+      assert.ok(event,label + ' missing ' + s.pendingEventId);
+      const offset = Math.floor(rng() * event.choices.length);
+      let resolved = false;
+      for (const choice of [...event.choices.slice(offset), ...event.choices.slice(0,offset)]) {
+        const res = resolveEventChoice(s,choice.id,c,rng);
+        if (!res.success) continue;
+        s = res.state;
+        resolved = true;
+        break;
+      }
+      assert.ok(resolved, label + ' blocked ' + event.id);
+    }
+    if (!s.alive) break;
+    if (!socialLock(s)) {
+      const letter = personalMail(s,c)[0];
+      if (letter) {
+        const reply = answerPersonalMail(s,letter.key,Math.floor(rng() * letter.options.length),c);
+        assert.ok(reply,label);
+        assert.equal(s.actionsRemaining,reply.state.actionsRemaining,label);
+        s = reply.state;
+        assert.ok(!personalMail(s,c).some(item => item.key === letter.key),label);
+        results.replies++;
+        results.topics[letter.topic] = (results.topics[letter.topic] ?? 0) + 1;
+      }
+    }
+    if (s.age % 20 === 16) {
+      const restored = migrateCharacterState(JSON.parse(JSON.stringify(s)));
+      assert.deepEqual(personalMail(restored,c).map(l => l.key), personalMail(s,c).map(l => l.key),label);
+      s = restored;
+      results.restores++;
+    }
+    const next = ageUpYear(s,c,rng);
+    assert.equal(next.age,s.age+1,label);
+    assert.ok(next.age <= next.lifespanMax && Object.values(next.stats).every(Number.isFinite),label);
+    s = next;
+    results.years++;
+  }
+  results.lives++;
+  if (results.lives % 25 === 0) console.log(JSON.stringify(results));
+}
+if (results.lives % 25) console.log(JSON.stringify(results));

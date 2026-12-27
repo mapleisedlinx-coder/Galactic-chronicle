@@ -1,3 +1,4 @@
+import { personalYear } from '../personalYear';
 import { dockYear } from '../dockside';
 import { accidentRisk, rememberDraw } from '../infiniteLives';
 import { getDeadEndEraAftermathMilestone } from './eraPacing';
@@ -1377,7 +1378,7 @@ export function ageUpYear(
     end = applyEraPrologueCarryoversOnAgeUp(end, nextYear);
     end = syncLegacyScenarioBadges(end, catalog);
     end = dockYear(end);
-    end = tickWorkplaceYear(end, catalog);
+    end = personalYear(state, tickWorkplaceYear(end, catalog));
     const expected = getAnnualEconomyBreakdown(state,catalog,true).net;
     const shipped = state.winds?.manifest && end.winds?.completed === state.winds.completed+1;
     const shipment = shipped ? end.winds!.net - state.winds!.net + state.winds!.manifest!.cost : 0;

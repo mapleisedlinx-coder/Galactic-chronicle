@@ -1,3 +1,4 @@
+import { remember } from './sharedLife';
 import { grantBonusActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { MIN_MARRIAGE_AGE } from './enginePrimitives';
@@ -484,7 +485,7 @@ export function answerTie(s: Life, id: string, action: TieAction) {
   const affinity = clampInteger(r.affinity + bond, 0, 100);
   if (affinity > r.affinity) body += ' +' + (affinity - r.affinity) + ' bond.';
   const updated: Person = { ...r, role, affinity, closeTie: changed };
-  const state = note({ ...next, relationships: next.relationships.map(p => p === r ? updated : p) },
+  const state = note({ ...next, relationships: next.relationships.map(p => p === r ? remember(s, updated, body) : p) },
     'ties_answer', story.title + ' · ' + r.name, body);
   return { success: true, state, message: r.name + ' · ' + body };
 }

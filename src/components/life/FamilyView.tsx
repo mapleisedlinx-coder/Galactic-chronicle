@@ -1,3 +1,4 @@
+import { historyFor, temperament } from '../../engine/sharedLife';
 import { useState } from 'react';
 import { ArrowRight, Baby, Heart, UserPlus, Users } from 'lucide-react';
 import type { RelationshipInteractionType } from '../../engine/types';
@@ -321,6 +322,8 @@ export function FamilyView({ panel }: { panel: Props }) {
                     rel.affinity >= 60 &&
                     children.length < MAX_CHILDREN;
                   const confirmingSwitch = confirmSwitchChildId === rel.id;
+                  const history = historyFor(state,rel);
+                  const friend = history.friendId && state.relationships.find(r => r.id === history.friendId);
                   const advisedThisYear = rel.lastAdvisedYear === state.currentYear;
                   const deepActions: Array<{ id: RelationshipInteractionType; label: string }> = isDeceased
                     ? []
@@ -385,6 +388,20 @@ export function FamilyView({ panel }: { panel: Props }) {
                               <span className="text-[#4EBA87]"> · Roommate</span>
                             ) : null}
                           </div>
+                          {state.sandboxRules?.challenge == null && (
+                            <div className="text-xs text-[#DFC2CA] pt-1">
+                              {temperament(rel)}
+                              {friend && history.friendship && <span> · {history.friendship === 'close' ? 'Close with ' : 'At odds with '}{friend.name}</span>}
+                              {history.estranged && <p>Estranged · Choose Deep Talk to reopen personal mail.</p>}
+                              {history.tuition && <p>Recommendation ready · Up to 500 cr off your next paid program.</p>}
+                              {history.moments.length > 0 && <details>
+                                <summary className="cursor-pointer py-2 font-semibold">Shared memories ({history.moments.length})</summary>
+                                <ol className="space-y-2 border-l pl-3 border-[#815262] leading-relaxed">
+                                  {history.moments.map((m,i) => <li key={i}><strong>Age {m.age}</strong> · {m.text}</li>)}
+                                </ol>
+                              </details>}
+                            </div>
+                          )}
                           {rel.loreBio && (
                             <p className="text-xs text-[#8FA0B5] leading-snug pt-0.5">
                               {rel.loreBio}

@@ -1,3 +1,4 @@
+import { remember } from '../sharedLife';
 import { canInvite, canVisit, eligibleAdult, memory, socialLock, startTie } from '../closeTies';
 import { tieStories } from '../tieStories';
 import { clampInteger as clamp } from '../limits';
@@ -1600,7 +1601,7 @@ export function runQuickSocialSpark(
       message: msg,
       state: {
         ...s,
-        relationships: [...s.relationships, newContact],
+        relationships: [...s.relationships, remember(s, newContact, msg)],
         stats: {
           ...s.stats,
           morale: clamp(s.stats.morale + 5, 0, 100),
@@ -1631,7 +1632,7 @@ export function runQuickSocialSpark(
     success: true, tone: 'confirm', message: msg,
     state: {
       ...s,
-      relationships: s.relationships.map(r => r === target ? updated : r),
+      relationships: s.relationships.map(r => r === target ? remember(s, updated, msg) : r),
       stats: {
         ...s.stats,
         morale: clamp(s.stats.morale + 6, 0, 100),

@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [8.2 · People Remember](docs/people-remember.md) brings personal mail to My Life. The confidence you keep at 16 can open a route through an evacuation at 27.
+
 - [8.1 · Word Gets Around](docs/word-gets-around.md) brings workplace choices home to My Life. Your reputation opens a new route years later, and references can help you negotiate a raise. [Market research](docs/market-8.1.md)
 
 - [8.0 · Line of Work](docs/line-of-work.md) streamlines My Life into one Daily Hub, puts Current Role on top of Career, and adds Workplace Stories, raise negotiations, and interactive Promotion Reviews.

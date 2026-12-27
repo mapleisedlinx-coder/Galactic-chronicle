@@ -1,3 +1,4 @@
+import { afterInteraction, remember } from './sharedLife';
 import { clampInteger as clamp } from './limits';
 import deepLifeCatalogJson from '../data/deep_life_systems.json';
 import type {
@@ -826,13 +827,13 @@ export function proposeWithVows(
 
   const nextRels = state.relationships.map((r) =>
     r.id === partnerId
-      ? {
+      ? afterInteraction(state, {
           ...r,
           role: 'Spouse',
           married: true,
           alive: true,
           affinity: clamp(r.affinity + (withPrenup ? 6 : 12), 0, 100),
-        }
+        }, 'wedding', 'You exchanged vows.')
       : r
   );
   const weddedSpouse = nextRels.find((r) => r.id === partnerId);
@@ -884,7 +885,8 @@ export function divorceSpouse(
   const settlement = Math.round(state.credits * settlementPct);
   const nextRels = state.relationships.map((r) =>
     r.id === spouseId
-      ? { ...r, role: 'Former Spouse', married: false, alive: true, affinity: clamp(r.affinity - 45, 5, 100) }
+      ? afterInteraction(state, { ...r, role: 'Former Spouse', married: false, alive: true,
+          affinity: clamp(r.affinity - 45, 5, 100) }, 'breakup', 'You finalised your divorce.')
       : r
   );
 
@@ -984,7 +986,8 @@ export function guideChildUpbringing(
       charisma: clamp(state.stats.charisma + 1, 0, 100),
     },
     relationships: state.relationships.map((r) =>
-      r.id === childId ? { ...r, affinity: clamp(r.affinity + 10, 0, 100) } : r
+      r.id === childId ? remember(state, { ...r, affinity: clamp(r.affinity + 10, 0, 100) },
+        `You helped ${child.name} develop the ${spec.trait} trait.`) : r
     ),
     deepLife: {
       ...dl,
@@ -1038,7 +1041,7 @@ export function careForAgingParentOrSibling(
       charisma: clamp(state.stats.charisma + 2, 0, 100),
     },
     relationships: state.relationships.map((r) =>
-      r.id === relativeId ? { ...r, affinity: clamp(r.affinity + 14, 0, 100) } : r
+      r.id === relativeId ? remember(state, { ...r, affinity: clamp(r.affinity + 14, 0, 100) }, text) : r
     ),
     deepLife: {
       ...dl,
