@@ -1,8 +1,8 @@
 {
-  "version": "8.8.2",
-  "codename": "Starlanes",
-  "releasedLabel": "Version 8.8.2",
-  "summary": "See your allegiance from the hangar to the game menu. Explore 36 new illustrations and open the gallery from the title screen.",
+  "version": "8.8.3",
+  "codename": "Holocommand",
+  "releasedLabel": "Version 8.8.3",
+  "summary": "A new responsive operations console puts your life, career, galaxy, assets and chronicle in a consistent reading-first layout. Advance the year from a dedicated mobile control, and see your faction and job station in their proper context.",
   "roadmap": [
     {
       "version": "8.4",
@@ -36,6 +36,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v883_holocommand",
+      "title": "Your life, one clear console",
+      "metric": "5 primary destinations",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "The mobile dock separates advancing a year from navigation and shows remaining actions. Desktop uses a dedicated reading workspace, navigation, and status rail. Your faction and your job still determine the appearance and shortcuts of your station."
+    },
     {
       "id": "v882_starlanes",
       "title": "Places you remember",

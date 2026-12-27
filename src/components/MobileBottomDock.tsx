@@ -21,6 +21,8 @@ export interface MobileBottomDockProps {
   tabBadges?: Partial<Record<PrimaryNavTab, TabBadgeInfo>> | null;
   alive: boolean;
   turnBlocked: boolean;
+  age: number;
+  actionsRemaining: number | null;
   onSelectTab: (tab: PrimaryNavTab) => void;
   onAgeUp: () => void;
 }
@@ -33,6 +35,8 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
   tabBadges,
   alive,
   turnBlocked,
+  age,
+  actionsRemaining,
   onSelectTab,
   onAgeUp,
 }) => {
@@ -164,8 +168,9 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               : [...visibleTabs, activeTab]
             : defaultTabs;
         return (
-          <div className="ri-dock" style={{ gridTemplateColumns: 'repeat(' + tabs.length + ',minmax(0,1fr)) minmax(51px,1fr)' }}>
-            {tabs.map(id => <React.Fragment key={id}>{section(id)}</React.Fragment>)}
+          <>
+          <div className="hc-turn-dock">
+            <div className="hc-turn-context"><strong>Age {age}</strong><span>{actionsRemaining === null ? 'Unlimited actions' : `${actionsRemaining} action${actionsRemaining === 1 ? '' : 's'} left`}</span></div>
             <button
               type="button"
               className="ri-age"
@@ -179,6 +184,10 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               +1 Yr
             </button>
           </div>
+          <div className="ri-dock" style={{ gridTemplateColumns: 'repeat(' + tabs.length + ',minmax(0,1fr))' }}>
+            {tabs.map(id => <React.Fragment key={id}>{section(id)}</React.Fragment>)}
+          </div>
+          </>
         );
       })()}
     </nav>

@@ -41,7 +41,7 @@ export function FlightDeck({state, station, faction, tab, desktop, destinations,
       <FactionCrestSvg factionId={state.factionId} factionName={faction} size={desktop ? 62 : 39} framed={false} />
     </span>
     <span className="fd-assignment">
-      <small>{faction}</small>
+      <small>{faction} · Your station</small>
       <strong><Instrument size={18} aria-hidden />{label}</strong>
     </span>
     <span className="fd-meter">
