@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import type {
@@ -26,7 +28,7 @@ export const SUPREMACY_TIER = 15;
 export const SUPREMACY_APEX_TIER = 20;
 export const SUPREMACY_MILESTONES: readonly number[] = [15, 16, 18, 20] as const;
 
-type RngFn = () => number;
+
 
 function resolveTrackCategory(state: CharacterState, catalog: GameCatalog): CareerAuthorityTrack {
   const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
@@ -586,7 +588,7 @@ export function applySupremacyAscensionAck(
         galacticStability: nextStability,
         factionPowerBalance: nextPower,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

@@ -1,6 +1,7 @@
+import { prependChronicle } from './chronicle/entries';
 import { supplyPrice } from './commandAndKin';
 import type { CharacterState as Life, GameCatalog, MilitaryBattleSession as Battle,
-  MilitaryDeploymentOption as Deployment, MilitaryTheater, MilitarySquadmateRecord as Officer } from './types';
+  MilitaryDeploymentOption as Deployment, MilitaryTheater } from './types';
 import { commandRole } from './beacon';
 import {
   MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
@@ -159,7 +160,7 @@ function append(s: Life,f: Frontlines,title:string,body:string,battle=false): Li
   const entry = battle && first ? {...first,body:first.body+' '+body} :
     {...r,id:makeUniqueChronicleId('meridian',s.currentYear,s.chronicle,s.age),type:'career' as const,age:s.age};
   return {...s,frontlines:{...f,reports:[r,...f.reports].slice(0,24)},
-    chronicle:[entry,...s.chronicle.slice(battle?1:0)].slice(0,120)};
+    chronicle:prependChronicle(entry, s.chronicle.slice(battle?1:0))};
 }
 
 type Action = 'qualify'|'supply'|'rest'|'recover'|'ceremony'|'reunion';

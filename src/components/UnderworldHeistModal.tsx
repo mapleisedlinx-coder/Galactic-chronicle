@@ -1,13 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   Crosshair,
   Eye,
   Flame,
   MapPin,
-  ShieldAlert,
-  Sparkles,
-  Users,
   X,
 } from 'lucide-react';
 import type {

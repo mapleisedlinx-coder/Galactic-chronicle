@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -428,7 +430,7 @@ export function resolveGalacticOpportunity(
   opportunityId: string,
   choiceId: string,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; outcome: 'success' | 'fail' | 'blocked'; message: string } {
   if (!state.alive) {
     return { state, success: false, outcome: 'blocked', message: 'Deceased characters cannot take opportunities.' };
@@ -513,7 +515,7 @@ export function resolveGalacticOpportunity(
       stats: oppScaled.stats,
       statProgress: oppScaled.statProgress,
       annualStatGains: oppScaled.annualStatGains,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     }),
   };
 }

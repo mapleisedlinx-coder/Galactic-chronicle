@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { spendActionPoint } from '../actionPoints';
 import type {
   CharacterState,
@@ -146,7 +147,7 @@ export function applyMinigameOutcome(
         forceLevel: updated.forceLevel,
         forceAlignment: updated.forceAlignment,
         minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -216,7 +217,7 @@ export function applyMinigameOutcome(
       forceLevel: updated.forceLevel,
       forceAlignment: updated.forceAlignment,
       minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

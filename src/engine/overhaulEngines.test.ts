@@ -36,7 +36,6 @@ import {
   createKesselSabaccSession,
   evaluateKesselHand,
   playKesselShiftToken,
-  resolveKesselRoundShowdown,
   startNextKesselRound,
   stepFathierRaceTick,
   stepKesselPlayerAction,

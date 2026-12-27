@@ -7,7 +7,7 @@ import {
   type CompanionPortraitKey,
   type PetPortraitKey,
 } from '../engine/visualCatalog';
-import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './ImageLightbox';
+import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './lightbox/context';
 
 interface CommodityGlyphSvgProps {
   commodityId?: string | null;

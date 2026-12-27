@@ -1,0 +1,195 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  --theme-canvas: #07090D;
+  --theme-surface: #10151D;
+  --theme-surface-rgb: 16, 21, 29;
+  --theme-surface-alt: #0B0F16;
+  --theme-surface-alt-rgb: 11, 15, 22;
+  --theme-bar-rgb: 9, 12, 18;
+  --theme-border: rgba(203, 218, 236, 0.13);
+  --theme-accent: #E2A138;
+  --theme-accent-rgb: 226, 161, 56;
+  --theme-secondary: #5EC2F2;
+  --theme-secondary-rgb: 94, 194, 242;
+  --layout-gap: 0.75rem;
+  --card-pad-x: 0.9375rem;
+  --card-pad-y: 0.8125rem;
+  --collapsible-min-h: 48px;
+  --native-status-bar-fallback: 0px;
+  --native-nav-bar-fallback: 0px;
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--native-status-bar-fallback, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-nav-bar-fallback, 0px));
+
+  /* Unified Datapad Design Tokens */
+  --dp-canvas: var(--theme-canvas, #07090D);
+  --dp-surface: var(--theme-surface, #10151D);
+  --dp-surface-alt: var(--theme-surface-alt, #0B0F16);
+  --dp-surface-elevated: #151D29;
+  --dp-border: var(--theme-border, rgba(203, 218, 236, 0.13));
+  --dp-ink: #ECEFF4;
+  --dp-ink-muted: #96A3B3;
+  --dp-accent: var(--theme-accent, #E2A138);
+  --dp-secondary: var(--theme-secondary, #5EC2F2);
+  --dp-focus-ring: rgba(var(--theme-accent-rgb, 226, 161, 56), 0.85);
+  --dp-gap-xs: 0.375rem;
+  --dp-gap-sm: 0.5rem;
+  --dp-gap-md: var(--layout-gap, 0.75rem);
+  --dp-gap-lg: 1.125rem;
+  --dp-radius-sm: 0.5rem;
+  --dp-radius-md: 0.75rem;
+  --dp-radius-lg: 1rem;
+  --dp-touch-min: 48px;
+  --oled-surface: #000000;
+}
+
+:root[data-layout-density='compact'] {
+  --layout-gap: 0.5rem;
+  --card-pad-x: 0.75rem;
+  --card-pad-y: 0.625rem;
+  --collapsible-min-h: 44px;
+}
+
+:root[data-layout-density='balanced'] {
+  --layout-gap: 0.75rem;
+  --card-pad-x: 0.9375rem;
+  --card-pad-y: 0.8125rem;
+  --collapsible-min-h: 48px;
+}
+
+:root[data-layout-density='spacious'] {
+  --layout-gap: 1.125rem;
+  --card-pad-x: 1.125rem;
+  --card-pad-y: 1rem;
+  --collapsible-min-h: 54px;
+}
+
+@layer base {
+  html {
+    background-color: var(--theme-canvas, #090B0E);
+    color: #ECEFF4;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    transition: background-color 180ms ease;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--theme-canvas, #090B0E);
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+
+  .overflow-y-auto,
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Universal tactile animations for every interactive button across the app */
+button:not(:disabled) {
+  cursor: pointer;
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    transform: translateY(-0.5px);
+  }
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98) translateY(0);
+  transition-duration: 75ms;
+}
+
+button:disabled {
+  transition: opacity 140ms ease;
+}
+
+/* Crisp mechanical scale when switching active navigation tabs */
+nav button[aria-current='page'] svg {
+  animation: datapad-tab-pop 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes datapad-tab-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.btn-age-breathe {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 247, 230, 0.18) 0%,
+    rgba(255, 255, 255, 0) 48%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 232, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 4px 16px rgba(var(--theme-accent-rgb, 226, 161, 56), 0.28);
+}
+
+.btn-age-breathe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 238, 0.14) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .btn-age-breathe:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 245, 224, 0.32),
+      0 4px 14px rgba(var(--theme-accent-rgb, 217, 138, 43), 0.32);
+  }
+}
+
+.btn-age-breathe:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Focus, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { GALACTIC_CARTOGRAPHY as chart } from '../engine/galaxyTerritories';
 import { designFor, initialCamera, projection, relief } from '../engine/starlight';

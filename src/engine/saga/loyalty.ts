@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import sagaCatalog from '../../data/saga_expansion.json';
 import { applyAttributeModPatch } from '../statGrowth';
@@ -19,7 +20,7 @@ export function getLoyaltyArcForCompanion(companionId: string) {
 export function advanceCompanionLoyaltyMission(
   state: CharacterState,
   companionId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SagaActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot run companion missions while imprisoned.' };

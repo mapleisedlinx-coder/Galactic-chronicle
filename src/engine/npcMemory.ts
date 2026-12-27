@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import type {
   CharacterState,
   EventChoice,
@@ -149,7 +150,7 @@ export function syncNpcMemoryFromEventResolution(
   choice: EventChoice,
   passed: boolean,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterState {
   let next = state;
 
@@ -250,7 +251,7 @@ export function syncNpcMemoryFromEventResolution(
 export function evaluateMultiDecadeCallbackEvent(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): EventData | null {
   if (!state.alive || state.age < 20) return null;
   const seen = new Set(state.triggeredUniqueEvents ?? []);

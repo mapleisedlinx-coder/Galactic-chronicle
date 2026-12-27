@@ -78,7 +78,6 @@ import { FactionDossierView } from './FactionDossierView';
 import { FactionCrestSvg } from './FactionAndRankSvg';
 import { ProgressiveGateCard } from './ProgressiveGateCard';
 import { evaluateStrategicGate } from '../engine/progressiveGates';
-import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { SenateCoalitionDesk } from './SenateCoalitionDesk';
 import {
   getVisibleGalaxySubTabs,
@@ -149,7 +148,6 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     onToggleShowAllUnlocked,
     requestedSubTab,
     activeSubTab: controlledSubTab,
-    visibleSubTabs,
     onSubTabChange,
     onDefect,
     onTravelPlanet,

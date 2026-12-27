@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { syncYearlyApCapacity } from '../actionPoints';
 import {
   buildBandThresholdDilemmaForTrack,
@@ -467,7 +468,7 @@ export function applyForJob(
     forcePathState: syncedForcePath ?? state.forcePathState,
     electionState: nextElectionState,
     careerHistory: updatedHistory,
-    chronicle: [finalEntry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(finalEntry, state.chronicle),
   };
 
   if (chosenStance?.stabilityDelta) {
@@ -542,6 +543,6 @@ export function resignFromJob(
     pendingPromotionOffer: null,
     electionState: nextElectionState,
     careerHistory: updatedHistory,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 }

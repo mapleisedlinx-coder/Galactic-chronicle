@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { ensureGalacticTimelineState } from '../governance/timeline';
@@ -188,6 +189,6 @@ export function declineWartimeSurpriseEngagement(
       ...mc,
       lastSurpriseYear: state.currentYear,
     },
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 }

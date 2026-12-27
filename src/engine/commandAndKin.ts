@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { classifyMilitaryCareer } from './military/rules';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -30,7 +31,7 @@ export function restoreDispatches(raw?:Dispatch[]) {
 function entry(s:Life,title:string,body:string):Life {
   const {age,currentYear:year,chronicle}=s;
   const id=makeUniqueChronicleId('command',year,chronicle,age);
-  return {...s,chronicle:[{id,age,year,type:'life' as const,title,body},...chronicle].slice(0,120)};
+  return {...s,chronicle:prependChronicle({id,age,year,type:'life' as const,title,body}, chronicle)};
 }
 export const decisionLock=(s:Life)=>!s.alive?'This life has ended.':s.prison?'Available after release.':
   s.pendingEventId||s.pendingTransitionId||s.pendingCareerMilestoneId?'Finish the pending decision first.':'';

@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import type { CharacterState, CharacterStats, UnlockedMilestoneItem } from './types';
 
 export type CombatArenaMode =
@@ -600,7 +601,7 @@ export function rollCombatLoot(params: {
   crushingVictory?: boolean;
   overdriveUsed?: boolean;
   forceSensitive?: boolean;
-  rng?: () => number;
+  rng?: RngFn;
 }): CombatLootDrop[] {
   const rng = params.rng ?? Math.random;
   const qualityRoll = rng() + (params.crushingVictory ? 0.22 : 0) + (params.overdriveUsed ? 0.14 : 0);

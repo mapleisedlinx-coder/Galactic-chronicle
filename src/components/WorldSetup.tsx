@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Shuffle } from 'lucide-react';
 import type { CreateCharacterOptions, GameCatalog, SandboxRulesConfig } from '../engine/types';
 import { careers, challengeOptions } from '../engine/livingWorld';

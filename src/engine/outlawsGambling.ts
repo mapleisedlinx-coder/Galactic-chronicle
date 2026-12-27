@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import type { ResolvedEraCombatLore } from './eraLoreProfile';
 
 // ============================================================================
@@ -95,7 +96,7 @@ export interface KesselSabaccSession {
 }
 
 let kesselSeq = 1;
-function drawRandomKesselCard(family: KesselCardFamily, rng: () => number): KesselSabaccCard {
+function drawRandomKesselCard(family: KesselCardFamily, rng: RngFn): KesselSabaccCard {
   const roll = rng();
   const id = `ks_${family}_${kesselSeq++}`;
   if (roll < 0.08) {
@@ -180,7 +181,7 @@ export function createKesselSabaccSession(
   wager: number,
   lore: ResolvedEraCombatLore,
   startingChips = 5,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): KesselSabaccSession {
   const [r1, r2, r3] = lore.syndicateRivals;
   const seats: KesselPlayerSeat[] = [
@@ -270,7 +271,7 @@ export function createKesselSabaccSession(
 export function playKesselShiftToken(
   session: KesselSabaccSession,
   tokenId: ShiftTokenId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): KesselSabaccSession {
   if (session.phase !== 'playing') return session;
   const player = session.seats[0];
@@ -350,7 +351,7 @@ export function playKesselShiftToken(
 
 function advanceAiTurnsAndCheckReveal(
   session: KesselSabaccSession,
-  rng: () => number
+  rng: RngFn
 ): KesselSabaccSession {
   let sandDiscard = session.sandDiscard;
   let bloodDiscard = session.bloodDiscard;
@@ -433,7 +434,7 @@ export function stepKesselPlayerAction(
     | { kind: 'take_discard'; family: KesselCardFamily }
     | { kind: 'stand' }
     | { kind: 'pick_double_draw'; cardId: string },
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): KesselSabaccSession {
   if (session.phase !== 'playing') return session;
   const player = session.seats[0];
@@ -523,7 +524,7 @@ export function applyKesselCheatResult(
   cheat: 'companion_peek' | 'double_draw' | 'magnetic_dice',
   qteSucceeded: boolean,
   options?: { targetSeatId?: string; family?: KesselCardFamily },
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): KesselSabaccSession {
   const suspicionGain =
     cheat === 'companion_peek'
@@ -604,7 +605,7 @@ export function applyKesselCheatResult(
 export function chooseKesselImpostorValue(
   session: KesselSabaccSession,
   dieValue: number,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): KesselSabaccSession {
   const seats = session.seats.map((s, idx) => {
     if (idx !== 0) return s;
@@ -619,7 +620,7 @@ export function chooseKesselImpostorValue(
 
 export function resolveKesselRoundShowdown(
   session: KesselSabaccSession,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): KesselSabaccSession {
   const activeSeats = session.seats.filter((s) => !s.eliminated);
   const evals = activeSeats.map((s) => ({
@@ -693,7 +694,7 @@ export function resolveKesselRoundShowdown(
 
 export function startNextKesselRound(
   session: KesselSabaccSession,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): KesselSabaccSession {
   if (session.phase !== 'round_reveal') return session;
   const seats = session.seats.map((s) =>
@@ -776,7 +777,7 @@ const FATHIER_SILKS = ['#38BDF8', '#E0A43E', '#EF4444', '#4EBA87', '#C084FC', '#
 export function createFathierRaceSession(
   lore: ResolvedEraCombatLore,
   hasSyndicateTip: boolean,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): FathierRaceSession {
   const pool = [...FATHIER_NAMES].sort(() => rng() - 0.5).slice(0, 6);
   const forms: FathierForm[] = ['Focused', 'Competitive', 'Well-Rested', 'Steady', 'Struggling'];
@@ -857,7 +858,7 @@ export function createFathierRaceSession(
 export function stepFathierRaceTick(
   session: FathierRaceSession,
   dt: number,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): FathierRaceSession {
   if (session.phase !== 'racing') return session;
 

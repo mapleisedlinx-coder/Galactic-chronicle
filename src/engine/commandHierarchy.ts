@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { formatGalacticYear as formatYear } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import { isOutOfActions, scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
@@ -22,7 +24,7 @@ import type {
   SubordinateRecord,
 } from './types';
 
-type RngFn = () => number;
+
 
 export const MIN_SUBORDINATE_COMMAND_TIER = 3;
 export const MIN_POLICY_AND_CONFLICT_TIER = 6;
@@ -550,7 +552,7 @@ export function recruitSubordinate(
         ...cmd,
         subordinates: [...cmd.subordinates, newSub],
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -700,7 +702,7 @@ export function issueSubordinateOrder(
           delegatedOpsCompleted: cmd.delegatedOpsCompleted + 1,
           subordinates: cmd.subordinates.map((s) => (s.id === sub.id ? nextSub : s)),
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -804,7 +806,7 @@ export function issueSubordinateOrder(
         delegatedOpsCompleted: cmd.delegatedOpsCompleted + 1,
         subordinates: cmd.subordinates.map((s) => (s.id === sub.id ? nextSub : s)),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -848,7 +850,7 @@ export function toggleCommandPolicy(
           ...cmd,
           activePolicyIds: remaining,
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -922,7 +924,7 @@ export function toggleCommandPolicy(
         ...cmd,
         activePolicyIds: [...cmd.activePolicyIds, policyId],
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -1076,7 +1078,7 @@ export function instigateGalacticConflict(
         conflictsInstigated: cmd.conflictsInstigated + 1,
         lastConflictYear: state.currentYear,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -1229,6 +1231,6 @@ export function tickCommandHierarchyYear(
       ...cmd,
       subordinates: updatedSubs,
     },
-    chronicle: [logEntry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(logEntry, state.chronicle),
   };
 }

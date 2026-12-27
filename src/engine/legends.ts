@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life } from './types';
 import { contacts, tie, adjustContact, mailLocked, type Contact } from './letters';
 import { hash, bound } from './livingWorld';
@@ -209,17 +210,14 @@ function record(s: Life, l: Legends, title: string, body: string, credits = 0, a
     credits: amount,
     peakCredits: Math.max(spent.peakCredits, amount),
     legends: l,
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeUniqueChronicleId('legends', spent.currentYear, spent.chronicle, spent.age),
         year: spent.currentYear,
         age: spent.age,
         type: 'life' as const,
         title,
         body,
-      },
-      ...spent.chronicle,
-    ].slice(0, 120),
+      }, spent.chronicle),
   };
 }
 const enough = (s: Life, ap: number) =>

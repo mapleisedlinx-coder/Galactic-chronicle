@@ -1,3 +1,5 @@
+import { recentChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import crisesJson from '../data/galactic_crises.json';
 import { spendActionPoint } from './actionPoints';
@@ -153,7 +155,7 @@ function spawnGalacticCrisis(
   gState: GalacticTimelineState,
   catalog: GameCatalog,
   nextYear: number,
-  rng: () => number
+  rng: RngFn
 ): GalacticCrisisRecord | null {
   const planets = catalog.planets ?? [];
   if (planets.length < 3 || GALACTIC_CRISIS_TEMPLATES.length === 0) return null;
@@ -444,7 +446,7 @@ export function stepAnnualGalacticCrises(
   catalog: GameCatalog,
   nextYear: number,
   nextAge: number,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): {
   galacticState: GalacticTimelineState;
   logEntries: ChronicleEntry[];
@@ -591,7 +593,7 @@ export function interveneInGalacticCrisis(
   crisisId: string,
   stanceId: GalacticCrisisStanceId,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) {
     return { state, success: false, message: 'Deceased characters cannot intervene in galactic crises.' };
@@ -761,7 +763,7 @@ export function interveneInGalacticCrisis(
     galactic_heat: nextHeat,
     factionRep: nextRep,
     promotionMerit: nextMerit,
-    chronicle: nextChronicle.slice(0, 120),
+    chronicle: recentChronicle(nextChronicle),
     galacticState: {
       ...gState,
       planetControlOverrides: nextOverrides,

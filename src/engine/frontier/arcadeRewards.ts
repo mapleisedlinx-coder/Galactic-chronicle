@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { spendActionPoint } from '../actionPoints';
 import type { CharacterState, GameCatalog } from '../types';
@@ -83,10 +84,7 @@ export function commitPlayableSabaccResult(
         ...frontier,
         sabaccWins: frontier.sabaccWins + (won ? 1 : 0),
       },
-      chronicle: [
-        makeChronicle(state, 'sabacc_table', 'life', `Corellian Spike Table on ${planetName}`, body),
-        ...state.chronicle,
-      ].slice(0, 120),
+      chronicle: prependChronicle(makeChronicle(state, 'sabacc_table', 'life', `Corellian Spike Table on ${planetName}`, body), state.chronicle),
     }),
     success: true,
     message: body,
@@ -154,10 +152,7 @@ export function commitPlayableSwoopResult(
         ...frontier,
         swoopWins: frontier.swoopWins + (won ? 1 : 0),
       },
-      chronicle: [
-        makeChronicle(state, 'swoop_sprint', 'life', `Swoop Canyon Sprint: ${planetName}`, body),
-        ...state.chronicle,
-      ].slice(0, 120),
+      chronicle: prependChronicle(makeChronicle(state, 'swoop_sprint', 'life', `Swoop Canyon Sprint: ${planetName}`, body), state.chronicle),
     }),
     success: true,
     message: body,

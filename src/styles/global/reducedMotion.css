@@ -1,0 +1,151 @@
+/* Unified Reduced Motion Support: OS preference (unless user explicitly turns Reduce Motion off) OR Settings toggle */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-reduce-motion='false']) *,
+  :root:not([data-reduce-motion='false']) *::before,
+  :root:not([data-reduce-motion='false']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  :root:not([data-reduce-motion='false']) .btn-age-breathe,
+  :root:not([data-reduce-motion='false']) .btn-age-breathe::after,
+  :root:not([data-reduce-motion='false']) .starfield-layer-far,
+  :root:not([data-reduce-motion='false']) .starfield-layer-near,
+  :root:not([data-reduce-motion='false']) .modal-cinema-enter,
+  :root:not([data-reduce-motion='false']) .cinema-enter-transition,
+  :root:not([data-reduce-motion='false']) .cinema-enter-galactic,
+  :root:not([data-reduce-motion='false']) .cinema-enter-force,
+  :root:not([data-reduce-motion='false']) .cinema-enter-milestone,
+  :root:not([data-reduce-motion='false']) .cinema-enter-career,
+  :root:not([data-reduce-motion='false']) .cinema-enter-underworld,
+  :root:not([data-reduce-motion='false']) .cinema-enter-hyperspace,
+  :root:not([data-reduce-motion='false']) .cinema-enter-personal,
+  :root:not([data-reduce-motion='false']) .cinema-header-klaxon::before,
+  :root:not([data-reduce-motion='false']) .cinema-header-klaxon::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-sunburst::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-kyber::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-breach::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-hyperspace::after,
+  :root:not([data-reduce-motion='false']) .cinema-header-holo::after,
+  :root:not([data-reduce-motion='false']) .event-banner-enter,
+  :root:not([data-reduce-motion='false']) .event-signal-burst::after,
+  :root:not([data-reduce-motion='false']) .feedback-burst-enter,
+  :root:not([data-reduce-motion='false']) .burst-callout-pop,
+  :root:not([data-reduce-motion='false']) .burst-edge-hyperspace,
+  :root:not([data-reduce-motion='false']) .burst-edge-victory,
+  :root:not([data-reduce-motion='false']) .burst-edge-jackpot,
+  :root:not([data-reduce-motion='false']) .burst-edge-tycoon,
+  :root:not([data-reduce-motion='false']) .burst-edge-dynasty,
+  :root:not([data-reduce-motion='false']) .burst-edge-force,
+  :root:not([data-reduce-motion='false']) .burst-edge-credits,
+  :root:not([data-reduce-motion='false']) .burst-edge-underworld,
+  :root:not([data-reduce-motion='false']) .burst-edge-hazard,
+  :root:not([data-reduce-motion='false']) .burst-hyperspace-streaks,
+  :root:not([data-reduce-motion='false']) .burst-kyber-ring,
+  :root:not([data-reduce-motion='false']) .burst-gold-rays,
+  :root:not([data-reduce-motion='false']) .burst-crimson-scan,
+  :root:not([data-reduce-motion='false']) .holo-portrait-frame::after,
+  :root:not([data-reduce-motion='false']) .combat-shake-crit,
+  :root:not([data-reduce-motion='false']) .combat-shake-heavy,
+  :root:not([data-reduce-motion='false']) .combat-flash-incoming,
+  :root:not([data-reduce-motion='false']) .combat-flash-outgoing,
+  :root:not([data-reduce-motion='false']) .combat-flash-crit,
+  :root:not([data-reduce-motion='false']) .combat-flash-restore,
+  :root:not([data-reduce-motion='false']) .combat-popup-float,
+  :root:not([data-reduce-motion='false']) .holomap-frontline-animated,
+  :root:not([data-reduce-motion='false']) .scene-kb-push,
+  :root:not([data-reduce-motion='false']) .scene-kb-pan-right,
+  :root:not([data-reduce-motion='false']) .scene-kb-pan-left,
+  :root:not([data-reduce-motion='false']) .scene-kb-rise,
+  :root:not([data-reduce-motion='false']) .scene-vfx-ember,
+  :root:not([data-reduce-motion='false']) .scene-vfx-starstreak,
+  :root:not([data-reduce-motion='false']) .scene-vfx-sunbeam,
+  :root:not([data-reduce-motion='false']) .scene-vfx-kyber-orb,
+  :root:not([data-reduce-motion='false']) .scene-vfx-flak,
+  :root:not([data-reduce-motion='false']) .scene-vfx-scanline,
+  :root:not([data-reduce-motion='false']) .ship-power-fill-active::after,
+  :root:not([data-reduce-motion='false']) .ship-power-surge,
+  :root:not([data-reduce-motion='false']) .weapon-rail-sweep::after,
+  :root:not([data-reduce-motion='false']) .shield-rail-sweep::after,
+  :root:not([data-reduce-motion='false']) .weapon-reticle-active,
+  :root:not([data-reduce-motion='false']) .weapon-reticle-overcharged,
+  :root:not([data-reduce-motion='false']) .datapad-shell::before,
+  :root:not([data-reduce-motion='false']) .datapad-shell .datapad-holo-scan-beam,
+  :root:not([data-reduce-motion='false']) .datapad-shell .datapad-holo-scan-echo {
+    animation: none !important;
+  }
+
+  :root:not([data-reduce-motion='false']) .datapad-shell::before {
+    opacity: 0.3;
+  }
+
+  :root:not([data-reduce-motion='false']) .datapad-shell > .datapad-holo-scan {
+    display: none !important;
+  }
+
+  :root:not([data-reduce-motion='false']) .scene-kb-push,
+  :root:not([data-reduce-motion='false']) .scene-kb-pan-right,
+  :root:not([data-reduce-motion='false']) .scene-kb-pan-left,
+  :root:not([data-reduce-motion='false']) .scene-kb-rise {
+    transform: scale(1.02) !important;
+  }
+
+  :root:not([data-reduce-motion='false']) .scene-vfx-layer {
+    opacity: 0 !important;
+  }
+}
+
+:root[data-reduce-motion='true'] *,
+:root[data-reduce-motion='true'] *::before,
+:root[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+:root[data-reduce-motion='true'] .scene-kb-push,
+:root[data-reduce-motion='true'] .scene-kb-pan-right,
+:root[data-reduce-motion='true'] .scene-kb-pan-left,
+:root[data-reduce-motion='true'] .scene-kb-rise {
+  animation: none !important;
+  transform: scale(1.02) !important;
+}
+
+:root[data-reduce-motion='true'] .scene-vfx-layer,
+:root[data-reduce-motion='true'] .cinema-header-klaxon::before,
+:root[data-reduce-motion='true'] .cinema-header-klaxon::after,
+:root[data-reduce-motion='true'] .cinema-header-sunburst::after,
+:root[data-reduce-motion='true'] .cinema-header-kyber::after,
+:root[data-reduce-motion='true'] .cinema-header-breach::after,
+:root[data-reduce-motion='true'] .cinema-header-hyperspace::after,
+:root[data-reduce-motion='true'] .cinema-header-holo::after,
+:root[data-reduce-motion='true'] .event-signal-burst::after,
+:root[data-reduce-motion='true'] .burst-hyperspace-streaks,
+:root[data-reduce-motion='true'] .burst-kyber-ring,
+:root[data-reduce-motion='true'] .burst-gold-rays,
+:root[data-reduce-motion='true'] .burst-crimson-scan,
+:root[data-reduce-motion='true'] .combat-shake-crit,
+:root[data-reduce-motion='true'] .combat-shake-heavy,
+:root[data-reduce-motion='true'] .combat-cutin-enter,
+:root[data-reduce-motion='true'] .combat-finisher-flash,
+:root[data-reduce-motion='true'] .holomap-frontline-animated,
+:root[data-reduce-motion='true'] .ship-power-fill-active::after,
+:root[data-reduce-motion='true'] .ship-power-surge,
+:root[data-reduce-motion='true'] .weapon-rail-sweep::after,
+:root[data-reduce-motion='true'] .shield-rail-sweep::after,
+:root[data-reduce-motion='true'] .weapon-reticle-active,
+:root[data-reduce-motion='true'] .weapon-reticle-overcharged,
+:root[data-reduce-motion='true'] .datapad-shell::before,
+:root[data-reduce-motion='true'] .datapad-shell .datapad-holo-scan-beam,
+:root[data-reduce-motion='true'] .datapad-shell .datapad-holo-scan-echo {
+  animation: none !important;
+}
+
+:root[data-reduce-motion='true'] .datapad-shell::before {
+  opacity: 0.3;
+}
+
+:root[data-reduce-motion='true'] .datapad-shell > .datapad-holo-scan {
+  display: none !important;
+}

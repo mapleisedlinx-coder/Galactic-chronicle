@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import type {
   CharacterState,
   LegacyHeirloomDef,
@@ -160,7 +161,7 @@ export interface RollStatProfileInput {
   heirloom: LegacyHeirloomDef | null;
   forceSensitive: boolean;
   parentProfile?: StatGrowthProfile | null;
-  rng?: () => number;
+  rng?: RngFn;
 }
 
 const TRAINABLE_KEYS: readonly TrainableStatKey[] = [
@@ -170,7 +171,7 @@ const TRAINABLE_KEYS: readonly TrainableStatKey[] = [
   'forceLevel',
 ];
 
-function pickWeightedArchetype(rng: () => number, forceSensitive: boolean): AptitudeArchetypeDef {
+function pickWeightedArchetype(rng: RngFn, forceSensitive: boolean): AptitudeArchetypeDef {
   const pool = forceSensitive
     ? APTITUDE_ARCHETYPES
     : APTITUDE_ARCHETYPES.filter((a) => a.id !== 'force_conduit');

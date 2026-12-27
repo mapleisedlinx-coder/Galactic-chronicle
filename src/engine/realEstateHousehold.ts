@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import realEstateJson from '../data/real_estate.json';
 import { spendActionPoint } from './actionPoints';
@@ -563,7 +564,7 @@ export function toggleRealEstateSteward(state: CharacterState): CharacterState {
 
 export function tickAnnualRealEstate(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterState {
   if (!state.alive || !state.realEstate || state.realEstate.properties.length === 0) {
     return state;

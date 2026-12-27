@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import storyEngineJson from '../data/story_engine.json';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -91,7 +93,7 @@ function fillSlots(template: string, slots: Record<string, string>): string {
   });
 }
 
-function pickRandom<T>(items: readonly T[], rng: () => number): T | null {
+function pickRandom<T>(items: readonly T[], rng: RngFn): T | null {
   if (items.length === 0) return null;
   const idx = Math.floor(rng() * items.length);
   return items[Math.max(0, Math.min(items.length - 1, idx))] ?? items[0] ?? null;
@@ -420,7 +422,7 @@ export function inferChoiceTags(choice: EventChoice, event?: EventData): string[
   return Array.from(tags);
 }
 
-function pickRelevantNpcName(state: CharacterState, rng: () => number): string {
+function pickRelevantNpcName(state: CharacterState, rng: RngFn): string {
   const candidates: string[] = [];
   for (const r of state.relationships ?? []) {
     if (r.alive !== false && r.name) candidates.push(r.name);
@@ -481,7 +483,7 @@ export function recordLivingMemory(
 export function tryGenerateEmergentStorylet(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: () => number = Math.random,
+  rng: RngFn = Math.random,
   forceTrigger = false
 ): { state: CharacterState; event: EventData | null } {
   const se = ensureStoryEngineState(state);
@@ -679,7 +681,7 @@ export function queueDelayedRipple(
 export function tickStoryEngineYear(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; emergentEvent: EventData | null } {
   if (!state.alive) return { state, emergentEvent: null };
 
@@ -721,7 +723,7 @@ export function tickStoryEngineYear(
           ...working.stats,
           morale: clamp(working.stats.morale + (rip.moraleDelta ?? 0), 0, 100),
         },
-        chronicle: [ripEntry, ...working.chronicle].slice(0, 120),
+        chronicle: prependChronicle(ripEntry, working.chronicle),
       };
     }
   }
@@ -739,7 +741,7 @@ export function applyStoryEnginePostChoice(
   choice: EventChoice,
   checkPassed: boolean,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterState {
   let working: CharacterState = {
     ...state,

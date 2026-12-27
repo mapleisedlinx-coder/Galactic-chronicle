@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState, ChronicleEntry, GameCatalog } from './types';
 import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { checkSenateFloorDutyAccess } from './ageAndRoleGates';
@@ -260,17 +261,14 @@ export function runDistrictOperation(
       credits: nextCredits,
       peakCredits: Math.max(ap.state.peakCredits, nextCredits),
       galactic_heat: nextHeat,
-      chronicle: [
-        {
+      chronicle: prependChronicle({
           id: makeUniqueChronicleId('district_smug', ap.state.currentYear, ap.state.chronicle, ap.state.age),
           age: ap.state.age,
           year: ap.state.currentYear,
           title,
           body,
           type: busted ? ('warning' as const) : ('life' as const),
-        },
-        ...ap.state.chronicle,
-      ].slice(0, 120),
+        }, ap.state.chronicle),
     };
     return { state: nextState, success: !busted, message: body };
   }
@@ -317,7 +315,7 @@ export function runDistrictOperation(
     peakCredits: Math.max(ap.state.peakCredits, nextCredits),
     galactic_heat: nextHeat,
     factionRep: nextFactionRep,
-    chronicle: [civicEntry, ...ap.state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(civicEntry, ap.state.chronicle),
   };
   return { state: nextState, success: true, message: body };
 }
@@ -487,7 +485,7 @@ export function executeSenatePolicyWarTactic(
         lobbyActionsThisBill: bill.lobbyActionsThisBill + 1,
       },
     },
-    chronicle: [warEntry, ...ap.state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(warEntry, ap.state.chronicle),
   };
 
   return { state: nextState, success: true, message: summary };

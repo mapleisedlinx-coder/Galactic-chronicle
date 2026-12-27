@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { clampRange as clamp } from './limits';
 import { underBlockade } from './horizonAtlas';
 import { localShift, shifts } from './pulseModel';
@@ -351,17 +352,14 @@ export function sellGalacticCommodity(
   const nextCredits = state.credits + revenue;
   const nextChronicle =
     profit >= 5000
-      ? [
-          {
+      ? prependChronicle({
             id: makeMonotonicChronicleId('trade', state.currentYear, state.age, state.chronicle.length + 1),
             year: state.currentYear,
             age: state.age,
             type: 'career' as const,
             title: `Exchange Windfall: ${quote.def.name}`,
             body: `Sold ${qty}× ${quote.def.name} for ${revenue.toLocaleString()} cr (+${profit.toLocaleString()} cr net arbitrage profit).`,
-          },
-          ...state.chronicle,
-        ].slice(0, 120)
+          }, state.chronicle)
       : state.chronicle;
 
   const nextState: CharacterState = {

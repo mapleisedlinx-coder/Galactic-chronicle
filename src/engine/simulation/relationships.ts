@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { relationshipOffer } from '../yearChoices';
 import { afterInteraction, isParent } from '../sharedLife';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -11,7 +13,7 @@ export function interactWithRelationship(
   state: CharacterState,
   relId: string,
   action: RelationshipInteractionType,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
@@ -77,7 +79,7 @@ export function interactWithRelationship(
               'breakup', entry.body))
           : state.relationships.filter((r) => r.id !== relId),
         stats: { ...apRel.state.stats, morale: clamp(apRel.state.stats.morale - 6, 0, 100) },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -253,7 +255,7 @@ export function interactWithRelationship(
       }),
       stats: relVitals.stats,
       statProgress: relVitals.statProgress,
-      chronicle: [extraEntry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(extraEntry, state.chronicle),
     },
   };
 }

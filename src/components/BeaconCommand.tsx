@@ -1,5 +1,5 @@
 import { CommandTable } from './CommandTable';
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   ChevronDown,
   Crosshair,
@@ -79,7 +79,7 @@ export function BeaconCommand({ state: s, catalog: c, commit, deploy }: Props) {
             </small>
             <h2>The Ninth Beacon</h2>
             <div className="bc-track" aria-label={b.stage + ' of 3 missions complete'}>
-              {chapters.map((ch, i) => (
+              {chapters.map((_, i) => (
                 <span
                   key={i}
                   aria-current={i === b.stage ? 'step' : undefined}

@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // KYBER HARMONIC RESONANCE (Frequency & Amplitude Wave Locking)
 // ============================================================================
@@ -48,7 +49,7 @@ export function createTractorEscapeState(): TractorEscapeState {
 export function stepTractorEscapeState(
   state: TractorEscapeState,
   action: 'coast' | 'boost' | 'vent' | 'overload_emitter',
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): TractorEscapeState {
   if (state.finished) return state;
 

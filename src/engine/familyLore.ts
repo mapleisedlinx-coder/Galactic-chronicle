@@ -1,10 +1,10 @@
+import type { RngFn } from './enginePrimitives';
 import type {
   CharacterOriginId,
   EraData,
   FamilyBackgroundSeed,
   FamilyStructureType,
   GameCatalog,
-  ParentCareerTier,
   PreGameParentDraft,
 } from './types';
 import { generateRandomCitizenName } from './characterRandomizer';
@@ -26,7 +26,7 @@ const ORPHAN_CAUSES: readonly string[] = [
 
 function pickWeightedStructure(
   originId: CharacterOriginId,
-  rng: () => number
+  rng: RngFn
 ): FamilyStructureType {
   const origin = getOriginTraitById(originId);
   const table =
@@ -134,7 +134,7 @@ export interface GenerateFamilySeedOptions {
 export function generateFamilyBackgroundSeed(
   catalog: GameCatalog,
   options: GenerateFamilySeedOptions,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): FamilyBackgroundSeed {
   const era: EraData | undefined =
     catalog.eras.find((e) => e.id === options.eraId) ?? catalog.eras[0];

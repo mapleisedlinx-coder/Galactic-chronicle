@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import { spendActionPoint } from '../actionPoints';
 import type {
@@ -69,7 +71,7 @@ export function ensureCelebrityState(state: CharacterState): CelebrityFameState 
 export function performCelebrityVenture(
   state: CharacterState,
   ventureId: CelebrityVentureId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SystemActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.age < AGE_GATES.CELEBRITY_STARDOM) {
@@ -193,10 +195,7 @@ export function performCelebrityVenture(
       galasHosted: celeb.galasHosted + (ventureId === 'coruscant_gala' ? 1 : 0),
       lastVentureYear: state.currentYear,
     },
-    chronicle: [
-      makeChronicle(state, 'celeb_op', hitSuccess ? 'milestone' : 'life', title, body),
-      ...state.chronicle,
-    ].slice(0, 120),
+    chronicle: prependChronicle(makeChronicle(state, 'celeb_op', hitSuccess ? 'milestone' : 'life', title, body), state.chronicle),
   };
 
   return { state: nextState, success: true, message: title };
@@ -223,16 +222,13 @@ export function signCelebritySponsorship(
       ...celeb,
       activeSponsorshipId: def.id,
     },
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'celeb_spon',
         'milestone',
         `Signed Endorsement: ${def.brandName}`,
         `Signed an annual HoloNet sponsorship with ${def.brandName} paying +${def.annualPayout.toLocaleString()} credits every year.`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
   return {
     state: nextState,

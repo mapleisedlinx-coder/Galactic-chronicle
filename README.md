@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [8.3.1 · Code guide](docs/architecture.md) traces a year through the simulation and maps the app, saves and release checks to their source files.
+
 - [8.3 · A Life Worth Living](docs/a-life-worth-living.md) puts decisions and mail in one timeline and gives you free ways to connect, play and recover at zero AP.
 
 - [8.2 · People Remember](docs/people-remember.md) brings personal mail to My Life. The confidence you keep at 16 can open a route through an evacuation at 27.
@@ -25,8 +27,6 @@ A single-player galactic life simulator about careers, relationships, travel and
 - [6.3 · A Life in Motion](docs/a-life-in-motion.md) explains the My Life timeline, automatic activities and manual play.
 
 - [6.2 · The Lantern Inquiry](docs/lantern-inquiry.md) explains evidence, rulings and the family file.
-
-- [Code guide for 6.1.1](docs/architecture.md) maps each system and screen to its implementation and tests.
 
 - **[Living Galaxy roadmap for 5.0–8.1](Comprehensive%20Upgrade.md#living-galaxy-roadmap)** covers the release sequence and the first playable scenario.
 - [Release notes](src/data/release_notes.json) describe shipped changes.

@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import type {
   CharacterState,
@@ -295,7 +296,7 @@ export function executeForcePathAction(
   state: CharacterState,
   actionId: ForcePathActionId,
   catalog: GameCatalog,
-  rng: () => number = Math.random,
+  rng: RngFn = Math.random,
   options?: { trialId?: JediTrialId }
 ): ForcePathActionResult {
   const result = executeForcePathActionCore(state, actionId, catalog, rng, options);
@@ -324,7 +325,7 @@ function executeForcePathActionCore(
   state: CharacterState,
   actionId: ForcePathActionId,
   catalog: GameCatalog,
-  rng: () => number = Math.random,
+  rng: RngFn = Math.random,
   options?: { trialId?: JediTrialId }
 ): ForcePathActionResult {
   void catalog;
@@ -825,7 +826,7 @@ function executeForcePathActionCore(
 export function tickForcePathYear(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterState {
   void catalog;
   if (!state.alive || !state.forceSensitive) return state;

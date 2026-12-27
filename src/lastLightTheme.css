@@ -94,7 +94,7 @@
   background:
     linear-gradient(100deg, #100e24 0%, #131533b8 38%, #10162b12 78%),
     linear-gradient(0deg, #0d152482, transparent),
-    var(--art-storm, url(./art/storm.webp)) 62% center/cover;
+    var(--art-storm, url(/art/storm.webp)) 62% center/cover;
   box-shadow:
     inset 0 1px 0 #fffcf019,
     0 6px 21px #01061033;
@@ -204,12 +204,12 @@
   }
 }
 .datapad-shell {
-  --skyline: var(--art-mos-eisley, url(./art/mos-eisley.webp));
+  --skyline: var(--art-mos-eisley, url(/art/mos-eisley.webp));
   --sky-hue: #8ed9ec;
   --gc-edge: color-mix(in srgb, var(--sky-hue) 23%, transparent);
 }
 .datapad-shell[data-hub='self'] {
-  --skyline: var(--art-theed, url(./art/theed.webp));
+  --skyline: var(--art-theed, url(/art/theed.webp));
   --sky-hue: #a6efd1;
 }
 .datapad-shell[data-hub='path'] {
@@ -217,7 +217,7 @@
   --sky-hue: #ffd295;
 }
 .datapad-shell[data-hub='galaxy'] {
-  --skyline: var(--art-coruscant, url(./art/coruscant.webp));
+  --skyline: var(--art-coruscant, url(/art/coruscant.webp));
   --sky-hue: #d6beff;
 }
 .datapad-shell[data-hub='chronicle'] {
@@ -522,7 +522,7 @@ body:has(.gc-paths[open]) {
   padding: 19px 16px;
   background:
     linear-gradient(90deg, #060e23df, #09172b69),
-    var(--art-coruscant, url(./art/coruscant.webp)) 62% center/cover;
+    var(--art-coruscant, url(/art/coruscant.webp)) 62% center/cover;
 }
 .gc-paths small {
   color: #98eaff;

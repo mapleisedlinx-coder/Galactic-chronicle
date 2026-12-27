@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, GitBranch, X } from 'lucide-react';
 import { useGameState } from '../context/GameStateContext';
 import { checkpoints, forkLife, histories, historyMode, locked, present, readTimeline, routeId,

@@ -1,9 +1,17 @@
 {
-  "version": "8.3.0",
+  "version": "8.3.1",
   "codename": "A Life Worth Living",
-  "releasedLabel": "Version 8.3",
+  "releasedLabel": "Version 8.3.1",
   "summary": "Your year unfolds on My Life. Reply to a friend, make a decision at work or spend a quiet afternoon with someone, even when your last action point is gone.",
   "highlights": [
+    {
+      "id": "v831_maintenance",
+      "title": "8.3.1 maintenance update",
+      "metric": "Existing saves supported",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Continue your current life. This release reorganizes the simulation, saves and screens while keeping the same choices, costs and yearly limits."
+    },
     {
       "id": "v830_year",
       "title": "Your year on My Life",

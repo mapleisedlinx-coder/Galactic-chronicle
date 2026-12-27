@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import { resolveBattleRound } from './military/battle';
 import { EXPANSION_CATALOG } from './expansion/state';
 import {
@@ -140,7 +141,7 @@ export function pickOrderForLaneOrSubsystem(
 
 export function autoResolveMilitaryBattle(
   session: MilitaryBattleSession,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): MilitaryBattleSession {
   let current = session;
   let guard = 0;

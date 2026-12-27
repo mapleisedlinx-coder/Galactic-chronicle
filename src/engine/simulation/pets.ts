@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import type { CharacterState, ChronicleEntry, GameCatalog, OwnedPetRecord } from '../types';
 import { applyScaledStatMods } from '../statGrowth';
@@ -61,7 +62,7 @@ export function adoptPet(
     ownedPets: [...currentPets, record],
     stats: petAdoptVitals.stats,
     statProgress: petAdoptVitals.statProgress,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
   adoptedState.unlockedRibbonIds = evaluateLifeRibbons(adoptedState, catalog).unlockedRibbonIds;
   return {

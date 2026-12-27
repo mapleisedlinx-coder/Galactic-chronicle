@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { checkTradeCargoAccess } from '../ageAndRoleGates';
 import { getWarAndDiplomacyEconomyModifiers } from '../economyModifiers';
@@ -335,7 +336,7 @@ export function sellTradeCargo(
         totalProfitEarned: manifest.totalProfitEarned + Math.max(0, profit - customsPenalty),
         smugglingRunsCompleted: manifest.smugglingRunsCompleted + (def.contraband ? 1 : 0),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

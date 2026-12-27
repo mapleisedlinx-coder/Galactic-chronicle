@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import { spendActionPoint } from '../actionPoints';
 import { getDestinyBonuses } from '../destinies';
@@ -145,7 +147,7 @@ export function resolveBountyGuildRank(standing: number): BountyGuildRank {
 
 export function generateBountyBoard(
   year: number,
-  rng: () => number = Math.random,
+  rng: RngFn = Math.random,
   eraId?: string
 ): BountyContractRecord[] {
   const pool = getEraAccurateBountyPool(eraId);
@@ -176,7 +178,7 @@ export function generateBountyBoard(
 
 export function ensureBountyGuildState(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): BountyGuildState {
   if (state.bountyGuild) return state.bountyGuild;
   return {
@@ -193,7 +195,7 @@ export function ensureBountyGuildState(
 
 export function joinBountyGuild(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SystemActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot join the Guild while incarcerated.' };
@@ -221,16 +223,13 @@ export function joinBountyGuild(
     ...state,
     credits: state.credits - fee,
     bountyGuild: nextBg,
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'bounty_join',
         'milestone',
         'Sworn to the Bounty Hunters’ Guild',
         'Registered your Guild chain-code and received a holo-puck reader for active sector quarries.'
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
   return { state: nextState, success: true, message: 'Joined the Bounty Hunters’ Guild.' };
 }
@@ -272,7 +271,7 @@ export function acceptBountyContract(
 
 export function trackBountyQuarry(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SystemActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot track bounties from prison.' };
@@ -322,10 +321,7 @@ export function trackBountyQuarry(
       ...bg,
       activeContract: { ...active, trackingStage: nextStage },
     },
-    chronicle: [
-      makeChronicle(state, 'bounty_track', 'life', `Quarry Tracking: ${active.targetName}`, stageText),
-      ...state.chronicle,
-    ].slice(0, 120),
+    chronicle: prependChronicle(makeChronicle(state, 'bounty_track', 'life', `Quarry Tracking: ${active.targetName}`, stageText), state.chronicle),
   };
 
   return { state: nextState, success: true, message: stageText };
@@ -334,7 +330,7 @@ export function trackBountyQuarry(
 export function resolveBountyContract(
   state: CharacterState,
   mode: BountyDeliveryMode,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SystemActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot turn in bounties from prison.' };
@@ -372,16 +368,13 @@ export function resolveBountyContract(
         ...bg,
         activeContract: { ...active, trackingStage: 1 },
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'bounty_slip',
           'warning',
           `Quarry Escaped Ambush: ${active.targetName}`,
           `${active.targetName} detonated a thermal charge and fled across ${active.planetName} (-12 Health). Track back to Stage 2.`
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     };
     return { state: nextState, success: false, message: `${active.targetName} escaped! Track them down again.` };
   }
@@ -428,10 +421,7 @@ export function resolveBountyContract(
           ? bg.availableBoard
           : generateBountyBoard(state.currentYear, rng, state.eraId),
     },
-    chronicle: [
-      makeChronicle(state, 'bounty_done', 'milestone', title, body),
-      ...state.chronicle,
-    ].slice(0, 120),
+    chronicle: prependChronicle(makeChronicle(state, 'bounty_done', 'milestone', title, body), state.chronicle),
   };
 
   return { state: nextState, success: true, message: title };

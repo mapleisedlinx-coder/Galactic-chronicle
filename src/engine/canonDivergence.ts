@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { clampRange as clamp } from './limits';
 import canonDivergenceJson from '../data/canon_divergence.json';
 import { AGE_GATES } from './ageAndRoleGates';
@@ -231,17 +232,14 @@ export function triggerCanonDivergence(
     ...(nextGalacticState ? { galacticState: nextGalacticState } : {}),
     canonDivergences: nextCanonDivergences,
     holoNetNews: [breakingNews, ...(state.holoNetNews ?? [])].slice(0, 28),
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('diverge', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'milestone' as const,
         title: `Canon Rewritten: ${def.shortLabel}`,
         body: `${filledSummary} Permanent ripple: ${def.butterflyEffects[0]}. (+${def.annualCreditDividend.toLocaleString()} cr/yr timeline dividend, +${def.meritBonus} Duty Merit)`,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 
   nextState = recordDivergenceInput(nextState, {

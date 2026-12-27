@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { allowance } from '../frontlines';
 import { ensureElectionState } from '../elections';
 import type {
@@ -148,7 +149,7 @@ export function retireFromCareer(
       morale: clamp(state.stats.morale + 12, 0, 100),
     },
     careerHistory: updatedHistory,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
   retiredState.unlockedRibbonIds = evaluateLifeRibbons(retiredState, catalog).unlockedRibbonIds;
 
@@ -175,6 +176,6 @@ export function endRetirement(state: CharacterState): CharacterState {
   return {
     ...state,
     retirement: null,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 }

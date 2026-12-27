@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';
@@ -273,17 +274,14 @@ type Command =
   | { do: 'respond'; invest: boolean };
 const valid = (i: number, size = 7) => Number.isInteger(i) && i >= 0 && i < size;
 function entry(s: Life, title: string, body: string) {
-  return [
-    {
+  return prependChronicle({
       id: makeUniqueChronicleId('farshore', s.currentYear, s.chronicle, s.age),
       age: s.age,
       year: s.currentYear,
       title,
       body,
       type: 'life' as const,
-    },
-    ...s.chronicle,
-  ].slice(0, 120);
+    }, s.chronicle);
 }
 export function perform(s: Life, a: Command): Life {
   if (lockFarshore(s)) return s;

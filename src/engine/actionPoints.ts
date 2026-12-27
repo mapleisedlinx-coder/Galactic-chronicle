@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { clampRange as clamp } from './limits';
 import type { AnnualApLedger, CharacterState, GameCatalog } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -665,7 +666,7 @@ export function takeOvertimeActionPoint(state: CharacterState): TakeOvertimeResu
         overtimeUsed: step,
         overtimeActiveAction: step === 2 ? true : ledger.overtimeActiveAction,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import { applyScaledStatMods } from '../statGrowth';
@@ -217,7 +218,7 @@ export function participateInSectorSiege(
         peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(payout, apPrecheck.multiplier)),
         stats: scaled.stats,
         statProgress: scaled.statProgress,
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -293,7 +294,7 @@ export function participateInSectorSiege(
             activeGalacticDecrees: [],
             proceduralLoreLog: [],
           },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

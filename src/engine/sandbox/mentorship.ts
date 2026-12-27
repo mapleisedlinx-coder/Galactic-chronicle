@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import { applyScaledStatMods } from '../statGrowth';
@@ -340,7 +341,7 @@ export function seekMaster(
         ...mentorship,
         activeMaster,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -424,7 +425,7 @@ export function trainWithMaster(
       forceLevel: scaled.forceLevel,
       statProgress: scaled.statProgress,
       promotionMerit: clamp((state.promotionMerit ?? 0) + scaleRewardByMultiplier(5, apPrecheck.multiplier), 0, 100),
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -505,7 +506,7 @@ export function recruitApprentice(
         ...mentorship,
         apprentice,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -620,7 +621,7 @@ export function mentorApprentice(
         ...mentorship,
         apprentice: updatedApprentice,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

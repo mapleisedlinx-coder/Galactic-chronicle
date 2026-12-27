@@ -1,5 +1,5 @@
 import { isOutOfActions } from '../engine/actionPoints';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BatteryCharging,
@@ -487,7 +487,7 @@ function Flight({
           ))}
         </div>
         <svg className="ll-track" viewBox="0 0 100 100" aria-hidden="true">
-          {history.slice(1).map((to, i) => {
+          {history.slice(1).map((_, i) => {
             if (path[i] === TRACTOR) return null;
             const from = history[i].pos,
               t = path[i];

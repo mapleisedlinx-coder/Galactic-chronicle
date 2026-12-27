@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { inheritProject, readPass, readProject, type LegacyPass, type Project } from './commonGround';
 import { relayCaption } from './workshop';
 import {inheritDock, type Keepsake} from './dockside';
@@ -93,7 +94,7 @@ export function inheritLine(parent: Life, heir: Life): Life {
 function note(s: Life, title:string, body:string): Life {
   const {age,currentYear:year,chronicle}=s;
   const id=makeUniqueChronicleId('lives',year,chronicle,age);
-  return {...s,chronicle:[{id,age,year,title,body,type:'life' as const},...chronicle].slice(0,120)};
+  return {...s,chronicle:prependChronicle({id,age,year,title,body,type:'life' as const}, chronicle)};
 }
 export const canAct = (s: Life) => s.alive && !s.prison && !s.pendingEventId &&
   !s.pendingTransitionId && !s.pendingCareerMilestoneId && s.sandboxRules?.challenge==null;

@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import type {
   ActiveModularShipBonuses,
   CharacterState,
@@ -229,10 +230,7 @@ export function installShipModularUpgrade(
       },
       chronicle: alreadyOwned
         ? state.chronicle
-        : [
-            makeChronicle(state, 'ship_module', 'life', `Ship Armory: ${mod.name}`, body),
-            ...state.chronicle,
-          ].slice(0, 120),
+        : prependChronicle(makeChronicle(state, 'ship_module', 'life', `Ship Armory: ${mod.name}`, body), state.chronicle),
     },
     success: true,
     message: body,

@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { tuitionQuote, remember } from '../sharedLife';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
 import { makeLogId } from '../enginePrimitives';
@@ -69,7 +70,7 @@ export function enrollEducation(
         yearsRemaining: prog.years,
         totalYears: prog.years,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

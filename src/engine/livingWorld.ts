@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { position, type Pulse } from './pulseModel';
 import { statement, closeBooks, office, type Board } from './companies';
 import { localEconomy } from './regions';
@@ -370,17 +371,14 @@ export function finishWorld(s: Player, w: World, text: string) {
     }
   if (text) {
     addNews(w, s.currentYear, text);
-    s.chronicle = [
-      {
+    s.chronicle = prependChronicle({
         id: makeUniqueChronicleId('world', s.currentYear, s.chronicle, s.age),
         year: s.currentYear,
         age: s.age,
         type: 'life' as const,
         title: 'Living Galaxy',
         body: text,
-      },
-      ...s.chronicle,
-    ].slice(0, 120);
+      }, s.chronicle);
   }
   return { ...s, world: w, peakCredits: Math.max(s.peakCredits, s.credits) };
 }
@@ -674,17 +672,14 @@ export function applySandboxRules(state: Player) {
       lifespanMax: Math.max(state.age + 10, state.lifespanMax),
       lifespanMin: Math.max(state.age + 6, state.lifespanMin),
     };
-    next.chronicle = [
-      {
+    next.chronicle = prependChronicle({
         id: makeUniqueChronicleId('rescue', state.currentYear, state.chronicle, state.age),
         year: state.currentYear,
         age: state.age,
         type: 'life' as const,
         title: 'Second chance',
         body: 'Recovered at a clinic. Medical care cost 20% of available credits.',
-      },
-      ...state.chronicle,
-    ].slice(0, 120);
+      }, state.chronicle);
   }
   if (!next.alive && next.world?.challenge != null && next.world.finalScore == null) {
     next = { ...next, world: { ...next.world, finalScore: score(next, next.world) } };

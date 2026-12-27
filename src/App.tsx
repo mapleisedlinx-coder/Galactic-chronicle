@@ -1,5 +1,4 @@
 import './components/reimagined.css';
-import { conditions } from './engine/immersion';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
 import { DirectoryContext, useDirectory } from './components/wayfinding';
@@ -12,9 +11,7 @@ import {
   clearGameState,
   createCharacter,
   formatGalacticYear,
-  getJobById,
   getWarAndDiplomacyEconomyModifiers,
-  loadGameState,
   migrateCharacterState,
   registerElectedOfficeJobFromState,
   registerProceduralStateContent,
@@ -28,15 +25,8 @@ import React from 'react';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  BookOpen,
-  Briefcase,
-  ChevronDown,
   ChevronRight,
-  Compass,
-  Heart,
-  Landmark,
   Menu,
-  Pin,
   Search,
   ShieldAlert,
   Volume2,
@@ -48,22 +38,8 @@ import { AppRightRail } from './components/AppRightRail';
 import { landscape, resumeFocus } from './engine/reimagined';
 import { MobileBottomDock } from './components/MobileBottomDock';
 import { GameStateProvider, useGameState } from './context/GameStateContext';
-import type { GamePhase } from './context/GameStateContext';
-import {
-  installGlobalActionSounds,
-  isSoundMuted,
-  playDatapadTone,
-  setSoundMuted,
-  subscribeSoundMute,
-} from './engine/sound';
-import { installMusicAutoStart, setMusicContext } from './engine/music';
+import { playDatapadTone } from './engine/sound';
 import type { CharacterState, CreateCharacterOptions } from './engine/types';
-import {
-  isReduceMotionEnabled,
-  setReduceMotionEnabled,
-  subscribeReduceMotion,
-  syncDocumentReduceMotion,
-} from './engine/motionPreferences';
 import { DatapadEmblem } from './components/DatapadEmblem';
 import { useOptionalLightbox } from './components/ImageLightbox';
 import { EventSignalBanner } from './components/EventSignalBanner';
@@ -78,19 +54,14 @@ import type { FactionsSubTabId } from './components/FactionsPanel';
 import type { LifeSubTabId } from './components/LifePanel';
 import {
   PRIMARY_TAB_LABELS,
-  PRIMARY_TAB_ORDER,
   buildBreadcrumbTrail,
   computeNextTurnDirective,
   computePrioritySuggestions,
   computeTabBadges,
-  detectHorizontalSwipe,
-  getAdjacentTab,
   getLifeStageProfile,
-  migrateLegacyTabId,
   popNavFrame,
   pushNavFrame,
   saveLastSubTab,
-  shouldIgnoreTabSwipeTarget,
 } from './engine/navigation';
 import type { NavFrame, PrimaryTabId, TabBadgeItem, TurnDirective } from './engine/navigation';
 import { useTurnController } from './hooks/useTurnController';
@@ -130,17 +101,11 @@ import {
   VitalsSidebar,
 } from './app/lazyViews';
 
-function useLayoutWidth(minWidth: number) {
-  const [matches, setMatches] = useState(() => window.matchMedia(`(min-width: ${minWidth}px)`).matches);
-  useEffect(() => {
-    const media = window.matchMedia(`(min-width: ${minWidth}px)`);
-    const sync = () => setMatches(media.matches);
-    media.addEventListener('change', sync);
-    sync();
-    return () => media.removeEventListener('change', sync);
-  }, [minWidth]);
-  return matches;
-}
+import { DesktopNavigation } from './app/DesktopNavigation';
+import { SwipeWorkspace } from './app/SwipeWorkspace';
+import { usePresentation } from './hooks/usePresentation';
+import { useAutostart } from './hooks/useAutostart';
+import { useLayoutWidth } from './hooks/useLayoutWidth';
 
 function AppInner({ resume }: { resume: boolean }) {
   const desktop = useLayoutWidth(1024);
@@ -230,15 +195,10 @@ function AppInner({ resume }: { resume: boolean }) {
     currentView,
   } = navigation;
 
-  const [muted, setMuted] = useState(() => isSoundMuted());
-  const [reduceMotion, setReduceMotion] = useState(() => isReduceMotionEnabled());
-
   const appUpdater = useAppUpdater();
   const [openRightEra, toggleRightEra] = useCollapsiblePreference('right_rail_era', true);
   const [openRightLegacy, toggleRightLegacy] = useCollapsiblePreference('right_rail_legacy', false);
   const [openRightLore, toggleRightLore] = useCollapsiblePreference('right_rail_lore', false);
-  const [openDesktopNav, toggleDesktopNav] = useCollapsiblePreference('menu_desktop_primary_nav', true);
-  const [openPinnedShortcuts, togglePinnedShortcuts] = useCollapsiblePreference('menu_pinned_shortcuts', true);
 
   const modals = useGameModals(navigation);
   const {
@@ -280,22 +240,6 @@ function AppInner({ resume }: { resume: boolean }) {
     handleTakeOvertime,
   } = battles;
 
-  const [hoveredDesktopTab, setHoveredDesktopTab] = useState<PrimaryTabId | null>(null);
-  const prevPhaseRef = useRef<GamePhase | null>(null);
-  const swipeTouchRef = useRef<{
-    x: number;
-    y: number;
-    lastX: number;
-    lastY: number;
-    t: number;
-    ignore: boolean;
-    pointerId?: number;
-  } | null>(null);
-  const [swipeHint, setSwipeHint] = useState<{
-    dir: 'next' | 'prev';
-    targetLabel: string;
-  } | null>(null);
-
   const {
     transitionTargetJobs,
     setDispatchIndex,
@@ -309,177 +253,9 @@ function AppInner({ resume }: { resume: boolean }) {
     topLoreDispatch,
   } = useEraContent();
 
-  useEffect(() => {
-    document.body.dataset.state = phase;
-    const prev = prevPhaseRef.current;
-    prevPhaseRef.current = phase;
-    if (prev === null || (phase !== 'paused' && prev !== 'paused' && prev !== phase)) {
-      restoreScrollForPosition(0);
-    }
-  }, [phase, restoreScrollForPosition]);
-
-  // Ensure every interactive button, toggle, filter, select, and slider produces audio
-  // and keep Reduce Motion state synchronized with document root & canvas minigames
-  useEffect(() => {
-    setReduceMotion(syncDocumentReduceMotion());
-    const cleanupSounds = installGlobalActionSounds();
-    const cleanupMusic = installMusicAutoStart();
-    const unsubscribeMute = subscribeSoundMute(setMuted);
-    const unsubscribeMotion = subscribeReduceMotion(setReduceMotion);
-    return () => {
-      cleanupSounds();
-      cleanupMusic();
-      unsubscribeMute();
-      unsubscribeMotion();
-    };
-  }, []);
-
-  // Dynamically adapt Star Wars musical score to current game screen, era, faction, Force alignment, and crisis state
-  useEffect(() => {
-    if (phase === 'title' || !state) {
-      setMusicContext({
-        phase: 'title',
-        eraId: undefined,
-        factionId: undefined,
-        forceSensitive: false,
-        forceAlignment: 0,
-        inCombatOrCrisis: false,
-        inUnderworldOrCantina: false,
-        criminalRecord: 0,
-      });
-      return;
-    }
-    const activeCrisis = Boolean(
-      state.galacticState?.activeAlternateEra?.crisisCampaign &&
-        state.galacticState.activeAlternateEra.crisisCampaign.status === 'active'
-    );
-    const inCombatMinigame = Boolean(
-      activeMinigame &&
-        (activeMinigame.id.includes('duel') ||
-          activeMinigame.id.includes('trench') ||
-          activeMinigame.id.includes('bounty'))
-    );
-    const inCantinaMinigame = Boolean(
-      activeMinigame &&
-        (activeMinigame.id.includes('sabacc') ||
-          activeMinigame.id.includes('smuggl') ||
-          activeMinigame.id.includes('slicing'))
-    );
-    const {sky,light}=conditions(state.currentPlanetId,state.currentYear);
-    setMusicContext({
-      phase,
-      scene:{stage:'Surface',sky,light},
-      eraId: state.eraId,
-      factionId: state.factionId,
-      planetId: state.currentPlanetId,
-      forceSensitive: state.forceSensitive,
-      forceAlignment: state.forceAlignment,
-      inCombatOrCrisis: activeCrisis || inCombatMinigame,
-      inUnderworldOrCantina: inCantinaMinigame,
-      criminalRecord: state.criminalRecord,
-      inquisitorScrutiny: state.forcePathState?.inquisitorScrutiny ?? 0,
-      forceOrderTitle: state.forcePathState?.jediOrderTitle ?? null,
-    });
-  }, [
-    phase,
-    state?.eraId,
-    state?.factionId,
-    state?.currentPlanetId,
-    state?.currentYear,
-    state?.forceSensitive,
-    state?.forceAlignment,
-    state?.criminalRecord,
-    state?.forcePathState?.inquisitorScrutiny,
-    state?.forcePathState?.jediOrderTitle,
-    state?.galacticState?.activeAlternateEra?.crisisCampaign?.status,
-    activeMinigame,
-  ]);
-
-  // Support ?autostart=1 query param for instant launch & automated verification
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (!resume && params.get('autostart') === '1' && phase === 'title') {
-      const requestedAge = params.get('age') ? Number(params.get('age')) : undefined;
-      const requestedFaction = params.get('faction') || undefined;
-      const requestedJob = params.get('job') || undefined;
-      const requestedCredits = params.get('credits') ? Number(params.get('credits')) : undefined;
-      const requestedYear = params.get('year') ? Number(params.get('year')) : undefined;
-      const requestedTabParam = params.get('tab');
-      const requestedTab = requestedTabParam ? migrateLegacyTabId(requestedTabParam) : null;
-      const existing = loadGameState();
-      if (
-        existing &&
-        existing.alive &&
-        !requestedAge &&
-        !requestedFaction &&
-        !requestedJob &&
-        !requestedYear
-      ) {
-        void ensureEraDataLoaded(existing.eraId).then(() => {
-          setState(existing);
-          if (requestedTab) setActiveTab(requestedTab);
-          setPhase('playing');
-        });
-      } else {
-        const eraId = params.get('era') || 'clone_wars';
-        void ensureEraDataLoaded(eraId).then((hydrated) => {
-          let fresh = createCharacter(hydrated, {
-            name: 'Kaelen Vey',
-            eraId,
-            factionId: requestedFaction,
-            startingAge: requestedAge,
-            forceSensitive: true,
-          });
-          if (requestedJob) {
-            const jobDef = getJobById(hydrated, requestedJob);
-            if (jobDef) {
-              fresh = {
-                ...fresh,
-                currentJobId: jobDef.id,
-                factionId: jobDef.faction,
-                yearsInCurrentJob: 5,
-                highestRankTier: Math.max(fresh.highestRankTier ?? 1, jobDef.rankTier),
-                credits: requestedCredits ?? Math.max(fresh.credits, 150000),
-                stats: {
-                  health: 95,
-                  morale: 95,
-                  intellect: 92,
-                  combat: 92,
-                  charisma: 94,
-                },
-                forceLevel: 90,
-                factionRep: {
-                  ...fresh.factionRep,
-                  [jobDef.faction]: 90,
-                },
-                careerHistory: [
-                  {
-                    jobId: jobDef.id,
-                    title: jobDef.title,
-                    factionId: jobDef.faction,
-                    rankTier: jobDef.rankTier,
-                    startYear: fresh.currentYear,
-                    endYear: null,
-                    yearsServed: 5,
-                  },
-                ],
-              };
-            }
-          } else if (typeof requestedCredits === 'number') {
-            fresh = { ...fresh, credits: requestedCredits };
-          }
-          if (typeof requestedYear === 'number') {
-            fresh = { ...fresh, currentYear: requestedYear };
-          }
-          saveGameState(fresh);
-          setSavedState(fresh);
-          setState(fresh);
-          if (requestedTab) setActiveTab(requestedTab);
-          setPhase('playing');
-        });
-      }
-    }
-  }, [phase, ensureEraDataLoaded]);
+  const { muted, reduceMotion, handleToggleMute, handleToggleReduceMotion } =
+    usePresentation(phase, state, activeMinigame, restoreScrollForPosition);
+  useAutostart(resume, setActiveTab);
 
   const handleStartNew = useCallback(
     async (options: CreateCharacterOptions) => {
@@ -636,21 +412,6 @@ function AppInner({ resume }: { resume: boolean }) {
     handleTrainForcePower,
   } = useTravelActions(navigation);
 
-  const handleToggleMute = useCallback(() => {
-    const next = !isSoundMuted();
-    setSoundMuted(next);
-    setMuted(next);
-    if (!next) {
-      playDatapadTone('nav');
-    }
-  }, []);
-
-  const handleToggleReduceMotion = useCallback(() => {
-    playDatapadTone('nav');
-    const next = setReduceMotionEnabled(!isReduceMotionEnabled());
-    setReduceMotion(next);
-  }, []);
-
   const handleResetSave = useCallback(() => {
     playDatapadTone('nav');
     cancelPendingSave();
@@ -805,7 +566,6 @@ function AppInner({ resume }: { resume: boolean }) {
     [state, catalog, unreadEventNotice]
   );
   const activeTabBadge = tabBadges?.[activeTab] ?? null;
-  const hoveredDesktopBadge = hoveredDesktopTab ? tabBadges?.[hoveredDesktopTab] ?? null : null;
 
   const nextTurnDirective = useMemo(
     () => (state ? computeNextTurnDirective(state, catalog) : null),
@@ -925,35 +685,6 @@ function AppInner({ resume }: { resume: boolean }) {
   );
 
   const stageTabLabels = lifeStageProfile?.tabLabels ?? PRIMARY_TAB_LABELS;
-  const tabIcons = {self: Heart, path: Briefcase, galaxy: Compass, assets: Landmark, chronicle: BookOpen};
-
-  const commitTabSwipe = (dx: number, dy: number, elapsedMs: number) => {
-    setSwipeHint(null);
-    const dir = detectHorizontalSwipe(dx, dy, elapsedMs);
-    if (!dir) return;
-    const nextTab = getAdjacentTab(activeTab, dir);
-    if (nextTab) {
-      playDatapadTone('nav');
-      handleSwitchTab(nextTab);
-    }
-  };
-
-  const updateSwipeHint = (dx: number, dy: number) => {
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
-    if (absX >= 28 && absX > absY * 1.2) {
-      const dir: 'next' | 'prev' = dx < 0 ? 'next' : 'prev';
-      const nextTab = getAdjacentTab(activeTab, dir);
-      if (nextTab) {
-        const label = stageTabLabels[nextTab] ?? PRIMARY_TAB_LABELS[nextTab];
-        setSwipeHint((prev) =>
-          prev?.dir === dir && prev.targetLabel === label ? prev : { dir, targetLabel: label }
-        );
-        return;
-      }
-    }
-    setSwipeHint((prev) => (prev ? null : prev));
-  };
 
   return (
     <HubLocation.Provider value={{section: stageTabLabels[activeTab], place: [(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}}>
@@ -1138,120 +869,8 @@ function AppInner({ resume }: { resume: boolean }) {
       </header>
 
       {/* Main Responsive Tactical Grid (Full-Viewport Touch & Pointer Horizontal Tab Swipe) */}
-      <main
-        data-testid="main-swipe-workspace"
-        className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3 sm:px-6 pt-3 pb-28 lg:pb-8 touch-pan-y overscroll-x-contain"
-        onTouchStart={(e) => {
-          if (navPrefs.disableTabSwipe || e.touches.length !== 1) {
-            swipeTouchRef.current = null;
-            setSwipeHint(null);
-            return;
-          }
-          const ignore = shouldIgnoreTabSwipeTarget(e.target);
-          const t = e.touches[0];
-          swipeTouchRef.current = {
-            x: t.clientX,
-            y: t.clientY,
-            lastX: t.clientX,
-            lastY: t.clientY,
-            t: Date.now(),
-            ignore,
-          };
-        }}
-        onTouchMove={(e) => {
-          const start = swipeTouchRef.current;
-          if (!start || start.ignore || navPrefs.disableTabSwipe || e.touches.length !== 1) return;
-          const t = e.touches[0];
-          start.lastX = t.clientX;
-          start.lastY = t.clientY;
-          updateSwipeHint(t.clientX - start.x, t.clientY - start.y);
-        }}
-        onTouchEnd={(e) => {
-          const start = swipeTouchRef.current;
-          swipeTouchRef.current = null;
-          if (navPrefs.disableTabSwipe || !start || start.ignore) {
-            setSwipeHint(null);
-            return;
-          }
-          const t = e.changedTouches[0];
-          const endX = t ? t.clientX : start.lastX;
-          const endY = t ? t.clientY : start.lastY;
-          commitTabSwipe(endX - start.x, endY - start.y, Date.now() - start.t);
-        }}
-        onTouchCancel={() => {
-          const start = swipeTouchRef.current;
-          swipeTouchRef.current = null;
-          if (navPrefs.disableTabSwipe || !start || start.ignore) {
-            setSwipeHint(null);
-            return;
-          }
-          commitTabSwipe(start.lastX - start.x, start.lastY - start.y, Date.now() - start.t);
-        }}
-        onPointerDown={(e) => {
-          if (e.pointerType === 'touch' || e.button !== 0 || navPrefs.disableTabSwipe) return;
-          const ignore = shouldIgnoreTabSwipeTarget(e.target);
-          swipeTouchRef.current = {
-            x: e.clientX,
-            y: e.clientY,
-            lastX: e.clientX,
-            lastY: e.clientY,
-            t: Date.now(),
-            ignore,
-            pointerId: e.pointerId,
-          };
-        }}
-        onPointerMove={(e) => {
-          const start = swipeTouchRef.current;
-          if (
-            e.pointerType === 'touch' ||
-            !start ||
-            start.ignore ||
-            start.pointerId !== e.pointerId ||
-            navPrefs.disableTabSwipe
-          ) {
-            return;
-          }
-          start.lastX = e.clientX;
-          start.lastY = e.clientY;
-          updateSwipeHint(e.clientX - start.x, e.clientY - start.y);
-        }}
-        onPointerUp={(e) => {
-          const start = swipeTouchRef.current;
-          if (e.pointerType === 'touch' || !start || start.pointerId !== e.pointerId) return;
-          swipeTouchRef.current = null;
-          if (navPrefs.disableTabSwipe || start.ignore) {
-            setSwipeHint(null);
-            return;
-          }
-          commitTabSwipe(e.clientX - start.x, e.clientY - start.y, Date.now() - start.t);
-        }}
-        onPointerCancel={(e) => {
-          const start = swipeTouchRef.current;
-          if (start && start.pointerId === e.pointerId) {
-            swipeTouchRef.current = null;
-            if (!navPrefs.disableTabSwipe && !start.ignore) {
-              commitTabSwipe(start.lastX - start.x, start.lastY - start.y, Date.now() - start.t);
-            } else {
-              setSwipeHint(null);
-            }
-          }
-        }}
-      >
-        {/* Live Edge Indicator While Swiping Between Primary Tabs */}
-        {swipeHint && (
-          <div
-            data-testid="tab-swipe-indicator"
-            aria-hidden="true"
-            className={`fixed top-1/2 -translate-y-1/2 z-50 pointer-events-none px-3 py-1.5 rounded-md border border-[var(--theme-accent,#D98A2B)] bg-[var(--theme-surface,#11151B)]/95 font-mono-tabular text-xs font-bold text-[var(--theme-accent,#D98A2B)] shadow-lg ${
-              swipeHint.dir === 'next' ? 'right-3' : 'left-3'
-            }`}
-          >
-            {swipeHint.dir === 'next'
-              ? `${swipeHint.targetLabel} →`
-              : `← ${swipeHint.targetLabel}`}
-          </div>
-        )}
-
+      <SwipeWorkspace activeTab={activeTab} stageTabLabels={stageTabLabels}
+        disabled={Boolean(navPrefs.disableTabSwipe)} handleSwitchTab={handleSwitchTab}>
         <AppUpdateBanner updater={appUpdater} className="mb-3" />
 
         {storageWarning && (
@@ -1362,187 +981,9 @@ function AppInner({ resume }: { resume: boolean }) {
               />
             </Suspense>}
 
-            {/* Desktop navigation (Collapsible) */}
-            <div className="hidden lg:block relative">
-              <nav
-                aria-label="Primary tactical sections"
-                data-testid="desktop-primary-nav"
-                data-collapsed={openDesktopNav ? 'false' : 'true'}
-                className="flex items-center gap-1 rounded-lg border border-[var(--theme-border,rgba(214,224,236,0.12))] bg-[var(--theme-surface-alt,#0F1319)] p-1 transition-colors"
-              >
-                {openDesktopNav ? (
-                  <div className="flex items-center gap-1 flex-1 min-w-0">
-                    {PRIMARY_TAB_ORDER.map(id => {
-                      const tab = {id, icon: tabIcons[id], label: stageTabLabels[id]};
-                      const Icon = tab.icon;
-                      const active = activeTab === tab.id;
-                      const badge = tabBadges?.[tab.id];
-                      const hasBadge = Boolean(badge && badge.count > 0);
-                      const chipText = badge ? (badge.count > 9 ? '9+' : String(badge.count)) : '';
-                      const tabTooltip =
-                        badge && badge.summary
-                          ? `${tab.label} (${badge.alert ? 'Alert' : 'Ready'}): ${badge.summary}`
-                          : tab.label;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          data-testid={`desktop-tab-${tab.id}`}
-                          onClick={() => primary(tab.id)}
-                          onMouseEnter={() => {
-                            if (badge?.summary) setHoveredDesktopTab(tab.id);
-                          }}
-                          onMouseLeave={() => {
-                            setHoveredDesktopTab((prev) => (prev === tab.id ? null : prev));
-                          }}
-                          onFocus={() => {
-                            if (badge?.summary) setHoveredDesktopTab(tab.id);
-                          }}
-                          onBlur={() => {
-                            setHoveredDesktopTab((prev) => (prev === tab.id ? null : prev));
-                          }}
-                          aria-current={active ? 'page' : undefined}
-                          aria-label={tabTooltip}
-                          title={tabTooltip}
-                          className={`min-h-[44px] flex-auto inline-flex items-center justify-center gap-1.5 rounded-md px-2 text-[13px] font-semibold transition-colors whitespace-nowrap ${
-                            active
-                              ? 'bg-[var(--theme-accent,#D98A2B)] text-[#090B0E]'
-                              : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                          <span>{tab.label}</span>
-                          {hasBadge && badge && (
-                            <span
-                              data-testid={`desktop-tab-badge-${tab.id}`}
-                              data-alert={badge.alert ? 'true' : 'false'}
-                              aria-hidden="true"
-                              className={`font-mono-tabular text-[11px] font-extrabold leading-none min-w-[20px] h-[20px] px-1 rounded-md border inline-flex items-center justify-center shrink-0 tracking-tight ${
-                                badge.alert
-                                  ? active
-                                    ? 'bg-[#7F1D1D] text-[#FEE2E2] border-[#FCA5A5]'
-                                    : 'bg-[#6E1A1A] text-[#FEE2E2] border-[#F87171]'
-                                  : active
-                                    ? 'bg-[#261A0B] text-[#FEF3C7] border-[#FCD34D]'
-                                    : 'bg-[#3F290E] text-[#FEF3C7] border-[#F5B942]'
-                              }`}
-                            >
-                              {chipText}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playDatapadTone('nav');
-                      toggleDesktopNav();
-                    }}
-                    aria-expanded={false}
-                    data-testid="desktop-primary-nav-collapsed-summary"
-                    className="flex-1 min-h-[44px] px-3 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.04] transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F7FB]">
-                      <span>{stageTabLabels[activeTab]}</span>
-                      <span className="font-mono-tabular text-[11px] font-normal text-[#8FA0B5]">
-                        · Primary Navigation
-                      </span>
-                    </span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  data-testid="desktop-primary-nav-toggle"
-                  aria-expanded={openDesktopNav}
-                  aria-label={`${openDesktopNav ? 'Collapse' : 'Expand'} primary navigation tabs`}
-                  onClick={() => {
-                    playDatapadTone('nav');
-                    toggleDesktopNav();
-                  }}
-                  className="min-w-[44px] min-h-[44px] rounded-md border border-white/[0.1] bg-[#07090D] hover:border-[var(--theme-accent,#D98A2B)] flex items-center justify-center text-[#A3B2C5] shrink-0 transition-colors"
-                >
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform duration-150 ${
-                      openDesktopNav ? 'rotate-180' : 'rotate-0'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-              </nav>
-
-              {openDesktopNav && hoveredDesktopTab && hoveredDesktopBadge?.summary && (
-                <div
-                  role="tooltip"
-                  data-testid={`desktop-tab-tooltip-${hoveredDesktopTab}`}
-                  data-alert={hoveredDesktopBadge.alert ? 'true' : 'false'}
-                  className={`pointer-events-none absolute left-0 right-0 top-full mt-1.5 z-40 rounded-lg border px-3.5 py-2 flex items-center gap-2 text-xs shadow-2xl ${
-                    hoveredDesktopBadge.alert
-                      ? 'border-[#F87171]/80 bg-[#241013] text-[#FEE2E2]'
-                      : 'border-[#F5B942]/75 bg-[#1B140A] text-[#FEF3C7]'
-                  }`}
-                >
-                  <span
-                    className={`font-mono-tabular text-[10px] font-extrabold px-1.5 py-0.5 rounded border leading-none shrink-0 ${
-                      hoveredDesktopBadge.alert
-                        ? 'bg-[#7F1D1D] text-[#FEE2E2] border-[#F87171]'
-                        : 'bg-[#3F290E] text-[#FEF3C7] border-[#F5B942]'
-                    }`}
-                  >
-                    {hoveredDesktopBadge.alert ? 'Alert' : 'Ready'} · {hoveredDesktopBadge.count > 9 ? '9+' : hoveredDesktopBadge.count}
-                  </span>
-                  <span className="font-semibold text-white shrink-0">
-                    {stageTabLabels[hoveredDesktopTab]}:
-                  </span>
-                  <span className="truncate">{hoveredDesktopBadge.summary}</span>
-                </div>
-              )}
-            </div>
-
-            {shortcuts.pinned.length > 0 && (
-              <section
-                data-no-swipe
-                data-collapsed={openPinnedShortcuts ? 'false' : 'true'}
-                aria-label="Pinned features"
-                className="rounded-lg border border-white/[0.1] bg-[#0F1319] p-1.5 space-y-1.5"
-              >
-                <button
-                  type="button"
-                  aria-expanded={openPinnedShortcuts}
-                  onClick={() => {
-                    playDatapadTone('nav');
-                    togglePinnedShortcuts();
-                  }}
-                  className="w-full min-h-[38px] px-2 rounded-md flex items-center justify-between gap-2 text-left hover:bg-white/[0.04]"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#CBD5E1]">
-                    <Pin className="w-3.5 h-3.5 text-[var(--theme-accent,#D98A2B)]" aria-hidden="true" />
-                    <span>Pinned Shortcuts</span>
-                    <span className="font-mono-tabular text-[11px] text-[#8FA0B5]">
-                      · {shortcuts.pinned.length}
-                    </span>
-                  </span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#96A3B3] transition-transform duration-150 ${
-                      openPinnedShortcuts ? 'rotate-180' : 'rotate-0'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {openPinnedShortcuts && (
-                  <nav className="wf-pins" aria-label="Pinned feature buttons">
-                    {shortcuts.pinned.map(id => {
-                      const d = quickJumpDestinations.find(v=>v.id===id);
-                      return d && <button key={id} data-testid={'shortcut-'+id} onClick={() => d.locked ? setQuickJumpOpen(true) : visit(d)}>
-                        <Pin size={13}/>{d.label}{d.locked && ' · '+d.locked}
-                      </button>;
-                    })}
-                  </nav>
-                )}
-              </section>
-            )}
+            <DesktopNavigation activeTab={activeTab} stageTabLabels={stageTabLabels}
+              tabBadges={tabBadges} primary={primary} shortcuts={shortcuts}
+              quickJumpDestinations={quickJumpDestinations} setQuickJumpOpen={setQuickJumpOpen} visit={visit} />
             {/* Cross-tab / Hub Return Breadcrumb */}
             {navStack.length > 0 && inlineJumpLabel && (
               <ModalBreadcrumbBar
@@ -1897,7 +1338,7 @@ function AppInner({ resume }: { resume: boolean }) {
             />
           )}
         </div>
-      </main>
+      </SwipeWorkspace>
 
       {Array.isArray(review) && <YearPreview state={state} catalog={catalog} commit={handleCommitExpansionState} items={review} choose={id=>{
         setReview(undefined);

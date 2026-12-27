@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { earned, emptyLegends, markObjective } from './legendStories';
 import { teams } from './farshoreStories';
 import { directors } from './companies';
@@ -261,7 +262,7 @@ function record(s: Life, m: Mail, h: Memory) {
   return {
     ...s,
     mail: { ...m, history: [h, ...m.history].slice(0, 60) },
-    chronicle: [entry, ...s.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, s.chronicle),
   };
 }
 export function adjustContact(s: Life, p: Contact, delta: number, morale: number) {

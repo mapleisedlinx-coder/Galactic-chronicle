@@ -14,7 +14,7 @@ import { getEraAdjustedLivingCost } from '../livingHistory';
 import type { AnnualEconomyBreakdown, CharacterState, GameCatalog } from '../types';
 import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
 import { districtBill } from '../everydayExpanded';
-import { getActiveTempSalaryMultiplier } from '../../engine.js';
+import { getActiveTempSalaryMultiplier } from './eraCycle.js';
 import { getDoctrineCabinetSummary } from '../governance/directives';
 import { getSpouseHouseholdIncome, getYouthTrackById } from '../everydayLife';
 import { getCrewPassiveBonuses } from '../expandedSystems';

@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life, GameCatalog, HoloNetNewsItem } from './types';
 import { MAX_HOLONET_ARCHIVE_ITEMS } from './holoNetNews';
 import { recordNpcMemory, resolveNpcMemoryById } from './npcMemory';
@@ -101,8 +102,8 @@ export function visitClinic(s: Life): Life {
   const recorded=s.currentYear-a.year>25 || a.era!==s.eraId;
   const title=(recorded?'Archived recording':'A letter')+' from Nera Venn';
   return {...s,winds:{...s.winds,archive:s.winds.archive!.map(m=>m===a?{...m,visited:true}:m)},
-    chronicle:[{id:makeUniqueChronicleId('nera',s.currentYear,s.chronicle,s.age),type:'life' as const,
-      year:s.currentYear,age:s.age,title,body:letter(a)},...s.chronicle].slice(0,120)};
+    chronicle:prependChronicle({id:makeUniqueChronicleId('nera',s.currentYear,s.chronicle,s.age),type:'life' as const,
+      year:s.currentYear,age:s.age,title,body:letter(a)}, s.chronicle)};
 }
 
 export function followUpBactaDossier(
@@ -162,17 +163,14 @@ export function followUpBactaDossier(
         ...s,
         relationships,
         winds: { ...s.winds, archive },
-        chronicle: [
-          {
+        chronicle: prependChronicle({
             id: makeUniqueChronicleId('bacta_nera', s.currentYear, s.chronicle, s.age),
             year: s.currentYear,
             age: s.age,
             type: 'life' as const,
             title: 'Nera Venn Joined Your Circle',
             body: msg,
-          },
-          ...s.chronicle,
-        ].slice(0, 120),
+          }, s.chronicle),
       },
     };
   }
@@ -196,17 +194,14 @@ export function followUpBactaDossier(
         [factionKey]: Math.min(100, (s.factionRep[factionKey] ?? 0) + 6),
       },
       winds: { ...s.winds, archive },
-      chronicle: [
-        {
+      chronicle: prependChronicle({
           id: makeUniqueChronicleId('bacta_endow', s.currentYear, s.chronicle, s.age),
           year: s.currentYear,
           age: s.age,
           type: 'life' as const,
           title: `Clinic Endowed · ${clinicName}`,
           body: msg,
-        },
-        ...s.chronicle,
-      ].slice(0, 120),
+        }, s.chronicle),
     },
   };
 }

@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState } from './types';
 import { addNews, bound, forkWorld, hash, seeded } from './livingWorld';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -373,17 +374,14 @@ export function bankFlight(
   const credits = s.credits + gain;
   const title = `Afterlight · ${c.story.title}`;
   const body = `${c.story.options[choice]}. ${log.last} ${r.grade}${gain ? ' · +' + gain + ' cr' : ''}${c.index === 3 ? ' · ' + ending : ''}`;
-  const chronicle = [
-    {
+  const chronicle = prependChronicle({
       id: makeUniqueChronicleId('afterlight', s.currentYear, s.chronicle, s.age),
       type: 'life' as const,
       year: s.currentYear,
       age: s.age,
       title,
       body,
-    },
-    ...s.chronicle,
-  ].slice(0, 120);
+    }, s.chronicle);
   const next: CharacterState = {
     ...s,
     chronicle,

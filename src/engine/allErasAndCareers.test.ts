@@ -33,7 +33,6 @@ import { executeForcePathAction, executeSenateLobbyAction } from './forceAndSena
 import { getRegisteredProceduralEvent } from './proceduralLoreEngine';
 import type {
   CharacterState,
-  EraTransition,
   EventData,
   ForceAlignmentTag,
   JobData,

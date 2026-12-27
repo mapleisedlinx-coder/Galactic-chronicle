@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import type { ArchaeologyState, CharacterState, ExcavatedRelicRecord, UnknownSectorId } from '../types';
@@ -137,7 +139,7 @@ export function ensureArchaeologyState(state: CharacterState): ArchaeologyState 
 export function launchUnknownRegionsExpedition(
   state: CharacterState,
   sectorId: UnknownSectorId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SystemActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.age < AGE_GATES.ARCHAEOLOGY_EXPEDITION) {
@@ -198,16 +200,13 @@ export function launchUnknownRegionsExpedition(
         ...arch,
         lastExpeditionYear: state.currentYear,
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'arch_fail',
           'warning',
           `Hyperspace Anomaly in ${sector.name}`,
           `Shifting gravity shadows forced an emergency reversion in ${sector.name} (${anomalyDamage} Health, +1 Intellect from nav-logs).`
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     };
     return {
       state: nextState,
@@ -279,10 +278,7 @@ export function launchUnknownRegionsExpedition(
       ownedRelics: nextOwnedRelics,
       lastExpeditionYear: state.currentYear,
     },
-    chronicle: [
-      makeChronicle(state, 'arch_ok', 'milestone', title, body),
-      ...state.chronicle,
-    ].slice(0, 120),
+    chronicle: prependChronicle(makeChronicle(state, 'arch_ok', 'milestone', title, body), state.chronicle),
   };
 
   return { state: nextState, success: true, message: title };
@@ -328,16 +324,13 @@ export function disposeExcavatedRelic(
         ownedRelics: remaining,
         relicsDonated: arch.relicsDonated + 1,
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'relic_don',
           'milestone',
           `Donated ${relic.name} to the Galactic Museum`,
           `Your donation of the ${relic.name} (${relic.originCulture}) drew acclaim across the Core Worlds (+14 Faction Rep, +8 Fame).`
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     };
     return {
       state: nextState,
@@ -355,16 +348,13 @@ export function disposeExcavatedRelic(
       ...arch,
       ownedRelics: remaining,
     },
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'relic_sell',
         'life',
         `Auctioned ${relic.name}`,
         `Sold the ${relic.name} to a Core-World collector for ${relic.museumValue.toLocaleString()} credits.`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
   return {
     state: nextState,

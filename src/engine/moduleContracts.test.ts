@@ -82,3 +82,31 @@ test('Done and Escape dismiss succession and release menus without closing unrel
     }
   }
 });
+
+test('older JavaScript and TypeScript clients use the same event and promotion implementations', async () => {
+  const legacy = await import('../engine.js');
+  const cycle = await import('./simulation/eraCycle.js');
+  const promotion = await import('./simulation/promotionOffer');
+  const narrative = await import('./narrative/sagaProse.js');
+  assert.equal(legacy.normalizeEraCycleEvent, cycle.normalizeEraCycleEvent);
+  for (const api of [legacy, game]) {
+    assert.equal(api.ageUpYear, ageUpYear);
+    assert.equal(api.handleAgeUpEraEvent, cycle.handleAgeUpEraEvent);
+    assert.equal(api.evaluateAgeUpPromotionCheck, promotion.evaluateAgeUpPromotionCheck);
+    assert.equal(api.applyAgeUpPromotionCheck, promotion.applyAgeUpPromotionCheck);
+    assert.equal(api.composeCharacterChronicleSynopsis, narrative.composeCharacterChronicleSynopsis);
+  }
+});
+
+test('save, fleet, relationship and workplace entry points preserve their public functions', async () => {
+  const slots = await import('./saveSlots');
+  const fleet = await import('./fleetExpansion');
+  const personal = await import('./deepLifeEngine');
+  const workplace = await import('./workplaceStories');
+  assert.equal(slots.parseImportedSaveJson, (await import('./saves/importSave')).parseImportedSaveJson);
+  assert.equal(slots.saveCharacterToSlot, (await import('./saves/slots')).saveCharacterToSlot);
+  assert.equal(slots.restoreFullDynastyBundle, (await import('./saves/backups')).restoreFullDynastyBundle);
+  assert.equal(fleet.resolveTacticalBattlePhase, (await import('./fleet/battle')).resolveTacticalBattlePhase);
+  assert.equal(personal.careForAgingParentOrSibling, (await import('./personal/family')).careForAgingParentOrSibling);
+  assert.equal(workplace.conductPromotionReview, (await import('./workplace/review')).conductPromotionReview);
+});

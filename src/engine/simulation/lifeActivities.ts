@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { afterInteraction } from '../sharedLife';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import { bactaRecoveryNote } from '../bactaRecovery';
@@ -150,7 +151,7 @@ export function performLifeActivity(
       forceLevel: lifeScaled.forceLevel,
       forceAlignment: lifeScaled.forceAlignment,
       relationships,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     }),
   };
 }
@@ -216,7 +217,7 @@ export function bondWithRelationship(
     ...apBond.state,
     relationships,
     stats: { ...apBond.state.stats, morale: clamp(apBond.state.stats.morale + (canMarryNow ? 15 : 6), 0, 100) },
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 
   return {

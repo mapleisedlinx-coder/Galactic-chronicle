@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { spendActionPoint } from '../actionPoints';
@@ -191,7 +192,7 @@ export function executeMythicSovereignAction(
           planetControlOverrides: nextOverrides,
           factionPowerBalance: nextPower,
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -222,7 +223,7 @@ export function executeMythicSovereignAction(
         mythicActionsUsedThisYear: nextUsed,
         heirAppointedTier: Math.max(state.heirAppointedTier ?? 0, 5),
         relationships: nextRelationships,
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -280,7 +281,7 @@ export function executeMythicSovereignAction(
           galacticStability: clamp(gState.galacticStability + 15, 0, 100),
           factionPowerBalance: nextPower,
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -321,7 +322,7 @@ export function executeMythicSovereignAction(
           planetControlOverrides: nextOverrides,
           factionPowerBalance: nextPower,
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -359,7 +360,7 @@ export function executeMythicSovereignAction(
           galacticStability: clamp(gState.galacticStability + 8, 0, 100),
           factionPowerBalance: nextPower,
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -392,7 +393,7 @@ export function executeMythicSovereignAction(
           galacticStability: clamp(gState.galacticStability + 12, 0, 100),
           factionPowerBalance: nextPower,
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -449,7 +450,7 @@ export function executeMythicSovereignAction(
         galacticStability: clamp(gState.galacticStability + 18, 0, 100),
         factionPowerBalance: nextPower,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

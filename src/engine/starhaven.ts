@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { spendActionPoint } from './actionPoints';
 import { flightBlocked } from './afterlight';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -265,8 +266,7 @@ export function resolveArrival(s: Life, decision: Decision): Life {
     station,
     credits,
     peakCredits: Math.max(credits, s.peakCredits),
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeUniqueChronicleId('starhaven', s.currentYear, s.chronicle, s.age),
         age: s.age,
         year: s.currentYear,
@@ -287,8 +287,6 @@ export function resolveArrival(s: Life, decision: Decision): Life {
           dockIncome(after) +
           ' cr/year.',
         type: finale ? ('milestone' as const) : ('life' as const),
-      },
-      ...s.chronicle,
-    ].slice(0, 120),
+      }, s.chronicle),
   };
 }

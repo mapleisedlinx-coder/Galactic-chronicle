@@ -4,7 +4,7 @@ import { InfiniteLives } from './InfiniteLives';
 import { Horizons } from './Horizons';
 import { LifeScene } from './LifeScene';
 import { orderPriorities } from '../engine/reimagined';
-import React, { useContext, useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import {
   Archive,
   ArrowUpRight,

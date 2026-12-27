@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { checkCharityEndowmentAccess, checkEndgameProjectAccess } from './ageAndRoleGates';
 import { getCharacterCareerTier } from './catalogIndex';
 import { clamp, isChildRelationship, makeLogId } from './enginePrimitives';
@@ -49,7 +50,7 @@ export function fundEndgameProject(
     stats: endVitals.stats,
     statProgress: endVitals.statProgress,
     forceLevel: endVitals.forceLevel,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
   const rib = evaluateLifeRibbons(nextState, catalog);
   nextState.unlockedRibbonIds = rib.unlockedRibbonIds;
@@ -90,7 +91,7 @@ export function publishHoloMemoirs(state: CharacterState): {
       memoirsPublished: true,
       stats: memVitals.stats,
       statProgress: memVitals.statProgress,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -131,7 +132,7 @@ export function donateGalacticCharity(
       forceAlignment: charVitals.forceAlignment,
       stats: charVitals.stats,
       statProgress: charVitals.statProgress,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

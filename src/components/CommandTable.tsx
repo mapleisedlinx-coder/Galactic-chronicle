@@ -1,4 +1,3 @@
-import React from 'react';
 import { getEraCombatLore } from '../engine/eraLoreProfile';
 import { designFor } from '../engine/starlight';
 

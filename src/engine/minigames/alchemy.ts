@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // 5. HOLOCRON KYBER LATTICE ALCHEMY (3x3 Force Equilibrium Puzzle)
 // ============================================================================
@@ -37,7 +38,7 @@ export function isAlchemySolved(grid: boolean[][]): boolean {
   return grid.every((row) => row.every(Boolean));
 }
 
-export function createHolocronAlchemyState(rng: () => number = Math.random): HolocronAlchemyState {
+export function createHolocronAlchemyState(rng: RngFn = Math.random): HolocronAlchemyState {
   // Start from solved lattice and apply 3-4 reverse cross pulses so puzzle is always solvable
   let grid: boolean[][] = [
     [true, true, true],

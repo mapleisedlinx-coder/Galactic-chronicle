@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { total } from './lastLight';
@@ -178,8 +179,7 @@ export function pursue(s: Life, id: Destiny, claim = false): Life {
     credits,
     peakCredits: Math.max(credits, s.peakCredits),
     destinies: withLegacy({ pin: id, awards: [...awards, id] }),
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeUniqueChronicleId('destiny', s.currentYear, s.chronicle, s.age),
         age: s.age,
         year: s.currentYear,
@@ -195,8 +195,6 @@ export function pursue(s: Life, id: Destiny, claim = false): Life {
           journey(s, id)
             .map((t) => t.label)
             .join(' · '),
-      },
-      ...s.chronicle,
-    ].slice(0, 120),
+      }, s.chronicle),
   };
 }

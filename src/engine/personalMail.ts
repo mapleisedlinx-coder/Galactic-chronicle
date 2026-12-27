@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { birthdayStory } from './birthdayStories';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canVisit, socialLock } from './closeTies';
@@ -213,7 +214,7 @@ export function answerPersonalMail(s: CharacterState, key: string, index: number
   if (choice.friendship) h.friendship = choice.friendship;
   const bond = (r: RelationshipRecord, delta: number) => Math.min(100, Math.max(0, r.affinity + delta));
   const state: CharacterState = {
-    ...s, stats, statProgress, annualStatGains, chronicle: [entry, ...s.chronicle].slice(0, 120),
+    ...s, stats, statProgress, annualStatGains, chronicle: prependChronicle(entry, s.chronicle),
     ...(choice.merit ? { promotionMerit: Math.max(0, (s.promotionMerit ?? 0) + choice.merit) } : {}),
     ...(choice.heat ? { galactic_heat: Math.min(100, (s.galactic_heat ?? 0) + choice.heat) } : {}),
     relationships: s.relationships.map(r => {

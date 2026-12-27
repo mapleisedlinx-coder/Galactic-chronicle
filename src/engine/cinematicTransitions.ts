@@ -372,7 +372,7 @@ export function buildEraShiftTransition(params: {
   catalog: GameCatalog;
   summaryMessage: string;
 }): GalacticCinematicTransition {
-  const { prevState, nextState, transitionDef, prevEra, nextEra, catalog, summaryMessage } = params;
+  const { nextState, transitionDef, prevEra, nextEra, catalog, summaryMessage } = params;
   const faction = getFactionById(catalog, nextState.factionId);
   const job = getJobById(catalog, nextState.currentJobId);
   const crestSpec = resolveFactionCrestSpec(nextState.factionId, faction?.name);

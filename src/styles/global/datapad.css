@@ -1,0 +1,322 @@
+/* Density-aware stack & collapsible layout utilities */
+.datapad-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap, 0.75rem);
+}
+
+.datapad-collapsible-header {
+  min-height: var(--collapsible-min-h, 48px);
+  padding: var(--card-pad-y, 0.8125rem) var(--card-pad-x, 0.9375rem);
+}
+
+.datapad-card-body {
+  padding: var(--card-pad-y, 0.8125rem) var(--card-pad-x, 0.9375rem);
+}
+
+/* Andor × Jedi Survivor Machined Durasteel Datapad Surfaces */
+.datapad-shell {
+  --holo-scan-primary-rgb: var(--theme-secondary-rgb, 94, 194, 242);
+  --holo-scan-accent-rgb: var(--theme-accent-rgb, 226, 161, 56);
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 140px),
+    rgba(var(--theme-bar-rgb, 9, 12, 18), 0.96);
+  border: 1px solid var(--theme-border, rgba(203, 218, 236, 0.13));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.065),
+    0 18px 42px -12px rgba(0, 0, 0, 0.68);
+  border-radius: 0.75rem;
+}
+
+/* Ambient Holographic Scanning Pulse across .datapad-shell
+   Strictly GPU-composited (transform + opacity), pointer-events: none, zero layout shift. */
+@keyframes datapad-holo-perimeter-pulse {
+  0%, 100% {
+    opacity: 0.24;
+  }
+  28% {
+    opacity: 0.68;
+  }
+  56% {
+    opacity: 0.34;
+  }
+  78% {
+    opacity: 0.48;
+  }
+}
+
+@keyframes datapad-holo-scan-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -180px, 0);
+  }
+  7% {
+    opacity: 0.92;
+  }
+  48% {
+    opacity: 0.72;
+  }
+  58% {
+    opacity: 0;
+    transform: translate3d(0, 100dvh, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 100dvh, 0);
+  }
+}
+
+@keyframes datapad-holo-scan-echo {
+  0%, 56% {
+    opacity: 0;
+    transform: translate3d(0, 100dvh, 0);
+  }
+  64% {
+    opacity: 0.42;
+  }
+  84% {
+    opacity: 0.24;
+  }
+  92%, 100% {
+    opacity: 0;
+    transform: translate3d(0, -96px, 0);
+  }
+}
+
+.datapad-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  background:
+    radial-gradient(
+      90% 18% at 50% 0%,
+      rgba(var(--holo-scan-primary-rgb), 0.14) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      85% 14% at 50% 100%,
+      rgba(var(--holo-scan-accent-rgb), 0.09) 0%,
+      transparent 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(var(--holo-scan-primary-rgb), 0.032) 0px,
+      rgba(var(--holo-scan-primary-rgb), 0.032) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--holo-scan-primary-rgb), 0.14),
+    inset 0 0 28px rgba(var(--holo-scan-primary-rgb), 0.065);
+  will-change: opacity;
+  animation: datapad-holo-perimeter-pulse 8.4s ease-in-out infinite;
+}
+
+.datapad-shell > .datapad-holo-scan {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.datapad-shell .datapad-holo-scan-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.datapad-shell .datapad-holo-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 168px;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(var(--holo-scan-primary-rgb), 0) 0%,
+      rgba(var(--holo-scan-primary-rgb), 0.035) 56%,
+      rgba(var(--holo-scan-primary-rgb), 0.105) 90%,
+      rgba(var(--holo-scan-accent-rgb), 0.14) 98%,
+      rgba(var(--holo-scan-primary-rgb), 0.42) 99.4%,
+      rgba(255, 255, 255, 0.34) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(var(--holo-scan-primary-rgb), 0.05) 0px,
+      rgba(var(--holo-scan-primary-rgb), 0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  box-shadow: 0 2px 16px rgba(var(--holo-scan-primary-rgb), 0.2);
+  will-change: transform, opacity;
+  animation: datapad-holo-scan-sweep 8.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.datapad-shell .datapad-holo-scan-beam::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(var(--holo-scan-primary-rgb), 0.72) 22%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(var(--holo-scan-accent-rgb), 0.68) 78%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 6px rgba(var(--holo-scan-primary-rgb), 0.6));
+}
+
+.datapad-shell .datapad-holo-scan-echo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 72px;
+  pointer-events: none;
+  background: linear-gradient(
+    0deg,
+    rgba(var(--holo-scan-accent-rgb), 0) 0%,
+    rgba(var(--holo-scan-accent-rgb), 0.045) 75%,
+    rgba(var(--holo-scan-primary-rgb), 0.16) 98.5%,
+    rgba(var(--holo-scan-primary-rgb), 0.3) 100%
+  );
+  will-change: transform, opacity;
+  animation: datapad-holo-scan-echo 8.4s ease-in-out infinite;
+}
+
+.holo-glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0) 44%),
+    var(--theme-surface, #10151D);
+  border-color: var(--theme-border, rgba(203, 218, 236, 0.13));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.065),
+    0 10px 26px -10px rgba(0, 0, 0, 0.52);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.holo-glass-bar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 100%),
+    rgba(var(--theme-bar-rgb, 9, 12, 18), 0.92);
+  border-color: var(--theme-border, rgba(203, 218, 236, 0.13));
+  backdrop-filter: blur(14px) saturate(1.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.48);
+}
+
+/* Card Surface Style Overrides: Solid Datapad & Minimal Flat */
+:root[data-surface-style='solid'] .holo-glass {
+  background: var(--theme-surface, #131D2B);
+  border-color: var(--theme-border, rgba(54, 72, 98, 0.85));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-surface-style='solid'] .holo-glass-bar {
+  background: var(--theme-surface-alt, #0C131D);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-surface-style='solid'] .datapad-shell {
+  background: var(--theme-surface-alt, #0C131D);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-surface-style='minimal'] .holo-glass {
+  background: var(--theme-surface-alt, #0C131D);
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: none;
+}
+
+:root[data-surface-style='minimal'] .holo-glass-bar {
+  background: var(--theme-canvas, #070B11);
+  border-color: rgba(148, 163, 184, 0.15);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+:root[data-surface-style='minimal'] .datapad-shell {
+  background: var(--theme-canvas, #070B11);
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: none;
+}
+
+:root[data-surface-style='minimal'] .datapad-shell::before,
+:root[data-surface-style='minimal'] .datapad-shell > .datapad-holo-scan {
+  opacity: 0.45;
+}
+
+:root[data-surface-style='minimal'] .datapad-shell::before,
+:root[data-surface-style='minimal'] .datapad-shell > .datapad-holo-scan {
+  opacity: 0.45;
+}
+
+/* Career Job-Reactive Datapad Shell & Visual Identities */
+:root[data-job-theme]:not([data-job-theme='classic']):not([data-job-theme='civilian_classic']) .datapad-shell {
+  border-color: var(--theme-accent-border, rgba(217, 138, 43, 0.4));
+  box-shadow:
+    inset 0 1px 0 rgba(var(--theme-accent-rgb, 217, 138, 43), 0.18),
+    0 10px 32px rgba(0, 0, 0, 0.56);
+}
+
+:root[data-job-theme]:not([data-job-theme='classic']):not([data-job-theme='civilian_classic']) .datapad-corner-bracket {
+  border-color: var(--theme-accent, #D98A2B);
+  opacity: 0.72;
+}
+
+:root[data-job-theme='imperial_command'] .datapad-shell {
+  border-radius: 0.25rem;
+  background-image: linear-gradient(180deg, rgba(169, 206, 245, 0.06) 0%, transparent 180px);
+}
+
+:root[data-job-theme='sith_holocron'] .datapad-shell {
+  border-radius: 0.375rem;
+  background-image: radial-gradient(120% 45% at 50% 0%, rgba(242, 92, 92, 0.14) 0%, transparent 65%);
+}
+
+:root[data-job-theme='jedi_sanctuary'] .datapad-shell {
+  background-image: radial-gradient(120% 45% at 50% 0%, rgba(92, 208, 247, 0.12) 0%, transparent 65%);
+}
+
+:root[data-job-theme='mandalorian_clan'] .datapad-shell {
+  border-radius: 0.375rem;
+  background-image: linear-gradient(180deg, rgba(235, 178, 76, 0.09) 0%, transparent 160px);
+}
+
+:root[data-job-theme='underworld_syndicate'] .datapad-shell {
+  background-image: radial-gradient(110% 40% at 85% 0%, rgba(78, 186, 135, 0.12) 0%, transparent 60%);
+}
+
+:root[data-job-theme='political_senate'] .datapad-shell {
+  background-image: linear-gradient(180deg, rgba(234, 182, 79, 0.09) 0%, transparent 160px);
+}
+
+:root[data-job-theme='military_fleet'] .datapad-shell {
+  border-radius: 0.375rem;
+  background-image: linear-gradient(180deg, rgba(96, 179, 245, 0.08) 0%, transparent 160px);
+}
+
+:root[data-job-theme='corporate_science'] .datapad-shell {
+  background-image: linear-gradient(180deg, rgba(83, 211, 198, 0.08) 0%, transparent 160px);
+}

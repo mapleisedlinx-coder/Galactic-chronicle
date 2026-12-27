@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { isOutOfActions, spendActionPoint } from '../actionPoints';
 import { recordLastingScarFromHealedInjury } from '../recoveryArcs';
 import { bactaRecoveryNote } from '../bactaRecovery';
@@ -53,7 +54,7 @@ export function treatWoundsMedbay(
       health: nextHealth,
       morale: clamp(state.stats.morale + 3, 0, 100),
     },
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
   const treatedWithScar = state.activeInjury
     ? recordLastingScarFromHealedInjury(baseTreated, state.activeInjury)

@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import type { AuctionBidderDef, CharacterState, GameCatalog, ShadowRelicDef } from '../types';
 import { checkShadowAuctionAccess } from '../ageAndRoleGates';
@@ -67,10 +68,7 @@ export function commitShadowAuctionOutcome(
           ...frontier,
           lastAuctionYear: state.currentYear,
         },
-        chronicle: [
-          makeChronicle(state, 'auction_pass', 'life', `Shadow Auction: ${relic.name}`, msg),
-          ...state.chronicle,
-        ].slice(0, 120),
+        chronicle: prependChronicle(makeChronicle(state, 'auction_pass', 'life', `Shadow Auction: ${relic.name}`, msg), state.chronicle),
       },
       success: true,
       message: msg,
@@ -105,10 +103,7 @@ export function commitShadowAuctionOutcome(
         ownedRelicIds: Array.from(new Set([...frontier.ownedRelicIds, relic.id])),
         lastAuctionYear: state.currentYear,
       },
-      chronicle: [
-        makeChronicle(state, 'auction_win', 'milestone', `Relic Acquired: ${relic.name}`, body),
-        ...state.chronicle,
-      ].slice(0, 120),
+      chronicle: prependChronicle(makeChronicle(state, 'auction_win', 'milestone', `Relic Acquired: ${relic.name}`, body), state.chronicle),
     },
     success: true,
     message: body,

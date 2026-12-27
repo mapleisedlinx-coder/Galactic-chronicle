@@ -1,7 +1,7 @@
 import { LanternInquiry } from './LanternInquiry';
 import {Dockside,PromiseLetter,TrophyWall} from './Dockside';
 import { FamilyCharts } from './CommandAndKin';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Aperture, Check, ChevronRight, HeartHandshake, Infinity as Loop, Landmark, Medal, Orbit, Telescope, X } from 'lucide-react';
 import { formatGalacticYear, getPlayableChildren } from '../engine/enginePrimitives';
 import { hasActionPoints } from '../engine/actionPoints';

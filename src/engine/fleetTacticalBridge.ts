@@ -1,6 +1,7 @@
+import { makeChronicle, prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import { isOutOfActions, spendActionPoint } from './actionPoints';
-import { makeUniqueChronicleId } from './chronicleIds';
 import { checkFleetCommandAccess } from './ageAndRoleGates';
 import { applyScaledStatMods } from './statGrowth';
 import { getActiveFleetFormationBonuses } from './frontier/state';
@@ -24,7 +25,6 @@ import {
   getFleetHullCatalogForEra,
   getFleetTacticalTheaters,
   grantFleetOfficersXp,
-  normalizeFleetLoadouts,
 } from './fleetExpansion';
 import {
   RTS_WORLD_H,
@@ -43,7 +43,6 @@ import {
 import type {
   CampaignVictoryRibbonRecord,
   CharacterState,
-  ChronicleEntry,
   FleetActiveBattleState,
   FleetBattleLogEntry,
   FleetBattleTheaterId,
@@ -137,23 +136,6 @@ export interface FleetTacticalCommitResult {
   success: boolean;
   message: string;
   report?: FleetTacticalOutcomeReport;
-}
-
-function makeChronicle(
-  state: CharacterState,
-  prefix: string,
-  type: ChronicleEntry['type'],
-  title: string,
-  body: string
-): ChronicleEntry {
-  return {
-    id: makeUniqueChronicleId(prefix, state.currentYear, state.chronicle, state.age),
-    year: state.currentYear,
-    age: state.age,
-    type,
-    title,
-    body,
-  };
 }
 
 export function mapFleetShipClassToRtsClass(
@@ -317,7 +299,7 @@ function buildEnemyTaskForceUnits(
 export interface FleetTacticalLaunchOptions {
   preferredNemesisName?: string;
   isNemesisAmbush?: boolean;
-  rng?: () => number;
+  rng?: RngFn;
 }
 
 export function seedFleetTacticalSimulation(
@@ -556,7 +538,7 @@ export function commitFleetTacticalBattleOutcome(
   finalRts: SpaceRtsState,
   battleContext: FleetTacticalLaunchContext,
   _catalog?: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): FleetTacticalCommitResult {
   const fc = state.fleetCommand;
   if (!fc) {
@@ -815,16 +797,13 @@ export function commitFleetTacticalBattleOutcome(
         shipsCaptured: prevStats.shipsCaptured,
       },
     },
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         workingState,
         'fleet_tactical_battle',
         outcome === 'defeat' ? 'warning' : 'milestone',
         chronicleTitle,
         `${workingFc.callsign} engaged ${battleContext.enemyCommander} (${battleContext.enemyCallsign}) over ${battleContext.sectorName} (+${creditsEarned.toLocaleString()} cr, ${repEarned >= 0 ? `+${repEarned}` : repEarned} standing).${bountyNote}${ribbonNote}${lostNote}${prizeNote}${promoNote}`
-      ),
-      ...workingState.chronicle,
-    ].slice(0, 120),
+      ), workingState.chronicle),
   };
 
   const escalated = escalateNemesisAdmiral(

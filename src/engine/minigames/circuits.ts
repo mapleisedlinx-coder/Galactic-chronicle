@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // 2. ASTROMECH CONDUIT CIRCUIT (4x4 Directional Power Routing)
 // ============================================================================
@@ -28,7 +29,7 @@ export function getTilePorts(tile: CircuitTile): [boolean, boolean, boolean, boo
   ];
 }
 
-export function createAstromechCircuitPuzzle(rng: () => number = Math.random): CircuitTile[][] {
+export function createAstromechCircuitPuzzle(rng: RngFn = Math.random): CircuitTile[][] {
   // Canonical solved layout routing W-in at (0,0) to E-out at (3,3) via both (1,2) & (2,2) boosters
   const template: Array<Array<{ shape: ConduitShape; rot: 0 | 1 | 2 | 3; booster?: boolean; locked?: boolean }>> = [
     [

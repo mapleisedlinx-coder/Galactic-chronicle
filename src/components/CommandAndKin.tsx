@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import { BriefcaseBusiness, ChevronDown, History, Mail, Medal, Navigation, PackageOpen, Swords } from 'lucide-react';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { answerDispatch, commissionLock, decisionLock, dispatchMemory, dispatchOffer, encounterLabel, latestPromotion,

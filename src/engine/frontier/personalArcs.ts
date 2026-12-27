@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampInteger as clamp } from '../limits';
 import type {
   ActivePersonalArcRecord,
@@ -126,16 +128,13 @@ export function startPersonalStoryArc(
         ...frontier,
         activePersonalArcs: [...frontier.activePersonalArcs, record],
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'personal_arc_start',
           'life',
           `Story Begun: ${candidate.displayTitle}`,
           candidate.displaySubtitle
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     },
     success: true,
     message: `Started "${candidate.displayTitle}" (Chapter 1 ready).`,
@@ -218,7 +217,7 @@ export function resolvePersonalArcChapter(
   arcId: string,
   choiceId: string,
   catalog?: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; completed: boolean; message: string } {
   const view = getActivePersonalArcView(state, arcId, catalog);
   const frontier = ensureFrontierState(state);
@@ -281,16 +280,13 @@ export function resolvePersonalArcChapter(
         activePersonalArcs: nextActiveArcs,
         completedPersonalArcIds: nextCompletedIds,
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           working,
           'personal_arc_ch',
           isFinal ? 'milestone' : 'life',
           `${view.displayTitle} — ${view.chapterTitle}`,
           summary
-        ),
-        ...working.chronicle,
-      ].slice(0, 120),
+        ), working.chronicle),
     },
     success: true,
     completed: isFinal,

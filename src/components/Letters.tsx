@@ -2,7 +2,7 @@ import { Legends } from './Legends';
 import { getBonusApStatus, isOutOfActions } from '../engine/actionPoints';
 import { earned, stories, dreams, unusedFavors } from '../engine/legendStories';
 import { pitch, legendAlert } from '../engine/legends';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Mail,
   Sparkles,

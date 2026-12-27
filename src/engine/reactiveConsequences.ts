@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import type {
   CharacterState,
   EventData,
@@ -85,7 +86,7 @@ export function applyDefectionRelationshipRipples(
 export function evaluateReactiveConsequenceEvent(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): EventData | null {
   if (!state.alive || state.age < 12) return null;
   const seen = new Set(state.triggeredUniqueEvents ?? []);

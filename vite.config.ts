@@ -256,6 +256,7 @@ export default defineConfig(() => {
               const baseName = engineFile.replace(/\.tsx?$/, '');
               if (
                 baseName.startsWith('spaceBattle/') ||
+                baseName.startsWith('squad/') ||
                 baseName.startsWith('minigames/') ||
                 baseName === 'spaceRtsEngine' ||
                 baseName === 'xcomSquadEngine' ||
@@ -270,7 +271,7 @@ export default defineConfig(() => {
               }
               if (
                 ENGINE_SYSTEMS_CHUNK.has(baseName) ||
-                /^(governance|saga|sandbox|institutions)\//.test(baseName)
+                /^(governance|saga|sandbox|institutions|daily|personal|divergence|elections|household|saves|worldStory)\//.test(baseName)
               ) {
                 return 'engine-systems';
               }

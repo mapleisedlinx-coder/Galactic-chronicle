@@ -22,7 +22,7 @@ import {
   visibleScars,
   worldArt,
 } from './starlight';
-import { getDeepLifeCatalog, selectOrBuyWardrobeStyle } from './deepLifeEngine';
+import { selectOrBuyWardrobeStyle } from './deepLifeEngine';
 import type { CharacterState } from './types';
 function captain(): CharacterState {
   const life = createCharacter(

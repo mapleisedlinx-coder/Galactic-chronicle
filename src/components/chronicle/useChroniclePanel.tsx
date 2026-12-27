@@ -21,15 +21,12 @@ import {
   getEraClimateProfile,
   getEraHorizonForecast,
   getFactionById,
-  getHousingTierById,
-  getJobById,
   getLoreForChronicleEntry,
   getLoreForEra,
   getLoreForPlanet,
   getLoreForSpecies,
   getTurnAdvisorHint,
   getYearlyGalacticOpportunity,
-  getYouthTrackById,
   pickCompanionBanter,
 } from '../../engine/engine';
 import type { ExpansionCommitFn } from '../ExpansionPanels';
@@ -139,7 +136,6 @@ export function useChroniclePanel({
     onAgeUp,
     interruptWorld,
     turnControls,
-    onFastForward,
     onResolveOpportunity,
     onSelectTab,
     onSelectAction,
@@ -147,7 +143,6 @@ export function useChroniclePanel({
     focusCodexSignal = 0,
     focusedLoreId = null,
     onOpenLoreInCodex,
-    onOpenLegacyPoster,
     onOpenGuideModal,
     onTravelPlanet,
     onStudyLore,
@@ -296,7 +291,6 @@ export function useChroniclePanel({
       () => getYearlyGalacticOpportunity(state, catalog),
       [state, catalog]
     );
-    const activeJob = useMemo(() => getJobById(catalog, state.currentJobId), [catalog, state.currentJobId]);
     const activeFaction = useMemo(
       () => getFactionById(catalog, state.factionId),
       [catalog, state.factionId]
@@ -305,8 +299,6 @@ export function useChroniclePanel({
       () => (state.currentJobId ? checkPromotionEligibility(state, catalog).eligible : false),
       [state, catalog]
     );
-    const housing = useMemo(() => getHousingTierById(state.housingTierId), [state.housingTierId]);
-    const youthTrack = useMemo(() => getYouthTrackById(state.youthTrackId), [state.youthTrackId]);
     const eraForecast = useMemo(() => getEraHorizonForecast(state, catalog), [state, catalog]);
     const sagaHolocron = useMemo(() => activeSubTab === 'dispatch' ? compileSagaHolocron(state, catalog) : null, [state, catalog, activeSubTab]);
     const companionBanter = useMemo(() => pickCompanionBanter(state), [state]);
@@ -316,11 +308,6 @@ export function useChroniclePanel({
       (state.sagaExpansion?.underworldEmpire?.activeHeist ? 1 : 0) +
       (state.sagaExpansion?.activeSagas?.length ?? 0);
 
-    const canFastForward =
-      state.alive &&
-      !state.pendingEventId &&
-      !state.pendingTransitionId &&
-      !state.pendingCareerMilestoneId;
 
     const safeChronicle = useMemo(
       () => dedupeChronicleEntries(state.chronicle),
@@ -433,7 +420,6 @@ export function useChroniclePanel({
     }, [visibleEntries, state, catalog, logOpen, activeSubTab]);
 
     const dispatchCount = activeOpsCount;
-    const isYouth = state.age <= 16;
 
     const storyTiles: Array<TabActionTile<StorySubTab>> = [
       {

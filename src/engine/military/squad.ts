@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { generateRandomCitizenName } from '../characterRandomizer';
@@ -158,7 +159,7 @@ function fillBillet(state:CharacterState,squad:MilitarySquadmateRecord[],targetI
       wingRecord: nextWingRecord,
       squadmates: nextSquad,
     },
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 }
 

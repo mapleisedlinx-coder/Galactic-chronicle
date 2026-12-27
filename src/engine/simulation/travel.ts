@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { lanternFare } from '../lanternInquiry';
 import { passage } from '../commandAndKin';
 import { logArrival } from '../travelLog';
@@ -187,7 +189,7 @@ export function travelToPlanet(
   state: CharacterState,
   targetPlanetId: string,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot travel while incarcerated.' };
@@ -262,7 +264,7 @@ export function travelToPlanet(
     stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
     relationships: landedRelationships,
     worldStory: worldArrival.worldStory,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
     expansionState: logArrival(state, planet.id, catalog),
   };
   const activeRouteId = state.frontier?.selectedRouteId ?? 'safe_core';
@@ -276,11 +278,11 @@ export function travelToPlanet(
     finalTravelState = clearInspection(settled.state);
   if (finalTravelState !== settled.state) {
     checkpointNote = ' Nera vouched for you. Customs waived the penalty.';
-    finalTravelState = {...finalTravelState, chronicle:[{
+    finalTravelState = {...finalTravelState, chronicle:prependChronicle({
       id:makeLogId('nera',state.currentYear,state.age,settled.state.chronicle.length+2),
       age:state.age, year:state.currentYear, type:'life' as const, title:'A call from the clinic',
       body:'Nera Venn vouched for your cargo at '+planet.name+'. Customs waived the penalty. Her favor is repaid.',
-    }, ...settled.state.chronicle].slice(0,120)};
+    }, settled.state.chronicle)};
   } else if (checkpoint.triggered) {
     const checkpointLog: ChronicleEntry = {
       id: makeLogId('chk', state.currentYear, state.age, settled.state.chronicle.length + 2),
@@ -298,7 +300,7 @@ export function travelToPlanet(
         ...settled.state.stats,
         morale: clamp(settled.state.stats.morale + checkpoint.moraleDelta, 0, 100),
       },
-      chronicle: [checkpointLog, ...settled.state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(checkpointLog, settled.state.chronicle),
     };
     checkpointNote = ` ${checkpoint.headline}.`;
   }

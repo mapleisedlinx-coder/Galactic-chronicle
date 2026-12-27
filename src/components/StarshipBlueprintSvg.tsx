@@ -8,7 +8,7 @@ import {
   type GearIconKey,
   type ShipHullClassKey,
 } from '../engine/visualCatalog';
-import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './ImageLightbox';
+import { LightboxCueBadge, useOptionalLightbox, type LightboxEntry } from './lightbox/context';
 
 const SHIP_HULL_ART: Record<ShipHullClassKey, string> = {
   starfighter: shipStarfighterImg,

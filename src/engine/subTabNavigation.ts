@@ -3,7 +3,6 @@ import type { PrimaryTabId } from './navigation';
 import {
   evaluateAllStrategicGates,
   evaluateStrategicGate,
-  type StrategicSystemId,
 } from './progressiveGates';
 import { checkSenateFloorDutyAccess } from './ageAndRoleGates';
 import { isActiveJediYoungling } from './jediYounglingRecruitment';

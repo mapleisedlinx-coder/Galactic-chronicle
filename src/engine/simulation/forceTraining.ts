@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { isOutOfActions, scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import type {
   CharacterState,
@@ -90,7 +91,7 @@ export function trainForcePower(
         forceAlignment: failVitals.forceAlignment,
         stats: failVitals.stats,
         statProgress: failVitals.statProgress,
-        chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, baseState.chronicle),
       },
     };
   }
@@ -135,7 +136,7 @@ export function trainForcePower(
       forcePathState: nextFp,
       stats: okVitals.stats,
       statProgress: okVitals.statProgress,
-      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, baseState.chronicle),
     },
   };
 }

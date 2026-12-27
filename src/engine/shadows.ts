@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { liveMarkets } from './regions';
@@ -60,7 +61,7 @@ export function readAffairs(a?: Affairs, owner?: string): Affairs | undefined {
 function report(s: Life, a: Affairs, title: string, body: string): Life {
   const id = makeUniqueChronicleId('affairs', s.currentYear, s.chronicle, s.age);
   const entry = { id, year:s.currentYear, age:s.age, title, body, type:'career' as const };
-  return { ...s, affairs: { ...a, last:body }, chronicle:[entry,...s.chronicle].slice(0,120) };
+  return { ...s, affairs: { ...a, last:body }, chronicle:prependChronicle(entry, s.chronicle) };
 }
 
 // Local sentiment can spill into a concurrent career campaign or elected office.

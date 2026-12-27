@@ -12,6 +12,16 @@ await mkdir('ui-checks', { recursive: true });
 try {
   browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }), headless: true });
   const errors = [];
+  // Each scenario owns its own storage. Collect failures across all browser contexts.
+  async function newTouchPage({ width = 390, height = 844, timeout = 15000 } = {}) {
+    const tab = await browser.newPage({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' });
+    tab.setDefaultTimeout(timeout);
+    tab.on('pageerror', error => {
+      errors.push(error.message);
+      console.error(error.message);
+    });
+    return tab;
+  }
   const byId = name => page.getByTestId(name);
   const openTools = async () => {
     const summary = byId('life-tools');
@@ -32,9 +42,7 @@ try {
     life.relationships = ['Ari','Vale'].map((name,i) => ({
       id:'pal' + i, role:'Friend', name, species:'Human', age:17, affinity:42, alive:true,
     }));
-    page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-    page.setDefaultTimeout(15000);
-    page.on('pageerror',e => errors.push(e.message));
+    page = await newTouchPage();
     await page.addInitScript(state => {
       const key = 'sw_life_sim_save_slots_v2';
       if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
@@ -90,9 +98,7 @@ try {
   // 8.2 — a saved argument with no AP. Reply, leave the receipt and restore the same life.
   {
     const pilot = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
-    page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
-    page.setDefaultTimeout(12000);
-    page.on('pageerror', e => errors.push(e.message));
+    page = await newTouchPage({ timeout: 12000 });
     await page.addInitScript(state => {
       const key = 'sw_life_sim_save_slots_v2';
       state.actionsRemaining = 0;
@@ -132,9 +138,7 @@ try {
   // An 8.0 workplace record with no contact ID. Respond on My Life, then spend the reference in Career.
   {
     const pilot=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
-    page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-    page.setDefaultTimeout(12000);
-    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    page = await newTouchPage({ timeout: 12000 });
     await page.addInitScript(state=>{
       Math.random=()=>.96;
       const key='sw_life_sim_save_slots_v2';
@@ -192,9 +196,7 @@ try {
   // Build with a friend from an old save. Let the normal +1 Yr work the first shift.
   {
     const pilot=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
-    page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-    page.setDefaultTimeout(12000);
-    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    page = await newTouchPage({ timeout: 12000 });
     await page.addInitScript(state=>{
       Math.random=()=>.82;
       const key='sw_life_sim_save_slots_v2';
@@ -253,9 +255,7 @@ try {
   // A saved crew at three stages. These are real UI actions in a private profile.
   {
     const pilot = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
-    page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
-    page.setDefaultTimeout(9000);
-    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    page = await newTouchPage({ width: 320, timeout: 9000 });
     await page.addInitScript(state => {
       Math.random = () => .82;
       const key = 'sw_life_sim_save_slots_v2';
@@ -313,9 +313,7 @@ try {
   }
   // An old family save can reach Succession Preview without creating a new child.
   const elder = JSON.parse(await readFile('scripts/fixtures/family.json','utf8'));
-  page = await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
-  page.setDefaultTimeout(12000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  page = await newTouchPage({ width: 320, timeout: 12000 });
   await page.addInitScript(state => {
     Math.random = () => .82;
     const key = 'sw_life_sim_save_slots_v2';
@@ -327,9 +325,7 @@ try {
   {
     // Isolate practice from career saves and avoid a fixed RNG in randomized puzzles.
     const familyPage = page;
-    page = await browser.newPage({viewport:{width:320,height:800},hasTouch:true,reducedMotion:'reduce'});
-    page.setDefaultTimeout(7000);
-    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    page = await newTouchPage({ width: 320, height: 800, timeout: 7000 });
     await page.addInitScript(state => {
       const key = 'sw_life_sim_save_slots_v2';
       if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
@@ -463,7 +459,9 @@ try {
   const handle = await previewSheet.locator('[data-sheet-handle]').boundingBox();
   assert.ok(handle);
   const touch = await page.context().newCDPSession(page);
+  // Model a deliberate drag. An instantaneous CDP fling can consume the next tap.
   for (const dy of [0, 25, 60, 128]) {
+    if (dy) await new Promise(resolve => setTimeout(resolve, 85));
     await touch.send('Input.dispatchTouchEvent', {
       type: dy ? 'touchMove' : 'touchStart',
       touchPoints:[{ x:handle.x + handle.width/2, y:handle.y + handle.height/2 + dy }]
@@ -508,11 +506,7 @@ try {
   await touch.detach();
   console.log('6.2 checked repeated Done, Escape, swipe, return to play, case layout and evidence after reload');
   await page.close();
-  page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
-  });
-  page.setDefaultTimeout(12000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  page = await newTouchPage({ timeout: 12000 });
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('redline');
@@ -658,11 +652,7 @@ try {
   console.log('Bloodlines confirmed one promise, enforced its annual lock and restored the archive');
   // A separate profile starts the existing naval career without altering the first save.
   await page.close();
-  page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
-  });
-  page.setDefaultTimeout(15000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  page = await newTouchPage();
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('beacon-start');
@@ -721,11 +711,7 @@ try {
   console.log('Meridian retained the named officer and the failed objective across reload');
   // Use a fresh save and normal travel controls for the Horizons field journal.
   await page.close();
-  page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
-  });
-  page.setDefaultTimeout(15000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  page = await newTouchPage();
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('redline');
@@ -769,11 +755,7 @@ try {
   console.log('Horizons retained the discovery, locked same-year offers and opened a travel preview');
   // Resolve a warrant, then carry the spare evidence into a council race.
   await page.close();
-  page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
-  });
-  page.setDefaultTimeout(15000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  page = await newTouchPage();
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('redline');
@@ -818,11 +800,7 @@ try {
   console.log('Shadows saved the witness. Ascendancy restored the election and budget.');
   // Start a campaign, then finish the election and first budget without reopening Career.
   await page.close();
-  page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
-  });
-  page.setDefaultTimeout(15000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  page = await newTouchPage();
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('redline');
@@ -844,11 +822,7 @@ try {
   console.log('6.3 finished the campaign, counted votes and funded clinics directly on My Life.');
   // A new company uses real credits and a real shipment order, with no save injection.
   await page.close();
-  page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
-  });
-  page.setDefaultTimeout(15000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  page = await newTouchPage();
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('redline');
@@ -899,9 +873,7 @@ try {
   console.log('Tycoon retained the shipment and forecast after reload, traded a share and cancelled dispatch');
   // Travel with a real ticket. Keep the old view, compare the forecast with touchdown and reload.
   await page.close();
-  page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-  page.setDefaultTimeout(15000);
-  page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  page = await newTouchPage();
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('redline');
@@ -1012,9 +984,7 @@ try {
     ['corellia','relay'], ['bespin','spire'], ['endor','drydock'], [historic.currentPlanetId,'wheel'],
   ]) {
     await page?.close();
-    page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-    page.setDefaultTimeout(15000);
-    page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+    page = await newTouchPage();
     await page.addInitScript(state=>{
       Math.random=()=>.82;
       const key='sw_life_sim_save_slots_v2';
@@ -1086,9 +1056,7 @@ try {
   await tap('il-close');
   // Ordinary +1 Yr uses a real activity and answers a port decision without opening any desk.
   await page.close();
-  page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-  page.setDefaultTimeout(15000);
-  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  page = await newTouchPage();
   await page.addInitScript(state=>{
     Math.random=()=>.82;
     const key='sw_life_sim_save_slots_v2';
@@ -1134,9 +1102,7 @@ try {
   console.log('6.3 verified inline response, spare-time rest, return from Career, single advance and reload');
   // Resume a lease with orders due, an unfulfilled appointment and an unused rest.
   await page.close();
-  page=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,reducedMotion:'reduce'});
-  page.setDefaultTimeout(15000);
-  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  page = await newTouchPage({ width: 320 });
   await page.addInitScript(state=>{
     Math.random=()=>.82;
     const key='sw_life_sim_save_slots_v2';
@@ -1178,9 +1144,7 @@ try {
   console.log('Dockside, pinning, appointment, rest, annual order links and one-year advance passed');
   // A pre-6.4 heir already has the invitation. Use the real +1 Yr and save slot.
   await page.close();
-  page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
-  page.setDefaultTimeout(15000);
-  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  page = await newTouchPage();
   await page.addInitScript(state=>{
     Math.random=()=>.82;
     const key='sw_life_sim_save_slots_v2';

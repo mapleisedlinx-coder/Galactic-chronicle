@@ -57,9 +57,6 @@ const SENATE_BLOCKS: SenateBlock[] = [
   { id: 'commerce_bloc', name: 'Trade & Banking Bloc', stance: 'Mercantile', cost: 3200, votes: 25, bribeHint: 'Grant customs charter' },
 ];
 
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
 
 export const TacticalSkillEncounterModal: React.FC<TacticalSkillEncounterModalProps> = ({
   open,

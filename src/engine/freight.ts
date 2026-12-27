@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { spendActionPoint } from './actionPoints';
 import { settleBacta, choices, type Choice, type Order } from './bacta';
 import { getCloseTieBactaAssist } from './closeTies';
@@ -93,17 +94,14 @@ export function quote(s: Life, c: GameCatalog, to: string, item: string) {
   };
 }
 function entry(s: Life, title: string, body: string) {
-  return [
-    {
+  return prependChronicle({
       id: makeUniqueChronicleId('freight', s.currentYear, s.chronicle, s.age),
       age: s.age,
       year: s.currentYear,
       title,
       body,
       type: 'career' as const,
-    },
-    ...s.chronicle,
-  ].slice(0, 120);
+    }, s.chronicle);
 }
 export function dispatch(s: Life, c: GameCatalog, to: string, item: string, mode: FreightMode): Life {
   const q = quote(s, c, to, item);

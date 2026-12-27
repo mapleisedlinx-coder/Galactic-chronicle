@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import diplomaticSummitsJson from '../data/diplomatic_summits.json';
 import { isOutOfActions, spendActionPoint } from './actionPoints';
@@ -249,7 +251,7 @@ export function canUseHighMandateTactic(state: CharacterState, catalog?: GameCat
 
 function pickNextCrisis(
   usedIds: string[],
-  rng: () => number
+  rng: RngFn
 ): SummitCrisisDef {
   const remaining = SUMMIT_DATA.crises.filter((c) => !usedIds.includes(c.id));
   const pool = remaining.length > 0 ? remaining : SUMMIT_DATA.crises;
@@ -262,7 +264,7 @@ export function createDiplomaticSummitSession(
   targetFactionId: string,
   treatyId: string,
   selectedClauseIds: string[],
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { session: DiplomaticSummitSession | null; error: string | null } {
   const gate = checkDiplomaticSummitAccess(state, catalog);
   if (!gate.allowed) {
@@ -388,7 +390,7 @@ export function playDiplomaticSummitRound(
   tacticId: DiplomaticTacticId,
   state: CharacterState,
   catalog?: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { session: DiplomaticSummitSession; error: string | null } {
   if (session.status !== 'in_progress') {
     return { session, error: 'This diplomatic summit has already concluded.' };
@@ -567,7 +569,7 @@ export function autoResolveDiplomaticSummit(
   session: DiplomaticSummitSession,
   state: CharacterState,
   catalog?: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): DiplomaticSummitSession {
   let current = session;
   let safety = 0;
@@ -611,7 +613,7 @@ export function commitDiplomaticSummitOutcome(
   state: CharacterState,
   catalog: GameCatalog,
   session: DiplomaticSummitSession,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CommitSummitResult {
   if (session.status === 'in_progress') {
     return {
@@ -706,17 +708,14 @@ export function commitDiplomaticSummitOutcome(
         galactic_heat: clamp((state.galactic_heat ?? 0) + Math.max(0, session.projectedHeatDelta), 0, 100),
         diplomaticSummitState: nextDs,
         holoNetNews: [newsItem, ...(state.holoNetNews ?? [])].slice(0, 28),
-        chronicle: [
-          {
+        chronicle: prependChronicle({
             id: makeMonotonicChronicleId('summit_fail', state.currentYear, state.age, state.chronicle.length + 1),
             year: state.currentYear,
             age: state.age,
             type: 'faction' as const,
             title: grade === 'walkout' ? `Summit Walkout: ${session.treatyShortLabel}` : `Summit Deadlock: ${session.treatyShortLabel}`,
             body: msg,
-          },
-          ...state.chronicle,
-        ].slice(0, 120),
+          }, state.chronicle),
       },
       success: false,
       grade,
@@ -847,17 +846,14 @@ export function commitDiplomaticSummitOutcome(
       : state.galacticState,
     diplomaticSummitState: nextDs,
     holoNetNews: [newsItem, ...(state.holoNetNews ?? [])].slice(0, 28),
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('summit_ratify', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'milestone' as const,
         title: isHistoric ? `Historic Accord: ${treatyDef.shortLabel}` : `Treaty Ratified: ${treatyDef.shortLabel}`,
         body: msg,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 
   // Feed the linked Canon Divergence historical thread!
@@ -929,17 +925,14 @@ export function renewActiveTreaty(
         ...ds,
         activeTreaties: nextTreaties,
       },
-      chronicle: [
-        {
+      chronicle: prependChronicle({
           id: makeMonotonicChronicleId('treaty_renew', state.currentYear, state.age, state.chronicle.length + 1),
           year: state.currentYear,
           age: state.age,
           type: 'faction' as const,
           title: `Treaty Renewed: ${existing.shortLabel}`,
           body: msg,
-        },
-        ...state.chronicle,
-      ].slice(0, 120),
+        }, state.chronicle),
     },
     success: true,
     message: msg,
@@ -982,17 +975,14 @@ export function abrogateActiveTreaty(
         ...ds,
         activeTreaties: nextTreaties,
       },
-      chronicle: [
-        {
+      chronicle: prependChronicle({
           id: makeMonotonicChronicleId('treaty_abrogate', state.currentYear, state.age, state.chronicle.length + 1),
           year: state.currentYear,
           age: state.age,
           type: 'warning' as const,
           title: `Treaty Abrogated: ${existing.shortLabel}`,
           body: msg,
-        },
-        ...state.chronicle,
-      ].slice(0, 120),
+        }, state.chronicle),
     },
     success: true,
     message: msg,

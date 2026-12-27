@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { canTakeFreeRoutine, ensureAnnualApLedger, hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canVisit, socialLock } from './closeTies';
@@ -84,5 +85,5 @@ export function takeSmallAction(s: Life, action: SmallAction, contactId?: string
   } else return fail('That activity is unavailable.');
   const entry = { id: makeUniqueChronicleId('everyday',s.currentYear,s.chronicle,s.age), type: 'life' as const,
     year: s.currentYear, age: s.age, title: offer.label, body: message };
-  return { state: { ...next, chronicle: [entry,...s.chronicle].slice(0,120) }, success: true, message };
+  return { state: { ...next, chronicle: prependChronicle(entry, s.chronicle) }, success: true, message };
 }

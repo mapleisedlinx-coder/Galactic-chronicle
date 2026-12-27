@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import type { ActiveSmugglingContract, CharacterState, GameCatalog, HyperlaneRouteId } from '../types';
 import { computePlanetMarketDemand } from '../localMarketDemand';
@@ -105,16 +106,13 @@ export function acceptSmugglingContract(
         ...frontier,
         activeContracts: [...frontier.activeContracts, contract],
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'contract_sign',
           contract.isContraband ? 'warning' : 'life',
           `${contract.isContraband ? 'Smuggling Run' : 'Freight Manifest'}: ${contract.destinationPlanetName}`,
           msg
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     },
     success: true,
     message: msg,
@@ -222,16 +220,13 @@ export function settleArrivingSmugglingContracts(
         activeContracts: remaining,
         completedContractsCount: frontier.completedContractsCount + matching.length,
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'contract_deliver',
           'milestone',
           `Cargo Delivered on ${matching[0].destinationPlanetName}`,
           summaryNote
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     },
     deliveredCount: matching.length,
     totalEarned,

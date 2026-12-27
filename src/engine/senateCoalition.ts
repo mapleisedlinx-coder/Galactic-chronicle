@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import expansionCatalog from '../data/expansion_packs.json';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -115,7 +116,7 @@ export function proposeSenateCoalitionMeasure(
   state: CharacterState,
   measureId: SenateCoalitionMeasureId,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): {
   state: CharacterState;
   success: boolean;

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Landmark, RadioTower, X } from 'lucide-react';
 import { useGameState } from '../context/GameStateContext';
 import { agents, desk, policies, type Move } from '../engine/shadows';

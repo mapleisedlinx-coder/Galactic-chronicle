@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { decisionLock } from './commandAndKin';
@@ -62,7 +63,7 @@ function record(s: Life, inquiry: Inquiry, title: string, body: string): Life {
   const { currentYear: year, age, chronicle } = s;
   const id = makeUniqueChronicleId('inquiry', year, chronicle, age);
   return { ...s, dock: { ...s.dock, inquiry },
-    chronicle: [{ id, year, age, type: 'life' as const, title, body }, ...chronicle].slice(0, 120) };
+    chronicle: prependChronicle({ id, year, age, type: 'life' as const, title, body }, chronicle) };
 }
 
 function unavailable(s: Life) {
@@ -151,8 +152,7 @@ export function answerFile(s: Life, reply: 'archive' | 'sell'): Life {
   const id = makeUniqueChronicleId('lantern-file', year, chronicle, age);
   return { ...s, credits, peakCredits: Math.max(s.peakCredits, credits), stats: { ...s.stats, morale },
     dock: { ...s.dock, familyFile: { ...note, reply } },
-    chronicle: [{ id, year, age, type: 'life' as const, title: note.parent + ' · The Lantern file', body: text },
-      ...chronicle].slice(0, 120) };
+    chronicle: prependChronicle({ id, year, age, type: 'life' as const, title: note.parent + ' · The Lantern file', body: text }, chronicle) };
 }
 
 // Reject forged stage jumps and unknown sources, preserving the rest of the save.

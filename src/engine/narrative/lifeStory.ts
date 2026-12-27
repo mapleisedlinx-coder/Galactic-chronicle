@@ -1,6 +1,6 @@
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
 import { formatGalacticYear } from '../enginePrimitives';
-import { getFactionSagaEpigraph } from '../../engine.js';
+import { getFactionSagaEpigraph } from '../narrative/sagaProse.js';
 import type { HoloBiographyReport } from '../expansion/state';
 import { ensureStoryEngineState } from '../storyEngine';
 import { formatWorldLandmarkProse, getWorldFootprintsSummary } from '../worldStoryEngine';

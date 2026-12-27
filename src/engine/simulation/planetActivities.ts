@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { bactaRecoveryNote } from '../bactaRecovery';
 import { ensureDebtState } from '../creditSinks';
 import type {
@@ -534,7 +535,7 @@ export function performActivity(
             totalCreditsLostToSinks: prevDebtState.totalCreditsLostToSinks + sinkLossIncrement,
           }
         : prevDebtState,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 
   if (triggerArrest) {

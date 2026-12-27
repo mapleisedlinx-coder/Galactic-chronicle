@@ -210,4 +210,4 @@ export interface LivingGalaxyDashboardBrief {
   nextMilestoneHint: string;
 }
 
-export type RngFn = () => number;
+export type { RngFn } from '../enginePrimitives';
