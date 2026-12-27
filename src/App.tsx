@@ -1,3 +1,4 @@
+import { BookOpen } from 'lucide-react';
 import './components/reimagined.css';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
@@ -701,6 +702,7 @@ function AppInner({ resume }: { resume: boolean }) {
     <DirectoryContext.Provider value={quickJumpDestinations}>
     <div
       data-testid="datapad-shell"
+      data-interface="starbound"
       data-hub={activeTab}
       data-faction={state.factionId}
       data-frame={isJobThemeActive ? livery.frame : 'classic'}
@@ -931,9 +933,43 @@ function AppInner({ resume }: { resume: boolean }) {
           />
         )}
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
-          {/* Desktop Left Rail */}
-          {desktop && <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-16">
+        <div className="sb-cockpit">
+          <div className="sb-navigation">
+            <DesktopNavigation activeTab={activeTab} stageTabLabels={stageTabLabels}
+              visibleTabs={visiblePrimaryTabs}
+              tabBadges={tabBadges} primary={primary} shortcuts={shortcuts}
+              quickJumpDestinations={quickJumpDestinations} setQuickJumpOpen={setQuickJumpOpen} visit={visit} />
+
+          {/* Wide Desktop Right Context Rail */}
+          {wide && (
+            <AppRightRail
+              state={state}
+              catalog={catalog}
+              currentEra={currentEra}
+              currentFaction={currentFaction}
+              activeAtmosphere={activeAtmosphere}
+              lightbox={lightbox}
+              nextMilestone={nextMilestone}
+              legacyScore={legacyScore}
+              diplomacyMod={diplomacyMod}
+              openRightEra={openRightEra}
+              toggleRightEra={toggleRightEra}
+              openRightLegacy={openRightLegacy}
+              toggleRightLegacy={toggleRightLegacy}
+              openRightLore={openRightLore}
+              toggleRightLore={toggleRightLore}
+              topLoreDispatch={topLoreDispatch}
+              relevantLoreDispatches={relevantLoreDispatches}
+              activeDispatchIndex={activeDispatchIndex}
+              onOpenLoreInCodex={handleOpenLoreInCodex}
+              onNextDispatch={() =>
+                setDispatchIndex((n) => (n + 1) % relevantLoreDispatches.length)
+              }
+            />
+          )}
+          </div>
+          {/* Desktop status column */}
+          {desktop && <aside className="sb-vitals hidden lg:block">
             <Suspense fallback={<div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 text-xs font-mono-tabular text-[#96A3B3]">Loading vitals...</div>}>
               <VitalsSidebar
                 state={state}
@@ -950,7 +986,7 @@ function AppInner({ resume }: { resume: boolean }) {
           </aside>}
 
           {/* Center Primary Workspace */}
-          <div className="lg:col-span-8 xl:col-span-6 datapad-stack min-w-0">
+          <div className="sb-content datapad-stack min-w-0">
             {/* Mobile Compact Collapsible Vitals Ribbon */}
             {!desktop && <Suspense fallback={null}>
               <TacticalVitalsRibbon
@@ -966,12 +1002,19 @@ function AppInner({ resume }: { resume: boolean }) {
               />
             </Suspense>}
 
-            <DesktopNavigation activeTab={activeTab} stageTabLabels={stageTabLabels}
-              visibleTabs={visiblePrimaryTabs}
-              tabBadges={tabBadges} primary={primary} shortcuts={shortcuts}
-              quickJumpDestinations={quickJumpDestinations} setQuickJumpOpen={setQuickJumpOpen} visit={visit} />
-
-            {/* Effortless One-Tap Next Step Bar + Simple / Full Mode Toggle */}
+            {/* Keep a direct route to the current decision above secondary notices. */}
+            {activeTab === 'self' && state.alive && !state.prison && state.sandboxRules?.challenge == null && <button type="button" className="sb-decision" data-testid="read-year"
+              onClick={() => {
+                const year = document.getElementById('current-year');
+                if (year) {
+                  year.focus({preventScroll: true});
+                  year.scrollIntoView({block: 'start'});
+                } else {
+                  handleSwitchTab('self', {targetSubTab: 'overview', scrollTargetId: 'current-year'});
+                }
+              }}>
+              <BookOpen size={17} aria-hidden /> Read this year <span>Age {state.age}</span>
+            </button>}
             {nextTurnDirective && (
               <NextStepBar
                 directive={nextTurnDirective}
@@ -981,7 +1024,7 @@ function AppInner({ resume }: { resume: boolean }) {
                 actionsRemaining={state.actionsRemaining}
                 unlimitedActions={Boolean(state.sandboxRules?.unlimitedActions)}
                 disabled={turnBlocked}
-                compact={!desktop && activeTab !== 'self' && simpleMode}
+                compact={simpleMode}
                 medicalShortcut={medicalShortcut ? () => handleJumpToBadgeItem(medicalShortcut) : undefined}
                 onExecute={handleExecuteTurnDirective}
                 onToggleSimpleMode={handleToggleSimpleMode}
@@ -1308,33 +1351,6 @@ function AppInner({ resume }: { resume: boolean }) {
             </Suspense>
           </div>
 
-          {/* Wide Desktop Right Context Rail */}
-          {wide && (
-            <AppRightRail
-              state={state}
-              catalog={catalog}
-              currentEra={currentEra}
-              currentFaction={currentFaction}
-              activeAtmosphere={activeAtmosphere}
-              lightbox={lightbox}
-              nextMilestone={nextMilestone}
-              legacyScore={legacyScore}
-              diplomacyMod={diplomacyMod}
-              openRightEra={openRightEra}
-              toggleRightEra={toggleRightEra}
-              openRightLegacy={openRightLegacy}
-              toggleRightLegacy={toggleRightLegacy}
-              openRightLore={openRightLore}
-              toggleRightLore={toggleRightLore}
-              topLoreDispatch={topLoreDispatch}
-              relevantLoreDispatches={relevantLoreDispatches}
-              activeDispatchIndex={activeDispatchIndex}
-              onOpenLoreInCodex={handleOpenLoreInCodex}
-              onNextDispatch={() =>
-                setDispatchIndex((n) => (n + 1) % relevantLoreDispatches.length)
-              }
-            />
-          )}
         </div>
       </SwipeWorkspace>
 

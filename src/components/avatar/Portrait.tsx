@@ -4,13 +4,8 @@ import { type CharacterVisualProfile } from '../../engine/characterVisual';
 import { MandalorianBeskarSvg } from './ArmoredPortrait';
 import { WookieeSculptedSvg } from './SpeciesPortrait';
 
-/**
- * Renders the 128x128 painterly chiaroscuro shaded SVG portrait for:
- * - Sculpted alien species (Wookiee, Lasat, Rodian, Mon Calamari, Kel Dor)
- * - Adult helmeted Mandalorians (via MandalorianBeskarSvg)
- * - Youth characters (infant / child)
- * - Resilient fallback if a painterly asset ever fails to load
- */
+// A travel poster in miniature. The same face and uniform layers are used in
+// the creator, the journal and the life summary so marks of age carry through.
 export const HighDetailPortraitSvg: React.FC<{
   profile: CharacterVisualProfile;
   uid: string;
@@ -24,9 +19,12 @@ export const HighDetailPortraitSvg: React.FC<{
   const headRadiusX = isChild ? 23 : 26;
   const headRadiusY = isChild ? 25 : 30;
   const headCy = isChild ? 57 : 54;
-  const angular = !isChild && ['human_hair','clone_lineage','chiss_hair','mirialan_tattoos','miraluka_blindfold'].includes(profile.headFeature);
-  const jaw = profile.gender === 'male' ? 13 : 10;
-  const face = 'M39 52 Q36 23 64 23 Q92 23 89 52 L86 68 Q85 75 '+(64+jaw)+' 81 Q64 88 '+(64-jaw)+' 81 Q43 75 42 68Z';
+  const hair = ['human_hair','clone_lineage','chiss_hair','mirialan_tattoos','miraluka_blindfold'].includes(profile.headFeature);
+  const angular = !isChild && (hair || ['zabrak_horns','sith_tendrils'].includes(profile.headFeature));
+  const jaw = profile.gender === 'male' ? 15 : 11;
+  const face = `M38 50L40 35Q44 22 63 21Q84 21 89 36L90 50 86 68 ${64+jaw} 77 70 84H58L${64-jaw} 77 42 68Z`;
+  const ink = '#151724';
+  const rim = profile.forceAuraColor ?? profile.frameRingColor;
   const eyeY = headCy + 2;
 
   return (
@@ -37,44 +35,21 @@ export const HighDetailPortraitSvg: React.FC<{
       shapeRendering="geometricPrecision"
     >
       <defs>
-        {/* Atmospheric deep-space nebula backdrop */}
-        <radialGradient id={`${uid}-bg`} cx="50%" cy="32%" r="76%">
-          <stop offset="0%" stopColor={profile.forceAuraColor ?? '#283F5C'} stopOpacity="0.45" />
-          <stop offset="52%" stopColor={profile.backdropStart} stopOpacity="1" />
-          <stop offset="100%" stopColor="#06090F" stopOpacity="1" />
-        </radialGradient>
-
-        {/* Left cool cyan & right warm amber nebula clouds matching painterly assets */}
-        <radialGradient id={`${uid}-nebula-cyan`} cx="15%" cy="38%" r="55%">
-          <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`${uid}-nebula-amber`} cx="88%" cy="62%" r="52%">
-          <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
-        </radialGradient>
-
-        {/* Sculpted directional 3/4 skin shading */}
-        <radialGradient id={`${uid}-skin`} cx="38%" cy="32%" r="68%">
-          <stop offset="0%" stopColor={profile.skinPrimary} />
-          <stop offset="22%" stopColor={profile.skinPrimary} />
-          <stop offset="57%" stopColor={profile.skinPrimary} />
-          <stop offset="100%" stopColor={profile.skinShadow} />
-        </radialGradient>
+        <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2=".2" y2="1">
+          <stop stopColor={profile.backdropStart} />
+          <stop offset="1" stopColor={profile.backdropEnd} />
+        </linearGradient>
+        <linearGradient id={`${uid}-skin`} x1="0" y1="0" x2="1" y2=".28">
+          <stop stopColor={profile.skinPrimary} />
+          <stop offset=".68" stopColor={profile.skinPrimary} />
+          <stop offset=".69" stopColor={profile.skinShadow} />
+        </linearGradient>
 
         {/* Dual cyan-to-amber chiaroscuro rim highlight */}
         <linearGradient id={`${uid}-chiaroscuro`} x1="0%" y1="15%" x2="100%" y2="85%">
           <stop offset="0%" stopColor="#67E8F9" stopOpacity="0.65" />
           <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.06" />
           <stop offset="100%" stopColor="#FBBF24" stopOpacity="0.62" />
-        </linearGradient>
-
-        {/* Soft rim glow inside head silhouette */}
-        <linearGradient id={`${uid}-rim`} x1="0%" y1="10%" x2="100%" y2="90%">
-          <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0.34" />
-          <stop offset="35%" stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset="72%" stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.28" />
         </linearGradient>
 
         {/* Attire shading */}
@@ -103,29 +78,15 @@ export const HighDetailPortraitSvg: React.FC<{
         </radialGradient>
       </defs>
 
-      {/* Atmospheric starfield & nebula backdrop */}
-      <rect x="0" y="0" width="128" height="128" fill={`url(#${uid}-bg)`} />
-      <rect x="0" y="0" width="128" height="128" fill={`url(#${uid}-nebula-cyan)`} />
-      <rect x="0" y="0" width="128" height="128" fill={`url(#${uid}-nebula-amber)`} />
-      <circle cx="19" cy="20" r="1.2" fill="#E2EEFF" opacity="0.62" />
-      <circle cx="108" cy="17" r="1.3" fill="#FDE68A" opacity="0.58" />
-      <circle cx="112" cy="45" r="0.9" fill="#BAE6FD" opacity="0.52" />
-      <circle cx="14" cy="52" r="0.9" fill="#E2EEFF" opacity="0.45" />
-      <circle cx="94" cy="27" r="0.8" fill="#FFFFFF" opacity="0.56" />
-      <circle cx="27" cy="36" r="0.7" fill="#BAE6FD" opacity="0.48" />
-      <circle cx="101" cy="72" r="0.8" fill="#FDE68A" opacity="0.4" />
-
-      {/* Directional Force or faction rim halo behind head */}
-      {profile.forceAuraColor && (
-        <ellipse
-          cx="64"
-          cy="56"
-          rx="42"
-          ry="44"
-          fill={profile.forceAuraColor}
-          opacity="0.18"
-        />
-      )}
+      <rect width="128" height="128" fill={`url(#${uid}-bg)`} />
+      <circle cx="65" cy="65" r="54" fill={rim} opacity=".72" />
+      <circle cx="65" cy="65" r="57" fill="none" stroke={rim} />
+      <g transform="rotate(-23 64 64)">
+        <path d="M-20 60H148V70H-20ZM-20 74H148V78H-20Z" fill={ink} opacity=".7"/>
+        <path d="M-20 49H148V52H-20ZM-20 55H148V56H-20Z" fill="#fff0cc" opacity=".68"/>
+      </g>
+      <path d="M8 19l2-8 2 8 6 2-6 1-2 9-2-9-6-1ZM111 81l1-6 1 6 5 1-5 1-1 6-1-6-5-1Z" fill="#fff2cd" />
+      <path d="M0 128V90H7V81H13V95H19V86H34V128H96V80H102V91H111V99H120V84H128V128Z" fill={ink} opacity=".74"/>
 
       {profile.wearsMandoHelmet ? (
         <MandalorianBeskarSvg profile={profile} uid={uid} />
@@ -266,20 +227,12 @@ export const HighDetailPortraitSvg: React.FC<{
             />
           )}
 
-          {/* Layered Shoulders & Galactic Attire */}
-          <path
-            d="M12 128 C16 97, 36 86, 64 86 C92 86, 112 97, 116 128 Z"
-            fill={`url(#${uid}-outfit)`}
-          />
-          {/* Dual chiaroscuro shoulder rim highlight */}
-          <path
-            d="M17 128 C21 101, 39 89, 64 89 C89 89, 107 101, 111 128"
-            fill="none"
-            stroke={`url(#${uid}-chiaroscuro)`}
-            strokeWidth="1.5"
-            opacity="0.55"
-          />
-
+          <path d="M2 131L12 105 24 96 44 87 47 79H81L84 87 104 96 116 105 126 131Z"
+            fill={`url(#${uid}-outfit)`} stroke={ink} strokeWidth="3" />
+          <path d="M6 126L14 105 45 90 28 106 24 128ZM47 85L62 99 34 96Z" fill="#fff2db" opacity=".2"/>
+          <path d="M13 105L41 92M115 105L87 92M43 90L47 106 60 114M85 90L81 106 68 114" fill="none" stroke={profile.outfitTrim} strokeWidth="3"/>
+          <path d="M8 116L18 109 32 105 24 114ZM120 116L110 109 96 105 104 114Z" fill={rim} />
+          <path d="M32 126L36 108M96 126L92 108" stroke={ink} strokeWidth="4"/>
           {eraId && !isChild && <g data-livery={eraId}>
             {['','translate(128 0) scale(-1 1)'].map(t =>
               <g key={t} transform={t}>
@@ -368,23 +321,22 @@ export const HighDetailPortraitSvg: React.FC<{
             </g>
           )}
 
-          {['skin','rim'].map(layer=> angular ?
-            <path key={layer} d={face} fill={'url(#'+uid+'-'+layer+')'} /> :
-            <ellipse key={layer} cx="64" cy={headCy} rx={headRadiusX} ry={headRadiusY} fill={'url(#'+uid+'-'+layer+')'}/>
-          )}
+          {angular ?
+            <path d={face} fill={`url(#${uid}-skin)`} stroke={ink} strokeWidth="2" /> :
+            <ellipse cx="64" cy={headCy} rx={headRadiusX} ry={headRadiusY}
+              fill={`url(#${uid}-skin)`} stroke={ink} strokeWidth="1.8"/>}
           {angular && <g>
-            <path fill="#182238" opacity=".18" d="M75 31Q94 40 86 66L81 76 69 83 61 84 75 77 80 65 77 62 82 59 84 47Z"/>
-            <path fill="#492b26" opacity=".17" d="M41 50L48 46 60 50 62 56 54 51 44 55ZM87 50L80 46 68 50 66 56 74 51 84 55ZM42 64L52 67 48 73ZM86 64L76 67 80 73Z"/>
-            <path stroke="#ffe9c5" strokeWidth="1.2" fill="none" opacity=".54" d="M41 52L44 65 47 72M45 61L52 62M63 54L61 62"/>
-            <path fill="#653221" opacity=".28" d="M65 54L70 64 63 66 58 64 65 63Z"/>
-            <path fill="#41282a" opacity=".24" d="M54 72Q64 67 74 72Q64 77 54 72Z"/>
+            <path fill={ink} opacity=".32" d="M72 31L88 44 85 67 76 78 68 83 59 83 73 76 79 66 72 61 83 57 81 43ZM41 47L51 44 61 49 58 55 49 51 43 55ZM85 48L76 44 67 49 69 54 80 51Z"/>
+            <path fill={profile.skinShadow} d="M42 61L56 66 50 73ZM64 50L70 64 63 66 58 64 64 62Z"/>
+            <path stroke="#ffebc3" strokeWidth="2" fill="none" opacity=".83" d="M40 45L41 55 45 67 50 73M45 59L54 61M63 54L61 62"/>
+            <path fill={ink} opacity=".38" d="M57 73L71 73 66 76H61Z"/>
           </g>}
 
           {/* Species-Specific Cranial Features & Markings */}
           {profile.headFeature === 'mon_calamari_dome' && (
             <g>
               <ellipse cx="64" cy="36" rx="23" ry="18" fill={`url(#${uid}-skin)`} />
-              <ellipse cx="64" cy="36" rx="23" ry="18" fill={`url(#${uid}-rim)`} opacity="0.65" />
+              <ellipse cx="64" cy="36" rx="23" ry="18" fill={`url(#${uid}-chiaroscuro)`} opacity="0.65" />
               {/* Organic coral mottling speckles */}
               <circle cx="51" cy="31" r="2.4" fill={profile.accentFeatureColor} opacity="0.58" />
               <circle cx="77" cy="32" r="2.6" fill={profile.accentFeatureColor} opacity="0.58" />
@@ -497,74 +449,18 @@ export const HighDetailPortraitSvg: React.FC<{
             </g>
           )}
 
-          {/* Sculpted Hair for Human / Clone / Chiss / Mirialan / Miraluka */}
-          {(profile.headFeature === 'human_hair' ||
-            profile.headFeature === 'clone_lineage' ||
-            profile.headFeature === 'chiss_hair' ||
-            profile.headFeature === 'mirialan_tattoos' ||
-            profile.headFeature === 'miraluka_blindfold') && (
-            <g>
-              {profile.gender === 'female' ? (
-                <>
-                  {/* Longer flowing side locks & sculpted crown */}
-                  <path
-                    d="M35 48 C31 64, 32 82, 39 92 L43 85 C39 74, 39 60, 41 49 Z"
-                    fill={profile.hairColor}
-                  />
-                  <path
-                    d="M93 48 C97 64, 96 82, 89 92 L85 85 C89 74, 89 60, 87 49 Z"
-                    fill={profile.hairColor}
-                  />
-                  <path
-                    d={
-                      profile.variantIndex % 2 === 0
-                        ? 'M35 53 C34 21, 94 21, 93 53 C86 37, 74 33, 64 35 C52 33, 41 38, 35 53 Z'
-                        : 'M35 55 C33 20, 95 20, 93 55 C86 38, 72 34, 58 37 C46 39, 40 44, 35 55 Z'
-                    }
-                    fill={profile.hairColor}
-                  />
-                </>
-              ) : profile.gender === 'non-binary' ? (
-                <>
-                  {/* Asymmetrical swept crest & temple braid/undercut */}
-                  <path
-                    d="M36 52 C35 20, 94 19, 92 50 C85 35, 70 31, 55 37 C44 41, 39 45, 36 52 Z"
-                    fill={profile.hairColor}
-                  />
-                  <path
-                    d="M86 46 C91 58, 91 72, 87 84"
-                    fill="none"
-                    stroke={profile.hairColor}
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                </>
-              ) : (
-                <path
-                  d={
-                    profile.variantIndex % 2 === 0
-                      ? 'M36 52 C35 24, 93 24, 92 52 C86 38, 76 34, 64 35 C52 34, 42 38, 36 52 Z'
-                      : 'M36 55 C34 22, 94 22, 92 55 C87 40, 74 37, 60 39 C48 41, 41 44, 36 55 Z'
-                  }
-                  fill={profile.hairColor}
-                />
-              )}
-              <path d={profile.variantIndex%2===0 ?
-                'M39 53Q32 41 40 31L35 32Q41 21 53 21L51 17Q67 15 76 22Q94 23 90 51L86 48 81 35Q60 42 44 35L43 48Z' :
-                'M39 53L34 40 37 41Q30 28 50 24L46 20 58 21Q74 12 85 25L88 23Q95 34 89 52L85 49 81 34Q69 29 52 40L56 35 44 41 42 50Z'}
-                fill={profile.hairColor}/>
-              <path d="M40 35Q49 22 68 25M49 33Q65 22 80 28M69 31Q85 24 88 41M45 30L51 26" fill="none" stroke="#fff1cb" opacity=".28"/>
-              <path d="M37 43Q36 32 48 29M46 38Q58 28 74 31M63 24Q83 18 88 32" fill="none" stroke="#191826" strokeWidth="2" opacity=".22"/>
-              <path
-                d="M46 31 Q64 26 81 32"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeWidth="1.6"
-                opacity="0.18"
-                strokeLinecap="round"
-              />
-            </g>
-          )}
+          {hair && <g fill={isElder ? '#a9a8a2' : profile.hairColor} stroke={ink} strokeWidth="1.8" strokeLinejoin="round">
+            {profile.gender === 'female' && <path d="M39 36Q23 64 30 94L39 89 35 105 50 91 40 65ZM87 34Q108 63 102 99L90 89 92 98 81 86 88 61Z" />}
+            <path d={profile.ageStage === 'infant' ? 'M47 32Q57 19 73 23L72 18Q86 21 81 33L65 30 68 34Z' :
+              profile.headFeature === 'clone_lineage' ? 'M39 53L36 36Q40 18 63 18T92 36L89 53 84 35 46 35Z' :
+              [
+                'M39 54L32 36 37 37 35 26 48 22 43 18 68 14 83 21 92 22 94 38 88 54 82 34 62 39 68 33 46 40Z',
+                'M39 52Q23 31 42 23L39 16 48 19Q56 6 73 16 95 10 94 33L98 35 87 55 83 36 69 32 61 42 62 35 45 39Z',
+                'M39 55L34 34 43 22 65 16 84 21 94 34 89 55 83 36 74 31 48 48 51 40 43 45Z',
+                'M39 54L34 32 44 20 59 16 78 20 88 15 86 24 95 27 89 53 81 38 60 33 65 41 47 35Z',
+              ][profile.variantIndex]}/>
+            {profile.ageStage !== 'infant' && <path d="M39 33L47 25 62 22M45 32L58 26 72 25M77 26L86 30" fill="none" stroke="#ffe6b0" opacity=".38"/>}
+          </g>}
 
           {/* Facial Anatomy: Eyes, Brows, Nose Bridge, Mouth / Respirator */}
           {profile.headFeature === 'miraluka_blindfold' ? (
@@ -597,33 +493,11 @@ export const HighDetailPortraitSvg: React.FC<{
             </g>
           ) : profile.headFeature === 'mon_calamari_dome' ? null : (
             <g>
-              {/* Expressive sculpted eyebrows (gender-contoured) */}
-              {profile.headFeature !== 'rodian_antennae' &&
-                profile.headFeature !== 'nautolan_tresses' && (
-                  <g
-                    stroke={profile.hairColor}
-                    strokeWidth={profile.gender === 'male' ? '2.7' : profile.gender === 'female' ? '2.0' : '2.3'}
-                    strokeLinecap="round"
-                    opacity="0.88"
-                  >
-                    <path
-                      d={
-                        profile.gender === 'female'
-                          ? 'M46 47 Q53 43 59 46.5'
-                          : 'M46 49 Q51 46 59 50'
-                      }
-                      fill="none"
-                    />
-                    <path
-                      d={
-                        profile.gender === 'female'
-                          ? 'M69 46.5 Q75 43 82 47'
-                          : 'M69 50 Q77 46 82 49'
-                      }
-                      fill="none"
-                    />
-                  </g>
-                )}
+              {!['rodian_antennae','nautolan_tresses'].includes(profile.headFeature) &&
+                <path fill={ink} transform={isChild ? 'translate(0 2)' : undefined}
+                  d={profile.gender === 'female' || isChild
+                    ? 'M44 49L50 44 60 47 59 49 50 47ZM84 49L78 44 68 47 69 49 78 47Z'
+                    : 'M44 49L49 45 60 48 59 51 50 49ZM84 49L79 45 68 48 69 51 78 49Z'}/>}
 
               {/* Multi-layered eyes with sclera, iris, pupil, and bright catchlight */}
               {profile.headFeature === 'rodian_antennae' || profile.headFeature === 'nautolan_tresses' ? (
@@ -637,17 +511,15 @@ export const HighDetailPortraitSvg: React.FC<{
                 </g>
               ) : (
                 <g>
-                  <ellipse cx="53" cy={eyeY} rx="5.4" ry={angular ? 2.7 : 3.5} fill={profile.headFeature === 'chiss_hair' ? '#991B1B' : '#EEF4FA'} />
-                  <ellipse cx="75" cy={eyeY} rx="5.4" ry={angular ? 2.7 : 3.5} fill={profile.headFeature === 'chiss_hair' ? '#991B1B' : '#EEF4FA'} />
-                  <circle cx="53" cy={eyeY} r="3" fill={profile.eyeColor} />
-                  <circle cx="75" cy={eyeY} r="3" fill={profile.eyeColor} />
-                  <circle cx="53" cy={eyeY} r="1.4" fill="#080C12" />
-                  <circle cx="75" cy={eyeY} r="1.4" fill="#080C12" />
-                  <circle cx="51.6" cy={eyeY - 1.1} r="1.1" fill="#FFFFFF" opacity="0.92" />
-                  <circle cx="73.6" cy={eyeY - 1.1} r="1.1" fill="#FFFFFF" opacity="0.92" />
-                  <path d="M47.5 53 Q53 50 58.5 53" fill="none" stroke={profile.skinShadow} strokeWidth="1.2" opacity="0.85" />
-                  <path d="M69.5 53 Q75 50 80.5 53" fill="none" stroke={profile.skinShadow} strokeWidth="1.2" opacity="0.85" />
-                  {angular&&<path d="M47 55Q51 51 59 55M69 55Q77 51 81 55" fill="none" stroke="#271a1d" strokeWidth="1.05"/>}
+                  {[53,75].map(x => (
+                    <g key={x} transform={`translate(${x} ${eyeY}) scale(${x < 64 ? 1 : -1} ${isChild ? 1.25 : 1})`}>
+                      <path d="M-7 -1Q-3 -6 6 0Q0 5 -7 -1Z" fill={profile.headFeature === 'chiss_hair' ? '#db2526' : '#fff0db'} />
+                      <circle cy="-.5" r="2.9" fill={profile.eyeColor} />
+                      <circle cy="-.5" r="1.8" fill="#090e18" />
+                      <path d="M-8 -2Q-2 -6 6 0Q0 -2 -6 0Z" fill={ink} />
+                      <circle cx="-1" cy="-1.3" r=".85" fill="#fffcfa"/>
+                    </g>
+                  ))}
                   {profile.gender === 'female' && (
                     <g stroke="#0F172A" strokeWidth="1.3" strokeLinecap="round" opacity="0.85">
                       <path d={`M47.2 ${eyeY - 0.8} L45.2 ${eyeY - 2.3}`} />
@@ -683,10 +555,10 @@ export const HighDetailPortraitSvg: React.FC<{
           ) : profile.headFeature !== 'kel_dor_mask' && profile.headFeature !== 'mon_calamari_dome' ? (
             <g>
               <path
-                d={isChild ? 'M58 70 Q64 75 70 70' : 'M56 71 Q64 74 72 71'}
+                d={isChild ? 'M58 70 Q64 76 70 70' : 'M55 72L62 71 68 72 74 70'}
                 fill="none"
-                stroke={profile.skinShadow}
-                strokeWidth="2.2"
+                stroke="#41232b"
+                strokeWidth="1.8"
                 strokeLinecap="round"
               />
               <path

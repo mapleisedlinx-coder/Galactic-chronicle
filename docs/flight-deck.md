@@ -1,8 +1,8 @@
-# Flight Deck · 8.8.1
+# Starbound · 8.8.1
 
 ## Start a life
 
-Choose **New life** under the starport panorama. Swipe through the illustrated eras or jump to one by name. Each starting allegiance shows its crest, colours and current leader. Continuing a save keeps the character's history, career and settings.
+Choose **New life** at the hangar. **Stories**, **Eras**, **Arcade** and **Saves** take you directly to each part of the launch screen. Swipe through the illustrated eras or jump to one by name. Each starting allegiance shows its crest, colours and current leader. Continuing a save keeps the character's history, career and settings.
 
 ## Find your station
 
@@ -20,13 +20,17 @@ Your allegiance sets the crest, frame and lights. Your work sets the station, sc
 
 Other stations cover field operations, engineering, intelligence, research, trade, the underworld, hunting, Force training, detention, local life and general employment. Unrecognised roles fall back to the existing career track. A single job title can contain several specialties. For example, a naval surgeon sees the medical bay.
 
-**My Life** presents the year's decisions as numbered replies. Use the moment selector to return to an earlier question. In Simple mode, the other phone tabs keep the next recommendation under **Options** so your current work fits on screen.
+On desktop, choose a section on the left and check vitals on the right. On a phone, use the bottom row to move between sections. **+1 Yr** advances time.
+
+In **My Life**, tap **Read this year** to jump to the current chapter without spending an action. If your job has an available assignment, switch the scenery to **Duty** and tap the workplace name to open it. Switch back to **Surface** to see your local weather.
+
+The timeline presents the year's decisions as numbered replies. Use the moment selector to return to an earlier question. In Simple mode, the other phone tabs keep the next recommendation under **Options** so your current work fits on screen.
 
 **Menu → Display & accessibility** lets you switch between Flight Deck and Classic. A manual colour scheme pauses the adaptive display. A custom accent overrides the faction light. OLED and minimal surfaces omit the station painting. The existing sound, reduced-motion and layout choices still apply.
 
 ## Art direction
 
-The new frontier panorama is original. Interior scenes and faction crests come from the game's existing local collection. The design draws on the official Star Wars Databank for architectural references.
+The launch panorama, 15 era banners, locations, interiors, arcade backdrops, hull plates and faction insignia are original to this edition. Jobs share 18 stations by specialty and life stage. The portrait renderer uses the character’s existing appearance, age, injuries and rank. The design draws on the official Star Wars Databank for architectural references.
 
 - The [Imperial Star Destroyer](https://www.starwars.com/databank/imperial-star-destroyer) informed the narrow light bars and squared command surfaces.
 - [Base One](https://www.starwars.com/databank/base-one) inspired hangar backdrops, amber lighting and diagonal markings.
@@ -35,6 +39,6 @@ The new frontier panorama is original. Interior scenes and faction crests come f
 
 ## Development
 
-[Flight deck profiles](../src/engine/flightDeck.ts) hold the 19 liveries, station selection and shortcut preferences. [FlightDeck](../src/components/FlightDeck.tsx) renders the instruments. [Shared styles](../src/styles/flightDeck.css) cover launch, character creation, navigation, timeline, consoles and sheets. No new save fields are required.
+[Flight deck profiles](../src/engine/flightDeck.ts) hold the 19 liveries, station selection and shortcut preferences. [FlightDeck](../src/components/FlightDeck.tsx) renders the instruments. [Station styles](../src/styles/flightDeck.css) and [shared styles](../src/styles/starbound.css) cover launch, character creation, navigation, timeline, consoles and sheets. No new save fields are required.
 
 Run `npm run smoke`, then `npm run build` and `node scripts/check-reimagined.mjs` with Playwright Core and Chrome. The browser check uses temporary profiles and writes screenshots to `ui-checks/`. Review a young character, two roles in one faction, a change of allegiance, closed drawers and manual display settings. The gameplay roadmap continues in [Next steps after 8.8](../Comprehensive%20Upgrade.md#next-steps-after-88).

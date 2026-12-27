@@ -117,7 +117,7 @@ try {
       }));
     },next);
     await page.goto('http://127.0.0.1:4183/');
-    await page.getByRole('button',{name:'What’s new in Flight Deck'}).tap();
+    await page.getByRole('button',{name:'What’s new in Starbound'}).tap();
     await byId('release-roadmap').locator('summary').tap();
     assert.match(await byId('release-roadmap').innerText(),/Living Galaxy/);
     await tap('release-briefing-close-btn');
@@ -209,6 +209,13 @@ try {
     await page.goto('http://127.0.0.1:4183/');
     await tap('title-continue-btn');
     assert.equal(await byId('datapad-shell').getAttribute('data-station'), 'courier');
+    const surface = await byId('life-scene').locator('.ri-backdrop').getAttribute('src');
+    await tap('scene-duty');
+    assert.equal(await byId('scene-duty').getAttribute('aria-pressed'), 'true');
+    assert.notEqual(await byId('life-scene').locator('.ri-backdrop').getAttribute('src'), surface);
+    await tap('scene-surface');
+    await tap('read-year');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'current-year');
     await tap('deck-toggle');
     assert.equal(await byId('deck-toggle').getAttribute('aria-expanded'), 'true');
     assert.ok(await byId('flight-deck').locator('nav button:visible').count() > 0);

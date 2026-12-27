@@ -114,15 +114,16 @@ const hubLinks: Record<PrimaryTabId, string[]> = {
 
 // Only offer directory links. Never run a paid action or bypass a gate from the header.
 export function deckLinks<T extends { id: string; locked?: string; actionId?: string }>(
-  destinations: T[], tab: PrimaryTabId, key: Station, factionId: string,
+  destinations: T[], tab: PrimaryTabId, key: Station, factionId: string, limit = 3,
 ) {
   const routes = new Map(destinations.filter(d => !d.locked && !d.actionId).map(d => [d.id, d]));
   const [first, second, fallback] = stations[key].links;
   const order = new Set([
     first, hubLinks[tab][0] ?? second, colorsFor(factionId).route, second, fallback,
-    ...hubLinks[tab], 'people', 'log', 'codex',
+    ...hubLinks[tab], ...(key === 'navy' || key === 'infantry' ? ['ranks', 'gear', 'intel'] : []),
+    'people', 'log', 'codex',
   ]);
-  return [...order].flatMap(id => routes.get('jump-' + id) ?? []).slice(0, 3);
+  return [...order].flatMap(id => routes.get('jump-' + id) ?? []).slice(0, limit);
 }
 
 const rgb = (hex: string) => hex.slice(1).match(/../g)!.map(v => parseInt(v, 16)).join(', ');

@@ -145,7 +145,7 @@ export function paintCornerBevels(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  color = 'rgba(226, 161, 56, 0.55)'
+  color = 'rgba(255, 188, 102, 0.78)'
 ): void {
   const len = Math.min(18, Math.max(10, Math.min(w, h) * 0.06));
   const pad = 8;
@@ -162,8 +162,11 @@ export function paintCornerBevels(
   for (const [x, y, sx, sy] of corners) {
     ctx.beginPath();
     ctx.moveTo(x, y + sy * len);
-    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + sy * 6);
+    ctx.lineTo(x + sx * 6, y);
     ctx.lineTo(x + sx * len, y);
+    ctx.moveTo(x + sx * (len + 4), y);
+    ctx.lineTo(x + sx * (len + 7), y);
     ctx.stroke();
   }
   ctx.restore();
@@ -216,6 +219,29 @@ export function paintShockwave(
   ctx.restore();
 }
 
+// Local ship geometry is drawn around the original hit-box centres.
+function panel(ctx: CanvasRenderingContext2D, fill: string, ...points: number[]) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.moveTo(points[0], points[1]);
+  for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function jet(ctx: CanvasRenderingContext2D, x: number, y: number, boost: boolean) {
+  const length = boost ? 37 : 19;
+  const glow = ctx.createLinearGradient(x, y, x, y + length);
+  glow.addColorStop(0, '#fffde8');
+  glow.addColorStop(.32, boost ? '#53ddff' : '#ff9734');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.ellipse(x, y + length * .44, 4.4, length * .56, 0, 0, Math.PI * 2);
+  ctx.fill();
+  panel(ctx, '#fffada', x - 2.5,y, x + 2.5,y, x,y + length * .55);
+}
+
 export function paintShadedStarfighter(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -230,99 +256,31 @@ export function paintShadedStarfighter(
   ctx.rotate(banking);
   ctx.scale(scale, scale);
 
-  // Soft thruster plume
-  const plumeLen = boost ? 38 : 22;
-  for (const ex of [-9, 9]) {
-    const pg = ctx.createLinearGradient(ex, 16, ex, 16 + plumeLen);
-    pg.addColorStop(0, '#fff7dc');
-    pg.addColorStop(0.35, boost ? '#7dd3fc' : '#f59e0b');
-    pg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = pg;
-    ctx.beginPath();
-    ctx.moveTo(ex - 4.2, 16);
-    ctx.lineTo(ex + 4.2, 16);
-    ctx.lineTo(ex, 16 + plumeLen);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // Drop shadow on plane below
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-  ctx.beginPath();
-  ctx.ellipse(3, 10, 24, 14, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // S-foil swept wings with brushed metallic gradient
-  const wingG = ctx.createLinearGradient(-28, -4, 28, 16);
-  wingG.addColorStop(0, '#475569');
-  wingG.addColorStop(0.35, '#cbd5e1');
-  wingG.addColorStop(0.5, '#f8fafc');
-  wingG.addColorStop(0.75, '#64748b');
-  wingG.addColorStop(1, '#334155');
-  ctx.fillStyle = wingG;
-  ctx.beginPath();
-  ctx.moveTo(0, -14);
-  ctx.lineTo(28, 10);
-  ctx.lineTo(26, 17);
-  ctx.lineTo(10, 14);
-  ctx.lineTo(0, 19);
-  ctx.lineTo(-10, 14);
-  ctx.lineTo(-26, 17);
-  ctx.lineTo(-28, 10);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
-
-  // Wing tip laser cannons
+  const ink = '#111927';
+  const hull = '#f3e4c5';
   for (const side of [-1, 1]) {
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(side * 26 - 1.5, -6, 3, 21);
+    ctx.save();
+    ctx.scale(side, 1);
+    jet(ctx, 11, 15, boost);
+    panel(ctx, ink, 0,-15, 17,0, 26,-7, 28,17, 13,13, 0,18);
+    panel(ctx, hull, 4,-8, 17,4, 25,-4, 26,14, 14,9, 6,11);
+    panel(ctx, '#ca4724', 15,5, 24,-1, 24,4, 17,8);
+    panel(ctx, ink, 7,-5, 12,-13, 16,-6, 16,12, 14,17, 7,17);
+    panel(ctx, side < 0 ? hull : '#afac9e', 8,-4, 12,-10, 14,-5, 14,9, 8,11);
+    ctx.fillStyle = '#3c515c';
+    ctx.fillRect(9,0,5,3);
     ctx.fillStyle = accent;
-    ctx.fillRect(side * 26 - 1.2, -9, 2.4, 4);
+    ctx.fillRect(8,13,6,2);
+    ctx.fillStyle = hull;
+    ctx.fillRect(24,-14,1.6,14);
+    ctx.restore();
   }
-
-  // Squadron paint stripes
-  ctx.fillStyle = accent;
-  ctx.fillRect(-19, 6, 6, 7);
-  ctx.fillRect(13, 6, 6, 7);
-
-  // Sculpted fuselage nose cone
-  const hullG = ctx.createLinearGradient(-9, 0, 9, 0);
-  hullG.addColorStop(0, '#475569');
-  hullG.addColorStop(0.42, '#f1f5f9');
-  hullG.addColorStop(0.65, '#94a3b8');
-  hullG.addColorStop(1, '#1e293b');
-  ctx.fillStyle = hullG;
-  ctx.beginPath();
-  ctx.moveTo(0, -30);
-  ctx.lineTo(8, 2);
-  ctx.lineTo(7, 19);
-  ctx.lineTo(-7, 19);
-  ctx.lineTo(-8, 2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-
-  // Glass canopy with sky specular reflection
-  const glassG = ctx.createLinearGradient(-3.5, -10, 4, 6);
-  glassG.addColorStop(0, '#bae6fd');
-  glassG.addColorStop(0.5, '#0284c7');
-  glassG.addColorStop(1, '#082f49');
-  ctx.fillStyle = glassG;
-  ctx.beginPath();
-  ctx.ellipse(0, -2, 3.6, 8.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-  ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  ctx.moveTo(-1.2, -7);
-  ctx.lineTo(-1.2, 2);
-  ctx.stroke();
-
+  panel(ctx, ink, -2,-29, 2,-29, 9,9, 5,19, -5,19, -9,9);
+  panel(ctx, hull, 0,-27, 7,10, 3,15, -5,15, -7,10);
+  panel(ctx, '#aa9583', 0,-25, 6,11, 1,13);
+  panel(ctx, ink, 0,-12, 5,0, 4,8, -4,8, -5,0);
+  panel(ctx, accent, 0,-8, 3,1, -3,4, -3,0);
+  panel(ctx, '#fffce8', 0,-8, -1,2, -3,3, -3,0);
   ctx.restore();
 }
 
@@ -340,97 +298,39 @@ export function paintShadedPodracer(
   ctx.rotate(banking);
   ctx.scale(scale, scale);
 
-  const primary = hue === 'amber' ? '#f59e0b' : '#ef4444';
-  const bright = hue === 'amber' ? '#fef08a' : '#fecaca';
-  const dark = hue === 'amber' ? '#78350f' : '#7f1d1d';
-
-  // Cast shadow on desert sand
-  ctx.fillStyle = 'rgba(30, 12, 4, 0.42)';
+  const paint = hue === 'amber' ? '#ffac31' : '#f24a33';
+  const ink = '#181729';
+  ctx.fillStyle = 'rgba(39, 16, 6, 0.34)';
   ctx.beginPath();
-  ctx.ellipse(6, 12, 26, 22, 0, 0, Math.PI * 2);
+  ctx.ellipse(5, 9, 26, 23, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Energy binder arc between twin turbine nacelles
-  ctx.save();
-  ctx.strokeStyle = boost ? '#ffffff' : '#e879f9';
-  ctx.lineWidth = boost ? 3.5 : 2.2;
-  ctx.shadowColor = '#c084fc';
-  ctx.shadowBlur = boost ? 16 : 9;
-  ctx.beginPath();
-  ctx.moveTo(-15, -14);
-  ctx.quadraticCurveTo(0, -10 + Math.sin(performance.now() * 0.04) * 3, 15, -14);
-  ctx.stroke();
-  ctx.restore();
-
-  // Steel tow cables
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.6;
-  for (const s of [-1, 1]) {
-    ctx.beginPath();
-    ctx.moveTo(s * 14, -4);
-    ctx.lineTo(s * 5, 16);
-    ctx.stroke();
+  // An electrical arc connects the turbine housings above the tow cables.
+  panel(ctx, boost ? '#fcfff3' : '#96dfff', -14,-11, -5,-13, 0,-10, 6,-14, 15,-11,
+    7,-10, -1,-6, -6,-10, -14,-8);
+  for (const side of [-1,1]) {
+    ctx.save();
+    ctx.scale(side,1);
+    panel(ctx, ink, 2,17, 13,-2, 15,-1, 6,18);
+    jet(ctx,17,4,boost);
+    panel(ctx, ink, 8,-17, 12,-26, 23,-26, 26,-17, 23,0, 21,6, 12,6);
+    panel(ctx, paint, 10,-17, 13,-24, 22,-24, 24,-17, 21,-6, 12,-6);
+    panel(ctx, '#fff0ca', 13,-22, 16,-22, 14,-7, 12,-10);
+    panel(ctx, '#873020', 22,-21, 24,-18, 21,-6, 19,-6);
+    ctx.fillStyle = ink;
+    ctx.fillRect(10,-18,14,3);
+    ctx.fillStyle = '#cabca7';
+    ctx.fillRect(12,-4,10,3);
+    ctx.fillStyle = paint;
+    ctx.fillRect(14,1,6,2);
+    ctx.restore();
   }
-
-  // Twin cylindrical turbine pods
-  const flameH = boost ? 32 : 16;
-  for (const s of [-1, 1]) {
-    const px = s * 15;
-    // Exhaust jet
-    const fg = ctx.createLinearGradient(px, 6, px, 6 + flameH);
-    fg.addColorStop(0, '#ffffff');
-    fg.addColorStop(0.35, boost ? '#38bdf8' : primary);
-    fg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = fg;
-    ctx.beginPath();
-    ctx.moveTo(px - 5, 6);
-    ctx.lineTo(px + 5, 6);
-    ctx.lineTo(px, 6 + flameH);
-    ctx.closePath();
-    ctx.fill();
-
-    // Metallic housing
-    const podG = ctx.createLinearGradient(px - 7, 0, px + 7, 0);
-    podG.addColorStop(0, dark);
-    podG.addColorStop(0.4, bright);
-    podG.addColorStop(0.7, primary);
-    podG.addColorStop(1, '#1e1b18');
-    ctx.fillStyle = podG;
-    ctx.beginPath();
-    ctx.roundRect(px - 6.5, -24, 13, 30, 5);
-    ctx.fill();
-    ctx.strokeStyle = '#18181b';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Intake ring
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.ellipse(px, -21, 4.5, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Armored cockpit sled
-  const sledG = ctx.createLinearGradient(-8, 10, 8, 28);
-  sledG.addColorStop(0, '#e2e8f0');
-  sledG.addColorStop(0.55, primary);
-  sledG.addColorStop(1, dark);
-  ctx.fillStyle = sledG;
-  ctx.beginPath();
-  ctx.roundRect(-8, 10, 16, 18, 6);
-  ctx.fill();
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-
-  // Pilot visor helmet
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath();
-  ctx.arc(0, 16, 4.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(-2.6, 14.5, 5.2, 2);
-
+  panel(ctx, ink, -11,10, 0,6, 11,10, 7,29, -7,29);
+  panel(ctx, paint, -9,12, 0,8, 9,12, 6,26, -6,26);
+  panel(ctx, '#fff0c7', -6,21, 6,21, 6,24, -6,24);
+  panel(ctx, ink, -5,14, 0,9, 5,14, 4,20, -4,20);
+  ctx.fillStyle = '#81deef';
+  ctx.fillRect(-3.5,14,7,2);
   ctx.restore();
 }
 

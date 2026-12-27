@@ -4,7 +4,7 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
-- [8.8.1 · Flight Deck](docs/flight-deck.md) introduces an illustrated era picker, faction displays and career shortcuts.
+- [8.8.1 · Starbound](docs/flight-deck.md) introduces a new launch screen, illustrated eras, career stations, faction displays and direct access to the current year.
 
 - [8.8 · The Butterfly Effect](docs/turning-points.md) brings ten decisions back twice on My Life and lets an heir carry one story forward. [Next steps](Comprehensive%20Upgrade.md#next-steps-after-88)
 

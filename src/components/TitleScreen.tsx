@@ -56,7 +56,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
 
   return (
     <div
-      className="fd-title relative min-h-[100dvh] w-full overflow-x-clip bg-[#07090D] text-[#EFF3F8] flex flex-col"
+      className="sb-title fd-title relative min-h-[100dvh] w-full overflow-x-clip bg-[#07090D] text-[#EFF3F8] flex flex-col"
       data-testid="title-screen" data-stage={viewMode}
     >
       {/* Full-bleed AAA Tactical Cinema key art backdrop with measured WCAG AA vignette scrim */}
@@ -162,7 +162,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
              {viewMode==='landing' && <button type="button" className="sl-pause" onClick={()=>setPaused(!paused)} aria-label={paused?'Resume flyby':'Pause flyby'}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
             {viewMode === 'landing' && (
               <button type="button" className="md:hidden text-xs text-amber-200 min-h-[44px] px-1"
-                aria-label="What’s new in Flight Deck" onClick={()=>setReleaseNotesOpen(true)}>
+                aria-label="What’s new in Starbound" onClick={()=>setReleaseNotesOpen(true)}>
                 v{APP_VERSION}
               </button>
             )}

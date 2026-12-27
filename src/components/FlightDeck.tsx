@@ -32,8 +32,9 @@ export function FlightDeck({state, station, faction, tab, desktop, destinations,
   const [expanded, setExpanded] = useState(false);
   const { label, gauge } = stations[station];
   const Instrument = instruments[station];
-  const links = deckLinks(destinations, tab, station, state.factionId);
+  const links = deckLinks(destinations, tab, station, state.factionId, 6);
   const showLinks = desktop || expanded;
+  const [all, setAll] = useState(false);
   const value = reading(gauge, state);
   const identity = <>
     <span className="fd-seal">
@@ -56,14 +57,19 @@ export function FlightDeck({state, station, faction, tab, desktop, destinations,
           {identity}<ChevronDown size={17} aria-hidden />
         </button>}
       <nav aria-label={label + ' shortcuts'} id="deck-links" hidden={!showLinks}>
-        {links.map(link => (
+        {(all ? links : links.slice(0, 3)).map(link => (
           <button key={link.id} type="button" data-testid={'deck-' + link.id} onClick={() => {
             setExpanded(false);
+            setAll(false);
             visit(link);
           }}>
             {link.label}<ArrowUpRight size={15} aria-hidden />
           </button>
         ))}
+        {links.length > 3 &&
+          <button type="button" className="sb-more" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? 'Less' : 'More'}<ChevronDown size={16} aria-hidden />
+          </button>}
       </nav>
       {tab === 'path' && <div data-testid="career-terminal-strip">
         <button type="button" data-testid="career-terminal-classic-toggle" onClick={classic}>

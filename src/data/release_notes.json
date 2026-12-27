@@ -1,8 +1,8 @@
 {
   "version": "8.8.1",
-  "codename": "Flight Deck",
+  "codename": "Starbound",
   "releasedLabel": "Version 8.8.1",
-  "summary": "Your colours follow your allegiance. Your controls follow your work. Open your station to reach the tools you use most.",
+  "summary": "Start at the hangar, find your station and jump straight to this year’s choices. Your colours follow your allegiance and your shortcuts follow your work.",
   "roadmap": [
     {
       "version": "8.4",
@@ -37,12 +37,20 @@
   ],
   "highlights": [
     {
+      "id": "v881_starbound",
+      "title": "Step into the hangar",
+      "metric": "15 eras",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "Explore new era paintings, portraits, ship art and places. Tap Read this year in My Life to reach the story, or switch to Duty to see your workplace and open your assignment."
+    },
+    {
       "id": "v881_flight",
       "title": "Your own flight deck",
       "metric": "19 factions",
       "category": "career",
       "jumpTarget": "life",
-      "summary": "See your crest and station above My Life. Tap the station on a phone to reveal shortcuts. Change jobs or allegiance to see your controls or colours change. Choose Classic UI under Career to turn this off."
+      "summary": "See your crest and station above My Life. Tap the station on a phone to reveal shortcuts. Change jobs or allegiance to see your controls or colours change. Choose Classic under Display & accessibility to turn off the adaptive deck."
     },
     {
       "id": "v88_choice",
