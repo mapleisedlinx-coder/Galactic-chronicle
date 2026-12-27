@@ -57,14 +57,17 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
     choose(focus);
   }
 
-  return <article className="story-page year-feed" aria-label="Your year" data-testid="life-story">
+  return <article className="story-page year-feed" id="current-year" tabIndex={-1} aria-label="Your year" data-testid="life-story">
     <header>
-      <span><Orbit size={16} aria-hidden/> Age {s.age} · Your year</span>
+      <span><Orbit size={16} aria-hidden/> Chapter {s.age} · Your year</span>
       <button type="button" role="switch" aria-checked={auto} aria-label="Automatic activities"
         data-testid="story-auto" onClick={() => commitState({...s,lifeLine:{...s.lifeLine,manual:auto}})}>
         Auto {auto?'on':'off'} <i aria-hidden/>
       </button>
     </header>
+    {agenda.length > 1 && !reading && <div className="sb-chapters" aria-hidden="true">
+      {agenda.map((item,i) => <i key={item.id} data-read={i < index} data-active={item.id === current?.id} />)}
+    </div>}
     <div className="story-thread" aria-live="polite">
       {last && <div data-testid="story-memory">
         <small>Last year · {last.title}</small><p>{last.text}</p>

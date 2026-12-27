@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { FactionCrestSvg } from '../FactionAndRankSvg';
+import { colorsFor } from '../../engine/flightDeck';
 import { Minus, Plus } from 'lucide-react';
 import { formatGalacticYear, resolveFactionDossier } from '../../engine/engine';
 import { FactionDossierView } from '../FactionDossierView';
@@ -67,6 +70,14 @@ export function EraStepView({ panel }: { panel: Props }) {
     handleStepYear,
   } = panel;
 
+  const eraRail = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const rail = eraRail.current;
+    const card = rail?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (!rail || !card) return;
+    rail.scrollLeft += card.getBoundingClientRect().left - rail.getBoundingClientRect().left;
+  }, [viewMode, selectedEra.id]);
+
   return (
     <>
           {viewMode === 'step1' && (
@@ -81,12 +92,17 @@ export function EraStepView({ panel }: { panel: Props }) {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <select className="fd-era-index" aria-label="Jump to era" value={selectedEra.id}
+                  onChange={event => handleSelectEra(event.target.value)}>
+                  {catalog.eras.map(era => <option key={era.id} value={era.id}>{era.name}</option>)}
+                </select>
+                <div className="fd-era-rail" ref={eraRail}>
                   {catalog.eras.map((era) => {
                     const active = era.id === selectedEra.id;
                     return (
                       <button
-                        key={era.id}
+                        key={era.id} aria-pressed={active}
+                        style={era.bannerImage ? {backgroundImage: 'linear-gradient(0deg,#050a14 3%,#080f1cba 46%,transparent 100%),url("' + new URL(era.bannerImage, document.baseURI).href + '")'} : undefined}
                         type="button"
                         data-testid={`era-card-${era.id}`}
                         onClick={() => handleSelectEra(era.id)}
@@ -197,6 +213,8 @@ export function EraStepView({ panel }: { panel: Props }) {
                     return (
                       <button
                         key={fac.id}
+                        data-livery={fac.id} aria-pressed={active}
+                        style={{ '--fd-light': colorsFor(fac.id).light } as CSSProperties}
                         type="button"
                         onClick={() => {
                           playDatapadTone('nav');
@@ -208,10 +226,9 @@ export function EraStepView({ panel }: { panel: Props }) {
                             : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3] hover:text-white'
                         }`}
                       >
-                        <div className="text-xs font-bold text-[#ECEFF4] truncate">{fac.name}</div>
-                        <div className="text-[11px] text-[#96A3B3] truncate">
-                          Led by {facDossier.activeLeader.name}
-                        </div>
+                        <FactionCrestSvg factionId={fac.id} size={34} framed={false} />
+                        <span><strong>{fac.name}</strong>
+                        <small>Led by {facDossier.activeLeader.name}</small></span>
                       </button>
                     );
                   })}

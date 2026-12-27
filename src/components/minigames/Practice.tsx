@@ -6,9 +6,15 @@ import type { MinigameType } from '../../engine/types';
 import { MinigameModal } from '../MinigameModal';
 import { WingCrest } from './WingCrest';
 import { BackdropCanvas } from './BackdropCanvas';
-import { preloadAllBackdrops } from './canvasArt';
+import { GAME_BACKDROPS, preloadAllBackdrops, type BackdropKey } from './canvasArt';
 
-const signal = (wing: Wing) => ({ '--signal': wings[wing][1] } as React.CSSProperties);
+const wingArt: Record<Wing, BackdropKey> = {
+  flight: 'canyon', combat: 'orbital', table: 'cantina', craft: 'sanctum', field: 'forge', deep: 'durasteel',
+};
+const signal = (wing: Wing) => ({
+  '--signal': wings[wing][1],
+  '--arena-art': 'url("' + new URL(GAME_BACKDROPS[wingArt[wing]], document.baseURI).href + '")',
+} as React.CSSProperties);
 
 export default function Practice({ close }: { close: () => void }) {
   const [filter, setFilter] = useState<Wing | 'all'>('all');

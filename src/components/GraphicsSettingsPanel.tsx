@@ -118,12 +118,12 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
       {/* Career Job-Reactive Theme Toggle */}
       <div className="rounded-xl border border-white/10 bg-[#0A1019]/80 p-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-xs font-bold text-white">Career Datapad Theme</div>
+          <div className="text-xs font-bold text-white">Faction &amp; career display</div>
           <div className="text-[11px] text-[#94A6BA] leading-snug">
             {prefs.jobThemeEnabled && prefs.colorScheme === 'auto'
               ? activeJobThemeLabel
-                ? `Active: ${activeJobThemeLabel} (Auto adapts to job)`
-                : 'Adapts colors & console identity to your active job'
+                ? `Active: ${activeJobThemeLabel}`
+                : 'Matches your allegiance and current work'
               : prefs.jobThemeEnabled && prefs.colorScheme !== 'auto'
                 ? 'Paused while a custom Color Scheme is selected (tap to reactivate)'
                 : 'Classic Datapad override active'}
@@ -147,7 +147,7 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
               : 'border-white/15 bg-[#11151B] text-[#94A6BA] hover:text-white'
           }`}
         >
-          {prefs.jobThemeEnabled && prefs.colorScheme === 'auto' ? 'Auto (Job)' : 'Classic'}
+          {prefs.jobThemeEnabled && prefs.colorScheme === 'auto' ? 'Flight Deck' : 'Classic'}
         </button>
       </div>
 

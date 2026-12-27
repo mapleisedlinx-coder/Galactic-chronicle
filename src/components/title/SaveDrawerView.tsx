@@ -1,3 +1,5 @@
+import { colorsFor } from '../../engine/flightDeck';
+import { FactionCrestSvg } from '../FactionAndRankSvg';
 import { Trash2, X } from 'lucide-react';
 import {
   formatGalacticYear,
@@ -10,6 +12,7 @@ import { DynastyBackupSection } from '../DynastyBackupSection';
 import type { useTitleScreen } from './useTitleScreen';
 
 type Props = Pick<ReturnType<typeof useTitleScreen>,
+  | 'catalog'
   | 'savedState'
   | 'onSaveSlotChanged'
   | 'slotsOpen'
@@ -56,14 +59,14 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
             if (e.target === e.currentTarget) setSlotsOpen(false);
           }}
         >
-          <div className="w-full max-w-lg max-h-[88dvh] flex flex-col rounded-t-2xl sm:rounded-lg border border-white/[0.14] bg-[#11151B] overflow-hidden">
+          <div className="sb-files w-full max-w-lg max-h-[88dvh] flex flex-col rounded-t-2xl sm:rounded-lg border border-white/[0.14] bg-[#11151B] overflow-hidden">
             <div className="shrink-0 flex items-center justify-between border-b border-white/[0.1] px-4 py-3.5">
               <div>
                 <h2 className="font-display text-xl font-bold text-[#ECEFF4]">
                   Chronicle Save Slots
                 </h2>
                 <p className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                  Select active slot or export/import JSON backup
+                  Resume a life or manage your backups.
                 </p>
               </div>
               <button
@@ -80,9 +83,15 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
               {saveSlots.map((slot) => {
                 const slotId = slot.slotId as SaveSlotId;
                 const isSelected = slotId === activeSlotId;
+                const era = panel.catalog.eras.find(e => e.id === slot.eraId);
+                const livery = colorsFor(slot.factionId);
                 return (
                   <div
                     key={slot.slotId}
+                    data-testid={'save-card-' + slot.slotId}
+                    data-occupied={!slot.isEmpty}
+                    style={!slot.isEmpty ? {'--file-accent':livery.light,
+                      '--file-art':'url("' + new URL(era?.bannerImage || livery.base, document.baseURI).href + '")'} as React.CSSProperties : undefined}
                     className={`rounded-lg border p-3.5 space-y-2.5 ${
                       isSelected
                         ? 'border-[#D98A2B] bg-[#171D26]'
@@ -90,7 +99,8 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
+                      {!slot.isEmpty && slot.factionId && <FactionCrestSvg factionId={slot.factionId} size={35} framed={false}/>}
+                      <div className="min-w-0 flex-1">
                         <div className="font-mono-tabular text-[10px] text-[#D98A2B]">
                           {slot.label.toUpperCase()} {isSelected ? '· ACTIVE' : ''}
                         </div>
@@ -102,6 +112,9 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                             <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
                               Age {slot.age ?? 0} · {slot.eraName ?? 'Unknown Era'} ·{' '}
                               {formatGalacticYear(slot.currentYear ?? 0)}
+                            </div>
+                            <div className="sb-generation">
+                              Generation {slot.generation ?? 1} · {slot.alive === false ? 'Life ended' : (slot.credits ?? 0).toLocaleString() + ' cr'}
                             </div>
                           </>
                         ) : (

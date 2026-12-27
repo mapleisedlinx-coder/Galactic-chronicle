@@ -65,11 +65,11 @@ export function IdentityStepView({ panel }: { panel: Props }) {
           {viewMode === 'step2' && (
             <div className="space-y-6" data-testid="creator-step-2">
               {/* Live Portrait Dossier Header */}
-              <div className="rounded-lg border border-white/[0.12] bg-[#11151B] p-4 flex items-center gap-4">
+              <div className="sb-mobile-portrait rounded-lg border border-white/[0.12] bg-[#11151B] p-4 flex items-center gap-4">
                 <CharacterAvatar
                   name={name || 'Citizen'}
                   gender={gender}
-                  speciesId={speciesId}
+                  speciesId={speciesId} eraId={selectedEra.id}
                   factionId={factionId}
                   age={selectedStartingAge}
                   forceSensitive={forceMode === 'yes'}

@@ -19,6 +19,8 @@ import {
 } from './title/useTitleScreen';
 import type { TitleScreenProps } from './title/useTitleScreen';
 import { LandingView } from './title/LandingView';
+import { CreatorPass } from './title/CreatorPass';
+import { colorsFor } from '../engine/flightDeck';
 import { EraStepView } from './title/EraStepView';
 import { IdentityStepView } from './title/IdentityStepView';
 import { ReviewStepView } from './title/ReviewStepView';
@@ -56,14 +58,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#07090D] text-[#EFF3F8] flex flex-col"
+      className="sb-title fd-title relative min-h-[100dvh] w-full overflow-x-clip bg-[#07090D] text-[#EFF3F8] flex flex-col"
       data-testid="title-screen" data-stage={viewMode}
+      style={viewMode !== 'landing' ? {'--sb-allegiance': colorsFor(panel.factionId).light} as React.CSSProperties : undefined}
     >
       {/* Full-bleed AAA Tactical Cinema key art backdrop with measured WCAG AA vignette scrim */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div className="fd-panorama pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         {!bgFailed && (
           <img
-            src={viewMode === 'landing' ? './art/starlight.webp' : TITLE_BG_SRC}
+            src={viewMode === 'landing' ? './art/flight/frontier.webp' : panel.selectedEra.bannerImage || TITLE_BG_SRC}
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setBgFailed(true)}
@@ -162,7 +165,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
              {viewMode==='landing' && <button type="button" className="sl-pause" onClick={()=>setPaused(!paused)} aria-label={paused?'Resume flyby':'Pause flyby'}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
             {viewMode === 'landing' && (
               <button type="button" className="md:hidden text-xs text-amber-200 min-h-[44px] px-1"
-                aria-label="What’s new in Starlight" onClick={()=>setReleaseNotesOpen(true)}>
+                aria-label="What’s new in Starbound" onClick={()=>setReleaseNotesOpen(true)}>
                 v{APP_VERSION}
               </button>
             )}
@@ -179,9 +182,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
 
       {/* 3-STEP GUIDED CHARACTER CREATOR */}
       {viewMode !== 'landing' && (
-        <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-5 pb-28 sm:px-6">
+        <div className="sb-creator relative z-10 mx-auto w-full flex-1 px-4 pt-5 pb-28 sm:px-6">
           {/* Clean 3-Step Indicator + Quick Randomize */}
-          <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-white/[0.1] pb-4">
+          <div className="sb-steps mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-white/[0.1] pb-4">
             <div className="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2">
               {STEP_META.map((step, idx) => {
                 const isActive = viewMode === step.id;
@@ -192,6 +195,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
                 return (
                   <button
                     key={step.id}
+                    aria-current={isActive ? 'step' : undefined}
                     type="button"
                     onClick={() => {
                       playDatapadTone('nav');
@@ -225,17 +229,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
             </button>
           </div>
 
-          {/* STEP 1: ERA, TIMELINE, FACTION & ORIGIN */}
-          <EraStepView panel={panel} />
-
-          {/* STEP 2: IDENTITY, SPECIES, HOMEWORLD & FORCE */}
-          <IdentityStepView panel={panel} />
-
-          {/* STEP 3: FAMILY, STORYTELLER, HEIRLOOM & FINAL SUMMARY */}
-          <ReviewStepView panel={panel} />
-
-          {/* Sticky Bottom Step Action Bar (Thumb Zone) */}
-          <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-white/[0.12] bg-[#0B0E12]/96 px-4 py-3 pb-safe">
+          <CreatorPass panel={panel} />
+          <div className="sb-editor">
+            <EraStepView panel={panel} />
+            <IdentityStepView panel={panel} />
+            <ReviewStepView panel={panel} />
+          </div>
+          <div className="sb-progress fixed bottom-0 left-0 right-0 z-30 border-t border-white/[0.12] bg-[#0B0E12]/96 px-4 py-3 pb-safe">
             <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
               <button
                 type="button"
@@ -267,7 +267,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
                   className="flex-1 sm:flex-initial sm:min-w-[220px] min-h-[48px] px-6 rounded-md bg-[#D98A2B] text-[#090B0E] text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#E59B3E]"
                 >
                   <span>
-                    {viewMode === 'step1' ? 'Next: Identity' : 'Next: Family & Launch'}
+                    {viewMode === 'step1' ? 'Choose identity' : 'Family & launch'}
                   </span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>

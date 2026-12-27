@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { BookOpen, Briefcase, ChevronDown, Compass, Heart, Landmark, Pin } from 'lucide-react';
+import { SectionGlyph } from '../components/SectionGlyph';
+import { ChevronDown, Pin } from 'lucide-react';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import { playDatapadTone } from '../engine/sound';
 import type { QuickJumpDestination } from '../components/DatapadQuickJumpModal';
@@ -31,8 +32,6 @@ export function DesktopNavigation({
   const [openPinnedShortcuts, togglePinnedShortcuts] = useCollapsiblePreference('menu_pinned_shortcuts', true);
   const [hoveredDesktopTab, setHoveredDesktopTab] = useState<PrimaryTabId | null>(null);
   const hoveredDesktopBadge = hoveredDesktopTab ? tabBadges?.[hoveredDesktopTab] ?? null : null;
-  const tabIcons = {self: Heart, path: Briefcase, galaxy: Compass, assets: Landmark, chronicle: BookOpen};
-
   return <>
     <div className="hidden lg:block relative">
       <nav
@@ -44,8 +43,7 @@ export function DesktopNavigation({
         {openDesktopNav ? (
           <div className="flex items-center gap-1 flex-1 min-w-0">
             {renderedTabs.map(id => {
-              const tab = {id, icon: tabIcons[id], label: stageTabLabels[id]};
-              const Icon = tab.icon;
+              const tab = {id, label: stageTabLabels[id]};
               const active = activeTab === tab.id;
               const badge = tabBadges?.[tab.id];
               const hasBadge = Boolean(badge && badge.count > 0);
@@ -81,7 +79,7 @@ export function DesktopNavigation({
                       : 'text-[#96A3B3] hover:text-[#ECEFF4] hover:bg-white/[0.04]'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <SectionGlyph id={id} />
                   <span>{tab.label}</span>
                   {hasBadge && badge && (
                     <span

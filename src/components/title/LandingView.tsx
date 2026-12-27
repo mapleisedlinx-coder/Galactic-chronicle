@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { StarboundMark } from '../StarboundMark';
 import { landscape } from '../../engine/reimagined';
 import { Starhaven } from '../Starhaven';
 import { GhostSignal } from '../GhostSignal';
@@ -88,27 +89,25 @@ export function LandingView({ panel }: { panel: Props }) {
     savedEra,
   } = panel;
   const [practice, setPractice] = useState(false);
+  const jump = (id: string) => {
+    const target = document.getElementById(id);
+    target?.focus({preventScroll: true});
+    target?.scrollIntoView({block: 'start'});
+  };
 
   return (
     <>
       {viewMode === 'landing' && (
         <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:py-12">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="fd-menu">
             {/* Left Primary Launch Column */}
-            <div className="wf-welcome lg:col-span-7 space-y-6">
-              <div className="space-y-3.5">
-                <div
-                  data-testid="title-version-eyebrow"
-                  className="font-mono-tabular text-xs font-medium text-[#E2A138] tracking-[0.14em] uppercase"
-                >
-                   {catalog.eras.length} ERAS · {TOTAL_CHARTED_WORLDS}+ WORLDS · v{APP_VERSION} {releaseNotesJson.codename}
+            <div className="wf-welcome">
+              <div className="fd-launch" id="launch" tabIndex={-1}>
+              <div className="sb-masthead">
+                <div data-testid="title-version-eyebrow">
+                  {catalog.eras.length} eras <i /> {TOTAL_CHARTED_WORLDS} worlds <i /> {releaseNotesJson.codename} · {APP_VERSION}
                 </div>
-                <h1 className="font-display text-5xl sm:text-7xl font-extrabold uppercase tracking-[0.015em] text-[#F4F7FB] leading-[0.96] [text-wrap:balance] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
-                  Galactic <span>Chronicle</span>
-                </h1>
-                <p className="max-w-xl text-sm sm:text-base text-[#BAC7D6] leading-relaxed">
-                  {savedState ? 'Continue your story or start a new life.' : 'From the Jedi Order to the Outer Rim. Choose your era and shape a family across generations.'}
-                </p>
+                <h1><span className="sr-only">Galactic Chronicle</span><StarboundMark /></h1>
               </div>
 
               {/* Active Save Resume Card */}
@@ -159,85 +158,43 @@ export function LandingView({ panel }: { panel: Props }) {
                 </section>
               )}
 
-              {savedState && <Butterfly life={savedState} />}
-              <LastLight />
-
-              {/* Primary Launch Buttons */}
-              <div className="wf-launch grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  data-testid="title-new-life-btn"
-                  onClick={() => {
-                    playDatapadTone('confirm');
-                    setViewMode('step1');
-                  }}
-                  className={`min-h-[52px] px-4 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap ${
-                    savedState ? 'aaa-cta-secondary' : 'aaa-cta-primary'
-                  }`}
-                >
-                  <span>New life</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <div className="sb-start">
+                <button type="button" data-testid="title-new-life-btn" data-primary={!savedState}
+                  onClick={() => { playDatapadTone('confirm'); setViewMode('step1'); }}>
+                  <span>New life</span><ArrowRight size={21} />
                 </button>
-
-                <button
-                  type="button"
-                  data-testid="title-weekly-seed-btn"
-                  onClick={() => {
-                    playDatapadTone('nav');
-                    setScenariosInitialTab('weekly');
-                    setScenariosOpen(true);
-                  }}
-                  className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap border-[#6BA8D9]/45"
-                >
-                  <Calendar className="w-4 h-4 text-[#7DD3FC]" aria-hidden="true" />
-                  <span>Weekly challenge</span>
+                <div className="sb-pair">
+                  <button type="button" data-testid="title-quick-start-btn" onClick={handleQuickRandomStart}>
+                    <Compass size={17} /> Random birth
+                  </button>
+                  <button type="button" data-testid="title-adult-start-btn" onClick={handleQuickAdultStart}>
+                    <Zap size={17} /> Start at 18
+                  </button>
+                </div>
+              </div>
+              <nav className="sb-index" aria-label="Start options">
+                <button type="button" onClick={() => jump('stories')}>Stories</button>
+                <button type="button" onClick={() => jump('eras')}>Eras</button>
+                <button type="button" data-testid="open-arcade" onClick={() => setPractice(true)}>Arcade</button>
+                <button type="button" onClick={() => setSlotsOpen(true)}>Saves</button>
+              </nav>
+              </div>
+              <div className="fd-stories">
+              <h2 tabIndex={-1} id="stories" className="fd-heading">Stories &amp; challenges</h2>
+              <div className="sb-pair">
+                <button type="button" data-testid="title-weekly-seed-btn" onClick={() => {
+                  playDatapadTone('nav'); setScenariosInitialTab('weekly'); setScenariosOpen(true);
+                }}>
+                  <Calendar size={17}/> Weekly challenge
                 </button>
-
-                <button
-                  type="button"
-                  data-testid="title-scenarios-btn"
-                  onClick={() => {
-                    playDatapadTone('nav');
-                    setScenariosInitialTab('scenarios');
-                    setScenariosOpen(true);
-                  }}
-                  className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
-                >
-                  <Compass className="w-4 h-4 text-[#6BA8D9]" aria-hidden="true" />
-                  <span>Scenarios</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="title-quick-start-btn"
-                  onClick={handleQuickRandomStart}
-                  className="aaa-cta-secondary min-h-[52px] px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
-                >
-                  <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
-                  <span>Random life (Age 0)</span>
+                <button type="button" data-testid="title-scenarios-btn" onClick={() => {
+                  playDatapadTone('nav'); setScenariosInitialTab('scenarios'); setScenariosOpen(true);
+                }}>
+                  <Compass size={17}/> Scenarios
                 </button>
               </div>
-
-              <button
-                type="button"
-                data-testid="title-adult-start-btn"
-                onClick={handleQuickAdultStart}
-                className="aaa-cta-secondary flex w-full items-center justify-between gap-2 rounded-lg px-4 min-h-[48px] text-sm font-semibold border-[#E2A138]/40"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
-                  <span>Quick adult start (Age 18)</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#F4D18C]">
-                  Careers &amp; travel ready <ArrowRight size={16} />
-                </span>
-              </button>
-
-              <button type="button" className="aaa-cta-secondary flex w-full items-center justify-between gap-2 rounded-lg px-4 min-h-[48px] text-sm font-semibold"
-                data-testid="open-arcade" onClick={() => setPractice(true)}>
-                <span>Practice arcade</span>
-                <span className="inline-flex items-center gap-2 text-xs text-sky-200">29 games <ArrowRight size={16} /></span>
-              </button>
+              {savedState && <Butterfly life={savedState} />}
+              <LastLight />
               {practice && <Suspense fallback={<p role="status">Opening arcade…</p>}>
                 <Practice close={() => setPractice(false)} />
               </Suspense>}
@@ -279,6 +236,7 @@ export function LandingView({ panel }: { panel: Props }) {
                 <span>{populatedSlotCount===saveSlots.length?'Save slots full':'Start in empty slot →'}</span>
               </button>
               </div>
+              <button className="sb-back" type="button" onClick={() => jump('launch')}>↑ Back to launch</button>
               <ChallengeStart catalog={catalog} start={onStartNew} hasSave={!!savedState} />
 
               {/* Clean Mobile Utility Strip */}
@@ -331,8 +289,10 @@ export function LandingView({ panel }: { panel: Props }) {
               </div>
             </div>
 
+            </div>
             {/* Right Tactical Era Dossier (Desktop + Compact Mobile Summary) */}
-            <div className="gc-era-feature lg:col-span-5">
+            <div className="gc-era-feature">
+              <h2 tabIndex={-1} id="eras" className="fd-heading">Explore the eras</h2>
               <div className="aaa-cinema-card aaa-cinema-frame rounded-xl overflow-hidden">
                 <div className="relative h-44 w-full">
                   <EraBackdropImage

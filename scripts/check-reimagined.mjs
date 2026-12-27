@@ -28,10 +28,40 @@ try {
     await summary.waitFor({state:'attached'});
     if (!await summary.evaluate(el=>el.parentElement.open)) await summary.tap();
   };
+  const openFamilyConsoles = async () => {
+    const drawer = byId('life-more-family-drawer');
+    await drawer.waitFor();
+    if (await drawer.getAttribute('data-collapsed') === 'true') await drawer.locator('button').first().tap();
+    await byId('bloodlines').waitFor();
+  };
   const tap = async name => {
+    if (name.startsWith('career-duty-consoles-tab-')) {
+      const toggle = byId('career-duty-consoles-toggle');
+      await toggle.waitFor();
+      if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.tap();
+    }
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // The pass is a live preview. Editing it never creates or overwrites a save.
+  {
+    page = await newTouchPage({ width: 1280, height: 850 });
+    await page.goto('http://127.0.0.1:4183/');
+    await byId('title-new-life-btn').waitFor();
+    await page.screenshot({path:'ui-checks/starbound-title.png'});
+    await tap('title-new-life-btn');
+    const index = page.getByLabel('Jump to era');
+    await index.selectOption('age_of_rebellion');
+    await page.locator('[data-livery="rebel_alliance"]').tap();
+    await tap('creator-next-step-btn');
+    await byId('character-name-input').fill('Mira Lor');
+    assert.match(await byId('creator-pass').innerText(), /Mira Lor/);
+    await page.screenshot({path:'ui-checks/starbound-creator.png'});
+    await page.setViewportSize({width:320,height:800});
+    assert.ok(await byId('creator-pass').isHidden());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await page.close();
+  }
   // The My Life timeline works with no credits, AP or automatic spending.
   {
     const life = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
@@ -106,7 +136,7 @@ try {
       }));
     },next);
     await page.goto('http://127.0.0.1:4183/');
-    await page.getByRole('button',{name:'What’s new in Starlight'}).tap();
+    await page.getByRole('button',{name:'What’s new in Starbound'}).tap();
     await byId('release-roadmap').locator('summary').tap();
     assert.match(await byId('release-roadmap').innerText(),/Living Galaxy/);
     await tap('release-briefing-close-btn');
@@ -197,12 +227,36 @@ try {
     },pilot);
     await page.goto('http://127.0.0.1:4183/');
     await tap('title-continue-btn');
+    assert.equal(await byId('datapad-shell').getAttribute('data-station'), 'courier');
+    await tap('mobile-command-sheet-btn');
+    await byId('finder-station').waitFor();
+    assert.match(await byId('finder-station').innerText(), /dispatch relay/i);
+    await byId('finder-Work').locator('img').evaluate(image => image.decode());
+    assert.match(await byId('finder-Work').locator('img').getAttribute('src'), /stations\/courier\.webp$/);
+    await page.screenshot({path:'ui-checks/starbound-finder.png'});
+    await tap('finder-close');
+    const surface = await byId('life-scene').locator('.ri-backdrop').getAttribute('src');
+    await tap('scene-duty');
+    assert.equal(await byId('scene-duty').getAttribute('aria-pressed'), 'true');
+    assert.notEqual(await byId('life-scene').locator('.ri-backdrop').getAttribute('src'), surface);
+    await byId('life-scene').locator('.ri-backdrop').evaluate(image => image.decode());
+    await page.screenshot({path:'ui-checks/starbound-duty.png'});
+    await tap('scene-surface');
+    await tap('read-year');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'current-year');
+    await tap('deck-toggle');
+    assert.equal(await byId('deck-toggle').getAttribute('aria-expanded'), 'true');
+    assert.ok(await byId('flight-deck').locator('nav button:visible').count() > 0);
+    await tap('deck-toggle');
     const mail=byId('work-mail');
     await byId('wm-crew').waitFor();
     assert.match(await byId('wm-history').innerText(),/Stolen Operational Brief/);
     assert.match(await byId('wm-name').innerText(),/Principled/);
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:844});
+      await byId('flight-deck').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await byId('flight-deck').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await page.screenshot({path:'ui-checks/flight-deck-'+width+'.png'});
       await mail.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await mail.evaluate(el=>el.scrollWidth<=el.clientWidth+1 &&
         [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
@@ -470,6 +524,7 @@ try {
   await tap('title-continue-btn');
   await tap('mobile-tab-self');
   await tap('life-subtab-family');
+  await openFamilyConsoles();
   const social = byId('family-companions-panel');
   await social.waitFor();
   if (await social.getAttribute('data-collapsed') === 'true') await social.locator('button').first().tap();
@@ -664,6 +719,7 @@ try {
   await tap('bf-close');
   console.log('Butterfly Effect replayed a different choice, restored both answers and switched back');
   await tap('life-subtab-family');
+  await openFamilyConsoles();
   await tap('bloodlines');
   const book = byId('bloodlines-book');
   await book.waitFor();
@@ -685,6 +741,7 @@ try {
   await page.reload();
   await tap('title-continue-btn');
   await tap('life-subtab-family');
+  await openFamilyConsoles();
   await tap('bloodlines');
   await book.getByRole('button', {name: 'Archive', exact:true}).tap();
   assert.ok((await book.innerText()).includes('House Orion'));
@@ -697,6 +754,11 @@ try {
   await page.addInitScript(() => { Math.random = () => 0.82; });
   await page.goto('http://127.0.0.1:4183/');
   await tap('beacon-start');
+  await byId('career-menu').waitFor();
+  assert.equal(await byId('datapad-shell').getAttribute('data-station'), 'navy');
+  for (const key of ['duty', 'jobs', 'missions', 'ops']) {
+    assert.ok(await byId('path-subtab-' + key).isVisible(), key);
+  }
   await tap('career-recent');
   await byId('career-recent-list').waitFor();
   assert.ok(await byId('career-menu').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

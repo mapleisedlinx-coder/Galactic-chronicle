@@ -1,43 +1,4 @@
 /* Star Wars · Last Light. Artwork sets the scene. Per-career and user colors still drive controls. */
-[data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img {
-  opacity: 1;
-  object-position: 68% 45%;
-}
-[data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img + div {
-  background: linear-gradient(90deg, #040917ed 0%, #04091785 39%, #04091709 75%) !important;
-}
-[data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] > div:last-child {
-  background: linear-gradient(0deg, #020812d9, transparent 55%);
-}
-[data-testid='title-screen'][data-stage='landing'] header.android-top-bar {
-  background: #051121b5;
-  border-color: #adc2dd2e;
-}
-[data-testid='title-screen'] .wf-welcome h1 {
-  font-family: var(--font-display);
-  font-size: clamp(58px, 7.7vw, 96px);
-  letter-spacing: 0.025em;
-  line-height: 0.86;
-  font-weight: 800;
-  text-shadow: 0 5px 26px #04102499;
-}
-[data-testid='title-screen'] .wf-welcome h1 span {
-  display: block;
-  color: #ffdb8e;
-}
-[data-testid='title-screen'] .wf-welcome > div:first-child > div {
-  letter-spacing: 0.24em;
-  color: #a4f6ff;
-  font-size: 11px;
-}
-[data-testid='title-screen'] .wf-welcome > div:first-child > p {
-  font-size: 14px;
-  color: #e6eef9;
-  text-shadow: 0 2px 5px #010508;
-}
-.gc-era-feature {
-  align-self: end;
-}
 .gc-era-feature .aaa-cinema-card,
 [data-testid='title-continue-card'],
 .wf-launch button.aaa-cta-secondary {
@@ -149,55 +110,7 @@
 .wf-welcome .ll-call strong {
   font-size: 27px;
 }
-@media (min-width: 1024px) {
-  [data-testid='title-screen'] .wf-welcome {
-    max-width: 540px;
-  }
-  [data-testid='title-screen'][data-stage='landing'] > main {
-    justify-content: flex-start;
-    padding-block: 6vh 30px;
-  }
-  .gc-era-feature {
-    margin-top: 42vh;
-  }
-}
 @media (max-width: 1023px) {
-  [data-testid='title-screen'][data-stage='landing'] > main {
-    padding-top: clamp(110px, 22vh, 220px);
-    max-width: 650px;
-    justify-content: flex-start;
-  }
-  [data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img {
-    height: clamp(235px, 64vw, 480px);
-    top: 54px;
-    position: absolute;
-    object-position: 83% center;
-    transform: none;
-    mask-image: linear-gradient(black 64%, transparent 100%);
-  }
-  [data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img + div {
-    background: linear-gradient(0deg, #050b16 0%, #050b16f0 5%, transparent 75%) !important;
-    height: calc(54px + clamp(235px, 64vw, 480px));
-  }
-  [data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] > div:last-child {
-    background: linear-gradient(90deg, #00091a66, transparent 73%);
-  }
-  [data-testid='title-screen'] .wf-welcome h1 {
-    font-size: clamp(48px, 14vw, 76px);
-  }
-  [data-testid='title-screen'] .wf-welcome > div:first-child > p {
-    font-size: 13px;
-    margin-top: 10px;
-  }
-  [data-testid='title-screen'] .wf-welcome > div:first-child > div {
-    margin-bottom: 10px;
-  }
-  [data-testid='title-screen'] .wf-welcome {
-    gap: 12px;
-  }
-  [data-testid='title-screen'] .wf-welcome .aaa-cinema-card {
-    padding: 12px;
-  }
   .wf-welcome .ll-call {
     min-height: 92px;
     padding: 12px 14px;

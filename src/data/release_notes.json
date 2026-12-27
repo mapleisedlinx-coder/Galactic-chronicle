@@ -1,8 +1,8 @@
 {
-  "version": "8.8.0",
-  "codename": "The Butterfly Effect",
-  "releasedLabel": "Version 8.8",
-  "summary": "A move you teach at school can help you land a job. An argument can bring you to a hearing years later. Follow the choices that shaped your life on My Life, then decide which story to leave your heir.",
+  "version": "8.8.1",
+  "codename": "Starbound",
+  "releasedLabel": "Version 8.8.1",
+  "summary": "Start at the hangar, find your station and jump straight to this year’s choices. Your colours follow your allegiance and your shortcuts follow your work.",
   "roadmap": [
     {
       "version": "8.4",
@@ -36,6 +36,22 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v881_starbound",
+      "title": "Step into the hangar",
+      "metric": "15 eras",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "Explore new era paintings, portraits, ship art and places. Tap Read this year in My Life to reach the story, or switch to Duty to see your workplace and open your assignment."
+    },
+    {
+      "id": "v881_flight",
+      "title": "Your own flight deck",
+      "metric": "19 factions",
+      "category": "career",
+      "jumpTarget": "life",
+      "summary": "Explore 18 illustrated stations. Tap your station or open Find to see shortcuts for your work. Change jobs or allegiance to see your controls or colours change. Choose Classic under Display & accessibility to turn off the adaptive deck."
+    },
     {
       "id": "v88_choice",
       "title": "Choices that come back",

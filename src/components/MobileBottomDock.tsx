@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Briefcase, Compass, FastForward, Heart, Landmark, X } from 'lucide-react';
+import { SectionGlyph } from './SectionGlyph';
+import { FastForward, X } from 'lucide-react';
 import type { PrimaryTabId } from '../engine/navigation';
 
 export type PrimaryNavTab = PrimaryTabId;
@@ -35,7 +36,6 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
   onSelectTab,
   onAgeUp,
 }) => {
-  const icons = { self: Heart, path: Briefcase, galaxy: Compass, assets: Landmark, chronicle: BookOpen };
   const [hoveredTab, setHoveredTab] = useState<PrimaryNavTab | null>(null);
   const [pinnedPreviewTab, setPinnedPreviewTab] = useState<PrimaryNavTab | null>(null);
 
@@ -57,7 +57,6 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
   );
 
   function section(id: PrimaryNavTab) {
-    const Icon = icons[id];
     const badge = tabBadges?.[id];
     const unread = id === 'chronicle' && unreadEventNotice;
     const label = stageTabLabels[id];
@@ -101,7 +100,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
         }}
       >
         <span className="ri-icon">
-          <Icon size={19} aria-hidden />
+          <SectionGlyph id={id} />
           {hasIndicator && (
             <sup
               data-testid={'mobile-tab-badge-' + id}
@@ -164,19 +163,9 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               ? visibleTabs
               : [...visibleTabs, activeTab]
             : defaultTabs;
-        const leftCount = Math.min(2, Math.floor(tabs.length / 2));
-        const leftTabs = tabs.slice(0, leftCount);
-        const rightTabs = tabs.slice(leftCount);
-        const gridCols =
-          tabs.length === 5
-            ? '1fr 1fr .92fr 1fr 1fr 1.15fr'
-            : `${leftTabs.map(() => '1fr').join(' ')} 1fr ${rightTabs.map(() => '1fr').join(' ')}`;
-
         return (
-          <div className="ri-dock" style={{ gridTemplateColumns: gridCols }}>
-            {leftTabs.map((id) => (
-              <React.Fragment key={id}>{section(id)}</React.Fragment>
-            ))}
+          <div className="ri-dock" style={{ gridTemplateColumns: 'repeat(' + tabs.length + ',minmax(0,1fr)) minmax(51px,1fr)' }}>
+            {tabs.map(id => <React.Fragment key={id}>{section(id)}</React.Fragment>)}
             <button
               type="button"
               className="ri-age"
@@ -189,9 +178,6 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               <FastForward size={17} aria-hidden />
               +1 Yr
             </button>
-            {rightTabs.map((id) => (
-              <React.Fragment key={id}>{section(id)}</React.Fragment>
-            ))}
           </div>
         );
       })()}

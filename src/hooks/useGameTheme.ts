@@ -1,4 +1,5 @@
 import React from 'react';
+import { deckTheme, stationFor } from '../engine/flightDeck';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { getJobById, getLegacyScore, resolveJobThemeProfile, studyLoreEntry } from '../engine/engine';
@@ -64,10 +65,11 @@ export function useGameTheme() {
     };
   }, [phase, atmosphere?.biomeName]);
 
-  const activeJobTheme = useMemo(
-    () => resolveJobThemeProfile(state, catalog),
-    [state, catalog]
-  );
+  const station = state ? stationFor(state, currentJob) : 'free';
+  const activeJobTheme = useMemo(() => {
+    const base = resolveJobThemeProfile(state, catalog);
+    return state ? deckTheme(base, station, state.factionId) : base;
+  }, [state, catalog, station]);
 
   const effectiveJobTheme = graphicsPrefs.jobThemeEnabled ? activeJobTheme : null;
 
@@ -128,6 +130,7 @@ export function useGameTheme() {
   return {
     graphicsPrefs,
     currentJob,
+    station,
     datapadMode,
     atmosphere,
     activeJobTheme,

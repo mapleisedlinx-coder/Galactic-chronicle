@@ -351,7 +351,7 @@ export function resolveActiveThemeTokens(
   const scheme = getColorSchemeById(prefs.colorScheme);
   const isAuto = prefs.colorScheme === 'auto';
   const useJobTheme =
-    isAuto && prefs.jobThemeEnabled && Boolean(jobTheme) && jobTheme?.id !== 'civilian_classic';
+    isAuto && prefs.jobThemeEnabled && Boolean(jobTheme) && (jobTheme?.flightDeck || jobTheme?.id !== 'civilian_classic');
 
   const canvasHex = useJobTheme && jobTheme ? jobTheme.canvasHex : scheme.canvasHex;
   const surfaceHex = useJobTheme && jobTheme ? jobTheme.surfaceHex : scheme.surfaceHex;
@@ -439,7 +439,7 @@ export function applyGraphicsPrefsToDocument(
       prefs.colorScheme === 'auto' &&
       prefs.jobThemeEnabled &&
       Boolean(jobTheme) &&
-      jobTheme?.id !== 'civilian_classic';
+      (jobTheme?.flightDeck || jobTheme?.id !== 'civilian_classic');
 
     root.dataset.colorScheme = prefs.colorScheme;
     root.dataset.accentOverride = prefs.accentOverride;

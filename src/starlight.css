@@ -1,7 +1,4 @@
 /* Starlight • opening panorama */
-[data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img {
-  object-position: 67% 48%;
-}
 .sl-sky {
   position: absolute;
   inset: 0;
@@ -50,17 +47,6 @@
   border: 1px solid #a1d3ff40;
 }
 @media (max-width: 1023px) {
-  [data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img {
-    object-position: 73% 48%;
-    height: clamp(270px, 74vw, 495px);
-  }
-  [data-testid='title-screen'][data-stage='landing'] > main {
-    padding-top: clamp(146px, 39vw, 285px);
-  }
-  [data-testid='title-screen'][data-stage='landing'] > div[aria-hidden='true'] img + div {
-    height: calc(54px + clamp(270px, 74vw, 495px));
-    background: linear-gradient(0deg, #07090d 0%, #07090d80 27%, transparent 57%) !important;
-  }
   .sl-sky {
     top: 56px;
     height: clamp(270px, 74vw, 495px);

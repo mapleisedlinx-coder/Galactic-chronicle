@@ -224,6 +224,34 @@ export function useDirectory(
   }, [s, c, all, select, visit, notes]);
 }
 
+// Simple mode unmounts closed sections. Open only navigation controls, never game actions.
+const archive = new Set(['lives','horizons','butterfly','living-galaxy-5-panel','life-visits','family-archive']);
+const consoles = new Map([
+  ['bloodlines','bloodlines'], ['family-album','family_album'], ['ghost-signal','ghost_signal'],
+  ['letters','letters'], ['service','service'], ['beacon-command','beacon'], ['frontlines','frontlines'],
+  ['shadows','affairs'], ['ascendancy','affairs'], ['boardroom','boardroom'],
+]);
+function openContainers(key: string) {
+  if (archive.has(key)) {
+    const tools = document.querySelector<HTMLDetailsElement>('details[data-life-tools]');
+    if (tools && !tools.open) tools.open = true;
+    document.querySelector<HTMLButtonElement>('[data-testid="drawer-filter-all"][aria-pressed="false"]')?.click();
+  }
+  const tab = consoles.get(key);
+  const family = ['bloodlines','family-album','ghost-signal','letters'].includes(key);
+  const drawer = family ? 'life-more-family'
+    : ['trade-winds','life-credit-sinks','life-exchange','life-trade-section','recovery-and-alias-panel'].includes(key) ? 'life-advanced-finance'
+    : ['life-stronghold-section'].includes(key) ? 'life-more-gear'
+    : ['everyday-life-hub','deep-life-wellness','deep-life-adult','deep-life-family','deep-life-identity','life-minigames'].includes(key) ? 'life-more-living'
+    : null;
+  if (drawer) document.getElementById(drawer)?.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]')?.click();
+  if (tab) {
+    const prefix = family ? 'life-family-consoles' : 'career-duty-consoles';
+    document.querySelector<HTMLButtonElement>('[data-testid="' + prefix + '-toggle"][aria-expanded="false"]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-testid="' + prefix + '-tab-' + tab + '"][aria-selected="false"]')?.click();
+  }
+}
+
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
 const launchers = new Set(['lives','lookout','shadows','ascendancy','butterfly','horizons','frontlines','bloodlines', 'odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
@@ -235,6 +263,7 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
       document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
     if (el) revealLifeTools(el);
     if (!el || !el.getClientRects().length) {
+      openContainers(key);
       if (key === 'droid-workshop-section') {
         document.querySelector<HTMLButtonElement>('#life-pets[data-collapsed="true"] > button[aria-expanded="false"]')?.click();
       }
@@ -274,8 +303,20 @@ function revealLifeTools(el: HTMLElement) {
 
 // A jump must reveal the requested chapter even after Hide or a previous visit to History.
 export function revealGalaxyChapter(tab: 'now' | 'people' | 'why') {
-  const panel = document.getElementById('living-galaxy-5-panel');
-  if (!panel) return;
+  const deadline = performance.now() + 2400;
+  function reveal() {
+    const panel = document.getElementById('living-galaxy-5-panel');
+    if (!panel) {
+      openContainers('living-galaxy-5-panel');
+      if (performance.now() < deadline && document.querySelector('[data-life-tools]')) requestAnimationFrame(reveal);
+      return;
+    }
+    showChapter(panel, tab);
+  }
+  reveal();
+}
+
+function showChapter(panel: HTMLElement, tab: 'now' | 'people' | 'why') {
   revealLifeTools(panel);
   panel.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click();
   requestAnimationFrame(() => {

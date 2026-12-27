@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import { BriefcaseBusiness, ChevronDown, History, Mail, Medal, Navigation, PackageOpen, Swords } from 'lucide-react';
+import { LockKeyhole, BriefcaseBusiness, ChevronDown, History, Mail, Medal, Navigation, PackageOpen, Swords } from 'lucide-react';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { answerDispatch, commissionLock, decisionLock, dispatchMemory, dispatchOffer, encounterLabel, latestPromotion,
   navigatorChoice, paths, signCommission, type Path } from '../engine/commandAndKin';
@@ -86,7 +86,6 @@ export function CareerMenu({s,c,job,tile,select,ops,eligible,count,showAllUnlock
 }) {
   const [history,toggle]=useState(false);
   const last=latestPromotion(s);
-  const duty=tile==='duty';
   const gates=evaluateAllStrategicGates(s,c,showAllUnlocked);
   const locked=(['fleet_covert','syndicate','sovereignty','supremacy'] as const).filter(k=>!gates[k].unlocked);
   const title=job?.title??s.electionState?.heldOffice?.officeTitle??(s.retirement?'Retired':'Independent civilian');
@@ -100,14 +99,19 @@ export function CareerMenu({s,c,job,tile,select,ops,eligible,count,showAllUnlock
         Latest promotion · <b>{last.title}</b> · Tier {last.rankTier} · {formatGalacticYear(last.startYear)}
       </p>
     )}
-    <nav aria-label="Career sections" className="ck-actions">
-      <button type="button" data-testid="path-subtab-duty" aria-pressed={duty}
-        onClick={()=>select('duty')}>Current role</button>
-      <button type="button" data-testid="path-subtab-jobs" aria-pressed={!duty}
-        onClick={()=>select('jobs')}>Opportunities</button>
-      <button type="button" data-testid="career-recent" aria-expanded={history} onClick={()=>toggle(!history)}>
-        History <ChevronDown size={13}/></button>
+    <nav aria-label="Career sections" className="sb-posts">
+      <button type="button" data-testid="path-subtab-duty" aria-pressed={tile==='duty'}
+        onClick={()=>select('duty')}><BriefcaseBusiness size={17}/>Current role</button>
+      <button type="button" data-testid="path-subtab-jobs" aria-pressed={tile==='jobs'}
+        onClick={()=>select('jobs')}><Medal size={17}/>Jobs · {count}</button>
+      <button type="button" data-testid="path-subtab-missions" aria-pressed={tile==='missions'}
+        onClick={()=>select('missions')}><Swords size={17}/>Missions</button>
+      <button type="button" data-testid="path-subtab-ops" aria-pressed={tile==='ops'} disabled={!ops}
+        onClick={()=>select('ops')}>{ops ? <PackageOpen size={17}/> : <LockKeyhole size={17}/>}Operations</button>
     </nav>
+    <button type="button" className="sb-service-history" data-testid="career-recent"
+      aria-expanded={history} onClick={()=>toggle(!history)}>
+      <History size={16}/>Career history <ChevronDown size={15}/></button>
     {history && <div className="ck-receipt" data-testid="career-recent-list">
       <small><History size={15}/> Latest promotion</small>
       <b>{last?last.title+' · Tier '+last.rankTier+' · '+formatGalacticYear(last.startYear):'No promotions recorded yet.'}</b>
@@ -115,14 +119,7 @@ export function CareerMenu({s,c,job,tile,select,ops,eligible,count,showAllUnlock
       <div className="ck-log">{s.careerHistory.slice().reverse().map((j,i)=>
         <p key={i} className="ck-tabular">{formatGalacticYear(j.startYear)} · {j.title} · T{j.rankTier}</p>)}</div>
     </div>}
-    {!duty && <div className="ck-actions">
-      <button type="button" aria-pressed={tile==='jobs'} onClick={()=>select('jobs')}>Jobs · {count}</button>
-      <button type="button" data-testid="path-subtab-missions" aria-pressed={tile==='missions'} onClick={()=>select('missions')}>
-        <Swords size={14}/> Missions</button>
-      <button type="button" data-testid="path-subtab-ops" aria-pressed={tile==='ops'} disabled={!ops}
-        onClick={()=>select('ops')}><PackageOpen size={14}/> Operations</button>
-    </div>}
-    {!duty && locked.length>0 && <details><summary>Locked operations · View requirements</summary>
+    {locked.length>0 && <details><summary>Locked operations · View requirements</summary>
       {locked.map(k=>
         <p key={k}><b>{gates[k].title}</b> · {gates[k].requirementLabel}</p>)}
     </details>}

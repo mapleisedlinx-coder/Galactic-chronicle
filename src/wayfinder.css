@@ -439,12 +439,12 @@ details[open] > summary:is(.wf-job, .wf-here summary, .wf-filters summary)::afte
   line-height: 1.25;
   font-size: 14px;
 }
-.wf-welcome > div:first-child > div {
+.wf-welcome .fd-launch [data-testid='title-version-eyebrow'] {
   color: #ffd18d;
   font: 650 12px/1.5 system-ui;
   letter-spacing: 0.14em;
 }
-.wf-welcome > div:first-child > p {
+.wf-welcome .fd-launch p {
   max-width: 43ch;
   color: #d1dfe9;
 }

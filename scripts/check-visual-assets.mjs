@@ -1,6 +1,6 @@
 // Automated era-matched visual asset audit for Galactic Chronicle.
 // Verifies all era banners, faction crests, and visualAtmosphere scene assets exist on disk and are non-empty.
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -69,6 +69,26 @@ if (checkedScenes < 20) {
   errors.push(`visualAtmosphere.ts checked fewer than 20 scene assets (${checkedScenes})`);
 }
 
+// Include the public interiors, arcade textures and launcher icons too.
+// A repeated placeholder must not satisfy several differently named entries.
+const art = new Map();
+for (const [directory, suffix, minimum] of [
+  ['public/art', /\.webp$/, 44],
+  ['src/assets/images', /\.(webp|jpg)$/, 52],
+  ['src/assets/factions', /\.svg$/, factions.length],
+  ['public', /^(apple-touch-icon|pwa-[^/]+)\.png$|^icon\.svg$/, 5],
+]) {
+  const paths = readdirSync(directory, { recursive: true }).filter(name => suffix.test(name));
+  if (paths.length < minimum) errors.push(`${directory} contains only ${paths.length} of ${minimum} required assets`);
+  for (const file of paths) {
+    const location = path.join(directory, file);
+    checkFile(location, 'Starbound artwork', file.endsWith('.svg') ? 200 : 1000);
+    const key = readFileSync(location, 'base64');
+    if (art.has(key)) errors.push(`${location} duplicates ${art.get(key)}`);
+    art.set(key, location);
+  }
+}
+
 if (errors.length > 0) {
   console.error('VISUAL ASSET AUDIT FAILED:');
   for (const err of errors) {
@@ -78,5 +98,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Visual asset audit passed: ${eras.length} unique era banners, ${factions.length} faction crests, ${checkedScenes} scene assets verified.`
+  `Visual asset audit passed: ${eras.length} unique era banners, ${factions.length} faction crests, ${checkedScenes} scene references, ${art.size} distinct visual files verified.`
 );

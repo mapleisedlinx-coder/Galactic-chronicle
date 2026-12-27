@@ -1,10 +1,16 @@
 import React from 'react';
+import type { Station } from '../engine/flightDeck';
 import { DirectoryContext } from './wayfinding';
 import { ChevronDown, ArrowUpRight } from 'lucide-react';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 
-export const HubLocation = React.createContext({ section: '', place: '' });
+export const HubLocation = React.createContext<{
+  section: string;
+  place: string;
+  station?: Station;
+  factionId?: string;
+}>({ section: '', place: '' });
 
 export interface TabActionTile<T extends string = string> {
   id: T;

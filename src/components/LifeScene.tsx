@@ -6,6 +6,8 @@ import { useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Medal, Orbit, Sparkles, UsersRound, History } from 'lucide-react';
 import { CharacterAvatar } from './CharacterAvatar';
 import { DirectoryContext, revealGalaxyChapter } from './wayfinding';
+import { stationFor, stations } from '../engine/flightDeck';
+import { getJobById } from '../engine/engine';
 import { playerPortrait } from '../engine/starlight';
 import { formatGalacticYear } from '../engine/engine';
 import { surroundings } from '../engine/reimagined';
@@ -31,10 +33,14 @@ export function LifeScene({ state: s, catalog, title, focus, children }: Props) 
   }, [report]);
   const [selected, select] = useState('Surface');
   const { views, local, place, region } = surroundings(s, catalog);
-  const view = views.find(v => v.name === selected) ?? views[0];
+  const role = links.find(item => item.id === 'jump-role' && !item.locked);
+  const places = s.currentJobId && role && !s.prison
+    ? [...views, {name: 'Duty', label: title, route: 'role', art: stations[stationFor(s, getJobById(catalog, s.currentJobId))].art}] : views;
+  const view = places.find(v => v.name === selected) ?? views[0];
   const [open, toggle] = useState(false);
   const {sky,light} = conditions(s.currentPlanetId,s.currentYear);
-  const cue={stage:view.name as Room,sky,light};
+  const duty = view.name === 'Duty';
+  const cue={stage:(duty ? 'Ship' : view.name) as Room,sky,light};
   useSceneAudio(cue,10,view.name!=='Surface');
   const openView = action(view.route);
   const medals = s.militaryCombat?.medals ?? [];
@@ -52,7 +58,7 @@ export function LifeScene({ state: s, catalog, title, focus, children }: Props) 
       <div className="ri-scene" data-condition={scene} data-testid="life-scene">
         <img key={view.art} src={view.art} alt="" className="ri-backdrop" />
         <div className="ri-weather" aria-hidden="true">
-          {isLocal ? <Weather cue={cue}/> :
+          {duty ? null : isLocal ? <Weather cue={cue}/> :
             <div className="im-window" data-room={cue.stage}>
               <img src={views[0].art} alt=""/><Weather cue={cue}/>
             </div>}
@@ -61,7 +67,7 @@ export function LifeScene({ state: s, catalog, title, focus, children }: Props) 
           <button type="button" aria-label="Open Lookout and postcards" data-testid="lookout" onClick={()=>toggle(true)}>
             <Aperture size={18}/>
           </button>
-          {views.map(v => (
+          {places.map(v => (
             <button key={v.name} type="button" aria-pressed={v === view}
               data-testid={'scene-' + v.name.toLowerCase()} onClick={() => select(v.name)}>
               {v.name}
@@ -72,7 +78,7 @@ export function LifeScene({ state: s, catalog, title, focus, children }: Props) 
           data-testid="scene-location">
           <small>{isLocal ? region ?? 'Current location' : place}</small>
           <strong>{view.label} {openView && <ArrowUpRight aria-hidden size={18} />}</strong>
-          <span className="im-forecast" data-testid="im-now">{light} · {skies[sky][0]}</span>
+          <span className="im-forecast" data-testid="im-now">{duty ? 'View assignment' : light + ' · ' + skies[sky][0]}</span>
         </button>
         <div className="ri-identity">
           <button type="button" className="ri-portrait" aria-label="Open portrait studio"
