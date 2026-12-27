@@ -21,7 +21,7 @@
       "id": "fun_cantina_pazaak",
       "type": "cantina_pazaak",
       "name": "Republic-Era Cantina Pazaak",
-      "minAge": 14,
+      "minAge": 18,
       "cost": 120,
       "requiresForceSensitive": false,
       "description": "Best-of-3 sets to 20! Flip +/- polarity cards mid-turn and fill 9 table slots against a ruthless underworld shark.",

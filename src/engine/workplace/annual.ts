@@ -1,3 +1,5 @@
+import { ADULT_AGE } from '../enginePrimitives';
+import { isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { getJobById } from '../catalogIndex';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -6,7 +8,7 @@ import { WORKPLACE_ARCS } from './catalog';
 import { sanitizeWorkplaceState } from './state';
 
 export function tickWorkplaceYear(state: CharacterState, catalog: GameCatalog): CharacterState {
-  if (!state.alive || state.prison) return state;
+  if (state.age < ADULT_AGE || !state.alive || state.prison) return state;
   const wp = sanitizeWorkplaceState(state.workplace);
   if (!wp) return state;
 
@@ -15,7 +17,7 @@ export function tickWorkplaceYear(state: CharacterState, catalog: GameCatalog): 
   const job = getJobById(catalog, state.currentJobId);
 
   // Pay negotiated salary bonus once per year while employed
-  if (job && wp.salaryBonusPct > 0 && wp.lastSalaryBonusPaidYear !== state.currentYear) {
+  if (job && isJobAgeEligible(state.age, job) && wp.salaryBonusPct > 0 && wp.lastSalaryBonusPaidYear !== state.currentYear) {
     const bonusCredits = Math.round(job.salary * (wp.salaryBonusPct / 100));
     if (bonusCredits > 0) {
       const credits = next.credits + bonusCredits;

@@ -1,3 +1,4 @@
+import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from '../../ageAndRoleGates';
 import { prependChronicle } from '../../chronicle/entries';
 import { remember } from '../../sharedLife';
 import { canVisit, memory, socialLock, startTie } from '../../closeTies';
@@ -29,6 +30,13 @@ export function runQuickWorkOrStudy(
   if (!state.alive || state.prison) {
     return { state, success: false, tone: 'alert', message: 'Unavailable while detained.' };
   }
+  if (state.age < AGE_GATES.SCHOOL_STUDY) return {
+    state, success:false, tone:'alert',message:`Study and work open at Age ${AGE_GATES.SCHOOL_STUDY}+.`,
+  };
+  const activeJob = getJobById(catalog,state.currentJobId);
+  if (activeJob && !isJobAgeEligible(state.age,activeJob)) return {
+    state,success:false,tone:'alert',message:`This role requires Age ${getJobMinimumAge(activeJob)}+.`,
+  };
   const ap = spendActionPoint(state, 'quick:work_study');
   if (!ap.allowed) {
     return { state, success: false, tone: 'alert', message: 'Out of actions this year — tap Advance 1 Year!' };
@@ -140,6 +148,7 @@ export function runQuickSocialSpark(
   rng: RngFn = Math.random,
   contactId?: string
 ): QuickLifeActionResult {
+  if (state.age < AGE_GATES.MEET_NEIGHBOR) return {state,success:false,tone:'alert',message:`Social Spark opens at Age ${AGE_GATES.MEET_NEIGHBOR}+.`};
   const lock = socialLock(state);
   if (lock) return { state, success: false, tone: 'alert', message: lock };
   const living = state.relationships.filter(canVisit);
@@ -156,14 +165,14 @@ export function runQuickSocialSpark(
     const era = getEraById(catalog, s.eraId) ?? catalog.eras[0];
     const sp = pick(era?.speciesPool ?? [{ name: 'Human', id: 'human' }], rng);
     const name = makeUniqueNpcName(s.relationships, rng);
-    const role = s.age < ADULT_AGE ? 'Classmate' : rng() < 0.55 ? 'Admirer' : 'Friend';
+    const role = s.age < ADULT_AGE ? 'Classmate' : s.age < AGE_GATES.PLANETARY_DATING ? 'Friend' : rng() < 0.55 ? 'Admirer' : 'Friend';
     const rec: RelationshipRecord = {
       id: `rel_quick_${s.currentYear}_${s.relationships.length}`,
       name,
       role,
       species: sp.name,
       speciesId: sp.id,
-      age: Math.max(s.age < ADULT_AGE ? 6 : 19, s.age + Math.floor(rng() * 5) - 2),
+      age: Math.max(s.age < AGE_GATES.PLANETARY_DATING ? 6 : 19, s.age + Math.floor(rng() * 5) - 2),
       affinity: 68,
       alive: true,
       loreBio: `Met during a spontaneous outing on ${s.homeworld}.`,
@@ -227,13 +236,16 @@ export function runQuickHustleOrPrank(
   if (!state.alive || state.prison) {
     return { state, success: false, tone: 'alert', message: 'Unavailable while detained.' };
   }
+  if (state.age < AGE_GATES.YOUTH_SIDE_HUSTLE) return {
+    state,success:false,tone:'alert',message:`Academy dares and youth side hustles open at Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+.`,
+  };
   const ap = spendActionPoint(state, 'quick:hustle_prank');
   if (!ap.allowed) {
     return { state, success: false, tone: 'alert', message: 'Out of actions this year — tap Advance 1 Year!' };
   }
   const s = ap.state;
 
-  if (s.age < ADULT_AGE) {
+  if (s.age < AGE_GATES.CONTRABAND_SMUGGLING) {
     const won = rng() < 0.72;
     const loot = 140 + Math.floor(rng() * 140);
     const msg = won

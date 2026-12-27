@@ -1,3 +1,5 @@
+import { ADULT_AGE } from '../enginePrimitives';
+import { isJobAgeEligible } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import { getJobById } from '../catalogIndex';
@@ -11,6 +13,7 @@ import { ensureWorkplaceState } from './state';
 import { getWorkplaceRoster, meetWorkplaceTeam } from './team';
 
 export function getNextAvailableWorkplaceArcId(state: CharacterState): WorkplaceArcId | null {
+  if (state.age < ADULT_AGE) return null;
   const wp = ensureWorkplaceState(state);
   if (wp.activeArc) return wp.activeArc.id;
   for (const id of VALID_ARC_IDS) {
@@ -23,11 +26,11 @@ export function startWorkplaceArc(
   state: CharacterState,
   catalog: GameCatalog
 ): { success: boolean; state: CharacterState; message: string } {
-  if (!state.alive || state.prison) {
+  if (state.age < ADULT_AGE || !state.alive || state.prison) {
     return { success: false, state, message: 'Unavailable right now.' };
   }
   const job = getJobById(catalog, state.currentJobId);
-  if (!job) {
+  if (!job || !isJobAgeEligible(state.age, job)) {
     return { success: false, state, message: 'Hold an active role to begin a workplace story.' };
   }
   const wp = ensureWorkplaceState(state);
@@ -107,7 +110,7 @@ export function resolveWorkplaceArcChoice(
   catalog: GameCatalog,
   choice: WorkplaceChoiceId
 ): { success: boolean; state: CharacterState; message: string } {
-  if (!state.alive || state.prison) {
+  if (state.age < ADULT_AGE || !state.alive || state.prison) {
     return { success: false, state, message: 'Unavailable right now.' };
   }
   const wp = ensureWorkplaceState(state);
@@ -169,6 +172,7 @@ export function resolveWorkplaceArcChoice(
 }
 
 export function isWorkplaceConsequenceReady(state: CharacterState): boolean {
+  if (state.age < ADULT_AGE) return false;
   const wp = ensureWorkplaceState(state);
   const arc = wp.activeArc;
   if (!arc || arc.stage !== 'consequence' || !arc.choice) return false;
@@ -179,7 +183,7 @@ export function claimWorkplaceConsequence(
   state: CharacterState,
   catalog: GameCatalog
 ): { success: boolean; state: CharacterState; message: string } {
-  if (!state.alive || state.prison) {
+  if (state.age < ADULT_AGE || !state.alive || state.prison) {
     return { success: false, state, message: 'Unavailable right now.' };
   }
   const wp = ensureWorkplaceState(state);

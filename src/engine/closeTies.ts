@@ -1,3 +1,4 @@
+import { AGE_GATES } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import { remember } from './sharedLife';
 import { grantBonusActionPoints, spendActionPoint } from './actionPoints';
@@ -85,7 +86,7 @@ export function memory(s: Life, r: Person): CloseTie | undefined {
 }
 
 export function startTie(s: Life, r: Person): Person {
-  if (memory(s, r) || s.sandboxRules?.challenge != null) return r;
+  if (s.age < AGE_GATES.MEET_NEIGHBOR || memory(s, r) || s.sandboxRules?.challenge != null) return r;
   return { ...r, closeTie: { owner: s.id, started: s.age, kind: tieKind(r) } };
 }
 
@@ -98,6 +99,7 @@ export function tieStage(s: Life, r: Person): TieStage {
 }
 
 export function tieContacts(s: Life) {
+  if (s.age < AGE_GATES.MEET_NEIGHBOR) return [];
   const priority = { return: 0, choose: 1, waiting: 2, new: 3, finished: 4 };
   return s.relationships.filter(canVisit).sort((a,b) =>
     priority[tieStage(s,a)] - priority[tieStage(s,b)] || b.affinity - a.affinity
@@ -213,7 +215,7 @@ export function resolveWartimeCallback(
   choice: 'accept' | 'send_aid'
 ): { success: boolean; state: Life; message: string } {
   const reject = (message: string) => ({ success: false, state: s, message });
-  const blocked = socialLock(s);
+  const blocked = s.age < AGE_GATES.MEET_NEIGHBOR ? `Close Ties opens at Age ${AGE_GATES.MEET_NEIGHBOR}+.` : socialLock(s);
   if (blocked || s.sandboxRules?.challenge != null) return reject(blocked ?? 'Unavailable in challenges.');
   const active = getActiveWartimeCallback(s);
   if (!active || active.contact.id !== contactId) {

@@ -12,7 +12,7 @@ import type {
 import { applyScaledStatMods } from '../statGrowth';
 import { clamp, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
-import { checkFunMinigameEligibility, getJobById, getMinigamesForJob } from '../catalogIndex';
+import { checkCrimeEligibility, checkFunMinigameEligibility, checkJobMinigameEligibility, getJobById, getMinigamesForJob } from '../catalogIndex';
 import { getArcadeMasterySummary } from '../arcadeMastery';
 import { attemptPrisonEscape, commitCrimeSidegig } from '../prisonAndCrime';
 
@@ -51,6 +51,9 @@ export function applyMinigameOutcome(
 
   if (payload.mode === 'crime') {
     const crime = catalog.crimes.find((c) => c.id === payload.id);
+    if (!crime) return { state, success: false, message: 'Sidegig not found.' };
+    const gate = checkCrimeEligibility(state, crime);
+    if (!gate.eligible) return { state, success: false, message: gate.reasons[0] ?? 'Crime unavailable.' };
     const bonus = payload.won ? (isMastery ? 30 : 24) : -10;
     const crimeRes = commitCrimeSidegig(state, payload.id, catalog, bonus, rng);
     return {
@@ -156,8 +159,10 @@ export function applyMinigameOutcome(
   const job = getJobById(catalog, state.currentJobId);
   if (!job) return { state, success: false, message: 'No active job assignment.' };
   const jobMinigames = getMinigamesForJob(job, catalog);
-  const mg = jobMinigames.find((m) => m.id === payload.id) ?? jobMinigames[0];
+  const mg = jobMinigames.find((m) => m.id === payload.id);
   if (!mg) return { state, success: false, message: 'Duty minigame not found.' };
+  const gate = checkJobMinigameEligibility(state, mg, catalog);
+  if (!gate.eligible) return { state, success: false, message: gate.reasons[0] ?? 'Duty unavailable.' };
 
   const arcadeMastery = getArcadeMasterySummary(state);
   const rawBonus = payload.won ? mg.bonusCredits : Math.round(mg.bonusCredits * 0.2);

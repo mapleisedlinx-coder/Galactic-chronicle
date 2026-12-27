@@ -1,3 +1,4 @@
+import { getMinigamesForJob } from './catalogIndex';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -360,11 +361,13 @@ test('Promotions require longer tier-scaled tenure and faction standing, can be 
   assert.ok(tier3Branch.rewardPreview?.investitureCommendationName);
 
   // Winning two job duty minigames awards 44+ Duty Merit, unlocking Fast-Track Field Commission (-1 yr at 40+ merit)
+  const duty = getMinigamesForJob(getJobById(catalog,tier2Rep.currentJobId)!,catalog)[0];
+  assert.ok(duty);
   const firstMinigameRes = applyMinigameOutcome(
     tier2Rep,
     {
       mode: 'job',
-      id: 'job_senate_debate',
+      id: duty.id,
       title: 'Senate Committee Debate',
       score: 85,
       won: true,
@@ -376,7 +379,7 @@ test('Promotions require longer tier-scaled tenure and faction standing, can be 
     firstMinigameRes.state,
     {
       mode: 'job',
-      id: 'job_senate_debate',
+      id: duty.id,
       title: 'Senate Committee Debate',
       score: 85,
       won: true,

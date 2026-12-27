@@ -120,6 +120,45 @@ try {
     await page.close();
     console.log('Holocommand: 5 destinations, separate year control, 3 widths, no age or credit change.');
   }
+  // Age labels and direct UI actions share the engine boundaries. Seed clean
+  // disposable lives instead of aging the player's save or skipping modal decisions.
+  {
+    const base=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    for (const age of [0,6,10,16,17,18]) {
+      const life={...base,age,currentJobId:null,prison:null,alive:true,activeInjury:null,
+        pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,
+        pendingProceduralEvent:null,sandboxRules:undefined,actionsRemaining:3,lifeLine:{manual:true}};
+      if (age===17) {
+        life.pendingEventId='lucky_break_sabacc_stale';
+        life.pendingProceduralEvent={id:life.pendingEventId,title:'Old Sabacc invitation',category:'personal',
+          min_age:16,max_age:150,weight:1,prompt:'This invitation is not valid at age 17.',
+          choices:[{id:'play',label:'Play',effects:{credits:999999}}]};
+      }
+      page=await newTouchPage({width:390,height:844});
+      await page.addInitScript(state=>{
+        const key='sw_life_sim_save_slots_v2';
+        if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+          slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state},
+        }));
+      },life);
+      await page.goto('http://127.0.0.1:4183/');
+      await tap('title-continue-btn');
+      await byId('quick-act-work').waitFor();
+      const work=byId('quick-act-work'), social=byId('quick-act-social'), hustle=byId('quick-act-hustle');
+      assert.equal(await work.isDisabled(),age<6,'Study gate at age '+age);
+      assert.equal(await social.isDisabled(),age<6,'Social gate at age '+age);
+      assert.equal(await hustle.isDisabled(),age<10,'Youth hustle gate at age '+age);
+      assert.match(await work.innerText(),age<16 ? /Study Hard/ : /Freelance Gig/);
+      assert.match(await hustle.innerText(),age<18 ? /Pull Prank/ : /Side Hustle/);
+      if(age===17) {
+        await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.pendingEventId);
+        const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
+        assert.equal(saved.credits,life.credits,'Invalid event never grants its reward');
+      }
+      await page.close();
+    }
+    console.log('Life Stages: verified quick-action UI at ages 0, 6, 10, 16, 17 and 18.');
+  }
   // The My Life timeline works with no credits, AP or automatic spending.
   {
     const life = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));

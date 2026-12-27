@@ -249,6 +249,36 @@ export function commitSabaccOutcome(
   return { state: next, success: session.outcome === 'win', message: session.statusMessage };
 }
 
+/** Full-screen Kessel/Fathier uses a separate minigame engine. The character
+ * settlement still has to pass the same 18+ gate as the legacy table. */
+export function commitLiveCantinaResult(
+  state: CharacterState,
+  result: { payoutDelta: number; won: boolean; caught: boolean; title: string; summary: string }
+): ExpansionActionResult {
+  const gate = checkSabaccAccess(state);
+  if (!gate.allowed) return {state,success:false,message:gate.reason ?? 'Wager unavailable.'};
+  if (!Number.isFinite(result.payoutDelta)) return {state,success:false,message:'Invalid wager result.'};
+  const exp = ensureGalacticExpansionState(state);
+  const credits = Math.max(0,state.credits+result.payoutDelta);
+  const next = pushExpansionChronicle({
+    ...state,
+    credits,
+    peakCredits:Math.max(state.peakCredits,credits),
+    galactic_heat:clamp((state.galactic_heat??0)+(result.caught?12:0),0,100),
+    stats:{...state.stats,morale:clamp(state.stats.morale+(result.won?5:result.caught?-10:-2),0,100)},
+    expansionState:{...exp,sabaccHandsPlayed:exp.sabaccHandsPlayed+1,
+      sabaccHandsWon:exp.sabaccHandsWon+Number(result.won),sabaccNetCredits:exp.sabaccNetCredits+result.payoutDelta},
+  },result.title,result.summary,result.caught?'warning':'life');
+  return {state:next,success:true,message:result.summary};
+}
+
+export function purchaseFathierTip(state: CharacterState): ExpansionActionResult {
+  const gate=checkSabaccAccess(state);
+  if (!gate.allowed) return {state,success:false,message:gate.reason??'Wager unavailable.'};
+  if(state.credits<350) return {state,success:false,message:'Need 350 cr for the fixed-race tip.'};
+  return {state:{...state,credits:state.credits-350},success:true,message:'Purchased Syndicate Fixed-Race Datapad Tip (-350 cr).'};
+}
+
 export function buyCantinaRumor(
   state: CharacterState,
   rumorId: string

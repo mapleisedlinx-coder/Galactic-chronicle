@@ -1,4 +1,5 @@
 import { ADULT_AGE } from './enginePrimitives';
+import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from './ageAndRoleGates';
 import { isOutOfActions } from './actionPoints';
 import { getRegisteredElectedOfficeJob } from './elections';
 import { computeLoreMasterySummary } from './livingHistory';
@@ -846,8 +847,29 @@ export function checkFunMinigameEligibility(
   if ((mg.requiresForceSensitive || mg.type === 'lightsaber_duel') && !state.forceSensitive) {
     reasons.push('Requires Force Sensitivity');
   }
-  if (state.age < mg.minAge) reasons.push(`Unlocks at Age ${mg.minAge}+`);
+  const minAge = Math.max(mg.minAge, ['sabacc','cantina_pazaak'].includes(mg.type) ? AGE_GATES.SABACC_GAMBLING : 0);
+  if (state.age < minAge) reasons.push(`Unlocks at Age ${minAge}+`);
   if (mg.cost > 0 && state.credits < mg.cost) reasons.push(`Need ${mg.cost.toLocaleString()} credits`);
+  if (isOutOfActions(state)) reasons.push('No annual actions remaining');
+  return { eligible: reasons.length === 0, reasons };
+}
+
+export function checkJobMinigameEligibility(state: CharacterState, mg: JobMinigameDef, catalog: GameCatalog): EligibilityResult {
+  const reasons: string[] = [];
+  const job = getJobById(catalog, state.currentJobId);
+  if (!state.alive) reasons.push('Character is deceased');
+  if (state.prison) reasons.push('Unavailable while incarcerated');
+  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) reasons.push('Resolve active alert first');
+  if (!job || mg.jobId !== job.id || !getMinigamesForJob(job, catalog).some(v => v.id === mg.id)) {
+    reasons.push('Duty minigame is not part of your active assignment');
+  } else if (!isJobAgeEligible(state.age, job)) {
+    reasons.push(`Requires Age ${getJobMinimumAge(job)}+ for this assignment`);
+  }
+  if (mg.type === 'lightsaber_duel') {
+    if (state.age < AGE_GATES.FORCE_DUEL) reasons.push(`Requires Age ${AGE_GATES.FORCE_DUEL}+`);
+    if (!state.forceSensitive) reasons.push('Requires Force Sensitivity');
+  }
+  if ((mg.type === 'sabacc' || mg.type === 'cantina_pazaak') && state.age < AGE_GATES.SABACC_GAMBLING) reasons.push(`Requires Age ${AGE_GATES.SABACC_GAMBLING}+`);
   if (isOutOfActions(state)) reasons.push('No annual actions remaining');
   return { eligible: reasons.length === 0, reasons };
 }
@@ -862,7 +884,9 @@ export function checkCrimeEligibility(
   if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
     reasons.push('Resolve active alert first');
   }
-  if (state.age < crime.minAge) reasons.push(`Unlocks at Age ${crime.minAge}+`);
+  const adultOperation = ['crime_spice_run','crime_contraband_pack','crime_carbonite_smuggle_drop','crime_cantina_skim','crime_podrace_fix'].includes(crime.id);
+  const minAge = Math.max(crime.minAge,adultOperation ? AGE_GATES.CONTRABAND_SMUGGLING : 0);
+  if (state.age < minAge) reasons.push(`Unlocks at Age ${minAge}+`);
   if (isOutOfActions(state)) reasons.push('No annual actions remaining');
   return { eligible: reasons.length === 0, reasons };
 }

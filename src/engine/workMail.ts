@@ -1,3 +1,5 @@
+import { isJobAgeEligible } from './ageAndRoleGates';
+import { ADULT_AGE } from './enginePrimitives';
 import { prependChronicle } from './chronicle/entries';
 import { remember } from './sharedLife';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
@@ -26,7 +28,7 @@ export type WorkItem = {
   history?: string; choices: Answer[];
 };
 
-const unavailable = (s: Life) => !s.alive || !!s.prison || s.sandboxRules?.challenge != null;
+const unavailable = (s: Life) => s.age < ADULT_AGE || !s.alive || !!s.prison || s.sandboxRules?.challenge != null;
 const stale = (state: Life, message = 'This opportunity has passed.'): Result =>
   ({state,success:false,message});
 const signed = (n:number) => (n > 0 ? '+' : '') + n;
@@ -116,7 +118,7 @@ export function workMail(s: Life, c: GameCatalog): WorkItem[] {
     if (!m.reply && wp.completedArcIds.includes(m.id) && m.age < s.age) items.push(letterItem(s,m));
   }
   const job = getJobById(c,s.currentJobId);
-  const id = arc?.id ?? (job && getNextAvailableWorkplaceArcId(s));
+  const id = arc?.id ?? (job && isJobAgeEligible(s.age,job) && getNextAvailableWorkplaceArcId(s));
   if (id && (!arc || arc.stage === 'decide')) {
     const def=WORKPLACE_ARCS[id];
     const team=getWorkplaceRoster(s);

@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { clampInteger as clamp } from '../limits';
 import { getPlayableChildren, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
@@ -343,14 +344,14 @@ export function evaluateLuckyBreakEvent(
   const tierInfo = getStreakTierInfo(m.streak);
   const mult = tierInfo.multiplier;
 
-  if (roll < 0.26) {
+  if (roll < 0.26 && state.age >= AGE_GATES.SABACC_GAMBLING) {
     const safePay = Math.round(2800 * wealthScale * mult);
     const bigPay = Math.round(9200 * wealthScale * mult);
     return {
       id: `lucky_break_sabacc_${yr}`,
       title: `High-Stakes Sabacc Invite`,
       category: 'personal',
-      min_age: 16,
+      min_age: AGE_GATES.SABACC_GAMBLING,
       max_age: 150,
       force_sensitive_only: false,
       weight: 9,

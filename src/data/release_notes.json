@@ -1,8 +1,8 @@
 {
-  "version": "8.8.3",
-  "codename": "Holocommand",
-  "releasedLabel": "Version 8.8.3",
-  "summary": "A new responsive operations console puts your life, career, galaxy, assets and chronicle in a consistent reading-first layout. Advance the year from a dedicated mobile control, and see your faction and job station in their proper context.",
+  "version": "8.8.4",
+  "codename": "Life Stages",
+  "releasedLabel": "Version 8.8.4",
+  "summary": "Age restrictions now apply consistently to shortcuts, career offers, youth rewards, live minigames, paid wagers and event resolution. Legitimate youth paths and career entry retain their own requirements.",
   "roadmap": [
     {
       "version": "8.4",
@@ -36,6 +36,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v884_life_stages",
+      "title": "The right opportunities at the right age",
+      "metric": "15 eras audited",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Early childhood, academy activities, youngling drills and legitimate youth careers are still available at their own ages. Paid wagering and contraband operations require age 18. Age-locked decisions no longer reward an ineligible character or trap an old save."
+    },
     {
       "id": "v883_holocommand",
       "title": "Your life, one clear console",

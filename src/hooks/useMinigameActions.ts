@@ -1,3 +1,4 @@
+import { checkCrimeEligibility, checkFunMinigameEligibility, checkJobMinigameEligibility } from '../engine/catalogIndex';
 import { useCallback, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import {
@@ -17,9 +18,11 @@ export function useMinigameActions() {
 
   const handleLaunchFunMinigame = useCallback(
     (mg: FunMinigameDef) => {
-      if ((mg.requiresForceSensitive || mg.type === 'lightsaber_duel') && state && !state.forceSensitive) {
+      if (!state) return;
+      const gate = checkFunMinigameEligibility(state, mg);
+      if (!gate.eligible) {
         playDatapadTone('alert');
-        showFeedback('Requires Force sensitivity to fight a lightsaber duel.');
+        showFeedback(gate.reasons[0] ?? 'Activity unavailable.');
         return;
       }
       playDatapadTone(
@@ -42,9 +45,11 @@ export function useMinigameActions() {
 
   const handleLaunchJobMinigame = useCallback(
     (mg: JobMinigameDef) => {
-      if (mg.type === 'lightsaber_duel' && state && !state.forceSensitive) {
+      if (!state) return;
+      const gate = checkJobMinigameEligibility(state, mg, catalog);
+      if (!gate.eligible) {
         playDatapadTone('alert');
-        showFeedback('Requires Force sensitivity to fight a lightsaber duel.');
+        showFeedback(gate.reasons[0] ?? 'Duty unavailable.');
         return;
       }
       playDatapadTone('confirm');
@@ -56,10 +61,17 @@ export function useMinigameActions() {
         subtitle: mg.subtitle,
       });
     },
-    [state, showFeedback]
+    [state, catalog, showFeedback]
   );
 
   const handleLaunchCrimeMinigame = useCallback((crime: CrimeSidegig) => {
+    if (!state) return;
+    const gate = checkCrimeEligibility(state, crime);
+    if (!gate.eligible) {
+      playDatapadTone('alert');
+      showFeedback(gate.reasons[0] ?? 'Crime unavailable.');
+      return;
+    }
     playDatapadTone('crime');
     setActiveMinigame({
       mode: 'crime',
@@ -68,7 +80,7 @@ export function useMinigameActions() {
       title: crime.name,
       subtitle: 'Win this minigame for a +24 heist skill bonus!',
     });
-  }, []);
+  }, [state, showFeedback]);
 
   const handleLaunchEscapeSlice = useCallback(() => {
     if (!state?.prison) return;

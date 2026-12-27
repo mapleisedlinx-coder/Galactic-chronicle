@@ -1,3 +1,4 @@
+import { checkEventAgeAccess } from '../ageAndRoleGates';
 import { rememberDraw } from '../infiniteLives';
 import { evaluateLivingArcEvent } from './livingArcs';
 import { tickSagaExpansionYear } from '../saga/chapters';
@@ -27,7 +28,7 @@ import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 
 
 function queueEvent(s: CharacterState, event: EventData | null | undefined): CharacterState {
-  if (!event) return s;
+  if (!event || !checkEventAgeAccess(s.age,event).allowed) return s;
   registerProceduralJobsAndEvents([], [event]);
   return { ...s, pendingEventId: event.id, pendingProceduralEvent: event };
 }

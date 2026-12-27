@@ -1,5 +1,5 @@
 import { clampRange as clamp } from '../limits';
-import { AGE_GATES } from '../ageAndRoleGates';
+import { AGE_GATES, checkEventAgeAccess } from '../ageAndRoleGates';
 import type { CharacterState, EventData, GameCatalog } from '../types';
 import { DATA, makeChronicleEntry, ensureChronicleSystems } from './records';
 import type { BlueEventContext, BlueOptionMatch } from './records';
@@ -452,9 +452,10 @@ function resolveBlueCapabilitySource(
  */
 export function getBlueOptionsForEvent(
   character: CharacterState,
-  event: Pick<EventData, 'id' | 'title' | 'prompt' | 'category'>,
+  event: Pick<EventData, 'id' | 'title' | 'prompt' | 'category' | 'min_age' | 'max_age' | 'minAge' | 'maxAge'>,
   catalog: GameCatalog
 ): BlueOptionMatch[] {
+  if (!checkEventAgeAccess(character.age,event).allowed) return [];
   const context = classifyBlueEventContext(event);
   const planetName =
     catalog.planets?.find((p) => p.id === character.currentPlanetId)?.name ??
@@ -558,8 +559,14 @@ export function getBlueOptionsForEvent(
 export function resolveBlueOption(
   character: CharacterState,
   event: EventData,
-  blueOption: BlueOptionMatch
+  blueOption: BlueOptionMatch,
+  catalog: GameCatalog
 ): { state: CharacterState; outcomeMessage: string } {
+  const gate = checkEventAgeAccess(character.age,event);
+  if (!gate.allowed) return {state:{...character,pendingEventId:null,pendingProceduralEvent:null},outcomeMessage:gate.reason ?? 'Event is outside your age range.'};
+  const current = getBlueOptionsForEvent(character,event,catalog).find(v=>v.id===blueOption.id);
+  if (!current) return {state:character,outcomeMessage:'This option is no longer available.'};
+  blueOption = current;
   const sys = ensureChronicleSystems(character);
   const nextCredits = character.credits + blueOption.creditsBonus;
   const moraleGain = blueOption.moraleBonus ?? 4;

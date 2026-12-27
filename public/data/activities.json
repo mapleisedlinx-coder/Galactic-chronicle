@@ -71,7 +71,7 @@
     "cost": 600,
     "required_service": "cantina",
     "max_per_year": 2,
-    "min_age": 16,
+    "min_age": 18,
     "stat_effects": {
       "morale": 6,
       "intellect": 2
@@ -92,7 +92,7 @@
     "cost": 1000,
     "required_service": "cantina",
     "max_per_year": 2,
-    "min_age": 16,
+    "min_age": 18,
     "stat_effects": {
       "morale": 8
     },
@@ -128,7 +128,7 @@
     "cost": 350,
     "required_service": "cantina",
     "max_per_year": 1,
-    "min_age": 12,
+    "min_age": 18,
     "stat_effects": {
       "intellect": 4,
       "morale": 7,
@@ -197,7 +197,7 @@
     "cost": 300,
     "required_service": "black_market",
     "max_per_year": 1,
-    "min_age": 16,
+    "min_age": 18,
     "stat_effects": {
       "charisma": 3,
       "galactic_heat": 16
@@ -374,7 +374,7 @@
     "cost": 600,
     "required_service": "black_market",
     "max_per_year": 1,
-    "min_age": 16,
+    "min_age": 18,
     "stat_effects": {
       "morale": 6,
       "galactic_heat": 4
@@ -395,7 +395,7 @@
     "cost": 250,
     "required_service": null,
     "max_per_year": 2,
-    "min_age": 16,
+    "min_age": 18,
     "stat_effects": {
       "morale": 3
     },
@@ -711,7 +711,7 @@
     "cost": 400,
     "required_service": "cantina",
     "max_per_year": 2,
-    "min_age": 16,
+    "min_age": 18,
     "stat_effects": {
       "morale": 6,
       "charisma": 3
@@ -753,7 +753,7 @@
     "cost": 700,
     "required_service": "shipyard",
     "max_per_year": 1,
-    "min_age": 16,
+    "min_age": 18,
     "stat_effects": {
       "morale": 8,
       "combat": 3

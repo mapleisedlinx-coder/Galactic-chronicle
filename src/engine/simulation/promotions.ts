@@ -1,3 +1,4 @@
+import { getJobMinimumAge } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { syncYearlyApCapacity } from '../actionPoints';
 import type {
@@ -86,7 +87,7 @@ function evaluateSinglePromotionTarget(
     });
   }
 
-  const nextMinAge = targetJob.requirements.minAge ?? targetJob.requirements.min_age ?? 0;
+  const nextMinAge = getJobMinimumAge(targetJob);
   if (nextMinAge > 0) {
     const ageMet = state.age >= nextMinAge;
     if (!ageMet) reasons.push(`Requires Age ${nextMinAge}+`);

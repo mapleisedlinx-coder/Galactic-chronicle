@@ -1,3 +1,4 @@
+import { checkJobMinigameEligibility, getMinigamesForJob } from './catalogIndex';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyMinigameOutcome, createCharacter } from './engine';
@@ -97,8 +98,10 @@ test('applyMinigameOutcome scales duty payout and promotion merit with Arcade Ma
     },
   };
 
-  const rookieRes = applyMinigameOutcome(rookie, { mode: 'job', id: 'any', title: 'Duty Flight', won: true, score: 85 }, catalog);
-  const legendRes = applyMinigameOutcome(legend, { mode: 'job', id: 'any', title: 'Duty Flight', won: true, score: 85 }, catalog);
+  const mg = getMinigamesForJob(job,catalog).find(m=>checkJobMinigameEligibility(rookie,m,catalog).eligible)!;
+  assert.ok(mg);
+  const rookieRes = applyMinigameOutcome(rookie, { mode: 'job', id: mg.id, title: mg.title, won: true, score: 85 }, catalog);
+  const legendRes = applyMinigameOutcome(legend, { mode: 'job', id: mg.id, title: mg.title, won: true, score: 85 }, catalog);
 
   assert.equal(rookieRes.success, true);
   assert.equal(legendRes.success, true);

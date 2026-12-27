@@ -1,3 +1,5 @@
+import { ADULT_AGE } from '../enginePrimitives';
+import { isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { getJobById } from '../catalogIndex';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -43,11 +45,11 @@ export function meetWorkplaceTeam(
   state: CharacterState,
   catalog: GameCatalog
 ): { success: boolean; state: CharacterState; message: string } {
-  if (!state.alive || state.prison) {
+  if (state.age < ADULT_AGE || !state.alive || state.prison) {
     return { success: false, state, message: 'Unavailable right now.' };
   }
   const job = getJobById(catalog, state.currentJobId);
-  if (!job) {
+  if (!job || !isJobAgeEligible(state.age, job)) {
     return { success: false, state, message: 'Take a job first to meet your workplace team.' };
   }
   const roster = getWorkplaceRoster(state);

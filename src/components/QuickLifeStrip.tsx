@@ -1,3 +1,5 @@
+import { ADULT_AGE } from '../engine/enginePrimitives';
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import { hasEverydayChoice } from '../engine/yearChoices';
 import { hasActionPoints } from '../engine/actionPoints';
 import { CommonGround } from './CommonGround';
@@ -34,7 +36,8 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
 
   if (!state.alive || state.prison) return null;
 
-  const isMinor = state.age < 18;
+  const isMinor = state.age < ADULT_AGE;
+  const youthHustle = state.age < AGE_GATES.CONTRABAND_SMUGGLING;
   const activeJob = getJobById(catalog, state.currentJobId);
   const apLeft = Math.max(0, state.actionsRemaining ?? 0);
   const apMax = Math.max(apLeft, state.maxActionsPerYear ?? 3);
@@ -110,7 +113,8 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         <button
           type="button"
           data-testid="quick-act-work"
-          disabled={disabled}
+          disabled={disabled || state.age < AGE_GATES.SCHOOL_STUDY}
+          title={state.age < AGE_GATES.SCHOOL_STUDY ? `Unlocks at Age ${AGE_GATES.SCHOOL_STUDY}+` : undefined}
           onClick={() => dispatchResult(runQuickWorkOrStudy(state, catalog))}
           className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#38BDF8]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
@@ -122,7 +126,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
               {workLabel}
             </span>
             <span className="block text-[10px] text-[#8FA0B5] truncate">
-              {workSub}
+              {state.age < AGE_GATES.SCHOOL_STUDY ? `Age ${AGE_GATES.SCHOOL_STUDY}+` : workSub}
             </span>
           </span>
         </button>
@@ -130,7 +134,8 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         <button
           type="button"
           data-testid="quick-act-social"
-          disabled={disabled}
+          disabled={disabled || state.age < AGE_GATES.MEET_NEIGHBOR}
+          title={state.age < AGE_GATES.MEET_NEIGHBOR ? `Unlocks at Age ${AGE_GATES.MEET_NEIGHBOR}+` : undefined}
           onClick={() => dispatchResult(runQuickSocialSpark(state, catalog))}
           className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#A78BFA]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
@@ -142,7 +147,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
               Social Spark
             </span>
             <span className="block text-[10px] text-[#8FA0B5] truncate">
-              Meet or bond · {state.sandboxRules?.unlimitedActions ? 'Free' : '1 AP'}
+              {state.age < AGE_GATES.MEET_NEIGHBOR ? `Age ${AGE_GATES.MEET_NEIGHBOR}+` : `Meet or bond · ${state.sandboxRules?.unlimitedActions ? 'Free' : '1 AP'}`}
             </span>
           </span>
         </button>
@@ -150,7 +155,8 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         <button
           type="button"
           data-testid="quick-act-hustle"
-          disabled={disabled}
+          disabled={disabled || state.age < AGE_GATES.YOUTH_SIDE_HUSTLE}
+          title={state.age < AGE_GATES.YOUTH_SIDE_HUSTLE ? `Unlocks at Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+` : undefined}
           onClick={() => dispatchResult(runQuickHustleOrPrank(state))}
           className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#E0A43E]/60 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
@@ -159,10 +165,10 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
           </span>
           <span className="min-w-0">
             <span className="block text-xs font-bold text-[#EDF3FA] truncate">
-              {isMinor ? 'Pull Prank' : 'Side Hustle'}
+              {youthHustle ? 'Pull Prank' : 'Side Hustle'}
             </span>
             <span className="block text-[10px] text-[#8FA0B5] truncate">
-              {isMinor ? 'Dares · +Morale' : 'Fast cash · +Streak'}
+              {state.age < AGE_GATES.YOUTH_SIDE_HUSTLE ? `Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+` : youthHustle ? 'Dares · +Morale' : 'Fast cash · +Streak'}
             </span>
           </span>
         </button>

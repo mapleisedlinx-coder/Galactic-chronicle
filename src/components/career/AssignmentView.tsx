@@ -1,3 +1,4 @@
+import { checkJobMinigameEligibility } from '../../engine/catalogIndex';
 import { useMemo, useState } from 'react';
 import { getActionRepeatPreview } from '../../engine/actionPoints';
 import {
@@ -798,18 +799,20 @@ export function AssignmentView({ panel }: { panel: Props }) {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
                     <Gamepad2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Duty Minigames ({jobMinigames.length} Available · +22 Merit, +34 on Mastery)
+                    Duty Minigames ({jobMinigames.filter(mg => checkJobMinigameEligibility(state,mg,catalog).eligible).length} Available · +22 Merit, +34 on Mastery)
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
                     {state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`} actions left
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {jobMinigames.map((mg) => (
-                    <button
+                  {jobMinigames.map((mg) => {
+                    const gate = checkJobMinigameEligibility(state,mg,catalog);
+                    return <button
                       key={mg.id}
                       type="button"
-                      disabled={dutyDisabled}
+                      disabled={dutyDisabled || !gate.eligible}
+                      title={gate.reasons[0]}
                       onClick={() => onLaunchJobMinigame(mg)}
                       className="min-h-[54px] rounded-xl border border-[#2C3A4F] bg-[#151F2C] p-3 text-left transition-colors hover:border-[#E0A43E] hover:bg-[#1B2838] disabled:opacity-45 disabled:cursor-not-allowed space-y-1"
                     >
@@ -817,10 +820,10 @@ export function AssignmentView({ panel }: { panel: Props }) {
                         {mg.title.split('—')[1]?.trim() ?? mg.title}
                       </div>
                       <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
-                        +{mg.bonusCredits.toLocaleString()} cr · +5 {mg.primaryStat} · +22/+34 Merit
+                        {gate.eligible ? `+${mg.bonusCredits.toLocaleString()} cr · +5 ${mg.primaryStat} · +22/+34 Merit` : gate.reasons[0]}
                       </div>
-                    </button>
-                  ))}
+                    </button>;
+                  })}
                 </div>
               </div>
             )}

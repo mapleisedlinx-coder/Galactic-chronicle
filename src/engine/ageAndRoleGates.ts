@@ -1,9 +1,11 @@
-import { isChildRelationship } from './enginePrimitives';
+import { ADULT_AGE, isChildRelationship } from './enginePrimitives';
 import type {
   CharacterState,
   DailyRoutineDef,
   DailyRoutineId,
   EndgameProject,
+  EventData,
+  JobData,
   ForcePathActionId,
   GameCatalog,
   HobbyTrackDef,
@@ -36,6 +38,8 @@ export const AGE_GATES = {
   GENTLE_PET: 4,
   JEDI_YOUNGLING: 4,
   MEET_NEIGHBOR: 6,
+  SCHOOL_STUDY: 6,
+  YOUTH_JOURNEY_MAX: 16,
   HOLODRAMA_HOBBY: 6,
   PARENT_STORY_ARC: 8,
   YOUTH_SIDE_HUSTLE: 10,
@@ -790,3 +794,27 @@ export function checkLegacyOrderAccess(state: CharacterState): GateCheckResult {
 
 
 
+
+
+/** The same authored bounds apply to discovery, direct actions and stale saves. */
+export function isAgeInRange(age: number, minAge = 0, maxAge = Infinity): boolean {
+  return Number.isFinite(age) && age >= minAge && age <= maxAge;
+}
+
+export function getJobMinimumAge(job: Pick<JobData, 'requirements'>): number {
+  return job.requirements.minAge ?? job.requirements.min_age ?? ADULT_AGE;
+}
+
+export function isJobAgeEligible(age: number, job: Pick<JobData, 'requirements'>): boolean {
+  return isAgeInRange(age, getJobMinimumAge(job));
+}
+
+export function checkEventAgeAccess(age: number, event: Pick<EventData, 'id' | 'min_age' | 'max_age' | 'minAge' | 'maxAge'>): GateCheckResult {
+  // Older saves can contain a high-stakes Sabacc invitation with the old 16+ bound.
+  const minAge = Math.max(event.min_age ?? event.minAge ?? 0,
+    event.id.startsWith('lucky_break_sabacc_') ? AGE_GATES.SABACC_GAMBLING : 0);
+  const maxAge = event.max_age ?? event.maxAge ?? 200;
+  return isAgeInRange(age, minAge, maxAge)
+    ? { allowed: true, minAge, reason: null }
+    : { allowed: false, minAge, reason: `Event is only available at Ages ${minAge}–${maxAge}.` };
+}

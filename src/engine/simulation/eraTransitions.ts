@@ -1,3 +1,4 @@
+import { getJobMinimumAge } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import type {
@@ -60,7 +61,7 @@ export function evaluateTransitionJobEligibility(
     getJobById(catalog, jobId) ??
     null;
 
-  const minAge = targetJob?.requirements.minAge ?? targetJob?.requirements.min_age ?? ADULT_AGE;
+  const minAge = targetJob ? getJobMinimumAge(targetJob) : ADULT_AGE;
 
   if (state.age < minAge) {
     return {

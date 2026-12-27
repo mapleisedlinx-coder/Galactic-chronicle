@@ -1,3 +1,4 @@
+import { getJobMinimumAge } from '../ageAndRoleGates';
 import { useClubReference } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import { syncYearlyApCapacity } from '../actionPoints';
@@ -23,7 +24,6 @@ import type {
 } from '../types';
 import { syncJediOrderTitleForJob } from '../institutions/forcePath';
 import {
-  ADULT_AGE,
   clamp,
   closeCurrentCareerEntry,
   getForceAlignmentTag,
@@ -159,7 +159,7 @@ export function checkJobEligibility(
     );
   }
 
-  const minAge = job.requirements.minAge ?? job.requirements.min_age ?? ADULT_AGE;
+  const minAge = getJobMinimumAge(job);
   if (state.age < minAge) reasons.push(`Requires Age ${minAge}+`);
 
   if (

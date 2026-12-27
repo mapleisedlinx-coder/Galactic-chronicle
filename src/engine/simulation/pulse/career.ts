@@ -1,3 +1,4 @@
+import { getJobMinimumAge, isJobAgeEligible } from '../../ageAndRoleGates';
 import { ADULT_AGE } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
 import { getJobById } from '../../catalogIndex';
@@ -41,7 +42,7 @@ export function evaluateOrganicCareerEvent(
     if (rng() > 0.36) return null;
     const entryPool = catalog.jobs.filter(
       (j) =>
-        j.rankTier <= 2 &&
+        j.rankTier <= 2 && isJobAgeEligible(state.age,j) &&
         j.faction === state.factionId &&
         (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
         (!j.era.length || j.era.includes(state.eraId))
@@ -51,7 +52,7 @@ export function evaluateOrganicCareerEvent(
         ? entryPool
         : catalog.jobs.filter(
             (j) =>
-              j.rankTier <= 2 &&
+              j.rankTier <= 2 && isJobAgeEligible(state.age,j) &&
               (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
               (!j.era.length || j.era.includes(state.eraId))
           );
@@ -61,7 +62,7 @@ export function evaluateOrganicCareerEvent(
       id: `living_career_entry__${encodeURIComponent(offered.id)}__${yr}`,
       title: `Recruiter Offer: ${offered.title}`,
       category: 'career',
-      min_age: ADULT_AGE,
+      min_age: Math.max(ADULT_AGE,getJobMinimumAge(offered)),
       max_age: 65,
       force_sensitive_only: false,
       weight: 10,
@@ -89,12 +90,13 @@ export function evaluateOrganicCareerEvent(
 
   // B. Employed adult: Promotion Review / Headhunter Poach / Coworker Drama
   const currentJob = getJobById(catalog, state.currentJobId);
-  if (!currentJob) return null;
+  if (!currentJob || !isJobAgeEligible(state.age,currentJob)) return null;
 
   const boss = (state.relationships ?? []).find((r) => r.alive !== false && r.role === 'Boss');
   const coworker = (state.relationships ?? []).find((r) => r.alive !== false && r.role === 'Coworker');
   const bossName = boss?.name ?? 'Your Division Director';
-  const nextJob = findNextPromotionJob(currentJob, catalog);
+  const candidate = findNextPromotionJob(currentJob, catalog);
+  const nextJob = candidate && isJobAgeEligible(state.age,candidate) ? candidate : null;
 
   const merit = state.promotionMerit ?? 0;
   const tenure = state.yearsInCurrentJob ?? 0;
@@ -116,7 +118,7 @@ export function evaluateOrganicCareerEvent(
       id: `living_career_promo__${encodeURIComponent(nextJob.id)}__${yr}`,
       title: `Promotion Review: ${nextJob.title}`,
       category: 'career',
-      min_age: ADULT_AGE,
+      min_age: Math.max(ADULT_AGE,getJobMinimumAge(nextJob)),
       max_age: 140,
       force_sensitive_only: false,
       weight: 10,

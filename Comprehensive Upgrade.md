@@ -2,6 +2,8 @@
 
 ## Living Galaxy roadmap
 
+[8.8.4 Life Stages](docs/life-stages.md) · Audit of catalog age boundaries, youth activities, automatic career offers, direct rewards, live wagering and age-locked event resolution.
+
 [8.8.3 Holocommand](docs/holocommand.md) · Redesigned title, adaptive primary layout, separate annual action and contextual station. The gameplay overhaul roadmap remains open.
 
 [8.8.2 Starlanes](docs/flight-deck.md) · Browse the gallery and see faction home bases and life scenes in character creation, saves, the timeline and the game menu.
