@@ -80,6 +80,9 @@ test('Full End-to-End Integration: every game system connects across combat, tra
     ...state,
     credits: 450_000,
     highestRankTier: 16,
+    // Trading enforces rolled stat caps. Keep the fixture's 90 intellect valid
+    // so the later flashpoint can satisfy its 68-intellect prerequisite.
+    statProfile: { ...state.statProfile!, caps: { ...state.statProfile!.caps, intellect: 90 } },
     ownedStarshipIds: ['yt_1300_freighter'],
     galactic_heat: 0,
     stats: {
@@ -165,7 +168,7 @@ test('Full End-to-End Integration: every game system connects across combat, tra
 
   // 5. Canon Divergence syncs galacticState, Legacy Score, Ribbons, and Hall of Fame
   const divRes = triggerCanonDivergence(state, catalog, 'stop_order_66');
-  assert.equal(divRes.success, true);
+  assert.equal(divRes.success, true, divRes.message);
   state = divRes.state;
   if (state.galacticState) {
     assert.equal(state.galacticState.timelineMode, 'divergent');
