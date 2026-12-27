@@ -257,10 +257,17 @@ try {
     await tap('scene-surface');
     await tap('read-year');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'current-year');
+    // This legacy save opens on pending work mail. Inspect a story, then return to that mail.
+    const moments = byId('year-picker');
+    assert.equal(await moments.inputValue(), 'work');
+    await moments.selectOption('story/workshop');
     await byId('moment-art').evaluate(image => image.decode());
+    assert.equal(await byId('moment-art').getAttribute('src'), './art/moments/learning.webp');
+    await page.screenshot({path:'ui-checks/starlanes-workshop.png'});
     await tap('inspect-moment');
     await byId('image-lightbox-modal').waitFor();
     await tap('lightbox-close-btn');
+    await moments.selectOption('work');
     await tap('open-system-menu-btn');
     await tap('menu-jump-graphics');
     assert.equal(await byId('menu-section-graphics').getAttribute('data-collapsed'), 'false');
