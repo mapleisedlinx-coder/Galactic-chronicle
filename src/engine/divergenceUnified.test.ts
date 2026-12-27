@@ -29,6 +29,11 @@ import {
   steerDivergenceThread,
 } from './divergenceEngine';
 import { conductLocalLoreMasterHearing } from './localLoreMaster';
+import {
+  buildLiveRippleTrace,
+  previewOracleDirectiveRipple,
+} from './divergenceRippleTrace';
+import { resolveFlashpointThreadId } from './canonDivergence';
 import type { CharacterState, PlanetData } from './types';
 
 const loadedPlanets: PlanetData[] = JSON.parse(
@@ -336,4 +341,89 @@ describe('Unified Divergence Engine Overhaul', () => {
     assert.ok(snapshot.edges.some((e) => e.kind === 'counter'), 'Includes counter-pressure edge');
     assert.ok(snapshot.edges.some((e) => e.kind === 'catalyst'), 'Includes catalyst edge');
   });
+
+  it('traces live Oracle prompt ripples, butterfly cascades, flashpoint links, and unified ripple ledger', () => {
+    let leader = makeCharacter(15, 34);
+    leader = recordDivergenceInput(
+      leader,
+      {
+        source: 'legislation',
+        threadId: 'order_survival',
+        pressureDelta: 30,
+        divergenceDelta: 8,
+        summary: 'Funded hidden sanctuary transport lanes',
+      },
+      TEST_CATALOG
+    );
+
+    const oraclePrompt =
+      'Evacuate Jedi younglings to an independent Outer Rim Mandalorian sanctuary';
+    const preview = previewOracleDirectiveRipple(leader, TEST_CATALOG, oraclePrompt);
+    assert.ok(preview, 'Returns live Oracle ripple preview');
+    assert.equal(preview!.primaryThreadId, 'order_survival');
+    assert.ok(preview!.projectedPrimaryDelta > 0, 'Projects positive primary thread delta');
+    assert.ok(preview!.secondaryThreadId !== null, 'Detects butterfly secondary thread');
+
+    const traceWithOracle = buildLiveRippleTrace(leader, TEST_CATALOG, {
+      selectedThreadId: 'diplomatic_reform',
+      draftOraclePrompt: oraclePrompt,
+      draftOracleMode: 'divergence_oracle',
+    });
+    assert.equal(traceWithOracle.selectedThreadId, 'order_survival');
+    assert.equal(traceWithOracle.focusedNodeId, 'cat_oracle_draft');
+    assert.ok(
+      traceWithOracle.catalysts.some((n) => n.id === 'cat_oracle_draft' && n.isDraft),
+      'Injects draft Oracle catalyst node into column 1'
+    );
+    assert.ok(
+      traceWithOracle.highlightedNodeIds.includes('cat_oracle_draft') &&
+        traceWithOracle.highlightedNodeIds.includes('th_order_survival'),
+      'Highlights full forward trace from draft Oracle catalyst to primary thread'
+    );
+    assert.ok(
+      traceWithOracle.edges.some((e) => e.kind === 'preview'),
+      'Includes preview edge from Oracle draft to target thread'
+    );
+    assert.equal(traceWithOracle.traceSteps.length, 4, 'Builds 4-stage live trace readout');
+
+    // Flashpoint preview resolves linked thread and highlights full causal chain
+    const eraFp = getCanonFlashpointsForCharacter(leader, TEST_CATALOG).find(
+      (fp) => fp.eraMatches && fp.eligible
+    );
+    assert.ok(eraFp, 'Eligible era flashpoint exists');
+    const expectedFpThread = resolveFlashpointThreadId(eraFp!.def);
+    const traceWithFp = buildLiveRippleTrace(leader, TEST_CATALOG, {
+      previewFlashpointId: eraFp!.def.id,
+    });
+    assert.equal(traceWithFp.selectedThreadId, expectedFpThread);
+    assert.ok(
+      traceWithFp.outcomes.some((o) => o.flashpointId === eraFp!.def.id),
+      'Places hovered/previewed flashpoint in outcomes column'
+    );
+    assert.ok(
+      traceWithFp.actionPreviewText?.includes(eraFp!.def.shortLabel),
+      'Generates live action preview summary for flashpoint'
+    );
+
+    // Unified ledger merges Lore Oracle hearings and catalysts
+    const afterHearing = conductLocalLoreMasterHearing(
+      leader,
+      TEST_CATALOG,
+      'senate_floor',
+      'Pass an Outer Rim peace charter to curb corporate monopolies'
+    );
+    assert.equal(afterHearing.success, true);
+    const traceAfterHearing = buildLiveRippleTrace(afterHearing.state, TEST_CATALOG, {
+      previewAction: 'steer',
+    });
+    assert.ok(
+      traceAfterHearing.ledger.some((e) => e.kind === 'oracle'),
+      'Includes Lore Oracle testimony in unified live ledger'
+    );
+    assert.ok(
+      traceAfterHearing.actionPreviewText?.includes('Steer preview'),
+      'Includes hovered steer action ripple preview'
+    );
+  });
 });
+

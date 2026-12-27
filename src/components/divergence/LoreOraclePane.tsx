@@ -22,6 +22,11 @@ import {
   ensureLocalLoreMasterState,
   getLoreMasterModeStatuses,
 } from '../../engine/localLoreMaster';
+import {
+  previewOracleDirectiveRipple,
+  type LiveOracleRipplePreview,
+  type LiveRipplePulse,
+} from '../../engine/divergenceRippleTrace';
 import { formatGalacticYear } from '../../engine/engine';
 import { playDatapadTone } from '../../engine/sound';
 
@@ -29,6 +34,16 @@ interface LoreOraclePaneProps {
   state: CharacterState;
   catalog: GameCatalog;
   selectedThreadId: DivergenceThreadId;
+  compact?: boolean;
+  draftPrompt?: string;
+  onDraftPromptChange?: (prompt: string) => void;
+  oracleMode?: LoreMasterHearingMode;
+  onOracleModeChange?: (mode: LoreMasterHearingMode) => void;
+  threadOverride?: DivergenceThreadId | 'auto';
+  onThreadOverrideChange?: (override: DivergenceThreadId | 'auto') => void;
+  oraclePreview?: LiveOracleRipplePreview | null;
+  onSelectThread?: (threadId: DivergenceThreadId) => void;
+  onPulse?: (pulse: LiveRipplePulse) => void;
   onCommit: (nextState: CharacterState, message: string) => void;
   onFeedback: (message: string) => void;
 }
@@ -98,6 +113,16 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
   state,
   catalog,
   selectedThreadId,
+  compact = false,
+  draftPrompt,
+  onDraftPromptChange,
+  oracleMode,
+  onOracleModeChange,
+  threadOverride: controlledThreadOverride,
+  onThreadOverrideChange,
+  oraclePreview: providedPreview,
+  onSelectThread,
+  onPulse,
   onCommit,
   onFeedback,
 }) => {
@@ -105,23 +130,51 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
     () => getLoreMasterModeStatuses(state, catalog),
     [state, catalog]
   );
-  const [mode, setMode] = useState<LoreMasterHearingMode>(
+
+  const [localMode, setLocalMode] = useState<LoreMasterHearingMode>(
     () => MODE_PRIORITY.find((m) => modeStatuses[m].allowed) ?? 'divergence_oracle'
   );
-  const [threadOverride, setThreadOverride] = useState<DivergenceThreadId | 'auto'>('auto');
-  const [speechInput, setSpeechInput] = useState('');
+  const [localThreadOverride, setLocalThreadOverride] = useState<DivergenceThreadId | 'auto'>('auto');
+  const [localSpeechInput, setLocalSpeechInput] = useState('');
   const [plateGenerated, setPlateGenerated] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const mode = oracleMode ?? localMode;
+  const setMode = (next: LoreMasterHearingMode) => {
+    setLocalMode(next);
+    onOracleModeChange?.(next);
+  };
+
+  const threadOverride = controlledThreadOverride ?? localThreadOverride;
+  const setThreadOverride = (next: DivergenceThreadId | 'auto') => {
+    setLocalThreadOverride(next);
+    onThreadOverrideChange?.(next);
+  };
+
+  const speechInput = draftPrompt ?? localSpeechInput;
+  const setSpeechInput = (next: string) => {
+    setLocalSpeechInput(next);
+    onDraftPromptChange?.(next);
+  };
 
   const lmState = useMemo(() => ensureLocalLoreMasterState(state), [state]);
   const divState = useMemo(() => ensureReactiveDivergenceState(state), [state]);
   const activeModeGate = modeStatuses[mode];
+
+  const livePreview = useMemo(
+    () =>
+      providedPreview !== undefined
+        ? providedPreview
+        : previewOracleDirectiveRipple(state, catalog, speechInput, mode, threadOverride),
+    [providedPreview, state, catalog, speechInput, mode, threadOverride]
+  );
 
   useEffect(() => {
     if (!modeStatuses[mode].allowed) {
       const unlocked = MODE_PRIORITY.find((m) => modeStatuses[m].allowed);
       if (unlocked) setMode(unlocked);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, modeStatuses]);
 
   const handleSubmit = (overridePrompt?: string) => {
@@ -134,6 +187,19 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
     if (res.success) {
       playDatapadTone('holonet');
       setSpeechInput('');
+      const primaryThread = res.entry?.linkedThreadId ?? selectedThreadId;
+      onSelectThread?.(primaryThread);
+      if (res.entry) {
+        onPulse?.({
+          id: `pulse_lm_${res.entry.id}`,
+          kind: 'oracle',
+          label: `Lore Oracle · ${res.entry.divergenceSummary}`,
+          summary: res.entry.oracleReply.slice(0, 140),
+          threadId: res.entry.linkedThreadId,
+          secondaryThreadId: res.entry.secondaryThreadId,
+          deltaText: `+${res.entry.pressureApplied}%`,
+        });
+      }
       onCommit(res.state, res.message);
     } else {
       playDatapadTone('alert');
@@ -219,8 +285,12 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
     link.click();
   };
 
+  const visibleTranscripts = compact
+    ? lmState.transcripts.slice(0, 3)
+    : lmState.transcripts.slice(0, 8);
+
   return (
-    <div className="space-y-4" data-testid="divergence-oracle-pane">
+    <div className="space-y-3.5" data-testid="divergence-oracle-pane">
       {/* Hearing Chamber Selector */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         {HEARING_MODES.map((m) => {
@@ -232,7 +302,7 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
               type="button"
               data-testid={`oracle-mode-${m.id}`}
               onClick={() => setMode(m.id)}
-              className={`min-h-[48px] rounded-xl border p-2.5 text-left transition-colors ${
+              className={`min-h-[44px] rounded-xl border p-2.5 text-left transition-colors ${
                 active
                   ? 'border-[#38BDF8] bg-[#102033]'
                   : 'border-white/10 bg-[#0D1420] hover:border-white/25'
@@ -240,15 +310,19 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
             >
               <div className="flex items-center justify-between gap-1 text-xs font-semibold text-[#F8FAFC]">
                 <span className="truncate">{m.label}</span>
-                {!status.allowed && <Lock className="w-3.5 h-3.5 text-[#8FA0B5] shrink-0" aria-hidden="true" />}
+                {!status.allowed && (
+                  <Lock className="w-3.5 h-3.5 text-[#8FA0B5] shrink-0" aria-hidden="true" />
+                )}
               </div>
-              <div className="text-[11px] text-[#8FA0B5] line-clamp-2 mt-0.5">{m.desc}</div>
+              {!compact && (
+                <div className="text-[11px] text-[#8FA0B5] line-clamp-2 mt-0.5">{m.desc}</div>
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* Directive Input Form */}
+      {/* Directive Input Form with Live Ripple Projection */}
       <div className="rounded-xl border border-white/10 bg-[#0D1420] p-3.5 space-y-3">
         {!activeModeGate.allowed ? (
           <p className="text-xs text-[#FDA4AF]">{activeModeGate.reason}</p>
@@ -266,11 +340,12 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
                 data-testid="oracle-thread-select"
                 value={threadOverride}
                 onChange={(e) => setThreadOverride(e.target.value as DivergenceThreadId | 'auto')}
-                className="min-h-[40px] rounded-lg border border-white/15 bg-[#070B12] px-2.5 text-xs text-[#F8FAFC]"
+                className="min-h-[44px] rounded-lg border border-white/15 bg-[#070B12] px-2.5 text-xs text-[#F8FAFC]"
               >
                 <option value="auto">Auto-Detect Primary &amp; Butterfly Threads</option>
                 <option value={selectedThreadId}>
-                  Focused Thread ({DIVERGENCE_THREAD_META.find((t) => t.id === selectedThreadId)?.label})
+                  Focused Thread (
+                  {DIVERGENCE_THREAD_META.find((t) => t.id === selectedThreadId)?.label})
                 </option>
                 {DIVERGENCE_THREAD_META.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -285,8 +360,9 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
                 <button
                   key={qd.label}
                   type="button"
+                  data-testid={`oracle-quick-${qd.label.toLowerCase().replace(/\s+/g, '-')}`}
                   onClick={() => setSpeechInput(qd.prompt)}
-                  className="min-h-[36px] px-2.5 rounded-lg border border-white/10 bg-[#121D2D] hover:border-[#38BDF8]/60 text-xs text-[#CBD5E1] whitespace-nowrap"
+                  className="min-h-[38px] px-2.5 rounded-lg border border-white/10 bg-[#121D2D] hover:border-[#38BDF8]/60 text-xs text-[#CBD5E1] whitespace-nowrap"
                 >
                   {qd.label}
                 </button>
@@ -302,7 +378,7 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSubmit();
                 }}
-                placeholder="Enter a decree, testimony, or what-if scenario for the archive…"
+                placeholder="Type a decree, testimony, or what-if — watch its ripple trace live above…"
                 className="flex-1 min-h-[44px] rounded-lg border border-white/15 bg-[#070B12] px-3 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
               />
               <button
@@ -314,36 +390,67 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
                 Run Hearing
               </button>
             </div>
+
+            {livePreview && (
+              <div
+                data-testid="oracle-live-projection"
+                className="rounded-lg border border-[#38BDF8]/35 bg-[#091828] px-3 py-2 text-xs text-[#BAE6FD] space-y-1"
+              >
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono tabular-nums text-[11px]">
+                  <span className="font-semibold text-[#7DD3FC]">{livePreview.intentLabel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Primary: <strong className="text-[#F8FAFC]">{livePreview.primaryThreadLabel}</strong>{' '}
+                    (+{livePreview.projectedPrimaryDelta}%)
+                  </span>
+                  {livePreview.secondaryThreadLabel && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-[#DDD6FE]">
+                        Butterfly: {livePreview.secondaryThreadLabel} (+
+                        {livePreview.projectedSecondaryDelta}%)
+                      </span>
+                    </>
+                  )}
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#FDA4AF]">
+                    Backlash: {livePreview.counterThreadLabel}
+                  </span>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>
 
-      {/* Recent Transcripts */}
+      {/* Recent Transcripts (clickable to trace linked thread) */}
       <div className="space-y-2">
         <div className="text-xs font-semibold text-[#CBD5E1] flex items-center gap-1.5">
           <MessageSquareText className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
-          <span>Recent Archive Testimony ({lmState.transcripts.length})</span>
+          <span>Archive Testimony ({lmState.transcripts.length})</span>
         </div>
-        {lmState.transcripts.length === 0 ? (
+        {visibleTranscripts.length === 0 ? (
           <p className="text-xs text-[#8FA0B5]">
-            No testimony recorded yet. Submit a directive above to steer causal threads and feed the Causal Web.
+            No testimony recorded yet. Submit a directive above to fire live ripples across the Causal Web.
           </p>
         ) : (
-          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-            {lmState.transcripts.slice(0, 6).map((tr) => (
-              <div
+          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+            {visibleTranscripts.map((tr) => (
+              <button
                 key={tr.id}
-                className="rounded-xl border border-white/10 bg-[#0B121D] p-3 space-y-1 text-xs"
+                type="button"
+                onClick={() => onSelectThread?.(tr.linkedThreadId)}
+                className="w-full text-left rounded-xl border border-white/10 bg-[#0B121D] hover:border-[#38BDF8]/50 p-3 space-y-1 text-xs transition-colors"
               >
                 <div className="flex items-baseline justify-between gap-2 text-[11px] text-[#8FA0B5]">
-                  <span className="font-semibold text-[#7DD3FC]">{tr.speakerTitle}</span>
-                  <span className="font-mono tabular-nums">
+                  <span className="font-semibold text-[#7DD3FC] truncate">{tr.speakerTitle}</span>
+                  <span className="font-mono tabular-nums shrink-0">
                     {formatGalacticYear(tr.year)} · +{tr.pressureApplied}%
                   </span>
                 </div>
                 <p className="text-[#E2EAF4]">“{tr.prompt}”</p>
-                <p className="text-[#94A3B8] leading-relaxed">{tr.oracleReply}</p>
-              </div>
+                <p className="text-[#94A3B8] leading-relaxed line-clamp-3">{tr.oracleReply}</p>
+              </button>
             ))}
           </div>
         )}
@@ -361,7 +468,7 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
               type="button"
               data-testid="oracle-generate-plate-btn"
               onClick={drawChroniclePlate}
-              className="min-h-[40px] px-3 rounded-lg border border-white/15 bg-[#121D2D] hover:border-[#E0A43E]/60 text-xs font-semibold text-[#E2EAF4] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-3 rounded-lg border border-white/15 bg-[#121D2D] hover:border-[#E0A43E]/60 text-xs font-semibold text-[#E2EAF4] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Render Plate</span>
@@ -370,7 +477,7 @@ export const LoreOraclePane: React.FC<LoreOraclePaneProps> = ({
               <button
                 type="button"
                 onClick={handleDownloadPlate}
-                className="min-h-[40px] px-3 rounded-lg border border-[#4EBA87]/60 bg-[#0F241C] text-xs font-semibold text-[#6EE7B7] inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[44px] px-3 rounded-lg border border-[#4EBA87]/60 bg-[#0F241C] text-xs font-semibold text-[#6EE7B7] inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Download PNG</span>

@@ -273,3 +273,19 @@ html[data-oled=true] * {
     font-size: 10px;
   }
 }
+
+@keyframes rippleTraceDashFlow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ripple-trace-flow {
+    animation: rippleTraceDashFlow 1.35s linear infinite;
+  }
+}
+

@@ -28,7 +28,7 @@ import type {
   HoloNetNewsItem,
 } from './types';
 
-function mapFlashpointToThread(def: CanonDivergenceFlashpointDef): DivergenceThreadId {
+export function resolveFlashpointThreadId(def: CanonDivergenceFlashpointDef): DivergenceThreadId {
   if (def.linkedThreadId) return def.linkedThreadId;
   switch (def.id) {
     case 'stop_order_66':
@@ -243,7 +243,7 @@ export function triggerCanonDivergence(
       }, state.chronicle),
   };
 
-  const linkedThreadId = mapFlashpointToThread(def);
+  const linkedThreadId = resolveFlashpointThreadId(def);
   nextState = recordDivergenceInput(
     nextState,
     {
@@ -350,7 +350,7 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
 
   if (readyFlashpoint) {
     const def = readyFlashpoint.def;
-    const threadId = mapFlashpointToThread(def);
+    const threadId = resolveFlashpointThreadId(def);
     const linkedThread = divState.threads.find((t) => t.id === threadId);
     const era = catalog.eras.find((e) => e.id === state.eraId);
     const event: EventData = {
@@ -522,7 +522,7 @@ export function applyAutomatedDivergenceEventChoice(
         state,
         {
           source: 'event',
-          threadId: mapFlashpointToThread(def),
+          threadId: resolveFlashpointThreadId(def),
           pressureDelta: 18,
           divergenceDelta: 6,
           summary: `Brokered shadow compromise during ${def.shortLabel}.`,
