@@ -539,13 +539,5 @@
 .wf-window .wf-groups button strong { display: block; font: 600 20px/1.05 var(--font-display); letter-spacing: .04em; color: white }
 .wf-window .wf-groups button small { color: #d9e1ed; white-space: normal }
 .wf-window .wf-groups button:is(:hover,:focus-visible) { box-shadow: inset 0 -3px var(--fd-light) }
-[data-interface=starbound][data-hub=galaxy] .hub-banner { --hub-scene: var(--ri-landscape) }
-[data-interface=starbound][data-hub=assets] .hub-banner { --hub-scene: url('/art/starlight/deck-2.webp') }
-[data-interface=starbound][data-hub=chronicle] .hub-banner { --hub-scene: var(--sl-era) }
-.datapad-shell:is([data-hub=galaxy],[data-hub=assets],[data-hub=chronicle]) .sb-content .wf-views .hub-banner {
-  background: linear-gradient(90deg,#07111dfc 0%,#09121ec4 50%,#09121e40),var(--hub-scene) center/cover;
-  min-height: 79px;
-  border-left: 3px solid var(--fd-light);
-}
 :root:is([data-oled=true],[data-surface-style=minimal]) .wf-window .wf-groups img { display: none }
 :root:is([data-oled=true],[data-surface-style=minimal]) .datapad-shell[data-interface] .sb-content .wf-views .hub-banner { background: var(--sb-ink) }

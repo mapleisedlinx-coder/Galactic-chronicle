@@ -5,35 +5,30 @@ import type { PrimaryTabId } from './navigation';
 
 type Frame = 'citadel' | 'hangar' | 'sanctum' | 'rotunda' | 'exchange' | 'frontier';
 
-const headquarters: Record<Frame, string> = {
-  citadel: 'starlight/deck-1', hangar: 'hangar', sanctum: 'theed',
-  rotunda: 'coruscant', exchange: 'mos-eisley', frontier: 'flight/frontier',
-};
-
-function livery(frame: Frame, light: string, trim: string, route: string, base = headquarters[frame]) {
-  return { frame, light, trim, route, base: './art/' + base + '.webp' };
+function livery(frame: Frame, light: string, trim: string, route: string) {
+  return { frame, light, trim, route };
 }
 
 // Allegiance belongs to the character. Changing employers must not change the flag.
 export const liveries = {
   galactic_empire: livery('citadel', '#ff8783', '#aacbff', 'command'),
   first_order: livery('citadel', '#ff6b7c', '#edeaf6', 'wars'),
-  chiss_ascendancy: livery('citadel', '#87bcff', '#fe8395', 'intel', 'orbit'),
+  chiss_ascendancy: livery('citadel', '#87bcff', '#fe8395', 'intel'),
   cis_separatists: livery('citadel', '#98afff', '#67def4', 'workshop'),
   rebel_alliance: livery('hangar', '#ffb561', '#6cdfed', 'frontlines'),
   resistance: livery('hangar', '#ff965f', '#83baff', 'crises'),
-  mandalorians: livery('hangar', '#8fddcc', '#ffb951', 'gear', 'starlight/deck-2'),
+  mandalorians: livery('hangar', '#8fddcc', '#ffb951', 'gear'),
   jedi_order: livery('sanctum', '#85eed4', '#f8db95', 'powers'),
-  sith_empire: livery('sanctum', '#ff7497', '#ca99ff', 'lineage', 'storm'),
+  sith_empire: livery('sanctum', '#ff7497', '#ca99ff', 'lineage'),
   eternal_alliance: livery('sanctum', '#ffce89', '#ade9ff', 'legends'),
   galactic_republic: livery('rotunda', '#b5a9ff', '#ffcc80', 'senate'),
   new_republic: livery('rotunda', '#89d8ff', '#ffbd7e', 'factions'),
   corporate_sector_authority: livery('rotunda', '#95dcc6', '#a7bbff', 'board'),
   black_sun: livery('exchange', '#d5a6ff', '#ffc66d', 'shadows'),
-  pyke_syndicate: livery('exchange', '#65e5ee', '#de97ff', 'cargo', 'starlight/deck-5'),
+  pyke_syndicate: livery('exchange', '#65e5ee', '#de97ff', 'cargo'),
   hutt_cartel: livery('exchange', '#bddf81', '#faad69', 'rackets'),
   crimson_dawn: livery('exchange', '#ff8c98', '#ffcd9c', 'syndicate'),
-  bounty_hunters_guild: livery('frontier', '#ffcd70', '#9cccb5', 'guild', 'bacta'),
+  bounty_hunters_guild: livery('frontier', '#ffcd70', '#9cccb5', 'guild'),
   independent_civilian: livery('frontier', '#f6d79c', '#9fdafa', 'horizons'),
 };
 

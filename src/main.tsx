@@ -11,6 +11,7 @@ import './lastLightTheme.css';
 import './starlight.css';
 import './styles/flightDeck.css';
 import './styles/starbound.css';
+import './styles/starlanes.css';
 
 // Signal healthy boot immediately to Capacitor native OTA updater (10s rollback safety guard)
 void notifyNativeAppReady();

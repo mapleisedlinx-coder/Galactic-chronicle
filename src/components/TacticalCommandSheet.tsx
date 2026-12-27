@@ -1,6 +1,6 @@
 import { HubLocation } from './TabActionGrid';
 import { deckLinks, stations } from '../engine/flightDeck';
-import { CINEMATIC_SCENES as scenes } from '../engine/visualAtmosphere';
+import { momentArt, factionArt } from '../engine/starlanes';
 import { useContext, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -41,9 +41,9 @@ const groups = [
   ['Settings', 'Saves, updates', Settings2, '#b8c8da'],
 ] as const;
 const categoryArt = {
-  Life: scenes.frontierHomestead, Work: scenes.legacyCareersBridge, Travel: scenes.orbitalShipyards,
-  Money: scenes.cantinaBazaar, Conflict: scenes.warFleetClash, Galaxy: scenes.eventGalactic,
-  Story: scenes.activityArchives, Settings: scenes.tacticalWarRoom,
+  Life: momentArt('home'), Work: momentArt('promotion'), Travel: momentArt('ships'),
+  Money: momentArt('credits'), Conflict: momentArt('battle'), Galaxy: momentArt('map'),
+  Story: momentArt('archive'), Settings: momentArt('gear'),
 } satisfies Record<(typeof groups)[number][0], string>;
 
 export function shortcutLinks(ids: string[], links: Link[]) {
@@ -285,7 +285,7 @@ export function TacticalCommandSheet({
               <div className="wf-groups">
                 {groups.map(([g, h, Icon, color]) => (
                   <button key={g} data-testid={'finder-' + g} onClick={() => filter(g)}>
-                    <img alt="" src={g === 'Work' && station ? stations[station].art : categoryArt[g]} />
+                    <img alt="" src={g === 'Work' && station ? stations[station].art : g === 'Galaxy' && station ? factionArt(factionId) : categoryArt[g]} />
                     <Icon size={19} style={{ color }} />
                     <span>
                       <strong>{g}</strong>

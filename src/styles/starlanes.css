@@ -1,0 +1,178 @@
+/* A consistent cut-metal frame for illustrated places, choices and the menu. */
+:is(.sb-title,.datapad-shell[data-interface="starbound"]) {
+  --sl-corner: 3px;
+  --sl-caption: #c5d4e3;
+  --sl-face: #fff6e8;
+  --sl-trim: var(--sb-allegiance,var(--fd-light,#ffbe68));
+  --sl-keyline: color-mix(in srgb,var(--sl-trim) 26%,#142536);
+  --sl-well: color-mix(in srgb,var(--sl-trim) 3%,#060f18);
+  --sl-surface: color-mix(in srgb,var(--sl-trim) 6%,#0a1420);
+  --sl-scrim: linear-gradient(95deg,#050e19f7 0%,#050e19b0 48%,#050e1924 100%);
+}
+:is(.sb-creator [data-livery],.sl-story-heading,.sl-gallery button,.hub-banner[data-illustrated=true]) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+img.sl-banner,.sl-gallery button img {
+  pointer-events: none;
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:is(.sb-creator [data-livery],.sl-story-heading[data-illustrated=true],.sl-gallery button,.hub-banner[data-illustrated=true])::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sl-scrim);
+}
+.sb-title .sb-creator [data-livery] {
+  align-items: flex-end;
+  gap: 9px;
+  min-height: 129px;
+  padding: 12px;
+  border-radius: var(--sl-corner);
+  background: #08101b;
+  border: 1px solid var(--sl-keyline);
+}
+.sb-title .sb-creator [data-livery]::before {
+  background: linear-gradient(0deg,#030c16 0%,#030c16d4 34%,#030c1608 88%);
+}
+.sb-title .sb-creator [data-livery][aria-pressed=true] {
+  border-color: var(--fd-light);
+  box-shadow: inset 0 -3px var(--fd-light);
+}
+.sb-title .sb-creator [data-livery]:hover { border-color: var(--fd-light) }
+.sb-title .sb-creator [data-livery] small { color: #e2e9f2; line-height: 1.35 }
+.sb-title .sb-creator [data-livery] strong { color: var(--sl-face); overflow-wrap: anywhere }
+.sb-title .sb-creator [data-livery][aria-pressed=true] strong { color: var(--fd-light) }
+.sb-title .sb-pass-art > :not(img) { filter: drop-shadow(0 2px 4px #000) }
+.sb-title .sb-editor .wf-section > button { background: var(--sl-surface) }
+.sb-title .sb-editor .wf-section > button :is(.wf-heading,svg) { color: var(--sl-face) }
+.sb-title .sb-editor .wf-section > button .font-mono-tabular,
+.sb-title .sb-editor .fd-era-index { color: var(--sl-trim) }
+.sb-title .sb-pair button,.sb-title .sb-start button:not([data-primary=true]),
+.sb-title .sb-creator :is(input,select) {
+  border-radius: var(--sl-corner);
+  border-color: var(--sl-keyline);
+}
+.sb-title .sb-index { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)) }
+.sb-title .sb-index button { padding: 0; letter-spacing: .04em }
+.sb-title .sl-gallery { margin-top: 28px }
+.sl-gallery > div { display: grid; gap: 8px }
+.sl-gallery button {
+  min-height: 100px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--sl-keyline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--sl-face);
+}
+.sl-gallery button span { display:flex; gap:10px; align-items:center; font:600 22px/1 var(--font-display); letter-spacing:.05em }
+.sl-gallery button svg { color:var(--sl-trim) }
+.sl-gallery button b { background: #050f1bd9; color:var(--sl-trim); font:bold 13px monospace; padding: 6px 8px }
+.sl-gallery button:is(:hover,:focus-visible) { border-color: var(--sl-trim) }
+@media(max-width:420px) {
+  .sb-title .sb-index button { font-size: clamp(10px,2.85vw,12px); letter-spacing: 0 }
+  .sb-title .sb-creator [data-livery] { padding:9px; flex-direction:column; align-items:start; justify-content:space-between; min-height:153px }
+  .sb-title .sb-creator [data-livery]::before { background:linear-gradient(0deg,#020812 0%,#030c16bf 53%,#030c1622 91%) }
+}
+
+/* The selected destination owns the illustration. Keep the labels in the same place. */
+.datapad-shell[data-interface] .sb-content .wf-views .hub-banner[data-illustrated=true] {
+  min-height: 96px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--sl-trim);
+  background: var(--sl-well);
+}
+.datapad-shell[data-interface] .sb-content .hub-banner[data-illustrated=true]::before { background:var(--sl-scrim) }
+.datapad-shell[data-interface] .hub-banner .hub-copy strong { color:var(--sl-face); letter-spacing:.055em }
+.datapad-shell[data-interface] .hub-banner .gc-location { color:var(--sl-trim); font-size:11px }
+.datapad-shell[data-interface] .wf-views [role=tab]:not([aria-selected=true]) { background: var(--sl-well) }
+.datapad-shell[data-interface] .wf-views [role=tab][aria-selected=true] { color:var(--sl-trim) }
+.datapad-shell[data-interface] .sb-content .sl-story-heading[data-illustrated=true] {
+  display:flex;
+  align-items:end;
+  min-height:clamp(120px,32cqi,208px);
+  padding:14px 16px;
+  border-bottom:2px solid var(--sl-trim);
+}
+.datapad-shell[data-interface] .sl-story-heading[data-illustrated=true]::before {
+  background:linear-gradient(0deg,#050d18fa,#050d18aa 32%,transparent 80%);
+}
+.datapad-shell[data-interface] .sl-story-heading h3 { margin:0; text-wrap:balance; overflow-wrap:anywhere }
+.datapad-shell[data-interface] .sl-story-heading[data-illustrated=true] h3 { text-shadow:0 2px 6px #000; padding-top:33px }
+.datapad-shell[data-interface] .sl-story-heading button {
+  display:grid;
+  place-items:center;
+  position:absolute;
+  right:5px;
+  top:5px;
+  width:44px;
+  height:44px;
+  border:1px solid #e5f0ff4d;
+  color:white;
+  background:#050d19b5;
+  border-radius:var(--sl-corner);
+}
+.datapad-shell[data-interface] .year-track :is(.year-picker button,select,.year-waiting button,.story-plan,.everyday button) {
+  border-radius:var(--sl-corner);
+  border-color:var(--sl-keyline);
+}
+.datapad-shell[data-interface] .year-track :is(.year-picker select,.year-waiting button,.story-plan,.everyday button:enabled) {
+  background: var(--sl-surface);
+  color: var(--sl-caption);
+}
+.datapad-shell[data-interface] .year-track .everyday button:enabled:hover,
+.datapad-shell[data-interface] .year-track .year-picker button:hover { border-color: var(--sl-trim); color:var(--sl-face) }
+.datapad-shell[data-interface] .year-track .everyday-label { color:var(--sl-trim) }
+
+/* Use the same edges and heading scale in the left rail, vitals, finder and pause screens. */
+.datapad-shell[data-interface] :is(.android-top-bar,.sb-navigation,.sb-vitals,.sb-content,.wf-window,.modal-cinema-enter) :is(button,input,select):not(.story-answer,.ri-age,.ri-portrait) {
+  border-radius:var(--sl-corner);
+}
+.datapad-shell[data-interface] :is(.wf-section,.sb-navigation,.sb-vitals) .wf-heading {
+  color:var(--sl-face); letter-spacing:.035em; line-height:1.15;
+}
+.datapad-shell[data-interface] .wf-section > button[aria-expanded=true] {
+  background:linear-gradient(95deg,var(--fd-shade),var(--sl-well));
+  border-bottom:1px solid var(--sl-keyline);
+}
+.datapad-shell[data-interface] .wf-section > button[aria-expanded=false] { background:var(--sl-well) }
+.datapad-shell[data-interface] .wf-section > button h3 > span svg { color:var(--sl-trim) }
+.datapad-shell[data-interface] :is(.sb-navigation,.sb-vitals,.sb-content) .aaa-cinema-card {
+  border-radius:var(--sl-corner);
+  border-color:var(--sl-keyline);
+  background-color:var(--sl-well);
+}
+.datapad-shell[data-interface] .android-top-bar button[data-testid],
+.datapad-shell[data-interface] [data-testid=mobile-vitals-ribbon] { background:var(--sl-surface); border-color:var(--sl-keyline) }
+.datapad-shell[data-interface] .android-top-bar button[data-testid] svg { color:var(--sl-trim) }
+.datapad-shell[data-interface] .sl-menu-head {
+  min-height:90px;
+  background: var(--sl-scrim),var(--sl-base) center/cover;
+  border-bottom:2px solid var(--sl-trim);
+}
+.sl-menu-head > div > div { color:var(--sl-trim); overflow-wrap:anywhere }
+.sl-menu-links { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; background:var(--sl-keyline); flex:none }
+.sl-menu-links button { min-height:46px; color:var(--sl-caption); font-size:14px; font-weight:650; background:var(--sl-surface) }
+.sl-menu-links button:hover { color:var(--sl-trim) }
+.datapad-shell[data-interface] [data-testid=menu-resume] { background:var(--sl-trim); color:#06111c }
+.datapad-shell[data-interface] [data-testid=pause-modal] .wf-section { background:var(--sl-well); border-color:var(--sl-keyline); border-radius:var(--sl-corner) }
+.datapad-shell[data-interface] [data-testid=pause-modal] #pause-modal-title { color:var(--sl-face) }
+@media(max-height:480px) {
+  .datapad-shell[data-interface] .sl-menu-head { min-height:52px; padding-block:5px }
+}
+:root:is([data-oled=true],[data-surface-style=minimal]) .datapad-shell :is(.sl-banner,.sl-story-heading button) { display:none }
+:root:is([data-oled=true],[data-surface-style=minimal]) .datapad-shell[data-interface] .sb-content :is(.sl-story-heading,.hub-banner)[data-illustrated=true] {
+  min-height:0;
+  padding-block:8px;
+}
+:root:is([data-oled=true],[data-surface-style=minimal]) .datapad-shell .sl-story-heading[data-illustrated=true] h3 { padding-top:0 }

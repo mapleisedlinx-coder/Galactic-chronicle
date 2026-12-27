@@ -1,8 +1,8 @@
 {
-  "version": "8.8.1",
-  "codename": "Starbound",
-  "releasedLabel": "Version 8.8.1",
-  "summary": "Start at the hangar, find your station and jump straight to this year’s choices. Your colours follow your allegiance and your shortcuts follow your work.",
+  "version": "8.8.2",
+  "codename": "Starlanes",
+  "releasedLabel": "Version 8.8.2",
+  "summary": "See your allegiance from the hangar to the game menu. Explore 36 new illustrations and open the gallery from the title screen.",
   "roadmap": [
     {
       "version": "8.4",
@@ -36,6 +36,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v882_starlanes",
+      "title": "Places you remember",
+      "metric": "36 new scenes",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "Each faction has a home base. See it when choosing a life, opening your save or pausing play. Look for illustrated decisions in My Life and tap the corners icon to enlarge a scene."
+    },
     {
       "id": "v881_starbound",
       "title": "Step into the hangar",

@@ -20,9 +20,8 @@ test('every allegiance has a distinct accent and every station uses local art an
     assert.ok(existsSync('public/' + art), art);
     for (const id of links) assert.ok(valid.has(id), id);
   }
-  for (const {route, base} of Object.values(liveries)) {
+  for (const {route} of Object.values(liveries)) {
     assert.ok(valid.has(route), route);
-    assert.ok(existsSync('public/' + base), base);
   }
   assert.equal(colorsFor('unknown'), liveries.independent_civilian);
 });

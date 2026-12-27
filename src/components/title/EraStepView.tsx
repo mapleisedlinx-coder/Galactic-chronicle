@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { FactionCrestSvg } from '../FactionAndRankSvg';
+import { factionArt } from '../../engine/starlanes';
 import { colorsFor } from '../../engine/flightDeck';
 import { Minus, Plus } from 'lucide-react';
 import { formatGalacticYear, resolveFactionDossier } from '../../engine/engine';
@@ -226,6 +227,7 @@ export function EraStepView({ panel }: { panel: Props }) {
                             : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3] hover:text-white'
                         }`}
                       >
+                        <img className="sl-banner" src={factionArt(fac.id)} loading="lazy" alt=""/>
                         <FactionCrestSvg factionId={fac.id} size={34} framed={false} />
                         <span><strong>{fac.name}</strong>
                         <small>Led by {facDossier.activeLeader.name}</small></span>

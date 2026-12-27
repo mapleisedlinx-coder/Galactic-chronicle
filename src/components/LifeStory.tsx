@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Orbit, Sparkles } from 'lucide-react';
+import { chapterArt } from '../engine/starlanes';
+import { HubLocation } from './TabActionGrid';
+import { useOptionalLightbox } from './ImageLightbox';
+import { useContext, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Maximize2, Orbit, Sparkles } from 'lucide-react';
 import { useGameState } from '../context/GameStateContext';
 import { ambitions, progress } from '../engine/infiniteLives';
 import { busy, freeTime, inStory } from '../engine/lifeFlow';
@@ -27,6 +30,9 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
   const current = agenda.find(v => v.id === selected) ?? agenda[0];
   const index = agenda.indexOf(current);
   const story = current?.story;
+  const { station } = useContext(HubLocation);
+  const viewer = useOptionalLightbox();
+  const art = story && chapterArt(story.id, s.factionId, station);
   const {goal,reward,lastActivity} = s.lifeLine ?? {};
   const last = lastActivity?.year === s.currentYear-1 ? lastActivity : undefined;
   const log = s.chronicle.filter(e => e.age === s.age && e.year === s.currentYear);
@@ -93,7 +99,15 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
       {focus === 'work' && <WorkMail state={s} catalog={c} commit={commit} onReceipt={mailReceipt}/>}
       {!reading && story && <section data-testid={'story-'+story.id} key={story.id} className="story-choice">
         {story.cause && <div className="turn-origin" data-testid="turn-origin">{story.cause}</div>}
-        <h3 tabIndex={-1} id="year-story-title">{story.title}</h3><p>{story.text}</p>
+        <div className="sl-story-heading" data-illustrated={!!art}>
+          {art && <img src={art} className="sl-banner" alt="" data-testid="moment-art"/>}
+          <h3 tabIndex={-1} id="year-story-title">{story.title}</h3>
+          {art && viewer && <button type="button" aria-label="Enlarge scene" data-testid="inspect-moment"
+            onClick={()=>viewer.openLightbox([{kind:'image',src:art,title:story.title,alt:story.title}])}>
+            <Maximize2 size={16} aria-hidden/>
+          </button>}
+        </div>
+        <p>{story.text}</p>
         {story.id==='workshop' && <RelayProgress work={s.dock?.workshop}/>}
         {story.choices.map(o => <button type="button" key={o.id} className="story-answer"
           disabled={!!o.lock} data-testid={'answer-'+story.id+'-'+o.id} onClick={() => respond(o)}>
@@ -123,7 +137,7 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
         requestAnimationFrame(() => {
           const title = document.getElementById('year-story-title');
           title?.focus({ preventScroll: true });
-          title?.parentElement?.scrollIntoView({ block: 'center' });
+          title?.closest('.story-choice')?.scrollIntoView({ block: 'center' });
         });
       }}/>
     {!!log.length && <details className="year-log" data-testid="year-log">

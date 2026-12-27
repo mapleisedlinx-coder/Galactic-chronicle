@@ -99,6 +99,12 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   const densityLabel =
     graphicsPrefs.layoutDensity.charAt(0).toUpperCase() + graphicsPrefs.layoutDensity.slice(1);
 
+  const destinations = [
+    ['graphics', 'Display', openGraphics, toggleGraphics],
+    ['audio', 'Audio', openAudio, toggleAudio],
+    ['system', 'Saves', openSystem, toggleSystem],
+  ] as const;
+
   return (
     <div
       role="dialog"
@@ -116,10 +122,10 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           <div className="w-10 h-1 rounded-full bg-white/20" aria-hidden="true" />
         </div>
 
-        <div className="shrink-0 flex items-center justify-between gap-4 border-b border-white/[0.1] bg-[#0B0E12] px-4 sm:px-5 py-3.5">
+        <div className="sl-menu-head shrink-0 flex items-center justify-between gap-4 border-b border-white/[0.1] bg-[#0B0E12] px-4 sm:px-5 py-3.5">
           <div className="min-w-0">
             <div className="font-mono-tabular text-[10px] text-[#D98A2B] tracking-[0.06em]">
-              GALACTIC CHRONICLE
+              {activeState ? [activeState.name, activePlanetName].filter(Boolean).join(' · ') : 'Galactic Chronicle'}
             </div>
             <h2
               id="pause-modal-title"
@@ -138,12 +144,27 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           </button>
         </div>
 
+        <nav className="sl-menu-links" aria-label="Game menu shortcuts">
+          {destinations.map(([id, label, expanded, toggle]) => (
+            <button key={id} type="button" aria-controls={'settings-' + id}
+              data-testid={'menu-jump-' + id}
+              onClick={() => {
+                if (!expanded) toggle();
+                requestAnimationFrame(() => {
+                  const section = document.getElementById('settings-' + id);
+                  section?.querySelector('button')?.focus({preventScroll:true});
+                  section?.scrollIntoView({block:'start'});
+                });
+              }}>{label}</button>
+          ))}
+        </nav>
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-4 space-y-3">
           {/* Primary Resume + Global Menu Collapse Controls */}
           <div className="space-y-2">
             <button
               type="button"
               onClick={onResume}
+              data-testid="menu-resume"
               className="w-full min-h-[46px] rounded-md bg-[#D98A2B] text-[#090B0E] text-sm font-bold hover:bg-[#E59B3E]"
             >
               Resume Chronicle
@@ -327,6 +348,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             open={openGraphics}
             onToggle={toggleGraphics}
             compact
+            id="settings-graphics"
             testId="menu-section-graphics"
           >
             <GraphicsSettingsPanel
@@ -342,7 +364,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
 
           {/* Audio & Soundtrack */}
           <CollapsibleSection
-            title="Audio & Soundtrack"
+            title="Audio & soundtrack"
             meta={muted ? 'Muted' : 'Active'}
             metaAccentClass={muted ? 'text-[#F5A3A3]' : 'text-[#7FE0AE]'}
             icon={
@@ -355,6 +377,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             open={openAudio}
             onToggle={toggleAudio}
             compact
+            id="settings-audio"
             testId="menu-section-audio"
           >
             <div className="p-3.5 space-y-2.5">
@@ -373,7 +396,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           {/* App Updates */}
           {updater && (
             <CollapsibleSection
-              title="App Updates"
+              title="App updates"
               meta={
                 updater.status === 'available' || updater.status === 'native_required'
                   ? 'Update Ready'
@@ -416,6 +439,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             open={openSystem}
             onToggle={toggleSystem}
             compact
+            id="settings-system"
             testId="menu-section-system"
           >
             <div className="p-3.5 space-y-3">

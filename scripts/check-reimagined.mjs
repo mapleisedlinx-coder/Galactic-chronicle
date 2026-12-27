@@ -49,6 +49,17 @@ try {
     await page.goto('http://127.0.0.1:4183/');
     await byId('title-new-life-btn').waitFor();
     await page.screenshot({path:'ui-checks/starbound-title.png'});
+    await tap('jump-gallery');
+    await page.screenshot({path:'ui-checks/starlanes-gallery.png'});
+    for (const [collection, total] of [['factions', 19], ['stations', 18], ['moments', 17]]) {
+      await tap('gallery-' + collection);
+      assert.equal(await byId('lightbox-counter').innerText(), '1 / ' + total);
+      await tap('lightbox-next-btn');
+      assert.equal(await byId('lightbox-counter').innerText(), '2 / ' + total);
+      await tap('lightbox-zoom-btn');
+      assert.equal(await byId('lightbox-zoom-btn').getAttribute('aria-pressed'), 'true');
+      await tap('lightbox-close-btn');
+    }
     await tap('title-new-life-btn');
     const index = page.getByLabel('Jump to era');
     await index.selectOption('age_of_rebellion');
@@ -56,6 +67,8 @@ try {
     await tap('creator-next-step-btn');
     await byId('character-name-input').fill('Mira Lor');
     assert.match(await byId('creator-pass').innerText(), /Mira Lor/);
+    assert.equal(await byId('creator-pass').locator('.sb-pass-art > img').getAttribute('src'),
+      './art/factions/rebel_alliance.webp');
     await page.screenshot({path:'ui-checks/starbound-creator.png'});
     await page.setViewportSize({width:320,height:800});
     assert.ok(await byId('creator-pass').isHidden());
@@ -136,7 +149,7 @@ try {
       }));
     },next);
     await page.goto('http://127.0.0.1:4183/');
-    await page.getByRole('button',{name:'What’s new in Starbound'}).tap();
+    await page.getByRole('button',{name:'What’s new in Starlanes'}).tap();
     await byId('release-roadmap').locator('summary').tap();
     assert.match(await byId('release-roadmap').innerText(),/Living Galaxy/);
     await tap('release-briefing-close-btn');
@@ -244,6 +257,23 @@ try {
     await tap('scene-surface');
     await tap('read-year');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'current-year');
+    // This legacy save opens on pending work mail. Inspect a story, then return to that mail.
+    const moments = byId('year-picker');
+    assert.equal(await moments.inputValue(), 'work');
+    await moments.selectOption('story/workshop');
+    await byId('moment-art').evaluate(image => image.decode());
+    assert.equal(await byId('moment-art').getAttribute('src'), './art/moments/learning.webp');
+    await page.screenshot({path:'ui-checks/starlanes-workshop.png'});
+    await tap('inspect-moment');
+    await byId('image-lightbox-modal').waitFor();
+    await tap('lightbox-close-btn');
+    await moments.selectOption('work');
+    await tap('open-system-menu-btn');
+    await tap('menu-jump-graphics');
+    assert.equal(await byId('menu-section-graphics').getAttribute('data-collapsed'), 'false');
+    await page.screenshot({path:'ui-checks/starlanes-settings.png'});
+    await tap('menu-resume');
+    await byId('pause-modal').waitFor({state:'hidden'});
     await tap('deck-toggle');
     assert.equal(await byId('deck-toggle').getAttribute('aria-expanded'), 'true');
     assert.ok(await byId('flight-deck').locator('nav button:visible').count() > 0);
