@@ -1,3 +1,4 @@
+import { FreeAlternative } from './FreeAlternative';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
@@ -277,6 +278,8 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
             </span>
           </div>
 
+          {(actionsLocked || hobbies.some(h => !checkHobbyAccess(h,state.age).allowed || state.credits < h.cost)) &&
+            <FreeAlternative state={state} action="club" run={onRunExpansion}/>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {hobbies.map((track) => {
               const xp = daily.hobbyMastery[track.id] ?? 0;

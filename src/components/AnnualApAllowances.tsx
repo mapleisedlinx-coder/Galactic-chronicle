@@ -1,3 +1,5 @@
+import { DirectoryContext } from './wayfinding';
+import { hasEverydayChoice } from '../engine/yearChoices';
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Flame } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -26,6 +28,9 @@ export const AnnualApAllowances: React.FC<AnnualApAllowancesProps> = ({
   const { overtime } = summary;
   const freeTotal =
     summary.freeCheckInRemaining + summary.freeMealRemaining + summary.freeTravelRemaining;
+  const directory = React.useContext(DirectoryContext);
+  const free = !summary.unlimited && summary.ap <= 0 && hasEverydayChoice(state)
+    ? directory.find(d => d.id === 'jump-free-activities' && !d.locked) : undefined;
   const showOvertimeTrigger =
     Boolean(onTakeOvertime) &&
     state.alive &&
@@ -51,7 +56,7 @@ export const AnnualApAllowances: React.FC<AnnualApAllowancesProps> = ({
           <div className="text-[10px] text-[#8DA0B5] font-mono-tabular leading-tight mt-0.5 truncate">
             {summary.unlimited
               ? 'Sandbox Unlimited'
-              : `Free ${freeTotal}/3 · Bonus ${summary.bonusUsed}/${summary.bonusCap} · OT ${summary.overtimeUsed}/${summary.overtimeMax}`}
+              : `Routines ${freeTotal}/3 · Bonus ${summary.bonusUsed}/${summary.bonusCap} · OT ${summary.overtimeUsed}/${summary.overtimeMax}`}
           </div>
         </div>
         <span className="text-[#8DA0B5] shrink-0">
@@ -136,6 +141,10 @@ export const AnnualApAllowances: React.FC<AnnualApAllowancesProps> = ({
         </div>
       )}
 
+      {free && <button type="button" data-testid="ap-free-choices" onClick={free.action}
+        className="w-full min-h-[44px] text-xs bg-[#102827] text-[#A7F3D0]">
+        Free activities in My Life ›
+      </button>}
       {showOvertimeTrigger && (
         <div className="border-t border-white/[0.06] px-2.5 py-2 space-y-2">
           {overtime.canTake && overtime.nextStep ? (

@@ -6,6 +6,8 @@ import { buildCatalogForEra } from './testCatalog';
 import { personalMail, answerPersonalMail } from './personalMail';
 import type { CharacterState } from './types';
 
+import { createEmptyAnnualApLedger } from './actionPoints';
+import { takeSmallAction } from './yearChoices';
 import { personalYear } from './personalYear';
 import { historyFor, temperament, tuitionQuote, type Topic } from './sharedLife';
 import { enrollEducation } from './simulation/education';
@@ -28,28 +30,38 @@ test('40 family and gift cases deliver a letter only after a successful interact
         const s = { ...setup(action === 'gift' ? 'Friend' : 'Parent'), age: 10 + i * 2, credits, actionsRemaining };
         s.relationships[0].affinity = affinity;
         const res = interactWithRelationship(s, 'home', action);
-        assert.equal(res.success, actionsRemaining > 0 && (action !== 'gift' || credits >= 350));
+        assert.equal(res.success, action !== 'gift' || (actionsRemaining > 0 && credits >= 350));
         assert.deepEqual(personalMail(res.state), []);
         const next = reload(ageUpYear(res.state, catalog, () => 0.5));
         assert.equal(next.age, s.age + 1);
         assert.equal(res.state.chronicle.length > 0 && res.state.chronicle[0] !== s.chronicle[0], res.success);
         const letters = personalMail(next).filter(l => l.topic === action);
         assert.equal(letters.length, Number(res.success), action);
-        if (!res.success) continue;
+        assert.equal(res.state.actionsRemaining, actionsRemaining - Number(res.success && action === 'gift'));
+        if (!res.success) {
+          assert.equal(res.state, s);
+          const made = takeSmallAction(s,'keepsake','home');
+          assert.ok(made.success);
+          assert.equal(made.state.actionsRemaining,actionsRemaining);
+          assert.equal(made.state.credits,credits);
+          const later = reload(ageUpYear(made.state, catalog, () => 0.5));
+          assert.equal(personalMail(later).filter(l => l.topic === 'gift').length,1);
+          continue;
+        }
         delivered++;
         assert.equal(letters[0].topic, action);
         assert.ok(!personalMail(ageUpYear(s, catalog, () => 0.5)).some(l => l.topic === action));
       }
     }
   }
-  assert.equal(delivered, 18);
+  assert.equal(delivered, 33);
 });
 
 test('nine parent and gift replies are free, recorded and cannot be replayed after loading', () => {
   let count = 0;
   for (const action of ['argue','compliment','deep_talk','gift'] as const) {
     const s = { ...setup(action === 'gift' ? 'Friend' : 'Guardian'), credits: 350 };
-    const due = { ...interactWithRelationship(s,'home',action).state, age: 17, actionsRemaining: 0 };
+    const due = { ...interactWithRelationship(s,'home',action).state, age: 17, actionsRemaining: 0, annualApLedger: createEmptyAnnualApLedger() };
     const [letter] = personalMail(due);
     for (const [index, option] of letter.options.entries()) {
       const result = answerPersonalMail(due, letter.key, index)!;

@@ -1,3 +1,5 @@
+import { relationshipOffer } from '../engine/yearChoices';
+import { FreeAlternative } from './FreeAlternative';
 import { tuitionQuote } from '../engine/sharedLife';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useState } from 'react';
@@ -471,7 +473,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                           <button
                             key={act.id}
                             type="button"
-                            disabled={isOutOfActions(state) || !state.alive}
+                            disabled={!!relationshipOffer(state,rel,act.id).lock}
                             onClick={() =>
                               runAction(
                                 interactWithRelationship(state, rel.id, act.id),
@@ -488,9 +490,11 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                                 : 'border-[#253142] bg-[#16202C] text-[#CBD5E1] hover:border-[#E0A43E]'
                             }`}
                           >
-                            {act.label}
+                            {act.label} · {relationshipOffer(state,rel,act.id).label}
                           </button>
                         ))}
+                        {relationshipOffer(state,rel,'gift').lock &&
+                          <FreeAlternative state={state} action="keepsake" person={rel} run={runAction}/>}
                       </div>
                     </div>
                   );

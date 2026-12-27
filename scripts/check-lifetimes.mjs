@@ -8,12 +8,14 @@ import {
   getTransitionOutcomeForCharacter, resolveCareerMilestone, migrateCharacterState,
 } from '../src/engine/engine.ts';
 import { answerPersonalMail, personalMail } from '../src/engine/personalMail.ts';
-import { socialLock } from '../src/engine/closeTies.ts';
+import { interactWithRelationship } from '../src/engine/simulation/relationships.ts';
+import { relationshipOffer } from '../src/engine/yearChoices.ts';
+import { canVisit, socialLock } from '../src/engine/closeTies.ts';
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, years: 0, replies: 0, restores: 0, topics: {} };
+const results = { lives: 0, years: 0, replies: 0, conversations: 0, restores: 0, topics: {} };
 for (let i = start; i < start + count; i++) {
   const era = BASE_CATALOG.eras[i % BASE_CATALOG.eras.length];
   const rng = makeSeededRng(82000 + i);
@@ -49,6 +51,17 @@ for (let i = start; i < start + count; i++) {
     }
     if (!s.alive) break;
     if (!socialLock(s)) {
+      if (s.age % 5 === 1 && s.age >= 6) {
+        const person = s.relationships.find(canVisit);
+        if (person) {
+          const result = interactWithRelationship(s,person.id,'deep_talk',rng);
+          assert.ok(result.success,label);
+          assert.equal(result.state.actionsRemaining,s.actionsRemaining,label);
+          s = result.state;
+          assert.equal(relationshipOffer(s,person,'deep_talk').lock,'Done this year',label);
+          results.conversations++;
+        }
+      }
       const letter = personalMail(s,c)[0];
       if (letter) {
         const reply = answerPersonalMail(s,letter.key,Math.floor(rng() * letter.options.length),c);

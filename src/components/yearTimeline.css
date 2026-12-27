@@ -1,0 +1,70 @@
+.year-feed { container-type: inline-size }
+.year-feed select {
+  background: #11293d;
+  border: 1px solid #385771;
+  border-radius: 10px;
+  color: #e4f2ff;
+  font-size: 13px;
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px;
+  text-overflow: ellipsis;
+}
+.year-feed :is(select,button,summary):focus-visible { outline: 2px solid #ffcf87; outline-offset: 2px }
+.year-feed .gc-mail small { text-transform: none; letter-spacing: normal; display: block }
+.year-track { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px }
+.year-picker { display: flex; gap: 4px; align-items: center }
+.year-picker button {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #172c41;
+  color: #bbdaf4;
+}
+.year-picker strong { font-size: 12px; color: #ffcf87 }
+.year-waiting { display: grid; gap: 5px }
+.year-waiting button {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 620;
+  background: #16283a;
+  color: #b3dcff;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.year-waiting [data-testid=open-personal] { color: #ffc4d7; background:#342239 }
+.year-log summary { cursor: pointer; color: #b2cbe0; min-height:44px; padding: 12px 0 5px; font-size: 13px }
+.year-log > div { border-left: 2px solid #51738a; padding: 2px 10px; margin: 8px 0; font-size: 13px }
+.year-log strong { color: #bfe3ff }
+.everyday { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; border-top:1px solid #2e4b5d; padding-top:12px }
+.everyday-label { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px; color:#9ce3d6 }
+.everyday-label span { font-variant-numeric:tabular-nums; color:#eac387; font-size:12px; font-weight:650 }
+.everyday p { color:#acc0d0; font-size:12px; line-height:1.45 }
+.everyday p.everyday-memory { border-left:2px solid #456577; padding-left:9px; color:#cad9e7 }
+.everyday-person { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:center; gap:9px }
+.everyday-buttons { display:flex; flex-wrap:wrap; gap:6px }
+.everyday-buttons:empty { display:none }
+.everyday-buttons button {
+  flex: 1 1 auto;
+  background:#132d41;
+  border:1px solid #345770;
+  border-radius:10px;
+  color:#e5f1fa;
+  font-size:13px;
+  font-weight:650;
+  padding:6px 9px;
+}
+.everyday-buttons button:disabled { color:#8197a9; border-color:transparent; background:#112233 }
+.everyday-buttons [data-testid=today-argue]:enabled { color:#ffc4bc }
+.everyday-buttons button:hover:enabled { border-color:#9ce3d6 }
+.everyday-care { display:grid; gap:6px; border-left:2px solid #e4ab83; padding:0 0 0 10px }
+.everyday-care strong { color:#ffd7b9 }
+.everyday p.everyday-result { background:#103638; color:#b4efe5; padding:9px 12px; font-size:13px; border-radius:9px }
+@container (min-width: 640px) {
+  .year-track > .story-choice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px }
+  .year-track > .story-choice > :not(button), .year-track .story-answer:last-child:nth-of-type(odd) { grid-column: 1/-1 }
+}

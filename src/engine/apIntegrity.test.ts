@@ -159,7 +159,17 @@ describe('AP integrity, Overtime persistence, and Sandbox bypass', () => {
     assert.equal(res.success, true);
     assert.equal(res.state.stats.health, ot1.state.stats.health);
     assert.ok(res.state.stats.morale <= ot1.state.stats.morale + 10);
-    assert.equal(res.state.actionsRemaining, 0);
+    assert.equal(res.state.actionsRemaining, 1);
+    const loan = interactWithRelationship(res.state, 'rel_ally', 'ask_loan', () => 0.5);
+    assert.ok(loan.success);
+    assert.equal(loan.state.actionsRemaining, 0);
+    const ot2 = takeOvertimeActionPoint(loan.state);
+    assert.ok(ot2.success);
+    const talk = interactWithRelationship(ot2.state, 'rel_ally', 'deep_talk');
+    assert.ok(talk.success);
+    assert.equal(talk.state.annualApLedger?.overtimeActiveAction, true);
+    const paid = interactWithRelationship(talk.state, 'rel_ally', 'ask_loan', () => 0.5);
+    assert.equal(paid.state.annualApLedger?.overtimeActiveAction, false);
   });
 
   it('allows practiceHobby in Sandbox unlimitedActions mode even when actionsRemaining is 0', () => {

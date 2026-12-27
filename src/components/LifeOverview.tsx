@@ -317,7 +317,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
   return (
     <div className="lc" data-testid="life-overview">
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
-        {!s.prison && <LifeStory key={s.id+':'+s.currentYear} state={s} catalog={c} />}
+        {!s.prison && <LifeStory commit={props.commit} key={s.id+':'+s.currentYear} state={s} catalog={c} />}
       </LifeScene>
 
       <LifeDailyHub

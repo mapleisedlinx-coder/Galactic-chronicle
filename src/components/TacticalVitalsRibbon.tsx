@@ -50,7 +50,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
       Boolean(onMedbayTreat) &&
       state.alive &&
       !state.prison &&
-      ap > 0 &&
+      (unlimited || ap > 0) &&
       state.credits >= MEDBAY_PATCH_COST;
 
     return (
@@ -168,7 +168,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
                 playDatapadTone('confirm');
                 onMedbayTreat?.();
               }}
-              aria-label={`Quick Medbay Patch for 1 AP and ${MEDBAY_PATCH_COST} credits`}
+              aria-label={`Quick Medbay Patch for ${unlimited ? '' : '1 AP and '}${MEDBAY_PATCH_COST} credits`}
               className="min-w-[44px] border-l border-white/[0.1] bg-[#241215] px-2.5 inline-flex items-center justify-center text-[#F5A3A3] hover:bg-[#31171B] shrink-0"
             >
               <HeartPulse className="w-4 h-4" aria-hidden="true" />

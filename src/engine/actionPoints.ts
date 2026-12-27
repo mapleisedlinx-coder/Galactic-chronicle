@@ -744,7 +744,7 @@ export function getRepeatedActionPreviews(
   const ledger = ensureAnnualApLedger(state);
   const overtimeActive = Boolean(ledger.overtimeActiveAction);
   return Object.entries(ledger.actionUsage)
-    .filter(([, uses]) => typeof uses === 'number' && uses >= 1)
+    .filter(([key, uses]) => !key.startsWith('conversation:') && !key.startsWith('everyday:') && typeof uses === 'number' && uses >= 1)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, Math.max(1, limit))
     .map(([key, uses]) => ({

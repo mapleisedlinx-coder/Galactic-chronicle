@@ -21,8 +21,6 @@ import { deriveCrossSystemRipples } from '../engine/crossSystemRipples';
 import { deriveYearlyDispatches } from '../engine/livingDrama';
 import { getActiveEraPrologue } from '../engine/eraPrologues';
 import { getForceChildEraPrompt } from '../engine/dynastyPactsAndMilestones';
-import { WorkMail } from './WorkMail';
-import { PersonalMail } from './PersonalMail';
 import { getPromotionReviewSummary } from '../engine/workplaceStories';
 import { playDatapadTone } from '../engine/sound';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -111,29 +109,27 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
     if (!canSpin) return;
     setSpinning(true);
     playDatapadTone('nav');
-    window.setTimeout(() => {
-      const outcome = spinYearlyGambit(state);
-      setSpinning(false);
-      if (!outcome.success) return;
-      if (outcome.tier === 'jackpot') {
-        playDatapadTone('jackpot');
-      } else if (outcome.tier === 'hot') {
-        playDatapadTone('streak_up');
-      } else if (outcome.tier === 'win') {
-        playDatapadTone('confirm');
-      } else {
-        playDatapadTone('alert');
-      }
-      commit(
-        outcome.state,
-        outcome.message,
-        outcome.tier === 'jackpot' || outcome.tier === 'hot'
-          ? 'confirm'
-          : outcome.tier === 'bust'
-            ? 'alert'
-            : 'nav'
-      );
-    }, 280);
+    window.setTimeout(() => setSpinning(false), 280);
+    const outcome = spinYearlyGambit(state);
+    if (!outcome.success) return;
+    if (outcome.tier === 'jackpot') {
+      playDatapadTone('jackpot');
+    } else if (outcome.tier === 'hot') {
+      playDatapadTone('streak_up');
+    } else if (outcome.tier === 'win') {
+      playDatapadTone('confirm');
+    } else {
+      playDatapadTone('alert');
+    }
+    commit(
+      outcome.state,
+      outcome.message,
+      outcome.tier === 'jackpot' || outcome.tier === 'hot'
+        ? 'confirm'
+        : outcome.tier === 'bust'
+          ? 'alert'
+          : 'nav'
+    );
   };
 
   return (
@@ -227,8 +223,6 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
         )}
       </div>
 
-      <PersonalMail catalog={catalog} key={state.id + "/" + state.age} state={state} commit={commit}/>
-      <WorkMail key={state.id + '/' + state.age} state={state} catalog={catalog} commit={commit}/>
       {/* Promotion review still uses the full checklist on Career. */}
       {!state.prison && promoSummary.eligible && openCareer && (
         <div

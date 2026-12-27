@@ -1,9 +1,33 @@
 {
-  "version": "8.2.0",
-  "codename": "People Remember",
-  "releasedLabel": "Version 8.2",
-  "summary": "A classmate asks you to keep a secret. Three years later the academy asks for a reference. Eight years after that, you recognise a name on an evacuation list.",
+  "version": "8.3.0",
+  "codename": "A Life Worth Living",
+  "releasedLabel": "Version 8.3",
+  "summary": "Your year unfolds on My Life. Reply to a friend, make a decision at work or spend a quiet afternoon with someone, even when your last action point is gone.",
   "highlights": [
+    {
+      "id": "v830_year",
+      "title": "Your year on My Life",
+      "metric": "One timeline",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Jump between decisions, personal letters and work mail. Deadlines come first. Turn Auto off to choose your own activities and still see the stories."
+    },
+    {
+      "id": "v830_talk",
+      "title": "Time together",
+      "metric": "0 AP",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Compliment, have a deep talk or argue once each per person per year. What you say can change how they write back."
+    },
+    {
+      "id": "v830_alternatives",
+      "title": "Something you can do today",
+      "metric": "3 free activities",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Make a keepsake, join a strategy game or rest at home once a year. Rest restores up to eight health. Injuries still need treatment."
+    },
     {
       "id": "v820_mail",
       "title": "Personal mail in My Life",

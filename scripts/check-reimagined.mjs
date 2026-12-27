@@ -22,6 +22,71 @@ try {
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // The My Life timeline works with no credits, AP or automatic spending.
+  {
+    const life = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    life.lifeLine = { manual: true };
+    life.age = 17;
+    life.actionsRemaining = life.credits = 0;
+    life.stats.health = 50;
+    life.relationships = ['Ari','Vale'].map((name,i) => ({
+      id:'pal' + i, role:'Friend', name, species:'Human', age:17, affinity:42, alive:true,
+    }));
+    page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
+    page.on('pageerror',e => errors.push(e.message));
+    await page.addInitScript(state => {
+      const key = 'sw_life_sim_save_slots_v2';
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+        slot_1: { slotId:'slot_1', updatedAt:new Date().toISOString(), state },
+      }));
+    },life);
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    await byId('everyday').waitFor();
+    await tap('mobile-tab-path');
+    await byId('everyday').waitFor({state:'detached'});
+    const ribbon = byId('mobile-vitals-ribbon').getByRole('button').first();
+    if (await ribbon.getAttribute('aria-expanded') === 'false') await ribbon.tap();
+    await tap('ap-free-choices');
+    await byId('everyday').waitFor();
+    await byId('today-contact').selectOption('pal1');
+    assert.equal(await byId('story-auto').getAttribute('aria-checked'),'false');
+    const picker = byId('year-picker');
+    const original = await picker.inputValue();
+    await tap('story-next');
+    assert.notEqual(await picker.inputValue(),original);
+    await picker.selectOption(original);
+    assert.equal(await picker.inputValue(),original);
+    const card = byId('everyday');
+    for (const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      await card.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+        [...el.querySelectorAll('button,select')].every(b => b.getBoundingClientRect().height >= 44)));
+      await page.screenshot({path:'ui-checks/everyday-' + width + '.png'});
+    }
+    await page.setViewportSize({width:390,height:844});
+    await tap('today-deep_talk');
+    assert.match(await byId('today-result').innerText(),/Vale/);
+    await tap('today-club');
+    await tap('today-rest');
+    await tap('today-keepsake');
+    await page.waitForFunction(() => {
+      const s = JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state;
+      return s.stats.health === 58 && !s.actionsRemaining && !s.credits &&
+        s.relationships.find(r => r.id === 'pal1')?.affinity === 59;
+    });
+    await page.reload();
+    await tap('title-continue-btn');
+    await byId('today-contact').selectOption('pal1');
+    assert.ok(await byId('today-deep_talk').isDisabled());
+    for (const action of ['rest','club','keepsake']) assert.equal(await byId('today-' + action).count(),0);
+    await byId('today-contact').selectOption('pal0');
+    assert.ok(await byId('today-deep_talk').isEnabled());
+    await page.close();
+    console.log('8.3 Everyday choices fit three widths and persist across reload at zero AP and credits.');
+  }
   // 8.2 — a saved argument with no AP. Reply, leave the receipt and restore the same life.
   {
     const pilot = JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
