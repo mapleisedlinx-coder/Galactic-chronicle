@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canVisit, memory, socialLock } from './closeTies';
@@ -102,7 +103,7 @@ function note(s: Life, title: string, body: string, project?: Project): Life {
     id: makeUniqueChronicleId('ground', s.currentYear, s.chronicle, s.age),
     type:'life' as const, year:s.currentYear, age:s.age, title, body,
   };
-  return { ...s, lifeLine: { ...s.lifeLine, project }, chronicle:[entry,...s.chronicle].slice(0,120) };
+  return { ...s, lifeLine: { ...s.lifeLine, project }, chronicle:prependChronicle(entry, s.chronicle) };
 }
 const locked = (s: Life) => !!socialLock(s) || s.sandboxRules?.challenge != null;
 

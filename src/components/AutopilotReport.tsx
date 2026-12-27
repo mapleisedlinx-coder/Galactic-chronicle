@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChevronDown, History } from 'lucide-react';
 import { formatGalacticYear } from '../engine/engine';
 import type { AutopilotYear, CharacterState } from '../engine/types';

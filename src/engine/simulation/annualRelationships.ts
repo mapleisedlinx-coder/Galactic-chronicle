@@ -1,0 +1,73 @@
+import type { CharacterState, ChronicleEntry, EraData, RelationshipRecord } from '../types';
+import { formatGalacticYear, isChildRelationship, makeLogId } from '../enginePrimitives';
+import type { RngFn } from '../enginePrimitives';
+
+/** Log bereavements in contact order, before rivals and the final yearly tally. */
+export function ageRelationships(
+  state: CharacterState, era: EraData, alive: boolean, chronicle: ChronicleEntry[], rng: RngFn
+) {
+  const nextYear = state.currentYear + 1;
+  const nextAge = state.age + 1;
+  let inheritance = 0;
+  const agedRelationships: RelationshipRecord[] = state.relationships.map((rel) => {
+    if (rel.alive === false) {
+      return rel;
+    }
+    if (typeof rel.age === 'number') {
+      const nextRelAge = rel.age + 1;
+      const isParentOrGuardian = rel.role === 'Parent' || rel.role === 'Guardian';
+      if (isParentOrGuardian && alive) {
+        const parentSpeciesSpan =
+          era.speciesPool.find((s) => s.id === (rel.speciesId ?? state.speciesId))?.lifespanMax ??
+          state.lifespanMax ??
+          88;
+        const pastElderlyThreshold = nextRelAge >= Math.max(76, parentSpeciesSpan - 4);
+        const oldAgePassChance =
+          nextRelAge >= parentSpeciesSpan + 8 ? 1 : pastElderlyThreshold ? 0.24 : 0;
+        if (oldAgePassChance > 0 && rng() < oldAgePassChance) {
+          const keepsakeCredits =
+            rel.affinity >= 55
+              ? rel.careerTier === 'elite'
+                ? 1400
+                : rel.careerTier === 'established'
+                  ? 750
+                  : 350
+              : 0;
+          if (keepsakeCredits > 0) {
+            inheritance += keepsakeCredits;
+          }
+          chronicle.unshift({
+            id: makeLogId('parent_pass', nextYear, nextAge, chronicle.length + 1),
+            year: nextYear,
+            age: nextAge,
+            type: 'life',
+            title: `${rel.relationTitle ?? rel.role} ${rel.name} Passed Away`,
+            body: `${rel.name}${
+              rel.occupation ? ` (${rel.occupation})` : ''
+            } passed peacefully of old age at Age ${nextRelAge} in ${formatGalacticYear(
+              nextYear
+            )}.${
+              keepsakeCredits > 0
+                ? ` You inherited a family keepsake worth ${keepsakeCredits.toLocaleString()} credits.`
+                : ''
+            }`,
+          });
+          return {
+            ...rel,
+            age: nextRelAge,
+            alive: false,
+            deceasedYear: nextYear,
+            causeOfDeath: 'Passed peacefully of old age',
+          };
+        }
+      }
+      return { ...rel, age: nextRelAge };
+    }
+    if (isChildRelationship(rel)) {
+      return { ...rel, isChild: true, age: 1 };
+    }
+    return rel;
+  });
+
+  return { agedRelationships, inheritance };
+}

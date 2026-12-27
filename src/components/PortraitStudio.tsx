@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { CharacterState } from '../engine/types';
 import { deriveAgeStage } from '../engine/characterVisual';
 import {

@@ -4,8 +4,6 @@ import {
   Globe2,
   HeartPulse,
   Rocket,
-  Shield,
-  Swords,
   UserPlus,
   Users,
   X,

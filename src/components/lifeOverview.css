@@ -52,7 +52,7 @@
 .lc-profile {
   background:
     linear-gradient(90deg, #07121de8 10%, #0715238c 74%, #05132030),
-    var(--art-sunrise, url(./art/sunrise.webp)) center 55% / cover;
+    var(--art-sunrise, url(/art/sunrise.webp)) center 55% / cover;
   padding: 20px 16px;
   text-shadow: 0 2px 5px #000;
 }

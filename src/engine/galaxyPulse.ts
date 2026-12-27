@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import {
   hash,
   forkWorld,
@@ -75,17 +76,14 @@ function item(
   };
 }
 function note(s: Life, title: string, body: string) {
-  s.chronicle = [
-    {
+  s.chronicle = prependChronicle({
       id: makeUniqueChronicleId('pulse', s.currentYear, s.chronicle, s.age),
       title,
       body,
       age: s.age,
       year: s.currentYear,
       type: 'life' as const,
-    },
-    ...s.chronicle,
-  ].slice(0, 120);
+    }, s.chronicle);
 }
 export function openingPassage(s: Life, c: GameCatalog): Life {
   if (!s.world || !c.planets.some((v) => v.id === 'ryloth')) return s;

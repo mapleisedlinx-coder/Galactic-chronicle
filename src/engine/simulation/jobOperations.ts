@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { spendActionPoint } from '../actionPoints';
 import type { CharacterState, ChronicleEntry, GameCatalog, JobOperationDef, StatModifiers } from '../types';
 import { recordGameplayDivergenceSignal } from '../divergenceEngine';
@@ -463,7 +464,7 @@ export function executeJobOperation(
       statProgress: updatedStats.statProgress,
       forceLevel: updatedStats.forceLevel,
       forceAlignment: updatedStats.forceAlignment,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     };
 
     if (!younglingDrill && job.rankTier >= 4) {
@@ -513,7 +514,7 @@ export function executeJobOperation(
           health: clamp(apJobOp.state.stats.health - 2, 10, 100),
           morale: clamp(apJobOp.state.stats.morale - 3, 0, 100),
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -547,7 +548,7 @@ export function executeJobOperation(
         health: clamp(apJobOp.state.stats.health + healthLoss, 5, 100),
         morale: clamp(apJobOp.state.stats.morale + moraleLoss, 0, 100),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

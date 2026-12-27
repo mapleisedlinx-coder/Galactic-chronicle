@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life, CustomDroidRecord } from './types';
 import { flightBlocked } from './afterlight';
 import { spendActionPoint } from './actionPoints';
@@ -279,17 +280,14 @@ export function settleSignal(s: Life, choice: Choice | 'recall'): Life {
     stats: report?.choice === 0 ? scaled.stats : s.stats,
     statProgress: report?.choice === 0 ? scaled.statProgress : s.statProgress,
     signal: { year: s.currentYear, reports, lost: !report },
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeUniqueChronicleId('signal', s.currentYear, s.chronicle, s.age),
         title,
         body,
         age: s.age,
         year: s.currentYear,
         type: finale ? ('milestone' as const) : ('life' as const),
-      },
-      ...s.chronicle,
-    ].slice(0, 120),
+      }, s.chronicle),
   };
 }
 

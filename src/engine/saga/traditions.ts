@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 import sagaCatalog from '../../data/saga_expansion.json';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { recordGameplayDivergenceSignal } from '../divergenceEngine';
@@ -357,7 +358,7 @@ export function rallyMandalorianClan(state: CharacterState, clanId: string): Sag
 export function challengeForDarksaber(
   state: CharacterState,
   catalog?: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SagaActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while imprisoned.' };

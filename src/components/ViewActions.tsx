@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChevronDown, ShoppingBag } from 'lucide-react';
 import { itemTypes } from '../engine/inventory';
 import type { CharacterState, LifeAssetType } from '../engine/types';

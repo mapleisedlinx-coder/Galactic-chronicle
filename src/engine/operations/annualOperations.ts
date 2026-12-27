@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import type {
   ArchaeologyState,
@@ -59,7 +61,7 @@ export function getAnnualSystems2To7Economy(state: CharacterState): {
 export function tickSystems2To7Year(
   state: CharacterState,
   _catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterState {
   if (!state.alive) return state;
 
@@ -135,7 +137,7 @@ export function tickSystems2To7Year(
         compromised: true,
       };
       nextHeat = clamp(nextHeat + 25, 0, 100);
-      nextChronicle = [
+      nextChronicle = prependChronicle(
         makeChronicle(
           state,
           'esp_decay_blown',
@@ -143,8 +145,8 @@ export function tickSystems2To7Year(
           `Cover Compromised: "${nextEspionage.codename}"`,
           `Neglected security protocols let auditors uncover your covert identity! You burned your dead-drop before arrest (+25 Galactic Heat).`
         ),
-        ...nextChronicle,
-      ].slice(0, 120);
+        nextChronicle,
+      );
     } else {
       nextEspionage = {
         ...nextEspionage,

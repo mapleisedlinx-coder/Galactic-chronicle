@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import { spendActionPoint } from '../actionPoints';
 import type { CharacterState, FleetCategory, FleetCommandState, FleetOperationId } from '../types';
@@ -169,16 +171,13 @@ export function commissionFleetCommand(
     credits: state.credits - cost,
     factionRep: nextRep,
     fleetCommand: nextFleet,
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'fleet_comm',
         'milestone',
         `${verb} ${callsign}`,
         `Took command of ${callsign} (${def.name}) for ${cost.toLocaleString()} credits${repCost > 0 ? ` via faction requisition` : ''}.`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
 
   return {
@@ -246,16 +245,13 @@ export function upgradeFleetHull(state: CharacterState): SystemActionResult {
       upgradeLevel: nextLvl,
       readiness: 100,
     },
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'fleet_refit',
         'milestone',
         `${fc.callsign} Refitted to Mk ${nextLvl}`,
         `Upgraded ${fc.callsign} (${fc.hullName}) with military-grade shields and targeting computers.`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
   return {
     state: nextState,
@@ -267,7 +263,7 @@ export function upgradeFleetHull(state: CharacterState): SystemActionResult {
 export function executeFleetOperation(
   state: CharacterState,
   opId: FleetOperationId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SystemActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   const fc = state.fleetCommand;
@@ -351,10 +347,7 @@ export function executeFleetOperation(
         shipsCaptured: prevStats.shipsCaptured,
       },
     },
-    chronicle: [
-      makeChronicle(state, 'fleet_op', won ? 'milestone' : 'warning', headline, body),
-      ...state.chronicle,
-    ].slice(0, 120),
+    chronicle: prependChronicle(makeChronicle(state, 'fleet_op', won ? 'milestone' : 'warning', headline, body), state.chronicle),
   };
 
   return { state: nextState, success: true, message: headline };

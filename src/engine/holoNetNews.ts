@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import type {
   CharacterState,
   GameCatalog,
@@ -6,7 +7,7 @@ import type {
   PlanetData,
 } from './types';
 
-type RngFn = () => number;
+
 
 export const MAX_HOLONET_ARCHIVE_ITEMS = 28;
 

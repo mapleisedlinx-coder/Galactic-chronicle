@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { checkedOrder, settleFront } from '../frontlines';
 import { currentPlan, settleBeacon } from '../beacon';
@@ -497,7 +498,7 @@ export function applyMilitaryBattleOutcome(
       planetControlOverrides: nextPlanetOverrides,
     },
     militaryCombat: nextMilitary,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 
   return {

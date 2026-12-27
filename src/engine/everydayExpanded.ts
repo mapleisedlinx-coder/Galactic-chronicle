@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
@@ -192,7 +193,7 @@ export function moveNeighborhoodDistrict(
 export function enrollHigherEducation(
   state: CharacterState,
   academyId: HigherEducationId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.age < 15) return { state, success: false, message: 'Must be at least 15 to enroll in higher academies.' };
@@ -243,7 +244,7 @@ export const OPERA_ARTS_ENTRY_COST = 250;
 export function competePodracingOrArts(
   state: CharacterState,
   mode: 'podracing' | 'opera_arts',
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.age < 12) return { state, success: false, message: 'Too young for professional circuits or gala stages.' };
@@ -453,7 +454,7 @@ export function districtBill(state:CharacterState) {
 
 export function advanceEverydayExpandedOnAgeUp(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterState {
   if (!state.alive) return state;
   const cur = ensureEverydayExpandedState(state);

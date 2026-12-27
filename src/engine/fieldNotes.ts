@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { schools, turningPoints } from '../data/field_notes.json';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -10,8 +11,8 @@ export function schoolOptions(s:Life,c:GameCatalog) {
   return schools.filter(v=>v.id!=='enclave'||temple);
 }
 function note(s:Life,title:string,body:string): Life {
-  return {...s,chronicle:[{id:makeUniqueChronicleId('notes',s.currentYear,s.chronicle,s.age),age:s.age,
-    year:s.currentYear,title,body,type:'life' as const},...s.chronicle].slice(0,120)};
+  return {...s,chronicle:prependChronicle({id:makeUniqueChronicleId('notes',s.currentYear,s.chronicle,s.age),age:s.age,
+    year:s.currentYear,title,body,type:'life' as const}, s.chronicle)};
 }
 const ready=(s:Life)=>s.alive && !s.prison && !s.pendingEventId && !s.pendingTransitionId &&
   !s.pendingPromotionOffer && !s.pendingCareerMilestoneId && !s.worldStory?.pendingArrival &&

@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { spendActionPoint } from '../actionPoints';
@@ -85,7 +86,7 @@ export function advanceAlternateEraCrisis(
           morale: clamp(apCris.state.stats.morale - 5, 0, 100),
           health: clamp(apCris.state.stats.health - (approach === 'military' ? 6 : 2), 1, 100),
         },
-        chronicle: [failEntry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(failEntry, state.chronicle),
       },
     };
   }
@@ -177,7 +178,7 @@ export function advanceAlternateEraCrisis(
           crisisCampaign: updatedCampaign,
         },
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

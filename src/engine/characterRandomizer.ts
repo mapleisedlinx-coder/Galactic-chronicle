@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import type { CharacterGender, CharacterOriginId, GameCatalog } from './types';
 import { getActiveFactionsForEra } from './catalogIndex';
 import { ALL_ORIGIN_IDS } from './origins';
@@ -405,7 +406,7 @@ const GENDER_POOL: readonly CharacterGender[] = ['male', 'female', 'non-binary']
 
 const ORIGIN_IDS: readonly CharacterOriginId[] = ALL_ORIGIN_IDS;
 
-function pickIndex(length: number, rng: () => number): number {
+function pickIndex(length: number, rng: RngFn): number {
   if (length <= 1) return 0;
   const r = Math.min(0.9999999, Math.max(0, rng()));
   return Math.floor(r * length);
@@ -432,7 +433,7 @@ function capitalizeNameToken(raw: string): string {
  */
 export function synthesizeStarWarsName(
   options?: NameGeneratorOptions,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): string {
   const speciesKey = options?.speciesId && SPECIES_NAME_PROFILES[options.speciesId]
     ? options.speciesId
@@ -471,7 +472,7 @@ export function synthesizeStarWarsName(
  */
 export function generateRandomCitizenName(
   previousName?: string,
-  rng: () => number = Math.random,
+  rng: RngFn = Math.random,
   options?: NameGeneratorOptions
 ): string {
   const style: NameGenerationStyle = options?.style ?? (options?.speciesId ? 'species_era' : 'curated');
@@ -532,7 +533,7 @@ export function generateRandomNameBatch(
   count: number = 4,
   options?: NameGeneratorOptions,
   excludeNames: readonly string[] = [],
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): string[] {
   const seen = new Set<string>(excludeNames.map((n) => n.trim().toLowerCase()));
   const batch: string[] = [];
@@ -569,7 +570,7 @@ export function generateRandomNameBatch(
 export function generateRandomCharacterSetup(
   catalog: GameCatalog,
   current?: Partial<CharacterCreatorSetup>,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterCreatorSetup {
   const eras = catalog.eras;
   const eraPool =

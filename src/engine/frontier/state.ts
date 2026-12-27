@@ -1,11 +1,9 @@
 import { clampInteger as clamp } from '../limits';
 import frontierContentJson from '../../data/frontier_content.json';
-import { makeUniqueChronicleId } from '../chronicleIds';
 import type {
   AuctionBidderDef,
   CabinAmenityDef,
   CharacterState,
-  ChronicleEntry,
   FleetFormationDef,
   FrontierCatalogData,
   FrontierState,
@@ -46,23 +44,6 @@ export function hashSeed(input: string): number {
     h = Math.imul(h, 16777619);
   }
   return h >>> 0;
-}
-
-export function makeChronicle(
-  state: CharacterState,
-  prefix: string,
-  type: ChronicleEntry['type'],
-  title: string,
-  body: string
-): ChronicleEntry {
-  return {
-    id: makeUniqueChronicleId(prefix, state.currentYear, state.chronicle, state.age),
-    year: state.currentYear,
-    age: state.age,
-    type,
-    title,
-    body,
-  };
 }
 
 export function applyFactionRepDelta(
@@ -306,3 +287,5 @@ export function getMaxActiveContracts(state: CharacterState, catalog?: GameCatal
   const amenity = getActiveCabinAmenity(state, catalog);
   return 2 + (amenity?.cargoBonus ?? 0);
 }
+
+export { makeChronicle } from '../chronicle/entries';

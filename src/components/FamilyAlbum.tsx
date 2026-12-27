@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { syncDynastyFamilyTree } from '../engine/sagaExpansionEngine';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { CharacterAvatar } from './CharacterAvatar';

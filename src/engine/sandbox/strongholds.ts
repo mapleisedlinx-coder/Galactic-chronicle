@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -135,7 +136,7 @@ export function establishStronghold(
       ...state,
       credits: state.credits - tpl.cost,
       stronghold,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -191,7 +192,7 @@ export function upgradeStrongholdWing(
       ...state,
       credits: state.credits - cost,
       stronghold: nextStronghold,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

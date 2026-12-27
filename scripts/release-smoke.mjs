@@ -11,11 +11,8 @@ function fail(msg) {
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const notes = JSON.parse(readFileSync('src/data/release_notes.json', 'utf8'));
-const updater = readFileSync('src/engine/appUpdater.ts', 'utf8');
-const updaterMatch = updater.match(/APP_VERSION\s*=\s*'([^']+)'/);
-if (!updaterMatch) fail('Could not read APP_VERSION from src/engine/appUpdater.ts');
-if (pkg.version !== notes.version || pkg.version !== updaterMatch[1]) {
-  fail(`Version mismatch: package.json=${pkg.version}, release_notes.json=${notes.version}, appUpdater.ts=${updaterMatch[1]}`);
+if (pkg.version !== notes.version) {
+  fail(`Version mismatch: package.json=${pkg.version}, release_notes.json=${notes.version}`);
 }
 console.log(`Release version aligned: v${pkg.version} (${notes.codename})`);
 

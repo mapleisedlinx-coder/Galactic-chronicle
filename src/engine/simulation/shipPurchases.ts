@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import type { CharacterState, ChronicleEntry, EligibilityResult, GameCatalog, StarshipData } from '../types';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { clamp, makeLogId } from '../enginePrimitives';
@@ -55,7 +56,7 @@ export function purchaseStarship(
       credits: state.credits - ship.price,
       ownedStarshipIds: [...(state.ownedStarshipIds ?? []), ship.id],
       stats: { ...state.stats, morale: clamp(state.stats.morale + 8, 0, 100) },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

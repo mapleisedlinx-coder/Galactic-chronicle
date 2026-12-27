@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // 3. HOLO-TRACKER BOUNTY TRIANGULATION (5x5 Probe Triangulation + Intercept)
 // ============================================================================
@@ -22,7 +23,7 @@ export interface BountyTrackingState {
   won: boolean;
 }
 
-export function createBountyTrackingState(rng: () => number = Math.random): BountyTrackingState {
+export function createBountyTrackingState(rng: RngFn = Math.random): BountyTrackingState {
   const gridWidth = 5;
   const gridHeight = 5;
   return {

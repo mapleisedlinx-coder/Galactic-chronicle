@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { generateRandomCitizenName } from '../characterRandomizer';
 import { ensureElectionState, isElectedOfficeJobId } from '../elections';
 import type {
@@ -122,7 +123,7 @@ export function resolveCareerMilestone(
       unlockedMilestoneIds,
       ownedUniqueGear,
       pendingCareerMilestoneId: null,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -282,7 +283,7 @@ export function defectToFaction(
     electionState: nextElectionState,
     relationships: ripples.relationships,
     expansionState: ripples.expansionState,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 
   defectedState = recordDivergenceInput(defectedState, {

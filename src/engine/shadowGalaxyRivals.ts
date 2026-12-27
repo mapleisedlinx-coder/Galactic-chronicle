@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import forgeUpgradesJson from '../data/forge_upgrades.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -231,17 +233,14 @@ export function importShadowRivalCode(
         rivals: nextRivals,
         activeNemesisId: dossier.id,
       },
-      chronicle: [
-        {
+      chronicle: prependChronicle({
           id: makeMonotonicChronicleId('sr_imp', state.currentYear, state.age, state.chronicle.length + 1),
           year: state.currentYear,
           age: state.age,
           type: 'faction' as const,
           title: `Shadow Rival Entered Sector: ${dossier.name}`,
           body: `${dossier.name} (${dossier.title}) arrived in the Shadow Galaxy roster as your active nemesis (${dossier.specialty.toUpperCase()} specialist, Power ${dossier.powerRating}).`,
-        },
-        ...state.chronicle,
-      ].slice(0, 120),
+        }, state.chronicle),
     };
 
     return {
@@ -316,7 +315,7 @@ export function recordShadowRivalShowdownResult(
 export function evaluateNemesisRetaliationEvent(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; event: EventData } | null {
   if (!state.alive || state.prison || state.age < 16) return null;
   const rivals = state.shadowRivals?.rivals ?? [];

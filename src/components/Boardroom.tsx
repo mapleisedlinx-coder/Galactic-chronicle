@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Building2, ChevronDown, ChevronRight, X, TriangleAlert } from 'lucide-react';
 import { activateWorld, climates, industries } from '../engine/livingWorld';
 import {

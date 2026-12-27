@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life, RelationshipRecord } from './types';
 import { adjustContact, contacts, mailLocked, type Contact } from './letters';
 import { hash, bound } from './livingWorld';
@@ -482,7 +483,7 @@ export function remember(s: Life, title: string, text: string, visit = false): L
   return {
     ...s,
     homecoming: { ...h, album: [moment, ...h.album].slice(0, 40) },
-    chronicle: [entry, ...s.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, s.chronicle),
   };
 }
 

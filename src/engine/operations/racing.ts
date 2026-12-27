@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import { HZ, position, tracks, tune } from '../redline';
 import type { Run } from '../redline';
@@ -201,16 +203,13 @@ export function purchaseRacerChassis(
     ...state,
     credits: state.credits - def.cost,
     racingState: nextRacing,
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'race_buy',
         'milestone',
         `Acquired ${name}`,
         `Commissioned a ${def.name} (${def.vehicleClass === 'podracer' ? 'Podracer' : 'Swoop Bike'}) for ${def.cost.toLocaleString()} credits.`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
   return {
     state: nextState,
@@ -272,16 +271,13 @@ export function upgradeRacerPart(
     ...state,
     credits: state.credits - cost,
     racingState: nextRacing,
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'race_upg',
         'life',
         `Racer Upgraded: ${partLabel} Mk ${curLevel + 1}`,
         `Installed ${partLabel} Mk ${curLevel + 1} on ${racing.ownedRacer.name} for ${cost.toLocaleString()} credits.`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
   return {
     state: nextState,
@@ -340,7 +336,7 @@ export function enterCircuitRace(
   state: CharacterState,
   circuitId: string,
   sideWager = 0,
-  rng: () => number = Math.random,
+  rng: RngFn = Math.random,
 ): SystemActionResult {
   const entry = prepareCircuit(state, circuitId, sideWager);
   if (!entry.circuit) return { state, success: false, message: entry.message! };
@@ -532,16 +528,13 @@ function settleCircuit(
             },
     },
     celebrity: nextCeleb,
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'race_run',
         wonFirst ? 'milestone' : engineBlowout ? 'warning' : 'life',
         headline,
         seconds == null ? body : body + ' · Redline ' + seconds.toFixed(2) + ' s',
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
 
   const result = recordLeague(nextState, wonFirst, podium);

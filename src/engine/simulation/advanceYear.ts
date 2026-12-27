@@ -1,105 +1,30 @@
-import { personalYear } from '../personalYear';
-import { dockYear } from '../dockside';
-import { accidentRisk, rememberDraw } from '../infiniteLives';
+import { recentChronicle } from '../chronicle/entries';
+import { accidentRisk } from '../infiniteLives';
 import { getDeadEndEraAftermathMilestone } from './eraPacing';
-import { evaluateLivingArcEvent, tickDynastyRolesOnAgeUp } from './livingArcs';
-import { advanceBeacon } from '../beacon';
-import { advanceHome } from '../homecoming';
-import { advanceGalaxy } from '../galaxyPulse';
 import { calculateYearlyApCapacity, createEmptyAnnualApLedger } from '../actionPoints';
-import { announceTies } from '../closeTies';
-import { tickWorkplaceYear } from '../workplaceStories';
-import { followUp } from '../fieldNotes';
 import { settleYear } from '../annualBudget';
-import { expireOverdueBuybacksOnAgeUp } from '../recoveryArcs';
-import { tickSenateCoalitionMeasuresOnAgeUp } from '../senateCoalition';
-import { syncLegacyScenarioBadges } from '../expansionPacks';
-import { applyEraPrologueCarryoversOnAgeUp } from '../eraPrologues';
-import { advanceLegends } from '../legends';
-import { advanceFarshore } from '../farshore';
-import { advanceAffairs } from '../shadows';
-import { advanceWinds } from '../freight';
-import { advanceMail } from '../letters';
-import { applySandboxRules, evolveWorld } from '../livingWorld';
-import { tickLivingGalaxy5Year } from '../livingGalaxy/annualSimulation';
 import { ensureMilitaryCombatState } from '../military/rules';
-import { tickSagaExpansionYear } from '../saga/chapters';
-import { recordCharacterToHallOfLegends, tickStoryEngineYear } from '../storyEngine';
-import { tickChronicleSystemsOnAgeUp } from '../chronicleSystems';
-import { getAnnualOfficeStipend, tickElectionsOnAgeUp } from '../elections';
-import {
-  applyAnnualYouthFocusGrowth,
-  getAnnualYouthClubProgression,
-  graduateYouthToAdulthood,
-} from '../youthEngine';
-import { tickAnnualRealEstate } from '../realEstateHousehold';
-import { tickAnnualShipOperations } from '../shipInteriorEngine';
-import { tickAnnualRacketsAndCantina } from '../underworldRackets';
-import { tickAnnualWorldStory } from '../worldStoryEngine';
-import { getAnnualInsurancePremiumTotal, tickAnnualDeepLife } from '../deepLifeEngine';
-import {
-  evaluateAnnualEraPressure,
-  resolveDueDecisionRipples,
-  sanitizeDecisionRipples,
-} from '../livingHistory';
+import { getAnnualOfficeStipend } from '../elections';
+import { getAnnualYouthClubProgression } from '../youthEngine';
+import { evaluateAnnualEraPressure, resolveDueDecisionRipples, sanitizeDecisionRipples } from '../livingHistory';
 import { processAnnualDebtAndCollectors } from '../creditSinks';
 import type {
   ActiveEducationState,
   ActiveTempEraEvent,
   CharacterState,
   ChronicleEntry,
-  EraCycleTempEventDef,
   GameCatalog,
   OwnedPetRecord,
-  RelationshipRecord,
   StatModifiers,
 } from '../types';
-import { advanceUnderworldRoutesOnAgeUp } from '../underworldSmuggling';
-import {
-  advanceCanonDivergencesOnAgeUp,
-  evaluateAutomatedDivergenceTurningPointEvent,
-} from '../canonDivergence';
-import { getAnnualTreatyDividendTotal, tickDiplomaticSummitsOnAgeUp } from '../diplomaticSummit';
-import { evaluateNemesisRetaliationEvent } from '../shadowGalaxyRivals';
-import { evaluateLuckyBreakEvent, tickMomentumYear } from './addictiveLoops';
-import {
-  evaluateTycoonRivalEvent,
-  getTycoonAnnualEconomy,
-  tickTycoonEmpireYear,
-} from './tycoonEmpire';
-import { evaluateNpcBetrayalEvent, tickNpcAutonomyYear } from './npcAutonomy';
-import {
-  evaluateChildhoodPulseEvent,
-  evaluateOrganicCareerEvent,
-  evaluateRomanticFamilyPulseEvent,
-  evaluateWildcardLifeEvent,
-  tickLivingCastYear,
-} from './livingPulse';
-import { advanceReactiveDivergenceOnAgeUp, evaluateDivergenceAftermathEvent } from '../divergenceEngine';
-import { crystallizeAncestralEchoOnDeath } from '../ancestralEchoes';
-import { advanceLegacyInstitutionOnAgeUp } from '../legacyInstitutionEngine';
-import { advanceEverydayExpandedOnAgeUp, districtBill } from '../everydayExpanded';
-import { advanceLivingCompanionsOnAgeUp, tryConsumeBloodOathShield } from '../livingCompanions';
-import { tickCommandHierarchyYear } from '../commandHierarchy';
-import {
-  AGE_UP_ERA_EVENTS,
-  applyAgeUpPromotionCheck,
-  getActiveEventRiskLevelDelta,
-  handleAgeUpEraEvent,
-  stepActiveTempEraEventAtCycleStart,
-} from '../../engine.js';
+import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
+import { getTycoonAnnualEconomy } from './tycoonEmpire';
+import { getActiveEventRiskLevelDelta, stepActiveTempEraEventAtCycleStart } from './eraCycle.js';
 import { getEffectiveEraData } from '../governance/timeline';
-import {
-  getRegisteredProceduralEvent,
-  registerProceduralJobsAndEvents,
-  registerProceduralStateContent,
-} from '../governance/registry';
+import { registerProceduralStateContent } from '../governance/registry';
 import { getWarAndDiplomacyEconomyModifiers } from '../economyModifiers';
 import { stepProceduralGalacticYear } from '../governance/annualPolitics';
-import {
-  evaluateSupremacyGalaxyReaction,
-  getSupremacyThronePerks,
-} from '../governance/supremacy';
+import { evaluateSupremacyGalaxyReaction, getSupremacyThronePerks } from '../governance/supremacy';
 import {
   createInjuryForCharacter,
   getHousingTierById,
@@ -107,34 +32,16 @@ import {
   getSpouseHouseholdIncome,
   getYouthTrackById,
 } from '../everydayLife';
-import { buildAge4JediSeekerEvent, shouldTriggerAge4JediSeekerEvent } from '../jediYounglingRecruitment';
-import { evaluateReactiveConsequenceEvent } from '../reactiveConsequences';
-import {
-  getCrewPassiveBonuses,
-  maybeSpawnAnnualRival,
-  resolveAnnualRivalPressure,
-} from '../expandedSystems';
-import { applyScaledStatMods, enforceAttributeHardCaps } from '../statGrowth';
+import { getCrewPassiveBonuses, maybeSpawnAnnualRival, resolveAnnualRivalPressure } from '../expandedSystems';
+import { applyScaledStatMods } from '../statGrowth';
 import { getDailyRoutines, getEffectiveAnnualHousingCost } from '../dailyLife';
-import { tickFrontierYear } from '../frontier/annualFrontier';
 import { ensureMentorshipState, stepAnnualMentorship } from '../sandbox/mentorship';
 import { getStrongholdAnnualEconomy } from '../sandbox/strongholds';
 import { stepAnnualSectorSieges } from '../sandbox/sieges';
 import { stepAnnualGalacticCrises } from '../galacticCrises';
-import { stepTurnHoloNetNews } from '../holoNetNews';
-import { ensureForcePathState, tickForcePathYear } from '../institutions/forcePath';
-import { tickActiveSenateLawsOnAgeUp } from '../institutions/senate';
 import { getAnnualVenueAndDroidEconomy } from '../droidsVenuesHolocrons';
-import { getAnnualSystems2To7Economy, tickSystems2To7Year } from '../operations/annualOperations';
-import { tickLivingGalaxyOverhaulYear } from '../livingGalaxyOverhaul';
-import {
-  ADULT_AGE,
-  clamp,
-  closeCurrentCareerEntry,
-  formatGalacticYear,
-  isChildRelationship,
-  makeLogId,
-} from '../enginePrimitives';
+import { getAnnualSystems2To7Economy } from '../operations/annualOperations';
+import { ADULT_AGE, clamp, closeCurrentCareerEntry, formatGalacticYear, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 import {
   getAnnualPensionTotal,
@@ -146,22 +53,16 @@ import {
   getMilestoneAnnualStipendTotal,
   getMilestonePassiveBonusTotal,
 } from '../catalogIndex';
-import { evaluateLifeRibbons, getLegacyScore } from '../legacyAndCharity';
-import { RANDOM_EVENT_CHANCE, selectWeightedEvent } from './eventSelection';
 import { isPoliticalJob } from './politicalActions';
 import { computeBandCharterAnnualEffects } from '../bandThresholdDilemmas';
-import { applyRegimeStabilityBoost } from '../sovereignAgenda';
-import { annualHoldings, annualRates, getAnnualEconomyBreakdown } from './annualEconomy';
+import { annualHoldings, annualRates } from './annualEconomy';
 
-/**
- * Step 4C Age-Up Order of Operations:
- * 1. Advance the galactic year by 1 (counting down for BBY toward 0, then up for ABY).
- * 2. Check `data/transitions.json` FIRST: if the new year matches a `trigger_year`,
- *    pause the turn (`pendingTransitionId`) so the UI displays the full-screen
- *    red/gold Galactic Alert modal before hydrating the new era's jobs & events.
- * 3. Otherwise apply annual life/prison/career/premature-death simulation and roll
- *    a 65% chance to trigger a weighted eligible event from `data/events_[era_id].json`.
- */
+import { ageRelationships } from './annualRelationships';
+import { tickAnnualSystems } from './annualSystems';
+import { resolveAnnualEvents } from './annualEvents';
+import { finishYear } from './yearSettlement';
+
+/** Advance the base life, tick annual systems, resolve events, then settle the year. */
 export function ageUpYear(
   state: CharacterState,
   catalog: GameCatalog,
@@ -939,66 +840,8 @@ export function ageUpYear(
     }
   }
 
-  // Age up living children, parents, and any relationship tracking an explicit age
-  const agedRelationships: RelationshipRecord[] = state.relationships.map((rel) => {
-    if (rel.alive === false) {
-      return rel;
-    }
-    if (typeof rel.age === 'number') {
-      const nextRelAge = rel.age + 1;
-      const isParentOrGuardian = rel.role === 'Parent' || rel.role === 'Guardian';
-      if (isParentOrGuardian && alive) {
-        const parentSpeciesSpan =
-          era.speciesPool.find((s) => s.id === (rel.speciesId ?? state.speciesId))?.lifespanMax ??
-          state.lifespanMax ??
-          88;
-        const pastElderlyThreshold = nextRelAge >= Math.max(76, parentSpeciesSpan - 4);
-        const oldAgePassChance =
-          nextRelAge >= parentSpeciesSpan + 8 ? 1 : pastElderlyThreshold ? 0.24 : 0;
-        if (oldAgePassChance > 0 && rng() < oldAgePassChance) {
-          const keepsakeCredits =
-            rel.affinity >= 55
-              ? rel.careerTier === 'elite'
-                ? 1400
-                : rel.careerTier === 'established'
-                  ? 750
-                  : 350
-              : 0;
-          if (keepsakeCredits > 0) {
-            credits += keepsakeCredits;
-          }
-          chronicle.unshift({
-            id: makeLogId('parent_pass', nextYear, nextAge, chronicle.length + 1),
-            year: nextYear,
-            age: nextAge,
-            type: 'life',
-            title: `${rel.relationTitle ?? rel.role} ${rel.name} Passed Away`,
-            body: `${rel.name}${
-              rel.occupation ? ` (${rel.occupation})` : ''
-            } passed peacefully of old age at Age ${nextRelAge} in ${formatGalacticYear(
-              nextYear
-            )}.${
-              keepsakeCredits > 0
-                ? ` You inherited a family keepsake worth ${keepsakeCredits.toLocaleString()} credits.`
-                : ''
-            }`,
-          });
-          return {
-            ...rel,
-            age: nextRelAge,
-            alive: false,
-            deceasedYear: nextYear,
-            causeOfDeath: 'Passed peacefully of old age',
-          };
-        }
-      }
-      return { ...rel, age: nextRelAge };
-    }
-    if (isChildRelationship(rel)) {
-      return { ...rel, isChild: true, age: 1 };
-    }
-    return rel;
-  });
+  const { agedRelationships, inheritance } = ageRelationships(state, era, alive, chronicle, rng);
+  credits += inheritance;
 
   // Persistent Rivals & Bounty Contracts pressure + spontaneous spawn
   let nextRivals = [...(state.rivals ?? [])];
@@ -1151,7 +994,10 @@ export function ageUpYear(
   }
   for (const rlog of rippleTick.logs) chronicle.unshift(rlog);
 
-  let nextState: CharacterState = {
+  const capacity = calculateYearlyApCapacity({
+    age: nextAge, highestRankTier: state.highestRankTier, currentJobId: nextJobId,
+  }, catalog);
+  const nextState: CharacterState = {
     ...state,
     eraId: nextEraId,
     currentYear: nextYear,
@@ -1170,22 +1016,8 @@ export function ageUpYear(
     yearsInCurrentJob: nextYearsInJob,
     careerHistory,
     relationships: agedRelationships,
-    actionsRemaining: calculateYearlyApCapacity(
-      {
-        age: nextAge,
-        highestRankTier: state.highestRankTier,
-        currentJobId: nextJobId,
-      },
-      catalog
-    ),
-    maxActionsPerYear: calculateYearlyApCapacity(
-      {
-        age: nextAge,
-        highestRankTier: state.highestRankTier,
-        currentJobId: nextJobId,
-      },
-      catalog
-    ),
+    actionsRemaining: capacity,
+    maxActionsPerYear: capacity,
     annualApLedger: createEmptyAnnualApLedger(),
     triggeredMilestones,
     pendingTransitionId: matchedTransition && alive ? matchedTransition.id : null,
@@ -1224,363 +1056,22 @@ export function ageUpYear(
     })),
     debtState: debtTick.debtState,
     decisionRipples: rippleTick.nextRipples,
-    chronicle: chronicle.slice(0, 120),
+    chronicle: recentChronicle(chronicle),
   };
 
-  if (alive && !nextPrison) {
-    nextState = tickForcePathYear(nextState, catalog, rng);
-    if (nextState.forceSensitive && senateLawFx.inquisitorScrutinyDelta !== 0) {
-      const fp = ensureForcePathState(nextState);
-      nextState = {
-        ...nextState,
-        forcePathState: {
-          ...fp,
-          inquisitorScrutiny: clamp(
-            fp.inquisitorScrutiny + senateLawFx.inquisitorScrutinyDelta,
-            0,
-            100
-          ),
-        },
-      };
-    }
-    nextState = tickCommandHierarchyYear(nextState, catalog);
-  }
-  let districtAndInsurance=0;
-  if (alive) {
-    const senateLawTick = tickActiveSenateLawsOnAgeUp(nextState, nextYear, nextAge);
-    if (senateLawTick.expiredChronicleEntries.length > 0) {
-      nextState = {
-        ...nextState,
-        senateChamberState: senateLawTick.senateChamberState,
-        chronicle: [
-          ...senateLawTick.expiredChronicleEntries,
-          ...nextState.chronicle,
-        ].slice(0, 120),
-      };
-    }
-    nextState = tickSystems2To7Year(nextState, catalog, rng);
-    nextState = tickFrontierYear(nextState, netCredits, catalog);
-    nextState = advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng);
-    nextState = advanceCanonDivergencesOnAgeUp(nextState);
-    nextState = advanceReactiveDivergenceOnAgeUp(nextState, catalog);
-    const summitTick = tickDiplomaticSummitsOnAgeUp(nextState, nextYear, nextAge);
-    if (summitTick.diplomaticSummitState) {
-      nextState = {
-        ...nextState,
-        diplomaticSummitState: summitTick.diplomaticSummitState,
-        chronicle:
-          summitTick.expiredChronicleEntries.length > 0
-            ? [...summitTick.expiredChronicleEntries, ...nextState.chronicle].slice(0, 120)
-            : nextState.chronicle,
-      };
-    }
-    nextState = advanceLegacyInstitutionOnAgeUp(nextState);
-    districtAndInsurance=districtBill(nextState);
-    nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
-    nextState = advanceLivingCompanionsOnAgeUp(nextState);
-    nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
-    nextState = tickAnnualRealEstate(nextState, rng);
-    nextState = tickAnnualShipOperations(nextState);
-    nextState = tickAnnualRacketsAndCantina(nextState, rng);
-    nextState = tickAnnualWorldStory(nextState, catalog).state;
-    const premium=getAnnualInsurancePremiumTotal(nextState);
-    if(nextState.credits>=premium) districtAndInsurance+=premium;
-    nextState = tickAnnualDeepLife(nextState, rng);
-    nextState = tickDynastyRolesOnAgeUp(nextState);
-    if (nextAge <= 16) {
-      nextState = applyAnnualYouthFocusGrowth(nextState, nextAge);
-    }
-    if (nextAge === ADULT_AGE && state.age < ADULT_AGE) {
-      const grad = graduateYouthToAdulthood(nextState, nextAge);
-      nextState = grad.state;
-      if (grad.milestoneEntry) {
-        nextState = {
-          ...nextState,
-          chronicle: [
-            {
-              id: makeLogId('youth_grad', nextYear, nextAge, nextState.chronicle.length + 1),
-              year: nextYear,
-              age: nextAge,
-              type: 'milestone' as const,
-              title: grad.milestoneEntry.title,
-              body: grad.milestoneEntry.text,
-            },
-            ...nextState.chronicle,
-          ].slice(0, 120),
-        };
-      }
-    }
-    nextState = tickElectionsOnAgeUp(nextState, catalog, rng);
-  }
-  if (!nextState.alive) {
-    nextState = tryConsumeBloodOathShield(nextState);
-  }
 
-  nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
-  nextState = tickLivingGalaxy5Year(state, nextState, catalog, rng);
-
-  // Evaluate newly earned BitLife-style Life Ribbons
-  const ribbonCheck = evaluateLifeRibbons(nextState, catalog);
-  nextState.unlockedRibbonIds = ribbonCheck.unlockedRibbonIds;
-  if (ribbonCheck.newlyUnlocked.length > 0) {
-    nextState.chronicle = [
-      ...ribbonCheck.newlyUnlocked.map((r, i) => ({
-        id: makeLogId(`rib_${i}`, nextYear, nextAge, nextState.chronicle.length + 1 + i),
-        year: nextYear,
-        age: nextAge,
-        type: 'milestone' as const,
-        title: `Life Ribbon Earned: ${r.name}`,
-        body: r.description,
-      })),
-      ...nextState.chronicle,
-    ].slice(0, 120);
-  }
-
-  // Randomly select an era- and faction-matched event from events.json at the end of every age-up cycle
-  // to affect credits, promotion eligibility, risk level, stats, and current job salary.
-  const beforeDispatch=nextState.credits;
-  if (alive) {
-    nextState = handleAgeUpEraEvent(nextState, {
-      rng,
-      eraId: nextEraId,
-      factionId: nextState.factionId,
-      events: AGE_UP_ERA_EVENTS as unknown as EraCycleTempEventDef[],
-    }) as CharacterState;
-  }
-
-  const dispatchCredits=nextState.credits-beforeDispatch;
-  // Yearly Galactic Expansion maintenance: cool down safe-house cover, prune consumed rumors, track visited planet
-  if (alive && nextState.expansionState) {
-    const exp = nextState.expansionState;
-    const nextVisited =
-      nextState.currentPlanetId && !exp.visitedPlanetIds.includes(nextState.currentPlanetId)
-        ? [...exp.visitedPlanetIds, nextState.currentPlanetId]
-        : exp.visitedPlanetIds;
-    nextState = {
-      ...nextState,
-      expansionState: {
-        ...exp,
-        crew: exp.crew.map((member) =>
-          member.interactedThisYear ? { ...member, interactedThisYear: false } : member
-        ),
-        strongholdSafeHouseActive: false,
-        activeRumors: exp.activeRumors.filter((r) => !r.consumed),
-        visitedPlanetIds: nextVisited,
-      },
-    };
-  }
-
-  const finishBudget = (end: CharacterState) => {
-    end = advanceAffairs(end, catalog);
-    end = advanceBeacon(advanceHome(advanceGalaxy(state, end, catalog)));
-    end = expireOverdueBuybacksOnAgeUp(end, nextYear);
-    end = tickSenateCoalitionMeasuresOnAgeUp(end, nextYear);
-    end = applyEraPrologueCarryoversOnAgeUp(end, nextYear);
-    end = syncLegacyScenarioBadges(end, catalog);
-    end = dockYear(end);
-    end = personalYear(state, tickWorkplaceYear(end, catalog));
-    const expected = getAnnualEconomyBreakdown(state,catalog,true).net;
-    const shipped = state.winds?.manifest && end.winds?.completed === state.winds.completed+1;
-    const shipment = shipped ? end.winds!.net - state.winds!.net + state.winds!.manifest!.cost : 0;
-    return enforceAttributeHardCaps({...announceTies(followUp(end)), lastBudget: {
-      year:nextYear, expected, recurring:netCredits-districtAndInsurance, events:dispatchCredits+eraPressureTick.creditsDelta+rippleTick.creditsDelta, actual:end.credits-state.credits, shipment,
-    }});
-  };
-
-  // If a major galactic transition fired, pause the turn for the Red/Gold Galactic Alert modal
-  if (matchedTransition && alive) {
-    return finishBudget(advanceLegends(advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, nextState, catalog)), catalog))));
-  }
-
-  // STEP 3: Grow Living Cast organically & trigger guaranteed/high-drama/weighted events
-  if (alive && !nextPrison) {
-    nextState = tickLivingCastYear(nextState, catalog, rng);
-
-    if (shouldTriggerAge4JediSeekerEvent(nextState, catalog)) {
-      const seekerEvent = buildAge4JediSeekerEvent(nextState, catalog);
-      if (seekerEvent) {
-        registerProceduralJobsAndEvents([], [seekerEvent]);
-        nextState.pendingEventId = seekerEvent.id;
-        nextState.pendingProceduralEvent = seekerEvent;
-      }
-    } else if (procStep.triggeredAnnualCrisisEventId) {
-      nextState.pendingEventId = procStep.triggeredAnnualCrisisEventId;
-      nextState.pendingProceduralEvent =
-        getRegisteredProceduralEvent(procStep.triggeredAnnualCrisisEventId) ?? null;
-    } else {
-      const turningPoint = evaluateAutomatedDivergenceTurningPointEvent(nextState, catalog);
-      if (turningPoint) {
-        registerProceduralJobsAndEvents([], [turningPoint.event]);
-        nextState = {
-          ...turningPoint.stateWithCooldown,
-          pendingEventId: turningPoint.event.id,
-          pendingProceduralEvent: turningPoint.event,
-        };
-      } else {
-        // Unstarved priority lane for personal drama: Betrayals, Proxy Raids, Career Popups, Romance/Family & Wildcards
-        let personalPulseEv = null;
-        if (nextAge >= 18) {
-          personalPulseEv =
-            evaluateTycoonRivalEvent(nextState, rng) ??
-            evaluateNpcBetrayalEvent(nextState, rng) ??
-            evaluateOrganicCareerEvent(nextState, catalog, rng) ??
-            evaluateRomanticFamilyPulseEvent(nextState, catalog, rng) ??
-            (rng() < 0.18 ? evaluateWildcardLifeEvent(nextState, catalog, rng) : null);
-        }
-
-        if (personalPulseEv) {
-          registerProceduralJobsAndEvents([], [personalPulseEv]);
-          nextState.pendingEventId = personalPulseEv.id;
-          nextState.pendingProceduralEvent = personalPulseEv;
-        } else {
-          const eventChance = (nextAge < 4 ? 0.3 : RANDOM_EVENT_CHANCE) * (state.sandboxRules?.frequency ?? 1);
-          if (rng() < eventChance) {
-            const picked = selectWeightedEvent(nextState, catalog, rng);
-            if (picked) {
-              nextState.lifeLine = rememberDraw(nextState, picked.id);
-              nextState.pendingEventId = picked.id;
-              nextState.pendingProceduralEvent = getRegisteredProceduralEvent(picked.id) ?? null;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Major Saga Expansion annual tick (turf dividends, veteran med-bay healing, Grey Force balance, Year-End Digest)
-  nextState = tickSagaExpansionYear(state, nextState, catalog);
-
-  // 5-Pillar Emergent Story Engine annual tick (Storyteller pacing, Countdown Clocks, Delayed Ripples, NPC Schemes, QBN Storylets)
-  if (alive && !nextPrison) {
-    const seStep = tickStoryEngineYear(nextState, catalog, rng);
-    nextState = seStep.state;
-    if (
-      seStep.emergentEvent &&
-      !nextState.pendingEventId &&
-      !nextState.pendingTransitionId &&
-      nextAge >= 4
-    ) {
-      registerProceduralJobsAndEvents([], [seStep.emergentEvent]);
-      nextState = {
-        ...nextState,
-        pendingEventId: seStep.emergentEvent.id,
-        pendingProceduralEvent: seStep.emergentEvent,
-      };
-    }
-    // Reactive domestic, defection fallout, Dark Side plea, and growing-child milestone events
-    if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 12) {
-      const reactiveEvent = evaluateReactiveConsequenceEvent(nextState, catalog, rng);
-      if (reactiveEvent) {
-        registerProceduralJobsAndEvents([], [reactiveEvent]);
-        nextState = {
-          ...nextState,
-          pendingEventId: reactiveEvent.id,
-          pendingProceduralEvent: reactiveEvent,
-        };
-      }
-    }
-    const canRunLivingArc =
-      !nextState.pendingTransitionId &&
-      nextAge >= 10 &&
-      !procStep.triggeredAnnualCrisisEventId &&
-      (!nextState.pendingEventId || (!nextState.pendingProceduralEvent && rng() < 0.45));
-    if (canRunLivingArc) {
-      const livingArcEvent = evaluateLivingArcEvent(nextState, catalog, rng);
-      if (livingArcEvent) {
-        registerProceduralJobsAndEvents([], [livingArcEvent]);
-        nextState = {
-          ...nextState,
-          pendingEventId: livingArcEvent.id,
-          pendingProceduralEvent: livingArcEvent,
-        };
-      }
-    }
-    // Variable-ratio Lucky Break / High-Stakes windfall events with pity timer
-    nextState = tickMomentumYear(nextState);
-    nextState = tickTycoonEmpireYear(nextState);
-    nextState = tickNpcAutonomyYear(nextState, rng);
-    if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 16) {
-      const luckyEv = evaluateLuckyBreakEvent(nextState, catalog, rng);
-      if (luckyEv) {
-        registerProceduralJobsAndEvents([], [luckyEv]);
-        nextState = {
-          ...nextState,
-          pendingEventId: luckyEv.id,
-          pendingProceduralEvent: luckyEv,
-        };
-      }
-    }
-    // Zero Dead Childhood Years: ages 5-17 receive crisp Star Wars childhood/teen beats whenever a year would be empty
-    if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 5 && nextAge <= 17 && rng() < 0.94) {
-      const childPulse = evaluateChildhoodPulseEvent(nextState, catalog, rng);
-      if (childPulse) {
-        registerProceduralJobsAndEvents([], [childPulse]);
-        nextState = {
-          ...nextState,
-          pendingEventId: childPulse.id,
-          pendingProceduralEvent: childPulse,
-        };
-      }
-    }
-    if (!nextState.pendingEventId && !nextState.pendingTransitionId && nextAge >= 16) {
-      const aftermathEvent = evaluateDivergenceAftermathEvent(nextState, catalog, rng);
-      if (aftermathEvent) {
-        registerProceduralJobsAndEvents([], [aftermathEvent]);
-        nextState = {
-          ...nextState,
-          pendingEventId: aftermathEvent.id,
-          pendingProceduralEvent: aftermathEvent,
-          divergenceEngine: nextState.divergenceEngine
-            ? {
-                ...nextState.divergenceEngine,
-                lastAftermathYear: nextYear,
-                aftermathCount: (nextState.divergenceEngine.aftermathCount ?? 0) + 1,
-              }
-            : undefined,
-        };
-      } else {
-        const retaliation = evaluateNemesisRetaliationEvent(nextState, catalog, rng);
-        if (retaliation) {
-          registerProceduralJobsAndEvents([], [retaliation.event]);
-          nextState = {
-            ...retaliation.state,
-            pendingEventId: retaliation.event.id,
-            pendingProceduralEvent: retaliation.event,
-          };
-        }
-      }
-    }
-    // Interlocking Chronicle Systems annual tick (Annual Fate Dice, Sawtooth Galactic Director, Relief Years, Fleet Logistics)
-    nextState = tickChronicleSystemsOnAgeUp(nextState, catalog, rng);
-    if (charterFx && charterFx.annualStabilityDelta !== 0) {
-      nextState = {
-        ...nextState,
-        sovereignAgenda: applyRegimeStabilityBoost(
-          nextState,
-          catalog,
-          charterFx.annualStabilityDelta
-        ),
-      };
-    }
-  }
-
-  // Run automatic Age-Up Promotion Check after stats, tenure, and era/faction event resolve
-  if (alive && !nextPrison) {
-    nextState = applyAgeUpPromotionCheck(nextState, catalog) as CharacterState;
-  } else {
-    nextState = {
-      ...nextState,
-      pendingPromotionOffer: null,
-    };
-  }
-
-  nextState = advanceLegends(advanceFarshore(advanceWinds(state, advanceMail(evolveWorld(state, applySandboxRules(nextState), catalog)), catalog)));
-
-  // Crystallize Ancestral Force Echo & archive completed lives into Galactic Hall of Legends
-  if (state.alive && !nextState.alive) {
-    nextState = crystallizeAncestralEchoOnDeath(nextState, catalog);
-    recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
-  }
-
-  return finishBudget(nextState);
+  const systems = tickAnnualSystems(
+    state, nextState, catalog, rng, netCredits, senateLawFx.inquisitorScrutinyDelta,
+  );
+  const transition = Boolean(matchedTransition && alive);
+  // Leave an era transition pending until the player chooses how to cross it.
+  const end = transition ? systems.nextState : resolveAnnualEvents(
+    state, systems.nextState, catalog, rng, alive && !nextPrison,
+    procStep.triggeredAnnualCrisisEventId, charterFx?.annualStabilityDelta ?? 0,
+  );
+  return finishYear(state, end, catalog, {
+    transition,
+    recurring: netCredits - systems.districtAndInsurance,
+    events: systems.dispatchCredits + eraPressureTick.creditsDelta + rippleTick.creditsDelta,
+  });
 }

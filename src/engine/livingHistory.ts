@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import eraClimatesJson from '../data/era_climates.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -17,7 +19,7 @@ import type {
   LorePerkDefinition,
 } from './types';
 
-type RngFn = () => number;
+
 
 const ERA_CLIMATES_MAP: Record<string, EraClimateProfile> = (
   eraClimatesJson as unknown as { eras: Record<string, EraClimateProfile> }
@@ -314,7 +316,7 @@ export function studyLoreEntry(
 
   const nextState: CharacterState = {
     ...candidateState,
-    chronicle: [...chronicleAdd, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(chronicleAdd, state.chronicle),
   };
 
   const perkNote =

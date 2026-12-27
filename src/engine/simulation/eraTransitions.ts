@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -448,7 +449,7 @@ export function resolveEraTransition(
         factionPowerBalance: nextPower,
         proceduralLoreLog: [newLore, ...gState.proceduralLoreLog].slice(0, 20),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     };
 
     return {
@@ -570,7 +571,7 @@ export function resolveEraTransition(
         ].slice(0, 12),
         proceduralLoreLog: [newLore, ...gState.proceduralLoreLog].slice(0, 20),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     };
 
     return {
@@ -696,7 +697,7 @@ export function resolveEraTransition(
     forceAlignment: updatedVitals.forceAlignment,
     triggeredTransitions,
     pendingTransitionId: null,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 
   const guardedTransitionState = !transitionedState.alive

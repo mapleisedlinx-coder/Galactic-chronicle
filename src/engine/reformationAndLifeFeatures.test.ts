@@ -22,7 +22,6 @@ import {
   fastForwardYears,
   getAnnualEconomyBreakdown,
   getAvailableDivergenceScenarios,
-  getDynasticSuccessionLaws,
   getFactionDiplomacyOptions,
   getGalacticDirectivesForCharacter,
   getHousingTierById,

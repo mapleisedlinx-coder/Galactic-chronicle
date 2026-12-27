@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import {
   applyRepealShockAndCooldown,
@@ -380,7 +381,7 @@ export function repealGalacticDecree(
         activeGalacticDecrees: repealRes.nextDecrees,
         decreeCooldownUntilYear: repealRes.cooldownUntilYear,
       },
-      chronicle: [repealRes.logEntry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(repealRes.logEntry, state.chronicle),
     },
   };
 }

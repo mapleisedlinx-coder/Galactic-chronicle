@@ -1,4 +1,3 @@
-import React from 'react';
 
 // An asymmetric courier with two engine booms and a copper dorsal fin.
 export function OpeningSky({ paused }: { paused: boolean }) {

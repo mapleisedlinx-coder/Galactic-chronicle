@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
@@ -15,6 +16,10 @@ import {
 } from './appUpdater';
 
 describe('appUpdater', () => {
+  it('uses the same version as the Android build and release package', () => {
+    assert.equal(APP_VERSION, version);
+  });
+
   it('normalizes valid GitHub repo slugs and full URLs while rejecting invalid input', () => {
     assert.equal(normalizeGitHubRepoSlug('MapleisedLinx/galactic-chronicle'), 'MapleisedLinx/galactic-chronicle');
     assert.equal(

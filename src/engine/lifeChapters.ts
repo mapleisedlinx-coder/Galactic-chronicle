@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { clampInteger as clamp } from './limits';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { getCurrentPlanet, getEraById } from './catalogIndex';
@@ -461,7 +462,7 @@ export function performChapterRitual(
       relationships: nextRelationships,
       deepLife: nextDeepLife,
       homecoming: nextHomecoming,
-      chronicle: [entry, ...workingState.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, workingState.chronicle),
     },
   };
 }

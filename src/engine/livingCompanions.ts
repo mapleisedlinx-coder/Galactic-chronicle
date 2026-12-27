@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { clampRange as clamp } from './limits';
 import companionsJson from '../data/companions_living.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -221,17 +222,14 @@ export function recruitLivingCompanion(
       ...state.stats,
       morale: clamp(state.stats.morale + 5, 0, 100),
     },
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('comp_join', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'life' as const,
         title: `Companion Joined: ${def.name}`,
         body: `${def.name} (${def.archetype}) joined your crew for ${def.hireCost.toLocaleString()} cr. "${def.greeting}"`,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 
   return {
@@ -412,17 +410,14 @@ export function resolveLivingCompanionQuest(
       morale: clamp(state.stats.morale + choice.moraleDelta, 0, 100),
       charisma: clamp(state.stats.charisma + (choice.loyaltyDelta >= 20 ? 1 : 0), 0, 100),
     },
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('comp_q', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'milestone' as const,
         title: `${def.name}: ${quest.title}`,
         body: `${choice.outcome}${unlockedBloodOath && !target.bloodOathActive ? ` ${def.name} swore a lifelong Blood-Oath to shield your life from fatal harm.` : ''}`,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 
   return {
@@ -520,17 +515,14 @@ export function tryConsumeBloodOathShield(state: CharacterState): CharacterState
       featuredCompanionId: guardian.companionId,
       lastBanterLine: `${def?.name ?? 'Your sworn companion'} pulled you clear of the lethal blast—honoring their Blood-Oath!`,
     },
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('oath_save', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'milestone' as const,
         title: `Blood-Oath Kept: ${def?.name ?? 'Sworn Guardian'}`,
         body: `${def?.name ?? 'Your sworn companion'} threw themselves into the line of fire to save your life from a fatal blow, pulling you back to the medbay alive!`,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 }
 

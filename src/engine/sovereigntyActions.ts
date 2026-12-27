@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { formatGalacticYear as formatYear } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import sovereigntyActionsJson from '../data/sovereignty_actions.json';
@@ -20,7 +22,7 @@ import type {
   SovereigntyStatecraftResult,
 } from './types';
 
-type RngFn = () => number;
+
 
 const SOVEREIGNTY_ACTIONS_CATALOG =
   sovereigntyActionsJson as readonly SovereigntyStatecraftActionDef[];
@@ -389,7 +391,7 @@ export function executeSovereigntyStatecraftAction(
       },
       sovereigntyActionsUsedThisYear: nextUsedThisYear,
       sovereigntyActionCooldowns: nextCooldowns,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

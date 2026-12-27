@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { decisionLock } from './commandAndKin';
@@ -102,7 +103,7 @@ export function workshopView(s:Life) {
 function write(s:Life,w:Workshop,title:string,body:string):Life {
   const {age, currentYear:year, chronicle}=s;
   const id=makeUniqueChronicleId('workshop',year,chronicle,age);
-  return {...s,dock:{...s.dock,workshop:w},chronicle:[{id,age,year,title,body,type:'life' as const},...chronicle].slice(0,120)};
+  return {...s,dock:{...s.dock,workshop:w},chronicle:prependChronicle({id,age,year,title,body,type:'life' as const}, chronicle)};
 }
 
 export function workshopAction(s:Life,action:Action):Life {

@@ -17,7 +17,6 @@ import {
   Search,
   Shield,
   Sparkles,
-  Swords,
   X,
   ZoomIn,
   ZoomOut,

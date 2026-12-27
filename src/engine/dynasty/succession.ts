@@ -1,0 +1,776 @@
+import { inheritLine } from '../infiniteLives';
+import { inheritAncestralEchoesForHeir } from '../ancestralEchoes';
+import { inheritCanonDivergencesForHeir } from '../canonDivergence';
+import { getActiveFactionsForEra, getEraById, getPlanetById, resolveHomeworldPlanet } from '../catalogIndex';
+import { buildInheritedChronicleSystemsForChild } from '../chronicleSystems';
+import { archiveCloseTiesForHeir } from '../closeTies';
+import { ensureDebtState } from '../creditSinks';
+import { inheritDestinies } from '../destinies';
+import { inheritDiplomaticSummitsForHeir } from '../diplomaticSummit';
+import { inheritDivergenceEngineForHeir } from '../divergenceEngine';
+import { buildInheritedHolocronAndDroidsForChild } from '../droidsVenuesHolocrons';
+import { ensureElectionState } from '../elections';
+import {
+  ADULT_AGE,
+  CHARACTER_GENDERS,
+  clamp,
+  emptyMinigameStats,
+  extractDynastySurname,
+  formatGalacticYear,
+  getGenderPronouns,
+  getPlayableChildren,
+  makeLogId,
+  normalizeCharacterGender,
+  SAVE_SCHEMA_VERSION,
+  type RngFn,
+} from '../enginePrimitives';
+import { getHeirloomById } from '../expandedSystems';
+import { inheritSector } from '../farshore';
+import { inheritForgeAssetsForHeir } from '../forgeAndShowdowns';
+import { ensureFrontierState } from '../frontier/state';
+import { getSupremacyThronePerks } from '../governance/supremacy';
+import { inheritHorizons } from '../horizonAtlas';
+import { inheritHouse } from '../bloodlines';
+import { inheritHome } from '../homecoming';
+import { inheritTycoonEmpireForHeir } from '../simulation/tycoonEmpire';
+import { ensureGalacticCrisesState } from '../galacticCrises';
+import { inheritGalacticMarketForHeir } from '../galacticMarket';
+import { buildInheritedSystems2To7ForChild } from '../operations/annualOperations';
+import { getHoloNetNewsHistory } from '../holoNetNews';
+import { inheritRescue } from '../lastLight';
+import { getLegacyScore } from '../legacyAndCharity';
+import { inheritLegacyInstitutionForHeir } from '../legacyInstitutionEngine';
+import { inheritLegends } from '../legends';
+import { inheritMail } from '../letters';
+import { inheritLivingCompanionsForHeir } from '../livingCompanions';
+import { inheritLivingGalaxy5ForHeir } from '../livingGalaxy/legacy';
+import { inheritWorld } from '../livingWorld';
+import { createDefaultMilitaryCombatState } from '../military/rules';
+import { inheritedWinds } from '../regions';
+import { inheritSagaExpansionForHeir } from '../saga/chapters';
+import { LOADOUT_CATALOG } from '../sandbox/loadouts';
+import { inheritShadowRivalsForHeir } from '../shadowGalaxyRivals';
+import { formatStatProfileSummary, rollStatGrowthProfile } from '../statGrowth';
+import {
+  createInitialStoryEngineState,
+  recordCharacterToHallOfLegends,
+  recordLivingMemory,
+} from '../storyEngine';
+import type {
+  CharacterGender,
+  CharacterState,
+  ChronicleEntry,
+  ContinueAsChildResult,
+  GameCatalog,
+  HousingTierId,
+  PortfolioHolding,
+  RelationshipRecord,
+} from '../types';
+import { inheritUnderworldNetworkForHeir } from '../underworldSmuggling';
+import { inheritWorldStoryForHeir } from '../worldStoryEngine';
+import {
+  reconcileWillDirectives,
+  getOrderedDistributionChildIds,
+  distributeEstateItems,
+  calculateChildInheritance,
+} from './estate';
+
+/**
+ * Transitions active gameplay to one of the character's children, preserving galactic era,
+ * exact current year, planetary home, triggered historical transitions, family tree links,
+ * and dynasty inheritance.
+ */
+export function continueAsChild(
+  parentState: CharacterState,
+  childId: string,
+  catalog: GameCatalog,
+  rng: RngFn = Math.random
+): ContinueAsChildResult {
+  const children = getPlayableChildren(parentState);
+  const child = children.find((c) => c.id === childId);
+  if (!child) {
+    return {
+      state: parentState,
+      success: false,
+      message: 'Selected child was not found in this character’s family.',
+      inheritedCredits: 0,
+    };
+  }
+
+  const era = getEraById(catalog, parentState.eraId) ?? catalog.eras[0];
+  const allSpecies = [
+    ...era.speciesPool,
+    ...catalog.eras.flatMap((e) => e.speciesPool),
+  ];
+  const species =
+    allSpecies.find((s) => child.speciesId && s.id === child.speciesId) ??
+    allSpecies.find((s) => s.name.toLowerCase() === (child.species ?? '').toLowerCase()) ??
+    allSpecies.find((s) => s.id === parentState.speciesId) ??
+    era.speciesPool[0];
+
+  const validFactions = getActiveFactionsForEra(catalog, era.id);
+  const inheritedFaction =
+    validFactions.find((f) => f.id === parentState.factionId) ??
+    validFactions.find((f) => f.id === era.defaultFactionId) ??
+    validFactions[0];
+
+  const childAge = Math.max(0, child.age ?? 0);
+  const isYouth = childAge < ADULT_AGE;
+  const isPosthumous = !parentState.alive;
+  const inheritance = calculateChildInheritance(parentState, isPosthumous, child.id);
+  const reconciledWill = reconcileWillDirectives(parentState);
+
+  const upbringingEcho = (parentVal: number) => Math.round((parentVal - 50) * 0.12);
+  const ageMaturityBoost = Math.min(20, Math.floor(childAge * 1.1));
+  const rollInheritedStat = (base: number, parentVal: number, speciesMod = 0) =>
+    clamp(
+      base + ageMaturityBoost + upbringingEcho(parentVal) + Math.floor(rng() * 12) - 4 + speciesMod,
+      10,
+      92
+    );
+
+  const stats = {
+    health: clamp(86 + Math.floor(rng() * 12) + (species.statModifiers.health ?? 0), 65, 100),
+    morale: clamp((isPosthumous ? 62 : 78) + Math.floor(rng() * 14), 45, 100),
+    intellect: rollInheritedStat(
+      isYouth ? 14 : 24,
+      parentState.stats.intellect,
+      species.statModifiers.intellect
+    ),
+    combat: rollInheritedStat(
+      isYouth ? 10 : 22,
+      parentState.stats.combat,
+      species.statModifiers.combat
+    ),
+    charisma: rollInheritedStat(
+      isYouth ? 16 : 24,
+      parentState.stats.charisma,
+      species.statModifiers.charisma
+    ),
+  };
+
+  const factionRep: Record<string, number> = {};
+  for (const fac of catalog.factions) {
+    const parentStanding = parentState.factionRep[fac.id] ?? fac.startingRep;
+    const echo = Math.round(parentStanding * 0.25);
+    let baseRep = fac.startingRep + clamp(echo, -20, 25);
+    if (fac.id === inheritedFaction.id) {
+      baseRep = Math.max(baseRep, 20);
+    } else if (inheritedFaction.rivals.includes(fac.id)) {
+      baseRep = Math.min(baseRep, -15);
+    }
+    factionRep[fac.id] = clamp(baseRep, -100, 100);
+  }
+
+  const childForceSensitive =
+    typeof child.forceSensitive === 'boolean'
+      ? child.forceSensitive
+      : rng() < (parentState.forceSensitive ? 0.55 : 0.22 + species.forceAffinityBonus);
+
+  const childForceLevel = childForceSensitive
+    ? clamp((isYouth ? 14 : 24) + Math.floor(rng() * 12), 10, 45)
+    : 0;
+
+  const childRelationships: RelationshipRecord[] = [];
+  if (parentState.alive) {
+    const parentPronouns = getGenderPronouns(parentState.gender);
+    childRelationships.push({
+      id: `parent_${parentState.id}`,
+      name: parentState.name,
+      role: 'Parent',
+      relationTitle: parentPronouns.parentNoun,
+      gender: parentState.gender,
+      species: parentState.speciesName,
+      speciesId: parentState.speciesId,
+      affinity: clamp(Math.max(74, child.affinity), 0, 100),
+      age: parentState.age,
+      forceSensitive: parentState.forceSensitive,
+    });
+  }
+  const coParent = parentState.relationships.find(
+    (r) => r.role === 'Spouse' || r.role === 'Partner'
+  );
+  if (coParent) {
+    const coParentPronouns = getGenderPronouns(coParent.gender);
+    childRelationships.push({
+      id: `coparent_${coParent.id}`,
+      name: coParent.name,
+      role: 'Parent',
+      relationTitle: coParentPronouns.parentNoun,
+      gender: coParent.gender,
+      species: coParent.species,
+      speciesId: coParent.speciesId,
+      affinity: clamp(Math.max(70, Math.round(coParent.affinity * 0.9)), 0, 100),
+    });
+  }
+  for (const sib of children) {
+    if (sib.id === child.id) continue;
+    childRelationships.push({
+      id: `sibling_${sib.id}`,
+      name: sib.name,
+      role: 'Sibling',
+      gender: sib.gender,
+      species: sib.species,
+      speciesId: sib.speciesId,
+      affinity: clamp(68 + Math.floor(rng() * 16), 0, 100),
+      age: sib.age,
+      forceSensitive: sib.forceSensitive,
+    });
+  }
+
+  const orderedChildIds = getOrderedDistributionChildIds(children, inheritance.beneficiaryId);
+  const splitEqually =
+    isPosthumous &&
+    (inheritance.directive === 'equal_children' || inheritance.directive === 'spouse_and_heirs');
+  const childDistIndex = orderedChildIds.indexOf(child.id);
+  const childDistCount = Math.max(1, orderedChildIds.length);
+  const totalPropertiesCount =
+    inheritance.assetIds.length +
+    (inheritance.realEstatePropertyIds?.length ?? 0) +
+    (inheritance.venueIds?.length ?? 0);
+
+  const starterAsset = catalog.life.assets.find((a) => a.price === 0);
+  const ownedAssetIds = isPosthumous
+    ? Array.from(
+        new Set([
+          ...(starterAsset ? [starterAsset.id] : []),
+          ...inheritance.assetIds,
+        ])
+      )
+    : starterAsset
+      ? [starterAsset.id]
+      : [];
+
+  const inheritedOwnedRealEstate = isPosthumous
+    ? (parentState.realEstate?.properties ?? [])
+        .filter(
+          (p) =>
+            p.ownership === 'owned' &&
+            (inheritance.realEstatePropertyIds ?? []).includes(p.id)
+        )
+        .map((p) => ({
+          ...p,
+          installedFurnishings: [...(p.installedFurnishings ?? [])],
+        }))
+    : [];
+  const primaryInheritedResidence =
+    inheritedOwnedRealEstate.find((p) => p.mode === 'residence') ??
+    inheritedOwnedRealEstate[0] ??
+    null;
+  const inheritedHousingTierId: HousingTierId =
+    primaryInheritedResidence?.tier === 4
+      ? 'planetary_estate'
+      : primaryInheritedResidence?.tier === 3
+        ? 'core_spire'
+        : primaryInheritedResidence?.tier === 2
+          ? 'sector_apartment'
+          : 'spacer_berth';
+
+  const inheritedPortfolio: Record<string, PortfolioHolding> = (() => {
+    if (!isPosthumous || inheritance.directive === 'galactic_charity') return {};
+    const source = parentState.portfolio ?? {};
+    if (!splitEqually) {
+      return inheritance.custodian ? { ...source } : {};
+    }
+    const split: Record<string, PortfolioHolding> = {};
+    for (const [ticker, holding] of Object.entries(source)) {
+      const whole = Math.floor(holding.shares / childDistCount);
+      const rem = holding.shares % childDistCount;
+      const shareCount =
+        whole + (childDistIndex >= 0 && childDistIndex < rem ? 1 : 0);
+      if (shareCount > 0) {
+        split[ticker] = { shares: shareCount, avgCost: holding.avgCost };
+      }
+    }
+    return split;
+  })();
+
+  const highestRank = parentState.careerHistory.reduce(
+    (best, cur) => (cur.rankTier > best.rankTier ? cur : best),
+    { title: 'Independent Citizen', rankTier: 0 }
+  );
+
+  const nextGeneration = (parentState.generation ?? 1) + 1;
+  const dynastyName = parentState.dynastyName || extractDynastySurname(parentState.name);
+
+  const inheritanceNotes: string[] = [];
+  if (inheritance.creditsShare > 0) {
+    inheritanceNotes.push(`${inheritance.creditsShare.toLocaleString()} credits`);
+  }
+  if ((inheritance.trustBonus ?? 0) > 0) {
+    inheritanceNotes.push(`${inheritance.trustBonus!.toLocaleString()} cr Living Testament trust`);
+  }
+  if (inheritance.starshipIds.length > 0) {
+    inheritanceNotes.push(
+      `${inheritance.starshipIds.length} family starship${inheritance.starshipIds.length === 1 ? '' : 's'}`
+    );
+  }
+  if (totalPropertiesCount > 0) {
+    inheritanceNotes.push(
+      `${totalPropertiesCount} estate propert${totalPropertiesCount === 1 ? 'y' : 'ies'}`
+    );
+  }
+  const testamentMotto = parentState.sovereignHorizon?.testament?.motto ?? null;
+  const mottoClause = testamentMotto ? ` House Motto: “${testamentMotto}”` : '';
+  const inheritanceClause =
+    inheritanceNotes.length > 0
+      ? ` You inherited ${inheritanceNotes.join(' and ')} from the ${dynastyName} estate.${mottoClause}`
+      : mottoClause;
+
+  const childBirthPlanet =
+    getPlanetById(catalog, child.birthPlanetId) ??
+    resolveHomeworldPlanet(catalog, child.birthHomeworld) ??
+    getPlanetById(catalog, parentState.currentPlanetId) ??
+    resolveHomeworldPlanet(catalog, parentState.homeworld) ??
+    catalog.planets[0];
+  const childBirthPlanetId =
+    child.birthPlanetId ?? childBirthPlanet?.id ?? parentState.currentPlanetId ?? 'coruscant';
+  const childHomeworld =
+    child.birthHomeworld ?? childBirthPlanet?.name ?? parentState.homeworld;
+  const childActivePlanet =
+    (child.currentPlanetId ? getPlanetById(catalog, child.currentPlanetId) : undefined) ??
+    childBirthPlanet;
+  const childActivePlanetId = childActivePlanet?.id ?? childBirthPlanetId;
+
+  const heirloom = parentState.heirloomId ? getHeirloomById(parentState.heirloomId) ?? null : null;
+  const rawProfile = rollStatGrowthProfile({
+    species,
+    origin: null,
+    homePlanet: childBirthPlanet ?? null,
+    heirloom,
+    forceSensitive: childForceSensitive,
+    parentProfile: parentState.statProfile ?? null,
+    rng,
+  });
+  const mentorSessions = child.mentorshipPoints ?? 0;
+  const mentorCapBonus = Math.min(8, mentorSessions * 2);
+  const childStatProfile =
+    mentorCapBonus > 0
+      ? {
+          ...rawProfile,
+          caps: {
+            intellect: clamp(rawProfile.caps.intellect + mentorCapBonus, 40, 100),
+            combat: clamp(rawProfile.caps.combat + mentorCapBonus, 40, 100),
+            charisma: clamp(rawProfile.caps.charisma + mentorCapBonus, 40, 100),
+            forceLevel:
+              rawProfile.caps.forceLevel > 0
+                ? clamp(rawProfile.caps.forceLevel + mentorCapBonus, 40, 100)
+                : 0,
+          },
+        }
+      : rawProfile;
+
+  const mentorBonus = child.mentorStatBonuses ?? {};
+  const cappedChildStats = {
+    ...stats,
+    intellect: Math.min(stats.intellect + (mentorBonus.intellect ?? 0), childStatProfile.caps.intellect),
+    combat: Math.min(stats.combat + (mentorBonus.combat ?? 0), childStatProfile.caps.combat),
+    charisma: Math.min(stats.charisma + (mentorBonus.charisma ?? 0), childStatProfile.caps.charisma),
+  };
+  const cappedChildForceLevel = childForceSensitive
+    ? Math.min(childForceLevel + (mentorBonus.forceLevel ?? 0), childStatProfile.caps.forceLevel)
+    : 0;
+
+  const parentBestTier = parentState.highestRankTier ?? 1;
+  const parentSupremacyPerks = getSupremacyThronePerks(parentState, catalog);
+  const inheritedApexTier = Math.max(
+    1,
+    parentState.heirAppointedTier ?? 1,
+    parentSupremacyPerks.heirStartingTier,
+    parentBestTier >= 20 ? 12 : parentBestTier >= 18 ? 8 : parentBestTier >= 15 ? 5 : 1
+  );
+  const inheritedSupremacyTitle =
+    parentSupremacyPerks.heirTitle ?? parentState.inheritedSupremacyTitle ?? null;
+
+  const openingEntry: ChronicleEntry = {
+    id: makeLogId('heir', parentState.currentYear, childAge, 1),
+    year: parentState.currentYear,
+    age: childAge,
+    type: 'milestone',
+    title: `Generation ${nextGeneration} — ${child.name} Takes Up the Chronicle`,
+    body: (isPosthumous
+      ? `Following the passing of ${parentState.name} (${highestRank.title}) in ${formatGalacticYear(parentState.currentYear)}, ${child.name} (Age ${childAge}, ${species.name}) steps forward on ${childActivePlanet?.name ?? childHomeworld} to carry the ${dynastyName} legacy across ${era.name}.${inheritanceClause}${
+          childForceSensitive ? ' The Force resonates clearly within your bloodline.' : ''
+        }`
+      : `${parentState.name} passed the family datapad to ${child.name} (Age ${childAge}, ${species.name}) on ${childActivePlanet?.name ?? childHomeworld} in ${formatGalacticYear(parentState.currentYear)} during ${era.name}.${inheritanceClause}${
+          childForceSensitive ? ' A quiet resonance in the Force guides your path ahead.' : ''
+        }`) +
+      (inheritedSupremacyTitle
+        ? ` Inherited Dynasty Title: ${inheritedSupremacyTitle}.`
+        : '') +
+      (inheritedApexTier >= 5
+        ? ` Dynastic Prestige grants Tier ${inheritedApexTier} starting commission eligibility.`
+        : '') +
+      ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
+  };
+
+  const inheritedChildGender: CharacterGender = normalizeCharacterGender(
+    child.gender ?? CHARACTER_GENDERS[Math.floor(rng() * CHARACTER_GENDERS.length)]
+  );
+
+  const childState: CharacterState = {
+    version: SAVE_SCHEMA_VERSION,
+    id: `char_${Date.now()}_${Math.floor(rng() * 10000)}`,
+    name: child.name,
+    gender: inheritedChildGender,
+    speciesId: species.id,
+    speciesName: species.name,
+    homeworld: childHomeworld,
+    birthPlanetId: childBirthPlanetId,
+    currentPlanetId: childActivePlanetId,
+    eraId: era.id,
+    currentYear: parentState.currentYear,
+    age: childAge,
+    activeTempEvent: null,
+    pendingPromotionOffer: null,
+    lifespanMin: species.lifespanMin,
+    lifespanMax: species.lifespanMax,
+    alive: true,
+    causeOfDeath: null,
+    factionId: inheritedFaction.id,
+    factionRep,
+    stats: cappedChildStats,
+    statProfile: childStatProfile,
+    statProgress: {},
+    credits: inheritance.creditsShare,
+    peakCredits: inheritance.creditsShare,
+    forceSensitive: childForceSensitive,
+    forceLevel: cappedChildForceLevel,
+    forceAlignment: 0,
+    learnedForcePowerIds: [],
+    currentJobId: null,
+    yearsInCurrentJob: 0,
+    highestRankTier: inheritedApexTier,
+    inheritedSupremacyTitle,
+    retirement: null,
+    careerHistory: [],
+    ownedAssetIds,
+    ownedStarshipIds: inheritance.starshipIds,
+    completedEducationIds: [],
+    activeEducation: null,
+    ownedPets: isPosthumous
+      ? distributeEstateItems(
+          (parentState.ownedPets ?? []).map((p) => ({ ...p })),
+          orderedChildIds,
+          child.id,
+          splitEqually,
+          inheritance.custodian
+        )
+      : [],
+    tamedCreatures: isPosthumous
+      ? distributeEstateItems(
+          (parentState.tamedCreatures ?? []).map((c) => ({ ...c })),
+          orderedChildIds,
+          child.id,
+          splitEqually,
+          inheritance.custodian
+        )
+      : [],
+    portfolio: inheritedPortfolio,
+    marketPrices: { ...(parentState.marketPrices ?? {}) },
+    ownedEndgameProjectIds: isPosthumous
+      ? distributeEstateItems(
+          [...(parentState.ownedEndgameProjectIds ?? [])],
+          orderedChildIds,
+          child.id,
+          splitEqually,
+          inheritance.custodian
+        )
+      : [],
+    unlockedRibbonIds: [],
+    crimeNotoriety: 0,
+    prisonGang: null,
+    memoirsPublished: false,
+    minigameStats: emptyMinigameStats(),
+    unlockedMilestoneIds: isPosthumous ? [...(parentState.unlockedMilestoneIds ?? [])] : [],
+    ownedUniqueGear: isPosthumous
+      ? distributeEstateItems(
+          (parentState.ownedUniqueGear ?? []).map((g) => ({ ...g })),
+          orderedChildIds,
+          child.id,
+          splitEqually,
+          inheritance.custodian
+        )
+      : [],
+    relationships: childRelationships,
+    actionsRemaining: 3,
+    maxActionsPerYear: 3,
+    annualApLedger: {
+      freeCheckInUsed: false,
+      freeMealUsed: false,
+      freeTravelUsed: false,
+      overtimeUsed: 0,
+      overtimeActiveAction: false,
+      bonusApGranted: 0,
+      actionUsage: {},
+    },
+    triggeredUniqueEvents: [],
+    triggeredMilestones: [...parentState.triggeredMilestones],
+    triggeredTransitions: [...parentState.triggeredTransitions],
+    pendingTransitionId: null,
+    pendingCareerMilestoneId: null,
+    pendingEventId: null,
+    prison: null,
+    criminalRecord: 0,
+    politicalCorruption: 0,
+    politicalPromotionBoost: 0,
+    galactic_heat: 0,
+    activities_this_year: {},
+    generation: nextGeneration,
+    // Keep campaign settings without replaying the founder's starting bonuses or challenge.
+    sandboxRules: parentState.sandboxRules && {
+      difficulty: parentState.sandboxRules.difficulty,
+      history: parentState.sandboxRules.history,
+      frequency: parentState.sandboxRules.frequency,
+      instability: parentState.sandboxRules.instability,
+      ironman: parentState.sandboxRules.ironman,
+    },
+    dynastyName,
+    heirloomId: parentState.heirloomId ?? null,
+    parentEntryId: parentState.id,
+    mentorship: {
+      activeMaster: null,
+      completedMasterIds: [],
+      apprentice: null,
+      capBreakthroughs: {},
+    },
+    tradeManifest: {
+      cargo: {},
+      avgCost: {},
+      totalProfitEarned: 0,
+      smugglingRunsCompleted: 0,
+    },
+    stronghold: inheritance.custodian ? parentState.stronghold ?? null : null,
+    loadout: (() => {
+      if (!isPosthumous || !inheritance.custodian || !parentState.loadout) {
+        return {
+          ownedItemIds: [],
+          equippedBySlot: {},
+        };
+      }
+      const ownedItemIds = [...(parentState.loadout.ownedItemIds ?? [])];
+      const equippedBySlot: NonNullable<CharacterState['loadout']>['equippedBySlot'] = {};
+      for (const [slot, itemId] of Object.entries(parentState.loadout.equippedBySlot ?? {})) {
+        if (!itemId) continue;
+        const item = LOADOUT_CATALOG.find((i) => i.id === itemId);
+        if (!item) continue;
+        const minAge = item.minAge ?? 16;
+        if (childAge < minAge) continue;
+        if (item.requiresForceSensitive && !childForceSensitive) continue;
+        equippedBySlot[slot as keyof typeof equippedBySlot] = itemId;
+      }
+      return {
+        ownedItemIds,
+        equippedBySlot,
+      };
+    })(),
+    shipUpgradesByShipId: Object.fromEntries(
+      Object.entries(parentState.shipUpgradesByShipId ?? {}).filter(([sid]) =>
+        inheritance.starshipIds.includes(sid)
+      )
+    ),
+    frontier: (() => {
+      if (inheritance.starshipIds.length === 0 || !parentState.frontier) return undefined;
+      const inheritedLoadouts: Record<
+        string,
+        { weaponSlots: [string | null, string | null]; shieldSlots: [string | null, string | null] }
+      > = {};
+      for (const sid of inheritance.starshipIds) {
+        const lo = parentState.frontier.modularLoadoutsByShipId?.[sid];
+        if (lo) {
+          inheritedLoadouts[sid] = {
+            weaponSlots: [lo.weaponSlots[0] ?? null, lo.weaponSlots[1] ?? null],
+            shieldSlots: [lo.shieldSlots[0] ?? null, lo.shieldSlots[1] ?? null],
+          };
+        }
+      }
+      return {
+        ...ensureFrontierState(parentState),
+        activeContracts: [],
+        pendingTransit: null,
+        activePersonalArcs: [],
+        modularLoadoutsByShipId: inheritedLoadouts,
+      };
+    })(),
+    activeSieges: [...(parentState.activeSieges ?? [])],
+    galacticState: parentState.galacticState
+      ? {
+          ...parentState.galacticState,
+          planetControlOverrides: { ...parentState.galacticState.planetControlOverrides },
+          factionPowerBalance: { ...parentState.galacticState.factionPowerBalance },
+          activeGalacticDecrees: [...parentState.galacticState.activeGalacticDecrees],
+          diplomaticPacts: parentState.galacticState.diplomaticPacts
+            ? { ...parentState.galacticState.diplomaticPacts }
+            : undefined,
+          activeCrises: ensureGalacticCrisesState(parentState.galacticState).activeCrises,
+          crisisHistory: ensureGalacticCrisesState(parentState.galacticState).crisisHistory,
+          lastCrisisYear: parentState.galacticState.lastCrisisYear ?? null,
+        }
+      : undefined,
+    underworldNetwork:
+      isPosthumous && inheritance.custodian
+        ? inheritUnderworldNetworkForHeir(parentState, catalog)
+        : undefined,
+    canonDivergences: inheritCanonDivergencesForHeir(parentState),
+    divergenceEngine: inheritDivergenceEngineForHeir(parentState),
+    diplomaticSummitState: inheritDiplomaticSummitsForHeir(parentState),
+    localLoreMaster: parentState.localLoreMaster,
+    legacyInstitution: (() => {
+      const inherited = inheritLegacyInstitutionForHeir(parentState);
+      if (!inherited) return undefined;
+      return inheritance.gift
+        ? { ...inherited, treasury: inherited.treasury + inheritance.gift }
+        : inherited;
+    })(),
+    ancestralEchoes: inheritAncestralEchoesForHeir(parentState, catalog),
+    shipInterior:
+      inheritance.starshipIds.length > 0 && parentState.shipInterior
+        ? { ...parentState.shipInterior, lastRoomActionYear: {} }
+        : undefined,
+    realEstate:
+      inheritedOwnedRealEstate.length > 0
+        ? {
+            properties: inheritedOwnedRealEstate,
+            primaryPropertyId: primaryInheritedResidence?.id ?? null,
+            stewardAutoCollect: Boolean(parentState.realEstate?.stewardAutoCollect),
+            lastHouseholdActivityYear: null,
+            sharedDinnersHosted: 0,
+            totalRentCollected: 0,
+          }
+        : undefined,
+    everydayExpanded: parentState.everydayExpanded
+      ? {
+          ...parentState.everydayExpanded,
+          legalCasePending: null,
+          lastSportOrArtYear: null,
+        }
+      : undefined,
+    shadowRivals: inheritShadowRivalsForHeir(parentState),
+    ...inheritForgeAssetsForHeir(parentState),
+    livingCompanions: inheritLivingCompanionsForHeir(parentState),
+    galacticMarket: inheritGalacticMarketForHeir(parentState),
+    housingTierId: inheritedHousingTierId,
+    youthTrackId: null,
+    activeInjury: null,
+    mythicActionsUsedThisYear: [],
+    sovereigntyActionsUsedThisYear: [],
+    sovereigntyActionCooldowns: {},
+    militaryCombat: createDefaultMilitaryCombatState(),
+    sovereignHorizon: {
+      resolvedDispatchKeys: [],
+      showdownsWon: 0,
+      showdownsFought: 0,
+      inheritedMotto: testamentMotto,
+      inheritedTrustCredits: inheritance.trustBonus ?? 0,
+    },
+    sovereignAgenda: undefined,
+    swornBandCharters: undefined,
+    parentSummary: {
+      name: parentState.name,
+      eraId: parentState.eraId,
+      diedYear: isPosthumous ? parentState.currentYear : null,
+      highestTitle: highestRank.title,
+      inheritedCredits: inheritance.creditsShare,
+      inheritedStarshipsCount: inheritance.starshipIds.length,
+    },
+    holoNetNews: getHoloNetNewsHistory(parentState, catalog),
+    ...(() => {
+      const inheritedDynasty = buildInheritedHolocronAndDroidsForChild(
+        parentState,
+        inheritance.venueIds
+      );
+      const inheritedSystems27 = buildInheritedSystems2To7ForChild(parentState);
+      return {
+        station: parentState.station,
+        odyssey: parentState.odyssey,
+        customDroids: inheritedDynasty.inheritedDroids,
+        ownedVenues: inheritedDynasty.inheritedVenues,
+        holocronLegacy: inheritedDynasty.inheritedHolocronLegacy,
+        ...inheritedSystems27,
+      };
+    })(),
+    debtState: ensureDebtState({}),
+    electionState: ensureElectionState({}),
+    chronicle: [openingEntry],
+  };
+
+  // Unified charitable estate perk — never double-stacked even if both legacy fields were set
+  if (reconciledWill.grantsCharityBonus) {
+    childState.stats = {
+      ...childState.stats,
+      intellect: clamp(childState.stats.intellect + 5, 0, 100),
+      charisma: clamp(childState.stats.charisma + 5, 0, 100),
+    };
+    childState.forceAlignment = clamp(childState.forceAlignment + 6, -100, 100);
+  }
+
+  recordCharacterToHallOfLegends(parentState, catalog, getLegacyScore(parentState, catalog));
+
+  childState.winds = inheritedWinds(parentState);
+  childState.farshore = inheritSector(parentState, childState);
+  childState.lastLight = inheritRescue(parentState);
+  childState.destinies = inheritDestinies(parentState);
+  childState.legends = inheritLegends(parentState);
+  childState.mail = inheritMail(parentState);
+  let hydratedChildState = inheritWorld(
+    parentState,
+    inheritSagaExpansionForHeir(parentState, childState, catalog),
+    childId
+  );
+  hydratedChildState = {
+    ...hydratedChildState,
+    worldStory: inheritWorldStoryForHeir(parentState, hydratedChildState, catalog),
+    storyEngine: createInitialStoryEngineState(hydratedChildState),
+    livingGalaxy5: inheritLivingGalaxy5ForHeir(parentState, hydratedChildState, catalog, rng),
+    chronicleSystems: buildInheritedChronicleSystemsForChild(
+      parentState,
+      hydratedChildState,
+      catalog,
+      rng
+    ),
+  };
+  hydratedChildState = recordLivingMemory(hydratedChildState, {
+    kind: 'bond',
+    title: `Heir of ${parentState.name}`,
+    summary: `Carried forward the legacy of ${parentState.name} (${highestRank.title}) from ${parentState.homeworld}.`,
+    npcName: parentState.name,
+    planetId: hydratedChildState.currentPlanetId,
+    planetName: hydratedChildState.homeworld,
+    emotionalWeight: 9,
+  });
+
+  const otherSiblings = children.filter((sib) => sib.id !== child.id);
+  const dispute =
+    isPosthumous && otherSiblings.length > 0
+      ? (() => {
+          const lowestSib = otherSiblings
+            .map((sib) => ({
+              sib,
+              credits: calculateChildInheritance(parentState, true, sib.id).creditsShare,
+            }))
+            .sort((a, b) => a.credits - b.credits)[0];
+          const share = Math.floor((inheritance.creditsShare - lowestSib.credits) / 2);
+          return share > 0 ? { sibling: `sibling_${lowestSib.sib.id}`, share } : undefined;
+        })()
+      : undefined;
+  hydratedChildState = inheritHome(parentState, hydratedChildState, dispute);
+  hydratedChildState = inheritHorizons(parentState, hydratedChildState);
+  hydratedChildState = inheritHouse(parentState, hydratedChildState);
+  hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState);
+  hydratedChildState = inheritLine(parentState, hydratedChildState);
+  const archivedTies = archiveCloseTiesForHeir(parentState);
+  if (archivedTies) {
+    hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };
+  }
+
+  return {
+    state: hydratedChildState,
+    success: true,
+    inheritedCredits: childState.credits,
+    message: `Now playing as ${child.name} (Generation ${nextGeneration}, Age ${childAge})${
+      childState.credits > 0
+        ? ` — inherited ${childState.credits.toLocaleString()} cr`
+        : ''
+    }.`,
+  };
+}

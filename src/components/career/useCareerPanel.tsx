@@ -36,7 +36,6 @@ import {
   getCharacterCareerTier,
   getDoctrineCabinetSummary,
   getEffectiveCommandTier,
-  getEffectiveEraData,
   getElectionOverview,
   getEraHorizonForecast,
   getFactionById,
@@ -359,10 +358,6 @@ export function useCareerPanel({
         break;
     }
   };
-  const effectiveEra = useMemo(
-    () => getEffectiveEraData(state, catalog),
-    [state, catalog]
-  );
   const politicalSummary = useMemo(
     () => getPoliticalMenuSummary(state, catalog),
     [state, catalog]

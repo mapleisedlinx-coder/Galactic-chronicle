@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // 7. HYPERWAVE SIGNAL INTERCEPT (3-Band Frequency Capture & Trace Jam)
 // ============================================================================
@@ -18,7 +19,7 @@ export interface HyperwaveInterceptState {
   won: boolean;
 }
 
-function rollBandPackets(rng: () => number): [SignalPacketKind | null, SignalPacketKind | null, SignalPacketKind | null] {
+function rollBandPackets(rng: RngFn): [SignalPacketKind | null, SignalPacketKind | null, SignalPacketKind | null] {
   const bands: [SignalPacketKind | null, SignalPacketKind | null, SignalPacketKind | null] = [null, null, null];
   const primaryBand = Math.floor(rng() * 3) % 3;
   bands[primaryBand] = rng() < 0.35 ? 'cipher_burst' : 'allied_intel';
@@ -29,7 +30,7 @@ function rollBandPackets(rng: () => number): [SignalPacketKind | null, SignalPac
   return bands;
 }
 
-export function createHyperwaveInterceptState(rng: () => number = Math.random): HyperwaveInterceptState {
+export function createHyperwaveInterceptState(rng: RngFn = Math.random): HyperwaveInterceptState {
   return {
     tick: 1,
     maxTicks: 12,
@@ -47,7 +48,7 @@ export function createHyperwaveInterceptState(rng: () => number = Math.random): 
 export function stepHyperwaveInterceptState(
   state: HyperwaveInterceptState,
   action: { kind: 'intercept'; band: SignalBand } | { kind: 'jam' } | { kind: 'pass' },
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): HyperwaveInterceptState {
   if (state.finished) return state;
 
@@ -156,7 +157,7 @@ export interface CodeCylinderState {
   won: boolean;
 }
 
-export function createCodeCylinderState(rng: () => number = Math.random): CodeCylinderState {
+export function createCodeCylinderState(rng: RngFn = Math.random): CodeCylinderState {
   const pool = [...AUREBESH_GLYPHS];
   const secret: AurebeshGlyph[] = [];
   for (let i = 0; i < 4; i++) {
@@ -248,7 +249,7 @@ export interface CarboniteCalibrationState {
 }
 
 export function createCarboniteCalibrationState(
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CarboniteCalibrationState {
   return {
     cycle: 1,
@@ -266,7 +267,7 @@ export function createCarboniteCalibrationState(
 export function stepCarboniteCalibration(
   state: CarboniteCalibrationState,
   action: 'cool_pressurize' | 'heat_bleed' | 'cool_bleed' | 'heat_pressurize',
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CarboniteCalibrationState {
   if (state.finished) return state;
 

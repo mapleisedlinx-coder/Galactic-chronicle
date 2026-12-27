@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { clamp } from './enginePrimitives';
 import type {
@@ -155,7 +156,7 @@ export function resolveCourtMartialAppeal(
   state: CharacterState,
   mode: 'personal_defense' | 'legal_counsel' | 'accept_sentence',
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; overturned: boolean; message: string } {
   const notice = state.pendingCourtMartial;
   if (!notice) {

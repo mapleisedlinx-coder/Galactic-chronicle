@@ -1,0 +1,130 @@
+import { clampInteger } from '../limits';
+import type { CharacterState } from '../types';
+import { VALID_ARC_IDS, VALID_CHOICES, VALID_STYLES, WORKPLACE_ARCS } from './catalog';
+import type {
+  WorkplaceArcId,
+  WorkplaceChoiceId,
+  ActiveWorkplaceArc,
+  WorkplaceMemory,
+  WorkplaceState,
+} from './catalog';
+
+export function createEmptyWorkplaceState(): WorkplaceState {
+  return {
+    salaryBonusPct: 0,
+    completedArcIds: [],
+    memories: [],
+    reviewsPassed: 0,
+  };
+}
+
+export function sanitizeWorkplaceState(raw: unknown): WorkplaceState | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const src = raw as Partial<WorkplaceState>;
+  const salaryBonusPct =
+    typeof src.salaryBonusPct === 'number' && Number.isFinite(src.salaryBonusPct)
+      ? clampInteger(src.salaryBonusPct, 0, 30)
+      : 0;
+  const completedArcIds = Array.isArray(src.completedArcIds)
+    ? Array.from(
+        new Set(
+          src.completedArcIds.filter(
+            (id): id is WorkplaceArcId =>
+              typeof id === 'string' && VALID_ARC_IDS.includes(id as WorkplaceArcId)
+          )
+        )
+      )
+    : [];
+  const memories: WorkplaceMemory[] = [];
+  const seen = new Set<WorkplaceArcId>();
+  for (const m of Array.isArray(src.memories) ? src.memories : []) {
+    if (!m || !VALID_ARC_IDS.includes(m.id) || seen.has(m.id)) continue;
+    seen.add(m.id);
+    const r = m.reply;
+    // A broken receipt must never turn back into a fresh payout.
+    if (r !== undefined && (!r || !['crew','deal','name'].includes(r.action) ||
+        !Number.isSafeInteger(r.age) || !Number.isSafeInteger(r.year) || r.age <= m.age ||
+        typeof r.ending !== 'string' || !r.ending)) continue;
+    memories.push({
+      id: m.id,
+      title: typeof m.title === 'string' ? m.title.slice(0,96) : WORKPLACE_ARCS[m.id].title,
+      year: Number.isSafeInteger(m.year) ? m.year : 0,
+      age: Number.isSafeInteger(m.age) ? m.age : 18,
+      jobTitle: typeof m.jobTitle === 'string' ? m.jobTitle.slice(0,96) : 'Role',
+      outcome: typeof m.outcome === 'string' ? m.outcome.slice(0,220) : '',
+      reputationTag: VALID_STYLES.includes(m.reputationTag) ? m.reputationTag : 'Team Player',
+      ...(typeof m.counterpartId === 'string' && m.counterpartId ? {counterpartId:m.counterpartId} : {}),
+      ...(typeof m.counterpartName === 'string' && m.counterpartName ? {counterpartName:m.counterpartName.slice(0,96)} : {}),
+      ...(r ? {reply:{action:r.action, age:r.age, year:r.year, ending:r.ending.slice(0,440), used:r.used === true}} : {}),
+    });
+  }
+
+  let activeArc: ActiveWorkplaceArc | null = null;
+  if (src.activeArc && typeof src.activeArc === 'object') {
+    const a = src.activeArc as Partial<ActiveWorkplaceArc>;
+    if (
+      typeof a.id === 'string' &&
+      VALID_ARC_IDS.includes(a.id as WorkplaceArcId) &&
+      typeof a.jobId === 'string' &&
+      a.jobId &&
+      typeof a.startedYear === 'number' &&
+      Number.isSafeInteger(a.startedYear) &&
+      typeof a.startedAge === 'number' &&
+      Number.isSafeInteger(a.startedAge) &&
+      (a.stage === 'decide' || a.stage === 'consequence')
+    ) {
+      const choice =
+        typeof a.choice === 'string' && VALID_CHOICES.includes(a.choice as WorkplaceChoiceId)
+          ? (a.choice as WorkplaceChoiceId)
+          : undefined;
+      if (a.stage === 'decide' || choice) {
+        activeArc = {
+          id: a.id as WorkplaceArcId,
+          jobId: a.jobId,
+          jobTitle: typeof a.jobTitle === 'string' && a.jobTitle ? a.jobTitle : 'Current Role',
+          startedYear: a.startedYear,
+          startedAge: a.startedAge,
+          ...(typeof a.decidedYear === 'number' && Number.isSafeInteger(a.decidedYear)
+            ? { decidedYear: a.decidedYear }
+            : {}),
+          stage: a.stage,
+          ...(choice ? { choice } : {}),
+          ...(typeof a.counterpartId === 'string' && a.counterpartId ? {counterpartId:a.counterpartId} : {}),
+          counterpartName:
+            typeof a.counterpartName === 'string' && a.counterpartName
+              ? a.counterpartName
+              : 'Department Lead',
+          counterpartRole:
+            a.counterpartRole === 'Boss' ||
+            a.counterpartRole === 'Coworker' ||
+            a.counterpartRole === 'Rival'
+              ? a.counterpartRole
+              : 'Coworker',
+        };
+      }
+    }
+  }
+
+  return {
+    salaryBonusPct,
+    ...(Number.isSafeInteger(src.lastRaiseYear) ? { lastRaiseYear: src.lastRaiseYear } : {}),
+    ...(Number.isSafeInteger(src.lastSupportYear) ? { lastSupportYear: src.lastSupportYear } : {}),
+    ...(Number.isSafeInteger(src.lastSalaryBonusPaidYear)
+      ? { lastSalaryBonusPaidYear: src.lastSalaryBonusPaidYear }
+      : {}),
+    ...(activeArc ? { activeArc } : {}),
+    completedArcIds,
+    memories,
+    ...(src.reputationStyle && VALID_STYLES.includes(src.reputationStyle)
+      ? { reputationStyle: src.reputationStyle }
+      : {}),
+    reviewsPassed:
+      typeof src.reviewsPassed === 'number' && Number.isFinite(src.reviewsPassed)
+        ? clampInteger(src.reviewsPassed, 0, 99)
+        : 0,
+  };
+}
+
+export function ensureWorkplaceState(state: CharacterState): WorkplaceState {
+  return sanitizeWorkplaceState(state.workplace) ?? createEmptyWorkplaceState();
+}

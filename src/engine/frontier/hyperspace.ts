@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampInteger as clamp } from '../limits';
 import { logArrival } from '../travelLog';
 import { canTakeFreeRoutine, markFreeRoutineUsed, spendActionPoint } from '../actionPoints';
@@ -84,7 +86,7 @@ export function initiateHyperspaceVoyage(
   baseFare: number,
   routeId: HyperlaneRouteId,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): {
   state: CharacterState;
   success: boolean;
@@ -204,16 +206,13 @@ export function initiateHyperspaceVoyage(
       selectedRouteId: routeId,
       pendingTransit: null,
     },
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'travel_route',
         'life',
         `Hyperspace Arrival: ${dest.name}`,
         `Flew ${frontier.flagshipName} along the ${route?.name ?? 'hyperlanes'} to ${dest.name} (-${fare.toLocaleString()} cr · ${travelTag}). ${worldArrival.returnProse}`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
 
   const settled = settleArrivingSmugglingContracts(nextState, dest.id, routeId, catalog);
@@ -411,7 +410,7 @@ export function resolveHyperspaceEncounter(
   state: CharacterState,
   choiceId: string,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; passed: boolean; message: string } {
   const view = getActiveHyperspaceEncounterView(state, catalog);
   const frontier = ensureFrontierState(state);
@@ -456,16 +455,13 @@ export function resolveHyperspaceEncounter(
       ...ensureFrontierState(workingState),
       pendingTransit: null,
     },
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         workingState,
         'hyperspace_enc',
         passed ? 'life' : 'career',
         `In Transit to ${pending.destinationPlanetName}: ${view.title}`,
         `${encounterSummary} ${worldArrival.returnProse}`
-      ),
-      ...workingState.chronicle,
-    ].slice(0, 120),
+      ), workingState.chronicle),
   };
 
   const settled = settleArrivingSmugglingContracts(

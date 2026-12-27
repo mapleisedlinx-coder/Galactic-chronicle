@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { isBirthdayMilestone } from './birthdayStories';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canVisit } from './closeTies';
@@ -82,5 +83,5 @@ export function personalYear(before: Life, s: Life): Life {
     }
     return h === old ? r : { ...r, sharedLife: h };
   });
-  return { ...s, relationships, chronicle: entries.length ? [...entries, ...s.chronicle].slice(0,120) : s.chronicle };
+  return { ...s, relationships, chronicle: entries.length ? prependChronicle(entries, s.chronicle) : s.chronicle };
 }

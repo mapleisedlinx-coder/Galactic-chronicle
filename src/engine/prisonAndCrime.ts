@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { checkCreditLaunderingAccess } from './ageAndRoleGates';
 import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { crystallizeAncestralEchoOnDeath } from './ancestralEchoes';
@@ -71,7 +72,7 @@ export function incarcerateCharacter(
     yearsInCurrentJob,
     careerHistory,
     stats: { ...state.stats, morale: clamp(state.stats.morale - 14, 0, 100) },
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 }
 
@@ -154,7 +155,7 @@ export function commitCrimeSidegig(
       factionRep: nextRep,
       stats: scaledCrimeStats.stats,
       statProgress: scaledCrimeStats.statProgress,
-      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, baseState.chronicle),
     };
     wonState.unlockedRibbonIds = evaluateLifeRibbons(wonState, catalog).unlockedRibbonIds;
 
@@ -185,7 +186,7 @@ export function commitCrimeSidegig(
           alive: false,
           causeOfDeath: cause,
           stats: { ...baseState.stats, health: 0 },
-          chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+          chronicle: prependChronicle(entry, baseState.chronicle),
         },
         catalog
       ),
@@ -233,7 +234,7 @@ export function commitCrimeSidegig(
         health: nextHealth,
         morale: clamp(baseState.stats.morale - 6, 0, 100),
       },
-      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, baseState.chronicle),
     },
   };
 }
@@ -308,7 +309,7 @@ export function servePrisonLabor(
       factionRep: rulingRep,
       stats: laborVitals.stats,
       statProgress: laborVitals.statProgress,
-      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, baseState.chronicle),
     },
   };
 }
@@ -398,7 +399,7 @@ export function attemptPrisonEscape(
         factionRep: nextRep,
         stats: escVitals.stats,
         statProgress: escVitals.statProgress,
-        chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, baseState.chronicle),
       },
     };
   }
@@ -424,7 +425,7 @@ export function attemptPrisonEscape(
           alive: false,
           causeOfDeath: cause,
           stats: { ...baseState.stats, health: 0 },
-          chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+          chronicle: prependChronicle(entry, baseState.chronicle),
         },
         catalog
       ),
@@ -457,7 +458,7 @@ export function attemptPrisonEscape(
         health: clamp(baseState.stats.health - dmg, 5, 100),
         morale: clamp(baseState.stats.morale - 10, 0, 100),
       },
-      chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, baseState.chronicle),
     },
   };
 }
@@ -474,7 +475,7 @@ export function getCrimeRankLabel(notoriety: number): string {
 
 export function launderCredits(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Unavailable right now.' };
@@ -506,14 +507,14 @@ export function launderCredits(
       ...state,
       credits: state.credits - cost,
       galactic_heat: clamp((state.galactic_heat ?? 0) - heatDrop, 0, 100),
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
 
 export function bribePrisonGuard(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
   const cost = 3500;
@@ -550,7 +551,7 @@ export function bribePrisonGuard(
 
 export function hirePrisonLawyer(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
   const cost = 6000;
@@ -639,7 +640,7 @@ export function joinPrisonGang(
 
 export function startPrisonRiot(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || !state.prison) return { state, success: false, message: 'Not incarcerated.' };
   const apSpend = spendActionPoint(state, 'prison:riot', 1);
@@ -666,7 +667,7 @@ export function startPrisonRiot(
         crimeNotoriety: clamp((baseState.crimeNotoriety ?? 0) + 18, 0, 100),
         galactic_heat: clamp((baseState.galactic_heat ?? 0) + 25, 0, 100),
         stats: { ...baseState.stats, morale: clamp(baseState.stats.morale + 20, 0, 100) },
-        chronicle: [entry, ...baseState.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, baseState.chronicle),
       },
     };
   }

@@ -1,0 +1,252 @@
+import type { CharacterState } from '../types';
+import { isActiveJediYoungling } from '../jediYounglingRecruitment';
+
+export type PrimaryTabId = 'self' | 'path' | 'galaxy' | 'assets' | 'chronicle';
+
+export type LegacyTabId = PrimaryTabId | 'career' | 'activities' | 'factions' | 'life';
+
+export const PRIMARY_TAB_ORDER: PrimaryTabId[] = [
+  'self',
+  'path',
+  'galaxy',
+  'assets',
+  'chronicle',
+];
+
+export const PRIMARY_TAB_LABELS: Record<PrimaryTabId, string> = {
+  self: 'My Life',
+  path: 'Career',
+  galaxy: 'Galaxy',
+  assets: 'Assets',
+  chronicle: 'Chronicle',
+};
+
+const ASSETS_SUB_TABS = new Set([
+  'assets',
+  'wealth',
+  'trade_market',
+  'shop',
+  'travel',
+  'travel_fleet',
+  'ships',
+  'gear',
+  'gear_force_crime',
+  'crime',
+  'rackets',
+  'stronghold',
+  'venues',
+  'stocks',
+  'debt',
+  'cargo',
+  'loadout',
+  'powers',
+  'lineage',
+  'decks',
+  'winds',
+  'tribunal',
+]);
+
+export function routedTab(tab: PrimaryTabId, subTab?: string | null): PrimaryTabId {
+  if (tab === 'self' && subTab && ASSETS_SUB_TABS.has(subTab)) {
+    return 'assets';
+  }
+  return tab;
+}
+
+export function migrateLegacyTabId(tab: string | null | undefined): PrimaryTabId {
+  switch (tab) {
+    case 'story':
+    case 'chronicle':
+      return 'chronicle';
+    case 'empire':
+    case 'assets':
+      return 'assets';
+    case 'self':
+    case 'life':
+      return 'self';
+    case 'path':
+    case 'career':
+    case 'activities':
+      return 'path';
+    case 'galaxy':
+    case 'factions':
+      return 'galaxy';
+    default:
+      return 'chronicle';
+  }
+}
+
+export type LifeStageId = 'early_childhood' | 'youth' | 'teen' | 'adult';
+
+export interface LifeStageProfile {
+  id: LifeStageId;
+  label: string;
+  shortLabel: string;
+  ageRangeLabel: string;
+  isIncarcerated: boolean;
+  isYouth: boolean;
+  tabLabels: Record<PrimaryTabId, string>;
+  visibleSelfSubTabs: Array<
+    'family_daily' | 'travel_fleet' | 'trade_market' | 'gear_force_crime' | 'fame_legacy'
+  >;
+  visiblePathModes: Array<'career' | 'ops'>;
+  visibleGalaxySubTabs: Array<'factions' | 'galaxy_sieges' | 'canon_arcs' | 'sovereignty'>;
+  nextUnlockAge: number | null;
+  nextUnlockSummary: string | null;
+}
+
+export function getLifeStageProfile(
+  state: CharacterState,
+  showAllUnlocked = false
+): LifeStageProfile {
+  const isIncarcerated = Boolean(state.prison);
+  const age = state.age;
+
+  let id: LifeStageId = 'adult';
+  let label = 'Galactic Citizen';
+  let shortLabel = 'Adult';
+  let ageRangeLabel = 'Age 17+';
+  let nextUnlockAge: number | null = null;
+  let nextUnlockSummary: string | null = null;
+
+  if (age <= 5) {
+    id = 'early_childhood';
+    label = 'Early Childhood';
+    shortLabel = 'Cradle';
+    ageRangeLabel = 'Ages 0–5';
+    nextUnlockAge = 6;
+    nextUnlockSummary = 'Age 6 unlocks Youth Crews, Schooling & Local Districts';
+  } else if (age <= 12) {
+    id = 'youth';
+    label = 'Youth & Crew';
+    shortLabel = 'Youth';
+    ageRangeLabel = 'Ages 6–12';
+    nextUnlockAge = 13;
+    nextUnlockSummary = 'Age 13 unlocks Teen Hustles, Force Focus & Rites of Passage';
+  } else if (age <= 16) {
+    id = 'teen';
+    label = 'Coming of Age';
+    shortLabel = 'Teen';
+    ageRangeLabel = 'Ages 13–16';
+    nextUnlockAge = 17;
+    nextUnlockSummary = 'Age 17 unlocks Full Galactic Careers, Starships & Faction Power';
+  }
+
+  const isYouth = age <= 16;
+
+  if (showAllUnlocked || id === 'adult') {
+    return {
+      id,
+      label: isIncarcerated ? 'Detention Lockdown' : label,
+      shortLabel: isIncarcerated ? 'Cell' : shortLabel,
+      ageRangeLabel,
+      isIncarcerated,
+      isYouth,
+      tabLabels: {
+        chronicle: 'Chronicle',
+        self: isIncarcerated ? 'Cell' : 'My Life',
+        path: isYouth ? 'Youth' : 'Career',
+        galaxy: 'Galaxy',
+        assets: 'Assets',
+      },
+      visibleSelfSubTabs: [
+        'family_daily',
+        'gear_force_crime',
+        'trade_market',
+        'travel_fleet',
+        'fame_legacy',
+      ],
+      visiblePathModes: ['career', 'ops'],
+      visibleGalaxySubTabs: ['factions', 'galaxy_sieges', 'canon_arcs', 'sovereignty'],
+      nextUnlockAge,
+      nextUnlockSummary,
+    };
+  }
+
+  if (id === 'early_childhood') {
+    const isJediYoungling = isActiveJediYoungling(state);
+    return {
+      id,
+      label: isIncarcerated
+        ? 'Detention Lockdown'
+        : isJediYoungling
+          ? 'Jedi Temple Youngling'
+          : label,
+      shortLabel: isIncarcerated
+        ? 'Cell'
+        : isJediYoungling
+          ? 'Youngling'
+          : shortLabel,
+      ageRangeLabel,
+      isIncarcerated,
+      isYouth: true,
+      tabLabels: {
+        chronicle: 'Chronicle',
+        self: isIncarcerated ? 'Cell' : 'My Life',
+        path: isJediYoungling ? 'Temple' : 'Grow',
+        galaxy: 'Galaxy',
+        assets: 'Assets',
+      },
+      visibleSelfSubTabs: isIncarcerated
+        ? ['gear_force_crime', 'family_daily']
+        : isJediYoungling
+          ? ['family_daily', 'gear_force_crime', 'fame_legacy']
+          : ['family_daily', 'fame_legacy'],
+      visiblePathModes: isJediYoungling ? ['career', 'ops'] : ['ops'],
+      visibleGalaxySubTabs: ['factions', 'galaxy_sieges'],
+      nextUnlockAge,
+      nextUnlockSummary: isJediYoungling
+        ? 'Train at the Coruscant Jedi Temple — Padawan trials unlock at Age 12'
+        : nextUnlockSummary,
+    };
+  }
+
+  if (id === 'youth') {
+    return {
+      id,
+      label: isIncarcerated ? 'Detention Lockdown' : label,
+      shortLabel: isIncarcerated ? 'Cell' : shortLabel,
+      ageRangeLabel,
+      isIncarcerated,
+      isYouth: true,
+      tabLabels: {
+        chronicle: 'Chronicle',
+        self: isIncarcerated ? 'Cell' : 'My Life',
+        path: 'Youth',
+        galaxy: 'Galaxy',
+        assets: 'Assets',
+      },
+      visibleSelfSubTabs: isIncarcerated
+        ? ['gear_force_crime', 'family_daily']
+        : ['family_daily', 'gear_force_crime', 'fame_legacy'],
+      visiblePathModes: ['ops', 'career'],
+      visibleGalaxySubTabs: ['factions', 'galaxy_sieges'],
+      nextUnlockAge,
+      nextUnlockSummary,
+    };
+  }
+
+  // Teen (Ages 13–16)
+  return {
+    id,
+    label: isIncarcerated ? 'Detention Lockdown' : label,
+    shortLabel: isIncarcerated ? 'Cell' : shortLabel,
+    ageRangeLabel,
+    isIncarcerated,
+    isYouth: true,
+    tabLabels: {
+      chronicle: 'Chronicle',
+      self: isIncarcerated ? 'Cell' : 'My Life',
+      path: 'Career',
+      galaxy: 'Galaxy',
+      assets: 'Assets',
+    },
+    visibleSelfSubTabs: isIncarcerated
+      ? ['gear_force_crime', 'family_daily']
+      : ['family_daily', 'gear_force_crime', 'trade_market', 'fame_legacy'],
+    visiblePathModes: ['ops', 'career'],
+    visibleGalaxySubTabs: ['factions', 'galaxy_sieges', 'canon_arcs'],
+    nextUnlockAge,
+    nextUnlockSummary,
+  };
+}

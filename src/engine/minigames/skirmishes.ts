@@ -1,7 +1,8 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // HOLO-DECRYPT CONCENTRIC RING LOCK
 // ============================================================================
-export function createHoloDecryptRings(rng: () => number = Math.random): [number, number, number] {
+export function createHoloDecryptRings(rng: RngFn = Math.random): [number, number, number] {
   const steps = [1, 2, 3, 5, 6, 7];
   const pick = () => steps[Math.floor(rng() * steps.length)] * 45;
   return [pick(), pick(), pick()];

@@ -146,15 +146,10 @@ export function useLifePanel({
   assets = false,
   showAllUnlocked = false,
   onToggleShowAllUnlocked,
-  onBrowseItems,
   requestedSubTab,
   activeSubTab: controlledSubTab,
-  visibleSubTabs,
   onSubTabChange,
   onOpenGalaxyMap,
-  recentPlanetIds,
-  bookmarkedPlanetIds,
-  onToggleBookmarkPlanet,
   onMedbayTreat,
   onPerformActivity,
   onBondRelationship,
@@ -355,13 +350,6 @@ export function useLifePanel({
     [state.portfolio]
   );
 
-  const handleOpenShipyard = () => {
-    handleSelectTile('gear');
-    setCollapsiblePref('self_sec_shipyard', true);
-    window.setTimeout(() => {
-      document.getElementById('era-shipyard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-  };
 
   const petCompanionCount =
     (state.ownedPets?.length ?? 0) +

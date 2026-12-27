@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // 4. DEFLECTOR SHIELD FREQUENCY DEFENSE (4-Sector Harmonics)
 // ============================================================================
@@ -37,7 +38,7 @@ const ORDNANCE_NAMES = [
   'Concussion Barrage',
 ] as const;
 
-function rollIncomingWave(wave: number, rng: () => number): ShieldWaveAttack {
+function rollIncomingWave(wave: number, rng: RngFn): ShieldWaveAttack {
   return {
     quadrant: QUADRANTS[Math.floor(rng() * QUADRANTS.length) % QUADRANTS.length],
     harmonic: HARMONICS[Math.floor(rng() * HARMONICS.length) % HARMONICS.length],
@@ -46,7 +47,7 @@ function rollIncomingWave(wave: number, rng: () => number): ShieldWaveAttack {
   };
 }
 
-export function createShieldDefenseState(rng: () => number = Math.random): ShieldDefenseState {
+export function createShieldDefenseState(rng: RngFn = Math.random): ShieldDefenseState {
   return {
     wave: 1,
     maxWaves: 7,
@@ -65,7 +66,7 @@ export function createShieldDefenseState(rng: () => number = Math.random): Shiel
 export function resolveShieldWave(
   state: ShieldDefenseState,
   useSurge: boolean,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): ShieldDefenseState {
   if (state.finished) return state;
 

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Crown, Image as ImageIcon, Rocket, Sparkles, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
-import { formatGalacticYear, getGenderLabel, getLegacyPosterSummary } from '../engine/engine';
+import { getGenderLabel, getLegacyPosterSummary } from '../engine/engine';
 import { buildHoloEpitaphFromCharacter } from '../engine/holoEpitaphCard';
 import { CharacterAvatar } from './CharacterAvatar';
 import { HoloEpitaphModal } from './HoloEpitaphModal';

@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { chart, count, replay, type Hull } from './rescueFlight';
@@ -257,17 +258,14 @@ export function unavailable(s: Life) {
 function record(s: Life, title: string, body: string) {
   return {
     ...s,
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeUniqueChronicleId('rescue', s.currentYear, s.chronicle, s.age),
         age: s.age,
         year: s.currentYear,
         type: 'life' as const,
         title,
         body,
-      },
-      ...s.chronicle,
-    ].slice(0, 120),
+      }, s.chronicle),
   };
 }
 export function rescue(s: Life, order: Order): Life {

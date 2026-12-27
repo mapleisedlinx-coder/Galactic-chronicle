@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { adjustContact, contacts, mailLocked } from './letters';
@@ -195,9 +196,8 @@ export function reviewHouse(s: Life, action: HouseAction) {
 function record(s: Life, h: Bloodlines, title: string, body: string): Life {
   const memory = { year: s.currentYear, author: s.name, title, body };
   return { ...s, bloodlines: { ...h, history: [memory, ...h.history].slice(0, 32) },
-    chronicle: [{ ...memory, age: s.age, type: 'life' as const,
-      id: makeUniqueChronicleId('bloodlines', s.currentYear, s.chronicle, s.age) },
-      ...s.chronicle].slice(0, 120) };
+    chronicle: prependChronicle({ ...memory, age: s.age, type: 'life' as const,
+      id: makeUniqueChronicleId('bloodlines', s.currentYear, s.chronicle, s.age) }, s.chronicle) };
 }
 
 export function decideHouse(s: Life, action: HouseAction): Life {

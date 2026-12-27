@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Compass,
   Crown,
-  Flame,
   Hammer,
   Shield,
   Sparkles,

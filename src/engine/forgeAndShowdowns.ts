@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import forgeUpgradesJson from '../data/forge_upgrades.json';
 import {
@@ -135,17 +137,14 @@ export function forgeBeskarArmorSet(
     ...statPatch,
     credits: state.credits - totalCost,
     beskarArmorForge: armor,
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('beskar', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'milestone' as const,
         title: `Forged Beskar Armor: ${armor.customName}`,
         body: `Hammered ${alloy.name} bearing the ${signet.name} and fitted with ${mod.name} for ${totalCost.toLocaleString()} cr (+${armor.combatBonus} Combat, +${armor.defenseBonus} Defense, +${armor.showdownBonus} Showdown Edge).`,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 
   return {
@@ -207,17 +206,14 @@ export function installStarshipDeckModule(
     ...statPatch,
     credits: state.credits - def.cost,
     starshipDeckModules: [...current, moduleId],
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('shipmod', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: 'milestone' as const,
         title: `Starship Refit: ${def.name}`,
         body: `Installed ${def.name} in the ${def.deckZone} for ${def.cost.toLocaleString()} cr (+${def.smugglingYieldBonusPct}% smuggling yield, -${def.heatReduction} heat, +${def.showdownBonus} Blockade/Showdown edge).`,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 
   return {
@@ -488,7 +484,7 @@ export function createTacticalShowdownSession(
 export function resolveTacticalShowdownRound(
   session: TacticalShowdownSession,
   playerMoveId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): TacticalShowdownSession {
   if (session.finished) return session;
   const moves = TACTICAL_SHOWDOWN_MOVES[session.mode];
@@ -612,17 +608,14 @@ export function applyTacticalShowdownOutcome(
     peakCredits: Math.max(state.peakCredits, nextCredits),
     promotionMerit: clamp((state.promotionMerit ?? 0) + meritDelta, 0, 100),
     tacticalShowdownStats: nextStats,
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('showdown', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: (won ? 'milestone' : 'warning') as 'milestone' | 'warning',
         title: `${modeTitle[session.mode]} ${won ? 'Victory' : 'Defeat'}: ${session.opponentName}`,
         body: summary,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 
   const nemesisTagId = won

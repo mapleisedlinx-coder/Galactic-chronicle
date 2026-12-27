@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life,GameCatalog } from './types';
 import { fieldRank, landmark, underBlockade, type Horizons, type Page } from './horizonAtlas';
 import { mailLocked } from './letters';
@@ -113,5 +114,5 @@ export function explore(s:Life,c:GameCatalog,ticket:Ticket,rng:()=>number=Math.r
   return {...ap.state,worldStory,credits:s.credits+credits,peakCredits:Math.max(s.peakCredits??0,s.credits+credits),
     stats:{...ap.state.stats,morale:s.stats.morale+morale},
     horizons:{pages:{...h.pages,[planet.id]:page},inherited:h.inherited,log:[report,...h.log].slice(0,36)},
-    chronicle:[entry,...s.chronicle].slice(0,120)};
+    chronicle:prependChronicle(entry, s.chronicle)};
 }

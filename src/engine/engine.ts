@@ -252,25 +252,26 @@ export {
 } from './familyLore';
 export {
   AGE_UP_ERA_EVENTS,
-  applyAgeUpPromotionCheck,
-  composeApexAscensionSummary,
-  composeCharacterChronicleSynopsis,
-  composeEraDispatchNarrative,
-  composePromotionNarrative,
-  evaluateAgeUpPromotionCheck,
   formatTempEraEventEffectSummary,
   getActiveEventRiskLevelDelta,
   getActiveTempSalaryMultiplier,
   getEffectiveJobSalaryWithTempEvent,
   getEraCycleEventsForEra,
   getEraCycleEventsForEraAndFaction,
-  getFactionSagaEpigraph,
   handleAgeUpEraEvent,
   isEventPromotionFastTrackActive,
   revertActiveTempEventStats,
   selectRandomEraCycleEvent,
   stepActiveTempEraEventAtCycleStart,
-} from '../engine.js';
+} from './simulation/eraCycle.js';
+export { applyAgeUpPromotionCheck, evaluateAgeUpPromotionCheck } from './simulation/promotionOffer';
+export {
+  composeApexAscensionSummary,
+  composeCharacterChronicleSynopsis,
+  composeEraDispatchNarrative,
+  composePromotionNarrative,
+  getFactionSagaEpigraph,
+} from './narrative/sagaProse.js';
 export {
   evaluateMultiDecadeCallbackEvent,
   getNpcMemoryKindLabel,

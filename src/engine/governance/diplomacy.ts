@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { spendActionPoint } from '../actionPoints';
@@ -220,7 +221,7 @@ export function executeFactionDiplomacy(
         diplomaticPacts: nextPacts,
         diplomaticTradeIncome: totalTradeIncome,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

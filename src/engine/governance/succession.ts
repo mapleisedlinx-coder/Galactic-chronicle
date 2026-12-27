@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { applyAttributeModPatch } from '../statGrowth';
@@ -146,7 +147,7 @@ export function enactDynasticSuccessionLaw(
         ...gState,
         galacticStability: clamp(gState.galacticStability + 6, 0, 100),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

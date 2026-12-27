@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import sagaCatalog from '../../data/saga_expansion.json';
 import { recordGameplayDivergenceSignal } from '../divergenceEngine';
@@ -127,7 +128,7 @@ export function setHeistApproach(state: CharacterState, approach: HeistApproachI
 
 export function advanceHeistPhase(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SagaActionResult {
   const saga = ensureSagaExpansionState(state);
   const plan = saga.underworldEmpire.activeHeist;
@@ -325,7 +326,7 @@ export function abandonHeistPlan(state: CharacterState): SagaActionResult {
 export function claimSyndicateTurf(
   state: CharacterState,
   turfId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SagaActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot seize syndicate turf while imprisoned.' };

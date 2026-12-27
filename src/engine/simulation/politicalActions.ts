@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import { getLegislativeBills } from '../elections';
 import type {
@@ -316,7 +317,7 @@ export function performPoliticalAction(
         politicalPromotionBoost: nextBoost,
         stats: scaled.stats,
         statProgress: scaled.statProgress,
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -361,7 +362,7 @@ export function performPoliticalAction(
             ...apPol.state.stats,
             morale: clamp(apPol.state.stats.morale - 10, 0, 100),
           },
-          chronicle: [entry, ...state.chronicle].slice(0, 120),
+          chronicle: prependChronicle(entry, state.chronicle),
         },
       };
     }
@@ -385,7 +386,7 @@ export function performPoliticalAction(
         peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(summary.bribePayout, apPol.multiplier)),
         politicalCorruption: nextCorruption,
         forceAlignment: nextForceAlign,
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -533,7 +534,7 @@ export function performPoliticalAction(
         senateChamberState: nextSenateChamberState,
         stats: scaled.stats,
         statProgress: scaled.statProgress,
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       };
       enactedState = recordGameplayDivergenceSignal(
         enactedState,
@@ -576,7 +577,7 @@ export function performPoliticalAction(
         factionRep: nextRep,
         stats: failScaled.stats,
         statProgress: failScaled.statProgress,
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -628,7 +629,7 @@ export function performPoliticalAction(
       careerHistory: updatedHistory,
       stats: voncScaled.stats,
       statProgress: voncScaled.statProgress,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     };
 
     const triggeredMilestone = findTriggeredCareerMilestone(nextState, apexJob, catalog);
@@ -690,7 +691,7 @@ export function performPoliticalAction(
       ...apPol.state.stats,
       morale: clamp(apPol.state.stats.morale - 14, 0, 100),
     },
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 
   if (arrested) {

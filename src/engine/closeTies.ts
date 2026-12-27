@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { remember } from './sharedLife';
 import { grantBonusActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -425,7 +426,7 @@ function note(s: Life, key: string, title: string, body: string): Life {
     id: makeUniqueChronicleId(key, s.currentYear, s.chronicle, s.age), year: s.currentYear,
     age: s.age, type: 'life' as const, title, body,
   };
-  return { ...s, chronicle: [entry, ...s.chronicle].slice(0,120) };
+  return { ...s, chronicle: prependChronicle(entry, s.chronicle) };
 }
 
 export function answerTie(s: Life, id: string, action: TieAction) {

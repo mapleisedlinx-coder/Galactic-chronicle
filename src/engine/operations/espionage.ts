@@ -1,3 +1,5 @@
+import { prependChronicle } from '../chronicle/entries';
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import { spendActionPoint } from '../actionPoints';
 import type { CharacterState, EspionageIdentityState, EspionageOpId, SecretHandlerId } from '../types';
@@ -255,16 +257,13 @@ export function establishSecretIdentity(
   const nextState: CharacterState = {
     ...state,
     espionage: nextEspionage,
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'esp_start',
         'milestone',
         `Double Life Activated: "${codename}"`,
         `Established an encrypted dead-drop with ${def.name} under codename "${codename}" (Cover Integrity 85%).`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
   return {
     state: nextState,
@@ -276,7 +275,7 @@ export function establishSecretIdentity(
 export function executeEspionageOp(
   state: CharacterState,
   opId: EspionageOpId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SystemActionResult {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot run covert ops while incarcerated.' };
@@ -310,16 +309,13 @@ export function executeEspionageOp(
         ...esp,
         coverIntegrity: nextCover,
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'esp_cover',
           'life',
           `Cover Reinforced (${esp.codename})`,
           `Scrubbed holo-logs and rotated encrypted transponders. Cover Integrity rose to ${nextCover}%.`
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     };
     return { state: nextState, success: true, message: `Cover Integrity restored to ${nextCover}%.` };
   }
@@ -374,16 +370,13 @@ export function executeEspionageOp(
         compromised: true,
         lastOpYear: state.currentYear,
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'esp_blown',
           'warning',
           `COVER BLOWN — "${esp.codename}" Exposed!`,
           `Counter-intelligence traced ${op.label} straight to your datapad! You burned your identity and fled scrutiny (+35 Galactic Heat, -28 Faction Rep).`
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     };
     return {
       state: nextState,
@@ -410,16 +403,13 @@ export function executeEspionageOp(
       creditsSiphoned: esp.creditsSiphoned + op.payout,
       lastOpYear: state.currentYear,
     },
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'esp_op',
         'milestone',
         `Covert Op Complete: ${op.label}`,
         `As "${esp.codename}" for ${esp.handlerName}, you executed ${op.label} (+${op.payout.toLocaleString()} cr; Cover Integrity now ${nextCover}%).`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
 
   return {
@@ -440,16 +430,13 @@ export function retireSecretIdentity(state: CharacterState): SystemActionResult 
       ...esp,
       active: false,
     },
-    chronicle: [
-      makeChronicle(
+    chronicle: prependChronicle(makeChronicle(
         state,
         'esp_retire',
         'life',
         `Burned Covert Alias "${esp.codename}"`,
         `Quietly shut down your ${esp.handlerName} dead-drop before counter-intelligence closed in.`
-      ),
-      ...state.chronicle,
-    ].slice(0, 120),
+      ), state.chronicle),
   };
   return { state: nextState, success: true, message: `Retired covert alias "${esp.codename}".` };
 }

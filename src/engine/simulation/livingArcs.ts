@@ -1,7 +1,7 @@
+import { prependChronicle } from '../chronicle/entries';
 import { afterInteraction } from '../sharedLife';
 import { clampInteger as clamp } from '../limits';
 import {
-  ADULT_AGE,
   MIN_MARRIAGE_AGE,
   extractDynastySurname,
   getPlayableChildren,
@@ -758,7 +758,7 @@ export function appointAdultChildToDynastyRole(
     state: {
       ...state,
       relationships: updated,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

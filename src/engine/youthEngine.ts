@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import youthDataJson from '../data/youth_adventures.json';
 import { applyAttributeModPatch } from './statGrowth';
 import type {
@@ -155,20 +157,6 @@ const FRIEND_NAMES = [
 ];
 const FRIEND_SPECIES = ['Human', "Twi'lek", 'Togruta', 'Rodian', 'Zabrak', 'Mirialan', 'Chiss'];
 
-function clampStat(v: number): number {
-  return Math.max(0, Math.min(100, Math.round(v)));
-}
-
-function applyStatDelta(stats: CharacterStats, delta: Partial<CharacterStats>): CharacterStats {
-  return {
-    health: clampStat(stats.health + (delta.health ?? 0)),
-    morale: clampStat(stats.morale + (delta.morale ?? 0)),
-    intellect: clampStat(stats.intellect + (delta.intellect ?? 0)),
-    combat: clampStat(stats.combat + (delta.combat ?? 0)),
-    charisma: clampStat(stats.charisma + (delta.charisma ?? 0)),
-  };
-}
-
 function formatStatRewards(
   delta: Partial<CharacterStats>,
   creditsDelta = 0,
@@ -203,7 +191,7 @@ function prependLog(
     title,
     body,
   };
-  return [entry, ...(state.chronicle ?? [])].slice(0, 120);
+  return prependChronicle(entry, state.chronicle ?? []);
 }
 
 export interface YouthFocusTrackDef {
@@ -570,7 +558,7 @@ export function joinYouthClub(state: CharacterState, clubId: string): YouthActio
 function buildYouthPeerRelationship(
   state: CharacterState,
   isCrush: boolean,
-  rng: () => number
+  rng: RngFn
 ): RelationshipRecord {
   const existingNames = new Set((state.relationships ?? []).map((r) => r.name));
   const pool = FRIEND_NAMES.filter((n) => !existingNames.has(n));
@@ -596,7 +584,7 @@ export function resolveYouthCaperChoice(
   state: CharacterState,
   caperId: string,
   choiceId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): YouthActionResult {
   const journey = ensureYouthJourneyState(state);
   if (journey.caperPlayedAge === state.age) {

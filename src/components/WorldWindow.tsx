@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { PlanetData, GameCatalog } from '../engine/types';
 import { getPlanetLivingProfile } from '../engine/dailyLife';
 import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';

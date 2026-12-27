@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 export type SabaccAction = 'draw' | 'swap' | 'stand';
 
 export interface SabaccEvaluation {
@@ -12,14 +13,14 @@ export interface SabaccEvaluation {
 
 const SABACC_DECK = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6] as const;
 
-export function drawSabaccCard(rng: () => number = Math.random): number {
+export function drawSabaccCard(rng: RngFn = Math.random): number {
   const idx = Math.min(SABACC_DECK.length - 1, Math.max(0, Math.floor(rng() * SABACC_DECK.length)));
   return SABACC_DECK[idx];
 }
 
 export function swapWorstSabaccCard(
   hand: number[],
-  rng: () => number = Math.random,
+  rng: RngFn = Math.random,
   lockedIndex: number | null = null
 ): number[] {
   if (hand.length === 0) return [drawSabaccCard(rng)];
@@ -40,7 +41,7 @@ export function swapWorstSabaccCard(
  * Corellian Spike Shift: rolls twin Sabacc chance cubes; doubles trigger a spike shift
  * replacing the furthest unlocked card from zero in each hand.
  */
-export function rollSabaccShiftDice(rng: () => number = Math.random): {
+export function rollSabaccShiftDice(rng: RngFn = Math.random): {
   dieA: number;
   dieB: number;
   shifted: boolean;
@@ -52,7 +53,7 @@ export function rollSabaccShiftDice(rng: () => number = Math.random): {
 
 export function playDealerSabaccHand(
   initialHand: number[],
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): number[] {
   const hand = [...initialHand];
   const total = () => hand.reduce((s, n) => s + n, 0);
@@ -118,11 +119,11 @@ export interface PazaakState {
 
 const PAZAAK_SIDE_POOL = [-4, -3, -2, -1, 1, 2, 3, 4] as const;
 
-export function drawPazaakMainCard(rng: () => number = Math.random): number {
+export function drawPazaakMainCard(rng: RngFn = Math.random): number {
   return 1 + Math.min(9, Math.max(0, Math.floor(rng() * 10)));
 }
 
-export function createPazaakSideDeck(rng: () => number = Math.random): number[] {
+export function createPazaakSideDeck(rng: RngFn = Math.random): number[] {
   return Array.from({ length: 4 }, () => {
     const idx = Math.min(PAZAAK_SIDE_POOL.length - 1, Math.floor(rng() * PAZAAK_SIDE_POOL.length));
     return PAZAAK_SIDE_POOL[idx];
@@ -133,7 +134,7 @@ export function sumCards(cards: number[]): number {
   return cards.reduce((sum, n) => sum + n, 0);
 }
 
-export function createPazaakMatch(rng: () => number = Math.random): PazaakState {
+export function createPazaakMatch(rng: RngFn = Math.random): PazaakState {
   const firstPlayerCard = drawPazaakMainCard(rng);
   const firstDealerCard = drawPazaakMainCard(rng);
   return {
@@ -202,7 +203,7 @@ export function pickDealerPazaakSideCard(
 
 export function applyDealerPazaakTurn(
   state: PazaakState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): PazaakState {
   if (state.dealerStood) return state;
 
@@ -229,7 +230,7 @@ export function applyDealerPazaakTurn(
 
 export function settlePazaakSet(
   state: PazaakState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): PazaakState {
   const pSum = sumCards(state.playerTable);
   const dSum = sumCards(state.dealerTable);
@@ -307,7 +308,7 @@ export function playPazaakSideCard(state: PazaakState, sideIndex: number): Pazaa
 export function pazaakEndTurnOrStand(
   state: PazaakState,
   stand: boolean,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): PazaakState {
   if (state.matchFinished) return state;
   let next: PazaakState = {

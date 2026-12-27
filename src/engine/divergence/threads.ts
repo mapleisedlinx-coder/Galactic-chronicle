@@ -1,0 +1,358 @@
+import { clampRange as clamp } from '../limits';
+import historicalThreadsJson from '../../data/historical_threads.json';
+import { AGE_GATES } from '../ageAndRoleGates';
+import {
+  GALACTIC_CANON_IMPACT_MIN_TIER,
+  GALACTIC_SECTOR_IMPACT_MIN_TIER,
+  getDecisionImpactScope,
+} from '../livingHistory';
+import type {
+  ActiveDivergenceWorldEffects,
+  CharacterState,
+  DecisionRippleScope,
+  DivergenceCausalThread,
+  DivergenceForkChoice,
+  DivergenceThreadCategory,
+  DivergenceThreadId,
+  GameCatalog,
+  ReactiveDivergenceState,
+} from '../types';
+
+export const PERSONAL_THREAD_PRESSURE_CAP = 35;
+
+export interface ReactiveDivergenceGateSummary {
+  alive: boolean;
+  inPrison: boolean;
+  age: number;
+  rankTier: number;
+  scope: DecisionRippleScope;
+  scopeLabel: string;
+  canConsultOracle: boolean;
+  canSteerSectorThreads: boolean;
+  canStabilizeFork: boolean;
+  canEnactCanonFork: boolean;
+  eraDivergenceReady: boolean;
+  eraReadinessSummary: string;
+  authorityNotice: string;
+}
+
+export interface DivergenceThreadCategoryMeta {
+  id: DivergenceThreadCategory;
+  label: string;
+  fullLabel: string;
+  description: string;
+}
+
+export interface DivergenceThreadMeta {
+  id: DivergenceThreadId;
+  category: DivergenceThreadCategory;
+  label: string;
+  domainSummary: string;
+  fractureTitle: string;
+  fractureSummary: string;
+  stabilizeTitle: string;
+  stabilizeSummary: string;
+  compromiseTitle: string;
+  compromiseSummary: string;
+  branchName: string;
+  accentHex: string;
+  counterThreadId: DivergenceThreadId;
+  counterWarning: string;
+  quickPrompt: string;
+  keywords: string[];
+}
+
+interface HistoricalThreadsCatalog {
+  categories: DivergenceThreadCategoryMeta[];
+  threads: DivergenceThreadMeta[];
+}
+
+const HISTORICAL_THREADS_CATALOG = historicalThreadsJson as unknown as HistoricalThreadsCatalog;
+
+export const DIVERGENCE_THREAD_CATEGORIES: DivergenceThreadCategoryMeta[] =
+  HISTORICAL_THREADS_CATALOG.categories;
+
+export const DIVERGENCE_THREAD_META: DivergenceThreadMeta[] =
+  HISTORICAL_THREADS_CATALOG.threads;
+
+export function getThreadCategoryForId(id: DivergenceThreadId): DivergenceThreadCategory {
+  return (
+    DIVERGENCE_THREAD_META.find((t) => t.id === id)?.category ?? 'state'
+  );
+}
+
+export function filterThreadsByCategory(
+  threads: DivergenceCausalThread[],
+  category: DivergenceThreadCategory | 'all'
+): DivergenceCausalThread[] {
+  if (category === 'all') return threads;
+  return threads.filter((t) => getThreadCategoryForId(t.id) === category);
+}
+
+export function getThreadCategoryCounts(
+  threads: DivergenceCausalThread[]
+): Record<DivergenceThreadCategory | 'all', number> {
+  const counts: Record<DivergenceThreadCategory | 'all', number> = {
+    all: threads.length,
+    force: 0,
+    state: 0,
+    commerce: 0,
+    frontier: 0,
+  };
+  for (const t of threads) {
+    const cat = getThreadCategoryForId(t.id);
+    counts[cat] = (counts[cat] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/**
+ * Selects up to `limit` top active historical threads for pinning on mobile:
+ * 1) Fork-ready (progress >= 65% and not yet forked) first
+ * 2) Highest resonance progress descending
+ * 3) Stable tie-break preserving catalog order
+ */
+export function getPinnedActiveThreads(
+  threads: DivergenceCausalThread[],
+  limit = 3
+): DivergenceCausalThread[] {
+  return [...threads]
+    .sort((a, b) => {
+      const aReady = a.progress >= 65 && a.forkChoice === null ? 1 : 0;
+      const bReady = b.progress >= 65 && b.forkChoice === null ? 1 : 0;
+      if (aReady !== bReady) return bReady - aReady;
+      if (b.progress !== a.progress) return b.progress - a.progress;
+      const aForked = a.forkChoice ? 1 : 0;
+      const bForked = b.forkChoice ? 1 : 0;
+      return bForked - aForked;
+    })
+    .slice(0, Math.max(1, limit));
+}
+
+export function getThreadMeta(id: DivergenceThreadId): DivergenceThreadMeta {
+  return DIVERGENCE_THREAD_META.find((t) => t.id === id) ?? DIVERGENCE_THREAD_META[0];
+}
+
+export function deriveThreadStage(
+  progress: number,
+  forkChoice: DivergenceForkChoice | null
+): DivergenceCausalThread['stage'] {
+  if (forkChoice === 'fracture_open' || forkChoice === 'shadow_compromise') return 'fractured';
+  if (progress >= 65) return 'critical';
+  if (progress >= 25) return 'simmering';
+  return 'latent';
+}
+
+export function deriveBranchTitle(
+  threads: DivergenceCausalThread[],
+  divergenceIndex: number,
+  state: CharacterState
+): string {
+  const fractured = threads.find((t) => t.stage === 'fractured');
+  if (fractured) {
+    return getThreadMeta(fractured.id).branchName;
+  }
+  const strongest = [...threads].sort((a, b) => b.progress - a.progress)[0];
+  if (divergenceIndex >= 40 && strongest && strongest.progress >= 30) {
+    return `${getThreadMeta(strongest.id).branchName} (Forming)`;
+  }
+  if ((state.canonDivergences?.length ?? 0) > 0) {
+    return `Divergent Nexus: ${state.canonDivergences![0].shortLabel}`;
+  }
+  return 'Prime Canon Trajectory';
+}
+
+export function getEffectiveDivergenceRankTier(
+  state: CharacterState,
+  catalog?: GameCatalog | null
+): number {
+  const activeJob = state.currentJobId
+    ? catalog?.jobs.find((j) => j.id === state.currentJobId)
+    : undefined;
+  return clamp(Math.max(state.highestRankTier ?? 1, activeJob?.rankTier ?? 0), 0, 20);
+}
+
+export function getReactiveDivergenceGateSummary(
+  state: CharacterState,
+  catalog?: GameCatalog | null
+): ReactiveDivergenceGateSummary {
+  const rankTier = getEffectiveDivergenceRankTier(state, catalog);
+  const scopeInfo = getDecisionImpactScope(rankTier);
+  const alive = state.alive;
+  const inPrison = Boolean(state.prison);
+  const ageOk = state.age >= AGE_GATES.SENATE_FLOOR_POLITICS;
+  const maxStat = Math.max(
+    state.stats.intellect,
+    state.stats.combat,
+    state.stats.charisma,
+    state.forceSensitive ? state.forceLevel : 0
+  );
+  const rep = state.factionRep?.[state.factionId] ?? 0;
+  const eraDivergenceReady =
+    alive &&
+    !inPrison &&
+    ageOk &&
+    rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER &&
+    maxStat >= 65 &&
+    rep >= 35;
+
+  let authorityNotice = scopeInfo.hint;
+  if (!alive) {
+    authorityNotice = 'Character is deceased. Timeline records remain archived for heirs.';
+  } else if (inPrison) {
+    authorityNotice = `Detained at ${state.prison?.facilityName || 'a detention facility'}. Timeline interventions locked until release.`;
+  } else if (!ageOk) {
+    authorityNotice = `Age ${state.age}/${AGE_GATES.SENATE_FLOOR_POLITICS}: Minors can browse archival threads, while active Chrono Oracle & Fork maneuvers unlock at Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`;
+  } else if (rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER) {
+    authorityNotice = `Personal Scope (Tier ${rankTier}): Lore Master runs local simulations (threads capped at ${PERSONAL_THREAD_PRESSURE_CAP}%). Reach Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ for Sector Steering and Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ for Canon Forks.`;
+  } else if (rankTier < GALACTIC_CANON_IMPACT_MIN_TIER) {
+    authorityNotice = `Sector High Command (Tier ${rankTier}): Can steer threads to 100% and enact Stabilize Canon. Reach Apex Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ to permanently fracture Galactic Canon.`;
+  }
+
+  return {
+    alive,
+    inPrison,
+    age: state.age,
+    rankTier,
+    scope: scopeInfo.scope,
+    scopeLabel: scopeInfo.label,
+    canConsultOracle: alive && !inPrison && ageOk,
+    canSteerSectorThreads: alive && !inPrison && ageOk && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER,
+    canStabilizeFork: alive && !inPrison && ageOk && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER,
+    canEnactCanonFork: alive && !inPrison && ageOk && rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER,
+    eraDivergenceReady,
+    eraReadinessSummary: `Tier ${rankTier}/12 · Peak Stat ${maxStat}/65 · Standing ${rep}/35`,
+    authorityNotice,
+  };
+}
+
+export function ensureReactiveDivergenceState(state: CharacterState): ReactiveDivergenceState {
+  const existing = state.divergenceEngine;
+  const existingById = new Map((existing?.threads ?? []).map((t) => [t.id, t]));
+
+  const threads: DivergenceCausalThread[] = DIVERGENCE_THREAD_META.map((meta) => {
+    const prev = existingById.get(meta.id);
+    const progress = clamp(Math.round(prev?.progress ?? 0), 0, 100);
+    const forkChoice = prev?.forkChoice ?? null;
+    return {
+      id: meta.id,
+      label: meta.label,
+      domainSummary: meta.domainSummary,
+      progress,
+      stage: deriveThreadStage(progress, forkChoice),
+      forkChoice,
+      forkYear: prev?.forkYear ?? null,
+      keynoteShift: prev?.keynoteShift ?? meta.domainSummary,
+    };
+  });
+
+  const divergenceIndex = clamp(
+    Math.round(
+      existing?.divergenceIndex ??
+        Math.min(100, (state.canonDivergences?.length ?? 0) * 18)
+    ),
+    0,
+    100
+  );
+
+  return {
+    divergenceIndex,
+    timelineBranchTitle:
+      existing?.timelineBranchTitle && existing.timelineBranchTitle.trim()
+        ? existing.timelineBranchTitle
+        : deriveBranchTitle(threads, divergenceIndex, state),
+    threads,
+    ripples: Array.isArray(existing?.ripples) ? existing.ripples : [],
+    inputLog: Array.isArray(existing?.inputLog) ? existing.inputLog : [],
+    lastAftermathYear: existing?.lastAftermathYear ?? null,
+    aftermathCount: existing?.aftermathCount ?? 0,
+    promptedTurningPointYears:
+      existing?.promptedTurningPointYears && typeof existing.promptedTurningPointYears === 'object'
+        ? { ...existing.promptedTurningPointYears }
+        : {},
+    autoResolvedCount: existing?.autoResolvedCount ?? 0,
+  };
+}
+
+export function computeActiveDivergenceWorldEffects(
+  state: CharacterState
+): ActiveDivergenceWorldEffects {
+  const current = ensureReactiveDivergenceState(state);
+  const activeRipples = current.ripples.filter((r) => r.active !== false);
+  const openFractures = activeRipples.filter((r) => r.forkChoice === 'fracture_open');
+  const compromises = activeRipples.filter((r) => r.forkChoice === 'shadow_compromise');
+  const stabilized = activeRipples.filter((r) => r.forkChoice === 'stabilize_canon');
+
+  const annualRippleDividend = Math.min(
+    6000,
+    openFractures.length * 900 + compromises.length * 550
+  );
+
+  let annualHeatDrift = 0;
+  let stabilityAnnualDrift = 0;
+  let repSwayBonus = 0;
+
+  for (const r of activeRipples) {
+    if (r.forkChoice === 'stabilize_canon') {
+      stabilityAnnualDrift += 2;
+      annualHeatDrift -= 1;
+      repSwayBonus += 1;
+    } else if (r.forkChoice === 'shadow_compromise') {
+      repSwayBonus += 1;
+    } else if (r.forkChoice === 'fracture_open') {
+      if (
+        r.threadId === 'diplomatic_reform' ||
+        r.threadId === 'order_survival' ||
+        r.threadId === 'clone_emancipation'
+      ) {
+        stabilityAnnualDrift += 1;
+        annualHeatDrift -= 1;
+        repSwayBonus += 2;
+      } else if (
+        r.threadId === 'syndicate_dominance' ||
+        r.threadId === 'fringe_corsair_armadas' ||
+        r.threadId === 'warlord_splinter_factions'
+      ) {
+        annualHeatDrift += 1;
+        stabilityAnnualDrift -= 1;
+        repSwayBonus += 1;
+      } else {
+        repSwayBonus += 1;
+      }
+    }
+  }
+
+  annualHeatDrift = clamp(annualHeatDrift, -4, 3);
+  stabilityAnnualDrift = clamp(stabilityAnnualDrift, -3, 4);
+  repSwayBonus = clamp(repSwayBonus, 0, 5);
+
+  const activeModifiers: string[] = [];
+  if (annualRippleDividend > 0) {
+    activeModifiers.push(`+${annualRippleDividend.toLocaleString()} cr/yr Timeline Network Dividend`);
+  }
+  if (annualHeatDrift < 0) {
+    activeModifiers.push(`${annualHeatDrift} Galactic Heat/yr (Institutional Stabilization)`);
+  } else if (annualHeatDrift > 0) {
+    activeModifiers.push(`+${annualHeatDrift} Galactic Heat/yr (Frontier Turbulence)`);
+  }
+  if (stabilityAnnualDrift > 0) {
+    activeModifiers.push(`+${stabilityAnnualDrift} Galactic Stability/yr`);
+  } else if (stabilityAnnualDrift < 0) {
+    activeModifiers.push(`${stabilityAnnualDrift} Galactic Stability/yr (Era Upheaval)`);
+  }
+  if (repSwayBonus > 0) {
+    activeModifiers.push(`+${repSwayBonus} Annual Faction Standing Sway`);
+  }
+
+  return {
+    annualRippleDividend,
+    annualHeatDrift,
+    stabilityAnnualDrift,
+    repSwayBonus,
+    activeFractureCount: openFractures.length,
+    activeCompromiseCount: compromises.length,
+    activeStabilizedCount: stabilized.length,
+    dominantBranchSummary: current.timelineBranchTitle,
+    activeModifiers,
+  };
+}

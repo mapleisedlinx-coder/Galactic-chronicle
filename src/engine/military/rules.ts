@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 import militaryCombatJson from '../../data/military_combat.json';
 import type {
   CharacterState,
@@ -28,7 +29,7 @@ export const partners = [
 
 export const missing = (v: MilitarySquadmateRecord) => ['captured','deserted','defected'].includes(v.status);
 
-export type RngFn = () => number;
+export type { RngFn } from '../enginePrimitives';
 
 export const MAX_MILITARY_DEPLOYMENTS_PER_YEAR = 2;
 

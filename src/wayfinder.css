@@ -714,7 +714,7 @@ details[open] > summary:is(.wf-job, .wf-here summary, .wf-filters summary)::afte
 
 
 .datapad-shell[data-hub='assets'] {
-  --skyline: var(--art-hangar, url(./art/hangar.webp));
+  --skyline: var(--art-hangar, url(/art/hangar.webp));
   --sky-hue: #ffcf89;
 }
 .life-dock {

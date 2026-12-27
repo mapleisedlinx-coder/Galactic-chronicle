@@ -1,3 +1,4 @@
+import { prependChronicle, recentChronicle } from '../chronicle/entries';
 import { applyStoryEnginePostChoice, recordCharacterToHallOfLegends } from '../storyEngine';
 import { applyLivingArcPostChoice } from './livingArcs';
 import { applyNpcBetrayalPostChoice } from './npcAutonomy';
@@ -515,7 +516,7 @@ export function resolveEventChoice(
       pendingProceduralEvent: null,
       loreMastery: nextLoreMastery,
       decisionRipples: nextDecisionRipples,
-      chronicle: [...extraCrisisLogs, entry, ...state.chronicle].slice(0, 120),
+      chronicle: recentChronicle([...extraCrisisLogs, entry, ...state.chronicle]),
     };
 
     if (alive && outcome.jail_years && outcome.jail_years > 0) {
@@ -535,7 +536,7 @@ export function resolveEventChoice(
             ...nextState.stats,
             morale: clamp(nextState.stats.morale - 5, 0, 100),
           },
-          chronicle: [curfewEntry, ...nextState.chronicle].slice(0, 120),
+          chronicle: prependChronicle(curfewEntry, nextState.chronicle),
         };
       } else {
         nextState = incarcerateCharacter(nextState, outcome.jail_years, event.title, catalog);
@@ -714,7 +715,7 @@ export function resolveEventChoice(
     triggeredUniqueEvents,
     pendingEventId: null,
     pendingProceduralEvent: null,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 
   legacyNextState = applyStoryEnginePostChoice(

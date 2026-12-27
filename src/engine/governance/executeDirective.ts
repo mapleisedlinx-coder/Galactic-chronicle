@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import {
   DOCTRINE_PILLAR_LABELS,
@@ -185,7 +186,7 @@ export function executeGalacticDirective(
           factionPowerBalance: nextPower,
           proceduralLoreLog: nextLoreLog.slice(0, 20),
         },
-        chronicle: [presEntry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(presEntry, state.chronicle),
       },
     };
   }
@@ -250,7 +251,7 @@ export function executeGalacticDirective(
             planetControlOverrides: nextOverrides,
             factionPowerBalance: nextPower,
           },
-          chronicle: [consEntry, ...state.chronicle].slice(0, 120),
+          chronicle: prependChronicle(consEntry, state.chronicle),
         },
       };
     }
@@ -377,7 +378,7 @@ export function executeGalacticDirective(
         galactic_heat: 0,
         promotionMerit: clamp((state.promotionMerit ?? 0) + 35, 0, 100),
         galacticState: nextGalacticState,
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -551,7 +552,7 @@ export function executeGalacticDirective(
             decreeCooldownUntilYear: failCooldownUntil,
             recentFailedDecreeYears: nextFailedYears,
           },
-          chronicle: [failEntry, ...workingChronicle].slice(0, 120),
+          chronicle: prependChronicle(failEntry, workingChronicle),
         },
       };
     }
@@ -681,7 +682,7 @@ export function executeGalacticDirective(
             : nextStats.morale,
         },
         galacticState: postGalacticState,
-        chronicle: [okEntry, ...workingChronicle].slice(0, 120),
+        chronicle: prependChronicle(okEntry, workingChronicle),
       },
     };
   }
@@ -724,7 +725,7 @@ export function executeGalacticDirective(
           ),
         },
         galacticState: gState,
-        chronicle: [failEntry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(failEntry, state.chronicle),
       },
     };
   }
@@ -934,7 +935,7 @@ export function executeGalacticDirective(
         activeGalacticDecrees: nextDecrees.slice(0, 20),
         proceduralLoreLog: nextLoreLog.slice(0, 20),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

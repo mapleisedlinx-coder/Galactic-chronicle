@@ -1,0 +1,102 @@
+import type {
+  BandThresholdTier,
+  CharacterState,
+  JobData,
+  PromotionDilemma,
+  PromotionTrackId,
+  SwornBandChartersMap,
+} from '../types';
+import { buildTier6TrackDilemma } from './tier6';
+import { buildTier14TrackDilemma } from './tier14';
+import { buildTier15TrackDilemma } from './tier15';
+
+export const BAND_THRESHOLD_TIERS: readonly BandThresholdTier[] = [6, 14, 15];
+
+export const BAND_THRESHOLD_META: Record<
+  BandThresholdTier,
+  {
+    roman: 'VI' | 'XIV' | 'XV';
+    name: string;
+    bandLabel: string;
+    unlockHighlights: string[];
+  }
+> = {
+  6: {
+    roman: 'VI',
+    name: 'Faction Preservation',
+    bandLabel: 'Band Transition · Faction Preservation (Tier VI)',
+    unlockHighlights: [
+      'Faction Preservation against era collapse',
+      '2 Command Policy slots',
+      'Instigate Galactic Conflicts',
+    ],
+  },
+  14: {
+    roman: 'XIV',
+    name: 'Threshold of Supremacy',
+    bandLabel: 'Band Transition · Threshold of Supremacy (Tier XIV)',
+    unlockHighlights: [
+      '25% Galactic Impact (first galactic-scale tier)',
+      'Automatic Heir Investiture unlocked',
+      '5 Subordinate Council seats',
+    ],
+  },
+  15: {
+    roman: 'XV',
+    name: 'True Supremacy',
+    bandLabel: 'Band Transition · True Supremacy (Tier XV)',
+    unlockHighlights: [
+      '45% Galactic Impact & Canon Divergence',
+      'Throne Stipend & +1 Bonus AP/yr',
+      '4 Doctrine Slots · Live Galaxy Reactions · Heir Prestige',
+    ],
+  },
+};
+
+/**
+ * Detects the highest unsworn band threshold crossed when advancing from previousTier
+ * to targetTier. Handles skipped-tier promotions, direct high-tier commissions, and offers.
+ * Returns null if no unsworn band threshold is crossed.
+ */
+export function detectCrossedBandThreshold(
+  previousTier: number,
+  targetTier: number,
+  swornBandCharters?: SwornBandChartersMap | null
+): BandThresholdTier | null {
+  const prev = Math.max(0, Math.floor(previousTier));
+  const next = Math.max(0, Math.floor(targetTier));
+  if (next < 6 || next <= prev) return null;
+
+  if (next >= 15 && prev < 15 && !swornBandCharters?.[15]) {
+    return 15;
+  }
+  if (next >= 14 && prev < 14 && !swornBandCharters?.[14]) {
+    return 14;
+  }
+  if (next >= 6 && prev < 6 && !swornBandCharters?.[6]) {
+    return 6;
+  }
+  return null;
+}
+
+/**
+ * Builds the track-authentic band-threshold dilemma for any of the 15 combinations of
+ * Band Threshold (Tier 6, 14, 15) × Career Track (military, senate, force, syndicate, civilian).
+ */
+export function buildBandThresholdDilemmaForTrack(
+  thresholdTier: BandThresholdTier,
+  trackId: PromotionTrackId,
+  targetJob: JobData,
+  state: Pick<CharacterState, 'forceAlignment' | 'factionId'>
+): PromotionDilemma {
+  const darkLeaning = (state.forceAlignment ?? 0) <= -20;
+  const meta = BAND_THRESHOLD_META[thresholdTier];
+
+  if (thresholdTier === 6) {
+    return buildTier6TrackDilemma(trackId, targetJob, darkLeaning, meta);
+  }
+  if (thresholdTier === 14) {
+    return buildTier14TrackDilemma(trackId, targetJob, darkLeaning, meta);
+  }
+  return buildTier15TrackDilemma(trackId, targetJob, darkLeaning, meta);
+}

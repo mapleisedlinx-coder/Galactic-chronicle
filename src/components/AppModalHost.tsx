@@ -13,7 +13,6 @@ import { GalacticCinematicTransitionModal } from './GalacticCinematicTransitionM
 import { WorldArrivalVignetteModal } from './WorldArrivalVignetteModal';
 import type { ActiveMinigameConfig } from './MinigameModal';
 import type { QuickJumpDestination } from './DatapadQuickJumpModal';
-import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { ReleaseJumpTarget } from './ReleaseBriefingModal';
 import type { CombatLootDrop } from '../engine/combatOverhaul';
 import type { GraphicsPreferences } from '../engine/graphicsPreferences';

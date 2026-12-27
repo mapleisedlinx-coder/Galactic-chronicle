@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import { spendActionPoint } from './actionPoints';
 import { bactaRecoveryNote } from './bactaRecovery';
@@ -462,7 +463,7 @@ export function assignCrewDutyStation(
 export function launchShipErrand(
   state: CharacterState,
   errandId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot fly ship errands while detained.' };
@@ -600,7 +601,7 @@ export function getShipRoomCompanionVignette(state: CharacterState, roomId: Ship
 export function performShipRoomAction(
   state: CharacterState,
   roomId: ShipRoomId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   const interior = ensureShipInteriorState(state);

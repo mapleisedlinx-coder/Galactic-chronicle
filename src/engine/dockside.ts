@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { investigation, leaveFile, readInquiry, readFamilyFile, ruleOnInquiry, type Inquiry, type FamilyFile } from './lanternInquiry';
 import type {CharacterState as Life, MilitarySquadmateRecord as Mate} from './types';
 import { ensureMilitaryCombatState } from './military/rules';
@@ -70,7 +71,7 @@ export function readDock(d?:Dockside):Dockside|undefined {
 function record(s:Life,delta:Dockside,title:string,body:string):Life {
   const {chronicle,currentYear:year,age}=s;
   const id=makeUniqueChronicleId('dock',year,chronicle,age);
-  return {...s,dock:{...s.dock,...delta},chronicle:[{id,year,age,type:'life' as const,title,body},...chronicle].slice(0,120)};
+  return {...s,dock:{...s.dock,...delta},chronicle:prependChronicle({id,year,age,type:'life' as const,title,body}, chronicle)};
 }
 export const dockLock=(s:Life)=>decisionLock(s)||(s.sandboxRules?.challenge!=null?'Unavailable during a challenge.':'');
 export const startPort=(s:Life):Port=>({started:s.currentYear,year:1,cash:1200,jobs:12,traffic:8,corporate:false});

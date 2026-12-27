@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clamp, formatGalacticYear, makeLogId } from '../enginePrimitives';
 import { recordLivingMemory } from '../storyEngine';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
@@ -723,17 +724,14 @@ export function resolveLivingGalaxy5Decision(
             planetControlOverrides: nextPlanetControlOverrides,
           }
         : state.galacticState,
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeLogId(`lg5_${beat.stage}`, state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: (outcome === 'failed' ? 'warning' : 'milestone') as ChronicleEntry['type'],
         title: `${beat.title}: ${option.label}`,
         body: `${summary} (${immediateDeltaSummary})`,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
     livingGalaxy5: lg,
   };
 

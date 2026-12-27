@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import underworldCantinaJson from '../data/underworld_cantina.json';
 import { AGE_GATES } from './ageAndRoleGates';
@@ -257,7 +258,7 @@ export function operateSyndicateRacket(
   state: CharacterState,
   racketInstanceId: string,
   mode: 'skim_profit' | 'lay_low',
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };
@@ -360,7 +361,7 @@ export function interactCantinaLife(
   state: CharacterState,
   action: 'buy_round' | 'stage_set' | 'bond_regular' | 'claim_rumor',
   targetId?: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot visit cantinas while detained.' };
@@ -514,7 +515,7 @@ export function interactCantinaLife(
 
 export function tickAnnualRacketsAndCantina(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterState {
   if (!state.alive || !state.underworldCantina) return state;
   const uc = ensureUnderworldCantinaState(state);
@@ -618,7 +619,7 @@ export function resolveCantinaNightOutChoice(
   state: CharacterState,
   encounterId: string,
   choiceId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string; grantedLead?: CantinaHotLead } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot visit cantinas while detained.' };
@@ -741,7 +742,7 @@ export function resolveCantinaNightOutChoice(
 export function executeUnderworldHustle(
   state: CharacterState,
   hustleId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };

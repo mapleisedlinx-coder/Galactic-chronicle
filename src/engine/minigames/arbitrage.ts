@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // GALACTIC EXCHANGE TRADE ARBITRAGE (Live Catalysts & Portfolio Margin)
 // ============================================================================
@@ -35,7 +36,7 @@ const NEWS_DECK: TradeNewsEvent[] = [
   { headline: 'Free-trade summit stabilizes hyperlane tariffs (Mild Shift)', coaxiumBias: 12, bactaBias: 10 },
 ];
 
-export function createTradeArbitrageState(rng: () => number = Math.random): TradeArbitrageState {
+export function createTradeArbitrageState(rng: RngFn = Math.random): TradeArbitrageState {
   const newsIdx = Math.floor(rng() * NEWS_DECK.length);
   return {
     tick: 1,
@@ -104,7 +105,7 @@ export function executeTradeOrder(
 
 export function stepTradeMarket(
   state: TradeArbitrageState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): TradeArbitrageState {
   if (state.finished) return state;
   const noiseC = Math.round((rng() - 0.45) * 26);

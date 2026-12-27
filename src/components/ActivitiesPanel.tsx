@@ -3,10 +3,7 @@ import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
-  BookOpen,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Compass,
   Dices,
   Flame,
@@ -32,7 +29,6 @@ import {
   executeForcePathAction,
   formatPlanetServiceLabel,
   getCurrentPlanet,
-  getLoreForPlanet,
   getPlanetsWithService,
   isForcePurgeOrHostileContext,
 } from '../engine/engine';
@@ -151,7 +147,6 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   onSubTabChange,
   onPerformGalacticActivity,
   onOpenTravel,
-  onSelectAction,
   onCommitState,
   onFastForwardYears,
 }) => {
@@ -180,10 +175,6 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
   };
 
   const currentPlanet = getCurrentPlanet(state, catalog);
-  const planetLore = useMemo(
-    () => (currentPlanet ? getLoreForPlanet(currentPlanet.id, catalog) : []),
-    [currentPlanet, catalog]
-  );
   const activities = catalog.activities ?? [];
   const stageActivities = useMemo(
     () =>

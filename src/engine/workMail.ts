@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { remember } from './sharedLife';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { getJobById } from './catalogIndex';
@@ -173,7 +174,7 @@ export function answerWorkMail(s: Life,c: GameCatalog,key: string,choice: string
     relationships:next.relationships.map(r=>r.id===fx.person?.id ? remember(s, {...r,affinity:r.affinity+fx.bond}, entry.body) : r),
     workplace:{...wp,memories:wp.memories.map(v=>v.id===m.id ?
       {...v,reply:{action,age:s.age,year:s.currentYear,ending,used:!fx.reference}} : v)},
-    chronicle:[entry,...next.chronicle].slice(0,120),
+    chronicle:prependChronicle(entry, next.chronicle),
   };
   return {state,success:true,message:ending};
 }

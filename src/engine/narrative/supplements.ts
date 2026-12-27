@@ -5,7 +5,7 @@ import type {
   RivalRecord,
   StoryEngineState,
 } from '../types';
-import { composeApexAscensionSummary } from '../../engine.js';
+import { composeApexAscensionSummary } from '../narrative/sagaProse.js';
 import { formatGalacticYear } from '../enginePrimitives';
 import type { HoloBiographyReport } from '../expansion/state';
 import {

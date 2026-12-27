@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import type {
   ActiveSenateLawImpactItem,
@@ -645,7 +646,7 @@ export function executeSenateLobbyAction(
   state: CharacterState,
   actionId: SenateLobbyActionId,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SenateLobbyActionResult {
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };

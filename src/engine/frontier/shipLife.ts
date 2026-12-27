@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import type {
   CabinAmenityId,
@@ -95,10 +96,7 @@ export function installCabinAmenity(
         ...frontier,
         cabinAmenityId: amenityId,
       },
-      chronicle: [
-        makeChronicle(state, 'ship_cabin', 'life', `Ship Quarters: ${amenity.name}`, body),
-        ...state.chronicle,
-      ].slice(0, 120),
+      chronicle: prependChronicle(makeChronicle(state, 'ship_cabin', 'life', `Ship Quarters: ${amenity.name}`, body), state.chronicle),
     },
     success: true,
     message: body,
@@ -250,16 +248,13 @@ export function hostCrewLoungeEvening(
         lastCrewBanterYear: state.currentYear,
         lastBanterLine: banter,
       },
-      chronicle: [
-        makeChronicle(
+      chronicle: prependChronicle(makeChronicle(
           state,
           'crew_lounge',
           'life',
           `Aboard ${frontier.flagshipName}`,
           `${banter} (+${moraleGain} Morale)`
-        ),
-        ...state.chronicle,
-      ].slice(0, 120),
+        ), state.chronicle),
     },
     success: true,
     message: `${banter} (+${moraleGain} Morale)`,

@@ -1,6 +1,6 @@
 import { makeMonotonicChronicleId } from '../chronicleIds';
 
-export type RngFn = () => number;
+export type { RngFn } from '../enginePrimitives';
 
 export function makeSandboxLogId(prefix: string, year: number, age: number, seq: number): string {
   return makeMonotonicChronicleId(prefix, year, age, seq);

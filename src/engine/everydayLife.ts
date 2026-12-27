@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import type {
   ActiveInjuryState,
@@ -193,7 +195,7 @@ export function selectHousingTier(
         ...state.stats,
         morale: clamp(state.stats.morale + Math.max(0, tier.annualMoraleDelta), 0, 100),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -229,7 +231,7 @@ export function selectYouthTrack(
     state: {
       ...state,
       youthTrackId: track.id,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -264,7 +266,7 @@ export function getSpouseHouseholdIncome(state: CharacterState): number {
 
 export function createInjuryForCharacter(
   state: CharacterState,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): ActiveInjuryState {
   const idx = Math.floor(rng() * INJURY_TEMPLATES.length) % INJURY_TEMPLATES.length;
   const tpl = INJURY_TEMPLATES[idx];
@@ -347,7 +349,7 @@ export function applyMedicalTreatment(
           health: clamp(state.stats.health + 28, 1, 100),
           morale: clamp(state.stats.morale + 6, 0, 100),
         },
-        chronicle: [entry, ...state.chronicle].slice(0, 120),
+        chronicle: prependChronicle(entry, state.chronicle),
       },
     };
   }
@@ -379,7 +381,7 @@ export function applyMedicalTreatment(
         intellect: clamp(state.stats.intellect + 3, 0, 100),
         morale: clamp(state.stats.morale + 3, 0, 100),
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

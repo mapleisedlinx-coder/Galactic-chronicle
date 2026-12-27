@@ -24,7 +24,6 @@ import {
   describeEraSensoryTension,
   describeForceResonance,
   describeRankAsLiteraryStation,
-  describeWorldSensoryBackdrop,
 } from './scenes';
 
 export function buildPrologue(
@@ -39,7 +38,6 @@ export function buildPrologue(
   const homeworld = state.homeworld || 'Coruscant';
   const birthYear = state.currentYear - state.age;
   const birthYearStr = formatGalacticYear(birthYear);
-  const sensoryBackdrop = describeWorldSensoryBackdrop(homeworld);
   const eraTension = describeEraSensoryTension(era);
 
   const parents = state.relationships.filter(

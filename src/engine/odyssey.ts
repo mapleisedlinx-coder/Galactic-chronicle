@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { spendActionPoint } from './actionPoints';
 import { flightBlocked } from './afterlight';
@@ -262,8 +263,7 @@ export function writePostcard(s: Life, id: string, choice: 0 | 1): Life {
     credits,
     peakCredits: Math.max(s.peakCredits ?? 0, credits),
     odyssey: [...(s.odyssey ?? []), card],
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeUniqueChronicleId('odyssey', s.currentYear, s.chronicle, s.age),
         type: 'life' as const,
         year: s.currentYear,
@@ -274,8 +274,6 @@ export function writePostcard(s: Life, id: string, choice: 0 | 1): Life {
           '. ' +
           stop.replies[choice] +
           (finale ? ' ' + finale + ' Permanent 5% travel discount earned.' : ''),
-      },
-      ...s.chronicle,
-    ].slice(0, 120),
+      }, s.chronicle),
   };
 }

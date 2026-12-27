@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { ensureGalacticExpansionState } from '../travelLog';
 import expansionData from '../../data/galactic_expansion.json';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -105,7 +106,7 @@ export function pushExpansionChronicle(
   };
   return {
     ...state,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 }
 

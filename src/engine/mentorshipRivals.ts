@@ -1,3 +1,4 @@
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import mentorshipRivalsJson from '../data/mentorship_rivals.json';
 import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
@@ -180,7 +181,7 @@ export function setApprenticeDoctrine(
 export function dispatchApprenticeJointMission(
   state: CharacterState,
   missionId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };
@@ -325,7 +326,7 @@ export function executeRivalChapterStep(
   state: CharacterState,
   rivalId: string,
   approach: 'counter_sabotage' | 'cross_blades' | 'broker_truce',
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };

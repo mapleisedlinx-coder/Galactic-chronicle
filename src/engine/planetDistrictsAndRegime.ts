@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { AGE_GATES, checkSurfaceDistrictAccess } from './ageAndRoleGates';
 import { getCurrentPlanet, getFactionById } from './catalogIndex';
@@ -149,7 +150,7 @@ export function executeRegimeStabilityAction(
         planetControlOverrides: nextPlanetControllers,
       },
       sovereignAgenda: applyRegimeStabilityBoost(state, catalog, 8),
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -342,7 +343,7 @@ export function explorePlanetDistrict(
       stats: vitals.stats,
       statProgress: vitals.statProgress,
       forceLevel: vitals.forceLevel,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }

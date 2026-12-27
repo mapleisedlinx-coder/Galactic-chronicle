@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChartNoAxesCombined, ChevronDown, ChevronRight, PackageCheck, X } from 'lucide-react';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import {

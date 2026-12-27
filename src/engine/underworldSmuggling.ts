@@ -1,3 +1,5 @@
+import { prependChronicle, recentChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import underworldRoutesJson from '../data/underworld_routes.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -630,7 +632,7 @@ export function executeSmugglingRouteAction(
   catalog: GameCatalog,
   routeId: string,
   actionId: UnderworldRouteActionId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): UnderworldRouteActionResult {
   if (!state.alive) {
     return {
@@ -891,17 +893,14 @@ export function executeSmugglingRouteAction(
       morale: clamp(state.stats.morale + statDeltas.morale, 0, 100),
     },
     underworldNetwork: nextNetwork,
-    chronicle: [
-      {
+    chronicle: prependChronicle({
         id: makeMonotonicChronicleId('uw_op', state.currentYear, state.age, state.chronicle.length + 1),
         year: state.currentYear,
         age: state.age,
         type: outcome === 'success' ? ('faction' as const) : ('warning' as const),
         title: headline,
         body: message,
-      },
-      ...state.chronicle,
-    ].slice(0, 120),
+      }, state.chronicle),
   };
 
   return {
@@ -918,7 +917,7 @@ export function executeSmugglingRouteAction(
 export function advanceUnderworldRoutesOnAgeUp(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): CharacterState {
   // Only run active corridor simulation if player has interacted with routes or belongs to an Underworld faction
   const isUW = isUnderworldFaction(state.factionId);
@@ -1026,6 +1025,6 @@ export function advanceUnderworldRoutesOnAgeUp(
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     underworldNetwork: nextNetwork,
-    chronicle: nextChronicle.slice(0, 120),
+    chronicle: recentChronicle(nextChronicle),
   };
 }

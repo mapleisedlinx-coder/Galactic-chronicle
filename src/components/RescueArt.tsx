@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Hull } from '../engine/rescueFlight';
 
 export function Ship({ hull }: { hull: Hull }) {

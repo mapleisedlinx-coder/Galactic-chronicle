@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { clamp, formatGalacticYear, makeLogId } from '../enginePrimitives';
 import type { CharacterState, ChronicleEntry, GameCatalog, HoloNetNewsItem } from '../types';
 import type {
@@ -346,7 +347,7 @@ export function tickLivingGalaxy5Year(
     if (nextState.currentPlanetId === newHeadlineCondition.planetId && newHeadlineCondition.kind !== 'stable') {
       const entryType: ChronicleEntry['type'] =
         newHeadlineCondition.severity === 'high' ? 'warning' : 'event';
-      updatedChronicle = [
+      updatedChronicle = prependChronicle(
         {
           id: makeLogId('lg5_world', nextYear, nextAge, updatedChronicle.length + 1),
           year: nextYear,
@@ -355,8 +356,8 @@ export function tickLivingGalaxy5Year(
           title: `${newHeadlineCondition.planetName}: ${newHeadlineCondition.label}`,
           body: `${newHeadlineCondition.summary} (${newHeadlineCondition.causedBy})`,
         },
-        ...updatedChronicle,
-      ].slice(0, 120);
+        updatedChronicle,
+      );
     }
   }
 

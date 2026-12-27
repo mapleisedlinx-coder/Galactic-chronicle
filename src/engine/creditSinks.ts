@@ -1,3 +1,5 @@
+import { prependChronicle } from './chronicle/entries';
+import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import creditRisksJson from '../data/credit_risks.json';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -157,7 +159,7 @@ export function processAnnualDebtAndCollectors(
   nextAge: number,
   isPrison: boolean,
   taxAndInterest: AnnualTaxAndInterestResult,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): AnnualDebtTickResult {
   const prevDebt = ensureDebtState(state);
   const logs: ChronicleEntry[] = [];
@@ -340,7 +342,7 @@ export function takeLoan(
         ...debt,
         activeLoans: [...debt.activeLoans, newLoan],
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -406,7 +408,7 @@ export function repayLoan(
         ...debt,
         activeLoans: nextLoans,
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -449,7 +451,7 @@ export function getCreditSinkActionsForCharacter(
 export function executeCreditSinkAction(
   state: CharacterState,
   actionId: CreditSinkActionId,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; outcome: 'win' | 'loss' | 'spent' | 'blocked'; message: string; creditsDelta: number } {
   const status = getCreditSinkActionsForCharacter(state).find((s) => s.action.id === actionId);
   if (!status) {
@@ -543,7 +545,7 @@ export function executeCreditSinkAction(
           [action.id]: state.currentYear,
         },
       },
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     }),
   };
 }

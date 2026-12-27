@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { projectShift, shiftTitle } from './commonGround';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { workshopAction, workshopView } from './workshop';
@@ -121,5 +122,5 @@ export function spendFreeTime(s:Life,c:GameCatalog):Life {
   const log = entry ?? {id:makeUniqueChronicleId('day',year,next.chronicle,s.age),
     title:day.title,body:text,type:'life' as const,year,age:s.age};
   return {...next,lifeLine:{...next.lifeLine,lastActivity:activity},
-    chronicle:[log,...next.chronicle.filter(e=>e.id!==log.id)].slice(0,120)};
+    chronicle:prependChronicle(log, next.chronicle.filter(e=>e.id!==log.id))};
 }

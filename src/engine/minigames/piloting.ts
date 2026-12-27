@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 // ============================================================================
 // 6. PROTON TORPEDO TRENCH RUN (3-Lane Exhaust Port Lock)
 // ============================================================================
@@ -15,7 +16,7 @@ export interface TrenchTorpedoState {
   won: boolean;
 }
 
-export function createTrenchTorpedoState(rng: () => number = Math.random): TrenchTorpedoState {
+export function createTrenchTorpedoState(rng: RngFn = Math.random): TrenchTorpedoState {
   const targetLane = (Math.floor(rng() * 3) % 3) as 0 | 1 | 2;
   const turretLane = ((targetLane + 1) % 3) as 0 | 1 | 2;
   return {
@@ -36,7 +37,7 @@ export function createTrenchTorpedoState(rng: () => number = Math.random): Trenc
 export function stepTrenchTorpedoState(
   state: TrenchTorpedoState,
   action: 'left' | 'right' | 'advance' | 'fire_torpedo',
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): TrenchTorpedoState {
   if (state.finished) return state;
 

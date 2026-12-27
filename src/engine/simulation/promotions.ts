@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import { syncYearlyApCapacity } from '../actionPoints';
 import type {
   CharacterState,
@@ -10,7 +11,7 @@ import type {
   UnlockedMilestoneItem,
 } from '../types';
 import { getUnderworldPromotionBonuses, isUnderworldFaction } from '../underworldSmuggling';
-import { isEventPromotionFastTrackActive } from '../../engine.js';
+import { isEventPromotionFastTrackActive } from './eraCycle.js';
 import { ensureGalacticTimelineState } from '../governance/timeline';
 import { getTierAuthorityProfile, getTierImpactPercentage } from '../governance/authority';
 import { applyScaledStatMods } from '../statGrowth';
@@ -732,7 +733,7 @@ export function promoteCharacter(
       factionPowerBalance: nextPower,
     },
     careerHistory: updatedHistory,
-    chronicle: [entry, ...state.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, state.chronicle),
   };
 
   if (typeof chosenStance.stabilityDelta === 'number' && chosenStance.stabilityDelta !== 0) {
@@ -758,4 +759,3 @@ export function promoteCharacter(
     state: syncedPromoState,
   };
 }
-

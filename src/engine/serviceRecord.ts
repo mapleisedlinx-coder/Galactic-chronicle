@@ -1,3 +1,4 @@
+import { prependChronicle } from './chronicle/entries';
 import { isOutOfActions, scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
@@ -332,6 +333,6 @@ export function serve(s: CharacterState, job: JobData | null | undefined, i: Lea
     promotionMerit: (s.promotionMerit ?? 0) + scaledMerit,
     credits: s.credits + scaledCredits,
     peakCredits: Math.max(s.peakCredits, s.credits + scaledCredits),
-    chronicle: [entry, ...s.chronicle].slice(0, 120),
+    chronicle: prependChronicle(entry, s.chronicle),
   };
 }

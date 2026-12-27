@@ -1,3 +1,4 @@
+import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import sagaCatalog from '../../data/saga_expansion.json';
 import type {
@@ -54,7 +55,7 @@ export function resolveMultiYearSagaChapter(
   state: CharacterState,
   sagaId: string,
   choiceId: string,
-  rng: () => number = Math.random
+  rng: RngFn = Math.random
 ): SagaActionResult {
   const sagaState = ensureSagaExpansionState(state);
   const active = sagaState.activeSagas.find((a) => a.sagaId === sagaId);

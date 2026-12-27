@@ -1,3 +1,4 @@
+import { prependChronicle } from '../chronicle/entries';
 import type { CharacterState, ChronicleEntry, GameCatalog, LifeAsset } from '../types';
 import { applyScaledStatMods } from '../statGrowth';
 import { makeLogId } from '../enginePrimitives';
@@ -41,7 +42,7 @@ export function purchaseAsset(
       stats: assetScaled.stats,
       statProgress: assetScaled.statProgress,
       forceLevel: assetScaled.forceLevel,
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
@@ -92,7 +93,7 @@ export function sellAsset(
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       ownedAssetIds: state.ownedAssetIds.filter((id) => id !== assetId),
-      chronicle: [entry, ...state.chronicle].slice(0, 120),
+      chronicle: prependChronicle(entry, state.chronicle),
     },
   };
 }
