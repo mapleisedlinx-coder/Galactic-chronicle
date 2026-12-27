@@ -132,6 +132,9 @@ test('manual play keeps all stories and letters without spending, with expiring 
   const filtered = yearAgenda(due,catalog,[stepKey(stories[0])]);
   assert.ok(!filtered.some(v => v.id === 'story/port'));
   assert.equal(filtered[0].id,'personal');
+  assert.equal(stories[1].id,'turn-gift-first');
+  assert.equal(filtered.filter(m => m.story?.id === 'turn-gift-first').length,1);
+  assert.ok(!yearAgenda(due,catalog,[stepKey(stories[1])]).some(m => m.story?.id === 'turn-gift-first'));
   assert.equal(freeTime(due,catalog),undefined);
   assert.deepEqual(due,before);
 });

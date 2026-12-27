@@ -1,4 +1,3 @@
-import { turningPointStories } from './turningPoints/decisions';
 import { lifeStories, type Story } from './lifeStories';
 import { personalMail } from './personalMail';
 import { workMail } from './workMail';
@@ -27,7 +26,6 @@ export function yearAgenda(s: CharacterState, c: GameCatalog, answered: readonly
   const deadline = (v: Story) => v.priority === 0;
   const addWork = () => moments.push({ id: 'work', title: work[0].title, label: 'Work mail · ' + work.length });
   stories.filter(deadline).forEach(add);
-  turningPointStories(s,c).forEach(add);
   if (personal.length) moments.push({ id: 'personal', title: personal[0].person.name + ' · ' + personal[0].title,
     label: 'Personal mail · ' + personal.length });
   const returning = work.length && (work[0].kind !== 'decision' || s.workplace?.activeArc);
