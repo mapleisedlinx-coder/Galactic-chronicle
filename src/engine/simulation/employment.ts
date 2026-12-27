@@ -1,3 +1,4 @@
+import { useClubReference } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import { syncYearlyApCapacity } from '../actionPoints';
 import {
@@ -496,7 +497,7 @@ export function applyForJob(
         : prevHeldOffice
           ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
           : `Assigned as ${job.title}.`,
-    state: redeemReference(nextState, job),
+    state: useClubReference(redeemReference(nextState, job), job.title),
   };
 }
 

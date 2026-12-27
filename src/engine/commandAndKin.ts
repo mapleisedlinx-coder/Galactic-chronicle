@@ -1,3 +1,4 @@
+import { beginThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
 import { classifyMilitaryCareer } from './military/rules';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
@@ -141,7 +142,9 @@ export function answerDispatch(s:Life,c:GameCatalog,factionId:string,answer:Answ
   if(!ap.allowed) return s;
   const record:Dispatch={year:s.currentYear,faction:factionId,answer,encounter:offer.kind};
   const credits=s.credits+choice.credits;
-  return entry({...ap.state,credits,peakCredits:Math.max(credits,s.peakCredits),
+  const dispatched = beginThread(ap.state, 'dispatch', faction.shortName + ' · ' + choice.label,
+    { subject: faction.shortName, ref: factionId, variant: answer === 'favor' });
+  return entry({...dispatched,credits,peakCredits:Math.max(credits,s.peakCredits),
     factionRep:{...s.factionRep,[factionId]:offer.rep+choice.change},
     dispatches:[record,...(s.dispatches??[]).filter(d=>d.faction!==factionId)].slice(0,12)},
     faction.shortName+' · '+offer.title,choice.body+' '+choice.credits+' cr. Standing '+offer.rep+' → '+(offer.rep+choice.change)+'.');

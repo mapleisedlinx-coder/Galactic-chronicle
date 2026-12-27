@@ -1,3 +1,4 @@
+import { readBook } from '../turningPoints/record';
 import { readSharedLife } from '../sharedLife';
 import { readDock } from '../dockside';
 import { readUnifiedHorizon } from '../crossSystemRipples';
@@ -187,6 +188,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     sovereignHorizon: readSovereignHorizon(parsed.sovereignHorizon),
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
     swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),
+    turningPoints: parsed.id && parsed.age != null ? readBook(parsed.turningPoints, parsed.id, parsed.age) : undefined,
     lifeLine: readLine(parsed.lifeLine, parsed.id, parsed.age),
     familyTrait: (parsed.generation ?? 1)>1 ?
       (parsed.familyTrait==='navigator' || parsed.familyTrait==='declined' ? parsed.familyTrait : 'offered') : undefined,

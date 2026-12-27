@@ -92,6 +92,47 @@ try {
     for (const action of ['rest','club','keepsake']) assert.equal(await byId('today-' + action).count(),0);
     await byId('today-contact').selectOption('pal0');
     assert.ok(await byId('today-deep_talk').isEnabled());
+    // Replay the saved gift at its due birthday, isolating the UI from random events.
+    const next = await page.evaluate(() => JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
+    assert.deepEqual(next.turningPoints.stories.map(t => t.source),['gift','club']);
+    await page.close();
+    next.age++;
+    next.currentYear++;
+    page = await newTouchPage();
+    await page.addInitScript(state => {
+      const key = 'sw_life_sim_save_slots_v2';
+      if (!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({
+        slot_1:{slotId:'slot_1', updatedAt:new Date().toISOString(),state},
+      }));
+    },next);
+    await page.goto('http://127.0.0.1:4183/');
+    await page.getByRole('button',{name:'What’s new in Starlight'}).tap();
+    await byId('release-roadmap').locator('summary').tap();
+    assert.match(await byId('release-roadmap').innerText(),/Living Galaxy/);
+    await tap('release-briefing-close-btn');
+    await tap('title-continue-btn');
+    await byId('turning-points').locator('summary').tap();
+    await tap('read-turn-gift-first');
+    assert.match(await byId('turn-origin').innerText(),/Vale/);
+    for (const width of [320,390,1280]) {
+      await page.setViewportSize({width,height:844});
+      const turn = byId('story-turn-gift-first');
+      await turn.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+      assert.ok(await turn.evaluate(el => el.scrollWidth <= el.clientWidth+1 &&
+        [...el.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44)));
+      await page.screenshot({path:'ui-checks/turning-point-'+width+'.png'});
+    }
+    await page.setViewportSize({width:390,height:844});
+    await tap('answer-turn-gift-first-share');
+    assert.match(await byId('story-result').innerText(),/porch lights/);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2'))
+      .slot_1.state.turningPoints.stories[0].first?.route === 'share');
+    await page.reload();
+    await tap('title-continue-btn');
+    await byId('turning-points').locator('summary').tap();
+    assert.match(await byId('thread-gift').innerText(),/Returns at age 24/i);
+    assert.equal(await byId('answer-turn-gift-first-share').count(),0);
+    console.log('8.8 roadmap, named gift, free decision and later callback survived reload.');
     await page.close();
     console.log('8.3 Everyday choices fit three widths and persist across reload at zero AP and credits.');
   }

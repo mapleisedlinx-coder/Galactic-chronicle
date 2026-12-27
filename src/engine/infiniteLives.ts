@@ -1,3 +1,4 @@
+import { inheritThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
 import { inheritProject, readPass, readProject, type LegacyPass, type Project } from './commonGround';
 import { relayCaption } from './workshop';
@@ -88,7 +89,7 @@ export function inheritLine(parent: Life, heir: Life): Life {
   const {goal,reward,history=[]} = parent.lifeLine ?? {};
   const record = {name:parent.name, generation:parent.generation ?? 1, age:parent.age, year:parent.currentYear,
     title:chapter(parent),goal,reward};
-  return {...heir,dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{legacyPass:inheritProject(parent),manual:parent.lifeLine?.manual,history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
+  return {...inheritThread(parent,heir),dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{legacyPass:inheritProject(parent),manual:parent.lifeLine?.manual,history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
 }
 
 function note(s: Life, title:string, body:string): Life {

@@ -111,6 +111,7 @@ test('ages 16, 19 and 27 link a confidence to tuition and a risky evacuation aft
   assert.ok(program);
   for (const kept of [true,false]) {
     const secret = reply(beginning,'confidence',kept ? 0 : 1);
+    assert.equal(secret.turningPoints?.stories.find(t => t.source === 'trust')?.variant, kept);
     assert.ok(!personalMail({...secret,age:18}).some(m => m.topic === 'reference'));
     const s = reply({...secret,age:19,completedEducationIds:[],activeEducation:null},'reference');
     const fee = program.cost - 500;

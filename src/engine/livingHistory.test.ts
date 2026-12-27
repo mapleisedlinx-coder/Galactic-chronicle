@@ -260,6 +260,9 @@ test('Personal Decision Ripples: event choices schedule multi-year fallout that 
     'Resolving an event choice with personal_ripple should schedule a delayed consequence'
   );
   const scheduled = resolved.state.decisionRipples![0];
+  const memory = resolved.state.turningPoints?.stories.find(t => t.source === 'event');
+  assert.ok(memory?.cause.includes(hiddenPathEvent.choices[0].label));
+  assert.equal(memory?.subject,scheduled.followUpHeadline);
   assert.equal(scheduled.status, 'pending');
   assert.ok(scheduled.triggerYear > resolved.state.currentYear);
 

@@ -1,3 +1,4 @@
+import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import type { RngFn } from '../enginePrimitives';
 import { relationshipOffer } from '../yearChoices';
@@ -221,7 +222,9 @@ export function interactWithRelationship(
       return '(' + (gain >= 0 ? '+' : '') + gain + ' Affinity)';
     }) + relRepeatNote,
     state: {
-      ...paid,
+      ...(action === 'gift' || action === 'argue'
+        ? beginThread(paid, action === 'gift' ? 'gift' : 'argument', moment, { ref: rel.id, subject: rel.name })
+        : paid),
       annualApLedger: offer.cost ? ledger : {
         ...ledger, actionUsage: { ...ledger.actionUsage, [offer.key]: 1 },
       },

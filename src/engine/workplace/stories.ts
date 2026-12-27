@@ -1,3 +1,4 @@
+import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import { getJobById } from '../catalogIndex';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -148,7 +149,9 @@ export function resolveWorkplaceArcChoice(
     success: true,
     message: `${spec.immediateSummary} Follow-up arrives next year.`,
     state: {
-      ...state,
+      ...beginThread(state, 'career', arc.jobTitle + ' · ' + spec.label + ' (' + spec.reputationTag + ')', {
+        ref: arc.counterpartId, subject: arc.counterpartName, variant: spec.reputationTag === 'Cutthroat',
+      }),
       relationships: nextRels,
       promotionMerit: nextMerit,
       stats: vitals.stats,

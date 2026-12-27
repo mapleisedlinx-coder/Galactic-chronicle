@@ -1,3 +1,4 @@
+import { turningPointStories } from './turningPoints/decisions';
 import { canPlan, planProject, siteKeys, sites } from './commonGround';
 import { memory } from './closeTies';
 import type { CharacterState as Life, GameCatalog } from './types';
@@ -28,7 +29,7 @@ export type Response = {
   decision?: Decision;
 };
 export type Story = {
-  id:string; title:string; text:string; choices: Response[]; priority:number;
+  id:string; title:string; text:string; choices: Response[]; priority:number; cause?:string;
 };
 type Tell = (id:string,title:string,text:string,choices:Response[],priority?:number)=>void;
 const keys = <T extends object>(v:T)=>Object.keys(v) as (keyof T)[];
@@ -293,8 +294,16 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
       goals.map(id=>({id,label:ambitions[id].name,detail:ambitions[id].task,run:()=>chooseGoal(s,id)})));
   }
   const offset=hash(s.id)+s.age;
-  const rank=(v:Story)=>v.priority===0?0:v.id==='workshop'?0.5:v.id==='ground'?0.75:v.priority===1 && s.age%3!==2?1:
-    (v.priority===2 && s.age%2===0 || v.priority===3 && s.age%3===0)?2:4;
+  function rank(v: Story) {
+    if (v.priority === 0) return 0;
+    if (v.cause) return 0.25;
+    if (v.id === 'workshop') return 0.5;
+    if (v.id === 'ground') return 0.75;
+    if (v.priority === 1 && s.age % 3 !== 2) return 1;
+    if ((v.priority === 2 && s.age % 2 === 0) || (v.priority === 3 && s.age % 3 === 0)) return 2;
+    return 4;
+  }
   const split=offset%Math.max(1,list.length);
-  return [...list.slice(split),...list.slice(0,split)].sort((a,b)=>rank(a)-rank(b));
+  // Append after rotation to preserve the order of ordinary stories and overdue replies.
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c)].sort((a,b)=>rank(a)-rank(b));
 }

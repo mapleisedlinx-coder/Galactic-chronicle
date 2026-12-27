@@ -1,3 +1,4 @@
+import { beginThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
 import { supplyPrice } from './commandAndKin';
 import type { CharacterState as Life, GameCatalog, MilitaryBattleSession as Battle,
@@ -286,5 +287,6 @@ export function settleFront(s:Life,next:Life,c:GameCatalog,b:Battle,plan:NonNull
     next={...next,fleetCommand:{...next.fleetCommand,readiness:Math.max(0,next.fleetCommand.readiness-10)}};
     detail.push('Fleet readiness −10.');
   }
-  return append({...next,militaryCombat:{...mc,squadmates:roster}},f,title,detail.join(' '),true);
+  const result = append({...next,militaryCombat:{...mc,squadmates:roster}},f,title,detail.join(' '),true);
+  return beginThread(result, 'command', title + ' · ' + detail[0], { subject: v.name, variant: won });
 }
