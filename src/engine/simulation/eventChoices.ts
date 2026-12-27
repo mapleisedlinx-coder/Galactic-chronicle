@@ -1,3 +1,4 @@
+import { beginThread } from '../turningPoints/record';
 import { prependChronicle, recentChronicle } from '../chronicle/entries';
 import { applyStoryEnginePostChoice, recordCharacterToHallOfLegends } from '../storyEngine';
 import { applyLivingArcPostChoice } from './livingArcs';
@@ -594,7 +595,9 @@ export function resolveEventChoice(
       success: true,
       checkPassed: statEval.passed,
       message: divBranchOutcome.overrideMessage ?? `${checkPrefix}${outcome.text}`,
-      state: nextState,
+      state: scheduledRipple ? beginThread(nextState, 'event', event.title + ' · ' + choice.label, {
+        subject: scheduledRipple.followUpHeadline, variant: ['notoriety','debt','burden'].includes(scheduledRipple.tone),
+      }) : nextState,
     };
   }
 

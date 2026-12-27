@@ -68,3 +68,26 @@
   .year-track > .story-choice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px }
   .year-track > .story-choice > :not(button), .year-track .story-answer:last-child:nth-of-type(odd) { grid-column: 1/-1 }
 }
+
+/* Keep the original decision next to the reply, even after the Chronicle rolls over. */
+.turn-origin {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  color: #b8ebe5;
+  background: #113239;
+  border-left: 3px solid #72d6c5;
+  font-size: 13px;
+  border-radius: 2px 9px 9px 2px;
+}
+.turns { margin-top: 10px; border-top: 1px solid #2e4b5d; font-size: 13px }
+.turns summary { cursor: pointer; padding: 13px 0; min-height: 44px; font-weight: 700; color: #a2e8dd }
+.turns summary svg { display: inline; vertical-align: middle; margin: 0 4px }
+.turns section { margin: 8px 0; background: #0d202f; padding: 12px; border-radius: 12px }
+.turns strong { color: #ffcf87; font-size: 14px }
+.turns ol { margin: 10px 0 0 4px; border-left: 1px solid #407987 }
+.turns li { padding: 0 0 12px 14px; position: relative; line-height: 1.45 }
+.turns li::before { content: ''; position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  left: -4px; top: 6px; background: #91dfd5; box-shadow: 0 0 0 3px #153a45 }
+.turns p { color: #b7cde1 }
+.turns small { display: block; color: #9ce3d6; font-size: 12px; padding-top: 6px }
+.turns button { min-height: 44px; border-radius: 9px; padding: 8px 14px; color: #c4f5ee; background: #18444a }

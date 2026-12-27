@@ -24,6 +24,7 @@ interface ReleaseNotesData {
   releasedLabel: string;
   summary: string;
   highlights: ReleaseHighlight[];
+  roadmap?: { version: string; title: string; goal: string }[];
 }
 
 const RELEASE_DATA = releaseNotesJson as ReleaseNotesData;
@@ -189,6 +190,19 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
         {/* Scrollable Content */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-4 sm:px-6 py-4 space-y-6">
           <p className="text-sm text-[#96A3B3] leading-relaxed">{RELEASE_DATA.summary}</p>
+
+          {activeCategory === 'all' && RELEASE_DATA.roadmap && (
+            <details data-testid="release-roadmap" className="rounded-xl border border-white/15 bg-[#102337] px-4">
+              <summary className="cursor-pointer py-3 text-sm font-bold text-[#9ce3d6]">What’s next · Development roadmap</summary>
+              <p className="text-xs text-slate-300">Planned work. The earlier numbers mark unfinished themes from the original plan.</p>
+              <ol className="py-3 space-y-3">
+                {RELEASE_DATA.roadmap.map(item => <li key={item.version}>
+                  <strong className="text-sm text-[#ffcf87]">{item.version} · {item.title}</strong>
+                  <p className="text-sm text-slate-200">{item.goal}</p>
+                </li>)}
+              </ol>
+            </details>
+          )}
 
           {/* Bundled Artwork & Holographic Schematics Showcase */}
           {showArtworkShowcase && (

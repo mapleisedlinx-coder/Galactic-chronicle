@@ -28,7 +28,7 @@ export type Response = {
   decision?: Decision;
 };
 export type Story = {
-  id:string; title:string; text:string; choices: Response[]; priority:number;
+  id:string; title:string; text:string; choices: Response[]; priority:number; cause?:string;
 };
 type Tell = (id:string,title:string,text:string,choices:Response[],priority?:number)=>void;
 const keys = <T extends object>(v:T)=>Object.keys(v) as (keyof T)[];

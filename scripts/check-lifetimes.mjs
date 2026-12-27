@@ -9,13 +9,15 @@ import {
 } from '../src/engine/engine.ts';
 import { answerPersonalMail, personalMail } from '../src/engine/personalMail.ts';
 import { interactWithRelationship } from '../src/engine/simulation/relationships.ts';
-import { relationshipOffer } from '../src/engine/yearChoices.ts';
+import { answerTurningPoint, turningPointStories } from '../src/engine/turningPoints/decisions.ts';
+import { book } from '../src/engine/turningPoints/record.ts';
+import { relationshipOffer, takeSmallAction } from '../src/engine/yearChoices.ts';
 import { canVisit, socialLock } from '../src/engine/closeTies.ts';
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, years: 0, replies: 0, conversations: 0, restores: 0, topics: {} };
+const results = { lives: 0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, topics: {} };
 for (let i = start; i < start + count; i++) {
   const era = BASE_CATALOG.eras[i % BASE_CATALOG.eras.length];
   const rng = makeSeededRng(82000 + i);
@@ -62,6 +64,24 @@ for (let i = start; i < start + count; i++) {
           results.conversations++;
         }
       }
+      if (s.age >= 6 && s.age < 18 && !book(s).stories.some(t => t.source === 'club')) {
+        s = takeSmallAction(s,'club').state;
+      }
+      if (s.age === 12) {
+        const friend = s.relationships.find(canVisit);
+        if (friend) s = takeSmallAction(s,'keepsake',friend.id).state;
+      }
+      const moment = turningPointStories(s,c)[0];
+      if (moment) {
+        const route = (i + s.age) % 2 ? 'keep' : 'share';
+        const after = answerTurningPoint(s,c,moment.id,route);
+        assert.notEqual(s,after,label);
+        assert.equal(s.actionsRemaining,after.actionsRemaining,label);
+        assert.equal(answerTurningPoint(after,c,moment.id,route),after,label);
+        s = after;
+        results.turningPoints++;
+        if (moment.id.endsWith('-return')) results.endings++;
+      }
       const letter = personalMail(s,c)[0];
       if (letter) {
         const reply = answerPersonalMail(s,letter.key,Math.floor(rng() * letter.options.length),c);
@@ -76,6 +96,7 @@ for (let i = start; i < start + count; i++) {
     if (s.age % 20 === 16) {
       const restored = migrateCharacterState(JSON.parse(JSON.stringify(s)));
       assert.deepEqual(personalMail(restored,c).map(l => l.key), personalMail(s,c).map(l => l.key),label);
+      assert.deepEqual(JSON.parse(JSON.stringify(book(restored))), JSON.parse(JSON.stringify(book(s))),label);
       s = restored;
       results.restores++;
     }

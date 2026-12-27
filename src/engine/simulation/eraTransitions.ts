@@ -1,3 +1,4 @@
+import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import type {
   CharacterState,
@@ -732,6 +733,7 @@ export function resolveEraTransition(
     success: true,
     message: survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
     nextEraId: transition.to_era,
-    state: guardedTransitionState,
+    state: beginThread(guardedTransitionState, 'era', transition.title + ' · ' + choice.label,
+      { subject: nextEra?.name ?? transition.to_era, variant: state.factionId !== choice.new_faction_id }),
   };
 }

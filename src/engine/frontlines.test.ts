@@ -43,6 +43,9 @@ test('a protected withdrawal costs once, loses the objective and preserves the o
   const plan=orders(s,c,'space','orin')[1];
   const b=retreatFromMilitaryBattle(battle(s,1,'space','orin'));
   const result=finish(s,b,'retreat','protect_squad');
+  const memory = reload(result).turningPoints?.stories.find(t => t.source === 'command');
+  assert.equal(memory?.variant,false);
+  assert.ok(memory?.cause.includes(plan.label));
   assert.equal(result.frontlines!.stage,0);
   assert.equal(result.frontlines!.reports.length,1);
   assert.equal(result.chronicle.length,s.chronicle.length+1);

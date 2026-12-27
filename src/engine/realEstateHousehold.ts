@@ -1,3 +1,4 @@
+import { beginThread } from './turningPoints/record';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import realEstateJson from '../data/real_estate.json';
@@ -278,7 +279,9 @@ export function buyOrLeaseProperty(
     success: true,
     message: `${title} on ${planetName}!`,
     state: enforceAttributeHardCaps({
-      ...state,
+      ...beginThread(state, 'home', title + ' on ' + planetName + '.', {
+        ref: newProp.id, subject: newProp.name, variant: ownership === 'owned',
+      }),
       credits: state.credits - cost,
       housingTierId:
         primaryPropertyId === newProp.id

@@ -1,9 +1,65 @@
 {
-  "version": "8.3.1",
-  "codename": "A Life Worth Living",
-  "releasedLabel": "Version 8.3.1",
-  "summary": "Your year unfolds on My Life. Reply to a friend, make a decision at work or spend a quiet afternoon with someone, even when your last action point is gone.",
+  "version": "8.8.0",
+  "codename": "The Butterfly Effect",
+  "releasedLabel": "Version 8.8",
+  "summary": "A move you teach at school can help you land a job. An argument can bring you to a hearing years later. Follow the choices that shaped your life on My Life, then decide which story to leave your heir.",
+  "roadmap": [
+    {
+      "version": "8.4",
+      "title": "Growing Up",
+      "goal": "Build a school year around classmates, mentors, rivals and scholarships."
+    },
+    {
+      "version": "8.5",
+      "title": "Careers That Matter",
+      "goal": "Match assignments to the job and bring colleagues into interviews, reviews and layoffs."
+    },
+    {
+      "version": "8.6",
+      "title": "Family and Home",
+      "goal": "Connect rent, mortgages and shared budgets to parenting and custody choices."
+    },
+    {
+      "version": "8.7",
+      "title": "Brothers in Arms",
+      "goal": "Follow squadmates through deployments, leave, reunions and civilian life."
+    },
+    {
+      "version": "8.9",
+      "title": "Living Galaxy",
+      "goal": "Let people change jobs, move, build relationships and reach out on their own."
+    },
+    {
+      "version": "9.0",
+      "title": "Complete experience",
+      "goal": "Speed up loading, simplify navigation and test whole dynasties across eras."
+    }
+  ],
   "highlights": [
+    {
+      "id": "v88_choice",
+      "title": "Choices that come back",
+      "metric": "10 storylines",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Open My Life and play a school strategy game, give a keepsake or buy a home. Your year brings the story back twice. Replies are free and can wait."
+    },
+    {
+      "id": "v88_archive",
+      "title": "What led here",
+      "metric": "Across birthdays",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Expand The Butterfly Effect below Your year to trace an outcome to the original decision, check its next birthday or pass a finished story to your heir."
+    },
+    {
+      "id": "v88_replay",
+      "title": "Try the other answer",
+      "metric": "Separate timeline",
+      "category": "events",
+      "jumpTarget": "butterfly",
+      "summary": "When checkpoints are enabled, a reply creates a decision you can revisit in a separate save slot. Your original life keeps its own answer."
+    },
     {
       "id": "v831_maintenance",
       "title": "8.3.1 maintenance update",

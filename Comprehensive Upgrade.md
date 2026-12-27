@@ -2,6 +2,8 @@
 
 ## Living Galaxy roadmap
 
+[8.8 The Butterfly Effect](docs/turning-points.md) · Shipped after 8.3.1. [Next steps](#next-steps-after-88) include the unfinished 8.4–8.7 themes.
+
 [8.3.1 maintenance release and code guide](docs/architecture.md) · Engine modules, screen controllers, save compatibility and automated checks.
 
 **Versions 5.0–8.3** · [8.3 A Life Worth Living](docs/a-life-worth-living.md) · [8.2 People Remember](docs/people-remember.md) · [8.1 Word Gets Around](docs/word-gets-around.md) · [8.0 Line of Work](docs/line-of-work.md) · [7.9 Bonded Horizons](docs/bonded-horizons.md) · [7.8 Common Ground](docs/common-ground.md) · [7.7 Close Ties](docs/close-ties.md) · [7.6 Living Pulse](src/data/release_notes.json) · [7.5 Golden Consortium](src/data/release_notes.json) · [7.4 Iron Nemesis](src/data/release_notes.json) · [7.3 Sovereign Crown](src/data/release_notes.json) · [7.2 Meridian Forge](src/data/release_notes.json) · [7.1 Living Meridian](src/data/release_notes.json) · [7.0 Sovereign Horizon](src/data/release_notes.json) · [6.7 Unified Horizon](src/data/release_notes.json) · [6.6 Command & Arcade](src/data/release_notes.json) · [6.5 Practice Arcade](docs/practice-arcade.md) · [6.4 Second Shift](docs/second-shift.md) · [6.3 A Life in Motion](docs/a-life-in-motion.md) · [6.2 The Lantern Inquiry](docs/lantern-inquiry.md) · [6.1 Command & Kin](docs/command-and-kin.md) · [6.0 Infinite Lives](docs/infinite-lives.md) · [5.9 Immersion](docs/immersion.md) · [5.8.1 Shadows & Ascendancy](docs/shadows-ascendancy.md) · [5.8 Butterfly Effect](docs/butterfly-effect.md) · Shipped [5.5 Tycoon](docs/tycoon.md) · Shipped [5.4 Horizons](docs/horizons.md) · Shipped [5.3 Frontlines](docs/frontlines.md) · Shipped [5.2 Bloodlines](docs/bloodlines.md) · Shipped [5.1 Reimagined](docs/reimagined.md) · Shipped [5.0 The Living Galaxy](docs/the-living-galaxy.md) (built on [4.9 Odyssey](docs/odyssey.md)) · [Shipped release notes](src/data/release_notes.json)
@@ -50,6 +52,22 @@ Galactic Chronicle is a personal, single-player game. The ambition is to play a 
 | 8.3 | [A Life Worth Living](docs/a-life-worth-living.md) | Bring decisions and mail into one timeline, make basic conversations free and offer alternatives for gifts, hobbies and recovery. |
 | 8.4 | Growing Up *(planned)* | Connect childhood friends, rivalries, teachers, clubs and school performance to later opportunities. |
 | 8.5 | Careers That Matter *(planned)* | Match assignments to each profession and deepen workplace decisions and their consequences at home. |
+| 8.6 | Family and Home *(planned)* | Connect household costs and custody to daily choices. |
+| 8.7 | Brothers in Arms *(planned)* | Carry service relationships into civilian and family life. |
+| 8.8 | [The Butterfly Effect](docs/turning-points.md) *(shipped)* | Trace ten choices through two later decisions and pass one ending to an heir. |
+| 8.9 | Living Galaxy *(planned)* | Let contacts make independent decisions and initiate new encounters. |
+| 9.0 | Complete experience *(planned)* | Improve loading, navigation and long-running dynasty saves. |
+
+### Next steps after 8.8
+
+The earlier numbers identify unfinished work from the original plan. Future builds should use increasing version numbers. Keep the player summary under `roadmap` in [release notes](src/data/release_notes.json).
+
+1. **Growing Up** — Start with a named classmate and teacher who remember a school competition. Use the existing strategy club, relationships and timeline. Check that a childhood rivalry can change a scholarship offer and the same classmate can return in adulthood.
+2. **Careers That Matter** — Classify jobs by profession before assigning interviews, reviews and layoffs. Check all 15 eras and keep a dispatch courier out of committee assignments unless they hold that office.
+3. **Family and Home** — Connect rent, mortgage payments, joint budgets and custody to the annual household ledger. Verify the same expense cannot be charged twice after a move, separation or reload.
+4. **Brothers in Arms** — Preserve squadmate identities through deployments, leave and retirement. Test a reunion after leaving the service and a memorial after a loss.
+5. **Living Galaxy** — Let contacts move, form bonds and change jobs independently. Respect death, detention and estrangement. Keep urgent choices ahead of invitations on My Life.
+6. **Complete experience** — Measure cold start and split large bundles. Recheck the 200-situation baseline, old saves, heir transfers, mobile controls and at least 1,000 simulated lives before release.
 
 ### 5.0 first playable scenario
 

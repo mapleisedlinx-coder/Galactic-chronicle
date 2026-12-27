@@ -1,3 +1,4 @@
+import { beginThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
 import { canTakeFreeRoutine, ensureAnnualApLedger, hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -72,10 +73,13 @@ export function takeSmallAction(s: Life, action: SmallAction, contactId?: string
   } else if (action === 'keepsake' && person) {
     const affinity = Math.min(100,person.affinity + 6);
     message = 'You made ' + person.name + ' a tiny keepsake from an old comm case. +' + (affinity - person.affinity) + ' affinity.';
+    next = beginThread(next,'gift','You made a keepsake for ' + person.name + '.', { ref: person.id, subject: person.name });
     next = { ...next, relationships: s.relationships.map(r => r === person ?
       afterInteraction(s,{ ...r, affinity },'gift',message) : r) };
   } else if (action === 'club') {
     const peer = s.relationships.find(r => isPeer(r) && canVisit(r) && !historyFor(s,r).estranged);
+    if (s.age < 18) next = beginThread(next,'club', peer ? 'You beat ' + peer.name + ' at strategy club.' :
+      'You gave up the centre to win at school strategy club.', { ref: peer?.id, subject: peer?.name });
     const gains = applyScaledStatMods(s,{ intellect: 2, morale: 3 });
     message = (peer ? peer.name + ' challenged you to a rematch.' : 'You took the last empty seat at the strategy table.') +
       ' This time you won by giving up the centre. +' + gains.applied.intellect + ' intellect, +' + gains.applied.morale + ' morale.';

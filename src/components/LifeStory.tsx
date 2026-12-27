@@ -12,6 +12,7 @@ import { RelayProgress } from './Relay';
 import { PersonalMail } from './PersonalMail';
 import { WorkMail } from './WorkMail';
 import { EverydayChoices } from './EverydayChoices';
+import { TurningPoints } from './TurningPoints';
 import './yearTimeline.css';
 
 export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:GameCatalog; commit:ExpansionCommitFn }) {
@@ -88,7 +89,8 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
       {focus === 'personal' && <PersonalMail state={s} catalog={c} commit={commit} onReceipt={mailReceipt}/>}
       {focus === 'work' && <WorkMail state={s} catalog={c} commit={commit} onReceipt={mailReceipt}/>}
       {!reading && story && <section data-testid={'story-'+story.id} key={story.id} className="story-choice">
-        <h3>{story.title}</h3><p>{story.text}</p>
+        {story.cause && <div className="turn-origin" data-testid="turn-origin">{story.cause}</div>}
+        <h3 tabIndex={-1} id="year-story-title">{story.title}</h3><p>{story.text}</p>
         {story.id==='workshop' && <RelayProgress work={s.dock?.workshop}/>}
         {story.choices.map(o => <button type="button" key={o.id} className="story-answer"
           disabled={!!o.lock} data-testid={'answer-'+story.id+'-'+o.id} onClick={() => respond(o)}>
@@ -111,6 +113,16 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
           'A quiet year. Advance when you’re ready.'}</span>
       </div>
     </div>
+    <TurningPoints state={s} commit={commitState} available={agenda.map(m => m.story?.id ?? '')}
+      open={id => {
+        read('');
+        choose('story/' + id);
+        requestAnimationFrame(() => {
+          const title = document.getElementById('year-story-title');
+          title?.focus({ preventScroll: true });
+          title?.parentElement?.scrollIntoView({ block: 'center' });
+        });
+      }}/>
     {!!log.length && <details className="year-log" data-testid="year-log">
       <summary>In your Chronicle this year · {log.length}</summary>
       {log.map((e,i) => <div key={e.id + i}><strong>{e.title}</strong><p>{e.body}</p></div>)}

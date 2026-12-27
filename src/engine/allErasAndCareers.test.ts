@@ -276,6 +276,11 @@ test('All Galactic Era Transitions: faction/job validity, non-Force filtering, a
           const res = resolveEraTransition(adultState, ch.id, mergedCatalog, () => 0.99);
           assert.equal(res.success, true, `[${tr.id}/${facKey}/${ch.id}] failed: ${res.message}`);
           assert.equal(res.state.eraId, tr.to_era);
+          if (res.state.alive) {
+            const memory = res.state.turningPoints?.stories.find(t => t.source === 'era');
+            assert.ok(memory?.cause.includes(ch.label));
+            assert.equal(memory?.variant, startFaction !== res.state.factionId);
+          }
           assert.ok(
             toActiveFactions.has(res.state.factionId),
             `[${tr.id}/${facKey}/${ch.id}] Left inactive faction ${res.state.factionId}`

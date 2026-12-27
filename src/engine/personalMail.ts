@@ -1,3 +1,4 @@
+import { beginThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
 import { birthdayStory } from './birthdayStories';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -226,5 +227,7 @@ export function answerPersonalMail(s: CharacterState, key: string, index: number
       return r;
     }),
   };
-  return { state, message: choice.outcome };
+  return { state: topic === 'confidence' ? beginThread(state, 'trust',
+    person.name + ' asked you to keep a secret. You chose “' + choice.label + '”.',
+    { subject: person.name, ref: person.id, variant: choice.trust }) : state, message: choice.outcome };
 }

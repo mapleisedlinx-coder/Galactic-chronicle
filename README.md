@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [8.8 · The Butterfly Effect](docs/turning-points.md) brings ten decisions back twice on My Life and lets an heir carry one story forward. [Next steps](Comprehensive%20Upgrade.md#next-steps-after-88)
+
 - [8.3.1 · Code guide](docs/architecture.md) traces a year through the simulation and maps the app, saves and release checks to their source files.
 
 - [8.3 · A Life Worth Living](docs/a-life-worth-living.md) puts decisions and mail in one timeline and gives you free ways to connect, play and recover at zero AP.
