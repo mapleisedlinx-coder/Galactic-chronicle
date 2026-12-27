@@ -1,3 +1,5 @@
+import { hasEverydayChoice } from '../engine/yearChoices';
+import { hasActionPoints } from '../engine/actionPoints';
 import { CommonGround } from './CommonGround';
 import { CloseTies } from './CloseTies';
 import { socialLock } from '../engine/closeTies';
@@ -36,7 +38,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
   const activeJob = getJobById(catalog, state.currentJobId);
   const apLeft = Math.max(0, state.actionsRemaining ?? 0);
   const apMax = Math.max(apLeft, state.maxActionsPerYear ?? 3);
-  const disabled = apLeft <= 0 || Boolean(state.pendingEventId || state.pendingTransitionId);
+  const disabled = !hasActionPoints(state) || !!socialLock(state);
   const medCost =
     isMinor || state.credits < 200 ? 0 : Math.min(450, Math.round(state.credits * 0.06));
   const hasIllness = (state.deepLife?.activeIllnesses?.length ?? 0) > 0;
@@ -84,7 +86,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
             Quick Actions
           </span>
           <span className="text-[11px] text-[#7B8BA0] hidden sm:inline">
-            One-tap annual moves
+            {state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : '1 AP each'}
           </span>
         </div>
         <span
@@ -93,10 +95,17 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
             apLeft > 0 ? 'text-[#E0A43E]' : 'text-[#7B8BA0]'
           }`}
         >
-          {apLeft}/{apMax} AP left
+          {state.sandboxRules?.unlimitedActions ? 'Unlimited AP' : apLeft + '/' + apMax + ' AP left'}
         </span>
       </div>
 
+      {!hasActionPoints(state) && state.sandboxRules?.challenge == null ?
+        hasEverydayChoice(state) ?
+          <button type="button" className="min-h-[44px] w-full rounded-xl bg-[#102827] text-[#A7F3D0] text-sm"
+            onClick={() => document.getElementById('everyday')?.scrollIntoView({ block: 'center' })}>
+            See free choices in My Life ↑
+          </button> :
+          <p className="text-xs text-[#ADC3D0]">{socialLock(state) || 'Advance a year to refresh your actions.'}</p> :
       <div className="ct-actions grid grid-cols-2 lg:grid-cols-4 gap-2">
         <button
           type="button"
@@ -121,7 +130,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         <button
           type="button"
           data-testid="quick-act-social"
-          disabled={disabled || !!socialLock(state)}
+          disabled={disabled}
           onClick={() => dispatchResult(runQuickSocialSpark(state, catalog))}
           className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#A78BFA]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
@@ -177,7 +186,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
             </span>
           </span>
         </button>
-      </div>
+      </div>}
 
       <CommonGround s={state} dispatch={dispatchResult} />
       <CloseTies key={state.id + '/' + state.age} state={state} catalog={catalog} dispatch={dispatchResult} />

@@ -1,3 +1,5 @@
+import { relationshipOffer } from '../../engine/yearChoices';
+import { FreeAlternative } from '../FreeAlternative';
 import { historyFor, temperament } from '../../engine/sharedLife';
 import { useState } from 'react';
 import { ArrowRight, Baby, Heart, UserPlus, Users } from 'lucide-react';
@@ -34,7 +36,6 @@ import {
   appointAdultChildToDynastyRole,
   type DynastyChildRole,
 } from '../../engine/simulation/livingArcs';
-import { isOutOfActions } from '../../engine/actionPoints';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { MarriagePactAndForceChildCard } from '../MarriagePactAndForceChildCard';
 import type { useLifePanel } from './useLifePanel';
@@ -612,6 +613,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                         <div className="space-y-2">
                           <div className="flex flex-wrap gap-1.5">
                             {deepActions.map((act) => {
+                              const offer = relationshipOffer(state,rel,act.id);
                               const isFormalDivorce = act.id === 'breakup' && isThisSpouse;
                               return (
                                 <button
@@ -625,7 +627,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                                   disabled={
                                     isFormalDivorce
                                       ? !state.alive
-                                      : isOutOfActions(state) || !state.alive
+                                      : !!offer.lock
                                   }
                                   onClick={() => {
                                     if (isFormalDivorce) {
@@ -652,11 +654,14 @@ export function FamilyView({ panel }: { panel: Props }) {
                                       : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E]'
                                   }`}
                                 >
-                                  {act.label}
+                                  {act.label}{!isFormalDivorce && ' · ' + offer.label}
                                 </button>
                               );
                             })}
 
+                            {!isDeceased && relationshipOffer(state,rel,'gift').lock && (
+                              <FreeAlternative state={state} action="keepsake" person={rel} run={runExpansion}/>
+                            )}
                             {/* Roommate, Planetary Date & Unified Marriage / Wedding Actions (Adult 18+) */}
                             {state.age >= 18 && !isDeceased && !isChild && !isParent && (
                               <>

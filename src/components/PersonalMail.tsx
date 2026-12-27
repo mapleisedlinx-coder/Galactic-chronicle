@@ -7,7 +7,7 @@ import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import './workMail.css';
 
-export function PersonalMail({ state, commit, catalog }: { state: CharacterState; catalog: GameCatalog; commit: ExpansionCommitFn }) {
+export function PersonalMail({ state, commit, catalog, onReceipt }: { state: CharacterState; catalog: GameCatalog; onReceipt: (show: boolean) => void; commit: ExpansionCommitFn }) {
   const [open, setOpen] = useState(true);
   const [index, setIndex] = useState(0);
   const [receipt, setReceipt] = useState<{ name: string; message: string }>();
@@ -18,6 +18,7 @@ export function PersonalMail({ state, commit, catalog }: { state: CharacterState
   function answer(option: number) {
     const result = answerPersonalMail(state, item.key, option, catalog);
     if (!result) return;
+    onReceipt(true);
     setReceipt({ name: item.person.name, message: result.message });
     setIndex(0);
     commit(result.state, result.message, 'confirm');
@@ -34,7 +35,7 @@ export function PersonalMail({ state, commit, catalog }: { state: CharacterState
     {open && <div className="wm-body">
       {receipt ? <>
         <p role="status">{receipt.message}</p>
-        <button type="button" className="wm-next" onClick={() => setReceipt(undefined)}>
+        <button type="button" className="wm-next" onClick={() => { setReceipt(undefined); onReceipt(false); }}>
           {items.length ? 'Next message' : 'Done'}
         </button>
       </> : <>

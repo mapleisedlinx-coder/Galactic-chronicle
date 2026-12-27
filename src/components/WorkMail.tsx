@@ -9,8 +9,8 @@ import './workMail.css';
 
 const labels = { decision:'On shift', outcome:'Decision ready', letter:'Word gets around' };
 
-export function WorkMail({state:s, catalog, commit}: {
-  state: CharacterState; catalog: GameCatalog; commit: ExpansionCommitFn;
+export function WorkMail({state:s, catalog, commit, onReceipt}: {
+  state: CharacterState; catalog: GameCatalog; onReceipt: (show: boolean) => void; commit: ExpansionCommitFn;
 }) {
   const items=workMail(s,catalog);
   const [selected,select]=useState('');
@@ -18,7 +18,7 @@ export function WorkMail({state:s, catalog, commit}: {
   const [receipt,setReceipt]=useState<{title:string;body:string}>();
   const item=items.find(v=>v.key===selected) ?? items[0];
   if ((!item && !receipt) || !commit || s.prison || !s.alive || s.sandboxRules?.challenge != null) return null;
-  const open=expanded ?? (item?.kind !== 'decision' || !!s.workplace?.activeArc);
+  const open=expanded ?? true;
   const lock=socialLock(s);
   const title=receipt?.title ?? item?.title;
   const next=()=> {
@@ -30,6 +30,7 @@ export function WorkMail({state:s, catalog, commit}: {
     const res=answerWorkMail(s,catalog,item.key,id);
     if (!res.success) return;
     playDatapadTone('confirm');
+    onReceipt(true);
     setReceipt({title:item.title,body:res.message});
     select('');
     toggle(true);
@@ -48,7 +49,7 @@ export function WorkMail({state:s, catalog, commit}: {
       {receipt ? <>
         <p role="status" data-testid="wm-result">{receipt.body}</p>
         <button type="button" className="wm-next" data-testid="wm-done"
-          onClick={()=>{setReceipt(undefined);toggle(!!items.length)}}>
+          onClick={()=>{setReceipt(undefined);onReceipt(false);toggle(!!items.length)}}>
           {items.length ? 'Next message' : 'Done'} <ArrowRight size={15}/>
         </button>
       </> : <>

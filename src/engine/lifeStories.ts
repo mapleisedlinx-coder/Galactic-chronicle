@@ -239,8 +239,8 @@ function civicStories(s:Life,c:GameCatalog,tell:Tell) {
 
 // Only surface playable scenes. Time-sensitive events take precedence. The rest
 // rotate with age, independent of render count, random event rolls and menu order.
-export function lifeStories(s:Life,c:GameCatalog):Story[] {
-  if (busy(s) || !inStory(s)) return [];
+export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] {
+  if (busy(s) || s.sandboxRules?.challenge != null || (!includeManual && !inStory(s))) return [];
   const list:Story[]=[];
   const tell:Tell=(id,title,text,choices,priority=4)=>{
     if (choices.some(o=>!o.lock)) list.push({id,title,text,choices,priority});

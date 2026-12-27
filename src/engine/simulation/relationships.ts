@@ -1,3 +1,4 @@
+import { relationshipOffer } from '../yearChoices';
 import { afterInteraction, isParent } from '../sharedLife';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
@@ -37,12 +38,11 @@ export function interactWithRelationship(
     };
   }
 
-  const apRel = spendActionPoint(state, `relationship:${action}:${relId}`);
-  if (!apRel.allowed) {
-    return { state, success: false, message: apRel.message };
-  }
-
+  const offer = relationshipOffer(state,rel,action);
+  if (offer.lock) return { state, success: false, message: offer.lock };
   if (action === 'breakup') {
+    const apRel = spendActionPoint(state, `relationship:${action}:${relId}`);
+    if (!apRel.allowed) return { state, success: false, message: apRel.message };
     if (isLivingSpouseRelationship(rel)) {
       const divRes = divorceSpouse(state, relId);
       if (!divRes.ok) {
@@ -175,10 +175,13 @@ export function interactWithRelationship(
     }
   }
 
-  const apSpend = spendActionPoint(state, `rel:${action}`, 1);
+  const apSpend = spendActionPoint(state, `rel:${action}`, offer.cost);
   if (!apSpend.allowed) {
     return { state, success: false, message: apSpend.message ?? 'No actions remaining this year.' };
   }
+  // Keep the existing per-action diminishing returns across contacts.
+  const paid = apSpend.state;
+  const ledger = paid.annualApLedger!;
   const relMult = apSpend.multiplier;
   const effAffinityDelta = scaleRewardByMultiplier(affinityDelta, relMult);
   const effCreditsGain = scaleRewardByMultiplier(creditsGain, relMult);
@@ -211,9 +214,16 @@ export function interactWithRelationship(
   });
   return {
     success: true,
-    message: `${msg}${relRepeatNote}`,
+    message: msg.replace(/\([+-]\d+ Affinity\)/, () => {
+      const gain = clamp(rel.affinity + effAffinityDelta, 0, 100) - rel.affinity;
+      return '(' + (gain >= 0 ? '+' : '') + gain + ' Affinity)';
+    }) + relRepeatNote,
     state: {
-      ...apSpend.state,
+      ...paid,
+      annualApLedger: offer.cost ? ledger : {
+        ...ledger, actionUsage: { ...ledger.actionUsage, [offer.key]: 1 },
+      },
+      annualStatGains: relVitals.annualStatGains,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
       relationships: state.relationships.map((r) => {

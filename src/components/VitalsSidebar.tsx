@@ -216,7 +216,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
     state.alive &&
     !state.prison &&
     (Boolean(state.activeInjury) || state.stats.health <= 60) &&
-    state.actionsRemaining > 0;
+    (apSummary.unlimited || apSummary.ap > 0);
 
   return (
     <section
@@ -659,7 +659,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#4EBA87]/50 bg-[#10261F] px-3 text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40"
           >
             <HeartPulse className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{state.activeInjury ? 'Treat injury' : 'Heal at Med-Bay'} · 1 AP · {MEDBAY_PATCH_COST} cr</span>
+            <span>{state.activeInjury ? 'Treat injury' : 'Heal at Med-Bay'} · {apSummary.unlimited ? '' : '1 AP · '}{MEDBAY_PATCH_COST} cr</span>
           </button>
         )}
         <StatBarRow

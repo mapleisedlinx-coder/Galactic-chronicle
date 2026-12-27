@@ -1,3 +1,4 @@
+import { FreeAlternative } from './FreeAlternative';
 import React from 'react';
 import { HeartPulse } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -69,6 +70,7 @@ export const LifeHealthSection: React.FC<LifeHealthSectionProps> = ({
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {clinicCard}
+              <FreeAlternative state={state} action="rest" run={runExpansion}/>
               {getMedicalTreatmentOptions(state).map((opt) => (
                 <button
                   key={opt.id}

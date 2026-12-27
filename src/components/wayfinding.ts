@@ -1,3 +1,4 @@
+import { socialLock } from '../engine/closeTies';
 import type { InventoryTarget } from '../engine/inventory';
 import { createContext, useMemo } from 'react';
 import { actionLocations } from '../engine/locations';
@@ -61,6 +62,7 @@ export function useDirectory(
     const military = s.serviceRecord || classifyMilitaryCareer(getJobById(c, s.currentJobId));
     const items: QuickJumpDestination[] = routes.flatMap(
       ([key, category, label, tab, view, hint, anchor]) => {
+        if (key === 'free-activities' && s.sandboxRules?.challenge != null) return [];
         if ((key === 'cell' && !s.prison) || (key === 'youth' && s.age >= 18)) return [];
         if (key === 'last-seat' && !s.world) return [];
         if (key === 'winds' && !profile.visibleSelfSubTabs.includes('trade_market') && !s.prison) {
@@ -71,6 +73,7 @@ export function useDirectory(
           hint = 'Treat injuries with bacta therapy or a prosthetic';
         }
         const lock = () => {
+          if (key === 'free-activities') return socialLock(s);
           if ((key === 'shadows' || key === 'ascendancy') && s.age < 18) return 'Age 18+';
           if (key === 'starhaven' || key === 'odyssey' || key === 'bloodlines') {
             if (s.prison) return 'In prison';
