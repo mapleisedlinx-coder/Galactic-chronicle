@@ -1,3 +1,5 @@
+import { isJobAgeEligible } from '../../ageAndRoleGates';
+import { ADULT_AGE } from '../../enginePrimitives';
 import { prependChronicle } from '../../chronicle/entries';
 import { canInvite, eligibleAdult } from '../../closeTies';
 import { clampInteger as clamp } from '../../limits';
@@ -30,7 +32,7 @@ export function applyLivingPulsePostChoice(
     const parts = eventId.split('__');
     const targetJobId = decodeURIComponent(parts[1] ?? '');
     const targetJob = getJobById(catalog, targetJobId);
-    if (!targetJob) return state;
+    if (state.age < ADULT_AGE || !targetJob || !isJobAgeEligible(state.age,targetJob)) return state;
 
     if (!checkPassed) {
       // Failed stat check on promotion review still awards +15 merit encouragement
@@ -83,7 +85,7 @@ export function applyLivingPulsePostChoice(
   }
 
   // B. Workplace Drama Resolution
-  if (eventId.startsWith('living_career_drama__')) {
+  if (eventId.startsWith('living_career_drama__') && state.age >= ADULT_AGE) {
     const targetId = decodeURIComponent(eventId.split('__')[1] ?? '');
     if (choiceId === 'lp_drama_expose' && checkPassed) {
       return {
@@ -132,7 +134,7 @@ export function applyLivingPulsePostChoice(
   }
 
   // E. Welcome Newborn Child
-  if (eventId.startsWith('living_family_child__') && choiceId === 'lp_child_welcome') {
+  if (eventId.startsWith('living_family_child__') && choiceId === 'lp_child_welcome' && state.age >= MIN_MARRIAGE_AGE) {
     const surname = state.dynastyName || extractDynastySurname(state.name);
     const childName = makeUniqueNpcName(state.relationships, rng, surname);
     const childRec: RelationshipRecord = {

@@ -1,3 +1,4 @@
+import { isJobAgeEligible } from '../ageAndRoleGates';
 import { recentChronicle } from '../chronicle/entries';
 import { accidentRisk } from '../infiniteLives';
 import { getDeadEndEraAftermathMilestone } from './eraPacing';
@@ -30,7 +31,7 @@ import {
   getHousingTierById,
   getSpouseCareerInfo,
   getSpouseHouseholdIncome,
-  getYouthTrackById,
+  getEligibleYouthTrack,
 } from '../everydayLife';
 import { getCrewPassiveBonuses, maybeSpawnAnnualRival, resolveAnnualRivalPressure } from '../expandedSystems';
 import { applyScaledStatMods } from '../statGrowth';
@@ -260,13 +261,6 @@ export function ageUpYear(
       credits += 120;
     }
     applyYearScaled({ intellect: 1, combat: 1, charisma: 1 }, 1);
-    const activeYouth = getYouthTrackById(state.youthTrackId);
-    if (activeYouth) {
-      applyYearScaled(activeYouth.annualStatBonus, 1);
-      if (activeYouth.annualCreditsDelta !== 0) {
-        credits += activeYouth.annualCreditsDelta;
-      }
-    }
     const youthProg = getAnnualYouthClubProgression(state, nextAge);
     applyYearScaled(youthProg.statDelta, 1);
     if (youthProg.creditsDelta !== 0) {
@@ -280,8 +274,21 @@ export function ageUpYear(
     }
   }
 
+  // Youth study and legal early careers overlap at 16–17.
+  const activeYouth = getEligibleYouthTrack(state);
+  if (activeYouth && !nextPrison) {
+    applyYearScaled(activeYouth.annualStatBonus, 1);
+    credits += activeYouth.annualCreditsDelta;
+  }
+
   // Salary, planetary living costs, asset & starship upkeep + hauling income (suspended while incarcerated)
-  const activeJob = nextPrison ? undefined : getJobById(catalog, nextJobId);
+  const candidateJob = getJobById(catalog, nextJobId);
+  if (candidateJob && !isJobAgeEligible(state.age, candidateJob)) {
+    careerHistory = closeCurrentCareerEntry(careerHistory, nextYear);
+    nextJobId = null;
+    nextYearsInJob = 0;
+  }
+  const activeJob = nextPrison || !nextJobId ? undefined : candidateJob;
   const currentPlanet = getCurrentPlanet(state, catalog);
   const portfolioIncome = annualHoldings(state,catalog);
   let { assetUpkeep, assetMorale, bestShipCombat } = portfolioIncome;
@@ -397,7 +404,8 @@ export function ageUpYear(
   // Active Education progression & graduation
   let nextActiveEducation: ActiveEducationState | null = state.activeEducation ?? null;
   let nextCompletedEducationIds = [...(state.completedEducationIds ?? [])];
-  if (nextActiveEducation && !nextPrison) {
+  const currentStudy = (catalog.life.educationPrograms ?? []).find(p => p.id === nextActiveEducation?.programId);
+  if (nextActiveEducation && !nextPrison && currentStudy && state.age >= currentStudy.minAge && (!currentStudy.requiresForceSensitive || state.forceSensitive)) {
     const remaining = nextActiveEducation.yearsRemaining - 1;
     if (remaining <= 0) {
       const prog = (catalog.life.educationPrograms ?? []).find(
@@ -1040,7 +1048,7 @@ export function ageUpYear(
     mentorship: nextMentorship,
     activeSieges: nextActiveSieges,
     activeInjury: nextActiveInjury,
-    youthTrackId: isNowAdult ? null : (state.youthTrackId ?? null),
+    youthTrackId: nextAge >= 18 ? null : (state.youthTrackId ?? null),
     spouseCareer: getSpouseCareerInfo({ ...state, relationships: agedRelationships }),
     mythicActionsUsedThisYear: [],
     sovereigntyActionsUsedThisYear: [],

@@ -13,7 +13,7 @@ import type {
   YouthTrackDefinition,
   YouthTrackId,
 } from './types';
-import { checkIndependentHousingAccess } from './ageAndRoleGates';
+import { AGE_GATES, checkIndependentHousingAccess, isAgeInRange } from './ageAndRoleGates';
 import { makeUniqueChronicleId } from './chronicleIds';
 
 export const HOUSING_TIERS: readonly HousingTierDefinition[] = [
@@ -200,6 +200,15 @@ export function selectHousingTier(
   };
 }
 
+export function youthTrackMinimumAge(id: YouthTrackId): number {
+  return id === 'force_initiate_study' ? AGE_GATES.JEDI_YOUNGLING : id === 'outer_rim_hustle' ? AGE_GATES.YOUTH_SIDE_HUSTLE : AGE_GATES.SCHOOL_STUDY;
+}
+
+export function getEligibleYouthTrack(state: Pick<CharacterState,'age'|'youthTrackId'|'forceSensitive'>) {
+  const track = getYouthTrackById(state.youthTrackId);
+  return track && isAgeInRange(state.age,youthTrackMinimumAge(track.id),17) && (!track.requiresForceSensitive || state.forceSensitive) ? track : null;
+}
+
 export function selectYouthTrack(
   state: CharacterState,
   trackId: YouthTrackId
@@ -207,8 +216,8 @@ export function selectYouthTrack(
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
   }
-  if (state.age >= 18) {
-    return { state, success: false, message: 'Youth study tracks apply during ages 4–17.' };
+  if (!isAgeInRange(state.age, youthTrackMinimumAge(trackId), 17)) {
+    return { state, success: false, message: `This youth study track applies during Ages ${youthTrackMinimumAge(trackId)}–17.` };
   }
   const track = getYouthTrackById(trackId);
   if (!track) {

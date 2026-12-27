@@ -1,3 +1,4 @@
+import { commitLiveCantinaResult, purchaseFathierTip } from '../engine/expansion/cantina';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Dices,
@@ -147,6 +148,8 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
   const fathierSessionRef = useRef(fathierSession);
   fathierSessionRef.current = fathierSession;
   const fathierSettledRef = useRef(false);
+  const liveState = useRef(state);
+  liveState.current = state;
 
   const exp = useMemo(() => ensureGalacticExpansionState(state), [state]);
   const sabaccGate = useMemo(() => checkSabaccAccess(state), [state]);
@@ -173,43 +176,12 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
     title: string,
     summaryText: string
   ) => {
-    const nextExp = ensureGalacticExpansionState(state);
-    const nextCredits = Math.max(0, state.credits + payoutDelta);
-    const nextMorale = Math.max(
-      0,
-      Math.min(100, state.stats.morale + (won ? 5 : caught ? -10 : -2))
-    );
-    const nextHeat = Math.max(0, Math.min(100, state.galactic_heat + (caught ? 12 : 0)));
-
-    const nextState: CharacterState = {
-      ...state,
-      credits: nextCredits,
-      peakCredits: Math.max(state.peakCredits, nextCredits),
-      galactic_heat: nextHeat,
-      stats: {
-        ...state.stats,
-        morale: nextMorale,
-      },
-      expansionState: {
-        ...nextExp,
-        sabaccHandsPlayed: nextExp.sabaccHandsPlayed + 1,
-        sabaccHandsWon: nextExp.sabaccHandsWon + (won ? 1 : 0),
-        sabaccNetCredits: nextExp.sabaccNetCredits + payoutDelta,
-      },
-      chronicle: [
-        {
-          id: `cantina_${Date.now()}`,
-          year: state.currentYear,
-          age: state.age,
-          type: caught ? 'warning' : 'life',
-          title,
-          body: summaryText,
-        },
-        ...state.chronicle,
-      ],
-    };
-
-    onCommitState(nextState, summaryText);
+    // The racing animation can finish after the render that started it.
+    // Revalidate the current character and age, not the closed-over snapshot.
+    if (liveState.current.id !== state.id) return;
+    const result = commitLiveCantinaResult(liveState.current,{payoutDelta,won,caught,title,summary:summaryText});
+    if (!result.success) { setNotice(result.message); return; }
+    onCommitState(result.state,result.message);
   };
 
   // Interactive 60fps Star Wars Outlaws Cheat QTE Canvas
@@ -467,9 +439,10 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
   };
 
   const handleBuySyndicateTip = () => {
-    if (state.credits < 350) {
+    const result=purchaseFathierTip(state);
+    if (!result.success) {
       playDatapadTone('alert');
-      setNotice('Need 350 cr to bribe the paddock slicer for fixed-race intel.');
+      setNotice(result.message);
       return;
     }
     playDatapadTone('victory');
@@ -478,10 +451,7 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
     setFathierSession(nextRace);
     fathierSessionRef.current = nextRace;
     fathierSettledRef.current = false;
-    onCommitState(
-      { ...state, credits: Math.max(0, state.credits - 350) },
-      'Purchased Syndicate Fixed-Race Datapad Tip (-350 cr).'
-    );
+    onCommitState(result.state,result.message);
   };
 
   const handleStartFathierRace = () => {
@@ -1016,6 +986,8 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
                   <button
                     type="button"
                     onClick={handleBuySyndicateTip}
+                    disabled={!sabaccGate.allowed || state.credits < 350}
+                    title={sabaccGate.reason ?? undefined}
                     className="min-h-[40px] px-3.5 rounded-lg border border-[#E0A43E] bg-[#241B0C] text-[#FDE68A] text-xs font-bold hover:bg-[#312410]"
                   >
                     Buy Fixed-Race Tip (350 cr)

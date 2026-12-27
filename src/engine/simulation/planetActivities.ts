@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { bactaRecoveryNote } from '../bactaRecovery';
 import { ensureDebtState } from '../creditSinks';
@@ -66,7 +67,8 @@ export function checkGalacticActivityEligibility(
     Boolean(currentPlanet?.available_services.includes(activity.required_service));
   const missingService = serviceAvailable ? null : activity.required_service;
 
-  const minAge = activity.min_age ?? 0;
+  const minAge = Math.max(activity.min_age ?? 0, activity.gambling
+    ? activity.gambling.type === 'fence' ? AGE_GATES.CONTRABAND_SMUGGLING : AGE_GATES.SABACC_GAMBLING : 0);
   const maxAge = activity.max_age;
   const ageLocked = state.age < minAge || (typeof maxAge === 'number' && state.age > maxAge);
   const insufficientCredits = activity.cost > 0 && state.credits < activity.cost;

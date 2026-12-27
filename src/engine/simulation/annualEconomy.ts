@@ -1,3 +1,4 @@
+import { isJobAgeEligible } from '../ageAndRoleGates';
 import { estatePay } from '../bloodlines';
 import { getArcadeMasteryStipend } from '../arcadeMastery';
 import { stationPay } from '../starhaven';
@@ -16,7 +17,7 @@ import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
 import { districtBill } from '../everydayExpanded';
 import { getActiveTempSalaryMultiplier } from './eraCycle.js';
 import { getDoctrineCabinetSummary } from '../governance/directives';
-import { getSpouseHouseholdIncome, getYouthTrackById } from '../everydayLife';
+import { getSpouseHouseholdIncome, getEligibleYouthTrack } from '../everydayLife';
 import { getCrewPassiveBonuses } from '../expandedSystems';
 import { getDailyRoutines, getEffectiveAnnualHousingCost } from '../dailyLife';
 import { getEffectiveShipStats } from '../sandbox/starships';
@@ -73,7 +74,8 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
     getEducationSalaryMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct)));
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
-  const activeJob=detained ? undefined : getJobById(catalog,state.currentJobId);
+  const assignedJob = getJobById(catalog,state.currentJobId);
+  const activeJob=detained || (assignedJob && !isJobAgeEligible(state.age, assignedJob)) ? undefined : assignedJob;
   const rankTier=activeJob?.rankTier ?? 0;
   const rankLifestyle=age<ADULT_AGE || detained ? 0 :
     rankTier>=12
@@ -98,7 +100,8 @@ export function getAnnualEconomyBreakdown(
 ): AnnualEconomyBreakdown {
   const age=state.age+Number(nextYear);
   const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
-  const activeJob = state.prison ? undefined : getJobById(catalog, state.currentJobId);
+  const assignedJob = getJobById(catalog, state.currentJobId);
+  const activeJob = state.prison || (assignedJob && !isJobAgeEligible(state.age, assignedJob)) ? undefined : assignedJob;
   const {salary,senateLawFx,regional,livingCost,baseLiving} =
     annualRates(state,catalog,activeJob?.salary,!!state.prison,state.eraId,era?.costOfLivingBase??1200,age);
   const pension = state.prison ? 0 : getAnnualPensionTotal(state);
@@ -158,9 +161,9 @@ export function getAnnualEconomyBreakdown(
     assetIncome += getSpouseHouseholdIncome(state);
     assetIncome += state.galacticState?.diplomaticTradeIncome ?? 0;
   } else if (age < ADULT_AGE && !state.prison) {
-    assetIncome += getYouthTrackById(state.youthTrackId)?.annualCreditsDelta ?? 0;
     assetIncome += getAnnualYouthClubProgression(state,age).creditsDelta;
   }
+  if (!state.prison) assetIncome += getEligibleYouthTrack(state)?.annualCreditsDelta ?? 0;
   if (state.world) assetIncome += worldIncome(state, state.world, regional.business);
   if (state.farshore && !state.prison) assetIncome += production(state.farshore).credits;
   const effectiveUpkeep = state.prison ? 0 : assetUpkeep;

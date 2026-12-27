@@ -1,3 +1,4 @@
+import { AGE_GATES, checkEventAgeAccess, getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
 import { freshPool } from '../infiniteLives';
 import { computeLoreMasterySummary, getCharacterRankTier } from '../livingHistory';
 import { getUniversalCreditRiskEvents } from '../creditSinks';
@@ -6,7 +7,7 @@ import { generateHighTierGovernanceEvents } from '../governance/events';
 import { registerProceduralStateContent } from '../governance/registry';
 import { ADULT_AGE, MIN_MARRIAGE_AGE } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
-import { evaluateStatCheck } from '../catalogIndex';
+import { evaluateStatCheck, getJobById } from '../catalogIndex';
 
 export const RANDOM_EVENT_CHANCE = 0.78;
 
@@ -30,9 +31,8 @@ export function selectWeightedEvent(
   const candidates = combinedPool.filter((ev) => {
     if (!ev.choices.length) return false;
     if (ev.unique && state.triggeredUniqueEvents.includes(ev.id)) return false;
-    const minAge = ev.min_age ?? ev.minAge ?? 0;
     const maxAge = ev.max_age ?? ev.maxAge ?? 200;
-    if (state.age < minAge || state.age > maxAge) return false;
+    if (!checkEventAgeAccess(state.age, ev).allowed) return false;
     const reqForce = ev.force_sensitive_only ?? ev.requiresForceSensitive ?? false;
     if (reqForce && !state.forceSensitive) return false;
     const eras = ev.eras ?? [];
@@ -104,6 +104,7 @@ export function checkEventChoiceAvailable(
 ): EligibilityResult {
   const reasons: string[] = [];
 
+  if (choice.id === 'hr_sabacc_play' && state.age < AGE_GATES.SABACC_GAMBLING) reasons.push(`Requires Age ${AGE_GATES.SABACC_GAMBLING}+`);
   if (choice.requirements) {
     if (
       typeof choice.requirements.minAge === 'number' &&
@@ -152,6 +153,13 @@ export function checkEventChoiceAvailable(
       if (loreSum.totalMasteryPoints < choice.requirements.minLoreStudied) {
         reasons.push(`Requires Lore Mastery ${choice.requirements.minLoreStudied}+ (Current: ${loreSum.totalMasteryPoints})`);
       }
+    }
+  }
+
+  if (catalog) {
+    for (const outcome of [choice.success_outcome, choice.fail_outcome]) {
+      const job = outcome?.assign_job_id ? getJobById(catalog,outcome.assign_job_id) : undefined;
+      if (job && !isJobAgeEligible(state.age,job)) reasons.push(`Requires Age ${getJobMinimumAge(job)}+ for this assignment`);
     }
   }
 

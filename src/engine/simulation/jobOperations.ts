@@ -1,3 +1,4 @@
+import { getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { spendActionPoint } from '../actionPoints';
 import type { CharacterState, ChronicleEntry, GameCatalog, JobOperationDef, StatModifiers } from '../types';
@@ -215,7 +216,7 @@ export function getAvailableJobOperations(
   catalog: GameCatalog
 ): JobOperationDef[] {
   const job = getJobById(catalog, state.currentJobId);
-  if (!job) return [];
+  if (!job || !isJobAgeEligible(state.age, job)) return [];
   if (isJediYounglingJob(job)) {
     return buildTempleYounglingDrills(job, state);
   }
@@ -359,6 +360,7 @@ export function executeJobOperation(
   }
   const job = getJobById(catalog, state.currentJobId);
   if (!job) return { state, success: false, passed: false, message: 'No active career assignment.' };
+  if (!isJobAgeEligible(state.age, job)) return { state, success: false, passed: false, message: `Requires Age ${getJobMinimumAge(job)}+ for this assignment.` };
 
   const ops = getAvailableJobOperations(state, catalog);
   const op = ops.find((o) => o.id === operationId);

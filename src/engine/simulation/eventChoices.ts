@@ -1,3 +1,4 @@
+import { checkEventAgeAccess, isJobAgeEligible } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle, recentChronicle } from '../chronicle/entries';
 import { applyStoryEnginePostChoice, recordCharacterToHallOfLegends } from '../storyEngine';
@@ -72,9 +73,19 @@ export function resolveEventChoice(
       ? state.pendingProceduralEvent
       : undefined);
   if (!event) return { state, success: false, message: 'No active event.' };
+  const ageGate = checkEventAgeAccess(state.age,event);
+  if (!ageGate.allowed) return { state:{...state,pendingEventId:null,pendingProceduralEvent:null},success:false,message:ageGate.reason ?? 'Event is outside your age range.' };
 
   const choice = event.choices.find((c) => c.id === choiceId);
   if (!choice) return { state, success: false, message: 'Invalid choice.' };
+  if ((event.id.startsWith('living_career_entry__') && choiceId === 'lp_entry_accept') ||
+      (event.id.startsWith('living_career_promo__') && ['lp_promo_accept','lp_promo_negotiate'].includes(choiceId))) {
+    const target = catalog.jobs.find(j => event.id.startsWith('living_career_entry__' + encodeURIComponent(j.id) + '__') ||
+      event.id.startsWith('living_career_promo__' + encodeURIComponent(j.id) + '__'));
+    if (!target || !isJobAgeEligible(state.age,target)) return {
+      state, success:false, message:'This career offer is unavailable at your current age. You can decline it.',
+    };
+  }
 
   const check = checkEventChoiceAvailable(state, choice, catalog);
   if (!check.eligible) {
@@ -170,7 +181,7 @@ export function resolveEventChoice(
     let nextPendingPromotionOffer = state.pendingPromotionOffer;
     if (outcome.assign_job_id) {
       const assignedJob = findJobInStateOrCatalog(state, catalog, outcome.assign_job_id);
-      if (assignedJob) {
+      if (assignedJob && isJobAgeEligible(state.age,assignedJob)) {
         if (currentJobId && currentJobId !== assignedJob.id) {
           careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
         }
@@ -243,7 +254,7 @@ export function resolveEventChoice(
           (j) =>
             j.faction === factionId &&
             j.era.includes(state.eraId) &&
-            j.rankTier < (curJob?.rankTier ?? 2)
+            j.rankTier < (curJob?.rankTier ?? 2) && isJobAgeEligible(state.age,j)
         )
         .sort((a, b) => b.rankTier - a.rankTier);
       const targetTierMax = Math.max(1, (curJob?.rankTier ?? 3) - 2);

@@ -631,7 +631,7 @@ export function applyLivingArcPostChoice(
   }
 
   // 3. Romance meet
-  if (eventId.startsWith('arc_romance_meet__') && (choiceId === 'arc_romance_accept' || choiceId === 'arc_romance_friend')) {
+  if (eventId.startsWith('arc_romance_meet__') && state.age >= MIN_MARRIAGE_AGE && (choiceId === 'arc_romance_accept' || choiceId === 'arc_romance_friend')) {
     const [, rawName, rawSpecies] = eventId.split('__');
     const name = decodeURIComponent(rawName ?? 'Companion');
     const species = decodeURIComponent(rawSpecies ?? 'Human');
@@ -654,12 +654,12 @@ export function applyLivingArcPostChoice(
   }
 
   // 4. Marriage proposal
-  if (eventId.startsWith('arc_marriage_propose__') && choiceId === 'arc_marriage_yes') {
+  if (eventId.startsWith('arc_marriage_propose__') && choiceId === 'arc_marriage_yes' && state.age >= MIN_MARRIAGE_AGE) {
     const targetId = decodeURIComponent(eventId.split('__')[1] ?? '');
     return {
       ...state,
       relationships: state.relationships.map((r) =>
-        r.id === targetId || (r.role === 'Partner' && r.alive !== false)
+        (r.id === targetId || r.role === 'Partner') && r.alive !== false && (r.age ?? 0) >= MIN_MARRIAGE_AGE && !r.isChild && !r.isInLaw
           ? { ...r, role: 'Spouse', married: true, affinity: clamp((r.affinity ?? 75) + 12, 0, 100) }
           : r
       ),
@@ -667,7 +667,7 @@ export function applyLivingArcPostChoice(
   }
 
   // 5. Organic child birth / adoption
-  if (eventId.startsWith('arc_family_child__') && choiceId === 'arc_child_welcome') {
+  if (eventId.startsWith('arc_family_child__') && choiceId === 'arc_child_welcome' && state.age >= MIN_MARRIAGE_AGE) {
     const childName = decodeURIComponent(eventId.split('__')[1] ?? 'Heir');
     if (state.relationships.some((r) => r.name === childName)) return state;
     return {

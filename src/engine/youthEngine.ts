@@ -1,3 +1,4 @@
+import { AGE_GATES, isAgeInRange } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
 import youthDataJson from '../data/youth_adventures.json';
@@ -273,10 +274,19 @@ export function ensureYouthJourneyState(state: CharacterState): YouthJourneyStat
   };
 }
 
+function youthActionLock(state: CharacterState): YouthActionResult | undefined {
+  if (state.alive && !state.prison && isAgeInRange(state.age, 0, AGE_GATES.YOUTH_JOURNEY_MAX)) return;
+  return { state, success:false, headline:'Youth action unavailable',
+    narrative:`Youth journey actions apply at Ages 0–${AGE_GATES.YOUTH_JOURNEY_MAX} while alive and free.`,
+    rewardSummary:'', tone:'alert' };
+}
+
 export function setYouthFocusTrack(
   state: CharacterState,
   focusId: YouthFocusTrackId
 ): YouthActionResult {
+  const ageLock = youthActionLock(state);
+  if (ageLock) return ageLock;
   const track = YOUTH_FOCUS_TRACKS.find((t) => t.id === focusId);
   if (!track) {
     return {
@@ -433,6 +443,8 @@ export function selectYouthFirstKeepsake(
   state: CharacterState,
   keepsakeId: string
 ): YouthActionResult {
+  const ageLock = youthActionLock(state);
+  if (ageLock) return ageLock;
   const journey = ensureYouthJourneyState(state);
   const item = YOUTH_KEEPSAKES.find((k) => k.id === keepsakeId);
   if (!item) {
@@ -494,6 +506,8 @@ export function selectYouthFirstKeepsake(
 }
 
 export function joinYouthClub(state: CharacterState, clubId: string): YouthActionResult {
+  const ageLock = youthActionLock(state);
+  if (ageLock) return ageLock;
   const journey = ensureYouthJourneyState(state);
   const club = YOUTH_CLUBS.find((c) => c.id === clubId);
   if (!club) {
@@ -586,6 +600,8 @@ export function resolveYouthCaperChoice(
   choiceId: string,
   rng: RngFn = Math.random
 ): YouthActionResult {
+  const ageLock = youthActionLock(state);
+  if (ageLock) return ageLock;
   const journey = ensureYouthJourneyState(state);
   if (journey.caperPlayedAge === state.age) {
     return {
@@ -599,12 +615,12 @@ export function resolveYouthCaperChoice(
   }
   const caper = YOUTH_CAPERS.find((c) => c.id === caperId);
   const choice = caper?.choices.find((ch) => ch.id === choiceId);
-  if (!caper || !choice) {
+  if (!caper || !choice || !isAgeInRange(state.age, caper.minAge, caper.maxAge)) {
     return {
       state,
       success: false,
       headline: 'Adventure Unavailable',
-      narrative: 'Could not resolve that childhood choice.',
+      narrative: caper ? `Available at Ages ${caper.minAge}–${caper.maxAge}.` : 'Could not resolve that childhood choice.',
       rewardSummary: '',
       tone: 'alert',
     };
@@ -710,6 +726,8 @@ export function resolveYouthDrillOutcome(
   tier: 'gold' | 'silver' | 'standard',
   detailSummary?: string
 ): YouthActionResult {
+  const ageLock = youthActionLock(state);
+  if (ageLock) return ageLock;
   if (!state.alive) {
     return {
       state,
@@ -898,6 +916,8 @@ export function completeYouthRiteOfPassage(
   state: CharacterState,
   riteId: string
 ): YouthActionResult {
+  const ageLock = youthActionLock(state);
+  if (ageLock) return ageLock;
   const journey = ensureYouthJourneyState(state);
   const rite = YOUTH_RITES.find((r) => r.id === riteId);
   if (!rite) {
@@ -1183,7 +1203,8 @@ export function getAnnualYouthClubProgression(
   milestoneEntry: { title: string; text: string } | null;
 } {
   const journey = ensureYouthJourneyState(state);
-  const club = nextAge <= 16 ? getYouthClubById(journey.clubId) : undefined;
+  const enrolled = nextAge <= AGE_GATES.YOUTH_JOURNEY_MAX ? getYouthClubById(journey.clubId) : undefined;
+  const club = enrolled && nextAge >= enrolled.minAge && (!enrolled.requiresForceSensitive || state.forceSensitive) ? enrolled : undefined;
   const statDelta: Partial<CharacterStats> = club ? { ...club.annualStats } : {};
   let creditsDelta = club ? club.annualCredits : 0;
   const forceDelta = club && state.forceSensitive ? (club.annualForce ?? 0) : 0;

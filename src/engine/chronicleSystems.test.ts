@@ -63,7 +63,7 @@ test('FTL Build-Reactive Blue Options & Fail-Forward complications connect inven
   const blues = getBlueOptionsForEvent(gearedHero, sampleEvent, BASE_CATALOG);
   assert.ok(blues.length >= 1 && blues.length <= 2);
 
-  const blueRes = resolveBlueOption(gearedHero, sampleEvent, blues[0]);
+  const blueRes = resolveBlueOption(gearedHero, sampleEvent, blues[0], BASE_CATALOG);
   assert.ok(blueRes.state.credits > gearedHero.credits);
   assert.equal(blueRes.state.chronicleSystems!.blueOptionsUsedCount, 1);
   assert.ok(blues[0].moraleBonus > 0);
@@ -214,7 +214,7 @@ test('Context-dependent Blue Options adapt messaging, source selection, morale, 
   );
 
   // Resolution logs contextual message and applies exact bonuses
-  const resolved = resolveBlueOption(specialistHero, senateEvt, senateBlues[0]);
+  const resolved = resolveBlueOption(specialistHero, senateEvt, senateBlues[0], BASE_CATALOG);
   assert.equal(resolved.state.credits, specialistHero.credits + senateBlues[0].creditsBonus);
   assert.ok(
     resolved.outcomeMessage.includes(senateBlues[0].sourceName) &&

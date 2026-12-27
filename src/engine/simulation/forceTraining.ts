@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { isOutOfActions, scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import type {
@@ -23,6 +24,7 @@ export function checkForcePowerEligibility(
   if (state.prison) reasons.push('Unavailable while incarcerated');
   if (state.pendingTransitionId || state.pendingEventId) reasons.push('Resolve active alert first');
   if (!state.forceSensitive) reasons.push('Requires Force Sensitivity');
+  if (state.age < AGE_GATES.SCHOOL_STUDY) reasons.push(`Requires Age ${AGE_GATES.SCHOOL_STUDY}+ for Force power training.`);
   if ((state.learnedForcePowerIds ?? []).includes(power.id)) reasons.push('Already mastered');
   if (state.forceLevel < power.min_force_stat) {
     reasons.push(`Requires Force Attunement ${power.min_force_stat}+`);

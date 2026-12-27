@@ -372,6 +372,7 @@
     "choices": [
       {
         "id": "hr_sabacc_play",
+        "requirements": { "minAge": 18 },
         "label": "Call His Bluff & Play the Final Hand",
         "risk_hint": "Charisma 46+ check · Big payout or loss",
         "stat_check": {

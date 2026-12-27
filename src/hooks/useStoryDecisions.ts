@@ -160,6 +160,12 @@ export function useStoryDecisions(navigation: ReturnType<typeof useTabRouting>) 
           : getEventById(catalog, state.pendingEventId);
       const chosenOption = eventObj?.choices.find((c) => c.id === choiceId);
       const result = resolveEventChoice(state, choiceId, catalog);
+      if (!result.success && result.state !== state) {
+        commitState(result.state);
+        setFeedback(result.message);
+        return;
+      }
+      if (!result.success) setFeedback(result.message);
       if (result.success) {
         let nextState = result.state;
         let finalSummary = result.message;
@@ -240,7 +246,8 @@ export function useStoryDecisions(navigation: ReturnType<typeof useTabRouting>) 
           ? state.pendingProceduralEvent
           : getEventById(catalog, state.pendingEventId);
       if (!eventObj) return;
-      const { state: nextState, outcomeMessage } = resolveBlueOption(state, eventObj, blueOption);
+      const { state: nextState, outcomeMessage } = resolveBlueOption(state, eventObj, blueOption, catalog);
+      if (nextState === state) { setFeedback(outcomeMessage); return; }
       playDatapadTone('confirm');
       triggerBurstFromDiff(state, nextState, {
         source: 'event',

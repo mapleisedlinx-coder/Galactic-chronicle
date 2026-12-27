@@ -1,3 +1,4 @@
+import { youthTrackMinimumAge } from '../../engine/everydayLife';
 import { useState } from 'react';
 import { FastForward, GraduationCap } from 'lucide-react';
 import {
@@ -54,7 +55,7 @@ export function ChildhoodView({ panel }: { panel: Props }) {
 
   return (
     <>
-      {activeTile === 'living' && state.age < ADULT_AGE && (
+      {activeTile === 'living' && state.age < 18 && (
         <CollapsibleSection
           id="life-youth-study"
           title="Coming of age, apprenticeships & allowance"
@@ -197,11 +198,11 @@ export function ChildhoodView({ panel }: { panel: Props }) {
               </div>
             )}
 
-            {/* Youth Study & Academy Focus (Ages 6-17) */}
-            {state.age < 18 && (
+            {/* Youth Study & Academy Focus (Ages 4-17) */}
+            {state.age >= 4 && state.age < 18 && (
               <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-xs font-bold text-white">Youth &amp; Academy Path (Ages 6–17)</span>
+                  <span className="text-xs font-bold text-white">Youth &amp; Academy Path (Ages 4–17)</span>
                   <span className="font-mono-tabular text-[11px] text-[#38BDF8]">
                     Active: {YOUTH_TRACKS.find((t) => t.id === state.youthTrackId)?.name ?? 'None Selected'}
                   </span>
@@ -209,12 +210,14 @@ export function ChildhoodView({ panel }: { panel: Props }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {YOUTH_TRACKS.map((track) => {
                     const active = state.youthTrackId === track.id;
-                    const locked = Boolean(track.requiresForceSensitive && !state.forceSensitive);
+                    const ageLocked = state.age < youthTrackMinimumAge(track.id);
+                    const locked = ageLocked || Boolean(track.requiresForceSensitive && !state.forceSensitive);
                     return (
                       <button
                         key={track.id}
                         type="button"
                         disabled={locked || active}
+                        title={ageLocked ? `Unlocks at Age ${youthTrackMinimumAge(track.id)}+` : undefined}
                         onClick={() => runExpansion(selectYouthTrack(state, track.id), 'promote')}
                         className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
                           active

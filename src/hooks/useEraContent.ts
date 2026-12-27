@@ -1,3 +1,4 @@
+import { checkEventAgeAccess } from '../engine/ageAndRoleGates';
 import { useEffect, useMemo, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import {
@@ -12,7 +13,7 @@ import {
 import type { JobData } from '../engine/types';
 
 export function useEraContent() {
-  const { savedState, state, catalog, ensureEraDataLoaded } = useGameState();
+  const { savedState, state, catalog, ensureEraDataLoaded, commitState, setFeedback } = useGameState();
 
   const [transitionTargetJobs, setTransitionTargetJobs] = useState<JobData[]>([]);
 
@@ -83,6 +84,14 @@ export function useEraContent() {
         : undefined,
     [catalog, state]
   );
+  useEffect(() => {
+    if (!state || !pendingEvent || state.pendingEventId !== pendingEvent.id) return;
+    const gate = checkEventAgeAccess(state.age,pendingEvent);
+    if (!gate.allowed) {
+      commitState({...state,pendingEventId:null,pendingProceduralEvent:null});
+      setFeedback(gate.reason ?? 'An unavailable event was dismissed without changing your life.');
+    }
+  }, [state,pendingEvent,commitState,setFeedback]);
   const relevantLoreDispatches = useMemo(
     () => (state ? getRelevantLoreEntries(state, catalog) : []),
     [catalog, state]

@@ -1316,3 +1316,207 @@ test('comprehensive age locks enforce canonical thresholds across Chronicle, Exc
 
 
 
+
+// Boundary checks use the authored gates rather than one blanket age-18 rule.
+import { buildCatalogForEra } from './testCatalog';
+import { AGE_GATES, checkEventAgeAccess, checkPetAdoptionAccess, getJobMinimumAge } from './ageAndRoleGates';
+import { checkActivityEligibility, checkAssetEligibility, checkCrimeEligibility, checkJobMinigameEligibility, getMinigamesForJob } from './catalogIndex';
+import { applyForJob, executeJobOperation, getAvailableJobOperations, applyMinigameOutcome, selectYouthTrack } from './engine';
+import { checkGalacticActivityEligibility } from './simulation/planetActivities';
+import { commitLiveCantinaResult, purchaseFathierTip } from './expansion/cantina';
+import { setYouthFocusTrack, joinYouthClub, selectYouthFirstKeepsake, resolveYouthCaperChoice, resolveYouthDrillOutcome, YOUTH_CAPERS, YOUTH_CLUBS } from './youthEngine';
+import { evaluateLuckyBreakEvent } from './simulation/addictiveLoops';
+import { evaluateOrganicCareerEvent, applyLivingPulsePostChoice, runQuickWorkOrStudy, runQuickSocialSpark, runQuickHustleOrPrank } from './simulation/livingPulse';
+import { resolveEventChoice } from './simulation/eventChoices';
+import { startWorkplaceArc, performWorkplaceAction } from './workplaceStories';
+import type { CharacterState } from './types';
+
+const ageCatalog = buildCatalogForEra('age_of_rebellion');
+const gateLife = (age: number): CharacterState => ({
+  ...createCharacter(ageCatalog, { eraId:'age_of_rebellion',name:'Gate Test',speciesId:'human',startingAge:18,
+    factionId:'rebel_alliance' },()=>0.5),
+  age, alive:true, credits:1_000_000, actionsRemaining:10, forceSensitive:true, forceLevel:100,
+  pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,
+});
+const ageReason = (reasons:string[]) => reasons.some(r=>/^(?:Requires|Unlocks at) Age /i.test(r));
+
+test('authored catalog gates match the year before, at, and beyond each age boundary', () => {
+  const s=gateLife(18);
+  let jobs=0, events=0;
+  for (const era of BASE_CATALOG.eras) {
+    const catalog=buildCatalogForEra(era.id);
+    const actor={...s,eraId:era.id};
+    for(const job of catalog.jobs) {
+      const min=getJobMinimumAge(job);
+      if(min>0) {
+        const early={...actor,age:min-1};
+        assert.ok(ageReason(checkJobEligibility(early,job,catalog).reasons),job.id);
+        const refused=applyForJob(early,job.id,catalog);
+        assert.equal(refused.success,false,job.id);
+        assert.equal(refused.state,early,job.id);
+      }
+      assert.equal(ageReason(checkJobEligibility({...actor,age:min},job,catalog).reasons),false,job.id);
+      jobs++;
+    }
+    for(const event of catalog.events) {
+      const min=event.min_age??event.minAge??0;
+      const max=event.max_age??event.maxAge??200;
+      if(min>0) assert.equal(checkEventAgeAccess(min-1,event).allowed,false,event.id);
+      assert.equal(checkEventAgeAccess(min,event).allowed,true,event.id);
+      assert.equal(checkEventAgeAccess(max+1,event).allowed,false,event.id);
+      events++;
+    }
+  }
+  for(const activity of ageCatalog.life.activities) {
+    const min=activity.minAge??0,max=activity.maxAge??200;
+    if(min>0) assert.ok(ageReason(checkActivityEligibility({...s,age:min-1},activity).reasons),activity.id);
+    assert.equal(ageReason(checkActivityEligibility({...s,age:min},activity).reasons),false,activity.id);
+    assert.ok(checkActivityEligibility({...s,age:max+1},activity).reasons.some(r=>r.includes('Only available up to Age')),activity.id);
+  }
+  for(const a of ageCatalog.activities ?? []) {
+    const min=a.min_age??0;
+    if(min>0) assert.equal(checkGalacticActivityEligibility({...s,age:min-1},a,ageCatalog).ageLocked,true,a.id);
+    assert.equal(checkGalacticActivityEligibility({...s,age:min},a,ageCatalog).ageLocked,false,a.id);
+    if(typeof a.max_age==='number') assert.equal(checkGalacticActivityEligibility({...s,age:a.max_age+1},a,ageCatalog).ageLocked,true,a.id);
+  }
+  for(const a of ageCatalog.life.assets) {
+    const min=a.minAge??0;
+    if(min>0) assert.ok(ageReason(checkAssetEligibility({...s,age:min-1},a).reasons),a.id);
+    assert.equal(ageReason(checkAssetEligibility({...s,age:min},a).reasons),false,a.id);
+  }
+  for(const mg of ageCatalog.minigames.funMinigames) {
+    if(mg.minAge>0) assert.ok(ageReason(checkFunMinigameEligibility({...s,age:mg.minAge-1},mg).reasons),mg.id);
+    assert.equal(ageReason(checkFunMinigameEligibility({...s,age:mg.minAge},mg).reasons),false,mg.id);
+  }
+  for(const crime of ageCatalog.crimes) {
+    if(crime.minAge>0) assert.ok(ageReason(checkCrimeEligibility({...s,age:crime.minAge-1},crime).reasons),crime.id);
+    assert.equal(ageReason(checkCrimeEligibility({...s,age:crime.minAge},crime).reasons),false,crime.id);
+  }
+  for(const pet of ageCatalog.life.pets??[]) {
+    const min=checkPetAdoptionAccess(pet,18).minAge!;
+    assert.equal(checkPetAdoptionAccess(pet,min-1).allowed,false,pet.id);
+    assert.equal(checkPetAdoptionAccess(pet,min).allowed,true,pet.id);
+  }
+  assert.ok(jobs>9000 && events>400,`Scanned ${jobs} jobs and ${events} events`);
+  console.log(`Age boundary audit: ${jobs} career definitions, ${events} event definitions across ${BASE_CATALOG.eras.length} eras.`);
+});
+
+test('childhood callbacks honor age range even when called directly or after adulthood', () => {
+  for(const caper of YOUTH_CAPERS) {
+    for (const age of [caper.minAge-1,caper.maxAge+1].filter(v=>v>=0)) {
+      const s=gateLife(age);
+      const result=resolveYouthCaperChoice(s,caper.id,caper.choices[0].id,()=>0.99);
+      assert.equal(result.success,false,caper.id);
+      assert.equal(result.state,s,caper.id);
+    }
+  }
+  for(const club of YOUTH_CLUBS) {
+    for(const age of [club.minAge-1,AGE_GATES.YOUTH_JOURNEY_MAX+1]) {
+      const s=gateLife(age);
+      const result=joinYouthClub(s,club.id);
+      assert.equal(result.state,s,club.id);
+      assert.equal(result.success,false,club.id);
+    }
+  }
+  const adult=gateLife(17);
+  assert.equal(selectYouthFirstKeepsake(adult,'mini_starfighter').state,adult);
+  assert.equal(resolveYouthDrillOutcome(adult,'reflex_pulse','gold').state,adult);
+  assert.equal(setYouthFocusTrack(adult,'scholarly').state,adult);
+  const baby=gateLife(0);
+  assert.equal(selectYouthTrack(baby,'cadet_academy').state,baby);
+});
+
+test('quick actions protect early childhood; 16-17 year-olds work but cannot enter the adult hustle', () => {
+  const infant=gateLife(0);
+  for (const action of [
+    ()=>runQuickWorkOrStudy(infant,ageCatalog,()=>0.1),
+    ()=>runQuickSocialSpark(infant,ageCatalog,()=>0.1),
+    ()=>runQuickHustleOrPrank(infant,()=>0.1),
+  ]) {
+    const denied=action();assert.equal(denied.success,false);assert.equal(denied.state,infant);
+  }
+  assert.equal(runQuickWorkOrStudy(gateLife(6),ageCatalog,()=>0.1).success,true);
+  assert.equal(runQuickHustleOrPrank(gateLife(9),()=>0.1).success,false);
+  const teen=gateLife(16);
+  const prank=runQuickHustleOrPrank(teen,()=>0.1);
+  assert.ok(prank.success && /academy prank/i.test(prank.message));
+  assert.equal(prank.state.galactic_heat,teen.galactic_heat);
+  assert.match(runQuickHustleOrPrank(gateLife(18),()=>0.1).message,/Side Hustle/);
+  const newContact=runQuickSocialSpark({...teen,relationships:[]},ageCatalog,()=>0.1).state.relationships[0];
+  assert.equal(newContact.role,'Friend');
+});
+
+test('under-age active job or stale duty/crime result cannot pay rewards or change stats', () => {
+  const job=ageCatalog.jobs.find(j=>getJobMinimumAge(j)>=18)!;
+  const early={...gateLife(getJobMinimumAge(job)-1),currentJobId:job.id};
+  const mg=getMinigamesForJob(job,ageCatalog)[0];
+  assert.ok(mg);
+  assert.equal(checkJobMinigameEligibility(early,mg,ageCatalog).eligible,false);
+  assert.equal(getAvailableJobOperations(early,ageCatalog).length,0);
+  const eligible={...early,age:getJobMinimumAge(job)};
+  const op=getAvailableJobOperations(eligible,ageCatalog)[0];
+  assert.ok(op);
+  assert.equal(executeJobOperation(early,op.id,ageCatalog).state,early);
+  const payload={mode:'job' as const,id:mg.id,title:mg.title,won:true,score:99};
+  assert.equal(applyMinigameOutcome(early,payload,ageCatalog).state,early);
+  assert.equal(applyMinigameOutcome(eligible,{...payload,id:'missing_duty'},ageCatalog).state,eligible);
+  const crime=ageCatalog.crimes.find(c=>c.minAge>0)!;
+  const child=gateLife(crime.minAge-1);
+  assert.equal(applyMinigameOutcome(child,{mode:'crime',id:crime.id,title:crime.name,won:true,score:100},ageCatalog).state,child);
+  assert.equal(startWorkplaceArc(early,ageCatalog).state,early);
+  assert.equal(performWorkplaceAction(early,ageCatalog,'negotiate_raise').state,early);
+});
+
+test('no underage Sabacc invitation or recruitment via organic event; stale age-locked event grants no rewards', () => {
+  const teen=gateLife(16);
+  const momentum={...teen,momentum:{streak:0,bestStreak:0,shields:0,totalJackpots:0,yearsSinceWindfall:8,lifetimeGambitNet:0}};
+  const lucky=evaluateLuckyBreakEvent(momentum,ageCatalog,()=>0);
+  assert.ok(lucky && !lucky.id.startsWith('lucky_break_sabacc_'));
+  const older=evaluateLuckyBreakEvent({...momentum,age:18},ageCatalog,()=>0);
+  assert.ok(older?.id.startsWith('lucky_break_sabacc_'));
+  assert.equal(older?.min_age,18);
+  const stale={...older!,min_age:16};
+  const underage={...teen,pendingEventId:stale.id,pendingProceduralEvent:stale};
+  const rejected=resolveEventChoice(underage,stale.choices[0].id,ageCatalog,()=>0);
+  assert.equal(rejected.success,false);
+  assert.equal(rejected.state.credits,teen.credits);
+  assert.equal(rejected.state.pendingEventId,null,'Expired age gate must not trap the menu');
+  const job=ageCatalog.jobs.find(j=>j.rankTier<=2 && getJobMinimumAge(j)>=18)!;
+  const c={...ageCatalog,jobs:[job]};
+  assert.equal(evaluateOrganicCareerEvent({...teen,currentJobId:null},c,()=>0),null);
+  assert.equal(applyLivingPulsePostChoice(teen,`living_career_entry__${encodeURIComponent(job.id)}__0`,'lp_entry_accept',true,c),teen);
+});
+
+test('paid wagers, contraband and high-stakes event choices use the same adult boundary', () => {
+  const teen=gateLife(17);
+  const adult=gateLife(18);
+  const bet={payoutDelta:800,won:true,caught:false,title:'Fathier',summary:'Won the race'};
+  assert.equal(commitLiveCantinaResult(teen,bet).state,teen);
+  assert.equal(purchaseFathierTip(teen).state,teen);
+  assert.equal(commitLiveCantinaResult(adult,bet).state.credits,adult.credits+800);
+  assert.equal(purchaseFathierTip(adult).state.credits,adult.credits-350);
+  const high=buildCatalogForEra('high_republic');
+  const wager=high.events.find(e=>e.id==='hr_ev_06_cantina_sabacc')!;
+  const player={...teen,eraId:'high_republic',pendingEventId:wager.id};
+  assert.equal(resolveEventChoice(player,'hr_sabacc_play',high,()=>0).state,player);
+  for (const act of ageCatalog.activities?.filter(a=>a.gambling)??[]) {
+    assert.ok((act.min_age??0)>=18,act.id);
+    assert.equal(checkGalacticActivityEligibility(teen,act,ageCatalog).ageLocked,true,act.id);
+    assert.equal(checkGalacticActivityEligibility(adult,act,ageCatalog).ageLocked,false,act.id);
+  }
+  for(const id of ['fun_sabacc','fun_cantina_pazaak']) {
+    const mg=ageCatalog.minigames.funMinigames.find(m=>m.id===id)!;
+    assert.ok(ageReason(checkFunMinigameEligibility(teen,mg).reasons),id);
+    assert.equal(ageReason(checkFunMinigameEligibility(adult,mg).reasons),false,id);
+  }
+  for (const id of ['crime_spice_run','crime_contraband_pack','crime_carbonite_smuggle_drop','crime_cantina_skim','crime_podrace_fix']) {
+    const crime=ageCatalog.crimes.find(c=>c.id===id)!;
+    assert.ok(ageReason(checkCrimeEligibility(teen,crime).reasons),id);
+    assert.equal(ageReason(checkCrimeEligibility(adult,crime).reasons),false,id);
+  }
+  assert.equal(selectYouthTrack(gateLife(4),'force_initiate_study').success,true);
+  assert.equal(selectYouthTrack(gateLife(9),'outer_rim_hustle').success,false);
+  assert.equal(selectYouthTrack(gateLife(10),'outer_rim_hustle').success,true);
+  assert.equal(selectYouthTrack(teen,'outer_rim_hustle').success,true);
+  assert.equal(selectYouthTrack(adult,'outer_rim_hustle').success,false);
+});

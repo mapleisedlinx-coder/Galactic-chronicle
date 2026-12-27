@@ -123,7 +123,7 @@ export function planProject(s: Life, c: GameCatalog, id: string, kind: Site): Li
 
 export function shiftTitle(s: Life): string | undefined {
   const p = s.lifeLine?.project;
-  if (!p || p.owner !== s.id || locked(s) || !hasActionPoints(s)) return;
+  if (!p || p.owner !== s.id || s.age < 12 || p.started > s.age || locked(s) || !hasActionPoints(s)) return;
   switch (projectStage(s,p)) {
     case 'start': return sites[p.kind].build;
     case 'finish': return 'Open the ' + sites[p.kind].name.toLowerCase();
@@ -149,7 +149,7 @@ export function projectShift(s: Life): Life {
 
 export function directProject(s: Life, action: Route | 'cancel'): Life {
   const p = s.lifeLine?.project;
-  if (!p || p.owner !== s.id || locked(s)) return s;
+  if (!p || p.owner !== s.id || s.age < 12 || p.started > s.age || locked(s)) return s;
   const stage = projectStage(s,p);
   if (action === 'cancel' && stage === 'start') {
     return note(s,'Plans returned','You put the drawings away before work began.');
@@ -174,7 +174,7 @@ export function visitLock(s: Life, pass: boolean): string | undefined {
   const ticket = pass ? s.lifeLine?.legacyPass : p;
   if (!ticket || s.sandboxRules?.challenge != null) return 'Unavailable.';
   if (!pass) {
-    if (!p || p.owner !== s.id || projectStage(s,p) !== 'open') return 'Closed.';
+    if (!p || p.owner !== s.id || s.age < 12 || p.started > s.age || p.opened === undefined || p.opened > s.age || projectStage(s,p) !== 'open') return 'Closed.';
     if (p.lastVisit != null && p.lastVisit >= s.age) return 'Come back next year.';
     if (p.route === 'local' && p.planet !== s.currentPlanetId) return 'Return to ' + p.place + ' to visit.';
   }
