@@ -146,7 +146,7 @@ export function exposedFirm(s: Life) {
 export function boardAlert(s: Life) {
   if (!s.alive || s.age < 17 || s.prison) return;
   const f = s.world?.firms.find(urgent);
-  if (f) return urgent(f) + ' at ' + (f.board?.name ?? industries[f.kind]) + '. Open the Boardroom.';
+  if (f) return urgent(f) + ' at ' + (f.board?.name ?? industries[f.kind]) + '. Open Company HQ.';
 }
 
 // Called once on the cloned world, after paying the closing year's income.

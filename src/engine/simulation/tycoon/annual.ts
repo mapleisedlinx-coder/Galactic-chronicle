@@ -34,7 +34,7 @@ export function inheritTycoonEmpireForHeir(
     p.ancestralSeatPropertyId &&
     (heir.realEstate?.properties ?? []).some((prop) => prop.id === p.ancestralSeatPropertyId)
       ? p.ancestralSeatPropertyId
-      : (heir.realEstate?.properties?.[0]?.id ?? null);
+      : null;
 
   return {
     ...heir,
@@ -43,7 +43,7 @@ export function inheritTycoonEmpireForHeir(
       ancestralSeatPropertyId: inheritedSeatId,
       ancestralSeatTier: inheritedSeatId ? p.ancestralSeatTier : 0,
       houseClout: Math.round(p.houseClout * 0.65),
-      lastGalaYear: undefined,
+      // An heir may not repeat an annual house decision in the same year.
       lastNpcAutonomyYear: undefined,
       lastBetrayalYear: undefined,
     },
@@ -82,7 +82,7 @@ export function evaluateTycoonRivalEvent(
   state: CharacterState,
   rng: RngFn
 ): EventData | null {
-  if (!state.alive || state.prison || !state.tycoonEmpire) return null;
+  if (!state.alive || state.prison || state.age < 18 || !state.tycoonEmpire) return null;
   const emp = ensureTycoonEmpireState(state);
   if (emp.acquiredSubsidiaryIds.length === 0) return null;
   if (emp.lastBetrayalYear && state.currentYear - emp.lastBetrayalYear < 6) return null;

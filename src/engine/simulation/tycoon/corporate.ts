@@ -1,3 +1,4 @@
+import { checkCompanyManagementAccess } from '../../ageAndRoleGates';
 import { clampInteger as clamp } from '../../limits';
 import { makeLogId } from '../../enginePrimitives';
 import type { CharacterState, GameCatalog, TycoonEmpireState } from '../../types';
@@ -9,9 +10,8 @@ export function launchSubsidiaryAcquisition(
   targetId: string,
   mode: 'friendly' | 'hostile'
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot execute corporate acquisitions while detained.' };
-  }
+  const gate = checkCompanyManagementAccess(state, true);
+  if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const target = SUBSIDIARY_TARGETS.find((t) => t.id === targetId);
   if (!target) return { state, success: false, message: 'Target company not found.' };
   const emp = ensureTycoonEmpireState(state);
@@ -78,9 +78,8 @@ export function launchConsortiumIpo(
   state: CharacterState,
   catalog?: GameCatalog
 ): { state: CharacterState; success: boolean; message: string; payout: number } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Unavailable while detained.', payout: 0 };
-  }
+  const gate = checkCompanyManagementAccess(state, true);
+  if (!gate.allowed) return { state, success: false, message: gate.reason!, payout: 0 };
   const emp = ensureTycoonEmpireState(state);
   if (emp.ipoPublic) {
     return { state, success: false, message: 'Your Consortium is already publicly traded.', payout: 0 };

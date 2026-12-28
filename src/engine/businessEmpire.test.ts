@@ -43,13 +43,15 @@ function makeAdult(overrides: Partial<CharacterState> = {}): CharacterState {
       eraId: ERA.id,
       speciesId: ERA.speciesPool[0].id,
       factionId: ERA.defaultFactionId,
-      startingAge: 18,
-      sandboxRules: { difficulty: 'standard', startingAge: 18 },
+      startingAge: 30,
+      sandboxRules: { difficulty: 'standard', startingAge: 30 },
     },
     () => 0.42
   );
   return {
     ...base,
+    age: 35,
+    currentYear: base.currentYear + 5,
     stats: {
       ...base.stats,
       intellect: Math.max(40, base.stats.intellect),

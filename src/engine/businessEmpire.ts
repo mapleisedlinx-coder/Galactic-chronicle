@@ -1,4 +1,8 @@
-import { getCurrentPlanet, getPlanetById } from './catalogIndex';
+import { getCurrentPlanet, getPlanetById, getJobById } from './catalogIndex';
+import { checkCompanyManagementAccess, isJobAgeEligible } from './ageAndRoleGates';
+import { adjustment, regionAt } from './regions';
+import { localShift, shifts } from './pulseModel';
+import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { prependChronicle } from './chronicle/entries';
 import { clamp, extractDynastySurname, makeLogId } from './enginePrimitives';
 import {
@@ -96,6 +100,34 @@ export function getBusinessTierFromJobId(jobId: string | null | undefined): numb
   if (!match) return 0;
   const parsed = Number.parseInt(match[1], 10);
   return Number.isFinite(parsed) ? clamp(parsed, 1, 20) : 0;
+}
+
+/** A company is acquired through the career ladder or succession, not a settings action. */
+export function checkBusinessEmpireAccess(state: CharacterState, catalog: GameCatalog, advanced = false): string | null {
+  const gate = checkCompanyManagementAccess(state, advanced || (state.businessEmpire?.peakTier ?? 0) >= 4);
+  if (!gate.allowed) return gate.reason;
+  if (state.businessEmpire) return null;
+  const job = getJobById(catalog, state.currentJobId);
+  if (!job || !getBusinessTierFromJobId(job.id) || !isJobAgeEligible(state.age, job))
+    return 'Found a Solo Shop through Careers before managing a company.';
+  return null;
+}
+
+/** A branch earns where it operates, not wherever its owner happens to travel. */
+export function getCompanyMarketAdjustment(state: CharacterState, catalog: GameCatalog, planetIds: readonly string[]): number {
+  if (!planetIds.length) return 0;
+  const total = planetIds.reduce((sum, id) => {
+    const planet = getPlanetById(catalog, id);
+    const region = adjustment(regionAt(state, planet?.region)).business;
+    const shift = localShift(state, id);
+    const siege = (state.activeSieges ?? []).some(s => s.planetId === id) ? -10 : 0;
+    return sum + clamp(region + (shift ? shifts[shift].business : 0) + siege, -35, 30);
+  }, 0);
+  return Math.round(total / planetIds.length);
+}
+
+function careerMerit(state: CharacterState, reward: number): number {
+  return getBusinessTierFromJobId(state.currentJobId) ? reward : 0;
 }
 
 export function getBusinessIndustryById(id: BusinessIndustryId | string | undefined): BusinessIndustryDef {
@@ -266,7 +298,8 @@ export function ensureBusinessEmpireState(
   catalog: GameCatalog
 ): BusinessEmpireState {
   if (state.businessEmpire) {
-    const activeTier = getBusinessTierFromJobId(state.currentJobId);
+    const activeJob = getJobById(catalog, state.currentJobId);
+    const activeTier = activeJob && isJobAgeEligible(state.age, activeJob) ? getBusinessTierFromJobId(activeJob.id) : 0;
     const peakTier = Math.max(1, state.businessEmpire.peakTier || 1, activeTier);
     return {
       ...state.businessEmpire,
@@ -309,6 +342,7 @@ export interface BusinessEmpireSnapshot {
   driveMeritReward: number;
   nextBranchPlanetId: string | null;
   nextBranchPlanetName: string | null;
+  marketAdjustmentPct: number;
   annualRevenue: number;
   annualOperatingCost: number;
   annualNetProfit: number;
@@ -379,7 +413,8 @@ export function computeBusinessEmpireSnapshot(
   catalog: GameCatalog
 ): BusinessEmpireSnapshot {
   const emp = ensureBusinessEmpireState(state, catalog);
-  const activeCareerTier = getBusinessTierFromJobId(state.currentJobId);
+  const activeJob = getJobById(catalog, state.currentJobId);
+  const activeCareerTier = activeJob && isJobAgeEligible(state.age, activeJob) ? getBusinessTierFromJobId(activeJob.id) : 0;
   const tier = clamp(Math.max(1, activeCareerTier, emp.peakTier), 1, 20);
   const meta = getBusinessStageMeta(tier);
   const industry = getBusinessIndustryById(emp.industryId);
@@ -401,7 +436,8 @@ export function computeBusinessEmpireSnapshot(
     MIN_VALUATION_MULTIPLIER,
     MAX_VALUATION_MULTIPLIER
   );
-  const annualRevenue = Math.round(
+  const marketAdjustmentPct = getCompanyMarketAdjustment(state, catalog, emp.branches.map(b => b.planetId));
+  const baselineRevenue = Math.round(
     baseTierRevenue *
       industry.revenueMult *
       staffFactor *
@@ -410,6 +446,8 @@ export function computeBusinessEmpireSnapshot(
       revenueUpgradeMult *
       safeValMult
   );
+
+  const annualRevenue = Math.round(baselineRevenue * (1 + marketAdjustmentPct / 100));
 
   // Realistic corporate overhead: base operations, payroll scale, branch upkeep, C-suite retainers, public compliance, and Galactic Heat scrutiny
   const baseOverheadRatio = 0.46;
@@ -429,8 +467,8 @@ export function computeBusinessEmpireSnapshot(
     0.44,
     0.84
   );
-  const annualOperatingCost = Math.round(annualRevenue * overheadRatio);
-  const annualNetProfit = Math.max(100, annualRevenue - annualOperatingCost);
+  const annualOperatingCost = Math.round((baselineRevenue * 0.65 + annualRevenue * 0.35) * overheadRatio);
+  const annualNetProfit = Math.max(0, annualRevenue - annualOperatingCost);
   const profitMarginPct = Math.round((annualNetProfit / Math.max(1, annualRevenue)) * 100);
 
   const valuationUpgradeMult = 1 + bonuses.valuationBonusPct / 100;
@@ -443,7 +481,7 @@ export function computeBusinessEmpireSnapshot(
     0.15,
     0.55
   );
-  const annualDividend = Math.round(
+  const annualDividend = !checkCompanyManagementAccess(state, tier >= 4).allowed ? 0 : Math.round(
     annualNetProfit * effectiveDividendRate * (emp.founderEquityPct / 100)
   );
   const sharePrice = emp.isPublic ? Math.max(10, Math.round(valuation / 50000)) : 0;
@@ -452,15 +490,17 @@ export function computeBusinessEmpireSnapshot(
   const costFactor = 1 - bonuses.costDiscountPct / 100;
   const hireBatchCost = Math.round(meta.hireBatchCost * costFactor);
   const branchOpenCost = Math.round(meta.branchOpenCost * costFactor);
-  const buybackCost = Math.round(valuation * 0.065 * costFactor);
+  const buybackCost = Math.max(100, Math.round(valuation * 0.065 * costFactor));
 
   const remainingStaffCapacity = Math.max(0, meta.maxStaff - staffCount);
   const hireBatchSize = Math.min(meta.hireBatchSize, Math.max(1, remainingStaffCapacity));
 
-  let hireLockedReason: string | null = null;
-  if (tier < 2) {
+  const basicLock = checkBusinessEmpireAccess(state, catalog);
+  const advancedLock = checkBusinessEmpireAccess(state, catalog, true);
+  let hireLockedReason: string | null = basicLock;
+  if (!hireLockedReason && tier < 2) {
     hireLockedReason = 'Promote to Tier 2 (Micro-Shop Proprietor) to hire your first staff.';
-  } else if (staffCount >= meta.maxStaff) {
+  } else if (!hireLockedReason && staffCount >= meta.maxStaff) {
     hireLockedReason =
       tier >= 20
         ? 'Megacorporation global workforce at full capacity.'
@@ -468,28 +508,30 @@ export function computeBusinessEmpireSnapshot(
   }
 
   const nextBranch = findNextBranchPlanet(state, emp, catalog);
-  let branchLockedReason: string | null = null;
-  if (tier < 4) {
+  let branchLockedReason: string | null = advancedLock;
+  if (!branchLockedReason && tier < 4) {
     branchLockedReason = 'Promote to Tier 4 (Local Firm) to open planetary branches.';
-  } else if (branchCount >= meta.maxBranches) {
+  } else if (!branchLockedReason && branchCount >= meta.maxBranches) {
     branchLockedReason =
       tier >= 20
         ? 'Maximum 30 galactic regional branches established.'
         : `At Tier ${tier} branch cap (${meta.maxBranches}). Promote to expand off-world.`;
-  } else if (!nextBranch) {
+  } else if (!branchLockedReason && !nextBranch) {
     branchLockedReason = 'Branches already operate on every charted world.';
   }
 
-  let ipoLockedReason: string | null = null;
-  if (emp.isPublic) {
+  let ipoLockedReason: string | null = advancedLock;
+  if (!ipoLockedReason && emp.isPublic) {
     ipoLockedReason = `Listed on the Galactic Exchange as $${emp.ticker}.`;
-  } else if (tier < BUSINESS_IPO_MIN_TIER) {
+  } else if (!ipoLockedReason && annualNetProfit <= 0) {
+    ipoLockedReason = 'A profitable year is required to launch an IPO.';
+  } else if (!ipoLockedReason && tier < BUSINESS_IPO_MIN_TIER) {
     ipoLockedReason = `Unlocks at Tier ${BUSINESS_IPO_MIN_TIER} (Pre-IPO Holding Group Chairman).`;
   }
 
-  const canRunExpansionDrive = emp.lastDriveYear !== state.currentYear;
-  const canRunPrCampaign = emp.lastPrCampaignYear !== state.currentYear;
-  const canRunGovernmentContract = tier >= 2 && emp.lastContractYear !== state.currentYear;
+  const canRunExpansionDrive = !basicLock && !isOutOfActions(state) && emp.lastDriveYear !== state.currentYear;
+  const canRunPrCampaign = !advancedLock && emp.lastPrCampaignYear !== state.currentYear;
+  const canRunGovernmentContract = !advancedLock && !isOutOfActions(state) && tier >= 2 && emp.lastContractYear !== state.currentYear;
   const contractsFulfilled = Math.max(0, Math.round(emp.contractsFulfilled ?? 0));
 
   const existingHistory = emp.history ?? [];
@@ -529,9 +571,10 @@ export function computeBusinessEmpireSnapshot(
     hireBatchCost,
     branchOpenCost,
     expansionDriveCost: meta.expansionDriveCost,
-    driveMeritReward: 14 + bonuses.driveMeritBonus,
+    driveMeritReward: careerMerit(state, 14 + bonuses.driveMeritBonus),
     nextBranchPlanetId: nextBranch?.id ?? null,
     nextBranchPlanetName: nextBranch?.name ?? null,
+    marketAdjustmentPct,
     annualRevenue,
     annualOperatingCost,
     annualNetProfit,
@@ -546,10 +589,10 @@ export function computeBusinessEmpireSnapshot(
     hireLockedReason,
     canOpenBranch: branchLockedReason === null,
     branchLockedReason,
-    canLaunchIPO: !emp.isPublic && tier >= BUSINESS_IPO_MIN_TIER,
+    canLaunchIPO: ipoLockedReason === null,
     ipoLockedReason,
     ipoProceedsEstimate,
-    canBuyback: emp.isPublic && emp.founderEquityPct < 100,
+    canBuyback: !advancedLock && emp.isPublic && emp.founderEquityPct < 100,
     buybackCost,
     canRunExpansionDrive,
     canRunPrCampaign,
@@ -591,7 +634,7 @@ export function getBusinessEmpireAnnualEffects(
   state: CharacterState,
   catalog: GameCatalog
 ): BusinessEmpireAnnualEffects {
-  if (!state.businessEmpire || state.prison) return ZERO_ANNUAL_EFFECTS;
+  if (!state.businessEmpire || !checkCompanyManagementAccess(state, state.businessEmpire.peakTier >= 4).allowed) return ZERO_ANNUAL_EFFECTS;
   const emp = ensureBusinessEmpireState(state, catalog);
   const snap = computeBusinessEmpireSnapshot(state, catalog);
   const bonuses = aggregateCompanyBonuses(emp);
@@ -612,7 +655,7 @@ export function getBusinessEmpireAnnualDividend(
   state: CharacterState,
   catalog: GameCatalog
 ): number {
-  if (!state.businessEmpire || state.prison) return 0;
+  if (!state.businessEmpire || !checkCompanyManagementAccess(state, state.businessEmpire.peakTier >= 4).allowed) return 0;
   return computeBusinessEmpireSnapshot(state, catalog).annualDividend;
 }
 
@@ -666,6 +709,8 @@ export function renameBusinessEmpire(
   rawName: string,
   customTicker?: string
 ): BusinessActionResult {
+  const lock = checkBusinessEmpireAccess(state, catalog);
+  if (lock) return { state, success: false, message: lock };
   const cleaned = rawName.trim().slice(0, 42);
   if (cleaned.length < 2) {
     return { state, success: false, message: 'Enter a company name of at least 2 characters.' };
@@ -704,6 +749,8 @@ export function setBusinessIndustry(
   catalog: GameCatalog,
   industryId: BusinessIndustryId
 ): BusinessActionResult {
+  const lock = checkBusinessEmpireAccess(state, catalog);
+  if (lock) return { state, success: false, message: lock };
   const industry = getBusinessIndustryById(industryId);
   const emp = ensureBusinessEmpireState(state, catalog);
   if (emp.industryId === industry.id && state.businessEmpire) {
@@ -738,6 +785,8 @@ export function setBusinessDividendPolicy(
   catalog: GameCatalog,
   policyId: BusinessDividendPolicyId
 ): BusinessActionResult {
+  const lock = checkBusinessEmpireAccess(state, catalog);
+  if (lock) return { state, success: false, message: lock };
   const policy = getBusinessDividendPolicyById(policyId);
   const emp = ensureBusinessEmpireState(state, catalog);
   if (emp.dividendPolicy === policy.id && state.businessEmpire) {
@@ -772,9 +821,8 @@ export function unlockBusinessPerk(
   catalog: GameCatalog,
   perkId: string
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot unlock company perks right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog, true);
+  if (lock) return { state, success: false, message: lock };
   const perk = BUSINESS_PERKS.find((p) => p.id === perkId);
   if (!perk) {
     return { state, success: false, message: 'Unknown company perk.' };
@@ -832,9 +880,8 @@ export function hireBusinessExecutive(
   catalog: GameCatalog,
   execId: BusinessExecutiveDef['id']
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot recruit C-suite executives right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog, true);
+  if (lock) return { state, success: false, message: lock };
   const exec = BUSINESS_EXECUTIVES.find((e) => e.id === execId);
   if (!exec) {
     return { state, success: false, message: 'Unknown executive role.' };
@@ -903,9 +950,8 @@ export function acquireBusinessRival(
   rivalId: string,
   mode: 'friendly' | 'hostile' = 'friendly'
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot launch a buyout right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog, true);
+  if (lock) return { state, success: false, message: lock };
   const rival = BUSINESS_RIVALS.find((r) => r.id === rivalId);
   if (!rival) {
     return { state, success: false, message: 'Unknown acquisition target.' };
@@ -981,7 +1027,7 @@ export function acquireBusinessRival(
       ...state,
       credits: state.credits - effectiveCost,
       galactic_heat: nextHeat,
-      promotionMerit: (state.promotionMerit ?? 0) + 18,
+      promotionMerit: (state.promotionMerit ?? 0) + careerMerit(state, 18),
       tycoonEmpire: nextTycoonEmpire,
       businessEmpire: updatedEmp,
       chronicle: prependChronicle(entry, state.chronicle),
@@ -1009,21 +1055,23 @@ export function getBusinessGovernmentContractPreview(
   >;
   const eraAgency = agenciesByEra[state.eraId]?.normal ?? 'Sector Procurement Authority';
   const deliverable = CONTRACT_DELIVERABLES[emp.industryId] ?? CONTRACT_DELIVERABLES.logistics;
-  const payout = clamp(Math.round(snap.annualNetProfit * 0.35), 650, MAX_GOV_CONTRACT_PAYOUT);
+  const payout = clamp(Math.round(snap.annualNetProfit * 0.25), 0, MAX_GOV_CONTRACT_PAYOUT);
   const minTier = 2;
-  let lockedReason: string | null = null;
-  if (!state.alive || state.prison) {
-    lockedReason = 'Unavailable right now.';
-  } else if (snap.tier < minTier) {
+  let lockedReason = checkBusinessEmpireAccess(state, catalog, true);
+  if (!lockedReason && isOutOfActions(state)) {
+    lockedReason = 'Requires one annual action.';
+  } else if (!lockedReason && snap.tier < minTier) {
     lockedReason = 'Promote to Tier 2 (Micro-Shop) to bid on sector government tenders.';
-  } else if (emp.lastContractYear === state.currentYear) {
+  } else if (!lockedReason && payout <= 0) {
+    lockedReason = 'The company has no operating profit. Stabilize its finances first.';
+  } else if (!lockedReason && emp.lastContractYear === state.currentYear) {
     lockedReason = 'Annual government contract already fulfilled this year.';
   }
   return {
     agencyName: eraAgency,
     deliverable,
     payout,
-    meritReward: 6,
+    meritReward: careerMerit(state, 6),
     repReward: 2,
     cloutReward: 1,
     minTier,
@@ -1045,6 +1093,8 @@ export function runBusinessGovernmentContract(
     };
   }
   const emp = ensureBusinessEmpireState(state, catalog);
+  const ap = spendActionPoint(state, "company_tender");
+  if (!ap.allowed) return { state, success: false, message: ap.message };
   const nextCount = Math.max(0, Math.round(emp.contractsFulfilled ?? 0)) + 1;
   const { emp: updatedEmp } = finalizeEmpSnapshot(
     state,
@@ -1086,7 +1136,7 @@ export function runBusinessGovernmentContract(
     success: true,
     message: `Fulfilled ${preview.agencyName} tender (+${preview.payout.toLocaleString()} cr)!`,
     state: {
-      ...state,
+      ...ap.state,
       credits: state.credits + preview.payout,
       factionRep: nextRep,
       promotionMerit: (state.promotionMerit ?? 0) + preview.meritReward,
@@ -1102,9 +1152,8 @@ export function runBusinessPrCampaign(
   catalog: GameCatalog,
   campaignId: BusinessPrCampaignDef['id']
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot run a corporate PR campaign right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog, true);
+  if (lock) return { state, success: false, message: lock };
   const campaign = BUSINESS_PR_CAMPAIGNS.find((c) => c.id === campaignId);
   if (!campaign) {
     return { state, success: false, message: 'Unknown PR campaign.' };
@@ -1182,9 +1231,8 @@ export function hireBusinessStaff(
   state: CharacterState,
   catalog: GameCatalog
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot hire staff right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog);
+  if (lock) return { state, success: false, message: lock };
   const emp = ensureBusinessEmpireState(state, catalog);
   const snap = computeBusinessEmpireSnapshot({ ...state, businessEmpire: emp }, catalog);
   if (!snap.canHire) {
@@ -1230,9 +1278,8 @@ export function openBusinessBranch(
   catalog: GameCatalog,
   preferredPlanetId?: string
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot open a branch right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog, true);
+  if (lock) return { state, success: false, message: lock };
   const emp = ensureBusinessEmpireState(state, catalog);
   const snap = computeBusinessEmpireSnapshot({ ...state, businessEmpire: emp }, catalog);
   if (!snap.canOpenBranch) {
@@ -1292,9 +1339,8 @@ export function launchBusinessIPO(
   state: CharacterState,
   catalog: GameCatalog
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot launch an IPO right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog, true);
+  if (lock) return { state, success: false, message: lock };
   const emp = ensureBusinessEmpireState(state, catalog);
   const snap = computeBusinessEmpireSnapshot({ ...state, businessEmpire: emp }, catalog);
   if (!snap.canLaunchIPO) {
@@ -1352,9 +1398,8 @@ export function buybackBusinessShares(
   state: CharacterState,
   catalog: GameCatalog
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot buy back shares right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog, true);
+  if (lock) return { state, success: false, message: lock };
   const emp = ensureBusinessEmpireState(state, catalog);
   const snap = computeBusinessEmpireSnapshot({ ...state, businessEmpire: emp }, catalog);
   if (!snap.canBuyback) {
@@ -1415,11 +1460,11 @@ export function runBusinessExpansionDrive(
   state: CharacterState,
   catalog: GameCatalog
 ): BusinessActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot run an expansion drive right now.' };
-  }
+  const lock = checkBusinessEmpireAccess(state, catalog);
+  if (lock) return { state, success: false, message: lock };
   const emp = ensureBusinessEmpireState(state, catalog);
   const snap = computeBusinessEmpireSnapshot({ ...state, businessEmpire: emp }, catalog);
+  if (isOutOfActions(state)) return { state, success: false, message: 'Requires one annual action.' };
   if (!snap.canRunExpansionDrive) {
     return { state, success: false, message: 'Already completed this year’s Executive Expansion Drive.' };
   }
@@ -1447,7 +1492,9 @@ export function runBusinessExpansionDrive(
     catalog
   );
 
-  const meritGain = snap.driveMeritReward;
+  const ap = spendActionPoint(state, "company_expansion");
+  if (!ap.allowed) return { state, success: false, message: ap.message };
+  const meritGain = careerMerit(state, snap.driveMeritReward);
   const nextMerit = (state.promotionMerit ?? 0) + meritGain;
   const entry: ChronicleEntry = {
     id: makeLogId('biz_drive', state.currentYear, state.age, state.chronicle.length + 1),
@@ -1461,7 +1508,7 @@ export function runBusinessExpansionDrive(
     success: true,
     message: `Expansion Drive complete! Valuation ${afterSnap.valuation.toLocaleString()} cr (+${meritGain} Merit).`,
     state: {
-      ...state,
+      ...ap.state,
       credits: state.credits - snap.expansionDriveCost,
       promotionMerit: nextMerit,
       stats: {
@@ -1483,7 +1530,8 @@ export function syncBusinessEmpireOnJobChange(
   catalog: GameCatalog
 ): CharacterState {
   const tier = getBusinessTierFromJobId(state.currentJobId);
-  if (tier <= 0) return state;
+  const job = getJobById(catalog, state.currentJobId);
+  if (tier <= 0 || !job || !isJobAgeEligible(state.age, job) || !checkCompanyManagementAccess(state).allowed) return state;
 
   const isBrandNew = !state.businessEmpire;
   const baseEmp = ensureBusinessEmpireState(state, catalog);
@@ -1663,9 +1711,7 @@ export function inheritBusinessEmpireForHeir(
       hiredExecutiveIds: [...(emp.hiredExecutiveIds ?? [])],
       acquiredRivalIds: [...(emp.acquiredRivalIds ?? [])],
       history: (emp.history ?? []).map((h) => ({ ...h })),
-      lastDriveYear: undefined,
-      lastPrCampaignYear: undefined,
-      lastContractYear: undefined,
+
     },
   };
 }

@@ -153,7 +153,8 @@ describe('v7.5.0 Golden Consortium — Tycoon Empire, NPC Autonomy & Legacy Scor
     for (let i = 0; i < 6; i++) {
       const backed = backSenateCandidate(politics);
       assert.equal(backed.success, true);
-      politics = backed.state;
+      assert.equal(backSenateCandidate(backed.state).success, false);
+      politics = {...backed.state, currentYear: backed.state.currentYear + 1, age: backed.state.age + 1};
     }
 
     const charter = enactCommercialCharter(politics, COMMERCIAL_CHARTERS[0].id);

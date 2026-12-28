@@ -12,7 +12,8 @@ import { getRelevantActiveCrises } from './galacticCrises';
 import { getUnresolvedNpcMemories } from './npcMemory';
 import { schoolOptions } from './fieldNotes';
 import { alertFarshore } from './farshore';
-import { boardAlert, exposedFirm } from './companies';
+import { boardAlert } from './companies';
+import { computeBusinessEmpireSnapshot, getBusinessGovernmentContractPreview } from './businessEmpire';
 import { due as hasDueLetter } from './letters';
 import { getLivingGalaxy5DashboardBrief } from './livingGalaxy/legacy';
 import type { CharacterState, GameCatalog, TodayGoalId } from './types';
@@ -505,19 +506,29 @@ export function buildTodayPriorityDeck(
     });
   }
 
-  const emergency = boardAlert(state);
-  const exposed = exposedFirm(state)?.board;
-  if (emergency || exposed) {
-    decisionCards.push({
-      id: 'today_boardroom',
-      tier: 'decision',
-      tierLabel: 'Enterprise',
-      title: emergency ? 'Company HQ Decision Waiting' : 'Supply alert at ' + exposed?.hq.name,
-      detail: emergency ?? (exposed?.name + ' has an open enterprise notice in Company HQ.'),
-      meta: emergency ? 'Executive item' : 'Company HQ',
-      ctaLabel: 'Open Company HQ',
-      target: destination('board'),
-    });
+  const holdingNotice = boardAlert(state);
+  if (holdingNotice) decisionCards.push({
+    id: 'today_holding_decision', tier: 'decision', tierLabel: 'Enterprise',
+    title: 'A holding requires a decision', detail: holdingNotice, meta: 'Before next year',
+    ctaLabel: 'Open Company HQ', target: destination('board'),
+  });
+  if (state.businessEmpire && state.age >= 16 && !state.prison) {
+    const company = computeBusinessEmpireSnapshot(state, catalog);
+    const tender = getBusinessGovernmentContractPreview(state, catalog);
+    if (company.marketAdjustmentPct <= -10 || tender.canFulfill) {
+      storyCards.push({
+        id: 'today_company',
+        tier: 'story',
+        tierLabel: 'Your Company',
+        title: company.marketAdjustmentPct <= -10 ? 'Branch markets under pressure' : 'Government tender available',
+        detail: company.marketAdjustmentPct <= -10
+          ? `Regional conditions reduce your company's revenue by ${-company.marketAdjustmentPct}%. Forecast dividend: ${company.annualDividend.toLocaleString()} cr.`
+          : `${tender.agencyName} offers ${tender.payout.toLocaleString()} cr net for one annual action.`,
+        meta: 'This year · optional',
+        ctaLabel: 'Open Company HQ',
+        target: destination('board'),
+      });
+    }
   }
 
   if (alertFarshore(state)) {

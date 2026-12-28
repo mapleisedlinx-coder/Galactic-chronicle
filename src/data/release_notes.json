@@ -1,8 +1,8 @@
 {
-  "version": "8.8.4",
-  "codename": "Life Stages",
-  "releasedLabel": "Version 8.8.4",
-  "summary": "Age restrictions now apply consistently to shortcuts, career offers, youth rewards, live minigames, paid wagers and event resolution. Legitimate youth paths and career entry retain their own requirements.",
+  "version": "8.8.5",
+  "codename": "Unification",
+  "releasedLabel": "Version 8.8.5",
+  "summary": "Company HQ now shares regional markets, annual actions and life-stage rules with the rest of the galaxy. Found a solo shop at 16, grow under adult management, and track company opportunities from My Life.",
   "roadmap": [
     {
       "version": "8.4",
@@ -36,6 +36,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v885_unification",
+      "title": "The galaxy affects your company",
+      "metric": "20 career tiers · 15 eras",
+      "category": "career",
+      "jumpTarget": "path",
+      "summary": "Branches respond to market growth, blockades and sieges. Tenders and expansion use an annual action; company and House tax relief share one cap. Inherited enterprises keep their ownership but cannot be actively managed before their required age."
+    },
     {
       "id": "v884_life_stages",
       "title": "The right opportunities at the right age",

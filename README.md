@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [8.8.5 · Unification](docs/unification.md) connects Company HQ to branch markets, life-stage authority, annual decisions and dynasty politics.
+
 - [8.8.4 · Life Stages](docs/life-stages.md) enforces age thresholds at the point of action and settlement, including annual events, shortcuts and stale saves.
 - [8.8.3 · Holocommand](docs/holocommand.md) rebuilds the title and primary navigation, separates advance-year from destinations, and puts the faction/job station into a reading-first workspace.
 - [8.8.2 · Starlanes](docs/flight-deck.md) adds 36 illustrations, a gallery and quick links to display, audio and save settings.

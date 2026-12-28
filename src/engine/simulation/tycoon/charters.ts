@@ -1,3 +1,4 @@
+import { checkCompanyManagementAccess } from '../../ageAndRoleGates';
 import { clampInteger as clamp } from '../../limits';
 import { makeLogId } from '../../enginePrimitives';
 import type { CharacterState } from '../../types';
@@ -8,9 +9,8 @@ export function enactCommercialCharter(
   state: CharacterState,
   charterId: string
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Unavailable while detained.' };
-  }
+  const gate = checkCompanyManagementAccess(state, true);
+  if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const charter = COMMERCIAL_CHARTERS.find((c) => c.id === charterId);
   if (!charter) return { state, success: false, message: 'Charter not found.' };
   const emp = ensureTycoonEmpireState(state);
@@ -57,9 +57,8 @@ export function forgeNobleHouseAlliance(
   state: CharacterState,
   houseId: string
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Unavailable while detained.' };
-  }
+  const gate = checkCompanyManagementAccess(state, true);
+  if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const house = NOBLE_HOUSES.find((h) => h.id === houseId);
   if (!house) return { state, success: false, message: 'Noble house not found.' };
   const emp = ensureTycoonEmpireState(state);
@@ -109,10 +108,10 @@ export function forgeNobleHouseAlliance(
 export function backSenateCandidate(
   state: CharacterState
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Unavailable while detained.' };
-  }
+  const gate = checkCompanyManagementAccess(state, true);
+  if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const emp = ensureTycoonEmpireState(state);
+  if (emp.lastCandidateBackedYear === state.currentYear) return {state, success:false, message:"A delegate has already been backed this year."};
   const creditCost = 4500;
   if (state.credits < creditCost) {
     return { state, success: false, message: `Need ${creditCost.toLocaleString()} cr campaign contribution.` };
@@ -125,14 +124,13 @@ export function backSenateCandidate(
     age: state.age,
     type: 'faction' as const,
     title: `Senate Patronage Campaign #${nextCount}`,
-    body: `Your funding helped install an allied delegate—returning +${cloutGain} House Clout, +10 faction standing, and +8 career merit.`,
+    body: `Your funding helped install an allied delegate—returning +${cloutGain} House Clout, +10 faction standing.`,
   };
 
   return {
     state: {
       ...state,
       credits: state.credits - creditCost,
-      promotionMerit: clamp((state.promotionMerit ?? 0) + 8, 0, 100),
       factionRep: {
         ...state.factionRep,
         [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + 10, -100, 100),
@@ -141,10 +139,11 @@ export function backSenateCandidate(
         ...emp,
         houseClout: emp.houseClout + cloutGain,
         backedCandidatesCount: nextCount,
+        lastCandidateBackedYear: state.currentYear,
       },
       chronicle: [entry, ...state.chronicle].slice(0, 140),
     },
     success: true,
-    message: `Backed Senate ally! +${cloutGain} House Clout, +10 standing, +8 career merit.`,
+    message: `Backed Senate ally! +${cloutGain} House Clout, +10 standing.`,
   };
 }

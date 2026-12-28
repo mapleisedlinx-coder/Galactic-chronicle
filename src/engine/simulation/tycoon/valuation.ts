@@ -21,6 +21,7 @@ export function ensureTycoonEmpireState(state: CharacterState): TycoonEmpireStat
       enactedCharterIds: Array.isArray(existing.enactedCharterIds) ? existing.enactedCharterIds : [],
       alliedHouseIds: Array.isArray(existing.alliedHouseIds) ? existing.alliedHouseIds : [],
       backedCandidatesCount: Math.max(0, Math.round(existing.backedCandidatesCount ?? 0)),
+      lastCandidateBackedYear: existing.lastCandidateBackedYear,
       lastNpcAutonomyYear: existing.lastNpcAutonomyYear,
       lastBetrayalYear: existing.lastBetrayalYear,
       totalAcquisitions: Math.max(0, Math.round(existing.totalAcquisitions ?? 0)),
@@ -60,6 +61,7 @@ export function getTycoonAnnualEconomy(state: CharacterState): {
   annualMoraleBonus: number;
 } {
   const emp = ensureTycoonEmpireState(state);
+  if (state.age < 18 || state.prison || !state.alive) return {annualDividend: 0, annualCloutYield: 0, taxReliefPct: 0, annualMoraleBonus: 0};
   let dividend = 0;
   let clout = 0;
   let taxRelief = 0;
@@ -76,7 +78,7 @@ export function getTycoonAnnualEconomy(state: CharacterState): {
     clout += 6;
   }
 
-  if (emp.ancestralSeatPropertyId && emp.ancestralSeatTier > 0) {
+  if (emp.ancestralSeatPropertyId && emp.ancestralSeatTier > 0 && state.realEstate?.properties.some(p => p.id === emp.ancestralSeatPropertyId)) {
     const tierDef = ANCESTRAL_SEAT_TIERS.find((t) => t.tier === emp.ancestralSeatTier);
     if (tierDef) {
       clout += tierDef.annualClout;

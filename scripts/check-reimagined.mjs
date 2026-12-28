@@ -1059,6 +1059,14 @@ try {
   await byId('business-kpi-valuation').waitFor();
   await byId('business-kpi-revenue').waitFor();
   await byId('business-kpi-dividend').waitFor();
+  await byId('company-year-opportunity').waitFor();
+  assert.match(await byId('business-kpi-revenue').locator('..').innerText(), /Branch markets:/);
+  assert.match(await byId('company-year-opportunity').innerText(), /Tier 2/);
+  await page.getByRole('button', {name:'View board & tenders'}).tap();
+  assert.equal(await byId('business-fulfill-contract-btn').isDisabled(),true);
+  await tap('company-tab-overview');
+  await tap('business-drive-btn');
+  assert.equal(await byId('business-drive-btn').isDisabled(),true);
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width, height:844});
     const hq = byId('business-company-hq');
