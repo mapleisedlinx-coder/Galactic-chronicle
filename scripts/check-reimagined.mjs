@@ -42,7 +42,13 @@ try {
       // A civilian may have only Affairs. UnifiedConsoleTabs omits a selector for a single console;
       // require the equivalent panel to actually be visible instead of tapping a nonexistent tab.
       const targetPanel = byId(name.replace('-tab-', '-panel-'));
-      if (await targetPanel.isVisible() && !(await byId(name).count())) return;
+      const selector = byId(name);
+      // Opening a collapsed deck is asynchronous; wait for either direct panel or selector.
+      await targetPanel.or(selector).first().waitFor({state:'visible'});
+      if (await targetPanel.isVisible()) return;
+      await selector.tap();
+      await targetPanel.waitFor({state:'visible'});
+      return;
     }
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
@@ -994,7 +1000,7 @@ try {
   // Resolve a warrant, then carry the spare evidence into a council race.
   await page.close();
   page = await newTouchPage();
-  await seedSave({ currentPlanetId: 'taris' });
+  await seedSave({ currentPlanetId: 'taris', actionsRemaining: 4 });
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
   await tap('career-duty-consoles-tab-affairs');

@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     permissions:
       contents: write
 
@@ -105,7 +105,7 @@ jobs:
           echo "Android SDK ready at $SDK_ROOT (android-35 + build-tools 35.0.0)."
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Run release smoke checks (versions, catalogs, architecture, types, tests)
         run: npm run smoke
@@ -141,15 +141,18 @@ jobs:
         run: npm run build
 
       - name: Check mobile and desktop navigation in Chrome
-        if: github.event_name == 'pull_request'
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
-          CHROME_BIN="${CHROME_BIN:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}" \
-            BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-reimagined.mjs
+          CHROME_BIN="${CHROME_BIN:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}"
+          if [ -z "$CHROME_BIN" ] || [ ! -x "$CHROME_BIN" ]; then
+            echo "Error: Chrome executable not found."
+            exit 1
+          fi
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-reimagined.mjs
 
       - name: Save navigation screenshots
-        if: always() && github.event_name == 'pull_request'
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: navigation-screenshots
@@ -168,6 +171,7 @@ jobs:
           mkdir -p dist-apk
           rm -f dist-apk/galactic-chronicle-bundle.zip
           (cd dist && zip -qr ../dist-apk/galactic-chronicle-bundle.zip .)
+          unzip -tq dist-apk/galactic-chronicle-bundle.zip
           node -e '
             const fs = require("fs");
             const crypto = require("crypto");
@@ -309,7 +313,7 @@ jobs:
           ls -lh dist-apk/galactic-chronicle-debug.apk
 
       - name: Publish rolling OTA GitHub Release (ota-latest)
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_VERSION: ${{ steps.meta.outputs.app_version }}
