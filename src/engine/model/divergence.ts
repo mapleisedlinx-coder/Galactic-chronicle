@@ -278,6 +278,8 @@ export type DivergenceInputSource =
   | 'skill_encounter'
   | 'decree'
   | 'age_pulse'
+  | 'world_current'
+  | 'personal_story'
   | 'diplomatic_summit'
   | 'election'
   | 'legislation'
@@ -298,6 +300,13 @@ export interface DivergenceInputRecord {
   pressureDelta: number;
   divergenceDelta: number;
   summary: string;
+  actor?: 'player' | 'world';
+  actorId?: string;
+  actorName?: string;
+  factionId?: string;
+  planetId?: string;
+  eraId?: string;
+  generation?: number;
 }
 
 export interface DivergenceCausalThread {
@@ -323,6 +332,15 @@ export interface ReactiveDivergenceRipple {
   enactedByGeneration: number;
   active: boolean;
   automated?: boolean;
+  planetId?: string;
+  affectedPlanetIds?: string[];
+  actorPlanetId?: string;
+  eraId?: string;
+  actorId?: string;
+  actorName?: string;
+  actorFactionId?: string;
+  catalystId?: string;
+  catalystSummary?: string;
 }
 
 export type DivergenceSplinterPosture = 'allied' | 'contested' | 'hostile';
@@ -354,6 +372,7 @@ export interface DivergenceRegionalCompact {
   homeworldName: string;
   annualDividend: number;
   active: boolean;
+  ownerId?: string;
 }
 
 export interface ReactiveDivergenceState {
@@ -362,6 +381,7 @@ export interface ReactiveDivergenceState {
   threads: DivergenceCausalThread[];
   ripples: ReactiveDivergenceRipple[];
   inputLog: DivergenceInputRecord[];
+  inputSequence?: number;
   lastAftermathYear: number | null;
   aftermathCount: number;
   promptedTurningPointYears?: Record<string, number>;

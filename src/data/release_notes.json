@@ -1,16 +1,56 @@
 {
-  "version": "9.2.0",
-  "codename": "The Definitive Experience",
-  "releasedLabel": "Version 9.2.0",
-  "summary": "A smoother, more accessible Galactic Chronicle: every annual moment is visible and directly reachable, year decisions reset correctly, feature search tolerates spelling errors, display presets reduce rendering effort and large reading text improves legibility. The release was exercised through 1,000 stratified lifetimes across 15 eras and six career paths.",
+  "version": "9.3.0",
+  "codename": "A Galaxy of Stories",
+  "releasedLabel": "Version 9.3.0",
+  "summary": "A character-driven offline Story Director connects 128 original premises with returning chapters, real people and the changing galaxy. Historical currents have independent causes, local consequences and traceable player agency, with accurate scope and a read-only what-if Oracle.",
   "roadmap": [
     {
-      "version": "9.3",
-      "title": "A Galaxy of Stories",
-      "goal": "Expand unique profession, planet, and faction events using the definitive experience as a foundation."
+      "version": "9.4",
+      "title": "People of the Galaxy",
+      "goal": "Deepen autonomous relationships, personalities, loyalties and relationships between recurring NPCs."
     }
   ],
   "highlights": [
+    {
+      "id": "v93_director",
+      "title": "A Galaxy of Stories",
+      "metric": "128 premises · up to 3 chapters each",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "An offline, deterministic story director ranks eligible encounters by actual era, profession, species, world, faction, life stage and historical exposure. Choices return years later with the original context and recorded outcomes."
+    },
+    {
+      "id": "v93_history",
+      "title": "History unfolds around you",
+      "metric": "18 currents · independent actors",
+      "category": "events",
+      "jumpTarget": "galaxy",
+      "summary": "World institutions independently build historical pressure. Your own actions contribute only at the appropriate scale; the engine distinguishes an actual historical settlement from a developing local story."
+    },
+    {
+      "id": "v93_context",
+      "title": "A real cause, a real consequence",
+      "metric": "Named worlds · family · work",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Historical chapters identify their actual source, affected location, and real contact. Local market pressure enters the shared wages, costs and business quote. Adults can explicitly contribute to the local essentials fund when real shortages apply."
+    },
+    {
+      "id": "v93_oracle",
+      "title": "The Oracle predicts; it does not command",
+      "metric": "Advisory what-if · grounded hearings",
+      "category": "upgrades",
+      "jumpTarget": "galaxy",
+      "summary": "Hypothetical questions apply no pressure. Consequential directives are limited, state-dependent, and show the actual pressure changed; retired or lower-ranked characters cannot simply command galactic history."
+    },
+    {
+      "id": "v93_archive",
+      "title": "The story you leave behind",
+      "metric": "Three-chapter archive · family history",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Personal choices, setbacks, recoveries and the original cause remain in the story archive. A successor can inherit a family account without inheriting authority, current obligations or false memories."
+    },
     {
       "id": "v92_year",
       "title": "Your whole year at a glance",

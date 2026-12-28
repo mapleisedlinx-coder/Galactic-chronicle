@@ -53,6 +53,64 @@ try {
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
   };
+  // 9.3: a real anchored historical outcome opens a character-sized story.
+  // This temporary test character installs a current-schema scenario; no user save is involved.
+  {
+    const life=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    life.age=28;life.currentPlanetId='coruscant';life.homeworld='Coruscant';
+    life.currentJobId=null;life.pendingEventId=null;life.pendingPromotionOffer=null;life.pendingCareerMilestoneId=null;life.pendingTransitionId=null;
+    life.divergenceEngine={divergenceIndex:28,timelineBranchTitle:'Constitutional Arc',threads:[],inputLog:[],aftermathCount:0,ripples:[{id:'ui-accord',threadId:'diplomatic_reform',forkChoice:'fracture_open',title:'Constitutional accord',summary:'Independent councils recognized the settlement.',enactedYear:life.currentYear,enactedByGeneration:1,active:true,automated:true,planetId:'coruscant',eraId:life.eraId,actorFactionId:'galactic_republic',catalystSummary:'Public petition record'}]};
+    life.storyDirector=undefined;
+    page=await newTouchPage({width:320,height:844});
+    await page.addInitScript(state=>{const key='sw_life_sim_save_slots_v2';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));},life);
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+    const pick=byId('year-picker');
+    await pick.waitFor();
+    const option=pick.locator('option[value^="story/director-constitutional-0-"]');
+    await option.waitFor({state:'attached'});
+    const id=(await option.getAttribute('value')).slice(6);
+    await pick.selectOption('story/'+id);
+    const card=byId('story-'+id);
+    await card.waitFor();
+    assert.match(await card.innerText(),/Public petition record/);
+    assert.match(await card.innerText(),/Coruscant/);
+    await byId('moment-art').evaluate(image=>image.decode());
+    assert.match(await byId('moment-art').getAttribute('src'),/coruscant/i);
+    for(const width of [320,390,1280]){
+      await page.setViewportSize({width,height:844});
+      assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44||b.getAttribute('aria-label')==='Enlarge scene')));
+      await card.scrollIntoViewIfNeeded();
+      await page.screenshot({path:'ui-checks/galaxy-of-stories-'+width+'.png'});
+    }
+    await page.setViewportSize({width:390,height:844});
+    await tap('answer-'+id+'-independent');
+    await byId('story-result').waitFor();
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1?.state.storyDirector?.arcs?.some(a=>a.origin?.sourceId==='ui-accord'&&a.chapters.length===1));
+    const archive=byId('director-archive');
+    await archive.locator('summary').tap();
+    assert.match(await archive.innerText(),/The local hearing/);
+    assert.match(await archive.innerText(),/1\/3 chapters/);
+    assert.equal(await pick.locator('option[value="story/'+id+'"]').count(),0);
+    await tap('daily-hub-open-divergence');
+    const panel=byId('divergence-personal-context');
+    await panel.waitFor();
+    assert.match(await panel.innerText(),/Other institutions act independently/);
+    const historicalArchive=byId('div-personal-archive');
+    await historicalArchive.locator('summary').tap();
+    assert.match(await historicalArchive.innerText(),/Constitutional accord/);
+    await panel.scrollIntoViewIfNeeded();
+    await page.screenshot({path:'ui-checks/galaxy-of-stories-divergence.png'});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await tap('mobile-command-sheet-btn');
+    await byId('command-sheet-search').fill('Galaxy of Stories');
+    await byId('quick-jump-item-jump-galaxy-of-stories').waitFor();
+    await tap('quick-jump-item-jump-galaxy-of-stories');
+    await byId('life-story').waitFor();
+
+    await page.close();
+    console.log('9.3 verified historical exposure in My Life, correct art, responsive controls, one-use choice, archive and linked Divergence Hub');
+  }
   // The pass is a live preview. Editing it never creates or overwrites a save.
   {
     page = await newTouchPage({ width: 1280, height: 850 });

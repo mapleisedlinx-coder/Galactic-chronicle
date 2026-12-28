@@ -1,3 +1,4 @@
+import { inheritDirector } from '../storyDirector';
 import { inheritStorySaga } from '../lifeSaga/inherit';
 import { inheritLifePath } from '../lifePath';
 import { inheritLine } from '../infiniteLives';
@@ -781,6 +782,7 @@ export function continueAsChild(
   hydratedChildState = inheritLine(parentState, hydratedChildState);
   hydratedChildState = inheritLifePath(parentState, hydratedChildState, child);
   hydratedChildState = inheritStorySaga(parentState, hydratedChildState, child);
+  hydratedChildState = inheritDirector(parentState,hydratedChildState);
   const archivedTies = archiveCloseTiesForHeir(parentState);
   if (archivedTies) {
     hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };

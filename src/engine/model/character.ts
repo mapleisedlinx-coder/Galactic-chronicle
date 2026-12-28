@@ -106,6 +106,7 @@ import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldSt
 
 export interface CharacterState {
   storySaga?: import("../lifeSaga/model").StorySaga;
+  storyDirector?: import("../storyDirector/model").DirectorBook;
   unifiedHorizon?: import('../crossSystemRipples').UnifiedHorizonState;
   closeTieArchive?: import('../tieStories').CloseTieArchiveEntry[];
   closeTieCallbacks?: Record<string, string>;

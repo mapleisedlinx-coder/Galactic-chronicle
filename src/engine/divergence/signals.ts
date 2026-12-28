@@ -1,7 +1,7 @@
 import { clampRange as clamp } from '../limits';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { makeMonotonicChronicleId } from '../chronicleIds';
-import { GALACTIC_CANON_IMPACT_MIN_TIER, GALACTIC_SECTOR_IMPACT_MIN_TIER } from '../livingHistory';
+import { GALACTIC_SECTOR_IMPACT_MIN_TIER } from '../livingHistory';
 import type {
   CharacterState,
   DivergenceCausalThread,
@@ -23,6 +23,7 @@ import {
   getEffectiveDivergenceRankTier,
   ensureReactiveDivergenceState,
 } from './threads';
+import { threadExistsInEra } from './context';
 import { resolveValidSplinterHomeworld, spawnDivergenceSplinter } from './splinters';
 
 export type GameplayDivergenceSignal =
@@ -360,6 +361,7 @@ export function recordGameplayDivergenceSignal(
       if (signal.category !== 'galactic' && signal.category !== 'faction') {
         return state;
       }
+      if(/^(decline|refuse|ignore|walk away|stay neutral|leave|do nothing|pass|observe)\b/i.test(signal.choiceLabel))return state;
       const threadId = inferDivergenceThreadForText(
         `${signal.eventTitle} ${signal.choiceLabel}`,
         state
@@ -388,6 +390,8 @@ export function recordDivergenceInput(
     pressureDelta?: number;
     divergenceDelta?: number;
     summary: string;
+    planetId?: string;
+    factionId?: string;
   },
   catalog?: GameCatalog | null
 ): CharacterState {
@@ -397,47 +401,32 @@ export function recordDivergenceInput(
   }
 
   const current = ensureReactiveDivergenceState(state);
-  const rankTier = getEffectiveDivergenceRankTier(state, catalog);
-  const isPersonalOnly = rankTier < REGIONAL_INFLUENCE_MIN_TIER;
-  const isRegionalOnly =
-    rankTier >= REGIONAL_INFLUENCE_MIN_TIER && rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER;
-  const isLoreOrPulse = input.source === 'lore_master' || input.source === 'age_pulse';
-
+  const rankTier = state.age < 18 ? 0 : getEffectiveDivergenceRankTier(state, catalog);
+  const world = input.source === 'world_current' || input.source === 'age_pulse';
+  const personal = rankTier < REGIONAL_INFLUENCE_MIN_TIER;
+  const regional = rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER;
+  if (!threadExistsInEra(input.threadId,state.eraId)) return state;
+  if (!world && state.prison) return state;
   const rawPressure = clamp(Math.round(input.pressureDelta ?? 8), 1, 80);
-  const pressure =
-    (isPersonalOnly || isRegionalOnly) && input.source === 'lore_master'
-      ? Math.min(rawPressure, isPersonalOnly ? 8 : 12)
-      : rawPressure;
-  const threadMaxCap =
-    isPersonalOnly && isLoreOrPulse
-      ? PERSONAL_THREAD_PRESSURE_CAP
-      : isRegionalOnly && (isLoreOrPulse || input.source === 'regional_maneuver')
-        ? REGIONAL_THREAD_PRESSURE_CAP
-        : 100;
-
-  const secondaryId =
-    input.secondaryThreadId && input.secondaryThreadId !== input.threadId
-      ? input.secondaryThreadId
-      : null;
-  const secondaryPressure = secondaryId ? Math.max(2, Math.round(pressure * 0.45)) : 0;
-  const rawDivDelta = clamp(
-    Math.round(input.divergenceDelta ?? Math.max(1, Math.round(pressure * 0.4))),
-    0,
-    30
-  );
-  const divDelta =
-    isPersonalOnly && isLoreOrPulse
-      ? 0
-      : isRegionalOnly && input.source === 'lore_master'
-        ? Math.min(2, rawDivDelta)
-        : rawDivDelta;
-
+  const pressure = world ? rawPressure : input.source === 'lore_master'
+    ? Math.min(rawPressure,personal?8:regional?12:rawPressure) : rawPressure;
+  const fixed=state.sandboxRules?.history==='fixed';
+  const threadMaxCap = fixed ? REGIONAL_THREAD_PRESSURE_CAP : world?100:personal?PERSONAL_THREAD_PRESSURE_CAP:regional?REGIONAL_THREAD_PRESSURE_CAP:100;
+  const secondaryId = input.secondaryThreadId && input.secondaryThreadId!==input.threadId && threadExistsInEra(input.secondaryThreadId,state.eraId)?input.secondaryThreadId:null;
+  const actual = (id:DivergenceThreadId, delta:number) => {
+    const prev=current.threads.find(t=>t.id===id)?.progress??0;
+    return Math.max(0,Math.min(threadMaxCap-prev,delta));
+  };
+  const mainDelta=actual(input.threadId,pressure);
+  const secondaryPressure=secondaryId&&(input.source!=='lore_master'||mainDelta>0)?actual(secondaryId,Math.max(2,Math.round(pressure*.45))):0;
+  const rawDivDelta=clamp(Math.round(input.divergenceDelta??Math.max(1,Math.round(pressure*.4))),0,30);
+  const divDelta = fixed||world||personal||mainDelta===0?0:regional?Math.min(2,rawDivDelta):rawDivDelta;
   const primaryMeta = getThreadMeta(input.threadId);
   const counterId = primaryMeta.counterThreadId;
   const shouldTriggerBacklash =
-    input.source !== 'age_pulse' &&
+    !world &&
     input.source !== 'regional_maneuver' &&
-    pressure >= 8 &&
+    mainDelta >= 8 &&
     counterId !== input.threadId;
   const counterBacklash = shouldTriggerBacklash ? clamp(Math.round(pressure * 0.35), 2, 16) : 0;
 
@@ -445,13 +434,13 @@ export function recordDivergenceInput(
     if (t.id === input.threadId) {
       const nextProgress =
         threadMaxCap < 100
-          ? Math.max(t.progress, Math.min(threadMaxCap, t.progress + pressure))
-          : clamp(t.progress + pressure, 0, 100);
+          ? Math.max(t.progress, Math.min(threadMaxCap, t.progress + mainDelta))
+          : clamp(t.progress + mainDelta, 0, 100);
       return {
         ...t,
         progress: nextProgress,
         stage: deriveThreadStage(nextProgress, t.forkChoice),
-        keynoteShift: input.summary.slice(0, 180),
+        keynoteShift: mainDelta ? input.summary.slice(0, 180) : t.keynoteShift,
       };
     }
     if (secondaryId && t.id === secondaryId) {
@@ -463,7 +452,7 @@ export function recordDivergenceInput(
         ...t,
         progress: nextProgress,
         stage: deriveThreadStage(nextProgress, t.forkChoice),
-        keynoteShift: `Butterfly ripple from ${primaryMeta.label}: ${input.summary.slice(0, 130)}`,
+        keynoteShift: secondaryPressure ? `Butterfly ripple from ${primaryMeta.label}: ${input.summary.slice(0, 130)}` : t.keynoteShift,
       };
     }
     if (counterBacklash > 0 && t.id === counterId) {
@@ -475,7 +464,11 @@ export function recordDivergenceInput(
     return t;
   });
 
-  const baseSeq = current.inputLog.length + 1;
+  let baseSeq = (current.inputSequence??0)+1;
+  const existingIds = new Set(current.inputLog.map(x=>x.id));
+  while(existingIds.has(`divin_${state.currentYear}_${baseSeq}`)) baseSeq++;
+  const provenance = {actor:world?'world' as const:'player' as const, actorName:world?undefined:state.name,actorId:world?undefined:state.id,
+    planetId:input.planetId??(world?undefined:state.currentPlanetId), factionId:input.factionId??(world?undefined:state.factionId), eraId:state.eraId,generation:state.generation??1};
   const newEntries = [
     {
       id: `divin_${state.currentYear}_${baseSeq}`,
@@ -483,13 +476,14 @@ export function recordDivergenceInput(
       source: input.source,
       threadId: input.threadId,
       secondaryThreadId: secondaryId,
-      pressureDelta: pressure,
+      pressureDelta: mainDelta,
       divergenceDelta: divDelta,
+      ...provenance,
       summary: input.summary.slice(0, 220),
     },
   ];
 
-  if (secondaryId) {
+  if (secondaryId && secondaryPressure) {
     newEntries.unshift({
       id: `divin_${state.currentYear}_${baseSeq}_sec`,
       year: state.currentYear,
@@ -497,11 +491,13 @@ export function recordDivergenceInput(
       threadId: secondaryId,
       secondaryThreadId: input.threadId,
       pressureDelta: secondaryPressure,
-      divergenceDelta: divDelta === 0 ? 0 : Math.max(1, Math.round(divDelta * 0.5)),
+      divergenceDelta: 0,
+      ...provenance,
       summary: `Butterfly cascade: ${input.summary.slice(0, 180)}`,
     });
   }
 
+  if(world && mainDelta===0 && secondaryPressure===0)return state;
   const nextDiv = clamp(current.divergenceIndex + divDelta, 0, 100);
   const nextBranch = deriveBranchTitle(nextThreads, nextDiv, state);
 
@@ -510,16 +506,14 @@ export function recordDivergenceInput(
     divergenceIndex: nextDiv,
     timelineBranchTitle: nextBranch,
     threads: nextThreads,
-    inputLog: [...newEntries, ...current.inputLog].slice(0, 60),
+    inputLog: [...newEntries, ...current.inputLog].slice(0, 96),
+    inputSequence:baseSeq,
   };
 
   // Strict guard: only Tier 14+ (or an already-fractured canon/fork) may flip galacticState.timelineMode = 'divergent'
-  const shouldBeDivergent =
+  const shouldBeDivergent = !fixed && (
     current.ripples.some((r) => r.forkChoice === 'fracture_open') ||
-    (state.canonDivergences?.length ?? 0) > 0 ||
-    (input.source !== 'age_pulse' &&
-      rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER &&
-      nextDiv >= 65);
+    (state.canonDivergences?.length ?? 0) > 0);
 
   const nextGalacticState =
     shouldBeDivergent && state.galacticState && state.galacticState.timelineMode !== 'divergent'
@@ -582,7 +576,7 @@ export function steerDivergenceThread(
   const boost = rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 14 : 11;
   const divBoost = rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 3 : 1;
 
-  const target = current.threads.find((t) => t.id === threadId);
+  const target = current.threads.find((t) => t.id === threadId && threadExistsInEra(t.id,state.eraId));
   if (!target) {
     return { state, success: false, message: 'Unknown causal thread.' };
   }
@@ -667,7 +661,7 @@ export function enactRegionalCompact(
   }
 
   const current = ensureReactiveDivergenceState(state);
-  const target = current.threads.find((t) => t.id === threadId);
+  const target = current.threads.find((t) => t.id === threadId && threadExistsInEra(t.id,state.eraId));
   if (!target) {
     return { state, success: false, message: 'Unknown causal thread.' };
   }
@@ -700,6 +694,7 @@ export function enactRegionalCompact(
     homeworldName: hw.name,
     annualDividend: 350,
     active: true,
+    ownerId:state.id,
   };
 
   const nextThreads = current.threads.map((t) =>

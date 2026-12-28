@@ -1,3 +1,4 @@
+import { threadExistsInEra } from './divergence/context';
 import type {
   CharacterState,
   DivergenceThreadId,
@@ -165,6 +166,8 @@ const SOURCE_LABELS: Record<string, string> = {
   decree: 'Decree',
   lore_master: 'Lore Oracle',
   age_pulse: 'Galactic Drift',
+  world_current: 'Independent world current',
+  personal_story: 'Personal testimony',
   auto_tipping: 'Tipping Point',
   regional_maneuver: 'Regional Steer',
   splinter_diplomacy: 'Splinter Diplomacy',
@@ -202,24 +205,22 @@ export function previewOracleDirectiveRipple(
     rawDelta = advisoryOnly ? 6 : mode === 'senate_floor' || mode === 'jedi_council' ? 12 : 10;
   }
 
-  const cap = advisoryOnly
-    ? PERSONAL_THREAD_PRESSURE_CAP
-    : gate.canEnactCanonFork
-      ? 100
-      : REGIONAL_THREAD_PRESSURE_CAP;
-
-  const currentPrimary = divState.threads.find((t) => t.id === primaryThreadId);
-  const currentProgress = currentPrimary?.progress ?? 0;
-  const projectedPrimaryProgress = Math.min(cap, currentProgress + rawDelta);
-  const projectedPrimaryDelta = Math.max(0, projectedPrimaryProgress - currentProgress);
-  const projectedSecondaryDelta = secondaryThreadId ? Math.max(2, Math.round(rawDelta * 0.45)) : 0;
+  const regionalHearing=gate.canSteerRegionalThreads&&mode!=='divergence_oracle'&&mode!=='cantina_rumor';
+  const blocked=isPureWhatIf||(!regionalHearing&&advisoryOnly)||state.sandboxRules?.history==='fixed'||state.localLoreMaster?.transcripts?.some(t=>t.year===state.currentYear&&t.pressureApplied>0);
+  const cap=gate.canSteerSectorThreads?100:regionalHearing?REGIONAL_THREAD_PRESSURE_CAP:PERSONAL_THREAD_PRESSURE_CAP;
+  const currentPrimary=divState.threads.find(t=>t.id===primaryThreadId);
+  const currentProgress=currentPrimary?.progress??0;
+  const projectedPrimaryDelta=blocked||!threadExistsInEra(primaryThreadId,state.eraId)?0:Math.max(0,Math.min(rawDelta,cap-currentProgress));
+  const projectedPrimaryProgress=currentProgress+projectedPrimaryDelta;
+  const secondaryProgress=divState.threads.find(t=>t.id===secondaryThreadId)?.progress??0;
+  const projectedSecondaryDelta=blocked||projectedPrimaryDelta===0||!secondaryThreadId||!threadExistsInEra(secondaryThreadId,state.eraId)?0:Math.max(0,Math.min(cap-secondaryProgress,Math.max(2,Math.round(rawDelta*.45))));
 
   const primaryMeta = getThreadMeta(primaryThreadId);
   const secondaryMeta = secondaryThreadId ? getThreadMeta(secondaryThreadId) : null;
   const counterInfo = getCounterThreadFor(primaryThreadId);
 
-  const summary = advisoryOnly
-    ? `${intentInfo.intentLabel}: Local projection on ${primaryMeta.label} (+${projectedPrimaryDelta}% up to ${PERSONAL_THREAD_PRESSURE_CAP}% cap).`
+  const summary = blocked
+    ? `${intentInfo.intentLabel}: Advisory projection only; no historical pressure will be applied.`
     : secondaryMeta
       ? `${intentInfo.intentLabel}: ${primaryMeta.label} (+${projectedPrimaryDelta}%) with butterfly ripple to ${secondaryMeta.label} (+${projectedSecondaryDelta}%) and backlash on ${counterInfo.label}.`
       : `${intentInfo.intentLabel}: ${primaryMeta.label} (+${projectedPrimaryDelta}%) with counter-pressure on ${counterInfo.label}.`;
@@ -236,7 +237,7 @@ export function previewOracleDirectiveRipple(
     projectedPrimaryDelta,
     projectedSecondaryDelta,
     projectedPrimaryProgress,
-    advisoryOnly,
+    advisoryOnly:projectedPrimaryDelta===0,
     summary,
   };
 }
@@ -789,7 +790,7 @@ export function buildLiveRippleTrace(
       id: `led_in_${inp.id}`,
       kind: 'catalyst',
       year: inp.year,
-      sourceLabel: SOURCE_LABELS[inp.source] ?? inp.source,
+      sourceLabel: inp.actor==='world'?'World · '+(SOURCE_LABELS[inp.source]??inp.source):inp.actorName?inp.actorName+' · '+(SOURCE_LABELS[inp.source]??inp.source):SOURCE_LABELS[inp.source]??inp.source,
       title: getThreadMeta(inp.threadId).label,
       detail: inp.summary,
       threadId: inp.threadId,

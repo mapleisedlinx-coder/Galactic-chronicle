@@ -1,3 +1,5 @@
+import { StoryDirectorArchive } from './StoryDirectorArchive';
+import { localTimelineShock,threadExistsInEra } from '../engine/divergence/context';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -183,6 +185,8 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
     () => divState.threads.find((t) => t.id === selectedThreadId) ?? divState.threads[0],
     [divState.threads, selectedThreadId]
   );
+  const selectedEraAvailable=threadExistsInEra(selectedThread.id,state.eraId);
+  const selectedSettledThisYear=selectedThread.forkYear===state.currentYear;
   const selectedMeta = useMemo(
     () =>
       DIVERGENCE_THREAD_META.find((m) => m.id === selectedThread.id) ?? DIVERGENCE_THREAD_META[0],
@@ -426,6 +430,13 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
 
       {/* Main Content Body */}
       <div className={inline ? 'p-4 space-y-5' : 'flex-1 overflow-y-auto p-4 space-y-5'}>
+        <section className="rounded-xl border border-sky-300/20 bg-[#0D1420] p-4 space-y-2" data-testid="divergence-personal-context">
+          <h3 className="text-sm font-semibold text-[#E2EAF4]">Your place in history</h3>
+          <p className="text-xs text-[#CBD5E1]">{gateSummary.scopeLabel} influence · {catalog.jobs.find(j=>j.id===state.currentJobId)?.title??'Private citizen'} · {catalog.planets.find(p=>p.id===state.currentPlanetId)?.name??state.homeworld}</p>
+          <p className="text-xs text-[#94A3B8]">Other institutions act independently. Your choices can affect your own circle; regional and galactic authority require the appropriate age and standing. Historical testimony appears in My Life when it connects to your character.</p>
+          {localTimelineShock(state,state.currentPlanetId)&&<p className="text-xs text-[#7DD3FC]">Local timeline pressure: {localTimelineShock(state,state.currentPlanetId)?.label}. This enters the same market quote as household, job and company conditions.</p>}
+          <StoryDirectorArchive state={state} historyOnly/>
+        </section>
         {/* Shared Live Ripple Tracer (stays live across Command Hub, Flashpoints, and Lore Oracle) */}
         {showLiveTracer && (
           <CausalWebGraph
@@ -487,6 +498,8 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                     {selectedThread.keynoteShift}
                   </p>
 
+                  {!selectedEraAvailable&&<p className="text-xs text-amber-200" data-testid="div-thread-era-lock">Archival current: this subject is outside the current era. You can inspect its record but not intervene.</p>}
+                  {selectedSettledThisYear&&<p className="text-xs text-[#94A3B8]">This settlement was already decided this year.</p>}
                   {/* Opposing Counter-Thread Tension */}
                   {counterThread && (
                     <div className="rounded-lg border border-white/[0.08] bg-[#090E17] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
@@ -520,7 +533,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         type="button"
                         data-testid="divergence-steer-btn"
                         disabled={
-                          !gateSummary.canSteerRegionalThreads ||
+                          !selectedEraAvailable || !gateSummary.canSteerRegionalThreads ||
                           steeredThisYear ||
                           (!unlimitedAp && state.actionsRemaining < 1)
                         }
@@ -540,7 +553,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         type="button"
                         data-testid="divergence-compact-btn"
                         disabled={
-                          !gateSummary.canEnactRegionalCompact ||
+                          !selectedEraAvailable || !gateSummary.canEnactRegionalCompact ||
                           selectedThread.progress < 50 ||
                           selectedThread.regionalCompactYear != null
                         }
@@ -563,7 +576,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         type="button"
                         data-testid="divergence-fork-stabilize"
                         disabled={
-                          !gateSummary.canStabilizeFork ||
+                          !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canStabilizeFork ||
                           selectedThread.progress < 65 ||
                           selectedThread.forkChoice === 'stabilize_canon'
                         }
@@ -584,7 +597,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         type="button"
                         data-testid="divergence-fork-compromise"
                         disabled={
-                          !gateSummary.canEnactCanonFork ||
+                          !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canEnactCanonFork ||
                           selectedThread.progress < 65 ||
                           selectedThread.forkChoice === 'shadow_compromise'
                         }
@@ -605,7 +618,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         type="button"
                         data-testid="divergence-fork-fracture"
                         disabled={
-                          !gateSummary.canEnactCanonFork ||
+                          !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canEnactCanonFork ||
                           selectedThread.progress < 65 ||
                           selectedThread.forkChoice === 'fracture_open'
                         }

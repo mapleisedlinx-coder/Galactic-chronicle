@@ -45,6 +45,7 @@ const stories: Record<string, Moment> = {
 };
 export function chapterArt(id: string, faction?: string, station?: Station,eraId?:string,locationId?:string) {
   const individual=storyIllustration(id);if(individual)return individual;
+  if(id.startsWith('director-'))return namedPlanetVisual(locationId)?.art ?? momentArt('memories');
   if (id === 'world') return namedPlanetVisual(locationId)?.art ?? momentArt('news');
   if (id === 'saga-thread-business') return momentArt('trade');
   if (id === 'saga-thread-politics') return momentArt('diplomacy');

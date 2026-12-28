@@ -315,3 +315,7 @@ Implemented school interests, persistent named classmates and teachers, age-appr
 
 ## 9.0 — Your Own Star Wars Story
 Implemented a continuous story archive: eleven profession families with juvenile ambitions and legitimate training, deterministic readiness and review outcomes, permanent failures with recovery, senior roles, retirement, and matching salary credentials. Five returning sources (school friendships, family, actual service comrades, named company competitors, and real election opponents) branch over years and influence the actual relevant people, business valuation or political approval. Selected family chapters retain exact contact identity and conditional consequences during succession; no former spouse flags, parent career benefits or unfinished player choices are copied into a child's new life. Launch and find the ongoing story from My Life. Remaining scope: further cold-start optimization, richer custody and financing, additional individual-job and planet-specific story content.
+
+## 9.3 — A Galaxy of Stories
+- [Story director and contextual divergence](docs/galaxy-of-stories.md): authored branching life encounters, grounded sources, local economics, independent historical currents and family memories.
+- Next: 9.4, People of the Galaxy, deepen NPC personalities, relationships, loyalty and interactions between NPCs.

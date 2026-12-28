@@ -1,3 +1,4 @@
+import { directorStories } from './storyDirector';
 import { sagaStories } from './lifeSaga';
 import { lifePathStories } from './lifePath';
 import { contactInvitations, replyToContact } from './contactLives';
@@ -316,5 +317,5 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
       {id:'pass',label:'Acknowledge their news',detail:'Free · No commitment',run:()=>replyToContact(s,invitation.id,'pass')},
     ],
   }));
-  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c)].sort((a,b)=>rank(a)-rank(b));
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...directorStories(s,c)].sort((a,b)=>rank(a)-rank(b));
 }

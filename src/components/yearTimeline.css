@@ -113,3 +113,9 @@
 
 .year-agenda-summary button { min-height:44px; padding:6px 10px; border:1px solid #48708e; border-radius:8px; color:#d9ebff; font-weight:600; background:#16263a; }
 .year-agenda-list { scroll-margin-block-start:72px; }
+
+.director-archive { border-top:1px solid #34465b; margin:12px 0; padding:2px 0; overflow-wrap:anywhere }
+.director-archive > p { color:#b8c9db; font-size:12px; margin-bottom:8px }
+.director-archive > div { padding:6px 10px; background:#0d1928; border-radius:0 8px 8px 0 }
+.director-archive > div p { color:#bed0df; margin:5px 0; line-height:1.45 }
+.director-archive button { min-height:44px; margin-top:4px }

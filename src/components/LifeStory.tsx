@@ -15,6 +15,7 @@ import { RelayProgress } from './Relay';
 import { PersonalMail } from './PersonalMail';
 import { WorkMail } from './WorkMail';
 import { EverydayChoices } from './EverydayChoices';
+import { StoryDirectorArchive } from './StoryDirectorArchive';
 import { TurningPoints } from './TurningPoints';
 import './yearTimeline.css';
 
@@ -172,6 +173,7 @@ function YearStory({ state:s, catalog:c, commit }: StoryProps) {
           title?.closest('.story-choice')?.scrollIntoView({ block: 'center' });
         });
       }}/>
+    <StoryDirectorArchive state={s} available={agenda.map(m=>m.story?.id??'')} onOpen={id=>{if(agenda.some(m=>m.story?.id===id))jump('story/'+id);}}/>
     {!!log.length && <details className="year-log" data-testid="year-log">
       <summary>In your Chronicle this year · {log.length}</summary>
       {log.map((e,i) => <div key={e.id + i}><strong>{e.title}</strong><p>{e.body}</p></div>)}

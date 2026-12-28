@@ -507,7 +507,7 @@ export const GAME_ACTION_CATALOG: Record<GameActionId, GameActionMeta> = {
     id: 'canon_divergence',
     category: 'galaxy',
     title: 'Timeline & Divergence Observatory',
-    hint: 'Track how your elections, laws, wars & story turning points automatically rewrite Star Wars history',
+    hint: 'Explore historical currents, your recorded decisions, and what changes around your character',
     keywords: 'canon divergence butterfly effect observatory timeline history ripples automatic turning points',
     icon: GitBranch,
     iconColorClass: 'text-[#38BDF8]',

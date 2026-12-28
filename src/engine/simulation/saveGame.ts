@@ -1,3 +1,4 @@
+import { readDirector } from '../storyDirector';
 import { readStorySaga } from '../lifeSaga/state';
 import { readLifePath, schoolFocuses } from '../lifePath';
 import { readContactLife } from '../contactLives';
@@ -186,6 +187,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     sovereignHorizon: readSovereignHorizon(parsed.sovereignHorizon),
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
     swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),
+    storyDirector: parsed.id ? readDirector(parsed.storyDirector,parsed.id,parsed.currentYear??0) : undefined,
     storySaga: parsed.id ? readStorySaga(parsed.storySaga,parsed.id,parsed.currentYear??0) : undefined,
     lifePath: readLifePath(parsed.lifePath,parsed.age??0,parsed.currentYear??0),
     turningPoints: parsed.id && parsed.age != null ? readBook(parsed.turningPoints, parsed.id, parsed.age) : undefined,

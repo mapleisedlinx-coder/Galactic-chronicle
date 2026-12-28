@@ -26,6 +26,8 @@ const SOURCE_LABELS: Record<string, string> = {
   decree: 'Decree',
   lore_master: 'Lore Oracle',
   age_pulse: 'Galactic Drift',
+  world_current: 'Independent world current',
+  personal_story: 'Personal testimony',
   auto_tipping: 'Tipping Point',
   regional_maneuver: 'Regional Maneuver',
   splinter_diplomacy: 'Splinter Diplomacy',

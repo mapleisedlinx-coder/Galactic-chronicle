@@ -100,7 +100,7 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
   const divergenceSummary = useMemo(() => {
     if (state.age < 13) return null;
     const divState = ensureReactiveDivergenceState(state);
-    const gates = getReactiveDivergenceGateSummary(state);
+    const gates = getReactiveDivergenceGateSummary(state,catalog);
     const criticalThreads = divState.threads.filter((t) => t.progress >= 70).length;
     const readyCompacts = gates.canEnactRegionalCompact
       ? divState.threads.filter((t) => t.progress >= 50 && !t.regionalCompactYear).length

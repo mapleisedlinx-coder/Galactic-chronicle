@@ -1,3 +1,5 @@
+import { directorBook, directorStories, resolveDirectorChoice, directorStoryId } from '../src/engine/storyDirector/index.ts';
+import { ensureReactiveDivergenceState } from '../src/engine/divergenceEngine.ts';
 // Run with node --import tsx scripts/check-lifetimes.mjs [count] [start index].
 // Exercise real year transitions and reply to one personal message per year.
 import assert from 'node:assert/strict';
@@ -45,7 +47,7 @@ const definitive=process.argv.includes('--definitive');
 const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0 };
+const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0 };
 for (let i = start; i < start + count; i++) {
   const era = BASE_CATALOG.eras[(definitive?Math.floor(i/profiles.length):i) % BASE_CATALOG.eras.length];
   const path=profiles[i%profiles.length], startCatalog=catalogs.get(era.id);
@@ -228,6 +230,30 @@ for (let i = start; i < start + count; i++) {
         const key=id.replace(/^(saga-career-(?:training|review|senior|retirement|recovery)).*$/,'$1').replace(/^saga-heir-.*/,'saga-heir');
         results.sagaChoices[key]=(results.sagaChoices[key]??0)+1;
       }
+      for(const id of directorStories(s,c).map(x=>x.id)){
+        const scene=directorStories(s,c).find(x=>x.id===id);
+        const choices=scene?.choices.filter(x=>!x.lock)??[];
+        if(!scene||!choices.length)continue;
+        const prior=s;
+        const selected=choices[(i+s.age)%choices.length];
+        s=selected.run();
+        assert.notEqual(s,prior,label+' director '+id);
+        assert.equal(s.credits,prior.credits-(selected.id==='relief'?120:0),label+' exact disclosed contribution only');
+        assert.ok(s.actionsRemaining>=prior.actionsRemaining-1,label+' at most 1 AP');
+        assert.ok(!directorStories(s,c).some(x=>x.id===id),label+' no duplicate story chapter');
+        const b=directorBook(s);
+        const arc=b.arcs.find(a=>a.chapters.at(-1)?.year===s.currentYear&&id===directorStoryId({...a,chapters:a.chapters.slice(0,-1)}));
+        if(arc){
+          const chapter=arc.chapters.at(-1);
+          assert.equal(resolveDirectorChoice(s,c,arc.id,s.currentYear,arc.chapters.length-1,selected.id),s,label+' stale director ticket');
+          results.directorChoices[arc.seedId]=(results.directorChoices[arc.seedId]??0)+1;
+          results.directorOutcomes[chapter.outcome]=(results.directorOutcomes[chapter.outcome]??0)+1;
+          if(arc.closed)results.directorCompleted++;
+          if(arc.origin?.threadId)results.directorHistory++;
+          if(s.age<18){results.directorMinor++;assert.equal(s.promotionMerit,prior.promotionMerit,label+' age-locked merit');assert.deepEqual(s.factionRep,prior.factionRep,label+' age-locked political standing');}
+        }
+        assert.ok(b.arcs.length<=48&&b.seen.length<=256&&b.arcs.every(a=>a.chapters.length<=3),label+' bounded director archive');
+      }
       const b=sagaBook(s);
       assert.equal(b.owner,s.id,label+' archive owner');
       assert.ok(b.threads.length<=5&&b.inheritance.length<=4,label+' bounded chapters');
@@ -249,6 +275,7 @@ for (let i = start; i < start + count; i++) {
     s = next;
     results.years++;cell.years++;
   }
+  results.autoForks+=ensureReactiveDivergenceState(s).autoResolvedCount??0;
   if(ownStory&&s.relationships.some(r=>r.isChild&&r.alive!==false)){
     const child=s.relationships.find(r=>r.isChild&&r.alive!==false&&r.age>=6)??s.relationships.find(r=>r.isChild&&r.alive!==false);
     const eraCatalog=catalogs.get(s.eraId);
@@ -259,6 +286,9 @@ for (let i = start; i < start + count; i++) {
     assert.equal(Object.keys(sagaBook(heir).careers).length,0,'parent career not inherited');
     assert.ok(sagaBook(heir).inheritance.length<=4);
     results.dynastyHandoffs++;
+    assert.equal(directorBook(heir).owner,heir.id);
+    assert.equal(directorBook(heir).arcs.length,0);
+    if(directorBook(heir).inheritance)results.directorInherited++;
     for(const id of sagaStories(heir,eraCatalog).filter(t=>t.id.startsWith('saga-heir-')).map(t=>t.id)){
       const story=sagaStories(heir,eraCatalog).find(t=>t.id===id);
       if(story){const before=heir;heir=story.choices[0].run();assert.notEqual(heir,before);results.inheritedDecisions++;}

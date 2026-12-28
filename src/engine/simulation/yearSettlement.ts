@@ -1,3 +1,4 @@
+import { tickStoryDirector } from '../storyDirector';
 import { syncServicePeople } from '../lifeSaga/service';
 import { tickLifePath } from '../lifePath';
 import { personalYear } from '../personalYear';
@@ -56,6 +57,7 @@ export function finishYear(
   end = syncServicePeople(end);
   end = tickContactLives(state,end,catalog);
   end = tickLifePath(state,end);
+  end = tickStoryDirector(end,catalog);
 
   const expected = getAnnualEconomyBreakdown(state, catalog, true).net;
   const prior = state.winds;

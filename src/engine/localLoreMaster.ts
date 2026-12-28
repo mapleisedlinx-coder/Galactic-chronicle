@@ -5,6 +5,7 @@ import { makeMonotonicChronicleId } from './chronicleIds';
 import {
   DIVERGENCE_THREAD_META,
   PERSONAL_THREAD_PRESSURE_CAP,
+  REGIONAL_THREAD_PRESSURE_CAP,
   ensureReactiveDivergenceState,
   getReactiveDivergenceGateSummary,
   recordDivergenceInput,
@@ -434,17 +435,19 @@ function buildLoreMasterOracleResponse(
 
   const authorityClause =
     gate.rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER
-      ? ` [Advisory Projection Only — Tier ${gate.rankTier} Personal Scope caps thread resonance at ${PERSONAL_THREAD_PRESSURE_CAP}% and 0% canon rewrite until Sector Command Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ is reached.]`
+      ? gate.canSteerRegionalThreads
+        ? ` [Regional Tier ${gate.rankTier}: qualifying hearings may influence a regional current up to ${REGIONAL_THREAD_PRESSURE_CAP}%; Oracle questions are advisory. No canon command.]`
+        : ` [Personal Tier ${gate.rankTier}: consultation is advisory. Personal contributions cannot push threads past ${PERSONAL_THREAD_PRESSURE_CAP}%.]`
       : gate.rankTier < GALACTIC_CANON_IMPACT_MIN_TIER
         ? ` [Sector Command Tier ${gate.rankTier}: Thread telemetry actively shifts sector fronts (${gate.eraDivergenceReady ? 'Era-Transition Divergence Ready' : gate.eraReadinessSummary}); Apex Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ unlocks permanent Canon Fractures.]`
         : ` [Apex Sovereign Tier ${gate.rankTier}: Full authority to fracture Galactic Canon across ${div.ripples.length + (state.canonDivergences?.length ?? 0)} enacted divergences.]`;
 
-  const oracleReply = `${replyPrefix} Primary historical pressure concentrates on ${primaryMeta.label}.${secondaryClause} Your ${forcePhrase}${orderAndAllyClause} and standing with ${faction?.name ?? 'local powers'} amplify how sector fleets react. Counter-current alert (${counterInfo.label}): ${counterInfo.warning}${nemesisClause}${flashpointClause}${authorityClause}`;
+  const oracleReply = `${replyPrefix} The scenario concerns ${primaryMeta.label}.${secondaryClause} Your ${forcePhrase}${orderAndAllyClause} and standing with ${faction?.name ?? 'local powers'} shape what you can plausibly influence. Counter-current alert (${counterInfo.label}): ${counterInfo.warning}${nemesisClause}${flashpointClause}${authorityClause}`;
 
   const canonContext = `${era?.name ?? state.eraId} · Age ${state.age} · Tier ${gate.rankTier} (${gate.scopeLabel}) · ${planet?.name ?? state.homeworld} · Divergence ${div.divergenceIndex}%`;
   const divergenceSummary =
     gate.rankTier < GALACTIC_SECTOR_IMPACT_MIN_TIER
-      ? `${primaryMeta.label} (Local Sim ≤${PERSONAL_THREAD_PRESSURE_CAP}%)`
+      ? `${primaryMeta.label} (${gate.canSteerRegionalThreads?'Regional ceiling '+REGIONAL_THREAD_PRESSURE_CAP:'Personal ceiling '+PERSONAL_THREAD_PRESSURE_CAP}%)`
       : secondaryMeta
         ? `${primaryMeta.label} (+Primary) ⇄ ${secondaryMeta.label} (+Butterfly)`
         : `${primaryMeta.label} (+Primary)`;
@@ -502,18 +505,12 @@ export function consultLoreMasterOnDivergence(
   const isPureWhatIf = classifyLoreMasterIntent(cleanSpeech).intent === 'what_if_inquiry';
   const pressureApplied = advisoryOnly ? (isPureWhatIf ? 5 : 8) : isPureWhatIf ? 9 : 14;
 
-  let nextState = recordDivergenceInput(
-    state,
-    {
-      source: 'lore_master',
-      threadId: primaryThread,
-      secondaryThreadId: secondaryThread,
-      pressureDelta: pressureApplied,
-      divergenceDelta: advisoryOnly ? 0 : isPureWhatIf ? 3 : 6,
-      summary: cleanSpeech,
-    },
-    catalog
-  );
+  const before=ensureReactiveDivergenceState(state);
+  const already=state.localLoreMaster?.transcripts?.some(t=>t.year===state.currentYear&&t.pressureApplied>0);
+  let nextState = isPureWhatIf||already||advisoryOnly||state.sandboxRules?.history==='fixed'?{...state,divergenceEngine:before}:recordDivergenceInput(
+    state,{source:'lore_master',threadId:primaryThread,secondaryThreadId:secondaryThread,
+      pressureDelta:pressureApplied,divergenceDelta:6,summary:cleanSpeech},catalog);
+  const actualPressure=Math.max(0,(ensureReactiveDivergenceState(nextState).threads.find(t=>t.id===primaryThread)?.progress??0)-(before.threads.find(t=>t.id===primaryThread)?.progress??0));
 
   const lmState = ensureLocalLoreMasterState(nextState);
   const narration = buildLoreMasterOracleResponse(
@@ -531,12 +528,12 @@ export function consultLoreMasterOnDivergence(
     mode: 'divergence_oracle',
     prompt: cleanSpeech.slice(0, 260),
     speakerTitle: narration.speakerTitle,
-    oracleReply: narration.oracleReply,
+    oracleReply: actualPressure===0?'Advisory projection only. No historical pressure was applied. '+narration.oracleReply:narration.oracleReply,
     canonContext: narration.canonContext,
     divergenceSummary: narration.divergenceSummary,
     linkedThreadId: primaryThread,
     secondaryThreadId: secondaryThread,
-    pressureApplied: advisoryOnly ? Math.min(pressureApplied, PERSONAL_THREAD_PRESSURE_CAP) : pressureApplied,
+    pressureApplied: actualPressure,
   };
 
   nextState = {
@@ -555,7 +552,7 @@ export function consultLoreMasterOnDivergence(
         year: state.currentYear,
         age: state.age,
         type: 'milestone' as const,
-        title: `Lore Master Directive: ${entry.divergenceSummary}`,
+        title: `${actualPressure?'Lore Master Directive':'Lore Master Projection'}: ${entry.divergenceSummary}`,
         body: entry.oracleReply,
       },
       ...nextState.chronicle,
@@ -565,13 +562,11 @@ export function consultLoreMasterOnDivergence(
   return {
     state: nextState,
     success: true,
-    advisoryOnly,
+    advisoryOnly:actualPressure===0,
     entry,
     primaryThread,
     secondaryThread,
-    message: advisoryOnly
-      ? `Lore Master simulated local ripples (${entry.divergenceSummary}; reach Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ to steer galactic threads).`
-      : `Lore Master analyzed directive → ${entry.divergenceSummary}`,
+    message: actualPressure===0 ? `Advisory projection logged. No historical pressure applied.` : `Directive recorded: +${actualPressure}% actual pressure on ${primaryThread.replaceAll('_',' ')}.`,
   };
 }
 
@@ -619,18 +614,14 @@ export function conductLocalLoreMasterHearing(
       ? 12
       : 10;
 
-  let nextState = recordDivergenceInput(
-    state,
-    {
-      source: 'lore_master',
-      threadId: primaryThread,
-      secondaryThreadId: secondaryThread,
-      pressureDelta: pressureApplied,
-      divergenceDelta: advisoryOnly ? 0 : 5,
-      summary: `[${mode}] ${cleanSpeech}`,
-    },
-    catalog
-  );
+  const before=ensureReactiveDivergenceState(state);
+  const already=state.localLoreMaster?.transcripts?.some(t=>t.year===state.currentYear&&t.pressureApplied>0);
+  const hypothetical=classifyLoreMasterIntent(cleanSpeech).intent==='what_if_inquiry';
+  const regionalHearing=gate.canSteerRegionalThreads&&mode!=='divergence_oracle'&&mode!=='cantina_rumor';
+  let nextState = already||hypothetical||(!regionalHearing&&advisoryOnly)||state.sandboxRules?.history==='fixed'?{...state,divergenceEngine:before}:recordDivergenceInput(
+    state,{source:'lore_master',threadId:primaryThread,secondaryThreadId:secondaryThread,pressureDelta:pressureApplied,
+      divergenceDelta:5,summary:`[${mode}] ${cleanSpeech}`},catalog);
+  const actualPressure=Math.max(0,(ensureReactiveDivergenceState(nextState).threads.find(t=>t.id===primaryThread)?.progress??0)-(before.threads.find(t=>t.id===primaryThread)?.progress??0));
 
   const lmState = ensureLocalLoreMasterState(nextState);
   const yearlyInsightGranted = lmState.lastConsultedYear !== state.currentYear;
@@ -650,12 +641,12 @@ export function conductLocalLoreMasterHearing(
     mode,
     prompt: cleanSpeech.slice(0, 260),
     speakerTitle: narration.speakerTitle,
-    oracleReply: narration.oracleReply,
+    oracleReply: actualPressure===0?'Advisory record only. No historical pressure was applied. '+narration.oracleReply:narration.oracleReply,
     canonContext: narration.canonContext,
     divergenceSummary: narration.divergenceSummary,
     linkedThreadId: primaryThread,
     secondaryThreadId: secondaryThread,
-    pressureApplied,
+    pressureApplied:actualPressure,
   };
 
   nextState = {
@@ -700,12 +691,10 @@ export function conductLocalLoreMasterHearing(
   return {
     state: nextState,
     success: true,
-    advisoryOnly,
+    advisoryOnly:actualPressure===0,
     yearlyInsightGranted,
     entry,
-    message: advisoryOnly
-      ? `Hearing logged under Personal Scope (${entry.divergenceSummary}; Sector steering unlocks at Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+)${statSuffix}.`
-      : `Council hearing recorded (${entry.divergenceSummary})${statSuffix}.`,
+    message: actualPressure===0?'Hearing logged; no historical pressure changed'+statSuffix+'.':'Hearing registered actual pressure +'+actualPressure+'%'+statSuffix+'.',
   };
 }
 
