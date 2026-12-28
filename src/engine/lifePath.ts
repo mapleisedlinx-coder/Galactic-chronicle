@@ -186,7 +186,7 @@ export function lifePathStories(s:Life,c:GameCatalog):Story[] {
   if(s.age>=18&&kids.length&&p.budgetYear!==s.currentYear)out.push({id:'household-budget',title:'Plan the household year',text:kids.map(r=>r.name).join(', ')+' depend on you. Pick a recurring budget, or leave your current plan unchanged.',priority:3,choices:[...Object.entries(householdPlans).map(([id,d])=>({id,label:d.label,detail:(d.perChild*kids.length).toLocaleString()+' cr/year · '+d.summary,run:()=>setHouseholdPlan(s,id as Budget)})),...(p.budget?[{id:'pause',label:'Pause the extra allocation',detail:'0 additional cr/year · standard expenses remain',run:()=>pauseHouseholdPlan(s)}]:[])]});
   const child=kids.find(r=>(r.age??0)>=6&&r.lastMentoredYear!==s.currentYear);
   if(s.age>=18&&child)out.push({id:'household-mentor-'+child.id,title:'Teach '+child.name+' a life lesson',text:'Share an interest and develop their potential. It carries into succession if you play as this child.',priority:3,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'1 AP · +12 affinity · inherited aptitude',lock:hasActionPoints(s)?undefined:'Need 1 AP',run:()=>mentorChildPath(s,c,child.id,id as SchoolFocus)}))});
-  return out;
+  return out.filter(story=>story.choices.some(choice=>!choice.lock));
 }
 
 export function readLifePath(raw:LifePath|undefined,age:number,year:number):LifePath|undefined {
