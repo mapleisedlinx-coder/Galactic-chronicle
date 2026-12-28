@@ -4,7 +4,7 @@ import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
 import { createCharacter, getJobsForEra, getAnnualEconomyBreakdown, applyForJob, continueAsChild, ageUpYear } from './engine';
 import { chooseSchoolFocus, mentorChildPath, lifePathStories, professionFor } from './lifePath';
-import { sagaStories, book, careerJourneys, chooseSagaBequest } from './lifeSaga';
+import { sagaStories, book, careerJourneys, chooseSagaBequest, readStorySaga } from './lifeSaga';
 import { chooseAspiration, youthDreams } from './lifeSaga/aspiration';
 import { careerCredentialMultiplier } from './lifeSaga/career';
 import { respondSagaThread } from './lifeSaga/threads';
@@ -182,4 +182,21 @@ test('school friendship links into later business story when actual friend remai
   assert.ok(applied.success);
   const story=sagaStories(applied.state,c).find(t=>t.id==='saga-thread-business');
   assert.match(story?.text??'',/Jessa Korr, your old classmate/);
+});
+
+test('succession preserves actual deceased co-parent and sibling location even when not selected as a story bequest',()=>{
+  const parent:Life={...life(42),relationships:[{...person('dead-parent',40,'Spouse'),married:true,alive:false,deceasedYear:2,causeOfDeath:'Passed away',currentPlanetId:'taris'},child('heir',11),{...child('sibling',14),currentPlanetId:'naboo',occupation:'Student'}]};
+  const heir=continueAsChild(parent,'heir',c,()=>.5);
+  assert.ok(heir.success);
+  const co=heir.state.relationships.find(r=>r.id==='coparent_dead-parent')!;
+  assert.equal(co.alive,false);assert.equal(co.age,40);assert.equal(co.currentPlanetId,'taris');
+  const sib=heir.state.relationships.find(r=>r.id==='sibling_sibling')!;
+  assert.equal(sib.currentPlanetId,'naboo');assert.equal(sib.age,14);assert.equal(sib.occupation,'Student');
+});
+test('current-life story record retains owner, exact contact and chapter phase',()=>{
+  let s=chooseSchoolFocus(life(9),'science');s=act(s,c,'saga-thread-school','reach');
+  const expected=book(s),restored=readStorySaga(JSON.parse(JSON.stringify(expected)),s.id,s.currentYear);
+  assert.equal(restored?.owner,s.id);assert.equal(restored?.threads[0].contact?.id,expected.threads[0].contact?.id);
+  assert.equal(restored?.threads[0].chapters.length,1);
+  assert.equal(readStorySaga(expected,'other life',s.currentYear),undefined);
 });
