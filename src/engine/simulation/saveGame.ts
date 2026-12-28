@@ -1,3 +1,4 @@
+import { readLifePath, schoolFocuses } from '../lifePath';
 import { readContactLife } from '../contactLives';
 import { readBook } from '../turningPoints/record';
 import { readSharedLife } from '../sharedLife';
@@ -184,6 +185,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     sovereignHorizon: readSovereignHorizon(parsed.sovereignHorizon),
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
     swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),
+    lifePath: readLifePath(parsed.lifePath,parsed.age??0,parsed.currentYear??0),
     turningPoints: parsed.id && parsed.age != null ? readBook(parsed.turningPoints, parsed.id, parsed.age) : undefined,
     lifeLine: readLine(parsed.lifeLine, parsed.id, parsed.age),
     familyTrait: (parsed.generation ?? 1)>1 ?
@@ -336,6 +338,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
           .filter((r): r is NonNullable<typeof r> => Boolean(r) && typeof r === 'object')
           .map((r, idx) => ({
             ...r,
+            lifePathFocus: r.lifePathFocus && Object.hasOwn(schoolFocuses,r.lifePathFocus) ? r.lifePathFocus : undefined,
             sharedLife: readSharedLife(r.sharedLife, parsed.id ?? "", parsed.age ?? 0),
             autonomousLife: readContactLife(r.autonomousLife,r.id,parsed.id??"",parsed.currentYear??0),
             id: typeof r.id === 'string' && r.id ? r.id : `rel_migrated_${idx}`,

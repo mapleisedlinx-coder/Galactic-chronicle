@@ -1,3 +1,4 @@
+import { tickLifePath } from '../lifePath';
 import { personalYear } from '../personalYear';
 import { tickContactLives } from '../contactLives';
 import { dockYear } from '../dockside';
@@ -52,6 +53,7 @@ export function finishYear(
   end = advanceBusinessEmpireOnAgeUp(state, end, catalog);
   end = personalYear(state, end);
   end = tickContactLives(state,end,catalog);
+  end = tickLifePath(state,end);
 
   const expected = getAnnualEconomyBreakdown(state, catalog, true).net;
   const prior = state.winds;

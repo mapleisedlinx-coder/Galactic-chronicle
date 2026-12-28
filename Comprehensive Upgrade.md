@@ -309,3 +309,6 @@ npm run build
 ```
 
 **Playtest question.** After the letter arrives, can a player explain who received the medicine, who learned the workers’ names and which earlier choice affected the price? If any answer is unclear, revise the preview or the letter before adding a second convoy.
+
+## 8.10 — Life Beyond the Stars
+Implemented school interests, persistent named classmates and teachers, age-appropriate apprenticeship and graduation benefits; eleven profession-specific dilemmas with delayed role-bound outcomes; recurring dependent household budgets, property cash-flow reconciliation and heir-specific mentorship. Every opportunity appears directly in My Life and the Life journey directory entry. Remaining scope: explicit custody agreements, household financing, deeper career interviews and individual career ladders.

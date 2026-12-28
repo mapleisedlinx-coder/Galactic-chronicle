@@ -58,7 +58,7 @@ export function EducationView({ panel }: { panel: Props }) {
               {(catalog.life.educationPrograms ?? []).map((prog) => {
                 const done = (state.completedEducationIds ?? []).includes(prog.id);
                 const studying = state.activeEducation?.programId === prog.id;
-                const { sponsor, cost } = tuitionQuote(state, prog.cost);
+                const { sponsor, cost, scholarship } = tuitionQuote(state, prog.cost);
                 const canAfford = state.credits >= cost;
                 const ageOk = state.age >= prog.minAge;
                 const forceOk = !prog.requiresForceSensitive || state.forceSensitive;
@@ -86,7 +86,8 @@ export function EducationView({ panel }: { panel: Props }) {
                       <p className="text-xs text-[#94A3B8] mt-1">{prog.description}</p>
                       <div className="font-mono-tabular text-[11px] text-[#7B8BA0] mt-1.5">
                         {prog.years} yrs · Age {prog.minAge}+ · Tuition {cost.toLocaleString()} cr
-                        {sponsor && !done && !studying && <span className="text-[#4EBA87]"> · {sponsor.name} saved you {prog.cost - cost} cr</span>}
+                        {scholarship>0 && !done && !studying && <span className="text-[#4EBA87]"> · School scholarship −{scholarship} cr</span>}
+                        {sponsor && !done && !studying && <span className="text-[#4EBA87]"> · {sponsor.name} saved you {prog.cost - cost - scholarship} cr</span>}
                         {prog.requiresForceSensitive ? ' · Force-Sensitive' : ''}
                       </div>
                     </div>

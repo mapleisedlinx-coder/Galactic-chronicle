@@ -115,6 +115,7 @@ export interface CharacterState {
   fieldHistory?: {id:string; choice:'aid'|'record';year:number;closed?:boolean}[];
   designatedHeirId?: string;
   apprenticeship?: import('../fieldNotes').Apprenticeship;
+  lifePath?: import("../lifePath").LifePath;
   lastBudget?: { year:number; expected:number; actual:number; recurring:number; shipment:number; events:number };
   destinies?: import('../destinies').Destinies;
   legends?: import('../legendStories').Legends;

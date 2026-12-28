@@ -3,7 +3,7 @@ import { tickDynastyRolesOnAgeUp } from './livingArcs';
 import { tickLivingGalaxy5Year } from '../livingGalaxy/annualSimulation';
 import { tickElectionsOnAgeUp } from '../elections';
 import { applyAnnualYouthFocusGrowth, graduateYouthToAdulthood } from '../youthEngine';
-import { tickAnnualRealEstate } from '../realEstateHousehold';
+import { annualPropertyQuote, tickAnnualRealEstate } from '../realEstateHousehold';
 import { tickAnnualShipOperations } from '../shipInteriorEngine';
 import { tickAnnualRacketsAndCantina } from '../underworldRackets';
 import { tickAnnualWorldStory } from '../worldStoryEngine';
@@ -83,7 +83,7 @@ export function tickAnnualSystems(
     nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
     nextState = advanceLivingCompanionsOnAgeUp(nextState);
     nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
-    nextState = tickAnnualRealEstate(nextState, rng);
+    nextState = tickAnnualRealEstate(nextState, rng, nextPrison ? undefined : annualPropertyQuote(state));
     nextState = tickAnnualShipOperations(nextState);
     nextState = tickAnnualRacketsAndCantina(nextState, rng);
     nextState = tickAnnualWorldStory(nextState, catalog).state;

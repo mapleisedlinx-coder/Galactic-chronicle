@@ -22,7 +22,8 @@ export function study(s:Life,c:GameCatalog,id:string): Life {
   if(!school || !ready(s)) return s;
   const ap=spendActionPoint(s,'field_notes:study:'+id);
   if(!ap.allowed) return s;
-  return note({...ap.state,apprenticeship:{school:id,year:s.currentYear}},
+  const people=[{id:'school/'+id,name:school.rival,role:'Childhood rival',species:'Human',age:s.age,affinity:35,occupation:'Student',alive:true},{id:'school/'+id+'/mentor',name:school.mentor,role:'School mentor',species:'Human',age:38,affinity:60,occupation:school.trade+' instructor',alive:true}];
+  return note({...ap.state,apprenticeship:{school:id,year:s.currentYear},relationships:[...s.relationships,...people.filter(r=>!s.relationships.some(v=>v.id===r.id))]},
     school.title,school.mentor+' will write you a reference. '+school.rival+' is aiming for the same first job.');
 }
 // Only called after the standard age, faction, training and Force gates succeeded.
@@ -34,7 +35,7 @@ export function redeemReference(s:Life,job:JobData): Life {
   const connection={id:rival,name:school.rival,role:'Childhood rival',species:'Human',
     age:s.age,affinity:35,occupation:job.title};
   return note({...s,apprenticeship:{...s.apprenticeship!,used:true},
-    relationships:[...s.relationships.filter(v=>v.id!==rival),connection],
+    relationships:s.relationships.some(v=>v.id===rival)?s.relationships:[...s.relationships,connection],
     promotionMerit:Math.min(100,(s.promotionMerit??0)+10)},'Two applicants, one reference',
     school.mentor+' vouched for you. '+school.rival+' waited outside the interview. “Save me a seat when you make captain.” +10 merit, up to the cap.');
 }

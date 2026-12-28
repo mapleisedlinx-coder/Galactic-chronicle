@@ -1,23 +1,13 @@
 {
-  "version": "8.9.0",
-  "codename": "A Galaxy Alive",
-  "releasedLabel": "Version 8.9.0",
-  "summary": "People you know develop careers, families, loyalties and independent lives. Local conflicts affect wages, living costs, company branches and your circle through a shared market. Find a person by name, reply to their news on My Life, and browse a searchable directory in every primary menu.",
+  "version": "8.10.0",
+  "codename": "Life Beyond the Stars",
+  "releasedLabel": "Version 8.10.0",
+  "summary": "Grow up with school friends and mentors, build a distinctive career through professional choices, and raise the next generation with a real household budget and inherited lessons. Includes A Galaxy Alive, with autonomous NPCs, shared market pressures and searchable menus.",
   "roadmap": [
     {
-      "version": "8.4",
-      "title": "Growing Up",
-      "goal": "Build a school year around classmates, mentors, rivals and scholarships."
-    },
-    {
-      "version": "8.5",
-      "title": "Careers That Matter",
-      "goal": "Match assignments to the job and bring colleagues into interviews, reviews and layoffs."
-    },
-    {
-      "version": "8.6",
-      "title": "Family and Home",
-      "goal": "Connect rent, mortgages and shared budgets to parenting and custody choices."
+      "version": "8.11",
+      "title": "Deeper family and career stories",
+      "goal": "Build on Life Beyond the Stars with custody agreements, interviews, promotions and household financing."
     },
     {
       "version": "8.7",
@@ -31,6 +21,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v810_school",
+      "title": "School choices that open doors",
+      "metric": "4 school interests · 4 apprenticeships",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Meet named classmates and teachers, learn a trade, and pick a graduation scholarship or reference for your first eligible role. School can directly shape the next generation."
+    },
+    {
+      "id": "v810_professions",
+      "title": "More than a job title",
+      "metric": "11 profession families",
+      "category": "career",
+      "jumpTarget": "path",
+      "summary": "Work through job-specific situations, consider quality, teamwork and balance. Follow-up outcomes return next year; merit cannot transfer to an unrelated job."
+    },
+    {
+      "id": "v810_household",
+      "title": "Make a life together",
+      "metric": "3 household plans · inherited lessons",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "A recurring child-support budget is included in the yearly economy. A local primary property replaces generic housing rent; mentor real children and pass their interests into succession."
+    },
+    {
+      "id": "v810_find",
+      "title": "All stages within reach",
+      "metric": "Life journey · My Life",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "School, profession and home decisions appear directly in My Life, with one-click access from Find and links to relevant education, job and household menus."
+    },
     {
       "id": "v89_galaxy_alive",
       "title": "Your circle lives its own story",
