@@ -1,4 +1,5 @@
 import React from 'react';
+import type { MinigameScenario } from '../../../engine/minigameScenarios';
 import { useEffect, useRef, useState } from 'react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../../engine/eraLoreProfile';
 import { playDatapadTone } from '../../../engine/sound';
@@ -12,9 +13,11 @@ import { RunMeter } from '../RunMeter';
 export const SlicerOverrideGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
+  const authorized = scenario?.kind === 'authorized_sequence';
   const eraLore = lore ?? getEraCombatLore();
-  const NODES = ['A7', 'C4', 'F9', 'X2', 'B5', 'E8'];
+  const NODES = authorized ? ['CHK-1', 'CHK-2', 'CHK-3', 'CHK-4', 'CHK-5', 'CHK-6'] : ['A7', 'C4', 'F9', 'X2', 'B5', 'E8'];
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [stage, setStage] = useState<1 | 2>(1);
   const [sequence, setSequence] = useState<number[]>(() =>
@@ -153,23 +156,24 @@ export const SlicerOverrideGame: React.FC<{
   return (
     <div className="space-y-3" data-testid="slicer-override-game">
       <RunMeter
-        label="Trace"
+        label={authorized ? "Validation" : "Trace"}
         value={inputIdx}
         max={sequence.length}
         cue={
           phase === 'showing'
-            ? 'Watch the order'
+            ? authorized ? 'Watch the test sequence' : 'Watch the order'
             : phase === 'input'
               ? 'Tap node ' + (inputIdx + 1) + ' in the sequence'
-              : 'Trace ended'
+              : authorized ? 'Validation ended' : 'Trace ended'
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular text-slate-300">
         <span className="text-sky-300 font-semibold">
-          {eraLore.codeAgency} · Stage {stage}/2
+          {authorized ? scenario.label : eraLore.codeAgency} · Stage {stage}/2
         </span>
         <span>{sequence.map((s, i) => (i < inputIdx ? NODES[s] : '••')).join(' - ')}</span>
       </div>
+      {authorized && <p className="text-xs text-slate-300">Run the approved diagnostic sequence for {scenario.subject}. Observe the signal lamps, then repeat the checks in order.</p>}
       <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 p-3.5 space-y-3">
         <BackdropCanvas backdrop="durasteel" dim={0.62} moteCount={8} moteColor="rgba(56,189,248,0.4)" />
         <canvas
@@ -188,6 +192,7 @@ export const SlicerOverrideGame: React.FC<{
                 type="button"
                 disabled={phase !== 'input'}
                 onClick={() => tapNode(idx)}
+                aria-label={authorized ? `Validate ${scenario.subject} check ${idx + 1}` : undefined}
                 className={`min-h-[54px] rounded-xl border font-mono-tabular text-sm font-bold transition-transform active:scale-95 ${
                   active
                     ? 'border-sky-300 bg-sky-500/35 text-white shadow-[0_0_20px_rgba(56,189,248,0.5)]'
@@ -200,14 +205,14 @@ export const SlicerOverrideGame: React.FC<{
           })}
         </div>
         <div className="relative flex flex-wrap items-center justify-between gap-2 pt-1">
-          <span className="text-xs text-slate-300">Replay the trace once with the Icebreaker spike.</span>
+          <span className="text-xs text-slate-300">{authorized ? 'Use one approved test replay to verify the sequence.' : 'Replay the trace once with the Icebreaker spike.'}</span>
           <button
             type="button"
             disabled={phase !== 'input' || !peekAvailable}
             onClick={handleIcebreakerPeek}
             className="min-h-[44px] px-3.5 rounded-lg border border-amber-400/60 bg-amber-950/75 text-xs font-bold text-amber-200 disabled:opacity-40 shrink-0"
           >
-            [P] Icebreaker Replay
+            [P] {authorized ? 'Diagnostic Replay' : 'Icebreaker Replay'}
           </button>
         </div>
       </div>

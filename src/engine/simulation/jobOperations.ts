@@ -1,7 +1,7 @@
 import { getCompanyVenues } from '../venuePortfolio';
 import { getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
-import { spendActionPoint } from '../actionPoints';
+import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import type { CharacterState, ChronicleEntry, GameCatalog, JobOperationDef, StatModifiers } from '../types';
 import { recordGameplayDivergenceSignal } from '../divergenceEngine';
 import {
@@ -226,6 +226,7 @@ export function executeJobOperation(
   }
 
   const nextRep = { ...state.factionRep };
+  const gain=(value:number)=>scaleRewardByMultiplier(value,apJobOp.multiplier);
   const curMerit = clamp(state.promotionMerit ?? 0, 0, 100);
   const targetStatKey = op.trainingStat ?? op.statCheck?.stat ?? 'intellect';
   const younglingDrill = isTempleYounglingDrillId(op.id)
@@ -233,9 +234,10 @@ export function executeJobOperation(
     : null;
 
   if (passed) {
-    const nextCredits = state.credits + op.creditReward;
-    const nextMerit = clamp(curMerit + op.meritReward, 0, 100);
-    nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + op.repReward, -100, 100);
+    const creditReward=gain(op.creditReward), meritReward=gain(op.meritReward), repReward=gain(op.repReward);
+    const nextCredits = state.credits + creditReward;
+    const nextMerit = clamp(curMerit + meritReward, 0, 100);
+    nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repReward, -100, 100);
 
     const statGain = younglingDrill
       ? op.riskTier === 'high_stakes'
@@ -259,17 +261,17 @@ export function executeJobOperation(
         : op.riskTier === 'tactical'
           ? 6
           : 4;
-    const mods: StatModifiers = { morale: moraleGain };
+    const mods: StatModifiers = { morale: gain(moraleGain) };
     const effectiveStat = younglingDrill ? younglingDrill.stat : targetStatKey;
-    if (effectiveStat === 'combat') mods.combat = statGain;
-    else if (effectiveStat === 'charisma') mods.charisma = statGain;
-    else if (effectiveStat === 'forceLevel' && state.forceSensitive) mods.forceLevel = statGain;
-    else mods.intellect = statGain;
+    if (effectiveStat === 'combat') mods.combat = gain(statGain);
+    else if (effectiveStat === 'charisma') mods.charisma = gain(statGain);
+    else if (effectiveStat === 'forceLevel' && state.forceSensitive) mods.forceLevel = gain(statGain);
+    else mods.intellect = gain(statGain);
 
     const updatedStats = applyScaledStatMods(
       state,
       mods,
-      younglingDrill ? younglingDrill.forceAlignmentDelta : 0
+      younglingDrill ? gain(younglingDrill.forceAlignmentDelta) : 0
     );
     const opStatKey: 'intellect' | 'combat' | 'charisma' | 'forceLevel' =
       effectiveStat === 'combat'
@@ -286,10 +288,10 @@ export function executeJobOperation(
 
     const isFrontLedgerOp = op.id.endsWith('__op_front_ledger');
     const nextHeat = isFrontLedgerOp
-      ? clamp((state.galactic_heat ?? 0) - 6, 0, 100)
+      ? clamp((state.galactic_heat ?? 0) - gain(6), 0, 100)
       : state.galactic_heat;
-    const heatNote = isFrontLedgerOp ? ' · -6 Galactic Heat' : '';
-    const lightNote = younglingDrill ? ` · +${younglingDrill.forceAlignmentDelta} Light` : '';
+    const heatNote = isFrontLedgerOp ? (' · -'+gain(6)+' Galactic Heat') : '';
+    const lightNote = younglingDrill ? ` · +${gain(younglingDrill.forceAlignmentDelta)} Light` : '';
 
     const entry: ChronicleEntry = {
       id: makeLogId('job_op', state.currentYear, state.age, state.chronicle.length + 1),
@@ -300,8 +302,8 @@ export function executeJobOperation(
         ? `Temple Drill Complete: ${op.title}`
         : `Operation Complete: ${op.title}`,
       body: younglingDrill
-        ? `Completed ${op.title} as ${job.title} under a Temple instructor — earned +${op.creditReward.toLocaleString()} cr Temple stipend, +${op.repReward} Order Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${lightNote}.`
-        : `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr assignment payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${heatNote}.`,
+        ? `Completed ${op.title} as ${job.title} under a Temple instructor — earned +${creditReward.toLocaleString()} cr Temple stipend, +${repReward} Order Standing, and +${meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${lightNote}.`
+        : `Executed ${op.title} as ${job.title} — earned +${creditReward.toLocaleString()} cr assignment payout, +${repReward} Standing, and +${meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${heatNote}.`,
     };
 
     let nextState: CharacterState = {
@@ -335,15 +337,15 @@ export function executeJobOperation(
       success: true,
       passed: true,
       message: younglingDrill
-        ? `${op.title} complete! +${op.creditReward.toLocaleString()} cr stipend · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Jedi Rep${opStatNote}${lightNote}.`
-        : `${op.title} succeeded! +${op.creditReward.toLocaleString()} cr · +${op.meritReward} Merit (${nextMerit}/100) · +${op.repReward} Rep${opStatNote}${heatNote}.`,
+        ? `${op.title} complete! +${creditReward.toLocaleString()} cr stipend · +${meritReward} Merit (${nextMerit}/100) · +${repReward} Jedi Rep${opStatNote}${lightNote}.`
+        : `${op.title} succeeded! +${creditReward.toLocaleString()} cr · +${meritReward} Merit (${nextMerit}/100) · +${repReward} Rep${opStatNote}${heatNote}.`,
       state: nextState,
     };
   }
 
   // Safe instructor feedback for Temple Youngling drills vs. adult setback
   if (younglingDrill) {
-    const meritConsolation = 6;
+    const meritConsolation = gain(6);
     const nextMerit = clamp(curMerit + meritConsolation, 0, 100);
     const entry: ChronicleEntry = {
       id: makeLogId('job_op_fail', state.currentYear, state.age, state.chronicle.length + 1),
@@ -371,7 +373,7 @@ export function executeJobOperation(
   }
 
   // Failed high-stakes or tactical operation: modest grit merit, minor injury/morale bruise
-  const meritConsolation = op.riskTier === 'high_stakes' ? 6 : 8;
+  const meritConsolation = gain(op.riskTier === 'high_stakes' ? 6 : 8);
   const nextMerit = clamp(curMerit + meritConsolation, 0, 100);
   const healthLoss = op.setback?.healthLoss ?? 0;
   const moraleLoss = op.setback?.moraleLoss ?? -5;

@@ -11,6 +11,8 @@ import { clampInteger as clamp } from '../../limits';
 import { MIN_MARRIAGE_AGE, closeCurrentCareerEntry, extractDynastySurname, makeLogId } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
 import { getJobById } from '../../catalogIndex';
+import { checkJobEligibility } from '../employment';
+import { isOrganicPromotionTarget } from './career';
 import type { CharacterState, GameCatalog, RelationshipRecord } from '../../types';
 import { makeUniqueNpcName } from './choices';
 
@@ -38,10 +40,14 @@ export function applyLivingPulsePostChoice(
     const targetJobId = decodeURIComponent(parts[1] ?? '');
     const targetJob = getJobById(catalog, targetJobId);
     if (state.age < ADULT_AGE || !targetJob || !isJobAgeEligible(state.age,targetJob)) return state;
+    const isEntry = eventId.startsWith('living_career_entry__');
     const companyTier=getBusinessTierFromJobId(targetJob.id);
     const activeCompanyTier=getBusinessTierFromJobId(state.currentJobId);
-    if(companyTier>Math.max(1,state.businessEmpire?.peakTier??0,
-      eventId.startsWith('living_career_promo__')&&activeCompanyTier>0?activeCompanyTier+1:activeCompanyTier)) return state;
+    // Founder promotions are earned through their own company, not an office
+    // event. Recruiters must use the exact same real entry gates as the registry.
+    if (companyTier || activeCompanyTier) return state;
+    if (isEntry && (state.currentJobId || !checkJobEligibility(state,targetJob,catalog).eligible)) return state;
+    if (!isEntry && !isOrganicPromotionTarget(state,targetJob.id,catalog)) return state;
 
     if (!checkPassed) {
       // Failed stat check on promotion review still awards +15 merit encouragement

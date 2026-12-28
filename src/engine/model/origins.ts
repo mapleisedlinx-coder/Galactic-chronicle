@@ -1,3 +1,4 @@
+import type { MinigameScenario } from '../minigameScenarios';
 import type { StatModifiers } from './catalog';
 import type { FamilyStructureType, ParentCareerTier } from './family';
 import type { CharacterOriginId, MinigameType, OriginCategoryId } from './timeline';
@@ -88,6 +89,7 @@ export interface JobMinigameDef {
   id: string;
   jobId: string;
   type: MinigameType;
+  scenario?: MinigameScenario;
   title: string;
   subtitle: string;
   primaryStat: 'combat' | 'intellect' | 'charisma' | 'forceLevel';

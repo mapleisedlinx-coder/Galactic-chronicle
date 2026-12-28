@@ -10,6 +10,9 @@ import type { RngFn } from '../enginePrimitives';
 import { EVENT_CHOICE_AGE_FLOORS } from '../eventAgeRules';
 import { JEDI_YOUNGLING_CONFIG, getJediYounglingEraConfig } from '../jediYounglingRecruitment';
 import { evaluateStatCheck, getJobById } from '../catalogIndex';
+import { checkJobEligibility } from './employment';
+import { isBusinessOwnerJob } from '../venuePortfolio';
+import { isOrganicPromotionTarget } from './pulse/career';
 
 export const RANDOM_EVENT_CHANCE = 0.78;
 
@@ -123,7 +126,19 @@ export function checkEventChoiceAvailable(
     const prefix=entryOffer?'living_career_entry__':'living_career_promo__';
     const job=catalog?.jobs.find(j=>pending.id.startsWith(prefix+encodeURIComponent(j.id)+'__'));
     if(!job) reasons.push('This career offer is no longer available. You can decline it.');
-    else ageFloor=Math.max(ageFloor,getJobMinimumAge(job));
+    else {
+      ageFloor=Math.max(ageFloor,getJobMinimumAge(job));
+      if (isBusinessOwnerJob(job.id) || (promotionOffer && isBusinessOwnerJob(state.currentJobId))) {
+        reasons.push('Company ownership and progression must be managed through Company HQ.');
+      } else if (entryOffer && state.currentJobId) {
+        reasons.push('You already have a role; this entry offer is no longer available.');
+      } else if (entryOffer && catalog) {
+        const eligibility = checkJobEligibility(state,job,catalog);
+        if(!eligibility.eligible) reasons.push(...eligibility.reasons);
+      } else if (promotionOffer && catalog && !isOrganicPromotionTarget(state,job.id,catalog)) {
+        reasons.push('This opening is not a declared promotion from your current role.');
+      }
+    }
   }
   // Some old era catalogs use the politics category even though older type enums omit it.
   if (String(pending?.category) === 'politics') ageFloor = Math.max(ageFloor, AGE_GATES.SENATE_FLOOR_POLITICS);

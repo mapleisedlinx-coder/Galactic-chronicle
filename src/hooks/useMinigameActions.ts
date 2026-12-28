@@ -1,4 +1,5 @@
-import { checkCrimeEligibility, checkFunMinigameEligibility, checkJobMinigameEligibility } from '../engine/catalogIndex';
+import { arcade } from '../engine/arcade';
+import { checkCrimeEligibility, checkFunMinigameEligibility, checkJobMinigameEligibility, getMinigamesForJob, getJobById } from '../engine/catalogIndex';
 import { useCallback, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import {
@@ -52,13 +53,17 @@ export function useMinigameActions() {
         showFeedback(gate.reasons[0] ?? 'Duty unavailable.');
         return;
       }
+      const currentJob = getJobById(catalog, state.currentJobId);
+      const canonical = currentJob && getMinigamesForJob(currentJob, catalog).find(item => item.id === mg.id && item.type === mg.type);
+      if (!canonical) return;
       playDatapadTone('confirm');
       setActiveMinigame({
         mode: 'job',
-        id: mg.id,
-        type: mg.type,
-        title: mg.title,
-        subtitle: mg.subtitle,
+        id: canonical.id,
+        type: canonical.type,
+        title: canonical.title,
+        subtitle: canonical.subtitle,
+        scenario: canonical.scenario,
       });
     },
     [state, catalog, showFeedback]
@@ -77,8 +82,8 @@ export function useMinigameActions() {
       mode: 'crime',
       id: crime.id,
       type: crime.minigameType,
-      title: crime.name,
-      subtitle: 'Win this minigame for a +24 heist skill bonus!',
+      title: crime.name + ' — ' + arcade[crime.minigameType].title,
+      subtitle: 'Win for +24 heist skill (+30 on mastery); losing incurs a −10 skill adjustment.',
     });
   }, [state, showFeedback]);
 
@@ -90,7 +95,7 @@ export function useMinigameActions() {
       id: 'escape_slice',
       type: 'slicer_override',
       title: `Breakout: ${state.prison.facilityName}`,
-      subtitle: 'Repeat the 4-node security cipher to drop the ray shields!',
+      subtitle: 'Repeat the two security light sequences in the correct order to drop the ray shields.',
     });
   }, [state?.prison]);
 

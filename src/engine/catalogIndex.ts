@@ -1,3 +1,5 @@
+import { getDutyMinigameScenario, getScenarioBriefing } from './minigameScenarios';
+import { arcade } from './arcade';
 import { getMeritMinigameAssignments, getMeritSpecialty, meritRoleContext } from './simulation/jobMeritProfiles';
 import { ADULT_AGE, MIN_DEFECTION_AGE } from './enginePrimitives';
 import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from './ageAndRoleGates';
@@ -834,12 +836,15 @@ export function getMinigamesForJob(job: JobData, catalog: GameCatalog): JobMinig
   const baseBonus = Math.max(250, Math.round(job.salary * 0.14));
   return assignments.map(([type, goal, primaryStat], idx) => {
     const rankContext = getJobMinimumAge(job) < 16 ? 'Supervised training simulation' : job.rankTier <= 2 ? 'Qualification' : job.rankTier <= 5 ? 'Specialist assignment' : job.rankTier <= 9 ? 'Team assessment' : job.rankTier <= 13 ? 'Division review' : 'Executive assessment';
+    const scenario = getDutyMinigameScenario(type, specialty, goal);
+    const briefing = scenario ? getScenarioBriefing(scenario) : arcade[type];
     return {
       id: `${job.id}__duty_${specialty}_${type}`,
       jobId: job.id,
       type,
+      scenario,
       title: `${job.title} — ${goal}`,
-      subtitle: `${rankContext} for ${job.title} (Tier ${job.rankTier}). Objective: ${goal}. ${meritRoleContext(job)}`,
+      subtitle: `${rankContext} for ${job.title} (Tier ${job.rankTier}). ${briefing.goal} ${meritRoleContext(job)}`,
       primaryStat,
       bonusCredits: Math.round(baseBonus * (1 + idx * 0.15)),
     };
@@ -872,17 +877,19 @@ export function checkJobMinigameEligibility(state: CharacterState, mg: JobMiniga
   if (!state.alive) reasons.push('Character is deceased');
   if (state.prison) reasons.push('Unavailable while incarcerated');
   if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) reasons.push('Resolve active alert first');
-  if (!job || mg.jobId !== job.id || !getMinigamesForJob(job, catalog).some(v => v.id === mg.id && v.type === mg.type)) {
+  const canonical = job && mg.jobId === job.id ? getMinigamesForJob(job, catalog).find(v => v.id === mg.id && v.type === mg.type) : undefined;
+  if (!job || !canonical) {
     reasons.push('Duty minigame is not part of your active assignment');
   } else if (!isJobAgeEligible(state.age, job)) {
     reasons.push(`Requires Age ${getJobMinimumAge(job)}+ for this assignment`);
   }
-  if (mg.primaryStat === 'forceLevel' && !state.forceSensitive && mg.type !== 'lightsaber_duel') reasons.push('Requires Force Sensitivity');
-  if (mg.type === 'lightsaber_duel') {
+  const actual = canonical ?? mg;
+  if (actual.primaryStat === 'forceLevel' && !state.forceSensitive && actual.type !== 'lightsaber_duel') reasons.push('Requires Force Sensitivity');
+  if (actual.type === 'lightsaber_duel') {
     if (state.age < AGE_GATES.FORCE_DUEL) reasons.push(`Requires Age ${AGE_GATES.FORCE_DUEL}+`);
     if (!state.forceSensitive) reasons.push('Requires Force Sensitivity');
   }
-  if ((mg.type === 'sabacc' || mg.type === 'cantina_pazaak') && state.age < AGE_GATES.SABACC_GAMBLING) reasons.push(`Requires Age ${AGE_GATES.SABACC_GAMBLING}+`);
+  if ((actual.type === 'sabacc' || actual.type === 'cantina_pazaak') && state.age < AGE_GATES.SABACC_GAMBLING) reasons.push(`Requires Age ${AGE_GATES.SABACC_GAMBLING}+`);
   if (isOutOfActions(state)) reasons.push('No annual actions remaining');
   return { eligible: reasons.length === 0, reasons };
 }

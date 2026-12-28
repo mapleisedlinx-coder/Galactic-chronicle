@@ -52,6 +52,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
   const paid = !!lock || !hasActionPoints(s);
   const maxBonus = getBonusApStatus(s).capped;
   const price = actionCostLabel(s,1,0);
+  const remote=Boolean(r.currentPlanetId && s.currentPlanetId && r.currentPlanetId!==s.currentPlanetId);
   const progress = !t ? 0 : stage === 'finished' ? 3 : t.path ? 2 : 1;
   const romance = canInvite(s,r) && canCourtRelationship(s,r) && r.friendsOnlyWith !== s.id;
   function reply(action: TieAction) {
@@ -146,7 +147,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
         onClick={() => {
           select(r.id);
           dispatch(runQuickSocialSpark(s, catalog, Math.random, r.id));
-        }}>Spend time with {r.name} · {price}</button>}
+        }}>{remote ? "Holo-call" : "Spend time with"} {r.name} · {price}</button>}
       {canPlan(s,r) && <ProjectPlans key={r.id} s={s} catalog={catalog} person={r} dispatch={dispatch}/>}
       {romance && <button type="button" data-testid="ties-court" className="ct-romance" disabled={paid}
         onClick={() => {

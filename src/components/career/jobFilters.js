@@ -1,3 +1,4 @@
+import { isBusinessOwnerJob } from '../../engine/venuePortfolio';
 import {
   ADULT_AGE,
   checkJobEligibility,
@@ -114,7 +115,7 @@ export function getEraFilterOptions(catalog, currentEraId) {
 export function formatJobSalary(job, eraData) {
   const currency = eraData?.currencyName ?? 'Credits';
   const amount = Number(job?.salary ?? 0).toLocaleString();
-  return `${amount} ${currency}/yr`;
+  return amount+" "+currency+"/yr"+(isBusinessOwnerJob(job?.id)?" target draw":"");
 }
 
 export function buildJobRequirements(job, state, catalog) {

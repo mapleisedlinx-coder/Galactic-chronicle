@@ -1,3 +1,5 @@
+import { getAvailableJobOperations } from '../engine/simulation/jobOperations';
+import { getActionRepeatPreview, scaleRewardByMultiplier } from '../engine/actionPoints';
 import { ADULT_AGE } from '../engine/enginePrimitives';
 import { AGE_GATES } from '../engine/ageAndRoleGates';
 import { hasEverydayChoice } from '../engine/yearChoices';
@@ -39,6 +41,8 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
 
   const isMinor = state.age < ADULT_AGE;
   const youthHustle = state.age < AGE_GATES.CONTRABAND_SMUGGLING;
+  const hustleFine = Math.min(Math.max(0, state.credits), 320);
+  const hustleActionCost = state.sandboxRules?.unlimitedActions ? '0 AP' : '1 AP';
   const activeJob = getJobById(catalog, state.currentJobId);
   const apLeft = Math.max(0, state.actionsRemaining ?? 0);
   const apMax = Math.max(apLeft, state.maxActionsPerYear ?? 3);
@@ -62,16 +66,10 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
     );
   };
 
-  const workLabel = isMinor
-    ? 'Study Hard'
-    : activeJob
-      ? 'Work Harder'
-      : 'Freelance Gig';
-  const workSub = isMinor
-    ? '+Intellect / Combat'
-    : activeJob
-      ? '+Merit · Overtime cr'
-      : '+Credits · +Intellect';
+  const routine=activeJob?getAvailableJobOperations(state,catalog).find(op=>op.riskTier==='routine'):undefined;
+  const repeat=routine?getActionRepeatPreview(state,'job_op:'+routine.id):null;
+  const workLabel=routine?routine.title.replace(' — '+activeJob?.title,''):isMinor?'Study Hard':activeJob?'Routine duty':'Freelance Gig';
+  const workSub=routine?'+'+scaleRewardByMultiplier(routine.meritReward,repeat?.multiplier??1)+' Merit · +'+scaleRewardByMultiplier(routine.creditReward,repeat?.multiplier??1).toLocaleString()+' cr · 1 AP':isMinor?'+Intellect / Combat':activeJob?'No routine available':'+Credits · +Intellect';
 
   return (
     <section
@@ -115,7 +113,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         <button
           type="button"
           data-testid="quick-act-work"
-          disabled={disabled || state.age < AGE_GATES.SCHOOL_STUDY}
+          disabled={disabled || state.age < AGE_GATES.SCHOOL_STUDY || (Boolean(activeJob)&&!routine)}
           title={state.age < AGE_GATES.SCHOOL_STUDY ? `Unlocks at Age ${AGE_GATES.SCHOOL_STUDY}+` : undefined}
           onClick={() => dispatchResult(runQuickWorkOrStudy(state, catalog))}
           className="group min-w-0 min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#38BDF8]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
@@ -158,7 +156,9 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
           type="button"
           data-testid="quick-act-hustle"
           disabled={disabled || state.age < AGE_GATES.YOUTH_SIDE_HUSTLE}
-          title={state.age < AGE_GATES.YOUTH_SIDE_HUSTLE ? `Unlocks at Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+` : undefined}
+          title={state.age < AGE_GATES.YOUTH_SIDE_HUSTLE ? `Unlocks at Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+` : youthHustle
+            ? `${hustleActionCost} · 72% chance of a dare payout and morale gain; a failed prank costs 4 morale.`
+            : `${hustleActionCost} · 68% chance of earning credits; failure costs ${hustleFine} cr, +4 Heat and −3 morale.`}
           onClick={() => dispatchResult(runQuickHustleOrPrank(state))}
           className="group min-w-0 min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#E0A43E]/60 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
@@ -170,7 +170,9 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
               {youthHustle ? 'Pull Prank' : 'Side Hustle'}
             </span>
             <span className="block text-[10px] text-[#8FA0B5] whitespace-normal break-words">
-              {state.age < AGE_GATES.YOUTH_SIDE_HUSTLE ? `Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+` : youthHustle ? 'Dares · +Morale' : 'Fast cash · +Streak'}
+              {state.age < AGE_GATES.YOUTH_SIDE_HUSTLE ? `Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+` : youthHustle
+                ? `${hustleActionCost} · 72% win · risk −4 morale`
+                : `${hustleActionCost} · 68% win · risk −${hustleFine} cr, +4 Heat, −3 morale`}
             </span>
           </span>
         </button>

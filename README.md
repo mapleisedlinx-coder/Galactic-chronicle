@@ -60,6 +60,9 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 9.5.2 — Player Experience
+[Playthrough friction audit and fixes](docs/player-experience.md) · [minigame title alignment](docs/minigame-title-alignment.md). Duty objectives match their actual game, Quick Work uses the real job routine, repeated activities honor the disclosed diminishing returns, a founder is paid only from company operating receipts, and career offers and travel use consistent eligibility and wording.
+
 ### 9.5.1 — Career & Enterprise
 [Business sale and profession-specific work guide](docs/career-and-enterprise.md). Leave a business role through a transparent sale including company-owned venues, or remain on the business ladder and retain the company. **My Path → Current role** now offers specialized playable assignments matched to the character’s actual job and tier.
 

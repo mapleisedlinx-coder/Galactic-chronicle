@@ -36,7 +36,7 @@ try {
  await clinic.getByTestId('job-duty-minigame').first().click();
  const arena=clinic.getByTestId('arena');await arena.waitFor();
  assert.equal(await arena.getAttribute('data-game'),'bacta_surgery');
- assert.match(await arena.getByRole('heading').first().innerText(),/Bacta Surgeon.*Clinical triage simulator/i);
+ assert.match(await arena.getByRole('heading').first().innerText(),/Bacta Surgeon.*Clinical trauma stabilization/i);
  await clinic.getByTestId('bacta-surgery-game').waitFor();
  for(const [tool,node] of [['e','1'],['q','2'],['w','3'],['w','4'],['e','5'],['q','6']]){
   await clinic.keyboard.press(tool);await clinic.keyboard.press(node);

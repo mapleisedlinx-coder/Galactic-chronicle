@@ -3,11 +3,11 @@
     {
       "id": "fun_sabacc",
       "type": "sabacc",
-      "name": "Corellian Spike Sabacc",
+      "name": "Kessel Sabacc",
       "minAge": 18,
       "cost": 150,
       "requiresForceSensitive": false,
-      "description": "Lock cards behind an Interference Field, roll Chance Cubes for Spike Shifts, and raise stakes to hit Pure Sabacc (0)!",
+      "description": "Draw Sand and Blood cards, aim for the strongest matching pair, and use Shift Tokens or optional tricks before showdown.",
       "rewardCredits": 580,
       "rewardStats": {
         "charisma": 5,
@@ -38,11 +38,11 @@
     {
       "id": "fun_tactical_skirmish",
       "type": "tactical_skirmish",
-      "name": "Tactical Squad Blaster Skirmish",
+      "name": "Tactical Squad Skirmish",
       "minAge": 12,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Swap cover lanes, dodge red sniper sights, manage blaster heat, and hurl thermal detonators across 2 armored waves.",
+      "description": "Command a squad on a tactical grid. Move into cover, attack enemies, and use overwatch and thermal abilities to defeat the opposing team.",
       "rewardCredits": 460,
       "rewardStats": {
         "combat": 7,
@@ -60,7 +60,7 @@
       "minAge": 14,
       "cost": 100,
       "requiresForceSensitive": false,
-      "description": "Infiltrate a laser-swept vault grid, dodge security holocams with EMP Cloak, crack 3 Vault Cores, and reach the airlock.",
+      "description": "Move through a laser-swept vault, use limited EMP Cloak charges, retrieve three data cores and reach the unlocked airlock before the alarm fills.",
       "rewardCredits": 640,
       "rewardStats": {
         "intellect": 6,
@@ -78,7 +78,7 @@
       "minAge": 14,
       "cost": 150,
       "requiresForceSensitive": false,
-      "description": "Read HoloNet market wire catalysts, trade Coaxium & Bacta futures across 10 ticks, and beat the target profit floor.",
+      "description": "Read HoloNet market news, buy and sell Coaxium and Bacta over ten market ticks, and reach the target final net worth.",
       "rewardCredits": 620,
       "rewardStats": {
         "intellect": 6,
@@ -96,7 +96,7 @@
       "minAge": 14,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Man the dorsal quad-laser cannon across 3 escalating waves—shoot down TIE Interceptors, Bombers, and Proton Torpedoes!",
+      "description": "Sweep fire through three waves of interceptors, bombers and torpedoes. Destroy 12 attackers before the shields fail; vent to manage gun heat.",
       "rewardCredits": 480,
       "rewardStats": {
         "combat": 7,
@@ -129,11 +129,11 @@
     {
       "id": "fun_swoop_run",
       "type": "smuggler_run",
-      "name": "Canyon Swoop Reflex Run",
+      "name": "Four-Lane Orbital Blockade Run",
       "minAge": 14,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Pilot through a 4-lane asteroid & tractor-sweep trench while scooping coaxium cells and shield orbs.",
+      "description": "Steer a ship through nine orbital blockade gates in four lanes, avoid unsafe lanes and tractor sweeps, and collect gold Coaxium cells.",
       "rewardCredits": 300,
       "rewardStats": {
         "combat": 5,
@@ -148,11 +148,11 @@
     {
       "id": "fun_dejarik",
       "type": "diplomacy_senate",
-      "name": "Dejarik Holo-Chess Match",
+      "name": "Senate Floor Debate Simulator",
       "minAge": 6,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Outsmart a holographic Dejarik strategist across 5 turns while managing Coalition Leverage and Rival Composure.",
+      "description": "Choose debate tactics over five rounds. Preserve composure, win three rounds or reach 55% coalition leverage.",
       "rewardCredits": 200,
       "rewardStats": {
         "intellect": 6,
@@ -185,11 +185,11 @@
     {
       "id": "fun_podrace_circuit",
       "type": "podrace_boost",
-      "name": "Boonta Eve Podrace Circuit",
+      "name": "Boonta Eve Canyon Circuit",
       "minAge": 14,
       "cost": 200,
       "requiresForceSensitive": false,
-      "description": "Race 2 laps against a rival pod through flame hazards and coolant rings without redlining your twin turbines.",
+      "description": "Steer through a three-lane desert circuit, boost on open ground and cool your engines at cyan gates. Finish with shields intact; beat the rival for extra score.",
       "rewardCredits": 900,
       "rewardStats": {
         "combat": 6,
@@ -222,11 +222,11 @@
     {
       "id": "fun_holo_vault",
       "type": "holo_decrypt",
-      "name": "Aurebesh Cipher Lock Challenge",
+      "name": "Aurebesh Holo-Ring Cipher",
       "minAge": 10,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Align coupled concentric Aurebesh holocron rings clockwise or counter-clockwise across a 2-layer vault seal.",
+      "description": "Align three coupled concentric cipher rings before time expires. The inner ring also rotates the middle ring.",
       "rewardCredits": 360,
       "rewardStats": {
         "intellect": 8,
@@ -280,7 +280,7 @@
       "minAge": 12,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Diagnose 6 trauma nodes across 2 waves using Bacta Gel, Micro-Suture, and Defib Pulse on a live ECG monitor.",
+      "description": "Stabilize six trauma sites with Bacta Gel, Micro-Suture and Defib Pulse before the patient’s stability reaches zero. Matching the tool improves recovery.",
       "rewardCredits": 360,
       "rewardStats": {
         "intellect": 7,
@@ -294,11 +294,11 @@
     {
       "id": "fun_tractor_escape",
       "type": "tractor_escape",
-      "name": "Star Destroyer Tractor Escape",
+      "name": "Capital-Ship Tractor Escape",
       "minAge": 12,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Manage thruster overboost heat, vent plasma coolant, and overload all 3 cruiser tractor emitters to jump clear!",
+      "description": "Manage thruster heat, vent coolant and overload three tractor emitters before boosting clear of the capital ship.",
       "rewardCredits": 520,
       "rewardStats": {
         "combat": 6,
@@ -335,7 +335,7 @@
       "minAge": 14,
       "cost": 100,
       "requiresForceSensitive": false,
-      "description": "Deploy seismic transponder probes across a 5x5 sector holo-grid to triangulate and capture a fugitive before they jump.",
+      "description": "Use five sensor probes to triangulate a hidden transponder on a 5×5 grid, then confirm the sector in two capture attempts or fewer.",
       "rewardCredits": 660,
       "rewardStats": {
         "intellect": 6,
@@ -410,7 +410,7 @@
       "minAge": 12,
       "cost": 50,
       "requiresForceSensitive": false,
-      "description": "Decode priority allied packets across 3 encrypted frequency bands while jamming Imperial counter-trace spikes.",
+      "description": "Receive six points of intelligence across three encrypted frequency bands, avoid hostile trace spikes and use a jammer or go dark to reduce trace risk.",
       "rewardCredits": 520,
       "rewardStats": {
         "intellect": 7,
@@ -424,11 +424,11 @@
     {
       "id": "fun_imperial_code_cylinder",
       "type": "imperial_code_cylinder",
-      "name": "Imperial Chain-Code Breaker",
+      "name": "Aurebesh Chain-Code Breaker",
       "minAge": 14,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Deduce a 4-glyph Aurebesh security cylinder sequence in 6 probes using exact-slot and misplaced feedback telemetry.",
+      "description": "Deduce a four-glyph Aurebesh security-cylinder sequence in six probes using exact-slot and misplaced-glyph feedback.",
       "rewardCredits": 480,
       "rewardStats": {
         "intellect": 8,

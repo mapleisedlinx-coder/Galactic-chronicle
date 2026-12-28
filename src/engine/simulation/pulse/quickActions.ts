@@ -1,3 +1,4 @@
+import { getAvailableJobOperations, executeJobOperation } from '../jobOperations';
 import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from '../../ageAndRoleGates';
 import { prependChronicle } from '../../chronicle/entries';
 import { remember } from '../../sharedLife';
@@ -37,6 +38,13 @@ export function runQuickWorkOrStudy(
   if (activeJob && !isJobAgeEligible(state.age,activeJob)) return {
     state,success:false,tone:'alert',message:`This role requires Age ${getJobMinimumAge(activeJob)}+.`,
   };
+  // Same actual routine and AP ledger entry as the Current role panel.
+  if(activeJob){
+    const routine=getAvailableJobOperations(state,catalog).find(op=>op.riskTier==='routine');
+    if(!routine)return {state,success:false,tone:'alert',message:'No routine assignment is available in this role.'};
+    const result=executeJobOperation(state,routine.id,catalog,rng);
+    return {state:result.state,success:result.success,tone:result.success?(result.passed?'credits':'confirm'):'alert',message:result.message};
+  }
   const ap = spendActionPoint(state, 'quick:work_study');
   if (!ap.allowed) {
     return { state, success: false, tone: 'alert', message: 'Out of actions this year — tap Advance 1 Year!' };
@@ -70,44 +78,6 @@ export function runQuickWorkOrStudy(
             age: s.age,
             type: 'life' as const,
             title: focusCombat ? 'Quick Drill Sprint' : 'Focused Study Sprint',
-            body: msg,
-          }, s.chronicle),
-      },
-    };
-  }
-
-  const job = getJobById(catalog, s.currentJobId);
-  if (job) {
-    const meritGain = 11 + Math.floor(rng() * 5);
-    const overtimePay = Math.max(350, Math.round(job.salary * 0.09));
-    const nextCredits = s.credits + overtimePay;
-    const nextRels = s.relationships.map((r) =>
-      r.alive !== false && r.role === 'Boss'
-        ? { ...r, affinity: clamp(r.affinity + 5, 0, 100) }
-        : r
-    );
-    const msg = `Worked overtime as ${job.title}: +${meritGain} Merit, +${overtimePay.toLocaleString()} cr, Boss impressed!`;
-    return {
-      success: true,
-      tone: 'credits',
-      message: msg,
-      state: {
-        ...s,
-        credits: nextCredits,
-        peakCredits: Math.max(s.peakCredits, nextCredits),
-        promotionMerit: clamp((s.promotionMerit ?? 0) + meritGain, 0, 100),
-        stats: {
-          ...s.stats,
-          intellect: clamp(s.stats.intellect + 1, 0, 100),
-          morale: clamp(s.stats.morale - 2, 0, 100),
-        },
-        relationships: nextRels,
-        chronicle: prependChronicle({
-            id: makeLogId('q_work', s.currentYear, s.age, s.chronicle.length + 1),
-            year: s.currentYear,
-            age: s.age,
-            type: 'career' as const,
-            title: `Extra Shift — ${job.title}`,
             body: msg,
           }, s.chronicle),
       },
@@ -166,6 +136,7 @@ export function runQuickSocialSpark(
     const sp = pick(era?.speciesPool ?? [{ name: 'Human', id: 'human' }], rng);
     const name = makeUniqueNpcName(s.relationships, rng);
     const role = s.age < ADULT_AGE ? 'Classmate' : s.age < AGE_GATES.PLANETARY_DATING ? 'Friend' : rng() < 0.55 ? 'Admirer' : 'Friend';
+    const meetingWorld=catalog.planets.find(p=>p.id===s.currentPlanetId)?.name??s.homeworld;
     const rec: RelationshipRecord = {
       id: `rel_quick_${s.currentYear}_${s.relationships.length}`,
       name,
@@ -175,7 +146,9 @@ export function runQuickSocialSpark(
       age: Math.max(s.age < AGE_GATES.PLANETARY_DATING ? 6 : 19, s.age + Math.floor(rng() * 5) - 2),
       affinity: 68,
       alive: true,
-      loreBio: `Met during a spontaneous outing on ${s.homeworld}.`,
+      currentPlanetId:s.currentPlanetId,
+      currentHomeworld:meetingWorld,
+      loreBio: `Met during a spontaneous outing on ${meetingWorld}.`,
     };
     const newContact = startTie(s, rec);
     const start = newContact.closeTie;
@@ -207,6 +180,18 @@ export function runQuickSocialSpark(
   // Friendship never silently commits either character to a romance.
   const target = chosen ?? pick(living, rng);
   const affinity = clamp(target.affinity + 11 + Math.floor(rng() * 6), 0, 100);
+  if(target.currentPlanetId && s.currentPlanetId && target.currentPlanetId!==s.currentPlanetId){
+    // A known off-world relationship can still grow through a holo-call;
+    // do not invent an in-person ferry trip or change either person's location.
+    const remoteAffinity=clamp(target.affinity+6+Math.floor(rng()*4),0,100);
+    const world=catalog.planets.find(p=>p.id===target.currentPlanetId)?.name??target.currentHomeworld??'another world';
+    const message='Caught up with '+target.name+' over the HoloNet ('+world+'). +'+(remoteAffinity-target.affinity)+' bond.';
+    return {success:true,tone:'confirm',message,state:{...s,
+      relationships:s.relationships.map(r=>r.id===target.id?remember(s,{...r,affinity:remoteAffinity},message):r),
+      stats:{...s.stats,morale:clamp(s.stats.morale+3,0,100),charisma:clamp(s.stats.charisma+1,0,100)},
+      chronicle:prependChronicle({id:makeLogId('q_holocall',s.currentYear,s.age,s.chronicle.length+1),
+        year:s.currentYear,age:s.age,type:'life',title:'Holo-call with '+target.name,body:message},s.chronicle)}};
+  }
   const updated = startTie(s, { ...target, affinity });
   const opening = !memory(s, target) && updated.closeTie ? tieStories[updated.closeTie.kind].opening : '';
   const msg = [opening || 'You spent time with ' + target.name + '.', '+' + (affinity - target.affinity) + ' bond.'].join(' ');

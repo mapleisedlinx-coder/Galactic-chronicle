@@ -93,7 +93,7 @@ export function getReachabilityColors(status: QuickTravelReachStatus): {
         dotFill: '#E0A43E',
         dotStroke: '#FFF3D6',
         arcStroke: '#E0A43E',
-        statusText: 'Home Base',
+        statusText: 'Current location',
       };
     case 'ship_direct':
       return {
@@ -1841,7 +1841,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
           <>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span className="w-2.5 h-2.5 rounded-full bg-[#E0A43E] ring-2 ring-[#E0A43E]/35 shrink-0" />
-              Home Base
+              Current location
             </span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span className="w-2.5 h-2.5 rounded-full bg-[#4EA8DE] shrink-0" />
@@ -2162,7 +2162,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
               activeEntry.isHomeBase ? (
                 <span className="min-h-[44px] px-3.5 rounded-lg border border-[#E0A43E]/50 bg-[#231B0E] text-xs font-semibold text-[#F5C96B] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                   <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Current Home Base
+                  Current location
                 </span>
               ) : activeEntry.status === 'locked_ship' ? (
                 <button

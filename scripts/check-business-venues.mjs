@@ -43,6 +43,28 @@ try {
  await noFirm.getByTestId('venues-open-company').click();
  const found=first.getByTestId('business-start-solo-btn');await found.waitFor();assert.ok(await found.isEnabled());await found.click();
  await first.waitForFunction(()=>!!JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.businessEmpire);
+ // 9.5.2: real operating income and direct career-specific Quick Work share the same ledger.
+ const initialFounder=await read(first);
+ const receipts=first.getByTestId('business-kpi-revenue');await receipts.waitFor();
+ const pnl=await receipts.locator('..').innerText();
+ assert.match(pnl,/Operating expenses \(incl. management\)/);
+ assert.match(pnl,/Your compensation|Management compensation/);
+ await first.getByTestId('mobile-tab-self').click();
+ const work=first.getByTestId('quick-act-work');await work.waitFor();
+ assert.match(await work.innerText(),/Solo Counter/);
+ await work.click();
+ await first.waitForFunction(n=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.actionsRemaining===n,initialFounder.actionsRemaining-1);
+ const worked=await read(first);
+ assert.ok(worked.credits>initialFounder.credits);
+ assert.ok((worked.promotionMerit??0)>(initialFounder.promotionMerit??0));
+ assert.doesNotMatch(worked.chronicle[0].body,/Boss impressed/);
+ await work.click();
+ await first.waitForFunction(n=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.actionsRemaining===n,initialFounder.actionsRemaining-2);
+ const second=await read(first);
+ assert.ok(second.credits-worked.credits<worked.credits-initialFounder.credits);
+ assert.ok(second.promotionMerit-worked.promotionMerit<worked.promotionMerit-(initialFounder.promotionMerit??0));
+ await first.getByTestId('mobile-tab-path').click();
+ await first.getByTestId('path-subtab-company').click();
  const ownedBefore=await read(first);
  const hq=await companyMarket(first);
  const buy=hq.getByTestId('buy-venue-spaceport_cantina');

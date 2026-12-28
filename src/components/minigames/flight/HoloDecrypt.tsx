@@ -1,4 +1,5 @@
 import React from 'react';
+import type { MinigameScenario } from '../../../engine/minigameScenarios';
 import { useEffect, useRef, useState } from 'react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../../engine/eraLoreProfile';
 import {
@@ -17,7 +18,9 @@ import { RunMeter } from '../RunMeter';
 export const HoloDecryptGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
+  const record = scenario?.kind === 'record_decrypt';
   const eraLore = lore ?? getEraCombatLore();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [rings, setRings] = useState<[number, number, number]>(() => createHoloDecryptRings());
@@ -51,7 +54,7 @@ export const HoloDecryptGame: React.FC<{
     const H = c.height;
     const cx = W / 2;
     const cy = H / 2;
-    paintBackdrop(ctx, W, H, 'sanctum', { dim: 0.42 });
+    paintBackdrop(ctx, W, H, record ? 'durasteel' : 'sanctum', { dim: 0.42 });
 
     // Top alignment keystone marker (12 o'clock)
     ctx.fillStyle = '#34d399';
@@ -114,7 +117,7 @@ export const HoloDecryptGame: React.FC<{
     ctx.fill();
     paintVignette(ctx, W, H, 0.42);
     paintCornerBevels(ctx, W, H, 'rgba(251, 191, 36, 0.45)');
-  }, [rings, selectedRing]);
+  }, [rings, selectedRing, record]);
 
   const rotateRing = (idx: 0 | 1 | 2, dir: 1 | -1) => {
     if (doneRef.current) return;
@@ -155,24 +158,25 @@ export const HoloDecryptGame: React.FC<{
         label="Seconds"
         value={timeLeft}
         max={24}
-        cue={timeLeft <= 6 ? 'Last few turns' : 'Inner ring moves two rings'}
+        cue={timeLeft <= 6 ? 'Last few turns' : record ? 'Validation ring also shifts index ring' : 'Inner ring moves two rings'}
         alert={timeLeft <= 6}
       />
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular text-slate-300">
-        <span className="text-sky-300 font-semibold">{eraLore.codeAgency} · Align to 0°</span>
+        <span className="text-sky-300 font-semibold">{record ? scenario.label : eraLore.codeAgency} · Align to 0°</span>
         <span className="text-amber-200">
           Moves {moves} · {timeLeft}s
         </span>
       </div>
+      {record && <p className="text-xs text-slate-300">Authenticate {scenario.subject} by aligning the source, index and validation seals to the authorized reference mark. Start with validation; it also shifts the index.</p>}
       <canvas
         ref={canvasRef}
         width={420}
         height={220}
-        aria-label="Concentric astrolabe lock rings"
+        aria-label={record ? `${scenario.subject} verification rings` : "Concentric astrolabe lock rings"}
         className="w-full rounded-xl border border-slate-700/80 block shadow-lg shadow-black/40"
       />
       <div className="grid grid-cols-3 gap-2">
-        {(['Outer', 'Middle', 'Inner'] as const).map((lbl, idx) => (
+        {(record ? ['Source', 'Index', 'Validation'] : ['Outer', 'Middle', 'Inner']).map((lbl, idx) => (
           <div
             key={lbl}
             className={`rounded-xl border p-2 space-y-1.5 ${
@@ -190,6 +194,7 @@ export const HoloDecryptGame: React.FC<{
               <button
                 type="button"
                 onClick={() => rotateRing(idx as 0 | 1 | 2, -1)}
+                aria-label={record ? `Turn ${lbl} verification ring counterclockwise` : undefined}
                 className="min-h-[44px] rounded-lg border border-slate-600 bg-slate-800 text-xs font-bold text-white hover:border-amber-400"
               >
                 -45°
@@ -197,6 +202,7 @@ export const HoloDecryptGame: React.FC<{
               <button
                 type="button"
                 onClick={() => rotateRing(idx as 0 | 1 | 2, 1)}
+                aria-label={record ? `Turn ${lbl} verification ring clockwise` : undefined}
                 className="min-h-[44px] rounded-lg border border-slate-600 bg-slate-800 text-xs font-bold text-white hover:border-amber-400"
               >
                 +45°

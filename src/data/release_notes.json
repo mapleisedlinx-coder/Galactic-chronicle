@@ -1,8 +1,8 @@
 {
-  "version": "9.5.1",
-  "codename": "Career & Enterprise",
-  "releasedLabel": "Version 9.5.1",
-  "summary": "Turn your business into a real asset with carefully valued sales and clean ownership transfers, and build merit through distinct, playable assignments matched to each actual job and tier.",
+  "version": "9.5.2",
+  "codename": "Player Experience",
+  "releasedLabel": "Version 9.5.2",
+  "summary": "A playthrough should make sense from first action to retirement: accurate minigame objectives and controls, real company-funded compensation, honest repeat rewards, eligible job offers, and clearer travel and risk.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v952_games",
+      "title": "Minigames play like their title",
+      "metric": "12 contextual variants · 52,345 duty assignments audited",
+      "category": "life",
+      "jumpTarget": "career",
+      "summary": "Clinical treatment, lawful packing, equipment calibration, professional negotiation, communications, and other scenarios now expose real matching goals and controls. Underage training remains supervised, with three starting games and more at later tiers."
+    },
+    {
+      "id": "v952_work",
+      "title": "Work that actually belongs to your job",
+      "metric": "Role-specific one-tap work · honest repeat rewards",
+      "category": "life",
+      "jumpTarget": "career",
+      "summary": "Quick Work uses the exact same actual routine assignment as Current Role, shares the AP ledger, and displays reduced credits and merit after repeats. Duty operations and minigames apply the same diminishing return policy."
+    },
+    {
+      "id": "v952_business",
+      "title": "Company income is real company income",
+      "metric": "Receipts → operating expenses → owner compensation → profit",
+      "category": "life",
+      "jumpTarget": "career",
+      "summary": "Company HQ accounts for management compensation before dividends. Owner draw is limited to operating receipts and local markets; the household budget matches actual company pay. Solo founders no longer receive invented boss reviews."
+    },
+    {
+      "id": "v952_truth",
+      "title": "Fewer playthrough contradictions",
+      "metric": "Actual role eligibility · honest risk · visit vs move",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Recruiters cannot bypass age, standing, location or career eligibility. Stale promotions cannot assign unrelated posts. Travel logs distinguish visiting from relocation, new contacts are met on the actual world, and Side Hustle shows its downside before spending AP."
+    },
     {
       "id": "v951_sale",
       "title": "Businesses can be sold",

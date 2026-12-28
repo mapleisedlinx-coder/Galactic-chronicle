@@ -1,9 +1,10 @@
 import { prependChronicle } from '../chronicle/entries';
-import { spendActionPoint } from '../actionPoints';
+import { getActionRepeatPreview, scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import type {
   CharacterState,
   ChronicleEntry,
   GameCatalog,
+  JobMinigameDef,
   MinigameOutcomePayload,
   MinigameStatsRecord,
   MinigameType,
@@ -34,6 +35,29 @@ function recordMinigameStats(
     base.bestScoreByType[mgType] = Math.max(prevBest, Math.round(score));
   }
   return base;
+}
+
+/** Canonical preview and settlement share the same action-ledger multiplier. */
+export function getJobMinigameRewardPreview(
+  state: CharacterState,
+  mg: JobMinigameDef,
+  won = true,
+  mastery = false,
+  multiplier = getActionRepeatPreview(state, `minigame:job:${mg.id}`).multiplier
+) {
+  const arcadeMastery = getArcadeMasterySummary(state);
+  const rawBonus = won ? mg.bonusCredits : Math.round(mg.bonusCredits * 0.2);
+  const masteryMult = won ? 1 + arcadeMastery.dutyCreditBonusPct / 100 : 1;
+  const baseBonus = won && mastery ? Math.round(rawBonus * 1.45) : rawBonus;
+  const scale = (value:number) => scaleRewardByMultiplier(value,multiplier);
+  return {
+    credits:scale(Math.round(baseBonus*masteryMult)),
+    rep:scale(won ? mastery ? 11 : 7 : -2),
+    merit:scale(won ? (mastery ? 34 : 22) + arcadeMastery.dutyMeritBonus : 6),
+    stat:scale(won ? mastery ? 7 : 5 : 1),
+    morale:scale(won ? mastery ? 7 : 5 : -2),
+    pct:Math.round(multiplier*100),
+  };
 }
 
 /**
@@ -164,23 +188,16 @@ export function applyMinigameOutcome(
   const gate = checkJobMinigameEligibility(state, mg, catalog);
   if (!gate.eligible) return { state, success: false, message: gate.reasons[0] ?? 'Duty unavailable.' };
 
-  const arcadeMastery = getArcadeMasterySummary(state);
-  const rawBonus = payload.won ? mg.bonusCredits : Math.round(mg.bonusCredits * 0.2);
-  const masteryMult = payload.won ? 1 + arcadeMastery.dutyCreditBonusPct / 100 : 1;
-  const baseBonusCredits = payload.won && isMastery ? Math.round(rawBonus * 1.45) : rawBonus;
-  const bonusCredits = Math.round(baseBonusCredits * masteryMult);
+  const reward = getJobMinigameRewardPreview(state, mg, payload.won, isMastery, apMg.multiplier);
+  const bonusCredits = reward.credits;
   const nextCredits = state.credits + bonusCredits;
-  const repGain = payload.won ? (isMastery ? 11 : 7) : -2;
-  const meritGain = payload.won
-    ? (isMastery ? 34 : 22) + arcadeMastery.dutyMeritBonus
-    : 6;
+  const repGain = reward.rep;
+  const meritGain = reward.merit;
   const nextMerit = clamp((state.promotionMerit ?? 0) + meritGain, 0, 100);
   const nextRep = { ...state.factionRep };
   nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) + repGain, -100, 100);
 
-  const statBoost: StatModifiers = payload.won
-    ? { [mg.primaryStat]: isMastery ? 7 : 5, morale: isMastery ? 7 : 5 }
-    : { [mg.primaryStat]: 1, morale: -2 };
+  const statBoost: StatModifiers = { [mg.primaryStat]: reward.stat, morale: reward.morale };
   const updated = applyScaledStatMods(apMg.state, statBoost);
   const jobMgStatVal = updated.applied[mg.primaryStat];
   const jobMgStatLabel =
@@ -192,6 +209,7 @@ export function applyMinigameOutcome(
           ? 'CBM'
           : 'CHR';
   const jobMgStatNote = jobMgStatVal > 0 ? ` · +${jobMgStatVal} ${jobMgStatLabel}` : '';
+  const repeatNote = reward.pct < 100 ? ` · ${reward.pct}% repeat/overtime gain` : '';
 
   const entry: ChronicleEntry = {
     id: makeLogId('mg_job', state.currentYear, state.age, state.chronicle.length + 1),
@@ -202,15 +220,15 @@ export function applyMinigameOutcome(
       ? `${isMastery ? 'Exemplary Duty Mastery' : 'Duty Mastery'}: ${mg.title}`
       : `Duty Shift: ${mg.title}`,
     body: payload.won
-      ? `Completed ${mg.title} (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus, +${repGain} faction standing, and +${meritGain} Promotion Merit (${nextMerit}/100)${jobMgStatNote}.`
-      : `Completed ${mg.title} with lessons learned (Score ${payload.score}), earning ${bonusCredits.toLocaleString()} credits in overtime and +${meritGain} Promotion Merit.`,
+      ? `Completed ${mg.title} (Score ${payload.score}), earning a ${bonusCredits.toLocaleString()}-credit commendation bonus, +${repGain} faction standing, and +${meritGain} Promotion Merit (${nextMerit}/100)${jobMgStatNote}${repeatNote}.`
+      : `Completed ${mg.title} with lessons learned (Score ${payload.score}), earning ${bonusCredits.toLocaleString()} credits in overtime and +${meritGain} Promotion Merit${repeatNote}.`,
   };
 
   return {
     success: true,
     message: payload.won
-      ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit${jobMgStatNote}.`
-      : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit).`,
+      ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit${jobMgStatNote}${repeatNote}.`
+      : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit)${repeatNote}.`,
     state: {
       ...apMg.state,
       credits: nextCredits,

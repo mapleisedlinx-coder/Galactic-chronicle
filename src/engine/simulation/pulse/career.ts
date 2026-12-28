@@ -5,23 +5,29 @@ import type { RngFn } from '../../enginePrimitives';
 import { getJobById } from '../../catalogIndex';
 import type { CharacterState, EventData, GameCatalog, JobData } from '../../types';
 import { pick, makePulseChoice } from './choices';
+import { checkJobEligibility } from '../employment';
+
+function declaredPromotionTargets(job: JobData): string[] {
+  return [...new Set([
+    job.promotionPath?.nextJobId ?? job.promotion_path,
+    ...(job.promotionPath?.branchJobIds ?? job.promotion_paths ?? []),
+  ].filter((id): id is string => Boolean(id)))];
+}
 
 function findNextPromotionJob(currentJob: JobData, catalog: GameCatalog): JobData | null {
-  const directId = currentJob.promotionPath?.nextJobId ?? currentJob.promotion_path ?? null;
-  if (directId) {
-    const j = getJobById(catalog, directId);
-    if (j) return j;
-  }
-  const branchId = currentJob.promotionPath?.branchJobIds?.[0] ?? currentJob.promotion_paths?.[0] ?? null;
-  if (branchId) {
-    const j = getJobById(catalog, branchId);
-    if (j) return j;
-  }
-  // Fallback: next higher tier job in the same faction
-  const sameFaction = catalog.jobs
-    .filter((j) => j.faction === currentJob.faction && j.rankTier === currentJob.rankTier + 1)
-    .sort((a, b) => a.salary - b.salary);
-  return sameFaction[0] ?? null;
+  // A role without an explicit promotion path is not a ladder to an unrelated
+  // job of the same faction and next tier.
+  return declaredPromotionTargets(currentJob).map(id => getJobById(catalog,id))
+    .find(job => job && !getBusinessTierFromJobId(job.id)) ?? null;
+}
+
+/** A stale review may never appoint somebody outside the declared current-role path. */
+export function isOrganicPromotionTarget(state: CharacterState, targetId: string, catalog: GameCatalog): boolean {
+  const current = getJobById(catalog,state.currentJobId);
+  const target = getJobById(catalog,targetId);
+  return Boolean(current && target && !getBusinessTierFromJobId(current.id) &&
+    !getBusinessTierFromJobId(target.id) && isJobAgeEligible(state.age,current) &&
+    isJobAgeEligible(state.age,target) && declaredPromotionTargets(current).includes(targetId));
 }
 
 /**
@@ -43,7 +49,7 @@ export function evaluateOrganicCareerEvent(
     if (rng() > 0.36) return null;
     const entryPool = catalog.jobs.filter(
       (j) =>
-        j.rankTier <= 2 && getBusinessTierFromJobId(j.id)<=Math.max(1,state.businessEmpire?.peakTier??0) && isJobAgeEligible(state.age,j) &&
+        j.rankTier <= 2 && !getBusinessTierFromJobId(j.id) && checkJobEligibility(state,j,catalog).eligible &&
         j.faction === state.factionId &&
         (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
         (!j.era.length || j.era.includes(state.eraId))
@@ -53,7 +59,7 @@ export function evaluateOrganicCareerEvent(
         ? entryPool
         : catalog.jobs.filter(
             (j) =>
-              j.rankTier <= 2 && getBusinessTierFromJobId(j.id)<=Math.max(1,state.businessEmpire?.peakTier??0) && isJobAgeEligible(state.age,j) &&
+              j.rankTier <= 2 && !getBusinessTierFromJobId(j.id) && checkJobEligibility(state,j,catalog).eligible &&
               (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
               (!j.era.length || j.era.includes(state.eraId))
           );
@@ -91,7 +97,8 @@ export function evaluateOrganicCareerEvent(
 
   // B. Employed adult: Promotion Review / Headhunter Poach / Coworker Drama
   const currentJob = getJobById(catalog, state.currentJobId);
-  if (!currentJob || !isJobAgeEligible(state.age,currentJob)) return null;
+  // Owners progress through their actual company, not a fictional boss review/signing bonus.
+  if (!currentJob || !isJobAgeEligible(state.age,currentJob) || getBusinessTierFromJobId(currentJob.id)) return null;
 
   const boss = (state.relationships ?? []).find((r) => r.alive !== false && r.role === 'Boss');
   const coworker = (state.relationships ?? []).find((r) => r.alive !== false && r.role === 'Coworker');
