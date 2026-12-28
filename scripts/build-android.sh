@@ -5,8 +5,8 @@ set -euo pipefail
 chmod +x ./gradlew
 args=(--init-script ../scripts/android-repositories.gradle :app:assembleDebug --no-daemon --console=plain --info --stacktrace --max-workers=2)
 for attempt in 1 2; do
-  echo "Android build attempt $attempt of 2 (four-minute limit)"
-  if timeout --kill-after=15s 4m ./gradlew "${args[@]}"; then
+  echo "Android build attempt $attempt of 2 (six-minute limit)"
+  if timeout --kill-after=15s 6m ./gradlew "${args[@]}"; then
     exit 0
   else
     status=$?

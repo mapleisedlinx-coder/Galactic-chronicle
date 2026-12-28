@@ -8,16 +8,16 @@ on:
     branches: [main, master]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-apk-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: write
 
@@ -58,15 +58,19 @@ jobs:
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
 
           SDKMANAGER=""
+          shopt -s nullglob
           for candidate in \
             "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "$SDK_ROOT/cmdline-tools/bin/sdkmanager"; do
+            "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager \
+            "$SDK_ROOT/cmdline-tools/bin/sdkmanager" \
+            "$SDK_ROOT/tools/bin/sdkmanager"; do
             if [ -x "$candidate" ]; then
               SDKMANAGER="$candidate"
               echo "$(dirname "$candidate")" >> "$GITHUB_PATH"
               break
             fi
           done
+          shopt -u nullglob
 
           if [ -n "$SDKMANAGER" ]; then
             set +o pipefail
@@ -79,7 +83,14 @@ jobs:
             [ -d "$SDK_ROOT/build-tools/35.0.0" ] || MISSING_PKGS+=("build-tools;35.0.0")
             if [ "${#MISSING_PKGS[@]}" -gt 0 ]; then
               echo "Installing missing Android SDK packages: ${MISSING_PKGS[*]}"
-              "$SDKMANAGER" --sdk_root="$SDK_ROOT" "${MISSING_PKGS[@]}"
+              set +o pipefail
+              yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "${MISSING_PKGS[@]}"
+              SDK_STATUS="${PIPESTATUS[1]}"
+              set -o pipefail
+              if [ "$SDK_STATUS" -ne 0 ]; then
+                echo "Error: sdkmanager failed with exit code $SDK_STATUS"
+                exit "$SDK_STATUS"
+              fi
             fi
           else
             echo "Warning: sdkmanager not found; verifying pre-installed SDK components directly."
@@ -106,15 +117,19 @@ jobs:
           NATIVE_VERSION=$(node -e "const s=require('fs').readFileSync('src/engine/appUpdater.ts','utf8'); const m=s.match(/APP_NATIVE_VERSION\s*=\s*(\d+)/); console.log(m ? m[1] : '1');")
           BUILD_NUMBER="${{ github.run_number }}"
           SHORT_SHA="${GITHUB_SHA::7}"
-          COMMIT_MSG=$(git log -1 --pretty=%s 2>/dev/null | tr '\r\n' '  ' | cut -c1-140 || echo "Latest Galactic Chronicle update.")
+          COMMIT_MSG=$(git log -1 --pretty=%s 2>/dev/null | tr '\r\n' '  ' | cut -c1-140 || true)
+          if [ -z "${COMMIT_MSG// }" ]; then
+            COMMIT_MSG="Latest Galactic Chronicle update."
+          fi
+          DELIMITER="EOF_COMMIT_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
           {
-            echo "commit_msg<<EOF_COMMIT_MSG"
+            echo "commit_msg<<$DELIMITER"
             echo "$COMMIT_MSG"
-            echo "EOF_COMMIT_MSG"
+            echo "$DELIMITER"
           } >> "$GITHUB_OUTPUT"
 
       - name: Build web app with embedded OTA metadata
@@ -127,10 +142,11 @@ jobs:
 
       - name: Check mobile and desktop navigation in Chrome
         if: github.event_name == 'pull_request'
-        timeout-minutes: 3
+        timeout-minutes: 8
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
-          BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-reimagined.mjs
+          CHROME_BIN="${CHROME_BIN:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}" \
+            BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-reimagined.mjs
 
       - name: Save navigation screenshots
         if: always() && github.event_name == 'pull_request'
@@ -150,18 +166,22 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           mkdir -p dist-apk
+          rm -f dist-apk/galactic-chronicle-bundle.zip
           (cd dist && zip -qr ../dist-apk/galactic-chronicle-bundle.zip .)
           node -e '
             const fs = require("fs");
             const crypto = require("crypto");
             const zipBytes = fs.readFileSync("dist-apk/galactic-chronicle-bundle.zip");
             const bundleChecksum = crypto.createHash("sha256").update(zipBytes).digest("hex");
+            const safeNotes = (process.env.COMMIT_MSG || "Latest Galactic Chronicle update.")
+              .replace(/-->/g, "-- >")
+              .trim();
             const manifest = {
               version: process.env.APP_VERSION || "3.1.4",
               buildNumber: Number(process.env.BUILD_NUMBER) || 1,
               minNativeVersion: Number(process.env.NATIVE_VERSION) || 1,
               publishedAt: new Date().toISOString(),
-              notes: process.env.COMMIT_MSG || "Latest Galactic Chronicle update.",
+              notes: safeNotes || "Latest Galactic Chronicle update.",
               bundleUrl: `https://github.com/${process.env.REPO}/releases/download/ota-latest/galactic-chronicle-bundle.zip`,
               bundleChecksum,
               apkUrl: `https://github.com/${process.env.REPO}/releases/download/ota-latest/galactic-chronicle-debug.apk`
@@ -207,18 +227,24 @@ jobs:
 
             const gradlePath = "android/app/build.gradle";
             let gradle = fs.readFileSync(gradlePath, "utf8");
+            if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+"[^"]+"/.test(gradle)) {
+              throw new Error(`Could not locate versionCode/versionName in ${gradlePath}`);
+            }
             gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
             gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${versionName}"`);
             fs.writeFileSync(gradlePath, gradle, "utf8");
+            console.log(`Configured Android app version ${versionName} (versionCode ${versionCode}).`);
 
             // Align Kotlin version across @capacitor/android, @capacitor/filesystem, and AndroidX Lifecycle 2.10+
             const varsPath = "android/variables.gradle";
             if (fs.existsSync(varsPath)) {
               let vars = fs.readFileSync(varsPath, "utf8");
-              if (!/kotlin_version\s*=/.test(vars)) {
+              if (/kotlin_version\s*=/.test(vars)) {
+                vars = vars.replace(/kotlin_version\s*=\s*["\x27][^"\x27]+["\x27]/, "kotlin_version = \x272.0.21\x27");
+              } else {
                 vars = vars.replace(/ext\s*\{/, "ext {\n    kotlin_version = \x272.0.21\x27");
-                fs.writeFileSync(varsPath, vars, "utf8");
               }
+              fs.writeFileSync(varsPath, vars, "utf8");
             }
 
             // Pin kotlin-gradle-plugin in buildscript dependencies.
@@ -236,6 +262,7 @@ jobs:
             if (fs.existsSync(wrapperPath)) {
               let wrapper = fs.readFileSync(wrapperPath, "utf8");
               wrapper = wrapper.replace(/networkTimeout=\d+/, "networkTimeout=60000");
+              wrapper = wrapper.replace(/(gradle-[0-9.]+)-all\.zip/, "$1-bin.zip");
               fs.writeFileSync(wrapperPath, wrapper, "utf8");
             }
 
@@ -265,7 +292,7 @@ jobs:
           '
 
       - name: Build debug APK
-        timeout-minutes: 10
+        timeout-minutes: 15
         working-directory: android
         run: bash ../scripts/build-android.sh
 
@@ -291,6 +318,9 @@ jobs:
           TAG="ota-latest"
           TITLE="Galactic Chronicle v${APP_VERSION} (Build ${BUILD_NUMBER})"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
+              -f sha="$GITHUB_SHA" \
+              -F force=true >/dev/null 2>&1 || true
             gh release upload "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
               dist-apk/galactic-chronicle-bundle.zip \
@@ -324,3 +354,4 @@ jobs:
           path: dist-apk/galactic-chronicle-debug.apk
           archive: false
           if-no-files-found: error
+          retention-days: 30

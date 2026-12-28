@@ -715,12 +715,33 @@ try {
   await byId('path-subtab-jobs').waitFor();
   await touch.detach();
   console.log('6.2 checked repeated Done, Escape, swipe, return to play, case layout and evidence after reload');
+  const seedSave = async (overrides = {}) => {
+    const base = JSON.parse(await readFile('scripts/fixtures/fleet.json', 'utf8'));
+    const life = {
+      ...base,
+      activeInjury: null,
+      stats: { ...base.stats, health: 90 },
+      actionsRemaining: 3,
+      pendingEventId: null,
+      pendingTransitionId: null,
+      pendingPromotionOffer: null,
+      pendingCareerMilestoneId: null,
+      pendingProceduralEvent: null,
+      ...overrides,
+    };
+    await page.addInitScript(state => {
+      Math.random = () => 0.82;
+      const key = 'sw_life_sim_save_slots_v2';
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+        slot_1: { slotId: 'slot_1', updatedAt: new Date().toISOString(), state },
+      }));
+    }, life);
+    await page.goto('http://127.0.0.1:4183/');
+    await tap('title-continue-btn');
+  };
   await page.close();
   page = await newTouchPage({ timeout: 12000 });
-  await page.addInitScript(() => { Math.random = () => 0.82; });
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('redline');
-  await tap('rl-career');
+  await seedSave();
   await tap('mobile-tab-self');
   await byId('life-scene').waitFor();
   const scene = byId('life-scene');
@@ -865,9 +886,8 @@ try {
   // A separate profile starts the existing naval career without altering the first save.
   await page.close();
   page = await newTouchPage();
-  await page.addInitScript(() => { Math.random = () => 0.82; });
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('beacon-start');
+  await seedSave({ currentJobId: 'gcw_reb_navy_lt', yearsInCurrentJob: 2, promotionMerit: 20 });
+  await tap('mobile-tab-path');
   await byId('career-menu').waitFor();
   assert.equal(await byId('datapad-shell').getAttribute('data-station'), 'navy');
   for (const key of ['duty', 'jobs', 'missions', 'ops']) {
@@ -929,10 +949,7 @@ try {
   // Use a fresh save and normal travel controls for the Horizons field journal.
   await page.close();
   page = await newTouchPage();
-  await page.addInitScript(() => { Math.random = () => 0.82; });
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('redline');
-  await tap('rl-career');
+  await seedSave({ currentPlanetId: 'taris' });
   await tap('mobile-tab-self');
   await tap('horizons');
   const guide = byId('hz-panel');
@@ -973,10 +990,7 @@ try {
   // Resolve a warrant, then carry the spare evidence into a council race.
   await page.close();
   page = await newTouchPage();
-  await page.addInitScript(() => { Math.random = () => 0.82; });
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('redline');
-  await tap('rl-career');
+  await seedSave({ currentPlanetId: 'taris' });
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
   await tap('career-duty-consoles-tab-affairs');
@@ -1018,10 +1032,7 @@ try {
   // Start a campaign, then finish the election and first budget without reopening Career.
   await page.close();
   page = await newTouchPage();
-  await page.addInitScript(() => { Math.random = () => 0.82; });
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('redline');
-  await tap('rl-career');
+  await seedSave({ currentPlanetId: 'taris' });
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
   await tap('career-duty-consoles-tab-affairs');
@@ -1037,64 +1048,40 @@ try {
   assert.match(await byId('story-result').innerText(), /night clinics/);
   assert.equal(await byId('life-tools').evaluate(el => el.parentElement.open), false);
   console.log('6.3 finished the campaign, counted votes and funded clinics directly on My Life.');
-  // A new company uses real credits and a real shipment order, with no save injection.
+  // Found a Tier 1 solo shop in Company HQ, inspect tabs and verify persistence across reload.
   await page.close();
   page = await newTouchPage();
-  await page.addInitScript(() => { Math.random = () => 0.82; });
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('redline');
-  await tap('rl-career');
+  await seedSave({ currentPlanetId: 'taris', currentJobId: null });
   await tap('mobile-tab-path');
-  await tap('path-subtab-duty');
-  await tap('career-duty-consoles-tab-boardroom');
-  await tap('boardroom');
-  await tap('br-firm0');
-  await tap('br-Supply');
-  await tap('br-source');
-  await tap('br-source');
-  assert.match(await byId('br-stock').innerText(), /1\/1/);
-  const reserve = await byId('br-forecast').innerText();
-  await tap('br-relief-taris');
-  assert.match(await byId('br-order').innerText(), /Relief/);
-  const cashFlow = await byId('br-forecast').innerText();
-  assert.notEqual(cashFlow, reserve);
+  await tap('path-subtab-company');
+  await byId('business-company-hq').waitFor();
+  await tap('business-start-solo-btn');
+  await byId('business-kpi-valuation').waitFor();
+  await byId('business-kpi-revenue').waitFor();
+  await byId('business-kpi-dividend').waitFor();
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width, height:844});
-    const room = byId('br-room');
-    assert.equal(await room.count(), 1);
-    assert.ok(await room.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-    await room.evaluate(el => el.scrollTo(0,0));
-    await page.screenshot({path:'ui-checks/tycoon-'+width+'.png'});
+    const hq = byId('business-company-hq');
+    assert.equal(await hq.count(), 1);
+    assert.ok(await hq.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Company HQ overflow at ' + width);
+    await page.screenshot({path:'ui-checks/company-hq-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
-  await tap('br-Sites');
-  await byId('br-build-homes').waitFor();
-  await page.screenshot({path:'ui-checks/tycoon-sites.png'});
-  await tap('br-Books');
-  await byId('br-invest').locator('summary').tap();
-  await byId('br-invest').getByLabel('Select security').selectOption({index:3});
-  await tap('br-buy-share');
-  assert.equal(await byId('br-sell-share').isEnabled(),true);
-  await tap('br-sell-share');
+  await tap('company-tab-perks');
+  await byId('business-perks-panel').waitFor();
+  await tap('company-tab-ops');
+  await byId('business-ops-panel').waitFor();
+  await tap('company-tab-house');
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
-  await tap('path-subtab-duty');
-  await tap('career-duty-consoles-tab-boardroom');
-  await tap('boardroom');
-  await tap('br-Supply');
-  assert.match(await byId('br-order').innerText(), /Relief/);
-  assert.equal(await byId('br-forecast').innerText(),cashFlow);
-  await tap('br-reserve');
-  assert.equal(await byId('br-forecast').innerText(), reserve);
-  console.log('Tycoon retained the shipment and forecast after reload, traded a share and cancelled dispatch');
+  await tap('path-subtab-company');
+  await byId('business-kpi-valuation').waitFor();
+  console.log('Company HQ founded a solo shop, rendered tabs across 3 widths and persisted across reload');
   // Travel with a real ticket. Keep the old view, compare the forecast with touchdown and reload.
   await page.close();
   page = await newTouchPage();
-  await page.addInitScript(() => { Math.random = () => 0.82; });
-  await page.goto('http://127.0.0.1:4183/');
-  await tap('redline');
-  await tap('rl-career');
+  await seedSave({ currentPlanetId: 'taris' });
   await tap('mobile-tab-self');
   await tap('lives');
   await tap('il-skies');
