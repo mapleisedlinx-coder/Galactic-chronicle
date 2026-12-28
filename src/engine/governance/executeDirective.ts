@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import {
@@ -365,7 +366,7 @@ export function executeGalacticDirective(
       outcome: 'success',
       divergedTimeline: true,
       message: `Timeline Diverged! You founded ${altEra.name} as ${sovereignJob?.title ?? currentJob?.title}, flipping ${flippedNames.join(', ')} and breaking predetermined history!`,
-      state: {
+      state: settleBusinessCareerExit(state,{
         ...apDir.state,
         ...divStatPatch,
         currentJobId: assignSovereignId,
@@ -379,7 +380,7 @@ export function executeGalacticDirective(
         promotionMerit: clamp((state.promotionMerit ?? 0) + 35, 0, 100),
         galacticState: nextGalacticState,
         chronicle: prependChronicle(entry, state.chronicle),
-      },
+      },catalog),
     };
   }
 

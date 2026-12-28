@@ -310,6 +310,9 @@ export interface JobOperationDef {
   subtitle: string;
   riskTier: 'routine' | 'tactical' | 'high_stakes';
   statCheck?: StatCheck;
+  /** Actual growth stat, independent from a threshold check. */
+  trainingStat?: 'combat' | 'intellect' | 'charisma' | 'forceLevel';
+  setback?: { detail: string; healthLoss: number; moraleLoss: number; repLoss: number };
   meritReward: number;
   creditReward: number;
   repReward: number;

@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from './businessExit';
 import { prependChronicle } from './chronicle/entries';
 import { checkCreditLaunderingAccess } from './ageAndRoleGates';
 import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
@@ -64,7 +65,7 @@ export function incarcerateCharacter(
     body: `Arrested for ${reason}. Sentenced to ${sentence} year${sentence === 1 ? '' : 's'} in ${facility.facilityName}. ${facility.flavorText}`,
   };
 
-  return {
+  return settleBusinessCareerExit(state,{
     ...state,
     prison,
     criminalRecord: state.criminalRecord + 1,
@@ -73,7 +74,7 @@ export function incarcerateCharacter(
     careerHistory,
     stats: { ...state.stats, morale: clamp(state.stats.morale - 14, 0, 100) },
     chronicle: prependChronicle(entry, state.chronicle),
-  };
+  },catalog,'forced exit');
 }
 
 /**

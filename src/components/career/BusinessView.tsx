@@ -1,3 +1,4 @@
+import { quoteBusinessExit } from '../../engine/businessExit';
 import { VenueDeedMarket } from '../VenueDeedMarket';
 import { getUniqueVenues } from '../../engine/venuePortfolio';
 import { getVenueTransferOffer } from '../../engine/companions/venues';
@@ -344,6 +345,7 @@ export function BusinessView({
     );
   }
 
+  const exitQuote=quoteBusinessExit(state,catalog);
   const managementLock = checkBusinessEmpireAccess(state, catalog);
   const advancedManagementLock = checkBusinessEmpireAccess(state, catalog, true);
   const actionsDisabled = Boolean(managementLock) || !onCommitExpansionState;
@@ -471,6 +473,12 @@ export function BusinessView({
       </div>
 
       {/* SECTION 1: OVERVIEW & OPERATIONS */}
+      {exitQuote && section === 'overview' && <section data-testid="company-sale-estimate" className="rounded-xl border border-[#B68C51]/45 bg-[#191710] p-4 space-y-2">
+        <h3 className="text-sm font-semibold text-[#F4D18C]">Business sale estimate</h3>
+        <p className="text-2xl font-mono-tabular text-white">{exitQuote.netProceeds.toLocaleString()} cr <span className="text-xs text-[#B3B7C3]">net to you</span></p>
+        <p className="text-xs text-[#B3B7C3]">Based on recurring income, trading history, market conditions, transferable assets and your {exitQuote.founderEquityPct}% ownership. Not the full headline valuation. Leaving this career transfers the company, including its corporate deeds.</p>
+        {exitQuote.yearsOperating===0 && <p className="text-xs text-[#F4D18C]">A newly founded company has no earned goodwill until it has completed a trading year.</p>}
+      </section>}
       {section === 'overview' && (
         <div className="space-y-4">
           <div className="rounded-xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-4">

@@ -15,7 +15,8 @@ import { ensureElectionState, isElectedOfficeJobId } from '../elections';
 import { ensureGalacticTimelineState } from '../governance/timeline';
 import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 import { applyScaledStatMods } from '../statGrowth';
-import { syncBusinessEmpireOnJobChange } from '../businessEmpire';
+import { getBusinessTierFromJobId, syncBusinessEmpireOnJobChange } from '../businessEmpire';
+import { businessExitMessage, quoteBusinessExit, settleBusinessCareerExit } from '../businessExit';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -131,6 +132,10 @@ export function checkJobEligibility(
   if (state.world?.collapsed.includes(job.faction)) reasons.push('This government has dissolved');
   if (!job.era.includes(state.eraId)) reasons.push('Unavailable in the current galactic era');
   if (state.currentJobId === job.id) reasons.push('Current active assignment');
+  const companyTier=getBusinessTierFromJobId(job.id);
+  if (companyTier > Math.max(1,state.businessEmpire?.peakTier??0,getBusinessTierFromJobId(state.currentJobId))) {
+    reasons.push('Grow this company through its own promotion ladder; a new company starts at Tier 1.');
+  }
 
   const isJediYouthInduction =
     job.faction === 'jedi_order' &&
@@ -454,6 +459,8 @@ export function applyForJob(
     currentPlanetId: escortedPlanet ? escortedPlanet.id : state.currentPlanetId,
     currentJobId: job.id,
     yearsInCurrentJob: 0,
+    // Promotion readiness belongs to the prior assignment; accumulated rank and experience remain.
+    promotionMerit: 0,
     highestRankTier: Math.max(unlockedTier, job.rankTier),
     retirement: null,
     politicalPromotionBoost: 0,
@@ -486,7 +493,8 @@ export function applyForJob(
     nextState = syncYearlyApCapacity(nextState, catalog, { refillOnIncrease: true });
   }
 
-  nextState = syncBusinessEmpireOnJobChange(nextState, catalog);
+  const sale = !getBusinessTierFromJobId(job.id) ? quoteBusinessExit(state,catalog) : null;
+  nextState = syncBusinessEmpireOnJobChange(settleBusinessCareerExit(state,nextState,catalog), catalog);
 
   const triggeredMilestone = findTriggeredCareerMilestone(nextState, job, catalog, false);
   if (triggeredMilestone && !nextState.pendingCareerMilestoneId) {
@@ -495,7 +503,7 @@ export function applyForJob(
 
   return {
     success: true,
-    message: triggeredMilestone
+    message: sale && !nextState.businessEmpire ? `Assigned as ${job.title}. ${businessExitMessage(sale)}` : triggeredMilestone
       ? `Assigned as ${job.title} — Career Milestone unlocked: ${triggeredMilestone.title}!`
       : swornCharterTitle
         ? `Commissioned as ${job.title} — Sworn "${swornCharterTitle}"!`
@@ -510,7 +518,7 @@ export function resignFromJob(
   state: CharacterState,
   catalog: GameCatalog
 ): CharacterState {
-  if (!state.currentJobId) return state;
+  if (!state.currentJobId || !state.alive || state.prison) return state;
   const oldJob = getJobById(catalog, state.currentJobId);
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
   const prevHeldOffice = state.electionState?.heldOffice ?? null;
@@ -541,14 +549,15 @@ export function resignFromJob(
       }
     : state.electionState;
 
-  return {
+  return settleBusinessCareerExit(state,{
     ...state,
     currentJobId: null,
     yearsInCurrentJob: 0,
+    promotionMerit: 0,
     politicalPromotionBoost: 0,
     pendingPromotionOffer: null,
     electionState: nextElectionState,
     careerHistory: updatedHistory,
     chronicle: prependChronicle(entry, state.chronicle),
-  };
+  },catalog,'resignation');
 }

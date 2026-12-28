@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from './businessExit';
 import type { RngFn } from './enginePrimitives';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { clamp } from './enginePrimitives';
@@ -171,14 +172,14 @@ export function resolveCourtMartialAppeal(
       success: true,
       overturned: false,
       message: msg,
-      state: {
+      state: settleBusinessCareerExit(state,{
         ...state,
         currentJobId: nextJobId,
         credits: nextCredits,
         pendingCourtMartial: null,
         stats: { ...state.stats, morale: clamp(state.stats.morale - 6, 0, 100) },
         chronicle: addLog(state, 'cm_accept', 'career', 'Court-Martial Sentence Accepted', msg),
-      },
+      },catalog,'forced exit'),
     };
   }
 
@@ -224,7 +225,7 @@ export function resolveCourtMartialAppeal(
     success: true,
     overturned: false,
     message: msg,
-    state: {
+    state: settleBusinessCareerExit(state,{
       ...state,
       currentJobId: notice.proposedDemotionJobId,
       credits: Math.max(0, state.credits - totalOut),
@@ -232,7 +233,7 @@ export function resolveCourtMartialAppeal(
       pendingCourtMartial: null,
       stats: { ...state.stats, morale: clamp(state.stats.morale - 10, 0, 100) },
       chronicle: addLog(state, 'cm_fail', 'warning', 'Court-Martial Appeal Denied', msg),
-    },
+    },catalog,'forced exit'),
   };
 }
 

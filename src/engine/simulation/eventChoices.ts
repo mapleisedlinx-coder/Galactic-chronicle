@@ -1,3 +1,5 @@
+import { settleBusinessCareerExit } from '../businessExit';
+import { syncBusinessEmpireOnJobChange } from '../businessEmpire';
 import { checkEventAgeAccess, isJobAgeEligible } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle, recentChronicle } from '../chronicle/entries';
@@ -597,6 +599,8 @@ export function resolveEventChoice(
       recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
     }
 
+    nextState = settleBusinessCareerExit(state,nextState,catalog,'forced exit');
+    if(nextState.alive && nextState.currentJobId!==state.currentJobId) nextState=syncBusinessEmpireOnJobChange(nextState,catalog);
     return {
       success: true,
       checkPassed: statEval.passed,
@@ -764,6 +768,8 @@ export function resolveEventChoice(
     );
   }
 
+  legacyNextState = settleBusinessCareerExit(state,legacyNextState,catalog,'forced exit');
+  if(legacyNextState.alive && legacyNextState.currentJobId!==state.currentJobId) legacyNextState=syncBusinessEmpireOnJobChange(legacyNextState,catalog);
   return {
     success: true,
     message: divLegacyOutcome.overrideMessage ?? outcomeText,

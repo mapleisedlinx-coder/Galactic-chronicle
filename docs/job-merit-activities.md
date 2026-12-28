@@ -1,0 +1,13 @@
+# Job-specific merit activities
+
+The duty desk offers three exact-job field activities selected from 30 specialized career profiles, with routine, advanced, and high-stakes objectives. A surgeon works on triage and clinical care, a researcher on reproducible findings, a racer on qualifications, a freight worker on manifests and consignments, a diplomat on actual delegation negotiations, and so on. Rank changes the scope of the activity, from supervised practice to team and regional oversight and strategic institutional reviews. Each activity includes its role's actual registry description. Company roles retain their real business portfolio and market economics, with a separate active-company shadow-ledger assignment for eligible adults.
+
+Each profile has its own ordered slate of existing playable minigame mechanics, grounded in the role. Tier 1–2 have 3, Tier 3–5 have 4, Tier 6–9 have 5, Tier 10–13 have 6, and Tier 14–20 have 7. The engine uses exact job IDs and authentic merit/stats/credits outcomes, not a free arcade title or generic job-archetype reward. Existing games are reused where their gameplay fits; this update does not claim a unique new minigame engine for every one of the 9,791 jobs.
+
+A valid activity consumes one AP; invalid, dead, detained, underage, alert-blocked, or different-job requests do not mutate the character. Routine activities now increase the actual displayed skill instead of defaulting to intellect. Physical setbacks apply to hazardous professions; peaceful duties incur relevant reputation/morale setbacks, not unexplained injuries. Youth under sixteen practice under supervision and are never injured by generic field-operation setbacks. The twelve age-four Temple jobs retain their instructor-led drills, with era-specific names, and have three supervised non-duel practice minigames. Force games and adult shadow-ledger work keep their sensitivity/age checks.
+
+Verification:
+- Exhaustive catalog test across all 15 eras: 9,791 jobs, 507 Tier 1 jobs checked at actual minimum age, 30 specialties, 52,345 game definitions, 29,373 field activity definitions, no duplicate IDs, every game type backed by the real arcade.
+- All twelve Temple youngling jobs are checked at ages three and four.
+- Real browser: Path → Duty → surgeon's routine + Bacta Surgery arena, completing actual game controls and checking AP/merit on the resulting character. A separate Tier 1 diplomatic role launches the real diplomacy arena; no page errors or overflow at 320/390/1280 widths. Run `npm run build && node scripts/check-job-merit.mjs` with optional `CHROME_BIN` and `BROWSER_DEPS` as in the other browser checks.
+- All validation uses disposable current-schema fixtures, not a player's saves.

@@ -1,7 +1,8 @@
+import { getMeritMinigameAssignments, getMeritSpecialty, meritRoleContext } from './simulation/jobMeritProfiles';
 import { ADULT_AGE, MIN_DEFECTION_AGE } from './enginePrimitives';
 import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from './ageAndRoleGates';
 import { isOutOfActions } from './actionPoints';
-import { getRegisteredElectedOfficeJob } from './elections';
+import { getRegisteredElectedOfficeJob } from './elections/office';
 import { computeLoreMasterySummary } from './livingHistory';
 import { getUniversalCreditRiskEventById } from './creditSinks';
 import { getEffectivePlanetController } from './governance/timeline';
@@ -827,41 +828,22 @@ export function checkAssetEligibility(
 
 export function getMinigamesForJob(job: JobData, catalog: GameCatalog): JobMinigameDef[] {
   const archetype = getJobArchetype(job);
-  const combined = `${job.title} ${job.rankLabel}`.toLowerCase();
-
-  let templateKey = archetype;
-  if (
-    archetype === 'artisan_merchant' &&
-    /beskar|forgemaster|armorer|smith|shipyard|drydock|shipbreaking|scrapper|design magnate/.test(combined)
-  ) {
-    templateKey = 'artisan_forge';
-  } else if (archetype === 'pilot_navy' && /swoop|podracer|racing/.test(combined)) {
-    templateKey = 'racer_pilot';
-  } else if (archetype === 'civilian_tech' && /holonet|correspondent|anchor|producer/.test(combined)) {
-    templateKey = 'politics_intel';
-  } else if (
-    archetype === 'civilian_tech' &&
-    /salvager|scavenger|scrapper|foundry|engineer|mechanic|wright/.test(combined)
-  ) {
-    templateKey = 'artisan_forge';
-  }
-
-  const templates =
-    catalog.minigames.jobArchetypes[templateKey] ??
-    catalog.minigames.jobArchetypes[archetype] ??
-    catalog.minigames.jobArchetypes.civilian_tech ??
-    [];
-
+  const specialty = getMeritSpecialty(job, archetype);
+  const playableTypes = new Set(Object.values(catalog.minigames.jobArchetypes).flat().map(t => t.type));
+  const assignments = getMeritMinigameAssignments(job, archetype).filter(([type]) => playableTypes.has(type));
   const baseBonus = Math.max(250, Math.round(job.salary * 0.14));
-  return templates.map((tpl, idx) => ({
-    id: `${job.id}__${tpl.suffix}`,
-    jobId: job.id,
-    type: tpl.type,
-    title: tpl.titleTemplate.replace('{title}', job.title),
-    subtitle: tpl.subtitle,
-    primaryStat: tpl.primaryStat,
-    bonusCredits: Math.round(baseBonus * (1 + idx * 0.15)),
-  }));
+  return assignments.map(([type, goal, primaryStat], idx) => {
+    const rankContext = getJobMinimumAge(job) < 16 ? 'Supervised training simulation' : job.rankTier <= 2 ? 'Qualification' : job.rankTier <= 5 ? 'Specialist assignment' : job.rankTier <= 9 ? 'Team assessment' : job.rankTier <= 13 ? 'Division review' : 'Executive assessment';
+    return {
+      id: `${job.id}__duty_${specialty}_${type}`,
+      jobId: job.id,
+      type,
+      title: `${job.title} — ${goal}`,
+      subtitle: `${rankContext} for ${job.title} (Tier ${job.rankTier}). Objective: ${goal}. ${meritRoleContext(job)}`,
+      primaryStat,
+      bonusCredits: Math.round(baseBonus * (1 + idx * 0.15)),
+    };
+  });
 }
 
 export function checkFunMinigameEligibility(
@@ -890,11 +872,12 @@ export function checkJobMinigameEligibility(state: CharacterState, mg: JobMiniga
   if (!state.alive) reasons.push('Character is deceased');
   if (state.prison) reasons.push('Unavailable while incarcerated');
   if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) reasons.push('Resolve active alert first');
-  if (!job || mg.jobId !== job.id || !getMinigamesForJob(job, catalog).some(v => v.id === mg.id)) {
+  if (!job || mg.jobId !== job.id || !getMinigamesForJob(job, catalog).some(v => v.id === mg.id && v.type === mg.type)) {
     reasons.push('Duty minigame is not part of your active assignment');
   } else if (!isJobAgeEligible(state.age, job)) {
     reasons.push(`Requires Age ${getJobMinimumAge(job)}+ for this assignment`);
   }
+  if (mg.primaryStat === 'forceLevel' && !state.forceSensitive && mg.type !== 'lightsaber_duel') reasons.push('Requires Force Sensitivity');
   if (mg.type === 'lightsaber_duel') {
     if (state.age < AGE_GATES.FORCE_DUEL) reasons.push(`Requires Age ${AGE_GATES.FORCE_DUEL}+`);
     if (!state.forceSensitive) reasons.push('Requires Force Sensitivity');

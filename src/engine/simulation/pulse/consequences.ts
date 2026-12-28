@@ -1,3 +1,5 @@
+import { settleBusinessCareerExit } from '../../businessExit';
+import { getBusinessTierFromJobId, syncBusinessEmpireOnJobChange } from '../../businessEmpire';
 import { romanceReady } from '../../people/personality';
 import { afterInteraction } from '../../sharedLife';
 import { isLivingSpouseRelationship, isAdultCompanion } from '../../personal/relationships';
@@ -36,6 +38,10 @@ export function applyLivingPulsePostChoice(
     const targetJobId = decodeURIComponent(parts[1] ?? '');
     const targetJob = getJobById(catalog, targetJobId);
     if (state.age < ADULT_AGE || !targetJob || !isJobAgeEligible(state.age,targetJob)) return state;
+    const companyTier=getBusinessTierFromJobId(targetJob.id);
+    const activeCompanyTier=getBusinessTierFromJobId(state.currentJobId);
+    if(companyTier>Math.max(1,state.businessEmpire?.peakTier??0,
+      eventId.startsWith('living_career_promo__')&&activeCompanyTier>0?activeCompanyTier+1:activeCompanyTier)) return state;
 
     if (!checkPassed) {
       // Failed stat check on promotion review still awards +15 merit encouragement
@@ -66,7 +72,7 @@ export function applyLivingPulsePostChoice(
         : r
     );
 
-    return {
+    return syncBusinessEmpireOnJobChange(settleBusinessCareerExit(state,{
       ...state,
       currentJobId: targetJob.id,
       yearsInCurrentJob: 0,
@@ -84,7 +90,7 @@ export function applyLivingPulsePostChoice(
             : `Hired as ${targetJob.title}`,
           body: `Your career climbs to ${targetJob.title} at ${targetJob.salary.toLocaleString()} cr/yr.`,
         }, state.chronicle),
-    };
+    },catalog),catalog);
   }
 
   // B. Workplace Drama Resolution

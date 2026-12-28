@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from './businessExit';
 import { AGE_GATES, isJobAgeEligible } from './ageAndRoleGates';
 import { MIN_DEFECTION_AGE } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
@@ -371,14 +372,14 @@ export function resolveDisplacedCareerAction(
     };
 
     return {
-      state: {
+      state: settleBusinessCareerExit(state,{
         ...state,
         credits: nextCredits,
         factionId: newFacId,
         currentJobId: equivalentJob ? equivalentJob.id : state.currentJobId,
         factionRep: nextFactionRep,
         chronicle: [entry, ...state.chronicle].slice(0, 140),
-      },
+      },catalog,'forced exit'),
       success: true,
       message: equivalentJob
         ? `Transferred into ${impact.controllerName} as ${equivalentJob.title}.`
@@ -405,13 +406,13 @@ export function resolveDisplacedCareerAction(
     };
 
     return {
-      state: {
+      state: settleBusinessCareerExit(state,{
         ...state,
         factionId: 'independent_civilian',
         currentJobId: independentJob ? independentJob.id : null,
         factionRep: nextFactionRep,
         chronicle: [entry, ...state.chronicle].slice(0, 140),
-      },
+      },catalog,'forced exit'),
       success: true,
       message: independentJob
         ? `Transitioned to independent contractor (${independentJob.title}).`

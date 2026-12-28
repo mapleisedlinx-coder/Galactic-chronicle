@@ -62,6 +62,37 @@ try {
  assert.match(await life.getByTestId('venue-owned-spaceport_cantina').innerText(),/Owned on Coruscant/);
  await life.scrollIntoViewIfNeeded();await first.screenshot({path:'ui-checks/life-venue-market-owned.png'});
  assert.ok(await first.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+
+ // Review and cancel a real career switch. Nothing changes until confirmation.
+ await first.getByTestId('mobile-tab-path').click();
+ await first.getByTestId('path-subtab-jobs').click();
+ const registry=first.getByTestId('career-registry-section');
+ if(await registry.getAttribute('data-collapsed')==='true')await registry.locator('button').first().click();
+ await first.getByRole('button',{name:'Eligible Only',exact:true}).click();
+ const card=first.locator('[data-testid^="job-card-"]:not([data-testid*="civ_business_owner"]):has(button[aria-label^="Apply for "]:enabled)').first();
+ await card.waitFor();if(!await card.evaluate(el=>el.open))await card.locator('summary').click();
+ const target=card.locator('button[aria-label^="Apply for "]:enabled');
+ await target.waitFor();await target.click();
+ const review=first.getByTestId('company-exit-review');await review.waitFor();
+ const sale=Number((await review.getByTestId('business-exit-net').innerText()).replace(/[^0-9]/g,''));
+ assert.ok(sale>0);assert.match(await review.innerText(),/corporate venues/);
+ for(const width of [320,390,720,960]){
+  await first.setViewportSize({width,height:720});
+  const box=await review.boundingBox();assert.ok(box&&box.x>=0&&box.x+box.width<=width+1);
+ }
+ await first.setViewportSize({width:390,height:844});
+ await first.screenshot({path:'ui-checks/company-exit-review.png'});
+ await review.getByTestId('cancel-company-exit').click();await review.waitFor({state:'hidden'});
+ const cancelled=await read(first);assert.equal(cancelled.credits,purchased.credits);
+ assert.equal(cancelled.currentJobId,purchased.currentJobId);assert.equal(cancelled.ownedVenues.length,1);
+ await target.click();await review.waitFor();
+ await review.getByTestId('confirm-company-exit').click();
+ await first.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state;return !s.businessEmpire&&s.ownedVenues.length===0});
+ const exited=await read(first);assert.equal(exited.credits,purchased.credits+sale);
+ assert.notEqual(exited.currentJobId,purchased.currentJobId);assert.ok(exited.chronicle.some(x=>x.title.startsWith('Sold ')));
+ await first.getByTestId('path-subtab-company').click();await first.getByTestId('business-start-solo-btn').waitFor();
+ const noOwned=await lifeVenues(first);assert.ok(await noOwned.getByTestId('buy-venue-spaceport_cantina').isDisabled());
+ console.log('9.5.1: real career change opens transparent company sale; cancel is inert, confirm clears firm and corporate deeds and credits net proceeds once.');
  await first.close();
 
  // Actual Tier 4 company already owns a Coruscant deed but is visiting another world.

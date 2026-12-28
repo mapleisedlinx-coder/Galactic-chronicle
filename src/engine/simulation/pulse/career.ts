@@ -1,3 +1,4 @@
+import { getBusinessTierFromJobId } from '../../businessEmpire';
 import { getJobMinimumAge, isJobAgeEligible } from '../../ageAndRoleGates';
 import { ADULT_AGE } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
@@ -42,7 +43,7 @@ export function evaluateOrganicCareerEvent(
     if (rng() > 0.36) return null;
     const entryPool = catalog.jobs.filter(
       (j) =>
-        j.rankTier <= 2 && isJobAgeEligible(state.age,j) &&
+        j.rankTier <= 2 && getBusinessTierFromJobId(j.id)<=Math.max(1,state.businessEmpire?.peakTier??0) && isJobAgeEligible(state.age,j) &&
         j.faction === state.factionId &&
         (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
         (!j.era.length || j.era.includes(state.eraId))
@@ -52,7 +53,7 @@ export function evaluateOrganicCareerEvent(
         ? entryPool
         : catalog.jobs.filter(
             (j) =>
-              j.rankTier <= 2 && isJobAgeEligible(state.age,j) &&
+              j.rankTier <= 2 && getBusinessTierFromJobId(j.id)<=Math.max(1,state.businessEmpire?.peakTier??0) && isJobAgeEligible(state.age,j) &&
               (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
               (!j.era.length || j.era.includes(state.eraId))
           );

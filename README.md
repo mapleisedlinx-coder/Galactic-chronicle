@@ -60,6 +60,9 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 9.5.1 — Career & Enterprise
+[Business sale and profession-specific work guide](docs/career-and-enterprise.md). Leave a business role through a transparent sale including company-owned venues, or remain on the business ladder and retain the company. **My Path → Current role** now offers specialized playable assignments matched to the character’s actual job and tier.
+
 ### 9.5 — Worlds Without Limits
 [Living world and business guide](docs/worlds-without-limits.md). **My Life → Your local world** (also directly searchable) exposes local institutions, annual community projects, residence and migration. **Horizons → Local world / Atlas** offers the same live information, upcoming needs and actual travel quotes. The business and venues market links deeds to Company HQ and the existing tier ladder rather than permitting repeat purchases.
 

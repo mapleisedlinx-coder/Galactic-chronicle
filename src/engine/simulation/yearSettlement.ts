@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from '../businessExit';
 import { tickSocialGalaxy } from '../people/network';
 import { tickSettlements,recordSettlementMigration } from '../settlements';
 import { tickStoryDirector } from '../storyDirector';
@@ -54,6 +55,9 @@ export function finishYear(
   end = syncLegacyScenarioBadges(end, catalog);
   end = dockYear(end);
   end = tickWorkplaceYear(end, catalog);
+  const beforeExitCredits=end.credits;
+  end=settleBusinessCareerExit(state,end,catalog,'forced exit');
+  totals.events += end.credits-beforeExitCredits;
   end = advanceBusinessEmpireOnAgeUp(state, end, catalog);
   end = personalYear(state, end);
   end = syncServicePeople(end);

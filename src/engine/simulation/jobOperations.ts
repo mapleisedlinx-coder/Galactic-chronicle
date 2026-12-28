@@ -17,209 +17,30 @@ import { clamp, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 import { evaluateStatCheck, getJobArchetype, getJobById } from '../catalogIndex';
 
-const ARCHETYPE_OPERATIONS: Record<
-  string,
-  Array<{
-    suffix: string;
-    riskTier: 'routine' | 'tactical' | 'high_stakes';
-    stat: 'combat' | 'intellect' | 'charisma' | 'forceLevel';
-    title: string;
-    subtitle: string;
-    loreTag: string;
-  }>
-> = {
-  military_combat: [
-    {
-      suffix: 'patrol',
-      riskTier: 'routine',
-      stat: 'combat',
-      title: 'Sector Perimeter Sweep & Readiness Drill',
-      subtitle: 'Run live drills with your squad to sharpen reflexes and log reliable service.',
-      loreTag: 'Standard Garrison Protocol',
-    },
-    {
-      suffix: 'breach',
-      riskTier: 'tactical',
-      stat: 'combat',
-      title: 'Breach & Clear Hostile Stronghold',
-      subtitle: 'Lead a tactical assault on entrenched enemy forward sensors for hazard pay.',
-      loreTag: 'Assault Detachment Order',
-    },
-    {
-      suffix: 'spearhead',
-      riskTier: 'high_stakes',
-      stat: 'combat',
-      title: 'Spearhead Behind-the-Lines Decapitation Strike',
-      subtitle: 'High-risk deep infiltration to capture enemy command codes and turn a front.',
-      loreTag: 'Special Operations Priority',
-    },
-  ],
-  pilot_navy: [
-    {
-      suffix: 'escort',
-      riskTier: 'routine',
-      stat: 'combat',
-      title: 'Convoy Escort & Sensor Sweep',
-      subtitle: 'Screen merchant lanes and calibrate deflector harmonics across orbital sectors.',
-      loreTag: 'Fleet Patrol Wing',
-    },
-    {
-      suffix: 'gauntlet',
-      riskTier: 'tactical',
-      stat: 'intellect',
-      title: 'Thread Minefield & Ambush Raider Squadron',
-      subtitle: 'Plot razor-tight micro-jumps through asteroid debris to bag enemy interceptors.',
-      loreTag: 'Naval Intercept Doctrine',
-    },
-    {
-      suffix: 'flagship_duel',
-      riskTier: 'high_stakes',
-      stat: 'combat',
-      title: 'Break Enemy Capital Blockade',
-      subtitle: 'Dive through turbolaser flak to cripple an opposing dreadnought bridge.',
-      loreTag: 'Armada Ace Citation',
-    },
-  ],
-  force_order: [
-    {
-      suffix: 'kata',
-      riskTier: 'routine',
-      stat: 'forceLevel',
-      title: 'Temple Sparring & Force Meditation',
-      subtitle: 'Refine lightsaber velocity and center your presence within the Living Force.',
-      loreTag: 'Enclave Discipline',
-    },
-    {
-      suffix: 'vergence',
-      riskTier: 'tactical',
-      stat: 'forceLevel',
-      title: 'Investigate Disturbed Force Vergence',
-      subtitle: 'Travel to a planetary anomaly to calm dark echoes and recover ancient temple lore.',
-      loreTag: 'Wayseeker Investigation',
-    },
-    {
-      suffix: 'duel_nexus',
-      riskTier: 'high_stakes',
-      stat: 'combat',
-      title: 'Confront Rogue Force Adept at Ancient Nexus',
-      subtitle: 'High-stakes duel over a volatile holocron vault—immense mastery on victory.',
-      loreTag: 'Council Trial by Combat',
-    },
-  ],
-  underworld_bounty: [
-    {
-      suffix: 'shake',
-      riskTier: 'routine',
-      stat: 'combat',
-      title: 'Cantina Ledger Shakedown & Street Sweep',
-      subtitle: 'Collect protection tributes and track low-level skips across the spaceport docks.',
-      loreTag: 'Syndicate Street Work',
-    },
-    {
-      suffix: 'bounty_hunt',
-      riskTier: 'tactical',
-      stat: 'combat',
-      title: 'Execute High-Value Guild Fob Extraction',
-      subtitle: 'Track an armed fugitive across orbital cantinas and haul them into carbon-stasis.',
-      loreTag: 'Guild Priority Puck',
-    },
-    {
-      suffix: 'vault_cap',
-      riskTier: 'high_stakes',
-      stat: 'intellect',
-      title: 'Pull Unmarked Consortium Treasury Job',
-      subtitle: 'Bypass armored syndicate vaults for a massive black-market payday and notoriety.',
-      loreTag: 'High-Table Contract',
-    },
-  ],
-  politics_intel: [
-    {
-      suffix: 'committee',
-      riskTier: 'routine',
-      stat: 'charisma',
-      title: 'Sector Committee Briefing & Coalition Whip',
-      subtitle: 'Build floor consensus across undecided delegates and secure committee credits.',
-      loreTag: 'Chamber Protocol',
-    },
-    {
-      suffix: 'sting',
-      riskTier: 'tactical',
-      stat: 'intellect',
-      title: 'Run Counter-Intelligence Dossier Sting',
-      subtitle: 'Expose rival kickbacks or foreign sleeper cells to elevate your faction clearance.',
-      loreTag: 'Directorate Intel',
-    },
-    {
-      suffix: 'treaty_coup',
-      riskTier: 'high_stakes',
-      stat: 'charisma',
-      title: 'Broker Secret Multi-Sector Peace & Trade Accord',
-      subtitle: 'Risk your political capital on a landmark summit that wins massive acclaim.',
-      loreTag: 'Galactic Statecraft',
-    },
-  ],
-  civilian_tech: [
-    {
-      suffix: 'diag',
-      riskTier: 'routine',
-      stat: 'intellect',
-      title: 'Hyperdrive & Droid Core Overhaul',
-      subtitle: 'Tune commercial propulsion rigs and submit clean technical certification logs.',
-      loreTag: 'Engineering Guild Shift',
-    },
-    {
-      suffix: 'salvage',
-      riskTier: 'tactical',
-      stat: 'intellect',
-      title: 'Emergency Orbital Reactor Stabilization',
-      subtitle: 'Enter a failing station core under radiation timers to earn triple hazard fees.',
-      loreTag: 'Critical Field Contract',
-    },
-    {
-      suffix: 'prototype',
-      riskTier: 'high_stakes',
-      stat: 'intellect',
-      title: 'Patent & Pitch Next-Gen Starship Sub-System',
-      subtitle: 'Present a breakthrough blueprint to shipyard barons for a huge licensing windfall.',
-      loreTag: 'Core Worlds Patent Board',
-    },
-  ],
-  artisan_merchant: [
-    {
-      suffix: 'guild_order',
-      riskTier: 'routine',
-      stat: 'charisma',
-      title: 'Fulfill Priority Guild Craft & Freight Order',
-      subtitle: 'Deliver bespoke gear or trade goods to regular Outer Rim clientele.',
-      loreTag: 'Merchant Guild Ledger',
-    },
-    {
-      suffix: 'caravan',
-      riskTier: 'tactical',
-      stat: 'charisma',
-      title: 'Escort & Auction Rare Beskar/Spice Caravan',
-      subtitle: 'Haggle fiercely at a high-stakes Rim bazaar while fending off opportunistic raiders.',
-      loreTag: 'Perlemian Trade Run',
-    },
-    {
-      suffix: 'monopoly',
-      riskTier: 'high_stakes',
-      stat: 'intellect',
-      title: 'Corner Sector Kyber & Alloy Futures',
-      subtitle: 'Time a daring planetary supply buyout for colossal guild dividends and prestige.',
-      loreTag: 'Grand Consortium Coup',
-    },
-  ],
-};
+import { getMeritAssignments, meritRoleContext } from './jobMeritProfiles';
 
 export function getAvailableJobOperations(
   state: CharacterState,
   catalog: GameCatalog
 ): JobOperationDef[] {
   const job = getJobById(catalog, state.currentJobId);
-  if (!job || !isJobAgeEligible(state.age, job)) return [];
+  if (!job || !state.alive || state.prison || !isJobAgeEligible(state.age, job)) return [];
   if (isJediYounglingJob(job)) {
-    return buildTempleYounglingDrills(job, state);
+    return buildTempleYounglingDrills(job, state).map((drill, index) => {
+      const coruscant = /^(cw_|lr_)/.test(job.id);
+      const ancient = job.id.includes('jedaii');
+      const title = coruscant ? drill.title : [
+        ancient ? 'Wooden-blade form and balance' : 'Supervised training-blade and remote kata',
+        ancient ? 'Ashla and Bogan meditation' : 'Enclave meditation and concentration',
+        ancient ? 'Great Temple star-chart recitation' : 'Enclave archive and clan recitation',
+      ][index];
+      const subtitle = coruscant ? drill.subtitle : [
+        'Rehearse safe stances and reaction drills with a clan instructor.',
+        'Practice controlled concentration in the presence of a mentor.',
+        'Recite the order’s teachings and review star charts with a keeper.',
+      ][index];
+      return { ...drill, title: `${title} — ${job.title}`, subtitle: `${subtitle} Role brief: ${meritRoleContext(job)}`, loreTag: coruscant ? drill.loreTag : `${job.title} · Instructor-supervised` };
+    });
   }
   const tier = clamp(job.rankTier, 1, 20);
   const salaryBase = Math.max(320, Math.round(job.salary * 0.12));
@@ -231,7 +52,7 @@ export function getAvailableJobOperations(
     const branchCount = Math.max(1, state.businessEmpire?.branches.length ?? 1);
     const staffCount = Math.max(1, state.businessEmpire?.staffCount ?? 1);
     const venueBonus = Math.min(6, ownedCount) * 280 + (branchCount - 1) * 350;
-    const isFront = isUnderworldFrontOperator(state);
+    const isFront = state.age >= 18 && isUnderworldFrontOperator(state);
     const localDemand = getPlanetMarketDemandByIdOrName(state.currentPlanetId, state, catalog);
     const localLedgerMult = localDemand?.ledgerMultiplier ?? 1.0;
     const portfolioAvgMult =
@@ -267,6 +88,7 @@ export function getAvailableJobOperations(
             ? `Handle every sale, invoice, and supplier call personally at your one-person shop · ${marketTag}.`
             : `Review ${staffCount.toLocaleString()} staff across ${branchCount} branch${branchCount === 1 ? '' : 'es'}${ownedCount > 0 ? ` and ${ownedCount} owned venue${ownedCount === 1 ? '' : 's'}` : ''} · ${marketTag}.`,
         riskTier: 'routine',
+        trainingStat: 'charisma',
         meritReward: 16,
         creditReward: routinePay,
         repReward: 3,
@@ -322,15 +144,20 @@ export function getAvailableJobOperations(
             loreTag: `Executive Deal Desk · ${marketTag}`,
           },
     ];
-    return ops;
+    return ops.map(op => ({
+      ...op, title: `${op.title} — ${job.title}`,
+      trainingStat: op.trainingStat ?? op.statCheck?.stat as JobOperationDef['trainingStat'],
+      setback: { detail: 'The company review did not meet its target.', healthLoss: 0, moraleLoss: op.riskTier === 'high_stakes' ? -8 : -5, repLoss: 3 },
+    }));
   }
 
   const arch = getJobArchetype(job);
-  const templates = ARCHETYPE_OPERATIONS[arch] ?? ARCHETYPE_OPERATIONS.civilian_tech;
+  const templates = getMeritAssignments(job, state.age, arch);
 
-  return templates.map((tpl) => {
-    const isRoutine = tpl.riskTier === 'routine';
-    const isHigh = tpl.riskTier === 'high_stakes';
+  return templates.map((tpl, index): JobOperationDef => {
+    const riskTier = (['routine', 'tactical', 'high_stakes'] as const)[index];
+    const isRoutine = index === 0;
+    const isHigh = index === 2;
     const threshold = isRoutine
       ? undefined
       : Math.min(92, (isHigh ? 44 : 32) + Math.round(tier * 2.4));
@@ -351,10 +178,12 @@ export function getAvailableJobOperations(
         : `+4 ${statLabel}, +6 Morale`;
 
     return {
-      id: `${job.id}__op_${tpl.suffix}`,
-      title: tpl.title,
-      subtitle: tpl.subtitle,
-      riskTier: tpl.riskTier,
+      id: `${job.id}__op_${tpl.specialty}_${riskTier}`,
+      title: `${tpl.title} — ${job.title}`,
+      subtitle: `${tpl.subtitle} Role brief: ${meritRoleContext(job)}`,
+      riskTier,
+      trainingStat: statKey,
+      setback: { detail: tpl.setback, healthLoss: tpl.field ? (isHigh ? -12 : -7) : 0, moraleLoss: isHigh ? -8 : -5, repLoss: tpl.youth ? 0 : 3 },
       statCheck: threshold ? { stat: statKey, threshold } : undefined,
       meritReward,
       creditReward,
@@ -373,6 +202,7 @@ export function executeJobOperation(
 ): { state: CharacterState; success: boolean; passed: boolean; message: string } {
   if (!state.alive) return { state, success: false, passed: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, passed: false, message: 'Unavailable while incarcerated.' };
+  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) return { state, success: false, passed: false, message: 'Resolve active alert first.' };
   const apJobOp = spendActionPoint(state, `job_op:${operationId}`);
   if (!apJobOp.allowed) {
     return { state, success: false, passed: false, message: apJobOp.message };
@@ -397,7 +227,7 @@ export function executeJobOperation(
 
   const nextRep = { ...state.factionRep };
   const curMerit = clamp(state.promotionMerit ?? 0, 0, 100);
-  const targetStatKey = op.statCheck?.stat ?? 'morale';
+  const targetStatKey = op.trainingStat ?? op.statCheck?.stat ?? 'intellect';
   const younglingDrill = isTempleYounglingDrillId(op.id)
     ? getTempleYounglingDrillConfig(op.id)
     : null;
@@ -470,8 +300,8 @@ export function executeJobOperation(
         ? `Temple Drill Complete: ${op.title}`
         : `Operation Complete: ${op.title}`,
       body: younglingDrill
-        ? `Completed ${op.title} as ${job.title} at the Coruscant Jedi Temple — earned +${op.creditReward.toLocaleString()} cr Temple stipend, +${op.repReward} Order Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${lightNote}.`
-        : `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr hazard payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${heatNote}.`,
+        ? `Completed ${op.title} as ${job.title} under a Temple instructor — earned +${op.creditReward.toLocaleString()} cr Temple stipend, +${op.repReward} Order Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${lightNote}.`
+        : `Executed ${op.title} as ${job.title} — earned +${op.creditReward.toLocaleString()} cr assignment payout, +${op.repReward} Standing, and +${op.meritReward} Duty Merit (${nextMerit}/100)${opStatNote}${heatNote}.`,
     };
 
     let nextState: CharacterState = {
@@ -543,9 +373,11 @@ export function executeJobOperation(
   // Failed high-stakes or tactical operation: modest grit merit, minor injury/morale bruise
   const meritConsolation = op.riskTier === 'high_stakes' ? 6 : 8;
   const nextMerit = clamp(curMerit + meritConsolation, 0, 100);
-  const healthLoss = op.riskTier === 'high_stakes' ? -12 : -7;
-  const moraleLoss = op.riskTier === 'high_stakes' ? -8 : -5;
-  nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) - 3, -100, 100);
+  const healthLoss = op.setback?.healthLoss ?? 0;
+  const moraleLoss = op.setback?.moraleLoss ?? -5;
+  const detail = op.setback?.detail ?? 'The assignment required further review.';
+  const setbackEffects = [healthLoss ? `${healthLoss} Health` : '', `${moraleLoss} Morale`, `+${meritConsolation} practice Merit`].filter(Boolean).join(' · ');
+  nextRep[job.faction] = clamp((nextRep[job.faction] ?? 0) - (op.setback?.repLoss ?? 3), -100, 100);
 
   const entry: ChronicleEntry = {
     id: makeLogId('job_op_fail', state.currentYear, state.age, state.chronicle.length + 1),
@@ -553,20 +385,20 @@ export function executeJobOperation(
     age: state.age,
     type: 'career',
     title: `Operation Setback: ${op.title}`,
-    body: `${op.title} encountered heavy resistance—you extracted safely (+${meritConsolation} Duty Merit for effort, ${healthLoss} Health).`,
+    body: `${detail} Completed ${op.title} with lessons learned (${setbackEffects}).`,
   };
 
   return {
     success: true,
     passed: false,
-    message: `${op.title} hit resistance (${healthLoss} Health, ${moraleLoss} Morale, +${meritConsolation} grit Merit).`,
+    message: `${op.title}: ${detail} ${setbackEffects}.`,
     state: {
       ...apJobOp.state,
       promotionMerit: nextMerit,
       factionRep: nextRep,
       stats: {
         ...apJobOp.state.stats,
-        health: clamp(apJobOp.state.stats.health + healthLoss, 5, 100),
+        health: healthLoss ? Math.max(Math.min(apJobOp.state.stats.health, 5), apJobOp.state.stats.health + healthLoss) : apJobOp.state.stats.health,
         morale: clamp(apJobOp.state.stats.morale + moraleLoss, 0, 100),
       },
       chronicle: prependChronicle(entry, state.chronicle),
