@@ -1,4 +1,5 @@
 import { LifeStory } from './LifeStory';
+import { GalaxyAlive } from './GalaxyAlive';
 import { inStory } from '../engine/lifeFlow';
 import { LifeScene } from './LifeScene';
 import { orderPriorities } from '../engine/reimagined';
@@ -327,6 +328,8 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
         {!s.prison && <LifeStory commit={props.commit} key={s.id+':'+s.currentYear} state={s} catalog={c} />}
       </LifeScene>
+
+      <GalaxyAlive state={s} catalog={c} commit={props.commit}/>
 
       <LifeDailyHub
         state={s}

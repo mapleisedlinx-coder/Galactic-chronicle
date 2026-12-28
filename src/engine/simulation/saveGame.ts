@@ -1,3 +1,4 @@
+import { readContactLife } from '../contactLives';
 import { readBook } from '../turningPoints/record';
 import { readSharedLife } from '../sharedLife';
 import { readDock } from '../dockside';
@@ -336,6 +337,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
           .map((r, idx) => ({
             ...r,
             sharedLife: readSharedLife(r.sharedLife, parsed.id ?? "", parsed.age ?? 0),
+            autonomousLife: readContactLife(r.autonomousLife,r.id,parsed.id??"",parsed.currentYear??0),
             id: typeof r.id === 'string' && r.id ? r.id : `rel_migrated_${idx}`,
             name: typeof r.name === 'string' && r.name ? r.name : 'Galactic Contact',
             role: typeof r.role === 'string' && r.role ? r.role : 'Acquaintance',

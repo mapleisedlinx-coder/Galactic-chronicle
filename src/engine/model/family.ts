@@ -5,6 +5,7 @@ import type { WillDirectiveId } from './world';
 
 export interface RelationshipRecord {
   sharedLife?: import("../sharedLife").SharedLife;
+  autonomousLife?: import("../contactLives").ContactLife;
   closeTie?: import('../tieStories').CloseTie;
   friendsOnlyWith?: string;
   id: string;

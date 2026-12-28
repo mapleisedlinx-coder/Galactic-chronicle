@@ -6,6 +6,7 @@ import { loadHallOfFame } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
 import { DatapadEmblem } from './DatapadEmblem';
 import { APP_VERSION } from '../engine/appUpdater';
+import releaseNotesJson from '../data/release_notes.json';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 import {
@@ -159,7 +160,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
              {viewMode==='landing' && <button type="button" className="sl-pause" onClick={()=>setPaused(!paused)} aria-label={paused?'Resume flyby':'Pause flyby'}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
             {viewMode === 'landing' && (
               <button type="button" className="md:hidden text-xs text-amber-200 min-h-[44px] px-1"
-                aria-label="What’s new in Starlanes" onClick={()=>setReleaseNotesOpen(true)}>
+                data-testid="mobile-release-notes-btn" aria-label={'What’s new in '+releaseNotesJson.codename} onClick={()=>setReleaseNotesOpen(true)}>
                 v{APP_VERSION}
               </button>
             )}

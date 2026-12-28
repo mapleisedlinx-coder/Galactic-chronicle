@@ -1,3 +1,4 @@
+import { isLivingSpouseRelationship } from '../personal/relationships';
 import type {
   CharacterState,
   GameCatalog,
@@ -169,7 +170,7 @@ export function buildChapterSupplements(
 
   // 4. Love, blood, and companions in the black
   if ((isFirstAdultChapter || isLastChapter) && !tracker.mentionedCompanionBlock) {
-    const spouse = state.relationships.find((r) => r.married || r.role === 'Spouse');
+    const spouse = state.relationships.find(isLivingSpouseRelationship);
     const children = state.relationships.filter((r) => r.isChild);
     const allies = state.relationships.filter(
       (r) =>

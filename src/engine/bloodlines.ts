@@ -1,3 +1,4 @@
+import { isPartner } from './sharedLife';
 import { prependChronicle } from './chronicle/entries';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -80,7 +81,7 @@ export function houseContacts(s: Life): HouseContact[] {
   for (const p of contacts(s)) {
     const r = s.relationships.find(x => x.id === p.id);
     if (!r && !s.world?.people.some(x => x.id === p.id)) continue;
-    const partner = r && (r.married || r.role === 'Partner' || r.role === 'Spouse');
+    const partner = r && isPartner(r);
     if (partner && (s.age < 18 || (r.age ?? 0) < 18)) continue;
     const tie = partner ? 'partner' : r?.isChild || /parent|sibling|guardian/i.test(r?.role ?? '')
       ? 'family' : p.group === 3 || r?.role === 'Rival' ? 'rival' : 'friend';

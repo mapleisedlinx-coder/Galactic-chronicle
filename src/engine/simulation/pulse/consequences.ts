@@ -1,3 +1,4 @@
+import { isLivingSpouseRelationship, isAdultCompanion } from '../../personal/relationships';
 import { isJobAgeEligible } from '../../ageAndRoleGates';
 import { ADULT_AGE } from '../../enginePrimitives';
 import { prependChronicle } from '../../chronicle/entries';
@@ -127,7 +128,7 @@ export function applyLivingPulsePostChoice(
       else return state;
     } else {
       if (person.role !== 'Partner' || !['lp_marry_yes', 'lp_marry_elopement'].includes(choiceId) ||
-          state.relationships.some(r => r.alive !== false && (r.married || r.role === 'Spouse'))) return state;
+          state.relationships.some(isLivingSpouseRelationship)) return state;
       changed = { ...person, role: 'Spouse', married: true, affinity: clamp(person.affinity + 15, 0, 100) };
     }
     return { ...state, relationships: state.relationships.map(r => r === person ? changed : r) };
@@ -135,6 +136,7 @@ export function applyLivingPulsePostChoice(
 
   // E. Welcome Newborn Child
   if (eventId.startsWith('living_family_child__') && choiceId === 'lp_child_welcome' && state.age >= MIN_MARRIAGE_AGE) {
+    if (!checkPassed||state.prison||state.age<22||state.age>44||!state.relationships.some(r=>isLivingSpouseRelationship(r)&&isAdultCompanion(r))||state.relationships.filter(r=>r.alive!==false&&r.isChild).length>=2)return state;
     const surname = state.dynastyName || extractDynastySurname(state.name);
     const childName = makeUniqueNpcName(state.relationships, rng, surname);
     const childRec: RelationshipRecord = {

@@ -1,6 +1,6 @@
 import { AGE_GATES } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
-import { remember } from './sharedLife';
+import { remember, isPartner } from './sharedLife';
 import { grantBonusActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { MIN_MARRIAGE_AGE } from './enginePrimitives';
@@ -42,7 +42,7 @@ export interface CloseTieBactaAssist {
 
 export function tieKind(r: Person): TieKind {
   if (r.isChild || r.role === 'Child') return 'child';
-  if (r.married || ['Spouse', 'Partner'].includes(r.role)) return 'home';
+  if (isPartner(r)) return 'home';
   if (r.isInLaw || ['Parent', 'Guardian', 'Sibling', 'Mother', 'Father'].includes(r.role)) return 'family';
   if (r.role === 'Classmate') return 'academy';
   if (r.role === 'Boss' || r.role === 'Coworker') return 'work';
@@ -69,7 +69,7 @@ export function eligibleAdult(r: Person) {
 export function canInvite(s: Life, r: Person) {
   return s.alive && !s.prison && s.age >= MIN_MARRIAGE_AGE && eligibleAdult(r) &&
     ['Admirer', 'Friend', 'Coworker'].includes(r.role) && r.affinity >= 62 &&
-    !s.relationships.some(p => p.alive !== false && (p.married || p.role === 'Spouse' || p.role === 'Partner'));
+    !s.relationships.some(isPartner);
 }
 
 // Memories belong to the character who made them, even if a relation

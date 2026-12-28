@@ -32,6 +32,7 @@ import {
 
 const groups = [
   ['Life', 'Health, home, family', Heart, '#91e3c4'],
+  ['People', 'Search your contacts', Heart, '#EAB4D4'],
   ['Work', 'Jobs, military, ranks', BriefcaseBusiness, '#ffcc86'],
   ['Travel', 'Ships, exploration', Compass, '#94cfff'],
   ['Money', 'Items, trade, business', Landmark, '#a4e1ae'],
@@ -41,7 +42,7 @@ const groups = [
   ['Settings', 'Saves, updates', Settings2, '#b8c8da'],
 ] as const;
 const categoryArt = {
-  Life: momentArt('home'), Work: momentArt('promotion'), Travel: momentArt('ships'),
+  Life: momentArt('home'), People:momentArt('home'), Work: momentArt('promotion'), Travel: momentArt('ships'),
   Money: momentArt('credits'), Conflict: momentArt('battle'), Galaxy: momentArt('map'),
   Story: momentArt('archive'), Settings: momentArt('gear'),
 } satisfies Record<(typeof groups)[number][0], string>;
@@ -72,12 +73,15 @@ export function TacticalCommandSheet({
     windowCard = useRef<HTMLDivElement>(null),
     body = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
+  const navigated=useRef(false);
+  const trigger=useRef<HTMLElement|null>(null);
   useSheetSwipeDismiss({
     cardRef: windowCard,
     scrollRef: body,
     enabled: true,
     onDismiss: onClose,
   });
+  const [availability,setAvailability]=useState<'all'|'ready'|'locked'>('all');
   const [query, setQuery] = useState(''),
     [group, filter] = useState(''),
     [oledEnabled, setOledEnabled] = useState<boolean>(() => Boolean(loadGraphicsPrefs().oled));
@@ -105,13 +109,15 @@ export function TacticalCommandSheet({
   const recent = shortcutLinks(shortcuts.recent, destinations).filter((d) => !pins.includes(d));
   const searching = !!query.trim();
   const [limit, setLimit] = useState(12);
+  const pool=destinations.filter(d=>availability==='all'||(availability==='ready'?!d.locked:!!d.locked));
   const results = searching
-    ? searchEntries(destinations, query)
-    : destinations
-        .filter((d) => d.category === group)
-        .sort((a, b) => Number(!!a.locked) - Number(!!b.locked));
+    ? searchEntries(pool, query)
+    : pool.filter(d=>d.category===group).sort((a,b)=>Number(!!a.locked)-Number(!!b.locked)||a.label.localeCompare(b.label));
+  function go(d:Link){navigated.current=true;onVisit(d);}
+
   useEffect(() => {
     const dialog = modal.current!;
+    trigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     dialog.showModal();
@@ -119,12 +125,13 @@ export function TacticalCommandSheet({
     return () => {
       dialog.close();
       document.body.style.overflow = prev;
+      if(!navigated.current&&trigger.current?.isConnected)requestAnimationFrame(()=>trigger.current?.focus({preventScroll:true}));
     };
   }, []);
   useEffect(() => {
     setLimit(12);
     body.current?.scrollTo(0, 0);
-  }, [group, query]);
+  }, [group, query, availability]);
   function back() {
     if (searching) setQuery('');
     else if (group) filter('');
@@ -140,7 +147,7 @@ export function TacticalCommandSheet({
         <button
           data-testid={meta?.drawerTestId ?? 'quick-jump-item-' + d.id}
           disabled={!!d.locked}
-          onClick={() => onVisit(d)}
+          onClick={() => go(d)}
         >
           <span style={{ color: category?.[3] }}>
             {d.locked ? <Lock size={17} /> : <Icon className="w-[18px] h-[18px]" />}
@@ -197,7 +204,7 @@ export function TacticalCommandSheet({
               type="search"
               ref={input}
               data-testid="command-sheet-search"
-              placeholder="Find features or items…"
+              placeholder="Find features, items or people…"
               aria-label="Search all features"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -210,7 +217,7 @@ export function TacticalCommandSheet({
                   !results[0].locked
                 ) {
                   e.preventDefault();
-                  onVisit(results[0]);
+                  go(results[0]);
                 }
               }}
             />
@@ -220,11 +227,14 @@ export function TacticalCommandSheet({
           {atLimit && <p>Eight pins saved. Unpin a shortcut to add another.</p>}
           {searching || group ? (
             <>
+              <div className="flex flex-wrap gap-1 px-1" role="group" aria-label="Filter by availability">
+                {([['all','All'],['ready','Available'],['locked','Locked']] as const).map(([value,text])=><button key={value} type="button" aria-pressed={availability===value} data-testid={'finder-availability-'+value} onClick={()=>setAvailability(value)} className={`min-h-[44px] rounded-md px-3 text-xs border ${availability===value?'border-[#D98A2B] text-white':'border-[#344359] text-[#A4B6C7]'}`}>{text}</button>)}
+              </div>
               <h3>
                 {results.length} {results.length === 1 ? 'result' : 'results'}
               </h3>
-              {results.slice(0, searching ? limit : results.length).map(row)}
-              {searching && results.length > limit && (
+              {results.slice(0,limit).map(row)}
+              {results.length > limit && (
                 <button className="wf-wide" onClick={() => setLimit(limit + 12)}>
                   More matches <ChevronRight size={16} />
                 </button>
@@ -237,6 +247,7 @@ export function TacticalCommandSheet({
                     onClick={() => {
                       filter('');
                       setQuery('');
+                      setAvailability('all');
                     }}
                   >
                     Browse features
@@ -257,6 +268,7 @@ export function TacticalCommandSheet({
                     <button
                       key={i}
                       onClick={() => {
+                        navigated.current=true;
                         onClose();
                         requestAnimationFrame(() => focusPanel(el));
                       }}
@@ -277,7 +289,7 @@ export function TacticalCommandSheet({
                 <nav className="sb-suggestions" data-testid="finder-station" aria-label={stations[station].label}>
                   <h3>{stations[station].label}</h3>
                   <div>{suggestions.map(d =>
-                    <button key={d.id} type="button" onClick={() => onVisit(d)}>{d.label}</button>
+                    <button key={d.id} type="button" onClick={() => go(d)}>{d.label}</button>
                   )}</div>
                 </nav>
               )}

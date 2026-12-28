@@ -1,3 +1,4 @@
+import { isLivingSpouseRelationship, isAdultCompanion } from '../../personal/relationships';
 import { canInvite, eligibleAdult } from '../../closeTies';
 import { MIN_MARRIAGE_AGE, extractDynastySurname } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
@@ -17,7 +18,7 @@ export function evaluateRomanticFamilyPulseEvent(
   const rels = state.relationships ?? [];
   const yr = state.currentYear;
 
-  const spouse = rels.find((r) => r.alive !== false && (r.role === 'Spouse' || r.married));
+  const spouse = rels.find(r=>isLivingSpouseRelationship(r)&&isAdultCompanion(r));
   const partner = rels.find((r) => r.alive !== false && r.role === 'Partner');
   const livingKids = rels.filter((r) => r.alive !== false && r.isChild);
 

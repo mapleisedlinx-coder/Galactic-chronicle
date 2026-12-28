@@ -1,3 +1,4 @@
+import { isPartner } from '../sharedLife';
 import { prependChronicle } from '../chronicle/entries';
 import type { RngFn } from '../enginePrimitives';
 import { clampInteger as clamp } from '../limits';
@@ -39,7 +40,7 @@ function findCastNpcForSlot(
   }
   if (slot === 'partner') {
     const partner = state.relationships.find(
-      (r) => (r.role === 'Spouse' || r.role === 'Partner' || r.married) && r.alive !== false
+      isPartner
     );
     return partner ? { id: partner.id, name: partner.name } : null;
   }

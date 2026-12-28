@@ -1,3 +1,4 @@
+import { isLivingSpouseRelationship } from './personal/relationships';
 import type { RngFn } from './enginePrimitives';
 import type {
   CharacterState,
@@ -16,7 +17,7 @@ function clampVal(n: number, min: number, max: number): number {
 function findPrimaryHouseholdConfidant(state: CharacterState): RelationshipRecord | null {
   const living = (state.relationships ?? []).filter((r) => r.alive !== false);
   if (living.length === 0) return null;
-  const spouse = living.find((r) => r.married || r.role === 'Spouse');
+  const spouse = living.find(isLivingSpouseRelationship);
   if (spouse) return spouse;
   const adultKin = living.find(
     (r) => !r.isChild && (r.role === 'Parent' || r.role === 'Sibling' || r.role === 'Mentor')
@@ -48,7 +49,7 @@ export function applyDefectionRelationshipRipples(
   const nextRelationships = (state.relationships ?? []).map((rel) => {
     if (rel.alive === false || rel.isChild) return rel;
     const isPartnerOrMentor =
-      rel.married || rel.role === 'Spouse' || rel.role === 'Mentor' || rel.role === 'Parent';
+      isLivingSpouseRelationship(rel) || rel.role === 'Mentor' || rel.role === 'Parent';
     if (!isPartnerOrMentor) return rel;
     const delta = darkShift ? -8 : -4;
     if (!strainedName) strainedName = rel.name;

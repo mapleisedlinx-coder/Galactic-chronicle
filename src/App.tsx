@@ -1,3 +1,4 @@
+import { MenuDirectory } from './components/MenuDirectory';
 import { BookOpen } from 'lucide-react';
 import './components/reimagined.css';
 import { designFor } from './engine/starlight';
@@ -1018,6 +1019,8 @@ function AppInner({ resume }: { resume: boolean }) {
                 classic={() => handleChangeGraphicsPrefs({ jobThemeEnabled: false })}
               />
             )}
+
+            <MenuDirectory key={activeTab} tab={activeTab} label={stageTabLabels[activeTab]} destinations={quickJumpDestinations} visit={visit}/>
 
             {/* Cross-tab / Hub Return Breadcrumb */}
             {navStack.length > 0 && inlineJumpLabel && (

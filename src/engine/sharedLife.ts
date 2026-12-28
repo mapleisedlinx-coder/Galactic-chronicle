@@ -1,3 +1,4 @@
+import { isLivingSpouseRelationship, isKinIneligibleForRomance } from './personal/relationships';
 import type { CharacterState as Life, RelationshipRecord as Person } from './types';
 
 export const topics = [
@@ -26,7 +27,7 @@ export function temperament(r: Person) {
 }
 
 export const isParent = (r: Person) => ['Parent','Guardian','Mother','Father'].includes(r.role);
-export const isPartner = (r: Person) => r.married || ['Partner','Spouse','Husband','Wife'].includes(r.role);
+export const isPartner = (r: Person) => isLivingSpouseRelationship(r) || (r.alive!==false&&!isKinIneligibleForRomance(r)&&r.role==='Partner');
 export const isFormer = (r: Person) => !r.married && ['Former Spouse','Former Partner','Ex-Spouse'].includes(r.role);
 export const isPeer = (r: Person) => ['Classmate','Friend'].includes(r.role);
 export const enabled = (s: Life) => s.alive && s.sandboxRules?.challenge == null;

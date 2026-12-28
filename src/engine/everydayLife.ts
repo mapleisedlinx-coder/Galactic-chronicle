@@ -1,3 +1,5 @@
+import { isLivingSpouseRelationship } from './personal/relationships';
+import { planetEconomy } from './regions';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
@@ -249,28 +251,25 @@ export function selectYouthTrack(
  * Resolves the character's living spouse career & household income contribution.
  * Deterministic per spouse name so existing saves with a spouse gain a realistic occupation immediately.
  */
-export function getSpouseCareerInfo(state: CharacterState): SpouseCareerInfo | null {
-  const spouse = state.relationships.find(
-    (r) => Boolean(r.married) || /\b(spouse|husband|wife)\b/i.test(r.role)
-  );
-  if (!spouse) return null;
-  if (state.spouseCareer && state.spouseCareer.spouseName === spouse.name) {
-    return state.spouseCareer;
-  }
-  const idx = hashString(`${spouse.id}:${spouse.name}`) % SPOUSE_OCCUPATION_POOL.length;
-  const tpl = SPOUSE_OCCUPATION_POOL[idx];
-  const affinityScale = 0.8 + (clamp(spouse.affinity, 20, 100) / 100) * 0.45;
-  return {
-    spouseName: spouse.name,
-    occupation: tpl.occupation,
-    sector: tpl.sector,
-    annualIncome: Math.round((tpl.baseIncome * affinityScale) / 100) * 100,
+export function getSpouseCareerInfo(state: CharacterState, catalog?: GameCatalog): SpouseCareerInfo | null {
+  const spouse = state.relationships.find(r=>!r.detained&&isLivingSpouseRelationship(r));
+  if (!spouse || (spouse.age ?? state.age) < 18) return null;
+  const idx=hashString(`${spouse.id}:${spouse.name}`)%SPOUSE_OCCUPATION_POOL.length;
+  const tpl=SPOUSE_OCCUPATION_POOL[idx];
+  const baseline=state.spouseCareer?.spouseName===spouse.name ? state.spouseCareer : {
+    spouseName:spouse.name,occupation:tpl.occupation,sector:tpl.sector,
+    annualIncome:Math.round((tpl.baseIncome*(0.8+clamp(spouse.affinity,20,100)/100*.45))/100)*100,
   };
+  // Store the baseline, not the crisis-adjusted quote, so a long blockade cannot compound.
+  const profile=spouse.autonomousLife;
+  const income=profile && profile.careerStep!==0 ? profile.income : baseline.annualIncome;
+  const market=catalog && state.sandboxRules?.challenge==null ? planetEconomy(state,catalog,spouse.currentPlanetId??state.currentPlanetId).pay : 0;
+  return {...baseline,occupation:spouse.occupation??baseline.occupation,annualIncome:Math.max(0,Math.round(income*(1+market/100)))};
 }
 
-export function getSpouseHouseholdIncome(state: CharacterState): number {
-  if (state.prison || !state.alive) return 0;
-  return getSpouseCareerInfo(state)?.annualIncome ?? 0;
+export function getSpouseHouseholdIncome(state: CharacterState, catalog?: GameCatalog): number {
+  if (state.prison || !state.alive || state.age<18) return 0;
+  return getSpouseCareerInfo(state,catalog)?.annualIncome ?? 0;
 }
 
 export function createInjuryForCharacter(

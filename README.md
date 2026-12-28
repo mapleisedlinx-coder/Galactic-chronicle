@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [8.9 · A Galaxy Alive](docs/galaxy-alive.md) gives recurring contacts independent careers, families, allegiances and homes, shares planetary pressures across the economy, and puts encounters and searchable menus in reach.
+
 - [8.8.5 · Unification](docs/unification.md) connects Company HQ to branch markets, life-stage authority, annual decisions and dynasty politics.
 
 - [8.8.4 · Life Stages](docs/life-stages.md) enforces age thresholds at the point of action and settlement, including annual events, shortcuts and stale saves.

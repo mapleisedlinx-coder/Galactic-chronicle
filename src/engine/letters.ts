@@ -1,3 +1,4 @@
+import { isLivingSpouseRelationship } from './personal/relationships';
 import { prependChronicle } from './chronicle/entries';
 import { earned, emptyLegends, markObjective } from './legendStories';
 import { teams } from './farshoreStories';
@@ -339,7 +340,7 @@ export function answer(s: Life, id: string, kind: Reply): Life {
       ? getDestinyBonuses(s).lettersMoraleBonus
       : 0;
   const morale = baseMorale + destinyMorale;
-  const isMarriedSpouse = s.relationships.some((r) => r.id === id && r.married);
+  const isMarriedSpouse = s.relationships.some((r) => r.id === id && isLivingSpouseRelationship(r));
   const delta = kind === 'kept' && isMarriedSpouse ? baseDelta + 3 : baseDelta;
   const h = { id, name: p.name, role: p.role, story: index, age: s.age, kind, text };
   m = updateTie(m, {

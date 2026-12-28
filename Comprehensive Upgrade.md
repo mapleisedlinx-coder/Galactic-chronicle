@@ -2,6 +2,8 @@
 
 ## Living Galaxy roadmap
 
+[8.9 A Galaxy Alive](docs/galaxy-alive.md) · Independent relationship profiles, linked planetary pressures, inline encounter choices and searchable directories for all five menus.
+
 [8.8.5 Unification](docs/unification.md) · Company HQ integrates regional market signals, annual choices, age gates and a shared tax-relief limit. Old version saves are not a compatibility requirement for this upgrade.
 
 [8.8.4 Life Stages](docs/life-stages.md) · Audit of catalog age boundaries, youth activities, automatic career offers, direct rewards, live wagering and age-locked event resolution.
@@ -65,7 +67,7 @@ Galactic Chronicle is a personal, single-player game. The ambition is to play a 
 | 8.6 | Family and Home *(planned)* | Connect household costs and custody to daily choices. |
 | 8.7 | Brothers in Arms *(planned)* | Carry service relationships into civilian and family life. |
 | 8.8 | [The Butterfly Effect](docs/turning-points.md) *(shipped)* | Trace ten choices through two later decisions and pass one ending to an heir. |
-| 8.9 | Living Galaxy *(planned)* | Let contacts make independent decisions and initiate new encounters. |
+| 8.9 | [A Galaxy Alive](docs/galaxy-alive.md) *(shipped)* | Contacts develop careers, families, savings, homes and allegiance; shared planet conditions and inline encounters. |
 | 9.0 | Complete experience *(planned)* | Improve loading, navigation and long-running dynasty saves. |
 
 ### Next steps after 8.8
@@ -76,7 +78,7 @@ The earlier numbers identify unfinished work from the original plan. Future buil
 2. **Careers That Matter** — Classify jobs by profession before assigning interviews, reviews and layoffs. Check all 15 eras and keep a dispatch courier out of committee assignments unless they hold that office.
 3. **Family and Home** — Connect rent, mortgage payments, joint budgets and custody to the annual household ledger. Verify the same expense cannot be charged twice after a move, separation or reload.
 4. **Brothers in Arms** — Preserve squadmate identities through deployments, leave and retirement. Test a reunion after leaving the service and a memorial after a loss.
-5. **Living Galaxy** — Let contacts move, form bonds and change jobs independently. Respect death, detention and estrangement. Keep urgent choices ahead of invitations on My Life.
+5. **A Galaxy Alive (8.9)** — Independent contact lives, shared planet conditions and inline encounters implemented. The four-person scripted blockade cast and scored challenges retain their own rules.
 6. **Complete experience** — Measure cold start and split large bundles. Recheck the 200-situation baseline, current-generation heir transfers, mobile controls and at least 1,000 simulated lives before release.
 
 ### 5.0 first playable scenario
