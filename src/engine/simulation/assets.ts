@@ -74,6 +74,8 @@ export function sellAsset(
   if (!asset || asset.price <= 0) {
     return { state, success: false, message: 'Basic quarters cannot be sold.', salePrice: 0 };
   }
+  const minAge = asset.minAge ?? 0;
+  if (state.age < minAge) return { state, success: false, message: `Inherited ${asset.name} stays in family trust until Age ${minAge}+.`, salePrice: 0 };
   const salePrice = Math.round(asset.price * 0.72);
   const nextCredits = state.credits + salePrice;
   const entry: ChronicleEntry = {

@@ -181,8 +181,8 @@ export function buildAge4JediSeekerEvent(
     choices: [
       {
         id: 'join_jedi_temple_coruscant',
-        label: `Journey to Coruscant & Join the Jedi Order (${jobTitle})`,
-        risk_hint: `Move to Coruscant · Join Jedi Order · Become ${jobTitle} · Unlock Temple Duty & Force tabs`,
+        label: `With Family’s Blessing, Join the Coruscant Jedi Temple (${jobTitle})`,
+        risk_hint: `Guardian-approved Temple education · Travel to Coruscant · Become ${jobTitle}`,
         success_outcome: {
           text: joinOutcomeText,
           stat_changes: {

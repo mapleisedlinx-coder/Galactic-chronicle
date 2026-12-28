@@ -85,6 +85,19 @@ describe('addictiveLoops (Hot Streaks, Clutch Shields, Lucky Breaks, Holo-Spin &
     assert.equal(kidSpin.creditsDelta, 0);
   });
 
+  it('Holo-Spin never spends or requires AP, and a free spin never loses credits', () => {
+    for(const age of [2,12,17,24])for(const ap of [0,3]){
+      const s=makeChar({age,credits:age<18?500:5000,actionsRemaining:ap});
+      for(const roll of [0.1,0.45,0.78,0.95]){
+        const r=spinYearlyGambit(s,()=>roll);
+        assert.equal(r.success,true);assert.equal(r.state.actionsRemaining,ap);
+        assert.deepEqual(r.state.annualApLedger,s.annualApLedger);
+        if(age<18){assert.equal(r.stake,0);assert.ok(r.state.credits>=s.credits);}
+        assert.equal(spinYearlyGambit(r.state,()=>roll).success,false);
+      }
+    }
+  });
+
   it('triggers Lucky Break events with pity counter escalation and surfaces crisp bursts', () => {
     let s = makeChar({ age: 26, credits: 20000 });
     for (let i = 0; i < 7; i++) s = tickMomentumYear(s);

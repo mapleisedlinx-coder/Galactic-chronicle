@@ -105,6 +105,8 @@ export function divorceSpouse(
   state: CharacterState,
   spouseId: string
 ): { state: CharacterState; ok: boolean; message: string } {
+  if (state.age < MIN_EPITHET_AGE) return { state, ok: false, message: 'Divorce proceedings require Age 18+.' };
+  if (!state.alive || state.prison) return { state, ok: false, message: 'Unavailable right now.' };
   const dl = ensureDeepLifeState(state);
   const spouse = state.relationships.find(
     (r) => r.id === spouseId && isLivingSpouseRelationship(r)

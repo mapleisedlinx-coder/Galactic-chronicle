@@ -10,6 +10,7 @@ import type {
   TraceableDecisionRecord,
 } from './records';
 import { getFactionName, getNpc, makeWorldCondition } from './world';
+import { canAccessLivingStage, LIVING_STAGE_MIN_AGE, createStageBeat } from './encounters';
 import { ensureLivingGalaxy5 } from './initialState';
 
 /**
@@ -22,11 +23,13 @@ export function resolveLivingGalaxy5Decision(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; resolved: boolean; error?: string } {
+  if (!state.alive || state.prison) return {state,resolved:false,error:'This decision is unavailable now.'};
   const hydrated = ensureLivingGalaxy5(state, catalog, rng);
   const beat = hydrated.activeBeat;
   if (!beat) {
     return { state, resolved: false, error: 'No active Living Galaxy decision.' };
   }
+  if (!canAccessLivingStage(state,beat.stage)) return {state,resolved:false,error:`Requires Age ${LIVING_STAGE_MIN_AGE[beat.stage]}+ for this story.`};
   if (hydrated.resolvedStages.includes(beat.stage)) {
     return {
       state: { ...state, livingGalaxy5: { ...hydrated, activeBeat: null } },
@@ -35,7 +38,7 @@ export function resolveLivingGalaxy5Decision(
     };
   }
 
-  const option = beat.choices.find((c) => c.id === choiceId);
+  const option = createStageBeat(beat.stage,state,hydrated,catalog)?.choices.find((c) => c.id === choiceId);
   if (!option) {
     return { state, resolved: false, error: 'Invalid choice.' };
   }

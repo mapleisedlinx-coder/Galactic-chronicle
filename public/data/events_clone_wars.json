@@ -2010,7 +2010,7 @@
     "id": "cw_ev_27_child_jedi_scout",
     "title": "Jedi Seeker Visits Your Homeworld",
     "category": "force",
-    "min_age": 3,
+    "min_age": 4,
     "max_age": 12,
     "force_sensitive_only": true,
     "weight": 15,
@@ -2019,8 +2019,8 @@
     "choices": [
       {
         "id": "scout_join",
-        "label": "Accept & Join the Jedi Order",
-        "risk_hint": "Switch allegiance to Jedi Order · Force training",
+        "label": "With Your Family’s Blessing, Join the Jedi Temple",
+        "risk_hint": "Guardian-approved Temple education · Force training",
         "success_outcome": {
           "text": "With tearful pride, your family waves as the Jedi shuttle lifts toward Coruscant's five gleaming spires.",
           "stat_changes": {

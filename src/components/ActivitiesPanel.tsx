@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -391,7 +392,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                     {forcePath.concealedSignature ? 'Unmask Force Presence' : 'Conceal Force Signature'}
                   </div>
                   <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
-                    Free Toggle · -18 Scrutiny/yr
+                    {actionCostLabel(state, 0, 0)} · -18 Scrutiny/yr
                   </div>
                 </button>
 
@@ -767,7 +768,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                     src: vis.imageUrl,
                     alt: vis.altText,
                     title: item.name,
-                    subtitle: `${activeCatMeta.label} · ${item.cost > 0 ? `${item.cost.toLocaleString()} cr` : 'Free'}`,
+                    subtitle: `${activeCatMeta.label} · ${actionCostLabel(state, 0, item.cost)}`,
                     accentHex: vis.accentHex,
                   };
                 });
@@ -816,7 +817,7 @@ export const ActivitiesPanel: React.FC<ActivitiesPanelProps> = React.memo(({
                             {act.name}
                           </h4>
                         <span className="font-mono-tabular text-xs font-medium text-[#D98A2B]">
-                          {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                          {actionCostLabel(state, 0, act.cost)}
                         </span>
                         <span className="font-mono-tabular text-[11px] text-[#7D8B9D]">
                           · {check.usedThisYear}/{check.maxPerYear}

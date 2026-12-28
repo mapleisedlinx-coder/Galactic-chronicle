@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { getCurrentPlanet, getEraById, getFactionById, getJobById } from '../catalogIndex';
 import { clamp, makeLogId } from '../enginePrimitives';
@@ -103,6 +104,7 @@ export function getYearlySovereignAgenda(
   const stabilityBand = getSovereignStabilityBand(agendaState.stabilityScore);
 
   const unlocked =
+    state.age >= AGE_GATES.SENATE_FLOOR_POLITICS &&
     state.alive &&
     !state.prison &&
     (effectiveTier >= SOVEREIGN_AGENDA_MIN_TIER || profile.isTrackApex || hasDivergentThrone);
@@ -112,7 +114,7 @@ export function getYearlySovereignAgenda(
       ? 'Chronicle concluded.'
       : state.prison
         ? 'Unavailable while incarcerated.'
-        : `Reach Rank Tier X (High Command) to convene the Yearly Sovereign Agenda (currently Tier ${effectiveTier}).`;
+        : state.age < AGE_GATES.SENATE_FLOOR_POLITICS ? `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+` : `Reach Rank Tier X (High Command) to convene the Yearly Sovereign Agenda (currently Tier ${effectiveTier}).`;
     return {
       unlocked: false,
       unlockReason,

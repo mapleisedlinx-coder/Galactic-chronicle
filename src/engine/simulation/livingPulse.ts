@@ -9,5 +9,6 @@ export {
   runQuickSocialSpark,
   runQuickHustleOrPrank,
   runQuickMedBayCheckup,
+  quickMedBayQuote,
 } from './pulse/quickActions';
 export type { QuickLifeActionResult } from './pulse/quickActions';

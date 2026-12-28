@@ -31,7 +31,7 @@ export function PromiseLetter(props:Props) {
     {keys(responses).map(k=>{
       const a=responses[k],lock=replyLock(s,k);
       return <button disabled={!!lock} key={k} data-testid={'promise-'+k} onClick={()=>perform(props,answerErrand(s,k))}>
-        {a.label}<span>{k==='honor'?'250 cr':k==='change'?'1 action':'Free'} · {signed(a.bond)} affinity</span>
+        {a.label}<span>{k==='honor'?'250 cr · 0 AP':k==='change'?(s.sandboxRules?.unlimitedActions?'0 AP · 0 cr':'1 AP · 0 cr'):'Free (0 AP, 0 cr)'} · {signed(a.bond)} affinity</span>
         {lock&&<span>{lock}</span>}
       </button>;
     })}

@@ -53,12 +53,17 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
       }
       if(s.pendingEventId) {
         const event=getEventById(catalog,s.pendingEventId)??s.pendingProceduralEvent!;
-        const choice=event.choices.find(c=>checkEventChoiceAvailable(s,c,catalog).eligible);
-        assert.ok(choice,event.id);
+        const choice=event.choices.find(c=>checkEventChoiceAvailable(s,c,catalog,event).eligible);
+        // The player can let guardians handle an age-locked event without a
+        // personal commitment, rather than pretending an adult branch is eligible.
+        if(!choice)assert.ok(s.age<18,event.id);
         if(events.slice(-4).includes(event.id))repeats++;
         events.push(event.id);
-        const result=resolveEventChoice(s,choice.id,catalog,rng);
-        assert.ok(result.success,result.message);
+        const result=resolveEventChoice(s,choice?.id??'age_safe_observe',catalog,rng);
+        if(!choice){
+          assert.equal(result.state.pendingEventId,null,event.id);
+          for(const key of ['factionId','currentJobId','credits','actionsRemaining'] as const)assert.equal(result.state[key],s[key],event.id+' guardian '+key);
+        }else assert.ok(result.success,result.message);
         s=result.state;
         continue;
       }

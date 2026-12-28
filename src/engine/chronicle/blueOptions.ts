@@ -457,6 +457,7 @@ export function getBlueOptionsForEvent(
 ): BlueOptionMatch[] {
   if (!checkEventAgeAccess(character.age,event).allowed) return [];
   const context = classifyBlueEventContext(event);
+  if (character.age < (context === 'political_diplomacy' ? AGE_GATES.SENATE_FLOOR_POLITICS : context === 'underworld_commerce' ? AGE_GATES.CONTRABAND_SMUGGLING : context === 'combat_blockade' ? AGE_GATES.FRONT_LINE_OP : 0)) return [];
   const planetName =
     catalog.planets?.find((p) => p.id === character.currentPlanetId)?.name ??
     humanizeCatalogId(character.currentPlanetId || character.homeworld || 'the sector');

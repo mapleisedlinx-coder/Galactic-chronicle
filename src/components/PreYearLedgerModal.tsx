@@ -274,7 +274,7 @@ export const PreYearLedgerModal: React.FC<Props> = ({
                     </div>
                     <div className="uh-row-title">{report.courtMartial.pending.charge}</div>
                     <p className="uh-row-desc">
-                      Proposed sentence: {report.courtMartial.pending.proposedDemotionTitle}. Appeal before the verdict executes.
+                      Proposed sentence: {report.courtMartial.pending.proposedDemotionTitle}. Appeal before the verdict executes. An unsuccessful appeal can still incur a tribunal fine.
                     </p>
                     <div className="uh-drawer-filters">
                       <button
@@ -282,7 +282,7 @@ export const PreYearLedgerModal: React.FC<Props> = ({
                         data-testid="ledger-appeal-personal"
                         onClick={() => handleAppeal('personal_defense')}
                       >
-                        Personal Defense ({report.courtMartial.personalOddsPct}% odds · Free)
+                        Personal Defense ({report.courtMartial.personalOddsPct}% odds · 0 AP · No fee)
                       </button>
                       <button
                         type="button"

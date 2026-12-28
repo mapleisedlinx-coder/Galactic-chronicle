@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -35,7 +36,7 @@ export function rollWartimeSurpriseEngagement(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): WartimeSurpriseEngagement | null {
-  if (!state.alive || state.prison || state.age < 16 || !state.currentJobId) return null;
+  if (!state.alive || state.prison || state.age < AGE_GATES.FRONT_LINE_OP || !state.currentJobId) return null;
 
   const job = catalog.jobs.find((j) => j.id === state.currentJobId) ?? null;
   const branch = classifyMilitaryCareer(job);
@@ -155,6 +156,7 @@ export function declineWartimeSurpriseEngagement(
   state: CharacterState,
   alert: WartimeSurpriseEngagement
 ): CharacterState {
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return state;
   const mc = ensureMilitaryCombatState(state.militaryCombat);
   const nextRep = {
     ...state.factionRep,

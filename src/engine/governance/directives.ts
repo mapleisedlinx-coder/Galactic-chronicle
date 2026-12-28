@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import {
@@ -307,13 +308,14 @@ export function getAvailableDecreeDoctrines(
   const baseSal = job?.salary ?? 12000;
   const profile = getTierAuthorityProfile(state, catalog);
   const gState = ensureGalacticTimelineState(state, catalog);
-  return buildAvailableDecreeDoctrines(
+  const options = buildAvailableDecreeDoctrines(
     state,
     catalog,
     gState,
     profile.effectiveAuthorityTier,
     baseSal
   );
+  return state.age < AGE_GATES.SENATE_FLOOR_POLITICS ? options.map(o=>({...o,unlocked:false,lockReasons:[`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+`,...o.lockReasons]})) : options;
 }
 
 /**
@@ -339,6 +341,7 @@ export function repealGalacticDecree(
   decreeId: string,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) return {state, success:false, message:`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to repeal decrees.`};
   if (!state.alive) {
     return { state, success: false, message: 'Deceased characters cannot repeal decrees.' };
   }
@@ -527,7 +530,7 @@ export function getGalacticDirectivesForCharacter(
   const superShift = clamp(Math.round(15 + profile.impactPct / 7), 17, 29);
   const divergeShift = clamp(Math.round(18 + profile.impactPct / 7), 21, 32);
 
-  return [
+  const directives: GalacticDirectiveOption[] = [
     {
       id: 'field_operation',
       title: tpl.fieldTitle,
@@ -794,4 +797,8 @@ export function getGalacticDirectivesForCharacter(
       isTimelineDivergence: true,
     },
   ];
+  return directives.map(d => {
+    const minAge = d.id === 'field_operation' || d.id === 'special_assignment' ? AGE_GATES.FRONT_LINE_OP : AGE_GATES.SENATE_FLOOR_POLITICS;
+    return state.age < minAge ? {...d, unlocked:false, lockReason:`Requires Age ${minAge}+`} : d;
+  });
 }

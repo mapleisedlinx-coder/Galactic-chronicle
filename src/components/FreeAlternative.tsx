@@ -13,7 +13,7 @@ export function FreeAlternative({ state, action, person, run }: {
   return <button type="button" disabled={!!offer.lock} data-testid={'alternative-' + action}
     className="min-h-[44px] rounded-xl border border-[#346B65] bg-[#102827] text-[#A7F3D0] text-left px-3 py-2 text-xs disabled:opacity-60"
     onClick={() => run(takeSmallAction(state,action,person?.id))}>
-    <strong>{offer.label} · {offer.lock || 'Free'}</strong>
+    <strong>{offer.label} · {offer.lock || 'Free · 0 cr · 0 AP'}</strong>
     {!offer.lock && <span className="block">{offer.detail}</span>}
   </button>;
 }

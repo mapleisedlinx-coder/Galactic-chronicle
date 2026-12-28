@@ -37,6 +37,7 @@ import {
   resolveEventChoice,
 } from './engine';
 import { getMaxDoctrineSlotsForTier } from './doctrineChamber';
+import { getJobMinimumAge } from './ageAndRoleGates';
 import type { GameCatalog } from './types';
 
 async function loadFullEraCatalog(eraId: string): Promise<GameCatalog> {
@@ -96,6 +97,7 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
   // Tier 14 Threshold -> 25% galactic impact; Tier 15 True Supremacy -> 45% impact, all 13 core directives unlocked
   const thresholdState = {
     ...unassigned,
+    age: 50, // Simulated senior leader, beyond the creator's age-30 start cap.
     currentJobId: 'cw_rep_supreme_chancellor_t14',
     highestRankTier: 14,
   };
@@ -105,6 +107,7 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
 
   const chancellorState = {
     ...unassigned,
+    age: 50,
     currentJobId: 'cw_rep_supreme_chancellor_t15',
     highestRankTier: 15,
   };
@@ -120,7 +123,7 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
   // Tier 20 Cosmic Apex -> 100% impact
   const tier20Job = catalog.jobs.find((j) => j.rankTier === 20)!;
   const tier20 = getTierAuthorityProfile(
-    { ...unassigned, currentJobId: tier20Job.id, highestRankTier: 20 },
+    { ...unassigned, age: Math.max(50,getJobMinimumAge(tier20Job)), currentJobId: tier20Job.id, highestRankTier: 20 },
     catalog
   );
   assert.equal(tier20.rankTier, 20);
@@ -159,6 +162,7 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
   // Tier 15 True Supremacy leader executing high-tier directives
   const supremeChar = {
     ...baseChar,
+    age: 50,
     currentJobId: 'cw_rep_supreme_chancellor_t15',
     highestRankTier: 15,
     credits: 250000,
@@ -279,6 +283,7 @@ test('Divergent timeline suspends predetermined Order 66 era transition at 19 BB
   const highGeneral = {
     ...rookie,
     name: 'Chancellor Kaelen Vey',
+    age: 50,
     currentJobId: 'cw_rep_supreme_chancellor_t15',
     highestRankTier: 15,
   };
@@ -435,8 +440,9 @@ test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Targ
       name: 'Chancellor Sera Valorum',
       eraId: 'clone_wars',
       factionId: 'galactic_republic',
-      startingAge: 44,
+      startingAge: 30,
     }),
+    age: 44,
     currentJobId: 'cw_rep_supreme_chancellor_t15',
     highestRankTier: 15,
     credits: 450000,
@@ -567,8 +573,9 @@ test('DivergenceEngine function checks high-tier stat thresholds and allows forc
       name: 'Supreme Chancellor Valorum',
       eraId: 'clone_wars',
       factionId: 'galactic_republic',
-      startingAge: 50,
+      startingAge: 30,
     }),
+    age: 50,
     currentJobId: 'cw_rep_supreme_chancellor_t15',
     highestRankTier: 15,
     stats: { health: 95, morale: 95, intellect: 90, combat: 85, charisma: 95 },
@@ -615,9 +622,10 @@ test('All Supreme and Track-Apex jobs across all 15 eras reach Tier 20 and have 
           name: 'Sovereign Leader',
           eraId,
           factionId: supJob.faction,
-          startingAge: 38,
+          startingAge: 30,
           forceSensitive: Boolean(supJob.requirements.force.requiredSensitive),
         }),
+        age: Math.max(38,getJobMinimumAge(supJob)),
         currentJobId: supJob.id,
         highestRankTier: supJob.rankTier,
         credits: 250000,
@@ -714,7 +722,7 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
 
   // True Supremacy (Tier 15) -> Sovereignty Level 5 (Echelon V), 45% galactic impact, isSupreme: true, 16/21 objectives
   const lvl5 = getSovereigntySummaryForCharacter(
-    { ...baseChar, currentJobId: 'cw_rep_supreme_chancellor_t15', highestRankTier: 15 },
+    { ...baseChar, age: 50, currentJobId: 'cw_rep_supreme_chancellor_t15', highestRankTier: 15 },
     catalog
   );
   assert.equal(lvl5.sovereigntyLevel, 5);
@@ -732,7 +740,7 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   // Tier 16 -> Echelon VI (60% Galactic Impact), next unlock Tier XVII
   const t16Job = catalog.jobs.find((j) => j.rankTier === 16)!;
   const lvl6 = getSovereigntySummaryForCharacter(
-    { ...baseChar, currentJobId: t16Job.id, highestRankTier: 16 },
+    { ...baseChar, age: Math.max(50,getJobMinimumAge(t16Job)), currentJobId: t16Job.id, highestRankTier: 16 },
     catalog
   );
   assert.equal(lvl6.sovereigntyLevel, 6);
@@ -744,13 +752,14 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   // Tier 20 -> Echelon VII (100% Impact), all 21/21 objectives unlocked (with heir), 5 Doctrine Slots, 6 Subordinate Seats
   const t20Job = catalog.jobs.find((j) => j.rankTier === 20)!;
   const lvl7NoChild = getSovereigntySummaryForCharacter(
-    { ...baseChar, currentJobId: t20Job.id, highestRankTier: 20 },
+    { ...baseChar, age: Math.max(50,getJobMinimumAge(t20Job)), currentJobId: t20Job.id, highestRankTier: 20 },
     catalog
   );
   assert.equal(lvl7NoChild.nextUnlockTier, null, 'Childless Tier 20 sovereign should not show Tier 14 as next rank unlock');
 
   const lvl7Char = {
     ...baseChar,
+    age: Math.max(50,getJobMinimumAge(t20Job)),
     currentJobId: t20Job.id,
     highestRankTier: 20,
     relationships: [
@@ -1224,8 +1233,9 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
       name: 'Chancellor Vex',
       eraId: 'clone_wars',
       factionId: 'galactic_republic',
-      startingAge: 46,
+      startingAge: 30,
     }),
+    age: 46,
     currentJobId: chancellorJob.id,
     highestRankTier: chancellorJob.rankTier,
     careerHistory: [
@@ -1335,8 +1345,9 @@ test('20-Tier Strategic Alignment: Alternate-Era ladders climb to Tier 20, Tier 
       name: 'Bail Antilles',
       eraId: 'clone_wars',
       factionId: 'galactic_republic',
-      startingAge: 36,
+      startingAge: 30,
     }),
+    age: Math.max(50,getJobMinimumAge(repTier18),getJobMinimumAge(repTier12)),
     credits: 350000,
     actionsRemaining: 5,
     stats: { health: 92, morale: 90, intellect: 92, combat: 88, charisma: 94 },

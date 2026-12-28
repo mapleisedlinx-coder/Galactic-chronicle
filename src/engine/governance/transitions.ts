@@ -1,4 +1,5 @@
 import type { CharacterState, EraTransition, GameCatalog, TransitionChoice } from '../types';
+import { AGE_GATES } from '../ageAndRoleGates';
 import { getTierAuthorityProfile } from './authority';
 import { findJobInStateOrCatalog } from './registry';
 
@@ -16,7 +17,7 @@ export function getHighTierTransitionChoices(
   catalog: GameCatalog
 ): TransitionChoice[] {
   const profile = getTierAuthorityProfile(state, catalog);
-  if (state.sandboxRules?.history === 'fixed' || profile.rankTier < 6) {
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS || state.sandboxRules?.history === 'fixed' || profile.rankTier < 6) {
     return [];
   }
 

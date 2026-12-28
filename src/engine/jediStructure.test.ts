@@ -5,10 +5,12 @@ import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
   applyForJob,
+  checkEventChoiceAvailable,
   checkJobEligibility,
   checkPromotionEligibility,
   createCharacter,
   getTurnAdvisorHint,
+  getEventById,
   hydrateCatalogForEra,
   promoteCharacter,
   resolveEventChoice,
@@ -166,15 +168,21 @@ test('Organic Age 4 to Age 12 Jedi playthrough in High Republic unlocks Turn Adv
   for (let yr = 0; yr < 8; yr += 1) {
     if (state.pendingEventId) {
       const ev =
-        catalog.events.find((e) => e.id === state.pendingEventId) ??
+        getEventById(catalog,state.pendingEventId) ??
         (state.pendingProceduralEvent?.id === state.pendingEventId
           ? state.pendingProceduralEvent
           : undefined);
-      const choiceId = ev?.choices[0]?.id;
+      const choiceId = ev?.choices.find(c=>checkEventChoiceAvailable(state,c,catalog,ev).eligible)?.id;
       if (choiceId) {
-        state = resolveEventChoice(state, choiceId, catalog, () => 0.5).state;
+        const result=resolveEventChoice(state, choiceId, catalog, () => 0.5);
+        assert.ok(result.success,result.message);
+        state = result.state;
+      } else if(ev) {
+        const result=resolveEventChoice(state,'age_safe_observe',catalog,()=>0.5);
+        assert.ok(result.success,result.message);
+        state=result.state;
       } else {
-        state = { ...state, pendingEventId: null, pendingProceduralEvent: null };
+        assert.fail('Expected an available pending event definition');
       }
     }
     state = ageUpYear(state, catalog, () => 0.55);

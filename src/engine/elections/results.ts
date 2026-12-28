@@ -29,7 +29,7 @@ import {
   isPoliticalCatalogJob,
   jobMatchesEra,
 } from './office';
-import { getPlankRegimeBonus } from './campaign';
+import { campaignAgeLock, getPlankRegimeBonus } from './campaign';
 
 export function findMatchingPoliticalJobForOffice(
   tierNumber: number,
@@ -79,7 +79,7 @@ export function resolveElectionDay(
 ): { state: CharacterState; won: boolean; resolution: PendingElectionResolution | null } {
   const es = ensureElectionState(state);
   const campaign = es.activeCampaign;
-  if (!campaign) {
+  if (!campaign || !state.alive || state.prison || campaignAgeLock(state, campaign, catalog)) {
     return { state, won: false, resolution: null };
   }
 

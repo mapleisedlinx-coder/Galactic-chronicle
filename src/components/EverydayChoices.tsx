@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { useState } from 'react';
 import { canTakeFreeRoutine, hasActionPoints } from '../engine/actionPoints';
 import { canVisit, socialLock } from '../engine/closeTies';
@@ -43,14 +44,14 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
   return <section id="everyday" className="everyday" aria-label="Everyday choices" data-testid="everyday">
     {showCare && <div className="everyday-care">
       <strong>{s.activeInjury?.name || 'Recovery'} · {s.stats.health}/100 health</strong>
-      <p>{patch ? 'A patch treats injuries.' : !hasAP ? 'A patch takes 1 AP and 250 cr.' : 'A patch costs 250 cr.'}
+      <p>A wound patch treats injuries · {actionCostLabel(s,1,MEDBAY_PATCH_COST)}.
         {s.activeInjury && !rest.lock && ' Rest alone won’t clear this injury.'}</p>
       <div className="everyday-buttons">
         {patch && <button type="button" onClick={() => act(treatWoundsMedbay(s,catalog))} data-testid="today-patch">
-          Treat · {s.sandboxRules?.unlimitedActions ? '' : '1 AP · '}250 cr
+          Treat · {actionCostLabel(s,1,MEDBAY_PATCH_COST)}
         </button>}
         {!rest.lock && <button type="button" data-testid="today-rest" onClick={() => act(takeSmallAction(s,'rest'))}>
-          Rest · Free · +{Math.min(8,100-s.stats.health)} health
+          Rest · Free · 0 cr · 0 AP · +{Math.min(8,100-s.stats.health)} health
         </button>}
       </div>
     </div>}
@@ -85,17 +86,17 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
           act(takeSmallAction(s,'keepsake',person.id));
         }}>{gift.label}</button>}
       </div>
-      <p>Free · {s.sandboxRules?.unlimitedActions ? 'Unlimited conversations' : 'Each conversation once per person this year'}{!gift.lock && ' · One handmade gift'}</p>
+      <p>Free · 0 cr · 0 AP · {s.sandboxRules?.unlimitedActions ? 'Unlimited conversations' : 'Each conversation once per person this year'}{!gift.lock && ' · One handmade gift'}</p>
     </>}
     <div className="everyday-buttons">
       {canCheckIn && <button type="button" data-testid="today-check-in" onClick={() => act(performFamilyCheckIn(s))}>
-        Family call · Free
+        Family call · Free · 0 cr · 0 AP
       </button>}
       {!club.lock && <button type="button" data-testid="today-club" onClick={() => act(takeSmallAction(s,'club'))}>
-        {club.label} · Free
+        {club.label} · Free · 0 cr · 0 AP
       </button>}
       {!showCare && !rest.lock && <button type="button" data-testid="today-rest"
-        onClick={() => act(takeSmallAction(s,'rest'))}>{rest.label} · Free</button>}
+        onClick={() => act(takeSmallAction(s,'rest'))}>{rest.label} · Free · 0 cr · 0 AP</button>}
     </div>
     {!remaining && <p>Advance a year to refresh your free activities.</p>}
     {message && <p className="everyday-result" role="status" data-testid="today-result">{message}</p>}

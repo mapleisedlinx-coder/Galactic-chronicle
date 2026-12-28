@@ -1,10 +1,12 @@
+import { actionCostLabel } from './actionCostLabel';
 import { beginThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
 import { canTakeFreeRoutine, ensureAnnualApLedger, hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canVisit, socialLock } from './closeTies';
-import { afterInteraction, historyFor, isPeer, remember } from './sharedLife';
+import { afterInteraction, historyFor, isParent, isPeer, remember } from './sharedLife';
 import { applyScaledStatMods } from './statGrowth';
+import { ADULT_AGE, MIN_MARRIAGE_AGE, isChildRelationship } from './enginePrimitives';
 import type { CharacterState as Life, RelationshipRecord as Person, RelationshipInteractionType as Interaction } from './types';
 
 export const conversations = [
@@ -20,11 +22,19 @@ export function relationshipOffer(s: Life, person: Person, action: Interaction) 
   const cost = basic ? 0 : 1;
   const unlimited = s.sandboxRules?.unlimitedActions;
   const used = basic && !unlimited && !!s.annualApLedger?.actionUsage?.[key];
+  // Family support and harmless childhood friendships remain available; adult
+  // commitments, financial borrowing from peers and parental mentoring do not.
+  const minAge = action === 'ask_loan' ? (isParent(person) ? 6 : ADULT_AGE)
+    : action === 'mentor_child' || action === 'breakup' ? MIN_MARRIAGE_AGE
+      : action === 'gift' ? 5 : action === 'seek_advice' ? 6 : 0;
+  const roleLock = action === 'mentor_child' && !isChildRelationship(person) ? 'Only your children can be mentored here' :
+    action === 'breakup' && (isParent(person) || isChildRelationship(person)) ? 'Family bonds cannot be dissolved here' : '';
   const lock = !canVisit(person) ? 'Contact unavailable' :
     !s.alive || s.prison ? 'Unavailable right now' :
+    s.age < minAge ? `Age ${minAge}+` : roleLock ||
     (basic && socialLock(s)) || (used ? 'Done this year' :
       cost && !hasActionPoints(s) ? 'Needs 1 AP' : action === 'gift' && s.credits < 350 ? 'Needs 350 cr' : '');
-  return { cost, key, lock, label: lock || (basic || unlimited ? 'Free' : '1 AP') };
+  return { cost, key, lock, label: lock || actionCostLabel(s,cost,action==='gift'?350:0) };
 }
 
 export type SmallAction = 'rest' | 'club' | 'keepsake';

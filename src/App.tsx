@@ -1,9 +1,9 @@
 import { MenuDirectory } from './components/MenuDirectory';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, ChevronDown } from 'lucide-react';
 import './components/reimagined.css';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
-import { DirectoryContext, useDirectory } from './components/wayfinding';
+import { DirectoryContext, focusPanel, revealSection, useDirectory } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
 import { inStory } from './engine/lifeFlow';
 import { deadlines } from './engine/dockside';
@@ -1012,8 +1012,29 @@ function AppInner({ resume }: { resume: boolean }) {
                 <h1>{stageTabLabels[activeTab]}</h1>
                 <p>{({self: 'People, decisions and everyday life', path: 'Your calling, duties and progression', galaxy: 'Worlds, factions and events', assets: 'Credits, possessions and investments', chronicle: 'Read, create and export your life story'})[activeTab]}</p>
               </div>
-              <span aria-hidden="true" className="hc-section-indicator">{String(['self','path','galaxy','assets','chronicle'].indexOf(activeTab) + 1).padStart(2,'0')} / 05</span>
+              <div className="fold-section-actions">
+                <button type="button" className="fold-sections-jump" data-testid="jump-local-sections"
+                  aria-label={`Jump to ${stageTabLabels[activeTab]} sections`}
+                  onClick={() => {
+                    // Jump to the real local menu, opening its existing collapsed
+                    // section if necessary. No new navigation state or game action.
+                    const ids = activeTab === 'path' ? ['career-menu','path-subtab-grid','path-hub-panel']
+                      : activeTab === 'galaxy' ? ['factions-subtab-grid']
+                      : activeTab === 'chronicle' ? ['story-subtab-segmented-bar']
+                      : activeTab === 'assets' && state.prison ? ['assets-detained']
+                      : ['life-subtab-grid','life-hub'];
+                    playDatapadTone('nav');
+                    const local = ids.map(id => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)).find(Boolean);
+                    if (local) focusPanel(local);
+                    else revealSection(ids[ids.length - 1], false, () => showFeedback('Sections are still loading. Try again in a moment.'));
+                  }}>
+                  Sections <ChevronDown size={16} aria-hidden="true" />
+                </button>
+                <span aria-hidden="true" className="hc-section-indicator">{String(['self','path','galaxy','assets','chronicle'].indexOf(activeTab) + 1).padStart(2,'0')} / 05</span>
+              </div>
             </header>
+            <MenuDirectory key={activeTab} tab={activeTab} label={stageTabLabels[activeTab]} destinations={quickJumpDestinations} visit={visit}/>
+
             {/* Keep a direct route to the current decision above secondary notices. */}
             {activeTab === 'self' && state.alive && !state.prison && state.sandboxRules?.challenge == null && <button type="button" className="sb-decision" data-testid="read-year"
               onClick={() => {
@@ -1027,7 +1048,7 @@ function AppInner({ resume }: { resume: boolean }) {
               }}>
               <BookOpen size={17} aria-hidden /> Read this year <span>Age {state.age}</span>
             </button>}
-            {nextTurnDirective && (activeTab !== 'chronicle' || nextTurnDirective.tone === 'red') && (
+            {nextTurnDirective && (activeTab === 'self' || activeTab === 'path' || nextTurnDirective.tone === 'red') && (
               <NextStepBar
                 directive={nextTurnDirective}
                 suggestions={prioritySuggestions}
@@ -1050,7 +1071,6 @@ function AppInner({ resume }: { resume: boolean }) {
               />
             )}
 
-            <MenuDirectory key={activeTab} tab={activeTab} label={stageTabLabels[activeTab]} destinations={quickJumpDestinations} visit={visit}/>
 
             {/* Cross-tab / Hub Return Breadcrumb */}
             {navStack.length > 0 && inlineJumpLabel && (

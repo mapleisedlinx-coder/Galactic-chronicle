@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { useEffect, useRef, useState } from 'react';
 import { Landmark, RadioTower, X } from 'lucide-react';
 import { useGameState } from '../context/GameStateContext';
@@ -51,7 +52,7 @@ function Brief({life, catalog, page, open}: Props & {page:Page; open:(page?:Page
   function actions(...keys:string[]) {
     return moves.filter(m => keys.includes(m.id)).map(m =>
       <button key={m.id} className="sa-action" data-testid={'sa-'+m.id} onClick={() => run(m)} disabled={!!m.lock}>
-        <strong>{m.title}<small>{[m.ap && '1 AP',m.cost && m.cost+' cr'].filter(Boolean).join(' · ') || 'Free'}</small></strong>
+        <strong>{m.title}<small>{actionCostLabel(life,m.ap,m.cost)}</small></strong>
         {m.hint}{m.lock && <em>{m.lock}</em>}
       </button>);
   }

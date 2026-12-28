@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import { useCallback, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import {
@@ -55,7 +56,7 @@ export function useBattleActions(modals: ReturnType<typeof useGameModals>) {
 
   const handleLaunchMilitaryDeployment = useCallback(
     (deployment: MilitaryDeploymentOption) => {
-      if (!state || !state.alive || state.prison) return;
+      if (!state || !state.alive || state.prison || state.age < AGE_GATES.FRONT_LINE_OP) return;
       const session = createMilitaryBattleSession(state, deployment, catalog);
       playDatapadTone('confirm');
       setActiveMilitaryBattle(session);
@@ -117,7 +118,7 @@ export function useBattleActions(modals: ReturnType<typeof useGameModals>) {
   const handleLaunchConquestBattle = useCallback(
     (stage: 'orbital_blockade' | 'ground_assault', planetId: string, overrideState?: CharacterState) => {
       const current = overrideState ?? latestStateRef.current ?? state;
-      if (!current || !current.alive || current.prison) return;
+      if (!current || !current.alive || current.prison || current.age < AGE_GATES.FRONT_LINE_OP) return;
       const planet = catalog.planets.find((p) => p.id === planetId);
       const planetName = planet?.name ?? planetId;
       const defenderFactionId =
@@ -228,7 +229,9 @@ export function useBattleActions(modals: ReturnType<typeof useGameModals>) {
 
   const handleAcceptSurpriseBattle = useCallback(() => {
     if (!state || !pendingSurpriseBattle) return;
+    if (!state.alive || state.prison || state.age < AGE_GATES.FRONT_LINE_OP) { setPendingSurpriseBattle(null); return; }
     if (pendingSurpriseBattle.isFleetNemesisAmbush && state.fleetCommand) {
+      if (state.age < 18) { setPendingSurpriseBattle(null); return; }
       const theaterId: FleetBattleTheaterId =
         pendingSurpriseBattle.fleetTheaterId ?? 'pirate_armada_clash';
       const nemesisName = pendingSurpriseBattle.nemesisName;

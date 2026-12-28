@@ -1,3 +1,5 @@
+import { AGE_GATES, isJobAgeEligible } from './ageAndRoleGates';
+import { MIN_DEFECTION_AGE } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
 import { getFactionById } from './catalogIndex';
@@ -235,8 +237,8 @@ export function evaluateBorderShiftImpact(
       costCredits: state.credits >= transferFee ? transferFee : 0,
       targetFactionId: controllerFactionId,
       targetFactionName: controllerName,
-      available: state.alive && !state.prison && !NEUTRAL_FACTION_IDS.has(controllerFactionId),
-      unavailableReason: NEUTRAL_FACTION_IDS.has(controllerFactionId)
+      available: state.age >= MIN_DEFECTION_AGE && state.alive && !state.prison && !NEUTRAL_FACTION_IDS.has(controllerFactionId),
+      unavailableReason: state.age < MIN_DEFECTION_AGE ? `Requires Age ${MIN_DEFECTION_AGE}+ to change allegiance.` : NEUTRAL_FACTION_IDS.has(controllerFactionId)
         ? 'World is currently under independent administration.'
         : undefined,
     });
@@ -248,7 +250,8 @@ export function evaluateBorderShiftImpact(
       costCredits: 0,
       targetFactionId: 'independent',
       targetFactionName: 'Independent',
-      available: state.alive && !state.prison,
+      available: state.age >= MIN_DEFECTION_AGE && state.alive && !state.prison,
+      unavailableReason: state.age < MIN_DEFECTION_AGE ? `Requires Age ${MIN_DEFECTION_AGE}+ to change allegiance.` : undefined,
     });
 
     transferOptions.push({
@@ -262,8 +265,8 @@ export function evaluateBorderShiftImpact(
       targetPlanetName: alliedPlanet?.name,
       targetFactionId: jobFactionId ?? undefined,
       targetFactionName: jobFactionName ?? undefined,
-      available: Boolean(alliedPlanet) && state.alive && !state.prison && state.credits >= relocateFare,
-      unavailableReason: !alliedPlanet
+      available: state.age >= AGE_GATES.SOLO_TRAVEL && Boolean(alliedPlanet) && state.alive && !state.prison && state.credits >= relocateFare,
+      unavailableReason: state.age < AGE_GATES.SOLO_TRAVEL ? `Requires Age ${AGE_GATES.SOLO_TRAVEL}+ for independent relocation.` : !alliedPlanet
         ? `No other ${jobFactionName ?? 'allied'} stronghold remains.`
         : state.credits < relocateFare
           ? `Requires ${relocateFare.toLocaleString()} cr transit fare.`
@@ -305,6 +308,8 @@ export function resolveDisplacedCareerAction(
   catalog: GameCatalog,
   action: DisplacedCareerActionId
 ): { state: CharacterState; success: boolean; message: string } {
+  const minAge = action === 'relocate_allied' ? AGE_GATES.SOLO_TRAVEL : MIN_DEFECTION_AGE;
+  if (state.age < minAge) return {state, success:false, message:`Requires Age ${minAge}+ for this career transition.`};
   if (!state.alive || state.prison) {
     return {
       state,
@@ -347,7 +352,7 @@ export function resolveDisplacedCareerAction(
     // Attempt to map to an equivalent tier job under the new controller; if none exists, retain current job title & update allegiance
     const equivalentJob = catalog.jobs.find(
       (j) =>
-        j.faction === newFacId &&
+        j.faction === newFacId && isJobAgeEligible(state.age,j) &&
         (!currentJob || Math.abs((j.rankTier ?? 1) - (currentJob.rankTier ?? 1)) <= 1) &&
         (!(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity) ||
           state.forceSensitive)
@@ -385,7 +390,7 @@ export function resolveDisplacedCareerAction(
     nextFactionRep.independent_civilian = clamp((nextFactionRep.independent_civilian ?? 0) + 4, -100, 100);
     const independentJob = catalog.jobs.find(
       (j) =>
-        (j.faction === 'independent_civilian' || j.faction === 'independent') &&
+        (j.faction === 'independent_civilian' || j.faction === 'independent') && isJobAgeEligible(state.age,j) &&
         (!currentJob || Math.abs((j.rankTier ?? 1) - (currentJob.rankTier ?? 1)) <= 1) &&
         (!(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity) ||
           state.forceSensitive)

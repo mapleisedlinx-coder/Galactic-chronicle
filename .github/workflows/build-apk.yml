@@ -140,8 +140,8 @@ jobs:
           VITE_COMMIT_SHA: ${{ steps.meta.outputs.short_sha }}
         run: npm run build
 
-      - name: Check mobile and desktop navigation in Chrome
-        timeout-minutes: 10
+      - name: Check mobile, foldable and desktop navigation in Chrome
+        timeout-minutes: 15
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
           CHROME_BIN="${CHROME_BIN:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}"
@@ -153,6 +153,9 @@ jobs:
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-chronicle-navigation.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-people-galaxy.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-portraits.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-age-locks.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-foldable-navigation.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-free-quick-actions.mjs
 
       - name: Save navigation screenshots
         if: always()
@@ -217,6 +220,7 @@ jobs:
           rm -rf android
           ./node_modules/.bin/cap add android
           ./node_modules/.bin/cap sync android
+          python3 scripts/configure-android-foldable.py
 
       - name: Configure Gradle & Android versioning
         env:

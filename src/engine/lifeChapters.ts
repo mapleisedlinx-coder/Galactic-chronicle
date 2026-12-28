@@ -234,7 +234,7 @@ export function getLifeChapterOverview(
           : 'Step away from noise, take stock of your year, and steady your nerves.',
       apCost: 0,
       creditCost: 0,
-      effectHint: 'Free · +6 Morale · +2 Health · −6 Stress',
+      effectHint: 'Free · 0 cr · 0 AP · +6 Morale · +2 Health · −6 Stress',
       available: !baseLockedReason,
       reason: baseLockedReason,
     },

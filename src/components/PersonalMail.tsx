@@ -40,7 +40,7 @@ export function PersonalMail({ state, commit, catalog, onReceipt }: { state: Cha
         </button>
       </> : <>
         <div className="wm-from">
-          <strong>{temperament(item.person)} · Free reply</strong>
+          <strong>{temperament(item.person)} · Free reply (0 cr · 0 AP)</strong>
           {items.length > 1 && <button type="button" className="wm-next"
             onClick={() => setIndex((items.indexOf(item) + 1) % items.length)}>
             Next · {items.indexOf(item) + 1}/{items.length}

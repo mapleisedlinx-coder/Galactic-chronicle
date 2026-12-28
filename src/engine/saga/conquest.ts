@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { clampRange as clamp } from '../limits';
 import sagaCatalog from '../../data/saga_expansion.json';
 import { recordGameplayDivergenceSignal } from '../divergenceEngine';
@@ -230,6 +231,7 @@ export function completeConquestOrbitalStage(
   catalog: GameCatalog,
   won: boolean
 ): SagaActionResult {
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return {state,success:false,message:`Conquest requires Age ${AGE_GATES.FRONT_LINE_OP}+ and active duty.`};
   const saga = ensureSagaExpansionState(state, catalog);
   const conq = saga.activeConquest;
   if (!conq || conq.stage !== 'orbital_blockade') {
@@ -286,6 +288,7 @@ export function completeConquestGroundStage(
   catalog: GameCatalog,
   won: boolean
 ): SagaActionResult {
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return {state,success:false,message:`Conquest requires Age ${AGE_GATES.FRONT_LINE_OP}+ and active duty.`};
   const saga = ensureSagaExpansionState(state, catalog);
   const conq = saga.activeConquest;
   if (won && state.sandboxRules?.history === 'fixed' && conq?.stage === 'ground_assault') {
@@ -387,6 +390,7 @@ export function applyXcomBattleOutcomeToSquad(
     totalEnemyKills: number;
   }
 ): { state: CharacterState; promotions: string[]; woundedNames: string[] } {
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return {state,promotions:[],woundedNames:[]};
   const saga = ensureSagaExpansionState(state);
   const deployedSet = new Set(result.deployedVeteranIds);
   const casualtySet = new Set(result.casualtyVeteranIds);
@@ -437,6 +441,7 @@ export function applyXcomBattleOutcomeToSquad(
 }
 
 export function toggleVeteranDeployment(state: CharacterState, trooperId: string): SagaActionResult {
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return {state,success:false,message:`Veteran squad management requires Age ${AGE_GATES.FRONT_LINE_OP}+.`};
   const saga = ensureSagaExpansionState(state);
   const target = saga.veteranSquad.find((t) => t.id === trooperId);
   if (!target) return { state, success: false, message: 'Trooper not found.' };
@@ -468,6 +473,7 @@ export function assignVeteranClass(
   trooperId: string,
   classId: VeteranClassId
 ): SagaActionResult {
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return {state,success:false,message:`Veteran squad management requires Age ${AGE_GATES.FRONT_LINE_OP}+.`};
   const saga = ensureSagaExpansionState(state);
   const target = saga.veteranSquad.find((t) => t.id === trooperId);
   if (!target) return { state, success: false, message: 'Trooper not found.' };
@@ -491,6 +497,7 @@ export function assignVeteranClass(
 }
 
 export function healVeteranInMedbay(state: CharacterState, trooperId: string): SagaActionResult {
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return {state,success:false,message:`Veteran squad management requires Age ${AGE_GATES.FRONT_LINE_OP}+.`};
   const saga = ensureSagaExpansionState(state);
   const target = saga.veteranSquad.find((t) => t.id === trooperId);
   if (!target || target.woundedYearsRemaining <= 0) {

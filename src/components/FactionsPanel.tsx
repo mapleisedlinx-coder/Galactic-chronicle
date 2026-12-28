@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import { Farshore, TradeWinds } from './LazyConsoles';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
@@ -1371,7 +1372,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                             {tactic.detail}
                           </div>
                           <div className="font-mono-tabular text-[10px] text-[#E0A43E]">
-                            {tactic.costCredits > 0 ? `${tactic.costCredits.toLocaleString()} cr · 1 AP` : 'Free · 1 AP'}
+                            {actionCostLabel(state,1,tactic.costCredits)}
                           </div>
                         </button>
                       ))}

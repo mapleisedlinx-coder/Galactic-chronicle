@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { ProjectPlans } from './CommonGround';
 import { canPlan } from '../engine/commonGround';
 import { useState } from 'react';
@@ -50,7 +51,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
   const unlimited = !!s.sandboxRules?.unlimitedActions;
   const paid = !!lock || !hasActionPoints(s);
   const maxBonus = getBonusApStatus(s).capped;
-  const price = unlimited ? 'Free' : '1 AP';
+  const price = actionCostLabel(s,1,0);
   const progress = !t ? 0 : stage === 'finished' ? 3 : t.path ? 2 : 1;
   const romance = canInvite(s,r) && canCourtRelationship(s,r) && r.friendsOnlyWith !== s.id;
   function reply(action: TieAction) {
@@ -123,7 +124,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
             {story.give}<small>{price} · Stronger bond and a favor next year{t.kind === 'rival' ? ' · Make peace' : ''}</small>
           </button>
           <button type="button" disabled={!!lock} onClick={() => reply('learn')} data-testid="ties-learn">
-            {story.learn}<small>Free · Train {story.skill} next year</small>
+            {story.learn}<small>Free · 0 cr · 0 AP · Train {story.skill} next year</small>
           </button>
         </>}
         {t.path && (stage === 'return' || stage === 'finished') &&
@@ -172,7 +173,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
                     const res = honorAncestralTie(s, entry.id);
                     dispatch({ ...res, tone: res.success ? 'confirm' : 'alert' });
                   }}>
-                  Honor family tie<small>Free · +8 morale, +350 cr, +8 bond with closest contact</small>
+                  Honor family tie<small>Free · 0 cr · 0 AP · +8 morale, +350 cr, +8 bond with closest contact</small>
                 </button>
               ) : null}
             </div>

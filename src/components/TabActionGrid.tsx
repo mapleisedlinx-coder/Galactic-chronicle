@@ -45,6 +45,7 @@ export function TabActionGrid<T extends string>({
   onChange,
   summary,
   rightSlot,
+  columns,
   sectionKey,
   related,
   defaultOpen = true,
@@ -61,8 +62,8 @@ export function TabActionGrid<T extends string>({
     <span className="hub-copy">
       {place && <span className="gc-location">{place}</span>}
       <strong>
-        {section || activeItem?.label}
-        {(!expanded || !hasMultipleTabs) && activeItem && section !== activeItem.label && ' · ' + activeItem.label}
+        {activeItem?.label || section}
+        {hasMultipleTabs && <span className="text-[10px] ml-2 font-normal text-[#BCD0E3]">· {items.length} sections</span>}
         {!expanded && hasOtherAlert && <span className="hub-alert" aria-label="Pending alerts" />}
       </strong>
       {summary && <span className="hub-summary">{summary}</span>}
@@ -102,8 +103,13 @@ export function TabActionGrid<T extends string>({
           role="tablist"
           aria-label={ariaLabel}
           data-testid={testIdPrefix + '-segmented-bar'}
-          style={{ '--wf-count': items.length } as React.CSSProperties}
-          className="grid"
+          style={{
+            '--wf-count': items.length,
+            '--wf-compact-count': Math.min(items.length, 2),
+            '--wf-mid-count': Math.min(items.length, columns ?? 3, 3),
+            '--wf-wide-count': Math.min(items.length, columns ?? 4, 4),
+          } as React.CSSProperties}
+          className="fold-section-tiles grid"
         >
           {items.map((item) => {
             const active = item === activeItem;
@@ -117,18 +123,20 @@ export function TabActionGrid<T extends string>({
                 role="tab"
                 aria-selected={active}
                 onKeyDown={(e) => {
-                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+                  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
                   e.preventDefault();
                   const nodes = Array.from(
                     e.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('[role=tab]')
                   );
                   const position = nodes.indexOf(e.currentTarget);
+                  const cols = getComputedStyle(e.currentTarget.parentElement!).gridTemplateColumns.split(/\s+/).length || 1;
+                  const offset = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? cols : -cols;
                   const next =
                     e.key === 'Home'
                       ? 0
                       : e.key === 'End'
                         ? nodes.length - 1
-                        : (position + (e.key === 'ArrowRight' ? 1 : -1) + nodes.length) %
+                        : (position + offset + nodes.length) %
                           nodes.length;
                   nodes[next].focus();
                 }}

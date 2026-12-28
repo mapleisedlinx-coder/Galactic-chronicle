@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
+import { getJobMinimumAge } from './ageAndRoleGates';
 import {
   ageUpYear,
   checkEventChoiceAvailable,
@@ -305,7 +306,7 @@ test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic im
 
   // Tiers 0..11 must have 0% galactic impact and personal/local scope only
   const lowTierJob = catalog.jobs.find((j) => j.rankTier === 5)!;
-  const tier5Char = { ...base, currentJobId: lowTierJob.id, highestRankTier: 5 };
+  const tier5Char = { ...base, age:Math.max(base.age,getJobMinimumAge(lowTierJob)), currentJobId: lowTierJob.id, highestRankTier: 5 };
   assert.equal(getTierAuthorityProfile(tier5Char, catalog).impactPct, 0);
   assert.equal(getDecisionImpactScope(5).canAffectGalaxy, false);
   assert.equal(getDecisionImpactScope(11).canAffectGalaxy, false);
@@ -314,6 +315,7 @@ test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic im
   const tier12Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_SECTOR_IMPACT_MIN_TIER)!;
   const tier12Char = {
     ...base,
+    age:Math.max(base.age,getJobMinimumAge(tier12Job)),
     currentJobId: tier12Job.id,
     highestRankTier: GALACTIC_SECTOR_IMPACT_MIN_TIER,
   };
@@ -339,6 +341,7 @@ test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic im
   const tier14Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_CANON_IMPACT_MIN_TIER);
   const richTier14 = {
     ...richTier12,
+    age:Math.max(richTier12.age,tier14Job?getJobMinimumAge(tier14Job):richTier12.age),
     currentJobId: tier14Job ? tier14Job.id : richTier12.currentJobId,
     highestRankTier: GALACTIC_CANON_IMPACT_MIN_TIER,
   };

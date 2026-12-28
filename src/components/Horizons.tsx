@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { conditions, skies } from '../engine/immersion';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Compass, Footprints, Landmark, MapPin, Notebook, Search, X } from 'lucide-react';
@@ -73,7 +74,7 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
         <small>{site.zone} · {g.standing} standing</small>
         <h3>{site.place}</h3>
         {blockade && <p className="hz-warning">Blockade · Relief pay +35% · Legal cargo price multiplier +18%</p>}
-        {g.festival && <p className="hz-good">{g.festival} · Join the celebration for free</p>}
+        {g.festival && <p className="hz-good">{g.festival} · Join the celebration · {actionCostLabel(s, 1, 0)}</p>}
         <p>{page.found!=null?site.clue:town.streetSight}</p>
         {page.found!=null && <div className="hz-find" data-testid="hz-find">
           <Notebook/><div><b>{site.find}</b><small>Found {date(page.found)} · {page.choice==='public'?'Community exhibit':page.choice==='sold'?'Private collection':page.found<s.currentYear?'Decision ready':'Return next year'}</small></div>
@@ -92,7 +93,7 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
             <button className="hz-choice" data-testid={'hz-'+id} disabled={!!o.lock} aria-pressed={picked===id}
               onClick={()=>pick(id===picked?undefined:id)}>
               <Icon size={19}/><span><b>{o.title}</b><small>{o.lock || (id==='survey'?g.chance+'% success · Risk of '+site.hazard:
-                [o.credits?signed(o.credits)+' cr':'',o.morale?signed(o.morale)+' morale':'',signed(o.standing)+' standing'].filter(Boolean).join(' · '))}</small></span>
+                [o.credits?signed(o.credits)+' cr':'',o.morale?signed(o.morale)+' morale':'',signed(o.standing)+' standing'].filter(Boolean).join(' · '))}</small>{!o.lock && <small>{actionCostLabel(s, 1, Math.max(0, -o.credits))}</small>}</span>
               {!o.lock && <ChevronRight size={17}/>}
             </button>
             {picked===id && <div className="hz-confirm">
@@ -102,7 +103,7 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
                 const next=explore(s,c,o.ticket);
                 pick(undefined);
                 if(next!==s) commit(next,next.horizons!.log[0].title,'confirm');
-              }}>Confirm · {s.sandboxRules?.unlimitedActions?'Unlimited actions':'1 AP'}</button>
+              }}>Confirm · {actionCostLabel(s, 1, Math.max(0, -o.credits))}</button>
             </div>}
           </div>;
         })}
@@ -112,7 +113,7 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
         <small>Family collection · {count} of {c.planets.length} finds</small>
         <h3>{rank.title}</h3>
         <p>Discoveries across {rank.count} of 12 landscapes. Heirs keep the collection and its perks.</p>
-        {[[3,'Free local guides'],[6,'+15 points to solo scouting chances, capped at 95%'],[12,'+10% shift pay everywhere']].map(([n,label])=>
+        {[[3,`Local guide fees waived · ${actionCostLabel(s, 1, 0)}`],[6,'+15 points to solo scouting chances, capped at 95%'],[12,'+10% shift pay everywhere']].map(([n,label])=>
           <div key={n} className={rank.count>=Number(n)?'hz-good':'hz-tier'}>{rank.count>=Number(n)?'✓ ':''}{n} landscapes · {label}</div>)}
         <h3>Field notes</h3>
         {s.horizons?.log.length?s.horizons.log.map((r,i)=><article key={i}><small>{date(r.year)}</small><b>{r.title}</b><p>{r.body}</p></article>):

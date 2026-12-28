@@ -546,7 +546,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                       >
                         {steeredThisYear
                           ? 'Steered This Year'
-                          : `Steer Thread (${unlimitedAp ? 'Free' : '1 AP'})`}
+                          : `Steer Thread (${unlimitedAp ? '0 AP' : '1 AP'})`}
                       </button>
 
                       <button

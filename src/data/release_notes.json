@@ -1,8 +1,8 @@
 {
-  "version": "9.4.0",
-  "codename": "People of the Galaxy",
-  "releasedLabel": "Version 9.4.0",
-  "summary": "People have independent personalities, values, private confidences, changing relationships, rivalries and families. Your trust and grievances evolve separately from simple affinity. Character portraits are redesigned, and Chronicle is a dedicated place to create, read and export your history.",
+  "version": "9.4.1",
+  "codename": "Life in Focus",
+  "releasedLabel": "Version 9.4.1",
+  "summary": "Age-appropriate choices at every stage of life, guardian-led historical transitions for children, clearer costs including zero-AP Med-Bay and Holo-Spin, and all tabs adapt to closed, unfolded portrait and unfolded landscape foldable screens.",
   "roadmap": [
     {
       "version": "9.5",
@@ -11,6 +11,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v941_guardians",
+      "title": "Childhood stays childhood",
+      "metric": "Guardian-led historical transitions · age-locked event choices",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Below the existing independent allegiance age, historical changes follow family protection instead of offering an adult political pledge. Event outcome choices and direct action engines validate actual age and current eligibility; family care and age-appropriate youth training remain available."
+    },
+    {
+      "id": "v941_fold",
+      "title": "A datapad that adapts to your Fold",
+      "metric": "Cover · unfolded portrait · unfolded landscape",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "A compact closed-screen dock, space-efficient unfolded portrait navigation and persistent landscape rail preserve the current tab and Find query as the screen changes. All hubs retain navigable labels, visible main actions and larger touch targets."
+    },
+    {
+      "id": "v941_costs",
+      "title": "Free means zero credits and zero AP",
+      "metric": "Holo-Spin and annual Med-Bay · 0 AP",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "The annual clinic check is available even with no AP left; youth and low-funds checkups are free, adult fees are quoted separately. Holo-Spin has no AP cost. Other activities disclose both credit and AP prices or any possible fee before committing."
+    },
     {
       "id": "v94_people",
       "title": "People with their own personalities",

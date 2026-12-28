@@ -863,7 +863,7 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
                 {session.phase === 'playing' && playerSeat.shiftTokens.length > 0 && (
                   <div className="space-y-1.5 border-t border-[#1D2B3D] pt-2.5">
                     <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
-                      SHIFT TOKENS (Free Action Before Drawing):
+                      SHIFT TOKENS (No chip cost; before drawing):
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {playerSeat.shiftTokens.map((tid) => {
@@ -894,7 +894,7 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
                     onClick={() => handleKesselAction({ kind: 'draw_deck', family: 'sand' })}
                     className="min-h-[46px] rounded-xl border border-[#E0A43E]/70 bg-[#1F180B] hover:bg-[#2B210E] text-xs font-semibold text-[#FDE68A]"
                   >
-                    Draw Sand {session.freeDrawActive ? '(FREE)' : '(-1 Chip)'}
+                    Draw Sand {session.freeDrawActive ? '(0 chips)' : '(-1 Chip)'}
                   </button>
                   <button
                     type="button"
@@ -902,7 +902,7 @@ export const CantinaSabaccModal: React.FC<CantinaSabaccModalProps> = ({
                     onClick={() => handleKesselAction({ kind: 'draw_deck', family: 'blood' })}
                     className="min-h-[46px] rounded-xl border border-[#F87171]/70 bg-[#241015] hover:bg-[#31161C] text-xs font-semibold text-[#FCA5A5]"
                   >
-                    Draw Blood {session.freeDrawActive ? '(FREE)' : '(-1 Chip)'}
+                    Draw Blood {session.freeDrawActive ? '(0 chips)' : '(-1 Chip)'}
                   </button>
                   <button
                     type="button"

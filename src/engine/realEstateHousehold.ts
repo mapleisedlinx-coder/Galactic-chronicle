@@ -297,10 +297,21 @@ export function buyOrLeaseProperty(
   };
 }
 
+// Inherited property is held in trust until independent housing unlocks.
+// Ownership records remain visible to the heir, but all owner-controlled
+// decisions share the same age gate as buying and leasing.
+function propertyManagementLock(state: CharacterState): string | null {
+  if (!state.alive) return 'Character is deceased.';
+  if (state.prison) return 'Unavailable while detained.';
+  return checkIndependentHousingAccess(state.age).reason;
+}
+
 export function setPrimaryResidence(
   state: CharacterState,
   propertyId: string
 ): { state: CharacterState; success: boolean; message: string } {
+  const lock = propertyManagementLock(state);
+  if (lock) return { state, success: false, message: lock };
   const re = ensureRealEstateState(state);
   const target = re.properties.find((p) => p.id === propertyId);
   if (!target) return { state, success: false, message: 'Property not found.' };
@@ -334,6 +345,8 @@ export function togglePropertyRentalMode(
   state: CharacterState,
   propertyId: string
 ): { state: CharacterState; success: boolean; message: string } {
+  const lock = propertyManagementLock(state);
+  if (lock) return { state, success: false, message: lock };
   const re = ensureRealEstateState(state);
   const target = re.properties.find((p) => p.id === propertyId);
   if (!target) return { state, success: false, message: 'Property not found.' };
@@ -370,7 +383,8 @@ export function installHomeFurnishing(
   propertyId: string,
   furnishingId: string
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
+  const lock = propertyManagementLock(state);
+  if (lock) return { state, success: false, message: lock };
   const re = ensureRealEstateState(state);
   const prop = re.properties.find((p) => p.id === propertyId);
   if (!prop) return { state, success: false, message: 'Select a property first.' };
@@ -426,6 +440,8 @@ export function sellOrTerminateProperty(
   state: CharacterState,
   propertyId: string
 ): { state: CharacterState; success: boolean; message: string } {
+  const lock = propertyManagementLock(state);
+  if (lock) return { state, success: false, message: lock };
   const re = ensureRealEstateState(state);
   const prop = re.properties.find((p) => p.id === propertyId);
   if (!prop) return { state, success: false, message: 'Property not found.' };
@@ -471,8 +487,8 @@ export function hostHouseholdActivity(
   state: CharacterState,
   activityId: string
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
-  if (state.prison) return { state, success: false, message: 'Unavailable while detained.' };
+  const lock = propertyManagementLock(state);
+  if (lock) return { state, success: false, message: lock };
 
   const re = ensureRealEstateState(state);
   if (re.lastHouseholdActivityYear === state.currentYear) {
@@ -551,6 +567,7 @@ export function hostHouseholdActivity(
 }
 
 export function toggleRealEstateSteward(state: CharacterState): CharacterState {
+  if (propertyManagementLock(state)) return state;
   const re = ensureRealEstateState(state);
   const nextVal = !re.stewardAutoCollect;
   return {

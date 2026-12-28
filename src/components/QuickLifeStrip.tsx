@@ -12,6 +12,7 @@ import { getJobById } from '../engine/catalogIndex';
 import {
   runQuickHustleOrPrank,
   runQuickMedBayCheckup,
+  quickMedBayQuote,
   runQuickSocialSpark,
   runQuickWorkOrStudy,
   type QuickLifeActionResult,
@@ -41,9 +42,9 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
   const activeJob = getJobById(catalog, state.currentJobId);
   const apLeft = Math.max(0, state.actionsRemaining ?? 0);
   const apMax = Math.max(apLeft, state.maxActionsPerYear ?? 3);
-  const disabled = !hasActionPoints(state) || !!socialLock(state);
-  const medCost =
-    isMinor || state.credits < 200 ? 0 : Math.min(450, Math.round(state.credits * 0.06));
+  const hasAP = hasActionPoints(state);
+  const disabled = !hasAP || !!socialLock(state);
+  const med = quickMedBayQuote(state);
   const hasIllness = (state.deepLife?.activeIllnesses?.length ?? 0) > 0;
 
   const dispatchResult = (res: QuickLifeActionResult) => {
@@ -89,7 +90,7 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
             Quick Actions
           </span>
           <span className="text-[11px] text-[#7B8BA0] hidden sm:inline">
-            {state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : '1 AP each'}
+            {state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : 'Most actions · 1 AP'}
           </span>
         </div>
         <span
@@ -102,13 +103,14 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         </span>
       </div>
 
-      {!hasActionPoints(state) && state.sandboxRules?.challenge == null ?
+      {!hasAP && state.sandboxRules?.challenge == null && (
         hasEverydayChoice(state) ?
           <button type="button" className="min-h-[44px] w-full rounded-xl bg-[#102827] text-[#A7F3D0] text-sm"
             onClick={() => document.getElementById('everyday')?.scrollIntoView({ block: 'center' })}>
             See free choices in My Life ↑
           </button> :
-          <p className="text-xs text-[#ADC3D0]">{socialLock(state) || 'Advance a year to refresh your actions.'}</p> :
+          <p className="text-xs text-[#ADC3D0]">{socialLock(state) || 'Advance a year to refresh your AP.'}</p>
+      )}
       <div className="ct-actions grid grid-cols-2 lg:grid-cols-4 gap-2">
         <button
           type="button"
@@ -116,16 +118,16 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
           disabled={disabled || state.age < AGE_GATES.SCHOOL_STUDY}
           title={state.age < AGE_GATES.SCHOOL_STUDY ? `Unlocks at Age ${AGE_GATES.SCHOOL_STUDY}+` : undefined}
           onClick={() => dispatchResult(runQuickWorkOrStudy(state, catalog))}
-          className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#38BDF8]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
+          className="group min-w-0 min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#38BDF8]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
           <span className="h-8 w-8 rounded-lg bg-[#0A1320] border border-white/10 flex items-center justify-center shrink-0 text-[#38BDF8]">
             {isMinor ? <GraduationCap className="w-4 h-4" /> : <Briefcase className="w-4 h-4" />}
           </span>
           <span className="min-w-0">
-            <span className="block text-xs font-bold text-[#EDF3FA] truncate">
+            <span className="block text-xs font-bold text-[#EDF3FA] whitespace-normal break-words">
               {workLabel}
             </span>
-            <span className="block text-[10px] text-[#8FA0B5] truncate">
+            <span className="block text-[10px] text-[#8FA0B5] whitespace-normal break-words">
               {state.age < AGE_GATES.SCHOOL_STUDY ? `Age ${AGE_GATES.SCHOOL_STUDY}+` : workSub}
             </span>
           </span>
@@ -137,16 +139,16 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
           disabled={disabled || state.age < AGE_GATES.MEET_NEIGHBOR}
           title={state.age < AGE_GATES.MEET_NEIGHBOR ? `Unlocks at Age ${AGE_GATES.MEET_NEIGHBOR}+` : undefined}
           onClick={() => dispatchResult(runQuickSocialSpark(state, catalog))}
-          className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#A78BFA]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
+          className="group min-w-0 min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#A78BFA]/55 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
           <span className="h-8 w-8 rounded-lg bg-[#0A1320] border border-white/10 flex items-center justify-center shrink-0 text-[#A78BFA]">
             <HeartHandshake className="w-4 h-4" />
           </span>
           <span className="min-w-0">
-            <span className="block text-xs font-bold text-[#EDF3FA] truncate">
+            <span className="block text-xs font-bold text-[#EDF3FA] whitespace-normal break-words">
               Social Spark
             </span>
-            <span className="block text-[10px] text-[#8FA0B5] truncate">
+            <span className="block text-[10px] text-[#8FA0B5] whitespace-normal break-words">
               {state.age < AGE_GATES.MEET_NEIGHBOR ? `Age ${AGE_GATES.MEET_NEIGHBOR}+` : `Meet or bond · ${state.sandboxRules?.unlimitedActions ? 'Free' : '1 AP'}`}
             </span>
           </span>
@@ -158,16 +160,16 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
           disabled={disabled || state.age < AGE_GATES.YOUTH_SIDE_HUSTLE}
           title={state.age < AGE_GATES.YOUTH_SIDE_HUSTLE ? `Unlocks at Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+` : undefined}
           onClick={() => dispatchResult(runQuickHustleOrPrank(state))}
-          className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#E0A43E]/60 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
+          className="group min-w-0 min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#E0A43E]/60 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
           <span className="h-8 w-8 rounded-lg bg-[#0A1320] border border-white/10 flex items-center justify-center shrink-0 text-[#E0A43E]">
             <Sparkles className="w-4 h-4" />
           </span>
           <span className="min-w-0">
-            <span className="block text-xs font-bold text-[#EDF3FA] truncate">
+            <span className="block text-xs font-bold text-[#EDF3FA] whitespace-normal break-words">
               {youthHustle ? 'Pull Prank' : 'Side Hustle'}
             </span>
-            <span className="block text-[10px] text-[#8FA0B5] truncate">
+            <span className="block text-[10px] text-[#8FA0B5] whitespace-normal break-words">
               {state.age < AGE_GATES.YOUTH_SIDE_HUSTLE ? `Age ${AGE_GATES.YOUTH_SIDE_HUSTLE}+` : youthHustle ? 'Dares · +Morale' : 'Fast cash · +Streak'}
             </span>
           </span>
@@ -176,23 +178,24 @@ export const QuickLifeStrip: React.FC<QuickLifeStripProps> = ({
         <button
           type="button"
           data-testid="quick-act-medbay"
-          disabled={disabled}
+          disabled={!!med.lock}
+          title={med.lock ?? `Once per year · 0 AP · ${med.cost} cr`}
           onClick={() => dispatchResult(runQuickMedBayCheckup(state))}
-          className="group min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#4EBA87]/60 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
+          className="group min-w-0 min-h-[50px] rounded-xl border border-white/10 bg-[#101B2B]/90 px-3 py-2 text-left transition-all hover:border-[#4EBA87]/60 hover:bg-[#132236] disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2.5"
         >
           <span className="h-8 w-8 rounded-lg bg-[#0A1320] border border-white/10 flex items-center justify-center shrink-0 text-[#4EBA87]">
             <HeartPulse className="w-4 h-4" />
           </span>
           <span className="min-w-0">
-            <span className="block text-xs font-bold text-[#EDF3FA] truncate">
-              {hasIllness ? 'Cure & Heal' : 'Med-Bay Check'}
+            <span className="block text-xs font-bold text-[#EDF3FA] whitespace-normal break-words">
+              {med.used ? 'Annual check done' : hasIllness ? 'Cure & Heal' : 'Med-Bay Check'}
             </span>
-            <span className="block text-[10px] text-[#8FA0B5] truncate">
-              +16 Health · {medCost === 0 ? 'Free' : `${medCost} cr`}
+            <span className="block text-[10px] text-[#8FA0B5] whitespace-normal break-words">
+              {med.used ? 'Refreshes next year' : `+16 health · 0 AP · ${med.cost === 0 ? 'Free' : `${med.cost} cr`}`}
             </span>
           </span>
         </button>
-      </div>}
+      </div>
 
       <CommonGround s={state} dispatch={dispatchResult} />
       <CloseTies key={state.id + '/' + state.age} state={state} catalog={catalog} dispatch={dispatchResult} />

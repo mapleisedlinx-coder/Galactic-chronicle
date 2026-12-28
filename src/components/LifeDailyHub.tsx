@@ -232,8 +232,9 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
             type="button"
             data-testid="holo-spin-btn"
             disabled={!canSpin}
+            title={`Once per year · 0 AP · ${stake === 0 ? '0 cr stake' : `${stake.toLocaleString()} cr stake at risk`}`}
             onClick={handleSpin}
-            className={`shrink-0 min-h-[44px] px-3.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${
+            className={`shrink-0 min-h-[44px] px-3.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
               spinning
                 ? 'border-[#FCD34D] bg-[#291F09] text-[#FEF08A] animate-pulse'
                 : canSpin
@@ -258,7 +259,7 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
             ) : (
               <>
                 <Zap className="w-3.5 h-3.5 text-[#FCD34D]" aria-hidden="true" />
-                <span>{stake === 0 ? 'Free Holo-Spin' : `Holo-Spin (${stake.toLocaleString()} cr)`}</span>
+                <span className="text-left leading-tight">Holo-Spin<small className="block text-[10px] font-normal">0 AP · {stake === 0 ? 'Free' : `${stake.toLocaleString()} cr stake`}</small></span>
               </>
             )}
           </button>

@@ -8,6 +8,7 @@ import {
   evaluateWildcardLifeEvent,
   runQuickHustleOrPrank,
   runQuickMedBayCheckup,
+  quickMedBayQuote,
   runQuickSocialSpark,
   runQuickWorkOrStudy,
   tickLivingCastYear,
@@ -210,7 +211,7 @@ describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
     assert.ok(['A', 'A+', 'S', 'S+'].includes(sc.grade), `Expected A..S+, got ${sc.grade} (${sc.totalScore})`);
   });
 
-  it('executes all four one-tap Quick-Life Strip actions cleanly with AP spending and Chronicle logs', () => {
+  it('executes all four one-tap Quick-Life Strip actions cleanly with disclosed AP spending and Chronicle logs', () => {
     const job = CAT.jobs[0];
     const start = makeChar({
       age: 24,
@@ -237,7 +238,25 @@ describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
 
     const r4 = runQuickMedBayCheckup(r3.state);
     assert.equal(r4.success, true);
-    assert.equal(r4.state.actionsRemaining, 0);
+    assert.equal(r4.state.actionsRemaining, 1);
     assert.ok(r4.state.stats.health > r3.state.stats.health);
   });
+  it('annual Med-Bay check works at zero AP, charges only the quoted credits, and cannot repeat', () => {
+    for(const [age,credits] of [[2,500],[15,500],[24,0],[24,199],[24,1000],[24,20000]]){
+      const s=makeChar({age,credits,actionsRemaining:0,stats:{health:50,morale:60,intellect:40,combat:40,charisma:40}});
+      const quote=quickMedBayQuote(s);
+      assert.equal(quote.ap,0);assert.equal(quote.lock,undefined);
+      assert.equal(quote.cost,age<16||credits<200?0:Math.min(450,Math.round(credits*0.06)));
+      const r=runQuickMedBayCheckup(s);
+      assert.equal(r.success,true);assert.equal(r.state.actionsRemaining,0);
+      assert.equal(r.state.credits,credits-quote.cost);assert.equal(r.state.stats.health,66);
+      assert.equal(quickMedBayQuote(r.state).used,true);
+      assert.equal(runQuickMedBayCheckup(r.state).state,r.state);
+      const next={...r.state,currentYear:r.state.currentYear+1,annualApLedger:undefined};
+      assert.equal(runQuickMedBayCheckup(next).success,true);
+      const pending={...s,pendingEventId:'pending'};
+      assert.equal(runQuickMedBayCheckup(pending).state,pending);
+    }
+  });
+
 });

@@ -15,7 +15,7 @@ import type {
   ElectionTierId,
   GameCatalog,
 } from '../types';
-import { getElectionCatalog, resolveElectionRegimeMode, ensureElectionState } from './rules';
+import { ADULT_POLITICAL_FLOOR_AGE, getElectionCatalog, resolveElectionRegimeMode, ensureElectionState } from './rules';
 import type { RngFn } from './rules';
 import { evaluateElectionTierEligibility } from './candidacy';
 
@@ -189,6 +189,14 @@ export function getCampaignActionLabel(
   }
 }
 
+/** Recheck the same authored age as filing candidacy before any later decision. */
+export function campaignAgeLock(state: CharacterState, campaign: ActiveElectionCampaign, catalog: GameCatalog): string | null {
+  const tier = getElectionCatalog(catalog).tiers.find(t => t.id === campaign.tierId);
+  if (!tier) return 'Unknown political office tier.';
+  const minimum = Math.max(ADULT_POLITICAL_FLOOR_AGE, tier.minAge);
+  return state.age < minimum ? `Requires Age ${minimum}+ for this campaign.` : null;
+}
+
 export function runCampaignAction(
   state: CharacterState,
   actionId: ElectionCampaignActionId,
@@ -212,6 +220,9 @@ export function runCampaignAction(
   if (!campaign) {
     return { state, success: false, message: 'No active political campaign underway.' };
   }
+
+  const ageLock = campaignAgeLock(state, campaign, catalog);
+  if (ageLock) return { state, success: false, message: ageLock };
 
   const ec = getElectionCatalog(catalog);
   const actionDef = ec.actions.find((a) => a.id === actionId);
@@ -386,6 +397,8 @@ export function withdrawFromCampaign(
   if (!campaign) {
     return { state, success: false, message: 'No active campaign to withdraw from.' };
   }
+  const ageLock = campaignAgeLock(state, campaign, catalog);
+  if (ageLock) return { state, success: false, message: ageLock };
   const regime = resolveElectionRegimeMode(campaign.factionId, catalog);
   const entry: ChronicleEntry = {
     id: makeMonotonicChronicleId('elec_wd', state.currentYear, state.age, state.chronicle.length + 1),

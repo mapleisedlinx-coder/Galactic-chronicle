@@ -26,6 +26,8 @@ import { classifyCareerAuthorityTrack } from '../src/engine/governance/authority
 import { getBusinessTierFromJobId, renameBusinessEmpire } from '../src/engine/businessEmpire.ts';
 import { getRequiredPlanetsForJob, checkJobEligibility } from '../src/engine/simulation/employment.ts';
 import { getJobMinimumAge } from '../src/engine/ageAndRoleGates.ts';
+import { MIN_DEFECTION_AGE } from '../src/engine/enginePrimitives.ts';
+import { JEDI_YOUNGLING_CONFIG } from '../src/engine/jediYounglingRecruitment.ts';
 import { checkPromotionEligibility, promoteCharacter } from '../src/engine/simulation/promotions.ts';
 import { getActiveFactionsForEra, getJobById, checkCrimeEligibility } from '../src/engine/catalogIndex.ts';
 import { commitCrimeSidegig } from '../src/engine/prisonAndCrime.ts';
@@ -50,7 +52,7 @@ const definitive=process.argv.includes('--definitive');
 const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0 };
+const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0 };
 for (let i = start; i < start + count; i++) {
   const era = BASE_CATALOG.eras[(definitive?Math.floor(i/profiles.length):i) % BASE_CATALOG.eras.length];
   const path=profiles[i%profiles.length], startCatalog=catalogs.get(era.id);
@@ -70,8 +72,18 @@ for (let i = start; i < start + count; i++) {
     if (s.pendingTransitionId) {
       const tr = TRANSITIONS.find(t => t.id === s.pendingTransitionId);
       const c = buildCatalogForEra(tr.from_era, jobsForEra(tr.to_era));
-      const route = getTransitionOutcomeForCharacter(tr,s,c).choices[0];
+      const routes = getTransitionOutcomeForCharacter(tr,s,c).choices;
+      if(s.age<MIN_DEFECTION_AGE){
+        assert.equal(routes.length,1,label+' one guardian-led transition, no voluntary allegiance ballot');
+        results.guardianTransitions++;
+      }
+      const route=routes[0];
+      const previous=s;
       s = resolveEraTransition(s,route.id,c,rng).state;
+      if(previous.age<MIN_DEFECTION_AGE){
+        assert.equal(s.alive,previous.alive,label+' no adult political mortality roll for child');
+        assert.equal(s.eraId,tr.to_era,label+' guardian transition actually completed');
+      }
     }
     const c = catalogs.get(s.eraId);
     if(s.electionState?.pendingResolution)s=dismissPendingElectionResolution(s);
@@ -86,10 +98,39 @@ for (let i = start; i < start + count; i++) {
       let resolved = false;
       for (const choice of [...event.choices.slice(offset), ...event.choices.slice(0,offset)]) {
         const res = resolveEventChoice(s,choice.id,c,rng);
-        if (!res.success) continue;
+        if (!res.success) {
+          // Age-invalid pending events may be dismissed by the resolver; do not
+          // interpret a cleared stale event as a successful restricted choice.
+          if(!res.state.pendingEventId){s=res.state;resolved=true;break;}
+          continue;
+        }
+        if(s.age<MIN_DEFECTION_AGE){
+          results.minorEventChoices++;
+          const legacyScout=event.id==='cw_ev_27_child_jedi_scout'&&choice.id==='scout_join'&&s.age>=4&&s.age<=12;
+          if(event.id!==JEDI_YOUNGLING_CONFIG.eventId&&!legacyScout){
+            assert.equal(res.state.factionId,s.factionId,label+' no independent child allegiance through '+event.id+'/'+choice.id);
+            results.minorFactionChecks++;
+          }else if(res.state.factionId!==s.factionId){
+            if(!legacyScout)assert.equal(s.age,JEDI_YOUNGLING_CONFIG.triggerAge,label+' precise family-approved Jedi entry age');
+            assert.equal(res.state.factionId,JEDI_YOUNGLING_CONFIG.factionId,label+' authorised Jedi destination');
+            assert.equal(choice.id,legacyScout?'scout_join':'join_jedi_temple_coruscant',label+' actual family-approved entry');
+          }
+        }
+        if(res.state.currentJobId&&res.state.currentJobId!==s.currentJobId){
+          const job=getJobById(c,res.state.currentJobId);
+          if(job){assert.ok(s.age>=getJobMinimumAge(job),label+' event job minimum age');results.jobAgeChecks++;}
+        }
         s = res.state;
         resolved = true;
         break;
+      }
+      if(!resolved&&s.age<18){
+        const before=s;const observation=resolveEventChoice(s,'age_safe_observe',c,rng);
+        if(observation.success){
+          s=observation.state;resolved=true;results.guardianObservedEvents++;
+          for(const key of ['factionId','currentJobId','credits','actionsRemaining','currentPlanetId','alive'])
+            assert.equal(s[key],before[key],label+' guardian observation must not change '+key);
+        }
       }
       assert.ok(resolved, label + ' blocked ' + event.id);
     }

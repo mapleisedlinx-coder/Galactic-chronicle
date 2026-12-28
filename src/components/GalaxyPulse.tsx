@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, ChevronRight, X, Radio, Users, Orbit } from 'lucide-react';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
@@ -89,12 +90,12 @@ export function GalaxyPulse({ state: s, catalog: c, commit }: Props) {
                             (next.credits - s.credits) +
                             ' cr · '
                           : '') +
-                        (s.sandboxRules?.unlimitedActions ? 'Free action' : '1 AP spent'),
+                        (s.sandboxRules?.unlimitedActions ? '0 AP spent' : '1 AP spent'),
                     );
                     inner.current?.scrollTo(0, 0);
                   }}
                 >
-                  Confirm · {s.sandboxRules?.unlimitedActions ? 'Free' : '1 AP'}
+                  Confirm · {actionCostLabel(s,1,v.cost)}
                 </button>
               </div>
             )}

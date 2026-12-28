@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import React, { useMemo, useState } from 'react';
 import {
   Award,
@@ -284,7 +285,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                         <div className="text-xs font-bold text-[#ECEFF4]">{act.label}</div>
                         <p className="text-[11px] text-[#96A3B3] leading-relaxed">{act.description}</p>
                         <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
-                          {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'} · Cooldown {act.cooldownYears} yr
+                          {actionCostLabel(state, 0, act.cost)} · Cooldown {act.cooldownYears} yr
                         </div>
                       </div>
                       <button
@@ -582,7 +583,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                   >
                     <div className="text-xs font-bold text-[#ECEFF4]">{act.label}</div>
                     <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
-                      {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'} · Stress {act.stressDelta}% · Morale +{act.moraleDelta}
+                      {actionCostLabel(state, 0, act.cost)} · Stress {act.stressDelta}% · Morale +{act.moraleDelta}
                     </div>
                   </button>
                 );
@@ -1180,7 +1181,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                               </div>
                               <p className="text-[11px] text-[#96A3B3] leading-relaxed">{act.summary}</p>
                               <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
-                                {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                                {actionCostLabel(state, 0, act.cost)}
                                 {act.gambleWinMax ? ` · Up to +${act.gambleWinMax.toLocaleString()} cr` : ''}
                                 {act.heatDelta ? ` · Heat +${act.heatDelta}` : ''}
                               </div>

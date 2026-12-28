@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, BarChart3, Rocket, ShieldAlert, Swords, Wrench } from 'lucide-react';
@@ -320,6 +321,7 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
       </div>
 
       {/* 3 Era & Rank-Scaled Deployments */}
+      {state.age < AGE_GATES.FRONT_LINE_OP && <p className="text-xs text-[#9FB0C3]" data-testid="military-age-lock">Live deployments unlock at age {AGE_GATES.FRONT_LINE_OP}. Career training and practice remain available when age-eligible.</p>}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {deployments.map((dep) => {
           const canDeploy =

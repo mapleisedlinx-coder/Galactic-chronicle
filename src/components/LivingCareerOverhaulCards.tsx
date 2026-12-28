@@ -378,7 +378,7 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
         >
           <div className="p-3.5 space-y-2.5">
             <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
-              Regime: <strong className="text-[#E0A43E]">{ovh.regimeTitle}</strong> · Authority{' '}
+              Decrees have no AP cost; selected outcomes may cause treasury losses from a coup. Regime: <strong className="text-[#E0A43E]">{ovh.regimeTitle}</strong> · Authority{' '}
               <strong>{ovh.regimeAuthority}</strong> · Coup Risk{' '}
               <strong className={ovh.regimeCoupRisk >= 50 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>
                 {ovh.regimeCoupRisk}%
@@ -405,8 +405,8 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
                         {lockedTier
                           ? `Tier ${dec.minTier}+`
                           : dec.costCredits > 0
-                            ? `${dec.costCredits.toLocaleString()} cr`
-                            : 'Free'}
+                            ? `${dec.costCredits.toLocaleString()} cr fee · 0 AP`
+                            : '0 cr fee · 0 AP'}
                       </span>
                     </div>
                     <div className="font-mono-tabular text-[10px] text-[#CBD5E1] mt-0.5">{dec.summary}</div>

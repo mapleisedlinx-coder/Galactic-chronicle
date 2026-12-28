@@ -144,7 +144,7 @@ export function enjoyLocalPlanetaryMeal(
   return {
     state: marked,
     success: true,
-    message: `${body} (Free Annual Meal · 0 AP)`,
+    message: `${body} (Annual Meal · 0 AP)`,
   };
 }
 

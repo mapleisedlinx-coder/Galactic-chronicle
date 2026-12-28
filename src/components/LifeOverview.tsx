@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { StorySagaCard } from './StorySagaCard';
 import { LifePathCard } from './LifePathCard';
 import { LifeStory } from './LifeStory';
@@ -45,8 +46,7 @@ type Props = { state: Life; catalog: GameCatalog; commit: ExpansionCommitFn; sim
 function effects(s: Life, v: Invitation, decision: 'first' | 'second') {
   const c = v[decision];
   return [
-    c.free || s.sandboxRules?.unlimitedActions ? 'Free action' : '1 AP',
-    c.price && '−' + c.price.toLocaleString() + ' cr',
+    actionCostLabel(s,c.free ? 0 : 1,c.price ?? 0),
     c.bond && signed(c.bond) + ' bond',
     signed(c.morale) + ' morale',
     c.calm && s.deepLife && '−' + c.calm + ' stress',
@@ -259,7 +259,7 @@ export function FamilySupport({ state: s, commit }: Pick<Props, 'state' | 'commi
         >
           <b>Take a day off with {offer.p.name}</b>
           <small>
-            Free · Uses this year’s wellness break · −15 stress · +8 morale ·{' '}
+            Free · 0 cr · 0 AP · Uses this year’s wellness break · −15 stress · +8 morale ·{' '}
             {s.activeInjury ? 'Injury still needs treatment' : '+6 health'}
           </small>
         </button>

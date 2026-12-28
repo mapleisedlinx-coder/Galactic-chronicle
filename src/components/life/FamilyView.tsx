@@ -206,7 +206,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                     >
                       <Heart className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
                       <span>
-                        {checkInUsed ? 'Family Check-In (Done 1/1)' : 'Family Check-In (Free · 0 AP)'}
+                        {checkInUsed ? 'Family Check-In (Done 1/1)' : 'Family Check-In (Free · 0 cr · 0 AP)'}
                       </span>
                     </button>
                   );
@@ -331,7 +331,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                     : [
                         { id: 'compliment', label: 'Compliment' },
                         { id: 'deep_talk', label: 'Deep Talk' },
-                        { id: 'gift', label: 'Gift (350)' },
+                        { id: 'gift', label: 'Give a gift' },
                         ...(isChild
                           ? [{ id: 'mentor_child' as const, label: 'Mentor Child' }]
                           : [{ id: 'ask_loan' as const, label: isParent ? 'Ask Support' : 'Ask Loan' }]),
@@ -626,7 +626,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                                   }
                                   disabled={
                                     isFormalDivorce
-                                      ? !state.alive
+                                      ? !state.alive || Boolean(state.prison) || state.age < 18
                                       : !!offer.lock
                                   }
                                   onClick={() => {

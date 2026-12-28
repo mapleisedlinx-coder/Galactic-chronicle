@@ -401,7 +401,7 @@ export function getSenatePolicyWarBrief(
       costCredits: 0,
       projectedSwingPct: speechSwing,
       heatDelta: 0,
-      detail: `Free Charisma-backed speech (+${speechSwing}% swing, +3 Morale).`,
+      detail: `No-credit-cost Charisma-backed speech (+${speechSwing}% swing, +3 Morale).`,
       canAfford: true,
     },
   ];
