@@ -292,7 +292,7 @@ export const UnderworldSyndicateTab: React.FC<UnderworldSyndicateTabProps> = ({
                   <p className="text-[11px] text-[#94A3B8] leading-relaxed">
                     {syn.depotCount > 0 || syn.scarceRegionCount > 0 || arbitrageBonus > 0
                       ? `${syn.depotCount} Corporate Freight Depot${syn.depotCount === 1 ? '' : 's'} · ${syn.scarceRegionCount} Scarce Trade Region${syn.scarceRegionCount === 1 ? '' : 's'} · +${arbitrageBonus.toLocaleString()} cr Tycoon arbitrage (${syn.controlledLanes} controlled lane${syn.controlledLanes === 1 ? '' : 's'})`
-                      : 'Build Corporate Freight Depots in Tycoon · Boardroom or exploit scarce Trade Winds regions to amplify smuggling tariffs and Ghost Convoy payouts.'}
+                      : 'Expand your corporate logistics network in Company HQ or exploit scarce Trade Winds regions to amplify smuggling tariffs and Ghost Convoy payouts.'}
                   </p>
                 </div>
               );

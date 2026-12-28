@@ -1,12 +1,9 @@
 import { GalaxyPulse } from '../GalaxyPulse';
 import { FieldNotes } from '../FieldNotes';
-import { findBacta } from '../../engine/freight';
 import { Destinies } from '../Destinies';
-import { LastLight } from '../LastLight';
 import { alertFarshore } from '../../engine/farshore';
-import { boardAlert } from '../../engine/companies';
-import { Boardroom, Farshore, Letters, TradeWinds } from '../LazyConsoles';
-import { ChevronDown, ChevronUp, Compass } from 'lucide-react';
+import { Farshore, Letters, TradeWinds } from '../LazyConsoles';
+import { Compass } from 'lucide-react';
 import { playDatapadTone } from '../../engine/sound';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { hasPendingRoutineDecision } from '../../engine/training';
@@ -25,8 +22,6 @@ type Props = Pick<ReturnType<typeof useChroniclePanel>,
   | 'setFocusMode'
   | 'consolesOpen'
   | 'toggleConsoles'
-  | 'lastLightBannerExpanded'
-  | 'toggleLastLightBanner'
   | 'showContacts'
   | 'eraClimate'
   | 'impactScope'
@@ -45,8 +40,6 @@ export function FocusView({ panel }: { panel: Props }) {
     setFocusMode,
     consolesOpen,
     toggleConsoles,
-    lastLightBannerExpanded,
-    toggleLastLightBanner,
     showContacts,
     eraClimate,
     impactScope,
@@ -98,49 +91,10 @@ export function FocusView({ panel }: { panel: Props }) {
               <>
                 {state.world && <GalaxyPulse state={state} catalog={catalog} commit={onCommitExpansionState}/>}
                 {!state.prison && <FieldNotes state={state} catalog={catalog} commit={onCommitExpansionState}/>}
-                {!state.prison && state.age >= 6 && (!focusMode || state.lastLight?.active) && (
-                  <div className="ll-call-row">
-                    <LastLight
-                      state={state}
-                      catalog={catalog}
-                      commit={onCommitExpansionState}
-                      compact={!state.lastLight?.active && !lastLightBannerExpanded}
-                    />
-                    {!state.lastLight?.active && (
-                      <button
-                        type="button"
-                        className="ll-call-toggle"
-                        data-testid="last-light-banner-toggle"
-                        aria-expanded={lastLightBannerExpanded}
-                        aria-label={
-                          lastLightBannerExpanded
-                            ? 'Collapse Last Light banner'
-                            : 'Expand Last Light banner'
-                        }
-                        title={
-                          lastLightBannerExpanded
-                            ? 'Collapse Last Light banner'
-                            : 'Expand Last Light banner'
-                        }
-                        onClick={() => {
-                          playDatapadTone('nav');
-                          toggleLastLightBanner();
-                        }}
-                      >
-                        {lastLightBannerExpanded ? (
-                          <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                        )}
-                      </button>
-                    )}
-                  </div>
-                )}
-                {(findBacta(state,catalog) || state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
+                {(state.winds?.manifest || state.winds?.reports[0]?.year === state.currentYear) && (
                   <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
                 )}
                 {alertFarshore(state) && <Farshore state={state} commit={onCommitExpansionState} />}
-                {boardAlert(state) && <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />}
                 {showContacts && (
                   <Letters state={state} commit={onCommitExpansionState} />
                 )}

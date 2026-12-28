@@ -5,7 +5,6 @@ import { getActiveModularShipBonuses } from './frontier/shipLoadout';
 import { getActiveFleetFormationBonuses } from './frontier/state';
 import { getMilitarySpecializationCombatBonus } from './livingGalaxyOverhaul';
 import { getDestinyBonuses } from './destinies';
-import { benefit as hasLastLightBenefit } from './lastLight';
 import { getShipConquestReadinessBonuses } from './shipInteriorEngine';
 import { computeMilitaryShipBayBuffs, supportOptions } from './military/squad';
 import {
@@ -367,7 +366,6 @@ export function computeMilitaryTacticalBreakdown(
   const specDef = isSpace ? specBonus.spaceDefenseBonus : specBonus.groundDefenseBonus;
   const destiny = getDestinyBonuses(state);
   const destinyAtk = isSpace ? destiny.spaceCombatPower : destiny.groundCombatPower;
-  const lastLightBonus = hasLastLightBenefit(state, 2) ? 2 : 0;
   const rankTier = Math.max(1, session.rankTier ?? state.highestRankTier ?? 1);
   const rankBonus = Math.min(14, Math.floor(rankTier * 0.7));
 
@@ -428,21 +426,20 @@ export function computeMilitaryTacticalBreakdown(
     },
   ];
 
-  if (destinyAtk > 0 || lastLightBonus > 0 || (state.forceSensitive && state.forceLevel >= 25)) {
+  if (destinyAtk > 0 || (state.forceSensitive && state.forceLevel >= 25)) {
     const forceAtk = state.forceSensitive && state.forceLevel >= 25 ? Math.min(8, Math.floor(state.forceLevel / 15)) : 0;
     rows.push({
       id: 'mil_edge',
       category: 'readiness',
-      label: 'Force, Destiny & Escort Perks',
+      label: 'Force & Destiny Perks',
       source: [
         forceAtk > 0 ? `Force ${state.forceLevel}` : null,
         destinyAtk > 0 ? 'Destiny Titles' : null,
-        lastLightBonus > 0 ? 'Last Light Fleet' : null,
       ]
         .filter(Boolean)
         .join(' · '),
-      effectText: `+${forceAtk + destinyAtk + lastLightBonus} Attack · +${Math.round(forceAtk * 0.5) + Math.floor(destinyAtk * 0.5) + lastLightBonus}% Def`,
-      powerContribution: forceAtk + destinyAtk + lastLightBonus * 2,
+      effectText: `+${forceAtk + destinyAtk} Attack · +${Math.round(forceAtk * 0.5) + Math.floor(destinyAtk * 0.5)}% Def`,
+      powerContribution: forceAtk + destinyAtk,
       active: true,
     });
   }

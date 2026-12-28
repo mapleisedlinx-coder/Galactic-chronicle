@@ -17,6 +17,7 @@ import { ensureGalacticTimelineState } from '../governance/timeline';
 import { getTierAuthorityProfile, getTierImpactPercentage } from '../governance/authority';
 import { applyScaledStatMods } from '../statGrowth';
 import { syncJediOrderTitleForJob } from '../institutions/forcePath';
+import { syncBusinessEmpireOnJobChange } from '../businessEmpire';
 import { clamp, closeCurrentCareerEntry, makeLogId } from '../enginePrimitives';
 import {
   evaluateStatCheck,
@@ -744,7 +745,10 @@ export function promoteCharacter(
     };
   }
 
-  const syncedPromoState = syncYearlyApCapacity(nextState, catalog, { refillOnIncrease: true });
+  const syncedPromoState = syncBusinessEmpireOnJobChange(
+    syncYearlyApCapacity(nextState, catalog, { refillOnIncrease: true }),
+    catalog
+  );
   const triggeredMilestone = findTriggeredCareerMilestone(syncedPromoState, nextJob, catalog);
   if (triggeredMilestone && !syncedPromoState.pendingCareerMilestoneId) {
     syncedPromoState.pendingCareerMilestoneId = triggeredMilestone.id;

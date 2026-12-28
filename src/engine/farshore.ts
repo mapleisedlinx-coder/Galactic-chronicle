@@ -1,5 +1,4 @@
 import { prependChronicle } from './chronicle/entries';
-import { benefit } from './lastLight';
 import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';
 import type { CharacterState as Life } from './types';
@@ -189,7 +188,6 @@ export function reward(f: Sector, m: Expedition, k: number, ship = false, acePer
       aceBonus,
     alloy:
       3 +
-      Number(benefit(s, 1)) +
       getDestinyBonuses(s).farshoreAlloyBonus +
       Number(earned(s, 'forge')) +
       Number(ship) +

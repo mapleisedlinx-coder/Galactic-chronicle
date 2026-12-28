@@ -8,12 +8,9 @@ import {
   archiveCloseTiesForHeir,
   finishedCloseTies,
   getActiveWartimeCallback,
-  getCloseTieBactaAssist,
   honorAncestralTie,
   resolveWartimeCallback,
 } from './closeTies';
-import { followUpBactaDossier, letter, openingConvoy, visitClinic } from './bacta';
-import { advanceWinds, findBacta, sendBacta } from './freight';
 import { deriveCrossSystemRipples, redeemCrossSystemFavor } from './crossSystemRipples';
 import {
   advanceExpansionPackStep,
@@ -25,7 +22,6 @@ import { continueAsChild } from './dynastySuccession';
 import { migrateCharacterState } from './simulation/saveGame';
 import type { CharacterState, RelationshipRecord } from './types';
 
-const cloneWarsCatalog = buildCatalogForEra('clone_wars');
 const defaultEra = BASE_CATALOG.eras[0];
 const catalog = buildCatalogForEra(defaultEra.id);
 
@@ -183,68 +179,6 @@ test('v7.9 House Ties Archive transfers completed Close Ties on continueAsChild 
   assert.equal(second.success, false);
 });
 
-test('v7.9 Bacta Line Close Ties assist reduces fee/heat, boosts payout, and Relief Dossier invites Nera Venn or endows clinic', () => {
-  const cwBase = openingConvoy(
-    makeLife({ eraId: 'clone_wars', factionId: 'galactic_republic' }, cloneWarsCatalog, 'clone_wars'),
-    cloneWarsCatalog
-  );
-
-  // Baseline without Close Tie assist
-  const baselineOffer = findBacta(cwBase, cloneWarsCatalog);
-  assert.ok(baselineOffer, 'expected opening Bacta Line offer');
-  assert.equal(baselineOffer.fee, 100);
-  assert.equal(baselineOffer.heatCost, 8);
-  assert.equal(baselineOffer.tieAssist, undefined);
-
-  // With completed work Close Tie assist
-  const coworker = finishedContact(cwBase.id, 'rel_cw_work', 'Benn Tark', 'Coworker', 'work', 'give');
-  const assistedLife: CharacterState = { ...cwBase, relationships: [coworker] };
-  const assist = getCloseTieBactaAssist(assistedLife);
-  assert.ok(assist);
-  assert.equal(assist.feeDiscount, 50);
-  assert.equal(assist.heatDiscount, 2);
-  assert.equal(assist.payoutBonus, 40);
-
-  const assistedOffer = findBacta(assistedLife, cloneWarsCatalog);
-  assert.ok(assistedOffer);
-  assert.equal(assistedOffer.fee, 50);
-  assert.equal(assistedOffer.heatCost, 6);
-  assert.equal(assistedOffer.reliefPayout, baselineOffer.reliefPayout + 40);
-
-  // Dispatch scrub run, advance year to settle, visit clinic, then invite Nera Venn
-  const shipped = sendBacta(assistedLife, cloneWarsCatalog, assistedOffer, 'scrub');
-  assert.equal(shipped.credits, assistedLife.credits - 50);
-  assert.equal(shipped.winds?.manifest?.bacta?.tieAssistName, 'Benn Tark');
-
-  const settled = advanceWinds(
-    shipped,
-    { ...shipped, age: shipped.age + 1, currentYear: shipped.currentYear + 1 },
-    cloneWarsCatalog
-  );
-  const mem = settled.winds?.archive?.[0];
-  assert.ok(mem);
-  assert.equal(mem.tieAssistName, 'Benn Tark');
-  assert.ok(letter(mem).includes('Benn Tark'));
-
-  const atClinic = visitClinic({ ...settled, currentPlanetId: mem.clinic });
-  assert.equal(atClinic.winds?.archive?.[0].visited, true);
-
-  const invited = followUpBactaDossier(atClinic, cloneWarsCatalog, mem.id, 'invite_nera');
-  assert.equal(invited.success, true);
-  assert.ok(invited.state.relationships.some((r) => r.id === 'rel_nera_venn' && r.affinity === 74));
-  assert.equal(invited.state.winds?.archive?.[0].followUp, 'invited_nera');
-
-  // Cannot follow up twice on the same convoy
-  const dup = followUpBactaDossier(invited.state, cloneWarsCatalog, mem.id, 'endow_clinic');
-  assert.equal(dup.success, false);
-
-  // Separate endowment check on un-followed-up record
-  const endowed = followUpBactaDossier(atClinic, cloneWarsCatalog, mem.id, 'endow_clinic');
-  assert.equal(endowed.success, true);
-  assert.equal(endowed.state.credits, atClinic.credits - 350);
-  assert.equal(endowed.state.winds?.archive?.[0].followUp, 'endowed_clinic');
-});
-
 test('v7.9 Cross-System Ripples unlock and redeem Close Ties, Nera Venn Vouch, and Expansion Network favors', () => {
   const base = makeLife({ galactic_heat: 30, credits: 1000 });
   const r1 = finishedContact(base.id, 'c1', 'Aria Sol', 'Classmate', 'academy', 'give');
@@ -339,43 +273,18 @@ test('v7.9 ships 5 new 2-beat expansion packs and 2 new Legacy Challenge Scenari
   assert.ok(st.expansionPackState?.contestedRouteTags.includes('shadow_relief_corridor'));
   assert.ok(st.npcMemoryLedger?.some((m) => m.id === 'pack_shadow_fixer'));
 
-  // Unlock both new legacy challenge scenarios (Bacta Lifeline + Circle of Trust)
+  // Unlock Circle of Trust legacy challenge scenario
   const r1 = finishedContact(st.id, 'lt1', 'A', 'Classmate', 'academy', 'give');
   const r2 = finishedContact(st.id, 'lt2', 'B', 'Friend', 'friend', 'give');
   const r3 = finishedContact(st.id, 'lt3', 'C', 'Coworker', 'work', 'learn');
   const withMilestones: CharacterState = {
     ...st,
     relationships: [r1, r2, r3],
-    winds: {
-      year: st.currentYear,
-      net: 220,
-      completed: 1,
-      lane: '',
-      regions: [],
-      reports: [],
-      archive: [
-        {
-          id: 'c1/ryloth',
-          crisis: 'c1',
-          clinic: 'ryloth',
-          issuer: 'galactic_republic',
-          era: st.eraId,
-          choice: 'scrub',
-          port: 'tatooine',
-          payout: 220,
-          year: st.currentYear - 1,
-          author: st.name,
-          visited: true,
-        },
-      ],
-    },
   };
 
   assert.equal(finishedCloseTies(withMilestones).length, 3);
   const synced = syncLegacyScenarioBadges(withMilestones, catalog);
   const statuses = evaluateLegacyScenarioStatuses(synced, catalog);
-  const bactaBadge = statuses.find((s) => s.id === 'legacy_bacta_lifeline');
   const tiesBadge = statuses.find((s) => s.id === 'legacy_circle_of_trust');
-  assert.equal(bactaBadge?.unlocked, true);
   assert.equal(tiesBadge?.unlocked, true);
 });

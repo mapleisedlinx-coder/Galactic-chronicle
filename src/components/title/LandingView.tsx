@@ -2,17 +2,11 @@ import { lazy, Suspense, useState } from 'react';
 import { ArtGallery } from './ArtGallery';
 import { StarboundMark } from '../StarboundMark';
 import { landscape } from '../../engine/reimagined';
-import { Starhaven } from '../Starhaven';
-import { GhostSignal } from '../GhostSignal';
-import { Redline } from '../Redline';
 import { playerPortrait } from '../../engine/starlight';
-import { LastLight } from '../LastLight';
 import { Butterfly } from '../Butterfly';
-import { ChallengeStart } from '../WorldSetup';
 import {
   ArrowLeft,
   ArrowRight,
-  Calendar,
   Compass,
   FolderOpen,
   HelpCircle,
@@ -34,7 +28,6 @@ import type { useTitleScreen } from './useTitleScreen';
 type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'catalog'
   | 'savedState'
-  | 'onStartNew'
   | 'onContinue'
   | 'viewMode'
   | 'setViewMode'
@@ -43,10 +36,7 @@ type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'setHallOfFameEntries'
   | 'setHallOfFameOpen'
   | 'setGuideOpen'
-  | 'setScenariosOpen'
-  | 'setScenariosInitialTab'
   | 'activeSlotId'
-  | 'saveSlots'
   | 'populatedSlotCount'
   | 'lightbox'
   | 'eraGalleryItems'
@@ -65,7 +55,6 @@ export function LandingView({ panel }: { panel: Props }) {
   const {
     catalog,
     savedState,
-    onStartNew,
     onContinue,
     viewMode,
     setViewMode,
@@ -74,10 +63,7 @@ export function LandingView({ panel }: { panel: Props }) {
     setHallOfFameEntries,
     setHallOfFameOpen,
     setGuideOpen,
-    setScenariosOpen,
-    setScenariosInitialTab,
     activeSlotId,
-    saveSlots,
     populatedSlotCount,
     lightbox,
     eraGalleryItems,
@@ -174,72 +160,16 @@ export function LandingView({ panel }: { panel: Props }) {
                 </div>
               </div>
               <nav className="sb-index" aria-label="Start options">
-                <button type="button" onClick={() => jump('stories')}>Stories</button>
                 <button type="button" onClick={() => jump('eras')}>Eras</button>
                 <button type="button" data-testid="open-arcade" onClick={() => setPractice(true)}>Arcade</button>
                 {lightbox && <button type="button" data-testid="jump-gallery" onClick={() => jump('gallery')}>Gallery</button>}
                 <button type="button" onClick={() => setSlotsOpen(true)}>Saves</button>
               </nav>
-              </div>
-              <div className="fd-stories">
-              <h2 tabIndex={-1} id="stories" className="fd-heading">Stories &amp; challenges</h2>
-              <div className="sb-pair">
-                <button type="button" data-testid="title-weekly-seed-btn" onClick={() => {
-                  playDatapadTone('nav'); setScenariosInitialTab('weekly'); setScenariosOpen(true);
-                }}>
-                  <Calendar size={17}/> Weekly challenge
-                </button>
-                <button type="button" data-testid="title-scenarios-btn" onClick={() => {
-                  playDatapadTone('nav'); setScenariosInitialTab('scenarios'); setScenariosOpen(true);
-                }}>
-                  <Compass size={17}/> Scenarios
-                </button>
-              </div>
+
               {savedState && <Butterfly life={savedState} />}
-              <LastLight />
               {practice && <Suspense fallback={<p role="status">Opening arcade…</p>}>
                 <Practice close={() => setPractice(false)} />
               </Suspense>}
-
-              <section aria-label="Featured adventures" className="sh-featured">
-              <Starhaven full={populatedSlotCount === saveSlots.length}
-                startCareer={() => onStartNew({name:'Sera Tann',stationStart:true,eraId:'clone_wars',startingYear:-22,
-                  startingAge:20,speciesId:'human',homeworld:'Corellia',forceSensitive:false,factionId:'independent_civilian'})}/>
-              <GhostSignal full={populatedSlotCount === saveSlots.length}
-                startCareer={() => onStartNew({name:'Vega Orin',signalStart:true,eraId:'clone_wars',startingYear:-22,
-                  startingAge:18,speciesId:'human',homeworld:'Taris',forceSensitive:false,factionId:'independent_civilian'})}/>
-              <Redline full={populatedSlotCount === saveSlots.length}
-                startCareer={() => onStartNew({name:'Kira Vale',redlineStart:true,eraId:'clone_wars',startingYear:-22,
-                  startingAge:18,speciesId:'human',homeworld:'Taris',forceSensitive:false,factionId:'independent_civilian'})}/>
-              </section>
-              <div className="gp-stories">
-              <button type="button" data-testid="beacon-start" disabled={populatedSlotCount===saveSlots.length}
-                className="bl-start gp-poster" style={{gridColumn:'1 / -1', backgroundImage:"linear-gradient(0deg,#040a14f5,#07152822),url(./art/orbit.webp)"}}
-                onClick={()=>onStartNew({name:'Ari Venn',beaconStart:true,eraId:'clone_wars',startingYear:-22,
-                  startingAge:28,speciesId:'human',homeworld:'Ryloth',forceSensitive:false,factionId:'galactic_republic'})}>
-                <span>Fleet command · 22 BBY</span>
-                <strong>The Ninth Beacon</strong>
-                <span>{populatedSlotCount===saveSlots.length?'Save slots full':'Rescue 36 civilians · Start in empty slot →'}</span>
-              </button>
-              <button type="button" data-testid="refugee-start" disabled={populatedSlotCount===saveSlots.length}
-                className="bl-start gp-poster" style={{backgroundImage:"linear-gradient(0deg, #060e1bee, #060e1b00 95%), url(./art/pulse-last-seat.webp)"}}
-                onClick={()=>onStartNew({name:'Tavi Oran',refugeeStart:true,eraId:'late_republic',startingYear:-49,
-                  startingAge:21,speciesId:'human',homeworld:'Ryloth',forceSensitive:false,factionId:'independent_civilian'})}>
-                <span>Ryloth · 49 BBY</span>
-                <strong>The Last Seat</strong>
-                <span>{populatedSlotCount===saveSlots.length?'Save slots full':'Start in empty slot →'}</span>
-              </button>
-              <button type="button" data-testid="bacta-start" disabled={populatedSlotCount===saveSlots.length}
-                className="bl-start gp-poster" onClick={()=>onStartNew({name:'Ren Talla',bactaStart:true,eraId:'clone_wars',
-                  startingYear:-22,startingAge:21,speciesId:'human',homeworld:'Corellia',forceSensitive:false,
-                  factionId:'independent_civilian'})}>
-                <span>Clone Wars · 22 BBY</span>
-                <strong>The Bacta Line</strong>
-                <span>{populatedSlotCount===saveSlots.length?'Save slots full':'Start in empty slot →'}</span>
-              </button>
-              </div>
-              <button className="sb-back" type="button" onClick={() => jump('launch')}>↑ Back to launch</button>
-              <ChallengeStart catalog={catalog} start={onStartNew} hasSave={!!savedState} />
 
               {/* Clean Mobile Utility Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 md:hidden">
@@ -289,7 +219,7 @@ export function LandingView({ panel }: { panel: Props }) {
                   <span>v{APP_VERSION} Notes</span>
                 </button>
               </div>
-            </div>
+              </div>
 
             </div>
             {/* Right Tactical Era Dossier (Desktop + Compact Mobile Summary) */}

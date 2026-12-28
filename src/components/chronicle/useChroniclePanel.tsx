@@ -181,10 +181,6 @@ export function useChroniclePanel({
     const [focusMode, , setFocusMode] = useFocusModePreference();
     // Keep the same dialog mounted when a new project becomes a priority mid-conversation.
     const [consolesOpen, toggleConsoles] = useCollapsiblePreference('story_focus_consoles', false);
-    const [lastLightBannerExpanded, toggleLastLightBanner] = useCollapsiblePreference(
-      'story_last_light_expanded',
-      false
-    );
     const showContacts = !focusMode || consolesOpen || !!hasDueLetter(state) ||
       state.legends?.history[0]?.ended === state.age || !!state.legends?.active ||
       (!state.actionsRemaining &&
@@ -489,8 +485,6 @@ export function useChroniclePanel({
     setFocusMode,
     consolesOpen,
     toggleConsoles,
-    lastLightBannerExpanded,
-    toggleLastLightBanner,
     showContacts,
     expandedArchiveNotes,
     setExpandedArchiveNotes,

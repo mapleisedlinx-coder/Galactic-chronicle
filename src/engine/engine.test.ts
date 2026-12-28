@@ -159,13 +159,19 @@ const CURATED_ERAS = new Set([
 function checkEraJobs(catalog: GameCatalog, era: string, seen: Set<string>) {
   const categories = new Map<string, number>();
   const factions = new Map<string, number>();
-  const owner = catalog.jobs.find(job => isBusinessOwnerJob(job.id));
-  assert.ok(owner, `Missing Business Owner job in era ${era}`);
-  assert.equal(owner.title, 'Business Owner');
+  const owner = catalog.jobs.find(job => job.id.endsWith('_civ_business_owner'));
+  assert.ok(owner, `Missing Tier 1 Solo Founder Business job in era ${era}`);
+  assert.equal(isBusinessOwnerJob(owner.id), true);
+  assert.equal(owner.title, 'Solo Founder (One-Person Shop)');
   assert.equal(owner.faction, 'independent_civilian');
   assert.equal(owner.rankTier, 1);
-  assert.equal(owner.promotionPath.nextJobId, null);
+  assert.equal(owner.promotionPath.nextJobId, `${owner.id}_t2`);
   assert.equal(getJobArchetype(owner), 'artisan_merchant');
+  const apexBiz = catalog.jobs.find(job => job.id.endsWith('_civ_business_owner_t20'));
+  assert.ok(apexBiz, `Missing Tier 20 Megacorporation job in era ${era}`);
+  assert.equal(isBusinessOwnerJob(apexBiz.id), true);
+  assert.equal(apexBiz.rankTier, 20);
+  assert.equal(apexBiz.promotionPath.nextJobId, null);
 
   for (const job of catalog.jobs) {
     assert.ok(!seen.has(job.id), `Duplicate job ID "${job.id}" across era files`);
@@ -232,7 +238,7 @@ test('each era has valid careers, minigames, events, milestone triggers and tran
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 9506);
+  assert.equal(totalJobs, 9791);
 
   // Shared milestone and transition registries reference jobs in other eras.
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });

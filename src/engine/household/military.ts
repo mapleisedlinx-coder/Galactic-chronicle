@@ -1,6 +1,5 @@
 import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
-import { bactaRecoveryNote } from '../bactaRecovery';
 import { AGE_GATES } from '../ageAndRoleGates';
 import type { CharacterState, MilitarySpecializationId } from '../types';
 import { OVERHAUL_CATALOG, appendChronicle, ensureLivingOverhaulState } from './state';
@@ -59,7 +58,7 @@ export function performMilitaryLifeAction(
     if (state.credits < cost) {
       return { state, ok: false, message: `Need ${cost} cr for Post-Deployment Bacta & Mind Therapy.` };
     }
-    const msg = `Completed Post-Deployment Combat Therapy (+12 Morale, +8 Health).${bactaRecoveryNote(state)}`;
+    const msg = `Completed Post-Deployment Combat Therapy (+12 Morale, +8 Health).`;
     return {
       ok: true,
       message: msg,

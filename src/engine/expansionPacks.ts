@@ -294,8 +294,7 @@ export function evaluateLegacyScenarioStatuses(
     : 0;
   const borderShifts = Object.keys(state.galacticState?.planetControlOverrides ?? {}).length;
   const hasShip = (state.ownedStarshipIds?.length ?? 0) >= 1;
-  const bactaArchive = state.winds?.archive ?? [];
-  const hasBactaClinicOrInherited = bactaArchive.some((m) => m.visited || m.inherited);
+  const hasTradeDeliveries = (state.winds?.completed ?? 0) >= 1;
   const completedCloseTieCount = finishedCloseTies(state).length;
 
   return (
@@ -320,12 +319,10 @@ export function evaluateLegacyScenarioStatuses(
       achievedNow = state.peakCredits >= 50_000 && hasShip;
       progressText = `${Math.min(50_000, state.peakCredits).toLocaleString()}/50,000 cr peak · ${hasShip ? 'Ship owned' : 'Need 1 starship'}`;
     } else if (sc.id === 'legacy_bacta_lifeline') {
-      achievedNow = hasBactaClinicOrInherited;
-      progressText = hasBactaClinicOrInherited
-        ? 'Relief convoy archived & clinic visited'
-        : bactaArchive.length > 0
-          ? 'Convoy delivered · Visit the clinic or pass the ledger on'
-          : '0/1 Bacta Line convoy archived';
+      achievedNow = hasTradeDeliveries;
+      progressText = hasTradeDeliveries
+        ? 'Trade Winds relief delivery logged'
+        : '0/1 Trade Winds delivery completed';
     } else if (sc.id === 'legacy_circle_of_trust') {
       achievedNow = completedCloseTieCount >= 3;
       progressText = `${Math.min(3, completedCloseTieCount)}/3 Close Ties completed`;

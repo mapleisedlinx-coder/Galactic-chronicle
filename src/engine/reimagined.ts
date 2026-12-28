@@ -68,8 +68,6 @@ export function resumeFocus(s: CharacterState | null): Priority | undefined {
   const beat = s.livingGalaxy5?.activeBeat;
   if (beat)
     return { key: 'living-galaxy', title: beat.title, detail: beat.planetName, urgent: true };
-  if (s.signal?.flight && s.age >= 14)
-    return { key: 'signal', title: 'Resume Ghost Signal', detail: s.signal.flight.pilot };
   const discovery = horizonPriority(s);
   if (discovery) return {key:'horizons', ...discovery};
 }

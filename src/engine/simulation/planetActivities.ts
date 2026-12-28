@@ -1,6 +1,5 @@
 import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
-import { bactaRecoveryNote } from '../bactaRecovery';
 import { ensureDebtState } from '../creditSinks';
 import type {
   ActivityData,
@@ -483,9 +482,6 @@ export function performActivity(
 
   const isBacta = activity.id === 'act_medbay_bacta';
   if (isBacta && state.activeInjury) {
-    const recovery = bactaRecoveryNote(state);
-    logBody += recovery;
-    message += recovery;
     if (health <= 28) message += ` Health remains critical at ${health}/100.`;
   }
 

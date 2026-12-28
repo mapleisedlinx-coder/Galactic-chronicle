@@ -12,7 +12,7 @@ const c: GameCatalog = { ...BASE_CATALOG,
   jobs: JSON.parse(readFileSync('public/data/jobs_clone_wars.json','utf8')) };
 function start() {
   const s = createCharacter(c, { name:'Rin', eraId:'clone_wars', factionId:'independent_civilian',
-    homeworld:'Taris', startingAge:18, startingYear:-22, redlineStart:true, livingGalaxy:true }, () => 0.45);
+    homeworld:'Taris', startingAge:18, startingYear:-22, livingGalaxy:true }, () => 0.45);
   return { ...s, stats:{...s.stats,charisma:50}, credits:6000 };
 }
 const reload = (s:Life) => migrateCharacterState(JSON.parse(JSON.stringify(s)))!;

@@ -9,7 +9,6 @@ import { APP_VERSION } from '../engine/appUpdater';
 import { MusicPlayerControl } from './MusicPlayerControl';
 import { PWAInstallButton } from './PWAInstall';
 import {
-  ChallengesAndFeatsModal,
   HallOfFameModal,
   HolocronGuideModal,
   ReleaseBriefingModal,
@@ -30,7 +29,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
   const panel = useTitleScreen(props);
   const {
     catalog,
-    savedState,
     viewMode,
     setViewMode,
     setSlotsOpen,
@@ -42,16 +40,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
     setHallOfFameOpen,
     guideOpen,
     setGuideOpen,
-    scenariosOpen,
-    setScenariosOpen,
-    scenariosInitialTab,
     paused,
     setPaused,
     bgFailed,
     setBgFailed,
     saveSlots,
     populatedSlotCount,
-    handleLaunchScenario,
     handleRandomizeCharacter,
     handleSubmit,
   } = panel;
@@ -318,18 +312,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
           <ReleaseBriefingModal
             open={releaseNotesOpen}
             onClose={() => setReleaseNotesOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {scenariosOpen && (
-        <Suspense fallback={null}>
-          <ChallengesAndFeatsModal
-            open={scenariosOpen}
-            initialTab={scenariosInitialTab}
-            state={savedState}
-            onClose={() => setScenariosOpen(false)}
-            onLaunchScenario={handleLaunchScenario}
           />
         </Suspense>
       )}

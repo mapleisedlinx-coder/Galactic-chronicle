@@ -135,7 +135,7 @@ function Command({state:s,catalog:c,deploy,commit,dialog}:Props & {dialog:RefObj
         {member.status==='kia' && active && !b.lock && <button className="fl-go" onClick={()=>update(recruitReplacementSquadmate(s,wing))}>Recruit replacement</button>}
         {f.reports[0] && <article role="status">{f.reports[0].body}</article>}
         <p>At 80 morale an officer adds 2 attack. Repeated losses risk desertion or defection. Stress at 2 suspends joint command.</p>
-        <p>{b.academy?'Academy credentials accepted. ':s.beacon?.qualified?'Beacon exam accepted. ':''}Joint command requires qualification, 50 trust and two victories or rank tier 5.</p>
+        <p>{b.academy?'Academy credentials accepted. ':''}Joint command requires qualification, 50 trust and two victories or rank tier 5.</p>
       </>}
       {tab==='Record' && <>
         <h3>{f.citation || 'Service record'}</h3>

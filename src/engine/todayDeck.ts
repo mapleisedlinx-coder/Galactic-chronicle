@@ -11,7 +11,6 @@ import { getForceChildEraPrompt } from './dynastyPactsAndMilestones';
 import { getRelevantActiveCrises } from './galacticCrises';
 import { getUnresolvedNpcMemories } from './npcMemory';
 import { schoolOptions } from './fieldNotes';
-import { findBacta } from './freight';
 import { alertFarshore } from './farshore';
 import { boardAlert, exposedFirm } from './companies';
 import { due as hasDueLetter } from './letters';
@@ -428,85 +427,22 @@ export function buildTodayPriorityDeck(
       target: destination('odyssey'),
     });
   }
-  if (state.station && state.station.turns.length < 6 && state.station.turns.at(-1)?.year !== state.currentYear &&
-      !state.prison && state.age >= 16) {
-    decisionCards.push({
-      id: 'today_starhaven',
-      tier: 'decision',
-      tierLabel: 'Orbital station',
-      title: 'Starhaven · Incoming ship',
-      detail: 'Fit a new module and help this ship before the storm.',
-      meta: 'Arrival ' + (state.station.turns.length + 1) + '/6',
-      ctaLabel: 'Plan docking',
-      target: destination('starhaven'),
-    });
-  }
-  if (state.signal?.flight && !state.prison) {
-    decisionCards.push({
-      id: 'today_signal',
-      tier: 'decision',
-      tierLabel: 'Salvage flight',
-      title: 'Resume Ghost Signal',
-      detail: state.signal.flight.pilot + ' is waiting on the wreck.',
-      meta: state.signal.reports.length + '/3 recordings',
-      ctaLabel: 'Resume flight',
-      target: destination('signal'),
-    });
-  }
-  if (state.racingState?.liveCircuit && state.racingState.lastRaceYear === state.currentYear) {
-    decisionCards.push({
-      id: 'today_redline',
-      tier: 'decision',
-      tierLabel: 'Racing league',
-      title: 'Finish your Redline race',
-      detail: 'Restart for free before you age up to score league points.',
-      meta: 'Entry paid',
-      ctaLabel: 'Return to grid',
-      target: destination('redline'),
-    });
-  }
   const site = horizonPriority(state);
   if (site) decisionCards.push({
     id:'today_horizons', tier:'decision', tierLabel:'Horizons',
     title:site.title, detail:site.detail, meta:'Local discovery · 1 AP',
     ctaLabel:'Return to the site', target:destination('horizons'),
   });
-  const rescue = state.beacon;
-  if (rescue && rescue.stage < 3 && !state.pendingCourtMartial) {
-    decisionCards.push({
-      id: 'today_beacon',
-      tier: 'decision',
-      tierLabel: 'Rescue campaign',
-      title: 'The Ninth Beacon',
-      detail: rescue.place + ' · ' + rescue.fuel + ' fuel · ' + rescue.ammo + ' ammo',
-      meta: rescue.rescued + '/36 safe',
-      ctaLabel: 'Review orders',
-      target: destination('beacon'),
-    });
-  }
   const cargo = state.winds?.manifest;
   if (cargo) {
     decisionCards.push({
       id: 'today_delivery',
       tier: 'decision',
       tierLabel: 'Cargo in transit',
-      title: cargo.bacta ? 'The Bacta Line' : cargo.item,
+      title: cargo.item,
       detail: 'Check the delivery and review your route in Trade Winds.',
       meta: 'Freight',
       ctaLabel: 'Track delivery',
-      target: destination('winds'),
-    });
-  }
-  const bactaOffer = cargo ? null : findBacta(state, catalog);
-  if (bactaOffer) {
-    decisionCards.push({
-      id: 'today_bacta_line',
-      tier: 'decision',
-      tierLabel: 'Relief Convoy',
-      title: `The Bacta Line · ${bactaOffer.clinic.name}`,
-      detail: `Blockade relief freighter needed via ${bactaOffer.q.dest.name}. Choose who sees the dockworker manifest.`,
-      meta: '1 AP · Time-sensitive',
-      ctaLabel: 'Review Manifest',
       target: destination('winds'),
     });
   }
@@ -576,10 +512,10 @@ export function buildTodayPriorityDeck(
       id: 'today_boardroom',
       tier: 'decision',
       tierLabel: 'Enterprise',
-      title: emergency ? 'Boardroom Decision Waiting' : 'Supply shortage at ' + exposed?.hq.name,
-      detail: emergency ?? (exposed?.name + ' needs a reserve crate. Without it, lose 60% of sales and 180 cr this year.'),
-      meta: emergency ? 'Executive item' : 'Tycoon · Supply',
-      ctaLabel: 'Open Boardroom',
+      title: emergency ? 'Company HQ Decision Waiting' : 'Supply alert at ' + exposed?.hq.name,
+      detail: emergency ?? (exposed?.name + ' has an open enterprise notice in Company HQ.'),
+      meta: emergency ? 'Executive item' : 'Company HQ',
+      ctaLabel: 'Open Company HQ',
       target: destination('board'),
     });
   }
@@ -610,19 +546,6 @@ export function buildTodayPriorityDeck(
       meta: `${lead.escalation}% escalation`,
       ctaLabel: 'Intervene',
       target: destination('crises'),
-    });
-  }
-
-  if (state.lastLight?.active) {
-    storyCards.push({
-      id: 'today_last_light',
-      tier: 'story',
-      tierLabel: 'Active Flight',
-      title: 'Last Light Rescue Flight In Progress',
-      detail: 'Resume your evacuation run near Kessel before fuel runs dry.',
-      meta: 'In transit',
-      ctaLabel: 'Resume Flight',
-      target: destination('last-light'),
     });
   }
 

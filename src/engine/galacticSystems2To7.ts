@@ -6,10 +6,7 @@ export {
   computeRacerRating,
   ensureRacingState,
   enterCircuitRace,
-  finishRedline,
-  paidCircuit,
   purchaseRacerChassis,
-  registerRedline,
   upgradeRacerPart,
 } from './operations/racing';
 export type { RacerChassisDef, RacingCircuitDef } from './operations/racing';

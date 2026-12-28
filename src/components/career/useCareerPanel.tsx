@@ -1,6 +1,6 @@
 import { isOutOfActions } from '../../engine/actionPoints';
 import { useEffect, useMemo, useState } from 'react';
-import { Briefcase, Crown, Landmark, Rocket, Route } from 'lucide-react';
+import { Briefcase, Building2, Crown, Landmark, Rocket, Route } from 'lucide-react';
 import type { SubTabItem } from '../SubTabBar';
 import type { SovereignLensId } from '../SovereignCommandRoom';
 import { useCollapsiblePreference } from '../../hooks/useCollapsiblePreference';
@@ -59,6 +59,7 @@ import type { PathOpsDeskId } from '../../engine/subTabNavigation';
 
 export type CareerSubTabId =
   | 'duty'
+  | 'company'
   | 'ops'
   | 'sovereignty'
   | 'supremacy'
@@ -420,13 +421,23 @@ export function useCareerPanel({
   );
 
   const careerSubTabs: SubTabItem<
-    'duty' | 'sovereignty' | 'supremacy' | 'syndicate' | 'fleet_covert' | 'jobs'
+    'duty' | 'company' | 'sovereignty' | 'supremacy' | 'syndicate' | 'fleet_covert' | 'jobs'
   >[] = [
     {
       id: 'duty',
       label: 'Current Job',
       icon: Briefcase,
       badge: currentJob ? `Tier ${currentJob.rankTier}` : undefined,
+    },
+    {
+      id: 'company',
+      label: 'Company HQ',
+      icon: Building2,
+      badge: state.businessEmpire
+        ? state.businessEmpire.isPublic
+          ? `$${state.businessEmpire.ticker}`
+          : `T${state.businessEmpire.peakTier}`
+        : undefined,
     },
     {
       id: 'supremacy',

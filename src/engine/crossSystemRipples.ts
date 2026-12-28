@@ -102,11 +102,10 @@ function evaluateCrossSystemFavors(state: CharacterState): FavorCheck[] {
   );
   const hasLanternOrBeacon = Boolean(
     state.dock?.rescue ||
-      state.dock?.inquiry ||
-      (state.beacon && state.beacon.stage >= 1)
+      state.dock?.inquiry
   );
   const hasQuayOrStation = Boolean(
-    state.dock?.port || state.dock?.workshop?.stage || state.station
+    state.dock?.port || state.dock?.workshop?.stage
   );
   const hasKeptPromiseOrHouse = Boolean(
     state.mail?.ties.some((t) => t.kept > 0) ||

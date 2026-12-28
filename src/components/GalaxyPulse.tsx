@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown, ChevronRight, X, Radio, Users, Orbit, ScrollText } from 'lucide-react';
+import { ChevronDown, ChevronRight, X, Radio, Users, Orbit } from 'lucide-react';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { formatGalacticYear as date } from '../engine/engine';
@@ -8,7 +8,6 @@ import { position, shifts, ladders, localShift } from '../engine/pulseModel';
 import {
   act,
   careerFavor,
-  chapterText,
   options,
   pactName,
   pairKey,
@@ -19,34 +18,24 @@ import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import './galaxyPulse.css';
 
 type Props = { state: Life; catalog: GameCatalog; commit: ExpansionCommitFn };
-const pages = ['Story', 'People', 'Worlds', 'Wire'] as const;
-const icons = [ScrollText, Users, Orbit, Radio];
+const pages = ['People', 'Worlds', 'Wire'] as const;
+const icons = [Users, Orbit, Radio];
 type Page = (typeof pages)[number];
-const chapters = ['The last shuttle', 'A school letter', 'The passenger list', 'The hearing'];
-const years = [0, 3, 10, 25];
 export function GalaxyPulse({ state: s, catalog: c, commit }: Props) {
   const [open, toggle] = useState(false);
   const [navOpen, toggleNavOpen] = useCollapsiblePreference('menu_galaxy_pulse_nav', true);
-  const [page, pick] = useState<Page>('Story');
+  const [page, pick] = useState<Page>('People');
   const [confirm, select] = useState('');
   const [message, reply] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const w = s.world!,
-    p = w.pulse,
-    t = p?.story;
-  const fresh = !t && s.age >= 18;
-  const callback = t && [3, 10, 25].includes(s.currentYear - t.start);
-  const art = t && t.chapter >= 2 ? 'pulse-seal' : 'pulse-last-seat';
+    p = w.pulse;
   const shift = localShift(s);
   const place = (id: string) => worldName(c, id);
-  const caption = fresh
-    ? 'One ticket. Two passengers.'
-    : callback
-      ? chapters[t.chapter]
-      : shift
-        ? shift + ' on ' + place(s.currentPlanetId)
-        : (p?.reports[0]?.headline ?? 'People, planets and treaties');
+  const caption = shift
+    ? shift + ' on ' + place(s.currentPlanetId)
+    : (p?.reports[0]?.headline ?? 'People, planets and treaties');
   function switchTo(next: Page) {
     pick(next);
     select('');
@@ -129,16 +118,16 @@ export function GalaxyPulse({ state: s, catalog: c, commit }: Props) {
         className="gp-open"
         data-testid="galaxy-pulse"
         onClick={() => {
-          switchTo(fresh || callback ? 'Story' : shift ? 'Worlds' : 'People');
+          switchTo(shift ? 'Worlds' : 'People');
           toggle(true);
         }}
       >
         <img
-          src={'./art/' + (fresh || callback ? art : shift ? 'orbit' : 'pulse-circle') + '.webp'}
+          src={'./art/' + (shift ? 'orbit' : 'pulse-circle') + '.webp'}
           alt=""
         />
         <span>
-          <b>{fresh || callback ? 'The Last Seat' : 'A Living Galaxy'}</b>
+          <b>A Living Galaxy</b>
           <small>{caption}</small>
         </span>
         <ChevronRight size={19} />
@@ -210,79 +199,14 @@ export function GalaxyPulse({ state: s, catalog: c, commit }: Props) {
                 alt={
                   page === 'Worlds'
                     ? 'A planet from orbit'
-                    : page === 'People'
-                      ? 'Friends share a table in a cantina'
-                      : art === 'pulse-seal'
-                        ? 'Seli Varo outside the Senate'
-                        : 'Seli and her mother at the Ryloth shuttle ramp'
+                    : 'Friends share a table in a cantina'
                 }
                 src={
                   './art/' +
-                  (page === 'Story' ? art : page === 'Worlds' ? 'orbit' : 'pulse-circle') +
+                  (page === 'Worlds' ? 'orbit' : 'pulse-circle') +
                   '.webp'
                 }
               />
-            )}
-            {page === 'Story' && (
-              <>
-                <small>Ryloth · {t ? date(t.start) + ' · ' + t.author : 'Departure gate 7'}</small>
-                <h3>{t ? chapters[t.chapter] : 'The Last Seat'}</h3>
-                <p>
-                  {t
-                    ? chapterText(t)
-                    : 'A girl in a yellow coat holds her mother’s hand at the gate. “Seli can fly alone,” her mother tells the pilot. The shuttle has one seat left. Your name is on it.'}
-                </p>
-                {!t && local !== 'ryloth' && (
-                  <p>
-                    The port authority needs your answer by holocall. You can transfer the ticket from
-                    here.
-                  </p>
-                )}
-                {!t && <small>Choose once · 1 action</small>}
-                {controls('story')}
-                {t && (
-                  <>
-                    <ol className="gp-line">
-                      {years.map((y, i) => (
-                        <li key={y} className={t.chapter >= i ? 'met' : ''}>
-                          {date(t.start + y)}
-                          <br />
-                          {['Gate', 'Letter', 'Trial', 'Hearing'][i]}
-                        </li>
-                      ))}
-                    </ol>
-                    {t.chapter < 3 ? (
-                      <p>
-                        Next chapter in {t.start + years[t.chapter + 1] - s.currentYear} yr. Advance time
-                        to continue. {t.grant && 'School fees paid. '}
-                        {t.testified && 'Testimony recorded.'}
-                      </p>
-                    ) : (
-                      <p>
-                        {t.choice !== 'sell' &&
-                          (t.used
-                            ? 'Intervention used.'
-                            : 'One intervention available for a crime side job. ')}
-                        {t.grant && 'Scholarship alumni added 15 votes. '}
-                        {t.testified && t.choice !== 'sell' && 'Testimony removed up to 20 Heat.'}
-                      </p>
-                    )}
-                    {t.chapter > 0 && (
-                      <details>
-                        <summary>Family record · {t.author}</summary>
-                        {years.slice(0, t.chapter).map((y, i) => (
-                          <article key={y}>
-                            <small>
-                              {date(t.start + y)} · {chapters[i]}
-                            </small>
-                            <p>{chapterText({ ...t, chapter: i })}</p>
-                          </article>
-                        ))}
-                      </details>
-                    )}
-                  </>
-                )}
-              </>
             )}
             {page === 'People' && (
               <>

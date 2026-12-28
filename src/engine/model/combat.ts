@@ -139,7 +139,6 @@ export interface MilitaryOrderOption {
 
 export interface MilitaryDeploymentOption {
   front?: import('../frontlines').FrontOrder;
-  beacon?: import('../beacon').BeaconTicket;
   id: string;
   theater: MilitaryTheater;
   difficulty: 'standard' | 'veteran' | 'elite';

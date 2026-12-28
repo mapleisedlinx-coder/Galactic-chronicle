@@ -81,9 +81,12 @@ test('Path hides Operations until Tier 3+ or Sandbox Mode is active, keeping 3 e
   assert.deepEqual(getUnlockedPathOperations(earlyAdult, BASE_CATALOG, false), []);
   assert.deepEqual(getVisiblePathSubTabs(earlyAdult, BASE_CATALOG, false), [
     'duty',
+    'company',
     'jobs',
     'missions',
   ]);
+  assert.equal(resolvePathSubTab('company', false), 'company');
+  assert.equal(resolvePathSubTab('business', false), 'company');
 
   assert.equal(resolvePathSubTab('syndicate', false), 'duty');
   assert.equal(resolvePathSubTab('fleet_covert', false), 'duty');
@@ -98,6 +101,7 @@ test('Path hides Operations until Tier 3+ or Sandbox Mode is active, keeping 3 e
   assert.equal(isPathOperationsUnlocked(earlyAdult, BASE_CATALOG, true), true);
   assert.deepEqual(getVisiblePathSubTabs(earlyAdult, BASE_CATALOG, true), [
     'duty',
+    'company',
     'jobs',
     'missions',
     'ops',
@@ -139,6 +143,7 @@ test('Canonical labels stay concise and human-readable', () => {
     getCanonicalSubTabLabel('self', 'gear', { age: 24, prison: null, forceSensitive: true }),
     'Gear & Force'
   );
+  assert.equal(getCanonicalSubTabLabel('path', 'company'), 'Company HQ');
   assert.equal(getCanonicalSubTabLabel('path', 'missions'), 'Missions');
   assert.equal(getCanonicalSubTabLabel('path', 'ops'), 'Operations');
   assert.equal(getCanonicalSubTabLabel('galaxy', 'holomap'), 'Map');

@@ -1,7 +1,4 @@
-import { openBeacon } from '../beacon';
-import { openingPassage } from '../galaxyPulse';
 import { createEmptyAnnualApLedger, syncYearlyApCapacity } from '../actionPoints';
-import { openingConvoy } from '../bacta';
 import { opening } from '../regions';
 import { activateWorld } from '../livingWorld';
 import { ensureLivingGalaxy5 } from '../livingGalaxy/initialState';
@@ -40,8 +37,6 @@ import {
 import { getOriginTraitById, resolveOriginEraFlavor } from '../origins';
 import { pickSiegeCandidatePlanet } from '../sandbox/sieges';
 import { seedInitialHoloNetNews } from '../holoNetNews';
-import { DROID_WORKSHOP_CATALOG, buildOrPurchaseCustomDroid } from '../droidsVenuesHolocrons';
-import { RACER_CHASSIS_CATALOG, purchaseRacerChassis } from '../operations/racing';
 import {
   ADULT_AGE,
   SAVE_SCHEMA_VERSION,
@@ -539,26 +534,5 @@ export function createCharacter(
   const withWinds = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
   const withLg5 = { ...withWinds, livingGalaxy5: ensureLivingGalaxy5(withWinds, catalog, rng) };
   const ready = applyActiveLegacyPerksToNewLife(withLg5);
-  if (options.stationStart) {
-    return { ...ready, station: { founder: ready.name, turns: [] } };
-  }
-  if (options.signalStart) {
-    const scout = DROID_WORKSHOP_CATALOG.find(d => d.id === 'explorer_bd_unit')!;
-    const credits = scout.cost + 2200;
-    return buildOrPurchaseCustomDroid(
-      { ...ready, credits, peakCredits: Math.max(ready.peakCredits, credits) },
-      scout.id, 'Mote',
-    ).state;
-  }
-  if (options.redlineStart) {
-    const starter = RACER_CHASSIS_CATALOG[0];
-    const budget = starter.cost + 6000;
-    return purchaseRacerChassis(
-      { ...ready, credits: budget, peakCredits: Math.max(ready.peakCredits, budget) },
-      starter.id, 'Blue Comet',
-    ).state;
-  }
-  if (options.beaconStart) return openBeacon(ready,catalog);
-  if (options.refugeeStart) return openingPassage(ready,catalog);
-  return options.bactaStart ? openingConvoy(ready,catalog) : ready;
+  return ready;
 }

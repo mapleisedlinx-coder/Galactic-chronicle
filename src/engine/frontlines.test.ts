@@ -7,7 +7,6 @@ import { createCharacter, hydrateCatalogForEra, migrateCharacterState, retireFro
 import { applyMilitaryBattleOutcome, createMilitaryBattleSession, ensureMilitarySquadmates,
   recruitReplacementSquadmate, retreatFromMilitaryBattle, supportOptions } from './militaryCombat';
 import { act, briefing, orders, allowance, readFront, checkedOrder, frontPriority } from './frontlines';
-import { beaconBrief } from './beacon';
 import { contacts } from './letters';
 import { resumeFocus } from './reimagined';
 import { buildTodayPriorityDeck } from './todayDeck';
@@ -21,8 +20,11 @@ before(async ()=>{
 });
 const reload=(s:Life)=>migrateCharacterState(JSON.parse(JSON.stringify(s)))!;
 function start():Life {
-  return createCharacter(c,{name:'Ari Venn',eraId:'clone_wars',startingYear:-22,startingAge:28,
-    factionId:'galactic_republic',speciesId:'human',homeworld:'Ryloth',beaconStart:true,livingGalaxy:true},()=>0.42);
+  const base = createCharacter(c,{name:'Ari Venn',eraId:'clone_wars',startingYear:-22,startingAge:28,
+    factionId:'galactic_republic',speciesId:'human',homeworld:'Ryloth',livingGalaxy:true},()=>0.42);
+  const officerJob = c.jobs.find(j=>j.faction==='galactic_republic' && j.rankTier>=5 && /captain|commander|officer|pilot/i.test(j.title))
+    ?? c.jobs.find(j=>j.faction==='galactic_republic' && /trooper|navy|army|pilot|officer/i.test(j.title))!;
+  return { ...base, currentJobId: officerJob.id, highestRankTier: Math.max(base.highestRankTier ?? 1, officerJob.rankTier), credits: Math.max(base.credits, 1200) };
 }
 function year(s:Life):Life {
   return {...s,currentYear:s.currentYear+1,age:s.age+1,actionsRemaining:5,
@@ -52,7 +54,6 @@ test('a protected withdrawal costs once, loses the objective and preserves the o
   assert.equal(result.credits,s.credits-plan.retreat);
   assert.equal(result.actionsRemaining,s.actionsRemaining-1);
   assert.equal(result.frontlines!.kits,2);
-  assert.equal(result.beacon!.sorties,s.beacon!.sorties);
   const saved=reload(result);
   assert.equal(finish(saved,b,'retreat'),saved);
   const next=year(saved);
@@ -122,7 +123,6 @@ test('an exchange restores a captive who could not serve or send letters while m
   const loss=year(reload(finish(s,battle(s),'defeat')));
   assert.equal(briefing(loss,c).roster[0].status,'captured');
   assert.doesNotMatch(loss.chronicle[0].body,/Returns next year/);
-  assert.equal(beaconBrief(loss,c)!.squad[0].status,'captured');
   assert.equal(contacts(loss).some(v=>v.id==='unit:0'),false);
   assert.ok(supportOptions(loss)[0].rest>0);
   assert.equal(frontPriority(loss)?.urgent,true);

@@ -33,11 +33,11 @@ import { inheritHorizons } from '../horizonAtlas';
 import { inheritHouse } from '../bloodlines';
 import { inheritHome } from '../homecoming';
 import { inheritTycoonEmpireForHeir } from '../simulation/tycoonEmpire';
+import { inheritBusinessEmpireForHeir } from '../businessEmpire';
 import { ensureGalacticCrisesState } from '../galacticCrises';
 import { inheritGalacticMarketForHeir } from '../galacticMarket';
 import { buildInheritedSystems2To7ForChild } from '../operations/annualOperations';
 import { getHoloNetNewsHistory } from '../holoNetNews';
-import { inheritRescue } from '../lastLight';
 import { getLegacyScore } from '../legacyAndCharity';
 import { inheritLegacyInstitutionForHeir } from '../legacyInstitutionEngine';
 import { inheritLegends } from '../legends';
@@ -681,7 +681,6 @@ export function continueAsChild(
       );
       const inheritedSystems27 = buildInheritedSystems2To7ForChild(parentState);
       return {
-        station: parentState.station,
         odyssey: parentState.odyssey,
         customDroids: inheritedDynasty.inheritedDroids,
         ownedVenues: inheritedDynasty.inheritedVenues,
@@ -708,7 +707,6 @@ export function continueAsChild(
 
   childState.winds = inheritedWinds(parentState);
   childState.farshore = inheritSector(parentState, childState);
-  childState.lastLight = inheritRescue(parentState);
   childState.destinies = inheritDestinies(parentState);
   childState.legends = inheritLegends(parentState);
   childState.mail = inheritMail(parentState);
@@ -757,6 +755,7 @@ export function continueAsChild(
   hydratedChildState = inheritHorizons(parentState, hydratedChildState);
   hydratedChildState = inheritHouse(parentState, hydratedChildState);
   hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState);
+  hydratedChildState = inheritBusinessEmpireForHeir(parentState, hydratedChildState);
   hydratedChildState = inheritLine(parentState, hydratedChildState);
   const archivedTies = archiveCloseTiesForHeir(parentState);
   if (archivedTies) {

@@ -83,6 +83,7 @@ export interface LifePanelProps {
   visibleSubTabs?: LifeSubTabId[];
   onSubTabChange?: (tab: LifeSubTabId) => void;
   onOpenGalaxyMap?: () => void;
+  onOpenCompanyHQ?: () => void;
   recentPlanetIds?: string[];
   bookmarkedPlanetIds?: string[];
   onToggleBookmarkPlanet?: (planetId: string) => void;

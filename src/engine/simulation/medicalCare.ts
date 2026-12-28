@@ -1,7 +1,6 @@
 import { prependChronicle } from '../chronicle/entries';
 import { isOutOfActions, spendActionPoint } from '../actionPoints';
 import { recordLastingScarFromHealedInjury } from '../recoveryArcs';
-import { bactaRecoveryNote } from '../bactaRecovery';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
 import { clamp, makeLogId } from '../enginePrimitives';
 
@@ -31,14 +30,13 @@ export function treatWoundsMedbay(
   }
 
   const nextHealth = clamp(state.stats.health + 24, 1, 100);
-  const recovery = bactaRecoveryNote(state);
   const entry: ChronicleEntry = {
     id: makeLogId('medbay', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: 'life',
     title: 'Emergency Med-Bay Bacta Patch',
-    body: `Checked into an orbital 2-1B surgical clinic for ${MEDBAY_PATCH_COST} credits (${nextHealth}/100 Health).${recovery}`,
+    body: `Checked into an orbital 2-1B surgical clinic for ${MEDBAY_PATCH_COST} credits (${nextHealth}/100 Health).`,
   };
 
   const medAp = spendActionPoint(state, 'medbay_patch', 1);
@@ -62,7 +60,7 @@ export function treatWoundsMedbay(
 
   return {
     success: true,
-    message: `Bacta treatment complete (${nextHealth}/100 HP, -${MEDBAY_PATCH_COST} cr).${recovery}`,
+    message: `Bacta treatment complete (${nextHealth}/100 HP, -${MEDBAY_PATCH_COST} cr).`,
     state: treatedWithScar,
   };
 }

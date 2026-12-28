@@ -11,7 +11,6 @@ import {
 } from '../engine/militaryCombat';
 import { getActiveModularShipBonuses } from '../engine/frontier';
 import { getDestinyBonuses } from '../engine/destinies';
-import { benefit as hasLastLightBenefit } from '../engine/lastLight';
 import {
   formatCampaignHonorTheaterLabel,
   formatGalacticYear,
@@ -99,7 +98,6 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
     if (!firstId) return null;
     return catalog.starships.find((s) => s.id === firstId)?.name ?? null;
   }, [state.ownedStarshipIds, catalog.starships]);
-  const lastLightActive = hasLastLightBenefit(state, 1);
   const destinyPower = isSpace ? destinyBonuses.spaceCombatPower : destinyBonuses.groundCombatPower;
   const streakBonusPct = Math.min(45, Math.max(0, mc.currentStreak) * 15);
   const campaignRibbons = useMemo(() => getAllCampaignVictoryRibbons(state), [state]);
@@ -303,7 +301,6 @@ export const MilitaryOperationsDesk: React.FC<MilitaryOperationsDeskProps> = ({
             {destinyPower > 0 && (
               <span className="text-[#F4D18C]">+{destinyPower} Destiny Edge</span>
             )}
-            {lastLightActive && <span className="text-[#86EFAC]">Last Light Resolve</span>}
             {streakBonusPct > 0 && (
               <span className="text-[#E0A43E]">Next Win: +{streakBonusPct}% Salvage</span>
             )}

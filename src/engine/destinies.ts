@@ -1,7 +1,6 @@
 import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life } from './types';
 import { makeUniqueChronicleId } from './chronicleIds';
-import { total } from './lastLight';
 import { success } from './legendStories';
 
 export const titles = {
@@ -107,7 +106,6 @@ export function journey(s: Life, id: Destiny) {
     goal,
     done: value >= goal,
   });
-  const rescueCount = s.lastLight ? total(s.lastLight) : 0;
   const service = s.serviceRecord?.postings ?? 0;
   const bounties = (s.bountyGuild?.completedWarm ?? 0) + (s.bountyGuild?.completedCold ?? 0);
   const visits = s.mail?.ties.reduce((v, t) => v + t.kept, 0) ?? 0;
@@ -117,9 +115,9 @@ export function journey(s: Life, id: Destiny) {
   switch (id) {
     case 'wing':
       return [
-        task('Bring home three people in Last Light', 'last-light', rescueCount, 3),
+        ship,
         task('Complete a flight in Afterlight', 'afterlight', s.afterlight?.flights),
-        task('Finish a Trade Winds delivery', 'winds', s.winds?.completed),
+        task('Complete three Trade Winds deliveries', 'winds', s.winds?.completed, 3),
       ];
     case 'guard':
       return [
@@ -143,7 +141,7 @@ export function journey(s: Life, id: Destiny) {
       return [
         task('Keep a promise in Letters', 'letters', visits),
         task('Finish a successful Living Legends project', 'legends', projects),
-        task('Bring home eight people in Last Light', 'last-light', rescueCount, 8),
+        task('Keep three promises in Letters', 'letters', visits, 3),
       ];
     case 'ranger':
       return [

@@ -1,7 +1,6 @@
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { estatePay } from '../bloodlines';
 import { getArcadeMasteryStipend } from '../arcadeMastery';
-import { stationPay } from '../starhaven';
 import { workshopPay } from '../homecoming';
 import { settleYear } from '../annualBudget';
 import { production } from '../farshore';
@@ -37,13 +36,14 @@ import {
 } from '../catalogIndex';
 import { getEducationSalaryMultiplier } from './education';
 import { getTycoonAnnualEconomy } from './tycoonEmpire';
+import { getBusinessEmpireAnnualEffects } from '../businessEmpire';
 
 // Underworld crime helpers, endgame projects/charity/ribbons, and lore queries live in ./prisonAndCrime, ./legacyAndCharity, and ./loreQueries.
 
 // Keep the forecast and the actual turn on the same rates. Random dividends,
 // incidents and changes of job or government can still change the final receipt.
 export function annualHoldings(state:CharacterState, catalog:GameCatalog) {
-  let assetIncome=workshopPay(state)+stationPay(state)+estatePay(state)+getArcadeMasteryStipend(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
+  let assetIncome=workshopPay(state)+estatePay(state)+getArcadeMasteryStipend(state), assetUpkeep=0, assetMorale=0, bestShipCombat=0, starshipIncome=0, endgameIncome=0;
   for (const id of state.ownedAssetIds) {
     const a=catalog.life.assets.find(v=>v.id===id);
     if (!a) continue;
@@ -126,6 +126,7 @@ export function getAnnualEconomyBreakdown(
   const venueDroidEco = getAnnualVenueAndDroidEconomy(state, catalog);
   const systems27Eco = getAnnualSystems2To7Economy(state);
   const tycoonEco = getTycoonAnnualEconomy(state);
+  const businessEco = getBusinessEmpireAnnualEffects(state, catalog);
   assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep + systems27Eco.fleetUpkeep;
   assetIncome +=
     venueDroidEco.venueIncome +
@@ -133,7 +134,8 @@ export function getAnnualEconomyBreakdown(
     systems27Eco.sponsorshipIncome +
     systems27Eco.hyperlaneRoyalties +
     systems27Eco.fleetPatrolIncome +
-    tycoonEco.annualDividend;
+    tycoonEco.annualDividend +
+    businessEco.annualDividend;
 
   for (const pet of state.ownedPets ?? []) {
     if(pet.age+1<=pet.maxLifespan) assetUpkeep += pet.annualUpkeep;
@@ -170,7 +172,7 @@ export function getAnnualEconomyBreakdown(
   const strongholdIncome = state.prison ? 0 : strongholdEco.income;
   const freight=nextYear ? state.winds?.manifest?.quote??0 : 0;
   const {taxAndInterest, adjustedSectorTax, net:recurring}=settleYear(state,state.credits,!!state.prison,
-    salary,senateLawFx.taxCostPct - tycoonEco.taxReliefPct,pension+milestoneStipend,
+    salary,senateLawFx.taxCostPct - tycoonEco.taxReliefPct - businessEco.taxReliefPct,pension+milestoneStipend,
     assetIncome+starshipIncome+endgameIncome+crewIncome+strongholdIncome,livingCost,effectiveUpkeep,age);
   // Rent and premiums settle before freight arrives and only if affordable.
   const available=state.credits+recurring;

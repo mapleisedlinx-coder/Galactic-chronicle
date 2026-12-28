@@ -109,7 +109,6 @@ export function detectRoleLens(state: CharacterState, catalog: GameCatalog): Liv
     /military|navy|fleet|admiral|captain|officer|trooper|pilot|soldier|commander|guard|jedi|sith|knight|mandalorian|bounty|security|inquisitor|ranger/.test(
       text
     ) ||
-    Boolean(state.beacon) ||
     Boolean(state.pendingCourtMartial)
   ) {
     return 'military';

@@ -1,4 +1,3 @@
-import { Boardroom } from './LazyConsoles';
 import React, { Suspense, lazy } from 'react';
 import {
   ArrowUpRight,
@@ -40,9 +39,6 @@ const CareerFleetAndEspionageSections = lazy(() =>
   }))
 );
 const Frontlines = lazy(() => import('./Frontlines').then((m) => ({ default: m.Frontlines })));
-const BeaconCommand = lazy(() =>
-  import('./BeaconCommand').then((m) => ({ default: m.BeaconCommand }))
-);
 const MilitaryOperationsDesk = lazy(() =>
   import('./MilitaryOperationsDesk').then((m) => ({ default: m.MilitaryOperationsDesk }))
 );
@@ -257,6 +253,13 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
         </Suspense>
       )}
 
+      {/* COMPANY HQ MENU (Dedicated Career Sub-Tab: Overview, Recharts Financial History, Perks, C-Suite & Buyouts) */}
+      {activeSubTab === 'company' && (
+        <Suspense fallback={CareerModuleFallback}>
+          <BusinessView panel={panel} mode="full" />
+        </Suspense>
+      )}
+
       {/* v8.0 Line of Work: Current Role, Workplace Desk & Promotion Review on top; extra desks folded below */}
       {activeSubTab === 'duty' && (
       <>
@@ -268,6 +271,11 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
       />
 
       <AssignmentView panel={panel} />
+
+      {/* Compact Company HQ Quick-Launch Banner inside Current Role */}
+      <Suspense fallback={null}>
+        <BusinessView panel={panel} mode="banner" />
+      </Suspense>
 
       {state.pinnedCareerGoal && (
         <PinnedCareerGoalCard
@@ -290,25 +298,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
             content: (
               <Frontlines
                 key={'frontlines-' + state.id}
-                state={state}
-                catalog={catalog}
-                commit={onCommitExpansionState}
-                deploy={onLaunchMilitaryDeployment}
-              />
-            ),
-          });
-        }
-        if (
-          !state.prison &&
-          onLaunchMilitaryDeployment &&
-          (militaryBranch || state.beacon || Boolean(state.militaryCombat?.kiaMemorials?.length))
-        ) {
-          dutyTabs.push({
-            id: 'beacon',
-            label: 'Beacon',
-            content: (
-              <BeaconCommand
-                key={'beacon-' + state.id}
                 state={state}
                 catalog={catalog}
                 commit={onCommitExpansionState}
@@ -357,19 +346,14 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
           label: 'Affairs',
           content: <AffairsDesk key={state.id} life={state} catalog={catalog} />,
         });
-        dutyTabs.push({
-          id: 'boardroom',
-          label: 'Boardroom',
-          content: <Boardroom state={state} catalog={catalog} commit={onCommitExpansionState} />,
-        });
 
         return (
           <Suspense fallback={CareerModuleFallback}>
             <UnifiedConsoleTabs
               sectionId="career_duty"
               testIdPrefix="career-duty-consoles"
-              title="Active Duty & Executive Consoles"
-              subtitle="Frontlines, service desk, affairs, and executive boardroom tucked cleanly below your role"
+              title="Active Duty & Sector Consoles"
+              subtitle="Frontlines, service desk, and sector affairs tucked cleanly below your role"
               defaultOpen={!simpleMode}
               tabs={dutyTabs}
             />
@@ -379,11 +363,6 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
 
       {/* Career Command Readiness Strip */}
       {!simpleMode && <ReadinessView panel={panel} />}
-
-      {/* Business Owner Portfolio & Venue Operations Hub */}
-      <Suspense fallback={null}>
-        <BusinessView panel={panel} />
-      </Suspense>
 
       <CollapsibleSection
         testId="career-path-section"

@@ -9,7 +9,7 @@ import {
   commitCrimeSidegig,
   getAnnualEconomyBreakdown,
 } from './engine';
-import { act, options, advanceGalaxy, invokeSeal } from './galaxyPulse';
+import { act, options, advanceGalaxy, invokeSeal, openingPassage } from './galaxyPulse';
 import { position, localShift } from './pulseModel';
 import { localEconomy } from './regions';
 import { getGalacticMarketQuotes } from './galacticMarket';
@@ -23,21 +23,23 @@ const c: GameCatalog = {
   jobs: JSON.parse(readFileSync('public/data/jobs_late_republic.json', 'utf8')),
 };
 const make = () =>
-  createCharacter(
+  openingPassage(
+    createCharacter(
+      c,
+      {
+        name: 'Tavi Oran',
+        eraId: 'late_republic',
+        startingYear: -49,
+        startingAge: 21,
+        homeworld: 'Ryloth',
+        speciesId: 'human',
+        factionId: 'independent_civilian',
+        livingGalaxy: true,
+        sandboxRules: { challenge: 12345 },
+      },
+      () => 0.5,
+    ),
     c,
-    {
-      name: 'Tavi Oran',
-      eraId: 'late_republic',
-      startingYear: -49,
-      startingAge: 21,
-      homeworld: 'Ryloth',
-      speciesId: 'human',
-      factionId: 'independent_civilian',
-      livingGalaxy: true,
-      refugeeStart: true,
-      sandboxRules: { challenge: 12345 },
-    },
-    () => 0.5,
   );
 const reload = (s: Life) => migrateCharacterState(JSON.parse(JSON.stringify(s)))!;
 const step = (s: Life, by = 1) =>

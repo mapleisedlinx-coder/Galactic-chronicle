@@ -75,19 +75,19 @@ export function useDirectory(
         const lock = () => {
           if (key === 'free-activities') return socialLock(s);
           if ((key === 'shadows' || key === 'ascendancy') && s.age < 18) return 'Age 18+';
-          if (key === 'starhaven' || key === 'odyssey' || key === 'bloodlines') {
+          if (key === 'odyssey' || key === 'bloodlines') {
             if (s.prison) return 'In prison';
             if (s.age < 16) return 'Age 16+';
           }
-          if ((key === 'signal' || key === 'workshop') && s.age < 14) return 'Age 14+';
-          if (key === 'redline' || key === 'garage') {
+          if (key === 'workshop' && s.age < 14) return 'Age 14+';
+          if (key === 'garage') {
             if (s.prison) return 'In prison';
-            if (s.age < (key === 'garage' ? 16 : 6)) return 'Later in life';
+            if (s.age < 16) return 'Later in life';
           }
           if (
             s.prison &&
             (((tab === 'self' || tab === 'assets') && key !== 'cell') ||
-              ['adventures', 'shadows', 'ascendancy', 'frontlines', 'beacon', 'destinies', 'last-light', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
+              ['adventures', 'shadows', 'ascendancy', 'frontlines', 'destinies', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
           if (
@@ -106,8 +106,7 @@ export function useDirectory(
             (s.age < 6 || (!contacts(s).length && !s.mail?.history.length && !s.mail?.album.length))
           )
             return s.age < 6 ? 'Age 6+' : 'No contacts yet';
-          if (key === 'last-light' && s.age < 6) return 'Age 6+';
-          if (['last-light', 'world', 'afterlight', 'board', 'farshore'].includes(key) && blocked)
+          if (['world', 'afterlight', 'board', 'farshore'].includes(key) && blocked)
             return 'Resolve the current decision first';
           if (key === 'bacta' && s.age < 10 && !s.activeInjury && s.stats.health >= 75)
             return 'Age 10+';
@@ -117,7 +116,6 @@ export function useDirectory(
           if (key === 'powers' && !s.forceSensitive) return 'Requires Force sensitivity';
           if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';
           if (key === 'frontlines' && !(s.frontlines || (classifyMilitaryCareer(getJobById(c,s.currentJobId)) && s.age>=16))) return 'Join active service at age 16+';
-          if (key === 'beacon' && !(s.militaryCombat?.kiaMemorials?.length || s.beacon || (classifyMilitaryCareer(getJobById(c,s.currentJobId)) && s.age>=16 && !s.retirement))) return 'Join active service';
           if (key === 'recovery' && !s.pendingCourtMartial && !s.pendingAssetBuybacks?.length &&
             !s.lastingScars?.length && !s.outerRimAlias?.active && !canAdoptOuterRimAlias(s).eligible)
             return 'No active recovery options';
@@ -227,9 +225,9 @@ export function useDirectory(
 // Simple mode unmounts closed sections. Open only navigation controls, never game actions.
 const archive = new Set(['lives','horizons','butterfly','living-galaxy-5-panel','life-visits','family-archive']);
 const consoles = new Map([
-  ['bloodlines','bloodlines'], ['family-album','family_album'], ['ghost-signal','ghost_signal'],
-  ['letters','letters'], ['service','service'], ['beacon-command','beacon'], ['frontlines','frontlines'],
-  ['shadows','affairs'], ['ascendancy','affairs'], ['boardroom','boardroom'],
+  ['bloodlines','bloodlines'], ['family-album','family_album'],
+  ['letters','letters'], ['service','service'], ['frontlines','frontlines'],
+  ['shadows','affairs'], ['ascendancy','affairs'],
 ]);
 function openContainers(key: string) {
   if (archive.has(key)) {
@@ -238,7 +236,7 @@ function openContainers(key: string) {
     document.querySelector<HTMLButtonElement>('[data-testid="drawer-filter-all"][aria-pressed="false"]')?.click();
   }
   const tab = consoles.get(key);
-  const family = ['bloodlines','family-album','ghost-signal','letters'].includes(key);
+  const family = ['bloodlines','family-album','letters'].includes(key);
   const drawer = family ? 'life-more-family'
     : ['trade-winds','life-credit-sinks','life-exchange','life-trade-section','recovery-and-alias-panel'].includes(key) ? 'life-advanced-finance'
     : ['life-stronghold-section'].includes(key) ? 'life-more-gear'
@@ -253,7 +251,7 @@ function openContainers(key: string) {
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['lives','lookout','shadows','ascendancy','butterfly','horizons','frontlines','bloodlines', 'odyssey', 'starhaven', 'ghost-signal', 'redline', 'galaxy-pulse', 'destinies', 'last-light', 'legends', 'farshore', 'boardroom', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['lives','lookout','shadows','ascendancy','butterfly','horizons','frontlines','bloodlines', 'odyssey', 'galaxy-pulse', 'destinies', 'legends', 'farshore', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 2400;
@@ -281,7 +279,7 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
     }
     focusPanel(el);
     if (
-      (canLaunch || !['boardroom', 'living-galaxy'].includes(key)) &&
+      (canLaunch || key !== 'living-galaxy') &&
       launchers.has(key) &&
       el.matches('button:not(:disabled)')
     )

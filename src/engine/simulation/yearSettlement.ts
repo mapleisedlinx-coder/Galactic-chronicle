@@ -1,6 +1,5 @@
 import { personalYear } from '../personalYear';
 import { dockYear } from '../dockside';
-import { advanceBeacon } from '../beacon';
 import { advanceHome } from '../homecoming';
 import { advanceGalaxy } from '../galaxyPulse';
 import { announceTies } from '../closeTies';
@@ -22,6 +21,7 @@ import { crystallizeAncestralEchoOnDeath } from '../ancestralEchoes';
 import { enforceAttributeHardCaps } from '../statGrowth';
 import { getLegacyScore } from '../legacyAndCharity';
 import { getAnnualEconomyBreakdown } from './annualEconomy';
+import { advanceBusinessEmpireOnAgeUp } from '../businessEmpire';
 
 /** Both transition years and ordinary years settle the world and the household once. */
 export function finishYear(
@@ -42,13 +42,13 @@ export function finishYear(
   end = advanceAffairs(end, catalog);
   end = advanceGalaxy(state, end, catalog);
   end = advanceHome(end);
-  end = advanceBeacon(end);
   end = expireOverdueBuybacksOnAgeUp(end, nextYear);
   end = tickSenateCoalitionMeasuresOnAgeUp(end, nextYear);
   end = applyEraPrologueCarryoversOnAgeUp(end, nextYear);
   end = syncLegacyScenarioBadges(end, catalog);
   end = dockYear(end);
   end = tickWorkplaceYear(end, catalog);
+  end = advanceBusinessEmpireOnAgeUp(state, end, catalog);
   end = personalYear(state, end);
 
   const expected = getAnnualEconomyBreakdown(state, catalog, true).net;

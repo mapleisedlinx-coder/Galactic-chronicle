@@ -1,10 +1,8 @@
 import { clampInteger as clamp } from '../limits';
 import { checkedOrder } from '../frontlines';
-import { currentPlan } from '../beacon';
 import { getDestinyBonuses } from '../destinies';
 import { getCrewPassiveBonuses } from '../expandedSystems';
 import { getActiveModularShipBonuses } from '../frontier/shipLoadout';
-import { benefit as hasLastLightBenefit } from '../lastLight';
 import { getMilitarySpecializationCombatBonus } from '../livingGalaxyOverhaul';
 import { getLoadoutCheckBonuses } from '../sandbox/loadouts';
 import type {
@@ -83,7 +81,6 @@ export function createMilitaryBattleSession(
     deployment.theater === 'space'
       ? destinyBonuses.spaceCombatPower
       : destinyBonuses.groundCombatPower;
-  const lastLightEscortBonus = hasLastLightBenefit(state, 2) ? 2 : 0;
   const pilotingScore = Math.round((combatVal + intellectVal) / 2);
   const pilotingSpaceBonus =
     deployment.theater === 'space' && pilotingScore >= 65
@@ -101,7 +98,6 @@ export function createMilitaryBattleSession(
         modularSpaceAtk +
         shipBayBuffs.armoryAttackBonus +
         destinyAtk +
-        lastLightEscortBonus +
         pilotingSpaceBonus
     ),
     -8,
@@ -116,8 +112,7 @@ export function createMilitaryBattleSession(
         specDef +
         modularSpaceDef +
         shipBayBuffs.holoDefenseBonus +
-        Math.floor(destinyAtk * 0.5) +
-        lastLightEscortBonus
+        Math.floor(destinyAtk * 0.5)
     ),
     -6,
     34
@@ -127,12 +122,12 @@ export function createMilitaryBattleSession(
     100 +
     shipBayBuffs.medbayHealBonus +
     (deployment.theater === 'space'
-      ? shipBonus + modularSpaceHull + lastLightEscortBonus * 3
-      : Math.min(12, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4 + lastLightEscortBonus * 2)));
+      ? shipBonus + modularSpaceHull
+      : Math.min(12, Math.round(loadoutBonus.all + loadoutBonus.combat * 0.4)));
   const firstIntent = pickEnemyIntent(deployment.theater, 1, rng);
 
   const campaign = deployment.front && checkedOrder(state,catalog,deployment);
-  const plan = campaign ?? (deployment.beacon && currentPlan(state, catalog, deployment));
+  const plan = campaign;
   const bonusParts: string[] = [];
   if (plan) bonusParts.push(plan.label + ' (+' + plan.attack + ' attack, +' + plan.defense + '% defense)');
   if (specBonus.specName) bonusParts.push(`${specBonus.specName}`);
@@ -145,7 +140,6 @@ export function createMilitaryBattleSession(
     bonusParts.push(`Ship Bays +${modularSpaceAtk} Atk / +${modularBonuses.shieldCapacityBonus} Shd`);
   }
   if (destinyAtk > 0) bonusParts.push(`Destiny Titles +${destinyAtk}`);
-  if (lastLightEscortBonus > 0) bonusParts.push(`Last Light Fleet +${lastLightEscortBonus}`);
   if (forceBonus > 0) bonusParts.push(`Force Reflex +${forceBonus}`);
   if (injuryPenalty > 0) bonusParts.push(`Injury -${injuryPenalty}`);
 

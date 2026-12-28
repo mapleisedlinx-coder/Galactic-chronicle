@@ -13,6 +13,7 @@ import { ensureElectionState, isElectedOfficeJobId } from '../elections';
 import { ensureGalacticTimelineState } from '../governance/timeline';
 import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 import { applyScaledStatMods } from '../statGrowth';
+import { syncBusinessEmpireOnJobChange } from '../businessEmpire';
 import type {
   CharacterState,
   ChronicleEntry,
@@ -482,6 +483,8 @@ export function applyForJob(
   if (bandDilemma) {
     nextState = syncYearlyApCapacity(nextState, catalog, { refillOnIncrease: true });
   }
+
+  nextState = syncBusinessEmpireOnJobChange(nextState, catalog);
 
   const triggeredMilestone = findTriggeredCareerMilestone(nextState, job, catalog, false);
   if (triggeredMilestone && !nextState.pendingCareerMilestoneId) {

@@ -1,7 +1,6 @@
 import { prependChronicle } from '../chronicle/entries';
 import { afterInteraction } from '../sharedLife';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
-import { bactaRecoveryNote } from '../bactaRecovery';
 import {
   getActiveLivingSpouse,
   isAdultCompanion,
@@ -57,7 +56,7 @@ export function performLifeActivity(
   const nextCredits = state.credits - activity.cost + creditGain;
   const lifeScaled = applyScaledStatMods(apSpend.state, scaledEffects, 0, { minHealth: 1 });
   const isBacta = activity.id === 'bacta_treatment';
-  const recovery = isBacta ? bactaRecoveryNote(state) : '';
+  const recovery = '';
   const repeatParts: string[] = [];
   if (apSpend.priorUses > 0) repeatParts.push(`Repeat ${apSpend.nextUseNumber}/yr`);
   if (apSpend.overtimePenaltyApplied) repeatParts.push('Overtime #2');

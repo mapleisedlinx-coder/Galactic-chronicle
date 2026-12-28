@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import { LockKeyhole, BriefcaseBusiness, ChevronDown, History, Mail, Medal, Navigation, PackageOpen, Swords } from 'lucide-react';
+import { LockKeyhole, BriefcaseBusiness, Building2, ChevronDown, History, Mail, Medal, Navigation, PackageOpen, Swords } from 'lucide-react';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { answerDispatch, commissionLock, decisionLock, dispatchMemory, dispatchOffer, encounterLabel, latestPromotion,
   navigatorChoice, paths, signCommission, type Path } from '../engine/commandAndKin';
@@ -102,6 +102,8 @@ export function CareerMenu({s,c,job,tile,select,ops,eligible,count,showAllUnlock
     <nav aria-label="Career sections" className="sb-posts">
       <button type="button" data-testid="path-subtab-duty" aria-pressed={tile==='duty'}
         onClick={()=>select('duty')}><BriefcaseBusiness size={17}/>Current role</button>
+      <button type="button" data-testid="path-subtab-company" aria-pressed={tile==='company'}
+        onClick={()=>select('company')}><Building2 size={17}/>{s.businessEmpire ? (s.businessEmpire.isPublic ? `Company · $${s.businessEmpire.ticker}` : 'Company HQ') : 'Company HQ'}</button>
       <button type="button" data-testid="path-subtab-jobs" aria-pressed={tile==='jobs'}
         onClick={()=>select('jobs')}><Medal size={17}/>Jobs · {count}</button>
       <button type="button" data-testid="path-subtab-missions" aria-pressed={tile==='missions'}

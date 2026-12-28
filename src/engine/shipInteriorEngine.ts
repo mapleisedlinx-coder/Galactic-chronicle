@@ -1,7 +1,6 @@
 import type { RngFn } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import { spendActionPoint } from './actionPoints';
-import { bactaRecoveryNote } from './bactaRecovery';
 import shipOpsJson from '../data/ship_operations.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
@@ -652,7 +651,7 @@ export function performShipRoomAction(
     case 'medbay': {
       healthDelta = Math.round(8 * tierMult);
       happinessDelta = Math.round(2 * tierMult);
-      summary = `Completed a bacta flush and cellular scan in the onboard med-bay (+${healthDelta} Health, +${happinessDelta} Morale).${bactaRecoveryNote(state)}`;
+      summary = `Completed a bacta flush and cellular scan in the onboard med-bay (+${healthDelta} Health, +${happinessDelta} Morale).`;
       break;
     }
     case 'quarters': {

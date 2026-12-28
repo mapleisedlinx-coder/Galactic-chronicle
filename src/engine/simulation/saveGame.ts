@@ -14,14 +14,10 @@ import { readHorizons } from '../horizonAtlas';
 import { readFront } from '../frontlines';
 import { readHouse } from '../bloodlines';
 import { restoreOdyssey } from '../odyssey';
-import { restoreStation } from '../starhaven';
-import { restoreSignal } from '../ghostSignal';
-import { readBeacon } from '../beacon';
 import { readHome } from '../homecoming';
 import { sanitizeApStateForLoad } from '../actionPoints';
 import { restoreHistory, schoolFor } from '../fieldNotes';
 import { restoreDestinies } from '../destinies';
-import { restoreRescue } from '../lastLight';
 import { restoreLegends } from '../legends';
 import { restoreSector } from '../farshore';
 import { readAffairs } from '../shadows';
@@ -30,7 +26,6 @@ import { restoreWorld } from '../companies';
 import { storedWinds } from '../regions';
 import { loadMail } from '../letters';
 import { restoreServiceRecord } from '../serviceRecord';
-import { hasRecordedBactaRecovery } from '../bactaRecovery';
 import { dedupeChronicleEntries } from '../chronicleIds';
 import { ensureMilitaryCombatState } from '../military/rules';
 import { ensureElectionState, registerElectedOfficeJobFromState } from '../elections';
@@ -63,6 +58,7 @@ import {
   normalizeCharacterGender,
 } from '../enginePrimitives';
 import { HOMEWORLD_ALIASES, normalizeHomeworldSlug } from '../catalogIndex';
+import { sanitizeBusinessEmpireState } from '../businessEmpire';
 
 export function migrateCharacterState(parsed: Partial<CharacterState> | null | undefined): CharacterState | null {
   if (!parsed || !parsed.eraId || !parsed.stats) return null;
@@ -177,7 +173,6 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
 
   const restored: CharacterState = {
     ...(parsed as CharacterState),
-    station: restoreStation(parsed.station),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
     dock: readDock(parsed.dock),
@@ -210,7 +205,6 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     timeline: readTimeline(parsed.timeline),
     frontlines: readFront(parsed.frontlines),
     bloodlines: readHouse(parsed.bloodlines),
-    signal: restoreSignal(parsed.signal),
     version: SAVE_SCHEMA_VERSION,
     gender: normalizeCharacterGender(parsed.gender ?? 'male'),
     activeTempEvent: parsed.activeTempEvent ?? null,
@@ -293,7 +287,6 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
         : {},
     world: restoreWorld(parsed.world),
     destinies: restoreDestinies(parsed.destinies),
-    lastLight: restoreRescue(parsed.lastLight),
     legends: restoreLegends(parsed.legends, parsed.age),
     farshore: restoreSector(parsed.farshore),
     winds: storedWinds(parsed.winds),
@@ -302,7 +295,6 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       parsed.apprenticeship : undefined,
     lastBudget: parsed.lastBudget && [parsed.lastBudget.year,parsed.lastBudget.expected,parsed.lastBudget.actual,
       parsed.lastBudget.recurring,parsed.lastBudget.shipment,parsed.lastBudget.events].every(Number.isFinite) ? parsed.lastBudget : undefined,
-    beacon: readBeacon(parsed.beacon),
     homecoming: readHome(parsed.homecoming),
     mail: loadMail(parsed.mail),
     serviceRecord: restoreServiceRecord(parsed.serviceRecord),
@@ -337,6 +329,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
         ? parsed.eraPrologueDecisions
         : undefined,
     pinnedTodayGoalId: parsed.pinnedTodayGoalId ?? null,
+    businessEmpire: sanitizeBusinessEmpireState(parsed.businessEmpire),
     relationships: Array.isArray(parsed.relationships)
       ? parsed.relationships
           .filter((r): r is NonNullable<typeof r> => Boolean(r) && typeof r === 'object')
@@ -354,7 +347,6 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       ? dedupeChronicleEntries(parsed.chronicle)
       : [],
   };
-  if (hasRecordedBactaRecovery(restored)) restored.activeInjury = null;
   restored.spouseCareer = getSpouseCareerInfo(restored);
   const sanitizedAp = sanitizeApStateForLoad(restored);
   restored.annualApLedger = sanitizedAp.annualApLedger;

@@ -10333,27 +10333,977 @@
   },
   {
     "id": "or_civ_business_owner",
-    "title": "Business Owner",
+    "title": "Solo Founder (One-Person Shop)",
     "era": [
       "old_republic"
     ],
     "faction": "independent_civilian",
     "rankTier": 1,
-    "rankLabel": "Tier I · Local",
-    "salary": 3100,
-    "risk_level": 8,
-    "promotion_path": null,
+    "rankLabel": "Tier I · Solo Shop",
+    "salary": 3200,
+    "risk_level": 6,
+    "promotion_path": "or_civ_business_owner_t2",
     "requirements": {
       "minAge": 16,
       "min_age": 16,
       "species": null,
-      "minFactionRep": 10,
-      "reputation": 10,
+      "minFactionRep": 0,
+      "reputation": 0,
       "education": "None",
       "force_sensitivity": false,
       "minStats": {
-        "intellect": 12,
-        "charisma": 12
+        "intellect": 10,
+        "charisma": 10
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t2",
+      "yearsRequired": 1,
+      "minFactionRep": 0,
+      "minPerformanceStats": {
+        "intellect": 16,
+        "charisma": 16
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 3,
+      "intellect": 3,
+      "factionRep": 2
+    },
+    "description": "Launch a one-person business from a rented spaceport stall, workbench, or holo-terminal. Name your company, choose your industry, and build your client ledger from scratch in Company HQ."
+  },
+  {
+    "id": "or_civ_business_owner_t2",
+    "title": "Micro-Shop Proprietor",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 2,
+    "rankLabel": "Tier II · Small Firm",
+    "salary": 5400,
+    "risk_level": 6,
+    "promotion_path": "or_civ_business_owner_t3",
+    "requirements": {
+      "minAge": 16,
+      "min_age": 16,
+      "species": null,
+      "minFactionRep": 0,
+      "reputation": 0,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 16,
+        "charisma": 16
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t3",
+      "yearsRequired": 1,
+      "minFactionRep": 4,
+      "minPerformanceStats": {
+        "intellect": 22,
+        "charisma": 22
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 3,
+      "intellect": 3,
+      "factionRep": 2
+    },
+    "description": "Hire your first assistants and upgrade from a solo bench into a licensed storefront serving local spacers and dockworkers."
+  },
+  {
+    "id": "or_civ_business_owner_t3",
+    "title": "Independent Shopkeeper",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 3,
+    "rankLabel": "Tier III · Small Firm",
+    "salary": 8200,
+    "risk_level": 6,
+    "promotion_path": "or_civ_business_owner_t4",
+    "requirements": {
+      "minAge": 17,
+      "min_age": 17,
+      "species": null,
+      "minFactionRep": 4,
+      "reputation": 4,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 22,
+        "charisma": 22
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t4",
+      "yearsRequired": 1,
+      "minFactionRep": 8,
+      "minPerformanceStats": {
+        "intellect": 28,
+        "charisma": 28
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 3,
+      "intellect": 3,
+      "factionRep": 2
+    },
+    "description": "Manage a busy multi-shift trade floor, reliable supplier contracts, and a growing commercial reputation across the spaceport district."
+  },
+  {
+    "id": "or_civ_business_owner_t4",
+    "title": "District Merchant Owner",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 4,
+    "rankLabel": "Tier IV · Small Firm",
+    "salary": 12000,
+    "risk_level": 7,
+    "promotion_path": "or_civ_business_owner_t5",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 8,
+      "reputation": 8,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 28,
+        "charisma": 28
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t5",
+      "yearsRequired": 1,
+      "minFactionRep": 12,
+      "minPerformanceStats": {
+        "intellect": 34,
+        "charisma": 34
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 3,
+      "intellect": 3,
+      "factionRep": 3
+    },
+    "description": "Expand beyond a single storefront into a recognized district operation with dedicated couriers and steady commercial accounts."
+  },
+  {
+    "id": "or_civ_business_owner_t5",
+    "title": "Planetary Enterprise Founder",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 5,
+    "rankLabel": "Tier V · Planetary Firm",
+    "salary": 17500,
+    "risk_level": 7,
+    "promotion_path": "or_civ_business_owner_t6",
+    "requirements": {
+      "minAge": 18,
+      "min_age": 18,
+      "species": null,
+      "minFactionRep": 12,
+      "reputation": 12,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 34,
+        "charisma": 34
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t6",
+      "yearsRequired": 1,
+      "minFactionRep": 16,
+      "minPerformanceStats": {
+        "intellect": 38,
+        "charisma": 38
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 3,
+      "factionRep": 3
+    },
+    "description": "Incorporate a planetary enterprise with a dedicated headquarters, regional supervisors, and multi-district distribution."
+  },
+  {
+    "id": "or_civ_business_owner_t6",
+    "title": "Planetary Operations Director",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 6,
+    "rankLabel": "Tier VI · Planetary Firm",
+    "salary": 24500,
+    "risk_level": 7,
+    "promotion_path": "or_civ_business_owner_t7",
+    "requirements": {
+      "minAge": 19,
+      "min_age": 19,
+      "species": null,
+      "minFactionRep": 16,
+      "reputation": 16,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 38,
+        "charisma": 38
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t7",
+      "yearsRequired": 1,
+      "minFactionRep": 20,
+      "minPerformanceStats": {
+        "intellect": 42,
+        "charisma": 42
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 3
+    },
+    "description": "Direct supply depots, logistics droids, and flagship retail hubs spanning your world’s major spaceports."
+  },
+  {
+    "id": "or_civ_business_owner_t7",
+    "title": "Multi-World Venture President",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 7,
+    "rankLabel": "Tier VII · Planetary Firm",
+    "salary": 34000,
+    "risk_level": 8,
+    "promotion_path": "or_civ_business_owner_t8",
+    "requirements": {
+      "minAge": 20,
+      "min_age": 20,
+      "species": null,
+      "minFactionRep": 20,
+      "reputation": 20,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 42,
+        "charisma": 42
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t8",
+      "yearsRequired": 1,
+      "minFactionRep": 24,
+      "minPerformanceStats": {
+        "intellect": 46,
+        "charisma": 46
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 3
+    },
+    "description": "Establish your first off-world branch offices and charter private hyperlane freighters between neighboring star systems."
+  },
+  {
+    "id": "or_civ_business_owner_t8",
+    "title": "Sector Trade Principal",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 8,
+    "rankLabel": "Tier VIII · Sector Conglomerate",
+    "salary": 46000,
+    "risk_level": 8,
+    "promotion_path": "or_civ_business_owner_t9",
+    "requirements": {
+      "minAge": 21,
+      "min_age": 21,
+      "species": null,
+      "minFactionRep": 24,
+      "reputation": 24,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 46,
+        "charisma": 46
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t9",
+      "yearsRequired": 1,
+      "minFactionRep": 28,
+      "minPerformanceStats": {
+        "intellect": 50,
+        "charisma": 50
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 3
+    },
+    "description": "Coordinate regional branch managers across multiple worlds, competing head-to-head with established sector trade houses."
+  },
+  {
+    "id": "or_civ_business_owner_t9",
+    "title": "Sector Conglomerate Managing Partner",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 9,
+    "rankLabel": "Tier IX · Sector Conglomerate",
+    "salary": 62000,
+    "risk_level": 8,
+    "promotion_path": "or_civ_business_owner_t10",
+    "requirements": {
+      "minAge": 22,
+      "min_age": 22,
+      "species": null,
+      "minFactionRep": 28,
+      "reputation": 28,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 50,
+        "charisma": 50
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t10",
+      "yearsRequired": 1,
+      "minFactionRep": 32,
+      "minPerformanceStats": {
+        "intellect": 54,
+        "charisma": 54
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Supply-chain hiccups, customs audits, and aggressive local competitors."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 4
+    },
+    "description": "Consolidate supply chains, wholesale warehouses, and commercial fleets into a unified sector conglomerate."
+  },
+  {
+    "id": "or_civ_business_owner_t10",
+    "title": "Pre-IPO Holding Group Chairman",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 10,
+    "rankLabel": "Tier X · Public Corporation",
+    "salary": 82000,
+    "risk_level": 9,
+    "promotion_path": "or_civ_business_owner_t11",
+    "requirements": {
+      "minAge": 23,
+      "min_age": 23,
+      "species": null,
+      "minFactionRep": 32,
+      "reputation": 32,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 54,
+        "charisma": 54
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t11",
+      "yearsRequired": 1,
+      "minFactionRep": 36,
+      "minPerformanceStats": {
+        "intellect": 58,
+        "charisma": 58
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 4,
+      "factionRep": 4
+    },
+    "description": "Prepare your private empire for the Galactic Exchange. Unlocks Public IPO listing, stock ticker, and share buybacks in Company HQ."
+  },
+  {
+    "id": "or_civ_business_owner_t11",
+    "title": "Public Corporation Chief Executive",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 11,
+    "rankLabel": "Tier XI · Public Corporation",
+    "salary": 105000,
+    "risk_level": 9,
+    "promotion_path": "or_civ_business_owner_t12",
+    "requirements": {
+      "minAge": 24,
+      "min_age": 24,
+      "species": null,
+      "minFactionRep": 36,
+      "reputation": 36,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 58,
+        "charisma": 58
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t12",
+      "yearsRequired": 1,
+      "minFactionRep": 40,
+      "minPerformanceStats": {
+        "intellect": 62,
+        "charisma": 62
+      }
+    },
+    "riskLevel": {
+      "level": "low",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 4,
+      "intellect": 5,
+      "factionRep": 4
+    },
+    "description": "Lead a publicly traded interstellar corporation backed by institutional investors, quarterly dividends, and multi-sector trade charters."
+  },
+  {
+    "id": "or_civ_business_owner_t12",
+    "title": "Interstellar Group CEO",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 12,
+    "rankLabel": "Tier XII · Public Corporation",
+    "salary": 132000,
+    "risk_level": 9,
+    "promotion_path": "or_civ_business_owner_t13",
+    "requirements": {
+      "minAge": 25,
+      "min_age": 25,
+      "species": null,
+      "minFactionRep": 40,
+      "reputation": 40,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 62,
+        "charisma": 62
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t13",
+      "yearsRequired": 1,
+      "minFactionRep": 44,
+      "minPerformanceStats": {
+        "intellect": 66,
+        "charisma": 66
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 4
+    },
+    "description": "Direct corporate subsidiaries along major hyperlanes, negotiating bulk customs clearances and orbital docking rights."
+  },
+  {
+    "id": "or_civ_business_owner_t13",
+    "title": "Core-to-Rim Enterprise Chairman",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 13,
+    "rankLabel": "Tier XIII · Public Corporation",
+    "salary": 165000,
+    "risk_level": 10,
+    "promotion_path": "or_civ_business_owner_t14",
+    "requirements": {
+      "minAge": 26,
+      "min_age": 26,
+      "species": null,
+      "minFactionRep": 44,
+      "reputation": 44,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 66,
+        "charisma": 66
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t14",
+      "yearsRequired": 1,
+      "minFactionRep": 48,
+      "minPerformanceStats": {
+        "intellect": 70,
+        "charisma": 70
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 4
+    },
+    "description": "Bridge Core World capital with Outer Rim manufacturing, deploying thousands of personnel across key commercial worlds."
+  },
+  {
+    "id": "or_civ_business_owner_t14",
+    "title": "Galactic Commerce Directorate Chair",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 14,
+    "rankLabel": "Tier XIV · Public Corporation",
+    "salary": 205000,
+    "risk_level": 10,
+    "promotion_path": "or_civ_business_owner_t15",
+    "requirements": {
+      "minAge": 27,
+      "min_age": 27,
+      "species": null,
+      "minFactionRep": 48,
+      "reputation": 48,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 70,
+        "charisma": 70
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t15",
+      "yearsRequired": 2,
+      "minFactionRep": 52,
+      "minPerformanceStats": {
+        "intellect": 74,
+        "charisma": 74
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.02,
+      "annualFatalityChance": 0.002,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 4
+    },
+    "description": "Command a blue-chip interstellar titan whose credit lines and freight corridors anchor entire sector economies."
+  },
+  {
+    "id": "or_civ_business_owner_t15",
+    "title": "Megacorp Founding Director",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 15,
+    "rankLabel": "Tier XV · Megacorporation",
+    "salary": 248000,
+    "risk_level": 10,
+    "promotion_path": "or_civ_business_owner_t16",
+    "requirements": {
+      "minAge": 28,
+      "min_age": 28,
+      "species": null,
+      "minFactionRep": 52,
+      "reputation": 52,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 74,
+        "charisma": 74
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t16",
+      "yearsRequired": 2,
+      "minFactionRep": 56,
+      "minPerformanceStats": {
+        "intellect": 78,
+        "charisma": 78
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.004,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 5
+    },
+    "description": "Cross the threshold into Megacorporation status, controlling vertical supply monopolies from planetary extraction to orbital retail."
+  },
+  {
+    "id": "or_civ_business_owner_t16",
+    "title": "Corporate Directorate Executive",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 16,
+    "rankLabel": "Tier XVI · Megacorporation",
+    "salary": 290000,
+    "risk_level": 11,
+    "promotion_path": "or_civ_business_owner_t17",
+    "requirements": {
+      "minAge": 29,
+      "min_age": 29,
+      "species": null,
+      "minFactionRep": 56,
+      "reputation": 56,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 78,
+        "charisma": 78
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t17",
+      "yearsRequired": 2,
+      "minFactionRep": 60,
+      "minPerformanceStats": {
+        "intellect": 82,
+        "charisma": 82
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.004,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 5,
+      "factionRep": 5
+    },
+    "description": "Preside over sprawling corporate divisions, orbital drydocks, and licensed corporate security fleets across multiple regions."
+  },
+  {
+    "id": "or_civ_business_owner_t17",
+    "title": "Interstellar Megacorp Chairman",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 17,
+    "rankLabel": "Tier XVII · Megacorporation",
+    "salary": 330000,
+    "risk_level": 11,
+    "promotion_path": "or_civ_business_owner_t18",
+    "requirements": {
+      "minAge": 30,
+      "min_age": 30,
+      "species": null,
+      "minFactionRep": 60,
+      "reputation": 60,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 82,
+        "charisma": 82
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t18",
+      "yearsRequired": 2,
+      "minFactionRep": 64,
+      "minPerformanceStats": {
+        "intellect": 85,
+        "charisma": 85
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.004,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 5,
+      "intellect": 6,
+      "factionRep": 5
+    },
+    "description": "Shape interstellar trade standards and command a workforce numbering in the tens of thousands across rival borders."
+  },
+  {
+    "id": "or_civ_business_owner_t18",
+    "title": "Galactic Commerce Magnate",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 18,
+    "rankLabel": "Tier XVIII · Megacorporation",
+    "salary": 370000,
+    "risk_level": 11,
+    "promotion_path": "or_civ_business_owner_t19",
+    "requirements": {
+      "minAge": 31,
+      "min_age": 31,
+      "species": null,
+      "minFactionRep": 64,
+      "reputation": 64,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 85,
+        "charisma": 85
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t19",
+      "yearsRequired": 2,
+      "minFactionRep": 68,
+      "minPerformanceStats": {
+        "intellect": 88,
+        "charisma": 88
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.004,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 5
+    },
+    "description": "Finance planetary governments, underwrite hyperlane beacons, and move galactic markets with a single boardroom directive."
+  },
+  {
+    "id": "or_civ_business_owner_t19",
+    "title": "Apex Megacorp Chancellor",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 19,
+    "rankLabel": "Tier XIX · Megacorporation",
+    "salary": 410000,
+    "risk_level": 12,
+    "promotion_path": "or_civ_business_owner_t20",
+    "requirements": {
+      "minAge": 32,
+      "min_age": 32,
+      "species": null,
+      "minFactionRep": 68,
+      "reputation": 68,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 88,
+        "charisma": 88
+      },
+      "force": {
+        "requiredSensitive": false
+      }
+    },
+    "promotionPath": {
+      "nextJobId": "or_civ_business_owner_t20",
+      "yearsRequired": 2,
+      "minFactionRep": 72,
+      "minPerformanceStats": {
+        "intellect": 90,
+        "charisma": 90
+      }
+    },
+    "riskLevel": {
+      "level": "medium",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.004,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
+    },
+    "annualStatGrowth": {
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 5
+    },
+    "description": "Stand alongside the legendary trade titans of galactic history, rivaling Czerka, Kuat, and the Banking Clan in reach and capital."
+  },
+  {
+    "id": "or_civ_business_owner_t20",
+    "title": "Galactic Megacorporation Sovereign",
+    "era": [
+      "old_republic"
+    ],
+    "faction": "independent_civilian",
+    "rankTier": 20,
+    "rankLabel": "Tier XX · Megacorporation",
+    "salary": 450000,
+    "risk_level": 12,
+    "promotion_path": null,
+    "requirements": {
+      "minAge": 34,
+      "min_age": 34,
+      "species": null,
+      "minFactionRep": 72,
+      "reputation": 72,
+      "education": "None",
+      "force_sensitivity": false,
+      "minStats": {
+        "intellect": 90,
+        "charisma": 90
       },
       "force": {
         "requiredSensitive": false
@@ -10362,24 +11312,24 @@
     "promotionPath": {
       "nextJobId": null,
       "yearsRequired": 0,
-      "minFactionRep": 10,
+      "minFactionRep": 72,
       "minPerformanceStats": {
-        "intellect": 10,
-        "charisma": 10
+        "intellect": 90,
+        "charisma": 90
       }
     },
     "riskLevel": {
-      "level": "low",
-      "annualInjuryChance": 0.04,
-      "annualFatalityChance": 0.005,
-      "notes": "Shakedowns, customs audits, and rowdy cantina brawls when margins run hot."
+      "level": "medium",
+      "annualInjuryChance": 0.03,
+      "annualFatalityChance": 0.004,
+      "notes": "Hostile takeovers, senate trade inquiries, and corporate espionage across hyperlanes."
     },
     "annualStatGrowth": {
-      "charisma": 4,
-      "intellect": 3,
-      "factionRep": 3
+      "charisma": 6,
+      "intellect": 6,
+      "factionRep": 6
     },
-    "description": "Own and manage a bustling galactic trade hall, Nar Shaddaa cantina, or discreet syndicate front during the Galactic Cold War. Links directly to your Life-tab Cantinas & Venues (+25% profit, 15% deed discount, and Underworld front support). (Special player-run business starter — expand through the Business panel.)"
+    "description": "Absolute sovereign of an interstellar megacorporation spanning worlds, industries, and generations—a permanent pillar of galactic civilization."
   },
   {
     "id": "or_rep_army_general_t13",

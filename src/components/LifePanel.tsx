@@ -1,9 +1,10 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
-import { Compass, Rocket } from 'lucide-react';
+import { ArrowUpRight, Building2, Compass, Rocket } from 'lucide-react';
 import { LifeOverview } from './LifeOverview';
 import { Letters, TradeWinds } from './LazyConsoles';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
 import { buildEmpireCommandDesk } from '../engine/commandDesk';
+import { computeBusinessEmpireSnapshot } from '../engine/engine';
 import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import { CollapsibleSection } from './CollapsibleSection';
 import type { SandboxSectionId } from './SandboxSystemsPanel';
@@ -14,10 +15,6 @@ import { useLifePanel } from './life/useLifePanel';
 import type { LifePanelProps } from './life/useLifePanel';
 
 const Bloodlines = lazy(() => import('./Bloodlines').then((m) => ({ default: m.Bloodlines })));
-const GhostSignal = lazy(() => import('./GhostSignal').then((m) => ({ default: m.GhostSignal })));
-const ConsortiumDesk = lazy(() =>
-  import('./ConsortiumDesk').then((m) => ({ default: m.ConsortiumDesk }))
-);
 const FamilyAlbum = lazy(() => import('./FamilyAlbum').then((m) => ({ default: m.FamilyAlbum })));
 const PreYearLedgerModal = lazy(() =>
   import('./PreYearLedgerModal').then((m) => ({ default: m.PreYearLedgerModal }))
@@ -198,7 +195,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
               ? undefined
               : activeTile === 'family'
                 ? [
-                    ['signal', 'Ghost Signal'],
                     ['workshop', 'Droids'],
                     ['people', 'Relationships'],
                     ['family', 'Parenting'],
@@ -321,7 +317,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
             id="life-more-family"
             testId="life-more-family-drawer"
             title="Family Consoles, Companions & Legacy"
-            subtitle="Bloodlines, Ghost Signal, Family Tree, Letters, shipmates, and memoirs"
+            subtitle="Bloodlines, Family Tree, Letters, shipmates, and memoirs"
             open={isAdvancedDrawerOpen('family_more')}
             onToggle={() => toggleAdvancedDrawer('family_more')}
             compact
@@ -335,13 +331,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
                       id: 'bloodlines',
                       label: 'Bloodlines',
                       content: <Bloodlines key={state.id} state={state} commit={onCommitExpansionState} />,
-                    });
-                  }
-                  if (state.age >= 14 && onCommitExpansionState) {
-                    familyTabs.push({
-                      id: 'ghost_signal',
-                      label: 'Ghost Signal',
-                      content: <GhostSignal state={state} commit={onCommitExpansionState} />,
                     });
                   }
                   familyTabs.push({
@@ -380,7 +369,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
                       sectionId="life_family"
                       testIdPrefix="life-family-consoles"
                       title="Household & Correspondence Consoles"
-                      subtitle="Bloodlines, Ghost Signal, Family Tree, and Letters unified into one switcher"
+                      subtitle="Bloodlines, Family Tree, and Letters unified into one switcher"
                       tabs={familyTabs}
                     />
                   );
@@ -438,6 +427,43 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
       {/* ── MONEY & SHOP (Everyday Shop, Homes & Venues first; Advanced Finance tucked cleanly) ── */}
       {!state.prison && activeTile === 'wealth' && (
         <Suspense fallback={SectionFallback}>
+          {props.onOpenCompanyHQ && state.age >= 16 && (() => {
+            const hasFirm = Boolean(state.businessEmpire);
+            const bizSnap = hasFirm ? computeBusinessEmpireSnapshot(state, catalog) : null;
+            const houseClout = state.tycoonEmpire?.houseClout ?? 0;
+            return (
+              <section
+                data-testid="wealth-company-hq-bridge"
+                className="rounded-xl border border-[#3B3021] bg-[#111720] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <div className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#D98A2B] flex items-center gap-1.5">
+                    <Building2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {hasFirm && bizSnap
+                        ? `${state.businessEmpire?.companyName} · Tier ${bizSnap.tier}/20`
+                        : 'Company HQ & House Politics'}
+                    </span>
+                  </div>
+                  <p className="font-mono-tabular text-xs text-[#CBD5E1]">
+                    {hasFirm && bizSnap
+                      ? `Val ${bizSnap.valuation.toLocaleString()} cr · +${bizSnap.annualDividend.toLocaleString()} cr/yr${houseClout > 0 ? ` · ${houseClout} Clout` : ''}`
+                      : `Charter a Tier 1–20 megacorporation, unlock 12 perks, or manage your Ancestral Seat${houseClout > 0 ? ` (${houseClout} Clout)` : ''}.`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-testid="wealth-open-company-hq-btn"
+                  onClick={props.onOpenCompanyHQ}
+                  className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <span>Open Company HQ</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              </section>
+            );
+          })()}
+
           {isSectionVisible('shop') && (
             <LifePossessionsAndVenuesSection
               key={requestedSubTab?.nonce}
@@ -461,7 +487,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
             id="life-advanced-finance"
             testId="wealth-advanced-drawer"
             title="Finance, Trade & Underworld"
-            subtitle="Consortium, Trade Winds, Credits, Stock Exchange, Commodities, and Side-Gigs"
+            subtitle="Trade Winds, Credits, Stock Exchange, Commodities, and Side-Gigs"
             open={isAdvancedDrawerOpen('wealth_advanced')}
             onToggle={() => toggleAdvancedDrawer('wealth_advanced')}
             compact
@@ -470,7 +496,6 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
               <div className="p-3 datapad-stack">
                 {onCommitExpansionState && (
                   <>
-                    <ConsortiumDesk state={state} catalog={catalog} commit={onCommitExpansionState} />
                     <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
                     <RecoveryAndAliasPanel
                       state={state}

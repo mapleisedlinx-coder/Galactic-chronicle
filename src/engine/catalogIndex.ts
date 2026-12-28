@@ -532,6 +532,9 @@ export function getMilestoneAnnualStipendTotal(state: CharacterState): number {
 }
 
 export function getJobArchetype(job: JobData): string {
+  if (/_civ_business_owner(?:_t\d+)?$/i.test(job.id)) {
+    return 'artisan_merchant';
+  }
   const titleLower = job.title.toLowerCase();
   const labelLower = job.rankLabel.toLowerCase();
   const combined = `${titleLower} ${labelLower}`;

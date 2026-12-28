@@ -128,7 +128,7 @@ export function computeTabBadges(
   const saga = ensureSagaExpansionState(state, catalog);
   const activeBounty = state.bountyGuild?.activeContract ? 1 : 0;
   const activeHeist = saga.underworldEmpire?.activeHeist ? 1 : 0;
-  const activeRescue = !state.prison && !state.pendingCourtMartial && state.beacon && state.beacon.stage < 3 ? 1 : 0;
+  const activeRescue = 0;
   const buybackCount = state.pendingAssetBuybacks?.length ?? 0;
   const assetAlerts = state.prison ? 0 :
     Number(Boolean(state.pendingCourtMartial)) + buybackCount;

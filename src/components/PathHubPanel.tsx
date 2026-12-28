@@ -3,6 +3,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import {
   Activity,
   Briefcase,
+  Building2,
   Crown,
   Landmark,
   Sparkles,
@@ -245,6 +246,16 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
         ),
     },
     {
+      id: 'company',
+      label: 'Company HQ',
+      icon: Building2,
+      badge: state.businessEmpire
+        ? state.businessEmpire.isPublic
+          ? `$${state.businessEmpire.ticker}`
+          : `T${state.businessEmpire.peakTier}`
+        : undefined,
+    },
+    {
       id: 'jobs',
       label: 'Careers',
       icon: Landmark,
@@ -379,7 +390,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                     ? [['service','Service'], ['role','Assignment'], ['school','Education']]
                     : validTile === 'jobs'
                       ? [['school','Education'], ['history','Past roles']]
-                      : [['redline','Redline'], ['garage','Garage'], ['gear','Armory'], ['atlas','Atlas'], ['wars','Front lines']]
+                      : [['garage','Garage'], ['gear','Armory'], ['atlas','Atlas'], ['wars','Front lines']]
             }
             testIdPrefix="path-subtab"
             items={visiblePathTiles}

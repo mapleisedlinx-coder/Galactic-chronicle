@@ -69,11 +69,6 @@ export function lifePriorities(
       add('living-galaxy', lg5.currentCondition.label + ' on ' + lg5.currentCondition.planetName, lg5.currentCondition.causedBy);
     }
   }
-  if (s.signal?.flight) add('signal', 'Resume Ghost Signal', s.signal.flight.pilot + ' · Return to the wreck', true);
-  else if (s.signal && s.signal.year !== s.currentYear && s.signal.reports.length < 3)
-    add('signal', 'Next salvage flight', s.signal.reports.length + '/3 recordings recovered');
-  if (s.station && s.station.turns.length < 6 && s.age >= 16 && s.station.turns.at(-1)?.year !== s.currentYear)
-    add('starhaven', 'Starhaven · Incoming ship', 'Arrival ' + (s.station.turns.length + 1) + '/6 · Plan the dock');
   const journey = s.odyssey?.length && s.age >= 16 && !s.prison && nextJourney(s);
   if (journey) {
     const stop = journey.stops[cardsFor(s.odyssey, journey).length];
@@ -88,18 +83,12 @@ export function lifePriorities(
       add(key, goal.label, (progress.completed ? 'Goal complete' : 'Pinned goal') + ' · ' + progress.progressText);
     }
   }
-  if (s.racingState?.liveCircuit && s.racingState.lastRaceYear === s.currentYear)
-    add('redline', 'Return to the grid', 'Entry paid · Finish before aging up');
   const site = horizonPriority(s);
   if (site) add('horizons',site.title,site.detail);
-  if (s.beacon && s.beacon.stage<3 && !s.pendingCourtMartial)
-    add('beacon','The Ninth Beacon',s.beacon.place+' · '+s.beacon.rescued+' of 36 rescued');
-  else if(s.militaryCombat?.kiaMemorials?.some(m=>!m.honored))
-    add('beacon','Last watch','Hold a memorial for a fallen squadmate');
   if (ship)
     add(
       'winds',
-      ship.bacta ? 'The Bacta Line' : 'Cargo in transit',
+      'Cargo in transit',
       ship.item + ' · Check your delivery',
       true,
     );

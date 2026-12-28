@@ -1,4 +1,3 @@
-import { stationPay } from '../engine/starhaven';
 import {visibleScars} from '../engine/starlight';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -177,7 +176,6 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
   }, [portraitModalOpen]);
   const economy = getAnnualEconomyBreakdown(state, catalog, true);
   const senatePolicy = computeActiveSenateLawEffects(state, catalog);
-  const dockPay = state.prison ? 0 : stationPay(state);
   const annualNet = economy.net;
   const passiveIncomeTotal =
     economy.pension +
@@ -545,7 +543,6 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                 <span className="text-[#F07171] shrink-0 whitespace-nowrap">-{economy.assetUpkeep.toLocaleString()} cr</span>
               </div>
             )}
-            {dockPay > 0 && <p>Holdings include {dockPay.toLocaleString()} cr from Starhaven.</p>}
             {economy.district>0 && <p>District rent · −{economy.district.toLocaleString()} cr</p>}
             {economy.insurance>0 && <p>Insurance · −{economy.insurance.toLocaleString()} cr</p>}
             {economy.fleetCost>0 && <p>Includes {economy.fleetCost.toLocaleString()} cr in fleet upkeep.</p>}

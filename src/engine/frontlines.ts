@@ -3,7 +3,6 @@ import { prependChronicle } from './chronicle/entries';
 import { supplyPrice } from './commandAndKin';
 import type { CharacterState as Life, GameCatalog, MilitaryBattleSession as Battle,
   MilitaryDeploymentOption as Deployment, MilitaryTheater } from './types';
-import { commandRole } from './beacon';
 import {
   MAX_MILITARY_DEPLOYMENTS_PER_YEAR,
   missing,
@@ -87,8 +86,8 @@ export function briefing(s: Life, c: GameCatalog) {
   const mc = ensureMilitaryCombatState(s.militaryCombat);
   const academy = !!s.everydayExpanded?.completedAcademyIds?.some(id=>id.includes('academy')) ||
     !!s.completedEducationIds?.some(id=>/military|naval|officer/.test(id));
-  const qualified = f.qualified || academy || !!s.beacon?.qualified;
-  const role = active ? commandRole(active)[0] : 'Veteran';
+  const qualified = f.qualified || academy;
+  const role = active ? (active.rankTier >= 12 ? 'High Command' : active.rankTier >= 6 ? 'Operations' : 'Squad Command') : 'Veteran';
   const command = !!active && qualified && (f.stage>=2 || (active?.rankTier??0)>=5);
   const staffed = getAssignableShipRoster(s);
   const stations = s.shipInterior?.dutyStations;
@@ -145,7 +144,7 @@ export function orders(s: Life,c: GameCatalog,theater: MilitaryTheater,wing: Win
 }
 export function checkedOrder(s: Life,c: GameCatalog,d: Deployment) {
   const t=d.front;
-  if (!t || d.beacon || d.isSurpriseEngagement) return;
+  if (!t || d.isSurpriseEngagement) return;
   const plan=orders(s,c,d.theater,t.wing).find(o=>o.order===t.order);
   if (!plan || plan.held) return;
   const expected=plan.deployment;

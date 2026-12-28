@@ -1,7 +1,6 @@
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { checkedOrder, settleFront } from '../frontlines';
-import { currentPlan, settleBeacon } from '../beacon';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { generateRandomCitizenName } from '../characterRandomizer';
 import { getUnresolvedNpcMemories, recordNpcMemory } from '../npcMemory';
@@ -88,8 +87,7 @@ export function applyMilitaryBattleOutcome(
   const campaign = session.deployment.front && checkedOrder(state,catalog,session.deployment);
   if(mc.receipts?.includes(session.id) ||
      (session.deployment.front && (!campaign || session.wing !== session.deployment.front.wing ||
-       session.theater !== session.deployment.theater || session.outcome==='ongoing')) ||
-     (session.deployment.beacon && !currentPlan(state,catalog,session.deployment))) return { state,summary:{
+       session.theater !== session.deployment.theater || session.outcome==='ongoing'))) return { state,summary:{
     outcome,creditsDelta:0,meritDelta:0,repDelta:0,repairCost:0,warfrontNote:null,newMedal:null,
     injurySustained:null,headline:'Already in the service record',battleStats:session.stats
   }};
@@ -211,7 +209,7 @@ export function applyMilitaryBattleOutcome(
       nextActiveSieges = state.activeSieges.map((s) => {
         if (
           !shiftedPlanet &&
-          (session.deployment.beacon || campaign
+          (campaign
             ? s.planetId === session.deployment.targetPlanetId &&
               (s.defenderFactionId === state.factionId || s.attackerFactionId === state.factionId)
             : s.planetId === session.deployment.targetPlanetId ||
@@ -237,7 +235,7 @@ export function applyMilitaryBattleOutcome(
 
     // Elite victories on non-allied worlds flip sector control live on the Galaxy Holomap
     if (
-      !warfrontNote && !campaign && !session.deployment.beacon && state.sandboxRules?.history !== 'fixed' &&
+      !warfrontNote && !campaign && state.sandboxRules?.history !== 'fixed' &&
       session.deployment.difficulty === 'elite' &&
       session.deployment.targetPlanetId
     ) {
@@ -502,8 +500,7 @@ export function applyMilitaryBattleOutcome(
   };
 
   return {
-    state: campaign ? settleFront(state,nextState,catalog,session,campaign,repairCost) :
-      session.deployment.beacon ? settleBeacon(state,nextState,catalog,session) : nextState,
+    state: campaign ? settleFront(state,nextState,catalog,session,campaign,repairCost) : nextState,
     summary: {
       outcome,
       creditsDelta,

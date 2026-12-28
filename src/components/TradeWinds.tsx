@@ -9,8 +9,7 @@ import {
   type Region,
   type FreightMode,
 } from '../engine/regions';
-import { choices, callback, followUpBactaDossier, letter, type Choice } from '../engine/bacta';
-import { commodityLabels, findBacta, sendBacta,  credits, signed, quote, dispatch, loads, names } from '../engine/freight';
+import { commodityLabels, credits, signed, quote, dispatch, loads, names } from '../engine/freight';
 import { getWarAndDiplomacyEconomyModifiers } from '../engine/economyModifiers';
 import { formatGalacticYear } from '../engine/engine';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
@@ -124,21 +123,18 @@ function Atlas({
     </div>
   );
 }
-function Port({ state: s, catalog: c, commit, close, crisisId }: Props & { close: () => void }) {
+function Port({ state: s, catalog: c, commit, close }: Props & { close: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const w = liveMarkets(s, c),
     m = w.manifest;
   const planet = (id: string) => c.planets.find((p) => p.id === id);
   const local = w.regions.find((r) => r.name === planet(s.currentPlanetId)?.region) ?? w.regions[0];
-  const offer = findBacta(s,c,crisisId);
-  const [tab, setTab] = useState(m || offer ? 'Freight' : 'Map');
-  const [decision, choose] = useState<Choice>();
-  const [ordinary, switchToNormal] = useState(false);
+  const [tab, setTab] = useState(m ? 'Freight' : 'Map');
   const [atlasOpen, toggleAtlasOpen] = useCollapsiblePreference('trade_winds_atlas', true);
   const [reportsOpen, toggleReportsOpen] = useCollapsiblePreference('trade_winds_reports', true);
-  const [id, setId] = useState(m?.to ?? offer?.q.dest.id ?? local.port);
-  const [item, setItem] = useState(m?.item ?? (offer?'bacta_vials':loads[1]));
-  const [mode, setMode] = useState<FreightMode>(offer?'relief':'fixed');
+  const [id, setId] = useState(m?.to ?? local.port);
+  const [item, setItem] = useState(m?.item ?? loads[1]);
+  const [mode, setMode] = useState<FreightMode>('fixed');
   const active = w.regions.find((r) => r.port === id) ?? local;
   const others = w.regions.filter((r) => r !== local).sort((a, b) => a.supply - b.supply);
   const dest = active === local ? others[0] : active;
@@ -159,14 +155,6 @@ function Port({ state: s, catalog: c, commit, close, crisisId }: Props & { close
   useEffect(() => {
     modal.current?.scrollTo(0, 0);
   }, [tab, m]);
-  function decide(choice:Choice|'decline') {
-    if(!offer) return;
-    const next=sendBacta(s,c,offer,choice);
-    if(next===s) return;
-    choose(undefined);
-    if(choice==='decline') close();
-    commit(next,choice==='decline'?'Request declined · Ordinary freight is still available.':'Relief en route to '+offer.clinic.name,'confirm');
-  }
   function send() {
     if (!q) return;
     const next = dispatch(s, c, q.dest.id, item, mode);
@@ -274,12 +262,6 @@ function Port({ state: s, catalog: c, commit, close, crisisId }: Props & { close
         <div className="tw-body">
           {m ? (
             <>
-              {m.bacta && <section className="bl-scene" data-testid="bl-shipped">
-                <img src="./art/bacta.webp" alt="" />
-                <small>The Bacta Line · {planet(m.bacta.clinic)?.name}</small>
-                <h3>{choices[m.bacta.choice]}</h3>
-                <p>Clinic delivery via {planet(m.to)?.name} · Net {signed(m.quote-m.cost)}</p>
-              </section>}
               <PackageCheck color="#65ebc2" size={34} />
               <small>In transit · {names[m.mode]}</small>
               <h3>
@@ -297,44 +279,11 @@ function Port({ state: s, catalog: c, commit, close, crisisId }: Props & { close
                 Return to game
               </button>
             </>
-          ) : offer && !ordinary ? (
-            <section className="bl-scene" data-testid="bl-offer">
-              <img src="./art/bacta.webp" alt="Dockworkers unload glowing bacta canisters under a blockade."/>
-              <small>Emergency relief · {offer.clinic.name}</small>
-              <h2>The Bacta Line</h2>
-              <p>“The clinic has one tank left. Customs will let the medicine through if we give them the dockworkers’ names.”</p>
-              <p className="bl-voice">Nera Venn · Port medic</p>
-              <div className="bl-route">
-                <strong>{current} → {offer.q.dest.name} → {offer.clinic.name} clinic</strong>
-                <span>{s.sandboxRules?.unlimitedActions?'Unlimited AP':'1 AP'} · {formatGalacticYear(s.currentYear+1)} · +{credits(offer.reliefPayout)}</span>
-                <span>Guild cargo · +23 supply · +6 morale</span>
-              </div>
-              {offer.tieAssist && (
-                <p className="bl-assist" data-testid="bl-tie-assist">{offer.tieAssist.summary}</p>
-              )}
-              <p>{callback(s.lastLight?.ledger)}</p>
-              {(Object.keys(choices) as Choice[]).map(key=>
-                <button key={key} className="bl-choice" data-testid={'bl-'+key} aria-pressed={decision===key}
-                  disabled={!!offer.locked[key]} onClick={()=>choose(key)}>
-                  <b>{choices[key]}</b>
-                  <span>{key==='sign' ? 'Free · '+(c.factions.find(f=>f.id===offer.issuer)?.shortName ?? offer.issuer)+' gets the names. +4 reputation. Nera stops sharing sources.'
-                    :key==='scrub' ? credits(offer.fee)+' · Protect the crew. Nera will cover one customs penalty.'
-                    :`+${offer.heatCost} heat · Publish redacted proof. Uses this year’s intervention. Moves escalation up to 6 points toward 50 if still active.`}</span>
-                  {offer.locked[key] && <strong>{offer.locked[key]}</strong>}
-                </button>)}
-              <button className="tw-primary" data-testid="bl-confirm" disabled={!decision || !!offer.locked[decision]}
-                onClick={()=>decision && decide(decision)}>{decision ? 'Dispatch · Net '+signed(offer.reliefPayout-(decision==='scrub'?offer.fee:0)) : 'Choose a manifest'}</button>
-              <div className="bl-links">
-                <button onClick={()=>switchToNormal(true)}>Ordinary freight</button>
-                <button data-testid="bl-decline" onClick={()=>decide('decline')}>Decline · No penalty</button>
-              </div>
-            </section>
           ) : q ? (
             <>
               <small>
                 From {current} · {credits(s.credits)} available
               </small>
-              {offer && <button className="bl-choice" onClick={()=>switchToNormal(false)}>Return to The Bacta Line</button>}
               <select
                 aria-label="Destination"
                 data-testid="tw-dest"
@@ -432,57 +381,6 @@ function Port({ state: s, catalog: c, commit, close, crisisId }: Props & { close
         </div>
       ) : (
         <div className="tw-body">
-          {!!w.archive?.length && <div data-testid="bl-archive"><small>Relief dossier · The Bacta Line</small>
-            {w.archive.map(v=>{
-              const clinicReady = !v.inherited && (v.visited || s.currentPlanetId === v.clinic);
-              return <details key={v.id} className="bl-route">
-                <summary>{planet(v.clinic)?.name ?? v.clinic} · {formatGalacticYear(v.year)} · {v.author}</summary>
-                <span>
-                  {v.inherited ? 'Inherited ledger' : 'Personal convoy'}
-                  {v.tieAssistName ? ` · Backed by ${v.tieAssistName}` : ''}
-                </span>
-                <b>{choices[v.choice]}</b>
-                <p>{v.visited || v.inherited ? letter(v) : 'Visit '+planet(v.clinic)?.name+' for Nera’s letter.'}</p>
-                {clinicReady && (
-                  v.followUp === 'invited_nera' ? (
-                    <span className="bl-followup-note">Nera Venn joined your Close Ties circle.</span>
-                  ) : v.followUp === 'endowed_clinic' ? (
-                    <span className="bl-followup-note">Clinic ward endowed by your house.</span>
-                  ) : (
-                    <div className="bl-followup">
-                      {v.choice !== 'sign' && (
-                        <button
-                          type="button"
-                          className="bl-choice"
-                          data-testid="bl-invite-nera"
-                          onClick={() => {
-                            const res = followUpBactaDossier(s, c, v.id, 'invite_nera');
-                            if (res.success) commit(res.state, res.message, 'confirm');
-                          }}
-                        >
-                          <b>Invite Nera Venn to Close Ties</b>
-                          <span>Free · Adds Nera Venn as a living Friend (74 bond)</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="bl-choice"
-                        data-testid="bl-endow-clinic"
-                        disabled={s.credits < 350}
-                        onClick={() => {
-                          const res = followUpBactaDossier(s, c, v.id, 'endow_clinic');
-                          if (res.success) commit(res.state, res.message, 'confirm');
-                        }}
-                      >
-                        <b>Endow {planet(v.clinic)?.name ?? v.clinic} clinic · 350 cr</b>
-                        <span>+8 morale · +6 faction standing</span>
-                      </button>
-                    </div>
-                  )
-                )}
-              </details>;
-            })}
-          </div>}
           <small>Lifetime freight net</small>
           <h2>{signed(w.net)}</h2>
           <p>Deliveries completed · {w.completed}</p>
@@ -523,16 +421,15 @@ export function TradeWinds(props: Props) {
     w.regions[0];
   if (!r) return null;
   const last = w.reports[0];
-  const offer = findBacta(s,c,props.crisisId);
-  if(props.crisisId && !offer && !open) return null;
+  if (props.crisisId && !open) return null;
   return (
     <>
-      <button className={'tw-banner'+(offer?' bl-banner':'')} data-testid={props.crisisId?'bl-war':'trade-winds'} onClick={() => setOpen(true)}>
+      <button className="tw-banner" data-testid="trade-winds" onClick={() => setOpen(true)}>
         <ChartNoAxesCombined size={24} />
         <div>
-          <b>{offer ? "The Bacta Line" : "Trade Winds"}</b>
+          <b>Trade Winds</b>
           <span>
-            {offer ? offer.clinic.name+" · Respond to the blockade" : w.manifest
+            {w.manifest
               ? 'Shipment in transit'
               : last?.year === s.currentYear
                 ? last.title + ' · View receipt'

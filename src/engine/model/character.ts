@@ -117,18 +117,14 @@ export interface CharacterState {
   apprenticeship?: import('../fieldNotes').Apprenticeship;
   lastBudget?: { year:number; expected:number; actual:number; recurring:number; shipment:number; events:number };
   destinies?: import('../destinies').Destinies;
-  lastLight?: import('../lastLight').Rescue;
   legends?: import('../legendStories').Legends;
   farshore?: import('../farshore').Sector;
   winds?: import('../regions').Winds;
   bloodlines?: import('../bloodlines').Bloodlines;
   odyssey?: import('../odyssey').Odyssey;
-  station?: import('../starhaven').Station;
-  signal?: import('../ghostSignal').Signal;
   homecoming?: import('../homecoming').Homecoming;
   horizons?: import('../horizonAtlas').Horizons;
   frontlines?: import('../frontlines').Frontlines;
-  beacon?: import('../beacon').Beacon;
   mail?: import('../letters').Mail;
   serviceRecord?: import('../serviceRecord').ServiceRecord;
   afterlight?: import('../afterlight').FlightLog;
@@ -440,9 +436,68 @@ export interface CharacterState {
   momentum?: MomentumState;
   /** v7.5 Golden Consortium: subsidiaries, IPO status, Ancestral House Seat, and Dynasty Politics */
   tycoonEmpire?: TycoonEmpireState;
+  /** Tier 1-20 Business Career Company HQ: custom firm, staff, planetary branches, IPO & dividends */
+  businessEmpire?: BusinessEmpireState;
   /** v8.0 Line of Work: recurring workplace arcs, negotiated salary bonus, and promotion reviews */
   workplace?: import('../workplaceStories').WorkplaceState;
   chronicle: ChronicleEntry[];
+}
+
+export type BusinessIndustryId =
+  | 'logistics'
+  | 'droid_tech'
+  | 'hospitality'
+  | 'shipyards'
+  | 'interstellar_finance';
+
+export interface BusinessBranchRecord {
+  planetId: string;
+  planetName: string;
+  openedYear: number;
+  isHeadquarters?: boolean;
+}
+
+export type BusinessDividendPolicyId = 'reinvest' | 'balanced' | 'cashout';
+
+export type BusinessPerkCategoryId = 'executive' | 'workforce' | 'market' | 'cash';
+
+export interface BusinessHistoryPoint {
+  year: number;
+  age: number;
+  tier: number;
+  revenue: number;
+  dividend: number;
+  branches: number;
+  staff: number;
+  valuation: number;
+  sharePrice: number;
+}
+
+export interface BusinessEmpireState {
+  companyName: string;
+  ticker: string;
+  industryId: BusinessIndustryId;
+  foundedYear: number;
+  peakTier: number;
+  staffCount: number;
+  branches: BusinessBranchRecord[];
+  isPublic: boolean;
+  ipoYear?: number;
+  founderEquityPct: number;
+  valuationMultiplier: number;
+  sharePrice: number;
+  peakValuation: number;
+  lifetimeDividends: number;
+  lastDriveYear?: number;
+  milestonesLogged?: string[];
+  dividendPolicy?: BusinessDividendPolicyId;
+  unlockedPerkIds?: string[];
+  hiredExecutiveIds?: string[];
+  acquiredRivalIds?: string[];
+  lastPrCampaignYear?: number;
+  lastContractYear?: number;
+  contractsFulfilled?: number;
+  history?: BusinessHistoryPoint[];
 }
 
 export interface TycoonEmpireState {

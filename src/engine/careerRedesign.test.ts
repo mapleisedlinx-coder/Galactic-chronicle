@@ -44,6 +44,10 @@ test('all job catalogs reserve Supreme/Sovereign titles for tier 15+ and increas
       }
 
       if (job.id.endsWith('_civ_business_owner')) {
+        assert.equal(job.promotionPath?.nextJobId ?? null, `${job.id}_t2`);
+      }
+      if (job.id.endsWith('_civ_business_owner_t20')) {
+        assert.equal(job.rankTier, 20);
         assert.equal(job.promotionPath?.nextJobId ?? null, null);
       }
     }

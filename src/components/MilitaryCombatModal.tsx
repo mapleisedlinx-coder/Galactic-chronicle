@@ -1531,12 +1531,6 @@ export const MilitaryCombatModal: React.FC<MilitaryCombatModalProps> = ({
                   <p>{characterState.frontlines.reports[0].body}</p>
                 </section>
               )}
-              {session.deployment.beacon && characterState?.beacon && (
-                <section data-testid="beacon-debrief" className="rounded-xl border border-cyan-300/40 bg-slate-900 p-3 text-sm">
-                  <b className="text-cyan-200">The Ninth Beacon · {characterState.beacon.rescued}/36 safe</b>
-                  <p>{characterState.beacon.last}</p>
-                </section>
-              )}
               <div
                 className={`rounded-xl border overflow-hidden ${
                   commitSummary.outcome === 'victory'

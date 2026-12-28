@@ -9,13 +9,13 @@ import { isActiveJediYoungling } from './jediYounglingRecruitment';
 
 export type StorySubTab = 'feed' | 'play' | 'dispatch' | 'archive';
 export type SelfSubTab = 'overview' | 'living' | 'family' | 'wealth' | 'gear';
-export type PathSubTab = 'duty' | 'jobs' | 'missions' | 'ops';
+export type PathSubTab = 'duty' | 'company' | 'jobs' | 'missions' | 'ops';
 export type PathOpsDeskId = 'syndicate' | 'fleet_covert' | 'sovereignty' | 'supremacy';
 export type GalaxySubTab = 'holomap' | 'factions' | 'timeline' | 'senate';
 
 export const STORY_SUBTAB_ORDER: StorySubTab[] = ['feed', 'play', 'dispatch', 'archive'];
 export const SELF_SUBTAB_ORDER: SelfSubTab[] = ['living', 'family', 'wealth', 'gear'];
-export const PATH_SUBTAB_ORDER: PathSubTab[] = ['duty', 'jobs', 'missions', 'ops'];
+export const PATH_SUBTAB_ORDER: PathSubTab[] = ['duty', 'company', 'jobs', 'missions', 'ops'];
 export const GALAXY_SUBTAB_ORDER: GalaxySubTab[] = ['holomap', 'factions', 'timeline', 'senate'];
 
 export function resolveStorySubTab(raw: string | null | undefined): StorySubTab {
@@ -88,6 +88,10 @@ export function resolvePathSubTab(
     case 'active':
     case 'role':
       return 'duty';
+    case 'company':
+    case 'business':
+    case 'hq':
+      return 'company';
     case 'jobs':
     case 'careers':
     case 'market':
@@ -178,7 +182,7 @@ export function getVisiblePathSubTabs(
     youthTabs.push('missions', 'jobs');
     return youthTabs;
   }
-  const tabs: PathSubTab[] = ['duty', 'jobs', 'missions'];
+  const tabs: PathSubTab[] = ['duty', 'company', 'jobs', 'missions'];
   if (isPathOperationsUnlocked(state, catalog, showAllUnlocked)) {
     tabs.push('ops');
   }
@@ -256,6 +260,7 @@ export function getCanonicalSubTabLabel(
     case 'path': {
       const resolved = resolvePathSubTab(rawView, true);
       if (resolved === 'duty') return 'My Role';
+      if (resolved === 'company') return 'Company HQ';
       if (resolved === 'jobs') return 'Careers';
       if (resolved === 'missions') return isYouth ? 'Youth' : 'Missions';
       return 'Operations';

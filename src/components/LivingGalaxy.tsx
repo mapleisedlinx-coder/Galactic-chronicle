@@ -476,7 +476,7 @@ function Console({ state: s, catalog: c, commit, advance, close }: Props & { clo
             }
           >
             <p className="text-xs text-[#94A3B8]">
-              Executive Boardroom &amp; corporate charters are managed in Career → Active Duty Consoles.
+              Company HQ, corporate charters, and House Politics are managed in Career → Company HQ.
             </p>
             <p>Rank up at 3 and 6 XP. A vocation pays alongside your regular job.</p>
             <p className="world-good">Projected net · {credits(worldIncome(s, w, localEconomy(s, c).business))} per year</p>

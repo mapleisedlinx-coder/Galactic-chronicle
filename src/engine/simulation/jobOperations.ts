@@ -226,7 +226,10 @@ export function getAvailableJobOperations(
   if (isBusinessOwnerJob(job.id)) {
     const ownedVenues = state.ownedVenues ?? [];
     const ownedCount = ownedVenues.length;
-    const venueBonus = Math.min(6, ownedCount) * 280;
+    const companyName = state.businessEmpire?.companyName ?? 'Your Venture';
+    const branchCount = Math.max(1, state.businessEmpire?.branches.length ?? 1);
+    const staffCount = Math.max(1, state.businessEmpire?.staffCount ?? 1);
+    const venueBonus = Math.min(6, ownedCount) * 280 + (branchCount - 1) * 350;
     const isFront = isUnderworldFrontOperator(state);
     const localDemand = getPlanetMarketDemandByIdOrName(state.currentPlanetId, state, catalog);
     const localLedgerMult = localDemand?.ledgerMultiplier ?? 1.0;
@@ -246,44 +249,54 @@ export function getAvailableJobOperations(
     const routinePay = Math.round((salaryBase + venueBonus) * effectiveLedgerMult);
     const tacticalPay = Math.round((salaryBase + venueBonus) * 1.85 * effectiveLedgerMult);
     const highPay = Math.round((salaryBase + venueBonus) * 2.75 * effectiveLedgerMult);
+    const tacticalThreshold = clamp(24 + tier * 2, 26, 62);
+    const highThreshold = clamp(32 + tier * 2, 34, 72);
 
     const ops: JobOperationDef[] = [
       {
         id: `${job.id}__op_floor_audit`,
-        title: 'Inspect Floor & Optimize Venue Margins',
+        title:
+          tier === 1
+            ? `Run Solo Counter & Client Books (${companyName})`
+            : tier >= 15
+              ? `Chair Megacorp Board & Margin Audit (${companyName})`
+              : `Audit Operations & Margins (${companyName})`,
         subtitle:
-          ownedCount > 0
-            ? `Review staff rosters, bar pours, and docking tabs across your ${ownedCount} owned venue${ownedCount === 1 ? '' : 's'} · Scaled by ${marketTag}.`
-            : `Tighten vendor contracts and local customer outreach while preparing to open your first cantina · Scaled by ${marketTag}.`,
+          tier === 1
+            ? `Handle every sale, invoice, and supplier call personally at your one-person shop · ${marketTag}.`
+            : `Review ${staffCount.toLocaleString()} staff across ${branchCount} branch${branchCount === 1 ? '' : 'es'}${ownedCount > 0 ? ` and ${ownedCount} owned venue${ownedCount === 1 ? '' : 's'}` : ''} · ${marketTag}.`,
         riskTier: 'routine',
-        meritReward: 14,
+        meritReward: 16,
         creditReward: routinePay,
         repReward: 3,
         statDeltaSummary: '+3 Charisma, +4 Morale',
-        loreTag: `Proprietor Ledger · ${marketTag}`,
+        loreTag: `Company Ledger · ${marketTag}`,
       },
       {
         id: `${job.id}__op_supply_charter`,
-        title: 'Negotiate Bulk Ale, Fuel & Parts Charter',
+        title:
+          tier >= 10
+            ? 'Negotiate Inter-Sector Supply & Equity Charter'
+            : 'Negotiate Bulk Supply & Freight Charter',
         subtitle:
-          `Lock in preferential Corellian supply routes aligned to current local demand (${marketTag}).`,
+          `Lock in preferential supply lanes for ${companyName} aligned to local demand (${marketTag}).`,
         riskTier: 'tactical',
-        statCheck: { stat: 'intellect', threshold: 34 },
-        meritReward: 24,
+        statCheck: { stat: 'intellect', threshold: tacticalThreshold },
+        meritReward: 26,
         creditReward: tacticalPay,
         repReward: 7,
         statDeltaSummary: '+4 Intellect, +6 Morale',
-        loreTag: `Merchant Charter · ${marketTag}`,
+        loreTag: `Corporate Charter · ${marketTag}`,
       },
       isFront
         ? {
             id: `${job.id}__op_front_ledger`,
-            title: 'Wash Syndicate Credits Through Front Ledgers',
+            title: 'Wash Syndicate Credits Through Corporate Ledgers',
             subtitle:
-              `Route illicit cartel proceeds cleanly through cantina and casino receipts (${marketTag}) to earn big payouts and cool galactic heat (-6 Heat).`,
+              `Route cartel proceeds cleanly through ${companyName} receipts (${marketTag}) to earn big payouts and cool galactic heat (-6 Heat).`,
             riskTier: 'high_stakes',
-            statCheck: { stat: 'intellect', threshold: 44 },
-            meritReward: 36,
+            statCheck: { stat: 'intellect', threshold: highThreshold },
+            meritReward: 38,
             creditReward: highPay,
             repReward: 12,
             statDeltaSummary: '+6 Intellect, +9 Morale, -6 Heat',
@@ -291,16 +304,21 @@ export function getAvailableJobOperations(
           }
         : {
             id: `${job.id}__op_sector_franchise`,
-            title: 'Host Sector Trade Showcase & VIP Buyout',
+            title:
+              tier >= 15
+                ? 'Host Core-World Megacorporation Summit & Buyout'
+                : tier >= 10
+                  ? 'Host Institutional Investor Roadshow & Deal Close'
+                  : 'Host Sector Trade Showcase & Client Expansion',
             subtitle:
-              `Pitch flagship hospitality and docking rights to affluent spacers and planetary factors (${marketTag}).`,
+              `Pitch ${companyName} contracts and franchise rights to affluent factors (${marketTag}).`,
             riskTier: 'high_stakes',
-            statCheck: { stat: 'charisma', threshold: 44 },
-            meritReward: 36,
+            statCheck: { stat: 'charisma', threshold: highThreshold },
+            meritReward: 38,
             creditReward: highPay,
             repReward: 12,
             statDeltaSummary: '+6 Charisma, +9 Morale',
-            loreTag: `Sector Proprietor Gala · ${marketTag}`,
+            loreTag: `Executive Deal Desk · ${marketTag}`,
           },
     ];
     return ops;

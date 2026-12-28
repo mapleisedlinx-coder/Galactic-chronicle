@@ -201,7 +201,6 @@ html[data-oled=true] :is(
   .fs-panel,
   .world-dialog,
   .ll-bay,
-  .br-room,
   .svc,
   [role='dialog'] > div
 ) {
@@ -218,7 +217,6 @@ html[data-oled=true] :is(
   .gp nav,
   .tw-modal header,
   .tw-modal nav,
-  .br-room header,
   .lt-dialog header,
   .lt-dialog nav,
   .fs-panel header,

@@ -1,9 +1,6 @@
 import { prependChronicle } from '../chronicle/entries';
 import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
-import { HZ, position, tracks, tune } from '../redline';
-import type { Run } from '../redline';
-import { flightBlocked } from '../afterlight';
 import { spendActionPoint } from '../actionPoints';
 import { recordLeague } from '../livingWorld';
 import type { CharacterState, RacerUpgradePart, RacerVehicleClass, RacingCareerState } from '../types';
@@ -357,79 +354,6 @@ export function enterCircuitRace(
     wonFirst,
     podium,
     engineBlowout,
-  );
-}
-
-export function paidCircuit(state: CharacterState) {
-  const racing = state.racingState;
-  return racing?.lastRaceYear === state.currentYear
-    ? tracks.find((t) => t.id === racing.liveCircuit)
-    : undefined;
-}
-
-// Debit on entry. A restart or a reload in the same year reuses that entry.
-// Both simulation and live racing consume the same yearly slot.
-export function registerRedline(state: CharacterState, id: string): SystemActionResult {
-  if (flightBlocked(state) || !checkRacingCircuitAccess(state.age).allowed)
-    return {
-      state,
-      success: false,
-      message: 'A free pilot aged 16+ with no pending decisions is required.',
-    };
-  if (paidCircuit(state)?.id === id && state.racingState?.ownedRacer)
-    return { state, success: true, message: 'Rejoining the starting grid.' };
-  const entry = prepareCircuit(state, id, 0);
-  if (!entry.circuit) return { state, success: false, message: entry.message! };
-  const racing = ensureRacingState(state);
-  return {
-    state: {
-      ...entry.state,
-      credits: state.credits - entry.totalUpfront,
-      racingState: {
-        ...racing,
-        lastRaceYear: state.currentYear,
-        liveCircuit: id,
-        racesEntered: racing.racesEntered + 1,
-      },
-    },
-    success: true,
-    message: 'Entry paid. Finish this year to score points.',
-  };
-}
-
-export function finishRedline(
-  state: CharacterState,
-  id: string,
-  year: number,
-  run: Run,
-): SystemActionResult {
-  const track = paidCircuit(state);
-  const circuit = RACING_CIRCUITS_CATALOG.find((c) => c.id === id);
-  const racer = state.racingState?.ownedRacer;
-  if (
-    year !== state.currentYear ||
-    !track ||
-    !racer ||
-    !circuit ||
-    track.id !== id ||
-    flightBlocked(state) ||
-    !checkRacingCircuitAccess(state.age).allowed ||
-    !Number.isSafeInteger(run.tick) ||
-    run.tick < (HZ * track.length) / (1.39 * tune(racer).top) ||
-    run.distance !== track.length ||
-    run.passed !== track.gates.length
-  )
-    return { state, success: false, message: 'No matching finish for this season.' };
-  const place = position(track, run);
-  return settleCircuit(
-    state,
-    circuit,
-    0,
-    0,
-    place === 1,
-    place === 2 || place === 3,
-    false,
-    run.tick / HZ,
   );
 }
 

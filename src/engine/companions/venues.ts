@@ -82,7 +82,7 @@ export const UNDERWORLD_FRONT_FACTIONS = new Set<string>([
 ]);
 
 export function isBusinessOwnerJob(jobId: string | null | undefined): boolean {
-  return Boolean(jobId && /_civ_business_owner$/i.test(jobId));
+  return Boolean(jobId && /_civ_business_owner(?:_t\d+)?$/i.test(jobId));
 }
 
 export function isUnderworldFrontOperator(

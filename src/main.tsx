@@ -7,7 +7,6 @@ import { initAndroidSafeAreaInsets } from './engine/safeArea.ts';
 import './index.css';
 import './styles/legacyPanels.css';
 import './wayfinder.css';
-import './lastLightTheme.css';
 import './starlight.css';
 import './styles/flightDeck.css';
 import './styles/starbound.css';

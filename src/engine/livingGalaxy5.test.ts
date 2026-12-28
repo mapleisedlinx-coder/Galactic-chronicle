@@ -141,7 +141,6 @@ describe('Version 5.0: The Living Galaxy', () => {
       ...civilian,
       currentJobId: null,
       ownedStarshipIds: [],
-      beacon: undefined,
     };
     assert.equal(detectRoleLens(plainCivilian, catalog), 'civilian');
 

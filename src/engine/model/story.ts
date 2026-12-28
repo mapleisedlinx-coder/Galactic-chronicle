@@ -151,12 +151,6 @@ export interface LegacyHeirloomDef {
 }
 
 export interface CreateCharacterOptions {
-  bactaStart?: boolean;
-  refugeeStart?: boolean;
-  stationStart?: boolean;
-  signalStart?: boolean;
-  redlineStart?: boolean;
-  beaconStart?: boolean;
   livingGalaxy?: boolean;
   name: string;
   gender?: CharacterGender;

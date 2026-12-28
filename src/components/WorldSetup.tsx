@@ -1,7 +1,5 @@
-import { useState } from 'react';
-import { Shuffle } from 'lucide-react';
-import type { CreateCharacterOptions, GameCatalog, SandboxRulesConfig } from '../engine/types';
-import { careers, challengeOptions } from '../engine/livingWorld';
+import type { SandboxRulesConfig } from '../engine/types';
+import { careers } from '../engine/livingWorld';
 
 export function WorldSetup({
   rules,
@@ -153,71 +151,5 @@ export function WorldSetup({
         </label>
       )}
     </>
-  );
-}
-export function ChallengeStart({
-  catalog,
-  start,
-  hasSave,
-}: {
-  catalog: GameCatalog;
-  start: (o: CreateCharacterOptions) => void;
-  hasSave: boolean;
-}) {
-  const [code, setCode] = useState('GC4-4217');
-  const [confirm, setConfirm] = useState(false);
-  const opts = challengeOptions(code, catalog);
-  return (
-    <details className="rounded-lg bg-[#0c1825] border border-[#476683] text-left text-xs text-slate-200 px-3">
-      <summary className="cursor-pointer py-3.5 text-sky-200 text-sm font-semibold">
-        Challenge a friend · ten years
-      </summary>
-      <div className="pb-3 space-y-2">
-        <p>
-          Share the same start code. Play ten years from age 18, then compare points in Living Galaxy →
-          Legacy. Each game runs offline.
-        </p>
-        <div className="flex gap-2">
-          <input
-            aria-label="Challenge code"
-            className="rounded-md bg-black/40 border border-white/20 min-w-0 flex-1 p-2 font-mono"
-            value={code}
-            onChange={(e) => {
-              setConfirm(false);
-              setCode(e.target.value);
-            }}
-          />
-          <button
-            type="button"
-            className="p-3"
-            aria-label="New random challenge"
-            onClick={() => {
-              setConfirm(false);
-              setCode('GC4-' + Math.floor(Math.random() * 1000000));
-            }}
-          >
-            <Shuffle size={17} />
-          </button>
-        </div>
-        <p>
-          {opts
-            ? `Sol Vale · ${catalog.eras.find((e) => e.id === opts.eraId)?.name} · 12,000 cr`
-            : 'Use GC4 followed by a hyphen and one to six digits.'}
-        </p>
-        <button
-          type="button"
-          data-testid="world-challenge"
-          disabled={!opts}
-          onClick={() => {
-            if (!opts) return;
-            if (hasSave && !confirm) setConfirm(true);
-            else start(opts);
-          }}
-          className="min-h-11 px-3 w-full rounded-md bg-sky-300 text-slate-950 font-bold disabled:opacity-40"
-        >
-          {confirm ? 'Replace active save and begin' : 'Begin challenge'}
-        </button>
-      </div>
-    </details>
   );
 }

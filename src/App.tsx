@@ -70,10 +70,7 @@ import { PlayTimeline } from './components/Butterfly';
 import { HubLocation } from './components/TabActionGrid';
 import { NextStepBar } from './components/NextStepBar';
 import {
-  SAVE_SLOT_IDS,
   downloadDynastyBackupArchive,
-  hydrateSaveSlotsFromIndexedDb,
-  loadRawStateFromSlot,
   setActiveSaveSlotId,
 } from './engine/saveSlots';
 import type { SaveSlotId } from './engine/saveSlots';
@@ -268,33 +265,13 @@ function AppInner({ resume }: { resume: boolean }) {
       const hydrated = await ensureEraDataLoaded(options.eraId);
       const challenge = options.sandboxRules?.challenge;
       const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
-      if (options.stationStart || options.signalStart || options.redlineStart || options.beaconStart || options.bactaStart || options.refugeeStart) {
-        flushPendingSave();
-        await hydrateSaveSlotsFromIndexedDb();
-        const empty=SAVE_SLOT_IDS.find(id=>!loadRawStateFromSlot(id));
-        const ready = options.stationStart ? fresh.station
-          : options.signalStart ? fresh.customDroids?.length
-          : options.redlineStart ? fresh.racingState?.ownedRacer
-          : options.beaconStart ? fresh.beacon
-          : options.refugeeStart ? fresh.currentPlanetId === 'ryloth'
-          : fresh.galacticState?.activeCrises?.length;
-        if (!empty || !ready) {
-          setFeedback(empty?'The planetary catalog is still loading.':'All save slots are full.');
-          return;
-        }
-        saveGameState(fresh,empty);
-      } else saveGameState(fresh);
+      saveGameState(fresh);
       setSavedState(fresh);
       setState(fresh);
       scrollCacheRef.current = {};
       setNavStack([]);
       setInlineJumpLabel(null);
-      const scenario = options.bactaStart || options.refugeeStart;
-      const [tab, view]: [PrimaryTabId, string] = options.stationStart ? ['chronicle', 'play']
-        : options.signalStart ? ['self', 'family']
-        : options.redlineStart ? ['path', 'missions']
-        : options.beaconStart ? ['path', 'duty']
-        : scenario ? ['chronicle', 'feed'] : ['self', 'overview'];
+      const [tab, view]: [PrimaryTabId, string] = ['self', 'overview'];
       setActiveTab(tab);
       setNavPrefs(prev => saveLastSubTab(prev, tab, view));
       setFeedback(null);
@@ -1257,6 +1234,18 @@ function AppInner({ resume }: { resume: boolean }) {
                     setNavStack((prev) => pushNavFrame(prev, frame));
                     setInlineJumpLabel('Galaxy Holomap');
                     handleSwitchTab('galaxy', { preserveNavStack: true, targetSubTab: 'holomap' });
+                  }}
+                  onOpenCompanyHQ={() => {
+                    const frame: NavFrame = {
+                      kind: 'tab',
+                      tab: activeTab,
+                      subTab: navPrefs.lastSubTabs[activeTab],
+                      scrollY: typeof window !== 'undefined' ? window.scrollY : 0,
+                      label: PRIMARY_TAB_LABELS[activeTab],
+                    };
+                    setNavStack((prev) => pushNavFrame(prev, frame));
+                    setInlineJumpLabel('Company HQ');
+                    handleSwitchTab('path', { preserveNavStack: true, targetSubTab: 'company' });
                   }}
                   recentPlanetIds={navPrefs.recentPlanetIds}
                   bookmarkedPlanetIds={navPrefs.bookmarkedPlanetIds}

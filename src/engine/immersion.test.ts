@@ -16,7 +16,7 @@ import type { GameCatalog } from './types';
 
 const c:GameCatalog={...BASE_CATALOG,planets:JSON.parse(readFileSync('public/data/planets.json','utf8'))};
 const start=()=>createCharacter(c,{name:'Lena',startingAge:18,homeworld:'Taris',eraId:'clone_wars',
-  startingYear:-22,redlineStart:true,factionId:'independent_civilian'},()=>.82);
+  startingYear:-22,factionId:'independent_civilian'},()=>.82);
 const card:Postcard={planet:'taris',year:-22,light:'Night',room:'Home',label:'Berth',sky:conditions('taris',-22).sky};
 const scene:Cue={stage:'Surface',sky:'rain',light:'Dawn'};
 

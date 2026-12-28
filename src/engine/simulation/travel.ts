@@ -4,7 +4,6 @@ import { lanternFare } from '../lanternInquiry';
 import { passage } from '../commandAndKin';
 import { logArrival } from '../travelLog';
 import { fareDiscount } from '../odyssey';
-import { clearInspection, visitClinic } from '../bacta';
 import {
   assessWorldRegime,
   getCombinedWorldCostDiscounts,
@@ -274,16 +273,7 @@ export function travelToPlanet(
   const checkpoint = evaluateTravelEraCheckpoint(settled.state, planet.name, catalog, rng);
   let finalTravelState = settled.state;
   let checkpointNote = '';
-  if (checkpoint.triggered && (checkpoint.fineCredits > 0 || checkpoint.heatDelta > 0))
-    finalTravelState = clearInspection(settled.state);
-  if (finalTravelState !== settled.state) {
-    checkpointNote = ' Nera vouched for you. Customs waived the penalty.';
-    finalTravelState = {...finalTravelState, chronicle:prependChronicle({
-      id:makeLogId('nera',state.currentYear,state.age,settled.state.chronicle.length+2),
-      age:state.age, year:state.currentYear, type:'life' as const, title:'A call from the clinic',
-      body:'Nera Venn vouched for your cargo at '+planet.name+'. Customs waived the penalty. Her favor is repaid.',
-    }, settled.state.chronicle)};
-  } else if (checkpoint.triggered) {
+  if (checkpoint.triggered) {
     const checkpointLog: ChronicleEntry = {
       id: makeLogId('chk', state.currentYear, state.age, settled.state.chronicle.length + 2),
       year: state.currentYear,
@@ -305,14 +295,12 @@ export function travelToPlanet(
     checkpointNote = ` ${checkpoint.headline}.`;
   }
 
-  const visited = visitClinic(finalTravelState);
-  if (visited !== finalTravelState) checkpointNote += ' ' + visited.chronicle[0].title + ' · See your chronicle.';
   return {
     success: true,
     message:
       settled.deliveredCount > 0
         ? `Arrived on ${planet.name} (-${cost.toLocaleString()} cr). ${settled.summaryNote}${checkpointNote}`
         : `Arrived on ${planet.name} (-${cost.toLocaleString()} cr).${checkpointNote}`,
-    state: visited,
+    state: finalTravelState,
   };
 }

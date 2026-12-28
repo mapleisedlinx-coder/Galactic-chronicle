@@ -20,6 +20,7 @@ import type {
 } from '../types';
 import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
 import { getTycoonAnnualEconomy } from './tycoonEmpire';
+import { getBusinessEmpireAnnualEffects } from '../businessEmpire';
 import { getActiveEventRiskLevelDelta, stepActiveTempEraEventAtCycleStart } from './eraCycle.js';
 import { getEffectiveEraData } from '../governance/timeline';
 import { registerProceduralStateContent } from '../governance/registry';
@@ -499,12 +500,52 @@ export function ageUpYear(
   if (!nextPrison && tycoonEco.annualDividend > 0) {
     assetIncome += tycoonEco.annualDividend;
   }
+  const businessEco = nextPrison
+    ? {
+        annualDividend: 0,
+        taxReliefPct: 0,
+        annualHealthDelta: 0,
+        annualMoraleDelta: 0,
+        annualHeatDelta: 0,
+        annualRepDelta: 0,
+        annualIntellectDelta: 0,
+        annualCharismaDelta: 0,
+        annualCompoundingPct: 0,
+      }
+    : getBusinessEmpireAnnualEffects(state, catalog);
+  if (businessEco.annualDividend > 0) {
+    assetIncome += businessEco.annualDividend;
+  }
   const { taxAndInterest, net:netCredits } = settleYear(
-    state, credits, Boolean(nextPrison), salaryEarned, senateLawFx.taxCostPct - tycoonEco.taxReliefPct,
+    state, credits, Boolean(nextPrison), salaryEarned,
+    senateLawFx.taxCostPct - tycoonEco.taxReliefPct - businessEco.taxReliefPct,
     pensionEarned + milestoneStipend, assetIncome + crewBonus.annualCargoIncome,
     baseLivingCost, assetUpkeep + crewBonus.annualUpkeep
   );
   credits += netCredits;
+  if (!nextPrison) {
+    if (businessEco.annualHealthDelta > 0) {
+      health = clamp(health + businessEco.annualHealthDelta, 1, 100);
+    }
+    if (businessEco.annualMoraleDelta > 0) {
+      morale = clamp(morale + businessEco.annualMoraleDelta, 0, 100);
+    }
+    if (businessEco.annualHeatDelta !== 0) {
+      galacticHeat = clamp(galacticHeat + businessEco.annualHeatDelta, 0, 100);
+    }
+    if (businessEco.annualRepDelta !== 0) {
+      nextRep[nextFactionId] = clamp((nextRep[nextFactionId] ?? 0) + businessEco.annualRepDelta, -100, 100);
+    }
+    if (businessEco.annualIntellectDelta > 0 || businessEco.annualCharismaDelta > 0) {
+      applyYearScaled(
+        {
+          intellect: businessEco.annualIntellectDelta,
+          charisma: businessEco.annualCharismaDelta,
+        },
+        1
+      );
+    }
+  }
 
   const debtTick = processAnnualDebtAndCollectors(
     { ...state, credits, chronicle },

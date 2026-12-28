@@ -12,7 +12,6 @@ import type {
   HallOfFameEntry,
   OriginCategoryId,
   SandboxRulesConfig,
-  ScenarioDef,
 } from '../../engine/types';
 import {
   clampStartYearForEra,
@@ -54,10 +53,6 @@ export const HolocronGuideModal = lazy(() =>
 
 export const ReleaseBriefingModal = lazy(() =>
   import('../ReleaseBriefingModal').then((m) => ({ default: m.ReleaseBriefingModal }))
-);
-
-export const ChallengesAndFeatsModal = lazy(() =>
-  import('../ChallengesAndFeatsModal').then((m) => ({ default: m.ChallengesAndFeatsModal }))
 );
 
 export const TITLE_BG_SRC = './art/mos-eisley.webp';
@@ -142,8 +137,6 @@ export function useTitleScreen({
   );
   const [hallOfFameOpen, setHallOfFameOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [scenariosOpen, setScenariosOpen] = useState(false);
-  const [scenariosInitialTab, setScenariosInitialTab] = useState<'scenarios' | 'weekly' | 'achievements'>('scenarios');
   const [homeworldQuery, setHomeworldQuery] = useState('');
   const [sandboxRules, setSandboxRules] = useState<SandboxRulesConfig>({
     ironman: false,
@@ -379,40 +372,6 @@ export function useTitleScreen({
       onSaveSlotChanged?.(null);
     }
     setBackupFeedback(`Cleared ${slotId.replace('_', ' ').toUpperCase()}.`);
-  };
-
-  const handleLaunchScenario = (scenario: ScenarioDef) => {
-    setScenariosOpen(false);
-    const charName = generateRandomCitizenName(undefined, Math.random, {
-      speciesId: scenario.speciesId,
-      factionId: scenario.factionId,
-      eraId: scenario.eraId,
-      style: 'species_era',
-    });
-    const seed = generateFamilyBackgroundSeed(catalog, {
-      characterName: charName,
-      eraId: scenario.eraId,
-      speciesId: scenario.speciesId,
-      homeworld: scenario.homeworld,
-      factionId: scenario.factionId,
-      originId: scenario.originId,
-      startingAge: scenario.startingAge,
-      forceSensitive: scenario.forceSensitive,
-    });
-    onStartNew({
-      name: charName,
-      gender: 'male',
-      eraId: scenario.eraId,
-      startingYear: scenario.startingYear,
-      speciesId: scenario.speciesId,
-      homeworld: scenario.homeworld,
-      factionId: scenario.factionId,
-      originId: scenario.originId,
-      startingAge: scenario.startingAge,
-      forceSensitive: scenario.forceSensitive,
-      familySeed: seed,
-      scenarioId: scenario.id,
-    });
   };
 
   const handleSelectEra = (eraId: string) => {
@@ -714,10 +673,6 @@ export function useTitleScreen({
     setHallOfFameOpen,
     guideOpen,
     setGuideOpen,
-    scenariosOpen,
-    setScenariosOpen,
-    scenariosInitialTab,
-    setScenariosInitialTab,
     homeworldQuery,
     setHomeworldQuery,
     sandboxRules,
@@ -757,7 +712,6 @@ export function useTitleScreen({
     handleSelectSlot,
     handleLoadAndPlaySlot,
     handleDeleteSlot,
-    handleLaunchScenario,
     handleSelectEra,
     browseEra,
     handleStepYear,

@@ -1,5 +1,3 @@
-import { Starhaven } from './Starhaven';
-import { LastLight } from './LastLight';
 import { Afterlight, LivingGalaxy } from './LazyConsoles';
 import React, { Suspense, useMemo, useState } from 'react';
 import { AlertTriangle, Award, Coins, Radio } from 'lucide-react';
@@ -80,7 +78,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
         <TabActionGrid
           ariaLabel="Chronicle sections"
           related={activeSubTab === 'dispatch' ? [['wars','Front lines'], ['winds','Trade Winds']] :
-            activeSubTab === 'play' ? [['starhaven','Starhaven'], ['signal','Ghost Signal'], ['redline','Redline'], ['afterlight','Afterlight'], ['last-light','Last Light']] :
+            activeSubTab === 'play' ? [['afterlight','Afterlight']] :
             [['recorder','Family archive'], ['letters','Letters'], ['legacy','Legacy']]}
           testIdPrefix="story-subtab"
           items={storyTiles}
@@ -338,22 +336,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           <div className="space-y-3">
             {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (() => {
               const storyTabs: UnifiedConsoleTabItem[] = [];
-              if (state.age >= 16) {
-                storyTabs.push({
-                  id: 'starhaven',
-                  label: 'Starhaven',
-                  content: <Starhaven state={state} commit={onCommitExpansionState} />,
-                });
-              }
-              if (state.age >= 6) {
-                storyTabs.push({
-                  id: 'last_light',
-                  label: 'Last Light',
-                  content: (
-                    <LastLight state={state} catalog={catalog} commit={onCommitExpansionState} />
-                  ),
-                });
-              }
               storyTabs.push({
                 id: 'expansion_packs',
                 label: 'Dispatches',
@@ -393,7 +375,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
                   sectionId="chronicle_story"
                   testIdPrefix="chronicle-story-consoles"
                   title="Story & Horizon Consoles"
-                  subtitle="Starhaven, Last Light, Expansion Dispatches, Afterlight, and Living Galaxy"
+                  subtitle="Expansion Dispatches, Afterlight, and Living Galaxy"
                   tabs={storyTabs}
                 />
               );
