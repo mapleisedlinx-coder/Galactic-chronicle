@@ -1,4 +1,5 @@
 import { localShift, shifts } from './pulseModel';
+import { resolvePlanetFactionController } from './galacticCrises';
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
 import modulesLore from '../data/galactic_modules_lore.json';
@@ -82,12 +83,63 @@ export function adjustment(region?: Region) {
 export function regionAt(s: Life, name?: string) {
   return s.winds?.regions.find((r) => r.name === name);
 }
+/** One planet quote used by wages, household costs, corporate branches and contacts.
+ * Sector inventory and the strongest local incident combine once. A blockade reported
+ * by several systems does not charge the same shock twice.
+ */
+export function planetEconomy(s: Life, c: GameCatalog, planetId: string) {
+  const planet = c.planets.find(p => p.id === planetId);
+  const region = regionAt(s, planet?.region);
+  const base = adjustment(region);
+  const controller = planet ? resolvePlanetFactionController(planet, s.eraId, s.galacticState?.planetControlOverrides, s.galacticState?.activeAlternateEra?.rulingFactionId) : 'independent_civilian';
+  const shift = localShift(s, planetId);
+  const legacy = s.livingGalaxy5?.worldConditions[planetId];
+  const condition = legacy && legacy.expiresYear > s.currentYear ? legacy : undefined;
+  const crisis = (s.galacticState?.activeCrises ?? [])
+    .filter(v => v.eraId===s.eraId && v.worldsAtStake.some(w => w.planetId === planetId))
+    .sort((a,b) => b.escalation - a.escalation || a.id.localeCompare(b.id))[0];
+  const siege = (s.activeSieges ?? []).some(v => v.planetId === planetId);
+  const flipped = (s.galacticState?.crisisHistory ?? []).find(v => s.currentYear >= v.resolvedYear && s.currentYear - v.resolvedYear < 2 && v.flippedWorlds.some(w => w.planetId === planetId));
+  type Shock = { id:string; label:string; pay:number; cost:number; business:number; cargo:number; severity:number };
+  const shocks: Shock[] = [];
+  if (shift) {
+    const delta=shifts[shift];
+    shocks.push({id:'pulse/'+planetId+'/'+shift,label:shift,...delta,severity: Math.abs(delta.business)+Math.max(0,delta.cost)});
+  }
+  if (condition) {
+    const pay=(condition.salaryMultiplier-1)*100, cost=(condition.priceMultiplier-1)*100;
+    shocks.push({id:'condition/'+planetId+'/'+condition.kind+'/'+condition.startedYear,label:condition.label,pay,cost,business:Math.round(pay-cost*.45),cargo:Math.round(cost*.8),severity:Math.max(5,Math.abs(pay)+Math.abs(cost))});
+  }
+  if (crisis) {
+    const severity=Math.max(5,Math.round(crisis.escalation/5));
+    shocks.push({id:'crisis/'+crisis.id,label:crisis.title,pay:-Math.round(severity*.65),cost:severity,business:-severity,cargo:Math.round(severity*.7),severity:severity*2});
+  }
+  if (siege) shocks.push({id:'siege/'+planetId,label:'Sector siege',pay:-8,cost:12,business:-15,cargo:10,severity:27});
+  if (flipped) shocks.push({id:'border/'+flipped.id,label:'New administration',pay:-4,cost:5,business:-8,cargo:5,severity:12});
+  const ranked = shocks.sort((a,b)=>b.severity-a.severity||a.id.localeCompare(b.id));
+  const pulse = ranked.find(v=>v.id.startsWith('pulse/'));
+  // Recovery/treaty is a direct intervention: it must improve the market even
+  // when another simulation still describes the underlying conflict.
+  const incident = shift==='Recovery'||shift==='Treaty' ? pulse : ranked[0];
+  if(s.sandboxRules?.challenge!=null)return {
+    controller,incident:pulse?.id,label:pulse?.label,severity:pulse?.severity??0,
+    pay:base.pay+(pulse?.pay??0),cost:base.cost+(pulse?.cost??0),
+    business:base.business+(pulse?.business??0),cargo:base.cargo+(pulse?.cargo??0),
+  };
+  const limitPct=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+  // Multiplicative percentages retain the existing wage and living-cost formulas.
+  const combine=(a:number,b:number)=>((1+a/100)*(1+b/100)-1)*100;
+  return {
+    controller, incident:incident?.id ?? (base.business<=-12?'downturn/'+planetId:undefined), label:incident?.label ?? (base.business<=-12?'Regional downturn':base.business>=12?'Expansion':undefined),
+    severity:incident?.severity ?? Math.max(0, -base.business),
+    pay:limitPct(combine(base.pay,incident?.pay??0),-50,50),
+    cost:limitPct(combine(base.cost,incident?.cost??0),-35,80),
+    business:limitPct(Math.round(base.business+(incident?.business??0)), -45,40),
+    cargo:limitPct(base.cargo+(incident?.cargo??0),-50,80),
+  };
+}
 export function localEconomy(s: Life, c: GameCatalog) {
-  const base = adjustment(regionAt(s, c.planets.find((p) => p.id === s.currentPlanetId)?.region));
-  const kind = localShift(s);
-  if (!kind) return base;
-  const delta = shifts[kind];
-  return {pay:base.pay+delta.pay,cost:base.cost+delta.cost,business:base.business+delta.business,cargo:base.cargo+delta.cargo};
+  return planetEconomy(s,c,s.currentPlanetId);
 }
 export function marketLabel(n: number) {
   return n < 28 ? 'Shortage' : n < 44 ? 'Tight' : n < 61 ? 'Balanced' : n < 76 ? 'Surplus' : 'Abundant';

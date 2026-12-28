@@ -1,8 +1,8 @@
 {
-  "version": "8.8.5",
-  "codename": "Unification",
-  "releasedLabel": "Version 8.8.5",
-  "summary": "Company HQ now shares regional markets, annual actions and life-stage rules with the rest of the galaxy. Found a solo shop at 16, grow under adult management, and track company opportunities from My Life.",
+  "version": "8.9.0",
+  "codename": "A Galaxy Alive",
+  "releasedLabel": "Version 8.9.0",
+  "summary": "People you know develop careers, families, loyalties and independent lives. Local conflicts affect wages, living costs, company branches and your circle through a shared market. Find a person by name, reply to their news on My Life, and browse a searchable directory in every primary menu.",
   "roadmap": [
     {
       "version": "8.4",
@@ -25,17 +25,36 @@
       "goal": "Follow squadmates through deployments, leave, reunions and civilian life."
     },
     {
-      "version": "8.9",
-      "title": "Living Galaxy",
-      "goal": "Let people change jobs, move, build relationships and reach out on their own."
-    },
-    {
       "version": "9.0",
       "title": "Complete experience",
       "goal": "Speed up loading, simplify navigation and test whole dynasties across eras."
     }
   ],
   "highlights": [
+    {
+      "id": "v89_galaxy_alive",
+      "title": "Your circle lives its own story",
+      "metric": "15 eras · 6 ambitions",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Contacts pursue careers and relationships, move, build their own savings and respond to changing governments. No adult work or families for minors. Read optional messages directly in My Life and respond without spending actions."
+    },
+    {
+      "id": "v89_world_pressure",
+      "title": "One world, many consequences",
+      "metric": "Planet-level economy",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Conflicts, political changes and markets now affect wages, costs, corporate branches and the people who live there. Recovery and relief remain meaningful; forecast wages and costs use the same calculations as the annual settlement."
+    },
+    {
+      "id": "v89_menu_directory",
+      "title": "Find it without hunting",
+      "metric": "5 searchable menus",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Each primary destination has a scoped directory. Filter by category and availability, or use Find to search for a contact by name and jump to that person. Locked features explain their restrictions."
+    },
     {
       "id": "v885_unification",
       "title": "The galaxy affects your company",

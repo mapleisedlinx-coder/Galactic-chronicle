@@ -117,6 +117,9 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
       {!reading && agenda.some(m => m !== current && m.story?.priority === 0) && <p className="story-due">
         Also due this year · {agenda.filter(m => m !== current && m.story?.priority === 0).map(m => m.title).join(' · ')}
       </p>}
+      {!reading && agenda.some(m=>m!==current&&m.story?.id.startsWith('contact-')) && <div className="year-waiting" aria-label="New encounters">
+        {agenda.filter(m=>m!==current&&m.story?.id.startsWith('contact-')).slice(0,4).map(m=><button type="button" key={m.id} data-testid={'open-'+m.story!.id} onClick={()=>choose(m.id)}>{m.label} · {m.title} ›</button>)}
+      </div>}
       {!reading && agenda.some(m => m !== current && !m.story) && <div className="year-waiting">
         {agenda.filter(m => m !== current && !m.story).map(m => <button type="button" key={m.id}
           data-testid={'open-' + m.id} onClick={() => choose(m.id)}>{m.label} · {m.title} ›</button>)}

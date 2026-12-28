@@ -12,12 +12,14 @@ import { interactWithRelationship } from '../src/engine/simulation/relationships
 import { answerTurningPoint, turningPointStories } from '../src/engine/turningPoints/decisions.ts';
 import { book } from '../src/engine/turningPoints/record.ts';
 import { relationshipOffer, takeSmallAction } from '../src/engine/yearChoices.ts';
+import { contactInvitations, contactReplyLocked, replyToContact } from '../src/engine/contactLives.ts';
 import { canVisit, socialLock } from '../src/engine/closeTies.ts';
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
+const galaxyAlive=process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, topics: {} };
+const results = { lives: 0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {} };
 for (let i = start; i < start + count; i++) {
   const era = BASE_CATALOG.eras[i % BASE_CATALOG.eras.length];
   const rng = makeSeededRng(82000 + i);
@@ -93,7 +95,28 @@ for (let i = start; i < start + count; i++) {
         results.topics[letter.topic] = (results.topics[letter.topic] ?? 0) + 1;
       }
     }
-    if (s.age % 20 === 16) {
+    if(galaxyAlive){
+      const invitation=contactInvitations(s)[0];
+      if(invitation&&!contactReplyLocked(s)){
+        const after=replyToContact(s,invitation.invitation.id,'listen');
+        assert.notEqual(after,s,label+' encounter');
+        assert.equal(after.actionsRemaining,s.actionsRemaining,label);
+        assert.equal(replyToContact(after,invitation.invitation.id,'listen'),after,label+' duplicate reply');
+        s=after;results.contactReplies++;
+        const kind=invitation.invitation.kind;
+        results.contactTopics[kind]=(results.contactTopics[kind]??0)+1;
+      }
+      for(const r of s.relationships){
+        const n=r.autonomousLife;
+        if(!n)continue;
+        assert.equal(n.contactId,r.id,label+' identity');
+        assert.ok(n.history.length<=8 && n.savings>=0 && Number.isFinite(n.income),label+' bounded profile');
+        assert.ok(!n.invitation||n.invitation.owner===s.id,label+' inbox owner');
+        if((r.age??0)<16)assert.equal(n.income,0,label+' child income');
+        results.contacts++;
+      }
+    }
+    if (!galaxyAlive && s.age % 20 === 16) {
       const restored = migrateCharacterState(JSON.parse(JSON.stringify(s)));
       assert.deepEqual(personalMail(restored,c).map(l => l.key), personalMail(s,c).map(l => l.key),label);
       assert.deepEqual(JSON.parse(JSON.stringify(book(restored))), JSON.parse(JSON.stringify(book(s))),label);

@@ -2,7 +2,7 @@ import type { CharacterState, RelationshipRecord } from '../types';
 
 /** Shared living-spouse & romance-eligibility predicates */
 export function isLivingSpouseRelationship(rel: RelationshipRecord): boolean {
-  if (rel.alive === false) return false;
+  if (rel.alive === false || isKinIneligibleForRomance(rel)) return false;
   if (/\bformer\b/i.test(rel.role) && !rel.married) return false;
   return Boolean(rel.married) || /^\s*(spouse|husband|wife)\s*$/i.test(rel.role);
 }
@@ -17,7 +17,7 @@ export function isKinIneligibleForRomance(rel: RelationshipRecord): boolean {
   return Boolean(
     rel.isChild ||
       rel.isInLaw ||
-      /\b(child|son|daughter|heir|parent|mother|father|guardian|sibling|brother|sister|cousin|in-law)\b/i.test(
+      /\b(child|grandchild|grandparent|grandmother|grandfather|son|daughter|heir|parent|mother|father|guardian|sibling|brother|sister|cousin|in-law)\b/i.test(
         rel.role
       )
   );

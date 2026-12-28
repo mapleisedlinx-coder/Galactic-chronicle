@@ -1,3 +1,4 @@
+import { getLivingGalaxy5EconomyEffect } from '../livingGalaxy/legacy';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { estatePay } from '../bloodlines';
 import { getArcadeMasteryStipend } from '../arcadeMastery';
@@ -6,7 +7,6 @@ import { settleYear, combinedCorporateTaxRelief } from '../annualBudget';
 import { production } from '../farshore';
 import { localEconomy } from '../regions';
 import { livingCostFactor, worldIncome, worldPay } from '../livingWorld';
-import { getLivingGalaxy5EconomyEffect } from '../livingGalaxy/legacy';
 import { getAnnualOfficeStipend } from '../elections';
 import { getAnnualYouthClubProgression } from '../youthEngine';
 import { getAnnualInsurancePremiumTotal } from '../deepLifeEngine';
@@ -67,9 +67,9 @@ export function annualHoldings(state:CharacterState, catalog:GameCatalog) {
 export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:number|undefined,
   detained:boolean,eraId:string,baseCost:number, age = state.age+1) {
   const regional=localEconomy(state,catalog);
-  const lg5Eco=getLivingGalaxy5EconomyEffect(state);
+  const challengeEco=state.sandboxRules?.challenge!=null?getLivingGalaxy5EconomyEffect(state):undefined;
   const senateLawFx=computeActiveSenateLawEffects(state,catalog);
-  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100)*lg5Eco.salaryMultiplier;
+  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100)*(challengeEco?.salaryMultiplier??1);
   const salary=detained || !basePay ? 0 : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct)));
@@ -84,7 +84,7 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const wealthLifestyle=age<ADULT_AGE || detained ? 0 :
     Math.round(Math.max(0,state.credits-250000)*0.03);
   const raw=age<ADULT_AGE || detained ? 0 : getEraAdjustedLivingCost(cost,eraId) *
-    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state)*lg5Eco.livingCostMultiplier +
+    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state)*(challengeEco?.livingCostMultiplier??1) +
     rankLifestyle + wealthLifestyle;
   const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));
   return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw)};
@@ -160,7 +160,7 @@ export function getAnnualEconomyBreakdown(
         }
       }
     }
-    assetIncome += getSpouseHouseholdIncome(state);
+    assetIncome += getSpouseHouseholdIncome(state,catalog);
     assetIncome += state.galacticState?.diplomaticTradeIncome ?? 0;
   } else if (age < ADULT_AGE && !state.prison) {
     assetIncome += getAnnualYouthClubProgression(state,age).creditsDelta;

@@ -173,6 +173,7 @@ export function useTabRouting() {
           tabInput === 'career' ||
           (tab === 'path' &&
             (options.targetSubTab === 'duty' ||
+              options.targetSubTab === 'company' ||
               options.targetSubTab === 'jobs' ||
               options.targetSubTab === 'ops' ||
               options.targetSubTab === 'sovereignty' ||

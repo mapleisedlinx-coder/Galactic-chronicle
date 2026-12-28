@@ -1,3 +1,4 @@
+import { contactAmbition } from '../engine/contactLives';
 import { socialLock } from '../engine/closeTies';
 import type { InventoryTarget } from '../engine/inventory';
 import { createContext, useMemo } from 'react';
@@ -62,7 +63,7 @@ export function useDirectory(
     const military = s.serviceRecord || classifyMilitaryCareer(getJobById(c, s.currentJobId));
     const items: QuickJumpDestination[] = routes.flatMap(
       ([key, category, label, tab, view, hint, anchor]) => {
-        if (key === 'free-activities' && s.sandboxRules?.challenge != null) return [];
+        if (['free-activities','year','circle','conditions'].includes(key) && s.sandboxRules?.challenge != null) return [];
         if ((key === 'cell' && !s.prison) || (key === 'youth' && s.age >= 18)) return [];
         if (key === 'last-seat' && !s.world) return [];
         if (key === 'winds' && !profile.visibleSelfSubTabs.includes('trade_market') && !s.prison) {
@@ -74,6 +75,7 @@ export function useDirectory(
         }
         const lock = () => {
           if (key === 'free-activities') return socialLock(s);
+          if (['year','circle','conditions'].includes(key) && !s.alive) return 'This life has ended';
           if ((key === 'shadows' || key === 'ascendancy') && s.age < 18) return 'Age 18+';
           if (key === 'odyssey' || key === 'bloodlines') {
             if (s.prison) return 'In prison';
@@ -153,6 +155,7 @@ export function useDirectory(
           {
             id: 'jump-' + key,
             category,
+            tab, view,
             label,
             hint: (tab === 'menu' ? 'Menu' : sub + ' › ' + caption) + ' · ' + hint,
             keywords: [
@@ -181,18 +184,35 @@ export function useDirectory(
         id: 'item-' + asset.id,
         label: asset.name,
         category: 'Items',
+        tab: 'assets', view:'wealth',
         keywords: asset.type,
         hint: asset.type + ' · ' + (owned ? 'Owned' : price) + ' · Assets › Wealth',
         locked: shopLock,
         action: () => visit('assets', 'wealth', asset.name, 'life-shop', { itemId: asset.id }),
       });
     }
+    if(s.alive&&!s.prison&&s.sandboxRules?.challenge==null){
+      for (const person of s.relationships.filter(p=>p.alive!==false||p.autonomousLife)){
+        items.push({id:'person-'+person.id,category:'People',tab:'self',view:'overview',label:person.name,
+          hint:[profile.tabLabels.self+' › Your circle',person.role,person.occupation,person.currentHomeworld].filter(Boolean).join(' · '),
+          keywords:[person.name,person.role,'relationship friend NPC contact',person.occupation,person.currentHomeworld,contactAmbition(person)].filter(Boolean).join(' '),
+          action:()=>visit('self','overview',person.name,'circle-person-'+person.id)});
+      }
+    }
+    const actionTab = (group:string,view:string):PrimaryTabId=>{
+      if(group==='Story'||view==='saga_crawl'||view==='lore_codex'||view==='play') return 'chronicle';
+      if(group==='Galaxy'||view==='holomap'||view==='timeline'||view==='senate'||view==='wars')return 'galaxy';
+      if(group==='Work'||view==='fleet_covert'||view==='racing_guild'||view==='duty')return 'path';
+      if(group==='Money'||['gear','crime','shop','ships'].includes(view))return 'assets';
+      return 'self';
+    };
     for (const id of ALL_GAME_ACTION_IDS) {
       const m = GAME_ACTION_CATALOG[id];
       items.push({
         id: 'jump-' + id,
         actionId: id,
         category: actionLocations[id][0],
+        tab: actionTab(actionLocations[id][0],actionLocations[id][1]), view:actionLocations[id][1],
         label: m.title,
         hint: m.hint,
         keywords: m.keywords,
@@ -212,12 +232,13 @@ export function useDirectory(
     items.push({
       id: 'jump-notes',
       category: 'Settings',
+      tab:'menu',view:'updates',
       label: 'What’s new',
       hint: 'Read the latest release notes',
       keywords: 'version changelog updates',
       action: notes,
     });
-    return items;
+    return items.filter((item,i)=>items.findIndex(other=>other.id===item.id)===i);
   }, [s, c, all, select, visit, notes]);
 }
 
@@ -229,6 +250,11 @@ const consoles = new Map([
   ['shadows','affairs'], ['ascendancy','affairs'],
 ]);
 function openContainers(key: string) {
+  if(key.startsWith('circle-person-')){
+    const drawer=document.getElementById('galaxy-alive-people') as HTMLDetailsElement|null;
+    if(drawer&&!drawer.open)drawer.open=true;
+    if(document.getElementById(key)?.hidden)document.dispatchEvent(new CustomEvent('circle-find'));
+  }
   if (archive.has(key)) {
     const tools = document.querySelector<HTMLDetailsElement>('details[data-life-tools]');
     if (tools && !tools.open) tools.open = true;
@@ -253,12 +279,12 @@ function openContainers(key: string) {
 const launchers = new Set(['lives','lookout','shadows','ascendancy','butterfly','horizons','frontlines','bloodlines', 'odyssey', 'galaxy-pulse', 'destinies', 'legends', 'farshore', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
-  const deadline = performance.now() + 2400;
+  const deadline = performance.now() + 4000;
   function seek() {
     const el =
       document.getElementById(key) ??
       document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
-    if (el) revealLifeTools(el);
+    if (el) { revealLifeTools(el); if(key.startsWith('circle-person-')) openContainers(key); }
     if (!el || !el.getClientRects().length) {
       openContainers(key);
       if (key === 'droid-workshop-section') {

@@ -1,3 +1,4 @@
+import { contactInvitations, replyToContact } from './contactLives';
 import { turningPointStories } from './turningPoints/decisions';
 import { canPlan, planProject, siteKeys, sites } from './commonGround';
 import { memory } from './closeTies';
@@ -305,5 +306,13 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
   }
   const split=offset%Math.max(1,list.length);
   // Append after rotation to preserve the order of ordinary stories and overdue replies.
-  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c)].sort((a,b)=>rank(a)-rank(b));
+  const contacts: Story[] = contactInvitations(s).map(({invitation})=>({
+    id:invitation.id,title:invitation.title,text:invitation.text,priority:4,
+    choices:[
+      {id:'listen',label:'Listen and stay in touch',detail:'Free · +4 bond',run:()=>replyToContact(s,invitation.id,'listen')},
+      ...(invitation.kind==='crisis'&&s.age>=18?[{id:'support',label:'Send help for essentials',detail:'150 cr · +8 bond',lock:s.credits<150?'Need 150 cr':undefined,run:()=>replyToContact(s,invitation.id,'support')}]:[]),
+      {id:'pass',label:'Acknowledge their news',detail:'Free · No commitment',run:()=>replyToContact(s,invitation.id,'pass')},
+    ],
+  }));
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts].sort((a,b)=>rank(a)-rank(b));
 }

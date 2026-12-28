@@ -1,7 +1,6 @@
 import { getCurrentPlanet, getPlanetById, getJobById } from './catalogIndex';
 import { checkCompanyManagementAccess, isJobAgeEligible } from './ageAndRoleGates';
-import { adjustment, regionAt } from './regions';
-import { localShift, shifts } from './pulseModel';
+import { planetEconomy } from './regions';
 import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { prependChronicle } from './chronicle/entries';
 import { clamp, extractDynastySurname, makeLogId } from './enginePrimitives';
@@ -116,13 +115,7 @@ export function checkBusinessEmpireAccess(state: CharacterState, catalog: GameCa
 /** A branch earns where it operates, not wherever its owner happens to travel. */
 export function getCompanyMarketAdjustment(state: CharacterState, catalog: GameCatalog, planetIds: readonly string[]): number {
   if (!planetIds.length) return 0;
-  const total = planetIds.reduce((sum, id) => {
-    const planet = getPlanetById(catalog, id);
-    const region = adjustment(regionAt(state, planet?.region)).business;
-    const shift = localShift(state, id);
-    const siege = (state.activeSieges ?? []).some(s => s.planetId === id) ? -10 : 0;
-    return sum + clamp(region + (shift ? shifts[shift].business : 0) + siege, -35, 30);
-  }, 0);
+  const total = planetIds.reduce((sum, id) => sum + clamp(planetEconomy(state,catalog,id).business-(state.sandboxRules?.challenge!=null&&(state.activeSieges??[]).some(v=>v.planetId===id)?10:0),-35,30),0);
   return Math.round(total / planetIds.length);
 }
 

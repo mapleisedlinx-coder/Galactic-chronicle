@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
+import type { PrimaryTabId } from '../engine/navigation';
 
 export interface QuickJumpDestination {
   id: string;
@@ -9,6 +10,8 @@ export interface QuickJumpDestination {
   keywords: string;
   locked?: string;
   actionId?: string;
+  tab?: PrimaryTabId | 'menu';
+  view?: string;
   action: () => void;
 }
 

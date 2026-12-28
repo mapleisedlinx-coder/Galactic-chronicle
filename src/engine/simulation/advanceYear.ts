@@ -352,7 +352,7 @@ export function ageUpYear(
         }
       }
     }
-    const spouseIncome = getSpouseHouseholdIncome(state);
+    const spouseIncome = getSpouseHouseholdIncome(state,catalog);
     if (spouseIncome > 0) {
       assetIncome += spouseIncome;
     }

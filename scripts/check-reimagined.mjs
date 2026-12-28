@@ -749,6 +749,44 @@ try {
     await page.goto('http://127.0.0.1:4183/');
     await tap('title-continue-btn');
   };
+  // 8.9: current-generation synthetic contact, inline response and scoped navigation.
+  await page.close();
+  page=await newTouchPage();
+  const circleSeed=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+  const circleYear=circleSeed.currentYear;
+  const contact={id:'circle_test_friend',name:'Ira Solari',role:'Friend',species:'Human',speciesId:'human',age:24,alive:true,affinity:70,currentPlanetId:'taris',currentHomeworld:'Taris',
+    occupation:'Droid technician',autonomousLife:{contactId:'circle_test_friend',track:'technical',careerStep:1,yearsInRole:2,income:2100,lastIncome:2100,savings:600,factionId:circleSeed.factionId,controller:circleSeed.factionId,loyalty:65,lastYear:circleYear,children:0,history:[{year:circleYear,text:'Ira earned a new posting.',kind:'career'}],
+    invitation:{id:'circle-test-news',owner:circleSeed.id,year:circleYear,kind:'career',title:'Ira Solari · Career news',text:'Ira earned a new posting.'}}};
+  await seedSave({currentPlanetId:'taris',relationships:[contact],currentJobId:null});
+  await tap('mobile-tab-self');
+  await byId('galaxy-alive').waitFor();
+  await byId('circle-message-circle_test_friend').waitFor();
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    const card=byId('galaxy-alive');
+    assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
+  await page.setViewportSize({width:390,height:844});
+  await tap('circle-listen-circle_test_friend');
+  await byId('circle-message-circle_test_friend').waitFor({state:'detached'});
+  assert.match(await byId('circle-receipt').innerText(),/Ira Solari/);
+  // Every menu has a scoped directory. Use Career to find Company HQ without sub-tab hunting.
+  await tap('mobile-tab-path');
+  await byId('menu-directory').locator('summary').tap();
+  await byId('menu-directory-search').fill('Company HQ');
+  await tap('menu-feature-jump-board');
+  await byId('business-company-hq').waitFor();
+  // Global name search should directly open and focus the contact.
+  await tap('mobile-command-sheet-btn');
+  await byId('command-sheet-search').fill('Ira Solari');
+  await tap('quick-jump-item-person-circle_test_friend');
+  await byId('galaxy-alive-people').waitFor();
+  await page.waitForFunction(()=>document.getElementById('circle-person-circle_test_friend')?.open===true);
+  assert.match(await page.locator('#circle-person-circle_test_friend').innerText(),/74 bond/);
+  await tap('mobile-command-sheet-btn');
+  await tap('finder-close');
+  await page.waitForFunction(()=>document.activeElement?.getAttribute('data-testid')==='mobile-command-sheet-btn');
+  console.log('8.9: current contact reply, named search, menu-scoped directory, 3 widths and finder focus passed.');
   await page.close();
   page = await newTouchPage({ timeout: 12000 });
   await seedSave();

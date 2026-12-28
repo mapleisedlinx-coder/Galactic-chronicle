@@ -354,7 +354,7 @@ test('the eight family perks reach actual payouts, including existing Fleet Ace 
   const s = { ...base, legends: { history, inherited: history, rapport: {} } };
   const keep = (life: Life) => answer(next(answer(life, 'r0', 'pledge')), 'r0', 'kept');
   assert.equal(answer(s, 'r0', 'note').stats.morale - answer(base, 'r0', 'note').stats.morale, 3);
-  const spouse = { ...s, relationships: s.relationships.map((r) => ({ ...r, married: true })) };
+  const spouse = { ...s, relationships: s.relationships.map((r) => r.id==='r0'?{...r,role:'Spouse',married:true}:r) };
   assert.equal(keep(spouse).stats.morale - keep(base).stats.morale, 4);
   assert.equal(contact(keep(spouse)).bond, 67);
   assert.equal(

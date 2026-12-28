@@ -69,7 +69,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
               <div data-testid="everyday-life-household-block" className="p-3 space-y-3">
               {/* Spouse Career & Shared Household Income */}
               {(() => {
-                const spouseInfo = getSpouseCareerInfo(state);
+                const spouseInfo = getSpouseCareerInfo(state,catalog);
                 if (!spouseInfo) return null;
                 return (
                   <div className="rounded-xl border border-[#243B35] bg-[#0D1716] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">

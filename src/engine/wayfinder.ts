@@ -12,6 +12,9 @@ type Route = [
   anchor?: string,
 ];
 export const routes: Route[] = [
+  ['year', 'Story', 'Your year & decisions', 'self', 'overview', 'Read current year, questions, choices, personal encounters and annual activities', 'current-year'],
+  ['circle', 'Life', 'Your circle', 'self', 'overview', 'Recurring people, NPCs, friends, family, careers, ambitions, loyalties and messages', 'galaxy-alive-people'],
+  ['conditions', 'Galaxy', 'Living world conditions', 'self', 'overview', 'Current planet pressure, wages, household costs, corporate branch markets and affected contacts', 'galaxy-alive'],
   ['shadows', 'Conflict', 'Shadows', 'path', 'duty', 'Criminal network, informants, intelligence operations, syndicate and bounty hunting', 'shadows'],
   ['ascendancy', 'Work', 'Ascendancy', 'path', 'duty', 'Planetary council elections, politics, government, policy and treaties', 'ascendancy'],
   ['lives', 'Life', 'Infinite Lives', 'self', 'overview', 'Life goals, family history, awards, heir grants and recovery', 'lives'],

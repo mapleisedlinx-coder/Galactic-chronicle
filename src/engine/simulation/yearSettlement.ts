@@ -1,4 +1,5 @@
 import { personalYear } from '../personalYear';
+import { tickContactLives } from '../contactLives';
 import { dockYear } from '../dockside';
 import { advanceHome } from '../homecoming';
 import { advanceGalaxy } from '../galaxyPulse';
@@ -50,6 +51,7 @@ export function finishYear(
   end = tickWorkplaceYear(end, catalog);
   end = advanceBusinessEmpireOnAgeUp(state, end, catalog);
   end = personalYear(state, end);
+  end = tickContactLives(state,end,catalog);
 
   const expected = getAnnualEconomyBreakdown(state, catalog, true).net;
   const prior = state.winds;
