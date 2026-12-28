@@ -178,3 +178,26 @@ test('every authored premise is reachable under a genuine eligible catalog conte
    assert.ok(directorStories(stepped,cat).some(x=>x.id.startsWith('director-'+seed.id+'-0-')),seed.id+' read in My Life');
  }
 });
+
+
+test('historically grounded director encounters do not displace an existing workshop invitation or its playable chapters',()=>{
+ const initial=historical({...make(26),dock:{letter:'To Mira from Sol · We served three tours. Bring your own gloves.'}});
+ const s=tickStoryDirector(initial,c);
+ assert.ok(directorStories(s,c).some(x=>x.cause),'there is a real historical encounter');
+ const check=(state:Life)=>{
+   const stories=lifeStories(state,c,true);
+   const workshop=stories.findIndex(x=>x.id==='workshop');
+   const director=stories.findIndex(x=>x.id.startsWith('director-'));
+   assert.ok(workshop>=0&&director>workshop,'the workshop stays ahead, history remains directly reachable');
+   assert.ok(yearAgenda(state,c).some(m=>m.story?.id.startsWith('director-')));
+   return stories[workshop];
+ };
+ const invitation=check(s);
+ const enrolled=invitation.choices.find(x=>x.id==='join')!.run();
+ const stage=check(enrolled);
+ const wounded=stage.choices.find(x=>x.id==='wind')!.run();
+ const next=advance(wounded,1);
+ const later=tickStoryDirector(next,c);
+ const workshop=lifeStories(later,c,true).find(x=>x.id==='workshop');
+ assert.ok(workshop?.choices.some(x=>x.id==='test'&&!x.lock));
+});

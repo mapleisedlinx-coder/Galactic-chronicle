@@ -300,6 +300,10 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
   const offset=hash(s.id)+s.age;
   function rank(v: Story) {
     if (v.priority === 0) return 0;
+    // A contextual source is not a deadline: preserve established commitments
+    // (workshop, ongoing projects, and existing Butterfly callbacks) before the
+    // director's optional new or returning chapters. All remain in the year list.
+    if (v.id.startsWith('director-')) return v.priority === 1 ? 1.25 : v.cause ? 1.5 : 3;
     if (v.cause) return 0.25;
     if (v.id === 'workshop') return 0.5;
     if (v.id === 'ground') return 0.75;
