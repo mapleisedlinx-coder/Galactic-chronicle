@@ -39,6 +39,10 @@ try {
       const toggle = byId('career-duty-consoles-toggle');
       await toggle.waitFor();
       if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.tap();
+      // A civilian may have only Affairs. UnifiedConsoleTabs omits a selector for a single console;
+      // require the equivalent panel to actually be visible instead of tapping a nonexistent tab.
+      const targetPanel = byId(name.replace('-tab-', '-panel-'));
+      if (await targetPanel.isVisible() && !(await byId(name).count())) return;
     }
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
