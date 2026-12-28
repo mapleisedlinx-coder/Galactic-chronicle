@@ -38,7 +38,10 @@ try{
  await tap('mobile-command-sheet-btn');await id('command-sheet-search').fill('People of the Galaxy');
  await tap('quick-jump-item-jump-people-of-the-galaxy');
  const circle=id('galaxy-alive-people');await circle.waitFor();
- if(!(await circle.evaluate(e=>e.open)))await circle.locator(':scope > summary').tap();
+ // Find opens the drawer asynchronously after the command sheet closes. Wait for its
+ // actual content, rather than tapping the summary during that animation and closing it.
+ await id('circle-search').waitFor({state:'visible'});
+ assert.equal(await circle.evaluate(e=>e.open),true);
  await id('circle-search').fill('Mira Vale');
  const person=page.locator('#circle-person-people-a');await person.waitFor();
  if(!(await person.evaluate(e=>e.open)))await person.locator(':scope > summary').tap();
@@ -66,7 +69,7 @@ try{
  await page.screenshot({path:'ui-checks/people-94-network.png'});
  await page.reload();await tap('title-continue-btn');
  await tap('mobile-command-sheet-btn');await id('command-sheet-search').fill('People of the Galaxy');await tap('quick-jump-item-jump-people-of-the-galaxy');
- await circle.waitFor();if(!(await circle.evaluate(e=>e.open)))await circle.locator(':scope > summary').tap();
+ await id('circle-search').waitFor({state:'visible'});assert.equal(await circle.evaluate(e=>e.open),true);
  const aAgain=page.locator('#circle-person-people-a');if(!(await aAgain.evaluate(e=>e.open)))await aAgain.locator(':scope > summary').tap();
  await id('person-profile-people-a').getByText('Shared with you in confidence').waitFor();
  assert.equal(await id('circle-network-notice').count(),0);
