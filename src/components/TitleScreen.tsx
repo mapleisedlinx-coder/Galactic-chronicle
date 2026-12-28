@@ -160,7 +160,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = (props) => {
              {viewMode==='landing' && <button type="button" className="sl-pause" onClick={()=>setPaused(!paused)} aria-label={paused?'Resume flyby':'Pause flyby'}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
             {viewMode === 'landing' && (
               <button type="button" className="md:hidden text-xs text-amber-200 min-h-[44px] px-1"
-                data-testid="mobile-release-notes-btn" aria-label={\`What’s new in \${releaseNotesJson.codename}\`} onClick={()=>setReleaseNotesOpen(true)}>
+                data-testid="mobile-release-notes-btn" aria-label={'What’s new in '+releaseNotesJson.codename} onClick={()=>setReleaseNotesOpen(true)}>
                 v{APP_VERSION}
               </button>
             )}
