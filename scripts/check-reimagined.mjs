@@ -243,9 +243,11 @@ try {
       }));
     },next);
     await page.goto('http://127.0.0.1:4183/');
-    await page.getByRole('button',{name:'What’s new in Starlanes'}).tap();
+    await byId('mobile-release-notes-btn').tap();
+    assert.match(await byId('release-briefing-modal').innerText(),/A Galaxy Alive/);
     await byId('release-roadmap').locator('summary').tap();
-    assert.match(await byId('release-roadmap').innerText(),/Living Galaxy/);
+    assert.match(await byId('release-roadmap').innerText(),/Complete experience/);
+    assert.doesNotMatch(await byId('release-roadmap').innerText(),/8\.9\s*·\s*Living Galaxy/);
     await tap('release-briefing-close-btn');
     await tap('title-continue-btn');
     await byId('turning-points').locator('summary').tap();
