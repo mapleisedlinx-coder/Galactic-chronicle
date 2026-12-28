@@ -3,7 +3,6 @@ import { unusedFavors } from '../../engine/legendStories';
 import { due as hasDueLetter } from '../../engine/letters';
 import React from 'react';
 import { lazy, useMemo, useState } from 'react';
-import { BookOpen, Compass, Radio, ScrollText } from 'lucide-react';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../../engine/types';
 import { dedupeChronicleEntries } from '../../engine/chronicleIds';
 import type { EventImpactSignal } from '../../engine/eventSignals';
@@ -31,7 +30,6 @@ import {
 } from '../../engine/engine';
 import type { ExpansionCommitFn } from '../ExpansionPanels';
 import type { GameActionId } from '../ActionLauncherGrid';
-import type { TabActionTile } from '../TabActionGrid';
 import { composeLifeStory } from '../../engine/narrativeEngine';
 import type { AuthoredLifeStory } from '../../engine/narrativeEngine';
 import { buildLifeStoryFilename } from '../../engine/fileDownload';
@@ -73,7 +71,7 @@ export interface ChroniclePanelProps {
   onMedbayTreat?: () => void;
   onSelectTab?: (
     tab: 'chronicle' | 'self' | 'assets' | 'path' | 'galaxy' | 'career' | 'activities' | 'factions' | 'life',
-    options?: { targetSubTab: string }
+    options?: { targetSubTab: string; scrollTargetId?: string }
   ) => void;
   onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
@@ -158,7 +156,7 @@ export function useChroniclePanel({
       setLocalSubTab(tab);
       onSubTabChange?.(tab);
       if (tab === 'archive') {
-        setOpenCodex(true);
+        setOpenSagaCrawl(true);
       }
     };
 
@@ -231,14 +229,11 @@ export function useChroniclePanel({
       if (focusCodexSignal > 0 && focusCodexSignal !== lastHandledFocusSignalRef.current) {
         lastHandledFocusSignalRef.current = focusCodexSignal;
         setLocalSubTab('archive');
-        onSubTabChangeRef.current?.('archive');
-        setOpenCodex(true);
+          setOpenCodex(true);
       }
     }, [focusCodexSignal]);
 
     const handleJumpToCodex = (loreId: string) => {
-      setLocalSubTab('archive');
-      onSubTabChange?.('archive');
       setOpenCodex(true);
       if (onOpenLoreInCodex) {
         onOpenLoreInCodex(loreId);
@@ -415,33 +410,6 @@ export function useChroniclePanel({
       return map;
     }, [visibleEntries, state, catalog, logOpen, activeSubTab]);
 
-    const dispatchCount = activeOpsCount;
-
-    const storyTiles: Array<TabActionTile<StorySubTab>> = [
-      {
-        id: 'feed',
-        label: 'Today',
-        icon: ScrollText,
-      },
-      {
-        id: 'play',
-        label: 'Adventures',
-        icon: Compass,
-      },
-      {
-        id: 'dispatch',
-        label: 'News',
-        icon: Radio,
-        badge: dispatchCount > 0 ? dispatchCount : undefined,
-        alert: Boolean(state.activeTempEvent),
-      },
-      {
-        id: 'archive',
-        label: 'Archive',
-        icon: BookOpen,
-        badge: catalog.lore?.length ?? 0,
-      },
-    ];
 
     return {
     state,
@@ -521,6 +489,5 @@ export function useChroniclePanel({
     filteredEntries,
     visibleEntries,
     entryLoreMatches,
-    storyTiles,
   };
 }

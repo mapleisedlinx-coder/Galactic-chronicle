@@ -1,3 +1,4 @@
+import { romanceReady } from '../people/personality';
 import { afterInteraction, remember } from '../sharedLife';
 import { clampInteger as clamp } from '../limits';
 import type { CharacterState, ChildUpbringingRecord } from '../types';
@@ -32,9 +33,12 @@ export function proposeWithVows(
   if (isKinIneligibleForRomance(partner)) {
     return { state, ok: false, message: 'Cannot propose marriage to immediate family or in-laws.' };
   }
+  if (!romanceReady(state,partner)) return {state,ok:false,message:partner.name+' is not available for a proposal.'};
   if (isLivingSpouseRelationship(partner)) {
     return { state, ok: false, message: `You are already married to ${partner.name}.` };
   }
+  const existingPartner=state.relationships.find(r=>r.id!==partner.id&&r.alive!==false&&r.role==='Partner');
+  if(existingPartner)return {state,ok:false,message:'Resolve your existing relationship with '+existingPartner.name+' before proposing.'};
   const existingSpouse = getActiveLivingSpouse(state);
   if (existingSpouse && existingSpouse.id !== partnerId) {
     return {

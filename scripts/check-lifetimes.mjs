@@ -1,3 +1,6 @@
+import { peopleStories, talkToPerson } from '../src/engine/people/stories.ts';
+import { socialBook, resolveCircleNotice } from '../src/engine/people/network.ts';
+import { identityFor,bondFor } from '../src/engine/people/personality.ts';
 import { directorBook, directorStories, resolveDirectorChoice, directorStoryId } from '../src/engine/storyDirector/index.ts';
 import { ensureReactiveDivergenceState } from '../src/engine/divergenceEngine.ts';
 // Run with node --import tsx scripts/check-lifetimes.mjs [count] [start index].
@@ -47,7 +50,7 @@ const definitive=process.argv.includes('--definitive');
 const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0 };
+const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0 };
 for (let i = start; i < start + count; i++) {
   const era = BASE_CATALOG.eras[(definitive?Math.floor(i/profiles.length):i) % BASE_CATALOG.eras.length];
   const path=profiles[i%profiles.length], startCatalog=catalogs.get(era.id);
@@ -254,6 +257,31 @@ for (let i = start; i < start + count; i++) {
         }
         assert.ok(b.arcs.length<=48&&b.seen.length<=256&&b.arcs.every(a=>a.chapters.length<=3),label+' bounded director archive');
       }
+      for(const id of peopleStories(s,c).map(x=>x.id)){
+        const scene=peopleStories(s,c).find(x=>x.id===id);
+        const opts=scene?.choices.filter(o=>!o.lock)??[];
+        if(!opts.length)continue;
+        const selected=opts[(i+s.age)%opts.length],before=s;
+        s=selected.run();
+        assert.notEqual(s,before,label+' people '+id);
+        assert.equal(s.credits,before.credits,label+' no unrequested payment');
+        assert.ok(s.actionsRemaining>=before.actionsRemaining-1,label+' at most one AP');
+        if(id.startsWith('people-circle-'))assert.equal(resolveCircleNotice(s,id.slice('people-circle-'.length),selected.id),s,label+' one reply per notice');
+        if(id.startsWith('people-talk-'))assert.equal(talkToPerson(s,id.slice('people-talk-'.length),s.currentYear,selected.id),s,label+' one conversation per person per year');
+        results.peopleReplies++;results.peopleChoices[selected.id]=(results.peopleChoices[selected.id]??0)+1;
+        if(s.age<18){results.peopleMinorReplies++;assert.equal(s.promotionMerit,before.promotionMerit,label+' no professional advancement for minor');assert.deepEqual(s.factionRep,before.factionRep,label+' no political rewards for minor');}
+      }
+      const peopleBook=socialBook(s);
+      assert.equal(peopleBook.owner,s.id,label+' social graph owner');
+      assert.ok(peopleBook.edges.length<=48&&peopleBook.notices.length<=3,label+' bounded social graph');
+      const degree=new Map();
+      for(const edge of peopleBook.edges.filter(e=>!e.closed)){
+        degree.set(edge.a,(degree.get(edge.a)??0)+1);degree.set(edge.b,(degree.get(edge.b)??0)+1);
+        assert.ok(edge.history.length<=9,label+' bounded edge history');
+        const a=s.relationships.find(p=>identityFor(p).key===edge.a),b=s.relationships.find(p=>identityFor(p).key===edge.b);
+        if(edge.kind==='romance'&&a&&b){assert.ok(a.age>=18&&b.age>=18,label+' adults only');assert.ok(a.speciesId!=='droid'&&b.speciesId!=='droid',label+' no droid romance');}
+      }
+      assert.ok([...degree.values()].every(n=>n<=4),label+' bounded degree');
       const b=sagaBook(s);
       assert.equal(b.owner,s.id,label+' archive owner');
       assert.ok(b.threads.length<=5&&b.inheritance.length<=4,label+' bounded chapters');
@@ -276,6 +304,8 @@ for (let i = start; i < start + count; i++) {
     results.years++;cell.years++;
   }
   results.autoForks+=ensureReactiveDivergenceState(s).autoResolvedCount??0;
+  for(const e of socialBook(s).edges){results.peopleEdges[e.kind]=(results.peopleEdges[e.kind]??0)+1;results.peopleMemories+=e.history.length;if(e.kind==='romance')results.peopleRomances++;}
+  for(const p of s.relationships){const b=bondFor(s,p);assert.ok(b.trust>=0&&b.trust<=100&&b.grievance>=0&&b.grievance<=100,'case '+i+' valid social trust');}
   if(ownStory&&s.relationships.some(r=>r.isChild&&r.alive!==false)){
     const child=s.relationships.find(r=>r.isChild&&r.alive!==false&&r.age>=6)??s.relationships.find(r=>r.isChild&&r.alive!==false);
     const eraCatalog=catalogs.get(s.eraId);
@@ -289,6 +319,7 @@ for (let i = start; i < start + count; i++) {
     assert.equal(directorBook(heir).owner,heir.id);
     assert.equal(directorBook(heir).arcs.length,0);
     if(directorBook(heir).inheritance)results.directorInherited++;
+    assert.equal(socialBook(heir).owner,heir.id);assert.equal(socialBook(heir).notices.length,0);results.peopleInherited+=socialBook(heir).edges.length;
     for(const id of sagaStories(heir,eraCatalog).filter(t=>t.id.startsWith('saga-heir-')).map(t=>t.id)){
       const story=sagaStories(heir,eraCatalog).find(t=>t.id===id);
       if(story){const before=heir;heir=story.choices[0].run();assert.notEqual(heir,before);results.inheritedDecisions++;}

@@ -1,3 +1,5 @@
+import { romanceReady } from '../../people/personality';
+import { afterInteraction } from '../../sharedLife';
 import { isLivingSpouseRelationship, isAdultCompanion } from '../../personal/relationships';
 import { isJobAgeEligible } from '../../ageAndRoleGates';
 import { ADULT_AGE } from '../../enginePrimitives';
@@ -127,11 +129,11 @@ export function applyLivingPulsePostChoice(
       else if (choiceId === 'lp_spark_yes') changed = { ...person, role: 'Partner', affinity: clamp(person.affinity + 18, 0, 100) };
       else return state;
     } else {
-      if (person.role !== 'Partner' || !['lp_marry_yes', 'lp_marry_elopement'].includes(choiceId) ||
+      if (person.role !== 'Partner' || !romanceReady(state,person) || !['lp_marry_yes', 'lp_marry_elopement'].includes(choiceId) ||
           state.relationships.some(isLivingSpouseRelationship)) return state;
       changed = { ...person, role: 'Spouse', married: true, affinity: clamp(person.affinity + 15, 0, 100) };
     }
-    return { ...state, relationships: state.relationships.map(r => r === person ? changed : r) };
+    return { ...state, relationships: state.relationships.map(r => r === person ? afterInteraction(state,changed,choiceId==='lp_spark_friends'?'boundary':spark?'court':'wedding',choiceId==='lp_spark_friends'?'You chose friendship.':spark?'You mutually chose to begin a relationship.':'You exchanged vows.') : r) };
   }
 
   // E. Welcome Newborn Child

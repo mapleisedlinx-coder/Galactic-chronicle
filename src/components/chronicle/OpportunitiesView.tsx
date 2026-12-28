@@ -18,7 +18,7 @@ type Props = Pick<ReturnType<typeof useChroniclePanel>,
   | 'nextYearForecast'
 >;
 
-export function OpportunitiesView({ panel }: { panel: Props }) {
+export function OpportunitiesView({ panel, only }: { panel: Props; only?: 'current' | 'past' }) {
   const {
     state,
     onResolveOpportunity,
@@ -34,7 +34,7 @@ export function OpportunitiesView({ panel }: { panel: Props }) {
 
   return (
     <>
-            {yearlyOpportunity && onResolveOpportunity && (
+            {only !== 'past' && yearlyOpportunity && onResolveOpportunity && (
               <CollapsibleSection
                 sectionKey="story_yearly_opportunity"
                 defaultOpen
@@ -76,7 +76,7 @@ export function OpportunitiesView({ panel }: { panel: Props }) {
             )}
 
             {/* Compact Collapsible Next Year Forecast */}
-            {nextYearForecast && (
+            {only !== 'past' && nextYearForecast && (
               <CollapsibleSection
                 id="story-next-year-forecast"
                 open={openNextForecast}
@@ -121,7 +121,7 @@ export function OpportunitiesView({ panel }: { panel: Props }) {
             )}
 
             {/* Compact Collapsible Year-in-Review Recap */}
-            {yearRecap && (
+            {only !== 'current' && yearRecap && (
               <CollapsibleSection
                 id="story-year-recap"
                 open={openYearRecap}

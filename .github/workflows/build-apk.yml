@@ -150,6 +150,9 @@ jobs:
             exit 1
           fi
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-reimagined.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-chronicle-navigation.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-people-galaxy.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-portraits.mjs
 
       - name: Save navigation screenshots
         if: always()

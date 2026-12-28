@@ -1,3 +1,4 @@
+import { bondFor,recordPersonInteraction,personBondLabel } from '../people/personality';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord, JobData } from '../types';
 import type { Story, Response } from '../lifeStories';
 import { storySeeds, seedById, type Seed } from './content';
@@ -161,7 +162,7 @@ function readiness(s:Life,a:DirectorArc,seed:Seed) {
  const intellect=seed.kind==='profession'&&['technical','flight','logistics','research','medical','force'].includes(seed.match);
  const skill=intellect?s.stats.intellect:s.stats.charisma;
  const contact=liveContact(s,a);
- return skill+(contact?Math.round(contact.affinity/8):0)+(a.chapters.at(-1)?.outcome==='supported'?10:0)-(s.stats.morale<30?8:0);
+ return skill+(contact?Math.round(contact.affinity/8)+Math.round((bondFor(s,contact).trust-55)/15):0)+(a.chapters.at(-1)?.outcome==='supported'?10:0)-(s.stats.morale<30?8:0);
 }
 function responseInfo(s:Life,c:GameCatalog,a:DirectorArc,seed:Seed,choice:DirectorChoice) {
  const phase=a.chapters.length,prev=a.chapters.at(-1);
@@ -215,7 +216,7 @@ function phaseText(s:Life,c:GameCatalog,a:DirectorArc,seed:Seed) {
  const old=a.chapters.at(-1)!;
  const opening='In '+formatGalacticYear(a.startedYear)+' on '+a.planetName+', you chose: “'+a.chapters[0].label+'.” ';
  const consequence=old.outcome==='strained'?'That attempt was difficult; the setback is still part of the story. ':old.outcome==='supported'||old.outcome==='recovered'?'Your earlier effort was remembered. ':old.outcome==='independent'?'You kept your own commitments, leaving the wider issue to others. ':'You did not take part; the issue continued without you. ';
- const absent=named&&!person?(s.relationships.some(r=>r.id===a.personId&&r.alive===false)?named+' has died. Their memory remains; they do not return. ':named+' is no longer available for this encounter. '):person?person.name+' remains in your circle. ':'';
+ const absent=named&&!person?(s.relationships.some(r=>r.id===a.personId&&r.alive===false)?named+' has died. Their memory remains; they do not return. ':named+' is no longer available for this encounter. '):person?person.name+' remains in your circle ('+personBondLabel(s,person).toLowerCase()+'). ':'';
  const change=(!world?'You no longer live on '+a.planetName+'; this reaches you through the historical record, not a local appointment. ':'')+(a.jobId&&!activeWork(s,c,a,seed)?'Your old role as '+a.jobTitle+' is no longer your current post. ':'')+(a.eraId!==s.eraId?'The original event belonged to '+era+', not the current era. ':'');
  return opening+consequence+(phase===1?seed.returning:seed.ending)+' '+absent+change;
 }
@@ -238,7 +239,7 @@ export function resolveDirectorChoice(s:Life,c:GameCatalog,arcId:string,year:num
  const stat=applyScaledStatMods(n,{morale:info.rawMorale});
  n={...n,stats:stat.stats,statProgress:stat.statProgress,forceLevel:stat.forceLevel,
   promotionMerit:clamp((n.promotionMerit??0)+info.merit,0,100),
-  relationships:info.bond&&r?n.relationships.map(x=>x.id===r.id?{...x,affinity:clamp(x.affinity+info.bond,0,100)}:x):n.relationships,
+  relationships:info.bond&&r?n.relationships.map(x=>x.id===r.id?recordPersonInteraction(n,{...x,affinity:clamp(x.affinity+info.bond,0,100)},info.bond>0?'listen':'argue',seed.title+' · '+info.label):x):n.relationships,
   factionRep:info.rep?{...n.factionRep,[n.factionId]:clamp((n.factionRep[n.factionId]??0)+info.rep,-100,100)}:n.factionRep};
  const outcome:DirectorChapter['outcome']=choice==='relief'?'supported':choice==='support'?(info.willSucceed?(a.chapters.at(-1)?.outcome==='strained'?'recovered':'supported'):'strained'):choice==='independent'?'independent':'declined';
  const receipt=info.label+'. '+(outcome==='supported'?(choice==='relief'?'Your contribution went into the local essentials fund.':'Your contribution was received and recorded.'):outcome==='recovered'?'You repaired part of the earlier setback without erasing it.':outcome==='strained'?'Your attempt was difficult; a later opportunity may allow you to repair the setback.':outcome==='independent'?'You preserved your own boundaries and perspective.':'The issue continued without your participation.')+' '+info.detail+'.';

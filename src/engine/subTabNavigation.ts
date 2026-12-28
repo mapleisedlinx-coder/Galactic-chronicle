@@ -8,15 +8,15 @@ import { checkSenateFloorDutyAccess } from './ageAndRoleGates';
 import { isActiveJediYoungling } from './jediYounglingRecruitment';
 
 export type StorySubTab = 'feed' | 'play' | 'dispatch' | 'archive';
-export type SelfSubTab = 'overview' | 'living' | 'family' | 'wealth' | 'gear';
+export type SelfSubTab = 'overview' | 'living' | 'family' | 'wealth' | 'gear' | 'year' | 'adventures' | 'news' | 'codex';
 export type PathSubTab = 'duty' | 'company' | 'jobs' | 'missions' | 'ops';
 export type PathOpsDeskId = 'syndicate' | 'fleet_covert' | 'sovereignty' | 'supremacy';
-export type GalaxySubTab = 'holomap' | 'factions' | 'timeline' | 'senate';
+export type GalaxySubTab = 'holomap' | 'factions' | 'timeline' | 'senate' | 'news' | 'codex';
 
-export const STORY_SUBTAB_ORDER: StorySubTab[] = ['feed', 'play', 'dispatch', 'archive'];
+export const STORY_SUBTAB_ORDER: StorySubTab[] = ['feed', 'archive'];
 export const SELF_SUBTAB_ORDER: SelfSubTab[] = ['living', 'family', 'wealth', 'gear'];
 export const PATH_SUBTAB_ORDER: PathSubTab[] = ['duty', 'company', 'jobs', 'missions', 'ops'];
-export const GALAXY_SUBTAB_ORDER: GalaxySubTab[] = ['holomap', 'factions', 'timeline', 'senate'];
+export const GALAXY_SUBTAB_ORDER: GalaxySubTab[] = ['holomap', 'factions', 'timeline', 'news', 'codex', 'senate'];
 
 export function resolveStorySubTab(raw: string | null | undefined): StorySubTab {
   switch (raw) {
@@ -45,9 +45,15 @@ export function resolveSelfSubTab(
   raw: string | null | undefined,
   isPrison = false
 ): SelfSubTab {
-  if (isPrison) return 'wealth';
+  if (isPrison && raw !== 'news' && raw !== 'codex' && raw !== 'year') return 'wealth';
   switch (raw) {
     case 'overview': return 'overview';
+    case 'year': return 'year';
+    case 'adventures': return 'adventures';
+    case 'dispatch':
+    case 'news': return 'news';
+    case 'lore_codex':
+    case 'codex': return 'codex';
     case 'living':
     case 'daily':
     case 'health':
@@ -120,6 +126,10 @@ export function resolveGalaxySubTab(
   senateUnlocked = false
 ): GalaxySubTab {
   switch (raw) {
+    case 'dispatch':
+    case 'news': return 'news';
+    case 'lore_codex':
+    case 'codex': return 'codex';
     case 'holomap':
     case 'map':
     case 'travel':
@@ -207,9 +217,9 @@ export function getVisibleGalaxySubTabs(
   showAllUnlocked = false
 ): GalaxySubTab[] {
   if (!showAllUnlocked && state.age <= 12) {
-    return ['holomap', 'factions'];
+    return ['holomap', 'factions', 'news', 'codex'];
   }
-  const tabs: GalaxySubTab[] = ['holomap', 'factions', 'timeline'];
+  const tabs: GalaxySubTab[] = ['holomap', 'factions', 'timeline', 'news', 'codex'];
   if (isGalaxySenateUnlocked(state, catalog, showAllUnlocked)) {
     tabs.push('senate');
   }
@@ -242,14 +252,18 @@ export function getCanonicalSubTabLabel(
   switch (tab) {
     case 'chronicle': {
       const resolved = resolveStorySubTab(rawView);
-      if (resolved === 'feed') return 'Today';
+      if (resolved === 'feed') return 'History';
       if (resolved === 'play') return 'Adventures';
       if (resolved === 'dispatch') return 'News';
-      return 'Archive';
+      return 'Story Maker';
     }
     case 'assets':
     case 'self': {
       const resolved = resolveSelfSubTab(rawView, isPrison);
+      if (resolved === 'year') return 'Year plans';
+      if (resolved === 'adventures') return 'Adventures';
+      if (resolved === 'news') return 'News';
+      if (resolved === 'codex') return 'Lore';
       if (isPrison) return 'Cell';
       if (resolved === 'overview') return 'Overview';
       if (resolved === 'living') return 'Living';
@@ -270,6 +284,8 @@ export function getCanonicalSubTabLabel(
       if (resolved === 'holomap') return 'Map';
       if (resolved === 'factions') return 'Factions';
       if (resolved === 'timeline') return 'Timeline';
+      if (resolved === 'news') return 'News';
+      if (resolved === 'codex') return 'Lore';
       return 'Senate';
     }
   }

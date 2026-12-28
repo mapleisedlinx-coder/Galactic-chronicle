@@ -59,3 +59,6 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
+
+### 9.4 — People of the Galaxy
+[People and Chronicle guide](docs/people-of-the-galaxy.md). Open **My Life → Your circle** (or Find **People of the Galaxy**) to see personality, values, ambitions, trust, grievances and actual NPC connections. Respond to their own stories directly in **Your year**. Chronicle is now dedicated to **History** and **Story Maker**; current activities and news are relocated rather than removed.

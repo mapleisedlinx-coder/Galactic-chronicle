@@ -27,6 +27,10 @@ export const DirectoryContext = createContext<QuickJumpDestination[]>([]);
 const selfGroups: Record<string, ReturnType<typeof getLifeStageProfile>['visibleSelfSubTabs'][number]> =
   {
     overview: 'family_daily',
+    year: 'family_daily',
+    adventures: 'family_daily',
+    news: 'family_daily',
+    codex: 'family_daily',
     living: 'family_daily',
     home: 'family_daily',
     health: 'family_daily',
@@ -63,19 +67,20 @@ export function useDirectory(
     const military = s.serviceRecord || classifyMilitaryCareer(getJobById(c, s.currentJobId));
     const items: QuickJumpDestination[] = routes.flatMap(
       ([key, category, label, tab, view, hint, anchor]) => {
-        if (['free-activities','year','circle','conditions'].includes(key) && s.sandboxRules?.challenge != null) return [];
+        if (['free-activities','year','circle','conditions','people-of-the-galaxy'].includes(key) && s.sandboxRules?.challenge != null) return [];
         if ((key === 'cell' && !s.prison) || (key === 'youth' && s.age >= 18)) return [];
         if (key === 'last-seat' && !s.world) return [];
         if (key === 'winds' && !profile.visibleSelfSubTabs.includes('trade_market') && !s.prison) {
-          tab = 'chronicle';
-          view = 'dispatch';
+          tab = 'self';
+          view = 'news';
         }
+        if (['dispatch', 'codex'].includes(key) && (s.age < 13 || s.prison) && !all) tab = 'self';
         if (key === 'bacta' && (s.activeInjury || s.stats.health < 75)) {
           hint = 'Treat injuries with bacta therapy or a prosthetic';
         }
         const lock = () => {
           if (key === 'free-activities') return socialLock(s);
-          if (['year','circle','conditions','galaxy-of-stories'].includes(key) && !s.alive) return 'This life has ended';
+          if (['year','circle','conditions','galaxy-of-stories','people-of-the-galaxy'].includes(key) && !s.alive) return 'This life has ended';
           if ((key === 'shadows' || key === 'ascendancy') && s.age < 18) return 'Age 18+';
           if (key === 'odyssey' || key === 'bloodlines') {
             if (s.prison) return 'In prison';
@@ -88,13 +93,13 @@ export function useDirectory(
           }
           if (
             s.prison &&
-            (((tab === 'self' || tab === 'assets') && key !== 'cell') ||
+            (((tab === 'self' || tab === 'assets') && !['cell','dispatch','codex','year-plans'].includes(key)) ||
               ['adventures', 'shadows', 'ascendancy', 'frontlines', 'destinies', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
           )
             return 'In prison';
           if (
             (tab === 'self' || tab === 'assets') &&
-            key !== 'cell' &&
+            !['cell','dispatch','codex','year-plans'].includes(key) &&
             !profile.visibleSelfSubTabs.includes(selfGroups[view])
           )
             return 'Later in life';
@@ -201,7 +206,9 @@ export function useDirectory(
       }
     }
     const actionTab = (group:string,view:string):PrimaryTabId=>{
-      if(group==='Story'||view==='saga_crawl'||view==='lore_codex'||view==='play') return 'chronicle';
+      if(view==='lore_codex'||view==='codex') return (s.age<13||s.prison)&&!all?'self':'galaxy';
+      if(view==='play') return 'self';
+      if(group==='Story'||view==='saga_crawl') return 'chronicle';
       if(group==='Galaxy'||view==='holomap'||view==='timeline'||view==='senate'||view==='wars')return 'galaxy';
       if(group==='Work'||view==='fleet_covert'||view==='racing_guild'||view==='duty')return 'path';
       if(group==='Money'||['gear','crime','shop','ships'].includes(view))return 'assets';
@@ -261,6 +268,14 @@ function openContainers(key: string) {
     if (tools && !tools.open) tools.open = true;
     document.querySelector<HTMLButtonElement>('[data-testid="drawer-filter-all"][aria-pressed="false"]')?.click();
   }
+  // Adventures now have their own My Life tile; reveal the exact console, not just its container.
+  const adventureConsole = key === 'afterlight' ? 'afterlight'
+    : key === 'living-galaxy' ? 'living_galaxy'
+    : key === 'expansion-packs-desk' ? 'expansion_packs' : null;
+  if (adventureConsole) {
+    document.querySelector<HTMLButtonElement>('[data-testid="chronicle-story-consoles-toggle"][aria-expanded="false"]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-testid="chronicle-story-consoles-tab-' + adventureConsole + '"][aria-selected="false"]')?.click();
+  }
   const tab = consoles.get(key);
   const family = ['bloodlines','family-album','letters'].includes(key);
   const drawer = family ? 'life-more-family'
@@ -285,7 +300,13 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
     const el =
       document.getElementById(key) ??
       document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
-    if (el) { revealLifeTools(el); if(key.startsWith('circle-person-')) openContainers(key); }
+    if (el) {
+      revealLifeTools(el);
+      if(key.startsWith('circle-person-')) openContainers(key);
+      if (['chronicle-log','story-saga-holocron'].includes(key)) {
+        el.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]')?.click();
+      }
+    }
     if (!el || !el.getClientRects().length) {
       openContainers(key);
       if (key === 'droid-workshop-section') {

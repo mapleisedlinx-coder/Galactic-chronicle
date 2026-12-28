@@ -1,3 +1,4 @@
+import { romanceReady } from './people/personality';
 import { AGE_GATES } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import { remember, isPartner } from './sharedLife';
@@ -68,7 +69,7 @@ export function eligibleAdult(r: Person) {
 
 export function canInvite(s: Life, r: Person) {
   return s.alive && !s.prison && s.age >= MIN_MARRIAGE_AGE && eligibleAdult(r) &&
-    ['Admirer', 'Friend', 'Coworker'].includes(r.role) && r.affinity >= 62 &&
+    ['Admirer', 'Friend', 'Coworker'].includes(r.role) && r.affinity >= 62 && romanceReady(s,r) &&
     !s.relationships.some(isPartner);
 }
 

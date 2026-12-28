@@ -1,3 +1,4 @@
+import { romanceReady } from '../people/personality';
 import { prependChronicle } from '../chronicle/entries';
 import { afterInteraction } from '../sharedLife';
 import { clampInteger as clamp } from '../limits';
@@ -222,7 +223,7 @@ export function evaluateLivingArcEvent(
   const partner = hasLivingPartnerOrSpouse(state);
   if (age >= MIN_MARRIAGE_AGE && age <= 54 && !partner && isArcCooldownReady(state, 'arc_romance', 2) && rng() < 0.34) {
     const name = makePartnerName(rng, state.relationships);
-    const sp = pick(era.speciesPool, rng)?.name ?? 'Human';
+    const sp = pick(era.speciesPool.filter(p=>p.id!=='droid'), rng)?.name ?? 'Human';
     return {
       id: `arc_romance_meet__${encodeURIComponent(name)}__${encodeURIComponent(sp)}`,
       title: `A Chance Meeting: ${name}`,
@@ -259,7 +260,7 @@ export function evaluateLivingArcEvent(
   if (
     partner &&
     (partner.role === 'Partner' || partner.role === 'partner') &&
-    partner.affinity >= 68 &&
+    romanceReady(state,partner) && partner.affinity >= 68 &&
     age >= 20 &&
     isArcCooldownReady(state, 'arc_marriage', 2) &&
     rng() < 0.45
@@ -635,7 +636,7 @@ export function applyLivingArcPostChoice(
     const [, rawName, rawSpecies] = eventId.split('__');
     const name = decodeURIComponent(rawName ?? 'Companion');
     const species = decodeURIComponent(rawSpecies ?? 'Human');
-    if (state.relationships.some((r) => r.name === name)) return state;
+    if (species.toLowerCase()==='droid'||state.prison||state.relationships.some((r) => r.name === name)||choiceId==='arc_romance_accept'&&hasLivingPartnerOrSpouse(state)) return state;
     return {
       ...state,
       relationships: [
@@ -655,11 +656,12 @@ export function applyLivingArcPostChoice(
 
   // 4. Marriage proposal
   if (eventId.startsWith('arc_marriage_propose__') && choiceId === 'arc_marriage_yes' && state.age >= MIN_MARRIAGE_AGE) {
-    const targetId = decodeURIComponent(eventId.split('__')[1] ?? '');
+    const target=state.relationships.find(r=>eventId==='arc_marriage_propose__'+encodeURIComponent(r.id));
+    if(!target||target.role.toLowerCase()!=='partner'||!romanceReady(state,target)||state.prison||state.relationships.some(r=>r.role==='Spouse'&&r.alive!==false))return state;
     return {
       ...state,
       relationships: state.relationships.map((r) =>
-        (r.id === targetId || r.role === 'Partner') && r.alive !== false && (r.age ?? 0) >= MIN_MARRIAGE_AGE && !r.isChild && !r.isInLaw
+        r.id === target.id && r.alive !== false && !r.detained && (r.age ?? 0) >= MIN_MARRIAGE_AGE && !r.isChild && !r.isInLaw
           ? { ...r, role: 'Spouse', married: true, affinity: clamp((r.affinity ?? 75) + 12, 0, 100) }
           : r
       ),

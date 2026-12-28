@@ -2,6 +2,8 @@ import React from 'react';
 import { useId, useMemo } from 'react';
 import { deriveCharacterVisual, type AvatarStatusBadge, type CharacterVisualInput } from '../../engine/characterVisual';
 import { HighDetailPortraitSvg } from './Portrait';
+import { CinematicFace } from './CinematicFace';
+import { selectCinematicPortrait } from '../../engine/portraitArt';
 
 export interface CharacterAvatarProps extends CharacterVisualInput {
   eraId?: string;
@@ -120,6 +122,8 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
       ]
     );
 
+    const face = selectCinematicPortrait(profile,visualInput.age);
+    const helmeted = Boolean(profile.serviceHelmet||profile.wearsMandoHelmet);
     const badgeSummary = profile.statusBadges.map((b) => b.label).join('; ');
     const badgeKinds = profile.statusBadges.map((b) => b.kind).join(',');
     const evolutionFlags = [
@@ -145,7 +149,10 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         data-evolution={evolutionFlags}
         data-corruption={profile.darkSideCorruptionLevel}
         data-rank-bars={profile.rankInsigniaBars}
-        data-portrait-mode="svg128"
+        data-portrait-mode={helmeted?'helmet-svg128':'cinematic-webp'}
+        data-portrait-lineage={face.lineage}
+        data-portrait-age={profile.ageStage}
+        data-portrait-cell={face.row+':'+face.column}
         data-status-badges={badgeKinds}
         className={`relative shrink-0 select-none ${SIZE_CLASSES[size]} ${className}`}
         style={{
@@ -160,7 +167,8 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
             profile.isDeceased ? 'grayscale opacity-75' : ''
           }`}
         >
-          <HighDetailPortraitSvg profile={profile} uid={uid} age={visualInput.age} eraId={visualInput.eraId} scars={visualInput.battleScarsCount} />
+          {helmeted ? <HighDetailPortraitSvg profile={profile} uid={uid} age={visualInput.age} eraId={visualInput.eraId} scars={visualInput.battleScarsCount} /> :
+            <CinematicFace profile={profile} portrait={face} uid={uid} age={visualInput.age} eraId={visualInput.eraId} scars={visualInput.battleScarsCount} />}
 
           {/* Subtle corner holo-reticles for medium and larger frames */}
           {size !== 'sm' && (

@@ -47,7 +47,7 @@ export function FocusView({ panel }: { panel: Props }) {
 
   return (
     <>
-            {/* Focus Mode Segmented Toggle: keeps priority alerts & chronicle front-and-center on mobile */}
+            {/* Focus Mode Segmented Toggle: keeps current decisions and priority alerts front-and-center on mobile */}
             <div className="focus-mode-bar" data-testid="focus-mode-bar">
               {state.alive && !state.prison && !interruptWorld && onCommitExpansionState ? (
                 <Destinies state={state} commit={onCommitExpansionState} />
@@ -55,11 +55,11 @@ export function FocusView({ panel }: { panel: Props }) {
                 <strong>{focusMode ? 'Focus Mode' : 'Full Datapad'}</strong>
                 <span>
                   {focusMode
-                    ? 'Priority alerts & log only'
+                    ? 'Priority alerts & current decisions'
                     : 'All routines & consoles inline'}
                 </span>
               </div>}
-              <div className="focus-mode-switch" role="group" aria-label="Story feed view mode">
+              <div className="focus-mode-switch" role="group" aria-label="Year plans view mode">
                 <button
                   type="button"
                   title="Show all routines and consoles"
@@ -74,7 +74,7 @@ export function FocusView({ panel }: { panel: Props }) {
                 </button>
                 <button
                   type="button"
-                  title="Show priority alerts and the chronicle"
+                  title="Show priority alerts and current decisions"
                   data-testid="focus-mode-focused"
                   aria-pressed={focusMode}
                   onClick={() => {

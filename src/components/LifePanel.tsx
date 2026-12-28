@@ -235,6 +235,12 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
         <UnifiedCommandDesk model={empireDesk} onAction={handleEmpireDeskAction} />
       )}
 
+      {!assets && activeTile === 'year' && props.yearDesk}
+      {!assets && activeTile === 'adventures' && props.adventuresDesk}
+      {!assets && activeTile === 'family' && props.successionDesk}
+      {!assets && activeTile === 'news' && props.newsDesk}
+      {!assets && activeTile === 'codex' && props.codexDesk}
+
       {/* ── OVERVIEW (My Life) ── */}
       {!assets && activeTile === 'overview' && onCommitExpansionState && (
         <LifeOverview
@@ -247,7 +253,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
       )}
 
       {/* ── DETENTION LOCKDOWN (Auto-shown when Incarcerated) ── */}
-      {state.prison && (
+      {state.prison && activeTile === 'wealth' && (
         <Suspense fallback={SectionFallback}>
           <DetentionView panel={panel} />
         </Suspense>

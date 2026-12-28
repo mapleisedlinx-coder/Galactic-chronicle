@@ -1,3 +1,5 @@
+import { bondFor,identityFor,recordPersonInteraction } from '../people/personality';
+import { isKinIneligibleForRomance,isLivingSpouseRelationship } from '../personal/relationships';
 import { clampInteger as clamp } from '../limits';
 import { extractDynastySurname, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
@@ -52,7 +54,6 @@ export function tickNpcAutonomyYear(
   const nextRels: RelationshipRecord[] = rels.map((r) => ({ ...r }));
   const newLogs: CharacterState['chronicle'] = [];
   let moraleDelta = 0;
-  let creditsGift = 0;
   let beats = 0;
 
   // 1. Grandchild birth from a married adult child (cap 4 grandchildren)
@@ -60,7 +61,7 @@ export function tickNpcAutonomyYear(
   if (existingGrandkids < 4 && beats < 2) {
     const marriedChild = nextRels.find(
       (r) =>
-        r.alive !== false &&
+        r.alive !== false && !r.detained && (r.speciesId!=='droid'&&r.species?.toLowerCase()!=='droid') &&
         r.isChild === true &&
         r.married === true &&
         (r.age ?? 0) >= 24 &&
@@ -98,7 +99,7 @@ export function tickNpcAutonomyYear(
   if (beats < 2) {
     const singleChild = nextRels.find(
       (r) =>
-        r.alive !== false &&
+        r.alive !== false && !r.detained && (r.speciesId!=='droid'&&r.species?.toLowerCase()!=='droid') &&
         r.isChild === true &&
         !r.married &&
         (r.age ?? 0) >= 22 &&
@@ -126,7 +127,7 @@ export function tickNpcAutonomyYear(
   if (beats < 2) {
     const adultContact = nextRels.find(
       (r) =>
-        r.alive !== false &&
+        r.alive !== false && !r.detained && !r.autonomousLife &&
         (r.age ?? 0) >= 20 &&
         (r.role === 'Friend' || r.role === 'Sibling' || r.role === 'Partner' || r.role === 'Spouse' || r.isChild === true) &&
         !r.occupation
@@ -134,9 +135,7 @@ export function tickNpcAutonomyYear(
     if (adultContact && rng() < 0.2) {
       const roleTitle = pick(NPC_CAREERS, rng);
       adultContact.occupation = roleTitle;
-      if (adultContact.affinity >= 70) {
-        creditsGift = 850;
-      }
+      // An NPC's job does not create a player referral fee out of thin air.
       beats += 1;
       newLogs.push({
         id: makeLogId('npc_career', state.currentYear, state.age, state.chronicle.length + newLogs.length + 1),
@@ -144,10 +143,7 @@ export function tickNpcAutonomyYear(
         age: state.age,
         type: 'life',
         title: `${adultContact.name} Rises to ${roleTitle}`,
-        body:
-          creditsGift > 0
-            ? `Your close tie ${adultContact.name} landed a prestigious post as ${roleTitle} and shared a +${creditsGift.toLocaleString()} cr referral fee.`
-            : `${adultContact.name} independently climbed into a new post as ${roleTitle}.`,
+        body: `${adultContact.name} independently climbed into a new post as ${roleTitle}.`,
       });
     }
   }
@@ -156,8 +152,6 @@ export function tickNpcAutonomyYear(
 
   return {
     ...state,
-    credits: state.credits + creditsGift,
-    peakCredits: Math.max(state.peakCredits, state.credits + creditsGift),
     stats: {
       ...state.stats,
       morale: clamp(state.stats.morale + moraleDelta, 0, 100),
@@ -206,22 +200,24 @@ export function evaluateNpcBetrayalEvent(
 ): EventData | null {
   if (!state.alive || state.prison || state.age < 22) return null;
   const emp = ensureTycoonEmpireState(state);
-  if (emp.lastBetrayalYear && state.currentYear - emp.lastBetrayalYear < 6) return null;
+  if (emp.lastBetrayalYear != null && state.currentYear - emp.lastBetrayalYear < 6) return null;
 
   const seen = new Set(state.triggeredUniqueEvents ?? []);
   const candidates = (state.relationships ?? []).filter(
     (r) =>
-      r.alive !== false &&
-      r.role !== 'Rival' &&
+      r.alive !== false && !r.detained && !isKinIneligibleForRomance(r) && !isLivingSpouseRelationship(r) && r.role!=='Partner' &&
+      r.role !== 'Rival' && !(r.sharedLife?.owner===state.id&&r.sharedLife.estranged) &&
       !seen.has(`betrayed:${r.id}`) &&
       (r.age ?? 0) >= 18 &&
-      (r.affinity < 52 || (state.credits >= 25000 && r.role !== 'Child' && r.affinity < 72))
+      (r.affinity < 52 || bondFor(state,r).grievance>=35 || (state.credits >= 25000 && r.affinity < 72 && bondFor(state,r).trust<65)) &&
+      !(bondFor(state,r).trust>=78&&identityFor(r).traits.loyalty>=60)
   );
   if (candidates.length === 0) return null;
   if (rng() > 0.14) return null;
 
   const suspect = candidates[Math.floor(rng() * candidates.length) % candidates.length];
-  const skimAmount = Math.min(Math.max(1200, Math.round(state.credits * 0.1)), 12000);
+  const financial=!!state.businessEmpire?.companyName;
+  const confidence=!!suspect.sharedLife?.trusted||bondFor(state,suspect).confidenceKnown;
   const encodedId = encodeURIComponent(suspect.id);
 
   return {
@@ -232,14 +228,14 @@ export function evaluateNpcBetrayalEvent(
     max_age: 150,
     force_sensitive_only: false,
     weight: 9,
-    prompt: `Encrypted ledger audits reveal ${suspect.name} (${suspect.role}) quietly leaked your private trade margins to a rival house in exchange for ${skimAmount.toLocaleString()} cr.`,
+    prompt: financial? `A colleague reports that ${suspect.name} shared private information about ${state.businessEmpire!.companyName} without your permission. The relationship was already strained.` : `${confidence?`You learn that ${suspect.name} repeated something you shared in confidence.`:`A mutual acquaintance tells you ${suspect.name} has been speaking harshly about you. You did not hear it firsthand.`} You have a difficult decision about how to go forward.`,
     choices: [
       makeBetrayalChoice(
         'betrayal_expose',
-        `Expose & Claw Back (+${Math.round(skimAmount * 0.85).toLocaleString()} cr)`,
-        `You present airtight holo-proof before sector arbiters—recovering your losses and cutting ${suspect.name} out of your inner circle.`,
+        'Confront them and end the association',
+        `You make clear that their actions were unacceptable and end your association with ${suspect.name}.`,
         {
-          credits_delta: Math.round(skimAmount * 0.85),
+          credits_delta: 0,
           stat_changes: { intellect: 3, morale: 4 },
           reputation_delta: { [state.factionId]: 5 },
           risk_hint: 'Turns contact into Rival',
@@ -247,28 +243,29 @@ export function evaluateNpcBetrayalEvent(
       ),
       makeBetrayalChoice(
         'betrayal_confront_forgive',
-        `Confront Privately & Rebuild Trust (-${Math.round(skimAmount * 0.25).toLocaleString()} cr)`,
-        `Behind closed doors, ${suspect.name} breaks down and returns the remaining files. Mercy turns a fracture into fierce loyalty.`,
+        'Confront privately and attempt to rebuild trust',
+        `You speak privately with ${suspect.name}. You leave the possibility of reconciliation open without forgetting what happened.`,
         {
-          credits_delta: -Math.round(skimAmount * 0.25),
+          credits_delta: 0,
           stat_changes: { charisma: 4, morale: 6 },
-          risk_hint: 'Restores bond +25',
+          risk_hint: 'Bond +25; trust recovers gradually',
         }
       ),
       makeBetrayalChoice(
         'betrayal_turn_double',
-        'Feed Them False Intel to Trap Rivals',
-        `You let ${suspect.name} pass doctored coordinates—bankrupting the rival speculators and netting a crisp windfall!`,
+        'Document the breach and set firm boundaries',
+        `You preserve a record of what happened and limit the information you share with ${suspect.name} going forward.`,
         {
-          credits_delta: Math.round(skimAmount * 1.15),
+          credits_delta: 0,
           stat_changes: { intellect: 4, charisma: 2, morale: 8 },
-          risk_hint: 'Outplays rival house',
+          risk_hint: 'Distance and lasting memory',
         }
       ),
     ],
   };
 }
 
+const availableBetrayalTarget=(r:RelationshipRecord)=>r.alive!==false&&!r.detained&&!isKinIneligibleForRomance(r)&&!isLivingSpouseRelationship(r)&&r.role!=='Partner'&&(r.age??0)>=18;
 export function applyNpcBetrayalPostChoice(
   state: CharacterState,
   eventId: string,
@@ -288,8 +285,9 @@ export function applyNpcBetrayalPostChoice(
   };
 
   if (eventId.startsWith('npc_betrayal__')) {
-    const parts = eventId.split('__');
-    const targetId = decodeURIComponent(parts[1] ?? '');
+    const target=state.relationships.find(r=>eventId==='npc_betrayal__'+encodeURIComponent(r.id)+'__'+state.currentYear);
+    if(!target||!availableBetrayalTarget(target))return state;
+    const targetId=target.id;
     nextState = {
       ...nextState,
       triggeredUniqueEvents: Array.from(
@@ -300,21 +298,21 @@ export function applyNpcBetrayalPostChoice(
       nextState = {
         ...nextState,
         relationships: nextState.relationships.map((r) =>
-          r.id === targetId ? { ...r, role: 'Rival', affinity: 10 } : r
+          r.id === targetId ? recordPersonInteraction(state,{ ...r, role: 'Rival', affinity: 10 },'betray','A breach of trust ended the association.') : r
         ),
       };
     } else if (choiceId === 'betrayal_confront_forgive') {
       nextState = {
         ...nextState,
         relationships: nextState.relationships.map((r) =>
-          r.id === targetId ? { ...r, affinity: clamp(r.affinity + 25, 0, 100) } : r
+          r.id === targetId ? recordPersonInteraction(state,recordPersonInteraction(state,{ ...r, affinity: clamp(r.affinity + 25, 0, 100) },'betray','A serious breach of trust.'),'forgive','You attempted to reconcile without erasing the harm.') : r
         ),
       };
     } else if (choiceId === 'betrayal_turn_double') {
       nextState = {
         ...nextState,
         relationships: nextState.relationships.map((r) =>
-          r.id === targetId ? { ...r, affinity: clamp(r.affinity - 15, 0, 100) } : r
+          r.id === targetId ? recordPersonInteraction(state,{ ...r, affinity: clamp(r.affinity - 15, 0, 100) },'breach','You set a boundary after a breach of trust.') : r
         ),
       };
     }

@@ -2,11 +2,9 @@ import { Afterlight, LivingGalaxy } from './LazyConsoles';
 import React, { Suspense, useMemo, useState } from 'react';
 import { AlertTriangle, Award, Coins, Radio } from 'lucide-react';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
-import { Butterfly } from './Butterfly';
 import { buildChronicleCommandDesk } from '../engine/commandDesk';
 import { LivingTestamentModal } from './LivingTestamentModal';
-import { formatGalacticYear, formatTempEraEventEffectSummary } from '../engine/engine';
-import { TabActionGrid } from './TabActionGrid';
+import { formatTempEraEventEffectSummary } from '../engine/engine';
 import { CollapsibleSection } from './CollapsibleSection';
 import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import { hasPendingRoutineDecision } from '../engine/training';
@@ -16,7 +14,6 @@ import { TodayPriorityDeck } from './TodayPriorityDeck';
 import { EraPrologueCard } from './EraPrologueCard';
 import { LivingGalaxy5Card } from './LivingGalaxy5Card';
 import type { TodayCardTarget } from '../engine/todayDeck';
-import { resolveStorySubTab } from '../engine/subTabNavigation';
 import { StoryExportReaderModal, useChroniclePanel } from './chronicle/useChroniclePanel';
 import type { ChroniclePanelProps } from './chronicle/useChroniclePanel';
 import { FocusView } from './chronicle/FocusView';
@@ -28,29 +25,34 @@ import { ArchiveView } from './chronicle/ArchiveView';
 
 export type { ChronicleSubTabId } from './chronicle/useChroniclePanel';
 
-export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
+export const ChroniclePanel: React.FC<ChroniclePanelProps & { mode?: 'history' | 'year' | 'adventures' | 'news' | 'codex' | 'succession' }> = React.memo(
   (props) => {
-  const panel = useChroniclePanel(props);
+  const mode = props.mode ?? 'history';
+  const liveSubTab = mode === 'year' ? 'feed' : mode === 'adventures' ? 'play' : mode === 'news' ? 'dispatch' : 'archive';
+  const panel = useChroniclePanel(mode === 'history' ? {
+    ...props, activeSubTab: props.activeSubTab === 'play' || props.activeSubTab === 'dispatch' ? 'feed' : props.activeSubTab,
+  } : {
+    ...props, activeSubTab: liveSubTab, requestedSubTab: undefined, onSubTabChange: undefined,
+  });
   const {
     state,
     catalog,
     onAgeUp,
     interruptWorld,
-    turnControls,
     onSelectTab,
     onCommitExpansionState,
     onRunRoutineAndAdvance,
     onRunSmartYears,
     activeSubTab,
     handleSelectSubTab,
-    setLogOpen,
     focusMode,
     storyReaderState,
     setStoryReaderState,
     era,
     activeFaction,
     promoEligible,
-    storyTiles,
+    handleDownloadFeedStory,
+    onSelectAction,
   } = panel;
 
   const [testamentOpen, setTestamentOpen] = useState(false);
@@ -64,66 +66,58 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
       return;
     }
     if (actionId === 'chronicle_history') {
-      if (activeSubTab !== 'feed') handleSelectSubTab('feed');
-      setLogOpen(true);
-      requestAnimationFrame(() =>
-        document.getElementById('chronicle-log')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-      );
+      onSelectTab?.('chronicle', { targetSubTab: 'feed' });
     }
   };
 
   return (
       <div className="datapad-stack">
-        {/* Single-Row Segmented Bar (Top of Story Tab) */}
-        <TabActionGrid
-          ariaLabel="Chronicle sections"
-          related={activeSubTab === 'dispatch' ? [['wars','Front lines'], ['winds','Trade Winds']] :
-            activeSubTab === 'play' ? [['afterlight','Afterlight']] :
-            [['recorder','Family archive'], ['letters','Letters'], ['legacy','Legacy']]}
-          testIdPrefix="story-subtab"
-          items={storyTiles}
-          activeId={activeSubTab}
-          onChange={handleSelectSubTab}
-          rightSlot={activeSubTab === 'feed' ? <button data-testid="jump-log" className="rounded-md px-2.5 min-h-[36px] bg-[#172638] text-[#aad9ff] font-bold text-xs whitespace-nowrap" onClick={()=>{
-            setLogOpen(true);
-            requestAnimationFrame(()=>document.getElementById('chronicle-log')?.scrollIntoView({block:'start'}))
-          }}>History</button> : undefined}
-          summary={
-            <>
-              {era?.shortName ?? era?.name ?? state.eraId} · {formatGalacticYear(state.currentYear)}
-              <span className="text-[#ffce80] font-semibold max-[479px]:hidden"> ·{' '}
-                {state.sandboxRules?.unlimitedActions?'Unlimited actions':`${state.actionsRemaining}/${state.maxActionsPerYear} actions`}
-              </span>
-            </>
-          }
-        />
+        {mode === 'history' && (
+          <>
+            <nav className="grid grid-cols-2 gap-2 rounded-xl border border-white/15 bg-[#11151B] p-2"
+              data-testid="story-subtab-segmented-bar" role="tablist" aria-label="Chronicle sections">
+              {([{id:'feed',label:'History'}, {id:'archive',label:'Story Maker'}] as const).map(tab => (
+                <button key={tab.id} type="button" role="tab"
+                  aria-selected={(activeSubTab === 'archive' ? 'archive' : 'feed') === tab.id}
+                  data-testid={'story-subtab-'+tab.id}
+                  onClick={() => handleSelectSubTab(tab.id)}
+                  className={`min-h-[44px] rounded-lg border px-3 text-sm font-semibold ${(activeSubTab === 'archive' ? 'archive' : 'feed') === tab.id ? 'border-[var(--theme-accent,#D98A2B)] bg-[#2A2015] text-white' : 'border-white/10 text-[#C4D0E1]'}`}
+                  onKeyDown={e => {
+                    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                      e.preventDefault();
+                      const next = tab.id === 'feed' ? 'archive' : 'feed';
+                      e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-testid="story-subtab-${next}"]`)?.focus();
+                    }
+                  }}>
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+            {activeSubTab !== 'archive' ? (
+              <div className="space-y-3" data-testid="chronicle-history-only">
+                <HistoryView panel={panel} />
+                <OpportunitiesView panel={panel} only="past" />
+              </div>
+            ) : (
+              <div className="space-y-3" data-testid="chronicle-story-only">
+                <div className="rounded-lg border border-white/15 bg-[#11151B] p-3 grid gap-2 sm:grid-cols-2">
+                  <button type="button" data-testid="story-maker-export" className="min-h-[44px] rounded-lg border border-amber-500/40 px-3 text-sm font-semibold text-amber-200" onClick={handleDownloadFeedStory}>Read &amp; export your story (.txt)</button>
+                  {onSelectAction && <button type="button" data-testid="story-maker-memories" className="min-h-[44px] rounded-lg border border-sky-500/40 px-3 text-sm font-semibold text-sky-200" onClick={() => onSelectAction('story_engine')}>Memories &amp; legends archive</button>}
+                </div>
+                <ArchiveView panel={panel} only="story" />
+              </div>
+            )}
+          </>
+        )}
 
-        {turnControls}
-
-        <UnifiedCommandDesk model={chronicleDesk} onAction={handleChronicleDeskAction} />
-
-        {/* Playable What-If Timeline Branching & Side-by-Side Outcome Comparison */}
-        <div
-          data-testid="chronicle-butterfly-hub"
-          className="rounded-xl border border-[#243449] bg-[#0D141F] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-        >
-          <div className="min-w-0 space-y-0.5">
-            <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#7DD3FC]">
-              What-If Timeline Studio · Side-by-Side Outcome Diff
-            </div>
-            <p className="text-xs text-[#CBD5E1] leading-snug">
-              Fork from any recorded turning point or today into a separate save slot without touching your original life, then compare credits, allies, careers, and borders side by side.
-            </p>
-          </div>
-          <div className="shrink-0">
-            <Butterfly life={state} />
-          </div>
-        </div>
+        {mode === 'succession' && state.alive && !state.prison && !interruptWorld && (
+          <UnifiedCommandDesk model={chronicleDesk} onAction={handleChronicleDeskAction} />
+        )}
 
         {/* ============================================================
             1. FEED — Immediately above the fold, zero stacked clutter
            ============================================================ */}
-        {activeSubTab === 'feed' && (
+        {mode === 'year' && (
           <div className="space-y-3">
             {/* Interactive Today Priority Deck (Top 4–6 Priority Cards: Danger -> Decisions -> Story -> Pinned Goal) */}
             <TodayPriorityDeck
@@ -131,27 +125,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               catalog={catalog}
               onCommitState={onCommitExpansionState}
               onNavigate={(target: TodayCardTarget) => {
-                if (target.tab === 'chronicle') {
-                  if (target.subTab) {
-                    const mappedStoryTab = resolveStorySubTab(target.subTab);
-                    if (mappedStoryTab !== activeSubTab) {
-                      handleSelectSubTab(mappedStoryTab);
-                    }
-                  }
-                  if (target.scrollToId) {
-                    if (target.scrollToId === 'chronicle-log') setLogOpen(true);
-                    requestAnimationFrame(() =>
-                      document
-                        .getElementById(target.scrollToId!)
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    );
-                  }
-                  return;
-                }
-                onSelectTab?.(
-                  target.tab,
-                  target.subTab ? { targetSubTab: target.subTab } : undefined
-                );
+                onSelectTab?.(target.tab, { targetSubTab: target.subTab ?? '', scrollTargetId: target.scrollToId });
               }}
             />
 
@@ -173,7 +147,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               />
             )}
 
-            <FocusView panel={panel} />
+            <FocusView panel={{ ...panel, handleSelectSubTab: () => onSelectTab?.('self', { targetSubTab: 'adventures' }) }} />
             {!focusMode && state.alive && !state.prison && (onRunRoutineAndAdvance || onRunSmartYears) && (
               <AnnualRoutineStrip
                 state={state}
@@ -322,17 +296,14 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
               })()}
 
             {/* Compact Yearly Local Opportunity (only when playable this year) */}
-            <OpportunitiesView panel={panel} />
-
-            {/* Life Chronicle Feed (Collapsible with Persistent State) */}
-            <HistoryView panel={panel} />
+            <OpportunitiesView panel={panel} only="current" />
           </div>
         )}
 
         {/* ============================================================
             2. DISPATCH — Storyteller Clocks, News, Active Ops, Forecast
            ============================================================ */}
-        {activeSubTab === 'play' && (
+        {mode === 'adventures' && (
           <div className="space-y-3">
             {state.alive && !interruptWorld && !state.prison && onCommitExpansionState ? (() => {
               const storyTabs: UnifiedConsoleTabItem[] = [];
@@ -387,12 +358,12 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps> = React.memo(
           </div>
         )}
 
-        <DispatchView panel={panel} />
+        {mode === 'news' && <DispatchView panel={panel} />}
 
         {/* ============================================================
             4. ARCHIVE — Saga Holocron Crawl, Era Briefing & Lore Codex
            ============================================================ */}
-        <ArchiveView panel={panel} />
+        {mode === 'codex' && <ArchiveView panel={panel} only="lore" />}
 
         {storyReaderState.open && (
           <Suspense fallback={null}>

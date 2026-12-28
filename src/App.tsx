@@ -676,6 +676,36 @@ function AppInner({ resume }: { resume: boolean }) {
     activeTabBadge?.items.length === 1 && activeTabBadge.items[0].scrollTargetId === 'medbay-recovery-panel'
     ? activeTabBadge.items[0] : null;
 
+  const renderChronicleDesk = (mode: 'history' | 'year' | 'adventures' | 'news' | 'codex' | 'succession') => (
+    <ChroniclePanel
+      mode={mode}
+      key={mode}
+      interruptWorld={Boolean(pendingSurpriseBattle || activeCinematicTransition || activeMilitaryBattle)}
+      state={state}
+      catalog={catalog}
+      requestedSubTab={chronicleSubTabRequest}
+      activeSubTab={mode === 'history' ? navPrefs.lastSubTabs.chronicle as ChronicleSubTabId | undefined : undefined}
+      onSubTabChange={handleChronicleSubTabChange}
+      onAgeUp={handleAgeUp}
+      onFastForward={handleFastForward}
+      onResolveOpportunity={handleResolveOpportunity}
+      onMedbayTreat={handleMedbayTreat}
+      onSelectTab={handleSwitchTab}
+      onSelectAction={handleGalacticHubAction}
+      onCommitExpansionState={handleCommitExpansionState}
+      focusCodexSignal={mode === 'codex' ? focusCodexSignal : 0}
+      focusedLoreId={focusedLoreId}
+      onOpenLoreInCodex={handleOpenLoreInCodex}
+      onOpenLegacyPoster={() => setLegacyPosterOpen(true)}
+      onOpenGuideModal={() => setHolocronGuideOpen(true)}
+      recentEventSignal={activeEventSignal}
+      onTravelPlanet={handleTravelPlanet}
+      onStudyLore={handleStudyLore}
+      onRunRoutineAndAdvance={handleRunAnnualRoutineAndAdvance}
+      onRunSmartYears={handleRunSmartYears}
+    />
+  );
+
   return (
     <HubLocation.Provider value={{section: stageTabLabels[activeTab],
       station: isJobThemeActive ? station : undefined, factionId: state.factionId, place: [(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}}>
@@ -980,7 +1010,7 @@ function AppInner({ resume }: { resume: boolean }) {
               <div>
                 <span className="hc-eyebrow">{formatGalacticYear(state.currentYear)} · Age {state.age}</span>
                 <h1>{stageTabLabels[activeTab]}</h1>
-                <p>{({self: 'People, decisions and everyday life', path: 'Your calling, duties and progression', galaxy: 'Worlds, factions and events', assets: 'Credits, possessions and investments', chronicle: 'Your record, news and discoveries'})[activeTab]}</p>
+                <p>{({self: 'People, decisions and everyday life', path: 'Your calling, duties and progression', galaxy: 'Worlds, factions and events', assets: 'Credits, possessions and investments', chronicle: 'Read, create and export your life story'})[activeTab]}</p>
               </div>
               <span aria-hidden="true" className="hc-section-indicator">{String(['self','path','galaxy','assets','chronicle'].indexOf(activeTab) + 1).padStart(2,'0')} / 05</span>
             </header>
@@ -997,7 +1027,7 @@ function AppInner({ resume }: { resume: boolean }) {
               }}>
               <BookOpen size={17} aria-hidden /> Read this year <span>Age {state.age}</span>
             </button>}
-            {nextTurnDirective && (
+            {nextTurnDirective && (activeTab !== 'chronicle' || nextTurnDirective.tone === 'red') && (
               <NextStepBar
                 directive={nextTurnDirective}
                 suggestions={prioritySuggestions}
@@ -1012,7 +1042,7 @@ function AppInner({ resume }: { resume: boolean }) {
                 onToggleSimpleMode={handleToggleSimpleMode}
               />
             )}
-            {isJobThemeActive && (
+            {isJobThemeActive && activeTab !== 'chronicle' && (
               <FlightDeck
                 state={state} station={station} faction={currentFaction?.shortName ?? currentFaction?.name ?? 'Independent'}
                 tab={activeTab} desktop={desktop} destinations={quickJumpDestinations} visit={visit}
@@ -1177,31 +1207,7 @@ function AppInner({ resume }: { resume: boolean }) {
               }
             >
               {activeTab === 'chronicle' && (
-                <ChroniclePanel
-                  interruptWorld={Boolean(pendingSurpriseBattle || activeCinematicTransition || activeMilitaryBattle)}
-                  state={state}
-                  catalog={catalog}
-                  requestedSubTab={chronicleSubTabRequest}
-                  activeSubTab={navPrefs.lastSubTabs.chronicle as ChronicleSubTabId | undefined}
-                  onSubTabChange={handleChronicleSubTabChange}
-                  onAgeUp={handleAgeUp}
-                  onFastForward={handleFastForward}
-                  onResolveOpportunity={handleResolveOpportunity}
-                  onMedbayTreat={handleMedbayTreat}
-                  onSelectTab={handleSwitchTab}
-                  onSelectAction={handleGalacticHubAction}
-                  onCommitExpansionState={handleCommitExpansionState}
-                  focusCodexSignal={focusCodexSignal}
-                  focusedLoreId={focusedLoreId}
-                  onOpenLoreInCodex={handleOpenLoreInCodex}
-                  onOpenLegacyPoster={() => setLegacyPosterOpen(true)}
-                  onOpenGuideModal={() => setHolocronGuideOpen(true)}
-                  recentEventSignal={activeEventSignal}
-                  onTravelPlanet={handleTravelPlanet}
-                  onStudyLore={handleStudyLore}
-                  onRunRoutineAndAdvance={handleRunAnnualRoutineAndAdvance}
-                  onRunSmartYears={handleRunSmartYears}
-                />
+                renderChronicleDesk('history')
               )}
               {activeTab === 'assets' && state.prison && (
                 <section className="p-4 text-sm" data-testid="assets-detained">
@@ -1213,6 +1219,11 @@ function AppInner({ resume }: { resume: boolean }) {
                 <LifePanel
                   key={activeTab}
                   assets={activeTab === 'assets'}
+                  yearDesk={renderChronicleDesk('year')}
+                  adventuresDesk={renderChronicleDesk('adventures')}
+                  successionDesk={renderChronicleDesk('succession')}
+                  newsDesk={renderChronicleDesk('news')}
+                  codexDesk={renderChronicleDesk('codex')}
 
                   state={state}
                   catalog={catalog}
@@ -1323,6 +1334,8 @@ function AppInner({ resume }: { resume: boolean }) {
               )}
               {activeTab === 'galaxy' && (
                 <FactionsPanel
+                  newsDesk={renderChronicleDesk('news')}
+                  codexDesk={renderChronicleDesk('codex')}
                   state={state}
                   catalog={catalog}
                   simpleMode={simpleMode}

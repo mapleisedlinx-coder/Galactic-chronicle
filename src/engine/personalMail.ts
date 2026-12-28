@@ -1,3 +1,5 @@
+import { recordPersonInteraction } from './people/personality';
+import { applyCircleMailChoice } from './people/network';
 import { beginThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
 import { birthdayStory } from './birthdayStories';
@@ -219,7 +221,7 @@ export function answerPersonalMail(s: CharacterState, key: string, index: number
     ...(choice.merit ? { promotionMerit: Math.max(0, (s.promotionMerit ?? 0) + choice.merit) } : {}),
     ...(choice.heat ? { galactic_heat: Math.min(100, (s.galactic_heat ?? 0) + choice.heat) } : {}),
     relationships: s.relationships.map(r => {
-      if (r === person) return remember(s, { ...r, affinity: bond(r,choice.affinity ?? 0), sharedLife: h }, entry.body);
+      if (r === person) return remember(s, recordPersonInteraction(s,{ ...r, affinity: bond(r,choice.affinity ?? 0), sharedLife: h },topic==='confidence'?(choice.trust?'confidence':'breach'):topic==='argue'?(choice.estranged?'boundary':'repair'):'listen',entry.body),entry.body);
       if (r === other && choice.friendship) return remember(s, { ...r,
         affinity: bond(r,choice.friendship === 'close' ? 5 : -6),
         sharedLife: { ...historyFor(s,r), friendship: choice.friendship },
@@ -227,7 +229,8 @@ export function answerPersonalMail(s: CharacterState, key: string, index: number
       return r;
     }),
   };
-  return { state: topic === 'confidence' ? beginThread(state, 'trust',
+  const linked=choice.friendship&&other?applyCircleMailChoice(state,person,other,choice.friendship):state;
+  return { state: topic === 'confidence' ? beginThread(linked, 'trust',
     person.name + ' asked you to keep a secret. You chose “' + choice.label + '”.',
-    { subject: person.name, ref: person.id, variant: choice.trust }) : state, message: choice.outcome };
+    { subject: person.name, ref: person.id, variant: choice.trust }) : linked, message: choice.outcome };
 }

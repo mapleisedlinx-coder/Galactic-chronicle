@@ -51,13 +51,13 @@ export function PortraitStudio({
           </div>
           <div className="sl-fields">
             <label className="sl-age">
-              Age {age} · {deriveAgeStage(age)}
+              Age {age} · {deriveAgeStage(age,s.speciesId)}
               {preview != null ? ' preview' : ''}
               <input
                 aria-label="Preview age"
                 type="range"
                 min={0}
-                max={Math.max(85, s.age)}
+                max={Math.max(85, s.age, s.lifespanMax ?? 85)}
                 value={age}
                 onChange={(e) => setAge(+e.target.value)}
               />

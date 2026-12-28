@@ -91,7 +91,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
       </div>}
 
       <div className="ct-person">
-        <CharacterAvatar size="sm" id={r.id} name={r.name} age={r.age ?? s.age} speciesId={r.speciesId ?? 'human'}
+        <CharacterAvatar size="sm" id={r.id} name={r.name} age={r.age ?? s.age} speciesId={r.speciesId ?? r.species}
           factionId="independent_civilian" gender={r.gender} eraId={s.eraId} />
         <div>
           <select aria-label="Choose someone" data-testid="ties-person" value={r.id}

@@ -1,3 +1,5 @@
+import { readPersonIdentity,readPersonalBond } from '../people/personality';
+import { readSocialGalaxy } from '../people/network';
 import { readDirector } from '../storyDirector';
 import { readStorySaga } from '../lifeSaga/state';
 import { readLifePath, schoolFocuses } from '../lifePath';
@@ -344,6 +346,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
             ...r,
             lifePathFocus: r.lifePathFocus && Object.hasOwn(schoolFocuses,r.lifePathFocus) ? r.lifePathFocus : undefined,
             sharedLife: readSharedLife(r.sharedLife, parsed.id ?? "", parsed.age ?? 0),
+            personality:readPersonIdentity(r.personality),
+            personalBond:readPersonalBond(r.personalBond,parsed.id??"",parsed.currentYear??0),
             autonomousLife: readContactLife(r.autonomousLife,r.id,parsed.id??"",parsed.currentYear??0),
             id: typeof r.id === 'string' && r.id ? r.id : `rel_migrated_${idx}`,
             name: typeof r.name === 'string' && r.name ? r.name : 'Galactic Contact',
@@ -356,6 +360,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
       ? dedupeChronicleEntries(parsed.chronicle)
       : [],
   };
+  restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);
   const sanitizedAp = sanitizeApStateForLoad(restored);
   restored.annualApLedger = sanitizedAp.annualApLedger;

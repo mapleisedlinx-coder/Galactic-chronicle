@@ -8,6 +8,8 @@ export interface RelationshipRecord {
   lifePathFocus?: import("../lifePath").SchoolFocus;
   sharedLife?: import("../sharedLife").SharedLife;
   autonomousLife?: import("../contactLives").ContactLife;
+  personality?: import("../people/model").PersonIdentity;
+  personalBond?: import("../people/model").PersonalBond;
   closeTie?: import('../tieStories').CloseTie;
   friendsOnlyWith?: string;
   id: string;

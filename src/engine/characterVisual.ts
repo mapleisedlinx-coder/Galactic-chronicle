@@ -1,4 +1,5 @@
 import type { CharacterGender } from './types';
+import { portraitSpeciesId, portraitIdentitySeed } from './portraitArt';
 
 export type CharacterAgeStage = 'infant' | 'child' | 'teen' | 'adult' | 'elder';
 
@@ -137,23 +138,17 @@ export interface CharacterVisualProfile {
   rankInsigniaBars: number;
   portraitEvolutionSummary: string[];
   variantIndex: number;
+  identitySeed: number;
   statusBadges: AvatarStatusBadge[];
 }
 
-function hashSeed(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h >>> 0);
-}
-
-export function deriveAgeStage(age: number): CharacterAgeStage {
+export function deriveAgeStage(age: number, speciesId?: string): CharacterAgeStage {
   if (age < 4) return 'infant';
   if (age < 13) return 'child';
   if (age < 18) return 'teen';
-  if (age < 58) return 'adult';
+  const species=portraitSpeciesId(speciesId??'human');
+  const elder=species==='clone'?36:species==='wookiee'?72:species==='droid'?95:58;
+  if (age < elder) return 'adult';
   return 'elder';
 }
 
@@ -214,8 +209,9 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     input.gender === 'male' || input.gender === 'female' || input.gender === 'non-binary'
       ? input.gender
       : 'non-binary';
-  const seed = hashSeed(`${input.name.trim().toLowerCase()}|${input.speciesId}|${gender}`);
-  const ageStage = deriveAgeStage(input.age);
+  const speciesId = portraitSpeciesId(input.speciesId);
+  const seed = portraitIdentitySeed(input.name,speciesId,gender);
+  const ageStage = deriveAgeStage(input.age,speciesId);
   const showFaceInPreview = Boolean(input.showFaceInPreview);
   const attire = deriveAttireStyle(
     input.factionId,
@@ -233,9 +229,9 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
   let hairColor =
     ageStage === 'elder'
       ? '#CBD5E1'
-      : HUMAN_HAIR_COLORS[(seed >> 3) % HUMAN_HAIR_COLORS.length];
+      : HUMAN_HAIR_COLORS[(seed >>> 3) % HUMAN_HAIR_COLORS.length];
 
-  switch (input.speciesId) {
+  switch (speciesId) {
     case 'twilek': {
       const p = TWILEK_PALETTES[seed % TWILEK_PALETTES.length];
       headFeature = 'twilek_lekku';
@@ -493,7 +489,7 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
           : attire.outfitTrim;
 
   return {
-    speciesId: input.speciesId,
+    speciesId,
     gender,
     headFeature,
     ageStage,
@@ -531,6 +527,7 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     rankInsigniaBars,
     portraitEvolutionSummary,
     variantIndex: seed % 4,
+    identitySeed: seed,
     statusBadges,
   };
 }
