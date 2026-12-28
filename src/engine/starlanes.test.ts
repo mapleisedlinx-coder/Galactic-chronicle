@@ -31,6 +31,9 @@ test('life scenes use the subject of the decision or section, with no misleading
   assert.equal(chapterArt('veteran'), momentArt('memories'));
   assert.equal(chapterArt('turn-3'), momentArt('memories'));
   assert.equal(chapterArt('workshop'), momentArt('learning'));
+  assert.equal(chapterArt('world',undefined,undefined,undefined,'coruscant'),'./art/coruscant.webp');
+  assert.equal(chapterArt('world',undefined,undefined,undefined,'hoth'),'./art/planets/hoth.webp');
+  assert.equal(chapterArt('world',undefined,undefined,undefined,'unknown'),momentArt('news'));
   assert.equal(viewArt('unlisted'), undefined);
   assert.equal(chapterArt('__proto__'), undefined);
 });

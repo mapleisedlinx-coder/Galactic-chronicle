@@ -23,6 +23,7 @@ import {
 import {
   GRAPHICS_ACCENT_PRESETS,
   GRAPHICS_COLOR_SCHEMES,
+  performancePreset,
   type GraphicsLayoutDensity,
   type GraphicsPreferences,
   type GraphicsSurfaceStyle,
@@ -319,6 +320,21 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
         </div>
       </div>
 
+      {/* 9.2 one-tap render profiles; no art or character data changes. */}
+      <div className="space-y-2 rounded-xl border border-[#34465b] p-3" data-testid="performance-presets">
+        <h3 className="text-sm font-semibold text-white">Display presets</h3>
+        <p className="text-xs text-[#b6c9dc]">Keep every illustration. Reduce animation and 3D work for smoother phone play.</p>
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2" role="group" aria-label="Display performance presets">
+          {([['cinematic','Cinematic'],['balanced','Balanced mobile'],['battery','Battery saver']] as const).map(([mode,label]) => {
+            const next=performancePreset(prefs,mode);
+            const active=next.vfxQuality===prefs.vfxQuality&&next.holomap3dQuality===prefs.holomap3dQuality&&next.starfieldEnabled===prefs.starfieldEnabled;
+            return <button key={mode} type="button" data-testid={'performance-preset-'+mode} aria-pressed={active} onClick={()=>update(next)}
+              className={`min-h-[44px] px-2 py-2 rounded-lg text-xs font-semibold border ${active?'border-[#E0A43E] text-[#F4D18C] bg-[#162333]':'border-[#34465b] text-[#d3e0ec]'}`}>{label}</button>;
+          })}
+        </div>
+        <button type="button" data-testid="toggle-large-text" aria-pressed={!!prefs.largeText} onClick={()=>update({largeText:!prefs.largeText})}
+          className="min-h-[44px] w-full rounded-lg border border-[#34465b] text-sm text-[#e3edf8]">Larger reading text: {prefs.largeText?'On':'Off'}</button>
+      </div>
       {/* Visual Effects Quality */}
       <div className="space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-white inline-flex items-center gap-1.5">

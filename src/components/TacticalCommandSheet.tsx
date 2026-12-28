@@ -1,7 +1,7 @@
 import { HubLocation } from './TabActionGrid';
 import { deckLinks, stations } from '../engine/flightDeck';
 import { momentArt, factionArt } from '../engine/starlanes';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   BriefcaseBusiness,
@@ -109,10 +109,8 @@ export function TacticalCommandSheet({
   const recent = shortcutLinks(shortcuts.recent, destinations).filter((d) => !pins.includes(d));
   const searching = !!query.trim();
   const [limit, setLimit] = useState(12);
-  const pool=destinations.filter(d=>availability==='all'||(availability==='ready'?!d.locked:!!d.locked));
-  const results = searching
-    ? searchEntries(pool, query)
-    : pool.filter(d=>d.category===group).sort((a,b)=>Number(!!a.locked)-Number(!!b.locked)||a.label.localeCompare(b.label));
+  const pool=useMemo(()=>destinations.filter(d=>availability==='all'||(availability==='ready'?!d.locked:!!d.locked)),[destinations,availability]);
+  const results=useMemo(()=>searching?searchEntries(pool,query):pool.filter(d=>d.category===group).sort((a,b)=>Number(!!a.locked)-Number(!!b.locked)||a.label.localeCompare(b.label)),[pool,query,group,searching]);
   function go(d:Link){navigated.current=true;onVisit(d);}
 
   useEffect(() => {
@@ -213,8 +211,7 @@ export function TacticalCommandSheet({
                   e.key === 'Enter' &&
                   !e.nativeEvent.isComposing &&
                   searching &&
-                  results[0] &&
-                  !results[0].locked
+                  results[0] && !results[0].locked
                 ) {
                   e.preventDefault();
                   go(results[0]);
@@ -230,7 +227,7 @@ export function TacticalCommandSheet({
               <div className="flex flex-wrap gap-1 px-1" role="group" aria-label="Filter by availability">
                 {([['all','All'],['ready','Available'],['locked','Locked']] as const).map(([value,text])=><button key={value} type="button" aria-pressed={availability===value} data-testid={'finder-availability-'+value} onClick={()=>setAvailability(value)} className={`min-h-[44px] rounded-md px-3 text-xs border ${availability===value?'border-[#D98A2B] text-white':'border-[#344359] text-[#A4B6C7]'}`}>{text}</button>)}
               </div>
-              <h3>
+              <h3 role="status" aria-live="polite">
                 {results.length} {results.length === 1 ? 'result' : 'results'}
               </h3>
               {results.slice(0,limit).map(row)}
@@ -241,7 +238,7 @@ export function TacticalCommandSheet({
               )}
               {!results.length && (
                 <>
-                  <p>No matches. Try a shorter name or browse by category.</p>
+                  <p>No matches. Try a shorter name, check spelling or browse by category.</p>
                   <button
                     className="wf-wide"
                     onClick={() => {

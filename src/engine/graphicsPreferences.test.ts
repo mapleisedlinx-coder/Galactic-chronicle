@@ -5,6 +5,7 @@ import {
   GRAPHICS_COLOR_SCHEMES,
   GRAPHICS_ACCENT_PRESETS,
   sanitizeGraphicsPrefs,
+  performancePreset,
   resolveActiveThemeTokens,
   buildEffectiveAtmosphere,
   type GraphicsPreferences,
@@ -100,4 +101,15 @@ describe('graphicsPreferences', () => {
     assert.equal(effectiveAtmo.accentHex, '#4EBA87');
     assert.equal(effectiveAtmo.portraitRingColor, '#4EBA87');
   });
+});
+
+it('mobile display presets preserve visual identity, reading settings and save-independent preferences',()=>{
+ const original={...DEFAULT_GRAPHICS_PREFS, colorScheme:'sith_crimson' as const,largeText:true};
+ const balanced=performancePreset(original,'balanced');
+ assert.equal(balanced.vfxQuality,'medium');assert.equal(balanced.holomap3dQuality,'low');
+ const battery=performancePreset(balanced,'battery');
+ assert.equal(battery.starfieldEnabled,false);assert.equal(battery.largeText,true);assert.equal(battery.colorScheme,'sith_crimson');
+ assert.deepEqual(sanitizeGraphicsPrefs(battery),battery);
+ assert.equal(performancePreset(battery,'cinematic').vfxQuality,'high');
+ assert.equal(original.vfxQuality,'high');
 });

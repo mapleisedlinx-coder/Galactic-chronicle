@@ -244,7 +244,7 @@ export const routes: Route[] = [
     'Starship market',
     'assets',
     'gear',
-    'Buy ships and grow your fleet',
+    'Shipyard, buy spacecraft, inspect cinematic ship art and grow your fleet',
     'starships-panel',
   ],
   [
@@ -509,30 +509,52 @@ const normal = (s: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
-export function searchEntries<T extends Entry>(entries: T[], query: string) {
-  const q = normal(query),
-    words = q.split(' ');
-  const scores = new Map<T, number>();
-  return entries
-    .filter((e) => {
-      const title = normal(e.label);
-      const text = normal([title, e.keywords, e.category, e.hint].join(' '));
-      if (!words.every((w) => text.includes(w))) return false;
-      scores.set(
-        e,
-        (title === q
-          ? 12
-          : title.startsWith(q)
-            ? 9
-            : title.includes(q)
-              ? 6
-              : words.filter((x) => title.includes(x)).length) -
-          (e.locked ? 2 : 0) -
-          (e.category === 'Items' && q !== title && !title.startsWith(q) ? 2 : 0),
-      );
-      return true;
-    })
-    .sort((a, b) => scores.get(b)! - scores.get(a)!);
+// Index each stable directory entry once. A one-character typo is only considered
+// if exact token matching fails, and only for longer words in names/aliases.
+type IndexedEntry = { title: string; text: string; tokens: string[] };
+const indexCache = new WeakMap<Entry, IndexedEntry>();
+function indexed(entry: Entry): IndexedEntry {
+  const cached = indexCache.get(entry);
+  if (cached) return cached;
+  const title = normal(entry.label);
+  const text = normal([title, entry.keywords, entry.category, entry.hint].join(' '));
+  const tokens = [...new Set(text.split(' ').filter(w=>w.length>=4))];
+  const value = {title,text,tokens};
+  indexCache.set(entry,value);
+  return value;
+}
+// Includes insertion, deletion, substitution and adjacent transposition. Never
+// fuzz short codes, stats or credits and never make an unrelated result look exact.
+export function oneEditAway(a: string,b: string): boolean {
+  if(a===b)return true;
+  if(Math.abs(a.length-b.length)>1)return false;
+  if(a.length>b.length)return oneEditAway(b,a);
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  if(a.length!==b.length)return a.slice(i)===b.slice(i+1);
+  return a.slice(i+1)===b.slice(i+1)||
+    (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+export function searchEntries<T extends Entry>(entries: readonly T[], query: string): T[] {
+  const q=normal(query);
+  if(!q)return [...entries];
+  const words=q.split(' ').filter(Boolean);
+  const exact: {entry:T;score:number}[]=[];
+  const fuzzy: {entry:T;score:number}[]=[];
+  for(const entry of entries){
+    const {title,text,tokens}=indexed(entry);
+    const matches=words.map(w=>text.includes(w));
+    const score=(title===q?12:title.startsWith(q)?9:title.includes(q)?6:words.filter(w=>title.includes(w)).length)
+      -(entry.locked?2:0)-(entry.category==='Items'&&q!==title&&!title.startsWith(q)?2:0);
+    if(matches.every(Boolean)){exact.push({entry,score});continue;}
+    if(matches.filter(x=>!x).length===1){
+      const missing=words[matches.indexOf(false)];
+      if(missing.length>=5&&tokens.some(t=>oneEditAway(missing,t))) {
+        fuzzy.push({entry,score:score+(title.split(' ').some(w=>oneEditAway(missing,w))?3:0)});
+      }
+    }
+  }
+  // Prefer literal results; a spelling correction must never bury a real match.
+  return (exact.length?exact:fuzzy).sort((a,b)=>b.score-a.score).map(r=>r.entry);
 }
 
 export type Shortcuts = { pinned: string[]; recent: string[] };

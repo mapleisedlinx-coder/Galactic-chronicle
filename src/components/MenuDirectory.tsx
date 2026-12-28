@@ -18,11 +18,11 @@ export function MenuDirectory({tab,label,destinations,visit}:{tab:PrimaryTabId;l
   const [limit,setLimit]=useState(10);
   const items=useMemo(()=>destinations.filter(d=>d.tab===tab||(tab==='galaxy'&&d.id==='jump-conditions')),[destinations,tab]);
   const groups=[...new Set(items.map(d=>d.category))].sort();
-  const eligible=items.filter(d=>(group==='All'||d.category===group)&&(availability==='all'||(availability==='ready'?!d.locked:!!d.locked)));
-  const results=query.trim()?searchEntries(eligible,query):eligible.slice().sort((a,b)=>{
+  const eligible=useMemo(()=>items.filter(d=>(group==='All'||d.category===group)&&(availability==='all'||(availability==='ready'?!d.locked:!!d.locked))),[items,group,availability]);
+  const results=useMemo(()=>query.trim()?searchEntries(eligible,query):eligible.slice().sort((a,b)=>{
     const ap=preferred[tab].indexOf(a.id),bp=preferred[tab].indexOf(b.id);
     return Number(!!a.locked)-Number(!!b.locked)||(ap<0?999:ap)-(bp<0?999:bp)||a.label.localeCompare(b.label);
-  });
+  }),[eligible,query,tab]);
   return <details className="menu-directory rounded-xl border border-[#344359] bg-[#101923]" data-testid="menu-directory" data-wf-section="Menu directory">
     <summary className="min-h-[44px] flex flex-wrap gap-2 items-center justify-between px-3 py-2 cursor-pointer">
       <span className="flex gap-2 items-center font-semibold text-sm"><ListTree size={17}/> Find in {label}</span>

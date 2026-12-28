@@ -287,3 +287,12 @@ html[data-oled=true] * {
   }
 }
 
+
+/* Larger reading text keeps labels and stories legible without changing the art direction. */
+:root[data-large-text=true] :is(.year-feed p,.story-answer span,.year-agenda-rows small,.story-plan,.wf-result small,.menu-directory small,.lc-body p,.lc-body small) { font-size:15px; line-height:1.5; overflow-wrap:anywhere; }
+:root[data-large-text=true] :is(.year-agenda-rows strong,.wf-result strong,.menu-directory strong,.story-answer b) {font-size:16px;line-height:1.4;}
+:root[data-large-text=true] :is(.year-picker select,.wf-search input,.menu-directory input) {font-size:16px;}
+:root[data-large-text=true] :is(.wf-result button,.year-agenda-rows button,.story-answer,.menu-directory button) {min-height:52px;}
+:root[data-large-text=true] .wf-result small {white-space:normal;overflow:visible;text-overflow:clip;}
+:root[data-large-text=true] .year-agenda-summary {font-size:14px;}
+:where(button,a,input,select,textarea,summary):focus-visible {outline-offset:3px;}

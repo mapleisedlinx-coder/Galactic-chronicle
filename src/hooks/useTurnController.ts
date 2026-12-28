@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import {
   ageUpYear,
   fastForwardYears,
@@ -67,6 +67,7 @@ export function useTurnController({
   triggerBurstFromDiff,
   triggerOutcomeBurst,
 }: UseTurnControllerParams) {
+  const lastManualAdvance=useRef<CharacterState|null>(null);
   const hasBlockingPendingDecision = (target: CharacterState | null): boolean =>
     Boolean(
       !target ||
@@ -80,7 +81,10 @@ export function useTurnController({
   const handleAgeUp = useCallback(() => {
     if (!state || hasBlockingPendingDecision(state)) return;
 
+    if(lastManualAdvance.current===state)return;
+    lastManualAdvance.current=state;
     const next = ageUpYear(spendFreeTime(state,catalog), catalog);
+    if(next.age===state.age){lastManualAdvance.current=null;return;}
     const ageSignal = detectAgeUpEventSignal(state, next, catalog);
     if (ageSignal) {
       setActiveEventSignal(ageSignal);

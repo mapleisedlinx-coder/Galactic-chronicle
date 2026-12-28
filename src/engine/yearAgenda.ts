@@ -10,6 +10,7 @@ export type YearMoment = {
   story?: Story;
 };
 
+export const yearSessionKey=(s:Pick<CharacterState,'id'|'currentYear'|'age'>)=>[s.id,s.currentYear,s.age].join('/');
 export const stepKey = (story: Story) => [story.id, ...story.choices.map(o => o.id)].join(':');
 
 // Only present choices. Auto still exclusively owns the spare-time preview and execution.
@@ -33,4 +34,11 @@ export function yearAgenda(s: CharacterState, c: GameCatalog, answered: readonly
   stories.filter(story => !deadline(story)).forEach(add);
   if (work.length && !returning) addWork();
   return moments;
+}
+
+/** Display-only statistics, without running choices, deducting AP, or touching saves. */
+export function summarizeYearAgenda(moments: readonly YearMoment[]) {
+  return {total:moments.length,due:moments.filter(m=>m.story?.priority===0).length,
+    available:moments.filter(m=>!m.story||m.story.choices.some(c=>!c.lock)).length,
+    mail:moments.filter(m=>m.id==='personal'||m.id==='work').length};
 }

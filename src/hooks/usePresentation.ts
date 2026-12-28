@@ -15,6 +15,7 @@ import {
   setReduceMotionEnabled,
   subscribeReduceMotion,
   syncDocumentReduceMotion,
+  refreshReduceMotion,
 } from '../engine/motionPreferences';
 
 /** Keep the document, user preferences and scene in sync across screen changes. */
@@ -42,11 +43,15 @@ export function usePresentation(
     const cleanupMusic = installMusicAutoStart();
     const unsubscribeMute = subscribeSoundMute(setMuted);
     const unsubscribeMotion = subscribeReduceMotion(setReduceMotion);
+    const motionQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const onDeviceMotion=()=>refreshReduceMotion();
+    motionQuery?.addEventListener('change',onDeviceMotion);
     return () => {
       cleanupSounds();
       cleanupMusic();
       unsubscribeMute();
       unsubscribeMotion();
+      motionQuery?.removeEventListener('change',onDeviceMotion);
     };
   }, []);
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { isReduceMotionEnabled, subscribeReduceMotion } from '../../engine/motionPreferences';
 import {
   paintAtmosphereMotes,
   paintBackdrop,
@@ -34,22 +35,17 @@ export const BackdropCanvas: React.FC<{
     if (!c) return;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    const reduced =
-      !animated ||
-      (typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-    let raf = 0;
-    let lastDraw = 0;
-    const start = performance.now();
-
-    const paintFrame = (now: number) => {
-      const t = reduced ? 0 : (now - start) / 1000;
+    const root=document.documentElement;
+    const reduced=()=>!animated||isReduceMotionEnabled()||root.dataset.vfxQuality==='performance';
+    let visible=true, raf=0,lastDraw=0,elapsed=0;
+    const paintFrame = () => {
+      const t = reduced() ? 0 : elapsed;
       const w = c.width;
       const h = c.height;
       paintBackdrop(ctx, w, h, backdrop, {
         dim,
         tint,
-        driftX: reduced ? 0 : Math.sin(t * 0.18) * 5,
+        driftX: reduced() ? 0 : Math.sin(t * 0.18) * 5,
         zoom: 1.04,
       });
       if (moteCount > 0) {
@@ -59,27 +55,30 @@ export const BackdropCanvas: React.FC<{
       paintCornerBevels(ctx, w, h, cornerColor);
     };
 
-    const draw = (now: number) => {
-      if (reduced) {
-        paintFrame(now);
-        return;
-      }
-      // Ambient background drift runs smoothly at ~18fps to save CPU/battery.
-      if (now - lastDraw >= 55) {
-        lastDraw = now;
-        paintFrame(now);
-      }
-      raf = window.requestAnimationFrame(draw);
+    const draw=(now:number)=>{
+      if(reduced()||document.hidden||!visible){raf=0;return;}
+      if(now-lastDraw>=55){elapsed+=Math.min(80,now-lastDraw)/1000; lastDraw=now;paintFrame();}
+      raf=window.requestAnimationFrame(draw);
     };
-
-    paintFrame(start);
-    const unsub = subscribeBackdropReady(() => paintFrame(performance.now()));
-    if (!reduced) {
-      raf = window.requestAnimationFrame(draw);
-    }
-    return () => {
-      unsub();
-      if (raf) window.cancelAnimationFrame(raf);
+    const sync=()=>{
+      if(raf)window.cancelAnimationFrame(raf);raf=0;
+      c.dataset.ambientMode=reduced()?'still':document.hidden||!visible?'paused':'live';
+      lastDraw=performance.now();
+      paintFrame();
+      if(!reduced()&&!document.hidden&&visible)raf=window.requestAnimationFrame(draw);
+    };
+    const unsub=subscribeBackdropReady(()=>paintFrame());
+    const unsubMotion=subscribeReduceMotion(sync);
+    const viewport=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}):null;
+    viewport?.observe(c);
+    const prefs=new MutationObserver(sync);
+    prefs.observe(root,{attributes:true,attributeFilter:['data-vfx-quality','data-reduce-motion']});
+    document.addEventListener('visibilitychange',sync);
+    sync();
+    return ()=>{
+      unsub();unsubMotion();viewport?.disconnect();prefs.disconnect();
+      document.removeEventListener('visibilitychange',sync);
+      if(raf)window.cancelAnimationFrame(raf);
     };
   }, [backdrop, dim, tint, moteColor, moteCount, cornerColor, animated]);
 

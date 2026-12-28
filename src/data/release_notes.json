@@ -1,21 +1,48 @@
 {
-  "version": "9.1.0",
-  "codename": "Galactic Visual Codex",
-  "releasedLabel": "Version 9.1.0",
-  "summary": "A complete new scene-art collection, verified lore distinctions between Canon and Legends, faction insignia, 46 tailored spacecraft and vehicle silhouettes, named planet landscapes, new 9.0 story art, and role-sensitive uniforms. Original art and explicitly labeled interpretations, not studio-certified images. An additional 63 original arcade and activity scenes make the illustration collection visible throughout gameplay. All 46 vehicle entries also have cinematic views, with technical illustrations available on demand.",
+  "version": "9.2.0",
+  "codename": "The Definitive Experience",
+  "releasedLabel": "Version 9.2.0",
+  "summary": "A smoother, more accessible Galactic Chronicle: every annual moment is visible and directly reachable, year decisions reset correctly, feature search tolerates spelling errors, display presets reduce rendering effort and large reading text improves legibility. The release was exercised through 1,000 stratified lifetimes across 15 eras and six career paths.",
   "roadmap": [
-    {
-      "version": "9.2",
-      "title": "Complete experience",
-      "goal": "Further streamline loading, search, UI controls and the economy."
-    },
     {
       "version": "9.3",
       "title": "A Galaxy of Stories",
-      "goal": "Expand unique profession, planet, and faction events."
+      "goal": "Expand unique profession, planet, and faction events using the definitive experience as a foundation."
     }
   ],
   "highlights": [
+    {
+      "id": "v92_year",
+      "title": "Your whole year at a glance",
+      "metric": "Live moment queue · AP remaining",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Every current annual encounter, personal message and work decision has a direct link, with time-sensitive and locked moments identified. Receipts and selection state reset with the new year or character."
+    },
+    {
+      "id": "v92_find",
+      "title": "Find anything, even with a typo",
+      "metric": "Indexed search · keyboard navigation",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Search all features or the current menu; exact matches remain first and minor spelling mistakes work when literal search finds nothing. Ctrl/Cmd+K opens Find and held keys cannot advance multiple years."
+    },
+    {
+      "id": "v92_display",
+      "title": "Smooth on mobile, readable everywhere",
+      "metric": "3 display presets · larger reading text",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "Switch between Cinematic, Balanced mobile and Battery saver without losing original art or changing your faction palette. Decorative canvas animation pauses offscreen or in the background; reduced motion updates instantly with the device preference."
+    },
+    {
+      "id": "v92_matrix",
+      "title": "A thousand lifetimes",
+      "metric": "15 eras × 6 paths · 70,131 years",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "A seeded matrix exercised ordinary age-zero lives, genuine job and election eligibility, promotions, business, underworld and Force paths, as well as decisions and succession. All 90 combinations completed and reached their intended path at least once."
+    },
     {
       "id": "v91_eras",
       "title": "A galaxy rebuilt visually",

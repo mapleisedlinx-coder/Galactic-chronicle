@@ -62,6 +62,11 @@ export function setReduceMotionEnabled(next: boolean): boolean {
   } catch {
     // Ignore storage access errors
   }
+  return refreshReduceMotion();
+}
+
+/** Notify canvas and UI subscribers when the OS preference changes at runtime. */
+export function refreshReduceMotion():boolean {
   const effective = syncDocumentReduceMotion();
   for (const listener of motionListeners) {
     try {

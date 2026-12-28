@@ -222,6 +222,17 @@ try {
     assert.equal(await byId('story-auto').getAttribute('aria-checked'),'false');
     const picker = byId('year-picker');
     const original = await picker.inputValue();
+    await byId('year-agenda-summary').waitFor();
+    const momentsCount=await picker.locator('option').count();
+    assert.ok(momentsCount>1);
+    const agenda=byId('year-agenda-list');
+    await tap('browse-year-moments');
+    assert.equal(await agenda.locator('button').count(),momentsCount);
+    if(original==='story/world') assert.equal(await byId('moment-art').getAttribute('src'),'./art/coruscant.webp');
+    const lastMoment=await picker.locator('option').last().getAttribute('value');
+    await agenda.locator('button').last().tap();
+    assert.equal(await picker.inputValue(),lastMoment);
+    await picker.selectOption(original);
     await tap('story-next');
     assert.notEqual(await picker.inputValue(),original);
     await picker.selectOption(original);
@@ -234,6 +245,23 @@ try {
         [...el.querySelectorAll('button,select')].every(b => b.getBoundingClientRect().height >= 44)));
       await page.screenshot({path:'ui-checks/everyday-' + width + '.png'});
     }
+    await page.setViewportSize({width:320,height:844});
+    await tap('open-system-menu-btn');
+    const graphics=byId('menu-section-graphics');
+    await graphics.waitFor();
+    if(await graphics.getAttribute('data-collapsed')==='true')await graphics.locator('button').first().tap();
+    await tap('performance-preset-battery');
+    await tap('toggle-large-text');
+    await page.waitForFunction(()=>document.documentElement.dataset.vfxQuality==='performance'&&document.documentElement.dataset.largeText==='true'&&document.documentElement.dataset.holomapQuality==='low');
+    await tap('menu-resume');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await byId('year-agenda-summary').scrollIntoViewIfNeeded();
+    await page.screenshot({path:'ui-checks/definitive-reading-320.png'});
+    await tap('open-system-menu-btn');
+    if(await graphics.getAttribute('data-collapsed')==='true')await graphics.locator('button').first().tap();
+    await tap('performance-preset-cinematic');
+    await tap('toggle-large-text');
+    await tap('menu-resume');
     await page.setViewportSize({width:390,height:844});
     await tap('today-deep_talk');
     assert.match(await byId('today-result').innerText(),/Vale/);
@@ -596,6 +624,16 @@ try {
       await byId('arena').getByRole('meter').first().waitFor();
       assert.equal(await byId('arena').getAttribute('data-game'),id.slice(5));
       assert.equal(await byId('arena').locator('.gc-arena-art').getAttribute('src'),'./art/arcade/'+id.slice(5)+'.webp');
+      if(id==='play-sabacc'){
+        const ambient=byId('arena').locator('canvas[data-ambient-mode]').first();
+        await ambient.waitFor();
+        assert.equal(await ambient.getAttribute('data-ambient-mode'),'still');
+        await ambient.scrollIntoViewIfNeeded();
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await page.waitForFunction(()=>document.querySelector('[data-testid=arena] canvas[data-ambient-mode]')?.getAttribute('data-ambient-mode')==='live');
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await page.waitForFunction(()=>document.querySelector('[data-testid=arena] canvas[data-ambient-mode]')?.getAttribute('data-ambient-mode')==='still');
+      }
       if (id === 'play-smuggler_run' || id === 'play-podrace_boost') {
         const canvas = byId('arena').locator('canvas').first();
         await canvas.tap({position:{x:12,y:50}});
@@ -836,12 +874,12 @@ try {
   // Every menu has a scoped directory. Use Career to find Company HQ without sub-tab hunting.
   await tap('mobile-tab-path');
   await byId('menu-directory').locator('summary').tap();
-  await byId('menu-directory-search').fill('Company HQ');
+  await byId('menu-directory-search').fill('Compnay HQ');
   await tap('menu-feature-jump-board');
   await byId('business-company-hq').waitFor();
   // Global name search should directly open and focus the contact.
   await tap('mobile-command-sheet-btn');
-  await byId('command-sheet-search').fill('Ira Solari');
+  await byId('command-sheet-search').fill('Ira Solrai');
   await tap('quick-jump-item-person-circle_test_friend');
   await byId('galaxy-alive-people').waitFor();
   await page.waitForFunction(()=>document.getElementById('circle-person-circle_test_friend')?.open===true);
