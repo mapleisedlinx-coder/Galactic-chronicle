@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra, jobsForEra, makeSeededRng, TRANSITIONS } from './testCatalog';
-import { createCharacter, resolveEventChoice, resolveEraTransition } from './engine';
+import { createCharacter, resolveEventChoice, resolveEraTransition, checkEventChoiceAvailable } from './engine';
 import { AGE_GATES, checkEventAgeAccess, getJobMinimumAge } from './ageAndRoleGates';
 import { getActiveFactionsForEra, getTransitionOutcomeForCharacter } from './catalogIndex';
 import { MIN_DEFECTION_AGE, MIN_MARRIAGE_AGE } from './enginePrimitives';
@@ -89,4 +89,24 @@ test('Every historical transition and active faction: toddlers and children cann
   }
   assert.ok(scenarios>=TRANSITIONS.length*3);assert.ok(rejected>scenarios);
   console.log(`Guardian matrix: ${scenarios} childhood transitions, ${rejected} rejected historical political branches.`);
+});
+
+
+test('Procedural career offers encode the same job-age and availability lock in both UI and resolver',()=>{
+  const c=buildCatalogForEra('clone_wars');
+  const job=c.jobs.find(j=>getJobMinimumAge(j)>=18)!;
+  const born=createCharacter(c,{name:'Stale offer',eraId:'clone_wars',speciesId:'human'},makeSeededRng(3));
+  for(const [prefix,accept,decline] of [['living_career_entry__','lp_entry_accept','lp_entry_decline'],['living_career_promo__','lp_promo_accept','lp_promo_decline'],['living_career_promo__','lp_promo_negotiate','lp_promo_decline']]){
+    for(const target of [job.id,'missing_retired_job']){
+      const event={id:prefix+encodeURIComponent(target)+'__'+born.currentYear,title:'Stale appointment',category:'career' as const,min_age:0,max_age:100,weight:1,prompt:'An older recruitment record.',choices:[{id:accept,label:'Accept',effects:{credits:10000}},{id:decline,label:'Decline',effects:{}}]};
+      const underage={...born,age:getJobMinimumAge(job)-1,pendingEventId:event.id,pendingProceduralEvent:event};
+      const gate=checkEventChoiceAvailable(underage,event.choices[0],c,event);
+      assert.equal(gate.eligible,false);assert.ok(gate.reasons.length);
+      const denied=resolveEventChoice(underage,accept,c,()=>{throw new Error('Locked offer consumed RNG');});
+      assert.equal(denied.success,false);noMutation(underage,denied.state,event.id);
+      assert.equal(checkEventChoiceAvailable(underage,event.choices[1],c,event).eligible,true);
+      const adult={...underage,age:getJobMinimumAge(job)};
+      assert.equal(checkEventChoiceAvailable(adult,event.choices[0],c,event).eligible,target===job.id);
+    }
+  }
 });

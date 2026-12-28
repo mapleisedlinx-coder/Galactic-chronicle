@@ -115,6 +115,16 @@ export function checkEventChoiceAvailable(
     state.age >= AGE_GATES.JEDI_YOUNGLING && state.forceSensitive;
   const guardianJediInduction = age4Induction || legacyJediScout;
   let ageFloor = Math.max(choice.requirements?.minAge ?? 0, EVENT_CHOICE_AGE_FLOORS[choice.id] ?? 0);
+  // Organic career offers encode the job in the event ID, not assign_job_id.
+  // Check them here too, so the UI and direct resolution agree after an era or age change.
+  const entryOffer = pending?.id.startsWith('living_career_entry__') && choice.id === 'lp_entry_accept';
+  const promotionOffer = pending?.id.startsWith('living_career_promo__') && ['lp_promo_accept','lp_promo_negotiate'].includes(choice.id);
+  if (pending && (entryOffer || promotionOffer)) {
+    const prefix=entryOffer?'living_career_entry__':'living_career_promo__';
+    const job=catalog?.jobs.find(j=>pending.id.startsWith(prefix+encodeURIComponent(j.id)+'__'));
+    if(!job) reasons.push('This career offer is no longer available. You can decline it.');
+    else ageFloor=Math.max(ageFloor,getJobMinimumAge(job));
+  }
   // Some old era catalogs use the politics category even though older type enums omit it.
   if (String(pending?.category) === 'politics') ageFloor = Math.max(ageFloor, AGE_GATES.SENATE_FLOOR_POLITICS);
   if (pending?.category === 'underworld') ageFloor = Math.max(ageFloor, ADULT_AGE);

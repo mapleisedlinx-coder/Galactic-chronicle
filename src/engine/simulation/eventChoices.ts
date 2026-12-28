@@ -81,14 +81,6 @@ export function resolveEventChoice(
   }
   const choice = event.choices.find((c) => c.id === choiceId);
   if (!choice) return { state, success: false, message: 'Invalid choice.' };
-  if ((event.id.startsWith('living_career_entry__') && choiceId === 'lp_entry_accept') ||
-      (event.id.startsWith('living_career_promo__') && ['lp_promo_accept','lp_promo_negotiate'].includes(choiceId))) {
-    const target = catalog.jobs.find(j => event.id.startsWith('living_career_entry__' + encodeURIComponent(j.id) + '__') ||
-      event.id.startsWith('living_career_promo__' + encodeURIComponent(j.id) + '__'));
-    if (!target || !isJobAgeEligible(state.age,target)) return {
-      state, success:false, message:'This career offer is unavailable at your current age. You can decline it.',
-    };
-  }
 
   const check = checkEventChoiceAvailable(state, choice, catalog, event);
   if (!check.eligible) {
