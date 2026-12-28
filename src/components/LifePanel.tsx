@@ -484,6 +484,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
               open={isSectionOpen('shop')}
               onToggle={() => toggleSection('shop')}
               onPurchaseAsset={onPurchaseAsset}
+              onOpenCompanyHQ={props.onOpenCompanyHQ}
               onRunExpansion={runExpansion}
               onCommitExpansionState={onCommitExpansionState}
             />

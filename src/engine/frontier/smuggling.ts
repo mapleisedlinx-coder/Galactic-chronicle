@@ -1,3 +1,4 @@
+import { venuePlanetId } from '../venuePortfolio';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import type { ActiveSmugglingContract, CharacterState, GameCatalog, HyperlaneRouteId } from '../types';
@@ -183,7 +184,7 @@ export function settleArrivingSmugglingContracts(
     }
     const venueMatch = ownedVenues.some(
       (v) =>
-        (v.planet === c.destinationPlanetName || v.planet === destinationPlanetId) &&
+        (venuePlanetId(v,catalog) === destinationPlanetId) &&
         v.typeId === c.venueSynergy
     );
     if (venueMatch) {

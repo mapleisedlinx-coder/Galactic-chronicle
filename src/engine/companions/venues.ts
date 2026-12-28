@@ -21,125 +21,20 @@ import { clampStat } from '../limits';
 // 2. CANTINA BUSINESS & CRIMINAL SYNDICATE VENUE EMPIRE
 // ============================================================================
 
-export interface VenueDefinition {
-  id: VenueTypeId;
-  name: string;
-  purchaseCost: number;
-  baseAnnualProfit: number;
-  description: string;
-  specialtyEventLabel: string;
-}
-
-export const VENUE_EMPIRE_CATALOG: VenueDefinition[] = [
-  {
-    id: 'spaceport_cantina',
-    name: 'Outer Rim Spaceport Cantina & Lounge',
-    purchaseCost: 3500,
-    baseAnnualProfit: 1150,
-    description:
-      'Dimly lit jizz-wailer stage, Corellian ale taps, and private smuggling booths where pilots, bounty hunters, and locals spend their credits.',
-    specialtyEventLabel: 'Host Jizz-Band Gala & Broker Booths',
-  },
-  {
-    id: 'nar_shaddaa_casino',
-    name: 'High-Stakes Sabacc & Pazaak Casino',
-    purchaseCost: 7500,
-    baseAnnualProfit: 2450,
-    description:
-      'Glittering neon gaming floor hosting Corellian Spike Sabacc tables, hologram lugjack machines, and VIP Hutt high-rollers.',
-    specialtyEventLabel: 'Host Sector Championship Sabacc Night',
-  },
-  {
-    id: 'corellian_drydock',
-    name: 'Orbital Starship Repair & Mod Drydock',
-    purchaseCost: 11000,
-    baseAnnualProfit: 3400,
-    description:
-      'Private orbital berth servicing freighters, hyperdrive overhauls, and discreet transponder modifications for independent captains.',
-    specialtyEventLabel: 'Fulfill Fleet Hyperdrive Overhaul Contract',
-  },
-  {
-    id: 'spice_bacta_refinery',
-    name: 'Medical Bacta & Exotic Spice Refinery',
-    purchaseCost: 16500,
-    baseAnnualProfit: 5200,
-    description:
-      'High-volume industrial synthesizer capable of refining pure medical-grade bacta by day or illicit syndicate spice shipments by night.',
-    specialtyEventLabel: 'Export Bulk Sector Supply Shipment',
-  },
-];
-
-export const BUSINESS_OWNER_PROFIT_BONUS = 0.25;
-export const UNDERWORLD_FRONT_BONUS = 0.1;
-export const BUSINESS_OWNER_DEED_DISCOUNT = 0.15;
-
-export const UNDERWORLD_FRONT_FACTIONS = new Set<string>([
-  'hutt_cartel',
-  'crimson_dawn',
-  'pyke_syndicate',
-  'black_sun',
-  'bounty_hunters_guild',
-]);
-
-export function isBusinessOwnerJob(jobId: string | null | undefined): boolean {
-  return Boolean(jobId && /_civ_business_owner(?:_t\d+)?$/i.test(jobId));
-}
-
-export function isUnderworldFrontOperator(
-  state: Pick<CharacterState, 'currentJobId' | 'factionId' | 'ownedVenues'>
-): boolean {
-  if (!isBusinessOwnerJob(state.currentJobId)) return false;
-  return (
-    UNDERWORLD_FRONT_FACTIONS.has(state.factionId) ||
-    (state.ownedVenues ?? []).some((v) => v.operatingPolicy === 'shadow_front')
-  );
-}
-
-export function getEffectiveVenuePurchaseCost(
-  state: Pick<CharacterState, 'currentJobId'>,
-  baseCost: number
-): number {
-  if (isBusinessOwnerJob(state.currentJobId)) {
-    return Math.round(baseCost * (1 - BUSINESS_OWNER_DEED_DISCOUNT));
-  }
-  return baseCost;
-}
-
-export function computeVenueAnnualNetProfit(
-  venue: OwnedVenueRecord,
-  state?: CharacterState | Pick<CharacterState, 'currentJobId' | 'factionId'>,
-  catalog?: GameCatalog
-): number {
-  const securityMultiplier =
-    venue.securityTier === 3 ? 1.35 : venue.securityTier === 2 ? 1.15 : 1.0;
-  const policyMultiplier =
-    venue.operatingPolicy === 'shadow_front'
-      ? 1.65
-      : venue.operatingPolicy === 'high_roller'
-      ? 1.3
-      : 1.0;
-  let proprietorMultiplier = 1.0;
-  if (state && isBusinessOwnerJob(state.currentJobId)) {
-    proprietorMultiplier += BUSINESS_OWNER_PROFIT_BONUS;
-    if (
-      venue.operatingPolicy === 'shadow_front' &&
-      UNDERWORLD_FRONT_FACTIONS.has(state.factionId)
-    ) {
-      proprietorMultiplier += UNDERWORLD_FRONT_BONUS;
-    }
-  }
-  const marketMultiplier =
-    state && catalog && 'eraId' in state
-      ? getVenueMarketDemandMultiplier(venue, state, catalog)
-      : 1.0;
-  return Math.round(
-    venue.baseAnnualProfit *
-      securityMultiplier *
-      policyMultiplier *
-      proprietorMultiplier *
-      marketMultiplier
-  );
-}
+export {
+  VENUE_EMPIRE_CATALOG, BUSINESS_OWNER_PROFIT_BONUS, UNDERWORLD_FRONT_BONUS,
+  BUSINESS_OWNER_DEED_DISCOUNT, UNDERWORLD_FRONT_FACTIONS, isBusinessOwnerJob,
+  isUnderworldFrontOperator, getEffectiveVenuePurchaseCost, computeVenueAnnualNetProfit,
+} from '../venuePortfolio';
+export type { VenueDefinition } from '../venuePortfolio';
+import { VENUE_EMPIRE_CATALOG, BUSINESS_OWNER_PROFIT_BONUS, UNDERWORLD_FRONT_BONUS,
+  BUSINESS_OWNER_DEED_DISCOUNT, UNDERWORLD_FRONT_FACTIONS, isBusinessOwnerJob,
+  getEffectiveVenuePurchaseCost, computeVenueAnnualNetProfit, getUniqueVenues,
+  venuePlanetId, venueDeedKey, getCompanyVenues, venueCapacityForTier } from '../venuePortfolio';
+import { getPlanetById, getJobById, resolveHomeworldPlanet } from '../catalogIndex';
+import { isJobAgeEligible } from '../ageAndRoleGates';
+import { checkBusinessEmpireAccess, computeBusinessEmpireSnapshot, syncBusinessEmpireOnJobChange,
+  refreshBusinessEmpirePortfolio, getBusinessTierFromJobId, ensureBusinessEmpireState } from '../businessEmpire';
 
 export interface BusinessOwnerPortfolioSummary {
   isBusinessOwner: boolean;
@@ -152,6 +47,10 @@ export interface BusinessOwnerPortfolioSummary {
   syndicateFrontBonusPct: number;
   totalAnnualVenueProfit: number;
   totalAnnualVenueHeat: number;
+  companyVenueCount:number;
+  personalVenueCount:number;
+  companyAnnualNetProfit:number;
+  personalAnnualNetProfit:number;
   localMarketMultiplier: number;
   localMarketTierLabel: string;
   localMarketPlanetName: string;
@@ -161,8 +60,9 @@ export function getBusinessOwnerPortfolioSummary(
   state: CharacterState,
   catalog?: GameCatalog
 ): BusinessOwnerPortfolioSummary {
-  const venues = state.ownedVenues ?? [];
-  const isBusinessOwner = isBusinessOwnerJob(state.currentJobId);
+  const venues = getUniqueVenues(state.ownedVenues ?? [],catalog);
+  const job=catalog&&getJobById(catalog,state.currentJobId);
+  const isBusinessOwner = state.age>=18 && isBusinessOwnerJob(state.currentJobId) && (!catalog||!!job&&isJobAgeEligible(state.age,job));
   const isUnderworldFaction = UNDERWORLD_FRONT_FACTIONS.has(state.factionId);
   const shadowFrontCount = venues.filter((v) => v.operatingPolicy === 'shadow_front').length;
   const isUnderworldFront = isBusinessOwner && (isUnderworldFaction || shadowFrontCount > 0);
@@ -170,6 +70,8 @@ export function getBusinessOwnerPortfolioSummary(
     (sum, v) => sum + computeVenueAnnualNetProfit(v, state, catalog),
     0
   );
+  const companyVenues=getCompanyVenues(state,catalog);
+  const companyAnnualNetProfit=companyVenues.reduce((sum,v)=>sum+computeVenueAnnualNetProfit(v,state,catalog),0);
   const totalAnnualVenueHeat = venues.reduce(
     (sum, v) => sum + (v.operatingPolicy === 'shadow_front' ? 3 : 0),
     0
@@ -189,6 +91,10 @@ export function getBusinessOwnerPortfolioSummary(
       isBusinessOwner && isUnderworldFaction ? Math.round(UNDERWORLD_FRONT_BONUS * 100) : 0,
     totalAnnualVenueProfit,
     totalAnnualVenueHeat,
+    companyVenueCount:companyVenues.length,
+    personalVenueCount:venues.length-companyVenues.length,
+    companyAnnualNetProfit,
+    personalAnnualNetProfit:totalAnnualVenueProfit-companyAnnualNetProfit,
     localMarketMultiplier: localDemand?.ledgerMultiplier ?? 1.0,
     localMarketTierLabel: localDemand?.tierLabel ?? 'Steady',
     localMarketPlanetName: localDemand?.planetName ?? formatPlanetLabel(state.currentPlanetId),
@@ -202,81 +108,90 @@ function formatPlanetLabel(planetId: string): string {
     .join(' ');
 }
 
+export interface VenuePurchaseOffer {
+  allowed:boolean;
+  reason:string|null;
+  owned?:OwnedVenueRecord;
+  planetId:string;
+  planetName:string;
+  cost:number;
+  tier:number;
+  requiredTier:number;
+  capacity:number;
+  count:number;
+  companyName?:string;
+  branchRequired:boolean;
+  canOpenBranch:boolean;
+  branchCost:number;
+}
+
+function quoteVenue(state:CharacterState,typeId:VenueTypeId,catalog:GameCatalog|undefined,transfer?:OwnedVenueRecord):VenuePurchaseOffer {
+  const def=VENUE_EMPIRE_CATALOG.find(v=>v.id===typeId);
+  const ref=transfer?.planetId ?? transfer?.planet ?? state.currentPlanetId;
+  const planet=catalog&&(getPlanetById(catalog,ref)??resolveHomeworldPlanet(catalog,ref));
+  const planetId=planet?.id??venuePlanetId({planet:ref},catalog);
+  const planetName=planet?.name??formatPlanetLabel(planetId);
+  const owned=getUniqueVenues(state.ownedVenues??[],catalog).find(v=>venueDeedKey(v,catalog)===venueDeedKey({planet:planetName,planetId,typeId},catalog));
+  const gate=checkVenueBusinessAccess(state.age);
+  const base:VenuePurchaseOffer={allowed:false,reason:null,owned,planetId,planetName,cost:transfer?0:def?.purchaseCost??0,
+    tier:0,requiredTier:def?.minCompanyTier??1,capacity:0,count:0,branchRequired:false,canOpenBranch:false,branchCost:0};
+  const deny=(reason:string)=>({...base,reason});
+  if(!state.alive)return deny('Character is deceased.');
+  if(state.prison)return deny('Cannot acquire business venues while imprisoned.');
+  if(!gate.allowed)return deny(gate.reason!);
+  if(!def)return deny('Venue deed not found.');
+  if(!catalog||!planet)return deny('Load the charted local market before acquiring a venue.');
+  const lock=checkBusinessEmpireAccess(state,catalog);
+  if(lock)return deny(lock);
+  const activeJob=getJobById(catalog,state.currentJobId);
+  const activeValid=!!activeJob&&isJobAgeEligible(state.age,activeJob)&&getBusinessTierFromJobId(activeJob.id)>0;
+  const emp=ensureBusinessEmpireState(state,catalog);
+  const snap=computeBusinessEmpireSnapshot({...state,businessEmpire:emp},catalog);
+  const count=getCompanyVenues({...state,businessEmpire:emp},catalog).length;
+  const branchRequired=!emp.branches.some(b=>b.planetId===planetId);
+  Object.assign(base,{tier:snap.tier,capacity:venueCapacityForTier(snap.tier),count,companyName:emp.companyName,
+    branchRequired,canOpenBranch:branchRequired&&snap.canOpenBranch&&state.credits>=snap.branchOpenCost,branchCost:snap.branchOpenCost,
+    cost:transfer?0:activeValid?getEffectiveVenuePurchaseCost(state,def.purchaseCost):def.purchaseCost});
+  if(owned && !transfer)return deny(`Already owned on ${planetName}.`);
+  if(transfer?.companyOwned)return deny('This venue is already registered under Company HQ.');
+  if(snap.tier<def.minCompanyTier)return deny(`Unlocks at Business Tier ${def.minCompanyTier}. Promote through your career ladder.`);
+  if(count>=base.capacity)return deny(`Company venue capacity reached (${count}/${base.capacity}). Promote to open more deeds.`);
+  if(branchRequired)return deny(snap.tier<4?'Offworld venue deeds require a Tier 4 company branch.':`Open a Company HQ branch on ${planetName} before acquiring or transferring this deed.`);
+  if(state.credits<base.cost)return deny(`Need ${base.cost.toLocaleString()} cr for this deed.`);
+  return {...base,allowed:true,reason:null};
+}
+
+/** Same quote drives every purchase button and the authoritative mutation. */
+export function getVenuePurchaseOffer(state:CharacterState,typeId:VenueTypeId,catalog?:GameCatalog):VenuePurchaseOffer {
+  return quoteVenue(state,typeId,catalog);
+}
+export function getVenueTransferOffer(state:CharacterState,venue:OwnedVenueRecord,catalog?:GameCatalog):VenuePurchaseOffer {
+  return quoteVenue(state,venue.typeId,catalog,venue);
+}
+
 export function acquireVenueBusiness(
   state: CharacterState,
   typeId: VenueTypeId,
   catalog?: GameCatalog
 ): { state: CharacterState; summary: string } {
-  if (!state.alive) {
-    return { state, summary: 'Character is deceased.' };
-  }
-  if (state.prison) {
-    return { state, summary: 'Cannot acquire business venues while imprisoned.' };
-  }
-  const venueGate = checkVenueBusinessAccess(state.age);
-  if (!venueGate.allowed) {
-    return { state, summary: venueGate.reason! };
-  }
-  const def = VENUE_EMPIRE_CATALOG.find((v) => v.id === typeId);
-  if (!def) {
-    return { state, summary: 'Venue deed not found.' };
-  }
-
-  const planetLabel = formatPlanetLabel(state.currentPlanetId);
-  const currentVenues = state.ownedVenues ?? [];
-  if (currentVenues.some((v) => v.typeId === typeId && v.planet === planetLabel)) {
-    return {
-      state,
-      summary: `You already own a ${def.name} on ${planetLabel}.`,
-    };
-  }
-
-  const effectiveCost = getEffectiveVenuePurchaseCost(state, def.purchaseCost);
-  const discounted = effectiveCost < def.purchaseCost;
-
-  if (state.credits < effectiveCost) {
-    return {
-      state,
-      summary: `Insufficient credits to purchase ${def.name} (${effectiveCost.toLocaleString()} cr required).`,
-    };
-  }
-
-  const newVenue: OwnedVenueRecord = {
-    id: `venue_${def.id}_${state.currentYear}_${currentVenues.length + 1}`,
-    name: `${planetLabel} ${def.name}`,
-    typeId: def.id,
-    planet: planetLabel,
-    securityTier: 1,
-    operatingPolicy: 'legitimate',
-    baseAnnualProfit: def.baseAnnualProfit,
-    lastEventYear: undefined,
+  const offer=getVenuePurchaseOffer(state,typeId,catalog);
+  if(!offer.allowed||!catalog)return {state,summary:offer.reason??'Venue acquisition unavailable.'};
+  const def=VENUE_EMPIRE_CATALOG.find(v=>v.id===typeId)!;
+  const working=state.businessEmpire?state:syncBusinessEmpireOnJobChange(state,catalog);
+  if(!working.businessEmpire)return {state,summary:'Open Company HQ before acquiring a venue.'};
+  const newVenue:OwnedVenueRecord={
+    id:`venue_${offer.planetId}_${typeId}`,name:`${offer.planetName} ${def.name}`,typeId,
+    planet:offer.planetName,planetId:offer.planetId,companyOwned:true,securityTier:1,operatingPolicy:'legitimate',
+    baseAnnualProfit:def.baseAnnualProfit,
   };
-
-  const projectedYield = computeVenueAnnualNetProfit(newVenue, state, catalog);
-  const localMult = getVenueMarketDemandMultiplier(newVenue, state, catalog);
-  const marketNote =
-    catalog && localMult !== 1
-      ? ` · Local Market ${formatMarketMultiplierPct(localMult)}`
-      : '';
-  const discountNote = discounted ? ' (15% Business Owner discount applied)' : '';
-  const summary = `Purchased ${newVenue.name} for ${effectiveCost.toLocaleString()} cr${discountNote}! Projected annual net profit: +${projectedYield.toLocaleString()} cr/yr${marketNote}.`;
-  const entry = makeChronicle(
-    state,
-    'venue_buy',
-    'career',
-    `Venue Acquired: ${newVenue.name}`,
-    summary
-  );
-
-  return {
-    state: {
-      ...state,
-      credits: state.credits - effectiveCost,
-      ownedVenues: [...currentVenues, newVenue],
-      chronicle: prependChronicle(entry, state.chronicle),
-    },
-    summary,
-  };
+  const projectedYield=computeVenueAnnualNetProfit(newVenue,working,catalog);
+  const localMult=getVenueMarketDemandMultiplier(newVenue,working,catalog);
+  const marketNote=localMult!==1?` · Local Market ${formatMarketMultiplierPct(localMult)}`:'';
+  const summary=`${working.businessEmpire.companyName} registered ${newVenue.name} for ${offer.cost.toLocaleString()} cr. +${projectedYield.toLocaleString()} cr/yr company net receipts${marketNote}; founder dividends follow your equity and dividend policy.`;
+  const entry=makeChronicle(working,'venue_buy','career',`Company Venue Acquired: ${newVenue.name}`,summary);
+  const result=refreshBusinessEmpirePortfolio({...working,credits:working.credits-offer.cost,
+    ownedVenues:[...(working.ownedVenues??[]),newVenue],chronicle:prependChronicle(entry,working.chronicle)},catalog);
+  return {state:result,summary};
 }
 
 export function manageVenueBusiness(
@@ -296,11 +211,29 @@ export function manageVenueBusiness(
     return { state, summary: venueGate.reason! };
   }
   const currentVenues = state.ownedVenues ?? [];
-  const venue = currentVenues.find((v) => v.id === venueId);
+  const venue = getUniqueVenues(currentVenues,catalog).find((v) => v.id === venueId);
   if (!venue) {
     return { state, summary: 'Venue not found in your portfolio.' };
   }
 
+  if (actionId === 'transfer_to_company') {
+    const offer=getVenueTransferOffer(state,venue,catalog);
+    if(!offer.allowed||!catalog)return {state,summary:offer.reason??'Transfer unavailable.'};
+    const working=state.businessEmpire?state:syncBusinessEmpireOnJobChange(state,catalog);
+    if(!working.businessEmpire)return {state,summary:'Open Company HQ first.'};
+    const updated={...venue,companyOwned:true,planetId:offer.planetId,planet:offer.planetName};
+    const summary=`${venue.name} registered under ${working.businessEmpire.companyName} at no additional deed fee. Its future profits enter company earnings rather than personal asset income.`;
+    const entry=makeChronicle(working,'venue_transfer','career','Transferred Venue to Company HQ',summary);
+    return {state:refreshBusinessEmpirePortfolio({...working,ownedVenues:currentVenues.map(v=>v.id===venueId?updated:v),
+      chronicle:prependChronicle(entry,working.chronicle)},catalog),summary};
+  }
+  const corporate=Boolean(venue.companyOwned&&state.businessEmpire);
+  if(corporate){
+    if(!catalog)return {state,summary:'Load Company HQ to manage this corporate venue.'};
+    const lock=checkBusinessEmpireAccess(state,catalog);
+    if(lock)return {state,summary:lock};
+  }
+  const refresh=(next:CharacterState)=>corporate&&catalog?refreshBusinessEmpirePortfolio(next,catalog):next;
   if (actionId === 'upgrade_security') {
     if (venue.securityTier >= 3) {
       return {
@@ -326,11 +259,11 @@ export function manageVenueBusiness(
     const summary = `Upgraded ${venue.name} security to ${tierName}! Shakedown protection & annual profits increased (+${computeVenueAnnualNetProfit(updated, state, catalog).toLocaleString()} cr/yr).`;
 
     return {
-      state: {
+      state: refresh({
         ...state,
         credits: state.credits - cost,
         ownedVenues: currentVenues.map((v) => (v.id === venueId ? updated : v)),
-      },
+      }),
       summary,
     };
   }
@@ -352,14 +285,15 @@ export function manageVenueBusiness(
     const summary = `${venue.name} operating policy switched to ${policyLabel}. Projected yield: +${computeVenueAnnualNetProfit(updated, state, catalog).toLocaleString()} cr/yr.`;
 
     return {
-      state: {
+      state: refresh({
         ...state,
         ownedVenues: currentVenues.map((v) => (v.id === venueId ? updated : v)),
-      },
+      }),
       summary,
     };
   }
 
+  if(actionId!=='host_special_event')return {state,summary:'Unknown venue action.'};
   // host_special_event
   const apPrecheck = spendActionPoint(state, `venue:event:${venueId}`);
   if (!apPrecheck.allowed) {
@@ -381,12 +315,19 @@ export function manageVenueBusiness(
       ? -3
       : 0;
 
+  const actualBonus=scaleRewardByMultiplier(netBonus,apPrecheck.multiplier);
+  const activeJob=catalog&&getJobById(catalog,state.currentJobId);
+  const merit=corporate&&activeJob&&isJobAgeEligible(state.age,activeJob)&&getBusinessTierFromJobId(activeJob.id)>0
+    ? scaleRewardByMultiplier(8,apPrecheck.multiplier):0;
+  const directPayout=corporate?0:actualBonus;
   const updated: OwnedVenueRecord = {
     ...venue,
-    lastEventYear: state.currentYear,
+    lastEventYear:state.currentYear,
+    lastEventNetProfit:corporate?actualBonus:undefined,
   };
-
-  const summary = `Hosted flagship event at ${venue.name}! Netted +${netBonus.toLocaleString()} cr in direct house proceeds and boosted local standing (+4 Charisma).`;
+  const summary = corporate
+    ? `Hosted the flagship event at ${venue.name}: +${actualBonus.toLocaleString()} cr company net receipts at year-end${merit?' · +'+merit+' career merit':''}. Founder payout follows the company dividend policy (no immediate personal payout).`
+    : `Hosted flagship event at ${venue.name}! Netted +${actualBonus.toLocaleString()} cr in direct house proceeds and boosted local standing (+4 Charisma).`;
   const entry = makeChronicle(
     state,
     'venue_event',
@@ -397,17 +338,18 @@ export function manageVenueBusiness(
 
   const venueScaled = applyScaledStatMods(apPrecheck.state, { charisma: 4, morale: 4 });
   return {
-    state: enforceAttributeHardCaps({
+    state: refresh(enforceAttributeHardCaps({
       ...apPrecheck.state,
-      credits: state.credits + scaleRewardByMultiplier(netBonus, apPrecheck.multiplier),
-      peakCredits: Math.max(state.peakCredits, state.credits + scaleRewardByMultiplier(netBonus, apPrecheck.multiplier)),
+      credits: state.credits+directPayout,
+      peakCredits:Math.max(state.peakCredits,state.credits+directPayout),
+      promotionMerit:Math.min(100,(state.promotionMerit??0)+merit),
       galactic_heat: clampStat((state.galactic_heat ?? 0) + heatDelta, 0, 100),
       stats: venueScaled.stats,
       statProgress: venueScaled.statProgress,
       annualStatGains: venueScaled.annualStatGains,
       ownedVenues: currentVenues.map((v) => (v.id === venueId ? updated : v)),
       chronicle: prependChronicle(entry, state.chronicle),
-    }),
+    })),
     summary,
   };
 }
@@ -421,7 +363,8 @@ export function getAnnualVenueAndDroidEconomy(
   creatureUpkeep: number;
   venueHeatDelta: number;
 } {
-  const venueIncome = (state.ownedVenues ?? []).reduce(
+  const venues=getUniqueVenues(state.ownedVenues??[],catalog);
+  const venueIncome = venues.filter(v=>!v.companyOwned||!state.businessEmpire).reduce(
     (sum, v) => sum + computeVenueAnnualNetProfit(v, state, catalog),
     0
   );
@@ -433,7 +376,7 @@ export function getAnnualVenueAndDroidEconomy(
     (sum, c) => sum + c.annualUpkeep,
     0
   );
-  const venueHeatDelta = (state.ownedVenues ?? []).reduce(
+  const venueHeatDelta = venues.reduce(
     (sum, v) => sum + (v.operatingPolicy === 'shadow_front' ? 3 : 0),
     0
   );

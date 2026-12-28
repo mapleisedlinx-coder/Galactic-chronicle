@@ -1,16 +1,48 @@
 {
-  "version": "9.4.1",
-  "codename": "Life in Focus",
-  "releasedLabel": "Version 9.4.1",
-  "summary": "Age-appropriate choices at every stage of life, guardian-led historical transitions for children, clearer costs including zero-AP Med-Bay and Holo-Spin, and all tabs adapt to closed, unfolded portrait and unfolded landscape foldable screens.",
+  "version": "9.5.0",
+  "codename": "Worlds Without Limits",
+  "releasedLabel": "Version 9.5.0",
+  "summary": "Every named world has local institutions, meaningful public projects, evolving living conditions and a distinction between travel and residence. Company venues integrate real business tiers, rather than duplicate purchases.",
   "roadmap": [
     {
-      "version": "9.5",
-      "title": "Worlds Without Limits",
-      "goal": "Deepen named planets, local institutions, settlement evolution, travel and migration."
+      "version": "9.6",
+      "title": "Unwritten Paths",
+      "goal": "Extend long-term consequences across institutions, careers, and family decisions."
     }
   ],
   "highlights": [
+    {
+      "id": "v95_worlds",
+      "title": "Worlds are places to live",
+      "metric": "178 named worlds · four local institutions",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "See local medical, educational, economic and housing conditions, named contacts and active community improvements. Real wars and shortages affect the same market as your job, household and business."
+    },
+    {
+      "id": "v95_projects",
+      "title": "Community projects across years",
+      "metric": "Independent annual progress · durable benefits",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Residents initiate projects that persist across visits. Offer eligible time or funding without instant completion or arbitrary wealth. Completed improvements change existing local market and travel quotes."
+    },
+    {
+      "id": "v95_migration",
+      "title": "Visit, settle, or relocate together",
+      "metric": "Permanent residence separate from current station",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Record your residence, arrange a real paid household relocation, or travel home. Birthplace, jobs, owned property and unrelated contacts do not silently transfer."
+    },
+    {
+      "id": "v95_business",
+      "title": "Venue ownership and Company HQ unified",
+      "metric": "One deed per canonical location and type",
+      "category": "life",
+      "jumpTarget": "assets",
+      "summary": "A real business career and company capacity unlock commercial investments. Previously owned deeds cannot be repurchased; company-owned venue receipts contribute to Company HQ without duplicate personal income."
+    },
     {
       "id": "v941_guardians",
       "title": "Childhood stays childhood",

@@ -1,4 +1,5 @@
 import { adjustment, percent, regionAt } from './regions';
+import { settlementEconomy } from './settlements/model';
 import type {
   CharacterState,
   GameCatalog,
@@ -335,6 +336,14 @@ export function computePlanetMarketDemand(
     drivers.push(`${planet.region} hiring ${percent(demand)}`);
   }
 
+  // Completed community infrastructure benefits actual venue demand once.
+  // The HQ's core company revenue uses planetEconomy separately from site net receipts.
+  const localDevelopment=settlementEconomy(state,planet.id).business;
+  if(localDevelopment>0){
+    for(const id of Object.keys(mods) as VenueTypeId[])mods[id]+=localDevelopment/100;
+    drivers.push(`Completed local infrastructure (+${localDevelopment}% site demand)`);
+  }
+
   // 1. Era Regional Focus
   if (eraProfile.regionFocus && planet.region === eraProfile.regionFocus) {
     mods.spaceport_cantina += 0.06;
@@ -571,12 +580,12 @@ export function computeAllPlanetsMarketDemand(
 }
 
 export function getVenueMarketDemandMultiplier(
-  venue: Pick<OwnedVenueRecord, 'planet' | 'typeId'>,
+  venue: Pick<OwnedVenueRecord, 'planet' | 'planetId' | 'typeId'>,
   state?: CharacterState,
   catalog?: GameCatalog
 ): number {
   if (!state || !catalog) return 1.0;
-  const demand = getPlanetMarketDemandByIdOrName(venue.planet, state, catalog);
+  const demand = getPlanetMarketDemandByIdOrName(venue.planetId ?? venue.planet, state, catalog);
   if (!demand) return 1.0;
   return demand.venueMultipliers[venue.typeId] ?? demand.overallMultiplier;
 }

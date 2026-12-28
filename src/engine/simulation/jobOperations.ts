@@ -1,3 +1,4 @@
+import { getCompanyVenues } from '../venuePortfolio';
 import { getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { spendActionPoint } from '../actionPoints';
@@ -224,7 +225,7 @@ export function getAvailableJobOperations(
   const salaryBase = Math.max(320, Math.round(job.salary * 0.12));
 
   if (isBusinessOwnerJob(job.id)) {
-    const ownedVenues = state.ownedVenues ?? [];
+    const ownedVenues = getCompanyVenues(state,catalog);
     const ownedCount = ownedVenues.length;
     const companyName = state.businessEmpire?.companyName ?? 'Your Venture';
     const branchCount = Math.max(1, state.businessEmpire?.branches.length ?? 1);

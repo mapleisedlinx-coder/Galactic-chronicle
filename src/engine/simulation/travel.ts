@@ -1,3 +1,5 @@
+import { noteSettlementArrival } from '../settlements';
+import { settlementEconomy } from '../settlements/model';
 import { prependChronicle } from '../chronicle/entries';
 import type { RngFn } from '../enginePrimitives';
 import { lanternFare } from '../lanternInquiry';
@@ -180,7 +182,10 @@ function passageQuote(state: CharacterState, catalog: GameCatalog, hyperdrive: b
     * (1 - fareDiscount(state.odyssey) / 100) * passage(state) * lanternFare(state);
   return (id: string) => {
     const regime = assessWorldRegime(state, id, catalog);
-    return Math.max(25, Math.round(base * (1 + regime.travelFareModifierPct / 100)));
+    // Completed local market/port infrastructure lowers actual passenger fares too.
+    // Count origin and destination once and cap the public improvement discount.
+    const portDiscount=Math.max(-6,settlementEconomy(state,state.currentPlanetId).cargo+settlementEconomy(state,id).cargo);
+    return Math.max(25, Math.round(base * (1 + regime.travelFareModifierPct / 100) * (1 + portDiscount/100)));
   };
 }
 
@@ -301,6 +306,6 @@ export function travelToPlanet(
       settled.deliveredCount > 0
         ? `Arrived on ${planet.name} (-${cost.toLocaleString()} cr). ${settled.summaryNote}${checkpointNote}`
         : `Arrived on ${planet.name} (-${cost.toLocaleString()} cr).${checkpointNote}`,
-    state: finalTravelState,
+    state: noteSettlementArrival(state,finalTravelState,catalog),
   };
 }

@@ -7,6 +7,9 @@ import { BASE_CATALOG } from './catalog';
 import {
   advanceAlternateEraCrisis,
   ageUpYear,
+  applyForJob,
+  computeBusinessEmpireSnapshot,
+  getAnnualVenueAndDroidEconomy,
   applyMedicalTreatment,
   buildHallOfFameEntry,
   clearGameState,
@@ -1106,24 +1109,30 @@ test('Personal Droid Workshop, Exotic Creatures, Cantina & Syndicate Venue Empir
   assert.equal(bonded.state.tamedCreatures?.[0].bondLevel, 60);
 
   // 3. Purchase a Spaceport Cantina, upgrade security, cycle operating policy, and host a gala
-  const venueBought = acquireVenueBusiness(bonded.state, 'spaceport_cantina');
+  const bizJob=catalog.jobs.find(j=>j.id.endsWith('_civ_business_owner')&&j.era.includes(bonded.state.eraId))!;
+  assert.ok(bizJob);
+  const hired=applyForJob(bonded.state,bizJob.id,catalog);
+  assert.ok(hired.success,hired.message);
+  const venueBought = acquireVenueBusiness(hired.state, 'spaceport_cantina',catalog);
   assert.equal(venueBought.state.ownedVenues?.length, 1);
   const venueId = venueBought.state.ownedVenues![0].id;
   const baseProfit = computeVenueAnnualNetProfit(venueBought.state.ownedVenues![0]);
 
-  const secUp = manageVenueBusiness(venueBought.state, venueId, 'upgrade_security');
+  const secUp = manageVenueBusiness(venueBought.state, venueId, 'upgrade_security',catalog);
   assert.equal(secUp.state.ownedVenues?.[0].securityTier, 2);
-  const policyUp = manageVenueBusiness(secUp.state, venueId, 'cycle_policy');
+  const policyUp = manageVenueBusiness(secUp.state, venueId, 'cycle_policy',catalog);
   assert.equal(policyUp.state.ownedVenues?.[0].operatingPolicy, 'high_roller');
   const upgradedProfit = computeVenueAnnualNetProfit(policyUp.state.ownedVenues![0]);
   assert.ok(upgradedProfit > baseProfit, 'Security & High-Roller policy boost net annual venue profit');
 
-  const gala = manageVenueBusiness(policyUp.state, venueId, 'host_special_event');
-  assert.ok(gala.state.credits > policyUp.state.credits, 'Hosting venue gala yields direct house profit');
-
-  // Verify annual economy breakdown includes venue profit and droid dividend
+  const gala = manageVenueBusiness(policyUp.state, venueId, 'host_special_event',catalog);
+  assert.equal(gala.state.credits,policyUp.state.credits,'Corporate gala is not paid twice as wallet income');
+  const company=computeBusinessEmpireSnapshot(gala.state,catalog);
+  assert.ok(company.annualVenueEventReceipts>0,'Gala creates company receipts at annual settlement');
+  assert.ok(company.annualVenueNetProfit>0,'Venue contributes net operating profit');
+  assert.equal(getAnnualVenueAndDroidEconomy(gala.state,catalog).venueIncome,0);
   const econ = getAnnualEconomyBreakdown(gala.state, catalog);
-  assert.ok(econ.assetIncome >= upgradedProfit + 600, 'Annual asset income includes venue profit & droid dividend');
+  assert.ok(econ.assetIncome>=company.annualDividend+600,'Annual asset income includes founder dividend and droid income');
 
   // 4. Record Personal Jedi Holocron & Attune to Luminous Force Ghost Consciousness
   const recorded = executeHolocronLegacyAction(gala.state, 'record_personal_holocron', catalog);

@@ -1,3 +1,5 @@
+import { LocalWorld } from './LocalWorld';
+import { settlementView, settlementBook } from '../engine/settlements';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import { conditions, skies } from '../engine/immersion';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +18,7 @@ import type { ExpansionCommitFn } from './ExpansionPanels';
 type Props = {state:CharacterState;catalog:GameCatalog;commit:ExpansionCommitFn;travel:(id:string)=>void};
 const signed=(v:number)=>(v>0?'+':'')+v.toLocaleString();
 const icons={meet:Landmark,work:MapPin,survey:Footprints,public:Landmark,sold:MapPin};
-const filters=['All','Return','Uncharted','Collected'] as const;
+const filters=['All','Return','Uncharted','Collected','Residence','Projects'] as const;
 
 export function Horizons(props:Props) {
   const {state:s,catalog:c}=props;
@@ -42,7 +44,7 @@ export function Horizons(props:Props) {
 }
 
 function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:PlanetData;close:()=>void}) {
-  const [tab,view]=useState<'Explore'|'Atlas'|'Journal'>('Explore');
+  const [tab,view]=useState<'Explore'|'Atlas'|'Journal'|'Local world'>('Explore');
   const [picked,pick]=useState<FieldAction>();
   const root=useRef<HTMLDivElement>(null);
   const g=useMemo(()=>fieldGuide(s,c)!,[s,c]);
@@ -66,7 +68,7 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
     <div className="hz-body">
       <div className="hz-money"><span>{rank.title} · {count}/{c.planets.length}</span>
         <span>{s.credits.toLocaleString()} cr · {s.sandboxRules?.unlimitedActions?'∞':s.actionsRemaining} AP</span></div>
-      <nav>{(['Explore','Atlas','Journal'] as const).map(t=><button key={t} data-testid={'hz-'+t}
+      <nav>{(['Explore','Local world','Atlas','Journal'] as const).map(t=><button key={t} data-testid={'hz-'+t}
         aria-pressed={t===tab} onClick={()=>{view(t);pick(undefined);}}>{t}</button>)}</nav>
       {tab==='Explore' && <>
         {last?.year===s.currentYear && last.planet===here.id && <article role="status" className="hz-receipt" data-testid="hz-receipt">
@@ -108,6 +110,7 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
           </div>;
         })}
       </>}
+      {tab==='Local world' && <LocalWorld state={s} catalog={c} commit={commit} travel={id=>{close();travel(id);}} embedded/>}
       {tab==='Atlas' && <Atlas s={s} c={c} go={id=>{if(id===here.id) view('Explore');else {close();travel(id);}}}/>}
       {tab==='Journal' && <>
         <small>Family collection · {count} of {c.planets.length} finds</small>
@@ -129,12 +132,13 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
   const [limit,more]=useState(12);
   const [target,select]=useState('');
   const collection=album(s.horizons);
+  const settlements=settlementBook(s,c);
   const h=s.horizons?.pages;
   const entries=useMemo(()=>getQuickTravelSummary(s,c).entries,[s,c]);
   const ready=(id:string)=>{const p=h?.[id];return p?.found!=null && !p.choice && p.found<s.currentYear;};
   const matches=entries.filter(({planet:p})=>{
     const site=landmark(p.id);
-    return site && (filter==='All'||(filter==='Return'?ready(p.id):filter==='Collected'?collection.has(p.id):!collection.has(p.id))) &&
+    return site && (filter==='All'||(filter==='Return'?ready(p.id):filter==='Collected'?collection.has(p.id):filter==='Residence'?settlements.residence.planet===p.id:filter==='Projects'?!!settlements.worlds[p.id]?.project:!collection.has(p.id))) &&
       [p.name,p.region,site.zone,site.place,collection.has(p.id)?site.find:''].join(' ').toLowerCase().includes(query.trim().toLowerCase());
   }).sort((a,b)=>Number(ready(b.planet.id))-Number(ready(a.planet.id))||a.planet.name.localeCompare(b.planet.name));
   const route=ensureFrontierState(s).selectedRouteId;
@@ -148,6 +152,7 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
     {matches.slice(0,limit).map(e=>{
       const p=e.planet;
       const a=landmark(p.id)!;
+      const local=target===p.id?settlementView(s,c,p.id):undefined;
       const page=h?.[p.id];
       const outlook=conditions(p.id,s.currentYear);
       const fare=e.isHomeBase?0:computeRouteAdjustedFare(e.fare,s,route,c);
@@ -157,12 +162,13 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
       return <div key={p.id}>
         <button data-testid={'hz-dest-'+p.id} className="hz-choice" aria-expanded={target===p.id} onClick={()=>select(target===p.id?'':p.id)}>
           <img src={landscape(p)} alt="" loading="lazy"/><span><b>{p.name}{e.isHomeBase?' · Here':''}</b>
-            <small>{a.place}</small><small className="hz-good">{ready(p.id)?'Return decision':page?.choice==='public'?'Community exhibit':page?.choice==='sold'?'Sold':page?.found!=null?'Found this year':collection.has(p.id)?'Family discovery':''}</small>
+            <small>{a.place}{settlements.residence.planet===p.id?' · Residence':''}{settlements.worlds[p.id]?.project?' · Local project':''}</small><small className="hz-good">{ready(p.id)?'Return decision':page?.choice==='public'?'Community exhibit':page?.choice==='sold'?'Sold':page?.found!=null?'Found this year':collection.has(p.id)?'Family discovery':''}</small>
           </span><ChevronRight size={16}/>
         </button>
         {target===p.id && <div className="hz-confirm"><small>{p.region} · {a.zone} · {e.controllerName}</small>
           <p data-testid="im-destination">{outlook.light} · {skies[outlook.sky][0]} · {skies[outlook.sky][1]}</p>
           <p>{a.job} · Risk of {a.hazard}</p>
+          {local&&<div data-testid="hz-destination-settlement"><small>{local.resident?'Your registered residence':local.book.worlds[p.id]?'Tracked settlement':'Estimated local profile (not yet visited)'}</small><p>{local.institutions.map(i=>i.label+' '+i.score+'/100').join(' · ')}</p>{local.record.project&&<p>Community project · {local.record.project.progress}/100</p>}<p>Travel only changes your current station; establish residence from Local world after arrival.</p></div>}
           {collection.has(p.id) && <p>{a.find}{page?.choice==='public'?' · '+a.ending:''}</p>}
           {underBlockade(s,p.id) && <p className="hz-warning">Blockade in effect</p>}
           <button data-testid="hz-travel" className="hz-go" disabled={!!lock} onClick={()=>go(p.id)}>

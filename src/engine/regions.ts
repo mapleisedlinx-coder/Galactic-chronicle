@@ -3,6 +3,7 @@ import { resolvePlanetFactionController } from './galacticCrises';
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
 import { localTimelineShock } from './divergence/context';
+import { settlementEconomy } from './settlements/model';
 import modulesLore from '../data/galactic_modules_lore.json';
 
 export type Region = {
@@ -132,13 +133,14 @@ export function planetEconomy(s: Life, c: GameCatalog, planetId: string) {
   const limitPct=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
   // Multiplicative percentages retain the existing wage and living-cost formulas.
   const combine=(a:number,b:number)=>((1+a/100)*(1+b/100)-1)*100;
+  const improvements=settlementEconomy(s,planetId);
   return {
     controller, incident:incident?.id ?? (base.business<=-12?'downturn/'+planetId:undefined), label:incident?.label ?? (base.business<=-12?'Regional downturn':base.business>=12?'Expansion':undefined),
     severity:incident?.severity ?? Math.max(0, -base.business),
-    pay:limitPct(combine(base.pay,incident?.pay??0),-50,50),
-    cost:limitPct(combine(base.cost,incident?.cost??0),-35,80),
-    business:limitPct(Math.round(base.business+(incident?.business??0)), -45,40),
-    cargo:limitPct(base.cargo+(incident?.cargo??0),-50,80),
+    pay:limitPct(combine(base.pay,incident?.pay??0)+improvements.pay,-50,50),
+    cost:limitPct(combine(base.cost,incident?.cost??0)+improvements.cost,-35,80),
+    business:limitPct(Math.round(base.business+(incident?.business??0)+improvements.business), -45,40),
+    cargo:limitPct(base.cargo+(incident?.cargo??0)+improvements.cargo,-50,80),
   };
 }
 export function localEconomy(s: Life, c: GameCatalog) {

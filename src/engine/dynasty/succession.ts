@@ -34,6 +34,7 @@ import { inheritForgeAssetsForHeir } from '../forgeAndShowdowns';
 import { ensureFrontierState } from '../frontier/state';
 import { getSupremacyThronePerks } from '../governance/supremacy';
 import { inheritHorizons } from '../horizonAtlas';
+import { inheritSettlements } from '../settlements';
 import { inheritHouse } from '../bloodlines';
 import { inheritHome } from '../homecoming';
 import { inheritTycoonEmpireForHeir } from '../simulation/tycoonEmpire';
@@ -777,6 +778,7 @@ export function continueAsChild(
       : undefined;
   hydratedChildState = inheritHome(parentState, hydratedChildState, dispute);
   hydratedChildState = inheritHorizons(parentState, hydratedChildState);
+  hydratedChildState = inheritSettlements(parentState, hydratedChildState, catalog);
   hydratedChildState = inheritHouse(parentState, hydratedChildState);
   hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState);
   hydratedChildState = inheritBusinessEmpireForHeir(parentState, hydratedChildState);

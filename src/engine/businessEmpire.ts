@@ -1,3 +1,4 @@
+import { computeVenueAnnualNetProfit, getCompanyVenues, venueCapacityForTier } from './venuePortfolio';
 import { getCurrentPlanet, getPlanetById, getJobById } from './catalogIndex';
 import { checkCompanyManagementAccess, isJobAgeEligible } from './ageAndRoleGates';
 import { planetEconomy } from './regions';
@@ -254,7 +255,8 @@ export function buildDefaultBusinessEmpireState(
   const planet = getCurrentPlanet(state, catalog);
   const planetId = planet?.id ?? state.currentPlanetId ?? 'coruscant';
   const planetName = planet?.name ?? state.homeworld ?? 'Coruscant';
-  const currentTier = Math.max(1, getBusinessTierFromJobId(state.currentJobId));
+  const activeJob=getJobById(catalog,state.currentJobId);
+  const currentTier = Math.max(1,activeJob&&isJobAgeEligible(state.age,activeJob)?getBusinessTierFromJobId(activeJob.id):0);
 
   return {
     companyName,
@@ -360,6 +362,10 @@ export interface BusinessEmpireSnapshot {
   canRunGovernmentContract: boolean;
   contractsFulfilled: number;
   venueSynergyPct: number;
+  venueCount:number;
+  maxVenues:number;
+  annualVenueNetProfit:number;
+  annualVenueEventReceipts:number;
   unlockedPerkCount: number;
   hiredExecutiveCount: number;
   acquiredRivalCount: number;
@@ -416,8 +422,12 @@ export function computeBusinessEmpireSnapshot(
 
   const branchCount = Math.max(1, emp.branches.length);
   const staffCount = Math.max(1, emp.staffCount);
-  const venueSynergyCount = Math.min(6, (state.ownedVenues ?? []).length);
+  const companyVenues=getCompanyVenues(state,catalog);
+  const venueSynergyCount = Math.min(6,companyVenues.length);
   const venueSynergyPct = venueSynergyCount * 3;
+  const annualVenueNetProfit=companyVenues.reduce((sum,v)=>sum+computeVenueAnnualNetProfit(v,state,catalog),0);
+  const annualVenueEventReceipts=companyVenues.reduce((sum,v)=>sum+(v.lastEventYear===state.currentYear?Math.max(0,v.lastEventNetProfit??0):0),0);
+  const totalVenueReceipts=annualVenueNetProfit+annualVenueEventReceipts;
 
   const baseTierRevenue = Math.round(900 * Math.pow(tier, 1.72));
   const staffFactor = 1 + Math.log10(staffCount) * 0.28;
@@ -440,7 +450,10 @@ export function computeBusinessEmpireSnapshot(
       safeValMult
   );
 
-  const annualRevenue = Math.round(baselineRevenue * (1 + marketAdjustmentPct / 100));
+  const coreRevenue = Math.round(baselineRevenue * (1 + marketAdjustmentPct / 100));
+  // Venue proceeds are already net of site operating costs; recognize them once
+  // as net receipts inside the company, never as personal asset income.
+  const annualRevenue=coreRevenue+totalVenueReceipts;
 
   // Realistic corporate overhead: base operations, payroll scale, branch upkeep, C-suite retainers, public compliance, and Galactic Heat scrutiny
   const baseOverheadRatio = 0.46;
@@ -460,7 +473,7 @@ export function computeBusinessEmpireSnapshot(
     0.44,
     0.84
   );
-  const annualOperatingCost = Math.round((baselineRevenue * 0.65 + annualRevenue * 0.35) * overheadRatio);
+  const annualOperatingCost = Math.round((baselineRevenue * 0.65 + coreRevenue * 0.35) * overheadRatio);
   const annualNetProfit = Math.max(0, annualRevenue - annualOperatingCost);
   const profitMarginPct = Math.round((annualNetProfit / Math.max(1, annualRevenue)) * 100);
 
@@ -592,6 +605,10 @@ export function computeBusinessEmpireSnapshot(
     canRunGovernmentContract,
     contractsFulfilled,
     venueSynergyPct,
+    venueCount:companyVenues.length,
+    maxVenues:venueCapacityForTier(tier),
+    annualVenueNetProfit,
+    annualVenueEventReceipts,
     unlockedPerkCount: (emp.unlockedPerkIds ?? []).length,
     hiredExecutiveCount: (emp.hiredExecutiveIds ?? []).length,
     acquiredRivalCount: (emp.acquiredRivalIds ?? []).length,
@@ -694,6 +711,13 @@ function finalizeEmpSnapshot(
     }),
   };
   return { emp: updatedEmp, snap };
+}
+
+/** Rebuild HQ financial telemetry after venue acquisition, transfer or management. */
+export function refreshBusinessEmpirePortfolio(state:CharacterState,catalog:GameCatalog):CharacterState {
+  if(!state.businessEmpire)return state;
+  const {emp}=finalizeEmpSnapshot(state,ensureBusinessEmpireState(state,catalog),catalog);
+  return {...state,businessEmpire:emp};
 }
 
 export function renameBusinessEmpire(
@@ -1287,12 +1311,12 @@ export function openBusinessBranch(
   }
 
   const existingIds = new Set(emp.branches.map((b) => b.planetId));
-  let targetPlanet = preferredPlanetId ? getPlanetById(catalog, preferredPlanetId) : undefined;
-  if (!targetPlanet || existingIds.has(targetPlanet.id)) {
-    targetPlanet = snap.nextBranchPlanetId
-      ? getPlanetById(catalog, snap.nextBranchPlanetId)
-      : undefined;
+  if (preferredPlanetId && existingIds.has(preferredPlanetId)) {
+    return {state,success:false,message:'This company already operates a branch on that world.'};
   }
+  const targetPlanet = preferredPlanetId
+    ? getPlanetById(catalog,preferredPlanetId)
+    : snap.nextBranchPlanetId ? getPlanetById(catalog,snap.nextBranchPlanetId) : undefined;
   if (!targetPlanet) {
     return { state, success: false, message: 'No uncharted planets available for a new branch.' };
   }

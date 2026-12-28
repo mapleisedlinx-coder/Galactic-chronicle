@@ -1,3 +1,4 @@
+import { settlementStories } from './settlements';
 import { actionCostLabel } from './actionCostLabel';
 import { peopleStories } from './people/stories';
 import { directorStories } from './storyDirector';
@@ -305,6 +306,7 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
     // A contextual source is not a deadline: preserve established commitments
     // (workshop, ongoing projects, and existing Butterfly callbacks) before the
     // director's optional new or returning chapters. All remain in the year list.
+    if (v.id.startsWith('settlement-')) return 3.7;
     if (v.id.startsWith('people-')) return v.priority===1?1.35:3.5;
     if (v.id.startsWith('director-')) return v.priority === 1 ? 1.25 : v.cause ? 1.5 : 3;
     if (v.cause) return 0.25;
@@ -324,5 +326,5 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
       {id:'pass',label:'Acknowledge their news',detail:'Free · No commitment',run:()=>replyToContact(s,invitation.id,'pass')},
     ],
   }));
-  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...directorStories(s,c),...peopleStories(s,c)].sort((a,b)=>rank(a)-rank(b));
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...directorStories(s,c),...peopleStories(s,c),...settlementStories(s,c)].sort((a,b)=>rank(a)-rank(b));
 }

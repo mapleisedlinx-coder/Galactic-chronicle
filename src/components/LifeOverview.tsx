@@ -3,6 +3,7 @@ import { StorySagaCard } from './StorySagaCard';
 import { LifePathCard } from './LifePathCard';
 import { LifeStory } from './LifeStory';
 import { GalaxyAlive } from './GalaxyAlive';
+import { LocalWorld } from './LocalWorld';
 import { inStory } from '../engine/lifeFlow';
 import { LifeScene } from './LifeScene';
 import { orderPriorities } from '../engine/reimagined';
@@ -333,6 +334,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
 
       <StorySagaCard state={s} catalog={c} commit={props.commit}/>
       <LifePathCard state={s} catalog={c} commit={props.commit}/>
+      <LocalWorld state={s} catalog={c} commit={props.commit} travel={props.travel}/>
       <GalaxyAlive state={s} catalog={c} commit={props.commit}/>
 
       <LifeDailyHub

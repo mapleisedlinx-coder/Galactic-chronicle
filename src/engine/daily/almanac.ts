@@ -1,3 +1,4 @@
+import { registeredResidenceId } from '../settlements/model';
 import { clampInteger as clamp } from '../limits';
 import type {
   CharacterState,
@@ -337,7 +338,7 @@ export function getEffectiveAnnualHousingCost(
     Boolean(roommate) &&
     ROOMMATE_ELIGIBLE_HOUSING.has(tier.id) &&
     tier.annualCost > 0;
-  const worldDiscounts = getCombinedWorldCostDiscounts(state, state.currentPlanetId, catalog);
+  const worldDiscounts = getCombinedWorldCostDiscounts(state, registeredResidenceId(state)??state.currentPlanetId, catalog);
   const worldDiscountRatio = Math.min(0.4, (worldDiscounts.rentDiscountPct ?? 0) / 100);
   const roommateRatio = eligible ? ROOMMATE_RENT_DISCOUNT_RATIO : 0;
   const totalDiscountRatio = Math.min(0.55, roommateRatio + worldDiscountRatio);

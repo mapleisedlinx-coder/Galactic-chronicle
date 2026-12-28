@@ -1,3 +1,5 @@
+import { VenueDeedMarket } from './VenueDeedMarket';
+import { getUniqueVenues } from '../engine/venuePortfolio';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useEffect, useMemo, useState } from 'react';
 import { inventoryItems, itemTypes, type InventoryTarget } from '../engine/inventory';
@@ -8,13 +10,11 @@ import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { DatapadToneKind } from '../engine/sound';
 import type { CharacterState, GameCatalog, LifeAssetType, PlanetData } from '../engine/types';
 import {
-  VENUE_EMPIRE_CATALOG,
-  acquireVenueBusiness,
   checkAssetEligibility,
   computeVenueAnnualNetProfit,
   formatMarketMultiplierPct,
   getBusinessOwnerPortfolioSummary,
-  getEffectiveVenuePurchaseCost,
+  getVenueTransferOffer,
   getPlanetMarketDemandByIdOrName,
   getVenueMarketDemandMultiplier,
   manageVenueBusiness,
@@ -35,18 +35,19 @@ interface LifePossessionsAndVenuesSectionProps {
     failTone?: DatapadToneKind,
   ) => void;
   onCommitExpansionState?: ExpansionCommitFn;
+  onOpenCompanyHQ?:()=>void;
 }
 
 export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesSectionProps> = ({
   state,
   catalog,
   target,
-  currentPlanet,
   open,
   onToggle,
   onPurchaseAsset,
   onRunExpansion,
   onCommitExpansionState,
+  onOpenCompanyHQ,
 }) => {
   const [shopCatFilter, setShopCatFilter] = useState<'all' | LifeAssetType>(
     target && 'category' in target ? target.category : 'all',
@@ -262,10 +263,11 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
       {onCommitExpansionState && (
         <CollapsibleSection
           id="life-venues"
+          testId="life-venues"
           title="Businesses & venues"
           defaultOpen={false}
           meta={`${state.ownedVenues?.length ?? 0} owned`}
-          subtitle="Buy a venue, manage staff, change security or host events"
+          subtitle="Company-tier deeds, local branches, and your venue portfolio"
         >
           {/* Cantina Business & Criminal Syndicate Venue Empire */}
           {(() => {
@@ -284,9 +286,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                       Owned)
                     </div>
                     <p className="text-[11px] text-[#94A3B8]">
-                      Own and manage spaceport cantinas, Sabacc casinos, orbital drydocks, and
-                      spice/bacta refineries. Local planetary demand fluctuates with galactic eras,
-                      blockades, and recent events.
+                      Corporate venues contribute net receipts to Company HQ and dividends; personal holdings retain separate asset income. Local demand follows each venue’s own planet.
                     </p>
                     {businessSummary.isBusinessOwner && (
                       <div
@@ -303,7 +303,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                   </div>
                   {(state.ownedVenues ?? []).length > 0 && (
                     <span className="font-mono-tabular text-xs font-bold text-[#4EBA87]">
-                      +{businessSummary.totalAnnualVenueProfit.toLocaleString()} cr/yr Net Profit
+                      +{businessSummary.companyAnnualNetProfit.toLocaleString()} cr/yr company · +{businessSummary.personalAnnualNetProfit.toLocaleString()} personal
                     </span>
                   )}
                 </div>
@@ -342,7 +342,8 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
 
                 {(state.ownedVenues ?? []).length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {(state.ownedVenues ?? []).map((venue) => {
+                    {getUniqueVenues(state.ownedVenues??[],catalog).map((venue) => {
+                      const transfer=getVenueTransferOffer(state,venue,catalog);
                       const netProfit = computeVenueAnnualNetProfit(venue, state, catalog);
                       const venueDemandMult = getVenueMarketDemandMultiplier(venue, state, catalog);
                       const eventUsed = venue.lastEventYear === state.currentYear;
@@ -360,8 +361,9 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                           className="rounded-xl border border-[#3B3021] bg-[#131720] p-3.5 space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="text-sm font-bold text-white">{venue.name}</div>
+                            <div className="min-w-0">
+                              <div className="text-sm font-bold text-white break-words">{venue.name}</div>
+                              <div className="text-[11px] text-[#D8C697]">{venue.companyOwned?'Company deed · HQ receipts and dividends':'Personal deed · direct asset income'}</div>
                               <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
                                 Security Tier {venue.securityTier}/3 · {policyLabel}
                               </div>
@@ -472,83 +474,23 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                                 ? 'Age 18+'
                                 : eventUsed
                                   ? 'Gala Hosted'
-                                  : 'Host Gala (+Cr)'}
+                                  : venue.companyOwned?'Host Gala (1 AP · HQ profit)':'Host Gala (1 AP · +Cr)'}
                             </button>
                           </div>
+                          {!venue.companyOwned&&<div className="space-y-1">
+                            <button type="button" data-testid={'venue-transfer-'+venue.id} disabled={!transfer.allowed}
+                              onClick={()=>{const r=manageVenueBusiness(state,venue.id,'transfer_to_company',catalog);onRunExpansion({state:r.state,message:r.summary,success:r.state!==state},'promote');}}
+                              className="w-full min-h-[44px] rounded-lg border border-[#68502F] text-xs text-[#F4D18C] disabled:opacity-45">Register with Company HQ · No new deed fee</button>
+                            {!transfer.allowed&&<p className="text-[11px] text-[#9FB0C3]">{transfer.reason}</p>}
+                          </div>}
                         </div>
                       );
                     })}
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  {VENUE_EMPIRE_CATALOG.map((vDef) => {
-                    const effectiveCost = getEffectiveVenuePurchaseCost(state, vDef.purchaseCost);
-                    const isDiscounted = effectiveCost < vDef.purchaseCost;
-                    const cantAfford = state.credits < effectiveCost;
-                    const ageLocked = state.age < 18;
-                    const localVenueMult = currentPlanetDemand?.venueMultipliers[vDef.id] ?? 1.0;
-                    const proprietorMult = businessSummary.isBusinessOwner
-                      ? 1 + businessSummary.baseProfitBonusPct / 100
-                      : 1.0;
-                    const projectedBaseProfit = Math.round(
-                      vDef.baseAnnualProfit * proprietorMult * localVenueMult,
-                    );
-                    return (
-                      <div
-                        key={vDef.id}
-                        className="rounded-xl border border-[#223042] bg-[#0E141D] p-3 flex flex-col justify-between gap-2"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-white">{vDef.name}</span>
-                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] whitespace-nowrap">
-                              {isDiscounted && (
-                                <span className="line-through text-[#64748B] mr-1.5 font-normal">
-                                  {vDef.purchaseCost.toLocaleString()}
-                                </span>
-                              )}
-                              {effectiveCost.toLocaleString()} cr
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-[#94A3B8] mt-1">{vDef.description}</p>
-                          <div className="font-mono-tabular text-[11px] text-[#4EBA87] mt-1">
-                            Projected Net Yield: +{projectedBaseProfit.toLocaleString()} cr/yr · Market{' '}
-                            <span
-                              className={
-                                localVenueMult >= 1.12
-                                  ? 'text-[#4EBA87]'
-                                  : localVenueMult >= 0.95
-                                    ? 'text-[#E0A43E]'
-                                    : 'text-[#F07171]'
-                              }
-                            >
-                              ×{localVenueMult.toFixed(2)} ({formatMarketMultiplierPct(localVenueMult)})
-                            </span>
-                            {businessSummary.isBusinessOwner ? ' · +25% Proprietor' : ''}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          data-testid={`buy-venue-${vDef.id}`}
-                          disabled={ageLocked || cantAfford || Boolean(state.prison) || !state.alive}
-                          onClick={() => {
-                            const res = acquireVenueBusiness(state, vDef.id, catalog);
-                            onRunExpansion(
-                              { state: res.state, success: res.state !== state, message: res.summary },
-                              'promote',
-                            );
-                          }}
-                          className="min-h-[44px] rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#151D27] disabled:text-[#5B6B7F]"
-                        >
-                          {ageLocked
-                            ? 'Requires Age 18+'
-                            : `Acquire on ${currentPlanet?.name ?? 'Current Planet'} (${effectiveCost.toLocaleString()} cr)`}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+                <VenueDeedMarket state={state} catalog={catalog} onCompanyHQ={onOpenCompanyHQ}
+                  commit={(next,message,success)=>onRunExpansion({state:next,message,success},'promote')}/>
               </div>
             );
           })()}

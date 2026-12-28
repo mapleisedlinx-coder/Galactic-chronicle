@@ -8,7 +8,8 @@ import { getArcadeMasteryStipend } from '../arcadeMastery';
 import { workshopPay } from '../homecoming';
 import { settleYear, combinedCorporateTaxRelief } from '../annualBudget';
 import { production } from '../farshore';
-import { localEconomy } from '../regions';
+import { localEconomy,planetEconomy } from '../regions';
+import { registeredResidenceId } from '../settlements/model';
 import { livingCostFactor, worldIncome, worldPay } from '../livingWorld';
 import { getAnnualOfficeStipend } from '../elections';
 import { getAnnualYouthClubProgression } from '../youthEngine';
@@ -77,6 +78,13 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct)));
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
+  const residence=registeredResidenceId(state);
+  const home=residence&&residence!==state.currentPlanetId?catalog.planets.find(p=>p.id===residence):undefined;
+  // A retained address still incurs household groceries/utilities while away.
+  // The station remains the wage quote; do not charge two full annual budgets.
+  const stationExpenses=getEraAdjustedLivingCost(cost,eraId)*(1+regional.cost/100);
+  const householdExpenses=home?getEraAdjustedLivingCost(home.cost_of_living,eraId)*(1+planetEconomy(state,catalog,home.id).cost/100):stationExpenses;
+  const basicExpenses=home?householdExpenses*.7+stationExpenses*.3:stationExpenses;
   const assignedJob = getJobById(catalog,state.currentJobId);
   const activeJob=detained || (assignedJob && !isJobAgeEligible(state.age, assignedJob)) ? undefined : assignedJob;
   const rankTier=activeJob?.rankTier ?? 0;
@@ -86,8 +94,8 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
       : Math.max(0,rankTier-3)*650;
   const wealthLifestyle=age<ADULT_AGE || detained ? 0 :
     Math.round(Math.max(0,state.credits-250000)*0.03);
-  const raw=age<ADULT_AGE || detained ? 0 : getEraAdjustedLivingCost(cost,eraId) *
-    livingCostFactor(state)*(1+regional.cost/100)*getDistrictLivingCostMultiplier(state)*(challengeEco?.livingCostMultiplier??1) +
+  const raw=age<ADULT_AGE || detained ? 0 : basicExpenses *
+    livingCostFactor(state)*getDistrictLivingCostMultiplier(state)*(challengeEco?.livingCostMultiplier??1) +
     rankLifestyle + wealthLifestyle;
   const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));
   return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw)};
