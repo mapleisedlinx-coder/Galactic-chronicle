@@ -1,5 +1,6 @@
+import { checkCompanyManagementAccess } from '../../ageAndRoleGates';
 import { clampInteger as clamp } from '../../limits';
-import { makeLogId } from '../../enginePrimitives';
+import { makeLogId, isChildRelationship } from '../../enginePrimitives';
 import type { CharacterState, TycoonEmpireState } from '../../types';
 import { ANCESTRAL_SEAT_TIERS } from './catalog';
 import { ensureTycoonEmpireState, getConsortiumValuation } from './valuation';
@@ -8,15 +9,14 @@ export function designateAncestralSeat(
   state: CharacterState,
   propertyId: string
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Unavailable while detained.' };
-  }
+  const gate = checkCompanyManagementAccess(state, true);
+  if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const prop = (state.realEstate?.properties ?? []).find((p) => p.id === propertyId);
   if (!prop) {
     return { state, success: false, message: 'Own or lease a property first to name your House Seat.' };
   }
   const emp = ensureTycoonEmpireState(state);
-  const nextTier = (emp.ancestralSeatTier > 0 ? emp.ancestralSeatTier : 1) as 1 | 2 | 3 | 4;
+  const nextTier = (emp.ancestralSeatPropertyId === prop.id ? Math.max(1, emp.ancestralSeatTier) : 1) as 1 | 2 | 3 | 4;
   const nextEmp: TycoonEmpireState = {
     ...emp,
     ancestralSeatPropertyId: prop.id,
@@ -47,11 +47,10 @@ export function designateAncestralSeat(
 export function upgradeAncestralSeat(
   state: CharacterState
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Unavailable while detained.' };
-  }
+  const gate = checkCompanyManagementAccess(state, true);
+  if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const emp = ensureTycoonEmpireState(state);
-  if (!emp.ancestralSeatPropertyId) {
+  if (!emp.ancestralSeatPropertyId || !state.realEstate?.properties.some(p => p.id === emp.ancestralSeatPropertyId)) {
     return { state, success: false, message: 'Designate an owned property as your House Seat first.' };
   }
   if (emp.ancestralSeatTier >= 4) {
@@ -102,11 +101,10 @@ export function hostDynasticGala(
   state: CharacterState,
   focus: 'deals' | 'senate' | 'family'
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Unavailable while detained.' };
-  }
+  const gate = checkCompanyManagementAccess(state, true);
+  if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const emp = ensureTycoonEmpireState(state);
-  if (!emp.ancestralSeatPropertyId || emp.ancestralSeatTier < 1) {
+  if (!emp.ancestralSeatPropertyId || emp.ancestralSeatTier < 1 || !state.realEstate?.properties.some(p => p.id === emp.ancestralSeatPropertyId)) {
     return { state, success: false, message: 'Designate an Ancestral House Seat before hosting a Gala.' };
   }
   if (emp.lastGalaYear === state.currentYear) {
@@ -140,7 +138,7 @@ export function hostDynasticGala(
   const nextRelationships =
     familyBoost > 0
       ? state.relationships.map((r) =>
-          r.alive !== false ? { ...r, affinity: clamp(r.affinity + familyBoost, 0, 100) } : r
+          r.alive !== false && (r.married || isChildRelationship(r) || /^(mother|father|parent|sibling|brother|sister|spouse|grandparent|grandmother|grandfather)$/i.test(r.role)) ? { ...r, affinity: clamp(r.affinity + familyBoost, 0, 100) } : r
         )
       : state.relationships;
 

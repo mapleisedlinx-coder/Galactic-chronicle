@@ -2,7 +2,7 @@ import { isJobAgeEligible } from '../ageAndRoleGates';
 import { estatePay } from '../bloodlines';
 import { getArcadeMasteryStipend } from '../arcadeMastery';
 import { workshopPay } from '../homecoming';
-import { settleYear } from '../annualBudget';
+import { settleYear, combinedCorporateTaxRelief } from '../annualBudget';
 import { production } from '../farshore';
 import { localEconomy } from '../regions';
 import { livingCostFactor, worldIncome, worldPay } from '../livingWorld';
@@ -172,7 +172,7 @@ export function getAnnualEconomyBreakdown(
   const strongholdIncome = state.prison ? 0 : strongholdEco.income;
   const freight=nextYear ? state.winds?.manifest?.quote??0 : 0;
   const {taxAndInterest, adjustedSectorTax, net:recurring}=settleYear(state,state.credits,!!state.prison,
-    salary,senateLawFx.taxCostPct - tycoonEco.taxReliefPct - businessEco.taxReliefPct,pension+milestoneStipend,
+    salary,senateLawFx.taxCostPct - combinedCorporateTaxRelief(businessEco.taxReliefPct, tycoonEco.taxReliefPct),pension+milestoneStipend,
     assetIncome+starshipIncome+endgameIncome+crewIncome+strongholdIncome,livingCost,effectiveUpkeep,age);
   // Rent and premiums settle before freight arrives and only if affordable.
   const available=state.credits+recurring;

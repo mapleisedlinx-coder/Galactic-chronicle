@@ -1,3 +1,5 @@
+import { checkCompanyManagementAccess } from '../../engine/ageAndRoleGates';
+import { combinedCorporateTaxRelief } from '../../engine/annualBudget';
 import React, { useMemo, useState } from 'react';
 import { Crown, Landmark, ScrollText } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../../engine/types';
@@ -57,9 +59,10 @@ export const CompanyDynastyTab: React.FC<CompanyDynastyTabProps> = ({
   const galaAlreadyHosted = empire.lastGalaYear === state.currentYear;
   const galaCost = 2500 + Math.max(1, empire.ancestralSeatTier) * 1500;
   const combinedTaxReliefPct = Math.round(
-    (valuation.taxReliefPct + companyTaxReliefPct) * 100
+    combinedCorporateTaxRelief(companyTaxReliefPct, valuation.taxReliefPct) * 100
   );
-  const actionsDisabled = disabled || !state.alive || Boolean(state.prison) || !commit;
+  const gate = checkCompanyManagementAccess(state, true);
+  const actionsDisabled = disabled || !gate.allowed || !commit;
 
   const execute = (
     res: { state: CharacterState; success: boolean; message: string },
@@ -140,6 +143,7 @@ export const CompanyDynastyTab: React.FC<CompanyDynastyTabProps> = ({
           </div>
         </div>
 
+        {!gate.allowed && <p role="status" className="text-xs text-[#E0A43E]">{gate.reason}</p>}
         {notice && (
           <div
             role="status"
@@ -299,17 +303,17 @@ export const CompanyDynastyTab: React.FC<CompanyDynastyTabProps> = ({
               )}
             </div>
             <p className="text-[11px] text-[#94A3B8]">
-              Convert credits into immediate political clout: +7 House Clout, +10 standing, and +8 career merit.
+              Convert credits into immediate political clout: +7 House Clout and +10 standing (once per year).
             </p>
           </div>
           <button
             type="button"
             data-testid="back-senate-btn"
-            disabled={actionsDisabled || state.credits < 4500}
+            disabled={actionsDisabled || state.credits < 4500 || empire.lastCandidateBackedYear === state.currentYear}
             onClick={() => execute(backSenateCandidate(state))}
             className="min-h-[44px] px-4 rounded-lg border border-[#D98A2B]/70 bg-[#1F190F] text-xs font-bold text-[#F8DC9F] hover:bg-[#2B2214] disabled:opacity-40 whitespace-nowrap shrink-0"
           >
-            Back Delegate (4,500 cr)
+            {empire.lastCandidateBackedYear === state.currentYear ? "Delegate backed this year" : "Back Delegate (4,500 cr · 1/yr)"}
           </button>
         </div>
 

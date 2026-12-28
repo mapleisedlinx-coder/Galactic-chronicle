@@ -108,8 +108,7 @@ export function useDirectory(
             return s.age < 6 ? 'Age 6+' : 'No contacts yet';
           if (['world', 'afterlight', 'board', 'farshore'].includes(key) && blocked)
             return 'Resolve the current decision first';
-          if (key === 'bacta' && s.age < 10 && !s.activeInjury && s.stats.health >= 75)
-            return 'Age 10+';
+          if (key === 'board' && s.age < 16) return 'Company management opens at age 16';
           if ((key === 'desk' || key === 'farshore') && s.age < 16) return 'Age 16+';
           if (['residence', 'debt'].includes(key) && s.age < 18) return 'Age 18+';
           if (key === 'night' && s.age < 18) return 'Age 18+';

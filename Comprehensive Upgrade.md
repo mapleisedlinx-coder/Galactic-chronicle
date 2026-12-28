@@ -2,6 +2,8 @@
 
 ## Living Galaxy roadmap
 
+[8.8.5 Unification](docs/unification.md) · Company HQ integrates regional market signals, annual choices, age gates and a shared tax-relief limit. Old version saves are not a compatibility requirement for this upgrade.
+
 [8.8.4 Life Stages](docs/life-stages.md) · Audit of catalog age boundaries, youth activities, automatic career offers, direct rewards, live wagering and age-locked event resolution.
 
 [8.8.3 Holocommand](docs/holocommand.md) · Redesigned title, adaptive primary layout, separate annual action and contextual station. The gameplay overhaul roadmap remains open.
@@ -75,7 +77,7 @@ The earlier numbers identify unfinished work from the original plan. Future buil
 3. **Family and Home** — Connect rent, mortgage payments, joint budgets and custody to the annual household ledger. Verify the same expense cannot be charged twice after a move, separation or reload.
 4. **Brothers in Arms** — Preserve squadmate identities through deployments, leave and retirement. Test a reunion after leaving the service and a memorial after a loss.
 5. **Living Galaxy** — Let contacts move, form bonds and change jobs independently. Respect death, detention and estrangement. Keep urgent choices ahead of invitations on My Life.
-6. **Complete experience** — Measure cold start and split large bundles. Recheck the 200-situation baseline, old saves, heir transfers, mobile controls and at least 1,000 simulated lives before release.
+6. **Complete experience** — Measure cold start and split large bundles. Recheck the 200-situation baseline, current-generation heir transfers, mobile controls and at least 1,000 simulated lives before release.
 
 ### 5.0 first playable scenario
 

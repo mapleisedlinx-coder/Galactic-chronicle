@@ -39,6 +39,16 @@ try {
       const toggle = byId('career-duty-consoles-toggle');
       await toggle.waitFor();
       if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.tap();
+      // A civilian may have only Affairs. UnifiedConsoleTabs omits a selector for a single console;
+      // require the equivalent panel to actually be visible instead of tapping a nonexistent tab.
+      const targetPanel = byId(name.replace('-tab-', '-panel-'));
+      const selector = byId(name);
+      // Opening a collapsed deck is asynchronous; wait for either direct panel or selector.
+      await targetPanel.or(selector).first().waitFor({state:'visible'});
+      if (await targetPanel.isVisible()) return;
+      await selector.tap();
+      await targetPanel.waitFor({state:'visible'});
+      return;
     }
     if (['lives','horizons'].includes(name)) await openTools();
     await byId(name).tap();
@@ -990,7 +1000,7 @@ try {
   // Resolve a warrant, then carry the spare evidence into a council race.
   await page.close();
   page = await newTouchPage();
-  await seedSave({ currentPlanetId: 'taris' });
+  await seedSave({ currentPlanetId: 'taris', actionsRemaining: 4 });
   await tap('mobile-tab-path');
   await tap('path-subtab-duty');
   await tap('career-duty-consoles-tab-affairs');
@@ -1059,6 +1069,14 @@ try {
   await byId('business-kpi-valuation').waitFor();
   await byId('business-kpi-revenue').waitFor();
   await byId('business-kpi-dividend').waitFor();
+  await byId('company-year-opportunity').waitFor();
+  assert.match(await byId('business-kpi-revenue').locator('..').innerText(), /Branch markets:/);
+  assert.match(await byId('company-year-opportunity').innerText(), /Tier 2/);
+  await page.getByRole('button', {name:'View board & tenders'}).tap();
+  assert.equal(await byId('business-fulfill-contract-btn').isDisabled(),true);
+  await tap('company-tab-overview');
+  await tap('business-drive-btn');
+  assert.equal(await byId('business-drive-btn').isDisabled(),true);
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width, height:844});
     const hq = byId('business-company-hq');

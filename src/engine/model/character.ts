@@ -513,6 +513,7 @@ export interface TycoonEmpireState {
   enactedCharterIds: string[];
   alliedHouseIds: string[];
   backedCandidatesCount: number;
+  lastCandidateBackedYear?: number;
   lastNpcAutonomyYear?: number;
   lastBetrayalYear?: number;
   totalAcquisitions: number;

@@ -71,6 +71,8 @@ export const AGE_GATES = {
   FLEET_COMMAND: 18,
   SHADOW_AUCTION: 18,
   VENUE_EMPIRE: 18,
+  COMPANY_MANAGEMENT: 16,
+  COMPANY_ADVANCED_MANAGEMENT: 18,
   EXOTIC_CREATURE_TAMING: 18,
   ENDGAME_MEGAPROJECT: 18,
   CREDIT_LAUNDERING: 18,
@@ -817,4 +819,13 @@ export function checkEventAgeAccess(age: number, event: Pick<EventData, 'id' | '
   return isAgeInRange(age, minAge, maxAge)
     ? { allowed: true, minAge, reason: null }
     : { allowed: false, minAge, reason: `Event is only available at Ages ${minAge}–${maxAge}.` };
+}
+
+/** Legal ownership is distinct from authority to manage a company or a dynasty. */
+export function checkCompanyManagementAccess(state: CharacterState, advanced = false): GateCheckResult {
+  const minAge = advanced ? AGE_GATES.COMPANY_ADVANCED_MANAGEMENT : AGE_GATES.COMPANY_MANAGEMENT;
+  if (!state.alive) return { allowed: false, minAge, reason: 'Character is deceased.' };
+  if (state.prison) return { allowed: false, minAge, reason: 'Unavailable while detained.' };
+  if (state.age < minAge) return { allowed: false, minAge, reason: `Company management requires Age ${minAge}+.` };
+  return { allowed: true, minAge, reason: null };
 }

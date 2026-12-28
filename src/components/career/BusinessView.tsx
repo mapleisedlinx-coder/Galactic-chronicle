@@ -1,3 +1,7 @@
+import { worldMenu } from '../../engine/worldActions';
+import { urgent, industries } from '../../engine/companies';
+import type { CharacterState, GameCatalog } from '../../engine/types';
+import { checkBusinessEmpireAccess, getCompanyMarketAdjustment } from '../../engine/businessEmpire';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { isOutOfActions } from '../../engine/actionPoints';
 import {
@@ -73,6 +77,32 @@ type Props = Pick<
 
 type CompanySectionId = 'overview' | 'analytics' | 'perks' | 'ops' | 'house';
 
+/** Resolve enterprise decisions within the consolidated HQ, never a removed console. */
+function HoldingDecisions({state,catalog,commit}:{state:CharacterState;catalog:GameCatalog;commit:Props['onCommitExpansionState']}) {
+  const [notice,setNotice]=useState('');
+  if (!state.alive || state.prison || state.age < 17) return null;
+  const holdings=(state.world?.firms ?? []).filter(f=>urgent(f));
+  if (!holdings.length) return null;
+  return <section data-testid="company-holding-decisions" className="rounded-xl border border-[#B96E4E] bg-[#211711] p-3 space-y-3">
+    <h3 className="text-sm font-semibold text-white">Holding decisions</h3>
+    {holdings.map(f=>{
+      const menu=worldMenu(state,catalog,'Work',undefined,{kind:f.kind, name:f.board?.name ?? industries[f.kind],port:state.currentPlanetId,price:0,term:1});
+      const keys=['rescue','rebuild','liquidate','settle'+f.kind,'partners','defend','share','sell'];
+      const options=menu.options.filter(o=>o.group===industries[f.kind]&&keys.includes(o.id));
+      return <div key={f.kind} className="space-y-2">
+        <p className="text-xs font-semibold text-[#F4D18C]">{f.board?.name ?? industries[f.kind]} · {urgent(f)}</p>
+        {options.map(o=><button type="button" key={o.id} disabled={Boolean(o.locked)||!commit} onClick={()=>{
+          const res=menu.perform(o.id);setNotice(res.message);if(res.success)commit?.(res.state,res.message,'confirm');
+        }} className="block min-h-[44px] w-full rounded-lg border border-[#69513F] px-3 py-2 text-left text-xs text-white disabled:opacity-50">
+          <strong>{o.label}{o.cost>0?` · ${o.cost.toLocaleString()} cr`:''}</strong><br/>{o.locked||o.hint}
+        </button>)}
+      </div>;
+    })}
+    {notice&&<p role="status" className="text-xs text-white">{notice}</p>}
+  </section>;
+}
+
+
 export function BusinessView({
   panel,
   mode = 'full',
@@ -92,7 +122,7 @@ export function BusinessView({
 
   const activeBusinessTier = getBusinessTierFromJobId(state.currentJobId);
   const hasCompany =
-    businessPortfolio.isBusinessOwner || Boolean(state.businessEmpire) || activeBusinessTier > 0;
+    Boolean(state.businessEmpire) || activeBusinessTier > 0;
   const empire = hasCompany ? ensureBusinessEmpireState(state, catalog) : null;
   const snapshot = hasCompany ? computeBusinessEmpireSnapshot(state, catalog) : null;
 
@@ -191,6 +221,7 @@ export function BusinessView({
 
     return (
       <div id="business-empire-hq" className="space-y-4" data-testid="business-company-hq">
+        <HoldingDecisions state={state} catalog={catalog} commit={onCommitExpansionState} />
         <div className="rounded-xl border border-[#3B3021] bg-[#111720] p-4 sm:p-5 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -310,7 +341,10 @@ export function BusinessView({
     );
   }
 
-  const actionsDisabled = !state.alive || Boolean(state.prison) || !onCommitExpansionState;
+  const managementLock = checkBusinessEmpireAccess(state, catalog);
+  const advancedManagementLock = checkBusinessEmpireAccess(state, catalog, true);
+  const actionsDisabled = Boolean(managementLock) || !onCommitExpansionState;
+  const advancedDisabled = actionsDisabled || Boolean(advancedManagementLock);
   const visibleBranches = showAllBranches ? empire.branches : empire.branches.slice(0, 6);
   const nameChanged =
     draftName.trim().length >= 2 && draftName.trim() !== empire.companyName;
@@ -364,6 +398,7 @@ export function BusinessView({
 
   return (
     <div id="business-empire-hq" className="space-y-4" data-testid="business-company-hq">
+        <HoldingDecisions state={state} catalog={catalog} commit={onCommitExpansionState} />
       {/* Persistent Company HQ Header + 5-Section Switcher */}
       <div className="rounded-xl border border-[#3B3021] bg-[#111720] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -396,6 +431,7 @@ export function BusinessView({
           </div>
         </div>
 
+        {managementLock ? <p role="status" className="text-xs text-[#E0A43E]">{managementLock} Your holdings remain yours.</p> : advancedManagementLock ? <p role="status" className="text-xs text-[#E0A43E]">Basic operations are available. Advanced executive and House actions unlock at age 18.</p> : null}
         <nav
           aria-label="Company HQ sections"
           className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-2 border-t border-white/[0.08]"
@@ -485,6 +521,14 @@ export function BusinessView({
               </div>
             </div>
 
+            <div data-testid="company-year-opportunity" className="rounded-xl border border-[#253142] bg-[#0C1219] p-3 flex flex-wrap gap-2 items-center justify-between">
+              <div className="min-w-0 text-xs">
+                <div className="font-semibold text-white">This year's company opportunity</div>
+                <div className="text-[#94A3B8]">{govContract.canFulfill ? `Government tender · +${govContract.payout.toLocaleString()} cr · 1 AP` : govContract.lockedReason}</div>
+              </div>
+              <button type="button" onClick={() => setSection('ops')} className="min-h-[44px] rounded-lg border border-[#253142] px-3 text-xs text-white">View board &amp; tenders</button>
+            </div>
+
             {/* 4 Tabular KPI Readouts */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
@@ -497,6 +541,7 @@ export function BusinessView({
                 </div>
                 <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
                   Net {snapshot.annualNetProfit.toLocaleString()} cr ({snapshot.profitMarginPct}% margin)
+                  <br />Branch markets: {snapshot.marketAdjustmentPct > 0 ? "+" : ""}{snapshot.marketAdjustmentPct}% revenue
                 </div>
               </div>
 
@@ -792,13 +837,13 @@ export function BusinessView({
                     <span>
                       {snapshot.canRunExpansionDrive
                         ? 'Annual Expansion Drive'
-                        : 'Expansion Drive Completed'}
+                        : 'Expansion Drive Unavailable'}
                     </span>
                   </div>
                   <div className="text-[11px] text-[#94A3B8] leading-snug">
                     {snapshot.canRunExpansionDrive
-                      ? `+8% valuation multiplier, +${snapshot.driveMeritReward} Promotion Merit, +3 Morale (1/yr)`
-                      : 'Available again next year'}
+                      ? `+4 points valuation, +${snapshot.driveMeritReward} Merit, +3 Morale (1 AP, 1/yr)`
+                      : isOutOfActions(state) ? 'Requires 1 AP' : 'Available again next year'}
                   </div>
                 </div>
                 {snapshot.canRunExpansionDrive && (
@@ -837,7 +882,7 @@ export function BusinessView({
                     </span>
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#64748B] whitespace-nowrap shrink-0">
-                    Est. {formatGalacticYear(branch.openedYear)}
+                    Market {getCompanyMarketAdjustment(state, catalog, [branch.planetId]) > 0 ? "+" : ""}{getCompanyMarketAdjustment(state, catalog, [branch.planetId])}%
                   </span>
                 </div>
               ))}
@@ -917,7 +962,7 @@ export function BusinessView({
                     <div className="space-y-1">
                       <div className="text-sm font-semibold text-white">No Venues Acquired Yet</div>
                       <p className="text-xs text-[#94A3B8]">
-                        Open Cantinas, Sabacc Casinos, Drydocks, or Refineries in the Life tab for passive profit plus +5% Company HQ revenue synergy per venue.
+                        Open Cantinas, Sabacc Casinos, Drydocks, or Refineries in the Life tab for passive profit plus +3% Company HQ revenue synergy per venue (up to 6).
                       </p>
                     </div>
                     {onOpenVenues && (
@@ -1143,7 +1188,7 @@ export function BusinessView({
                       <button
                         type="button"
                         data-testid={`business-unlock-perk-${perk.id}`}
-                        disabled={actionsDisabled || !tierMet || !canAfford}
+                        disabled={advancedDisabled || !tierMet || !canAfford}
                         onClick={() =>
                           commitAction(unlockBusinessPerk(state, catalog, perk.id), 'promote')
                         }
@@ -1172,7 +1217,7 @@ export function BusinessView({
               <div className="font-mono-tabular text-[11px] uppercase tracking-[0.12em] text-[#4EBA87] flex items-center gap-1.5">
                 <FileSignature className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>
-                  Sector Government Tender (1/yr) · {snapshot.contractsFulfilled} Fulfilled
+                  Sector Government Tender (1 AP · 1/yr) · {snapshot.contractsFulfilled} Fulfilled
                 </span>
               </div>
               <h3 className="text-sm font-bold text-white">{govContract.agencyName}</h3>
@@ -1196,9 +1241,7 @@ export function BusinessView({
             >
               {govContract.canFulfill
                 ? `Fulfill Tender (+${govContract.payout.toLocaleString()} cr)`
-                : snapshot.tier < govContract.minTier
-                  ? `Requires Tier ${govContract.minTier}`
-                  : 'Fulfilled This Year'}
+                : govContract.lockedReason ?? 'Unavailable'}
             </button>
           </div>
 
@@ -1253,7 +1296,7 @@ export function BusinessView({
                         <button
                           type="button"
                           data-testid={`business-hire-exec-${exec.id}`}
-                          disabled={actionsDisabled || !tierMet || !canAfford}
+                          disabled={advancedDisabled || !tierMet || !canAfford}
                           onClick={() =>
                             commitAction(hireBusinessExecutive(state, catalog, exec.id), 'promote')
                           }
@@ -1334,7 +1377,7 @@ export function BusinessView({
                           <button
                             type="button"
                             data-testid={`business-acquire-rival-${rival.id}`}
-                            disabled={actionsDisabled || !canFriendly}
+                            disabled={advancedDisabled || !canFriendly}
                             title={`Friendly buyout: ${rival.buyoutCost.toLocaleString()} cr (+1 House Clout, 0 Heat)`}
                             onClick={() =>
                               commitAction(
@@ -1349,7 +1392,7 @@ export function BusinessView({
                           <button
                             type="button"
                             data-testid={`business-hostile-rival-${rival.id}`}
-                            disabled={actionsDisabled || !canHostile}
+                            disabled={advancedDisabled || !canHostile}
                             title={`Hostile takeover: ${hostileCost.toLocaleString()} cr (+8 Galactic Heat, +3 House Clout)`}
                             onClick={() =>
                               commitAction(

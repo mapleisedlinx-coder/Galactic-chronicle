@@ -3,7 +3,7 @@ import { recentChronicle } from '../chronicle/entries';
 import { accidentRisk } from '../infiniteLives';
 import { getDeadEndEraAftermathMilestone } from './eraPacing';
 import { calculateYearlyApCapacity, createEmptyAnnualApLedger } from '../actionPoints';
-import { settleYear } from '../annualBudget';
+import { settleYear, combinedCorporateTaxRelief } from '../annualBudget';
 import { ensureMilitaryCombatState } from '../military/rules';
 import { getAnnualOfficeStipend } from '../elections';
 import { getAnnualYouthClubProgression } from '../youthEngine';
@@ -518,7 +518,7 @@ export function ageUpYear(
   }
   const { taxAndInterest, net:netCredits } = settleYear(
     state, credits, Boolean(nextPrison), salaryEarned,
-    senateLawFx.taxCostPct - tycoonEco.taxReliefPct - businessEco.taxReliefPct,
+    senateLawFx.taxCostPct - combinedCorporateTaxRelief(businessEco.taxReliefPct, tycoonEco.taxReliefPct),
     pensionEarned + milestoneStipend, assetIncome + crewBonus.annualCargoIncome,
     baseLivingCost, assetUpkeep + crewBonus.annualUpkeep
   );
