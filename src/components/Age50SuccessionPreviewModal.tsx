@@ -1,3 +1,4 @@
+import { previewStoryBequests } from '../engine/lifeSaga/inherit';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -356,6 +357,11 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
             </div>
           ) : (
             <div className="space-y-3">
+              {previewStoryBequests(state).length>0&&<div className="rounded border border-[#344359] bg-[#111C29] p-3 text-xs" data-testid="succession-story-bequests">
+                <b className="text-[#F4D18C]">Inherited story chapters</b>
+                <ul className="list-disc pl-4 mt-1">{previewStoryBequests(state).map(t=><li key={t.id}>{t.title}{t.contact?' · '+t.contact.name:''}</li>)}</ul>
+                <p className="text-[#CBD5E1] mt-1">Your heir will make their own decisions about these memories. The parent's active career and pending actions do not transfer.</p>
+              </div>}
               {preview.heirs.map((heir) => {
                 const isConfirming = confirmChildId === heir.childId;
                 return (

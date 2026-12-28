@@ -13,6 +13,7 @@ type Route = [
 ];
 export const routes: Route[] = [
   ['year', 'Story', 'Your year & decisions', 'self', 'overview', 'Read current year, questions, choices, personal encounters and annual activities', 'current-year'],
+  ['story-saga', 'Story', 'Your own story & legacy archive', 'self', 'overview', 'Lifelong branching stories, professional credentials, career failures, recovery, school friendships, service comrades, family and inherited choices', 'story-saga'],
   ['life-path', 'Life', 'Life journey: school, profession & family', 'self', 'overview', 'Childhood school projects, apprenticeships, scholarships, career situations, household budget, parenting mentorship and heirs', 'life-path'],
   ['circle', 'Life', 'Your circle', 'self', 'overview', 'Recurring people, NPCs, friends, family, careers, ambitions, loyalties and messages', 'galaxy-alive-people'],
   ['conditions', 'Galaxy', 'Living world conditions', 'self', 'overview', 'Current planet pressure, wages, household costs, corporate branch markets and affected contacts', 'galaxy-alive'],

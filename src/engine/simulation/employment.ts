@@ -1,3 +1,4 @@
+import { useInheritedCareerReference } from '../lifeSaga/inherit';
 import { useSchoolReference } from '../lifePath';
 import { getJobMinimumAge } from '../ageAndRoleGates';
 import { useClubReference } from '../turningPoints/record';
@@ -501,7 +502,7 @@ export function applyForJob(
         : prevHeldOffice
           ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
           : `Assigned as ${job.title}.`,
-    state: useSchoolReference(useClubReference(redeemReference(nextState, job), job.title), job),
+    state: useInheritedCareerReference(useSchoolReference(useClubReference(redeemReference(nextState, job), job.title), job), job),
   };
 }
 

@@ -1,3 +1,4 @@
+import { previewStoryBequests } from '../../engine/lifeSaga/inherit';
 import { FamilyTrail } from '../InfiniteLives';
 import { CompareLives } from '../LivingGalaxy';
 import React from 'react';
@@ -338,6 +339,11 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 </p>
               </div>
 
+              {previewStoryBequests(state).length>0&&<div className="rounded border border-[#344359] bg-[#111C29] p-3 text-xs" data-testid="gameover-story-bequests">
+                <b className="text-[#F4D18C]">Inherited story chapters</b>
+                <ul className="list-disc pl-4 mt-1">{previewStoryBequests(state).map(t=><li key={t.id}>{t.title}{t.contact?' · '+t.contact.name:''}</li>)}</ul>
+                <p className="text-[#CBD5E1] mt-1">Your heir will make their own decisions about these memories. The parent's active career and pending actions do not transfer.</p>
+              </div>}
               <div className="divide-y divide-white/[0.08]">
                 {children.map((child) => {
                   const share = calculateChildInheritance(state,true,child.id);

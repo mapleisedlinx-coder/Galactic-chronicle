@@ -117,8 +117,8 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
       {!reading && agenda.some(m => m !== current && m.story?.priority === 0) && <p className="story-due">
         Also due this year · {agenda.filter(m => m !== current && m.story?.priority === 0).map(m => m.title).join(' · ')}
       </p>}
-      {!reading && agenda.some(m=>m!==current&&m.story && /^(contact|school|profession|household)-/.test(m.story.id)) && <div className="year-waiting" aria-label="New encounters">
-        {agenda.filter(m=>m!==current&&m.story && /^(contact|school|profession|household)-/.test(m.story.id)).sort((a,b)=>Number(a.story!.id.startsWith('contact-'))-Number(b.story!.id.startsWith('contact-'))).slice(0,6).map(m=><button type="button" key={m.id} data-testid={'open-'+m.story!.id} onClick={()=>choose(m.id)}>{m.label} · {m.title} ›</button>)}
+      {!reading && agenda.some(m=>m!==current&&m.story && /^(saga|contact|school|profession|household)-/.test(m.story.id)) && <div className="year-waiting" aria-label="New encounters">
+        {agenda.filter(m=>m!==current&&m.story && /^(saga|contact|school|profession|household)-/.test(m.story.id)).sort((a,b)=>Number(a.story!.id.startsWith('contact-'))-Number(b.story!.id.startsWith('contact-'))).slice(0,6).map(m=><button type="button" key={m.id} data-testid={'open-'+m.story!.id} onClick={()=>choose(m.id)}>{m.label} · {m.title} ›</button>)}
       </div>}
       {!reading && agenda.some(m => m !== current && !m.story) && <div className="year-waiting">
         {agenda.filter(m => m !== current && !m.story).map(m => <button type="button" key={m.id}

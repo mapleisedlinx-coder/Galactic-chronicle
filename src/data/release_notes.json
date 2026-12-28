@@ -1,26 +1,61 @@
 {
-  "version": "8.10.0",
-  "codename": "Life Beyond the Stars",
-  "releasedLabel": "Version 8.10.0",
-  "summary": "Grow up with school friends and mentors, build a distinctive career through professional choices, and raise the next generation with a real household budget and inherited lessons. Includes A Galaxy Alive, with autonomous NPCs, shared market pressures and searchable menus.",
+  "version": "9.0.0",
+  "codename": "Your Own Star Wars Story",
+  "releasedLabel": "Version 9.0.0",
+  "summary": "Every profession now has its own long career story. Childhood ambitions, school friends, family disagreements, squadmates, rivals and former political opponents can return across decades. Failures remain in the record but recovery is possible; heirs inherit real memories, people and choices, not just money.",
   "roadmap": [
     {
-      "version": "8.11",
-      "title": "Deeper family and career stories",
-      "goal": "Build on Life Beyond the Stars with custody agreements, interviews, promotions and household financing."
-    },
-    {
-      "version": "8.7",
-      "title": "Brothers in Arms",
-      "goal": "Follow squadmates through deployments, leave, reunions and civilian life."
-    },
-    {
-      "version": "9.0",
+      "version": "9.1",
       "title": "Complete experience",
-      "goal": "Speed up loading, simplify navigation and test whole dynasties across eras."
+      "goal": "Further streamline loading, search and mobile controls; deepen custody, financing and living political careers."
+    },
+    {
+      "version": "9.2",
+      "title": "A Galaxy of Stories",
+      "goal": "Expand the number of unique events per profession, planet and faction, and add more multi-generation family consequences."
     }
   ],
   "highlights": [
+    {
+      "id": "v90_professions",
+      "title": "A profession for a lifetime",
+      "metric": "11 profession families · 5 career stages",
+      "category": "career",
+      "jumpTarget": "path",
+      "summary": "Each profession has distinctive training, reviews, a failure and recovery path, a senior contribution and retirement epilogue. Your school ambition, real skill and mentors determine review readiness. Earn a matching 3% salary credential."
+    },
+    {
+      "id": "v90_story",
+      "title": "Choices that stay with you for decades",
+      "metric": "5 connected sources · 3 chapters each",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Your school friend, household, service comrade, company rival and election opponent can become returning stories. Follow-up decisions honor the real person and context; absent or deceased contacts remain memories rather than reappearing alive."
+    },
+    {
+      "id": "v90_failure",
+      "title": "Failure changes your story",
+      "metric": "Lasting failures · believable recovery",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "A failed professional review remains in your permanent record. Rebuild a credential through supervised work or accept the loss. Business and political choices affect only the correct company or office."
+    },
+    {
+      "id": "v90_dynasty",
+      "title": "Heirs inherit people and stories",
+      "metric": "Up to 4 inherited chapters",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Prioritize three stories in your archive. The next character inherits the selected chapters, relevant real connections, and independent choices. Career lessons can provide a single matching entry-level reference; heirs with inherited school interests can still form their own friendships."
+    },
+    {
+      "id": "v90_archive",
+      "title": "Your life in one place",
+      "metric": "My Life → Your ongoing story",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Read open moments, see exact review readiness, track delayed callbacks and record selected family bequests directly in My Life. The heir preview shows the chapters that will carry forward."
+    },
     {
       "id": "v810_school",
       "title": "School choices that open doors",

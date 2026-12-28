@@ -105,6 +105,7 @@ import type { RealEstateState, UnderworldCantinaState, YouthFocusTrackId } from 
 import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldStoryState } from './world';
 
 export interface CharacterState {
+  storySaga?: import("../lifeSaga/model").StorySaga;
   unifiedHorizon?: import('../crossSystemRipples').UnifiedHorizonState;
   closeTieArchive?: import('../tieStories').CloseTieArchiveEntry[];
   closeTieCallbacks?: Record<string, string>;

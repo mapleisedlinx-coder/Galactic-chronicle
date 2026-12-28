@@ -1,3 +1,4 @@
+import { inheritStorySaga } from '../lifeSaga/inherit';
 import { inheritLifePath } from '../lifePath';
 import { inheritLine } from '../infiniteLives';
 import { inheritAncestralEchoesForHeir } from '../ancestralEchoes';
@@ -185,6 +186,10 @@ export function continueAsChild(
       speciesId: parentState.speciesId,
       affinity: clamp(Math.max(74, child.affinity), 0, 100),
       age: parentState.age,
+      alive: true,
+      currentPlanetId: parentState.currentPlanetId,
+      currentHomeworld: parentState.homeworld,
+      occupation: parentState.retirement?.formerJobTitle ?? parentState.careerHistory.findLast(r=>r.endYear===null)?.title,
       forceSensitive: parentState.forceSensitive,
     });
   }
@@ -202,6 +207,16 @@ export function continueAsChild(
       species: coParent.species,
       speciesId: coParent.speciesId,
       affinity: clamp(Math.max(70, Math.round(coParent.affinity * 0.9)), 0, 100),
+      age: coParent.age,
+      alive: coParent.alive!==false,
+      deceasedYear: coParent.deceasedYear,
+      causeOfDeath: coParent.causeOfDeath,
+      detained: coParent.detained,
+      currentPlanetId: coParent.currentPlanetId,
+      currentHomeworld: coParent.currentHomeworld,
+      occupation: coParent.occupation,
+      forceSensitive: coParent.forceSensitive,
+      autonomousLife: coParent.autonomousLife ? {...coParent.autonomousLife, contactId:'coparent_'+coParent.id,invitation:undefined} : undefined,
     });
   }
   for (const sib of children) {
@@ -216,6 +231,12 @@ export function continueAsChild(
       affinity: clamp(68 + Math.floor(rng() * 16), 0, 100),
       age: sib.age,
       forceSensitive: sib.forceSensitive,
+      alive: sib.alive!==false,
+      detained: sib.detained,
+      currentPlanetId: sib.currentPlanetId,
+      currentHomeworld: sib.currentHomeworld,
+      occupation: sib.occupation,
+      autonomousLife: sib.autonomousLife ? {...sib.autonomousLife,contactId:'sibling_'+sib.id,invitation:undefined} : undefined,
     });
   }
 
@@ -759,6 +780,7 @@ export function continueAsChild(
   hydratedChildState = inheritBusinessEmpireForHeir(parentState, hydratedChildState);
   hydratedChildState = inheritLine(parentState, hydratedChildState);
   hydratedChildState = inheritLifePath(parentState, hydratedChildState, child);
+  hydratedChildState = inheritStorySaga(parentState, hydratedChildState, child);
   const archivedTies = archiveCloseTiesForHeir(parentState);
   if (archivedTies) {
     hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };
