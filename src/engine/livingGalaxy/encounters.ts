@@ -3,12 +3,21 @@ import type { CharacterState, GameCatalog } from '../types';
 import type { LivingGalaxy5State, LivingGalaxyActiveBeat, LivingGalaxyStage } from './records';
 import { detectRoleLens, getNpc, getPlanetName, getRoleLensLabel } from './world';
 
+/** Stage ages are the earliest actual authored entry, including adult quick starts. */
+export const LIVING_STAGE_MIN_AGE: Record<LivingGalaxyStage, number> = {
+  youth_bond:16, heir_reckoning:16, blockade_crisis:22, tribunal_aftermath:23,
+  witness_return:30, rebellion_ask:40, classified_orders:53,
+};
+export function canAccessLivingStage(state:CharacterState,stage:LivingGalaxyStage):boolean {
+  return state.alive && !state.prison && state.age >= LIVING_STAGE_MIN_AGE[stage];
+}
 export function createStageBeat(
   stage: LivingGalaxyStage,
   state: CharacterState,
   lg: LivingGalaxy5State,
   catalog: GameCatalog
 ): LivingGalaxyActiveBeat | null {
+  if (!canAccessLivingStage(state,stage)) return null;
   const lens = detectRoleLens(state, catalog);
   const friend = getNpc(lg, 'childhood_friend');
   const witness = getNpc(lg, 'civilian_witness');
@@ -599,7 +608,7 @@ export function determineNextDueStage(
     lg.resolvedStages.includes('blockade_crisis') &&
     !lg.firedBeatIds.includes('tribunal_aftermath') &&
     lg.blockadeYear !== null &&
-    state.currentYear >= lg.blockadeYear + 1
+    state.currentYear >= lg.blockadeYear + 1 && state.age >= LIVING_STAGE_MIN_AGE.tribunal_aftermath
   ) {
     return 'tribunal_aftermath';
   }

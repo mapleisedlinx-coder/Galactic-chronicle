@@ -1,3 +1,4 @@
+import { isJobAgeEligible } from '../ageAndRoleGates';
 import { clampInteger as clamp } from '../limits';
 import type {
   CareerAuthorityTrack,
@@ -274,7 +275,7 @@ export function getTierAuthorityProfile(
   catalog: GameCatalog
 ): TierAuthorityProfile {
   const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
-  if (!job) {
+  if (!job || !isJobAgeEligible(state.age, job)) {
     return {
       rankTier: 0,
       maxTrackTier: 1,

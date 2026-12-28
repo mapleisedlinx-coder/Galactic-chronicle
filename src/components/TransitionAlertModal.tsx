@@ -3,6 +3,7 @@ import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, Crown, Flame, GitBranc
 import type { CharacterState, EraTransition, GameCatalog, JobData } from '../engine/types';
 import {
   ADULT_AGE,
+  MIN_DEFECTION_AGE,
   formatGalacticYear,
   getEraById,
   getFactionById,
@@ -38,6 +39,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
   const currentFaction = getFactionById(catalog, state.factionId);
   const nextEra = getEraById(catalog, transition.to_era);
   const isMinor = state.age < ADULT_AGE;
+  const guardianLed = state.age < MIN_DEFECTION_AGE;
   const [archiveOpen, setArchiveOpen] = useState(false);
   const sceneProfile = resolveEraTransitionScene(
     transition.title,
@@ -161,13 +163,13 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                 {currentFaction?.name ?? state.factionId} Directive
               </div>
               <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                Tier {tierAuthority.rankTier} Authority · {tierAuthority.impactPct}% Galactic Impact
+                {guardianLed ? 'Household safety · Guardian-led' : `Tier ${tierAuthority.rankTier} Authority · ${tierAuthority.impactPct}% Galactic Impact`}
               </span>
             </div>
             <p className="text-sm text-[#E2E8F0] leading-relaxed">
               {factionOutcome.briefing}
             </p>
-            <div
+            {!guardianLed && <div
               data-testid="transition-tier-readiness"
               className="pt-2 border-t border-white/10 font-mono-tabular text-[11px] flex flex-wrap items-center gap-x-3 gap-y-1"
             >
@@ -186,7 +188,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                       : `Locked (Tier ${tierAuthority.rankTier}/15)`}
                 </strong>
               </span>
-            </div>
+            </div>}
           </div>
 
           {/* Youth Safeguard Banner for Minors */}
@@ -197,9 +199,8 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
             >
               <ShieldCheck className="w-4 h-4 text-[#7DD3FC] shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
-                <strong className="text-[#BAE6FD]">Youth Dependent (Age {state.age}):</strong> Your
-                choice sets the allegiance you grow up under in the new era. Adult military and
-                career postings stay locked until you reach the required age.
+                <strong className="text-[#BAE6FD]">Youth Dependent (Age {state.age}):</strong>{' '}
+                {guardianLed ? `Your guardians handle the transition. Independent allegiance unlocks at age ${MIN_DEFECTION_AGE}; military and career postings have their own age requirements.` : 'You may choose allegiance, but military and career postings remain locked until their required age.'}
               </p>
             </div>
           )}
@@ -207,7 +208,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
           {/* Branching Survival / Allegiance / Timeline Divergence Choices */}
           <div className="space-y-3">
             <div className="font-mono-tabular text-xs uppercase tracking-wider text-[#F4B860]">
-              Choose Your Fate in the New Era
+              {guardianLed ? 'Continue with your household' : 'Choose Your Fate in the New Era'}
             </div>
             {factionOutcome.choices.map((choice) => {
               const targetFaction = getFactionById(catalog, choice.new_faction_id);
@@ -278,7 +279,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                       ? 'transition-divergence-choice'
                       : isPreservation
                         ? 'transition-preservation-choice'
-                        : undefined
+                        : guardianLed ? 'transition-guardian-choice' : undefined
                   }
                   className={`w-full min-h-[56px] text-left rounded-xl p-4 transition-colors active:scale-[0.99] disabled:opacity-50 ${
                     isDivergence
@@ -328,7 +329,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                   </div>
                   <div className="font-mono-tabular text-xs text-[#C7B8B8] mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
                     <span>
-                      Allegiance →{' '}
+                      {guardianLed ? 'Household affiliation' : 'Allegiance'} →{' '}
                       <strong className="text-[#F4D18C]">
                         {targetFaction?.name ?? choice.new_faction_id}
                       </strong>

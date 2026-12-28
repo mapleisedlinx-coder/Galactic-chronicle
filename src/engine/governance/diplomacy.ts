@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -32,7 +33,7 @@ export function getFactionDiplomacyOptions(
   const effTier = profile.effectiveAuthorityTier;
   const posture: DiplomaticPosture = gState.diplomaticPacts?.[targetFactionId] ?? 'neutral';
 
-  return [
+  const options: FactionDiplomacyOption[] = [
     {
       id: 'trade_pact',
       targetFactionId,
@@ -114,6 +115,7 @@ export function getFactionDiplomacyOptions(
       hegemonyDelta: 8,
     },
   ];
+  return state.age < AGE_GATES.SENATE_FLOOR_POLITICS ? options.map(option=>({...option,unlocked:false,lockReason:`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+`})) : options;
 }
 
 export function executeFactionDiplomacy(

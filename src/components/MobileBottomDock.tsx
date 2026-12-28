@@ -83,13 +83,13 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
         aria-label={fullTitle}
         title={fullTitle}
         onMouseEnter={() => {
-          if (reasonText) setHoveredTab(id);
+          if (reasonText && window.matchMedia('(hover: hover)').matches) setHoveredTab(id);
         }}
         onMouseLeave={() => {
           setHoveredTab((prev) => (prev === id ? null : prev));
         }}
-        onFocus={() => {
-          if (reasonText) setHoveredTab(id);
+        onFocus={(event) => {
+          if (reasonText && event.currentTarget.matches(':focus-visible')) setHoveredTab(id);
         }}
         onBlur={() => {
           setHoveredTab((prev) => (prev === id ? null : prev));

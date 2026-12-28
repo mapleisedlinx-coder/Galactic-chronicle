@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../../engine/actionCostLabel';
 import { arcadeArt } from '../../engine/experienceArt';
 import { ActivitySceneThumb } from '../SceneBackdropBanner';
 import { Gamepad2, Lock } from 'lucide-react';
@@ -31,7 +32,7 @@ export function RecreationView({ panel }: { panel: Props }) {
           id="life-minigames"
           testId="life-minigames-section"
           title="Recreation & Holo-Minigames"
-          subtitle="Play Sabacc, Pazaak, Turret Defense, Quickdraw Duels, Beskar Forging & Force trials (+2 Mastery at 90+)"
+          subtitle="Play Sabacc, Pazaak, Turret Defense, Quickdraw Duels, Beskar Forging & Force trials (+2 Mastery at 90+). Costs are charged when the game finishes."
           meta={`${visibleFunMinigames.length} Games · ${state.minigameStats?.masteries ?? 0} Mastered · ${state.actionsRemaining} actions`}
           icon={<Gamepad2 className="w-5 h-5 text-[#E0A43E]" aria-hidden="true" />}
           open={isSectionOpen('minigames')}
@@ -49,12 +50,12 @@ export function RecreationView({ panel }: { panel: Props }) {
                   className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex min-w-0 gap-3 items-start flex-1">
-                    <ActivitySceneThumb src={arcadeArt(mg.type)} alt={mg.name + " illustration"} accentHex="#E0A43E" lightboxTitle={mg.name} className="w-20 h-12 sm:w-24 sm:h-14 shrink-0" />
+                    <ActivitySceneThumb src={arcadeArt(mg.type)} alt={mg.name + " illustration"} accentHex="#E0A43E" lightboxTitle={mg.name} lightboxSubtitle={`On completion: ${actionCostLabel(state, 1, mg.cost)}`} className="w-20 h-12 sm:w-24 sm:h-14 shrink-0" />
                     <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <span className="text-sm font-semibold text-white">{mg.name}</span>
                       <span className="font-mono-tabular text-xs text-[#94A3B8]">
-                        {mg.cost > 0 ? `Buy-in ${mg.cost} cr` : 'Free'}
+                        {actionCostLabel(state, 1, mg.cost)}
                       </span>
                       <span className="font-mono-tabular text-[11px] text-[#4EBA87]">
                         {mg.rewardCredits > 0 ? `Win +${mg.rewardCredits} cr` : 'Stat & Force Mastery'}

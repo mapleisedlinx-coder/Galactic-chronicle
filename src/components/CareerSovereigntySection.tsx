@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -618,7 +619,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                         <button
                           type="button"
                           data-testid={`repeal-decree-${dec.id}`}
-                          disabled={dutyDisabled}
+                          disabled={dutyDisabled || state.age < AGE_GATES.SENATE_FLOOR_POLITICS}
                           onClick={() => handleRepealDecree(dec.id)}
                           className="min-h-[44px] shrink-0 rounded-lg border border-[#5C2D36] bg-[#211319] px-3 text-xs font-semibold text-[#FCA5A5] hover:border-[#F87171] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
                         >
@@ -857,6 +858,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                   {' · '}T6: 2 · T8: 3 · T12: 4 · T16: 5 · T18+: 6
                 </div>
               </div>
+              {state.age < AGE_GATES.SENATE_FLOOR_POLITICS && <span className="text-xs text-[#94A3B8]">Requires age {AGE_GATES.SENATE_FLOOR_POLITICS}+</span>}
               {effectiveCommandTier < MIN_POLICY_AND_CONFLICT_TIER && (
                 <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#94A3B8]">
                   <Lock className="w-3.5 h-3.5 text-[#E0A43E]" aria-hidden="true" />
@@ -869,6 +871,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
               {COMMAND_POLICY_CATALOG.map((policy) => {
                 const isActive = commandHierarchy.activePolicyIds.includes(policy.id);
                 const canToggle =
+                  state.age >= AGE_GATES.SENATE_FLOOR_POLITICS &&
                   effectiveCommandTier >= policy.minRankTier &&
                   (isActive ||
                     (!dutyDisabled &&
@@ -956,6 +959,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {CONFLICT_INSTIGATION_CATALOG.map((vec) => {
                   const canLaunch =
+                    state.age >= AGE_GATES.SENATE_FLOOR_POLITICS &&
                     effectiveCommandTier >= vec.minRankTier &&
                     !dutyDisabled &&
                     state.credits >= vec.costCredits;

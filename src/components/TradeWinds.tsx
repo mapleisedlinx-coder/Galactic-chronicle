@@ -359,7 +359,7 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
                       ? 'Guaranteed net · +11 supply'
                       : k === 'open'
                         ? 'Estimated net · Can lose money · +11 supply'
-                        : 'Free guild cargo and transport · +23 supply · +6 morale'}
+                        : 'Guild-funded cargo and transport (0 cr) · +23 supply · +6 morale'}
                   </span>
                 </button>
               ))}

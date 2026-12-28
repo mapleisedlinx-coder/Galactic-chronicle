@@ -1785,18 +1785,21 @@ test('Special events & Galactic Era Transitions: children cannot start age-inapp
   assert.equal(toddlerJobCheck.minAge, 16);
   assert.match(toddlerJobCheck.reason ?? '', /Requires Age 16\+/);
 
+  const blockedToddler = resolveEraTransition(repToddler, 'o66_rep_empire', empireCatalog, fixedRng(0.95));
+  assert.equal(blockedToddler.success, false);
+  assert.equal(blockedToddler.state, repToddler);
   const toddlerTrans = resolveEraTransition(
     repToddler,
-    'o66_rep_empire',
+    'guardian_follow_trans_19_bby_order_66',
     empireCatalog,
     fixedRng(0.95)
   );
   assert.equal(toddlerTrans.success, true);
   assert.equal(toddlerTrans.state.eraId, 'reign_of_empire');
-  assert.equal(toddlerTrans.state.factionId, 'galactic_empire');
+  assert.equal(toddlerTrans.state.factionId, 'independent_civilian');
   assert.equal(toddlerTrans.state.currentJobId, null, 'Age 3 child must NOT be assigned imp_stormtrooper');
   assert.equal(toddlerTrans.state.careerHistory.length, 0, 'Age 3 child must NOT gain an adult careerHistory entry');
-  assert.match(toddlerTrans.message, /too young to begin/i);
+  assert.match(toddlerTrans.message, /guardian/i);
 
   // 2) Age-3 Force-sensitive Jedi youngling hits Order 66 and picks o66_jedi_inquisitor (minAge 16)
   const jediYoungling = {
@@ -1807,7 +1810,7 @@ test('Special events & Galactic Era Transitions: children cannot start age-inapp
   };
   const younglingTrans = resolveEraTransition(
     jediYoungling,
-    'o66_jedi_inquisitor',
+    'guardian_follow_trans_19_bby_order_66',
     empireCatalog,
     fixedRng(0.95)
   );
@@ -1828,7 +1831,7 @@ test('Special events & Galactic Era Transitions: children cannot start age-inapp
   };
   const yavinChildTrans = resolveEraTransition(
     imperialChild,
-    'yav_imp_loyal',
+    'guardian_follow_trans_0_bby_yavin',
     rebellionCatalog,
     fixedRng(0.95)
   );

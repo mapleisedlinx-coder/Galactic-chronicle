@@ -110,6 +110,7 @@ export function orders(s: Life,c: GameCatalog,theater: MilitaryTheater,wing: Win
   const officer = roster.find(m=>m.id===wing);
   if (!active || !op || !officer || !['ground','space'].includes(theater)) return [];
   const base = getAvailableMilitaryDeployments(s,c,theater)[0];
+  if (!base) return [];
   const ground = theater==='ground';
   const fleetCover = !!fleet && !ground;
   const intel = f.intel>0 || holo;

@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../../engine/actionCostLabel';
 import { Heart, Lock } from 'lucide-react';
 import { ActivitySceneThumb } from '../SceneBackdropBanner';
 import { resolveActivitySceneVisual } from '../../engine/visualAtmosphere';
@@ -88,7 +89,7 @@ export function ActivitiesView({ panel }: { panel: Props }) {
                       alt={actVisual.altText}
                       accentHex={actVisual.accentHex}
                       lightboxTitle={act.name}
-                      lightboxSubtitle={act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                      lightboxSubtitle={actionCostLabel(state, 1, act.cost)}
                       className="w-20 h-12 sm:w-24 sm:h-14 mt-0.5"
                     />
                     <div className="min-w-0 space-y-1">
@@ -101,7 +102,7 @@ export function ActivitiesView({ panel }: { panel: Props }) {
                           {act.name}
                         </span>
                         <span className="font-mono-tabular text-xs text-[#94A3B8]">
-                          {act.cost > 0 ? `${act.cost.toLocaleString()} cr` : 'Free'}
+                          {actionCostLabel(state, 1, act.cost)}
                         </span>
                         {minAge > 0 && (
                           <span

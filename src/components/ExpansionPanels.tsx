@@ -429,11 +429,11 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                       {asset.price > 0 && (
                         <button
                           type="button"
-                          disabled={Boolean(state.prison) || !state.alive}
+                          disabled={Boolean(state.prison) || !state.alive || state.age < (asset.minAge ?? 0)}
                           onClick={() => runAction(sellAsset(state, asset.id, catalog), 'credits')}
                           className="min-h-[34px] rounded-lg border border-[#5A2D35] bg-[#261619] px-3 text-xs font-bold text-[#F4A6A6] hover:bg-[#3A1E24] disabled:opacity-40"
                         >
-                          Sell (+{resale.toLocaleString()} cr)
+                          {state.age < (asset.minAge ?? 0) ? `In trust until Age ${asset.minAge}+` : `Sell (+${resale.toLocaleString()} cr)`}
                         </button>
                       )}
                     </div>
@@ -456,7 +456,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   const actions: Array<{ id: RelationshipInteractionType; label: string }> = [
                     { id: 'compliment', label: 'Compliment' },
                     { id: 'deep_talk', label: 'Deep Talk' },
-                    { id: 'gift', label: 'Gift (350)' },
+                    { id: 'gift', label: 'Give a gift' },
                     ...(rel.isChild ? [{ id: 'mentor_child' as const, label: 'Mentor Child' }] : [{ id: 'ask_loan' as const, label: 'Ask Loan' }]),
                     { id: 'argue', label: 'Argue' },
                     ...(!rel.isChild ? [{ id: 'breakup' as const, label: rel.married ? 'Divorce' : 'Break Up' }] : []),

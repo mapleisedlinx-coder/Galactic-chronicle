@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -29,7 +30,7 @@ export function getMythicSovereignActions(
   const used = new Set(state.mythicActionsUsedThisYear ?? []);
   const hasLivingChild = state.relationships.some((r) => Boolean(r.isChild));
 
-  return [
+  const options: MythicSovereignActionOption[] = [
     {
       id: 'multi_system_concord',
       title: 'Multi-System Sector Concord',
@@ -120,6 +121,7 @@ export function getMythicSovereignActions(
       rewardSummary: 'Heir Tier XII Auto-Investiture · Cosmic Regalia (+15%) · +20% Hegemony · +18 Stability',
     },
   ];
+  return state.age < AGE_GATES.SENATE_FLOOR_POLITICS ? options.map(option=>({...option,unlocked:false,lockReason:`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+`})) : options;
 }
 
 export function executeMythicSovereignAction(

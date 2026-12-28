@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
+import { getJobMinimumAge } from './ageAndRoleGates';
 import {
   applyForJob,
   continueAsChild,
@@ -66,7 +67,7 @@ test('getEraHorizonForecast projects approaching transition, faction transformat
   assert.match(rookieForecast.factionTransitionSummary, /Galactic Empire/i);
 
   const generalForecast = getEraHorizonForecast(
-    { ...rookie, currentJobId: repGeneral.id },
+    { ...rookie, age:Math.max(rookie.age,getJobMinimumAge(repGeneral)), currentJobId: repGeneral.id },
     cwCatalog
   );
   assert.ok(generalForecast);
@@ -74,7 +75,7 @@ test('getEraHorizonForecast projects approaching transition, faction transformat
   assert.equal(generalForecast.canClaimSupremeThrone, false);
 
   const apexForecast = getEraHorizonForecast(
-    { ...rookie, currentJobId: repChancellor.id },
+    { ...rookie, age:Math.max(rookie.age,getJobMinimumAge(repChancellor)), currentJobId: repChancellor.id },
     cwCatalog
   );
   assert.ok(apexForecast);
@@ -137,7 +138,10 @@ test('getRegimeStabilitySummary and executeRegimeStabilityAction require Tier 6+
   const blocked = executeRegimeStabilityAction(char, cwCatalog, () => 0.5);
   assert.equal(blocked.success, false);
 
-  const sovereignChar = { ...char, currentJobId: apexJob.id, currentPlanetId: 'nar_shaddaa' };
+  const underageApex = { ...char, age:getJobMinimumAge(apexJob)-1, currentJobId:apexJob.id };
+  assert.equal(getRegimeStabilitySummary(underageApex,cwCatalog).canFortifySector,false);
+  assert.equal(executeRegimeStabilityAction(underageApex,cwCatalog,()=>0.5).state,underageApex);
+  const sovereignChar = { ...char, age:Math.max(char.age,getJobMinimumAge(apexJob)), currentJobId: apexJob.id, currentPlanetId: 'nar_shaddaa' };
   const sovSummary = getRegimeStabilitySummary(sovereignChar, cwCatalog);
   assert.equal(sovSummary.canFortifySector, true);
   assert.equal(sovSummary.isSupremeSovereign, true);

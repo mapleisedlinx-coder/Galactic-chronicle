@@ -45,7 +45,7 @@ import { stepAnnualSectorSieges } from '../sandbox/sieges';
 import { stepAnnualGalacticCrises } from '../galacticCrises';
 import { getAnnualVenueAndDroidEconomy } from '../droidsVenuesHolocrons';
 import { getAnnualSystems2To7Economy } from '../operations/annualOperations';
-import { ADULT_AGE, clamp, closeCurrentCareerEntry, formatGalacticYear, makeLogId } from '../enginePrimitives';
+import { ADULT_AGE, MIN_DEFECTION_AGE, clamp, closeCurrentCareerEntry, formatGalacticYear, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 import {
   getAnnualPensionTotal,
@@ -199,7 +199,7 @@ export function ageUpYear(
       const oldFaction = getFactionById(catalog, nextFactionId);
       if (!oldFaction || !nextEra.activeFactions.includes(nextFactionId)) {
         const mapped = transitionMap[nextFactionId];
-        nextFactionId =
+        nextFactionId = nextAge < MIN_DEFECTION_AGE ? 'independent_civilian' :
           mapped && nextEra.activeFactions.includes(mapped)
             ? mapped
             : nextEra.defaultFactionId;

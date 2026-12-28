@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import type {
   CharacterState,
   GameCatalog,
@@ -22,6 +23,7 @@ export function getAvailableMilitaryDeployments(
   catalog: GameCatalog,
   theater: MilitaryTheater
 ): MilitaryDeploymentOption[] {
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return [];
   const job = state.currentJobId
     ? catalog.jobs.find((j) => j.id === state.currentJobId) ?? null
     : null;

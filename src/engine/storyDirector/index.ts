@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../actionCostLabel';
 import { bondFor,recordPersonInteraction,personBondLabel } from '../people/personality';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord, JobData } from '../types';
 import type { Story, Response } from '../lifeStories';
@@ -188,8 +189,8 @@ function responseInfo(s:Life,c:GameCatalog,a:DirectorArc,seed:Seed,choice:Direct
  const rep=clamp((s.factionRep[s.factionId]??0)+rawRep,-100,100)-(s.factionRep[s.factionId]??0);
  const ap=relief||choice==='support'&&s.age>=12&&!rememberedOnly?1:0;
  const cost=relief?120:0;
- const detail=[ap&&!s.sandboxRules?.unlimitedActions?'1 AP':'Free',
-   cost?cost+' cr · +2 local supply (up to cap)':'',
+ const detail=[actionCostLabel(s,ap,cost),
+   cost?'+2 local supply (up to cap)':'',
    morale?(morale>0?'+':'')+morale+' morale':'',merit?(merit>0?'+':'')+merit+' merit':'',
    bond?(bond>0?'+':'')+bond+' bond with '+contact!.name:'',
    rep?(rep>0?'+':'')+rep+' faction standing':'',

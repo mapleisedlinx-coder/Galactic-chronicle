@@ -32,6 +32,7 @@ import {
   getFactionById,
   getJobById,
 } from '../engine/engine';
+import { campaignAgeLock } from '../engine/elections/campaign';
 import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 import { RallyCelebrationOverlay } from './RallyCelebrationOverlay';
 
@@ -89,6 +90,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
     isFinalTermYear,
   } = overview;
   const activeCampaign = electionState.activeCampaign;
+  const ageLock = activeCampaign ? campaignAgeLock(state, activeCampaign, catalog) : null;
   const heldOffice = electionState.heldOffice;
   const currentFaction = getFactionById(catalog, state.factionId);
   const currentJob = useMemo(() => getJobById(catalog, state.currentJobId), [catalog, state.currentJobId]);
@@ -273,6 +275,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
             </div>
           </div>
 
+          {ageLock && <p className="text-xs text-[#E0A43E]">{ageLock}</p>}
           {/* Live Polling Share Bar */}
           <div className="space-y-2">
             <div className="flex items-center justify-between font-mono-tabular text-xs">
@@ -333,7 +336,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
             </div>
           </div>
 
-          {canVoteNow && (
+          {canVoteNow && !ageLock && (
             <button
               type="button"
               data-testid="call-election-vote-btn"
@@ -357,7 +360,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
                 activeCampaign.actionsTakenThisYear.includes(actionId);
               const lackAp = state.actionsRemaining < def.apCost;
               const lackFunds = activeCampaign.warChestCredits + state.credits < cost;
-              const disabled = alreadyRanOnce || lackAp || lackFunds || !state.alive || Boolean(state.prison);
+              const disabled = Boolean(ageLock) || alreadyRanOnce || lackAp || lackFunds || !state.alive || Boolean(state.prison);
 
               const Icon =
                 actionId === 'rally'
@@ -415,6 +418,7 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
             <button
               type="button"
               data-testid="campaign-withdraw-btn"
+              disabled={Boolean(ageLock)}
               onClick={onWithdrawCampaign}
               className="min-h-[48px] rounded-lg border border-[#6E292E]/70 bg-[#1B1014] px-3 py-2 text-left hover:border-[#DC4C4C] transition-colors"
             >

@@ -50,7 +50,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
   const [tab, setTab] = useState<'portfolio' | 'listings' | 'household'>('portfolio');
   const [furnishTargetId, setFurnishTargetId] = useState<string | null>(null);
 
-  const locked = !state.alive || Boolean(state.prison);
+  const locked = !state.alive || Boolean(state.prison) || !housingGate.allowed;
   const actionsLocked = locked || isOutOfActions(state);
   const householdDone = re.lastHouseholdActivityYear === state.currentYear;
   const effectiveTab = re.properties.length === 0 && tab === 'portfolio' ? 'listings' : tab;
@@ -81,6 +81,11 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
       bgClass="bg-[#111720]"
     >
       <div className="p-4 sm:p-5 space-y-4">
+        {!housingGate.allowed && (
+          <p data-testid="real-estate-trust-lock" className="text-xs text-[#E0A43E]">
+            {housingGate.reason} Inherited homes remain in family trust; property management and hosting unlock at the independent housing age.
+          </p>
+        )}
         {/* Top Metrics Strip & Estate Steward Switch */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-white/[0.08]">
           <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -338,7 +343,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
           <div className="space-y-3" data-testid="re-listings-grid">
             {!housingGate.allowed && (
               <div className="rounded-xl border border-[#3B301E] bg-[#17130D] p-3 text-xs text-[#F4D18C]">
-                {housingGate.reason ?? 'Independent real estate unlocks at Age 17+.'}
+                {housingGate.reason ?? 'Independent real estate unlocks at Age 16+.'}
               </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">

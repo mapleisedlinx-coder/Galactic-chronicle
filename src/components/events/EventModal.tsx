@@ -147,7 +147,7 @@ export const EventModal: React.FC<EventModalProps> = ({
       if (idx === -1 || idx >= event.choices.length) return;
       const choice = event.choices[idx];
       if (!choice) return;
-      const check = checkEventChoiceAvailable(state, choice, catalog);
+      const check = checkEventChoiceAvailable(state, choice, catalog, event);
       if (check.eligible) {
         e.preventDefault();
         onChoose(choice.id);
@@ -367,8 +367,11 @@ export const EventModal: React.FC<EventModalProps> = ({
             </div>
           )}
 
+          {state.age < 18 && !event.choices.some(c => checkEventChoiceAvailable(state,c,catalog,event).eligible) && (
+            <button type="button" data-testid="event-age-safe-observe" onClick={()=>onChoose('age_safe_observe')} className="w-full min-h-[54px] rounded-xl border border-sky-300/25 bg-[#102235] p-4 text-left text-sm text-sky-100">Stay safe and let your guardians handle it</button>
+          )}
           {event.choices.map((choice, idx) => {
-            const check = checkEventChoiceAvailable(state, choice, catalog);
+            const check = checkEventChoiceAvailable(state, choice, catalog, event);
             const preview = getEventChoiceOutcomePreview(state, choice, catalog, event);
             const statCheckResult = preview.statCheck
               ? { passed: preview.statCheck.passed, current: preview.statCheck.current }

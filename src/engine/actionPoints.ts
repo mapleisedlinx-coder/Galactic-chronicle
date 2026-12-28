@@ -432,8 +432,8 @@ export function isOutOfActions(
 }
 
 /**
- * Checks whether a free once-per-year routine (`check_in`, `meal`, `travel`) is allowed.
- * - `check_in` and `meal`: 1/yr free, strictly capped after use.
+ * Checks whether the once-per-year 0 AP allowance (`check_in`, `meal`, `travel`) is available.
+ * - `check_in` and `meal`: 1/yr at 0 AP, strictly capped after use. Meals still cost credits.
  * - `travel`: 1st jump/yr is 0 AP; extra jumps require 1 AP (or Sandbox unlimited).
  */
 export function canTakeFreeRoutine(
@@ -482,7 +482,7 @@ export function canTakeFreeRoutine(
       allowed: false,
       alreadyUsed: true,
       costAp: 1,
-      message: 'Free annual voyage already used. Need 1 AP for an additional jump this year.',
+      message: 'Annual 0 AP voyage already used. Need 1 AP plus fare for an additional jump this year.',
     };
   }
   return { allowed: true, alreadyUsed: true, costAp: 1 };

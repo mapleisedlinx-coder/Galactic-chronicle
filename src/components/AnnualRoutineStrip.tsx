@@ -29,7 +29,7 @@ interface AnnualRoutineStripProps {
 }
 
 const TRAINING_BUDGETS = [
-  { amount: 0, label: 'Free only' },
+  { amount: 0, label: '0 cr fees (AP if needed)' },
   { amount: 250, label: '250 cr' },
   { amount: 1000, label: '1,000 cr' },
   { amount: null, label: 'No limit' },

@@ -25,7 +25,7 @@ export function MenuDirectory({tab,label,destinations,visit}:{tab:PrimaryTabId;l
   }),[eligible,query,tab]);
   return <details className="menu-directory rounded-xl border border-[#344359] bg-[#101923]" data-testid="menu-directory" data-wf-section="Menu directory">
     <summary className="min-h-[44px] flex flex-wrap gap-2 items-center justify-between px-3 py-2 cursor-pointer">
-      <span className="flex gap-2 items-center font-semibold text-sm"><ListTree size={17}/> Find in {label}</span>
+      <span className="flex gap-2 items-center font-semibold text-sm"><ListTree size={17} aria-hidden/> Find in {label}</span>
       <small className="text-[#A4B6C7]">{items.filter(d=>!d.locked).length} available</small>
     </summary>
     <div className="p-3 space-y-2 border-t border-[#344359]">
@@ -33,7 +33,7 @@ export function MenuDirectory({tab,label,destinations,visit}:{tab:PrimaryTabId;l
         <Search size={17} className="shrink-0" aria-hidden/><input type="search" aria-label={'Find in '+label} data-testid="menu-directory-search" placeholder={'Search '+label+'…'}
           className="min-h-[44px] w-full bg-transparent text-sm outline-none" value={query} onChange={e=>{setQuery(e.target.value);setLimit(10);}}/>
       </label>
-      <div className="flex flex-wrap gap-2">
+      <div className="fold-directory-filters flex flex-wrap gap-2">
         <select aria-label="Feature category" data-testid="menu-directory-category" value={group} onChange={e=>{setGroup(e.target.value);setLimit(10);}} className="min-h-[44px] rounded bg-[#1B2A3A] text-xs px-2">
           <option>All</option>{groups.map(g=><option key={g}>{g}</option>)}
         </select>
@@ -42,12 +42,14 @@ export function MenuDirectory({tab,label,destinations,visit}:{tab:PrimaryTabId;l
         </select>
       </div>
       <p className="text-xs text-[#A4B6C7]" role="status">{results.length} matching {results.length===1?'feature':'features'}</p>
+      <div className="fold-directory-results">
       {results.slice(0,limit).map(d=><button key={d.id} data-testid={'menu-feature-'+d.id} type="button" disabled={!!d.locked}
         className="w-full min-h-[48px] px-2 py-2 flex gap-2 items-center text-left rounded-lg border border-[#344359] bg-[#111E2D] disabled:opacity-65"
         onClick={()=>visit(d)}>
         <span className="min-w-0 flex-1"><strong className="block text-sm">{d.label}</strong><small className="block text-[#A4B6C7]">{d.locked??d.hint}</small></span>
         {d.locked?<Lock size={16}/>:<ArrowUpRight size={16}/>}
       </button>)}
+      </div>
       {results.length>limit&&<button type="button" className="min-h-[44px] rounded border border-[#344359] px-3 text-xs" onClick={()=>setLimit(limit+15)}>Show {Math.min(15,results.length-limit)} more</button>}
       {results.length===0&&<p className="text-xs">No matches. Try another word or change the category.</p>}
     </div>

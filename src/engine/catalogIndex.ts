@@ -1,4 +1,4 @@
-import { ADULT_AGE } from './enginePrimitives';
+import { ADULT_AGE, MIN_DEFECTION_AGE } from './enginePrimitives';
 import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from './ageAndRoleGates';
 import { isOutOfActions } from './actionPoints';
 import { getRegisteredElectedOfficeJob } from './elections';
@@ -288,6 +288,33 @@ export function getTransitionOutcomeForCharacter(
   catalog: GameCatalog
 ): TransitionFactionOutcome {
   const base = getTransitionOutcomeForFaction(transition, state.factionId);
+  // A galactic regime may change around a child, but it must not offer a
+  // voluntary political pledge, military posting or sovereignty decision.
+  // The identical choice list is used by the resolver and the modal.
+  if (state.age < MIN_DEFECTION_AGE) {
+    const destination = getEraById(catalog, transition.to_era);
+    const householdFaction = destination?.activeFactions.includes(state.factionId)
+      ? state.factionId : 'independent_civilian';
+    const householdName = getFactionById(catalog, householdFaction)?.name ?? 'civilian protection';
+    const youthJob = getJobById(catalog, state.currentJobId);
+    const canContinueTraining = youthJob && youthJob.faction === householdFaction &&
+      youthJob.era.includes(transition.to_era) && isJobAgeEligible(state.age, youthJob);
+    return {
+      briefing: 'The adults in your household arrange safety as the galaxy changes. You are too young to pledge allegiance independently.',
+      choices: [{
+        id: 'guardian_follow_' + transition.id,
+        label: 'Stay safe with your family and guardians',
+        new_faction_id: householdFaction,
+        new_job_id: canContinueTraining ? youthJob.id : null,
+        stat_changes: { morale: 1 },
+        reputation_changes: {},
+        death_chance: 0,
+        outcome_text: householdFaction === state.factionId
+          ? 'Your guardians keep your household safe through the transition. Your family affiliation remains unchanged.'
+          : `Your previous household affiliation no longer operates in this era. Your guardians arrange ${householdName} until you can choose your own allegiance.`,
+      }],
+    };
+  }
   const filteredBaseChoices = state.forceSensitive
     ? base.choices
     : (() => {

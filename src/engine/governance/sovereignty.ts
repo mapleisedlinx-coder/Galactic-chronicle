@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import type {
   CharacterState,
   GameCatalog,
@@ -156,10 +157,10 @@ export function getSovereigntySummaryForCharacter(
     costCredits: 18000,
     rewardCredits: 0,
     successChance: 100,
-    unlocked: rawTier >= 18,
+    unlocked: state.age >= AGE_GATES.SENATE_FLOOR_POLITICS && rawTier >= 18,
     unlockedBySupremeOverride: false,
     lockReason:
-      rawTier >= 18
+      state.age < AGE_GATES.SENATE_FLOOR_POLITICS ? `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+` : rawTier >= 18
         ? null
         : `Unlocks at Rank Tier XVIII (Current: Tier ${rawTier})`,
   };

@@ -62,7 +62,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
   );
   const canSpendAp = !locked && hasActionPoints(state);
   const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
-  const apCostLabel = unlimited ? 'Free' : '1 AP';
+  const apCostLabel = unlimited ? '0 AP' : '1 AP';
 
   const runCommit = (
     res: { success: boolean; state: CharacterState; message: string },
@@ -192,7 +192,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               onClick={() => runCommit(meetWorkplaceTeam(state, catalog))}
               className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/45 bg-[#0F2133] text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8] disabled:opacity-45"
             >
-              Meet the Team · Free
+              Meet the Team · Free (0 AP, 0 cr)
             </button>
           )}
         </div>
@@ -334,7 +334,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
                 onClick={() => runCommit(claimWorkplaceConsequence(state, catalog), 'promote')}
                 className="w-full min-h-[44px] rounded-lg border border-[#E0A43E]/70 bg-[#261D0D] hover:border-[#FCD34D] px-3 py-2 text-xs font-bold text-[#FDE68A] transition-colors disabled:opacity-45"
               >
-                Resolve Workplace Fallout · Free
+                Resolve Workplace Fallout · 0 AP · {activeArc.choice && activeArcDef.choices[activeArc.choice].creditsFollowUp < 0 ? 'Ledger loss ' + Math.abs(activeArcDef.choices[activeArc.choice].creditsFollowUp).toLocaleString() + ' cr' : activeArc.choice && activeArcDef.choices[activeArc.choice].creditsFollowUp > 0 ? '+' + activeArcDef.choices[activeArc.choice].creditsFollowUp.toLocaleString() + ' cr outcome' : '0 cr change'}
               </button>
             </div>
           ) : (
@@ -354,7 +354,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               onClick={() => runCommit(startWorkplaceArc(state, catalog))}
               className="min-h-[44px] px-3.5 rounded-lg border border-[#3A6881] bg-[#19354B] hover:border-[#9ADEEE] text-xs font-bold text-[#EDF8FF] shrink-0 disabled:opacity-45"
             >
-              Open Story · Free
+              Open Story · Free (0 AP, 0 cr)
             </button>
           </div>
         ) : (

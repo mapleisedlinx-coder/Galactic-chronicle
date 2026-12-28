@@ -7,7 +7,7 @@ import type {
   RngFn,
 } from './records';
 import { detectRoleLens, getPlanetName, getRoleLensLabel } from './world';
-import { createStageBeat } from './encounters';
+import { createStageBeat, canAccessLivingStage } from './encounters';
 import { buildFuneralAccounts, ensureLivingGalaxy5 } from './initialState';
 
 /**
@@ -122,10 +122,11 @@ export function getLivingGalaxy5DashboardBrief(
   const currentCondition = lg.worldConditions[state.currentPlanetId] ?? null;
   const contestedCondition = lg.worldConditions[lg.contestedPlanetId] ?? null;
   const roleLens = detectRoleLens(state, catalog);
+  const activeBeat = lg.activeBeat && canAccessLivingStage(state,lg.activeBeat.stage) ? lg.activeBeat : null;
 
   let nextMilestoneHint = 'Advance the year to see how autonomous people and borders shift.';
-  if (lg.activeBeat) {
-    nextMilestoneHint = `Decision waiting now: ${lg.activeBeat.title}.`;
+  if (activeBeat) {
+    nextMilestoneHint = `Decision waiting now: ${activeBeat.title}.`;
   } else if (!lg.firedBeatIds.includes('youth_bond') && state.age < 16) {
     nextMilestoneHint = `At age 16, your childhood friend on ${lg.contestedPlanetName} faces a career crossroads.`;
   } else if (!lg.firedBeatIds.includes('blockade_crisis')) {
@@ -148,12 +149,12 @@ export function getLivingGalaxy5DashboardBrief(
     contestedCondition,
     roleLens,
     roleLensLabel: getRoleLensLabel(roleLens),
-    activeBeat: state.sandboxRules?.history === 'fixed' && lg.activeBeat?.stage === 'rebellion_ask'
-      ? { ...lg.activeBeat, choices: lg.activeBeat.choices.map(v => v.id !== 'back_rebellion' ? v : {
+    activeBeat: state.sandboxRules?.history === 'fixed' && activeBeat?.stage === 'rebellion_ask'
+      ? { ...activeBeat, choices: activeBeat.choices.map(v => v.id !== 'back_rebellion' ? v : {
           ...v, summary: 'Fund the local relief effort. Historical borders will hold.',
           riskPreview: { ...v.riskPreview, civilians: 'Shelter displaced families', rank: '+16 heat · Borders held' },
         }) }
-      : lg.activeBeat,
+      : activeBeat,
     closestPeople: lg.npcs,
     recentDecisions: lg.decisions,
     worldHistory: lg.worldHistory,

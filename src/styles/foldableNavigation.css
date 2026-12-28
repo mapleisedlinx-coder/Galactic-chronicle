@@ -1,0 +1,434 @@
+/* Adaptive navigation for compact phones, unfolded portrait screens, and landscape.
+ * Use the available CSS viewport and orientation, not a vendor/model user agent.
+ * The game components stay mounted in every posture; only their presentation changes.
+ */
+.datapad-shell[data-interface] .hc-workspace .wf-views {
+  container-type: inline-size;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views > .hub-banner {
+  min-height: 52px;
+  padding: 4px 10px;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views > .hub-banner > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  gap: 8px;
+  text-align: left;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views > .hub-banner .hub-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  align-content: center;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views > .hub-banner .hub-copy strong {
+  font: 650 clamp(17px, 2.4vw, 21px)/1.12 var(--font-display);
+  letter-spacing: .02em;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views > .hub-banner .hub-copy .hub-summary {
+  font-size: 11px;
+  line-height: 1.2;
+  color: #c5d3e4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views > .hub-banner svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+/* Compact labelled navigation cards wrap, never clip or become tiny icons. */
+.datapad-shell[data-interface] .hc-workspace .wf-views .fold-section-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--wf-compact-count, 2), minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+}
+@container (min-width: 430px) {
+  .datapad-shell[data-interface] .hc-workspace .wf-views .fold-section-tiles {
+    grid-template-columns: repeat(var(--wf-mid-count, 3), minmax(0, 1fr));
+  }
+}
+@container (min-width: 620px) {
+  .datapad-shell[data-interface] .hc-workspace .wf-views .fold-section-tiles {
+    grid-template-columns: repeat(var(--wf-wide-count, 4), minmax(0, 1fr));
+  }
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views .fold-section-tiles > [role=tab] {
+  min-width: 0;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 5px 8px;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views .fold-section-tiles .hub-symbol {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views .fold-section-tiles .hub-symbol svg {
+  width: 16px;
+  height: 16px;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views .fold-section-tiles [role=tab] > span:last-child {
+  min-width: 0;
+}
+.datapad-shell[data-interface] .hc-workspace .wf-views .fold-section-tiles [aria-selected=true] {
+  box-shadow: inset 3px 0 var(--fd-light);
+  outline: 1px solid color-mix(in srgb, var(--fd-light) 64%, transparent);
+  outline-offset: -1px;
+  color: var(--fd-light);
+}
+.datapad-shell[data-interface] .hc-workspace .hub-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 6px 6px;
+}
+.datapad-shell[data-interface] .hc-workspace .hub-related > button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+}
+.datapad-shell[data-interface] .menu-directory {
+  container-type: inline-size;
+}
+.menu-directory .fold-directory-results {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+@container (min-width: 480px) {
+  .menu-directory .fold-directory-results {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+}
+.menu-directory .fold-directory-results button {
+  min-width: 0;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+.menu-directory .fold-directory-filters > * {
+  min-width: 0;
+  flex: 1 1 126px;
+}
+.datapad-shell[data-interface] [data-testid="inline-return-breadcrumb"] button,
+.datapad-shell[data-interface] [data-testid="active-tab-badge-summary"] button,
+.datapad-shell[data-interface] [data-testid="mobile-badge-preview"] button,
+.datapad-shell[data-interface] > .android-top-bar button[data-testid],
+.datapad-shell[data-interface] [data-testid="menu-directory"] summary,
+.datapad-shell[data-interface] .wf-pins button {
+  min-height: 44px;
+}
+.datapad-shell[data-interface] [data-testid="mobile-badge-preview"] button {
+  min-width: 44px;
+}
+.datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-destination {
+  white-space: normal;
+  min-width: 44px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+/* Current location and section selectors remain readable with large system text. */
+.datapad-shell[data-interface] .hc-section-heading > div {
+  min-width: 0;
+}
+.datapad-shell[data-interface] .hc-section-heading p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) {
+  .datapad-shell[data-interface] > main {
+    padding-inline: max(10px, env(safe-area-inset-left,0px)) max(10px, env(safe-area-inset-right,0px));
+  }
+}
+
+/* Compact cover screen: reclaim vertical space while keeping touch targets >=44px. */
+@media (max-width: 480px) and (max-height: 740px) {
+  .datapad-shell[data-interface] > main {
+    padding-top: 5px;
+    padding-bottom: calc(116px + var(--safe-bottom,0px));
+  }
+  .datapad-shell[data-interface] .hc-workspace .sb-content {
+    gap: 7px;
+  }
+  .datapad-shell[data-interface] .hc-section-heading {
+    padding: 2px 0 7px;
+  }
+  .datapad-shell[data-interface] .hc-section-heading h1 {
+    font-size: 26px;
+    margin: 1px 0 3px;
+  }
+  .datapad-shell[data-interface] .hc-workspace .wf-views > .hub-banner[data-illustrated=true] {
+    min-height: 48px;
+    padding: 3px 8px;
+  }
+  .datapad-shell[data-interface] .hc-workspace .wf-views > .hub-banner .gc-location {
+    display: none;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .hc-turn-dock {
+    padding: 3px 9px;
+    gap: 5px;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .hc-turn-dock .ri-age {
+    min-height: 48px;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock .ri-destination {
+    min-height: 48px;
+    padding: 3px 1px;
+    gap: 2px;
+  }
+  .sb-title[data-stage="landing"] > main {
+    padding-top: 42px;
+  }
+  .sb-title .fd-launch {
+    padding: 10px;
+  }
+  .sb-title .sb-masthead {
+    margin-block: 0 5px;
+  }
+  .wf-window header {
+    padding: 4px 10px 7px;
+  }
+  .wf-window header div { margin-bottom: 3px; }
+}
+
+/* Unfolded portrait: single-row persistent controls, wider directory/results,
+ * no duplicated desktop widgets or remount of the active gameplay panel. */
+@media (min-width: 560px) and (max-width: 1023px) and (orientation: portrait) {
+  .datapad-shell[data-interface] > main {
+    max-width: 940px;
+    padding: 10px 16px calc(96px + var(--safe-bottom, 0px));
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(156px, 27%);
+    align-items: stretch;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock-preview {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock {
+    grid-row: 2;
+    grid-column: 1;
+    padding: 3px 5px;
+    align-items: stretch;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock .ri-destination {
+    min-height: 58px;
+    font-size: 12px;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .hc-turn-dock {
+    grid-row: 2;
+    grid-column: 2;
+    padding: 4px 6px;
+    grid-template-columns: minmax(0, 1fr) minmax(72px, 45%);
+    border-left: 1px solid var(--hc-edge);
+    border-top: 0;
+  }
+  .datapad-shell[data-interface] .hc-turn-context {
+    display: grid;
+    gap: 2px;
+  }
+  .datapad-shell[data-interface] .hc-turn-dock .ri-age {
+    min-height: 48px;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .sb-title[data-stage="landing"] > main {
+    max-width: 940px;
+    padding-top: 100px;
+  }
+  .wf-finder {
+    width: min(700px, calc(100% - 24px));
+  }
+}
+/* Unfolded wide: move the same controls to a narrow side rail. Its controls
+ * remain within the viewport, and the reading area retains nearly full height.
+ * CSS-only reflow keeps modal queries, tab/subtab, forms and active life mounted. */
+@media (min-width: 700px) and (max-width: 1023px) and (orientation: landscape) {
+  .datapad-shell[data-interface] {
+    --fold-rail-width: clamp(100px, 12vw, 126px);
+  }
+  .datapad-shell[data-interface] > main {
+    max-width: none;
+    width: calc(100% - var(--fold-rail-width) - env(safe-area-inset-left,0px));
+    margin-left: calc(var(--fold-rail-width) + env(safe-area-inset-left,0px));
+    margin-right: 0;
+    padding: 10px max(10px, env(safe-area-inset-right,0px)) 18px 12px;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] {
+    display: flex;
+    flex-direction: column;
+    left: env(safe-area-inset-left,0px);
+    right: auto;
+    top: calc(var(--safe-top,0px) + 55px);
+    bottom: 0;
+    width: var(--fold-rail-width);
+    padding: 5px 4px calc(5px + var(--safe-bottom,0px));
+    gap: 7px;
+    border-top: 0;
+    border-right: 1px solid var(--hc-edge);
+    overflow: visible;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock {
+    order: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 4px;
+    padding: 1px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock .ri-destination {
+    min-height: 50px;
+    flex: 0 0 auto;
+    gap: 3px;
+    font-size: 12px;
+    padding: 5px 2px;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock .ri-destination[aria-current="page"] {
+    box-shadow: inset 3px 0 var(--fd-light);
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .hc-turn-dock {
+    order: 1;
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px 2px;
+    gap: 5px;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .hc-turn-context {
+    display: grid;
+    gap: 2px;
+    text-align: center;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .hc-turn-dock .ri-age {
+    width: 100%;
+    min-height: 48px;
+    font-size: 14px;
+  }
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock-preview {
+    position: absolute;
+    left: 100%;
+    bottom: calc(8px + var(--safe-bottom,0px));
+    width: min(300px, 40vw);
+    border-radius: 0 10px 10px 0;
+    z-index: 1;
+  }
+  .datapad-shell[data-interface] .hc-section-heading h1 {
+    font-size: 29px;
+  }
+  .wf-finder {
+    width: min(760px, calc(100% - 24px));
+  }
+  .wf-window {
+    height: min(820px, calc(100dvh - 16px - var(--safe-top,0px) - var(--safe-bottom,0px)));
+  }
+  .wf-groups {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+  }
+  .sb-title[data-stage="landing"] > main {
+    max-width: 1100px;
+    padding: 20px 20px 32px;
+  }
+  .sb-title .fd-menu {
+    grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+    gap: 15px;
+    align-items: start;
+  }
+  .sb-title .fd-launch { grid-area: 1 / 1; padding: 14px; }
+  .sb-title .fd-stories { grid-area: 1 / 2 / span 2 / 3; }
+  .sb-title .gc-era-feature { grid-area: 2 / 1; }
+}
+/* The touch rail is still navigable on unusually short landscape windows. */
+@media (min-width: 700px) and (max-width: 1023px) and (orientation: landscape) and (max-height: 480px) {
+  .datapad-shell[data-interface] [data-testid="mobile-bottom-dock"] .ri-dock .ri-destination {
+    flex-direction: row;
+    min-height: 44px;
+    font-size: 10px;
+  }
+}
+/* Career's purpose-built menu participates in the same compact touch grid. */
+.datapad-shell[data-interface] .hc-workspace .ck-career {
+  container-type: inline-size;
+}
+.datapad-shell[data-interface] .hc-workspace .ck-career .sb-posts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.datapad-shell[data-interface] .hc-workspace .ck-career .sb-posts button,
+.datapad-shell[data-interface] .hc-workspace .ck-career .sb-service-history {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container (min-width: 430px) {
+  .datapad-shell[data-interface] .hc-workspace .ck-career .sb-posts {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+@container (min-width: 620px) {
+  .datapad-shell[data-interface] .hc-workspace .ck-career .sb-posts {
+    grid-template-columns: repeat(5,minmax(0,1fr));
+  }
+}
+@media (max-width: 699px) {
+  .datapad-shell[data-interface]:has([data-testid="mobile-badge-preview"]) > main {
+    padding-bottom: calc(180px + var(--safe-bottom,0px));
+  }
+}
+@media (min-width: 700px) and (max-width:1023px) and (orientation: portrait) {
+  .datapad-shell[data-interface]:has([data-testid="mobile-badge-preview"]) > main {
+    padding-bottom: calc(144px + var(--safe-bottom,0px));
+  }
+}
+/* One jump to the existing local menu, so the cover doesn't require searching
+ * or scrolling past valid alerts and station details before changing sections. */
+.datapad-shell[data-interface] .hc-section-heading .fold-section-actions {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 3px;
+}
+.datapad-shell[data-interface] .fold-sections-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid var(--hc-edge);
+  border-radius: 7px;
+  background: var(--hc-panel);
+  color: var(--hc-heading);
+  font-size: 12px;
+  font-weight: 650;
+}
+.datapad-shell[data-interface] .fold-sections-jump svg { flex: none; color: var(--fd-light); }
+.datapad-shell[data-interface] :is([data-testid="life-subtab-grid"],[data-testid="life-hub"],[data-testid="path-subtab-grid"],[data-testid="path-hub-panel"],[data-testid="career-menu"],[data-testid="factions-subtab-grid"],[data-testid="story-subtab-segmented-bar"],[data-testid="assets-detained"]) {
+  scroll-margin-top: calc(64px + var(--safe-top,0px));
+}

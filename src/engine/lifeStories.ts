@@ -1,3 +1,4 @@
+import { actionCostLabel } from './actionCostLabel';
 import { peopleStories } from './people/stories';
 import { directorStories } from './storyDirector';
 import { sagaStories } from './lifeSaga';
@@ -39,7 +40,7 @@ export type Story = {
 type Tell = (id:string,title:string,text:string,choices:Response[],priority?:number,locationId?:string)=>void;
 const keys = <T extends object>(v:T)=>Object.keys(v) as (keyof T)[];
 const signed = (n:number)=>n>0?'+'+n:String(n);
-const price = (ap:number,credits:number)=>[ap && ap+' AP',credits && credits.toLocaleString()+' cr'].filter(Boolean).join(' · ') || 'Free';
+const price = actionCostLabel;
 
 function dockStories(s:Life,tell:Tell) {
   const {familyFile:letter,errand,port,rescue:trip} = s.dock ?? {};
@@ -51,7 +52,7 @@ function dockStories(s:Life,tell:Tell) {
   }
   if (errand) tell('errand',errand.parent+' made a promise to '+errand.name,errand.text,
     keys(responses).map(id=>({id,label:responses[id].label,lock:replyLock(s,id),
-      detail:price(id==='change'?1:0,responses[id].cost)+' · '+signed(responses[id].bond)+' bond',
+      detail:price(s,id==='change'?1:0,responses[id].cost)+' · '+signed(responses[id].bond)+' bond',
       run:()=>answerErrand(s,id)})),2);
   if (!portLock(s)) {
     const p=port??startPort(s);
@@ -89,7 +90,7 @@ function dockStories(s:Life,tell:Tell) {
     tell('inquiry',last?'One more lead':'The silent alarm',
       last?last.text+' You need 3 points for public testimony. You have '+proof(file)+'.':
         'The log says Lantern Station passed its fire drill. Nobody on the night shift heard an alarm.',
-      leads.map(row=>({id:row.id,label:row.label,lock:row.lock,detail:price(1,row.cost)+' · '+row.name+' · +'+row.weight+' evidence',
+      leads.map(row=>({id:row.id,label:row.label,lock:row.lock,detail:price(s,1,row.cost)+' · '+row.name+' · +'+row.weight+' evidence',
         run:()=>collectEvidence(s,row.id)})),last || trip?2:s.age===18?1:4);
   }
 }
@@ -105,7 +106,7 @@ function personalStories(s:Life,tell:Tell) {
   if (visit && s.homecoming?.lastYear!==s.currentYear) {
     tell('visit',visit.title,visit.prompt,(['first','second'] as const).map(id=>{
       const o=visit[id];
-      return {id,label:o.label,lock:lockReason(s,o),detail:price(o.free?0:1,o.price??0)+
+      return {id,label:o.label,lock:lockReason(s,o),detail:price(s,o.free?0:1,o.price??0)+
         ' · '+signed(o.morale)+' morale'+(o.bond?' · '+signed(o.bond)+' bond':''),
         run:()=>visitHome(s,visit.key,id)};
     }));
@@ -121,7 +122,7 @@ function personalStories(s:Life,tell:Tell) {
     ],0);
     else if (!s.mail?.promise) tell('letter',p.name+' · '+l.title,l.opening+' '+l.request,tie(s,p.id).hurt?
       [{id:'repair',label:'Make amends',detail:'1 AP · +5 bond',lock:ap?'':'No actions left',run:()=>answer(s,p.id,'repair')}]:[
-        {id:'pledge',label:'Promise to meet next year',detail:'Free now · 1 AP next year',run:()=>answer(s,p.id,'pledge')},
+        {id:'pledge',label:'Promise to meet next year',detail:actionCostLabel(s,0,0)+' now · '+(s.sandboxRules?.unlimitedActions?'0 AP':'1 AP')+' next year',run:()=>answer(s,p.id,'pledge')},
         {id:'note',label:'Write back today',detail:'Free · +2 bond',run:()=>answer(s,p.id,'note')},
       ]);
   }
@@ -131,7 +132,7 @@ function personalStories(s:Life,tell:Tell) {
     const guide=legendGuide(s,a,partner);
     const story=stories[a.dream];
     const choices:Response[]=[
-      {id:'protect',label:story.stand,detail:price(guide.ap,guide.cost),lock:guide.cost>s.credits || guide.ap&&!ap?'Needs resources':'',
+      {id:'protect',label:story.stand,detail:price(s,guide.ap,guide.cost),lock:guide.cost>s.credits || guide.ap&&!ap?'Needs resources':'',
         run:()=>liveLegend(s,{kind:'resolve',decision:'protect'})},
       {id:'delegate',label:'Let '+a.name+' decide',detail:guide.reason,run:()=>liveLegend(s,{kind:'resolve',decision:'delegate'})},
     ];
@@ -202,7 +203,7 @@ function workStories(s:Life,c:GameCatalog,tell:Tell) {
   const f=firms.find(urgent)??firms[s.age%firms.length];
   const menu=worldMenu(s,c,'Work',undefined,f?{kind:f.kind,name:'',port:'',term:1,price:1500}:undefined);
   const options=(select:(id:string)=>boolean)=>menu.options.filter(o=>select(o.id)).map(o=>({
-    id:o.id,label:o.label,lock:o.locked,detail:price(o.ap,o.cost)+' · '+o.hint,run:()=>menu.perform(o.id).state}));
+    id:o.id,label:o.label,lock:o.locked,detail:price(s,o.ap,o.cost)+' · '+o.hint,run:()=>menu.perform(o.id).state}));
   if (!s.world || s.world.role<0) tell('vocation','A second line of work','A local cooperative has openings. A contract leaves your main career intact.',
     options(id=>/^job\d+$/.test(id)).slice(0,3));
   else tell('shift','A call from work','A regular shift is open. A bigger assignment could fall through.',options(id=>['gig','premiere'].includes(id)));
@@ -221,7 +222,7 @@ function civicStories(s:Life,c:GameCatalog,tell:Tell) {
   // Keep the original Butterfly Effect checkpoint keys for council and source decisions.
   const scene=(id:string,title:string,text:string,match:RegExp,priority=4)=>{
     const options:Response[]=moves.filter(m=>match.test(m.id)).map(m=>{
-      const response:Response={id:m.id,label:m.title,detail:price(m.ap,m.cost)+' · '+m.hint,lock:m.lock,
+      const response:Response={id:m.id,label:m.title,detail:price(s,m.ap,m.cost)+' · '+m.hint,lock:m.lock,
         run:()=>{
           const result=act(m.id);
           response.decision=result?.choice;

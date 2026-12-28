@@ -132,7 +132,7 @@ export function initiateHyperspaceVoyage(
     travelApCost > 0
       ? spendActionPoint(state, 'hyperspace_voyage', travelApCost).state
       : markFreeRoutineUsed(state, 'travel');
-  const travelTag = travelApCost === 0 ? 'Free Annual Voyage · 0 AP' : 'Extra Voyage · 1 AP';
+  const travelTag = travelApCost === 0 ? 'Annual Voyage · 0 AP' : 'Extra Voyage · 1 AP';
 
   const frontier = ensureFrontierState(state);
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);

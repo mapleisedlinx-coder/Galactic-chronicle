@@ -1,3 +1,4 @@
+import { AGE_GATES, isJobAgeEligible } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
 import { formatGalacticYear as formatYear } from './enginePrimitives';
@@ -423,7 +424,7 @@ export function getEffectiveCommandTier(
     undefined;
 
   const activeEntry = state.careerHistory.find((e) => e.endYear === null);
-  const activeTier = currentJob?.rankTier ?? activeEntry?.rankTier ?? 0;
+  const activeTier = state.age < AGE_GATES.FRONT_LINE_OP || (currentJob && !isJobAgeEligible(state.age,currentJob)) ? 0 : currentJob?.rankTier ?? activeEntry?.rankTier ?? 0;
   const track = classifyCareerAuthorityTrack(currentJob).trackCategory;
 
   const maxSubordinates =
@@ -441,7 +442,7 @@ export function getEffectiveCommandTier(
                 ? 1
                 : 0;
 
-  const maxPolicies = getMaxCommandPoliciesForTier(activeTier);
+  const maxPolicies = state.age >= AGE_GATES.SENATE_FLOOR_POLITICS ? getMaxCommandPoliciesForTier(activeTier) : 0;
 
   return {
     activeTier,
@@ -450,7 +451,7 @@ export function getEffectiveCommandTier(
     maxSubordinates,
     maxPolicies,
     canDelegate: activeTier >= MIN_SUBORDINATE_COMMAND_TIER,
-    canEnactPolicies: activeTier >= MIN_POLICY_AND_CONFLICT_TIER,
+    canEnactPolicies: state.age >= AGE_GATES.SENATE_FLOOR_POLITICS && activeTier >= MIN_POLICY_AND_CONFLICT_TIER,
   };
 }
 
@@ -463,6 +464,7 @@ export function recruitSubordinate(
   preferredTask: SubordinateDelegationTask = 'duty_merit',
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
+  if (state.age < AGE_GATES.FRONT_LINE_OP) return {state,success:false,message:`Requires Age ${AGE_GATES.FRONT_LINE_OP}+ for this command action.`};
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
   }
@@ -565,6 +567,7 @@ export function assignSubordinateTask(
   subordinateId: string,
   task: SubordinateDelegationTask
 ): { state: CharacterState; success: boolean; message: string } {
+  if (state.age < AGE_GATES.FRONT_LINE_OP) return {state,success:false,message:`Requires Age ${AGE_GATES.FRONT_LINE_OP}+ for this command action.`};
   const cmd = ensureCommandHierarchyState(state);
   const target = cmd.subordinates.find((s) => s.id === subordinateId);
   if (!target) {
@@ -596,6 +599,7 @@ export function issueSubordinateOrder(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
+  if (state.age < AGE_GATES.FRONT_LINE_OP) return {state,success:false,message:`Requires Age ${AGE_GATES.FRONT_LINE_OP}+ for this command action.`};
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
 
@@ -819,6 +823,7 @@ export function toggleCommandPolicy(
   policyId: CommandPolicyId,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) return {state,success:false,message:`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ for this command action.`};
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
 
@@ -940,6 +945,7 @@ export function instigateGalacticConflict(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) return {state,success:false,message:`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ for this command action.`};
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
   if (isOutOfActions(state)) {

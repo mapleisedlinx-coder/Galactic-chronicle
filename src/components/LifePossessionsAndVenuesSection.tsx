@@ -152,7 +152,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
             const owned = state.ownedAssetIds.includes(asset.id);
             const check = checkAssetEligibility(state, asset);
             const minAge = asset.minAge ?? 0;
-            const ageLocked = !owned && state.age < minAge;
+            const ageLocked = state.age < minAge;
             const canBuy = !owned && check.eligible;
             const resale = Math.round(asset.price * 0.72);
 
@@ -206,11 +206,11 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                 {owned && asset.price > 0 && onCommitExpansionState ? (
                   <button
                     type="button"
-                    disabled={Boolean(state.prison) || !state.alive}
+                    disabled={Boolean(state.prison) || !state.alive || ageLocked}
                     onClick={() => onRunExpansion(sellAsset(state, asset.id, catalog), 'credits')}
                     className="min-h-[44px] rounded-lg border border-[#5A2D35] bg-[#261619] px-4 text-xs font-bold text-[#F4A6A6] hover:bg-[#3A1E24] disabled:opacity-40 whitespace-nowrap shrink-0"
                   >
-                    Sell (+{resale.toLocaleString()} cr)
+                    {ageLocked ? `In trust until Age ${minAge}+` : `Sell (+${resale.toLocaleString()} cr)`}
                   </button>
                 ) : (
                   <button

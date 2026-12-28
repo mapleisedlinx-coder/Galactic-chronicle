@@ -1,12 +1,14 @@
-import { AGE_GATES, checkEventAgeAccess, getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
+import { AGE_GATES, checkEventAgeAccess, getJobMinimumAge } from '../ageAndRoleGates';
 import { freshPool } from '../infiniteLives';
 import { computeLoreMasterySummary, getCharacterRankTier } from '../livingHistory';
 import { getUniversalCreditRiskEvents } from '../creditSinks';
 import type { CharacterState, EligibilityResult, EventChoice, EventData, GameCatalog } from '../types';
 import { generateHighTierGovernanceEvents } from '../governance/events';
 import { registerProceduralStateContent } from '../governance/registry';
-import { ADULT_AGE, MIN_MARRIAGE_AGE } from '../enginePrimitives';
+import { ADULT_AGE, MIN_MARRIAGE_AGE, MIN_DEFECTION_AGE } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
+import { EVENT_CHOICE_AGE_FLOORS } from '../eventAgeRules';
+import { JEDI_YOUNGLING_CONFIG, getJediYounglingEraConfig } from '../jediYounglingRecruitment';
 import { evaluateStatCheck, getJobById } from '../catalogIndex';
 
 export const RANDOM_EVENT_CHANCE = 0.78;
@@ -59,7 +61,7 @@ export function selectWeightedEvent(
     // Ensure at least one choice in the event is actually available to the character
     if (
       ev.choices.length > 0 &&
-      !ev.choices.some((c) => checkEventChoiceAvailable(state, c, catalog).eligible)
+      !ev.choices.some((c) => checkEventChoiceAvailable(state, c, catalog, ev).eligible)
     ) {
       return false;
     }
@@ -100,18 +102,48 @@ export function selectWeightedEvent(
 export function checkEventChoiceAvailable(
   state: CharacterState,
   choice: EventChoice,
-  catalog?: GameCatalog
+  catalog?: GameCatalog,
+  event?: EventData
 ): EligibilityResult {
   const reasons: string[] = [];
-
-  if (choice.id === 'hr_sabacc_play' && state.age < AGE_GATES.SABACC_GAMBLING) reasons.push(`Requires Age ${AGE_GATES.SABACC_GAMBLING}+`);
-  if (choice.requirements) {
-    if (
-      typeof choice.requirements.minAge === 'number' &&
-      state.age < choice.requirements.minAge
-    ) {
-      reasons.push(`Requires Age ${choice.requirements.minAge}+`);
+  const pending = event ?? (state.pendingProceduralEvent?.id === state.pendingEventId ? state.pendingProceduralEvent : undefined) ??
+    catalog?.events.find(e => e.id === state.pendingEventId);
+  const age4Induction = pending?.id === JEDI_YOUNGLING_CONFIG.eventId &&
+    choice.id === 'join_jedi_temple_coruscant' && state.age === JEDI_YOUNGLING_CONFIG.triggerAge &&
+    state.forceSensitive && Boolean(getJediYounglingEraConfig(state.eraId));
+  const legacyJediScout = pending?.id === 'cw_ev_27_child_jedi_scout' && choice.id === 'scout_join' &&
+    state.age >= AGE_GATES.JEDI_YOUNGLING && state.forceSensitive;
+  const guardianJediInduction = age4Induction || legacyJediScout;
+  let ageFloor = Math.max(choice.requirements?.minAge ?? 0, EVENT_CHOICE_AGE_FLOORS[choice.id] ?? 0);
+  // Some old era catalogs use the politics category even though older type enums omit it.
+  if (String(pending?.category) === 'politics') ageFloor = Math.max(ageFloor, AGE_GATES.SENATE_FLOOR_POLITICS);
+  if (pending?.category === 'underworld') ageFloor = Math.max(ageFloor, ADULT_AGE);
+  for (const outcome of [choice.success_outcome, choice.fail_outcome]) {
+    if (!outcome) continue;
+    if (outcome.grant_faction && outcome.grant_faction !== state.factionId && !guardianJediInduction)
+      ageFloor = Math.max(ageFloor, MIN_DEFECTION_AGE);
+    if (outcome.move_to_planet_id && outcome.move_to_planet_id !== state.currentPlanetId && !guardianJediInduction)
+      ageFloor = Math.max(ageFloor, AGE_GATES.SOLO_TRAVEL);
+    if (outcome.assign_job_id) {
+      const job = catalog && getJobById(catalog, outcome.assign_job_id);
+      ageFloor = Math.max(ageFloor, job ? getJobMinimumAge(job) : ADULT_AGE);
+      if (job && job.faction !== state.factionId && job.faction !== 'independent_civilian' && !guardianJediInduction)
+        ageFloor = Math.max(ageFloor, MIN_DEFECTION_AGE);
     }
+    if (outcome.corruption_delta && outcome.corruption_delta > 0 || outcome.impeach_or_demote || outcome.rival_seize_planets || outcome.repeal_newest_decree)
+      ageFloor = Math.max(ageFloor, AGE_GATES.SENATE_FLOOR_POLITICS);
+    // A child can witness persecution or evade danger; jail consequences alone
+    // are not proof a story choice is an adult crime. Lock authored crime choices.
+  }
+  if (choice.effects?.defectToFaction && choice.effects.defectToFaction !== state.factionId)
+    ageFloor = Math.max(ageFloor, MIN_DEFECTION_AGE);
+  if (state.age < ageFloor) reasons.push(`Requires Age ${ageFloor}+`);
+  if (pending && !checkEventAgeAccess(state.age, pending).allowed)
+    reasons.push(checkEventAgeAccess(state.age, pending).reason ?? 'Outside event age range.');
+  if (pending?.requiresForceSensitive || pending?.force_sensitive_only) {
+    if (!state.forceSensitive) reasons.push('Force Sensitive only');
+  }
+  if (choice.requirements) {
     if (
       typeof choice.requirements.minCredits === 'number' &&
       state.credits < choice.requirements.minCredits
@@ -156,17 +188,11 @@ export function checkEventChoiceAvailable(
     }
   }
 
-  if (catalog) {
-    for (const outcome of [choice.success_outcome, choice.fail_outcome]) {
-      const job = outcome?.assign_job_id ? getJobById(catalog,outcome.assign_job_id) : undefined;
-      if (job && !isJobAgeEligible(state.age,job)) reasons.push(`Requires Age ${getJobMinimumAge(job)}+ for this assignment`);
-    }
-  }
 
   // Prevent minors from choosing adult romantic partner outcomes in special events
   const relRole = choice.effects?.addRelationship?.role?.toLowerCase();
   if (
-    (relRole === 'partner' || relRole === 'spouse') &&
+    (relRole === 'partner' || relRole === 'spouse' || relRole === 'lover' || relRole === 'boyfriend' || relRole === 'girlfriend') &&
     state.age < MIN_MARRIAGE_AGE &&
     !reasons.some((r) => r.includes('Requires Age'))
   ) {

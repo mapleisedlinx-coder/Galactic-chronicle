@@ -1,3 +1,4 @@
+import { actionCostLabel } from './actionCostLabel';
 import { isJobAgeEligible } from './ageAndRoleGates';
 import { ADULT_AGE } from './enginePrimitives';
 import { prependChronicle } from './chronicle/entries';
@@ -70,7 +71,7 @@ function effects(s: Life, m: WorkplaceMemory, reply: WorkReply) {
   merit=delta(s.promotionMerit ?? 0,merit);
   morale=delta(s.stats.morale,morale);
   bond=person ? delta(person.affinity,bond) : 0;
-  const detail = [cost ? '1 AP' : 'Free', reference && 'Raise reference',
+  const detail = [actionCostLabel(s,cost,0), reference && 'Raise reference',
     cash && '+' + cash + ' cr', merit && signed(merit)+' merit', heat && signed(heat)+' heat',
     morale && signed(morale)+' morale', bond && signed(bond)+' bond'].filter(Boolean).join(' · ');
   return {person,cost,help,cash,heat,bond,morale,merit,reference,detail};
@@ -110,7 +111,7 @@ export function workMail(s: Life, c: GameCatalog): WorkItem[] {
     items.push({
       key:'outcome-'+arc.id, kind:'outcome', arc:arc.id, title:def.title,
       source:arc.counterpartName+' · '+arc.jobTitle, text:def.followUpLead,
-      choices:[{id:'collect',label:'Read the decision',detail:'Free · Add to your Workplace Record'}],
+      choices:[{id:'collect',label:'Read the decision',detail:'0 AP · '+(arc.choice && def.choices[arc.choice].creditsFollowUp < 0 ? 'Ledger loss '+Math.abs(def.choices[arc.choice].creditsFollowUp).toLocaleString()+' cr' : arc.choice && def.choices[arc.choice].creditsFollowUp > 0 ? '+'+def.choices[arc.choice].creditsFollowUp.toLocaleString()+' cr outcome' : '0 cr change')+' · Add to your Workplace Record'}],
     });
   }
   // No new event queue, forced dialog, or expiry. Unread old letters survive a job change.

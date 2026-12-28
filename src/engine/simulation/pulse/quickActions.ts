@@ -7,7 +7,7 @@ import { clampInteger as clamp } from '../../limits';
 import { ADULT_AGE, makeLogId } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
 import { getEraById, getJobById } from '../../catalogIndex';
-import { spendActionPoint } from '../../actionPoints';
+import { ensureAnnualApLedger, spendActionPoint } from '../../actionPoints';
 import type { CharacterState, GameCatalog, RelationshipRecord } from '../../types';
 import { getMomentumState, getStreakTierInfo } from '../addictiveLoops';
 import { pick, makeUniqueNpcName } from './choices';
@@ -342,16 +342,24 @@ export function runQuickHustleOrPrank(
   };
 }
 
+/** One annual clinic check, separate from paid emergency Bacta treatment.
+ *  The credit quote and the zero-AP rule are shared with the player-facing button. */
+export function quickMedBayQuote(state: CharacterState) {
+  const cost = state.age < ADULT_AGE || state.credits < 200 ? 0 : Math.min(450, Math.round(state.credits * 0.06));
+  const used = (ensureAnnualApLedger(state).actionUsage['quick:medbay'] ?? 0) > 0;
+  const lock = socialLock(state) ?? (used ? 'Annual Med-Bay check already completed. Advance a year to refresh it.' : undefined);
+  return { cost, ap: 0 as const, used, lock };
+}
+
 export function runQuickMedBayCheckup(state: CharacterState): QuickLifeActionResult {
-  if (!state.alive || state.prison) {
-    return { state, success: false, tone: 'alert', message: 'Unavailable while detained.' };
-  }
-  const ap = spendActionPoint(state, 'quick:medbay');
-  if (!ap.allowed) {
-    return { state, success: false, tone: 'alert', message: 'Out of actions this year — tap Advance 1 Year!' };
-  }
+  const quote = quickMedBayQuote(state);
+  if (quote.lock) return { state, success:false, tone:'alert', message:quote.lock };
+  // A zero-cost ledger entry tracks the annual allowance without spending AP or
+  // requiring an action point. The first check is available even at 0 AP.
+  const ap = spendActionPoint(state, 'quick:medbay', quote.ap);
+  if (!ap.allowed) return {state,success:false,tone:'alert',message:ap.message};
   const s = ap.state;
-  const cost = s.age < ADULT_AGE || s.credits < 200 ? 0 : Math.min(450, Math.round(s.credits * 0.06));
+  const cost = quote.cost;
   const nextHealth = clamp(s.stats.health + 16, 0, 100);
   const nextMorale = clamp(s.stats.morale + 5, 0, 100);
   const existingIllnesses = s.deepLife?.activeIllnesses ?? [];
@@ -365,8 +373,8 @@ export function runQuickMedBayCheckup(state: CharacterState): QuickLifeActionRes
       : s.deepLife;
 
   const msg = curedOne
-    ? `Med-Bay flush cured ${curedOne}! Health → ${nextHealth}, Morale → ${nextMorale}${cost > 0 ? ` (−${cost} cr)` : ' (Free)'}.`
-    : `Quick Med-Bay tune-up complete! Health → ${nextHealth}, Morale → ${nextMorale}${cost > 0 ? ` (−${cost} cr)` : ' (Free)'}.`;
+    ? `Med-Bay flush cured ${curedOne}! Health → ${nextHealth}, Morale → ${nextMorale}${cost > 0 ? ` (−${cost} cr · 0 AP)` : ' (0 cr · 0 AP)'}.`
+    : `Quick Med-Bay tune-up complete! Health → ${nextHealth}, Morale → ${nextMorale}${cost > 0 ? ` (−${cost} cr · 0 AP)` : ' (0 cr · 0 AP)'}.`;
 
   return {
     success: true,

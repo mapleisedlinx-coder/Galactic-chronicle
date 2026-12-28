@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { DirectoryContext } from './wayfinding';
 import { getBonusApStatus } from '../engine/actionPoints';
 import { useContext, useState, type CSSProperties } from 'react';
@@ -472,7 +473,7 @@ export function Legends({ s, commit, initial, write, top, close }: Props) {
             {option(
               'listen',
               'Hear them out',
-              'Free · Decide next year. Backing them then costs 1 AP.',
+              'Free (0 AP, 0 cr) · Decide next year. Backing them then costs 1 AP.',
               { kind: 'start', id: p.id, dream: key, opening: 'listen' },
             )}
             {s.age >= 16 &&
@@ -507,7 +508,7 @@ export function Legends({ s, commit, initial, write, top, close }: Props) {
                 option(
                   'community',
                   goal.choice,
-                  'Free · Family perk and a favor worth 1 AP. ' +
+                  'Free (0 AP, 0 cr) · Family perk and a favor worth 1 AP. ' +
                     (p.officer != null
                       ? 'Officer trust stays the same.'
                       : 'Bond +' + Math.min(4, 100 - p.bond) + '.'),
@@ -516,7 +517,7 @@ export function Legends({ s, commit, initial, write, top, close }: Props) {
               {option(
                 'protect',
                 d.stand,
-                (guide.cost ? '600 cr' : guide.ap ? '1 AP' : 'Free') +
+                actionCostLabel(s,guide.ap,guide.cost) +
                   ' · Family perk and ' +
                   (p.officer != null ? 'up to 1 trust' : 'up to 10 bond'),
                 { kind: 'resolve', decision: 'protect' },
@@ -565,7 +566,7 @@ export function Legends({ s, commit, initial, write, top, close }: Props) {
                 'delegate',
                 'Let ' + p.name + ' decide',
                 guide.vote
-                  ? 'They will choose you as a partner for free.'
+                  ? 'They will choose you as a partner. Free (0 AP, 0 cr).'
                   : 'They will go their own way. No new perk.',
                 { kind: 'resolve', decision: 'delegate' },
               )}

@@ -311,7 +311,14 @@ test('All Galactic Era Transitions: faction/job validity, non-Force filtering, a
         stats: { ...childBase.stats, health: 40 },
       };
       for (const ch of rawOutcome.choices) {
-        // Use rng = 0.0 (worst possible roll against any death_chance > 0)
+        const blocked = resolveEraTransition(childState,ch.id,mergedCatalog,()=>0.0);
+        assert.equal(blocked.success,false);
+        assert.equal(blocked.state,childState);
+      }
+      const safeOutcome=getTransitionOutcomeForCharacter(tr,childState,mergedCatalog);
+      assert.equal(safeOutcome.choices.length,1);
+      for (const ch of safeOutcome.choices) {
+        // Use rng = 0.0: guardian-led option never has a lethal adult roll.
         const res = resolveEraTransition(childState, ch.id, mergedCatalog, () => 0.0);
         assert.equal(res.success, true);
         assert.equal(

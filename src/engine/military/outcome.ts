@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { checkedOrder, settleFront } from '../frontlines';
@@ -83,6 +84,11 @@ export function applyMilitaryBattleOutcome(
   const outcome: Exclude<MilitaryBattleSession['outcome'], 'ongoing'> =
     session.outcome === 'ongoing' ? 'retreat' : session.outcome;
 
+  if (state.age < AGE_GATES.FRONT_LINE_OP || !state.alive || state.prison) return { state, summary: {
+    outcome, creditsDelta: 0, meritDelta: 0, repDelta: 0, repairCost: 0, warfrontNote: null, newMedal: null,
+    injurySustained: null, headline: `Active duty is unavailable; frontline operations require Age ${AGE_GATES.FRONT_LINE_OP}+.`,
+    battleStats: session.stats ?? createDefaultBattleStats(),
+  }};
   const mc = ensureMilitaryCombatState(state.militaryCombat);
   const campaign = session.deployment.front && checkedOrder(state,catalog,session.deployment);
   if(mc.receipts?.includes(session.id) ||

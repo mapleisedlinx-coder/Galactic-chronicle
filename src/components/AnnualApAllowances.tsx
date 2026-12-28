@@ -75,15 +75,15 @@ export const AnnualApAllowances: React.FC<AnnualApAllowancesProps> = ({
         >
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[#B6C7D9]">
             <span className={summary.freeCheckInRemaining > 0 ? 'text-[#7FE0AE]' : 'text-[#6E8094]'}>
-              Check-in {summary.freeCheckInRemaining}/1
+              Check-in {summary.freeCheckInRemaining}/1 · 0 cr · 0 AP
             </span>
             <span className="text-white/20" aria-hidden="true">·</span>
             <span className={summary.freeMealRemaining > 0 ? 'text-[#7FE0AE]' : 'text-[#6E8094]'}>
-              Meal {summary.freeMealRemaining}/1
+              Meal {summary.freeMealRemaining}/1 · 0 AP (meal price applies)
             </span>
             <span className="text-white/20" aria-hidden="true">·</span>
             <span className={summary.freeTravelRemaining > 0 ? 'text-[#7FE0AE]' : 'text-[#6E8094]'}>
-              Travel {summary.freeTravelRemaining}/1
+              Travel {summary.freeTravelRemaining}/1 · {summary.unlimited || summary.freeTravelRemaining > 0 ? '0 AP' : '1 AP next jump'} (fare applies)
             </span>
           </div>
 
@@ -107,7 +107,7 @@ export const AnnualApAllowances: React.FC<AnnualApAllowancesProps> = ({
 
           {summary.freeTravelRemaining === 0 && !summary.unlimited && (
             <p className="text-[10px] text-[#94A3B8] leading-snug">
-              Free voyage claimed. Extra jumps this year cost 1 AP.
+              Annual 0 AP voyage used. Extra jumps cost 1 AP; credit fares still apply.
             </p>
           )}
 
@@ -143,7 +143,7 @@ export const AnnualApAllowances: React.FC<AnnualApAllowancesProps> = ({
 
       {free && <button type="button" data-testid="ap-free-choices" onClick={free.action}
         className="w-full min-h-[44px] text-xs bg-[#102827] text-[#A7F3D0]">
-        Free activities in My Life ›
+        0 cr · 0 AP activities in My Life ›
       </button>}
       {showOvertimeTrigger && (
         <div className="border-t border-white/[0.06] px-2.5 py-2 space-y-2">

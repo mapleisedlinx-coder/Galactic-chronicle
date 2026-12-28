@@ -72,7 +72,7 @@ export function contactAvailableForRomance(r:Person):boolean {
  return !(r.autonomousLife?.partner||r.autonomousLife?.partnerContactId);
 }
 export function romanceReady(s:Life,r:Person):boolean {
- if(r.alive===false||r.detained||r.speciesId==='droid'||r.species?.toLowerCase()==='droid'||typeof r.age==='number'&&r.age<18||!contactAvailableForRomance(r)||r.friendsOnlyWith===s.id||(r.sharedLife?.owner===s.id&&r.sharedLife.estranged))return false;
+ if(s.age<18||r.alive===false||r.detained||r.speciesId==='droid'||r.species?.toLowerCase()==='droid'||typeof r.age==='number'&&r.age<18||!contactAvailableForRomance(r)||r.friendsOnlyWith===s.id||(r.sharedLife?.owner===s.id&&r.sharedLife.estranged))return false;
  const bond=r.personalBond?.owner===s.id?r.personalBond:undefined;
  return !bond||(bond.trust>=55&&bond.grievance<=35);
 }

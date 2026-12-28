@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -83,10 +84,10 @@ export function getDynasticSuccessionLaws(
 
   return defs.map((d) => ({
     ...d,
-    unlocked: rankTier >= d.minTier,
+    unlocked: state.age >= AGE_GATES.SENATE_FLOOR_POLITICS && rankTier >= d.minTier,
     enacted: activeLaw === d.id,
     lockReason:
-      rankTier >= d.minTier
+      state.age < AGE_GATES.SENATE_FLOOR_POLITICS ? `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+` : rankTier >= d.minTier
         ? null
         : `Unlocks at Rank Tier ${d.tierRoman} (Current: Tier ${rankTier})`,
   }));

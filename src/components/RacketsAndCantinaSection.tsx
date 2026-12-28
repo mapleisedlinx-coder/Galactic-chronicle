@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo, useState } from 'react';
 import {
@@ -439,9 +440,9 @@ export const RacketsAndCantinaSection: React.FC<RacketsAndCantinaSectionProps> =
                             {hustle.subtitle}
                           </p>
                           <div className="font-mono-tabular text-[10px] text-[#CBD5E1] mt-1">
-                            {effectiveCost > 0 ? `Cost ${effectiveCost} cr` : 'Free'}
+                            {actionCostLabel(state, 0, effectiveCost)}
                             {hustle.salvageParts > 0 ? ` · +${hustle.salvageParts} Salvage Part` : ''}
-                            {hasSynergyLead ? ' · ★ Hot Lead Ready!' : ''}
+                            {hasSynergyLead ? ' · Uses your hot lead' : ''}
                           </div>
                         </div>
                         <button

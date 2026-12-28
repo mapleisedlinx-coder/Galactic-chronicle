@@ -1,3 +1,4 @@
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { chapterArt } from '../engine/starlanes';
 import { HubLocation } from './TabActionGrid';
 import { useOptionalLightbox } from './ImageLightbox';
@@ -159,7 +160,7 @@ function YearStory({ state:s, catalog:c, commit }: StoryProps) {
         <Sparkles size={15} aria-hidden/>
         <span>{busy(s) ? 'Finish the current decision to resume your story.' :
           !auto ? 'Auto is off. You decide how to use your spare time.' :
-          plan ? <><strong>On +1 Yr</strong> · {plan.title} · {plan.ap && !s.sandboxRules?.unlimitedActions?'1 spare AP':'Free'}</> :
+          plan ? <><strong>On +1 Yr</strong> · {plan.title} · {actionCostLabel(s,plan.ap,0)}</> :
           'A quiet year. Advance when you’re ready.'}</span>
       </div>
     </div>

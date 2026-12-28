@@ -476,7 +476,8 @@ export function evaluateLuckyBreakEvent(
 
 /**
  * Once-per-year tactile "Holo-Spin / High-Wire Gambit" action available right from the Life tab.
- * Gives players a crisp, snappy variable-ratio dopamine pull every single year!
+ * Optional annual bonus: always zero AP, even with no action points remaining.
+ * A minor can only use the non-staked version.
  */
 export function spinYearlyGambit(
   state: CharacterState,

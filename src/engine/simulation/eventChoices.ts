@@ -76,6 +76,9 @@ export function resolveEventChoice(
   const ageGate = checkEventAgeAccess(state.age,event);
   if (!ageGate.allowed) return { state:{...state,pendingEventId:null,pendingProceduralEvent:null},success:false,message:ageGate.reason ?? 'Event is outside your age range.' };
 
+  if (choiceId === 'age_safe_observe' && state.age < 18 && !event.choices.some(c => checkEventChoiceAvailable(state,c,catalog,event).eligible)) {
+    return {state:{...state,pendingEventId:null,pendingProceduralEvent:null},success:true,message:'You let your guardians handle this situation. No personal commitment was made.'};
+  }
   const choice = event.choices.find((c) => c.id === choiceId);
   if (!choice) return { state, success: false, message: 'Invalid choice.' };
   if ((event.id.startsWith('living_career_entry__') && choiceId === 'lp_entry_accept') ||
@@ -87,7 +90,7 @@ export function resolveEventChoice(
     };
   }
 
-  const check = checkEventChoiceAvailable(state, choice, catalog);
+  const check = checkEventChoiceAvailable(state, choice, catalog, event);
   if (!check.eligible) {
     return { state, success: false, message: check.reasons[0] ?? 'Choice unavailable.' };
   }

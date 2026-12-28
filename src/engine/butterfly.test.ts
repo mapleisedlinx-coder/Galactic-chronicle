@@ -148,7 +148,8 @@ test('quota failures leave a legacy-only source intact, and retry promotes it sa
 }));
 
 test('Historical mode keeps a successful uprising local and rejects canon rewrites',()=>{
-  const s=start();
+  // This late-life stage opens at 40; use an eligible character rather than a stale youth beat.
+  const s={...start(),age:40};
   const beat=s.livingGalaxy5!.activeBeat!;
   beat.stage='rebellion_ask';
   beat.choices[0].id='back_rebellion';
