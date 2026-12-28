@@ -64,7 +64,8 @@ try{
  assert.equal(await id('person-talk-people-a-listen').isDisabled(),true);
  // Direct navigation to the other real person resets the circle search.
  await id('person-connections-people-a').getByRole('button',{name:/Tovan Pell/}).tap();
- await page.locator('#circle-person-people-b').waitFor({state:'visible'});
+ // React first clears the filter, then the scheduled frame opens the target profile.
+ await id('person-profile-people-b').waitFor({state:'visible'});
  assert.equal(await page.locator('#circle-person-people-b').evaluate(e=>e.open),true);
  await page.screenshot({path:'ui-checks/people-94-network.png'});
  await page.reload();await tap('title-continue-btn');
