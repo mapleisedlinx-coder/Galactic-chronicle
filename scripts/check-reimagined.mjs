@@ -614,8 +614,8 @@ try {
       await page.setViewportSize({width,height:844});
       await ties.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await ties.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-      assert.ok(await page.locator('.ct-actions button span.truncate').evaluateAll(labels =>
-        labels.length === 8 && labels.every(el => el.scrollWidth <= el.clientWidth + 1)), 'Quick actions clipped at '+width);
+      assert.ok(await byId('quick-life-strip').locator(':scope > .ct-actions > button > span:last-child > span').evaluateAll(labels =>
+        labels.length === 8 && labels.every(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)), 'Quick actions clipped at '+width);
       await page.screenshot({path:'ui-checks/close-ties-'+width+'.png'});
     }
     await page.setViewportSize({width:390,height:844});
