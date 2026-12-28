@@ -327,6 +327,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                       kind: 'svg' as const,
                       svgVariant: 'starship' as const,
                       shipClass: ship.class,
+                      shipId: ship.id,
                       shipName: ship.name,
                       weaponCount: shipBonuses.weaponModules.length,
                       shieldRating: Math.min(100, 38 + shipBonuses.shieldCapacityBonus),

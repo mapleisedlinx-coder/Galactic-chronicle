@@ -1,6 +1,6 @@
 {
   "version": "9.1 art overhaul",
-  "method": "Original scene atlases with individual reviewed landscape extracts; shared scenes reframed for distinct UI surfaces. Reference screenshots not distributed.",
+  "method": "Original scene atlases with individual reviewed landscape extracts; shared scenes reframed for distinct UI surfaces. Reference screenshots not distributed. Expanded gameplay scene atlases use the same individual extraction and source tracking. Cinematic ship atlas art is an original interpretation with separately retained recognition silhouettes.",
   "assets": [
     {
       "file": "public/art/bacta.webp",
@@ -1057,6 +1057,654 @@
       "atlas": "arcade-scenes",
       "panel": 3,
       "sha256": "88ef579561df79840691822692f012d1fef6bb7c1dd41e9d7e3773a005353105"
+    },
+    {
+      "file": "public/art/arcade/bounty_tracking.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 1,
+      "sha256": "dcd1efc34fdbe47feccb5b990d2370e9c8b7babbce80d661eb3308f18a99cac8"
+    },
+    {
+      "file": "public/art/arcade/shield_frequency_defense.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 2,
+      "sha256": "f70a20ca542a7ce2197a51dc078aea3045fd8c80fef7c2d99e017cfb2e538d28"
+    },
+    {
+      "file": "public/art/arcade/holocron_alchemy.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 3,
+      "sha256": "680bea18f7925092575f42d823028acec2e55577fc0807b9d6ea812e7bad879c"
+    },
+    {
+      "file": "public/art/arcade/trench_torpedo_run.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 4,
+      "sha256": "7f2e053be4c0fa3430d49a2ac7638866d678bc80682b467d0c433695b5c054df"
+    },
+    {
+      "file": "public/art/arcade/hyperwave_intercept.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 5,
+      "sha256": "ca922fbedf2ffd88d843bf2b8dfc270fc2df8e6b4e2689fd017c4eadf296f846"
+    },
+    {
+      "file": "public/art/arcade/imperial_code_cylinder.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 6,
+      "sha256": "d2a27e9dcdcb64f0c84cd1c9815d56e608dfa8a066fadab5cefe2f0068a3d764"
+    },
+    {
+      "file": "public/art/arcade/carbonite_calibration.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 7,
+      "sha256": "54b13e59648bb69e2c65b112747e7d0e14dd1a25773dc5a97ce2ffb8c4ae0298"
+    },
+    {
+      "file": "public/art/arcade/starfighter_lock.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 8,
+      "sha256": "5a315222c15583c01451213208f3738aa38979d2db663f3bc32ec87c9553506e"
+    },
+    {
+      "file": "public/art/arcade/slicer_override.webp",
+      "atlas": "experience-arcade_c",
+      "panel": 9,
+      "sha256": "e8c7eff3f5930c449d907e40076c572ddd39f34c55f5a4926389e23cdc6a1c79"
+    },
+    {
+      "file": "public/art/arcade/kyber_resonance.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 1,
+      "sha256": "8fa2a324b8d32770112214f415d92b4cb0b374b9d8878720830aa27ec03ed3a0"
+    },
+    {
+      "file": "public/art/arcade/podrace_boost.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 2,
+      "sha256": "ecc0bbb98e893e9158b418127701f91671b8cca4e7751eb7ba3c87d90f1ee541"
+    },
+    {
+      "file": "public/art/arcade/quickdraw_duel.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 3,
+      "sha256": "9c81a49a7af72faf24c6951424037684760075e0c1b4cd940315f466dd7ee892"
+    },
+    {
+      "file": "public/art/arcade/holo_decrypt.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 4,
+      "sha256": "dbdd20126b210b725e428eef212c946da4af35d585f20bda405a2719913efd22"
+    },
+    {
+      "file": "public/art/arcade/cargo_smuggle.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 5,
+      "sha256": "6a1269bf0d1dfed71a883a1eb7664c57791c96613e0b85f5e5c1858c8158a3c7"
+    },
+    {
+      "file": "public/art/arcade/force_telekinesis.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 6,
+      "sha256": "e3f21726ea313a56dd21713c90a70e5bc106f1b9f3350aa19b3b57a8f5880947"
+    },
+    {
+      "file": "public/art/arcade/bacta_surgery.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 7,
+      "sha256": "2f868f51fc0f5661e395358277459bdf2ba212d6c10144f52c4c9cdb2bb1e331"
+    },
+    {
+      "file": "public/art/arcade/tractor_escape.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 8,
+      "sha256": "730366940df439fc71ab33a3b134a913e3e75b5cfed819e737919b07a0f87150"
+    },
+    {
+      "file": "public/art/arcade/astromech_circuit.webp",
+      "atlas": "experience-arcade_b",
+      "panel": 9,
+      "sha256": "8877d31cbd796749231855f7ab6bb26036748ced796c5cb67ea65bbf9dd864e1"
+    },
+    {
+      "file": "public/art/activities/act_temple_community_vigil.webp",
+      "atlas": "experience-activity_c",
+      "panel": 1,
+      "sha256": "6d5399d121f51c59f6644d8fd5d85e4e87b83c5f7c4e45ca7c453e7f4783ad1a"
+    },
+    {
+      "file": "public/art/activities/act_bounty_guild_honor_toast.webp",
+      "atlas": "experience-activity_c",
+      "panel": 2,
+      "sha256": "c4b00c8c495768b2a6bee0419274f874a50033d953f658f27c5c2c3861d1f1b2"
+    },
+    {
+      "file": "public/art/activities/act_sponsor_swoop_team.webp",
+      "atlas": "experience-activity_c",
+      "panel": 3,
+      "sha256": "bc8dfbae8d7572411fc1d19a0e3eb2cba55ed37044071eab546d81476b7788cd"
+    },
+    {
+      "file": "public/art/activities/act_holo_university_lecture.webp",
+      "atlas": "experience-activity_c",
+      "panel": 4,
+      "sha256": "33bde1a0c9f21bbf2ecad8780521c164632c2c944c1b31d5da422cf4d221a065"
+    },
+    {
+      "file": "public/art/activities/act_hit_cantina.webp",
+      "atlas": "experience-activity_c",
+      "panel": 5,
+      "sha256": "7ab51276f2b40480e0ea3fc4a3b0a3e9b5bcf8431943bca97c4f7aeab8fa1c79"
+    },
+    {
+      "file": "public/art/activities/act_scrub_transponder.webp",
+      "atlas": "experience-activity_c",
+      "panel": 6,
+      "sha256": "be0cff77dfa430f2718b2ef5eac07e250ec841aac039a83725442e3b7a4984c7"
+    },
+    {
+      "file": "public/art/activities/act_galactic_lottery.webp",
+      "atlas": "experience-activity_c",
+      "panel": 7,
+      "sha256": "4621827511c8f134d32d6bc890eb85c1c5b456991859a7b880f40cbb89d8e548"
+    },
+    {
+      "file": "public/art/activities/act_shadow_intel_broker.webp",
+      "atlas": "experience-activity_c",
+      "panel": 8,
+      "sha256": "7e615795deef3aba48909ec0955266196297bde028689a21935a975c1c107c23"
+    },
+    {
+      "file": "public/art/activities/act_jedi_sparring_hall.webp",
+      "atlas": "experience-activity_c",
+      "panel": 9,
+      "sha256": "36efc8fe2df7dbd91066a5b35ede82f7f542a70c40687ece858c6edf71d8cf2b"
+    },
+    {
+      "file": "public/art/arcade/lightsaber_duel.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 1,
+      "sha256": "b75066787907e4c6fe7a6f9779cd54a12510c7151cf2723a7fac1584238a88c4"
+    },
+    {
+      "file": "public/art/arcade/hyperdrive_calib.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 2,
+      "sha256": "baa938cae611261e3961cc192e0eb8d67b121b2147d252a3cc94ea92f042819b"
+    },
+    {
+      "file": "public/art/activities/act_medbay_bacta.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 3,
+      "sha256": "a65e89d8cbba25c11dc561b1005701b61441e27243f14528bde7dedacfaef17f"
+    },
+    {
+      "file": "public/art/activities/act_holonet_study.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 4,
+      "sha256": "d0f437b1e217c0133d3baaa2c6f3b3e2aea39ae5d75d77a81f0c31e6acfc04bc"
+    },
+    {
+      "file": "public/art/activities/act_force_meditation.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 5,
+      "sha256": "6827d3ab1128b30b7460494caf2914fa12da04375abdb9fa4ff51f8211b9dd67"
+    },
+    {
+      "file": "public/art/activities/act_install_cybernetics.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 6,
+      "sha256": "0f260f7612895524c66eda8779dd5eb5e6343f7176ba5eb2ea52cdaca965d3b4"
+    },
+    {
+      "file": "public/art/activities/act_refugee_aid.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 7,
+      "sha256": "f5f2b982bf5906f4d0e9e703580494de7e576ad295485e2901628e3f01aca530"
+    },
+    {
+      "file": "public/art/activities/act_coruscant_opera.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 8,
+      "sha256": "404301f1166b7514e5422c2981c053249539ac909e64ca4812c4951307b04d4c"
+    },
+    {
+      "file": "public/art/activities/act_temple_pilgrimage.webp",
+      "atlas": "experience-arcade_d",
+      "panel": 9,
+      "sha256": "8a19fb6714f677fad48e55dde31a2fd0bafe53218eaf569eec6270233f3cf7da"
+    },
+    {
+      "file": "public/art/activities/act_host_banquet.webp",
+      "atlas": "experience-activity_b",
+      "panel": 1,
+      "sha256": "dcb896ba75507f89f9832eeefe38dbf45a75a630b2143c6a089cc1e43f9a03aa"
+    },
+    {
+      "file": "public/art/activities/act_endow_academy_scholarship.webp",
+      "atlas": "experience-activity_b",
+      "panel": 2,
+      "sha256": "a1b34ffa0989e6f968c424f57ff4d36582f06583c147c2e2b937f184b7699593"
+    },
+    {
+      "file": "public/art/activities/act_shipyard_custom_tune.webp",
+      "atlas": "experience-activity_b",
+      "panel": 3,
+      "sha256": "1ff6975b47cae7242cb3f82507e86e61527767249076dd312b126ff7829a6d04"
+    },
+    {
+      "file": "public/art/activities/act_canto_fathier_bet.webp",
+      "atlas": "experience-activity_b",
+      "panel": 4,
+      "sha256": "ff4d9adcbf89135c4ee200a41d3269ac1e61138b2e8a5cf0a7b41e0917a3761e"
+    },
+    {
+      "file": "public/art/activities/act_pit_droid_brawl.webp",
+      "atlas": "experience-activity_b",
+      "panel": 5,
+      "sha256": "c5c25f170cbf57b5c763b14a906ff50e62e0be34c7ce7c5c331a5e20a7ed2ed0"
+    },
+    {
+      "file": "public/art/activities/act_trade_exchange_futures.webp",
+      "atlas": "experience-activity_b",
+      "panel": 6,
+      "sha256": "1f2e175c81b81148bffc8c9597c077134db0bd278277a67aa95449346de956bb"
+    },
+    {
+      "file": "public/art/activities/act_planetary_festival_parade.webp",
+      "atlas": "experience-activity_b",
+      "panel": 7,
+      "sha256": "9c9175a0cb883b8329794bf93a5b337d213c5028b4ae8a284f4503dd919b98a9"
+    },
+    {
+      "file": "public/art/activities/act_academy_alumni_forum.webp",
+      "atlas": "experience-activity_b",
+      "panel": 8,
+      "sha256": "106a6fda3e9ce3650199dbc199c9b4fdf50badd3e3f473ef14472c7a3a360aca"
+    },
+    {
+      "file": "public/art/activities/act_holo_museum_patronage.webp",
+      "atlas": "experience-activity_b",
+      "panel": 9,
+      "sha256": "0b6f6fa61b70d0f021dc61bba067cb9d095fc1f96ec39ff0e6b566d632d10947"
+    },
+    {
+      "file": "public/art/ship-renders/ship_t70_xwing.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 1,
+      "sha256": "d99096623b4fa6993018cadba15724fbcea1d270eb4dd140b92051da836554fd"
+    },
+    {
+      "file": "public/art/ship-renders/ship_tie_interceptor.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 2,
+      "sha256": "9cbdf8d6e7a389f85546f8025b966ed96ecd4e8bbc2e66fe062d557d8f7ccdca"
+    },
+    {
+      "file": "public/art/ship-renders/ship_komrk_gauntlet.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 3,
+      "sha256": "762de376e635d5bac565e3793c670db7dc7a7cbed273e5ff17580f4c59335823"
+    },
+    {
+      "file": "public/art/ship-renders/ship_naboo_jtype_yacht.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 4,
+      "sha256": "0739f0372e2a3023ea3f698c5fa331d692f692111734bc5b4fc784127153412d"
+    },
+    {
+      "file": "public/art/ship-renders/ship_fury_sith_interceptor.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 5,
+      "sha256": "baea57db7da0cf076d2a852239c08fbf6520c919688922331dc610b51a444626"
+    },
+    {
+      "file": "public/art/ship-renders/ship_defender_corvette.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 6,
+      "sha256": "f3ddb3b16d4c1cd155595d75cefac5a1837d53832d75a4ed76c493e7339bd9c7"
+    },
+    {
+      "file": "public/art/ship-renders/ship_razor_gunship.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 7,
+      "sha256": "e487d5a8aefefd1951707e6df55ef92f95580a87ef4d4ae82ace8c621b09a562"
+    },
+    {
+      "file": "public/art/ship-renders/ship_hammerhead_corvette.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 8,
+      "sha256": "591ee8131d513ebebaa82a1ac1e1b9894705dfd8557de5bc5a01305a628c55d9"
+    },
+    {
+      "file": "public/art/ship-renders/ship_u_wing.webp",
+      "atlas": "cinematic-ships_b",
+      "panel": 9,
+      "sha256": "ddf3d8114087070e3d5e6ee833b84d2100d9008bbcee7a474d5b4efe3c48bb1d"
+    },
+    {
+      "file": "public/art/ship-renders/ship_x34_landspeeder.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 1,
+      "sha256": "8a968755db130814f845864e760e8b3ae13a8689287f43643b7aa6073d43d810"
+    },
+    {
+      "file": "public/art/ship-renders/ship_74z_speeder_bike.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 2,
+      "sha256": "f2d414923e45daad6c6de00064d190601ec49993f4260c720aa1c702b4210776"
+    },
+    {
+      "file": "public/art/ship-renders/ship_z95_headhunter.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 3,
+      "sha256": "da5f603c927b5cf51ce645dda467f183b9fa51d583a7bb8e94f69801a3a268d9"
+    },
+    {
+      "file": "public/art/ship-renders/ship_delta7_aethersprite.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 4,
+      "sha256": "9dd06dca957dbc0cee40303b11ff6b9166546e84d0a3d879745c0082c747df12"
+    },
+    {
+      "file": "public/art/ship-renders/ship_jedi_vector.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 5,
+      "sha256": "00549fbe4a7f00e300c03a4ac1359f019d01fc602d64594ec3fca82d7af6acdf"
+    },
+    {
+      "file": "public/art/ship-renders/ship_yt1300_freighter.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 6,
+      "sha256": "af596314dd4a8bf93d1e8eb0c52c464fc9de793824c098d672224119ef1fdd66"
+    },
+    {
+      "file": "public/art/ship-renders/ship_vcx100_freighter.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 7,
+      "sha256": "5834b912a1a29d4b7d50ac6b38c254ca803930f08c65876836a64b6e4d0a1435"
+    },
+    {
+      "file": "public/art/ship-renders/ship_firespray_31.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 8,
+      "sha256": "099776824397f5bf94fa6f7386db3d617066eaca7768e611dfd44b6980ada7fc"
+    },
+    {
+      "file": "public/art/ship-renders/ship_t65b_xwing.webp",
+      "atlas": "cinematic-ships_a",
+      "panel": 9,
+      "sha256": "cee3a334cdf2cdd0e67db090508257f57a4b91e623e79d688b7b1c0b558a21b1"
+    },
+    {
+      "file": "public/art/ship-renders/ship_naboo_n1_starfighter.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 1,
+      "sha256": "54d5ce10b6e04b2a5ab29724e8e1a4a4a9b313b946a979fef5571ac82b2833d9"
+    },
+    {
+      "file": "public/art/ship-renders/ship_bwing_assault.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 2,
+      "sha256": "067016ee9a9b21f16aeb093e3f8db2e19bd11a433509367cf3d20b1d16c999f3"
+    },
+    {
+      "file": "public/art/ship-renders/ship_tie_phantom_stealth.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 3,
+      "sha256": "929cdeecb149165c05b8098f30096f472c47283a71d370307674a74545454c84"
+    },
+    {
+      "file": "public/art/ship-renders/ship_fang_protector.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 4,
+      "sha256": "9e997b01a4f7f3cb920c7da430b8e6c7d821bb98f572cd37f5cb3bd664d8f67d"
+    },
+    {
+      "file": "public/art/ship-renders/ship_dreadnought_heavy_cruiser.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 5,
+      "sha256": "3cf409ebac9e3daa16d70d2e7a32400caa6796752526506aed00d5181d4b967b"
+    },
+    {
+      "file": "public/art/ship-renders/ship_vcx100_ghost.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 6,
+      "sha256": "1eb7293abf27d686136630e35872451aee9e776690e6da412c480827cedd27aa"
+    },
+    {
+      "file": "public/art/ship-renders/ship_naboo_royal_yacht.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 7,
+      "sha256": "dabfb40f5ab61d1f2e913535b41623933e65a3424ef1e3760c856b6e4d23642d"
+    },
+    {
+      "file": "public/art/ship-renders/ship_mandalore_gauntlet.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 8,
+      "sha256": "4877c6ef6d38b7a22a561e3c90d6529a92124cfc9ed1fcb5f0c6eb65ab9319a8"
+    },
+    {
+      "file": "public/art/ship-renders/ship_sith_fury.webp",
+      "atlas": "cinematic-ships_e",
+      "panel": 9,
+      "sha256": "1d5c18ee667a0c2fef4b6422a14920db9ae6ba41a38eaa857687b31ef63b80cc"
+    },
+    {
+      "file": "public/art/arcade/sabacc.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 1,
+      "sha256": "4b784c8c649d249abdc41ddc155f1ced9ef5a7e97314ce3d0905c55fa53f308e"
+    },
+    {
+      "file": "public/art/arcade/cantina_pazaak.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 2,
+      "sha256": "935635b7645fcef7dce61ca2b6dee82dff1cbdeea7c1ae42db2a2db6687f908e"
+    },
+    {
+      "file": "public/art/arcade/tactical_skirmish.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 3,
+      "sha256": "b203f62544ba153687525389247a3114b3129401ff23c9c1d4c6285ab7bea501"
+    },
+    {
+      "file": "public/art/arcade/laser_vault_heist.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 4,
+      "sha256": "0558ab089a8c5d6d1d1dde93d8fadc1c52e2419b1c2e2d31a7d94dd846b662be"
+    },
+    {
+      "file": "public/art/arcade/trade_arbitrage.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 5,
+      "sha256": "c6443e165df9ea6730358aa59c7a88850621137e48614b9021bb02088877cf3d"
+    },
+    {
+      "file": "public/art/arcade/turret_defense.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 6,
+      "sha256": "b34050ca86ddf439c53c703c9a1b43d9d06543344bd6fd92c8b995009836229f"
+    },
+    {
+      "file": "public/art/arcade/beskar_forging.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 7,
+      "sha256": "ae4d47960a7524302e59ae9a51905b4cb6b4b4f83c49966c1d2ddf514dcaf24e"
+    },
+    {
+      "file": "public/art/arcade/smuggler_run.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 8,
+      "sha256": "2dfe93b9203fbb20a9070a57d22d92f8683719c145c5be1b7dc297c1b19eda68"
+    },
+    {
+      "file": "public/art/arcade/diplomacy_senate.webp",
+      "atlas": "experience-arcade_a",
+      "panel": 9,
+      "sha256": "08113c447c2c92fc3fe9e56b1d82dbf7c86353e7cabf8e3e09c3b57583ca236d"
+    },
+    {
+      "file": "public/art/ship-renders/ship_aurek_strikefighter.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 1,
+      "sha256": "8691a27818dd3fd78b3c934e45c605ddcb59027ed530b3cecc0193e9b8f434b6"
+    },
+    {
+      "file": "public/art/ship-renders/ship_sith_interdictor_leviathan.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 2,
+      "sha256": "92502b0829db070fcbaec83f41d5d67dabc8662e025dd9261ddd9b5ced9da666"
+    },
+    {
+      "file": "public/art/ship-renders/ship_ebon_hawk_dynamic.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 3,
+      "sha256": "91949f0f299a95183e918563aba832ff0bc028fb88f67bf0f0af93edd9d0d2c1"
+    },
+    {
+      "file": "public/art/ship-renders/ship_fairwind_jedi_gunship.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 4,
+      "sha256": "a1812bf9b689682a12e2e728b95a14dd5d2a50ea4b7a4c615137bb71725f07c4"
+    },
+    {
+      "file": "public/art/ship-renders/ship_brotherhood_corsair.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 5,
+      "sha256": "d672c9c460b60a7b69e414dae4f47ea121ef595c269deb9d7288bdb9ef539ede"
+    },
+    {
+      "file": "public/art/ship-renders/ship_cf9_crossfire.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 6,
+      "sha256": "0ec565fe0bfb0d0f01983ffc3bcecfdb3dac6397cb4be05e5ca193e40ce5459a"
+    },
+    {
+      "file": "public/art/ship-renders/ship_mynock_assault_boat.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 7,
+      "sha256": "5ab70671d832b2e16ed4e5625a1d66f540baebec77ec2513d494ca16503b5664"
+    },
+    {
+      "file": "public/art/ship-renders/ship_pellaeon_star_destroyer.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 8,
+      "sha256": "51b64878e8ca29e5dfed4b9c81449eb1d2a940842362e78bc6f68f4e504cdcac"
+    },
+    {
+      "file": "public/art/ship-renders/ship_arc170_starfighter.webp",
+      "atlas": "cinematic-ships_d",
+      "panel": 9,
+      "sha256": "e801dd6be55b959baee3504f3c4d706f1d0f1e414b95629b2d2d5b6a15ae0649"
+    },
+    {
+      "file": "public/art/activities/act_wilderness_survival.webp",
+      "atlas": "experience-activity_a",
+      "panel": 1,
+      "sha256": "0be3a46b83ecbddd15acba7652a0de0fb9a0b4df6b5cb4fa4ad8da8d742d3c15"
+    },
+    {
+      "file": "public/art/activities/act_civic_botanical_stroll.webp",
+      "atlas": "experience-activity_a",
+      "panel": 2,
+      "sha256": "6a9fb80525496208870044ca47ce1ab900ec7210f3796e1741b3e15aebd68e87"
+    },
+    {
+      "file": "public/art/activities/act_scrapyard_droid_repair.webp",
+      "atlas": "experience-activity_a",
+      "panel": 3,
+      "sha256": "ce54dae10de9681cb4f49e3333b4791fd87863e945a1b5a791badddc50357e73"
+    },
+    {
+      "file": "public/art/activities/act_academy_astrogation_lab.webp",
+      "atlas": "experience-activity_a",
+      "panel": 4,
+      "sha256": "114668d78428254d19881ed7cacd1ef3678ddd2e760cb2713444549a9acf64a0"
+    },
+    {
+      "file": "public/art/activities/act_ancient_tombs_expedition.webp",
+      "atlas": "experience-activity_a",
+      "panel": 5,
+      "sha256": "4cc714c0ed1b058d6de933b750835726f6466f290be065970c3ff78675615375"
+    },
+    {
+      "file": "public/art/activities/act_local_street_food_crawl.webp",
+      "atlas": "experience-activity_a",
+      "panel": 6,
+      "sha256": "31606b9a97c7d35b77bc4ea2a67b271d728389efb24fddc1d77b3430848cb602"
+    },
+    {
+      "file": "public/art/activities/act_jizz_band_lounge.webp",
+      "atlas": "experience-activity_a",
+      "panel": 7,
+      "sha256": "f3cc83386a6a6ffb297be02ffb7089ccc926d725f5f54da1971394ce24839b95"
+    },
+    {
+      "file": "public/art/activities/act_gravball_court_match.webp",
+      "atlas": "experience-activity_a",
+      "panel": 8,
+      "sha256": "a592be84d1ba4341cdcdecb8bd3b2384a3ab6163c2c34d1d9c292f7f999c659e"
+    },
+    {
+      "file": "public/art/activities/act_trade_exchange_guild_mixer.webp",
+      "atlas": "experience-activity_a",
+      "panel": 9,
+      "sha256": "0a450283981fab322644b580ddcbe98ce1173f6f30b3d792416fb2ebf0df78b8"
+    },
+    {
+      "file": "public/art/ship-renders/ship_tie_defender.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 1,
+      "sha256": "3e06f4c995106ccf571ada4195aa47f135089b9bdb697dd29276ddef3d8dff70"
+    },
+    {
+      "file": "public/art/ship-renders/ship_silencer.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 2,
+      "sha256": "be73ee21934256c487c177a561b3c0d232e26403b23bef3b86ad65aaa9c1c5e4"
+    },
+    {
+      "file": "public/art/ship-renders/ship_venator_cruiser.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 3,
+      "sha256": "5690e075e8e3173284fdf1ee2f3ed844c51e565c929bf171e517b742497a7375"
+    },
+    {
+      "file": "public/art/ship-renders/ship_mc80_liberty.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 4,
+      "sha256": "858e55064b9651cde301d315d37e5af81d790b1a86dfb2f8b29b4fdf4289ccba"
+    },
+    {
+      "file": "public/art/ship-renders/ship_stealthx.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 5,
+      "sha256": "bed55d8efea284e3d8ccce83d0b2f984715ef36a161cf9083db3d3ced72be8b5"
+    },
+    {
+      "file": "public/art/ship-renders/ship_derriphan_battleship.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 6,
+      "sha256": "983b006378c76bb2b0e0a58031bc3b89121864dbe177fb8f53e723f0c1f96451"
+    },
+    {
+      "file": "public/art/ship-renders/ship_tetan_koros_cruiser.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 7,
+      "sha256": "ba1aede5e916e6092a9b3bd18b257974c6552bc78657590e1c36566089b457ad"
+    },
+    {
+      "file": "public/art/ship-renders/ship_cx133_chaos_fighter.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 8,
+      "sha256": "f30d4738f7c71debc31e7227fc1362aa0df1de692b9fdc10bc14423b7c0c1d83"
+    },
+    {
+      "file": "public/art/ship-renders/ship_star_gale_explorer.webp",
+      "atlas": "cinematic-ships_c",
+      "panel": 9,
+      "sha256": "466010805342f97d2228f52f786f1d44b00dea50b0fac96b5c6d909bbb0ae62a"
     }
   ]
 }

@@ -47,6 +47,7 @@ const HolographicLightboxModal: React.FC<HolographicLightboxModalProps> = ({
     moved: false,
   });
 
+  const [shipArtMode,setShipArtMode] = useState<'cinematic'|'technical'>('cinematic');
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const currentSrc = current?.kind === 'image' ? current.src : null;
   const imageFailed = currentSrc !== null && failedSrc === currentSrc;
@@ -212,6 +213,10 @@ const HolographicLightboxModal: React.FC<HolographicLightboxModalProps> = ({
           </button>
         </header>
 
+        {isStarship && <div className="flex justify-center gap-2 shrink-0 px-3 py-1 border-b border-white/10 bg-[#080D15]">
+          <button type="button" data-testid="ship-cinematic-view" aria-pressed={shipArtMode==='cinematic'} onClick={()=>setShipArtMode('cinematic')} className="min-h-[44px] px-3 rounded-lg border border-white/20 text-xs font-semibold aria-pressed:bg-[#E0A43E] aria-pressed:text-[#080D15]">Ship artwork</button>
+          <button type="button" data-testid="ship-technical-view" aria-pressed={shipArtMode==='technical'} onClick={()=>setShipArtMode('technical')} className="min-h-[44px] px-3 rounded-lg border border-white/20 text-xs font-semibold aria-pressed:bg-[#E0A43E] aria-pressed:text-[#080D15]">Technical view</button>
+        </div>}
         {/* Inspection Stage (1x Fit or 2x Pan/Scroll) */}
         <div
           ref={stageRef}
@@ -251,7 +256,7 @@ const HolographicLightboxModal: React.FC<HolographicLightboxModalProps> = ({
                 }
               }}
               className={`relative flex items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
-                zoomed ? 'w-full cursor-zoom-out' : 'max-h-full max-w-full cursor-zoom-in'
+                zoomed ? 'w-full cursor-zoom-out' : isStarship ? 'w-full max-w-[540px] cursor-zoom-in' : 'max-h-full max-w-full cursor-zoom-in'
               }`}
             >
               {current.kind === 'image' ? (
@@ -294,12 +299,15 @@ const HolographicLightboxModal: React.FC<HolographicLightboxModalProps> = ({
                 >
                   <StarshipBlueprintSvg
                     shipClass={current.shipClass}
+                    shipId={current.shipId}
+                    artMode={shipArtMode}
+                    expandedInspection
                     shipName={current.shipName}
                     weaponCount={current.weaponCount}
                     shieldRating={current.shieldRating}
                     powerPreset={current.powerPreset}
                     inspectable={false}
-                    className="h-auto w-full aspect-[7/4]"
+                    className="w-full"
                   />
                 </div>
               ) : current.svgVariant === 'companion' ? (
@@ -375,7 +383,7 @@ const HolographicLightboxModal: React.FC<HolographicLightboxModalProps> = ({
             <div className="min-w-0 font-mono-tabular text-[11px] text-[#7D8B9D] truncate">
               <span className="sm:hidden">Tap to zoom</span>
               <span className="hidden sm:inline">
-                {isStarship ? 'Tap schematic to zoom' : 'Tap artwork to zoom'}
+                {isStarship ? 'Tap ship artwork to zoom' : 'Tap artwork to zoom'}
               </span>
             </div>
           )}

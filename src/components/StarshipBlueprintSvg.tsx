@@ -26,6 +26,8 @@ interface StarshipBlueprintSvgProps {
   shipClass?: string | null;
   shipName?: string | null;
   shipId?:string|null;
+  artMode?: 'cinematic' | 'technical';
+  expandedInspection?: boolean;
   weaponCount?: number;
   shieldRating?: number;
   powerPreset?: string | null;
@@ -113,6 +115,8 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
   shipClass,
   shipName,
   shipId,
+  artMode = 'cinematic',
+  expandedInspection = false,
   weaponCount = 0,
   shieldRating = 45,
   powerPreset = 'balanced',
@@ -125,13 +129,15 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
   lightboxIndex = 0,
 }) => {
   const uid = useId().replace(/:/g, '');
-  const [imgFailed, setImgFailed] = useState(false);
+  const [failedSrcs, setFailedSrcs] = useState<ReadonlySet<string>>(() => new Set());
   const profile = resolveShipBlueprintProfile(shipClass, shipName);
   const preset = (powerPreset ?? 'balanced').toLowerCase();
   const lightbox = useOptionalLightbox();
   const model=shipLoreVisual(shipName,shipId);
-  const hullArtSrc = model?.art ?? SHIP_HULL_ART[profile.hullKey] ?? shipFreighterImg;
-  const artStatus=model?shipVisualStatus(model.status):'Class reference illustration; exact model not available';
+  const renderSrc = artMode === 'cinematic' ? model?.render : undefined;
+  const hullArtSrc = (renderSrc && !failedSrcs.has(renderSrc) ? renderSrc : model?.art) ?? SHIP_HULL_ART[profile.hullKey] ?? shipFreighterImg;
+  const imgFailed = failedSrcs.has(hullArtSrc);
+  const artStatus=model? (renderSrc && !failedSrcs.has(renderSrc) ? 'Cinematic artistic interpretation · '+shipVisualStatus(model.status) : shipVisualStatus(model.status)):'Class reference illustration; exact model not available';
 
   const shieldBoost = preset.includes('shield') ? 1.25 : preset.includes('weapon') ? 0.78 : 1;
   const shieldOpacity = Math.min(0.88, Math.max(0.22, (shieldRating / 110) * shieldBoost));
@@ -151,6 +157,7 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
           kind: 'svg',
           svgVariant: 'starship',
           shipClass,
+          shipId,
           shipName,
           weaponCount,
           shieldRating,
@@ -199,9 +206,9 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
 
   const artNode = (
     <div
-      data-ship-blueprint={profile.hullKey} data-ship-model={model?.id} data-lore-status={model?.status??'generic'} title={artStatus}
+      data-ship-blueprint={profile.hullKey} data-ship-model={model?.id} data-ship-art-mode={renderSrc && !failedSrcs.has(renderSrc) ? 'cinematic' : 'technical'} data-lore-status={model?.status??'generic'} title={artStatus}
       className={`relative w-full ${
-        compact ? 'h-20' : 'h-36 sm:h-44'
+        compact ? 'h-20' : expandedInspection ? 'aspect-[3/2] h-auto min-h-[140px]' : 'h-36 sm:h-44'
       } overflow-hidden rounded-xl border border-[var(--dp-border,rgba(203,218,236,0.13))] bg-[var(--dp-surface-alt,#0B0F16)] select-none ${
         canInspect ? '' : className
       }`}
@@ -212,8 +219,8 @@ export const StarshipBlueprintSvg: React.FC<StarshipBlueprintSvgProps> = ({
           alt={`${shipName || shipClass || 'Starship'} — ${artStatus}`}
           referrerPolicy="no-referrer"
           loading="lazy"
-          onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+          onError={() => setFailedSrcs(prev => new Set(prev).add(hullArtSrc))}
+          className="h-full w-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.03]"
         />
       ) : (
         fallbackSvg

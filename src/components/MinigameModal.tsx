@@ -1,3 +1,4 @@
+import { arcadeArt } from '../engine/experienceArt';
 import { arcade, runGate, wings } from '../engine/arcade';
 import './minigames/arena.css';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -261,8 +262,9 @@ const Arena: React.FC<MinigameModalProps> = ({
         {/* Compact Full-Viewport Arena Top Bar */}
         <header className="shrink-0 flex items-center justify-between gap-2 border-b border-[#1E2937] bg-[#0E1623] px-3.5 py-2.5 sm:px-5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="shrink-0">
-              {iconMap[config.type]}
+            <div className="shrink-0 relative">
+              <img className="gc-arena-art" src={arcadeArt(config.type)} alt="" />
+              <span className="gc-arena-art-icon">{iconMap[config.type]}</span>
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 font-mono-tabular text-[10px] uppercase tracking-wider text-[#E0A43E]">

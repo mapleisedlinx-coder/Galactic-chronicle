@@ -1,4 +1,5 @@
 import { namedPlanetVisual } from './loreVisuals';
+import { activityArtFor } from './experienceArt';
 import { eventStill } from './starlight';
 import type { CharacterState, EventCategory, GameCatalog } from './types';
 import type { AnimatedSceneKey } from './animatedEventScenes';
@@ -182,9 +183,9 @@ export function resolveActivitySceneVisual(params: {
   const spec = ACTIVITY_SCENE_VISUALS[sceneKey];
   return {
     sceneKey,
-    imageUrl: spec.imageUrl,
+    imageUrl: activityArtFor(params.id)?.art ?? spec.imageUrl,
     accentHex: spec.accentHex,
-    label: spec.label,
+    label: activityArtFor(params.id)?.title ?? spec.label,
     altText: `${params.name || spec.label} scene`,
   };
 }

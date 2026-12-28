@@ -1,0 +1,283 @@
+{
+  "arcade": {
+    "sabacc": "./art/arcade/sabacc.webp",
+    "cantina_pazaak": "./art/arcade/cantina_pazaak.webp",
+    "tactical_skirmish": "./art/arcade/tactical_skirmish.webp",
+    "laser_vault_heist": "./art/arcade/laser_vault_heist.webp",
+    "trade_arbitrage": "./art/arcade/trade_arbitrage.webp",
+    "turret_defense": "./art/arcade/turret_defense.webp",
+    "beskar_forging": "./art/arcade/beskar_forging.webp",
+    "smuggler_run": "./art/arcade/smuggler_run.webp",
+    "diplomacy_senate": "./art/arcade/diplomacy_senate.webp",
+    "kyber_resonance": "./art/arcade/kyber_resonance.webp",
+    "podrace_boost": "./art/arcade/podrace_boost.webp",
+    "quickdraw_duel": "./art/arcade/quickdraw_duel.webp",
+    "holo_decrypt": "./art/arcade/holo_decrypt.webp",
+    "cargo_smuggle": "./art/arcade/cargo_smuggle.webp",
+    "force_telekinesis": "./art/arcade/force_telekinesis.webp",
+    "bacta_surgery": "./art/arcade/bacta_surgery.webp",
+    "tractor_escape": "./art/arcade/tractor_escape.webp",
+    "astromech_circuit": "./art/arcade/astromech_circuit.webp",
+    "bounty_tracking": "./art/arcade/bounty_tracking.webp",
+    "shield_frequency_defense": "./art/arcade/shield_frequency_defense.webp",
+    "holocron_alchemy": "./art/arcade/holocron_alchemy.webp",
+    "trench_torpedo_run": "./art/arcade/trench_torpedo_run.webp",
+    "hyperwave_intercept": "./art/arcade/hyperwave_intercept.webp",
+    "imperial_code_cylinder": "./art/arcade/imperial_code_cylinder.webp",
+    "carbonite_calibration": "./art/arcade/carbonite_calibration.webp",
+    "starfighter_lock": "./art/arcade/starfighter_lock.webp",
+    "slicer_override": "./art/arcade/slicer_override.webp",
+    "lightsaber_duel": "./art/arcade/lightsaber_duel.webp",
+    "hyperdrive_calib": "./art/arcade/hyperdrive_calib.webp"
+  },
+  "activities": [
+    {
+      "id": "act_medbay_bacta",
+      "title": "Med-Bay / Bacta Tank",
+      "art": "./art/activities/act_medbay_bacta.webp",
+      "aliases": [
+        "bacta_treatment"
+      ]
+    },
+    {
+      "id": "act_holonet_study",
+      "title": "HoloNet Archives Study",
+      "art": "./art/activities/act_holonet_study.webp",
+      "aliases": [
+        "holonet_study",
+        "local_archive_volunteer_docent",
+        "child_illustrated_holo_atlas"
+      ]
+    },
+    {
+      "id": "act_force_meditation",
+      "title": "Meditation",
+      "art": "./art/activities/act_force_meditation.webp",
+      "aliases": [
+        "force_meditation_light"
+      ]
+    },
+    {
+      "id": "act_install_cybernetics",
+      "title": "Install Cybernetics",
+      "art": "./art/activities/act_install_cybernetics.webp",
+      "aliases": [
+        "act_cyber_clinic",
+        "adult_cybernetic_tuneup"
+      ]
+    },
+    {
+      "id": "act_refugee_aid",
+      "title": "Volunteer for Refugee Aid",
+      "art": "./art/activities/act_refugee_aid.webp",
+      "aliases": [
+        "adult_charity_refugee"
+      ]
+    },
+    {
+      "id": "act_coruscant_opera",
+      "title": "Attend Coruscant Opera / Gala",
+      "art": "./art/activities/act_coruscant_opera.webp",
+      "aliases": [
+        "adult_holodrama_gala"
+      ]
+    },
+    {
+      "id": "act_temple_pilgrimage",
+      "title": "Force Nexus Meditation Pilgrimage",
+      "art": "./art/activities/act_temple_pilgrimage.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_wilderness_survival",
+      "title": "Frontier Wilderness Survival Trek",
+      "art": "./art/activities/act_wilderness_survival.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_civic_botanical_stroll",
+      "title": "Planetary Arboretum & Promenade Walk",
+      "art": "./art/activities/act_civic_botanical_stroll.webp",
+      "aliases": [
+        "local_neighborhood_botanic_garden",
+        "infant_family_promenade",
+        "meet_companion"
+      ]
+    },
+    {
+      "id": "act_scrapyard_droid_repair",
+      "title": "Scrapyard Astromech Salvage Workshop",
+      "art": "./art/activities/act_scrapyard_droid_repair.webp",
+      "aliases": [
+        "youth_side_hustle_scrap_sorter",
+        "youth_side_hustle_droid_wash",
+        "odd_salvage_shift",
+        "child_droid_builder"
+      ]
+    },
+    {
+      "id": "act_academy_astrogation_lab",
+      "title": "Sector Academy Astrogation Simulator",
+      "art": "./art/activities/act_academy_astrogation_lab.webp",
+      "aliases": [
+        "youth_sector_school",
+        "teen_holo_tutoring"
+      ]
+    },
+    {
+      "id": "act_ancient_tombs_expedition",
+      "title": "Explore Ancient Planetary Ruins",
+      "art": "./art/activities/act_ancient_tombs_expedition.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_local_street_food_crawl",
+      "title": "Spaceport Night Market Food Crawl",
+      "art": "./art/activities/act_local_street_food_crawl.webp",
+      "aliases": [
+        "local_street_food_market"
+      ]
+    },
+    {
+      "id": "act_jizz_band_lounge",
+      "title": "Live Bith Jizz-Wailer Cantina Set",
+      "art": "./art/activities/act_jizz_band_lounge.webp",
+      "aliases": [
+        "local_jizz_cantina_open_mic"
+      ]
+    },
+    {
+      "id": "act_gravball_court_match",
+      "title": "District Grav-Ball Pickup Match",
+      "art": "./art/activities/act_gravball_court_match.webp",
+      "aliases": [
+        "local_gravball_league"
+      ]
+    },
+    {
+      "id": "act_trade_exchange_guild_mixer",
+      "title": "Merchant Guild & Artisan Bazaar Mixer",
+      "art": "./art/activities/act_trade_exchange_guild_mixer.webp",
+      "aliases": [
+        "local_artisan_swap_meet",
+        "youth_family_errands"
+      ]
+    },
+    {
+      "id": "act_host_banquet",
+      "title": "Host Private Diplomatic Banquet",
+      "art": "./art/activities/act_host_banquet.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_endow_academy_scholarship",
+      "title": "Fund Frontier Youth Scholarships",
+      "art": "./art/activities/act_endow_academy_scholarship.webp",
+      "aliases": [
+        "elder_mentor_youth"
+      ]
+    },
+    {
+      "id": "act_shipyard_custom_tune",
+      "title": "Custom Starship Hull & Engine Polish",
+      "art": "./art/activities/act_shipyard_custom_tune.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_canto_fathier_bet",
+      "title": "Fathier Track Luxury Wager",
+      "art": "./art/activities/act_canto_fathier_bet.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_pit_droid_brawl",
+      "title": "Underground Droid Arena Bet",
+      "art": "./art/activities/act_pit_droid_brawl.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_trade_exchange_futures",
+      "title": "Trade Exchange Commodity Speculation",
+      "art": "./art/activities/act_trade_exchange_futures.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_planetary_festival_parade",
+      "title": "Join Local Planetary Harvest Festival",
+      "art": "./art/activities/act_planetary_festival_parade.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_academy_alumni_forum",
+      "title": "Sector Academy Civic & Science Forum",
+      "art": "./art/activities/act_academy_alumni_forum.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_holo_museum_patronage",
+      "title": "Endow Local Planetary Holo-Museum Wing",
+      "art": "./art/activities/act_holo_museum_patronage.webp",
+      "aliases": [
+        "child_family_spaceport_museum"
+      ]
+    },
+    {
+      "id": "act_temple_community_vigil",
+      "title": "Attend Public Temple Lantern Vigil",
+      "art": "./art/activities/act_temple_community_vigil.webp",
+      "aliases": [
+        "local_kyber_choir_reflection"
+      ]
+    },
+    {
+      "id": "act_bounty_guild_honor_toast",
+      "title": "Sponsor Starport Security Commendations",
+      "art": "./art/activities/act_bounty_guild_honor_toast.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_sponsor_swoop_team",
+      "title": "Sponsor Local Swoop Racing Team",
+      "art": "./art/activities/act_sponsor_swoop_team.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_holo_university_lecture",
+      "title": "Core Worlds Tech Symposium",
+      "art": "./art/activities/act_holo_university_lecture.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_hit_cantina",
+      "title": "Hit the Cantina",
+      "art": "./art/activities/act_hit_cantina.webp",
+      "aliases": [
+        "cantina_social"
+      ]
+    },
+    {
+      "id": "act_scrub_transponder",
+      "title": "Scrub Ship Transponder / Lay Low",
+      "art": "./art/activities/act_scrub_transponder.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_galactic_lottery",
+      "title": "Galactic Mega-Credit Holo-Lottery",
+      "art": "./art/activities/act_galactic_lottery.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_shadow_intel_broker",
+      "title": "Trade Secrets with Shadow Brokers",
+      "art": "./art/activities/act_shadow_intel_broker.webp",
+      "aliases": []
+    },
+    {
+      "id": "act_jedi_sparring_hall",
+      "title": "Temple Lightsaber Kata Hall",
+      "art": "./art/activities/act_jedi_sparring_hall.webp",
+      "aliases": []
+    }
+  ]
+}

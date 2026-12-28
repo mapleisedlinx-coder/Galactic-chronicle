@@ -61,9 +61,11 @@ try {
     await page.screenshot({path:'ui-checks/starbound-title.png'});
     await tap('jump-gallery');
     await page.screenshot({path:'ui-checks/starlanes-gallery.png'});
-    for (const [collection, total] of [['eras', 15], ['planets', 37], ['ships', 46], ['stories', 9], ['factions', 19], ['stations', 18], ['moments', 17]]) {
+    for (const [collection, total] of [['eras', 15], ['planets', 37], ['ship-renders', 46], ['ships', 46], ['stories', 9], ['arcade', 29], ['activities', 34], ['factions', 19], ['stations', 18], ['moments', 17]]) {
       await tap('gallery-' + collection);
       assert.equal(await byId('lightbox-counter').innerText(), '1 / ' + total);
+      await byId('lightbox-artwork-surface').locator('img').waitFor();
+      await page.waitForFunction(()=>{ const img=document.querySelector('[data-testid=lightbox-artwork-surface] img'); return img?.complete && img.naturalWidth>0; });
       await tap('lightbox-next-btn');
       assert.equal(await byId('lightbox-counter').innerText(), '2 / ' + total);
       await tap('lightbox-zoom-btn');
@@ -124,6 +126,27 @@ try {
       await tap(prefix+'-tab-self');
       await page.screenshot({path:'ui-checks/holocommand-life-'+width+'.png'});
     }
+    await tap('desktop-tab-assets');
+    const gear = byId('life-subtab-gear');
+    if (!await gear.isVisible() && await byId('life-subtab-collapse-toggle').isVisible()) await tap('life-subtab-collapse-toggle');
+    await gear.tap();
+    const yard = byId('starships-panel');
+    await yard.waitFor();
+    if(await yard.getAttribute('data-collapsed')==='true') await yard.locator('button').first().tap();
+    const firstShip = yard.getByTestId('starship-blueprint-inspect-btn').first();
+    await firstShip.waitFor();
+    const modelId=await firstShip.locator('[data-ship-model]').getAttribute('data-ship-model');
+    assert.match(await firstShip.locator('img').getAttribute('src'), /art\/ship-renders\//);
+    await firstShip.tap();
+    await byId('ship-technical-view').waitFor();
+    await tap('ship-technical-view');
+    const artwork=byId('lightbox-artwork-surface');
+    assert.equal(await artwork.locator('[data-ship-model]').getAttribute('data-ship-model'),modelId);
+    assert.match(await artwork.locator('img').getAttribute('src'), /art\/ships\/.*\.svg$/);
+    await tap('ship-cinematic-view');
+    assert.match(await artwork.locator('img').getAttribute('src'), /art\/ship-renders\//);
+    await page.screenshot({path:'ui-checks/ship-cinematic-inspection.png'});
+    await tap('lightbox-close-btn');
     const state = await page.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
     assert.equal(state.age,life.age);
     assert.equal(state.credits,life.credits);
@@ -563,11 +586,16 @@ try {
     await cards.first().waitFor();
     const ids = await cards.evaluateAll(nodes => nodes.map(node => node.dataset.testid));
     assert.equal(new Set(ids).size, 29);
+    const artPaths=await cards.locator('img.gc-card-art').evaluateAll(nodes=>nodes.map(img=>img.getAttribute('src')));
+    assert.equal(new Set(artPaths).size,29);
+    assert.ok(artPaths.every(src=>src?.startsWith('./art/arcade/')));
+    for(const src of artPaths) assert.ok((await page.request.get(new URL(src,page.url()).href)).ok());
     await page.screenshot({path:'ui-checks/arcade-320.png'});
     for (const id of ids) {
       await tap(id);
       await byId('arena').getByRole('meter').first().waitFor();
       assert.equal(await byId('arena').getAttribute('data-game'),id.slice(5));
+      assert.equal(await byId('arena').locator('.gc-arena-art').getAttribute('src'),'./art/arcade/'+id.slice(5)+'.webp');
       if (id === 'play-smuggler_run' || id === 'play-podrace_boost') {
         const canvas = byId('arena').locator('canvas').first();
         await canvas.tap({position:{x:12,y:50}});

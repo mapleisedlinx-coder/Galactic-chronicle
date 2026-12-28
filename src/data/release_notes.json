@@ -2,7 +2,7 @@
   "version": "9.1.0",
   "codename": "Galactic Visual Codex",
   "releasedLabel": "Version 9.1.0",
-  "summary": "A complete new scene-art collection, verified lore distinctions between Canon and Legends, faction insignia, 46 tailored spacecraft and vehicle silhouettes, named planet landscapes, new 9.0 story art, and role-sensitive uniforms. Original art and explicitly labeled interpretations, not studio-certified images.",
+  "summary": "A complete new scene-art collection, verified lore distinctions between Canon and Legends, faction insignia, 46 tailored spacecraft and vehicle silhouettes, named planet landscapes, new 9.0 story art, and role-sensitive uniforms. Original art and explicitly labeled interpretations, not studio-certified images. An additional 63 original arcade and activity scenes make the illustration collection visible throughout gameplay. All 46 vehicle entries also have cinematic views, with technical illustrations available on demand.",
   "roadmap": [
     {
       "version": "9.2",
@@ -35,10 +35,10 @@
     {
       "id": "v91_ships",
       "title": "Recognize your own ship",
-      "metric": "46 model illustrations",
+      "metric": "46 models · cinematic & technical",
       "category": "artwork",
       "jumpTarget": "assets",
-      "summary": "Each catalog craft has its own stylized model image and clear reference/interpretation label. Compare X-wings, TIE-family craft, freighters, repulsors and Legends vessels in the gallery."
+      "summary": "Every catalog craft has its own technical silhouette and a cinematic artistic interpretation (45 distinct renders for 46 entries). Open a ship in the shipyard or hangar and switch between Ship artwork and Technical view. Canon references, Legends interpretations and unverified game concepts are labeled."
     },
     {
       "id": "v91_stories",
@@ -47,6 +47,14 @@
       "category": "artwork",
       "jumpTarget": "life",
       "summary": "New story art for training, recovery, family, retirement and inherited choices. Distinct uniforms and armor respond to the actual job, faction and age."
+    },
+    {
+      "id": "v91_experience",
+      "title": "Every arena has its own scene",
+      "metric": "29 arcade · 34 activity illustrations",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "Distinct cinematic illustrations appear in the Practice Arcade, in-life recreation lists, arena headers and everyday activity menus; discover both new collections in the Art gallery."
     },
     {
       "id": "v90_professions",

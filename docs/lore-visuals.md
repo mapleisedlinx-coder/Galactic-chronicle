@@ -20,3 +20,13 @@ Title screen → **Art gallery** now has Eras, Planetary atlas, Starship models,
 
 ## Implementation and audit
 The original raster assets were all replaced, with alternate framing for semantically related windows; the addition of named-world, story, and model art expands coverage. `lore-art-assets.json` lists the scene source atlas and tile number, and the file hash of each extracted artwork. `src/data/ship_visual_catalog.json` and `src/data/faction_visual_catalog.json` disclose visual confidence categories. `scripts/build-lore-vector-art.py` reproducibly builds vector artwork and launcher icon rasterizations. The build validates files, uniqueness and model coverage. An independent visual interpretation is not the same as pixel-for-pixel official art; exactness cannot be guaranteed for every fictional catalog entry.
+
+### Expanded play illustrations
+
+All 29 playable arcade modes now receive their own illustrated thumbnail and arena header, with a matching victory/retry panel and gallery collection. The artwork does not alter the arena's controls, cost, age requirements, or rewards. Thirty-four additional named activity illustrations cover daily routines, medical and educational spaces, social events, crafts and civic settings, with aliases for existing Life activities when the scene is an honest match. The additional art uses the same reference-informed cinematic used-future style.
+
+Further official references: [Dejarik](https://www.starwars.com/databank/dejarik), [Bacta tank](https://www.starwars.com/databank/bacta-tank), [Astromech droid](https://www.starwars.com/databank/astromech-droid/), [Carbon-freezing](https://www.starwars.com/databank/carbon-freezing), [Kyber crystal](https://www.starwars.com/databank/lightsaber-crystal), [Holocron](https://www.starwars.com/databank/jedi-holocron), [Bith](https://www.starwars.com/databank/bith), [Fathier](https://www.starwars.com/databank/fathier). The arcade depictions are original interpretations of game scenarios, not verified replicas of specific props; fictional consoles, locks and holographic apparatus are game concepts.
+
+### Cinematic spacecraft collection
+
+All 46 ship catalog entries have model-specific cinematic renders alongside their technical illustrations (45 unique scene files; duplicate Dynamic-Class Smuggler Freighter aliases share the same render). Shipyard and owned-ship inspection default to cinematic artwork, with a Technical view toggle and distinct gallery collections. The rendered scenes are original artistic interpretations of the reference-informed silhouettes; obscure Legends and unverified catalog craft remain explicitly labeled.
