@@ -101,3 +101,20 @@ export const MandalorianBeskarSvg: React.FC<{
     <path d="M60.5 64 V86" stroke="#38BDF8" strokeWidth="1.2" opacity="0.18" />
   </g>
 );
+
+/** Original simplified costume silhouette studies: no weapons or functional
+ * armor details. The selected role and era determine the helmet, not allegiance. */
+export const ServiceHelmetSvg:React.FC<{profile:CharacterVisualProfile;uid:string}>=({profile,uid})=>{
+  const style=profile.serviceHelmet, first=style==='first_order',clone=style==='clone_phase1'||style==='clone_phase2',phase1=style==='clone_phase1';
+  return <g data-service-helmet-style={style}>
+    <defs><linearGradient id={uid+'-service-shell'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#F7F8FA"/><stop offset=".55" stopColor="#D8DDE1"/><stop offset="1" stopColor="#7D8994"/></linearGradient></defs>
+    <path d="M10 128L20 103 43 91H85L108 103 118 128Z" fill="#1C2731"/>
+    <path d="M16 124L24 101 46 93 48 116 35 128Z M112 124L104 101 82 93 80 116 93 128Z" fill={'url(#'+uid+'-service-shell)'} stroke="#3A4652" strokeWidth="1.5"/>
+    <path d="M48 95H80L86 126H42Z" fill={'url(#'+uid+'-service-shell)'} stroke="#3A4652" strokeWidth="1.5"/>
+    <path d="M53 95H75L78 106H50Z" fill="#171D24"/>
+    {phase1&&<path d="M59 19L64 6 69 19V33H59Z" fill="#E4E8EC" stroke="#697887"/>}
+    <path d={first?"M34 53Q31 27 64 23Q97 27 94 53L91 78Q88 91 64 94Q40 91 37 78Z":clone?"M34 51C34 29 46 20 64 20C82 20 94 29 94 51L96 76 86 91 64 94 42 91 32 76Z":"M31 53C29 30 45 20 64 20C83 20 99 30 97 53L94 68 101 82 89 93 64 91 39 93 27 82 34 68Z"} fill={'url(#'+uid+'-service-shell)'} stroke="#647380" strokeWidth="1.4"/>
+    {clone&&<path d="M61 20H67V44H61Z" fill={profile.outfitTrim}/>}
+    {first?<><path d="M37 49Q64 43 91 49L90 58Q64 52 38 58Z" fill="#101820"/><path d="M43 65Q64 60 85 65L87 72Q64 66 41 72Z" fill="#56616A"/><path d="M44 78Q64 84 84 78L83 84Q64 90 45 84Z" fill="#121820"/></>:phase1?<><path d="M38 48H90L88 56H70V79H58V56H40Z" fill="#141D25"/><path d="M42 63L54 69 50 86 39 78ZM86 63L74 69 78 86 89 78Z" fill="#74808A"/></>:<><path d="M37 50Q47 44 61 49L59 58Q48 61 38 57ZM91 50Q81 44 67 49L69 58Q80 61 90 57Z" fill="#111A22"/><path d="M42 70L52 65 64 73 76 65 86 70 80 79H48Z" fill="#252E35"/><path d="M46 76L52 76M57 76H61M67 76H71M76 76H82" stroke="#AEB7BF" strokeWidth="1.6"/><path d="M35 65L46 76 39 85 31 80ZM93 65L82 76 89 85 97 80Z" fill="#74818B"/></>}
+  </g>;
+};

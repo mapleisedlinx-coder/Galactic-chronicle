@@ -92,6 +92,8 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         visualInput.gender,
         visualInput.speciesId,
         visualInput.factionId,
+        visualInput.eraId,
+        visualInput.currentYear,
         visualInput.age,
         visualInput.forceSensitive,
         visualInput.forceAlignment,
@@ -137,7 +139,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         role="img"
         aria-label={ariaLabel}
         data-testid={dataTestId}
-        data-species={profile.speciesId}
+        data-species={profile.speciesId} data-service-helmet={profile.serviceHelmet}
         data-gender={profile.gender}
         data-attire={profile.attireStyle}
         data-evolution={evolutionFlags}

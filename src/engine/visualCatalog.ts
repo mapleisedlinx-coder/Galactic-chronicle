@@ -23,6 +23,9 @@ export type FactionCrestKey =
 
 export type RankPlaqueStyle =
   | 'imperial'
+  | 'first_order'
+  | 'chiss'
+  | 'separatist'
   | 'republic'
   | 'rebel'
   | 'mandalorian'
@@ -182,7 +185,7 @@ export const DESERT_WORLD_IDS = new Set([
   'mapuzo',
   'ambria',
   'dathomir_dunes',
-  'kijimi',
+  'korriban',
 ]);
 
 export const ICE_WORLD_IDS = new Set([
@@ -206,6 +209,7 @@ export const ICE_WORLD_IDS = new Set([
   'kaller',
   'zeffo',
   'alderaan_peaks',
+  'kijimi',
 ]);
 
 export const FOREST_WORLD_IDS = new Set([
@@ -240,30 +244,23 @@ export const FOREST_WORLD_IDS = new Set([
   'zonama_sekot',
   'rakata_prime',
   'alderaan',
+  'umbara',
+  'dathomir',
+  'nal_hutta',
+  'mimban',
 ]);
 
 export const VOLCANIC_WORLD_IDS = new Set([
   'mustafar',
-  'korriban',
-  'dathomir',
   'malachor',
   'exegol',
-  'kessel',
   'sullust',
-  'umbara',
   'nevarro',
-  'byss',
   'prakith',
   'nkllon',
   'vjun',
-  'bracca',
   'lahmu',
   'florrum',
-  'nal_hutta',
-  'mimban',
-  'peridea',
-  'mortis',
-  'mandalore',
 ]);
 
 export const PLANET_BIOME_META: Record<PlanetBiomeKey, PlanetBiomeMeta> = {
@@ -335,10 +332,10 @@ export function resolvePlanetBiomeKey(
   if (FOREST_WORLD_IDS.has(id)) return 'forest';
 
   const hint = `${biomeHint ?? ''} ${region ?? ''}`.toLowerCase();
-  if (/(volcan|lava|ash|obsidian|sith|dark|swamp|toxic)/i.test(hint)) return 'volcanic';
+  if (/(volcan|lava|ash|obsidian)/i.test(hint)) return 'volcanic';
   if (/(ice|glaci|snow|ocean|water|aquat|storm)/i.test(hint)) return 'ice';
   if (/(desert|dune|arid|sand|canyon|mesa)/i.test(hint)) return 'desert';
-  if (/(forest|jungle|verdant|grass|meadow|canopy|wood|temperate)/i.test(hint)) return 'forest';
+  if (/(forest|jungle|verdant|grass|meadow|canopy|wood|temperate|swamp|wetland)/i.test(hint)) return 'forest';
   if (/(unknown|wild space|uncharted|nebula)/i.test(hint)) return 'unknown';
 
   return 'core';
@@ -506,7 +503,10 @@ export function resolveRankPlaqueSpec(params: {
   let style: RankPlaqueStyle = 'civilian';
   if (combined.includes('sith')) style = 'sith';
   else if (combined.includes('jedi') || params.forceRequired) style = 'jedi';
-  else if (combined.includes('empire') || combined.includes('first_order') || combined.includes('chiss')) style = 'imperial';
+  else if (combined.includes('first_order')||combined.includes('first order')) style='first_order';
+  else if(combined.includes('chiss')) style='chiss';
+  else if(combined.includes('cis')||combined.includes('separatist')) style='separatist';
+  else if(combined.includes('empire')) style='imperial';
   else if (combined.includes('mandalor')) style = 'mandalorian';
   else if (combined.includes('rebel') || combined.includes('resistance')) style = 'rebel';
   else if (combined.includes('republic') || combined.includes('cis') || combined.includes('eternal')) style = 'republic';
@@ -518,9 +518,12 @@ export function resolveRankPlaqueSpec(params: {
     RankPlaqueStyle,
     { primary: RankTileTone; secondary: RankTileTone; accentHex: string; borderHex: string; label: string }
   > = {
-    imperial: { primary: 'red', secondary: 'blue', accentHex: '#94C5F8', borderHex: '#94A3B8', label: 'IMPERIAL RANK PLAQUE' },
-    republic: { primary: 'blue', secondary: 'amber', accentHex: '#E0A43E', borderHex: '#60A5FA', label: 'REPUBLIC COMMISSION' },
-    rebel: { primary: 'amber', secondary: 'red', accentHex: '#F59E0B', borderHex: '#F59E0B', label: 'ALLIANCE INSIGNIA' },
+    imperial: { primary: 'red', secondary: 'blue', accentHex: '#94C5F8', borderHex: '#94A3B8', label: 'IMPERIAL-INSPIRED GAME TIER' },
+    first_order:{primary:'silver',secondary:'red',accentHex:'#D0D6DE',borderHex:'#9EA8B4',label:'FIRST ORDER GAME TIER'},
+    chiss:{primary:'silver',secondary:'blue',accentHex:'#A7CBF0',borderHex:'#7196B7',label:'ASCENDANCY GAME TIER'},
+    separatist:{primary:'blue',secondary:'silver',accentHex:'#9BBFDC',borderHex:'#587B9A',label:'SEPARATIST GAME TIER'},
+    republic: { primary: 'blue', secondary: 'amber', accentHex: '#E0A43E', borderHex: '#60A5FA', label: 'REPUBLIC GAME COMMISSION' },
+    rebel: { primary: 'amber', secondary: 'red', accentHex: '#F59E0B', borderHex: '#F59E0B', label: 'ALLIANCE GAME TIER' },
     mandalorian: { primary: 'amber', secondary: 'silver', accentHex: '#E6AD47', borderHex: '#D97742', label: 'CLAN HONOR SIGIL' },
     jedi: { primary: 'cyan', secondary: 'amber', accentHex: '#56CCF2', borderHex: '#38BDF8', label: 'ORDER RANK CIPHER' },
     sith: { primary: 'red', secondary: 'amber', accentHex: '#F05252', borderHex: '#DC2626', label: 'DARK ORDER SIGIL' },
@@ -550,7 +553,7 @@ export function resolveRankPlaqueSpec(params: {
     rows.push(topRow, bottomRow);
   }
 
-  const codeCylinders: 0 | 1 | 2 = tier >= 14 ? 2 : tier >= 7 ? 1 : 0;
+  const codeCylinders: 0 | 1 | 2 = params.factionId==='galactic_empire' ? (tier >= 14 ? 2 : tier >= 7 ? 1 : 0) : 0;
 
   return {
     style,

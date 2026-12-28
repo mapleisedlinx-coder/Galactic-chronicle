@@ -1,7 +1,11 @@
+import { eraLoreArt, LEGENDS_ERAS, storyIllustration } from './loreVisuals';
 import { liveries, stations, type Station } from './flightDeck';
 
 // Use catalog IDs, never a player-entered name or a translated label, for art.
-export function factionArt(faction?: string) {
+export function factionArt(faction?: string, eraId?:string) {
+  if(eraId&&LEGENDS_ERAS.has(eraId)&&['galactic_republic','jedi_order','sith_empire','mandalorians'].includes(faction??'')&&eraId!=='old_republic'){
+    const historical=eraLoreArt(eraId);if(historical)return historical;
+  }
   const id = faction && Object.hasOwn(liveries, faction) ? faction : 'independent_civilian';
   return './art/factions/' + id + '.webp';
 }
@@ -39,8 +43,11 @@ const stories: Record<string, Moment> = {
   orders:'map', treaty:'diplomacy', world:'adventure', workshop:'learning', ground:'home',
   field:'adventure', award:'promotion', ambition:'memories',
 };
-export function chapterArt(id: string, faction?: string, station?: Station) {
-  if (id === 'dispatch') return factionArt(faction);
+export function chapterArt(id: string, faction?: string, station?: Station,eraId?:string) {
+  const individual=storyIllustration(id);if(individual)return individual;
+  if (id === 'saga-thread-business') return momentArt('trade');
+  if (id === 'saga-thread-politics') return momentArt('diplomacy');
+  if (id === 'dispatch') return factionArt(faction,eraId);
   if (id === 'shift' || id === 'vocation') return stations[station ?? 'work'].art;
   if (id.startsWith('turn-')) return momentArt('memories');
   return Object.hasOwn(stories, id) ? momentArt(stories[id]) : undefined;

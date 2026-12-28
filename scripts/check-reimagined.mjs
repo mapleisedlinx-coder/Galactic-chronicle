@@ -61,7 +61,7 @@ try {
     await page.screenshot({path:'ui-checks/starbound-title.png'});
     await tap('jump-gallery');
     await page.screenshot({path:'ui-checks/starlanes-gallery.png'});
-    for (const [collection, total] of [['factions', 19], ['stations', 18], ['moments', 17]]) {
+    for (const [collection, total] of [['eras', 15], ['planets', 37], ['ships', 46], ['stories', 9], ['factions', 19], ['stations', 18], ['moments', 17]]) {
       await tap('gallery-' + collection);
       assert.equal(await byId('lightbox-counter').innerText(), '1 / ' + total);
       await tap('lightbox-next-btn');

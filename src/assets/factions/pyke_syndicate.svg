@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#65e5ee">
-  <circle cx="60" cy="60" r="56" fill="none" stroke="#65e5ee" stroke-width="3" stroke-dasharray="81 7" transform="rotate(8 60 60)"/>
-  <path transform="translate(10 10)" fill-rule="evenodd" d="M50 5 91 36 67 84 50 95 33 84 9 36ZM50 23 26 41 50 82 74 41ZM50 32 64 44 50 63 36 44Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Pyke Syndicate — Unofficial game marker" color="#82AC91" fill="currentColor"><title>Pyke Syndicate — Unofficial game marker</title><path d="M60 10L90 36 87 75 60 110 33 75 30 36Z"/><path d="M42 48L56 53 47 60 40 55ZM78 48L64 53 73 60 80 55ZM53 74H67L60 92Z" fill="#10202e"/></svg>

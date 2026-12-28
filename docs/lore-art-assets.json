@@ -1,0 +1,1062 @@
+{
+  "version": "9.1 art overhaul",
+  "method": "Original scene atlases with individual reviewed landscape extracts; shared scenes reframed for distinct UI surfaces. Reference screenshots not distributed.",
+  "assets": [
+    {
+      "file": "public/art/bacta.webp",
+      "atlas": "moments-a",
+      "panel": 2,
+      "sha256": "d9203e773ebae768e4b43659a718bc7ee83c0af40b7ee5f511bff9d4af31b938"
+    },
+    {
+      "file": "public/art/coruscant.webp",
+      "atlas": "world-fields",
+      "panel": 3,
+      "sha256": "639402e99be8dbfeda916d0384a65cc063e938a34f46e5d55788d171145c8e0b"
+    },
+    {
+      "file": "public/art/factions/black_sun.webp",
+      "atlas": "factions-underworld",
+      "panel": 4,
+      "sha256": "3d736a667782e53d27d45cbbd3a7ed21b2505c6a1ad4438db6574884397844c9"
+    },
+    {
+      "file": "public/art/factions/bounty_hunters_guild.webp",
+      "atlas": "factions-underworld",
+      "panel": 5,
+      "sha256": "19b920aaeddc48126a81c994d009a58ffd4b9a38c0f13e3406d6bca06c2346d6"
+    },
+    {
+      "file": "public/art/factions/chiss_ascendancy.webp",
+      "atlas": "factions-underworld",
+      "panel": 7,
+      "sha256": "091897c0399f4fe373e1d2234abc9aa2860a5d703c4e50bc599246775009a3b4"
+    },
+    {
+      "file": "public/art/factions/cis_separatists.webp",
+      "atlas": "factions-government",
+      "panel": 9,
+      "sha256": "83a904b803d9708b3bd278d6f1c3e6ecb2e9d765f6cbd3160a7b88b64e22d291"
+    },
+    {
+      "file": "public/art/factions/corporate_sector_authority.webp",
+      "atlas": "factions-underworld",
+      "panel": 8,
+      "sha256": "2f9998b5b6742d35ccf6be98c3dbaa3d82b52977e0b3f8dc93ae2888b58badd2"
+    },
+    {
+      "file": "public/art/factions/crimson_dawn.webp",
+      "atlas": "factions-underworld",
+      "panel": 2,
+      "sha256": "03c2e0e2ece82442ded2b9a314acfbd52c94abc8d50c2ca6054155fda9933549"
+    },
+    {
+      "file": "public/art/factions/eternal_alliance.webp",
+      "atlas": "factions-underworld",
+      "panel": 9,
+      "sha256": "048539aa0220c0a0de2b93a54ba5922ef9f0437d2d04e6a619a161ad39b06c92"
+    },
+    {
+      "file": "public/art/factions/first_order.webp",
+      "atlas": "factions-government",
+      "panel": 6,
+      "sha256": "8a38a1838ecd1ee03c56653bfa566f3db027b9e51dcdd080c55fc8258a36b306"
+    },
+    {
+      "file": "public/art/factions/galactic_empire.webp",
+      "atlas": "factions-government",
+      "panel": 3,
+      "sha256": "b313aff52f9480370f1eb37fba3925391f876e8845931103989dc74e6cba733e"
+    },
+    {
+      "file": "public/art/factions/galactic_republic.webp",
+      "atlas": "correction",
+      "panel": 2,
+      "sha256": "b7fcdd250112c37b946be66a543bc4f8cabbdd3e1fea271874edeb3edbda2a73"
+    },
+    {
+      "file": "public/art/factions/hutt_cartel.webp",
+      "atlas": "factions-underworld",
+      "panel": 1,
+      "sha256": "c99a53b7154ccca131a4ff2c33b7561b20ae24e7e02cbcdb4b2734781366036a"
+    },
+    {
+      "file": "public/art/factions/independent_civilian.webp",
+      "atlas": "factions-underworld",
+      "panel": 6,
+      "sha256": "a10d81b151000e5f622d4db8eb4e7c6eb93a907459827b79e1e17772c873c1e6"
+    },
+    {
+      "file": "public/art/factions/jedi_order.webp",
+      "atlas": "correction",
+      "panel": 3,
+      "sha256": "e4edd3be6b0cce02d9ebf7b92aab040117e14b7abb41e099a26b453daec11af0"
+    },
+    {
+      "file": "public/art/factions/mandalorians.webp",
+      "atlas": "factions-government",
+      "panel": 8,
+      "sha256": "1355195d0346d1366ab21ffd869c04ab60c41910005d5058b6178179c9087053"
+    },
+    {
+      "file": "public/art/factions/new_republic.webp",
+      "atlas": "factions-government",
+      "panel": 5,
+      "sha256": "d55264a2345443b152b1c5f4ae08ddbea8a58bb30e2e07dc3106be10b86793f9"
+    },
+    {
+      "file": "public/art/factions/pyke_syndicate.webp",
+      "atlas": "factions-underworld",
+      "panel": 3,
+      "sha256": "ba8639b1b056ae5ef5042d0e829076933bf2f0de32c156f9a84b5734eac286e0"
+    },
+    {
+      "file": "public/art/factions/rebel_alliance.webp",
+      "atlas": "factions-government",
+      "panel": 4,
+      "sha256": "3a809138e74a2d2f8b814010504b32c49dcf79fe44f70933c827af0ef49172de"
+    },
+    {
+      "file": "public/art/factions/resistance.webp",
+      "atlas": "factions-government",
+      "panel": 7,
+      "sha256": "b897e715ee15afdfc94dc4021ecd353e7574a5a79e5fc888f313fc010168afcd"
+    },
+    {
+      "file": "public/art/factions/sith_empire.webp",
+      "atlas": "world-fields",
+      "panel": 1,
+      "sha256": "0443de8fd7a8145dcd738cc60ab1661341b29d9b778a6c6683fc27f4acafefc4"
+    },
+    {
+      "file": "public/art/flight/frontier.webp",
+      "atlas": "era-final",
+      "panel": 4,
+      "sha256": "d515926cdc4934218c98341e4f8488ecb8b527097cbd61a2cfad8d2b904eb288"
+    },
+    {
+      "file": "public/art/hangar.webp",
+      "atlas": "legacy-scenes",
+      "panel": 3,
+      "sha256": "9a938f4f56f96621329b85b7d1167b84e5716c240a3ad40cb13880744bd7cd01"
+    },
+    {
+      "file": "public/art/haven.webp",
+      "atlas": "legacy-scenes",
+      "panel": 9,
+      "sha256": "b8a38b5866e5f7658e9039d1a21964ea21e9c51e3fbf05852fbb0eafe1973618"
+    },
+    {
+      "file": "public/art/moments/adventure.webp",
+      "atlas": "moments-a",
+      "panel": 8,
+      "sha256": "ca9b28672816e7f6b1d52a735098636120141b086f3643da000ccf15cb000386"
+    },
+    {
+      "file": "public/art/moments/archive.webp",
+      "atlas": "moments-b",
+      "panel": 7,
+      "sha256": "0475e5020a45e001f4d8077947528803263c446e8ae3563442de49c0a78dae2c"
+    },
+    {
+      "file": "public/art/moments/battle.webp",
+      "atlas": "moments-b",
+      "panel": 8,
+      "sha256": "f31b26fa1cb32651fc5086798de6ba98601054e96b5f5e8fedc3f495e786de2c"
+    },
+    {
+      "file": "public/art/moments/credits.webp",
+      "atlas": "moments-a",
+      "panel": 9,
+      "sha256": "f1f9ab787d238504b8ce22d70437fd5fb41778033c29286ead96aa41ad3187b9"
+    },
+    {
+      "file": "public/art/moments/diplomacy.webp",
+      "atlas": "moments-b",
+      "panel": 5,
+      "sha256": "d829d7465eab781379f3bd386ee82713c926912b5c41279d86bee8935b5fb688"
+    },
+    {
+      "file": "public/art/moments/family.webp",
+      "atlas": "moments-a",
+      "panel": 1,
+      "sha256": "3951c05182d43ba5450e1ac0f57134dddf125329175a78ecde9a446c579ffd1c"
+    },
+    {
+      "file": "public/art/moments/gear.webp",
+      "atlas": "moments-b",
+      "panel": 1,
+      "sha256": "a61c58057c516f7f2263bc8105f4e520512360ecfa1131d4074efdcf96ef24f6"
+    },
+    {
+      "file": "public/art/moments/health.webp",
+      "atlas": "moments-a",
+      "panel": 2,
+      "sha256": "33b1e29daa9cc6dcd5ae6e40dc6c24601ebd39bad04fb5c3181bd5e7e40128c3"
+    },
+    {
+      "file": "public/art/moments/home.webp",
+      "atlas": "moments-a",
+      "panel": 3,
+      "sha256": "b87f8da16fc16a4833f58d89a7885f0b007afcb54379b670299b726e9309fa60"
+    },
+    {
+      "file": "public/art/moments/learning.webp",
+      "atlas": "moments-a",
+      "panel": 6,
+      "sha256": "b1d15b8a18323d96421400448645dbe6b25271731340be84460ca13449405af0"
+    },
+    {
+      "file": "public/art/moments/map.webp",
+      "atlas": "moments-b",
+      "panel": 4,
+      "sha256": "9885f58c5e7102e3f864187571ff6227397035d45ef5dbfdc863eb19d6b35811"
+    },
+    {
+      "file": "public/art/moments/memories.webp",
+      "atlas": "moments-a",
+      "panel": 5,
+      "sha256": "07840e7f267ea5848c165f21d158f81dc23f3e00613d237367c2f97b4e901a32"
+    },
+    {
+      "file": "public/art/moments/news.webp",
+      "atlas": "moments-b",
+      "panel": 6,
+      "sha256": "a39a9f666674dd8962d805a10ed9782292765e39cd547e13dd358788dfce507f"
+    },
+    {
+      "file": "public/art/moments/promotion.webp",
+      "atlas": "moments-a",
+      "panel": 7,
+      "sha256": "11b022d21319d63614ebc7793b3c01aaa4c0f87a9f3302ceac0ef20a9486294e"
+    },
+    {
+      "file": "public/art/moments/ships.webp",
+      "atlas": "moments-b",
+      "panel": 2,
+      "sha256": "b48cda17ea60852f2e1a40b0acd2a8105b66dd5bafe7e882ad17adb0da4333ed"
+    },
+    {
+      "file": "public/art/moments/social.webp",
+      "atlas": "moments-a",
+      "panel": 4,
+      "sha256": "a7dbd563a10049b820eaff5041bbd4dcd2087eed67f462c0050bf547c3733208"
+    },
+    {
+      "file": "public/art/moments/trade.webp",
+      "atlas": "moments-b",
+      "panel": 3,
+      "sha256": "b8d2dea3a47e1d9f9908a6484713349ee382ccb10a5b01dd40a139d9754dca78"
+    },
+    {
+      "file": "public/art/mos-eisley.webp",
+      "atlas": "world-fields",
+      "panel": 2,
+      "sha256": "44b74dbfba8181c796dcdc437cbe31d41eb162534193dc90f10b14e4af15fa0c"
+    },
+    {
+      "file": "public/art/orbit.webp",
+      "atlas": "moments-b",
+      "panel": 9,
+      "sha256": "2262666ccc55c6839e720d605ede07953ac3fb6a1ec2127bd658d72ad83bd68a"
+    },
+    {
+      "file": "public/art/planets/ahch_to.webp",
+      "atlas": "world-extra-b",
+      "panel": 3,
+      "sha256": "56e8831e87a6938c4206e256843ed388ded2fd7ac6b2de1fcf7fe7afbb8c27c1"
+    },
+    {
+      "file": "public/art/planets/alderaan.webp",
+      "atlas": "world-extra-b",
+      "panel": 5,
+      "sha256": "ce5d4f769663ba1b09973113909e13e1cb11c23ae27524b1c52aa5fe9498dcf1"
+    },
+    {
+      "file": "public/art/planets/bespin.webp",
+      "atlas": "world-extra-b",
+      "panel": 7,
+      "sha256": "4b4b6d7ef9f05a757088385e79a583e558efb4d9f5390d851b6ed4b727452eac"
+    },
+    {
+      "file": "public/art/planets/chandrila.webp",
+      "atlas": "factions-government",
+      "panel": 5,
+      "sha256": "65e5c8f338b6f9dc238b277c18731b1e1e9348121823abe04c7a7e87f2cb653c"
+    },
+    {
+      "file": "public/art/planets/corellia.webp",
+      "atlas": "world-extra-b",
+      "panel": 4,
+      "sha256": "d3a022b4862e768a18efb6e23c3444cb84cca44dfc7fef334f850cbed23a1b34"
+    },
+    {
+      "file": "public/art/planets/crait.webp",
+      "atlas": "world-extra",
+      "panel": 3,
+      "sha256": "fa2fb5b03744f53c0ca35b58b2ce354cb513d898404f5acc16641440af67d91d"
+    },
+    {
+      "file": "public/art/planets/csilla.webp",
+      "atlas": "factions-underworld",
+      "panel": 7,
+      "sha256": "6ee67e8d542715bfd3997cfa2d27a358c4d3d617bed6746f2c86b6c5b4eff432"
+    },
+    {
+      "file": "public/art/planets/dagobah.webp",
+      "atlas": "world-extra",
+      "panel": 6,
+      "sha256": "ab17405644ad2523e5bb1f4b261c1917ec317df3d09df5073b0d3df9f8e3e01b"
+    },
+    {
+      "file": "public/art/planets/dathomir.webp",
+      "atlas": "world-extra",
+      "panel": 8,
+      "sha256": "e8853b909971084bd47d70f1765b5225b2e0098cd871872b3c4cc04dbff31ac9"
+    },
+    {
+      "file": "public/art/planets/dromund_kaas.webp",
+      "atlas": "world-fields",
+      "panel": 1,
+      "sha256": "7863f0d74a741f2de2972f3a3d21958fe3e2461e38ead5a66b4d393337ef8092"
+    },
+    {
+      "file": "public/art/planets/endor.webp",
+      "atlas": "world-fields",
+      "panel": 9,
+      "sha256": "863ca1ac023601a47a3fe562183a61e243c02343b2fadc2a9ccac14e80d24451"
+    },
+    {
+      "file": "public/art/planets/felucia.webp",
+      "atlas": "world-extra-b",
+      "panel": 8,
+      "sha256": "4dac4635459d5a5b680d2a32479c9727e6442a3dd0bd4253d08872e50673eb86"
+    },
+    {
+      "file": "public/art/planets/geonosis.webp",
+      "atlas": "world-extra",
+      "panel": 2,
+      "sha256": "921558e11d6d913b8bdd1da6d2738a3e5d8e12d7e6d02143a68c447b07e3fb00"
+    },
+    {
+      "file": "public/art/planets/hoth.webp",
+      "atlas": "world-fields",
+      "panel": 5,
+      "sha256": "26ba82467fd1a6afb0c467478e61d44ee206fc07f18e22ad1abff65e78e04291"
+    },
+    {
+      "file": "public/art/planets/ilum.webp",
+      "atlas": "world-extra-b",
+      "panel": 1,
+      "sha256": "c76410997bf7b20900543b97c95e4a0322246eaf9a7c567a39bc7993d531db8a"
+    },
+    {
+      "file": "public/art/planets/jakku.webp",
+      "atlas": "world-extra",
+      "panel": 4,
+      "sha256": "3594f3bb8aa7cf2f8cd42fd661e1c83c5191a6c1ae322349c900d79444f50223"
+    },
+    {
+      "file": "public/art/planets/kamino.webp",
+      "atlas": "world-fields",
+      "panel": 7,
+      "sha256": "d0bce3844a80635a3a5a52c9ce6286e543e7a8d5233e712c8d239f7574073978"
+    },
+    {
+      "file": "public/art/planets/kashyyyk.webp",
+      "atlas": "world-fields",
+      "panel": 6,
+      "sha256": "7135b26a23d395c15abfde3983e9a6594e9c50c7c0c4d6735514f3b07f38d2d2"
+    },
+    {
+      "file": "public/art/planets/kessel.webp",
+      "atlas": "world-extra-b",
+      "panel": 9,
+      "sha256": "4da3937ec0de240df32b3ada5bc7fa46e17442ed5afeec4c11a2206cec9efb81"
+    },
+    {
+      "file": "public/art/planets/kijimi.webp",
+      "atlas": "world-extra-b",
+      "panel": 2,
+      "sha256": "34f110eb49d7b469f8f08b340afc0f6e936a4a43fd2be696206ba5712372391c"
+    },
+    {
+      "file": "public/art/planets/korriban.webp",
+      "atlas": "world-extra",
+      "panel": 1,
+      "sha256": "c7bd18d46255d4aa0c8f61c4095e545065aae1e5abd75d2f25df80c642e7988c"
+    },
+    {
+      "file": "public/art/planets/lothal.webp",
+      "atlas": "world-extra-b",
+      "panel": 6,
+      "sha256": "be5dab1df64ffcbfe2834f4c815f96c986a01ad84ab19b0ccaf4feddf5104e3b"
+    },
+    {
+      "file": "public/art/planets/mandalore.webp",
+      "atlas": "factions-government",
+      "panel": 8,
+      "sha256": "4856ad691a3759ec4d6ce55df027a06d511e35240298b14e2137145be26cc40a"
+    },
+    {
+      "file": "public/art/planets/mon_cala.webp",
+      "atlas": "world-extra",
+      "panel": 7,
+      "sha256": "1236b1203baf61a24e65d207e524eb69f27add9f16853cf987800e9b09ac2f56"
+    },
+    {
+      "file": "public/art/planets/mustafar.webp",
+      "atlas": "world-fields",
+      "panel": 8,
+      "sha256": "d44ac1e6732cdb01c5a63d447ad2ee7ff2d960d55628266cbba92e1490927d69"
+    },
+    {
+      "file": "public/art/planets/nar_shaddaa.webp",
+      "atlas": "shiprooms",
+      "panel": 7,
+      "sha256": "887044e62d3dd11ad9bd97832721e6331914f4a97e7156915634503be9a14ea9"
+    },
+    {
+      "file": "public/art/planets/nevarro.webp",
+      "atlas": "factions-underworld",
+      "panel": 5,
+      "sha256": "a1f509d02481b6ff4b6a62011c1dd3a8b4bd66ecc1f5a0f0c65b210f0870c6eb"
+    },
+    {
+      "file": "public/art/planets/oba_diah.webp",
+      "atlas": "factions-underworld",
+      "panel": 3,
+      "sha256": "0d1933ad7a80908729806ea2524678a0ac3a15a3fb02fbf2c086808ec7c830d8"
+    },
+    {
+      "file": "public/art/planets/odessen.webp",
+      "atlas": "factions-underworld",
+      "panel": 9,
+      "sha256": "bd0813f10e9196deb6c4a75df5f511401692f0056cffa62d7024fcbbbd5dc120"
+    },
+    {
+      "file": "public/art/planets/ord_mantell.webp",
+      "atlas": "factions-underworld",
+      "panel": 4,
+      "sha256": "cb7a8fb0abd94ea9d90d7d601845ba12c5ac8cc2f6cba7dd839443eab3d8a3dd"
+    },
+    {
+      "file": "public/art/planets/tython.webp",
+      "atlas": "era-ancient-a",
+      "panel": 1,
+      "sha256": "3e3ef476204bd87c9ded11c5251ac912d6e4a46554be04e255ec7ce54aad3d70"
+    },
+    {
+      "file": "public/art/planets/umbara.webp",
+      "atlas": "world-extra",
+      "panel": 9,
+      "sha256": "8e047d0c0022e93e3760e7dab0ebaa452f39562adc21fbca2b8bf588c8801953"
+    },
+    {
+      "file": "public/art/planets/utapau.webp",
+      "atlas": "world-extra",
+      "panel": 5,
+      "sha256": "48781515d97eaaf26bc8d178f699f640b75a69762bb463e839b655f85f0406d4"
+    },
+    {
+      "file": "public/art/planets/yavin_4.webp",
+      "atlas": "era-final",
+      "panel": 2,
+      "sha256": "74d22a8378c8437b10be4ee3577be10a61e9f67041a353a8a6c0faf7f305b95c"
+    },
+    {
+      "file": "public/art/pulse-circle.webp",
+      "atlas": "moments-b",
+      "panel": 5,
+      "sha256": "2916036e7aa49243c455d6206e48a3b15a84815f7904ec4b143bdc30dd335e34"
+    },
+    {
+      "file": "public/art/pulse-last-seat.webp",
+      "atlas": "moments-a",
+      "panel": 1,
+      "sha256": "60fabd3f67b1ee1c2f15356132a032666f638d0792b60f09d9b6dac6e7e1f933"
+    },
+    {
+      "file": "public/art/pulse-seal.webp",
+      "atlas": "moments-b",
+      "panel": 7,
+      "sha256": "4eacbb4b8ac77e019210485512fc2e0a6568744283451f2f9b985435291f1f5f"
+    },
+    {
+      "file": "public/art/starlight.webp",
+      "atlas": "legacy-scenes",
+      "panel": 1,
+      "sha256": "804f7c7f004d2f73bd302a3db054012e74a82e0b52b1975a89e73af1334ad908"
+    },
+    {
+      "file": "public/art/starlight/deck-0.webp",
+      "atlas": "shiprooms",
+      "panel": 1,
+      "sha256": "c5ec7070caf7e452d10686065dfd12061c8234bf56138072527dcf2228d9cfd3"
+    },
+    {
+      "file": "public/art/starlight/deck-1.webp",
+      "atlas": "shiprooms",
+      "panel": 2,
+      "sha256": "0d5b5d84213b8e29230676374b3a3b927267918ca2fb1d98b99436fe3a97d548"
+    },
+    {
+      "file": "public/art/starlight/deck-2.webp",
+      "atlas": "shiprooms",
+      "panel": 3,
+      "sha256": "e44e26d039b02c23cf6be76c63bbe1df6cd9b3b4afdc2bcce02d0a5f78a4750c"
+    },
+    {
+      "file": "public/art/starlight/deck-3.webp",
+      "atlas": "shiprooms",
+      "panel": 4,
+      "sha256": "4e6da2d4849e417d127c4d7d43508e66bf2dc195cbe050faa5f920c923d4227b"
+    },
+    {
+      "file": "public/art/starlight/deck-4.webp",
+      "atlas": "shiprooms",
+      "panel": 5,
+      "sha256": "0cbf40f95866f6c53ac45f9bb07f0ad97b19e096be35e2a164691b2dddbe8079"
+    },
+    {
+      "file": "public/art/starlight/deck-5.webp",
+      "atlas": "shiprooms",
+      "panel": 6,
+      "sha256": "f58049f29ba886e43a58e5b911a9bf66ded7d17df22f6141652f1a3bf8490157"
+    },
+    {
+      "file": "public/art/starlight/world-0.webp",
+      "atlas": "shiprooms",
+      "panel": 7,
+      "sha256": "87b7a82a8d00738cd427c38d7508be9d060352bab9891360548bfe84570e5b08"
+    },
+    {
+      "file": "public/art/starlight/world-1.webp",
+      "atlas": "shiprooms",
+      "panel": 8,
+      "sha256": "2634f835829ce07c37fac3bea9483259cd517fbe0383d00d35a5cf1aee82cf36"
+    },
+    {
+      "file": "public/art/starlight/world-2.webp",
+      "atlas": "shiprooms",
+      "panel": 9,
+      "sha256": "50ae374d344060cc30d05c60382426e71285c423b5fb6937b77f554dc0243e2f"
+    },
+    {
+      "file": "public/art/starlight/world-3.webp",
+      "atlas": "world-fields",
+      "panel": 8,
+      "sha256": "a99bf505095115c4b3596d3fd2b34758a6d1e50b68cf0a6fae8321b775d7cba2"
+    },
+    {
+      "file": "public/art/starlight/world-4.webp",
+      "atlas": "world-fields",
+      "panel": 9,
+      "sha256": "bc389551bc0e4e1ba6125b61e867fb948a9b6345be0463326897ed1c3f293634"
+    },
+    {
+      "file": "public/art/starlight/world-5.webp",
+      "atlas": "world-fields",
+      "panel": 5,
+      "sha256": "e9d5cb87d9665814259e315910eaa53c6f7f92470a332dc9216ec783d6eb73ac"
+    },
+    {
+      "file": "public/art/stations/agent.webp",
+      "atlas": "stations-a",
+      "panel": 1,
+      "sha256": "b63d2d8d11e6bd6b25ea3d5e1ca90f0a773edbef07755cb9b2968bb65b529941"
+    },
+    {
+      "file": "public/art/stations/civic.webp",
+      "atlas": "stations-a",
+      "panel": 2,
+      "sha256": "c321690c67c23a0d6ed1a1d613eda3f4dc2c02ec1848a82e9cdf59acaac7c1cb"
+    },
+    {
+      "file": "public/art/stations/courier.webp",
+      "atlas": "stations-a",
+      "panel": 3,
+      "sha256": "b44a8b24c00c83868808add6d2bd484b4e11fd136fe509f4c471806a0a727489"
+    },
+    {
+      "file": "public/art/stations/engineer.webp",
+      "atlas": "stations-a",
+      "panel": 4,
+      "sha256": "bc608da8b0c5a7d12955092c1a52d7242e6c2c4fd0fdf5001d0d21705051dc60"
+    },
+    {
+      "file": "public/art/stations/force.webp",
+      "atlas": "stations-a",
+      "panel": 5,
+      "sha256": "9c28f28bb786b402e417ab8bc4151afeb0593777596ba44c0cbc9c88fd7702bb"
+    },
+    {
+      "file": "public/art/stations/free.webp",
+      "atlas": "stations-a",
+      "panel": 6,
+      "sha256": "1ffb67194b2e435b69b1a49676bd7cab109fc7da0460effcaa097ca8412cc0b8"
+    },
+    {
+      "file": "public/art/stations/hunter.webp",
+      "atlas": "stations-a",
+      "panel": 7,
+      "sha256": "fa7bae18dda4cd11aaa09199ea231bee26d541fd99addbbc2f831a33dd7f0a8c"
+    },
+    {
+      "file": "public/art/stations/infantry.webp",
+      "atlas": "stations-a",
+      "panel": 8,
+      "sha256": "b0533ac0e3ea430af65e0e00ab47bfbf213395f7f0db2b71b9885285bec757f0"
+    },
+    {
+      "file": "public/art/stations/medical.webp",
+      "atlas": "stations-a",
+      "panel": 9,
+      "sha256": "d4512af2f28cb0f964710df18d31d0338df1602790669413f12bac1651240ff5"
+    },
+    {
+      "file": "public/art/stations/merchant.webp",
+      "atlas": "stations-b",
+      "panel": 1,
+      "sha256": "40b3f769ea0b1b152ff541e9b1936c11fb08d1dec01b055f783c14ae825e2807"
+    },
+    {
+      "file": "public/art/stations/navy.webp",
+      "atlas": "stations-b",
+      "panel": 2,
+      "sha256": "bb2780a4a6a26b5a3682e3aac14dcf352b5e66132487addbb65a0ad069e228ff"
+    },
+    {
+      "file": "public/art/stations/pilot.webp",
+      "atlas": "stations-b",
+      "panel": 3,
+      "sha256": "e465027e222aab8ad8c04b5cdf179560cf2afa5ac03687719ec9efa40df1e8c2"
+    },
+    {
+      "file": "public/art/stations/prison.webp",
+      "atlas": "stations-b",
+      "panel": 4,
+      "sha256": "a703e0530c560b903f5835f01ed7c81491cde430d40c47684c34f26f907a3165"
+    },
+    {
+      "file": "public/art/stations/retired.webp",
+      "atlas": "stations-b",
+      "panel": 5,
+      "sha256": "1898c49ce7f8f7098b72ece8e3872a325fe3b5d0be40cdef1fd70270cfaeebdc"
+    },
+    {
+      "file": "public/art/stations/science.webp",
+      "atlas": "stations-b",
+      "panel": 6,
+      "sha256": "c707387977fb3f7bb55fd6c745287671a6f54117cb129205c8f40c1cd133974b"
+    },
+    {
+      "file": "public/art/stations/syndicate.webp",
+      "atlas": "stations-b",
+      "panel": 7,
+      "sha256": "8eb8c64f1c5793bb6ab09679778066ef2b0b227fa4278bd92ff2d6b50b502714"
+    },
+    {
+      "file": "public/art/stations/work.webp",
+      "atlas": "stations-b",
+      "panel": 8,
+      "sha256": "fab7d1bbb1c88810aa935ed6ce45c8fea773d702cd246df63e7065f1b4d84635"
+    },
+    {
+      "file": "public/art/stations/young.webp",
+      "atlas": "stations-b",
+      "panel": 9,
+      "sha256": "dbd1ea3e6ba27ec2f619dde568d10b101958614b72ce50dab460fbe6e3173f54"
+    },
+    {
+      "file": "public/art/stories/family.webp",
+      "atlas": "life-stories",
+      "panel": 7,
+      "sha256": "78dd4b9c9d9be6076f6f2f5e051a15059bb04bafc145c42e445c6fcbcbf95df8"
+    },
+    {
+      "file": "public/art/stories/heir.webp",
+      "atlas": "life-stories",
+      "panel": 9,
+      "sha256": "d7fd2880e4260ee1937a2717e66facae46faa54400aa15fbbb04050895008be2"
+    },
+    {
+      "file": "public/art/stories/mentor.webp",
+      "atlas": "life-stories",
+      "panel": 2,
+      "sha256": "e96a63a8f8621bb7727005e6affb1b67ff42a421007b4257f038e54004d4b2f5"
+    },
+    {
+      "file": "public/art/stories/recovery.webp",
+      "atlas": "life-stories",
+      "panel": 4,
+      "sha256": "c91568874ffc32cf34391fb06f04727b09f7c29c503e2fb07e1db2d72661e848"
+    },
+    {
+      "file": "public/art/stories/retirement.webp",
+      "atlas": "life-stories",
+      "panel": 6,
+      "sha256": "1c06637da9bd4b280a0cadac7c2b94f4661985da0a0d2ff5dacdf5381cee4c64"
+    },
+    {
+      "file": "public/art/stories/review.webp",
+      "atlas": "life-stories",
+      "panel": 3,
+      "sha256": "1dbfd07c62598a66496fd083ab70d7767d40310072294ddb5f55a45b356f9a62"
+    },
+    {
+      "file": "public/art/stories/school.webp",
+      "atlas": "life-stories",
+      "panel": 1,
+      "sha256": "ef433bf33597a0c7e4f4adafd8346d4d9a328bdec1d4016ed87277205d7dd936"
+    },
+    {
+      "file": "public/art/stories/senior.webp",
+      "atlas": "life-stories",
+      "panel": 5,
+      "sha256": "95532619dd044bd9a2e503361b42cef1e1a2b9ee5fa5d15c0ce406af7ca8ed31"
+    },
+    {
+      "file": "public/art/stories/service.webp",
+      "atlas": "life-stories",
+      "panel": 8,
+      "sha256": "bb90c4454a42e06670250e21049173af4f49b823de904c67a9e2a12416841e7e"
+    },
+    {
+      "file": "public/art/storm.webp",
+      "atlas": "world-fields",
+      "panel": 7,
+      "sha256": "fcdcc827d7ad002a28fc623de00b465fe4352487cfde4ecf9ffcda5499619462"
+    },
+    {
+      "file": "public/art/sunrise.webp",
+      "atlas": "era-final",
+      "panel": 4,
+      "sha256": "c9f72518f71c6a9b93942eafda4b43cce273bea73c52d96f5aa0038eff1f5e1b"
+    },
+    {
+      "file": "public/art/theed.webp",
+      "atlas": "world-fields",
+      "panel": 4,
+      "sha256": "4a29e41f0493b1aa3b511142fb63ba4465594d3bceb0cb7a97d2817e26387d59"
+    },
+    {
+      "file": "src/assets/images/aaa_datapad_hangar_overlook_1797283831907.jpg",
+      "atlas": "legacy-scenes",
+      "panel": 3,
+      "sha256": "f1607dfb7f34c551f12bf6eb23f6c77707c1e20266cb55abb2e91988d8d85636"
+    },
+    {
+      "file": "src/assets/images/aaa_tactical_warroom_holotable_1797283830483.jpg",
+      "atlas": "legacy-scenes",
+      "panel": 2,
+      "sha256": "0afb28136692809f408f88769c3f37440cad075c3c3eb64e5a1dbdfd8cbfccd1"
+    },
+    {
+      "file": "src/assets/images/aaa_title_galactic_overlook_1797283829537.jpg",
+      "atlas": "legacy-scenes",
+      "panel": 1,
+      "sha256": "a451a9d27a6fe5f841abba3f09a320c7719f9edbb4dd62ff007426314c27e93d"
+    },
+    {
+      "file": "src/assets/images/activity_coruscant_opera_1797008380652.webp",
+      "atlas": "legacy-scenes",
+      "panel": 4,
+      "sha256": "73be7214fba348e5db61a6821e07ad2a552b8f085a4ad5cef8bdcac8a419a1a9"
+    },
+    {
+      "file": "src/assets/images/activity_holonet_archives_1797008385113.webp",
+      "atlas": "legacy-scenes",
+      "panel": 6,
+      "sha256": "32bc954c53c3928e5c43affee2fd2f07de5f4324fbeae55380549c6b50d2ed7e"
+    },
+    {
+      "file": "src/assets/images/activity_military_ops_1797008394126.webp",
+      "atlas": "legacy-scenes",
+      "panel": 2,
+      "sha256": "2d837827d57c6276a813821af16be43bc00a8efa73f3ce0c44cd244b9e0e05b4"
+    },
+    {
+      "file": "src/assets/images/activity_podrace_arena_1797008381982.webp",
+      "atlas": "legacy-scenes",
+      "panel": 5,
+      "sha256": "d45bf315adf5af19b5abe4a0a8bf45eb37e1f8e941c29b32ddb645f19caea9f2"
+    },
+    {
+      "file": "src/assets/images/biome_core_ecumenopolis_1797101741363.jpg",
+      "atlas": "world-fields",
+      "panel": 3,
+      "sha256": "6ba7274ec896652f4cf1e082fa883c81af8d96cc32f20684ea5a24b23a13dc25"
+    },
+    {
+      "file": "src/assets/images/biome_desert_dunes_1797007228161.webp",
+      "atlas": "world-fields",
+      "panel": 2,
+      "sha256": "b4a94d3fb6501a008b56226f8c7e4a2c0f702c18ed6e92fc8b91bab9e612702b"
+    },
+    {
+      "file": "src/assets/images/biome_forest_canopy_1797007228208.webp",
+      "atlas": "world-fields",
+      "panel": 6,
+      "sha256": "425788f35980ca79b9d10dc06d10218d9f060590227d32541fe5e40602ddaa36"
+    },
+    {
+      "file": "src/assets/images/biome_ocean_ice_1797007229397.webp",
+      "atlas": "world-fields",
+      "panel": 5,
+      "sha256": "babc7123fd59a271e72677c5dd058335a52473a8fa97659874146bef84394b6a"
+    },
+    {
+      "file": "src/assets/images/biome_volcanic_forge_1797007230078.webp",
+      "atlas": "world-fields",
+      "panel": 8,
+      "sha256": "ad98a6fd6788c4190ee5fdc4279e9403ca11e50a2f5d668c1cb4b1deb28ce798"
+    },
+    {
+      "file": "src/assets/images/era_clone_wars_1795898382835.jpg",
+      "atlas": "era-modern-a",
+      "panel": 1,
+      "sha256": "77b924558c82a265edfc4a55fe95b125de6445b2d812c608cc096235cd71c0cf"
+    },
+    {
+      "file": "src/assets/images/era_dawn_jedi_1795973912753.jpg",
+      "atlas": "era-ancient-a",
+      "panel": 1,
+      "sha256": "22296de795da2751c7e8b18d9a5c860833a458bc3ab7e13aa174999502d91c87"
+    },
+    {
+      "file": "src/assets/images/era_first_order_1795899569779.jpg",
+      "atlas": "era-final",
+      "panel": 1,
+      "sha256": "7e5399ccca2fb338ddeebc362f1d184ce0fd2f25e4a47ec66a0b7e7e9bdbb89c"
+    },
+    {
+      "file": "src/assets/images/era_gcw_1795898384155.jpg",
+      "atlas": "era-modern-a",
+      "panel": 3,
+      "sha256": "488c6d49c64cd51ee5f694d3142db351adfe5cbc6473bce578146268974f9837"
+    },
+    {
+      "file": "src/assets/images/era_great_hyperspace_war_1796596823115.jpg",
+      "atlas": "correction",
+      "panel": 4,
+      "sha256": "08d84edcc50da13bf5e9002328160f5703993aea296187e1088f6c3b193c4454"
+    },
+    {
+      "file": "src/assets/images/era_high_republic_1795899566823.jpg",
+      "atlas": "correction",
+      "panel": 1,
+      "sha256": "1db8a4b5127c8b97fe6175aa5f9cb411b1112b38fd306be907fc1cb52659a11a"
+    },
+    {
+      "file": "src/assets/images/era_jedi_civil_war_1796596824316.jpg",
+      "atlas": "era-ancient-a",
+      "panel": 4,
+      "sha256": "324b0021b1bb74d1d186d141eb657d3bea993b2df6d55104e3d05a17fdcfc12e"
+    },
+    {
+      "file": "src/assets/images/era_late_republic_1796146397498.jpg",
+      "atlas": "correction",
+      "panel": 3,
+      "sha256": "d9a0cf65ba826b9650cf90640d95cbe6fe2a37e33d2fd9405770768d28a51d7f"
+    },
+    {
+      "file": "src/assets/images/era_legacy_galaxy_1797101740103.jpg",
+      "atlas": "era-final",
+      "panel": 3,
+      "sha256": "650be4c2a45ed83576f87c4ac1d2142b712a4d76cd46cf72d9f83e9019372554"
+    },
+    {
+      "file": "src/assets/images/era_mandalorian_wars_1795973913514.jpg",
+      "atlas": "era-ancient-a",
+      "panel": 3,
+      "sha256": "46d63b60044bb628c3c37f646c35cf9b9ef18434e285c1ab3e4b8c54dee8c917"
+    },
+    {
+      "file": "src/assets/images/era_new_jedi_order_1795973913975.jpg",
+      "atlas": "era-final",
+      "panel": 2,
+      "sha256": "89ad5ae5b69d94d75d62635c6aeb0d59571a50f4022e37a7721689b5ec40d9e3"
+    },
+    {
+      "file": "src/assets/images/era_new_republic_1795899568756.jpg",
+      "atlas": "era-modern-a",
+      "panel": 4,
+      "sha256": "5efd1dd67921025ef9f1bac2d3b898a75a719b76d0180ed6b8fbddd8eb924257"
+    },
+    {
+      "file": "src/assets/images/era_new_sith_wars_1797101742145.jpg",
+      "atlas": "era-ancient-b",
+      "panel": 2,
+      "sha256": "6769df1b26361dc0d2efad3abeb20d1d4e3e8bd3457d057ee87ec17b01beaa44"
+    },
+    {
+      "file": "src/assets/images/era_old_republic_1795899565951.jpg",
+      "atlas": "era-ancient-b",
+      "panel": 1,
+      "sha256": "389607a375bf4f681c619cf042e3b92767bf4e88434583c86f98904dc8c4c8be"
+    },
+    {
+      "file": "src/assets/images/era_reign_empire_1795899567880.jpg",
+      "atlas": "era-modern-a",
+      "panel": 2,
+      "sha256": "873623ed003de019a9deb62c51696bd5cf57a1970c3170b0807726d3da3f6a0a"
+    },
+    {
+      "file": "src/assets/images/hub_activities_spaceport_1796242960150.jpg",
+      "atlas": "moments-b",
+      "panel": 3,
+      "sha256": "58dd6460d59606b22a17b352e855673d29548d971ebd1f97360feadba85f00b0"
+    },
+    {
+      "file": "src/assets/images/hub_careers_bridge_1796242961513.jpg",
+      "atlas": "stations-b",
+      "panel": 2,
+      "sha256": "7548788ae13e065551f7b457219c183d6f3f4e44cb4266889f84a6cc36d7b7b2"
+    },
+    {
+      "file": "src/assets/images/hub_life_hangar_1796242959630.jpg",
+      "atlas": "factions-underworld",
+      "panel": 6,
+      "sha256": "747aca69a08e4d24e976d6cbf80b5fbbea13694350d2b5a8202d03eb22b82506"
+    },
+    {
+      "file": "src/assets/images/mg_beskar_forge_1797950206415.jpg",
+      "atlas": "arcade-scenes",
+      "panel": 1,
+      "sha256": "361c471bd65f426f781ea664d31eacbab0efa341eb290f89bf3e6c2ec80f2552"
+    },
+    {
+      "file": "src/assets/images/mg_cantina_felt_1797950210327.jpg",
+      "atlas": "arcade-scenes",
+      "panel": 2,
+      "sha256": "c52a4986d68e60d6be1c37c640f11bc78b4752142d1cf40d7374a38426b5f213"
+    },
+    {
+      "file": "src/assets/images/mg_canyon_run_1797950205416.jpg",
+      "atlas": "arcade-scenes",
+      "panel": 3,
+      "sha256": "16d0802375b1b95327415e04963a7421d9f9ef379e5c97e71036461708ab8c78"
+    },
+    {
+      "file": "src/assets/images/mg_durasteel_panel_1797950206044.jpg",
+      "atlas": "arcade-scenes",
+      "panel": 4,
+      "sha256": "c2e7269f79ee44773b311c14b6e3c436ae6ebd92d491db993b39e1e71f6f43d9"
+    },
+    {
+      "file": "src/assets/images/mg_orbital_battle_1797950205552.jpg",
+      "atlas": "arcade-scenes",
+      "panel": 5,
+      "sha256": "892f444322f08060b05c529d035967fd69a524ad84727f4dc5419eb74b04ae79"
+    },
+    {
+      "file": "src/assets/images/mg_temple_sanctum_1797950207870.jpg",
+      "atlas": "arcade-scenes",
+      "panel": 6,
+      "sha256": "48fefe4d24732f76eb1f5c7f6f4f15f19b97918f2c601a1a090535bc6791ba63"
+    },
+    {
+      "file": "src/assets/images/scene_cantina_bazaar_1797007229897.webp",
+      "atlas": "arcade-scenes",
+      "panel": 9,
+      "sha256": "967134925bf4b8ef684a40c1a02aa8c16814ca502abef793b623960989e3a945"
+    },
+    {
+      "file": "src/assets/images/scene_era_transition_dawn_1796680598275.jpg",
+      "atlas": "era-final",
+      "panel": 4,
+      "sha256": "d82edb7e22bafb53256d8aed95c68fcadf93a75640d4557fc680c1703a67a07b"
+    },
+    {
+      "file": "src/assets/images/scene_event_force_1796242964058.jpg",
+      "atlas": "arcade-scenes",
+      "panel": 6,
+      "sha256": "d037447a5b3f740d524c0a836496a0aa5957b9c22d01e331008ce756087f4377"
+    },
+    {
+      "file": "src/assets/images/scene_event_galactic_1796242962270.jpg",
+      "atlas": "moments-b",
+      "panel": 6,
+      "sha256": "1622e1e221eca1b260106b262520b6e073f32d4292fcd49b9fd93be819485986"
+    },
+    {
+      "file": "src/assets/images/scene_event_underworld_1796242961225.jpg",
+      "atlas": "factions-underworld",
+      "panel": 4,
+      "sha256": "3a490a65d82b390aff91b9ffa44868e62e2e538b3a2a1bd36647861a8778f12a"
+    },
+    {
+      "file": "src/assets/images/scene_fleet_command_bridge_1797013682160.webp",
+      "atlas": "arcade-scenes",
+      "panel": 8,
+      "sha256": "69e59fb8a3141ceb948e54a16ec28ed71fc1ac3b67abf605dcdd94c65678ae70"
+    },
+    {
+      "file": "src/assets/images/scene_frontier_homestead_meadow_1797101745251.jpg",
+      "atlas": "legacy-scenes",
+      "panel": 9,
+      "sha256": "43cb7da45eb88c3d512d08850e6b9f3ccd18e16a338ee89768f5ad55660a1132"
+    },
+    {
+      "file": "src/assets/images/scene_holocron_tutorial_1796596831056.jpg",
+      "atlas": "legacy-scenes",
+      "panel": 6,
+      "sha256": "2753d59694b3da89f7e3f3a054ada37d25748192c38a92532ca6e9712284db90"
+    },
+    {
+      "file": "src/assets/images/scene_medbay_sanctum_1797007231033.webp",
+      "atlas": "stations-a",
+      "panel": 9,
+      "sha256": "f24ce97853da7cf89dccea4fae85fb610e114e5dd16fae70df89c269cb09d531"
+    },
+    {
+      "file": "src/assets/images/scene_orbital_shipyards_1797013679246.webp",
+      "atlas": "arcade-scenes",
+      "panel": 7,
+      "sha256": "6057e7d6765489dfaea3dedaf2ed0fd3cd486d51dcb74b72c3d1154b3a24a35a"
+    },
+    {
+      "file": "src/assets/images/scene_senate_rotunda_chamber_1797101743147.jpg",
+      "atlas": "legacy-scenes",
+      "panel": 7,
+      "sha256": "a3fcf00eee93276997a91db73595b888b71adf474f923d95e04ba8fb30f1c159"
+    },
+    {
+      "file": "src/assets/images/scene_war_fleet_clash_1796680597855.jpg",
+      "atlas": "moments-b",
+      "panel": 8,
+      "sha256": "5093572c0e9d2f481ca5cc97ebe9fe0e1f913968d0ec5542f571472230a9c3e8"
+    },
+    {
+      "file": "src/assets/images/ship_hull_capital_1797620580607.jpg",
+      "atlas": "era-modern-a",
+      "panel": 1,
+      "sha256": "e73ae6c48ed6de9748e9c0a9fa224dec0f361772889eb71fd92e8a8bca960cd5"
+    },
+    {
+      "file": "src/assets/images/ship_hull_freighter_1797620580029.jpg",
+      "atlas": "arcade-scenes",
+      "panel": 7,
+      "sha256": "39898ad8763341ee6cc4e9413c161f68bb489bcf19fc1e6ac8c8a838a0d1e9c1"
+    },
+    {
+      "file": "src/assets/images/ship_hull_starfighter_1797620579901.jpg",
+      "atlas": "era-modern-a",
+      "panel": 3,
+      "sha256": "ceefaff426681e4fc8a4c7339ddf7ccf8611be2f6601079b7de15835da9a18fc"
+    },
+    {
+      "file": "src/assets/images/title_bg_1795898379941.jpg",
+      "atlas": "era-final",
+      "panel": 4,
+      "sha256": "4e7daaa1ea666e6c2eb075c77672708630de56ed727f27ede5e3d020e3f416ef"
+    },
+    {
+      "file": "public/art/generic/desert.webp",
+      "atlas": "arcade-scenes",
+      "panel": 3,
+      "sha256": "88ef579561df79840691822692f012d1fef6bb7c1dd41e9d7e3773a005353105"
+    }
+  ]
+}

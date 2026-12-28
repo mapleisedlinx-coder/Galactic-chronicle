@@ -692,7 +692,7 @@ function AppInner({ resume }: { resume: boolean }) {
       data-color-scheme={graphicsPrefs.colorScheme}
       data-job-theme={isJobThemeActive && effectiveJobTheme ? effectiveJobTheme.id : 'classic'}
       style={{ ...themeStyle,
-        '--sl-base': isJobThemeActive ? 'url("' + new URL(factionArt(state.factionId), document.baseURI).href + '")' : 'none',
+        '--sl-base': isJobThemeActive ? 'url("' + new URL(factionArt(state.factionId,state.eraId), document.baseURI).href + '")' : 'none',
         '--fd-scene': isJobThemeActive ? 'url("' + new URL(stationArt, document.baseURI).href + '")' : 'none',
         '--ri-landscape': 'url("' + new URL(landscape(catalog.planets.find(p => p.id === state.currentPlanetId)), document.baseURI).href + '")',
         '--sl-light': designFor(currentEra?.id ?? state.eraId).light,

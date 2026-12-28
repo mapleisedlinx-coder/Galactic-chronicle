@@ -1,0 +1,324 @@
+[
+  {
+    "id": "ship_x34_landspeeder",
+    "name": "SoroSuub X-34 Landspeeder",
+    "model": "landspeeder",
+    "status": "reference",
+    "art": "./art/ships/ship_x34_landspeeder.svg"
+  },
+  {
+    "id": "ship_74z_speeder_bike",
+    "name": "Aratech 74-Z Military Speeder Bike",
+    "model": "bike",
+    "status": "reference",
+    "art": "./art/ships/ship_74z_speeder_bike.svg"
+  },
+  {
+    "id": "ship_z95_headhunter",
+    "name": "Incom/Subpro Z-95 Headhunter",
+    "model": "z95",
+    "status": "reference",
+    "art": "./art/ships/ship_z95_headhunter.svg"
+  },
+  {
+    "id": "ship_delta7_aethersprite",
+    "name": "Kuat Delta-7 Aethersprite Jedi Starfighter",
+    "model": "delta7",
+    "status": "reference",
+    "art": "./art/ships/ship_delta7_aethersprite.svg"
+  },
+  {
+    "id": "ship_jedi_vector",
+    "name": "High Republic Jedi Vector",
+    "model": "vector",
+    "status": "reference",
+    "art": "./art/ships/ship_jedi_vector.svg"
+  },
+  {
+    "id": "ship_yt1300_freighter",
+    "name": "Corellian YT-1300 Light Freighter",
+    "model": "yt1300",
+    "status": "reference",
+    "art": "./art/ships/ship_yt1300_freighter.svg"
+  },
+  {
+    "id": "ship_vcx100_freighter",
+    "name": "Corellian VCX-100 Heavy Freighter",
+    "model": "vcx",
+    "status": "reference",
+    "art": "./art/ships/ship_vcx100_freighter.svg"
+  },
+  {
+    "id": "ship_firespray_31",
+    "name": "Kuat Firespray-31 Patrol & Attack Craft",
+    "model": "firespray",
+    "status": "reference",
+    "art": "./art/ships/ship_firespray_31.svg"
+  },
+  {
+    "id": "ship_t65b_xwing",
+    "name": "Incom T-65B X-Wing Starfighter",
+    "model": "xwing",
+    "status": "reference",
+    "art": "./art/ships/ship_t65b_xwing.svg"
+  },
+  {
+    "id": "ship_t70_xwing",
+    "name": "Incom-FreiTek T-70 X-Wing",
+    "model": "t70",
+    "status": "reference",
+    "art": "./art/ships/ship_t70_xwing.svg"
+  },
+  {
+    "id": "ship_tie_interceptor",
+    "name": "Sienar TIE/IN Interceptor",
+    "model": "tieinterceptor",
+    "status": "reference",
+    "art": "./art/ships/ship_tie_interceptor.svg"
+  },
+  {
+    "id": "ship_komrk_gauntlet",
+    "name": "MandalMotors Kom'rk-Class Gauntlet Fighter",
+    "model": "gauntlet",
+    "status": "reference",
+    "art": "./art/ships/ship_komrk_gauntlet.svg"
+  },
+  {
+    "id": "ship_naboo_jtype_yacht",
+    "name": "Theed Palace J-Type 327 Nubian Royal Yacht",
+    "model": "naboo_yacht",
+    "status": "reference",
+    "art": "./art/ships/ship_naboo_jtype_yacht.svg"
+  },
+  {
+    "id": "ship_fury_sith_interceptor",
+    "name": "Imperial Fury-Class Sith Interceptor",
+    "model": "fury",
+    "status": "legends",
+    "art": "./art/ships/ship_fury_sith_interceptor.svg"
+  },
+  {
+    "id": "ship_defender_corvette",
+    "name": "Rendili Defender-Class Light Corvette",
+    "model": "defender",
+    "status": "legends",
+    "art": "./art/ships/ship_defender_corvette.svg"
+  },
+  {
+    "id": "ship_razor_gunship",
+    "name": "ST-70 Assault Gunship",
+    "model": "razor",
+    "status": "reference",
+    "art": "./art/ships/ship_razor_gunship.svg"
+  },
+  {
+    "id": "ship_vcx100_ghost",
+    "name": "VCX-100 Light Freighter",
+    "model": "vcx",
+    "status": "reference",
+    "art": "./art/ships/ship_vcx100_ghost.svg"
+  },
+  {
+    "id": "ship_naboo_royal_yacht",
+    "name": "J-Type 327 Nubian Royal Starship",
+    "model": "naboo_yacht",
+    "status": "reference",
+    "art": "./art/ships/ship_naboo_royal_yacht.svg"
+  },
+  {
+    "id": "ship_mandalore_gauntlet",
+    "name": "Kom'rk-Class Gauntlet Fighter",
+    "model": "gauntlet",
+    "status": "reference",
+    "art": "./art/ships/ship_mandalore_gauntlet.svg"
+  },
+  {
+    "id": "ship_ebon_hawk_dynamic",
+    "name": "Dynamic-Class Smuggler Freighter",
+    "model": "ebon",
+    "status": "legends",
+    "art": "./art/ships/ship_ebon_hawk_dynamic.svg"
+  },
+  {
+    "id": "ship_hammerhead_corvette",
+    "name": "Sphyrna Hammerhead Corvette",
+    "model": "hammerhead",
+    "status": "reference",
+    "art": "./art/ships/ship_hammerhead_corvette.svg"
+  },
+  {
+    "id": "ship_u_wing",
+    "name": "UT-60D U-Wing Gunship",
+    "model": "uwing",
+    "status": "reference",
+    "art": "./art/ships/ship_u_wing.svg"
+  },
+  {
+    "id": "ship_tie_defender",
+    "name": "TIE/D Defender Elite",
+    "model": "tiedefender",
+    "status": "reference",
+    "art": "./art/ships/ship_tie_defender.svg"
+  },
+  {
+    "id": "ship_silencer",
+    "name": "TIE/vn Silencer Interceptor",
+    "model": "silencer",
+    "status": "reference",
+    "art": "./art/ships/ship_silencer.svg"
+  },
+  {
+    "id": "ship_venator_cruiser",
+    "name": "Venator-Class Command Cruiser",
+    "model": "venator",
+    "status": "reference",
+    "art": "./art/ships/ship_venator_cruiser.svg"
+  },
+  {
+    "id": "ship_mc80_liberty",
+    "name": "MC80 Mon Calamari Star Cruiser",
+    "model": "mc80",
+    "status": "reference",
+    "art": "./art/ships/ship_mc80_liberty.svg"
+  },
+  {
+    "id": "ship_sith_fury",
+    "name": "Fury-Class Imperial Interceptor",
+    "model": "fury",
+    "status": "legends",
+    "art": "./art/ships/ship_sith_fury.svg"
+  },
+  {
+    "id": "ship_stealthx",
+    "name": "StealthX Shadow Starfighter",
+    "model": "xwing",
+    "status": "legends",
+    "art": "./art/ships/ship_stealthx.svg"
+  },
+  {
+    "id": "ship_derriphan_battleship",
+    "name": "Derriphan-Class Sith Battleship",
+    "model": "derriphan",
+    "status": "legends",
+    "art": "./art/ships/ship_derriphan_battleship.svg"
+  },
+  {
+    "id": "ship_tetan_koros_cruiser",
+    "name": "Tetan Koros-Pattern Battlecruiser",
+    "model": "koros",
+    "status": "concept",
+    "art": "./art/ships/ship_tetan_koros_cruiser.svg"
+  },
+  {
+    "id": "ship_cx133_chaos_fighter",
+    "name": "CX-133 Chaos Starfighter",
+    "model": "chaos",
+    "status": "legends",
+    "art": "./art/ships/ship_cx133_chaos_fighter.svg"
+  },
+  {
+    "id": "ship_star_gale_explorer",
+    "name": "Starbreaker-Pattern Hyperspace Scout",
+    "model": "scout",
+    "status": "concept",
+    "art": "./art/ships/ship_star_gale_explorer.svg"
+  },
+  {
+    "id": "ship_aurek_strikefighter",
+    "name": "Aurek-Class Tactical Strikefighter",
+    "model": "aurek",
+    "status": "legends",
+    "art": "./art/ships/ship_aurek_strikefighter.svg"
+  },
+  {
+    "id": "ship_sith_interdictor_leviathan",
+    "name": "Interdictor-Class Sith Command Cruiser",
+    "model": "interdictor",
+    "status": "legends",
+    "art": "./art/ships/ship_sith_interdictor_leviathan.svg"
+  },
+  {
+    "id": "ship_dynamic_ebon_freighter",
+    "name": "Dynamic-Class Smuggler Freighter",
+    "model": "ebon",
+    "status": "legends",
+    "art": "./art/ships/ship_dynamic_ebon_freighter.svg"
+  },
+  {
+    "id": "ship_fairwind_jedi_gunship",
+    "name": "Fairwind-Class Army of Light Gunship",
+    "model": "fairwind",
+    "status": "concept",
+    "art": "./art/ships/ship_fairwind_jedi_gunship.svg"
+  },
+  {
+    "id": "ship_brotherhood_corsair",
+    "name": "Brotherhood of Darkness Corsair Cruiser",
+    "model": "corsair",
+    "status": "legends",
+    "art": "./art/ships/ship_brotherhood_corsair.svg"
+  },
+  {
+    "id": "ship_cf9_crossfire",
+    "name": "CF9 Crossfire Alliance Starfighter",
+    "model": "crossfire",
+    "status": "legends",
+    "art": "./art/ships/ship_cf9_crossfire.svg"
+  },
+  {
+    "id": "ship_mynock_assault_boat",
+    "name": "Helot-Class Custom Assault Transport (Mynock)",
+    "model": "mynock",
+    "status": "legends",
+    "art": "./art/ships/ship_mynock_assault_boat.svg"
+  },
+  {
+    "id": "ship_pellaeon_star_destroyer",
+    "name": "Pellaeon-Class Star Destroyer",
+    "model": "pellaeon",
+    "status": "legends",
+    "art": "./art/ships/ship_pellaeon_star_destroyer.svg"
+  },
+  {
+    "id": "ship_arc170_starfighter",
+    "name": "Incom/Subpro ARC-170 Heavy Starfighter",
+    "model": "arc170",
+    "status": "reference",
+    "art": "./art/ships/ship_arc170_starfighter.svg"
+  },
+  {
+    "id": "ship_naboo_n1_starfighter",
+    "name": "Theed Palace N-1 Royal Starfighter",
+    "model": "n1",
+    "status": "reference",
+    "art": "./art/ships/ship_naboo_n1_starfighter.svg"
+  },
+  {
+    "id": "ship_bwing_assault",
+    "name": "Slayn & Korpil A/SF-01 B-Wing Assault Fighter",
+    "model": "bwing",
+    "status": "reference",
+    "art": "./art/ships/ship_bwing_assault.svg"
+  },
+  {
+    "id": "ship_tie_phantom_stealth",
+    "name": "Sienar TIE/ph Phantom Stealth Fighter",
+    "model": "phantom",
+    "status": "legends",
+    "art": "./art/ships/ship_tie_phantom_stealth.svg"
+  },
+  {
+    "id": "ship_fang_protector",
+    "name": "Concord Dawn Fang-Class Protector Fighter",
+    "model": "fang",
+    "status": "reference",
+    "art": "./art/ships/ship_fang_protector.svg"
+  },
+  {
+    "id": "ship_dreadnought_heavy_cruiser",
+    "name": "Rendili Dreadnought-Class Heavy Cruiser",
+    "model": "dreadnought",
+    "status": "legends",
+    "art": "./art/ships/ship_dreadnought_heavy_cruiser.svg"
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "id": "galactic_republic",
+    "name": "Galactic Republic",
+    "status": "reference",
+    "label": "Reference-based crest"
+  },
+  {
+    "id": "jedi_order",
+    "name": "Jedi Order",
+    "status": "reference",
+    "label": "Reference-based crest"
+  },
+  {
+    "id": "sith_empire",
+    "name": "Sith Empire",
+    "status": "legends",
+    "label": "Legends-inspired crest"
+  },
+  {
+    "id": "cis_separatists",
+    "name": "Confederacy of Independent Systems",
+    "status": "reference",
+    "label": "Reference-based crest"
+  },
+  {
+    "id": "galactic_empire",
+    "name": "Galactic Empire",
+    "status": "reference",
+    "label": "Reference-based crest"
+  },
+  {
+    "id": "rebel_alliance",
+    "name": "Alliance to Restore the Republic",
+    "status": "reference",
+    "label": "Reference-based crest"
+  },
+  {
+    "id": "new_republic",
+    "name": "The New Republic",
+    "status": "interpretation",
+    "label": "Stylized lore interpretation"
+  },
+  {
+    "id": "first_order",
+    "name": "The First Order",
+    "status": "reference",
+    "label": "Reference-based crest"
+  },
+  {
+    "id": "resistance",
+    "name": "The Resistance",
+    "status": "reference",
+    "label": "Reference-based crest"
+  },
+  {
+    "id": "mandalorians",
+    "name": "Mandalorian Clans",
+    "status": "reference",
+    "label": "Reference-based crest"
+  },
+  {
+    "id": "hutt_cartel",
+    "name": "Hutt Cartel",
+    "status": "game-marker",
+    "label": "Unofficial game marker"
+  },
+  {
+    "id": "crimson_dawn",
+    "name": "Crimson Dawn",
+    "status": "interpretation",
+    "label": "Stylized lore interpretation"
+  },
+  {
+    "id": "pyke_syndicate",
+    "name": "Pyke Syndicate",
+    "status": "game-marker",
+    "label": "Unofficial game marker"
+  },
+  {
+    "id": "bounty_hunters_guild",
+    "name": "Bounty Hunters' Guild",
+    "status": "game-marker",
+    "label": "Unofficial game marker"
+  },
+  {
+    "id": "independent_civilian",
+    "name": "Independent Civilian",
+    "status": "game-marker",
+    "label": "Unofficial game marker"
+  },
+  {
+    "id": "chiss_ascendancy",
+    "name": "Chiss Ascendancy",
+    "status": "game-marker",
+    "label": "Unofficial game marker"
+  },
+  {
+    "id": "black_sun",
+    "name": "Black Sun Syndicate",
+    "status": "interpretation",
+    "label": "Stylized lore interpretation"
+  },
+  {
+    "id": "corporate_sector_authority",
+    "name": "Corporate Sector Authority",
+    "status": "game-marker",
+    "label": "Unofficial game marker"
+  },
+  {
+    "id": "eternal_alliance",
+    "name": "Zakuul & Eternal Throne",
+    "status": "game-marker",
+    "label": "Unofficial game marker"
+  }
+]

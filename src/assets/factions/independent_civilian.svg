@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#f6d79c">
-  <circle cx="60" cy="60" r="56" fill="none" stroke="#f6d79c" stroke-width="3" stroke-dasharray="81 7" transform="rotate(8 60 60)"/>
-  <path transform="translate(10 10)" fill-rule="evenodd" d="M50 7 58 42 91 50 58 58 50 93 42 58 9 50 42 42ZM50 39 39 50 50 61 61 50ZM64 21 80 18 76 35ZM36 79 20 82 24 65Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Independent Civilian — Unofficial game marker" color="#AABBCD" fill="currentColor"><title>Independent Civilian — Unofficial game marker</title><circle cx="60" cy="60" r="45" fill="none" stroke="currentColor" stroke-width="5"/><path d="M60 15L70 50 105 60 70 70 60 105 50 70 15 60 50 50Z"/></svg>

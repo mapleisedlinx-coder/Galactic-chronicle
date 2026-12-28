@@ -78,6 +78,7 @@ export function ShipyardView({ panel }: { panel: Props }) {
                     <StarshipBlueprintSvg
                       shipClass={ship.class}
                       shipName={ship.name}
+                      shipId={ship.id}
                       weaponCount={Math.max(1, Math.min(4, Math.ceil(ship.combat_rating / 28)))}
                       shieldRating={Math.min(100, Math.max(30, ship.combat_rating))}
                       compact

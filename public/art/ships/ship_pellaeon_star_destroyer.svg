@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Pellaeon-Class Star Destroyer · LEGENDS · ARTISTIC INTERPRETATION">
+<title>Pellaeon-Class Star Destroyer · LEGENDS · ARTISTIC INTERPRETATION</title>
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#273848" stroke-width=".65"/></pattern><radialGradient id="glow"><stop stop-color="#83A0B2" stop-opacity=".2"/><stop offset="1" stop-color="#07101b" stop-opacity="0"/></radialGradient></defs>
+<style>.body{fill:#213245;stroke:#83A0B2;stroke-width:1.7;stroke-linejoin:round}.dark{fill:#101b29;stroke:#83A0B2;stroke-width:1.4;stroke-linejoin:round}.glass{fill:#73cdeb;fill-opacity:.42;stroke:#c3e7fa;stroke-width:1.2}.trim{fill:#83A0B2;fill-opacity:.78;stroke:#83A0B2;stroke-width:1.1}.line{fill:none;stroke:#83A0B2;stroke-width:1.1}</style>
+<rect width="320" height="180" fill="#09121d"/><rect width="320" height="180" fill="url(#grid)"/><rect width="320" height="180" fill="url(#glow)"/>
+<path d="M14 25V13H43M277 13H306V25M14 155V167H43M277 167H306V155" fill="none" stroke="#83A0B2" stroke-width="1.3"/>
+<g transform="translate(0 -1) scale(1 .97)"><path class="body" d="M160 8 L111 54 24 151 296 151 209 54Z"/><path class="dark" d="M160 18 L110 145 210 145Z"/><path class="trim" d="M146 64 H174 L182 108 H138Z"/><rect x="139" y="60" width="42" height="17" rx="3" class="glass"/></g>
+<text x="8" y="9" fill="#83A0B2" font-size="6.3" font-family="monospace">LEGENDS · ARTISTIC INTERPRETATION</text>
+</svg>

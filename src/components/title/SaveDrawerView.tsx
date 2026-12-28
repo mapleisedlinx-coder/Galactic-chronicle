@@ -92,7 +92,7 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                     data-testid={'save-card-' + slot.slotId}
                     data-occupied={!slot.isEmpty}
                     style={!slot.isEmpty ? {'--file-accent':livery.light,
-                      '--file-art':'url("' + new URL(slot.factionId ? factionArt(slot.factionId) : era?.bannerImage || factionArt(), document.baseURI).href + '")'} as React.CSSProperties : undefined}
+                      '--file-art':'url("' + new URL(slot.factionId ? factionArt(slot.factionId,era?.id) : era?.bannerImage || factionArt(), document.baseURI).href + '")'} as React.CSSProperties : undefined}
                     className={`rounded-lg border p-3.5 space-y-2.5 ${
                       isSelected
                         ? 'border-[#D98A2B] bg-[#171D26]'

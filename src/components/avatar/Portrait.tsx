@@ -1,7 +1,7 @@
 import { designFor } from '../../engine/starlight';
 import React from 'react';
 import { type CharacterVisualProfile } from '../../engine/characterVisual';
-import { MandalorianBeskarSvg } from './ArmoredPortrait';
+import { MandalorianBeskarSvg, ServiceHelmetSvg } from './ArmoredPortrait';
 import { WookieeSculptedSvg } from './SpeciesPortrait';
 
 // A travel poster in miniature. The same face and uniform layers are used in
@@ -88,7 +88,7 @@ export const HighDetailPortraitSvg: React.FC<{
       <path d="M8 19l2-8 2 8 6 2-6 1-2 9-2-9-6-1ZM111 81l1-6 1 6 5 1-5 1-1 6-1-6-5-1Z" fill="#fff2cd" />
       <path d="M0 128V90H7V81H13V95H19V86H34V128H96V80H102V91H111V99H120V84H128V128Z" fill={ink} opacity=".74"/>
 
-      {profile.wearsMandoHelmet ? (
+      {profile.serviceHelmet ? (<ServiceHelmetSvg profile={profile} uid={uid}/>) : profile.wearsMandoHelmet ? (
         <MandalorianBeskarSvg profile={profile} uid={uid} />
       ) : profile.headFeature === 'wookiee_fur' ? (
         <WookieeSculptedSvg profile={profile} uid={uid} />
@@ -158,7 +158,7 @@ export const HighDetailPortraitSvg: React.FC<{
 
           {profile.headFeature === 'nautolan_tresses' && (
             <g>
-              {[28, 38, 48, 80, 90, 100].map((tx, idx) => (
+              {[21, 27, 34, 41, 48, 80, 87, 94, 101, 107].map((tx, idx) => (
                 <path
                   key={tx}
                   d={`M${tx < 64 ? tx + 10 : tx - 10} 46 C${tx} 68, ${tx + (idx % 2 === 0 ? -4 : 4)} 96, ${tx} 126`}
@@ -258,14 +258,14 @@ export const HighDetailPortraitSvg: React.FC<{
               <polygon points="64,104 71,112 64,120 57,112" fill={profile.outfitTrim} opacity="0.85" />
             </g>
           )}
-          {profile.attireStyle === 'imperial_uniform' && (
+          {(profile.attireStyle === 'imperial_uniform'||profile.attireStyle==='first_order_uniform'||profile.attireStyle==='chiss_uniform'||profile.attireStyle==='separatist_uniform'||profile.attireStyle==='sith_uniform') && (
             <g>
               <path d="M52 88 H76 L74 96 H54 Z" fill="#232B36" stroke="#94A3B8" strokeWidth="1" />
               <line x1="64" y1="96" x2="64" y2="128" stroke="#18202B" strokeWidth="2" />
-              <rect x="75" y="102" width="16" height="9" rx="1.5" fill="#18202C" stroke="#94A3B8" strokeWidth="0.8" />
-              <rect x="77" y="104" width="3.5" height="5" fill="#EF4444" />
-              <rect x="81.5" y="104" width="3.5" height="5" fill="#38BDF8" />
-              <rect x="86" y="104" width="3.5" height="5" fill="#38BDF8" />
+              <rect x="75" y="102" width="16" height="9" rx="1.5" fill="#18202C" stroke="#94A3B8" strokeWidth="0.8" opacity={profile.attireStyle==='imperial_uniform'?1:0} />
+              <rect x="77" y="104" width="3.5" height="5" fill="#EF4444" opacity={profile.attireStyle==='imperial_uniform'?1:0}/>
+              <rect x="81.5" y="104" width="3.5" height="5" fill="#38BDF8" opacity={profile.attireStyle==='imperial_uniform'?1:0}/>
+              <rect x="86" y="104" width="3.5" height="5" fill="#38BDF8" opacity={profile.attireStyle==='imperial_uniform'?1:0}/>
             </g>
           )}
           {profile.attireStyle === 'republic_uniform' && (
@@ -515,7 +515,7 @@ export const HighDetailPortraitSvg: React.FC<{
                     <g key={x} transform={`translate(${x} ${eyeY}) scale(${x < 64 ? 1 : -1} ${isChild ? 1.25 : 1})`}>
                       <path d="M-7 -1Q-3 -6 6 0Q0 5 -7 -1Z" fill={profile.headFeature === 'chiss_hair' ? '#db2526' : '#fff0db'} />
                       <circle cy="-.5" r="2.9" fill={profile.eyeColor} />
-                      <circle cy="-.5" r="1.8" fill="#090e18" />
+                      {profile.headFeature!=='chiss_hair'&&<circle cy="-.5" r="1.8" fill="#090e18" />}
                       <path d="M-8 -2Q-2 -6 6 0Q0 -2 -6 0Z" fill={ink} />
                       <circle cx="-1" cy="-1.3" r=".85" fill="#fffcfa"/>
                     </g>
@@ -685,7 +685,7 @@ export const HighDetailPortraitSvg: React.FC<{
           )}
 
           {/* Command rank insignia chest plaque */}
-          {profile.rankInsigniaBars > 0 && !profile.isIncarcerated && (
+          {profile.rankInsigniaBars > 0 && !profile.isIncarcerated && profile.attireStyle==='imperial_uniform' && (
             <g data-portrait-evolution={`rank-bars-${profile.rankInsigniaBars}`}>
               <rect
                 x="44"

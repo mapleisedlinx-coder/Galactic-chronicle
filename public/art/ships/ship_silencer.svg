@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="TIE/vn Silencer Interceptor · LORE REFERENCE · ARTISTIC SILHOUETTE">
+<title>TIE/vn Silencer Interceptor · LORE REFERENCE · ARTISTIC SILHOUETTE</title>
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#273848" stroke-width=".65"/></pattern><radialGradient id="glow"><stop stop-color="#9A6F82" stop-opacity=".2"/><stop offset="1" stop-color="#07101b" stop-opacity="0"/></radialGradient></defs>
+<style>.body{fill:#213245;stroke:#9A6F82;stroke-width:1.7;stroke-linejoin:round}.dark{fill:#101b29;stroke:#9A6F82;stroke-width:1.4;stroke-linejoin:round}.glass{fill:#73cdeb;fill-opacity:.42;stroke:#c3e7fa;stroke-width:1.2}.trim{fill:#9A6F82;fill-opacity:.78;stroke:#9A6F82;stroke-width:1.1}.line{fill:none;stroke:#9A6F82;stroke-width:1.1}</style>
+<rect width="320" height="180" fill="#09121d"/><rect width="320" height="180" fill="url(#grid)"/><rect width="320" height="180" fill="url(#glow)"/>
+<path d="M14 25V13H43M277 13H306V25M14 155V167H43M277 167H306V155" fill="none" stroke="#9A6F82" stroke-width="1.3"/>
+<g transform="translate(0 -1) scale(1 .97)"><path class="body" d="M160 15 L178 60 180 127 160 154 140 127 142 60Z"/><path class="dark" d="M144 58 L61 13 34 29 78 81 34 135 61 151 144 113Z"/><path class="trim" d="M61 24 L92 78 62 139"/><g transform="translate(320 0) scale(-1 1)"><path class="dark" d="M144 58 L61 13 34 29 78 81 34 135 61 151 144 113Z"/><path class="trim" d="M61 24 L92 78 62 139"/></g><ellipse cx="160" cy="77" rx="12" ry="30" class="glass"/></g>
+<text x="8" y="9" fill="#9A6F82" font-size="6.3" font-family="monospace">LORE REFERENCE · ARTISTIC SILHOUETTE</text>
+</svg>

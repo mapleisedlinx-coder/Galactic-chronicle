@@ -109,7 +109,7 @@ test('resolves rank plaques across tiers 1 through 20 with progressive rows and 
 
   const mid = resolveRankPlaqueSpec({ rankTier: 8, factionId: 'galactic_republic' });
   assert.equal(mid.style, 'republic');
-  assert.equal(mid.codeCylinders, 1);
+  assert.equal(mid.codeCylinders, 0, "Republic credentials are not Imperial code cylinders");
 
   const grand = resolveRankPlaqueSpec({ rankTier: 20, factionId: 'galactic_empire' });
   assert.equal(grand.rows.length, 2);

@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512">
-  <rect width="128" height="128" rx="24" fill="#071823"/>
-  <circle cx="64" cy="64" r="39" stroke="#ff9d42" stroke-width="5" fill="none"/>
-  <path d="M13 83L41 68 45 74 22 82Q40 84 81 67L107 53 88 53 92 46Q138 40 99 66Q45 94 13 88Z" fill="#ffb34d" stroke="#071823" stroke-width="3"/>
-  <path d="M64 13L72 53 92 61 72 67 64 99 56 67 36 61 56 53Z" fill="#ffefca" stroke="#071823" stroke-width="3"/>
-  <path d="M64 42L69 61 64 77 59 61Z" fill="#ee7127"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Galactic Chronicle — independent fan game</title><defs><radialGradient id="n"><stop stop-color="#1b3445"/><stop offset="1" stop-color="#07111b"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#n)"/><circle cx="256" cy="256" r="165" fill="none" stroke="#d9b06a" stroke-width="8"/><circle cx="256" cy="256" r="140" fill="none" stroke="#58758a" stroke-width="3" stroke-dasharray="8 16"/><ellipse cx="256" cy="256" rx="154" ry="62" transform="rotate(-34 256 256)" fill="none" stroke="#89c7dc" stroke-width="7"/><path d="M256 84L280 225 428 256 280 282 256 428 231 282 84 256 231 225Z" fill="#d9b06a"/><circle cx="256" cy="256" r="52" fill="#132739" stroke="#e4c592" stroke-width="5"/><circle cx="256" cy="256" r="19" fill="#8ad6ea"/><circle cx="371" cy="159" r="13" fill="#c2dee9"/></svg>

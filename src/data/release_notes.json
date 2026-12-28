@@ -1,21 +1,53 @@
 {
-  "version": "9.0.0",
-  "codename": "Your Own Star Wars Story",
-  "releasedLabel": "Version 9.0.0",
-  "summary": "Every profession now has its own long career story. Childhood ambitions, school friends, family disagreements, squadmates, rivals and former political opponents can return across decades. Failures remain in the record but recovery is possible; heirs inherit real memories, people and choices, not just money.",
+  "version": "9.1.0",
+  "codename": "Galactic Visual Codex",
+  "releasedLabel": "Version 9.1.0",
+  "summary": "A complete new scene-art collection, verified lore distinctions between Canon and Legends, faction insignia, 46 tailored spacecraft and vehicle silhouettes, named planet landscapes, new 9.0 story art, and role-sensitive uniforms. Original art and explicitly labeled interpretations, not studio-certified images.",
   "roadmap": [
     {
-      "version": "9.1",
+      "version": "9.2",
       "title": "Complete experience",
-      "goal": "Further streamline loading, search and mobile controls; deepen custody, financing and living political careers."
+      "goal": "Further streamline loading, search, UI controls and the economy."
     },
     {
-      "version": "9.2",
+      "version": "9.3",
       "title": "A Galaxy of Stories",
-      "goal": "Expand the number of unique events per profession, planet and faction, and add more multi-generation family consequences."
+      "goal": "Expand unique profession, planet, and faction events."
     }
   ],
   "highlights": [
+    {
+      "id": "v91_eras",
+      "title": "A galaxy rebuilt visually",
+      "metric": "15 eras · 19 factions",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "New cinematic environments, named locations, updated faction marker geometry and clearly identified Canon or Legends eras. Original visual interpretations rather than official screenshots."
+    },
+    {
+      "id": "v91_planets",
+      "title": "The right landscape for the right world",
+      "metric": "Named planet atlas",
+      "category": "artwork",
+      "jumpTarget": "galaxy",
+      "summary": "Crait salt, Kamino oceans, Korriban tombs, Dagobah swamps and more. Known-world art is used in arrivals, My Life, Horizons and the gallery; generic vistas are marked as illustrative."
+    },
+    {
+      "id": "v91_ships",
+      "title": "Recognize your own ship",
+      "metric": "46 model illustrations",
+      "category": "artwork",
+      "jumpTarget": "assets",
+      "summary": "Each catalog craft has its own stylized model image and clear reference/interpretation label. Compare X-wings, TIE-family craft, freighters, repulsors and Legends vessels in the gallery."
+    },
+    {
+      "id": "v91_stories",
+      "title": "New faces and places",
+      "metric": "43+ new bitmap scenes",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "New story art for training, recovery, family, retirement and inherited choices. Distinct uniforms and armor respond to the actual job, faction and age."
+    },
     {
       "id": "v90_professions",
       "title": "A profession for a lifetime",

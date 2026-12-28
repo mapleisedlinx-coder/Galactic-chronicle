@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Slayn &amp; Korpil A/SF-01 B-Wing Assault Fighter · LORE REFERENCE · ARTISTIC SILHOUETTE">
+<title>Slayn &amp; Korpil A/SF-01 B-Wing Assault Fighter · LORE REFERENCE · ARTISTIC SILHOUETTE</title>
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#273848" stroke-width=".65"/></pattern><radialGradient id="glow"><stop stop-color="#CE7758" stop-opacity=".2"/><stop offset="1" stop-color="#07101b" stop-opacity="0"/></radialGradient></defs>
+<style>.body{fill:#213245;stroke:#CE7758;stroke-width:1.7;stroke-linejoin:round}.dark{fill:#101b29;stroke:#CE7758;stroke-width:1.4;stroke-linejoin:round}.glass{fill:#73cdeb;fill-opacity:.42;stroke:#c3e7fa;stroke-width:1.2}.trim{fill:#CE7758;fill-opacity:.78;stroke:#CE7758;stroke-width:1.1}.line{fill:none;stroke:#CE7758;stroke-width:1.1}</style>
+<rect width="320" height="180" fill="#09121d"/><rect width="320" height="180" fill="url(#grid)"/><rect width="320" height="180" fill="url(#glow)"/>
+<path d="M14 25V13H43M277 13H306V25M14 155V167H43M277 167H306V155" fill="none" stroke="#CE7758" stroke-width="1.3"/>
+<g transform="translate(0 -1) scale(1 .97)"><path class="body" d="M144 14 H176 L180 151 166 165 140 151Z"/><circle cx="160" cy="27" r="22" class="body"/><circle cx="160" cy="27" r="13" class="glass"/><rect x="130" y="67" width="60" height="29" rx="4" class="dark"/><path class="body" d="M145 94 L48 99 45 111 145 115Z"/><rect x="49" y="101" width="20" height="9" rx="2" class="trim"/><g transform="translate(320 0) scale(-1 1)"><path class="body" d="M145 94 L48 99 45 111 145 115Z"/><rect x="49" y="101" width="20" height="9" rx="2" class="trim"/></g><rect x="149" y="129" width="22" height="24" rx="2" class="trim"/></g>
+<text x="8" y="9" fill="#CE7758" font-size="6.3" font-family="monospace">LORE REFERENCE · ARTISTIC SILHOUETTE</text>
+</svg>

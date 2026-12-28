@@ -1,3 +1,4 @@
+import { namedPlanetVisual } from './loreVisuals';
 import { eventStill } from './starlight';
 import type { CharacterState, EventCategory, GameCatalog } from './types';
 import type { AnimatedSceneKey } from './animatedEventScenes';
@@ -233,13 +234,14 @@ export function resolvePlanetBiomeVisual(
   const biomeKey = resolvePlanetBiomeKey(planetId, region, biomeHint);
   const meta = PLANET_BIOME_META[biomeKey];
   const worldLabel = planetName || planetId || 'Galactic World';
+  const named=namedPlanetVisual(planetId);
   return {
     biomeKey,
-    biomeLabel: meta.label,
-    imageUrl: PLANET_BIOME_IMAGES[biomeKey],
+    biomeLabel: named?.label??meta.label,
+    imageUrl: named?.art??PLANET_BIOME_IMAGES[biomeKey],
     accentHex: meta.accentHex,
     fallbackGradient: meta.fallbackGradient,
-    altText: `${worldLabel} — ${meta.label} vista`,
+    altText: named?`${worldLabel} — ${named.label} (original lore-inspired illustration)`:`${worldLabel} — ${meta.label} (generic regional illustration)`,
   };
 }
 
@@ -417,9 +419,9 @@ export function resolveGalacticAtmosphere(
     secondaryHex: palette.secondaryHex,
     secondaryRgb: palette.secondaryRgb,
     accentLabel: palette.label,
-    biomeName: biomeMeta.label,
+    biomeName: namedPlanetVisual(planet?.id??state.currentPlanetId)?.label??biomeMeta.label,
     biomeKey,
-    biomeImageUrl: PLANET_BIOME_IMAGES[biomeKey],
+    biomeImageUrl: namedPlanetVisual(planet?.id??state.currentPlanetId)?.art??PLANET_BIOME_IMAGES[biomeKey],
     biomeGlowTop: biomeMeta.glowTop,
     biomeGlowBottom: biomeMeta.glowBottom,
     portraitRingColor: palette.accentHex,

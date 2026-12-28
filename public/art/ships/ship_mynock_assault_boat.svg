@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Helot-Class Custom Assault Transport (Mynock) · LEGENDS · ARTISTIC INTERPRETATION">
+<title>Helot-Class Custom Assault Transport (Mynock) · LEGENDS · ARTISTIC INTERPRETATION</title>
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#273848" stroke-width=".65"/></pattern><radialGradient id="glow"><stop stop-color="#9C8EA4" stop-opacity=".2"/><stop offset="1" stop-color="#07101b" stop-opacity="0"/></radialGradient></defs>
+<style>.body{fill:#213245;stroke:#9C8EA4;stroke-width:1.7;stroke-linejoin:round}.dark{fill:#101b29;stroke:#9C8EA4;stroke-width:1.4;stroke-linejoin:round}.glass{fill:#73cdeb;fill-opacity:.42;stroke:#c3e7fa;stroke-width:1.2}.trim{fill:#9C8EA4;fill-opacity:.78;stroke:#9C8EA4;stroke-width:1.1}.line{fill:none;stroke:#9C8EA4;stroke-width:1.1}</style>
+<rect width="320" height="180" fill="#09121d"/><rect width="320" height="180" fill="url(#grid)"/><rect width="320" height="180" fill="url(#glow)"/>
+<path d="M14 25V13H43M277 13H306V25M14 155V167H43M277 167H306V155" fill="none" stroke="#9C8EA4" stroke-width="1.3"/>
+<g transform="translate(0 -1) scale(1 .97)"><path class="body" d="M160 15 Q133 16 114 42 L75 79 73 128 122 152 198 152 247 128 245 79 206 42 Q187 16 160 15Z"/><ellipse cx="160" cy="38" rx="26" ry="14" class="glass"/><rect x="85" y="89" width="30" height="39" rx="8" class="dark"/><g transform="translate(320 0) scale(-1 1)"><rect x="85" y="89" width="30" height="39" rx="8" class="dark"/></g><path class="trim" d="M134 108 H186 V144 H134Z"/></g>
+<text x="8" y="9" fill="#9C8EA4" font-size="6.3" font-family="monospace">LEGENDS · ARTISTIC INTERPRETATION</text>
+</svg>

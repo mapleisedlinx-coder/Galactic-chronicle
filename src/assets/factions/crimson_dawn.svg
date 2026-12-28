@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#ff8c98">
-  <circle cx="60" cy="60" r="56" fill="none" stroke="#ff8c98" stroke-width="3" stroke-dasharray="81 7" transform="rotate(8 60 60)"/>
-  <path transform="translate(10 10)" fill-rule="evenodd" d="M7 56A43 43 0 0 1 93 56H81A31 31 0 0 0 19 56ZM25 55A25 25 0 0 1 75 55ZM10 62H90L81 72H19ZM27 78H73L61 87H39Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Crimson Dawn — Stylized lore interpretation" color="#CF565C" fill="currentColor"><title>Crimson Dawn — Stylized lore interpretation</title><circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width="8"/><path d="M23 72A37 37 0 0 1 97 72H23Z"/><path d="M24 78H96V87H24Z"/></svg>
