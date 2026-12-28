@@ -13,13 +13,17 @@ import { answerTurningPoint, turningPointStories } from '../src/engine/turningPo
 import { book } from '../src/engine/turningPoints/record.ts';
 import { relationshipOffer, takeSmallAction } from '../src/engine/yearChoices.ts';
 import { contactInvitations, contactReplyLocked, replyToContact } from '../src/engine/contactLives.ts';
+import { sagaStories, book as sagaBook } from '../src/engine/lifeSaga/index.ts';
+import { lifePathStories } from '../src/engine/lifePath.ts';
+import { applyForJob, getJobsForEra, continueAsChild } from '../src/engine/engine.ts';
 import { canVisit, socialLock } from '../src/engine/closeTies.ts';
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
-const galaxyAlive=process.argv.includes('--galaxy-alive');
+const ownStory=process.argv.includes('--own-story');
+const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {} };
+const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {} };
 for (let i = start; i < start + count; i++) {
   const era = BASE_CATALOG.eras[i % BASE_CATALOG.eras.length];
   const rng = makeSeededRng(82000 + i);
@@ -116,6 +120,38 @@ for (let i = start; i < start + count; i++) {
         results.contacts++;
       }
     }
+    if(ownStory){
+      // Fresh lives, actual normal hiring gates and voluntary choices only.
+      if(s.age>=16&&!s.currentJobId&&!s.prison&&!s.pendingEventId){
+        for(const job of getJobsForEra(c,s.eraId,s.factionId).filter(j=>j.rankTier===1)){
+          const hired=applyForJob(s,job.id,c,rng);
+          if(hired.success){s=hired.state;break;}
+        }
+      }
+      for(const prefix of ['school-focus','school-apprentice','school-graduation','profession-case','household-budget','household-mentor']){
+        const scene=lifePathStories(s,c).find(x=>x.id.startsWith(prefix));
+        const choice=scene?.choices.find(x=>!x.lock);
+        if(choice)s=choice.run();
+      }
+      const offered=sagaStories(s,c).map(x=>x.id);
+      for(const id of offered){
+        const scene=sagaStories(s,c).find(x=>x.id===id);
+        const choices=scene?.choices.filter(x=>!x.lock)??[];
+        if(!choices.length)continue;
+        const picked=choices[(i+s.age)%choices.length];
+        const prior=s;
+        s=picked.run();
+        assert.notEqual(s,prior,label+' '+id);
+        assert.equal(s.credits,prior.credits,label+' no involuntary fee');
+        assert.ok(!sagaStories(s,c).some(x=>x.id===id),label+' one decision per chapter');
+        const key=id.replace(/^(saga-career-(?:training|review|senior|retirement|recovery)).*$/,'$1').replace(/^saga-heir-.*/,'saga-heir');
+        results.sagaChoices[key]=(results.sagaChoices[key]??0)+1;
+      }
+      const b=sagaBook(s);
+      assert.equal(b.owner,s.id,label+' archive owner');
+      assert.ok(b.threads.length<=5&&b.inheritance.length<=4,label+' bounded chapters');
+      for(const t of b.threads)assert.ok(t.chapters.length<=3,label+' bounded storyline');
+    }
     if (!galaxyAlive && s.age % 20 === 16) {
       const restored = migrateCharacterState(JSON.parse(JSON.stringify(s)));
       assert.deepEqual(personalMail(restored,c).map(l => l.key), personalMail(s,c).map(l => l.key),label);
@@ -128,6 +164,21 @@ for (let i = start; i < start + count; i++) {
     assert.ok(next.age <= next.lifespanMax && Object.values(next.stats).every(Number.isFinite),label);
     s = next;
     results.years++;
+  }
+  if(ownStory&&s.relationships.some(r=>r.isChild&&r.alive!==false)){
+    const child=s.relationships.find(r=>r.isChild&&r.alive!==false&&r.age>=6)??s.relationships.find(r=>r.isChild&&r.alive!==false);
+    const eraCatalog=catalogs.get(s.eraId);
+    const inherited=continueAsChild(s,child.id,eraCatalog,rng);
+    assert.ok(inherited.success,'case '+i+' succession');
+    let heir=inherited.state;
+    assert.equal(sagaBook(heir).owner,heir.id);
+    assert.equal(Object.keys(sagaBook(heir).careers).length,0,'parent career not inherited');
+    assert.ok(sagaBook(heir).inheritance.length<=4);
+    results.dynastyHandoffs++;
+    for(const id of sagaStories(heir,eraCatalog).filter(t=>t.id.startsWith('saga-heir-')).map(t=>t.id)){
+      const story=sagaStories(heir,eraCatalog).find(t=>t.id===id);
+      if(story){const before=heir;heir=story.choices[0].run();assert.notEqual(heir,before);results.inheritedDecisions++;}
+    }
   }
   results.lives++;
   if (results.lives % 25 === 0) console.log(JSON.stringify(results));

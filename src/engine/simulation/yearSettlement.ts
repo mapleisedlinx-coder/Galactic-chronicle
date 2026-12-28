@@ -1,3 +1,4 @@
+import { syncServicePeople } from '../lifeSaga/service';
 import { tickLifePath } from '../lifePath';
 import { personalYear } from '../personalYear';
 import { tickContactLives } from '../contactLives';
@@ -52,6 +53,7 @@ export function finishYear(
   end = tickWorkplaceYear(end, catalog);
   end = advanceBusinessEmpireOnAgeUp(state, end, catalog);
   end = personalYear(state, end);
+  end = syncServicePeople(end);
   end = tickContactLives(state,end,catalog);
   end = tickLifePath(state,end);
 

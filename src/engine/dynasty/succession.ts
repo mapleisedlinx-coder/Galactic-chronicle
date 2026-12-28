@@ -1,3 +1,4 @@
+import { inheritStorySaga } from '../lifeSaga/inherit';
 import { inheritLifePath } from '../lifePath';
 import { inheritLine } from '../infiniteLives';
 import { inheritAncestralEchoesForHeir } from '../ancestralEchoes';
@@ -759,6 +760,7 @@ export function continueAsChild(
   hydratedChildState = inheritBusinessEmpireForHeir(parentState, hydratedChildState);
   hydratedChildState = inheritLine(parentState, hydratedChildState);
   hydratedChildState = inheritLifePath(parentState, hydratedChildState, child);
+  hydratedChildState = inheritStorySaga(parentState, hydratedChildState, child);
   const archivedTies = archiveCloseTiesForHeir(parentState);
   if (archivedTies) {
     hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };

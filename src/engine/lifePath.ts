@@ -27,7 +27,7 @@ export const householdPlans: Record<Budget,{label:string;perChild:number;summary
 };
 type Case = { jobId:string; job:string; profession:Profession; year:number; choice:CareerChoice; contact?:string; closed?:boolean };
 export type LifePath = {
-  focus?:SchoolFocus; schoolYear?:number; graduation?:'scholarship'|'reference'; benefitUsed?:boolean;
+  focus?:SchoolFocus; schoolYear?:number; schoolProjectYear?:number; graduation?:'scholarship'|'reference'; benefitUsed?:boolean;
   cases?:Case[]; budget?:Budget; budgetYear?:number; familySettledYear?:number;
   inherited?:{parent:string; focus:SchoolFocus; sessions:number};
 };
@@ -73,10 +73,14 @@ function addPerson(s:Life,r:RelationshipRecord):Life {
 function schoolContact(s:Life,focus:SchoolFocus) {
   return 'school-focus/'+focus+'/'+s.id;
 }
+function canChooseOwnSchool(s:Life):boolean {
+  const p=path(s);
+  return !p.focus||!!(p.inherited&&p.schoolProjectYear==null&&!s.relationships.some(r=>r.id.startsWith('school-focus/')&&r.id.endsWith('/'+s.id)));
+}
 export function chooseSchoolFocus(s:Life,focus:SchoolFocus):Life {
-  if(!enabled(s)||s.age<6||s.age>15||path(s).focus||!Object.hasOwn(schoolFocuses,focus)) return s;
+  if(!enabled(s)||s.age<6||s.age>15||!canChooseOwnSchool(s)||!Object.hasOwn(schoolFocuses,focus)) return s;
   const def=schoolFocuses[focus], id=schoolContact(s,focus);
-  let next=stats({...s,lifePath:{...path(s),focus,schoolYear:s.currentYear}},{[def.stat]:3});
+  let next=stats({...s,lifePath:{...path(s),focus,schoolYear:s.currentYear,schoolProjectYear:s.currentYear}},{[def.stat]:3});
   next=addPerson(next,{id,name:def.friend,role:'School friend',species:s.speciesName,age:s.age,affinity:62,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Student'});
   next=addPerson(next,{id:id+'/teacher',name:def.teacher,role:'School mentor',species:'Human',age:34,affinity:55,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Teacher'});
   return log(next,'First school project: '+def.label,def.friend+' joined my project, and '+def.teacher+' encouraged us. This focus can later support education or a matching first job.');
@@ -176,7 +180,7 @@ export function tickLifePath(before:Life,end:Life):Life {
 export function lifePathStories(s:Life,c:GameCatalog):Story[] {
   if(!enabled(s))return [];
   const out:Story[]=[], p=path(s);
-  if(s.age>=6&&s.age<=15&&!p.focus)out.push({id:'school-focus',title:'Your first school project',text:'A tutor asks which project you and a classmate want to work on. Your choice opens a future recommendation.',priority:2,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'Free · Meet '+d.friend+' and '+d.teacher,run:()=>chooseSchoolFocus(s,id as SchoolFocus)}))});
+  if(s.age>=6&&s.age<=15&&canChooseOwnSchool(s))out.push({id:'school-focus',title:'Your first school project',text:(p.inherited?'You inherited an interest, but this is your own school year. Keep that interest or discover another without losing your inherited aptitude. ':'')+'A tutor asks which project you and a classmate want to work on. Your choice opens a future recommendation.',priority:2,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'Free · Meet '+d.friend+' and '+d.teacher,run:()=>chooseSchoolFocus(s,id as SchoolFocus)}))});
   const schools=schoolOptions(s,c);
   if(schools.length)out.push({id:'school-apprentice',title:'Choose an apprenticeship',text:'Spend a school term learning from a real mentor. It may help when applying for your first job.',priority:2,choices:schools.map(d=>({id:d.id,label:d.title,detail:'1 AP · '+d.trade,lock:hasActionPoints(s)?undefined:'Need 1 AP',run:()=>study(s,c,d.id)}))});
   if(s.age>=16&&s.age<=17&&p.focus&&!p.graduation)out.push({id:'school-graduation',title:'Your graduation recommendation',text:'Choose one advantage for the next stage of your life. No job or education requirements are bypassed.',priority:2,choices:[{id:'scholarship',label:'Reserve a scholarship',detail:'300 cr off one eligible program',run:()=>chooseGraduation(s,'scholarship')},{id:'reference',label:'Ask for a work reference',detail:'Up to +8 merit on first matching entry-level job',run:()=>chooseGraduation(s,'reference')}]});
@@ -195,7 +199,7 @@ export function readLifePath(raw:LifePath|undefined,age:number,year:number):Life
   const validYear=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)<=year;
   const focus=validFocus(raw.focus)?raw.focus:undefined;
   const cases=Array.isArray(raw.cases)?raw.cases.filter(v=>v&&typeof v.jobId==='string'&&typeof v.job==='string'&&Object.hasOwn(professions,v.profession)&&validYear(v.year)&&['quality','team','balance'].includes(v.choice)).slice(-30):undefined;
-  return {focus,schoolYear:focus&&validYear(raw.schoolYear)?raw.schoolYear:undefined,
+  return {focus,schoolYear:focus&&validYear(raw.schoolYear)?raw.schoolYear:undefined,schoolProjectYear:validYear(raw.schoolProjectYear)?raw.schoolProjectYear:undefined,
     graduation:focus&&age>=16&&['scholarship','reference'].includes(raw.graduation??'')?raw.graduation:undefined,
     benefitUsed:raw.benefitUsed===true,cases,
     budget:age>=18&&raw.budget&&Object.hasOwn(householdPlans,raw.budget)?raw.budget:undefined,

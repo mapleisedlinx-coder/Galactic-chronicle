@@ -1,3 +1,4 @@
+import { careerCredentialMultiplier } from '../lifeSaga/career';
 import { annualPropertyQuote } from '../realEstateHousehold';
 import { familyBudgetQuote } from '../lifePath';
 import { getLivingGalaxy5EconomyEffect } from '../livingGalaxy/legacy';
@@ -73,7 +74,7 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const senateLawFx=computeActiveSenateLawEffects(state,catalog);
   const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100)*(challengeEco?.salaryMultiplier??1);
   const salary=detained || !basePay ? 0 : Math.max(0,Math.round(basePay *
-    getEducationSalaryMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
+    getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct)));
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
   const assignedJob = getJobById(catalog,state.currentJobId);

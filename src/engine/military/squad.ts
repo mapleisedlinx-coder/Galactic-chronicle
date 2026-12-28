@@ -1,3 +1,4 @@
+import { preserveServicePerson } from '../lifeSaga/service';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
@@ -113,6 +114,7 @@ export function relieveVeteran(state:CharacterState,id:string):CharacterState {
 
 function fillBillet(state:CharacterState,squad:MilitarySquadmateRecord[],targetIdx:number,
   slotId:'sol'|'orin'|'renn',rng:RngFn):CharacterState {
+  state=preserveServicePerson(state,squad[targetIdx]);
   const mc=ensureMilitaryCombatState(state.militaryCombat);
   const template = partners[targetIdx];
   const recruitName = generateRandomCitizenName(undefined, rng, {

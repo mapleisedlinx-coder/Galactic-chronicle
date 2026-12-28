@@ -246,7 +246,7 @@ try {
     await byId('mobile-release-notes-btn').tap();
     assert.ok((await byId('release-briefing-modal').innerText()).includes(JSON.parse(await readFile('src/data/release_notes.json','utf8')).codename));
     await byId('release-roadmap').locator('summary').tap();
-    assert.match(await byId('release-roadmap').innerText(),/Complete experience/);
+    assert.ok((await byId('release-roadmap').innerText()).includes(JSON.parse(await readFile('src/data/release_notes.json','utf8')).roadmap[0].title));
     assert.doesNotMatch(await byId('release-roadmap').innerText(),/8\.9\s*·\s*Living Galaxy/);
     await tap('release-briefing-close-btn');
     await tap('title-continue-btn');
@@ -759,6 +759,22 @@ try {
   await byId('life-path').waitFor();
   await tap('journey-school-focus-science');
   assert.match(await byId('journey-receipt').innerText(),/Mira Pell/);
+  await byId('story-saga').waitFor();
+  await byId('saga-moment-saga-thread-school').locator('summary').tap();
+  await tap('saga-choice-saga-thread-school-reach');
+  assert.match(await byId('saga-receipt').innerText(),/Mira Pell/);
+  await byId('saga-archive').locator('summary').tap();
+  assert.match(await byId('saga-archive').innerText(),/Age 9/);
+  await tap('mobile-command-sheet-btn');
+  await byId('command-sheet-search').fill('Your own story');
+  await tap('quick-jump-item-jump-story-saga');
+  await byId('story-saga').waitFor();
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    assert.ok(await byId('story-saga').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
+  await page.setViewportSize({width:390,height:844});
+  console.log('9.0: school friend, permanent story record, direct search and responsive archive verified.');
   assert.equal(await byId('journey-household').count(),0);
   await tap('mobile-command-sheet-btn');
   await byId('command-sheet-search').fill('Life journey');
