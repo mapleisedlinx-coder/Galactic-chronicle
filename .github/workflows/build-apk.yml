@@ -159,6 +159,8 @@ jobs:
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-local-world.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-business-venues.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-job-merit.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-minigame-scenarios.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-player-friction.mjs
 
       - name: Save navigation screenshots
         if: always()

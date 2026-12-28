@@ -1,3 +1,4 @@
+import { isBusinessOwnerJob } from '../../engine/venuePortfolio';
 import { classifyMilitaryCareer } from '../../engine/militaryCombat';
 import React from 'react';
 import { useEffect, useMemo, useState } from 'react';
@@ -595,7 +596,7 @@ export function MobileJobBoardView({
             },
             h('summary', {className:'wf-job'},
               h('span',null, h('strong',null,job.title),h('small',null,(fac?.name ?? job.faction)+' · Tier '+job.rankTier)),
-              h('span',null, h('strong',null,Number(job.salary??0).toLocaleString()+' cr/yr'),
+              h('span',null, h('strong',null,Number(job.salary??0).toLocaleString()+(isBusinessOwnerJob(job.id)?' cr target':' cr/yr')),
                 h('small',{'data-ready':check.eligible&&isViewingCurrentEra},isCurrent?'Active':isPinnedGoal?'Pinned':!isViewingCurrentEra?'Other era':check.eligible?'Eligible':'Requirements')),
             ),
             // Role details, requirements and actions

@@ -298,7 +298,7 @@ export function ageUpYear(
   let { assetUpkeep, assetMorale, bestShipCombat } = portfolioIncome;
   let assetIncome = portfolioIncome.assetIncome + portfolioIncome.starshipIncome + portfolioIncome.endgameIncome;
   const {senateLawFx, salary:salaryEarned, livingCost:baseLivingCost} =
-    annualRates(state,catalog,activeJob?.salary,Boolean(nextPrison),nextEraId,era.costOfLivingBase);
+    annualRates(state,catalog,activeJob?.salary,Boolean(nextPrison),nextEraId,era.costOfLivingBase,nextAge,nextJobId);
 
   // Pet upkeep, aging & morale bonuses
   const nextPets: OwnedPetRecord[] = [];

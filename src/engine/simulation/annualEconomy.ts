@@ -40,7 +40,7 @@ import {
 } from '../catalogIndex';
 import { getEducationSalaryMultiplier } from './education';
 import { getTycoonAnnualEconomy } from './tycoonEmpire';
-import { getBusinessEmpireAnnualEffects } from '../businessEmpire';
+import { computeBusinessEmpireSnapshot, getBusinessEmpireAnnualEffects, getBusinessTierFromJobId } from '../businessEmpire';
 
 // Underworld crime helpers, endgame projects/charity/ribbons, and lore queries live in ./prisonAndCrime, ./legacyAndCharity, and ./loreQueries.
 
@@ -69,12 +69,14 @@ export function annualHoldings(state:CharacterState, catalog:GameCatalog) {
 }
 
 export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:number|undefined,
-  detained:boolean,eraId:string,baseCost:number, age = state.age+1) {
+  detained:boolean,eraId:string,baseCost:number, age = state.age+1, payJobId=state.currentJobId) {
   const regional=localEconomy(state,catalog);
   const challengeEco=state.sandboxRules?.challenge!=null?getLivingGalaxy5EconomyEffect(state):undefined;
   const senateLawFx=computeActiveSenateLawEffects(state,catalog);
   const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100)*(challengeEco?.salaryMultiplier??1);
-  const salary=detained || !basePay ? 0 : Math.max(0,Math.round(basePay *
+  const payJob=getJobById(catalog,payJobId);
+  const companyPay=payJob&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
+  const salary=detained || !basePay ? 0 : companyPay?computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog).annualOwnerCompensation : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct)));
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;

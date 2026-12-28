@@ -1,3 +1,6 @@
+import { scaleRewardByMultiplier } from '../../engine/actionPoints';
+import { computeBusinessEmpireSnapshot, getBusinessTierFromJobId } from '../../engine/businessEmpire';
+import { getJobMinigameRewardPreview } from '../../engine/simulation/minigameRewards';
 import { quoteBusinessExit } from '../../engine/businessExit';
 import { checkJobMinigameEligibility } from '../../engine/catalogIndex';
 import { useMemo, useState } from 'react';
@@ -154,7 +157,9 @@ export function AssignmentView({ panel }: { panel: Props }) {
         }
         meta={
           currentJob
-            ? state.activeTempEvent?.tempSalaryDeltaPct
+            ? getBusinessTierFromJobId(currentJob.id)>0
+              ? computeBusinessEmpireSnapshot(state,catalog).annualOwnerCompensation.toLocaleString()+" cr/yr founder compensation"
+              : state.activeTempEvent?.tempSalaryDeltaPct
               ? `${getEffectiveJobSalaryWithTempEvent(state, currentJob.salary).toLocaleString()} cr/yr (${state.activeTempEvent.tempSalaryDeltaPct > 0 ? '+' : ''}${state.activeTempEvent.tempSalaryDeltaPct}% Era)`
               : `${currentJob.salary.toLocaleString()} cr/yr`
             : state.retirement
@@ -771,10 +776,10 @@ export function AssignmentView({ panel }: { panel: Props }) {
 
                               <div className="pt-1 border-t border-[#1E2937]/80 space-y-0.5 font-mono-tabular text-[10px] w-full">
                                 <div className="text-[#4EBA87]">
-                                  +{op.creditReward.toLocaleString()} cr · +{op.meritReward} Merit · +{op.repReward} Rep
+                                  +{scaleRewardByMultiplier(op.creditReward,opPreview.multiplier).toLocaleString()} cr · +{scaleRewardByMultiplier(op.meritReward,opPreview.multiplier)} Merit · +{scaleRewardByMultiplier(op.repReward,opPreview.multiplier)} Rep
                                 </div>
                                 <div className="flex items-center justify-between gap-1">
-                                  <span className="text-[#CBD5E1]">{op.statDeltaSummary}</span>
+                                  <span className="text-[#CBD5E1]">{opPreview.multiplier<1?opPreview.pct+"% base skill rewards":op.statDeltaSummary}</span>
                                   {checkRes ? (
                                     <span className={checkRes.passed ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
                                       {checkRes.current}/{checkRes.threshold}
@@ -801,7 +806,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
                     <Gamepad2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Job-Specific Duty Minigames ({jobMinigames.filter(mg => checkJobMinigameEligibility(state,mg,catalog).eligible).length} Available · +22 Merit, +34 on Mastery)
+                    Job-Specific Duty Minigames ({jobMinigames.filter(mg => checkJobMinigameEligibility(state,mg,catalog).eligible).length} Available · Win/Mastery rewards)
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
                     {state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`} actions left
@@ -810,6 +815,9 @@ export function AssignmentView({ panel }: { panel: Props }) {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {jobMinigames.map((mg) => {
                     const gate = checkJobMinigameEligibility(state,mg,catalog);
+                    const repeat = getActionRepeatPreview(state, `minigame:job:${mg.id}`);
+                    const win = getJobMinigameRewardPreview(state,mg);
+                    const mastery = getJobMinigameRewardPreview(state,mg,true,true);
                     return <button
                       key={mg.id}
                       data-testid="job-duty-minigame"
@@ -823,10 +831,10 @@ export function AssignmentView({ panel }: { panel: Props }) {
                         {mg.title.split('—')[1]?.trim() ?? mg.title}
                       </div>
                       <p className="text-[11px] text-[#9FB0C3] leading-snug">{mg.subtitle}</p>
-                      <div className="text-[10px] text-[#CBD5E1]">1 AP · Tier {currentJob.rankTier}
+                      <div className="text-[10px] text-[#CBD5E1]">1 AP · Tier {currentJob.rankTier}{repeat.label && <span className="text-[#F4D18C]"> · {repeat.label}</span>}
                       </div>
                       <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
-                        {gate.eligible ? `+${mg.bonusCredits.toLocaleString()} cr · +5 ${mg.primaryStat} · +22/+34 Merit` : gate.reasons[0]}
+                        {gate.eligible ? `+${win.credits.toLocaleString()}/${mastery.credits.toLocaleString()} cr · +${win.stat}/${mastery.stat} ${mg.primaryStat} base · +${win.merit}/${mastery.merit} Merit (win/mastery)` : gate.reasons[0]}
                       </div>
                     </button>;
                   })}

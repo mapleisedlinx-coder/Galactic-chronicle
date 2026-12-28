@@ -40,7 +40,7 @@ import { isLivingSpouseRelationship } from '../deepLifeEngine';
 
 /**
  * Builds a complete, data-driven quick-travel summary distinguishing the player's
- * current home base from planets reachable via personal hyperdrive vs. commercial passage
+ * current location from planets reachable via personal hyperdrive vs. commercial passage
  * vs. ship-locked deep-space sectors (Unknown Regions require Class <= 1.8 hyperdrive).
  */
 export function getQuickTravelSummary(
@@ -82,14 +82,14 @@ export function getQuickTravelSummary(
 
     let status: QuickTravelReachStatus;
     let reachableByFleet = true;
-    let travelModeLabel = 'Home Base';
+    let travelModeLabel = 'Current location';
     let lockReason: string | null = null;
 
     const soloTravelGate = checkSoloTravelAccess(state.age);
 
     if (isHomeBase) {
       status = 'home_base';
-      travelModeLabel = 'Current Home Base';
+      travelModeLabel = 'Current location';
     } else if (!soloTravelGate.allowed) {
       status = 'locked_ship';
       reachableByFleet = false;
@@ -242,8 +242,8 @@ export function travelToPlanet(
     year: state.currentYear,
     age: state.age,
     type: 'life',
-    title: `Relocated to ${planet.name} (${planet.region})`,
-    body: `Jumped along the hyperlanes ${transitMode} to ${planet.name}, currently under ${controller?.shortName ?? controllerId} influence. ${worldArrival.returnProse}${
+    title: `Arrived on ${planet.name} (${planet.region})`,
+    body: `Jumped along the hyperlanes ${transitMode} to ${planet.name}, currently under ${controller?.shortName ?? controllerId} influence. Travel does not change your registered residence. ${worldArrival.returnProse}${
       planet.force_nexus ? ' A potent Force Nexus resonates across this world.' : ''
     }`,
   };

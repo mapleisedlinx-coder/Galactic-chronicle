@@ -340,6 +340,11 @@ export interface BusinessEmpireSnapshot {
   marketAdjustmentPct: number;
   annualRevenue: number;
   annualOperatingCost: number;
+  /** Paid from company receipts before profit/dividends. */
+  annualManagementCompensation:number;
+  annualOwnerCompensation:number;
+  managementCompensationTarget:number;
+  annualOperatingLoss:number;
   annualNetProfit: number;
   profitMarginPct: number;
   heatMarginPenaltyPct: number;
@@ -429,6 +434,29 @@ export function computeBusinessEmpireSnapshot(
   const annualVenueEventReceipts=companyVenues.reduce((sum,v)=>sum+(v.lastEventYear===state.currentYear?Math.max(0,v.lastEventNetProfit??0):0),0);
   const totalVenueReceipts=annualVenueNetProfit+annualVenueEventReceipts;
 
+  // Realistic corporate overhead: base operations, payroll scale, branch upkeep, C-suite retainers, public compliance, and Galactic Heat scrutiny
+  const baseOverheadRatio = 0.46;
+  const staffPayrollDrag = Math.log10(staffCount) * 0.025;
+  const branchOverheadDrag = Math.min(0.14, Math.sqrt(Math.max(0, branchCount - 1)) * 0.024);
+  const execOverheadDrag = (emp.hiredExecutiveIds?.length ?? 0) * 0.015;
+  const publicComplianceDrag = emp.isPublic ? 0.04 : 0;
+  const heat = Math.max(0, state.galactic_heat ?? 0);
+  const heatMarginPenaltyPct = heat > 25 ? Math.min(25, Math.round((heat - 25) * 0.35)) : 0;
+  const overheadRatio = clampFloat(
+    baseOverheadRatio +
+      staffPayrollDrag +
+      branchOverheadDrag +
+      execOverheadDrag +
+      publicComplianceDrag +
+      heatMarginPenaltyPct / 100,
+    0.44,
+    0.84
+  );
+  // Tier-based labor generates operating receipts; management wages come out
+  // of company receipts rather than being paid by a separate imaginary employer.
+  const operatingJob=activeCareerTier>0?activeJob:catalog.jobs.find(j=>
+    j.era.includes(state.eraId)&&getBusinessTierFromJobId(j.id)===tier);
+  const managementCompensationTarget=Math.max(0,operatingJob?.salary??0);
   const baseTierRevenue = Math.round(900 * Math.pow(tier, 1.72));
   const staffFactor = 1 + Math.log10(staffCount) * 0.28;
   const perBranchCurve = 0.28 + bonuses.branchBonusPct / 100;
@@ -448,6 +476,7 @@ export function computeBusinessEmpireSnapshot(
       (1 + venueSynergyPct / 100) *
       revenueUpgradeMult *
       safeValMult
+      +managementCompensationTarget/(1-overheadRatio)
   );
 
   const coreRevenue = Math.round(baselineRevenue * (1 + marketAdjustmentPct / 100));
@@ -455,25 +484,14 @@ export function computeBusinessEmpireSnapshot(
   // as net receipts inside the company, never as personal asset income.
   const annualRevenue=coreRevenue+totalVenueReceipts;
 
-  // Realistic corporate overhead: base operations, payroll scale, branch upkeep, C-suite retainers, public compliance, and Galactic Heat scrutiny
-  const baseOverheadRatio = 0.46;
-  const staffPayrollDrag = Math.log10(staffCount) * 0.025;
-  const branchOverheadDrag = Math.min(0.14, Math.sqrt(Math.max(0, branchCount - 1)) * 0.024);
-  const execOverheadDrag = (emp.hiredExecutiveIds?.length ?? 0) * 0.015;
-  const publicComplianceDrag = emp.isPublic ? 0.04 : 0;
-  const heat = Math.max(0, state.galactic_heat ?? 0);
-  const heatMarginPenaltyPct = heat > 25 ? Math.min(25, Math.round((heat - 25) * 0.35)) : 0;
-  const overheadRatio = clampFloat(
-    baseOverheadRatio +
-      staffPayrollDrag +
-      branchOverheadDrag +
-      execOverheadDrag +
-      publicComplianceDrag +
-      heatMarginPenaltyPct / 100,
-    0.44,
-    0.84
-  );
-  const annualOperatingCost = Math.round((baselineRevenue * 0.65 + coreRevenue * 0.35) * overheadRatio);
+  const nonManagementOperatingCost=Math.round((baselineRevenue*0.65+coreRevenue*0.35)*overheadRatio);
+  // Compensation cannot exceed repeatable available operating receipts.
+  // Exceptional gala income is not used to inflate the recurring salary quote.
+  const annualManagementCompensation=Math.min(managementCompensationTarget,
+    Math.max(0,coreRevenue+annualVenueNetProfit-nonManagementOperatingCost));
+  const annualOwnerCompensation=activeCareerTier>0&&!state.prison?annualManagementCompensation:0;
+  const annualOperatingCost=nonManagementOperatingCost+annualManagementCompensation;
+  const annualOperatingLoss=Math.max(0,annualOperatingCost-annualRevenue);
   const annualNetProfit = Math.max(0, annualRevenue - annualOperatingCost);
   const profitMarginPct = Math.round((annualNetProfit / Math.max(1, annualRevenue)) * 100);
 
@@ -582,7 +600,7 @@ export function computeBusinessEmpireSnapshot(
     nextBranchPlanetName: nextBranch?.name ?? null,
     marketAdjustmentPct,
     annualRevenue,
-    annualOperatingCost,
+    annualOperatingCost,annualManagementCompensation,annualOwnerCompensation,managementCompensationTarget,annualOperatingLoss,
     annualNetProfit,
     profitMarginPct,
     heatMarginPenaltyPct,
@@ -1072,7 +1090,10 @@ export function getBusinessGovernmentContractPreview(
   >;
   const eraAgency = agenciesByEra[state.eraId]?.normal ?? 'Sector Procurement Authority';
   const deliverable = CONTRACT_DELIVERABLES[emp.industryId] ?? CONTRACT_DELIVERABLES.logistics;
-  const payout = clamp(Math.round(snap.annualNetProfit * 0.25), 0, MAX_GOV_CONTRACT_PAYOUT);
+  // A solvent break-even supplier can bid on profitable new work too.
+  // The added tender depends on actual operating capacity before owner pay,
+  // not invented dividends. A firm with an operating loss is still blocked.
+  const payout = snap.annualOperatingLoss>0 ? 0 : clamp(Math.round(snap.annualNetProfit*0.25+snap.annualManagementCompensation*0.10),0,MAX_GOV_CONTRACT_PAYOUT);
   const minTier = 2;
   let lockedReason = checkBusinessEmpireAccess(state, catalog, true);
   if (!lockedReason && isOutOfActions(state)) {
@@ -1080,7 +1101,7 @@ export function getBusinessGovernmentContractPreview(
   } else if (!lockedReason && snap.tier < minTier) {
     lockedReason = 'Promote to Tier 2 (Micro-Shop) to bid on sector government tenders.';
   } else if (!lockedReason && payout <= 0) {
-    lockedReason = 'The company has no operating profit. Stabilize its finances first.';
+    lockedReason = 'Current receipts cannot support a contract. Stabilize operating finances first.';
   } else if (!lockedReason && emp.lastContractYear === state.currentYear) {
     lockedReason = 'Annual government contract already fulfilled this year.';
   }

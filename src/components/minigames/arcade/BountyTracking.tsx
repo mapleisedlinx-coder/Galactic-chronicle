@@ -1,3 +1,4 @@
+import type { MinigameScenario } from '../../../engine/minigameScenarios';
 import { RunMeter } from '../RunMeter';
 import React from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -18,8 +19,25 @@ import { drawHoloScanlinesAndBrackets } from '../shared';
 export const BountyTrackingGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
   const eraLore = lore ?? getEraCombatLore();
+  const search = scenario?.kind === 'radar_search';
+  const subject = scenario?.subject ?? 'signal beacon';
+  const searchNote = (next: ReturnType<typeof createBountyTrackingState>) => {
+    if (!search) return next.lastNote;
+    if (next.finished) return next.won
+      ? `Location of ${subject} confirmed at sector (${next.targetX + 1},${next.targetY + 1}).`
+      : `Confirmation window closed. The signal originated at (${next.targetX + 1},${next.targetY + 1}).`;
+    if (!next.scans.length && next.attemptsRemaining === 2)
+      return `Use the sensor probes to triangulate ${subject}, then select Confirm Mode to verify the sector.`;
+    if (next.lastNote.startsWith('Intercept at')) return next.lastNote
+      .replace('Intercept at', 'Confirmation at').replace('1 final breach left!', 'One confirmation attempt remains.');
+    const reading = next.scans[next.scans.length - 1];
+    return reading?.signalLabel === 'LOCKED'
+      ? `Probe (${reading.x + 1},${reading.y + 1}) found the exact origin. Select Confirm Mode and verify this sector.`
+      : next.lastNote;
+  };
   const [st, setSt] = useState(() => createBountyTrackingState());
   const stRef = useRef(st);
   stRef.current = st;
@@ -268,7 +286,7 @@ export const BountyTrackingGame: React.FC<{
           ctx.textAlign = 'center';
           if (isReveal) {
             ctx.font = 'bold 10px monospace';
-            ctx.fillText('TARGET', rx + rw / 2, ry + rh / 2 + 3);
+            ctx.fillText(search ? 'SIGNAL' : 'TARGET', rx + rw / 2, ry + rh / 2 + 3);
           } else if (reading) {
             ctx.font = 'bold 11px monospace';
             ctx.fillText(reading.bearingHint, rx + rw / 2, ry + rh / 2 - 2);
@@ -323,21 +341,21 @@ export const BountyTrackingGame: React.FC<{
   }, []);
 
   return (
-    <div className="space-y-3" data-testid="bounty-tracking-game">
+    <div className="space-y-3" data-testid="bounty-tracking-game" data-scenario={search ? scenario.kind : "default"}>
       <RunMeter label="Probes" value={st.probesRemaining} max={5}
-        cue={mode === 'capture' ? 'Tap to capture' : st.probesRemaining ? 'Tap to scan' : 'Switch to capture'} alert={mode === 'capture'} />
+        cue={mode === 'capture' ? (search ? 'Tap to confirm' : 'Tap to capture') : st.probesRemaining ? 'Tap to scan' : (search ? 'Switch to confirm' : 'Switch to capture')} alert={mode === 'capture'} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#E0A43E] font-bold uppercase">
-          Bounty Puck · {eraLore.eraLabel}
+          {search ? scenario.label : 'Bounty Puck'} · {eraLore.eraLabel}
         </span>
-        <span className="text-[#7DD3FC] uppercase">Lead: {eraLore.syndicateRivals[2]}</span>
+        <span className="text-[#7DD3FC] uppercase">{search ? `Locate: ${subject}` : `Lead: ${eraLore.syndicateRivals[2]}`}</span>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
         <span className="text-[#38BDF8]">PROBES: {st.probesRemaining}/5</span>
-        <span className="text-[#E0A43E]">BREACH: {st.attemptsRemaining}/2</span>
+        <span className="text-[#E0A43E]">{search ? 'CONFIRMATIONS' : 'BREACH'}: {st.attemptsRemaining}/2</span>
         <div className="flex items-center gap-2">
           <span className={mode === 'capture' ? 'text-[#4EBA87] font-bold' : 'text-[#94A3B8]'}>
-            {mode === 'probe' ? 'SENSOR PROBE' : 'STUN CAPTURE'}
+            {mode === 'probe' ? 'SENSOR PROBE' : search ? 'VERIFY SIGNAL' : 'STUN CAPTURE'}
           </span>
           <button
             type="button"
@@ -376,7 +394,7 @@ export const BountyTrackingGame: React.FC<{
           }}
           className="w-full rounded-xl border border-[#1E3145] bg-[#040911] block touch-none cursor-crosshair"
         />
-        <p className="text-xs text-center text-[#CBD5E1] font-medium px-1">{st.lastNote}</p>
+        <p className="text-xs text-center text-[#CBD5E1] font-medium px-1">{searchNote(st)}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -408,7 +426,7 @@ export const BountyTrackingGame: React.FC<{
               : 'border border-[#253142] bg-[#131D28] text-white hover:border-[#4EBA87]'
           }`}
         >
-          Capture Mode ({st.attemptsRemaining} tries) [M]
+          {search ? 'Confirm Mode' : 'Capture Mode'} ({st.attemptsRemaining} tries) [M]
         </button>
       </div>
     </div>

@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra, jobsForEra, makeSeededRng, TRANSITIONS } from './testCatalog';
-import { createCharacter, resolveEventChoice, resolveEraTransition, checkEventChoiceAvailable } from './engine';
+import { createCharacter, resolveEventChoice, resolveEraTransition, checkEventChoiceAvailable, checkJobEligibility, getBusinessTierFromJobId } from './engine';
 import { AGE_GATES, checkEventAgeAccess, getJobMinimumAge } from './ageAndRoleGates';
 import { getActiveFactionsForEra, getTransitionOutcomeForCharacter } from './catalogIndex';
+import { isOrganicPromotionTarget } from './simulation/pulse/career';
 import { MIN_DEFECTION_AGE, MIN_MARRIAGE_AGE } from './enginePrimitives';
 import { EVENT_CHOICE_AGE_FLOORS } from './eventAgeRules';
 import { JEDI_YOUNGLING_CONFIG } from './jediYounglingRecruitment';
@@ -106,7 +107,9 @@ test('Procedural career offers encode the same job-age and availability lock in 
       assert.equal(denied.success,false);noMutation(underage,denied.state,event.id);
       assert.equal(checkEventChoiceAvailable(underage,event.choices[1],c,event).eligible,true);
       const adult={...underage,age:getJobMinimumAge(job)};
-      assert.equal(checkEventChoiceAvailable(adult,event.choices[0],c,event).eligible,target===job.id);
+      const expected=target===job.id&&!getBusinessTierFromJobId(job.id)&&
+        (prefix==='living_career_entry__'?checkJobEligibility(adult,job,c).eligible:isOrganicPromotionTarget(adult,job.id,c));
+      assert.equal(checkEventChoiceAvailable(adult,event.choices[0],c,event).eligible,expected);
     }
   }
 });

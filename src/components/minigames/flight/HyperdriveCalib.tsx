@@ -1,4 +1,5 @@
 import React from 'react';
+import type { MinigameScenario } from '../../../engine/minigameScenarios';
 import { useEffect, useRef, useState } from 'react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../../engine/eraLoreProfile';
 import { playDatapadTone } from '../../../engine/sound';
@@ -24,7 +25,9 @@ const HYPER_BANDS: Array<{ min: number; max: number; speed: number }> = [
 export const HyperdriveCalibGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
+  const equipment = scenario?.kind === 'equipment_calibration';
   const eraLore = lore ?? getEraCombatLore();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [stage, setStage] = useState(0);
@@ -75,63 +78,86 @@ export const HyperdriveCalibGame: React.FC<{
 
         paintBackdrop(ctx, W, H, 'durasteel', { dim: 0.48 });
 
-        // Soft glowing plasma reactor chamber
-        const rg = ctx.createRadialGradient(cx, cy, 8, cx, cy, 118);
-        rg.addColorStop(0, inCrit ? 'rgba(251,191,36,0.52)' : inZone ? 'rgba(52,211,153,0.42)' : 'rgba(56,189,248,0.28)');
-        rg.addColorStop(0.6, 'rgba(10,18,30,0.18)');
-        rg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = rg;
-        ctx.fillRect(0, 0, W, H);
-
-        // Outer machined turbine bezel
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.arc(0, 0, 56, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Counter-rotating brass & cobalt accelerator rings
-        ctx.save();
-        ctx.rotate(p * 0.0628);
-        ctx.strokeStyle = coreColor;
-        ctx.lineWidth = 5;
-        for (let i = 0; i < 6; i++) {
+        // A neutral test-bench readout replaces the ship-core illustration for equipment duties.
+        if (equipment) {
+          ctx.save();
+          ctx.fillStyle = '#08151b';
+          ctx.strokeStyle = coreColor;
+          ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.arc(0, 0, 44, (i * Math.PI) / 3, (i * Math.PI) / 3 + 0.65);
+          ctx.roundRect(cx - 130, cy - 57, 260, 105, 12);
+          ctx.fill();
           ctx.stroke();
-        }
-        ctx.restore();
+          ctx.font = '600 12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#b9d2d9';
+          ctx.fillText('TEST BENCH · READING ' + (stageRef.current + 1) + '/4', cx, cy - 34);
+          ctx.fillStyle = coreColor;
+          ctx.font = '700 32px monospace';
+          ctx.fillText(Math.round(p) + '%', cx, cy + 3);
+          ctx.font = '600 11px monospace';
+          ctx.fillText(inCrit ? 'PRECISION WINDOW' : inZone ? 'WITHIN TOLERANCE' : 'OUTSIDE TOLERANCE', cx, cy + 29);
+          ctx.restore();
+        } else {
+          // Soft glowing plasma reactor chamber
+          const rg = ctx.createRadialGradient(cx, cy, 8, cx, cy, 118);
+          rg.addColorStop(0, inCrit ? 'rgba(251,191,36,0.52)' : inZone ? 'rgba(52,211,153,0.42)' : 'rgba(56,189,248,0.28)');
+          rg.addColorStop(0.6, 'rgba(10,18,30,0.18)');
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, W, H);
 
-        ctx.save();
-        ctx.rotate(-time * 1.9);
-        ctx.strokeStyle = 'rgba(226,232,240,0.55)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 12; i++) {
-          const a = (i * Math.PI) / 6;
+          // Outer machined turbine bezel
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 10;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * 28, Math.sin(a) * 28);
-          ctx.lineTo(Math.cos(a) * 35, Math.sin(a) * 35);
+          ctx.arc(0, 0, 56, 0, Math.PI * 2);
           ctx.stroke();
-        }
-        ctx.restore();
 
-        // Inner incandescent core
-        const ig = ctx.createRadialGradient(-4, -5, 2, 0, 0, 24);
-        ig.addColorStop(0, '#ffffff');
-        ig.addColorStop(0.55, coreColor);
-        ig.addColorStop(1, '#0f172a');
-        ctx.fillStyle = ig;
-        ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#08111c';
-        ctx.font = '700 13px "IBM Plex Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`${Math.round(p)}%`, 0, 1);
-        ctx.restore();
+          // Counter-rotating brass & cobalt accelerator rings
+          ctx.save();
+          ctx.rotate(p * 0.0628);
+          ctx.strokeStyle = coreColor;
+          ctx.lineWidth = 5;
+          for (let i = 0; i < 6; i++) {
+            ctx.beginPath();
+            ctx.arc(0, 0, 44, (i * Math.PI) / 3, (i * Math.PI) / 3 + 0.65);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.save();
+          ctx.rotate(-time * 1.9);
+          ctx.strokeStyle = 'rgba(226,232,240,0.55)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI) / 6;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 28, Math.sin(a) * 28);
+            ctx.lineTo(Math.cos(a) * 35, Math.sin(a) * 35);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Inner incandescent core
+          const ig = ctx.createRadialGradient(-4, -5, 2, 0, 0, 24);
+          ig.addColorStop(0, '#ffffff');
+          ig.addColorStop(0.55, coreColor);
+          ig.addColorStop(1, '#0f172a');
+          ctx.fillStyle = ig;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#08111c';
+          ctx.font = '700 13px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${Math.round(p)}%`, 0, 1);
+          ctx.restore();
+
+        }
 
         // Horizontal harmonic timing bar rendered smoothly on canvas
         const bx = 28;
@@ -185,7 +211,7 @@ export const HyperdriveCalibGame: React.FC<{
     };
     raf = window.requestAnimationFrame(loop);
     return () => window.cancelAnimationFrame(raf);
-  }, []);
+  }, [equipment]);
 
   const lockDial = () => {
     if (doneRef.current) return;
@@ -233,24 +259,25 @@ export const HyperdriveCalibGame: React.FC<{
   return (
     <div className="space-y-3" data-testid="hyperdrive-calib-game">
       <RunMeter
-        label="Locks"
+        label={equipment ? 'Valid readings' : 'Locks'}
         value={hits}
         max={3}
         cue={hits === 3 ? 'Aim for gold' : 'Need ' + (3 - hits) + ' in ' + (4 - stage) + ' tries'}
         alert={stage > hits}
       />
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular text-slate-300">
-        <span className="text-sky-300 font-semibold">{eraLore.allied.capitalShip}</span>
+        <span className="text-sky-300 font-semibold">{equipment ? scenario.label : eraLore.allied.capitalShip}</span>
         <span>
-          Stage {stage + 1}/4 · Locked {hits}/4 · Gold {criticalHits}
+          Stage {stage + 1}/4 · {equipment ? 'Valid' : 'Locked'} {hits}/4 · {equipment ? 'Precision' : 'Gold'} {criticalHits}
         </span>
       </div>
+      {equipment && <p className="text-xs text-slate-300">Calibrate {scenario.subject} on the test bench. Record three valid readings in four checks; gold readings earn precision credit.</p>}
       <canvas
         ref={canvasRef}
         width={560}
         height={230}
         onClick={lockDial}
-        aria-label="Hyperdrive motivator harmonic gauge"
+        aria-label={equipment ? `${scenario.subject} calibration gauge` : "Hyperdrive motivator harmonic gauge"}
         className="w-full rounded-xl border border-slate-700/80 block cursor-pointer shadow-lg shadow-black/40"
       />
       <button
@@ -260,7 +287,7 @@ export const HyperdriveCalibGame: React.FC<{
           inSweet ? 'bg-emerald-400 hover:bg-emerald-300' : 'bg-amber-400 hover:bg-amber-300'
         }`}
       >
-        LOCK COUPLING HARMONIC ({stage + 1}/4) [Space]
+        {equipment ? 'RECORD CALIBRATION READING' : 'LOCK COUPLING HARMONIC'} ({stage + 1}/4) [Space]
       </button>
     </div>
   );

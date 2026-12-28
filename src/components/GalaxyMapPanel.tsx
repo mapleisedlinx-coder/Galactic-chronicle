@@ -230,7 +230,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
               activeEntry.isHomeBase ? (
                 <span className="min-h-[44px] px-3.5 rounded-lg border border-[#E0A43E]/50 bg-[#231B0E] text-xs font-semibold text-[#F5C96B] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                   <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Current Home Base
+                  Current location
                 </span>
               ) : activeEntry.status === 'locked_ship' ? (
                 <span className="min-h-[44px] px-3.5 rounded-lg border border-[#5A2930] bg-[#221216] text-xs font-semibold text-[#F29BA7] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">

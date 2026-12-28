@@ -1,3 +1,4 @@
+import { getBusinessTierFromJobId } from '../engine/businessEmpire';
 import {visibleScars} from '../engine/starlight';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -515,11 +516,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
           >
             <div className="flex justify-between gap-2">
               <span>
-                Salary (w/ Edu
-                {state.activeTempEvent?.tempSalaryDeltaPct
-                  ? `, ${state.activeTempEvent.tempSalaryDeltaPct > 0 ? '+' : ''}${state.activeTempEvent.tempSalaryDeltaPct}% Era Event`
-                  : ''}
-                )
+                {getBusinessTierFromJobId(job?.id)>0 ? 'Founder compensation (company-funded)' : <>{'Salary (w/ Edu'}{state.activeTempEvent?.tempSalaryDeltaPct ? ', '+(state.activeTempEvent.tempSalaryDeltaPct>0?'+':'')+state.activeTempEvent.tempSalaryDeltaPct+'% Era Event' : ''}{')'}</>}
               </span>
               <span className="text-[#4EBA87] shrink-0 whitespace-nowrap">+{economy.salary.toLocaleString()} cr</span>
             </div>

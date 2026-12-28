@@ -1,3 +1,4 @@
+import type { MinigameScenario } from '../../engine/minigameScenarios';
 import { RunMeter } from './RunMeter';
 import { createSingleFireGuard } from '../../engine/minigames/runtime';
 import React, { useEffect, useRef, useState } from 'react';
@@ -402,8 +403,11 @@ export const TrenchTorpedoRunGame: React.FC<{
 export const HyperwaveInterceptGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
   const eraLore = lore ?? getEraCombatLore();
+  const reception = scenario?.kind === 'signal_reception';
+  const subject = scenario?.subject ?? 'authorized transmissions';
   const [st, setSt] = useState(() => createHyperwaveInterceptState());
   const stRef = useRef(st);
   stRef.current = st;
@@ -486,6 +490,23 @@ export const HyperwaveInterceptGame: React.FC<{
     }
   };
 
+  const receptionNote = (next: ReturnType<typeof createHyperwaveInterceptState>) => {
+    if (!reception) return next.lastNote;
+    if (next.finished) return next.won
+      ? `Reception complete: ${next.captured} packets recovered and archived from ${subject}.`
+      : next.traceRisk >= 100 ? 'Receiver overwhelmed by interference.' : 'Carrier window closed before enough packets were recovered.';
+    if (next.tick === 1) return `Receive blue/gold packets from ${subject} across all three bands. Avoid red interference, apply a noise filter, or pause reception.`;
+    return next.lastNote
+      .replace('Jammer capacitors recharging — trace crept upward!', 'Noise filter cooling — interference increased.')
+      .replace('Broadcast chaff burst! Cleared -28% counter-trace risk.', 'Applied receiver filter (−28% interference).')
+      .replace('Decoded priority Gold Cipher Burst', 'Received priority gold packet')
+      .replace('Captured clean subspace packet', 'Received clean subspace packet')
+      .replace(/\+([12]) Intel/g, '+$1 packets')
+      .replace('TRAP! Tapped a Hunter-Trace spike', 'Receiver encountered an interference spike')
+      .replace('Went silent for one frequency cycle', 'Paused reception for one frequency cycle')
+      .replace(/Trace/g, 'Interference');
+  };
+
   const intercept = (band: SignalBand) => {
     if (doneRef.current || stRef.current.finished) return;
     const pkt = stRef.current.bandPackets[band];
@@ -525,14 +546,14 @@ export const HyperwaveInterceptGame: React.FC<{
   const bandLabels = ['Band I · Low', 'Band II · Mid', 'Band III · High'];
 
   return (
-    <div className="space-y-3">
-      <RunMeter label="Intel" value={st.captured} max={st.targetCaptures}
-        cue={st.traceRisk > 70 ? 'Go dark' : (st.maxTicks - st.tick) + ' ticks left'} alert={st.traceRisk > 70} />
+    <div className="space-y-3" data-testid="hyperwave-intercept-game" data-scenario={reception ? scenario.kind : "default"}>
+      <RunMeter label={reception ? "Packets" : "Intel"} value={st.captured} max={st.targetCaptures}
+        cue={st.traceRisk > 70 ? (reception ? 'Pause reception' : 'Go dark') : (st.maxTicks - st.tick) + ' ticks left'} alert={st.traceRisk > 70} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
-          Intercepting: {eraLore.enemy.factionName} HoloNet Relay
+          {reception ? `Receiving: ${subject}` : `Intercepting: ${eraLore.enemy.factionName} HoloNet Relay`}
         </span>
-        <span className="text-[#E0A43E] uppercase">{eraLore.codeAgency}</span>
+        <span className="text-[#E0A43E] uppercase">{reception ? scenario.label : eraLore.codeAgency}</span>
       </div>
       <canvas
         ref={specCanvasRef}
@@ -542,13 +563,13 @@ export const HyperwaveInterceptGame: React.FC<{
       />
       <div className="grid grid-cols-3 gap-2 text-center font-mono-tabular text-xs">
         <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
-          <div className="text-[10px] text-[#7B8BA0]">INTEL CAPTURED</div>
+          <div className="text-[10px] text-[#7B8BA0]">{reception ? 'PACKETS RECEIVED' : 'INTEL CAPTURED'}</div>
           <div className="font-bold text-[#4EBA87]">
             {st.captured} / {st.targetCaptures}
           </div>
         </div>
         <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
-          <div className="text-[10px] text-[#7B8BA0]">TRACE RISK</div>
+          <div className="text-[10px] text-[#7B8BA0]">{reception ? 'INTERFERENCE' : 'TRACE RISK'}</div>
           <div className={`font-bold ${st.traceRisk >= 70 ? 'text-[#F07171]' : 'text-[#E0A43E]'}`}>
             {st.traceRisk}%
           </div>
@@ -575,11 +596,11 @@ export const HyperwaveInterceptGame: React.FC<{
 
           const statusText =
             pkt === 'cipher_burst'
-              ? 'GOLD CIPHER BURST (+2 Intel)'
+              ? (reception ? 'PRIORITY PACKET (+2)' : 'GOLD CIPHER BURST (+2 Intel)')
               : pkt === 'allied_intel'
-                ? 'TARGET TELEMETRY (+1 Intel)'
+                ? (reception ? 'CLEAN PACKET (+1)' : 'TARGET TELEMETRY (+1 Intel)')
                 : pkt === 'hunter_trace'
-                  ? 'HOSTILE TRACE SPIKE (Avoid!)'
+                  ? (reception ? 'INTERFERENCE SPIKE (Avoid!)' : 'HOSTILE TRACE SPIKE (Avoid!)')
                   : 'Static Carrier';
 
           return (
@@ -605,7 +626,7 @@ export const HyperwaveInterceptGame: React.FC<{
       </div>
 
       <p className="rounded-lg border border-[#1E2937] bg-[#0D131B] px-3 py-2 text-xs text-[#CBD5E1] leading-snug">
-        {st.lastNote}
+        {receptionNote(st)}
       </p>
 
       <div className="grid grid-cols-2 gap-2">
@@ -615,7 +636,7 @@ export const HyperwaveInterceptGame: React.FC<{
           onClick={jam}
           className="min-h-[46px] rounded-xl border border-[#38BDF8]/50 bg-[#132535] text-xs font-bold text-[#BAE6FD] hover:bg-[#193248] disabled:opacity-45"
         >
-          {st.jamCooldown > 0 ? `Jammer Cooling (${st.jamCooldown})` : 'Chaff Jammer (-28% Trace) [J]'}
+          {st.jamCooldown > 0 ? `${reception ? 'Filter' : 'Jammer'} Cooling (${st.jamCooldown})` : reception ? 'Apply Filter (-28% Interference) [J]' : 'Chaff Jammer (-28% Trace) [J]'}
         </button>
         <button
           type="button"
@@ -623,7 +644,7 @@ export const HyperwaveInterceptGame: React.FC<{
           onClick={pass}
           className="min-h-[46px] rounded-xl border border-[#2C3A4F] bg-[#16202C] text-xs font-semibold text-[#CBD5E1] hover:border-[#94A3B8] disabled:opacity-45"
         >
-          Go Dark (-6% Trace) [Space]
+          {reception ? 'Pause (-6% Interference) [Space]' : 'Go Dark (-6% Trace) [Space]'}
         </button>
       </div>
     </div>
@@ -636,8 +657,11 @@ export const HyperwaveInterceptGame: React.FC<{
 export const ImperialCodeCylinderGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
   const eraLore = lore ?? getEraCombatLore();
+  const authorized = scenario?.kind === 'authorized_cipher';
+  const subject = scenario?.subject ?? 'authorized access code';
   const [st, setSt] = useState(() => createCodeCylinderState());
   const stRef = useRef(st);
   stRef.current = st;
@@ -692,14 +716,14 @@ export const ImperialCodeCylinderGame: React.FC<{
   });
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-testid="imperial-code-cylinder-game" data-scenario={authorized ? scenario.kind : "default"}>
       <RunMeter label="Probes" value={st.maxAttempts - st.attempts.length} max={st.maxAttempts}
         cue={'Editing slot ' + (cursor + 1) + ' of 4'} alert={st.attempts.length + 1 >= st.maxAttempts} />
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
         <span className="text-[#94A3B8]">
           Probes Used: <strong className="text-[#38BDF8]">{st.attempts.length} / {st.maxAttempts}</strong>
         </span>
-        <span className="text-[#E0A43E] font-bold uppercase">{eraLore.codeAgency} · Chain Cipher</span>
+        <span className="text-[#E0A43E] font-bold uppercase">{authorized ? `${scenario.label} · ${subject}` : `${eraLore.codeAgency} · Chain Cipher`}</span>
       </div>
 
       {/* Active 4-Slot Probe Entry & Glyph Palette on Painted Durasteel Plate */}
@@ -746,7 +770,7 @@ export const ImperialCodeCylinderGame: React.FC<{
       <div className="max-h-36 overflow-y-auto overscroll-y-contain touch-pan-y space-y-1.5 rounded-xl border border-[#1E2937] bg-[#0B1017] p-2.5">
         {st.attempts.length === 0 ? (
           <p className="text-xs text-[#7B8BA0] text-center py-2">
-            No probes transmitted yet. Select 4 Aurebesh glyphs and Transmit Probe.
+            {authorized ? 'No verification attempts yet. Select four distinct glyphs and submit for verification.' : 'No probes transmitted yet. Select 4 Aurebesh glyphs and Transmit Probe.'}
           </p>
         ) : (
           [...st.attempts].reverse().map((att, idx) => (
@@ -767,7 +791,11 @@ export const ImperialCodeCylinderGame: React.FC<{
       </div>
 
       <p className="rounded-lg border border-[#1E2937] bg-[#0D131B] px-3 py-2 text-xs text-[#CBD5E1]">
-        {st.lastNote}
+        {authorized
+          ? st.finished
+            ? st.won ? `Verification complete for ${subject} in ${st.attempts.length} attempts.` : `Verification closed. Correct sequence: ${st.secret.join(' · ')}.`
+            : st.attempts.length === 0 ? `Verify the four-glyph authorized code for ${subject} within six attempts. Feedback distinguishes exact slots from misplaced glyphs.` : st.lastNote
+          : st.lastNote}
       </p>
 
       <button
@@ -776,7 +804,7 @@ export const ImperialCodeCylinderGame: React.FC<{
         onClick={submitProbe}
         className="w-full min-h-[48px] rounded-xl bg-[#E0A43E] text-sm font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:opacity-45"
       >
-        Transmit Cipher Probe [Enter]
+        {authorized ? 'Verify Access Code [Enter]' : 'Transmit Cipher Probe [Enter]'}
       </button>
     </div>
   );
@@ -788,8 +816,11 @@ export const ImperialCodeCylinderGame: React.FC<{
 export const CarboniteCalibrationGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
   const eraLore = lore ?? getEraCombatLore();
+  const calibration = scenario?.kind === 'chamber_calibration';
+  const subject = scenario?.subject ?? 'equipment chamber';
   const [st, setSt] = useState(() => createCarboniteCalibrationState());
   const stRef = useRef(st);
   stRef.current = st;
@@ -862,7 +893,7 @@ export const CarboniteCalibrationGame: React.FC<{
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(ok ? 'STASIS LOCK NOMINAL' : 'CALIBRATING TIBANNA VAPOR', W / 2, H / 2 + 4);
+      ctx.fillText(calibration ? (ok ? 'CALIBRATION NOMINAL' : 'ADJUST HEAT / PRESSURE') : (ok ? 'STASIS LOCK NOMINAL' : 'CALIBRATING TIBANNA VAPOR'), W / 2, H / 2 + 4);
 
       paintVignette(ctx, W, H, 0.44);
       paintCornerBevels(ctx, W, H, `${glow}aa`);
@@ -907,14 +938,14 @@ export const CarboniteCalibrationGame: React.FC<{
   const pressOk = st.pressure >= 38 && st.pressure <= 62;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-testid="carbonite-calibration-game" data-scenario={calibration ? scenario.kind : "default"}>
       <RunMeter label="Stable" value={st.stableCycles} max={st.targetStableCycles}
         cue={(tempOk ? 'Heat OK' : st.temperature > 62 ? 'Cool' : 'Heat') + ' · ' + (pressOk ? 'Pressure OK' : st.pressure > 62 ? 'Bleed' : 'Pressurize')} alert={!tempOk || !pressOk} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#243447] bg-[#0B141F] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7DD3FC] font-bold uppercase">
-          Cryo-Freeze Facility · {eraLore.eraLabel}
+          {calibration ? scenario.label : 'Cryo-Freeze Facility'} · {eraLore.eraLabel}
         </span>
-        <span className="text-[#E0A43E] uppercase">Contractor: {eraLore.syndicateRivals[2]}</span>
+        <span className="text-[#E0A43E] uppercase">{calibration ? `Equipment: ${subject}` : `Contractor: ${eraLore.syndicateRivals[2]}`}</span>
       </div>
       <canvas
         ref={cryoCanvasRef}
@@ -930,7 +961,7 @@ export const CarboniteCalibrationGame: React.FC<{
           </div>
         </div>
         <div className="rounded-lg border border-[#1E2937] bg-[#0D131B] p-2">
-          <div className="text-[10px] text-[#7B8BA0]">CRYO TEMP</div>
+          <div className="text-[10px] text-[#7B8BA0]">{calibration ? 'TEMPERATURE' : 'CRYO TEMP'}</div>
           <div className={`font-bold ${tempOk ? 'text-[#4EBA87]' : 'text-[#38BDF8]'}`}>
             {st.temperature}%
           </div>
@@ -947,7 +978,7 @@ export const CarboniteCalibrationGame: React.FC<{
       <div className="space-y-3 rounded-xl border border-[#253142] bg-[#0B1017] p-3.5">
         <div>
           <div className="flex justify-between text-[11px] font-mono-tabular text-[#CBD5E1] mb-1">
-            <span>Cryo Temperature (Target 38–62%)</span>
+            <span>{calibration ? 'Temperature' : 'Cryo Temperature'} (Target 38–62%)</span>
             <span className={tempOk ? 'text-[#4EBA87]' : 'text-[#F07171]'}>
               {tempOk ? 'NOMINAL' : 'OUT OF BAND'}
             </span>
@@ -963,7 +994,7 @@ export const CarboniteCalibrationGame: React.FC<{
 
         <div>
           <div className="flex justify-between text-[11px] font-mono-tabular text-[#CBD5E1] mb-1">
-            <span>Tibanna Carbonite Pressure (Target 38–62%)</span>
+            <span>{calibration ? 'Chamber Pressure' : 'Tibanna Carbonite Pressure'} (Target 38–62%)</span>
             <span className={pressOk ? 'text-[#4EBA87]' : 'text-[#E0A43E]'}>
               {pressOk ? 'NOMINAL' : 'OUT OF BAND'}
             </span>
@@ -983,7 +1014,11 @@ export const CarboniteCalibrationGame: React.FC<{
       </div>
 
       <p className="rounded-lg border border-[#1E2937] bg-[#0D131B] px-3 py-2 text-xs text-[#CBD5E1]">
-        {st.lastNote}
+        {calibration
+          ? st.finished
+            ? st.won ? `${subject} passed four stabilization cycles. Calibration complete.` : `${subject} failed the chamber calibration trial.`
+            : st.cycle === 1 ? `Set temperature and chamber pressure for ${subject} within 38–62% for four stabilization cycles.` : st.lastNote
+          : st.lastNote}
       </p>
 
       <div className="grid grid-cols-2 gap-2">

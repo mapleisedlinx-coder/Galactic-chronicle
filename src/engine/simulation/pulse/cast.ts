@@ -1,7 +1,8 @@
 import { prependChronicle } from '../../chronicle/entries';
 import { ADULT_AGE, makeLogId } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
-import { getEraById, getJobById } from '../../catalogIndex';
+import { getEraById, getJobById, getCurrentPlanet } from '../../catalogIndex';
+import { isBusinessOwnerJob } from '../../venuePortfolio';
 import type { CharacterState, GameCatalog, RelationshipRecord } from '../../types';
 import { pick, makeUniqueNpcName } from './choices';
 
@@ -21,7 +22,7 @@ export function tickLivingCastYear(
   if (living.length >= 15) return state;
 
   const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
-  const world = state.homeworld || 'Coruscant';
+  const world = getCurrentPlanet(state, catalog)?.name ?? state.homeworld ?? 'Coruscant';
   const pickSpecies = () => pick(era?.speciesPool ?? [{ name: 'Human', id: 'human' }], rng);
 
   // A. Childhood Classmates & Neighborhood Friends (ages 6-16)
@@ -40,6 +41,8 @@ export function tickLivingCastYear(
         age: Math.max(5, state.age + (rng() < 0.5 ? 0 : rng() < 0.5 ? 1 : -1)),
         affinity: 60 + Math.floor(rng() * 18),
         alive: true,
+        currentPlanetId: state.currentPlanetId,
+        currentHomeworld: world,
         loreBio: `Met during academy drills on ${world}.`,
       };
       return {
@@ -58,7 +61,8 @@ export function tickLivingCastYear(
   }
 
   // B. Workplace Boss & Coworkers (ages 18+, employed)
-  if (state.age >= ADULT_AGE && state.currentJobId) {
+  // Company staff belong to the business system; an owner is not employed by a fictional supervisor.
+  if (state.age >= ADULT_AGE && state.currentJobId && !isBusinessOwnerJob(state.currentJobId)) {
     const job = getJobById(catalog, state.currentJobId);
     const hasBoss = living.some((r) => r.role === 'Boss');
     if (job && !hasBoss && rng() < 0.65) {
@@ -73,6 +77,8 @@ export function tickLivingCastYear(
         age: Math.max(state.age + 7, 31 + Math.floor(rng() * 14)),
         affinity: 52 + Math.floor(rng() * 16),
         alive: true,
+        currentPlanetId: state.currentPlanetId,
+        currentHomeworld: world,
         occupation: `Senior Director · ${job.title}`,
         loreBio: `Your supervising director during your ${job.title} posting.`,
       };
@@ -103,6 +109,8 @@ export function tickLivingCastYear(
         age: Math.max(18, state.age + Math.floor(rng() * 9) - 3),
         affinity: 55 + Math.floor(rng() * 20),
         alive: true,
+        currentPlanetId: state.currentPlanetId,
+        currentHomeworld: world,
         occupation: `${job.title} Desk`,
         loreBio: `Worked alongside you on the ${job.title} roster.`,
       };
@@ -137,6 +145,8 @@ export function tickLivingCastYear(
       age: Math.max(19, state.age + Math.floor(rng() * 9) - 4),
       affinity: spawnRival ? 24 + Math.floor(rng() * 14) : 64 + Math.floor(rng() * 18),
       alive: true,
+      currentPlanetId: state.currentPlanetId,
+      currentHomeworld: world,
       loreBio: spawnRival
         ? `An ambitious rival competing for the same sector limelight on ${world}.`
         : `Crossed paths with you at a lively ${world} cantina gala.`,

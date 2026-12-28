@@ -543,7 +543,7 @@ export function BusinessView({
             {/* 4 Tabular KPI Readouts */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
-                <div className="text-[11px] text-[#8C9BAE]">Annual Revenue</div>
+                <div className="text-[11px] text-[#8C9BAE]">Annual Operating Receipts</div>
                 <div
                   data-testid="business-kpi-revenue"
                   className="font-mono-tabular text-base font-bold text-[#E0A43E] mt-0.5"
@@ -551,7 +551,9 @@ export function BusinessView({
                   {snapshot.annualRevenue.toLocaleString()} cr
                 </div>
                 <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                  Net {snapshot.annualNetProfit.toLocaleString()} cr ({snapshot.profitMarginPct}% margin)
+                  {snapshot.annualOperatingLoss>0 ? "Operating loss "+snapshot.annualOperatingLoss.toLocaleString()+" cr" : "Net "+snapshot.annualNetProfit.toLocaleString()+" cr ("+snapshot.profitMarginPct+"% margin)"}
+                  <br />Operating expenses (incl. management): {snapshot.annualOperatingCost.toLocaleString()} cr
+                  <br />{snapshot.annualOwnerCompensation>0 ? "Your compensation" : "Management compensation"}: {snapshot.annualManagementCompensation.toLocaleString()} / {snapshot.managementCompensationTarget.toLocaleString()} cr target
                   <br />Company venue receipts: {snapshot.annualVenueNetProfit.toLocaleString()} cr{snapshot.annualVenueEventReceipts>0?" + "+snapshot.annualVenueEventReceipts.toLocaleString()+" event cr this year":""}
                   <br />Branch markets: {snapshot.marketAdjustmentPct > 0 ? "+" : ""}{snapshot.marketAdjustmentPct}% core revenue
                 </div>
@@ -600,8 +602,7 @@ export function BusinessView({
                   +{snapshot.annualDividend.toLocaleString()} cr
                 </div>
                 <div className="font-mono-tabular text-[11px] text-[#64748B]">
-                  {Math.round(snapshot.effectiveDividendRate * 100)}% of profit ·{' '}
-                  {snapshot.annualOperatingCost.toLocaleString()} cr overhead
+                  {Math.round(snapshot.effectiveDividendRate * 100)}% of profit after compensation · {snapshot.founderEquityPct}% ownership
                 </div>
               </div>
             </div>

@@ -11,6 +11,8 @@ export interface TradeNewsEvent {
 }
 
 export interface TradeArbitrageState {
+  /** Optional profession-specific commodity market (same real trading rules). */
+  goods?: readonly [string, string];
   tick: number;
   maxTicks: number;
   credits: number;
@@ -36,9 +38,27 @@ const NEWS_DECK: TradeNewsEvent[] = [
   { headline: 'Free-trade summit stabilizes hyperlane tariffs (Mild Shift)', coaxiumBias: 12, bactaBias: 10 },
 ];
 
-export function createTradeArbitrageState(rng: RngFn = Math.random): TradeArbitrageState {
-  const newsIdx = Math.floor(rng() * NEWS_DECK.length);
+function marketNews(goods?: readonly [string,string]): TradeNewsEvent[] {
+  if (!goods) return NEWS_DECK;
+  const [a,b]=goods;
+  return [
+    {headline:`Delayed deliveries reduce available ${a} (+${a})`,coaxiumBias:48,bactaBias:-6},
+    {headline:`Suppliers release extra ${b} (-${b})`,coaxiumBias:8,bactaBias:-38},
+    {headline:`Regional orders increase demand for ${a} and ${b} (+Both)`,coaxiumBias:28,bactaBias:36},
+    {headline:`New warehouse stock brings ${a} prices down (-${a})`,coaxiumBias:-44,bactaBias:14},
+    {headline:`Rush orders raise demand for ${b} (+${b})`,coaxiumBias:-8,bactaBias:46},
+    {headline:'Stable shipping rates and mild demand growth (Mild Shift)',coaxiumBias:12,bactaBias:10},
+  ];
+}
+function commodityName(commodity: TradeCommodity, goods?: readonly [string,string]) {
+  return commodity==='coaxium' ? goods?.[0] ?? 'Coaxium' : goods?.[1] ?? 'Bacta';
+}
+
+export function createTradeArbitrageState(rng: RngFn = Math.random, goods?: readonly [string,string]): TradeArbitrageState {
+  const deck=marketNews(goods);
+  const newsIdx = Math.floor(rng() * deck.length);
   return {
+    goods,
     tick: 1,
     maxTicks: 10,
     credits: 2000,
@@ -49,7 +69,7 @@ export function createTradeArbitrageState(rng: RngFn = Math.random): TradeArbitr
     bactaQty: 0,
     coaxiumHistory: [205, 212, 220],
     bactaHistory: [172, 165, 160],
-    upcomingNews: NEWS_DECK[newsIdx],
+    upcomingNews: deck[newsIdx],
     lastActionNote: 'Analyze HoloNet Wire catalysts, buy low, and beat 3,100 cr by Tick 10!',
     finished: false,
     won: false,
@@ -85,13 +105,13 @@ export function executeTradeOrder(
       credits: state.credits - cost,
       coaxiumQty: commodity === 'coaxium' ? state.coaxiumQty + affordable : state.coaxiumQty,
       bactaQty: commodity === 'bacta' ? state.bactaQty + affordable : state.bactaQty,
-      lastActionNote: `Bought ${affordable}× ${commodity === 'coaxium' ? 'Coaxium' : 'Bacta'} @ ${price} cr.`,
+      lastActionNote: `Bought ${affordable}× ${commodityName(commodity,state.goods)} @ ${price} cr.`,
     };
   }
 
   const sellQty = Math.min(qty, held);
   if (sellQty <= 0) {
-    return { ...state, lastActionNote: `No ${commodity} units held to liquidate.` };
+    return { ...state, lastActionNote: `No ${commodityName(commodity,state.goods)} units held to liquidate.` };
   }
   const proceeds = sellQty * price;
   return {
@@ -99,7 +119,7 @@ export function executeTradeOrder(
     credits: state.credits + proceeds,
     coaxiumQty: commodity === 'coaxium' ? state.coaxiumQty - sellQty : state.coaxiumQty,
     bactaQty: commodity === 'bacta' ? state.bactaQty - sellQty : state.bactaQty,
-    lastActionNote: `Sold ${sellQty}× ${commodity === 'coaxium' ? 'Coaxium' : 'Bacta'} @ ${price} cr.`,
+    lastActionNote: `Sold ${sellQty}× ${commodityName(commodity,state.goods)} @ ${price} cr.`,
   };
 }
 
@@ -114,7 +134,8 @@ export function stepTradeMarket(
   const nextBacta = Math.max(75, Math.min(360, state.bactaPrice + state.upcomingNews.bactaBias + noiseB));
 
   const nextTick = state.tick + 1;
-  const nextNewsIdx = Math.floor(rng() * NEWS_DECK.length);
+  const deck=marketNews(state.goods);
+  const nextNewsIdx = Math.floor(rng() * deck.length);
 
   if (nextTick > state.maxTicks) {
     const liquidatedWorth =
@@ -145,8 +166,8 @@ export function stepTradeMarket(
     bactaPrice: nextBacta,
     coaxiumHistory: [...state.coaxiumHistory, nextCoaxium],
     bactaHistory: [...state.bactaHistory, nextBacta],
-    upcomingNews: NEWS_DECK[nextNewsIdx],
-    lastActionNote: `Tick ${nextTick}: Coaxium ${nextCoaxium} cr · Bacta ${nextBacta} cr.`,
+    upcomingNews: deck[nextNewsIdx],
+    lastActionNote: `Tick ${nextTick}: ${commodityName('coaxium',state.goods)} ${nextCoaxium} cr · ${commodityName('bacta',state.goods)} ${nextBacta} cr.`,
   };
 }
 

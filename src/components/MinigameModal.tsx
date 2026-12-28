@@ -1,3 +1,5 @@
+import { getScenarioBriefing, SCENARIO_TYPES, type MinigameScenario } from '../engine/minigameScenarios';
+import { ProfessionalNegotiationGame } from './minigames/ProfessionalNegotiationGame';
 import { arcadeArt } from '../engine/experienceArt';
 import { arcade, runGate, wings } from '../engine/arcade';
 import './minigames/arena.css';
@@ -80,6 +82,7 @@ export interface ActiveMinigameConfig {
   type: MinigameType;
   title: string;
   subtitle: string;
+  scenario?: MinigameScenario;
 }
 
 interface MinigameModalProps {
@@ -156,6 +159,7 @@ const games = {
   carbonite_calibration: CarboniteCalibrationGame,
 } satisfies Record<MinigameType, React.ComponentType<{
   lore?: ReturnType<typeof getEraCombatLore>;
+  scenario?: MinigameScenario;
   onFinish: (won: boolean, score: number) => void;
 }>>;
 
@@ -172,8 +176,10 @@ const Arena: React.FC<MinigameModalProps> = ({
   onComplete,
   onCancel,
 }) => {
-  const Game = games[config.type];
+  const scenario = config.mode === 'job' && config.scenario && SCENARIO_TYPES[config.scenario.kind] === config.type ? config.scenario : undefined;
+  const Game: React.ComponentType<{ lore?: ReturnType<typeof getEraCombatLore>; scenario?: MinigameScenario; onFinish: (won:boolean, score:number)=>void }> = scenario?.kind === 'professional_negotiation' ? ProfessionalNegotiationGame : games[config.type];
   const guide = arcade[config.type];
+  const scenarioGuide = scenario && getScenarioBriefing(scenario);
   const gate = useRef(runGate());
   const latest = useRef({ onComplete, onCancel });
   useLayoutEffect(() => { latest.current = { onComplete, onCancel }; });
@@ -252,6 +258,7 @@ const Arena: React.FC<MinigameModalProps> = ({
     <div
       data-testid="arena"
       data-game={config.type}
+      data-scenario={scenario?.kind}
       style={{ '--signal': wings[guide.wing][1] } as React.CSSProperties}
       role="dialog"
       aria-modal="true"
@@ -285,7 +292,7 @@ const Arena: React.FC<MinigameModalProps> = ({
               </div>
               <h2
                 id="minigame-modal-title"
-                className="font-display text-base sm:text-lg font-bold tracking-wide text-white leading-tight truncate"
+                className="font-display text-base sm:text-lg font-bold tracking-wide text-white leading-tight break-words"
               >
                 {config.title}
               </h2>
@@ -315,12 +322,12 @@ const Arena: React.FC<MinigameModalProps> = ({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-3 py-3 sm:px-6 sm:py-4">
           <div className="max-w-3xl mx-auto space-y-3">
             <div className="gc-objective">
-              <strong>{guide.goal}</strong>
-              <p>{guide.touch}</p>
+              <strong>{scenarioGuide?.goal ?? guide.goal}</strong>
+              <p>{scenarioGuide?.touch ?? guide.touch}</p>
               {!practice && config.mode !== 'fun' && config.mode !== 'escape' && <p>{config.subtitle}</p>}
             </div>
-            <div className="gc-playfield"><Game lore={lore} onFinish={finish} /></div>
-            <p className="text-center text-xs text-slate-300 pb-2">{CONTROL_HINTS[config.type]}</p>
+            <div className="gc-playfield"><Game lore={lore} scenario={scenario} onFinish={finish} /></div>
+            <p className="text-center text-xs text-slate-300 pb-2">{scenarioGuide?.controls ?? CONTROL_HINTS[config.type]}</p>
           </div>
         </div>
         <footer className="gc-arena-note">

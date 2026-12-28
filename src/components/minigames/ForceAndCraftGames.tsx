@@ -1,3 +1,4 @@
+import type { MinigameScenario } from '../../engine/minigameScenarios';
 import { RunMeter } from './RunMeter';
 import { describeToleranceBand } from '../../engine/minigames/runtime';
 import React, { useEffect, useRef, useState } from 'react';
@@ -285,8 +286,10 @@ interface SurgeryNode {
 export const BactaSurgeryGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
   const eraLore = lore ?? getEraCombatLore();
+  const clinical = scenario?.kind === 'clinical_triage';
   const ecgRef = useRef<HTMLCanvasElement | null>(null);
   const [activeTool, setActiveTool] = useState<TraumaTool>('bacta');
   const [nodes, setNodes] = useState<SurgeryNode[]>([
@@ -425,14 +428,14 @@ export const BactaSurgeryGame: React.FC<{
   const toolBadge = (t: TraumaTool) => (t === 'bacta' ? 'GEL' : t === 'suture' ? 'SUT' : 'DEF');
 
   return (
-    <div className="space-y-3" data-testid="bacta-surgery-game">
+    <div className="space-y-3" data-testid="bacta-surgery-game" data-scenario={clinical ? scenario.kind : undefined}>
       <RunMeter label="Treated" value={nodes.filter(n => n.stable).length} max={nodes.length}
         cue={stability < 40 ? 'Critical · treat urgent sites' : 'Match tools for extra stability'} alert={stability < 40} />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E3B35] bg-[#081517] px-2.5 py-1 font-mono-tabular text-[10px]">
         <span className="text-[#7BE3B5] font-bold uppercase">
-          Med-Bay: {eraLore.allied.capitalShip}
+          {clinical ? "Clinic simulation · " + scenario.label : "Med-Bay: " + eraLore.allied.capitalShip}
         </span>
-        <span className="text-[#7DD3FC] uppercase">Surgical Droid: {eraLore.companionDroid}</span>
+        <span className="text-[#7DD3FC] uppercase">{clinical ? "Clinical training console" : "Surgical Droid: " + eraLore.companionDroid}</span>
       </div>
       <div className="flex items-center justify-between font-mono-tabular text-xs">
         <span className="text-[#4EBA87]">

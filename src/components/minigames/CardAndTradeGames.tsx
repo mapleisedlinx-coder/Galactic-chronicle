@@ -1,3 +1,4 @@
+import type { MinigameScenario } from '../../engine/minigameScenarios';
 import { RunMeter } from './RunMeter';
 import React, { useEffect, useRef, useState } from 'react';
 import { getEraCombatLore, type ResolvedEraCombatLore } from '../../engine/eraLoreProfile';
@@ -918,9 +919,13 @@ export const DiplomacyDejarikGame: React.FC<{
 export const TradeArbitrageGame: React.FC<{
   onFinish: (won: boolean, score: number) => void;
   lore?: ResolvedEraCombatLore;
-}> = ({ onFinish, lore }) => {
+  scenario?: MinigameScenario;
+}> = ({ onFinish, lore, scenario }) => {
   const eraLore = lore ?? getEraCombatLore();
-  const [trade, setTrade] = useState(() => createTradeArbitrageState());
+  const goods = scenario?.kind === 'market_trade' ? scenario.goods : undefined;
+  const first = goods?.[0] ?? 'Coaxium';
+  const second = goods?.[1] ?? 'Bacta';
+  const [trade, setTrade] = useState(() => createTradeArbitrageState(Math.random, goods));
   const [tradeUndo, setTradeUndo] = useState(() => createUndoStack<ReturnType<typeof createTradeArbitrageState>>(12));
   const chartRef = useRef<HTMLCanvasElement | null>(null);
   const doneRef = useRef(false);
@@ -1063,14 +1068,14 @@ export const TradeArbitrageGame: React.FC<{
       ctx.fillText(`${label} ${lastP}`, lastPt.x + 8, Math.max(12, Math.min(H - 8, lastPt.y + 3)));
     };
 
-    drawSeries(trade.coaxiumHistory, '#E0A43E', '224, 164, 62', 'CX');
-    drawSeries(trade.bactaHistory, '#38BDF8', '56, 189, 248', 'BC');
+    drawSeries(trade.coaxiumHistory, '#E0A43E', '224, 164, 62', goods ? 'A' : 'CX');
+    drawSeries(trade.bactaHistory, '#38BDF8', '56, 189, 248', goods ? 'B' : 'BC');
     paintVignette(ctx, W, H, 0.38);
     paintCornerBevels(ctx, W, H, 'rgba(78, 186, 135, 0.46)');
-  }, [trade.coaxiumHistory, trade.bactaHistory]);
+  }, [trade.coaxiumHistory, trade.bactaHistory, goods]);
 
   return (
-    <div className="space-y-3" data-testid="trade-arbitrage-game">
+    <div className="space-y-3" data-testid="trade-arbitrage-game" data-scenario={scenario?.kind}>
       <RunMeter label="Worth" value={netWorth} max={trade.targetCredits}
         cue={netWorth >= trade.targetCredits ? 'Target met · protect gains' : (trade.targetCredits - netWorth) + ' cr short'} />
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-xs">
@@ -1085,12 +1090,12 @@ export const TradeArbitrageGame: React.FC<{
       {/* Live HoloNet Exchange Chart + Upcoming Catalyst Wire */}
       <div className="rounded-xl border border-[#2C3A4F] bg-[#08101A] p-3 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tabular text-[#7DD3FC] uppercase">
-          <span>{eraLore.eraLabel} · {eraLore.allied.factionName} Commodity Exchange</span>
-          <span>Hub: {eraLore.cantinaVenue}</span>
+          <span>{goods ? scenario?.label + " · Simulated exchange" : eraLore.eraLabel + " · " + eraLore.allied.factionName + " Commodity Exchange"}</span>
+          <span>{goods ? "Training account · no personal funds at risk" : "Hub: " + eraLore.cantinaVenue}</span>
         </div>
         <div className="flex items-center justify-between text-[11px] font-mono-tabular">
-          <span className="text-[#E0A43E]">■ COAXIUM (CX): {trade.coaxiumPrice} CR</span>
-          <span className="text-[#38BDF8]">● BACTA (BC): {trade.bactaPrice} CR</span>
+          <span className="text-[#E0A43E]">■ {first} ({goods ? "A" : "CX"}): {trade.coaxiumPrice} CR</span>
+          <span className="text-[#38BDF8]">● {second} ({goods ? "B" : "BC"}): {trade.bactaPrice} CR</span>
         </div>
         <canvas
           ref={chartRef}
@@ -1113,7 +1118,7 @@ export const TradeArbitrageGame: React.FC<{
         {/* Coaxium Desk */}
         <div className="rounded-xl border border-[#3B2E1E] bg-[#14110C] p-3 space-y-2">
           <div className="flex items-center justify-between font-mono-tabular text-xs">
-            <span className="font-bold text-[#F4D18C]">COAXIUM CELLS</span>
+            <span className="font-bold text-[#F4D18C]">{first}</span>
             <span className="text-[#94A3B8]">HELD: {trade.coaxiumQty}</span>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
@@ -1155,7 +1160,7 @@ export const TradeArbitrageGame: React.FC<{
         {/* Bacta Desk */}
         <div className="rounded-xl border border-[#1E3346] bg-[#0C141D] p-3 space-y-2">
           <div className="flex items-center justify-between font-mono-tabular text-xs">
-            <span className="font-bold text-[#7DD3FC]">BACTA CYLINDERS</span>
+            <span className="font-bold text-[#7DD3FC]">{second}</span>
             <span className="text-[#94A3B8]">HELD: {trade.bactaQty}</span>
           </div>
           <div className="grid grid-cols-2 gap-1.5">

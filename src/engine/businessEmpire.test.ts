@@ -476,7 +476,12 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
     };
 
     const maxedSnap = computeBusinessEmpireSnapshot(maxedMega, CAT);
-    assert.ok(maxedSnap.profitMarginPct <= 56 && maxedSnap.profitMarginPct >= 16);
+    // Founder compensation is now an actual operating expense, so even a
+    // mature company can have a margin below the former overhead-only floor.
+    assert.ok(maxedSnap.profitMarginPct <= 56 && maxedSnap.annualNetProfit > 0);
+    assert.equal(maxedSnap.annualNetProfit-maxedSnap.annualOperatingLoss,
+      maxedSnap.annualRevenue-maxedSnap.annualOperatingCost);
+    assert.ok(maxedSnap.annualOwnerCompensation<=maxedSnap.annualOperatingCost);
     assert.ok(
       maxedSnap.annualDividend < 1_500_000,
       `Maxed Tier 20 megacorp dividend should stay bounded (<1.5M cr/yr), got ${maxedSnap.annualDividend}`

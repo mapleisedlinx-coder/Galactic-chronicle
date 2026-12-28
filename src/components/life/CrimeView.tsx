@@ -1,3 +1,4 @@
+import { arcade } from '../../engine/arcade';
 import { Lock, Skull } from 'lucide-react';
 import { checkCrimeEligibility, launderCredits } from '../../engine/engine';
 import { CollapsibleSection } from '../CollapsibleSection';
@@ -160,9 +161,10 @@ export function CrimeView({ panel }: { panel: Props }) {
                             type="button"
                             disabled={!check.eligible}
                             onClick={() => onLaunchCrimeMinigame(crime)}
-                            className="min-h-[44px] px-3.5 rounded-lg bg-[#8E2B2F] text-xs font-semibold text-white hover:bg-[#AA3439] disabled:opacity-40 whitespace-nowrap"
+                            aria-label={"Play " + arcade[crime.minigameType].title + " for " + crime.name}
+                            className="min-h-[44px] px-3 rounded-lg bg-[#8E2B2F] text-xs font-semibold text-white hover:bg-[#AA3439] disabled:opacity-40 max-w-[100px] break-words"
                           >
-                            Heist Game
+                            {arcade[crime.minigameType].title}
                           </button>
                           <button
                             type="button"
