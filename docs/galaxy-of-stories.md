@@ -1,0 +1,26 @@
+# 9.3 — A Galaxy of Stories
+
+Galactic Chronicle now has a local, deterministic narrative director rather than an online language model. It does not require an account, internet connection, API key, or payment. It chooses from **128 separately authored premises** (up to three chapters per accepted premise) rather than improvising unsupported events. The catalog covers all 15 era IDs, all 11 profession families (three each), all 19 faction IDs, 18 historical currents, 20 named worlds, 16 species, four childhood encounters and three everyday life encounters. Not every story is available to every character. A premise that appears after a real historical event is labeled with the causal record; repeated active arcs of the same premise are blocked.
+
+## Your year and your archive
+
+- The director ranks age, era, faction, profession, species, world, local conditions and real connections. It shows up to two available chapters at a time, and stores the origin and past answers. New stories wait if three arcs are already open; no choices are taken on Auto.
+- Support requires action points at appropriate ages and has visible projected effects. Readiness depends on the actual character's skills, morale and real contact. A setback is recorded, while later opportunities can offer recovery. Independent and declining responses preserve distinct records. If a person dies, disappears, or is detained, or the player leaves their original place or job, the callback describes a memory instead of inventing an in-person meeting or official duty.
+- Professional merit changes only in the real, continuing role. Adult affiliation stories affect only the real faction. In a real local economic disruption, an adult can explicitly spend 120 credits and 1 AP on the local essentials fund, adding up to two points of regional supply. No unspecified payout or purchase occurs. Minors receive age-appropriate options; the story director cannot create adult employment, romance, institutional authority or financial transfers for them.
+- My Life shows ready encounters with the corresponding planet art and a persistent archive. The Divergence Hub shows historical story records; the successor receives at most one family account, not the prior person's obligations or authority.
+
+## Historical causality
+
+Independent institutions and actual crises move historical currents. Character choices have separate provenance (actor, era, world, faction, generation and **actual applied pressure**); personal and regional authority cannot force the global threshold. An apex-tier character can legitimately intervene when an appropriate current is mature. The automatic flashpoint picker prefers actual character affiliation or a recorded relevant act, rather than merely displaying the first eligible flashpoint. No new fracture is permitted in fixed-history mode. World tipping-point choices use institutional stability, momentum and counter-pressure. A recorded historical settlement remains through succession, while current influence does not automatically transfer.
+
+Every new fork records the historical catalyst and location. Later settlements deactivate the prior effect on the same current, and stabilization weakens the relevant splinter rather than deleting history. Actual affected worlds receive a bounded, time-limited market shock within the same strongest-incident quotation used by wages, household costs, businesses and contacts. An unrelated shopkeeper does not receive an automatic timeline dividend. Speculative Oracle questions only create an advisory transcript. A qualified institution-level hearing or directive can change pressure once per year, with a truthful preview and receipt. Nothing here requires a remote generative AI.
+
+The underlying 22 alternate-history flashpoints are fictional branching scenarios, not assertions of official canon. The existing artwork and Canon/Legends era treatments are retained.
+
+## Fresh-lifetime verification
+
+Two stratified runs of 1,000 completed fresh lives (70,072 and 70,194 simulated years) plus a 90-life pilot exercised six paths across all 15 eras. The second run used the final story weighting, readiness, recovery and local-relief rules. All 90 era/path cells completed and entered their path at least once (999 of 1,000 individuals entered their intended path; one did not, which is a normal simulated outcome).
+
+The final aggregate recorded **40,541 story chapters**, 12,590 completed three-chapter arcs, 9,751 historically grounded chapters, 7,812 minor-age story decisions with no merit or political-standing gain, 1,207 difficult outcomes and 326 recoveries, 379 independent historical tipping points, 391 heirs receiving a family account and 16,000 adult business age-boundary checks. The sampled policies naturally reached 99 distinct premises; an additional targeted test verified all 128 are accessible using genuine catalog context. This is a simulation, not 1,000 human-played games or physical Android hardware testing. The aggregate is in [galaxy-of-stories-results.json](galaxy-of-stories-results.json).
+
+Re-run with `npm run playtest -- 1000 6 galaxy-of-stories-results.json`. The normal engine, catalog, art, TypeScript and responsive browser suites remain required for release. No separate old-save compatibility audit was requested.

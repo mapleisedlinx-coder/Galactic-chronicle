@@ -1,0 +1,814 @@
+{
+  "lives": 1000,
+  "dynastyHandoffs": 391,
+  "inheritedDecisions": 1386,
+  "sagaChoices": {
+    "saga-thread-school": 2966,
+    "saga-aspiration": 1000,
+    "saga-career-training": 1437,
+    "saga-career-review": 1387,
+    "saga-career-senior": 1282,
+    "saga-thread-family": 2177,
+    "saga-thread-politics": 483,
+    "saga-thread-business": 492,
+    "saga-career-recovery": 119
+  },
+  "directorChoices": {
+    "school-fair": 997,
+    "archive-access": 368,
+    "memory-box": 2506,
+    "small-project": 1033,
+    "sanctuary": 1333,
+    "salvage": 85,
+    "pilgrim": 134,
+    "precursor-record": 594,
+    "first-paths": 215,
+    "mixed-community": 2796,
+    "independent": 570,
+    "apprentice": 83,
+    "warranty": 99,
+    "return": 2552,
+    "friendship": 1143,
+    "levels": 425,
+    "quiet-duty": 474,
+    "constitutional": 1951,
+    "student": 429,
+    "tradition": 434,
+    "neighbor": 2494,
+    "relic": 432,
+    "third-path": 249,
+    "unit-citation": 276,
+    "citizens": 464,
+    "orders": 275,
+    "welfare": 280,
+    "ownership-record": 89,
+    "local-library": 1178,
+    "corporate-contract": 204,
+    "debt": 386,
+    "obligation": 156,
+    "exit": 383,
+    "promise": 401,
+    "price": 559,
+    "partnership": 541,
+    "invoice": 544,
+    "border-memory": 207,
+    "frontier-council": 2141,
+    "berth": 224,
+    "logbook": 238,
+    "home": 216,
+    "doctrine-school": 594,
+    "petition": 403,
+    "handover": 392,
+    "budget": 371,
+    "market-pressure": 522,
+    "wartime-home": 101,
+    "layers": 72,
+    "privacy": 171,
+    "divided-loyalties": 371,
+    "artifact": 87,
+    "bacta": 165,
+    "triage": 166,
+    "frontier-charter": 195,
+    "navigation-access": 223,
+    "clan-council": 231,
+    "clan-pledge": 109,
+    "fringe-connection": 75,
+    "local-archive": 198,
+    "beacon": 198,
+    "moisture": 146,
+    "committee": 168,
+    "new-seals": 323,
+    "paperwork": 99,
+    "regulation": 513,
+    "shipyards": 261,
+    "reopening": 691,
+    "remnant-claims": 493,
+    "grant": 108,
+    "support": 19,
+    "institution": 117,
+    "rent": 117,
+    "guild-reputation": 174,
+    "network": 38,
+    "split-news": 61,
+    "public-record": 495,
+    "reconstruction": 513,
+    "port-uncertainty": 205,
+    "citation": 88,
+    "neutral-trade": 40,
+    "long-memory": 195,
+    "allegiance": 61,
+    "settlement-pressure": 18,
+    "lake": 152,
+    "harvest": 123,
+    "uneasy": 26,
+    "family-duty": 9,
+    "custodian": 18,
+    "war-post": 18,
+    "garden": 163,
+    "closed-door": 3,
+    "clan-heritage": 45,
+    "ring": 155,
+    "tides": 3,
+    "cold": 3,
+    "clouds": 74,
+    "closed-record": 1,
+    "alliance-voices": 3
+  },
+  "directorOutcomes": {
+    "strained": 1207,
+    "declined": 13154,
+    "recovered": 326,
+    "supported": 12874,
+    "independent": 12980
+  },
+  "directorCompleted": 12590,
+  "directorHistory": 9751,
+  "directorMinor": 7812,
+  "directorInherited": 391,
+  "autoForks": 379,
+  "years": 70194,
+  "replies": 15632,
+  "conversations": 10297,
+  "restores": 0,
+  "turningPoints": 8323,
+  "endings": 4119,
+  "contacts": 1058589,
+  "contactReplies": 44757,
+  "contactTopics": {
+    "career": 9842,
+    "catchup": 9297,
+    "family": 3155,
+    "crisis": 18623,
+    "retirement": 2062,
+    "allegiance": 1514,
+    "move": 264
+  },
+  "topics": {
+    "birthday": 6190,
+    "deep_talk": 1183,
+    "invitation": 1792,
+    "confidence": 996,
+    "circle": 1448,
+    "job": 1314,
+    "reference": 969,
+    "evacuation": 938,
+    "anniversary": 783,
+    "gift": 19
+  },
+  "matrix": {
+    "dawn_of_jedi/civilian": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 870,
+      "elections": 0
+    },
+    "dawn_of_jedi/force": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 894,
+      "elections": 0
+    },
+    "dawn_of_jedi/military": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 872,
+      "elections": 0
+    },
+    "dawn_of_jedi/political": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 889,
+      "elections": 135
+    },
+    "dawn_of_jedi/criminal": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 767,
+      "elections": 0
+    },
+    "dawn_of_jedi/business": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 859,
+      "elections": 0
+    },
+    "great_hyperspace_war/civilian": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 890,
+      "elections": 0
+    },
+    "great_hyperspace_war/force": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 857,
+      "elections": 0
+    },
+    "great_hyperspace_war/military": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 864,
+      "elections": 0
+    },
+    "great_hyperspace_war/political": {
+      "started": 12,
+      "completed": 12,
+      "entered": 12,
+      "years": 907,
+      "elections": 137
+    },
+    "great_hyperspace_war/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 772,
+      "elections": 0
+    },
+    "great_hyperspace_war/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 823,
+      "elections": 0
+    },
+    "mandalorian_wars/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 795,
+      "elections": 0
+    },
+    "mandalorian_wars/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 731,
+      "elections": 0
+    },
+    "mandalorian_wars/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 578,
+      "elections": 0
+    },
+    "mandalorian_wars/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 10,
+      "years": 794,
+      "elections": 120
+    },
+    "mandalorian_wars/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 746,
+      "elections": 0
+    },
+    "mandalorian_wars/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 827,
+      "elections": 0
+    },
+    "jedi_civil_war/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 818,
+      "elections": 0
+    },
+    "jedi_civil_war/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 799,
+      "elections": 0
+    },
+    "jedi_civil_war/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 790,
+      "elections": 0
+    },
+    "jedi_civil_war/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 818,
+      "elections": 123
+    },
+    "jedi_civil_war/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 735,
+      "elections": 0
+    },
+    "jedi_civil_war/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 841,
+      "elections": 0
+    },
+    "old_republic/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 704,
+      "elections": 0
+    },
+    "old_republic/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 803,
+      "elections": 0
+    },
+    "old_republic/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 779,
+      "elections": 0
+    },
+    "old_republic/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 749,
+      "elections": 86
+    },
+    "old_republic/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 707,
+      "elections": 0
+    },
+    "old_republic/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 790,
+      "elections": 0
+    },
+    "new_sith_wars/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 813,
+      "elections": 0
+    },
+    "new_sith_wars/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 825,
+      "elections": 0
+    },
+    "new_sith_wars/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 795,
+      "elections": 0
+    },
+    "new_sith_wars/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 836,
+      "elections": 130
+    },
+    "new_sith_wars/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 763,
+      "elections": 0
+    },
+    "new_sith_wars/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 816,
+      "elections": 0
+    },
+    "high_republic/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 755,
+      "elections": 0
+    },
+    "high_republic/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 829,
+      "elections": 0
+    },
+    "high_republic/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 817,
+      "elections": 0
+    },
+    "high_republic/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 798,
+      "elections": 120
+    },
+    "high_republic/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 700,
+      "elections": 0
+    },
+    "high_republic/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 790,
+      "elections": 0
+    },
+    "late_republic/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 774,
+      "elections": 0
+    },
+    "late_republic/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 708,
+      "elections": 0
+    },
+    "late_republic/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 714,
+      "elections": 0
+    },
+    "late_republic/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 762,
+      "elections": 111
+    },
+    "late_republic/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 727,
+      "elections": 0
+    },
+    "late_republic/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 666,
+      "elections": 0
+    },
+    "clone_wars/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 581,
+      "elections": 0
+    },
+    "clone_wars/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 828,
+      "elections": 0
+    },
+    "clone_wars/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 714,
+      "elections": 0
+    },
+    "clone_wars/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 690,
+      "elections": 99
+    },
+    "clone_wars/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 668,
+      "elections": 0
+    },
+    "clone_wars/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 680,
+      "elections": 0
+    },
+    "reign_of_empire/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 825,
+      "elections": 0
+    },
+    "reign_of_empire/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 858,
+      "elections": 0
+    },
+    "reign_of_empire/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 676,
+      "elections": 0
+    },
+    "reign_of_empire/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 584,
+      "elections": 78
+    },
+    "reign_of_empire/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 584,
+      "elections": 0
+    },
+    "reign_of_empire/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 787,
+      "elections": 0
+    },
+    "age_of_rebellion/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 796,
+      "elections": 0
+    },
+    "age_of_rebellion/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 788,
+      "elections": 0
+    },
+    "age_of_rebellion/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 814,
+      "elections": 0
+    },
+    "age_of_rebellion/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 764,
+      "elections": 114
+    },
+    "age_of_rebellion/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 731,
+      "elections": 0
+    },
+    "age_of_rebellion/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 803,
+      "elections": 0
+    },
+    "new_republic/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 709,
+      "elections": 0
+    },
+    "new_republic/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 811,
+      "elections": 0
+    },
+    "new_republic/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 801,
+      "elections": 0
+    },
+    "new_republic/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 787,
+      "elections": 117
+    },
+    "new_republic/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 741,
+      "elections": 0
+    },
+    "new_republic/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 769,
+      "elections": 0
+    },
+    "rise_of_first_order/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 782,
+      "elections": 0
+    },
+    "rise_of_first_order/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 786,
+      "elections": 0
+    },
+    "rise_of_first_order/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 836,
+      "elections": 0
+    },
+    "rise_of_first_order/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 825,
+      "elections": 127
+    },
+    "rise_of_first_order/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 704,
+      "elections": 0
+    },
+    "rise_of_first_order/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 807,
+      "elections": 0
+    },
+    "new_jedi_order/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 827,
+      "elections": 0
+    },
+    "new_jedi_order/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 819,
+      "elections": 0
+    },
+    "new_jedi_order/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 838,
+      "elections": 0
+    },
+    "new_jedi_order/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 819,
+      "elections": 124
+    },
+    "new_jedi_order/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 682,
+      "elections": 0
+    },
+    "new_jedi_order/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 796,
+      "elections": 0
+    },
+    "legacy_era/civilian": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 853,
+      "elections": 0
+    },
+    "legacy_era/force": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 839,
+      "elections": 0
+    },
+    "legacy_era/military": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 807,
+      "elections": 0
+    },
+    "legacy_era/political": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 860,
+      "elections": 133
+    },
+    "legacy_era/criminal": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 770,
+      "elections": 0
+    },
+    "legacy_era/business": {
+      "started": 11,
+      "completed": 11,
+      "entered": 11,
+      "years": 799,
+      "elections": 0
+    }
+  },
+  "trackYears": {
+    "civilian": 11332,
+    "force": 11172,
+    "military": 9609,
+    "criminal": 7500,
+    "business": 9181,
+    "political": 6943
+  },
+  "acceptedRoles": {
+    "civilian": 9127,
+    "force": 11172,
+    "military": 9126,
+    "criminal": 7500,
+    "business": 9181,
+    "political": 6901
+  },
+  "training": 515,
+  "promotions": 6722,
+  "elections": 1754,
+  "businessYears": 9181,
+  "businessActions": 933,
+  "crimeAttempts": 1548,
+  "crimeSuccesses": 1454,
+  "blockedAgeChecks": 16000
+}

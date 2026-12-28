@@ -2,6 +2,7 @@ import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import { makeMonotonicChronicleId } from '../chronicleIds';
 import { GALACTIC_SECTOR_IMPACT_MIN_TIER } from '../livingHistory';
+import { chooseWorldFork, latestCatalyst, threadExistsInEra, worldCurrent } from './context';
 import type {
   CharacterState,
   DivergenceCausalThread,
@@ -29,8 +30,6 @@ export function advanceReactiveDivergenceOnAgeUp(
   catalog: GameCatalog
 ): CharacterState {
   if (!state.alive) return state;
-  const current = ensureReactiveDivergenceState(state);
-
   // Determine the organic drift thread from current faction/role/era/stats
   let driftThread: DivergenceThreadId = 'rim_independence';
   if (state.factionId === 'jedi_order') {
@@ -81,30 +80,28 @@ export function advanceReactiveDivergenceOnAgeUp(
     driftThread = 'force_mysticism';
   }
 
-  const rankTier = getEffectiveDivergenceRankTier(state, catalog);
-  const pressure = state.age >= 18 && rankTier >= 4 ? 2 : 1;
+  const pressure = 1;
+  const world = worldCurrent(state,catalog);
 
-  let stepped = recordDivergenceInput(
-    state,
-    {
-      source: 'age_pulse',
-      threadId: driftThread,
-      pressureDelta: pressure,
-      divergenceDelta: current.ripples.length > 0 && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 1 : 0,
-      summary: `Annual faction currents nudged ${getThreadMeta(driftThread).label}.`,
-    },
-    catalog
-  );
+  let stepped = recordDivergenceInput(state,{source:'world_current',...world,divergenceDelta:0},catalog);
+  // The character observes their institution; this annual background pressure
+  // belongs to the institution, not to the player (even a newborn can observe it).
+  if(world.threadId!==driftThread && threadExistsInEra(driftThread,state.eraId)){
+    stepped=recordDivergenceInput(stepped,{
+      source:'world_current',threadId:driftThread,pressureDelta:pressure,divergenceDelta:0,
+      factionId:state.factionId,planetId:state.currentPlanetId,
+      summary: `Institutional currents around ${state.homeworld} nudged ${getThreadMeta(driftThread).label}.`,
+    },catalog);
+  }
 
   // Autonomous 100% Tipping-Point Auto-Resolution:
   // If any un-forked causal thread hits 100% pressure, galactic momentum tips on its own
   // without requiring the player to ever open the Divergence modal.
   const steppedDiv = ensureReactiveDivergenceState(stepped);
   const tippingThreads = steppedDiv.threads.filter(
-    (t) => t.progress >= 100 && t.forkChoice === null
+    (t) => t.progress >= 100 && t.forkChoice === null && threadExistsInEra(t.id,stepped.eraId)
   );
   if (tippingThreads.length > 0) {
-    const stability = stepped.galacticState?.galacticStability ?? 55;
     let updatedThreads = [...steppedDiv.threads];
     let updatedRipples = [...steppedDiv.ripples];
     let updatedSplinters = [...(steppedDiv.splinters ?? [])];
@@ -119,13 +116,9 @@ export function advanceReactiveDivergenceOnAgeUp(
 
     for (const tipped of tippingThreads) {
       const meta = getThreadMeta(tipped.id);
-      const chosenFork: DivergenceForkChoice =
-        stability <= 48 || updatedDivIndex >= 45 || tipped.id === driftThread
-          ? 'fracture_open'
-          : stability >= 72
-            ? 'stabilize_canon'
-            : 'shadow_compromise';
-
+      const chosenFork: DivergenceForkChoice = chooseWorldFork(stepped,tipped,steppedDiv.inputLog);
+      const catalyst=latestCatalyst(steppedDiv.inputLog,tipped.id);
+      const affectedPlanet=catalog.planets.find(p=>p.id===catalyst?.planetId)??planet;
       const title =
         chosenFork === 'fracture_open'
           ? meta.fractureTitle
@@ -149,15 +142,17 @@ export function advanceReactiveDivergenceOnAgeUp(
         enactedByGeneration: stepped.generation ?? 1,
         active: true,
         automated: true,
+        planetId:affectedPlanet?.id,eraId:stepped.eraId,catalystId:catalyst?.id,catalystSummary:catalyst?.summary,
+        actorFactionId:catalyst?.factionId,
       };
-      updatedRipples = [ripple, ...updatedRipples].slice(0, 24);
+      updatedRipples = [ripple, ...updatedRipples.map(r=>r.threadId===tipped.id?{...r,active:false}:r)].slice(0, 36);
       updatedAutoCount += 1;
 
       const divBoost =
         chosenFork === 'fracture_open' ? 14 : chosenFork === 'shadow_compromise' ? 8 : -6;
       updatedDivIndex = clamp(updatedDivIndex + divBoost, 0, 100);
       if (chosenFork === 'fracture_open' || chosenFork === 'shadow_compromise') {
-        flippedDivergent = true;
+        flippedDivergent = stepped.sandboxRules?.history!=='fixed';
         updatedSplinters = spawnDivergenceSplinter(
           {
             ...stepped,
@@ -191,10 +186,10 @@ export function advanceReactiveDivergenceOnAgeUp(
         eraId: stepped.eraId,
         category: 'politics',
         headline: `GALACTIC TIPPING POINT: ${title}`,
-        summary: `Accumulated sector events pushed ${meta.label} past 100% pressure. ${summary} [${era?.name ?? stepped.eraId}]`,
-        bureau: `${planet?.name ?? stepped.homeworld} Chrono-Dispatch`,
-        planetId: stepped.currentPlanetId,
-        planetName: planet?.name ?? stepped.homeworld,
+        summary: `Independent institutions pushed ${meta.label} to a tipping point. ${catalyst?.summary??'Accumulated pressure.'} ${summary} [${era?.name ?? stepped.eraId}]`,
+        bureau: `${affectedPlanet?.name ?? stepped.homeworld} Chrono-Dispatch`,
+        planetId: affectedPlanet?.id??stepped.currentPlanetId,
+        planetName: affectedPlanet?.name ?? stepped.homeworld,
         relatedLoreId: tipped.id,
       });
 
@@ -209,7 +204,7 @@ export function advanceReactiveDivergenceOnAgeUp(
         age: stepped.age,
         type: 'milestone',
         title: `Galactic Tipping Point: ${title}`,
-        body: `Events across the galaxy pushed ${meta.label} to 100% pressure, triggering an autonomous shift: ${summary} (Timeline Index ${updatedDivIndex}%).`,
+        body: `World history, not a personal command: ${catalyst?.summary??meta.label} ${summary} (Timeline Index ${updatedDivIndex}%).`,
       });
     }
 
@@ -315,7 +310,7 @@ export function evaluateDivergenceAftermathEvent(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): EventData | null {
-  if (!state.alive || state.prison || state.age < 16) return null;
+  if (!state.alive || state.prison || state.age < 18 || state.sandboxRules?.history==='fixed' || getEffectiveDivergenceRankTier(state,catalog)<GALACTIC_SECTOR_IMPACT_MIN_TIER) return null;
   const current = ensureReactiveDivergenceState(state);
   if (current.divergenceIndex < 25 && current.ripples.length === 0) return null;
   if (
@@ -326,14 +321,15 @@ export function evaluateDivergenceAftermathEvent(
   }
   if (rng() > 0.35) return null;
 
-  const latestDirective = state.localLoreMaster?.transcripts?.[0] ?? null;
+  const latestDirective = state.localLoreMaster?.transcripts?.find(t=>state.currentYear-t.year<=4&&current.inputLog.some(l=>l.source==='lore_master'&&l.threadId===t.linkedThreadId&&l.year===t.year&&l.pressureDelta>0)) ?? null;
   const preferredThread = latestDirective
     ? current.threads.find((t) => t.id === latestDirective.linkedThreadId)
     : undefined;
-  const focusThread =
-    preferredThread ??
-    [...current.threads].sort((a, b) => b.progress - a.progress)[0] ??
-    current.threads[0];
+  const relevant=current.threads.filter(t=>threadExistsInEra(t.id,state.eraId)&&(
+    current.inputLog.some(l=>l.threadId===t.id&&l.actor==='player'&&l.actorId===state.id&&l.pressureDelta>0&&state.currentYear-l.year<=8)||
+    current.ripples.some(r=>r.threadId===t.id&&r.active&&(r.actorId===state.id||r.planetId===state.currentPlanetId||r.affectedPlanetIds?.includes(state.currentPlanetId)||r.actorFactionId===state.factionId))));
+  const focusThread = preferredThread??[...relevant].sort((a,b)=>b.progress-a.progress)[0];
+  if(!focusThread)return null;
   const meta = getThreadMeta(focusThread.id);
   const era = catalog.eras.find((e) => e.id === state.eraId);
 
@@ -346,7 +342,7 @@ export function evaluateDivergenceAftermathEvent(
     title: latestDirective
       ? `Lore Aftermath: ${meta.label}`
       : `Divergence Aftermath: ${meta.label}`,
-    prompt: `Ripples from "${current.timelineBranchTitle}" (${current.divergenceIndex}% divergence) have destabilized local expectations in ${era?.name ?? state.eraId}.${directiveEcho} Sector delegates demand to know how you will steer this altered history.`,
+    prompt: `In ${catalog.planets.find(p=>p.id===state.currentPlanetId)?.name??state.homeworld}, reports on ${meta.label} reach your office in ${era?.name??state.eraId}. ${latestCatalyst(current.inputLog,focusThread.id)?.summary??focusThread.keynoteShift}${directiveEcho} Your position gives you a chance to respond, not sole control over history.`,
     category: 'galactic',
     eras: [state.eraId],
     minAge: 16,
@@ -357,13 +353,12 @@ export function evaluateDivergenceAftermathEvent(
       {
         id: 'div_aftermath_accelerate',
         label: latestDirective
-          ? `Enforce Your ${meta.label} Directive (+Influence, +Stats)`
+          ? `Advocate Your ${meta.label} Directive (+Pressure, +Stats)`
           : 'Accelerate the Divergent Thread (+Divergence, +Influence)',
         outcomeText: latestDirective
-          ? `Your "${latestDirective.prompt.slice(0, 56)}" mandate rallied allied networks along ${meta.label} (+2,200 cr, +2 INT/CHA).`
-          : `You doubled down on ${meta.label}, rallying sympathetic networks across the sector (+2,200 cr, +2 INT/CHA).`,
+          ? `Your "${latestDirective.prompt.slice(0, 56)}" mandate rallied allied networks along ${meta.label} (+2 INT/CHA).`
+          : `You doubled down on ${meta.label}, rallying sympathetic networks across the sector (+2 INT/CHA).`,
         effects: {
-          credits: 2200,
           morale: 4,
           intellect: 2,
           charisma: 2,
@@ -380,10 +375,9 @@ export function evaluateDivergenceAftermathEvent(
       },
       {
         id: 'div_aftermath_covert',
-        label: 'Broker Quiet Backchannel Concessions (+Credits, -Heat)',
-        outcomeText: `Quiet deals with Rim brokers turned historical uncertainty into a +3,000 cr windfall.`,
+        label: 'Negotiate a quiet settlement (−Heat, +Intellect)',
+        outcomeText: `The delegates agreed to a quieter exchange. No office, payment, or victory is guaranteed by the conversation.`,
         effects: {
-          credits: 3000,
           intellect: 1,
         },
       },
@@ -395,17 +389,12 @@ export function inheritDivergenceEngineForHeir(
   parentState: CharacterState
 ): ReactiveDivergenceState {
   const prev = ensureReactiveDivergenceState(parentState);
-  const carriedDiv = clamp(Math.round(prev.divergenceIndex * 0.65), 0, 100);
+  const carriedDiv = prev.divergenceIndex;
   const nextThreads: DivergenceCausalThread[] = prev.threads.map((t) => ({
     ...t,
-    progress:
-      t.forkChoice === 'fracture_open'
-        ? Math.max(45, Math.round(t.progress * 0.7))
-        : Math.round(t.progress * 0.45),
+    progress:t.forkChoice ? t.progress : Math.round(t.progress * 0.8),
     stage: deriveThreadStage(
-      t.forkChoice === 'fracture_open'
-        ? Math.max(45, Math.round(t.progress * 0.7))
-        : Math.round(t.progress * 0.45),
+      t.forkChoice ? t.progress : Math.round(t.progress * 0.8),
       t.forkChoice
     ),
     counterPressure: Math.round((t.counterPressure ?? 0) * 0.5),
@@ -428,7 +417,8 @@ export function inheritDivergenceEngineForHeir(
     timelineBranchTitle: deriveBranchTitle(nextThreads, carriedDiv, parentState),
     threads: nextThreads,
     ripples: prev.ripples.map((r) => ({ ...r })),
-    inputLog: prev.inputLog.slice(0, 20),
+    inputLog: prev.inputLog.slice(0, 40),
+    inputSequence:prev.inputSequence,
     lastAftermathYear: null,
     aftermathCount: prev.aftermathCount,
     promptedTurningPointYears: {},

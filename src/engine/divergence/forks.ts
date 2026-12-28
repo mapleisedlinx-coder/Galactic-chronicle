@@ -17,6 +17,7 @@ import {
   getEffectiveDivergenceRankTier,
   ensureReactiveDivergenceState,
 } from './threads';
+import { latestCatalyst,threadExistsInEra } from './context';
 import { spawnDivergenceSplinter } from './splinters';
 
 export function enactReactiveDivergenceFork(
@@ -73,7 +74,7 @@ export function enactReactiveDivergenceFork(
   }
 
   const current = ensureReactiveDivergenceState(state);
-  const target = current.threads.find((t) => t.id === threadId);
+  const target = current.threads.find((t) => t.id === threadId && threadExistsInEra(t.id,state.eraId));
   if (!target) {
     return { state, success: false, message: 'Unknown divergence causal thread.' };
   }
@@ -84,6 +85,7 @@ export function enactReactiveDivergenceFork(
       message: `${target.label} needs at least 65% causal pressure before enacting a historical fork (currently ${target.progress}%).`,
     };
   }
+  if(target.forkYear===state.currentYear) return {state,success:false,message:"That historical settlement was already made this year."};
   if (target.forkChoice === forkChoice) {
     return {
       state,
@@ -106,6 +108,7 @@ export function enactReactiveDivergenceFork(
         ? meta.compromiseSummary
         : meta.stabilizeSummary;
 
+  const catalyst=latestCatalyst(current.inputLog,threadId);
   const ripple: ReactiveDivergenceRipple = {
     id: `rip_${threadId}_${state.currentYear}_${current.ripples.length + 1}`,
     threadId,
@@ -114,7 +117,8 @@ export function enactReactiveDivergenceFork(
     summary,
     enactedYear: state.currentYear,
     enactedByGeneration: state.generation ?? 1,
-    active: true,
+    active: true,planetId:catalyst?.planetId??state.currentPlanetId,actorPlanetId:state.currentPlanetId,eraId:state.eraId,actorId:state.id,actorName:state.name,actorFactionId:state.factionId,
+    catalystId:catalyst?.id,catalystSummary:catalyst?.summary,
   };
 
   const counterBacklash =
@@ -148,15 +152,15 @@ export function enactReactiveDivergenceFork(
           foundingCause: `${title}: ${summary}`,
           initialStrength: forkChoice === 'fracture_open' ? 68 : 52,
         })
-      : (current.splinters ?? []);
+      : (current.splinters ?? []).map(sp=>sp.linkedThreadId===threadId?{...sp,strength:Math.max(10,sp.strength-20),posture:'contested' as const}:sp);
 
   const divBoost = forkChoice === 'fracture_open' ? 16 : forkChoice === 'shadow_compromise' ? 10 : -8;
   const nextDiv = clamp(current.divergenceIndex + divBoost, 0, 100);
-  const nextRipples = [ripple, ...current.ripples].slice(0, 24);
+  const nextRipples = [ripple, ...current.ripples.map(r=>r.threadId===threadId?{...r,active:false}:r)].slice(0, 36);
   const nextBranch = deriveBranchTitle(nextThreads, nextDiv, state);
 
   const era = catalog.eras.find((e) => e.id === state.eraId);
-  const planet = catalog.planets.find((p) => p.id === state.currentPlanetId);
+  const planet = catalog.planets.find((p) => p.id === ripple.planetId);
   const breakingNews: HoloNetNewsItem = {
     id: `hn_fork_${threadId}_${state.currentYear}`,
     year: state.currentYear,
@@ -165,7 +169,7 @@ export function enactReactiveDivergenceFork(
     headline: `TIMELINE FORK: ${title} (${state.name})`,
     summary: `${summary} [${era?.name ?? state.eraId}]`,
     bureau: `${planet?.name ?? state.homeworld} Chrono-Dispatch`,
-    planetId: state.currentPlanetId,
+    planetId: ripple.planetId??state.currentPlanetId,
     planetName: planet?.name ?? state.homeworld,
     relatedLoreId: threadId,
   };

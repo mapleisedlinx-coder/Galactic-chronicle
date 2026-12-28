@@ -75,7 +75,7 @@ export function useDirectory(
         }
         const lock = () => {
           if (key === 'free-activities') return socialLock(s);
-          if (['year','circle','conditions'].includes(key) && !s.alive) return 'This life has ended';
+          if (['year','circle','conditions','galaxy-of-stories'].includes(key) && !s.alive) return 'This life has ended';
           if ((key === 'shadows' || key === 'ascendancy') && s.age < 18) return 'Age 18+';
           if (key === 'odyssey' || key === 'bloodlines') {
             if (s.prison) return 'In prison';
@@ -113,7 +113,7 @@ export function useDirectory(
           if (key === 'board' && s.age < 16) return 'Company management opens at age 16';
           if ((key === 'desk' || key === 'farshore') && s.age < 16) return 'Age 16+';
           if (['residence', 'debt'].includes(key) && s.age < 18) return 'Age 18+';
-          if (['story-saga','life-path'].includes(key) && (s.age<6 || s.sandboxRules?.challenge!=null || s.prison)) return 'Available in ordinary lives from age 6';
+          if (['story-saga','life-path','galaxy-of-stories'].includes(key) && (s.age<6 || s.sandboxRules?.challenge!=null || s.prison)) return 'Available in ordinary lives from age 6';
           if (key === 'night' && s.age < 18) return 'Age 18+';
           if (key === 'powers' && !s.forceSensitive) return 'Requires Force sensitivity';
           if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';

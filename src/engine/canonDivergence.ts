@@ -1,3 +1,4 @@
+import { latestCatalyst,threadExistsInEra,factionCurrent } from './divergence/context';
 import { prependChronicle } from './chronicle/entries';
 import { clampRange as clamp } from './limits';
 import canonDivergenceJson from '../data/canon_divergence.json';
@@ -74,6 +75,21 @@ export function resolveFlashpointThreadId(def: CanonDivergenceFlashpointDef): Di
   }
 }
 
+// Primary affected worlds of the game's alternate-history scenarios. Only use
+// an ID present in the current catalog; the place of the actor is separate.
+const FLASHPOINT_WORLDS:Record<string,string[]> = {
+  stop_order_66:['coruscant','kamino'],shadow_syndicate_supremacy:['nar_shaddaa','corellia'],
+  save_alderaan_fracture_tarkin:['alderaan'],unite_mandalore_beskar_pact:['mandalore'],
+  collapse_empire_early:['coruscant'],reform_old_republic_charter:['coruscant'],
+  shatter_exegol_cult_early:['exegol'],hutt_rim_trade_federation:['nal_hutta','tatooine','nar_shaddaa'],
+  forge_sith_triumvirate_edict:['korriban','dromund_kaas'],awaken_dathomir_mortis_covenant:['dathomir','jedha'],
+  ratify_clone_emancipation_act:['kamino','coruscant'],ignite_droid_sentience_charter:['corellia','coruscant'],
+  establish_megacorp_directorate:['muunilinst','kuat'],forge_chiss_unknown_regions_accord:['csilla'],
+  preserve_taris_prevent_malak_bombardment:['taris'],end_ruusan_reformation_early:['ruusan'],
+  unseal_ossus_tython_vaults:['ossus','tython'],reclaim_malachor_trayus_codex:['malachor'],
+  open_hapes_transitory_mists:['hapes','corellia'],unite_pentastar_shadow_warlords:['bastion'],
+  crown_fringe_corsair_armada:['nar_shaddaa','florrum'],reactivate_gree_rakata_hypergates:['lehon','tython'],
+};
 const FLASHPOINTS: CanonDivergenceFlashpointDef[] = (
   canonDivergenceJson as unknown as { flashpoints: CanonDivergenceFlashpointDef[] }
 ).flashpoints;
@@ -97,8 +113,7 @@ export function getCanonFlashpointsForCharacter(
 ): CanonFlashpointStatus[] {
   const enactedList = state.canonDivergences ?? [];
   const enactedMap = new Map(enactedList.map((r) => [r.flashpointId, r]));
-  const currentJob = catalog?.jobs.find((j) => j.id === state.currentJobId);
-  const rankTier = Math.max(state.highestRankTier ?? 1, currentJob?.rankTier ?? 1);
+  const rankTier = getEffectiveDivergenceRankTier(state,catalog);
 
   return FLASHPOINTS.map((def) => {
     const enactedRecord = enactedMap.get(def.id) ?? null;
@@ -164,6 +179,8 @@ export function triggerCanonDivergence(
   }
 
   const def = target.def;
+  const affected=(FLASHPOINT_WORLDS[def.id]??[]).filter(id=>catalog.planets.some(p=>p.id===id));
+  const affectedPlanet=catalog.planets.find(p=>p.id===affected[0])??catalog.planets.find(p=>p.id===state.currentPlanetId);
   const currentJob = catalog.jobs.find((j) => j.id === state.currentJobId);
   const titleLabel = currentJob?.title ?? 'Galactic Figure';
 
@@ -202,8 +219,8 @@ export function triggerCanonDivergence(
     headline: filledHeadline,
     summary: filledSummary,
     bureau: def.holoNetBureau,
-    planetId: state.currentPlanetId,
-    planetName: state.homeworld,
+    planetId: affectedPlanet?.id??state.currentPlanetId,
+    planetName: affectedPlanet?.name??state.homeworld,
     relatedLoreId: def.id,
   };
 
@@ -268,6 +285,10 @@ export function triggerCanonDivergence(
     divergenceEngine: {
       ...postDiv,
       splinters: nextSplinters,
+      timelineBranchTitle:'Divergent Nexus: '+def.shortLabel,
+      threads:postDiv.threads.map(t=>t.id===linkedThreadId?{...t,progress:100,stage:'fractured',forkChoice:'fracture_open',forkYear:state.currentYear,keynoteShift:filledHeadline}:t),
+      ripples:[{id:'canon/'+def.id+'/'+state.currentYear,threadId:linkedThreadId,forkChoice:'fracture_open' as const,title:def.shortLabel,summary:def.butterflyEffects[0]??def.summary,enactedYear:state.currentYear,enactedByGeneration:state.generation??1,active:true,planetId:affectedPlanet?.id??state.currentPlanetId,affectedPlanetIds:affected,actorPlanetId:state.currentPlanetId,eraId:state.eraId,actorId:state.id,actorName:state.name,actorFactionId:state.factionId,catalystSummary:filledHeadline},
+        ...postDiv.ripples.map(r=>r.threadId===linkedThreadId?{...r,active:false}:r)].slice(0,36),
     },
   };
 
@@ -344,9 +365,19 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
 
   // Priority 1: Eligible Era Canon Flashpoint Turning Point
   const statuses = getCanonFlashpointsForCharacter(state, catalog);
-  const readyFlashpoint = statuses.find(
-    (s) => s.eligible && s.eraMatches && canPromptKey(`fp:${s.def.id}`)
-  );
+  const readyFlashpoint = statuses.filter(s=>{
+    if(!s.eligible||!s.eraMatches||!canPromptKey(`fp:${s.def.id}`))return false;
+    const tid=resolveFlashpointThreadId(s.def);
+    return (s.def.repBonuses[state.factionId]??0)>0||tid===factionCurrent(state.factionId,state.eraId)||
+       divState.inputLog.some(l=>l.threadId===tid&&l.actor==='player'&&l.pressureDelta>0&&state.currentYear-l.year<=10);
+  })
+    .sort((a,b)=>{
+      const score=(p:CanonFlashpointStatus)=>{
+        const id=resolveFlashpointThreadId(p.def),t=divState.threads.find(t=>t.id===id);
+        return (t?.progress??0)+divState.inputLog.filter(l=>l.threadId===id&&l.actor!=='world'&&l.pressureDelta>0&&state.currentYear-l.year<=8).length*6+(p.def.repBonuses[state.factionId]??0);
+      };
+      return score(b)-score(a);
+    })[0];
 
   if (readyFlashpoint) {
     const def = readyFlashpoint.def;
@@ -356,7 +387,7 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
     const event: EventData = {
       id: `proc_div_flashpoint_${def.id}_${state.currentYear}`,
       title: `Canon Turning Point: ${def.shortLabel}`,
-      prompt: `Your standing in ${era?.name ?? state.eraId} has placed you at the fulcrum of galactic history (${linkedThread ? `${linkedThread.label} at ${linkedThread.progress}%` : 'critical historical juncture'}). ${def.summary} Will you commit ${def.costCredits.toLocaleString()} cr to permanently rewrite canon, broker a shadow compromise, or hold the canonical line?`,
+      prompt: `As ${catalog.jobs.find(j=>j.id===state.currentJobId)?.title??"an established figure"} in ${catalog.planets.find(p=>p.id===state.currentPlanetId)?.name??state.homeworld}, you receive a proposal during ${era?.name??state.eraId}. ${latestCatalyst(divState.inputLog,threadId)?.summary??"The opportunity exists, but the outcome is not yet settled."} ${def.summary} Will you commit ${def.costCredits.toLocaleString()} cr to permanently rewrite canon, broker a shadow compromise, or hold the canonical line?`,
       category: 'galactic',
       eras: [state.eraId],
       minAge: AGE_GATES.SENATE_FLOOR_POLITICS,
@@ -372,10 +403,9 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
         },
         {
           id: `div_fp_shadow::${def.id}`,
-          label: `Broker a Shadow Compromise (+2,500 cr, Push ${linkedThread?.label ?? 'Timeline'} Momentum)`,
-          outcomeText: `You worked behind closed doors to reshape ${def.shortLabel} without open upheaval (+2,500 cr, +18% timeline pressure).`,
+          label: `Broker a Shadow Compromise (Push ${linkedThread?.label ?? 'Timeline'} Momentum)`,
+          outcomeText: `You worked behind closed doors to reshape ${def.shortLabel} without open upheaval (up to +18% timeline pressure).`,
           effects: {
-            credits: 2500,
             intellect: 1,
           },
         },
@@ -415,7 +445,7 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
   const criticalThread = [...divState.threads]
     .filter(
       (t) =>
-        t.progress >= 65 &&
+        threadExistsInEra(t.id,state.eraId) && t.progress >= 65 &&
         t.forkChoice === null &&
         canPromptKey(`th:${t.id}`)
     )
@@ -426,7 +456,7 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
   const meta = DIVERGENCE_THREAD_META.find((m) => m.id === criticalThread.id);
   if (!meta) return null;
 
-  const canFracture = rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER;
+  const canFracture = rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER && state.sandboxRules?.history!=='fixed';
   const choices: EventChoice[] = canFracture
     ? [
         {
@@ -468,14 +498,14 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
   const event: EventData = {
     id: `proc_div_fork_${criticalThread.id}_${state.currentYear}`,
     title: `Timeline Turning Point: ${meta.label}`,
-    prompt: `Accumulated events have pushed "${meta.label}" to ${criticalThread.progress}% causal pressure ("${criticalThread.keynoteShift}"). Sector leadership now turns to you to decide how this historical current breaks.`,
+    prompt: `Accumulated events have pushed "${meta.label}" to ${criticalThread.progress}% causal pressure ("${criticalThread.keynoteShift}"). Your standing provides a seat in the discussion; other institutions still have their own interests.`,
     category: 'galactic',
     eras: [state.eraId],
     minAge: AGE_GATES.SENATE_FLOOR_POLITICS,
     maxAge: 120,
     weight: 10,
     unique: false,
-    choices,
+    choices:state.sandboxRules?.history==='fixed'?choices.filter(c=>c.id.startsWith('div_fork_stabilize::')):choices,
   };
 
   return {

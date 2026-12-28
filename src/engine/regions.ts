@@ -2,6 +2,7 @@ import { localShift, shifts } from './pulseModel';
 import { resolvePlanetFactionController } from './galacticCrises';
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
+import { localTimelineShock } from './divergence/context';
 import modulesLore from '../data/galactic_modules_lore.json';
 
 export type Region = {
@@ -116,6 +117,8 @@ export function planetEconomy(s: Life, c: GameCatalog, planetId: string) {
   }
   if (siege) shocks.push({id:'siege/'+planetId,label:'Sector siege',pay:-8,cost:12,business:-15,cargo:10,severity:27});
   if (flipped) shocks.push({id:'border/'+flipped.id,label:'New administration',pay:-4,cost:5,business:-8,cargo:5,severity:12});
+  const timeline=localTimelineShock(s,planetId);
+  if(timeline)shocks.push(timeline);
   const ranked = shocks.sort((a,b)=>b.severity-a.severity||a.id.localeCompare(b.id));
   const pulse = ranked.find(v=>v.id.startsWith('pulse/'));
   // Recovery/treaty is a direct intervention: it must improve the market even

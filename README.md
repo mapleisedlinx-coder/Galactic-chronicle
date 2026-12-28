@@ -56,3 +56,6 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 
 ### 9.2 — The Definitive Experience
 [Release changes and lifetime playtest report](docs/definitive-experience.md): 1,000 completed simulations across all 15 eras and six paths, an annual moment queue, more forgiving search and device-aware accessibility.
+
+### 9.3 — A Galaxy of Stories
+[Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.

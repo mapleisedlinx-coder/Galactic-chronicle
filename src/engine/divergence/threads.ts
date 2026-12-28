@@ -174,7 +174,14 @@ export function getEffectiveDivergenceRankTier(
   const activeJob = state.currentJobId
     ? catalog?.jobs.find((j) => j.id === state.currentJobId)
     : undefined;
-  return clamp(Math.max(state.highestRankTier ?? 1, activeJob?.rankTier ?? 0), 0, 20);
+  if(state.age<18||state.prison||!state.alive)return 0;
+  const office=state.electionState?.heldOffice;
+  const officeRank=office&&office.eraId===state.eraId&&office.factionId===state.factionId&&office.termYearsLeft>0?office.unlockedPoliticalRankTier??0:0;
+  if(activeJob)return clamp(Math.max(activeJob.rankTier,officeRank),0,20);
+  if(state.retirement)return clamp(Math.max(Math.min(state.retirement.formerRankTier,REGIONAL_INFLUENCE_MIN_TIER),officeRank),0,20);
+  // A known former post grants respect, not the powers of a vacant office.
+  if(!state.currentJobId&&state.careerHistory.length)return clamp(Math.max(Math.min(state.highestRankTier??1,REGIONAL_INFLUENCE_MIN_TIER),officeRank),0,20);
+  return clamp(Math.max(state.highestRankTier??1,officeRank),0,20);
 }
 
 export function getReactiveDivergenceGateSummary(
@@ -307,6 +314,7 @@ export function ensureReactiveDivergenceState(state: CharacterState): ReactiveDi
     threads,
     ripples: Array.isArray(existing?.ripples) ? existing.ripples : [],
     inputLog: Array.isArray(existing?.inputLog) ? existing.inputLog : [],
+    inputSequence: existing?.inputSequence??0,
     lastAftermathYear: existing?.lastAftermathYear ?? null,
     aftermathCount: existing?.aftermathCount ?? 0,
     promptedTurningPointYears:
@@ -332,17 +340,19 @@ export function computeActiveDivergenceWorldEffects(
   const activeSplinters = current.splinters ?? [];
   const counterTensionCount = current.threads.filter((t) => (t.counterPressure ?? 0) >= 35).length;
 
+  const fundedRipples=activeRipples.filter(r=>!r.automated&&!r.id.startsWith('canon/')&&(!r.actorId||r.actorId===state.id)&&state.age>=18);
+  const relevantCompacts=state.age>=18?activeCompacts.filter(c=>!c.ownerId||c.ownerId===state.id):[];
   const compactDividend = Math.min(
     1500,
-    activeCompacts.reduce((sum, c) => sum + (c.annualDividend || 350), 0)
+    relevantCompacts.reduce((sum, c) => sum + (c.annualDividend || 350), 0)
   );
   const alliedSplinters = activeSplinters.filter((s) => s.posture === 'allied');
   const hostileSplinters = activeSplinters.filter((s) => s.posture === 'hostile');
-  const splinterDividend = Math.min(1600, alliedSplinters.length * 400);
+  const splinterDividend = state.age>=18?Math.min(1600,alliedSplinters.filter(sp=>sp.lastInteractedYear!=null).length*400):0;
 
   const annualRippleDividend = Math.min(
     7500,
-    openFractures.length * 900 + compromises.length * 550 + compactDividend + splinterDividend
+    fundedRipples.filter(r=>r.forkChoice==='fracture_open').length * 900 + fundedRipples.filter(r=>r.forkChoice==='shadow_compromise').length * 550 + compactDividend + splinterDividend
   );
 
   let annualHeatDrift = 0;
@@ -350,12 +360,14 @@ export function computeActiveDivergenceWorldEffects(
   let repSwayBonus = 0;
 
   for (const r of activeRipples) {
+    const relevant=state.age>=18&&(r.actorId===state.id||!!r.actorFactionId&&r.actorFactionId===state.factionId||!r.actorFactionId&&!r.automated);
+    const exposed=r.planetId===state.currentPlanetId||r.affectedPlanetIds?.includes(state.currentPlanetId)||relevant;
     if (r.forkChoice === 'stabilize_canon') {
       stabilityAnnualDrift += 2;
-      annualHeatDrift -= 1;
-      repSwayBonus += 1;
+      annualHeatDrift -= exposed?1:0;
+      repSwayBonus += relevant?1:0;
     } else if (r.forkChoice === 'shadow_compromise') {
-      repSwayBonus += 1;
+      repSwayBonus += relevant?1:0;
     } else if (r.forkChoice === 'fracture_open') {
       if (
         r.threadId === 'diplomatic_reform' ||
@@ -363,30 +375,30 @@ export function computeActiveDivergenceWorldEffects(
         r.threadId === 'clone_emancipation'
       ) {
         stabilityAnnualDrift += 1;
-        annualHeatDrift -= 1;
-        repSwayBonus += 2;
+        annualHeatDrift -= exposed?1:0;
+        repSwayBonus += relevant?2:0;
       } else if (
         r.threadId === 'syndicate_dominance' ||
         r.threadId === 'fringe_corsair_armadas' ||
         r.threadId === 'warlord_splinter_factions'
       ) {
-        annualHeatDrift += 1;
+        annualHeatDrift += exposed?1:0;
         stabilityAnnualDrift -= 1;
-        repSwayBonus += 1;
+        repSwayBonus += relevant?1:0;
       } else {
-        repSwayBonus += 1;
+        repSwayBonus += relevant?1:0;
       }
     }
   }
 
-  if (activeCompacts.length > 0) {
-    repSwayBonus += Math.min(2, activeCompacts.length);
+  if (relevantCompacts.length > 0) {
+    repSwayBonus += Math.min(2, relevantCompacts.length);
   }
   if (alliedSplinters.length > 0) {
-    repSwayBonus += Math.min(2, alliedSplinters.length);
+    repSwayBonus += state.age>=18?Math.min(2,alliedSplinters.filter(sp=>sp.lastInteractedYear!=null).length):0;
   }
   if (hostileSplinters.length > 0) {
-    annualHeatDrift += Math.min(2, hostileSplinters.length);
+    annualHeatDrift += Math.min(2,hostileSplinters.filter(sp=>sp.homeworldId===state.currentPlanetId).length);
     stabilityAnnualDrift -= Math.min(2, hostileSplinters.length);
   }
 
