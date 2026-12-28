@@ -8,7 +8,7 @@ import { lifeStories } from './lifeStories';
 import { treatWoundsMedbay } from './simulation/medicalCare';
 import { buildCatalogForEra } from './testCatalog';
 import type { CharacterState } from './types';
-import { stepKey, yearAgenda } from './yearAgenda';
+import { stepKey, yearAgenda, summarizeYearAgenda, yearSessionKey } from './yearAgenda';
 import { conversations, hasEverydayChoice, relationshipOffer, smallOption, takeSmallAction } from './yearChoices';
 
 const catalog = buildCatalogForEra('age_of_rebellion');
@@ -137,4 +137,12 @@ test('manual play keeps all stories and letters without spending, with expiring 
   assert.ok(!yearAgenda(due,catalog,[stepKey(stories[1])]).some(m => m.story?.id === 'turn-gift-first'));
   assert.equal(freeTime(due,catalog),undefined);
   assert.deepEqual(due,before);
+});
+
+test('the annual session and agenda summary stay scoped to one character and year',()=>{
+ const s={id:'a',age:21,currentYear:42};
+ assert.notEqual(yearSessionKey(s),yearSessionKey({...s,age:22,currentYear:43}));
+ assert.notEqual(yearSessionKey(s),yearSessionKey({...s,id:'heir'}));
+ assert.deepEqual(summarizeYearAgenda([{id:'personal',title:'Letter',label:'Mail'}]),{total:1,due:0,available:1,mail:1});
+ assert.deepEqual(summarizeYearAgenda([]),{total:0,due:0,available:0,mail:0});
 });

@@ -1,4 +1,4 @@
-import { eraLoreArt, LEGENDS_ERAS, storyIllustration } from './loreVisuals';
+import { eraLoreArt, LEGENDS_ERAS, storyIllustration, namedPlanetVisual } from './loreVisuals';
 import { liveries, stations, type Station } from './flightDeck';
 
 // Use catalog IDs, never a player-entered name or a translated label, for art.
@@ -43,8 +43,9 @@ const stories: Record<string, Moment> = {
   orders:'map', treaty:'diplomacy', world:'adventure', workshop:'learning', ground:'home',
   field:'adventure', award:'promotion', ambition:'memories',
 };
-export function chapterArt(id: string, faction?: string, station?: Station,eraId?:string) {
+export function chapterArt(id: string, faction?: string, station?: Station,eraId?:string,locationId?:string) {
   const individual=storyIllustration(id);if(individual)return individual;
+  if (id === 'world') return namedPlanetVisual(locationId)?.art ?? momentArt('news');
   if (id === 'saga-thread-business') return momentArt('trade');
   if (id === 'saga-thread-politics') return momentArt('diplomacy');
   if (id === 'dispatch') return factionArt(faction,eraId);

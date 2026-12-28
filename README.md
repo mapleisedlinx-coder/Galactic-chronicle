@@ -53,3 +53,6 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 
 ### 9.1 — Galactic Visual Codex
 [Visual reference register and art guide](docs/lore-visuals.md). The title-screen Art gallery includes all new era, faction, named-world, story and model art plus 29 arcade illustrations, 34 activity illustrations and 45 cinematic ship renders for all 46 catalog entries. Canon and Legends treatments are identified separately, with original interpretations explicitly marked.
+
+### 9.2 — The Definitive Experience
+[Release changes and lifetime playtest report](docs/definitive-experience.md): 1,000 completed simulations across all 15 eras and six paths, an annual moment queue, more forgiving search and device-aware accessibility.

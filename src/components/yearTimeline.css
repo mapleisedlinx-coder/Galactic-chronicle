@@ -91,3 +91,25 @@
 .turns p { color: #b7cde1 }
 .turns small { display: block; color: #9ce3d6; font-size: 12px; padding-top: 6px }
 .turns button { min-height: 44px; border-radius: 9px; padding: 8px 14px; color: #c4f5ee; background: #18444a }
+
+/* 9.2: every pending moment has a readable, direct route on the annual page. */
+.year-agenda-summary { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:2px 0 8px; font-size:12px; color:#b8c9db; }
+.year-agenda-summary > span { border:1px solid #34465b; border-radius:8px; padding:6px 8px; background:#132032; }
+.year-agenda-summary strong { color:#f5f1e8; }
+.year-agenda-summary .year-due-count { border-color:#d8a35a; color:#ffd89f; }
+.year-agenda-list { border:1px solid #34465b; border-radius:10px; background:#0d1928; overflow:hidden; margin:10px 0; }
+.year-agenda-list summary { min-height:44px; padding:10px 12px; color:#e8f0fb; font-weight:700; font-size:14px; cursor:pointer; }
+.year-agenda-list summary span { margin-left:8px; color:#b6cfdf; font-weight:400; }
+.year-agenda-rows { border-top:1px solid #34465b; padding:4px 8px; }
+.year-agenda-rows button { width:100%; min-height:48px; margin:3px 0; padding:7px 9px; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; border-radius:7px; border:1px solid transparent; color:#afc5df; font-size:12px; }
+.year-agenda-rows button[aria-current=true] { border-color:#d8a35a; background:#19283a; }
+.year-agenda-rows button > span:first-child { min-width:0; overflow-wrap:anywhere; }
+.year-agenda-rows button > span:last-child { flex-shrink:0; color:#e8bc83; }
+.year-agenda-rows strong { font-size:14px; color:#f0f4fb; display:block; }
+.year-agenda-rows small { display:block; color:#b6c9dc; font-size:11px; margin-top:2px; }
+.year-moment-focus:focus { outline:none; }
+.year-caught-up { padding:12px; background:#132032; border:1px solid #34465b; border-radius:8px; color:#d9e4f0; }
+.year-caught-up p { font-size:13px; margin:4px 0 0; }
+
+.year-agenda-summary button { min-height:44px; padding:6px 10px; border:1px solid #48708e; border-radius:8px; color:#d9ebff; font-weight:600; background:#16263a; }
+.year-agenda-list { scroll-margin-block-start:72px; }

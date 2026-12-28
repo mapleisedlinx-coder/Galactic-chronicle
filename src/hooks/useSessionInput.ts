@@ -19,12 +19,12 @@ export function useSessionInput(
 
   useEffect(() => {
     const onGlobalShortcut = (e: KeyboardEvent) => {
-      if (phase !== 'playing' || activeMinigame || !state?.alive || navigationOpen) return;
+      if (e.defaultPrevented || e.repeat || phase !== 'playing' || activeMinigame || !state?.alive || navigationOpen) return;
       if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = document.activeElement as HTMLElement | null;
       const tag = el?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el?.isContentEditable || el?.getAttribute('role')==='textbox') return;
 
       if (e.key >= '1' && e.key <= '5') {
         const target = PRIMARY_TAB_ORDER[Number(e.key) - 1];
@@ -78,8 +78,8 @@ export function useSessionInput(
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase() ?? '';
       const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
-      if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
-      if (phase === 'playing' && (!navigationOpen || quickJumpOpen) && e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.defaultPrevented || e.repeat || document.querySelector('dialog[open]')) return;
+      if (phase === 'playing' && (!navigationOpen || quickJumpOpen) && (e.key === '/' && !e.metaKey && !e.ctrlKey || e.key.toLowerCase()==='k' && (e.metaKey||e.ctrlKey)) && !isTyping && !e.altKey) {
         e.preventDefault();
         setQuickJumpOpen((prev) => !prev);
         return;

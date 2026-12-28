@@ -231,6 +231,8 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   assert.equal(getAnnualOfficeStipend(state), 0, 'Inducted elected office does not double-dip an additive stipend');
   assert.ok(breakdown.salary >= (electedJob?.salary ?? 0), 'Annual economy pays the elected office full-time salary');
 
+  // Do not advance through a pending election result, even outside the UI.
+  assert.equal(ageUpYear(state,catalog,()=>0.7),state,'year advance must await acknowledgement');
   // Dismiss resolution
   state = dismissPendingElectionResolution(state);
   assert.equal(state.electionState?.pendingResolution, null);

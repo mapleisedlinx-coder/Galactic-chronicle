@@ -32,9 +32,9 @@ export type Response = {
   decision?: Decision;
 };
 export type Story = {
-  id:string; title:string; text:string; choices: Response[]; priority:number; cause?:string;
+  id:string; title:string; text:string; choices: Response[]; priority:number; cause?:string; locationId?:string;
 };
-type Tell = (id:string,title:string,text:string,choices:Response[],priority?:number)=>void;
+type Tell = (id:string,title:string,text:string,choices:Response[],priority?:number,locationId?:string)=>void;
 const keys = <T extends object>(v:T)=>Object.keys(v) as (keyof T)[];
 const signed = (n:number)=>n>0?'+'+n:String(n);
 const price = (ap:number,credits:number)=>[ap && ap+' AP',credits && credits.toLocaleString()+' cr'].filter(Boolean).join(' · ') || 'Free';
@@ -246,14 +246,14 @@ function civicStories(s:Life,c:GameCatalog,tell:Tell) {
 export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] {
   if (busy(s) || s.sandboxRules?.challenge != null || (!includeManual && !inStory(s))) return [];
   const list:Story[]=[];
-  const tell:Tell=(id,title,text,choices,priority=4)=>{
-    if (choices.some(o=>!o.lock)) list.push({id,title,text,choices,priority});
+  const tell:Tell=(id,title,text,choices,priority=4,locationId)=>{
+    if (choices.some(o=>!o.lock)) list.push({id,title,text,choices,priority,...(locationId?{locationId}:{})});
   };
   if (s.livingGalaxy5?.activeBeat) {
     const beat=getLivingGalaxy5DashboardBrief(s,c).activeBeat;
     if (beat) tell('world',beat.title,beat.briefing,beat.choices.map(o=>({
       id:o.id,label:o.label,detail:o.summary,lock:o.disabled?o.disabledReason||'Unavailable':'',
-      run:()=>resolveLivingGalaxy5Decision(s,o.id,c).state})),1);
+      run:()=>resolveLivingGalaxy5Decision(s,o.id,c).state})),1,beat.planetId);
   }
   if (s.age>=16) {
     const bench=workshopView(s);

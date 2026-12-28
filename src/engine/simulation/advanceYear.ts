@@ -76,7 +76,8 @@ export function ageUpYear(
     !state.alive ||
     state.pendingEventId ||
     state.pendingTransitionId ||
-    state.pendingCareerMilestoneId
+    state.pendingCareerMilestoneId ||
+    state.electionState?.pendingResolution
   ) {
     return state;
   }

@@ -71,3 +71,14 @@ test('recover from malformed or obsolete shortcut data', () => {
     else Reflect.deleteProperty(globalThis, 'localStorage');
   }
 });
+
+import { oneEditAway } from './wayfinder';
+test('typing errors do not hide real features or override exact results',()=>{
+  assert.ok(oneEditAway('bacta','batca'));
+  assert.ok(oneEditAway('shipyard','shipyad'));
+  assert.ok(!oneEditAway('ab','xyz'));
+  assert.equal(searchEntries(entries,'shipyad')[0]?.id,'ships');
+  assert.equal(searchEntries(entries,'bactaa')[0]?.id,'bacta');
+  assert.deepEqual(searchEntries(entries,'zzzzzzzzz'),[]);
+  assert.equal(searchEntries(entries,'bacta')[0]?.id,'bacta');
+});

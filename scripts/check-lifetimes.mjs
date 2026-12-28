@@ -17,18 +17,48 @@ import { sagaStories, book as sagaBook } from '../src/engine/lifeSaga/index.ts';
 import { lifePathStories } from '../src/engine/lifePath.ts';
 import { applyForJob, getJobsForEra, continueAsChild } from '../src/engine/engine.ts';
 import { canVisit, socialLock } from '../src/engine/closeTies.ts';
+import { classifyCareerAuthorityTrack } from '../src/engine/governance/authority.ts';
+import { getBusinessTierFromJobId, renameBusinessEmpire } from '../src/engine/businessEmpire.ts';
+import { getRequiredPlanetsForJob, checkJobEligibility } from '../src/engine/simulation/employment.ts';
+import { getJobMinimumAge } from '../src/engine/ageAndRoleGates.ts';
+import { checkPromotionEligibility, promoteCharacter } from '../src/engine/simulation/promotions.ts';
+import { getActiveFactionsForEra, getJobById, checkCrimeEligibility } from '../src/engine/catalogIndex.ts';
+import { commitCrimeSidegig } from '../src/engine/prisonAndCrime.ts';
+import { trainOnce } from '../src/engine/training.ts';
+import { declareCandidacy, getElectionCatalog, resolveElectionRegimeMode, evaluateElectionTierEligibility, runCampaignAction, dismissPendingElectionResolution } from '../src/engine/elections.ts';
+const profiles=['civilian','force','military','political','criminal','business'];
+function track(job) {
+  if(!job)return '';
+  if(getBusinessTierFromJobId(job.id))return 'business';
+  const category=classifyCareerAuthorityTrack(job).trackCategory;
+  return category==='corporate_science'?'civilian':category==='underworld'?'criminal':category;
+}
+function candidates(c,era,path) {
+  const valid=new Set(getActiveFactionsForEra(c,era).map(f=>f.id));
+  return c.jobs.filter(j=>j.era.includes(era)&&j.rankTier===1&&valid.has(j.faction)&&track(j)===path)
+  .sort((a,b)=>Number(path==='force'&&b.faction==='jedi_order')-Number(path==='force'&&a.faction==='jedi_order')||getJobMinimumAge(a)-getJobMinimumAge(b)||a.riskLevel.annualFatalityChance-b.riskLevel.annualFatalityChance||a.id.localeCompare(b.id));
+}
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
-const ownStory=process.argv.includes('--own-story');
+const definitive=process.argv.includes('--definitive');
+const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {} };
+const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0 };
 for (let i = start; i < start + count; i++) {
-  const era = BASE_CATALOG.eras[i % BASE_CATALOG.eras.length];
+  const era = BASE_CATALOG.eras[(definitive?Math.floor(i/profiles.length):i) % BASE_CATALOG.eras.length];
+  const path=profiles[i%profiles.length], startCatalog=catalogs.get(era.id);
+  const initialJobs=definitive?candidates(startCatalog,era.id,path):[];
+  const chosen=initialJobs.length ? initialJobs[Math.floor(i/90)%initialJobs.length] : null;
+  const targetWorld=chosen?getRequiredPlanetsForJob(chosen,startCatalog)[0]?.name:undefined;
+  const matrixKey=era.id+'/'+path;
+  const cell=results.matrix[matrixKey]??={started:0,completed:0,entered:0,years:0,elections:0};
+  cell.started++;let entered=false;let interrupted=0;
   const rng = makeSeededRng(82000 + i);
   let s = createCharacter(catalogs.get(era.id), {
-    name: 'Case ' + i, eraId: era.id, speciesId: 'human', forceSensitive: i % 2 === 0,
+    name: 'Case ' + i, eraId: era.id, speciesId: 'human', forceSensitive: definitive?path==='force':i % 2 === 0,
+    ...(definitive?{factionId:chosen?.faction??(path==='political'?era.defaultFactionId:undefined),homeworld:targetWorld}:{}),
   }, rng);
   while (s.alive) {
     const label = 'case ' + i + ' age ' + s.age + ' era ' + s.eraId;
@@ -39,6 +69,7 @@ for (let i = start; i < start + count; i++) {
       s = resolveEraTransition(s,route.id,c,rng).state;
     }
     const c = catalogs.get(s.eraId);
+    if(s.electionState?.pendingResolution)s=dismissPendingElectionResolution(s);
     if (s.pendingCareerMilestoneId) {
       const ms = MILESTONES.find(m => m.id === s.pendingCareerMilestoneId);
       s = resolveCareerMilestone(s,ms.choices[0].id,c).state;
@@ -59,8 +90,8 @@ for (let i = start; i < start + count; i++) {
     }
     if (!s.alive) break;
     if (!socialLock(s)) {
-      if (s.age % 5 === 1 && s.age >= 6) {
-        const person = s.relationships.find(canVisit);
+      if (s.age % 5 === 1 && s.age >= 6 && interrupted===0) {
+        const person = s.relationships.find(r=>canVisit(r)&&!relationshipOffer(s,r,'deep_talk').lock);
         if (person) {
           const result = interactWithRelationship(s,person.id,'deep_talk',rng);
           assert.ok(result.success,label);
@@ -122,9 +153,59 @@ for (let i = start; i < start + count; i++) {
     }
     if(ownStory){
       // Fresh lives, actual normal hiring gates and voluntary choices only.
-      if(s.age>=16&&!s.currentJobId&&!s.prison&&!s.pendingEventId){
+      if(definitive&&!s.prison&&!s.pendingEventId){
+        const current=getJobById(c,s.currentJobId);
+        const target=candidates(c,s.eraId,path);
+        if(s.age<18){
+          const business=candidates(c,s.eraId,'business')[0];
+          if(business&&s.age<getJobMinimumAge(business)){
+            assert.equal(checkJobEligibility(s,business,c).eligible,false,label+' company minimum age');
+            results.blockedAgeChecks++;
+          }
+        }
+        if((!current||track(current)!==path)&&s.age>=(path==='force'?4:16)){
+          const list=target.length?target:path==='political'?candidates(c,s.eraId,'civilian'):[];
+          for(const job of list.slice().sort((a,b)=>Number(b.faction===s.factionId)-Number(a.faction===s.factionId))){
+            const hired=applyForJob(s,job.id,c);
+            if(hired.success){s=hired.state;assert.ok(s.age>=getJobMinimumAge(job),label+' hiring age');break;}
+          }
+          if(!s.currentJobId&&s.age>=6&&s.actionsRemaining>0){
+            const focus=path==='force'?'force':path==='military'||path==='criminal'?'combat':path==='political'?'charisma':'intellect';
+            const trained=trainOnce(s,c,focus,rng,0);
+            if(trained.step){s=trained.state;results.training++;}
+          }
+        }else if(current&&s.age%2===0&&s.age>=16){
+          const promotion=checkPromotionEligibility(s,c);
+          const option=promotion.options.find(o=>o.eligible&&track(o.targetJob)===path);
+          if(option){const p=promoteCharacter(s,c,option.targetJob.id);if(p.success){s=p.state;results.promotions++;}}
+        }
+        if(path==='political'&&s.age>=18&&s.age%5===0&&!s.electionState?.activeCampaign){
+          const ec=getElectionCatalog(c), regime=resolveElectionRegimeMode(s.factionId,c);
+          const tier=ec.tiers.find(t=>evaluateElectionTierEligibility(s,t,c).eligible);
+          const planks=ec.planks.filter(p=>p.regimes.includes(regime.id)).slice(0,2).map(p=>p.id);
+          if(tier&&planks.length===2){const election=declareCandidacy(s,tier.id,planks,c,rng);if(election.success){s=election.state;results.elections++;cell.elections++;entered=true;}}
+        }
+        if(path==='political'&&s.electionState?.activeCampaign&&s.actionsRemaining>0){
+          const action=runCampaignAction(s,'fundraise',c,rng); if(action.success)s=action.state;
+        }
+        if(s.businessEmpire&&path==='business'){
+          results.businessYears++;
+          if(s.age>=16&&s.age%10===0){
+            const renamed=renameBusinessEmpire(s,c,'Case '+i+' Trading');if(renamed.success){s=renamed.state;results.businessActions++;}
+          }
+        }
+        if(path==='criminal'&&s.age>=18&&s.age%5===0&&s.actionsRemaining>0&&!s.prison){
+          const crime=c.crimes.find(cr=>checkCrimeEligibility(s,cr).eligible);
+          if(crime){const attempt=commitCrimeSidegig(s,crime.id,c,0,rng);if(attempt.state!==s){s=attempt.state;results.crimeAttempts++;entered=true;if(attempt.success)results.crimeSuccesses++;}}
+        }
+        const actual=track(getJobById(c,s.currentJobId));
+        if(actual){results.trackYears[actual]=(results.trackYears[actual]??0)+1;}
+        if(actual===path||path==='political'&&s.electionState?.heldOffice){
+          entered=true;results.acceptedRoles[path]=(results.acceptedRoles[path]??0)+1;
+        }
+      }else if(!definitive&&s.age>=16&&!s.currentJobId&&!s.prison&&!s.pendingEventId){
         for(const job of getJobsForEra(c,s.eraId,s.factionId).filter(j=>j.rankTier===1)){
-          const hired=applyForJob(s,job.id,c,rng);
+          const hired=applyForJob(s,job.id,c);
           if(hired.success){s=hired.state;break;}
         }
       }
@@ -159,11 +240,14 @@ for (let i = start; i < start + count; i++) {
       s = restored;
       results.restores++;
     }
+    if(!s.alive)break;
+    if(definitive&&(s.pendingEventId||s.pendingTransitionId||s.pendingCareerMilestoneId||s.electionState?.pendingResolution)){assert.ok(++interrupted<20,label+' repeated interruption');continue;}
+    interrupted=0;
     const next = ageUpYear(s,c,rng);
     assert.equal(next.age,s.age+1,label);
     assert.ok(next.age <= next.lifespanMax && Object.values(next.stats).every(Number.isFinite),label);
     s = next;
-    results.years++;
+    results.years++;cell.years++;
   }
   if(ownStory&&s.relationships.some(r=>r.isChild&&r.alive!==false)){
     const child=s.relationships.find(r=>r.isChild&&r.alive!==false&&r.age>=6)??s.relationships.find(r=>r.isChild&&r.alive!==false);
@@ -180,7 +264,7 @@ for (let i = start; i < start + count; i++) {
       if(story){const before=heir;heir=story.choices[0].run();assert.notEqual(heir,before);results.inheritedDecisions++;}
     }
   }
-  results.lives++;
+  results.lives++;cell.completed++;if(entered)cell.entered++;
   if (results.lives % 25 === 0) console.log(JSON.stringify(results));
 }
 if (results.lives % 25) console.log(JSON.stringify(results));

@@ -7,7 +7,7 @@ import { useGameState } from '../context/GameStateContext';
 import { ambitions, progress } from '../engine/infiniteLives';
 import { busy, freeTime, inStory } from '../engine/lifeFlow';
 import type { Response } from '../engine/lifeStories';
-import { stepKey, yearAgenda } from '../engine/yearAgenda';
+import { stepKey, yearAgenda, summarizeYearAgenda, yearSessionKey } from '../engine/yearAgenda';
 import { playDatapadTone } from '../engine/sound';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -18,7 +18,13 @@ import { EverydayChoices } from './EverydayChoices';
 import { TurningPoints } from './TurningPoints';
 import './yearTimeline.css';
 
-export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:GameCatalog; commit:ExpansionCommitFn }) {
+type StoryProps={state:Life;catalog:GameCatalog;commit:ExpansionCommitFn};
+// Receipts, selected moment and answered keys belong to one year and one life.
+// Reset when the player advances or changes character, never only on unmount.
+export function LifeStory(props:StoryProps) {
+  return <YearStory key={yearSessionKey(props.state)} {...props}/>;
+}
+function YearStory({ state:s, catalog:c, commit }: StoryProps) {
   const { commitState } = useGameState();
   const auto = inStory(s);
   const [selected, select] = useState('');
@@ -27,12 +33,13 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
   const [answered, mark] = useState<string[]>([]);
   const agenda = useMemo(() => yearAgenda(s,c,answered), [s,c,answered]);
   const plan = useMemo(() => freeTime(s,c), [s,c]);
+  const summary=useMemo(()=>summarizeYearAgenda(agenda),[agenda]);
   const current = agenda.find(v => v.id === selected) ?? agenda[0];
   const index = agenda.indexOf(current);
   const story = current?.story;
   const { station } = useContext(HubLocation);
   const viewer = useOptionalLightbox();
-  const art = story && chapterArt(story.id, s.factionId, station,s.eraId);
+  const art = story && chapterArt(story.id, s.factionId, station,s.eraId,story.locationId);
   const {goal,reward,lastActivity} = s.lifeLine ?? {};
   const last = lastActivity?.year === s.currentYear-1 ? lastActivity : undefined;
   const log = s.chronicle.filter(e => e.age === s.age && e.year === s.currentYear);
@@ -52,6 +59,14 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
   function choose(id: string) {
     select(id);
     report('');
+  }
+  function jump(id:string) {
+    read('');choose(id);
+    requestAnimationFrame(()=>{
+      const target=document.getElementById('year-moment-focus');
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:'nearest'});
+    });
   }
   function move(by: number) {
     choose(agenda[(index + by + agenda.length) % agenda.length].id);
@@ -81,6 +96,13 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
       {receipt && <div data-testid="story-result"><small>Your choice</small><p>{receipt}</p></div>}
     </div>
     <div className="year-track">
+      <div className="year-agenda-summary" data-testid="year-agenda-summary" role="status" aria-live="polite">
+        <span><strong>{summary.total}</strong> {summary.total===1?'moment':'moments'} · {summary.available} ready</span>
+        {summary.due>0&&<span className="year-due-count"><strong>{summary.due}</strong> time-sensitive</span>}
+        <span><strong>{Math.max(0,s.actionsRemaining)}</strong> AP left</span>
+        {agenda.length>1&&<button type="button" data-testid="browse-year-moments" onClick={()=>{const list=document.getElementById('year-agenda-list') as HTMLDetailsElement|null;if(list){list.open=true;list.querySelector('summary')?.focus({preventScroll:true});list.scrollIntoView({block:'start'});}}}>Browse moments ›</button>}
+      </div>
+      <div id="year-moment-focus" tabIndex={-1} className="year-moment-focus" aria-label="Current moment"/>
       {current && !reading && <nav className="year-picker" aria-label="Moments this year">
         {agenda.length > 1 ? <>
           <button type="button" aria-label="Previous moment" onClick={() => move(-1)}><ChevronLeft size={18}/></button>
@@ -114,15 +136,22 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
           <b>{o.label}</b><span>{o.detail}</span>{o.lock && <em>{o.lock}</em>}
         </button>)}
       </section>}
-      {!reading && agenda.some(m => m !== current && m.story?.priority === 0) && <p className="story-due">
-        Also due this year · {agenda.filter(m => m !== current && m.story?.priority === 0).map(m => m.title).join(' · ')}
-      </p>}
-      {!reading && agenda.some(m=>m!==current&&m.story && /^(saga|contact|school|profession|household)-/.test(m.story.id)) && <div className="year-waiting" aria-label="New encounters">
-        {agenda.filter(m=>m!==current&&m.story && /^(saga|contact|school|profession|household)-/.test(m.story.id)).sort((a,b)=>Number(a.story!.id.startsWith('contact-'))-Number(b.story!.id.startsWith('contact-'))).slice(0,6).map(m=><button type="button" key={m.id} data-testid={'open-'+m.story!.id} onClick={()=>choose(m.id)}>{m.label} · {m.title} ›</button>)}
-      </div>}
-      {!reading && agenda.some(m => m !== current && !m.story) && <div className="year-waiting">
-        {agenda.filter(m => m !== current && !m.story).map(m => <button type="button" key={m.id}
-          data-testid={'open-' + m.id} onClick={() => choose(m.id)}>{m.label} · {m.title} ›</button>)}
+      {!reading && agenda.length>1 && <details id="year-agenda-list" className="year-agenda-list" data-testid="year-agenda-list" open>
+        <summary>All moments this year <span>{agenda.length}</span></summary>
+        <div className="year-agenda-rows">
+          {agenda.map(m=>{
+            const isCurrent=m.id===current?.id;
+            const ready=!m.story||m.story.choices.some(c=>!c.lock);
+            return <button type="button" key={m.id} aria-current={isCurrent?'true':undefined}
+              data-testid={m.story?'open-'+m.story.id:'open-'+m.id} onClick={()=>jump(m.id)}>
+              <span><strong>{m.title}</strong><small>{m.label}{!ready?' · Locked':m.story?.priority===0?' · Time-sensitive':''}</small></span>
+              <span aria-hidden="true">{isCurrent?'Viewing':'›'}</span>
+            </button>;
+          })}
+        </div>
+      </details>}
+      {!reading&&!summary.available&&<div className="year-caught-up" data-testid="year-caught-up">
+        <strong>{busy(s)?'Decision waiting':'No available moments left.'}</strong><p>{busy(s)?'Finish the current decision to see other moments.':"Use any remaining actions, or advance when you're ready."}</p>
       </div>}
       <EverydayChoices state={s} catalog={c} commit={commit} onAction={() => report('')}/>
       <div className="story-plan" data-testid="story-plan">

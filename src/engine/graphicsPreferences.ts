@@ -27,6 +27,7 @@ export type GraphicsHolomap3dQuality = 'low' | 'high';
 
 export interface GraphicsPreferences {
   oled?: boolean;
+  largeText?: boolean;
   colorScheme: GraphicsColorSchemeId;
   accentOverride: GraphicsAccentOverrideId;
   layoutDensity: GraphicsLayoutDensity;
@@ -267,6 +268,7 @@ export function sanitizeGraphicsPrefs(input: unknown): GraphicsPreferences {
   const rec = input as Record<string, unknown>;
   return {
     ...(rec.oled===true?{oled:true}:{}),
+    ...(rec.largeText===true?{largeText:true}:{}),
     colorScheme:
       typeof rec.colorScheme === 'string' && ALLOWED_COLOR_SCHEMES.has(rec.colorScheme)
         ? (rec.colorScheme as GraphicsColorSchemeId)
@@ -445,6 +447,7 @@ export function applyGraphicsPrefsToDocument(
     root.dataset.accentOverride = prefs.accentOverride;
     root.dataset.layoutDensity = prefs.layoutDensity;
     root.dataset.oled = prefs.oled?'true':'false';
+    root.dataset.largeText=prefs.largeText?'true':'false';
     root.dataset.surfaceStyle = prefs.oled?'solid':prefs.surfaceStyle;
     root.dataset.vfxQuality = prefs.oled?'performance':prefs.vfxQuality;
     root.dataset.holomapQuality = prefs.holomap3dQuality ?? 'high';
@@ -486,4 +489,12 @@ export function buildEffectiveAtmosphere(
     portraitRingColor: resolved.portraitRingColor,
     portraitGlowRgba: resolved.portraitGlowRgba,
   };
+}
+
+export type PerformancePreset='cinematic'|'balanced'|'battery';
+/** Preserve art, accessibility choices and faction palette; adjust only render workload. */
+export function performancePreset(prefs:GraphicsPreferences,preset:PerformancePreset):GraphicsPreferences {
+  if(preset==='cinematic')return {...prefs,vfxQuality:'high',holomap3dQuality:'high',starfieldEnabled:true};
+  if(preset==='balanced')return {...prefs,vfxQuality:'medium',holomap3dQuality:'low',starfieldEnabled:true};
+  return {...prefs,vfxQuality:'performance',holomap3dQuality:'low',starfieldEnabled:false};
 }
