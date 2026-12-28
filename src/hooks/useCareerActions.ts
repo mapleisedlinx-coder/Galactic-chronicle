@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { businessExitMessage, quoteBusinessExit, type BusinessExitQuote, type BusinessExitReason } from '../engine/businessExit';
 import { useGameState } from '../context/GameStateContext';
 import {
   applyForJob,
@@ -51,10 +52,31 @@ export function useCareerActions() {
 
   const rallyBurstSeqRef = useRef(0);
 
+  const [pendingBusinessExit,setPendingBusinessExit]=useState<{
+    quote: BusinessExitQuote; destination: string; confirm:()=>void;
+  }|null>(null);
+  const dismissBusinessExit=useCallback(()=>setPendingBusinessExit(null),[]);
+  const confirmBusinessExit=useCallback(()=>{
+    const action=pendingBusinessExit;
+    setPendingBusinessExit(null);
+    action?.confirm();
+  },[pendingBusinessExit]);
+  // Prepare a real settlement only after eligibility succeeds, then commit
+  // exactly the reviewed transition. Any intervening action invalidates it.
+  const withBusinessExitReview=useCallback((before:CharacterState,after:CharacterState,reason:BusinessExitReason,destination:string,perform:()=>void)=>{
+    const quote=before.businessEmpire&&!after.businessEmpire?quoteBusinessExit(before,catalog,reason):null;
+    if (!quote) {perform();return;}
+    setPendingBusinessExit({quote,destination,confirm:()=>{
+      if(latestStateRef.current!==before){showFeedback('Your situation changed. Review the updated company sale before continuing.');return;}
+      perform();
+    }});
+  },[catalog,latestStateRef,showFeedback]);
+
   const handleApplyJob = useCallback(
     (jobId: string, dilemmaChoiceId?: string) => {
       if (!state) return;
       const res = applyForJob(state, jobId, catalog, dilemmaChoiceId);
+      const finish=()=>{
       const crossedBand =
         res.success &&
         Boolean(dilemmaChoiceId || res.state.swornBandCharters !== state.swornBandCharters);
@@ -72,8 +94,11 @@ export function useCareerActions() {
         commitState(res.state);
       }
       showFeedback(res.message);
+      };
+      if(res.success) withBusinessExitReview(state,res.state,'career change',getJobById(catalog,jobId)?.title??'New career',finish);
+      else finish();
     },
-    [state, catalog, commitState, showFeedback, triggerBurstFromDiff]
+    [state, catalog, commitState, showFeedback, triggerBurstFromDiff,withBusinessExitReview]
   );
 
   const handlePromote = useCallback(
@@ -125,15 +150,20 @@ export function useCareerActions() {
 
   const handleResign = useCallback(() => {
     if (!state) return;
-    playDatapadTone('nav');
     const next = resignFromJob(state, catalog);
-    commitState(next);
-    showFeedback('Resigned from your current assignment.');
-  }, [state, catalog, commitState, showFeedback]);
+    if(next===state){showFeedback('Cannot resign right now.');return;}
+    withBusinessExitReview(state,next,'resignation','Leave active employment',()=>{
+      playDatapadTone('nav');
+      commitState(next);
+      const sale=state.businessEmpire&&!next.businessEmpire?quoteBusinessExit(state,catalog,'resignation'):null;
+      showFeedback(sale ? businessExitMessage(sale) : 'Resigned from your current assignment.');
+    });
+  }, [state, catalog, commitState, showFeedback,withBusinessExitReview]);
 
   const handleRetire = useCallback(() => {
     if (!state) return;
     const res = retireFromCareer(state, catalog);
+    const finish=()=>{
     if (res.success) {
       playDatapadTone('credits');
       const hof = saveHallOfFameEntry(
@@ -145,7 +175,9 @@ export function useCareerActions() {
       playDatapadTone('alert');
     }
     showFeedback(res.message);
-  }, [state, catalog, commitState, showFeedback]);
+    };
+    if(res.success) withBusinessExitReview(state,res.state,'retirement','Retire from active employment',finish);else finish();
+  }, [state, catalog, commitState, showFeedback,withBusinessExitReview,setHallOfFameEntries]);
 
   const handleCommitExpansionState = useCallback(
     (next: CharacterState, message: string, tone: DatapadToneKind = 'tap') => {
@@ -354,6 +386,7 @@ export function useCareerActions() {
   );
 
   return {
+    pendingBusinessExit,confirmBusinessExit,dismissBusinessExit,
     handleApplyJob,
     handlePromote,
     handleDismissPromotionOffer,

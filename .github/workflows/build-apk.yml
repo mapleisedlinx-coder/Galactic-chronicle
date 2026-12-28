@@ -158,6 +158,7 @@ jobs:
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-free-quick-actions.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-local-world.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-business-venues.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-job-merit.mjs
 
       - name: Save navigation screenshots
         if: always()

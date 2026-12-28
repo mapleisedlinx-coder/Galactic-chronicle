@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { generateRandomCitizenName } from '../characterRandomizer';
 import { ensureElectionState, isElectedOfficeJobId } from '../elections';
@@ -314,6 +315,6 @@ export function defectToFaction(
   return {
     success: true,
     message: `Defected to ${newFaction.shortName}.${incidentNote}${ripples.rippleNote}`,
-    state: defectedState,
+    state: settleBusinessCareerExit(state,defectedState,catalog),
   };
 }

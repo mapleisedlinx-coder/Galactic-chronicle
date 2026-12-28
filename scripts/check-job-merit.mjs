@@ -1,0 +1,63 @@
+// Real browser smoke: disposable fixtures only, no player saves.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { preview } from 'vite';
+const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
+const server=await preview({preview:{host:'127.0.0.1',port:4202,strictPort:true}});
+let browser;
+try {
+ browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome'}),headless:true});
+ const fixture=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+ const errors=[];
+ async function open(currentJobId,factionId,age=35){
+  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
+  const state={...fixture,eraId:'clone_wars',currentYear:-20,age,currentJobId,factionId,highestRankTier:8,yearsInCurrentJob:1,credits:10000,promotionMerit:0,actionsRemaining:4,maxActionsPerYear:4,activeInjury:null,fleetCommand:null,activeSieges:[],livingGalaxy5:undefined,galacticState:undefined,pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,stats:{health:90,morale:80,intellect:45,combat:45,charisma:45}};
+  await p.addInitScript(s=>{const key='sw_life_sim_save_slots_v2';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:s}}));},state);
+  await p.goto('http://127.0.0.1:4202/');await p.getByTestId('title-continue-btn').click();
+  await p.getByTestId('mobile-tab-path').click();
+  const duty=p.getByTestId('path-subtab-duty');await duty.waitFor();await duty.click();
+  await p.getByTestId('career-operations-section').waitFor();
+  return p;
+ }
+ const read=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
+ const clinic=await open('cw_ind_bacta_surgeon','independent_civilian');
+ const ops=clinic.getByTestId('career-operations-section');
+ assert.match(await ops.innerText(),/patient triage/i);
+ assert.equal(await clinic.getByTestId('job-duty-minigame').count(),4);
+ const before=await read(clinic);
+ await ops.getByTestId('job-op-btn-routine').click();
+ await clinic.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.promotionMerit>0);
+ const after=await read(clinic);
+ assert.equal(after.actionsRemaining,before.actionsRemaining-1);
+ assert.equal(after.promotionMerit,14);
+ assert.ok(after.credits>before.credits);
+ await clinic.getByTestId('job-duty-minigame').first().click();
+ const arena=clinic.getByTestId('arena');await arena.waitFor();
+ assert.equal(await arena.getAttribute('data-game'),'bacta_surgery');
+ assert.match(await arena.getByRole('heading').first().innerText(),/Bacta Surgeon.*Clinical triage simulator/i);
+ await clinic.getByTestId('bacta-surgery-game').waitFor();
+ for(const [tool,node] of [['e','1'],['q','2'],['w','3'],['w','4'],['e','5'],['q','6']]){
+  await clinic.keyboard.press(tool);await clinic.keyboard.press(node);
+ }
+ await arena.waitFor({state:'hidden'});
+ await clinic.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.promotionMerit>14);
+ const completed=await read(clinic);
+ assert.equal(completed.actionsRemaining,after.actionsRemaining-1);
+ assert.ok(completed.promotionMerit>=36);
+ assert.equal(completed.minigameStats.bestScoreByType.bacta_surgery>=90,true);
+ assert.equal(completed.currentJobId,'cw_ind_bacta_surgeon');
+ for(const width of [320,390,1280]){await clinic.setViewportSize({width,height:844});assert.ok(await clinic.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
+ await clinic.close();
+ const senate=await open('cw_rep_senate_aide','galactic_republic');
+ assert.match(await senate.getByTestId('career-operations-section').innerText(),/delegation briefing/i);
+ assert.equal(await senate.getByTestId('job-duty-minigame').count(),3);
+ await senate.getByTestId('job-duty-minigame').first().click();
+ const senateArena=senate.getByTestId('arena');await senateArena.waitFor();
+ assert.equal(await senateArena.getAttribute('data-game'),'diplomacy_senate');
+ assert.match(await senateArena.getByRole('heading').first().innerText(),/Diplomatic Aide.*Delegation negotiation/);
+ await senate.getByTestId('arena-exit').click();
+ await senate.close();assert.deepEqual(errors,[]);
+ console.log('Career duty: surgeon exercises and actual Bacta game award correct AP/merit; senator uses diplomacy mechanics, Tier 1 = 3 and Tier 4 = 4; no overflow or JS errors.');
+}finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

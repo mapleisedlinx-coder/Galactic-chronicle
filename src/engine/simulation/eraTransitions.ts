@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from '../businessExit';
 import { getJobMinimumAge } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
@@ -581,7 +582,7 @@ export function resolveEraTransition(
       success: true,
       message: `${choice.outcome_text} Welcome to ${altEra.name}!`,
       nextEraId: state.eraId,
-      state: divergedState,
+      state: settleBusinessCareerExit(state,divergedState,catalog,'forced exit'),
     };
   }
 
@@ -750,7 +751,7 @@ export function resolveEraTransition(
     success: true,
     message: survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
     nextEraId: transition.to_era,
-    state: beginThread(guardedTransitionState, 'era', transition.title + ' · ' + choice.label,
+    state: beginThread(settleBusinessCareerExit(state,guardedTransitionState,catalog,'forced exit'), 'era', transition.title + ' · ' + choice.label,
       { subject: nextEra?.name ?? transition.to_era, variant: state.factionId !== choice.new_faction_id }),
   };
 }

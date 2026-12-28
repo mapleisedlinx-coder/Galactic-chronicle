@@ -1,3 +1,4 @@
+import { businessExitMessage, quoteBusinessExit, settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { allowance } from '../frontlines';
 import { ensureElectionState } from '../elections';
@@ -93,6 +94,7 @@ export function retireFromCareer(
         )
       : null;
 
+  const sale = quoteBusinessExit(state,catalog,'retirement');
   const formerJobTitle = currentJob?.title ?? bestHistoryEntry?.title ?? 'Galactic Veteran';
   const formerFactionId = currentJob?.faction ?? bestHistoryEntry?.factionId ?? state.factionId;
   const formerRankTier = Math.max(
@@ -133,10 +135,11 @@ export function retireFromCareer(
       }
     : state.electionState;
 
-  const retiredState: CharacterState = {
+  const retiredState: CharacterState = settleBusinessCareerExit(state,{
     ...state,
     currentJobId: null,
     yearsInCurrentJob: 0,
+    promotionMerit: 0,
     highestRankTier: Math.max(state.highestRankTier ?? 1, formerRankTier),
     retirement,
     politicalPromotionBoost: 0,
@@ -150,14 +153,14 @@ export function retireFromCareer(
     },
     careerHistory: updatedHistory,
     chronicle: prependChronicle(entry, state.chronicle),
-  };
+  },catalog,'retirement');
   retiredState.unlockedRibbonIds = evaluateLifeRibbons(retiredState, catalog).unlockedRibbonIds;
 
   return {
     success: true,
     annualPension,
     retirementBonus,
-    message: `Retired as ${formerJobTitle}! +${retirementBonus.toLocaleString()} cr bonus & ${annualPension.toLocaleString()} cr/yr pension.`,
+    message: `Retired as ${formerJobTitle}! +${retirementBonus.toLocaleString()} cr bonus & ${annualPension.toLocaleString()} cr/yr pension.${sale ? " " + businessExitMessage(sale) : ""}`,
     state: retiredState,
   };
 }

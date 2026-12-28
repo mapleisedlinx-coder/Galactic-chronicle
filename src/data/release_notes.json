@@ -1,8 +1,8 @@
 {
-  "version": "9.5.0",
-  "codename": "Worlds Without Limits",
-  "releasedLabel": "Version 9.5.0",
-  "summary": "Every named world has local institutions, meaningful public projects, evolving living conditions and a distinction between travel and residence. Company venues integrate real business tiers, rather than duplicate purchases.",
+  "version": "9.5.1",
+  "codename": "Career & Enterprise",
+  "releasedLabel": "Version 9.5.1",
+  "summary": "Turn your business into a real asset with carefully valued sales and clean ownership transfers, and build merit through distinct, playable assignments matched to each actual job and tier.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,22 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v951_sale",
+      "title": "Businesses can be sold",
+      "metric": "Net sale quote · retained personal assets",
+      "category": "life",
+      "jumpTarget": "career",
+      "summary": "Changing careers, resigning or retiring transfers the company and all corporate premises. The owner receives the net value of their actual equity, based on repeatable profits, trading history, market conditions and closing costs; personal assets and debt stay separate."
+    },
+    {
+      "id": "v951_merit",
+      "title": "A different workday for every career",
+      "metric": "3+ playable assignments per starting role · more at later tiers",
+      "category": "life",
+      "jumpTarget": "career",
+      "summary": "Exact job and rank determine field operations, minigame scenarios, objectives, skill rewards and setbacks. Merit is earned from current-job assignments; old jobs, underage actions and no-AP attempts cannot claim the reward."
+    },
     {
       "id": "v95_worlds",
       "title": "Worlds are places to live",

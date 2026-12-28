@@ -180,7 +180,7 @@ function checkEraJobs(catalog: GameCatalog, era: string, seen: Set<string>) {
     const category = getJobArchetype(job);
     categories.set(category, (categories.get(category) ?? 0) + 1);
     const games = getMinigamesForJob(job, catalog);
-    assert.equal(games.length, 7, `Job ${job.id} must expose 7 duty minigames`);
+    assert.equal(games.length, job.rankTier <= 2 ? 3 : job.rankTier <= 5 ? 4 : job.rankTier <= 9 ? 5 : job.rankTier <= 13 ? 6 : 7, `Job ${job.id} must expose tier-appropriate duty minigames`);
 
     const criminal = CRIME_FACTIONS.has(job.faction) || category === 'underworld_bounty';
     if (criminal) assert.notEqual(category, 'force_order', `Crime job ${job.id} classified as force_order`);
@@ -478,7 +478,7 @@ test('fun minigames and job duty minigames award rewards cleanly', async () => {
   pilot = hire.state;
 
   const jobMgs = getMinigamesForJob(cwCatalog.jobs.find((j) => j.id === 'cw_rep_senate_aide')!, cwCatalog);
-  assert.equal(jobMgs.length, 7);
+  assert.equal(jobMgs.length, 3);
 
   const jobMgRes = applyMinigameOutcome(
     pilot,

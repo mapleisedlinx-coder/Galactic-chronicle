@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from '../engine/businessExit';
 import React, {
   createContext,
   useCallback,
@@ -440,6 +441,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     (next: CharacterState, choice?: Decision) => {
       const prev = latestStateRef.current;
       if (prev && prev.id === next.id) {
+        next=settleBusinessCareerExit(prev,next,catalog,'forced exit');
         const decision = choice ?? storyDecision(prev, next);
         if (decision) {
           const warn = () => setFeedback('Decision applied. Local checkpoint storage is unavailable.');

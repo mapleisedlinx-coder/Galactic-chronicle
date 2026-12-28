@@ -1,3 +1,4 @@
+import { BusinessExitDialog } from './components/BusinessExitDialog';
 import { MenuDirectory } from './components/MenuDirectory';
 import { BookOpen, ChevronDown } from 'lucide-react';
 import './components/reimagined.css';
@@ -360,6 +361,7 @@ function AppInner({ resume }: { resume: boolean }) {
   } = useStoryDecisions(navigation);
 
   const {
+    pendingBusinessExit,confirmBusinessExit,dismissBusinessExit,
     handleApplyJob,
     handlePromote,
     handleDismissPromotionOffer,
@@ -1431,6 +1433,8 @@ function AppInner({ resume }: { resume: boolean }) {
         {liveAnnouncement}
       </div>
 
+      {pendingBusinessExit && <BusinessExitDialog quote={pendingBusinessExit.quote} destination={pendingBusinessExit.destination}
+        onConfirm={confirmBusinessExit} onCancel={dismissBusinessExit}/>}
       {/* Modal & Overlay Coordinator */}
       <AppModalHost
         pendingTransition={pendingTransition}

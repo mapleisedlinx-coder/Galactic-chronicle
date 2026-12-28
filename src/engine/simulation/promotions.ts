@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from '../businessExit';
 import { getJobMinimumAge } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { syncYearlyApCapacity } from '../actionPoints';
@@ -746,7 +747,7 @@ export function promoteCharacter(
   }
 
   const syncedPromoState = syncBusinessEmpireOnJobChange(
-    syncYearlyApCapacity(nextState, catalog, { refillOnIncrease: true }),
+    syncYearlyApCapacity(settleBusinessCareerExit(state,nextState,catalog), catalog, { refillOnIncrease: true }),
     catalog
   );
   const triggeredMilestone = findTriggeredCareerMilestone(syncedPromoState, nextJob, catalog);

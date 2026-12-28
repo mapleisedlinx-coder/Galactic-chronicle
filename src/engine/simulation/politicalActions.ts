@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import { getLegislativeBills } from '../elections';
@@ -643,7 +644,7 @@ export function performPoliticalAction(
       message: triggeredMilestone
         ? `Vote of No Confidence carried! You are now ${apexJob.title} — Milestone unlocked: ${triggeredMilestone.title}!`
         : `Vote of No Confidence carried! Elected early as ${apexJob.title}!`,
-      state: nextState,
+      state: settleBusinessCareerExit(state,nextState,catalog,'forced exit'),
     };
   }
 
@@ -711,6 +712,6 @@ export function performPoliticalAction(
       : expelled
         ? `Vote of No Confidence backfired! Expelled from ${job.title} (${facName} Rep -24).`
         : `Vote of No Confidence failed! Formally censured on the floor (${facName} Rep -24).`,
-    state: nextState,
+    state: settleBusinessCareerExit(state,nextState,catalog,'forced exit'),
   };
 }

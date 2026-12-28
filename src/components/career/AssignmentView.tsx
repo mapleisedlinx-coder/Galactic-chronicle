@@ -1,3 +1,4 @@
+import { quoteBusinessExit } from '../../engine/businessExit';
 import { checkJobMinigameEligibility } from '../../engine/catalogIndex';
 import { useMemo, useState } from 'react';
 import { getActionRepeatPreview } from '../../engine/actionPoints';
@@ -649,13 +650,13 @@ export function AssignmentView({ panel }: { panel: Props }) {
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
                     <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
                     {isJediYounglingJob(currentJob)
-                      ? `Coruscant Temple Youngling Drills (${jobOperations.length} Assignments · 1 Action)`
-                      : `Active Field Operations (${jobOperations.length} Assignments · 1 Action)`}
+                      ? `Temple Youngling Drills (${jobOperations.length} Assignments · 1 Action)`
+                      : `Active Field Ops & Merit Activities (${jobOperations.length} Assignments · 1 Action)`}
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
                     {isJediYounglingJob(currentJob)
                       ? 'Build Force Attunement, Order Standing & Merit toward Padawan at Age 12'
-                      : 'Earn Bonus Credits, Standing & Promotion Merit'}
+                      : currentJob.title + ' · Earn Credits, Standing & Merit'}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -782,6 +783,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
                                     <span className="text-[#7DD3FC]">Safe</span>
                                   )}
                                 </div>
+                                {op.setback && op.statCheck && <p className="text-[#C5A996]">Setback: {op.setback.healthLoss ? `${op.setback.healthLoss} Health · ` : ''}{op.setback.moraleLoss} Morale</p>}
                               </div>
                             </button>
                           );
@@ -799,7 +801,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#E0A43E]">
                     <Gamepad2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Duty Minigames ({jobMinigames.filter(mg => checkJobMinigameEligibility(state,mg,catalog).eligible).length} Available · +22 Merit, +34 on Mastery)
+                    Job-Specific Duty Minigames ({jobMinigames.filter(mg => checkJobMinigameEligibility(state,mg,catalog).eligible).length} Available · +22 Merit, +34 on Mastery)
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
                     {state.sandboxRules?.unlimitedActions ? '∞' : `${state.actionsRemaining}/${state.maxActionsPerYear}`} actions left
@@ -810,6 +812,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
                     const gate = checkJobMinigameEligibility(state,mg,catalog);
                     return <button
                       key={mg.id}
+                      data-testid="job-duty-minigame"
                       type="button"
                       disabled={dutyDisabled || !gate.eligible}
                       title={gate.reasons[0]}
@@ -818,6 +821,9 @@ export function AssignmentView({ panel }: { panel: Props }) {
                     >
                       <div className="text-xs font-semibold text-white leading-snug">
                         {mg.title.split('—')[1]?.trim() ?? mg.title}
+                      </div>
+                      <p className="text-[11px] text-[#9FB0C3] leading-snug">{mg.subtitle}</p>
+                      <div className="text-[10px] text-[#CBD5E1]">1 AP · Tier {currentJob.rankTier}
                       </div>
                       <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
                         {gate.eligible ? `+${mg.bonusCredits.toLocaleString()} cr · +5 ${mg.primaryStat} · +22/+34 Merit` : gate.reasons[0]}
@@ -1238,13 +1244,16 @@ export function AssignmentView({ panel }: { panel: Props }) {
               </p>
             )}
 
+            {quoteBusinessExit(state,catalog) && <p className="rounded-lg border border-[#B68C51]/45 bg-[#191710] p-3 text-xs text-[#F4D18C]">
+              Leaving your business career sells your company and corporate venues. Review the settlement before accepting another career or resigning.
+            </p>}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={onResign}
                 className="min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#161F2B] px-4 text-sm font-medium text-[#CBD5E1] hover:border-[#D65A5A] hover:text-[#F4A6A6] whitespace-nowrap"
               >
-                Resign Position
+                {quoteBusinessExit(state,catalog) ? 'Sell Company & Resign' : 'Resign Position'}
               </button>
               <button
                 type="button"
@@ -1314,7 +1323,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-[#94A3B8] leading-relaxed">
-              You are currently unassigned. Review the galactic career registry below—every role includes 5 interactive duty minigames once commissioned.
+              You are currently unassigned. Review the galactic career registry below—each role has at least 3 interactive duty minigames, with more unlocked at higher ranks.
             </p>
             {state.careerHistory.length > 0 && retirementCheck.eligible && (
               <button

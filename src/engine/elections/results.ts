@@ -1,3 +1,4 @@
+import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { clampRange as clamp } from '../limits';
 import { makeMonotonicChronicleId } from '../chronicleIds';
@@ -365,7 +366,7 @@ export function resolveElectionDay(
     );
   }
 
-  return { state: nextState, won, resolution: pendingResolution };
+  return { state: settleBusinessCareerExit(state,nextState,catalog), won, resolution: pendingResolution };
 }
 
 export function dismissPendingElectionResolution(state: CharacterState): CharacterState {
