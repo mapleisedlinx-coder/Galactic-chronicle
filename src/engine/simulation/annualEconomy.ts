@@ -1,3 +1,5 @@
+import { annualPropertyQuote } from '../realEstateHousehold';
+import { familyBudgetQuote } from '../lifePath';
 import { getLivingGalaxy5EconomyEffect } from '../livingGalaxy/legacy';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { estatePay } from '../bloodlines';
@@ -147,7 +149,12 @@ export function getAnnualEconomyBreakdown(
 
   const housingRent = getEffectiveAnnualHousingCost(state);
   if (age >= ADULT_AGE && !state.prison) {
-    assetUpkeep += housingRent.effectiveCost;
+    const property = annualPropertyQuote(state);
+    assetUpkeep += (property?.localHome ? 0 : housingRent.effectiveCost) + familyBudgetQuote(state).amount;
+    if (property) {
+      if (property.net>0) assetIncome+=property.net;
+      else assetUpkeep-=property.net;
+    }
     if (state.dailyLife) {
       const activeRoutine = getDailyRoutines(catalog).find(
         (r) => r.id === state.dailyLife?.routineId

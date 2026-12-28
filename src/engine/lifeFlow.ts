@@ -5,7 +5,7 @@ import { workshopAction, workshopView } from './workshop';
 import { worldMenu } from './worldActions';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canTakeFreeRoutine, hasActionPoints } from './actionPoints';
-import { hasPendingRoutineDecision, planTrainingSession, trainOnce } from './training';
+import { planTrainingSession, trainOnce } from './training';
 import { acceptGrant, takeRest } from './infiniteLives';
 import { answer, due, mailLocked } from './letters';
 import { supportFrom, takeSupport } from './homecoming';
@@ -17,9 +17,8 @@ import { explore, fieldGuide } from './horizons';
 import { ensureYouthJourneyState, getYearlyYouthDrill, resolveYouthDrillOutcome } from './youthEngine';
 
 export const inStory = (s: Life) => !s.lifeLine?.manual && s.sandboxRules?.challenge == null;
-export const busy = (s: Life) => !s.alive || !!s.prison || hasPendingRoutineDecision(s) ||
-  !!s.pendingPromotionOffer || !!s.frontier?.pendingTransit ||
-  !!(s.fleetCommand?.activeBattle && s.fleetCommand.activeBattle.phase <= 3);
+export { lifeDecisionBusy as busy } from './lifeAvailability';
+import { lifeDecisionBusy as busy } from './lifeAvailability';
 
 type Activity = { title:string; ap:0|1; run:()=>Life; detail?:string };
 

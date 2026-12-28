@@ -42,7 +42,7 @@ export function enrollEducation(
   if (prog.requiresForceSensitive && !state.forceSensitive) {
     return { state, success: false, message: 'Requires Force sensitivity.' };
   }
-  const { sponsor, cost } = tuitionQuote(state, prog.cost);
+  const { sponsor, cost, scholarship } = tuitionQuote(state, prog.cost);
   if (state.credits < cost) {
     return { state, success: false, message: `Tuition requires ${cost.toLocaleString()} cr.` };
   }
@@ -53,7 +53,7 @@ export function enrollEducation(
     type: 'career',
     title: `Enrolled: ${prog.name}`,
     body: `Paid ${cost.toLocaleString()} credits tuition to begin ${prog.name} (${prog.years}-year program).` +
-      (sponsor ? ' ' + sponsor.name + ' secured a ' + (prog.cost - cost) + ' cr bursary.' : ''),
+      (sponsor ? ' ' + sponsor.name + ' secured a ' + (prog.cost - cost - scholarship) + ' cr bursary.' : '') + (scholarship ? ' School scholarship: '+scholarship+' cr.' : ''),
   };
   return {
     success: true,
@@ -61,6 +61,7 @@ export function enrollEducation(
     state: {
       ...state,
       credits: state.credits - cost,
+      lifePath: scholarship ? {...state.lifePath,benefitUsed:true} : state.lifePath,
       relationships: sponsor ? state.relationships.map(r => r !== sponsor ? r :
         remember(state, { ...r, sharedLife: { ...sponsor.sharedLife!, tuition: false } },
           'Their recommendation helped you enter ' + prog.name + '.')) : state.relationships,

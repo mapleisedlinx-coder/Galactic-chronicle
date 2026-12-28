@@ -1,3 +1,4 @@
+import { scholarshipDiscount } from './schoolBenefits';
 import { isLivingSpouseRelationship, isKinIneligibleForRomance } from './personal/relationships';
 import type { CharacterState as Life, RelationshipRecord as Person } from './types';
 
@@ -93,5 +94,7 @@ export function readSharedLife(raw: SharedLife | undefined, owner: string, age: 
 
 export function tuitionQuote(s: Life, cost: number) {
   const sponsor = cost > 0 && enabled(s) && s.relationships.find(r => historyFor(s,r).tuition);
-  return { sponsor: sponsor || undefined, cost: sponsor ? Math.max(0, cost - 500) : cost };
+  const afterSponsor=sponsor ? Math.max(0,cost-500):cost;
+  const scholarship=scholarshipDiscount(s,afterSponsor);
+  return { sponsor: sponsor || undefined, cost: afterSponsor-scholarship, scholarship };
 }

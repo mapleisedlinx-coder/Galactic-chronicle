@@ -23,12 +23,8 @@ export function trainingFeesThisYear(state: CharacterState): number {
   return state.trainingFees?.year === state.currentYear ? state.trainingFees.credits : 0;
 }
 
-export function hasPendingRoutineDecision(state: CharacterState): boolean {
-  return Boolean(
-    state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId ||
-    state.electionState?.pendingResolution || state.worldStory?.pendingArrival
-  );
-}
+export { hasPendingRoutineDecision } from './lifeAvailability';
+import { hasPendingRoutineDecision } from './lifeAvailability';
 
 function trainingTargets(
   state: CharacterState,

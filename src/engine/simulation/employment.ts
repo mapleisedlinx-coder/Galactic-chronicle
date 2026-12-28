@@ -1,3 +1,4 @@
+import { useSchoolReference } from '../lifePath';
 import { getJobMinimumAge } from '../ageAndRoleGates';
 import { useClubReference } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
@@ -500,7 +501,7 @@ export function applyForJob(
         : prevHeldOffice
           ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
           : `Assigned as ${job.title}.`,
-    state: useClubReference(redeemReference(nextState, job), job.title),
+    state: useSchoolReference(useClubReference(redeemReference(nextState, job), job.title), job),
   };
 }
 

@@ -1,3 +1,5 @@
+import { annualPropertyQuote } from '../realEstateHousehold';
+import { familyBudgetQuote } from '../lifePath';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { recentChronicle } from '../chronicle/entries';
 import { accidentRisk } from '../infiniteLives';
@@ -323,7 +325,12 @@ export function ageUpYear(
   const activeHousing = getHousingTierById(state.housingTierId);
   const housingRent = getEffectiveAnnualHousingCost(state);
   if (isNowAdult && !nextPrison) {
-    assetUpkeep += housingRent.effectiveCost;
+    const property = annualPropertyQuote(state);
+    assetUpkeep += (property?.localHome ? 0 : housingRent.effectiveCost) + familyBudgetQuote(state).amount;
+    if (property) {
+      if (property.net>0) assetIncome+=property.net;
+      else assetUpkeep-=property.net;
+    }
     assetMorale += activeHousing.annualMoraleDelta;
     if (activeHousing.annualCharismaDelta > 0) {
       applyYearScaled({ charisma: activeHousing.annualCharismaDelta }, 1);

@@ -1,3 +1,4 @@
+import { LifePathCard } from './LifePathCard';
 import { LifeStory } from './LifeStory';
 import { GalaxyAlive } from './GalaxyAlive';
 import { inStory } from '../engine/lifeFlow';
@@ -329,6 +330,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
         {!s.prison && <LifeStory commit={props.commit} key={s.id+':'+s.currentYear} state={s} catalog={c} />}
       </LifeScene>
 
+      <LifePathCard state={s} catalog={c} commit={props.commit}/>
       <GalaxyAlive state={s} catalog={c} commit={props.commit}/>
 
       <LifeDailyHub

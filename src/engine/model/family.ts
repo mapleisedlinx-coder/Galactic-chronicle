@@ -4,6 +4,7 @@ import type { EstateWillPlanId } from './divergence';
 import type { WillDirectiveId } from './world';
 
 export interface RelationshipRecord {
+  lifePathFocus?: import("../lifePath").SchoolFocus;
   sharedLife?: import("../sharedLife").SharedLife;
   autonomousLife?: import("../contactLives").ContactLife;
   closeTie?: import('../tieStories').CloseTie;

@@ -1,3 +1,4 @@
+import { inheritLifePath } from '../lifePath';
 import { inheritLine } from '../infiniteLives';
 import { inheritAncestralEchoesForHeir } from '../ancestralEchoes';
 import { inheritCanonDivergencesForHeir } from '../canonDivergence';
@@ -757,6 +758,7 @@ export function continueAsChild(
   hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState);
   hydratedChildState = inheritBusinessEmpireForHeir(parentState, hydratedChildState);
   hydratedChildState = inheritLine(parentState, hydratedChildState);
+  hydratedChildState = inheritLifePath(parentState, hydratedChildState, child);
   const archivedTies = archiveCloseTiesForHeir(parentState);
   if (archivedTies) {
     hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };

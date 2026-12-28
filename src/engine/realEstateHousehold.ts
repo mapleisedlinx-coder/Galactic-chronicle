@@ -565,9 +565,19 @@ export function toggleRealEstateSteward(state: CharacterState): CharacterState {
   };
 }
 
+// Use the same immutable start-of-year quote for the ledger and the actual settlement.
+export function annualPropertyQuote(state:CharacterState) {
+  if(!state.alive||state.age<16||state.prison||state.sandboxRules?.challenge!=null||!state.realEstate?.properties.length)return undefined;
+  const info=getPropertyAnnualYieldAndBonuses(state);
+  const steward=!!state.realEstate.stewardAutoCollect&&state.credits+info.netAnnualRent>=220;
+  const localHome=info.primaryHome?.mode==='residence'&&info.primaryHome.planetId===state.currentPlanetId;
+  return {net:info.netAnnualRent-(steward?220:0),rent:Math.max(0,info.netAnnualRent),steward,localHome};
+}
+
 export function tickAnnualRealEstate(
   state: CharacterState,
-  rng: RngFn = Math.random
+  rng: RngFn = Math.random,
+  settled?: ReturnType<typeof annualPropertyQuote>
 ): CharacterState {
   if (!state.alive || !state.realEstate || state.realEstate.properties.length === 0) {
     return state;
@@ -577,7 +587,7 @@ export function tickAnnualRealEstate(
   const yieldInfo = getPropertyAnnualYieldAndBonuses(state);
   const stewardMaintFee = re.stewardAutoCollect ? 220 : 0;
   const canPaySteward = state.credits + yieldInfo.netAnnualRent >= stewardMaintFee;
-  const effectiveSteward = re.stewardAutoCollect && canPaySteward;
+  const effectiveSteward = settled?.steward ?? (re.stewardAutoCollect && canPaySteward);
 
   const updatedProps = re.properties.map((p) => {
     const naturalWear = p.mode === 'rental' ? 5 : 2;
@@ -603,11 +613,11 @@ export function tickAnnualRealEstate(
     forceLevel: yieldInfo.forceBonus > 0 && state.forceSensitive ? 1 : 0,
   });
 
-  const rentEarnedThisYear = Math.max(0, yieldInfo.netAnnualRent);
+  const rentEarnedThisYear = settled?.rent ?? Math.max(0, yieldInfo.netAnnualRent);
 
   return enforceAttributeHardCaps({
     ...state,
-    credits: Math.max(0, state.credits + netCreditsDelta),
+    credits: settled ? state.credits : Math.max(0, state.credits + netCreditsDelta),
     galactic_heat: Math.max(0, (state.galactic_heat ?? 0) - yieldInfo.heatShield),
     stats: scaled.stats,
     forceLevel: scaled.forceLevel,

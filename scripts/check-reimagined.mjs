@@ -244,7 +244,7 @@ try {
     },next);
     await page.goto('http://127.0.0.1:4183/');
     await byId('mobile-release-notes-btn').tap();
-    assert.match(await byId('release-briefing-modal').innerText(),/A Galaxy Alive/);
+    assert.ok((await byId('release-briefing-modal').innerText()).includes(JSON.parse(await readFile('src/data/release_notes.json','utf8')).codename));
     await byId('release-roadmap').locator('summary').tap();
     assert.match(await byId('release-roadmap').innerText(),/Complete experience/);
     assert.doesNotMatch(await byId('release-roadmap').innerText(),/8\.9\s*·\s*Living Galaxy/);
@@ -751,6 +751,23 @@ try {
     await page.goto('http://127.0.0.1:4183/');
     await tap('title-continue-btn');
   };
+  // 8.10: actual young life, school decision, no adult household actions.
+  await page.close();
+  page=await newTouchPage();
+  await seedSave({age:9,currentJobId:null,relationships:[],lifePath:undefined});
+  await tap('mobile-tab-self');
+  await byId('life-path').waitFor();
+  await tap('journey-school-focus-science');
+  assert.match(await byId('journey-receipt').innerText(),/Mira Pell/);
+  assert.equal(await byId('journey-household').count(),0);
+  await tap('mobile-command-sheet-btn');
+  await byId('command-sheet-search').fill('Life journey');
+  await tap('quick-jump-item-jump-life-path');
+  await byId('life-path').waitFor();
+  for(const width of [320,390,1280]){
+    await page.setViewportSize({width,height:844});
+    assert.ok(await byId('life-path').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
   // 8.9: current-generation synthetic contact, inline response and scoped navigation.
   await page.close();
   page=await newTouchPage();
