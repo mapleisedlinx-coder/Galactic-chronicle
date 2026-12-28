@@ -2,6 +2,7 @@
 // Verifies all era banners, faction crests, and visualAtmosphere scene assets exist on disk and are non-empty.
 import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const root = process.cwd();
 const errors = [];
@@ -75,6 +76,7 @@ const art = new Map();
 for (const [directory, suffix, minimum] of [
   ['public/art', /\.webp$/, 80],
   ['src/assets/images', /\.(webp|jpg)$/, 52],
+  ['public/art/ships', /\.svg$/, 46],
   ['src/assets/factions', /\.svg$/, factions.length],
   ['public', /^(apple-touch-icon|pwa-[^/]+)\.png$|^icon\.svg$/, 5],
 ]) {
@@ -87,6 +89,34 @@ for (const [directory, suffix, minimum] of [
     if (art.has(key)) errors.push(`${location} duplicates ${art.get(key)}`);
     art.set(key, location);
   }
+}
+
+// Model art is explicit by catalog ID, not a shared photograph by hull class.
+const shipCatalog = JSON.parse(readFileSync('public/data/starships.json','utf8'));
+const shipVisuals=JSON.parse(readFileSync('src/data/ship_visual_catalog.json','utf8'));
+const visualById=new Map(shipVisuals.map(v=>[v.id,v]));
+if (visualById.size!==shipCatalog.length) errors.push('Ship visualization coverage differs from catalog');
+if(new Set(shipVisuals.map(v=>v.render)).size!==45) errors.push('Expected 45 unique cinematic renders covering 46 ship entries');
+for(const ship of shipCatalog){
+ const visual=visualById.get(ship.id);
+ if(!visual||visual.name!==ship.name||!['reference','legends','concept'].includes(visual.status)) errors.push('Missing model-specific visual: '+ship.id);
+ else {
+  checkFile('public/'+visual.art.replace(/^\.\//,''),'Model '+ship.id,1000);
+  checkFile('public/'+visual.render.replace(/^\.\//,''),'Cinematic ship '+ship.id,1000);
+  if(visual.renderStatus!=='artistic-interpretation') errors.push('Ship render needs interpretation label: '+ship.id);
+ }
+}
+const experience=JSON.parse(readFileSync('src/data/experience_art_catalog.json','utf8'));
+const arcadeIds=Object.keys(experience.arcade);
+if(arcadeIds.length!==29) errors.push('Each of the 29 arcade modes needs original art');
+const activityIds=new Set(experience.activities.flatMap(a=>[a.id,...a.aliases]));
+if(experience.activities.length!==34 || activityIds.size!==experience.activities.reduce((n,a)=>n+1+a.aliases.length,0)) errors.push('Activity illustration aliases must be unique');
+for(const asset of [...Object.values(experience.arcade),...experience.activities.map(a=>a.art)]) checkFile('public/'+asset.replace(/^\.\//,''),'Experience scene '+asset,1000);
+const loreManifest=JSON.parse(readFileSync('docs/lore-art-assets.json','utf8'));
+if(loreManifest.assets.length<175)errors.push('Lore art manifest does not cover original and additional illustrations');
+for(const a of loreManifest.assets){
+ checkFile(a.file,'Lore art '+a.file,1000);
+ if(existsSync(a.file)&&createHash('sha256').update(readFileSync(a.file)).digest('hex')!==a.sha256) errors.push('Art manifest checksum mismatch: '+a.file);
 }
 
 if (errors.length > 0) {

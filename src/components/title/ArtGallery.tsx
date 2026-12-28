@@ -1,3 +1,7 @@
+import { shipLoreCatalog, shipVisualStatus } from '../../engine/shipLoreArt';
+import { namedWorldVisuals, eraContinuity, storyIllustrations } from '../../engine/loreVisuals';
+import { arcadeArt, activityArtCatalog } from '../../engine/experienceArt';
+import { arcade, gameIds } from '../../engine/arcade';
 import { Images } from 'lucide-react';
 import { useOptionalLightbox, type LightboxImageEntry } from '../ImageLightbox';
 import { colorsFor, stations } from '../../engine/flightDeck';
@@ -10,6 +14,13 @@ export function ArtGallery({catalog}: {catalog: GameCatalog}) {
   const plate = (title:string, src:string, subtitle:string, accentHex?:string): LightboxImageEntry =>
     ({kind:'image', title, src, alt:title, subtitle, accentHex});
   const collections = [
+    {id:'eras',label:'Era art',entries:catalog.eras.map(e=>plate(e.name,e.bannerImage,eraContinuity(e.id)+' · original era illustration'))},
+    {id:'planets',label:'Planetary atlas',entries:Object.entries(namedWorldVisuals).map(([id,v])=>plate(catalog.planets.find(p=>p.id===id)?.name??id.replaceAll('_',' '),v.art,v.label+' · '+v.continuity+' reference'))},
+    {id:'ship-renders',label:'Cinematic spacecraft',entries:shipLoreCatalog.map(v=>plate(v.name,v.render,'Cinematic artistic interpretation · '+shipVisualStatus(v.status)))},
+    {id:'ships',label:'Technical spacecraft',entries:shipLoreCatalog.map(v=>plate(v.name,v.art,shipVisualStatus(v.status)))},
+    {id:'arcade',label:'Arcade illustrations',entries:gameIds.map(id=>plate(arcade[id].title,arcadeArt(id),'Original arcade environment'))},
+    {id:'activities',label:'Activities atlas',entries:activityArtCatalog.map(a=>plate(a.title,a.art,'Original activity illustration'))},
+    {id:'stories',label:'Story scenes',entries:Object.entries(storyIllustrations).map(([id,label])=>plate(label,'./art/stories/'+id+'.webp','Original life story illustration'))},
     { id:'factions', label:'Factions', entries: catalog.factions.map(f =>
       plate(f.name, factionArt(f.id), 'Factions', colorsFor(f.id).light)) },
     { id:'stations', label:'Stations', entries: Object.values(stations).map(s =>

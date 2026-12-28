@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Corellian VCX-100 Heavy Freighter · LORE REFERENCE · ARTISTIC SILHOUETTE">
+<title>Corellian VCX-100 Heavy Freighter · LORE REFERENCE · ARTISTIC SILHOUETTE</title>
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#273848" stroke-width=".65"/></pattern><radialGradient id="glow"><stop stop-color="#D8C6A8" stop-opacity=".2"/><stop offset="1" stop-color="#07101b" stop-opacity="0"/></radialGradient></defs>
+<style>.body{fill:#213245;stroke:#D8C6A8;stroke-width:1.7;stroke-linejoin:round}.dark{fill:#101b29;stroke:#D8C6A8;stroke-width:1.4;stroke-linejoin:round}.glass{fill:#73cdeb;fill-opacity:.42;stroke:#c3e7fa;stroke-width:1.2}.trim{fill:#D8C6A8;fill-opacity:.78;stroke:#D8C6A8;stroke-width:1.1}.line{fill:none;stroke:#D8C6A8;stroke-width:1.1}</style>
+<rect width="320" height="180" fill="#09121d"/><rect width="320" height="180" fill="url(#grid)"/><rect width="320" height="180" fill="url(#glow)"/>
+<path d="M14 25V13H43M277 13H306V25M14 155V167H43M277 167H306V155" fill="none" stroke="#D8C6A8" stroke-width="1.3"/>
+<g transform="translate(0 -1) scale(1 .97)"><path class="body" d="M160 16 L99 47 69 119 103 153 217 153 251 119 221 47Z"/><path class="glass" d="M160 21 L126 84 194 84Z"/><path class="dark" d="M101 53 L78 100 87 135 119 132 122 70Z"/><g transform="translate(320 0) scale(-1 1)"><path class="dark" d="M101 53 L78 100 87 135 119 132 122 70Z"/></g><rect x="141" y="110" width="38" height="29" rx="5" class="trim"/><circle cx="111" cy="144" r="9" class="glass"/><g transform="translate(320 0) scale(-1 1)"><circle cx="111" cy="144" r="9" class="glass"/></g></g>
+<text x="8" y="9" fill="#D8C6A8" font-size="6.3" font-family="monospace">LORE REFERENCE · ARTISTIC SILHOUETTE</text>
+</svg>

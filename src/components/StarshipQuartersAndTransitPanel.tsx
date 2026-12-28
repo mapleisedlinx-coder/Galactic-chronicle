@@ -327,6 +327,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                       kind: 'svg' as const,
                       svgVariant: 'starship' as const,
                       shipClass: ship.class,
+                      shipId: ship.id,
                       shipName: ship.name,
                       weaponCount: shipBonuses.weaponModules.length,
                       shieldRating: Math.min(100, 38 + shipBonuses.shieldCapacityBonus),
@@ -342,6 +343,7 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                   return (
                     <StarshipBlueprintSvg
                       shipClass={activeShipObj?.class}
+                      shipId={activeShipObj?.id}
                       shipName={activeShipObj?.name ?? frontier.flagshipName}
                       weaponCount={activeShipBonuses.weaponModules.length}
                       shieldRating={Math.min(100, 38 + activeShipBonuses.shieldCapacityBonus)}

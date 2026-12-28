@@ -1,3 +1,5 @@
+import { arcadeArt } from '../../engine/experienceArt';
+import { ActivitySceneThumb } from '../SceneBackdropBanner';
 import { Gamepad2, Lock } from 'lucide-react';
 import { checkFunMinigameEligibility } from '../../engine/engine';
 import { CollapsibleSection } from '../CollapsibleSection';
@@ -46,7 +48,9 @@ export function RecreationView({ panel }: { panel: Props }) {
                   key={mg.id}
                   className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div className="min-w-0 space-y-1">
+                  <div className="flex min-w-0 gap-3 items-start flex-1">
+                    <ActivitySceneThumb src={arcadeArt(mg.type)} alt={mg.name + " illustration"} accentHex="#E0A43E" lightboxTitle={mg.name} className="w-20 h-12 sm:w-24 sm:h-14 shrink-0" />
+                    <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <span className="text-sm font-semibold text-white">{mg.name}</span>
                       <span className="font-mono-tabular text-xs text-[#94A3B8]">
@@ -73,6 +77,7 @@ export function RecreationView({ panel }: { panel: Props }) {
                       </span>
                     </div>
                     <p className="text-xs text-[#A5B4C6] leading-relaxed">{mg.description}</p>
+                    </div>
                   </div>
 
                   <button

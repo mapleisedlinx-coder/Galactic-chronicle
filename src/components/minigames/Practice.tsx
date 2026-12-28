@@ -2,9 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, X } from 'lucide-react';
 import { arcade, gameIds, recordRun, wings, type Records, type Result, type Wing } from '../../engine/arcade';
+import { arcadeArt } from '../../engine/experienceArt';
 import type { MinigameType } from '../../engine/types';
 import { MinigameModal } from '../MinigameModal';
-import { WingCrest } from './WingCrest';
 import { BackdropCanvas } from './BackdropCanvas';
 import { GAME_BACKDROPS, preloadAllBackdrops, type BackdropKey } from './canvasArt';
 
@@ -75,7 +75,7 @@ export default function Practice({ close }: { close: () => void }) {
           const record = best[key];
           return <button type="button" key={key} style={signal(item.wing)} data-testid={'play-' + key}
             onClick={e => { lastCard.current = e.currentTarget; setId(key); }}>
-            <WingCrest wing={item.wing} size={58} />
+            <img className="gc-card-art" src={arcadeArt(key)} alt="" loading="lazy" />
             <span>
               <small>{record ? (record.won ? 'Won' : 'Attempt') + ' · ' + record.score + ' pts' : wings[item.wing][0]}</small>
               <strong>{item.title}</strong>
@@ -88,7 +88,7 @@ export default function Practice({ close }: { close: () => void }) {
     </div>
     {id && guide && (result ?
       <section className="gc-result" data-testid="practice-result" style={signal(guide.wing)}>
-        <WingCrest wing={guide.wing} size={72} />
+        <img className="gc-result-art" src={arcadeArt(id)} alt="" />
         <small>{guide.title} · Practice</small>
         <h1>{result.won ? result.score >= 90 ? 'Mastery run' : 'Success' : 'Try again'}</h1>
         <div><b>{result.score} pts</b> · Session best {best[id]?.score}</div>

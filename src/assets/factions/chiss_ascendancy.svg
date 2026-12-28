@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#87bcff">
-  <circle cx="60" cy="60" r="56" fill="none" stroke="#87bcff" stroke-width="3" stroke-dasharray="81 7" transform="rotate(8 60 60)"/>
-  <path transform="translate(10 10)" fill-rule="evenodd" d="M10 25 50 8 90 25 50 39ZM10 38 50 52 90 38 76 61 50 71 24 61ZM34 75 50 81 66 75 50 94Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Chiss Ascendancy — Unofficial game marker" color="#9DC3E8" fill="currentColor"><title>Chiss Ascendancy — Unofficial game marker</title><path d="M60 9L107 88H13Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M60 30L82 68H38Z"/><path d="M28 92H92V104H28Z"/></svg>

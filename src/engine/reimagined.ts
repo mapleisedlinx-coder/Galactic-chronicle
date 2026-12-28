@@ -1,3 +1,4 @@
+import { namedPlanetVisual } from './loreVisuals';
 import { horizonPriority } from './horizonAtlas';
 import { frontPriority } from './frontlines';
 import type { CharacterState, GameCatalog, HousingTierId, PlanetData } from './types';
@@ -7,13 +8,6 @@ import { deckArt, eventStill, worldArt } from './starlight';
 import type { Priority } from './lifePriorities';
 
 // These images are bundled with the game. Keep the home view usable without a connection.
-const landmarks: Record<string, string> = {
-  coruscant: './art/coruscant.webp', naboo: './art/theed.webp', tatooine: './art/mos-eisley.webp',
-  hoth: worldArt(5), ilum: worldArt(5), mustafar: worldArt(3), geonosis: worldArt(3),
-  kashyyyk: worldArt(4), dagobah: worldArt(4), endor: worldArt(4), yavin_4: worldArt(4),
-  nar_shaddaa: worldArt(0), taris: worldArt(0), corellia: './art/hangar.webp',
-  kamino: './art/storm.webp', jakku: './art/mos-eisley.webp',
-};
 const dwellings: Record<HousingTierId, string> = {
   spacer_berth: deckArt('quarters'), sector_apartment: worldArt(0),
   core_spire: './art/coruscant.webp', planetary_estate: worldArt(1),
@@ -22,9 +16,9 @@ const dwellings: Record<HousingTierId, string> = {
 export function landscape(p?: PlanetData) {
   if (!p) return './art/sunrise.webp';
   const text = p.description ?? '';
-  const art = landmarks[p.id] ?? eventStill(text);
+  const art = namedPlanetVisual(p.id)?.art ?? eventStill(text);
   if (art) return art;
-  if (/desert|sand|dune|arid/i.test(text)) return './art/mos-eisley.webp';
+  if (/desert|sand|dune|arid/i.test(text)) return './art/generic/desert.webp';
   if (/forest|jungle|ruin|swamp/i.test(text)) return worldArt(4);
   if (/snow|ice|frozen/i.test(text)) return worldArt(5);
   if (/trade|market|port/i.test(text)) return worldArt(2);

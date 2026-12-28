@@ -32,7 +32,7 @@ export function LifeStory({ state:s, catalog:c, commit }: { state:Life; catalog:
   const story = current?.story;
   const { station } = useContext(HubLocation);
   const viewer = useOptionalLightbox();
-  const art = story && chapterArt(story.id, s.factionId, station);
+  const art = story && chapterArt(story.id, s.factionId, station,s.eraId);
   const {goal,reward,lastActivity} = s.lifeLine ?? {};
   const last = lastActivity?.year === s.currentYear-1 ? lastActivity : undefined;
   const log = s.chronicle.filter(e => e.age === s.age && e.year === s.currentYear);

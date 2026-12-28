@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#bddf81">
-  <circle cx="60" cy="60" r="56" fill="none" stroke="#bddf81" stroke-width="3" stroke-dasharray="81 7" transform="rotate(8 60 60)"/>
-  <path transform="translate(10 10)" fill-rule="evenodd" d="M19 13H65L90 46 68 84H15L29 60H61L70 46 60 34H36ZM8 43H59L53 52H15Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Hutt Cartel — Unofficial game marker" color="#BD9E69" fill="currentColor"><title>Hutt Cartel — Unofficial game marker</title><path d="M20 72Q17 32 60 32Q83 32 92 60Q99 73 109 70Q103 93 68 94H34Q22 91 20 72Z"/><circle cx="74" cy="43" r="4" fill="#10202e"/></svg>

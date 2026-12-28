@@ -49,7 +49,7 @@ body:has(.gc-practice[open]) { overflow: hidden }
 .gc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px }
 .gc-cards button {
   display: grid;
-  grid-template-columns: 58px 1fr 16px;
+  grid-template-columns: 82px minmax(0, 1fr) 16px;
   gap: 12px;
   align-items: center;
   text-align: left;
@@ -126,3 +126,10 @@ body:has(.gc-practice[open]) { overflow: hidden }
   .gc-shelf nav button { padding-inline: 9px; font-size: 12px }
   .gc-playfield .grid > button { padding-inline: 4px; letter-spacing: normal }
 }
+
+/* Unique art for every arcade menu, result and arena header. */
+.gc-card-art { width: 82px; aspect-ratio: 4/3; object-fit: cover; border: 1px solid color-mix(in srgb, var(--signal) 45%, #203144); border-radius: 8px; }
+.gc-result-art { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #304962; margin: 0 auto 14px; }
+.gc-arena-art { display: block; width: 54px; height: 36px; object-fit: cover; border-radius: 5px; border: 1px solid #304962; }
+.gc-arena-art-icon { display: none; }
+@media(max-width:360px) { .gc-cards button { grid-template-columns: 62px minmax(0, 1fr) 13px; } .gc-card-art { width: 62px; } .gc-arena-art { width: 42px; } }

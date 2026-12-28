@@ -1,3 +1,4 @@
+import { eraContinuity } from '../../engine/loreVisuals';
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { FactionCrestSvg } from '../FactionAndRankSvg';
 import { factionArt } from '../../engine/starlanes';
@@ -95,7 +96,7 @@ export function EraStepView({ panel }: { panel: Props }) {
 
                 <select className="fd-era-index" aria-label="Jump to era" value={selectedEra.id}
                   onChange={event => handleSelectEra(event.target.value)}>
-                  {catalog.eras.map(era => <option key={era.id} value={era.id}>{era.name}</option>)}
+                  {catalog.eras.map(era => <option key={era.id} value={era.id}>{era.name} · {eraContinuity(era.id)}</option>)}
                 </select>
                 <div className="fd-era-rail" ref={eraRail}>
                   {catalog.eras.map((era) => {
@@ -115,7 +116,7 @@ export function EraStepView({ panel }: { panel: Props }) {
                       >
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="font-display text-lg font-bold text-[#ECEFF4] truncate">
-                            {era.name}
+                            {era.name} <span className="text-xs font-normal opacity-80">· {eraContinuity(era.id)}</span>
                           </span>
                           <span className="font-mono-tabular text-[11px] text-[#D98A2B] shrink-0">
                             {formatGalacticYear(era.startYear)}
@@ -227,7 +228,7 @@ export function EraStepView({ panel }: { panel: Props }) {
                             : 'border-white/[0.1] bg-[#11151B] text-[#96A3B3] hover:text-white'
                         }`}
                       >
-                        <img className="sl-banner" src={factionArt(fac.id)} loading="lazy" alt=""/>
+                        <img className="sl-banner" src={factionArt(fac.id,selectedEra.id)} loading="lazy" alt=""/>
                         <FactionCrestSvg factionId={fac.id} size={34} framed={false} />
                         <span><strong>{fac.name}</strong>
                         <small>Led by {facDossier.activeLeader.name}</small></span>

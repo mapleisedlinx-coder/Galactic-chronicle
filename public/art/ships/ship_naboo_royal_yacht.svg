@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="J-Type 327 Nubian Royal Starship · LORE REFERENCE · ARTISTIC SILHOUETTE">
+<title>J-Type 327 Nubian Royal Starship · LORE REFERENCE · ARTISTIC SILHOUETTE</title>
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#273848" stroke-width=".65"/></pattern><radialGradient id="glow"><stop stop-color="#BBDAE2" stop-opacity=".2"/><stop offset="1" stop-color="#07101b" stop-opacity="0"/></radialGradient></defs>
+<style>.body{fill:#213245;stroke:#BBDAE2;stroke-width:1.7;stroke-linejoin:round}.dark{fill:#101b29;stroke:#BBDAE2;stroke-width:1.4;stroke-linejoin:round}.glass{fill:#73cdeb;fill-opacity:.42;stroke:#c3e7fa;stroke-width:1.2}.trim{fill:#BBDAE2;fill-opacity:.78;stroke:#BBDAE2;stroke-width:1.1}.line{fill:none;stroke:#BBDAE2;stroke-width:1.1}</style>
+<rect width="320" height="180" fill="#09121d"/><rect width="320" height="180" fill="url(#grid)"/><rect width="320" height="180" fill="url(#glow)"/>
+<path d="M14 25V13H43M277 13H306V25M14 155V167H43M277 167H306V155" fill="none" stroke="#BBDAE2" stroke-width="1.3"/>
+<g transform="translate(0 -1) scale(1 .97)"><path class="body" d="M160 13 C145 32 144 61 119 75 L34 101 45 116 126 107 Q141 151 160 161 Q179 151 194 107 L275 116 286 101 201 75 C176 61 175 32 160 13Z"/><ellipse cx="160" cy="79" rx="18" ry="26" class="glass"/><path class="trim" d="M115 80 L54 104 124 100"/><g transform="translate(320 0) scale(-1 1)"><path class="trim" d="M115 80 L54 104 124 100"/></g></g>
+<text x="8" y="9" fill="#BBDAE2" font-size="6.3" font-family="monospace">LORE REFERENCE · ARTISTIC SILHOUETTE</text>
+</svg>

@@ -95,6 +95,7 @@ export function playerPortrait(s: Life, age = s.age) {
     forceAlignment: s.forceAlignment,
     forceLevel: s.forceLevel,
     currentJobId: adult ? s.currentJobId : null,
+    currentYear:s.currentYear,
     highestRankTier: adult ? s.highestRankTier : undefined,
     alive: s.alive,
     hasActiveInjury: age === s.age && !!s.activeInjury,

@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#ff8783">
-  <circle cx="60" cy="60" r="56" fill="none" stroke="#ff8783" stroke-width="3" stroke-dasharray="81 7" transform="rotate(8 60 60)"/>
-  <path transform="translate(10 10)" fill-rule="evenodd" d="M50 8 89 76H11ZM50 25 29 65H71ZM50 38 60 58H40ZM14 81H86L78 89H22Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Galactic Empire — Reference-based crest" color="#D0D7DF" fill="currentColor"><title>Galactic Empire — Reference-based crest</title><circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="60" r="40" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="60" r="14"/><path d="M53 20H67L64 46H56Z" transform="rotate(0.0 60 60)"/><path d="M53 20H67L64 46H56Z" transform="rotate(60.0 60 60)"/><path d="M53 20H67L64 46H56Z" transform="rotate(120.0 60 60)"/><path d="M53 20H67L64 46H56Z" transform="rotate(180.0 60 60)"/><path d="M53 20H67L64 46H56Z" transform="rotate(240.0 60 60)"/><path d="M53 20H67L64 46H56Z" transform="rotate(300.0 60 60)"/></svg>

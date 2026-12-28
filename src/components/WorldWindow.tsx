@@ -1,3 +1,4 @@
+import { namedPlanetVisual } from '../engine/loreVisuals';
 import { useState } from 'react';
 import type { PlanetData, GameCatalog } from '../engine/types';
 import { getPlanetLivingProfile } from '../engine/dailyLife';
@@ -10,7 +11,7 @@ export function WorldWindow({ planet: p, catalog }: { planet: PlanetData; catalo
   const local = getPlanetLivingProfile(p, catalog);
   const visual = resolvePlanetBiomeVisual(p.id, p.name, p.region);
   const landscape = visual.biomeKey;
-  const city =
+  const city = namedPlanetVisual(p.id)?.art ?? (
     p.id === 'naboo'
       ? './art/theed.webp'
       : p.id === 'coruscant'
@@ -19,7 +20,7 @@ export function WorldWindow({ planet: p, catalog }: { planet: PlanetData; catalo
           ? './art/mos-eisley.webp'
           : landscape === 'unknown'
             ? './art/orbit.webp'
-            : visual.imageUrl;
+            : visual.imageUrl);
   const district = { core: 0, forest: 1, desert: 2, ice: 5, volcanic: 3, unknown: 0 }[landscape];
   const place = local.dateSpot;
   const sight =
@@ -46,7 +47,7 @@ export function WorldWindow({ planet: p, catalog }: { planet: PlanetData; catalo
         src={view.src}
         alt={view.title}
         title={view.title}
-        subtitle={p.name + ' · ' + p.region}
+        subtitle={p.name+' · '+p.region+(index===0&&namedPlanetVisual(p.id)?' · Lore-inspired vista':' · Illustrative environment')}
         heightClass="h-40 sm:h-52"
         lightboxIndex={index}
         lightboxGallery={views.map((v) => ({

@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#85eed4">
-  <circle cx="60" cy="60" r="56" fill="none" stroke="#85eed4" stroke-width="3" stroke-dasharray="81 7" transform="rotate(8 60 60)"/>
-  <path transform="translate(10 10)" fill-rule="evenodd" d="M50 4 56 58 50 81 44 58ZM14 29 34 52 39 75 23 60ZM86 29 66 52 61 75 77 60ZM8 57Q50 107 92 57Q50 128 8 57Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Jedi Order — Reference-based crest" color="#BCEBFA" fill="currentColor"><title>Jedi Order — Reference-based crest</title><path d="M60 8L64 46L78 53L64 60L60 106L56 60L42 53L56 46Z"/><path d="M53 72C34 64 17 40 10 20C9 44 20 67 42 82L53 85Z M52 88C34 84 20 74 13 64C16 83 31 99 52 104Z M67 72C86 64 103 40 110 20C111 44 100 67 78 82L67 85Z M68 88C86 84 100 74 107 64C104 83 89 99 68 104Z"/><path d="M60 36L63 45 72 48 63 51 60 60 57 51 48 48 57 45Z" fill="#fff"/></svg>

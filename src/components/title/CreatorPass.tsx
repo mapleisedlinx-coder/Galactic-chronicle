@@ -11,7 +11,7 @@ export function CreatorPass({panel}: {panel: ReturnType<typeof useTitleScreen>})
   return (
     <aside className="sb-pass" data-testid="creator-pass" aria-label="Character preview">
       <div className="sb-pass-art">
-        <img src={factionArt(factionId)} alt="" />
+        <img src={factionArt(factionId,selectedEra.id)} alt="" />
         <FactionCrestSvg factionId={factionId} size={48} framed={false}/>
         <b>{formatGalacticYear(clampedStartYear)}</b>
       </div>

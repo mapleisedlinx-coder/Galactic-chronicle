@@ -17,6 +17,7 @@ export type LightboxSvgEntry =
       kind: 'svg';
       svgVariant: 'starship';
       shipClass?: string | null;
+      shipId?: string | null;
       shipName?: string | null;
       weaponCount?: number;
       shieldRating?: number;
