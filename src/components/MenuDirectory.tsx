@@ -5,11 +5,11 @@ import type { QuickJumpDestination as Link } from './DatapadQuickJumpModal';
 import { searchEntries } from '../engine/wayfinder';
 
 const preferred: Record<PrimaryTabId,string[]> = {
-  self:['jump-year','jump-circle','jump-people','jump-bacta','jump-daily','jump-school','jump-homes'],
+  self:['jump-year','jump-people-of-the-galaxy','jump-year-plans','jump-adventures','jump-people','jump-bacta','jump-daily','jump-school','jump-homes'],
   path:['jump-role','jump-jobs','jump-board','jump-ranks','jump-service','jump-frontlines','jump-ascendancy'],
-  galaxy:['jump-atlas','jump-crises','jump-wars','jump-factions','jump-timeline','jump-senate','jump-odyssey'],
+  galaxy:['jump-dispatch','jump-codex','jump-atlas','jump-crises','jump-wars','jump-factions','jump-timeline','jump-senate','jump-odyssey'],
   assets:['jump-market','jump-winds','jump-venues','jump-debt','jump-gear','jump-ships','jump-exchange'],
-  chronicle:['jump-log','jump-dispatch','jump-adventures','jump-codex','jump-auto','jump-world','jump-legends'],
+  chronicle:['jump-log','jump-story-maker','jump-story_engine','jump-holo_biography','jump-saga_crawl','jump-hall_of_fame','jump-legacy_poster'],
 };
 export function MenuDirectory({tab,label,destinations,visit}:{tab:PrimaryTabId;label:string;destinations:Link[];visit:(d:Link)=>void}){
   const [query,setQuery]=useState('');

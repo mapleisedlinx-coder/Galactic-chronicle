@@ -113,7 +113,9 @@ export type GalaxyTileId =
   | 'factions'
   | 'senate'
   | 'timeline'
-  | 'era_intel';
+  | 'era_intel'
+  | 'news'
+  | 'codex';
 
 export type FactionsSubTabId =
   | 'galaxy_sieges'
@@ -124,6 +126,8 @@ export type FactionsSubTabId =
 interface FactionsPanelProps {
   state: CharacterState;
   catalog: GameCatalog;
+  newsDesk?: React.ReactNode;
+  codexDesk?: React.ReactNode;
   simpleMode?: boolean;
   showAllUnlocked?: boolean;
   onToggleShowAllUnlocked?: () => void;
@@ -163,6 +167,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
   ({
     state,
     catalog,
+    newsDesk,
+    codexDesk,
     simpleMode = false,
     showAllUnlocked = false,
     onToggleShowAllUnlocked,
@@ -323,6 +329,8 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
               : undefined,
         alert: openFlashpointsCount > 0,
       },
+      { id: 'news', label: 'News', icon: Compass },
+      { id: 'codex', label: 'Lore', icon: BookOpen },
       {
         id: 'senate',
         label: 'Senate',
@@ -390,7 +398,9 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
           }
         />
 
-        {galaxyDesk && <UnifiedCommandDesk model={galaxyDesk} onAction={handleGalaxyDeskAction} />}
+        {activeTile === 'news' && newsDesk}
+        {activeTile === 'codex' && codexDesk}
+        {activeTile !== 'news' && activeTile !== 'codex' && galaxyDesk && <UnifiedCommandDesk model={galaxyDesk} onAction={handleGalaxyDeskAction} />}
 
         {/* ============================================================
             1. HOLOMAP — Star Chart & Travel Hub first, expeditions below

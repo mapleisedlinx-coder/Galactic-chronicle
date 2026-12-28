@@ -29,8 +29,8 @@ function makeState(overrides: Partial<ReturnType<typeof createCharacter>> = {}) 
   return { ...base, ...overrides };
 }
 
-test('Story always exposes 4 canonical segments and maps legacy archive/profile sub-tabs cleanly', () => {
-  assert.deepEqual([...STORY_SUBTAB_ORDER], ['feed', 'play', 'dispatch', 'archive']);
+test('Story always exposes 2 archival segments and maps legacy archive/profile sub-tabs cleanly', () => {
+  assert.deepEqual([...STORY_SUBTAB_ORDER], ['feed', 'archive']);
   assert.equal(resolveStorySubTab('feed'), 'feed');
   assert.equal(resolveStorySubTab('play'), 'play');
   assert.equal(resolveStorySubTab('dispatch'), 'dispatch');
@@ -111,13 +111,15 @@ test('Path hides Operations until Tier 3+ or Sandbox Mode is active, keeping 3 e
   assert.equal(resolvePathSubTab('supremacy', true), 'ops');
 });
 
-test('Galaxy hides Senate until unlocked or Sandbox Mode is active, keeping 3 clean early segments', () => {
+test('Galaxy hides Senate until unlocked or Sandbox Mode is active, keeping News and Lore accessible', () => {
   const earlyAdult = makeState({ age: 20, highestRankTier: 1, currentJobId: null });
   assert.equal(isGalaxySenateUnlocked(earlyAdult, BASE_CATALOG, false), false);
   assert.deepEqual(getVisibleGalaxySubTabs(earlyAdult, BASE_CATALOG, false), [
     'holomap',
     'factions',
     'timeline',
+    'news',
+    'codex',
   ]);
 
   assert.equal(resolveGalaxySubTab('wars', false), 'factions');
@@ -130,6 +132,8 @@ test('Galaxy hides Senate until unlocked or Sandbox Mode is active, keeping 3 cl
     'holomap',
     'factions',
     'timeline',
+    'news',
+    'codex',
     'senate',
   ]);
   assert.equal(resolveGalaxySubTab('senate', true), 'senate');
@@ -147,5 +151,18 @@ test('Canonical labels stay concise and human-readable', () => {
   assert.equal(getCanonicalSubTabLabel('path', 'missions'), 'Missions');
   assert.equal(getCanonicalSubTabLabel('path', 'ops'), 'Operations');
   assert.equal(getCanonicalSubTabLabel('galaxy', 'holomap'), 'Map');
-  assert.equal(getCanonicalSubTabLabel('chronicle', 'archive'), 'Archive');
+  assert.equal(getCanonicalSubTabLabel('chronicle', 'archive'), 'Story Maker');
+});
+
+test('relocated journal controls retain distinct, readable destinations and detention locks', () => {
+  assert.equal(resolveSelfSubTab('year'), 'year');
+  assert.equal(resolveSelfSubTab('adventures'), 'adventures');
+  assert.equal(resolveSelfSubTab('adventures', true), 'wealth');
+  assert.equal(resolveSelfSubTab('news', true), 'news');
+  assert.equal(resolveSelfSubTab('codex', true), 'codex');
+  assert.equal(resolveGalaxySubTab('dispatch'), 'news');
+  assert.equal(resolveGalaxySubTab('lore_codex'), 'codex');
+  assert.equal(getCanonicalSubTabLabel('chronicle', 'feed'), 'History');
+  assert.equal(getCanonicalSubTabLabel('self', 'year'), 'Year plans');
+  assert.equal(getCanonicalSubTabLabel('galaxy', 'codex'), 'Lore');
 });

@@ -1,16 +1,56 @@
 {
-  "version": "9.3.0",
-  "codename": "A Galaxy of Stories",
-  "releasedLabel": "Version 9.3.0",
-  "summary": "A character-driven offline Story Director connects 128 original premises with returning chapters, real people and the changing galaxy. Historical currents have independent causes, local consequences and traceable player agency, with accurate scope and a read-only what-if Oracle.",
+  "version": "9.4.0",
+  "codename": "People of the Galaxy",
+  "releasedLabel": "Version 9.4.0",
+  "summary": "People have independent personalities, values, private confidences, changing relationships, rivalries and families. Your trust and grievances evolve separately from simple affinity. Character portraits are redesigned, and Chronicle is a dedicated place to create, read and export your history.",
   "roadmap": [
     {
-      "version": "9.4",
-      "title": "People of the Galaxy",
-      "goal": "Deepen autonomous relationships, personalities, loyalties and relationships between recurring NPCs."
+      "version": "9.5",
+      "title": "Worlds Without Limits",
+      "goal": "Deepen named planets, local institutions, settlement evolution, travel and migration."
     }
   ],
   "highlights": [
+    {
+      "id": "v94_people",
+      "title": "People with their own personalities",
+      "metric": "Six personality traits · eight values",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Every recurring person can have a consistent identity, personal goals, preferred ways to connect and a private confidence. Actual conversations and choices build trust or create grudges that do not vanish with a gift."
+    },
+    {
+      "id": "v94_relationships",
+      "title": "A circle that lives independently",
+      "metric": "Friendships · Rivalries · Mentorships · Families",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "People who actually share a place and context form stable mutual bonds. They support one another, disagree, recover, choose romantic commitments when both are available adults, and can part ways. Known relationships prevent contradictory player courtship."
+    },
+    {
+      "id": "v94_dialogue",
+      "title": "The conversations that matter",
+      "metric": "Your year · Your circle",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Respond to a real disagreement, listen to two people, take a side or help them reconcile. Make time for a personal ambition, repair damaged trust or respect boundaries; no choice controls somebody else’s life."
+    },
+    {
+      "id": "v94_chronicle",
+      "title": "A clear Chronicle",
+      "metric": "History · Story Maker",
+      "category": "life",
+      "jumpTarget": "chronicle",
+      "summary": "Chronicle is reserved for reviewing past events, writing and exporting your story. Current plans and adventures are now in My Life, news and lore in Galaxy, with age-appropriate read access elsewhere."
+    },
+    {
+      "id": "v94_portraits",
+      "title": "Character faces remade",
+      "metric": "192 portraits · 48 lineages · 17 species",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "Twelve original cinematic atlases provide 192 portraits for 48 stable identities across all 17 playable species. Faces age coherently and keep the existing role, faction, scars, corruption and era-specific helmet presentation. All artwork is bundled offline."
+    },
     {
       "id": "v93_director",
       "title": "A Galaxy of Stories",

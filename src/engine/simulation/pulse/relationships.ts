@@ -1,3 +1,4 @@
+import { romanceReady } from '../../people/personality';
 import { isLivingSpouseRelationship, isAdultCompanion } from '../../personal/relationships';
 import { canInvite, eligibleAdult } from '../../closeTies';
 import { MIN_MARRIAGE_AGE, extractDynastySurname } from '../../enginePrimitives';
@@ -56,7 +57,7 @@ export function evaluateRomanticFamilyPulseEvent(
   }
 
   // B. Partner proposes marriage (ages 21-46)
-  if (!spouse && partner && eligibleAdult(partner) && partner.affinity >= 70 && rng() < 0.28) {
+  if (!spouse && partner && eligibleAdult(partner) && romanceReady(state,partner) && partner.affinity >= 70 && rng() < 0.28) {
     return {
       id: `living_romance_marry__${encodeURIComponent(partner.id)}__${yr}`,
       title: `Proposal Under the Starlight: ${partner.name}`,

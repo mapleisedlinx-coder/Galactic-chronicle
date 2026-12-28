@@ -29,7 +29,7 @@ type Props = Pick<ReturnType<typeof useChroniclePanel>,
   | 'safeChronicle'
 >;
 
-export function ArchiveView({ panel }: { panel: Props }) {
+export function ArchiveView({ panel, only }: { panel: Props; only?: 'story' | 'lore' }) {
   const {
     state,
     catalog,
@@ -56,8 +56,9 @@ export function ArchiveView({ panel }: { panel: Props }) {
 
   return (
     <>
-        {activeSubTab === 'archive' && (
+        {(activeSubTab === 'archive' || only) && (
           <div className="space-y-3">
+            {only !== 'lore' && (
             <CollapsibleSection
               id="story-saga-holocron"
               sectionKey="story_saga_crawl"
@@ -83,7 +84,8 @@ export function ArchiveView({ panel }: { panel: Props }) {
                 </Suspense>
               </div>
             </CollapsibleSection>
-
+            )}
+            {only !== 'story' && <>
             {/* Compact Toggleable Era & Sector Briefing */}
             <section
               id="era-world-briefing"
@@ -208,6 +210,7 @@ export function ArchiveView({ panel }: { panel: Props }) {
                 onStudyLore={onStudyLore}
               />
             </Suspense>
+            </>}
           </div>
         )}
     </>

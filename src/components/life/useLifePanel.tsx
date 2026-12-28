@@ -72,6 +72,11 @@ export type LifeSubTabId =
 
 export interface LifePanelProps {
   assets?: boolean;
+  yearDesk?: React.ReactNode;
+  adventuresDesk?: React.ReactNode;
+  successionDesk?: React.ReactNode;
+  newsDesk?: React.ReactNode;
+  codexDesk?: React.ReactNode;
   state: CharacterState;
   catalog: GameCatalog;
   simpleMode?: boolean;
@@ -132,6 +137,10 @@ type LifeSectionId =
 
 const SELF_TILE_SECTIONS: Record<SelfSubTab, LifeSectionId[]> = {
   overview: [],
+  year: [],
+  adventures: [],
+  news: [],
+  codex: [],
   living: ['daily', 'education', 'minigames', 'travel'],
   family: ['social', 'pets', 'endgame', 'celebrity_fame'],
   wealth: ['exchange', 'shop', 'trade', 'prison', 'crime'],
@@ -180,15 +189,13 @@ export function useLifePanel({
 
   const visibleTileIds = useMemo<SelfSubTab[]>(() => {
     const base = getVisibleSelfSubTabs(state, showAllUnlocked);
-    if (state.prison) return base;
-    if (!assets) return ['overview', 'living', 'family'];
+    if (state.prison) return assets ? base : ['wealth', 'year', 'news', 'codex'];
+    if (!assets) return ['overview', 'living', 'family', 'year', 'adventures', ...(state.age < 13 && !showAllUnlocked ? ['news', 'codex'] as const : [])];
     return base.filter(id => id === 'wealth' || id === 'gear');
   }, [assets, showAllUnlocked, state]);
 
-  const rawTile: SelfSubTab = assets && !visibleTileIds.length ? 'overview' : state.prison
-    ? 'wealth'
-    : controlledSubTab
-      ? resolveSelfTileId(controlledSubTab, false)
+  const rawTile: SelfSubTab = assets && !visibleTileIds.length ? 'overview' : controlledSubTab
+      ? resolveSelfTileId(controlledSubTab, Boolean(state.prison))
       : localTile;
 
   const activeTile: SelfSubTab =
@@ -368,6 +375,10 @@ export function useLifePanel({
 
   const allSelfTiles: Array<TabActionTile<SelfSubTab>> = [
     {id: 'overview', label: 'Overview', icon: Compass},
+    {id: 'year', label: 'Year plans', icon: Compass},
+    {id: 'adventures', label: 'Adventures', icon: Sparkles},
+    {id: 'news', label: 'News', icon: Compass},
+    {id: 'codex', label: 'Lore', icon: Sparkles},
     {
       id: 'living',
       label: 'Living & Health',

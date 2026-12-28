@@ -1,3 +1,4 @@
+import { romanceReady } from '../people/personality';
 import { prependChronicle } from '../chronicle/entries';
 import { afterInteraction } from '../sharedLife';
 import { spendActionPoint } from '../actionPoints';
@@ -50,7 +51,7 @@ export function canCourtRelationship(state: CharacterState, rel: RelationshipRec
   if (rel.alive === false || rel.detained) return false;
   if (typeof rel.age === 'number' && rel.age < MIN_PARENT_AGE) return false;
   if (isKinIneligibleForRomance(rel) || isLivingSpouseRelationship(rel)) return false;
-  if (rel.role === 'Partner') {
+  if (rel.role === 'Partner' || !romanceReady(state,rel) || state.relationships.some(r=>r.alive!==false&&(r.role==='Partner'||isLivingSpouseRelationship(r)))) {
     return false;
   }
   if ((rel.species ?? '').toLowerCase() === 'droid') return false;

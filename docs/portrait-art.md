@@ -1,0 +1,16 @@
+# Portraits — cinematic generation 9.4
+
+This replacement for exposed character faces uses **original generated concept art**, not screenshots, publicity stills, copied game assets, or actors' likenesses. A consistent, grounded, lived-in galactic setting and neutral head-and-shoulder framing match the existing artwork. Face images are bundled offline and do not require an account, an AI runtime, or a network request.
+
+## Anatomy and source guide
+
+The [official Star Wars Databank](https://www.starwars.com/databank) is the visual/anatomical reference for Canon species where available: [Twi'lek](https://www.starwars.com/databank/twi-lek) (paired lekku), [Togruta](https://www.starwars.com/databank/Togruta) (montrals and lekku), [Zabrak](https://www.starwars.com/databank/Zabrak) (horns and tattoos), [Mirialan](https://www.starwars.com/databank/mirialan) (facial markings and green skin), [Lasat](https://www.starwars.com/databank/Lasat) (furred facial structure), [Kit Fisto](https://www.starwars.com/databank/Kit-Fisto) (Nautolan tendrils and eyes), [Plo Koon](https://www.starwars.com/databank/Plo-Koon) (Kel Dor respiratory mask), and [Admiral Ackbar](https://www.starwars.com/databank/Admiral-Ackbar) (Mon Calamari anatomy). The original Sith Pureblood, Miraluka and Bothan designs are Legends-inspired interpretations appropriate to those playable eras. These are not official character depictions; coloring, costumes and individuals are original.
+
+## Art production and rendering
+
+- Twelve 4×4 generated portrait boards, depicting 48 stable lineages and four stages each: toddler, school-age youth, adult and elder. Droid stages instead represent wear across a chassis's service life. Clones have a common genetic template and distinct grooming.
+- All 17 species are covered, with 16 Human lineages and two lineages per other species. Each row shows the same individual growing up; inherited or recurring contacts retain the same lineage through chronological changes, ID changes and faction/career updates when their name, species and gender remain unchanged.
+- Each square was separately cropped to remove the generated grid boundary, then resampled to 300×300 px and packed into a 1200×1200 local WebP atlas. The manifest [portrait-art-assets.json](portrait-art-assets.json) records every filename, species row, size and SHA-256. All art is ~2 MiB.
+- The shared CharacterAvatar renders these portraits in the creator, studio, player status, social and family cards, and service records. Exposed faces use cinematic raster art. Previously implemented era-specific covered military/Mandalorian helmets retain the original vector renderer and configurable armor colors.
+- Character-specific attire trim, status badges, visible scars and cybernetics remain composited at runtime. Portrait Studio previews age without changing permanent identity. Game catalog lifespans govern portrait stage timing rather than imposing new longevity mechanics.
+- Finite art libraries cannot provide a unique commissioned face for every generated name. The stable identity hash chooses a lineage, orientation and restrained color treatment without random rerolls or changing anatomy. This is deliberately deterministic, not a promise of an infinite unique portrait set.

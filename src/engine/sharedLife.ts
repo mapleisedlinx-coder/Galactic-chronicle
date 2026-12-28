@@ -1,3 +1,4 @@
+import { recordPersonInteraction } from './people/personality';
 import { scholarshipDiscount } from './schoolBenefits';
 import { isLivingSpouseRelationship, isKinIneligibleForRomance } from './personal/relationships';
 import type { CharacterState as Life, RelationshipRecord as Person } from './types';
@@ -64,7 +65,7 @@ export function afterInteraction(s: Life, r: Person, action: string, text: strin
     }
     h = queue(h, action, s.age, s.age + 1);
   }
-  return { ...next, sharedLife: h };
+  return recordPersonInteraction(s,{ ...next, sharedLife: h },action,text);
 }
 
 export function readSharedLife(raw: SharedLife | undefined, owner: string, age: number): SharedLife | undefined {

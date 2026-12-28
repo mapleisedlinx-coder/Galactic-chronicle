@@ -319,3 +319,7 @@ Implemented a continuous story archive: eleven profession families with juvenile
 ## 9.3 — A Galaxy of Stories
 - [Story director and contextual divergence](docs/galaxy-of-stories.md): authored branching life encounters, grounded sources, local economics, independent historical currents and family memories.
 - Next: 9.4, People of the Galaxy, deepen NPC personalities, relationships, loyalty and interactions between NPCs.
+
+## 9.4 — People of the Galaxy
+- [People and Chronicle guide](docs/people-of-the-galaxy.md): persistent personality, independent social connections, grounded player conversations, portrait redesign, and a dedicated historical archive.
+- Next: 9.5, Worlds Without Limits, deepen local cultures, locations, institutions and settlement lifecycle.

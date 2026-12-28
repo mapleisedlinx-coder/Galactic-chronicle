@@ -3,6 +3,7 @@ import { planetEconomy } from './regions';
 import { historyFor, isParent, isPartner, remember } from './sharedLife';
 import { prependChronicle } from './chronicle/entries';
 import { makeUniqueChronicleId } from './chronicleIds';
+import { identityFor, recordPersonInteraction } from './people/personality';
 import { clampRange as clamp } from './limits';
 
 const tracks = {
@@ -23,7 +24,7 @@ export interface ContactLife {
   contactId:string; track:ContactTrack; careerStep:number; yearsInRole:number;
   income:number; lastIncome:number; savings:number;
   factionId:string; loyalty:number; controller:string;
-  lastYear:number; partner?:string; children:number;
+  lastYear:number; partner?:string; partnerContactId?:string; externalPartner?:{id:string;age:number;sinceYear:number;lastYear:number}; lastPartnerChangeYear?:number; children:number;
   pressure?:string; lastInvitationYear?:number; lastCrisisInvitationYear?:number; invitation?:ContactInvitation;
   history:ContactMoment[];
 }
@@ -47,7 +48,9 @@ function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):
   if(previous&&previous.contactId===r.id&&tracks[previous.track]&&Array.isArray(previous.history)) return previous;
   const occupation=(r.occupation??'').toLowerCase();
   const inferred=/clinic|medic|doctor|care/.test(occupation)?'care':/engineer|repair|tech|droid/.test(occupation)?'technical':/council|senate|politic|administrator/.test(occupation)?'civic':/naval|military|trooper|security|officer/.test(occupation)?'service':/artist|studio|holo|film/.test(occupation)?'creative':/cargo|trade|freight|merchant/.test(occupation)?'trade':undefined;
-  const track:ContactTrack=inferred??pick(trackKeys,r.id,0,'ambition')??'trade';
+  const identity=identityFor(r);
+  const goalTrack:Partial<Record<typeof identity.goal,ContactTrack>>={mastery:'technical',stability:'trade',service:'care',discovery:'service',independence:'trade',creativity:'creative'};
+  const track:ContactTrack=inferred??(roll(r.id,0,'career-goal')<.65?goalTrack[identity.goal]:undefined)??pick(trackKeys,r.id,0,'ambition')??'trade';
   const step=age<16?0:age<18?0:r.occupation?Math.min(4,1+Math.floor(Math.max(0,age-20)/13)):1;
   const controller=planetEconomy(s,c,planetId).controller;
   const income=age<18?0:spouse(r)&&s.spouseCareer?.spouseName===r.name?s.spouseCareer.annualIncome:Math.round(tracks[track].salary*(1+Math.max(0,step-1)*.55));
@@ -69,20 +72,21 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
   let crisisInvitations=0;
   const relationships=s.relationships.map(r=>{
     const age=ageOf(s,r);
-    if(r.alive===false||nonHuman(r)||age<0)return r;
-    const planetId=r.currentPlanetId&&planetIds.has(r.currentPlanetId)?r.currentPlanetId!:s.currentPlanetId;
+    if(r.alive===false||age<0)return r;
+    const identity=identityFor(r);const droid=nonHuman(r);
+    const planetId=r.currentPlanetId&&planetIds.has(r.currentPlanetId)?r.currentPlanetId:r.birthPlanetId&&planetIds.has(r.birthPlanetId)?r.birthPlanetId:c.planets.find(p=>p.name===r.currentHomeworld)?.id??before.currentPlanetId??s.currentPlanetId;
     const pressure=quote(planetId);
     const original=readOrCreate(s,r,c,planetId,age);
     if(original.lastYear>=s.currentYear)return r;
     const year=s.currentYear;
     let profile:ContactLife={...original,lastYear:year,yearsInRole:original.yearsInRole+1,
       invitation:original.invitation?.owner===s.id&&year-original.invitation.year<=2?original.invitation:undefined};
-    let person={...r,age, currentPlanetId:planetId,currentHomeworld:label(c,planetId)};
+    let person={...r,personality:identity,age, currentPlanetId:planetId,currentHomeworld:label(c,planetId)};
     const news:ContactMoment[]=[];
     const add=(kind:ContactMomentKind,text:string)=>news.push({year,kind,text});
     const eligible=age>=18&&!r.detained;
     const lifespan=c.eras.find(e=>e.id===s.eraId)?.speciesPool.find(sp=>sp.id===(r.speciesId??s.speciesId))?.lifespanMax??88;
-    if(!isParent(r)&&age>=lifespan+8){
+    if(!droid&&!isParent(r)&&age>=lifespan+8){
       person={...person,alive:false,deceasedYear:year,causeOfDeath:'Passed peacefully of old age'};
       profile={...profile,invitation:undefined,lastIncome:0};
       if(kin(r)||r.affinity>=60){
@@ -92,14 +96,14 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
       }
       return {...person,autonomousLife:profile};
     }
-    if(spouse(r)&&profile.partner){profile.partner=undefined;add('family',r.name+' is now building a life with you.');}
+    if(spouse(r)&&profile.partner){profile.partner=undefined;profile.partnerContactId=undefined;profile.externalPartner=undefined;add('family',r.name+' is now building a life with you.');}
     if(age<16)profile={...profile,careerStep:0,income:0,lastIncome:0};
     else if(age<18){
       // Training, never full adult jobs or independent families.
       if(!r.occupation){person.occupation=tracks[profile.track].careers[0];}
       profile={...profile,careerStep:0,income:0,lastIncome:0};
     }else if(eligible){
-      if(age>=Math.max(60,Math.round(lifespan*.77))&&profile.careerStep!==-1){
+      if(!droid&&age>=Math.max(60,Math.round(lifespan*.77))&&profile.careerStep!==-1){
         profile={...profile,careerStep:-1,yearsInRole:0,income:Math.round(profile.income*.4)};
         person.occupation='Retired · '+(person.occupation??tracks[profile.track].careers[1]);
         add('retirement',r.name+' retired after years of work. '+contactAmbition({...r,autonomousLife:profile})+' still matters to them.');
@@ -113,22 +117,37 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
           // Existing relationship story/job changes are authoritative.
           profile.yearsInRole=0;
           add('career',r.name+' is now working as '+person.occupation+'.');
-        }else if(profile.careerStep<4&&profile.yearsInRole>=3&&pressure.pay>=-15&&roll(r.id,year,'promotion')<.23){
+        }else if(profile.careerStep<4&&profile.yearsInRole>=3&&pressure.pay>=-15&&roll(r.id,year,'promotion')<.15+identity.traits.ambition*.0018){
           profile={...profile,careerStep:profile.careerStep+1,yearsInRole:0,income:Math.round(tracks[profile.track].salary*(1+profile.careerStep*.55))};
           person.occupation=tracks[profile.track].careers[profile.careerStep];
           add('career',r.name+' earned a new position as '+person.occupation+'.');
         }
       }
+      // A partner beyond the player’s circle is still a persistent person in
+      // the household, with an age and history; do not invent a new name yearly.
+      if(profile.partner&&!profile.partnerContactId&&!droid&&!spouse(r)){
+        const ext=profile.externalPartner??{id:'external/'+identity.key+'/'+year,age:Math.max(18,age-2),sinceYear:year,lastYear:year};
+        const partnerAge=ext.age+Math.max(0,year-ext.lastYear);
+        profile.externalPartner={...ext,age:partnerAge,lastYear:year};
+        if(partnerAge>=lifespan+8){
+          add('family',r.name+' is grieving the loss of '+profile.partner+'. Their family memories remain.');
+          profile.partner=undefined;profile.externalPartner=undefined;profile.lastPartnerChangeYear=year;
+        }else if(!r.married&&ext.sinceYear<year-3&&pressure.business<=-18&&identity.traits.loyalty<48&&roll(r.id,year,'separation')<.10){
+          add('family',r.name+' and '+profile.partner+' decided to part ways. Their earlier life remains part of their history.');
+          profile.partner=undefined;profile.externalPartner=undefined;profile.lastPartnerChangeYear=year;
+        }
+      }
       // A child's marriage is already represented in the family engine. Other
       // contacts have their own partners, never automatically marrying the player.
-      if(!spouse(r)&&!isParent(r)&&age>=22&&age<=55){
+      if(!droid&&!spouse(r)&&!isParent(r)&&!profile.partnerContactId&&age>=22&&age<=55){
         if(!profile.partner&&r.isChild&&r.married){
           profile.partner=r.loreBio?.match(/Married ([^·.]+)/)?.[1]??'Their partner';
           add('family',r.name+' is building a family with '+profile.partner+'.');
-        }else if(!profile.partner&&!r.isChild&&!r.married&&roll(r.id,year,'partner')<.11){
+        }else if(!profile.partner&&!r.isChild&&!r.married&&(profile.lastPartnerChangeYear==null||year-profile.lastPartnerChangeYear>=2)&&roll(r.id,year,'partner')<.06+identity.traits.sociability*.001){
           profile.partner=pick(partnerNames,r.id,year,'name')??'A partner';
+          profile.lastPartnerChangeYear=year;profile.externalPartner={id:'external/'+identity.key+'/'+year,age:Math.max(18,age+Math.round(roll(r.id,year,'partner-age')*8)-4),sinceYear:year,lastYear:year};
           add('family',r.name+' introduced news of their partner '+profile.partner+'.');
-        }else if(profile.partner&&!r.isChild&&profile.children<3&&age<=45&&roll(r.id,year,'family')<.1){
+        }else if(profile.partner&&!r.isChild&&profile.children<3&&age<=45&&roll(r.id,year,'family')<(identity.values.includes('family')?.17:.09)){
           profile.children++;
           add('family',r.name+' welcomed a child into their family ('+profile.children+' '+(profile.children===1?'child':'children')+').');
         }
@@ -139,7 +158,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
       }
       // A company or regime may be changed by the galaxy, not by player proximity.
       const independent=!spouse(r)&&!(isParent(r)&&s.age<18);
-      if(independent&&pressure.business<=-18&&roll(r.id,year,'relocation')<.28){
+      if(independent&&pressure.business<=-18&&roll(r.id,year,'relocation')<.18+identity.traits.caution*.002){
         const here=c.planets.find(p=>p.id===planetId);
         const candidates=c.planets.filter(p=>p.id!==planetId&&p.region===here?.region&&quote(p.id).business>=-3);
         const target=pick(candidates,r.id,year,'destination');
@@ -149,7 +168,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
       const nextController=quote(person.currentPlanetId).controller;
       if(nextController!==original.controller||!eraFaction(s,c,profile.factionId)){
         profile.controller=nextController;
-        if(eraFaction(s,c,nextController)&&(profile.loyalty<70||profile.track==='civic'||profile.track==='care'||!eraFaction(s,c,profile.factionId))){
+        if(eraFaction(s,c,nextController)&&(profile.loyalty<65+(100-identity.traits.loyalty)*.2||identity.values.includes('community')||profile.track==='care'||!eraFaction(s,c,profile.factionId))){
           if(profile.factionId!==nextController){
             const formerFaction=profile.factionId;
             profile.factionId=nextController;profile.loyalty=55;
@@ -211,8 +230,8 @@ export function replyToContact(s:Life,id:string,reply:ContactReply):Life {
   const cost=reply==='support'?150:0;
   if(reply==='support'&&(s.age<18||s.credits<cost||invitation.kind!=='crisis'))return s;
   const text=reply==='support'? 'You sent '+person.name+' 150 credits for essentials.':reply==='listen'?'You listened to '+person.name+' and stayed in touch.':'You acknowledged '+person.name+'’s news without making a commitment.';
-  const updated=remember(s,{...person,affinity:clamp(person.affinity+(reply==='support'?8:reply==='listen'?4:0),0,100),
-    autonomousLife:{...person.autonomousLife!,invitation:undefined,savings:clamp(person.autonomousLife!.savings+cost,0,1_000_000)}},text);
+  const updated=remember(s,recordPersonInteraction(s,{...person,affinity:clamp(person.affinity+(reply==='support'?8:reply==='listen'?4:0),0,100),
+    autonomousLife:{...person.autonomousLife!,invitation:undefined,savings:clamp(person.autonomousLife!.savings+cost,0,1_000_000)}},reply==='support'?'support':reply==='listen'?'listen':'pass',text),text);
   const entry:ChronicleEntry={id:makeUniqueChronicleId('contact-reply',s.currentYear,s.chronicle,s.age),year:s.currentYear,age:s.age,type:'life',title:invitation.title,body:text};
   return {...s,credits:s.credits-cost,relationships:s.relationships.map(r=>r.id===person.id?updated:r),chronicle:prependChronicle(entry,s.chronicle)};
 }
@@ -237,6 +256,9 @@ export function readContactLife(raw:ContactLife|undefined,contactId:string,owner
   return {...raw,yearsInRole:n(raw.yearsInRole,150),income:n(raw.income,100000),lastIncome:n(raw.lastIncome,100000),
     savings:n(raw.savings,1000000),loyalty:n(raw.loyalty,100),children:n(raw.children,12),
     partner:typeof raw.partner==='string'?raw.partner.slice(0,70):undefined,
+    partnerContactId:typeof raw.partnerContactId==='string'?raw.partnerContactId.slice(0,220):undefined,
+    externalPartner:raw.externalPartner&&typeof raw.externalPartner.id==='string'&&Number.isInteger(raw.externalPartner.sinceYear)&&raw.externalPartner.sinceYear<=year&&Number.isInteger(raw.externalPartner.lastYear)&&raw.externalPartner.lastYear<=year&&Number.isFinite(raw.externalPartner.age)&&raw.externalPartner.age>=18?{...raw.externalPartner,age:n(raw.externalPartner.age,150)}:undefined,
+    lastPartnerChangeYear:Number.isInteger(raw.lastPartnerChangeYear)&&raw.lastPartnerChangeYear!<=year?raw.lastPartnerChangeYear:undefined,
     pressure:typeof raw.pressure==='string'?raw.pressure.slice(0,180):undefined,
     lastInvitationYear:Number.isInteger(raw.lastInvitationYear)&&raw.lastInvitationYear!<=year?raw.lastInvitationYear:undefined,
     lastCrisisInvitationYear:Number.isInteger(raw.lastCrisisInvitationYear)&&raw.lastCrisisInvitationYear!<=year?raw.lastCrisisInvitationYear:undefined,

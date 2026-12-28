@@ -745,10 +745,33 @@ try {
       document.querySelector('[data-testid="arena-exit"]').click();
     });
     await tap('play-quickdraw_duel');
-    for(let i=0;i<2;i++) {
-      await byId('arena').getByText('DRAW · Fire now',{exact:true}).waitFor();
-      await page.keyboard.press('Space');
-    }
+    // Quickdraw is a best-of-three reaction game. Its deadline is shorter than
+    // Playwright's rounded locator polling interval under load. Follow the real
+    // rendered DRAW cue and send the same Space key event within the page, once
+    // per bout, so the check measures the game rather than driver IPC latency.
+    await page.evaluate(() => new Promise((resolve, reject) => {
+      const deadline = performance.now() + 20000;
+      const fired = new Set();
+      function watch() {
+        const result = document.querySelector('[data-testid="practice-result"]');
+        if (result) { resolve(undefined); return; }
+        const game = document.querySelector('[data-testid="quickdraw-duel-game"]');
+        const marker = game?.textContent?.match(/BOUT (\d)\/3/);
+        const draw = game && [...game.querySelectorAll('span')].some(el => el.textContent === 'DRAW · Fire now');
+        if (marker && draw && !fired.has(marker[1])) {
+          fired.add(marker[1]);
+          // React installs the keyboard listener after paint. Give it a frame
+          // and a short task before firing, without approaching the deadline.
+          requestAnimationFrame(() => setTimeout(() => {
+            window.dispatchEvent(new KeyboardEvent('keydown', {key:' ', code:'Space', bubbles:true}));
+            window.dispatchEvent(new KeyboardEvent('keyup', {key:' ', code:'Space', bubbles:true}));
+          }, 45));
+        }
+        if (performance.now() >= deadline) reject(new Error('Quickdraw never produced a practice result'));
+        else requestAnimationFrame(watch);
+      }
+      requestAnimationFrame(watch);
+    }));
     await byId('practice-result').waitFor();
     assert.match(await byId('practice-result').innerText(),/Mastery run|Success/i);
     await page.screenshot({path:'ui-checks/arcade-win.png'});

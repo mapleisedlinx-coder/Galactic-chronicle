@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { CharacterAvatar } from '../components/CharacterAvatar';
+import { deriveCharacterVisual } from './characterVisual';
+import { PORTRAIT_LINEAGES, portraitSpeciesId, selectCinematicPortrait } from './portraitArt';
+import type { CharacterGender } from './types';
+
+const eras=JSON.parse(readFileSync('src/data/eras.json','utf8')) as {speciesPool:{id:string;name:string}[]}[];
+const species=[...new Map(eras.flatMap(e=>e.speciesPool).map(s=>[s.id,s])).values()];
+const manifest=JSON.parse(readFileSync('docs/portrait-art-assets.json','utf8')) as {assets:{atlas:string;file:string;sha256:string;bytes:number;rows:string[];width:number;height:number;columns:number}[]};
+const citizen={name:'Aven Varr',speciesId:'human',gender:'female' as const, factionId:'independent_civilian',age:24};
+
+test('All 17 catalog species and their display names map to matching cinematic atlas rows',()=>{
+  assert.equal(species.length,17);
+  assert.deepEqual(Object.keys(PORTRAIT_LINEAGES).sort(),species.map(s=>s.id).sort());
+  for(const s of species) {
+    assert.equal(portraitSpeciesId(s.name),s.id,s.name);
+    for(const gender of ['male','female','non-binary'] as CharacterGender[]){
+      const base={...citizen,gender,speciesId:s.name};
+      const young=selectCinematicPortrait(deriveCharacterVisual({...base,age:0}),0);
+      for(const age of [0,5,14,17,28,50,75,100]){
+        const input={...base,age,id:'a different save id',factionId:'rebel_alliance',jobTitle:'Captain'};
+        const result=selectCinematicPortrait(deriveCharacterVisual(input),age);
+        assert.equal(result.lineage,young.lineage);
+        assert.equal(result.mirror,young.mirror);
+        assert.equal(result.colorFilter,young.colorFilter);
+        assert.equal(manifest.assets.find(a=>a.atlas===result.atlas)?.rows[result.row],s.id);
+        assert.ok(result.column>=0&&result.column<=3);
+      }
+    }
+  }
+});
+test('Lineages age predictably with species lifespans or chassis wear',()=>{
+  const columns=(speciesId:string,ages:number[])=>ages.map(age=>selectCinematicPortrait(deriveCharacterVisual({...citizen,speciesId,age}),age).column);
+  assert.deepEqual(columns('human',[1,8,14,17,18,57,58,80]),[0,1,1,2,2,2,3,3]);
+  assert.deepEqual(columns('clone',[1,9,23,36]),[0,1,2,3]);
+  assert.deepEqual(columns('wookiee',[1,8,58,72]),[0,1,2,3]);
+  assert.deepEqual(columns('droid',[2,30,60,100]),[0,1,2,3]);
+});
+test('All sixteen human lineages are reachable and stable despite changing IDs',()=>{
+  const lineages=new Set<string>();
+  for(const gender of ['male','female'] as const) for(let n=0;n<1000;n++){
+    const a={...citizen,name:'Citizen '+n,gender,id:'creator-preview'};
+    const first=selectCinematicPortrait(deriveCharacterVisual(a),a.age);
+    const saved=selectCinematicPortrait(deriveCharacterVisual({...a,id:'actual-save',name:a.name.toUpperCase()}),a.age);
+    assert.deepEqual(first,saved);
+    lineages.add(first.lineage);
+  }
+  assert.equal(lineages.size,16);
+});
+test('All art remains local, distinct, complete and under the 3 MiB mobile budget',()=>{
+  assert.equal(manifest.assets.length,12);
+  assert.equal(new Set(manifest.assets.map(a=>a.sha256)).size,12);
+  assert.deepEqual(readdirSync('public/art/portraits').sort(),manifest.assets.map(a=>a.atlas+'.webp').sort());
+  let bytes=0;
+  for(const asset of manifest.assets){
+    const buf=readFileSync(asset.file);
+    bytes+=buf.length;
+    assert.equal(buf.length,asset.bytes);
+    assert.equal(createHash('sha256').update(buf).digest('hex'),asset.sha256);
+    assert.equal(buf.toString('ascii',0,4),'RIFF');
+    assert.equal(buf.toString('ascii',8,12),'WEBP');
+    assert.equal(asset.rows.length,4);
+    assert.equal(asset.columns,4);
+    assert.equal(asset.width,1200);
+    assert.equal(asset.height,1200);
+  }
+  assert.ok(bytes<3*1024*1024);
+});
+test('Shared avatar really renders cinematic art, and preserves covered helmets',()=>{
+  const render=(input:Partial<Parameters<typeof deriveCharacterVisual>[0]>={})=>renderToStaticMarkup(createElement(CharacterAvatar,{...citizen,...input}));
+  const exposed=render({speciesId:"Twi'lek",showFaceInPreview:true});
+  assert.match(exposed,/data-portrait-mode="cinematic-webp"/);
+  assert.match(exposed,/\.\/art\/portraits\/lekku\.webp/);
+  assert.match(exposed,/data-portrait-cell="1:2"/);
+  const trooper={factionId:'galactic_republic',speciesId:'clone',jobTitle:'Clone Trooper',age:23};
+  assert.match(render({...trooper,currentYear:-22}),/data-portrait-mode="helmet-svg128"/);
+  assert.match(render({...trooper,currentYear:-20}),/data-portrait-mode="helmet-svg128"/);
+  assert.match(render({...trooper,showFaceInPreview:true}),/data-portrait-mode="cinematic-webp"/);
+  assert.match(render({...trooper,age:10}),/data-portrait-mode="cinematic-webp"/);
+});

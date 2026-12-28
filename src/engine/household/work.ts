@@ -1,3 +1,5 @@
+import { romanceReady } from '../people/personality';
+import { isLivingSpouseRelationship } from '../personal/relationships';
 import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import type { CharacterState, GameCatalog, WorkColleagueRecord } from '../types';
@@ -166,6 +168,8 @@ export function interactWithColleague(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; ok: boolean; message: string } {
+  if(!state.alive||state.prison||state.age<16)return {state,ok:false,message:'Workplace interactions require age 16+ and an active life.'};
+  if((actionId==='romance_colleague'||actionId==='cantina_drink')&&state.age<18)return {state,ok:false,message:'Requires age 18+.'};
   const prepared = ensureJobColleagues(state, catalog, rng);
   const ovh = ensureLivingOverhaulState(prepared);
   const col = ovh.colleagues.find((c) => c.id === colleagueId);
@@ -173,6 +177,9 @@ export function interactWithColleague(
   if (col.lastInteractedYear === state.currentYear) {
     return { state, ok: false, message: `Already interacted with ${col.name} this year.` };
   }
+  const known=prepared.relationships.find(r=>r.id==='rel_col_'+col.id);
+  if(actionId==='romance_colleague'&&(prepared.relationships.some(r=>r.alive!==false&&(r.role==='Partner'||isLivingSpouseRelationship(r)))||
+      known&&(!romanceReady(prepared,known)||known.alive===false||known.detained||(known.age??18)<18)))return {state,ok:false,message:'An existing commitment or personal boundary prevents a romantic invitation.'};
   const action = OVERHAUL_CATALOG.colleagueActions.find((a) => a.id === actionId);
   if (!action) return { state, ok: false, message: 'Colleague action not found.' };
   if (prepared.credits < action.costCredits) {
@@ -220,7 +227,7 @@ export function interactWithColleague(
     const accepted = col.affinity >= 55 || rng() < 0.55;
     if (accepted) {
       affinityDelta = 14;
-      const alreadyInCircle = nextRels.some((r) => r.name === col.name);
+      const alreadyInCircle = nextRels.some((r) => r.id==='rel_col_'+col.id);
       if (!alreadyInCircle) {
         nextRels.push({
           id: `rel_col_${col.id}`,
@@ -234,6 +241,7 @@ export function interactWithColleague(
           loreBio: `Met while serving together as ${col.roleTitle}.`,
         });
       }
+      if(alreadyInCircle){const idx=nextRels.findIndex(r=>r.id==='rel_col_'+col.id);nextRels[idx]={...nextRels[idx],role:'Partner',affinity:clamp(nextRels[idx].affinity+10,0,100)};}
       nextStats.morale = clamp(nextStats.morale + 8, 0, 100);
       msg = `${col.name} agreed to a romantic dinner — added to your Personal Life circle (+8 Morale)!`;
     } else {

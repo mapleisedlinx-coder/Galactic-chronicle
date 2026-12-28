@@ -28,6 +28,7 @@ const views: Record<string, Moment> = {
   living: 'health', family: 'family', wealth: 'credits', gear: 'gear',
   holomap: 'map', factions: 'diplomacy', timeline: 'archive', senate: 'diplomacy',
   feed: 'memories', play: 'adventure', dispatch: 'news', archive: 'archive',
+  year: 'memories', adventures: 'adventure', news: 'news', codex: 'archive',
   jobs: 'learning', missions: 'adventure', ops: 'battle',
 };
 export function viewArt(view: string) {
@@ -45,6 +46,7 @@ const stories: Record<string, Moment> = {
 };
 export function chapterArt(id: string, faction?: string, station?: Station,eraId?:string,locationId?:string) {
   const individual=storyIllustration(id);if(individual)return individual;
+  if(id.startsWith('people-'))return namedPlanetVisual(locationId)?.art ?? momentArt('social');
   if(id.startsWith('director-'))return namedPlanetVisual(locationId)?.art ?? momentArt('memories');
   if (id === 'world') return namedPlanetVisual(locationId)?.art ?? momentArt('news');
   if (id === 'saga-thread-business') return momentArt('trade');

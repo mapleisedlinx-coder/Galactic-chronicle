@@ -1,3 +1,4 @@
+import { inheritSocialGalaxy } from '../people/network';
 import { inheritDirector } from '../storyDirector';
 import { inheritStorySaga } from '../lifeSaga/inherit';
 import { inheritLifePath } from '../lifePath';
@@ -783,6 +784,7 @@ export function continueAsChild(
   hydratedChildState = inheritLifePath(parentState, hydratedChildState, child);
   hydratedChildState = inheritStorySaga(parentState, hydratedChildState, child);
   hydratedChildState = inheritDirector(parentState,hydratedChildState);
+  hydratedChildState = inheritSocialGalaxy(parentState,hydratedChildState);
   const archivedTies = archiveCloseTiesForHeir(parentState);
   if (archivedTies) {
     hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };

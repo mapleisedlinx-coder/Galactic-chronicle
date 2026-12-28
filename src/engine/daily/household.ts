@@ -1,3 +1,4 @@
+import { romanceReady } from '../people/personality';
 import type { RngFn } from '../enginePrimitives';
 import { afterInteraction } from '../sharedLife';
 import { clampInteger as clamp } from '../limits';
@@ -232,6 +233,7 @@ export function goOnPlanetaryDate(
   if (!rel || !isAdultCompanion(rel) || isKinIneligibleForRomance(rel)) {
     return { state, success: false, message: 'Select a friend, partner, or spouse for an outing.' };
   }
+  if(!isLivingSpouseRelationship(rel)&&rel.role!=='Partner'&&(!romanceReady(state,rel)||state.relationships.some(r=>r.id!==rel.id&&r.alive!==false&&(r.role==='Partner'||isLivingSpouseRelationship(r)))))return {state,success:false,message:rel.name+' is not available for a romantic date. You can still spend time together as friends.'};
   const daily = ensureDailyLifeState(state);
   if (daily.lastDateYear === state.currentYear) {
     return { state, success: false, message: 'You already planned a signature planetary date this year.' };
@@ -297,6 +299,7 @@ export function hostCulturalWedding(
   if (!rel || !isAdultCompanion(rel) || isKinIneligibleForRomance(rel)) {
     return { state, success: false, message: 'Select an eligible partner or spouse.' };
   }
+  if(!rel.married&&(!romanceReady(state,rel)||state.relationships.some(r=>r.id!==rel.id&&r.alive!==false&&r.role==='Partner')))return {state,success:false,message:rel.name+' is not available for this wedding.'};
   const activeSpouse = getActiveLivingSpouse(state);
   if (!rel.married && activeSpouse && activeSpouse.id !== relationshipId) {
     return {

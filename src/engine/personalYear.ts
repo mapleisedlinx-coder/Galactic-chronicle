@@ -70,7 +70,7 @@ export function personalYear(before: Life, s: Life): Life {
         !h.mail.gift && !h.mail.confidence && !h.mail.argue && s.age % 3 === 0) {
       h = queue(h, 'invitation', s.age, s.age);
     }
-    if (newFriends.length === 2 && newFriends.includes(r) && s.age >= 8) {
+    if (newFriends.length === 2 && newFriends.includes(r) && s.age >= 8 && (newFriends[0].currentPlanetId??s.currentPlanetId)===(newFriends[1].currentPlanetId??s.currentPlanetId)) {
       const [a,b] = newFriends;
       const other = r === a ? b : a;
       const text = a.name + ' and ' + b.name + ' met fixing a broken holocam and started making short films together.';

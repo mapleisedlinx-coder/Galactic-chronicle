@@ -1,9 +1,14 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Globe2, Heart, Users } from 'lucide-react';
+import { ArrowUpRight, Globe2, Heart, Users, Network, MessageCircle } from 'lucide-react';
 import { circlePressure, contactAmbition, contactInvitations, contactReplyLocked, replyToContact } from '../engine/contactLives';
 import { planetEconomy } from '../engine/regions';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
+import { CharacterAvatar } from './CharacterAvatar';
+import { bondFor,identityFor,personTraits,valueNames,styleNames,goalNames,personBondLabel,confidenceText } from '../engine/people/personality';
+import { circleSummary,connectionsFor,connectionNames,activeCircleNotices,circleResponseInfo,resolveCircleNotice,type CircleResponse } from '../engine/people/network';
+import { conversationOptions,talkToPerson,goalProgress } from '../engine/people/stories';
+import { formatGalacticYear } from '../engine/enginePrimitives';
 import { DirectoryContext } from './wayfinding';
 
 const pct=(n:number)=>`${n>=0?'+':''}${Math.round(n)}%`;
@@ -16,6 +21,8 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
   const report=useMemo(()=>circlePressure(s,c),[s,c]);
   const contacts=useMemo(()=>s.relationships.filter(r=>r.alive!==false||r.autonomousLife).sort((a,b)=>Number(!!b.autonomousLife?.invitation)-Number(!!a.autonomousLife?.invitation)||Number(b.alive!==false)-Number(a.alive!==false)||b.affinity-a.affinity),[s.relationships]);
   const invitations=contactInvitations(s);
+  const social=useMemo(()=>circleSummary(s),[s]);
+  const peopleNews=activeCircleNotices(s);
   const affected=s.relationships.filter(r=>r.alive!==false&&r.autonomousLife?.pressure);
   const link=(key:string)=>links.find(d=>d.id==='jump-'+key&&!d.locked);
   const canReply=!contactReplyLocked(s);
@@ -54,28 +61,78 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
       {invitations.length>3&&<p className="text-xs">More messages are listed in Your year above.</p>}
     </div>}
     {receipt&&<p role="status" data-testid="circle-receipt" className="text-xs text-[#91E3C4]">{receipt}</p>}
+    <div className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2" data-testid="people-network" aria-label="People of the Galaxy">
+      <div className="flex items-center gap-2"><Network size={16}/><h3 className="text-sm font-semibold">People of the Galaxy</h3></div>
+      <p className="text-xs text-[#CBD5E1]">People form bonds with one another, have ambitions, disagree and make their own choices. You can influence a conversation; you cannot decide someone else's life.</p>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1" data-testid="circle-network-summary">
+        {([['Friendships',social.friendships],['Rivalries',social.rivals],['Mentorships',social.mentors],['Partners',social.partners]] as const).map(([name,count])=><div key={name} className="rounded-md border border-[#344359] p-2 text-xs"><b className="block">{count}</b><span className="text-[#9FB0C3]">{name}</span></div>)}
+      </div>
+      {peopleNews.map(({notice,edge,a,b})=><article className="rounded-lg border border-[#34546A] p-2 space-y-2" key={notice.id} data-testid="circle-network-notice">
+        <strong className="text-sm block">{notice.title}</strong><p className="text-xs text-[#CBD5E1]">{notice.text}</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(['listen','mediate','support-a','support-b','pass'] as CircleResponse[]).map(id=>({id,...circleResponseInfo(s,notice,edge,a,b,id)})).filter(o=>o.valid).map(o=><button key={o.id} type="button" disabled={!!o.lock} className="lc-choice text-left whitespace-normal min-h-[44px]" onClick={()=>{const next=resolveCircleNotice(s,notice.id,o.id);if(next!==s){setReceipt(o.label);commit(next,o.label,'confirm');}}}>
+            <b className="block">{o.label}</b><small>{o.lock??o.detail}</small>
+          </button>)}
+        </div>
+      </article>)}
+      {social.history.length>0&&<details className="rounded border border-[#344359] p-2"><summary className="text-xs min-h-[44px] cursor-pointer flex items-center gap-2">Recent life events · {social.history.length}</summary><ul className="space-y-1 text-xs text-[#CBD5E1] list-disc pl-4">{social.history.map(h=><li key={h.id}>{formatGalacticYear(h.year)} · {h.text}</li>)}</ul></details>}
+    </div>
     <details id="galaxy-alive-people" data-testid="galaxy-alive-people" data-wf-section="Your circle" className="rounded-lg border border-[#344359] p-2">
       <summary className="min-h-[44px] flex items-center gap-2 text-sm font-semibold cursor-pointer"><Users size={17}/> Your circle · {contacts.length} people</summary>
       {contacts.length===0?<p className="text-xs text-[#94A3B8]">Meet people as you grow up; their own stories will appear here.</p>:
         <><label className="block text-xs text-[#9FB0C3] mb-2">Find someone
-          <input aria-label="Find a contact" data-testid="circle-search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Name, role or career" className="block w-full min-h-[44px] rounded border border-[#344359] bg-[#0D1824] px-2 mt-1 text-white"/>
+          <input aria-label="Find a contact" data-testid="circle-search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Name, personality, ambition or career" className="block w-full min-h-[44px] rounded border border-[#344359] bg-[#0D1824] px-2 mt-1 text-white"/>
         </label>
         <div className="space-y-2">
           {contacts.map(r=>{
-            const n=r.autonomousLife;
+            const n=r.autonomousLife;const personality=identityFor(r),bond=bondFor(s,r);
+            const traits=personTraits(r).slice(0,3);
+            const related=connectionsFor(s,r);
+            const known=confidenceText(s,r);
+            const conversation=conversationOptions(s,r);
+            const species=r.speciesId??r.species.toLowerCase().replace(/[^a-z]/g,'');
+            const jumpTo=(id:string)=>{setFilter('');requestAnimationFrame(()=>{const node=document.getElementById('circle-person-'+id) as HTMLDetailsElement|null;if(node){node.open=true;node.scrollIntoView({block:'nearest',behavior:'smooth'});node.querySelector('summary')?.focus();}});};
             const name=c.planets.find(p=>p.id===r.currentPlanetId)?.name??r.currentHomeworld??report.planet;
             const faction=c.factions.find(f=>f.id===n?.factionId)?.name??'Independent';
             const work=r.occupation??(r.age!==undefined&&r.age<16?'Growing up':'Finding their way');
-            const match=!filter.trim()||[r.name,r.role,work,name,faction,contactAmbition(r)].join(' ').toLowerCase().includes(filter.toLowerCase());
+            const match=!filter.trim()||[r.name,r.role,work,name,faction,contactAmbition(r),...traits,...personality.values.map(v=>valueNames[v]),goalNames[personality.goal]].join(' ').toLowerCase().includes(filter.toLowerCase());
             return <details key={r.id} id={'circle-person-'+r.id} hidden={!match} className="rounded border border-[#344359] bg-[#111C29] p-2">
               <summary className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 text-sm cursor-pointer">
-                <div className="min-w-0"><strong className="block">{r.name}</strong><small className="text-[#94A3B8]">{r.role} · {r.alive===false?'In memoriam':r.detained?'Detained':name} · {work}</small></div>
-                <span className="text-xs">{r.affinity} bond</span>
+                <div className="flex items-center gap-2 min-w-0"><CharacterAvatar size="sm" id={r.id} name={r.name} age={r.age??s.age} gender={r.gender} speciesId={species} factionId={n?.factionId??'independent_civilian'} eraId={s.eraId}/><div className="min-w-0"><strong className="block break-words">{r.name}</strong><small className="text-[#94A3B8]">{r.role} · {r.alive===false?'In memoriam':r.detained?'Detained':name} · {work}</small></div></div>
+                <span className="text-xs">{r.affinity} bond · {personBondLabel(s,r)}</span>
               </summary>
+              <div className="space-y-2 text-xs pt-2" data-testid={'person-profile-'+r.id}>
+                <div className="flex items-center gap-3">
+                  <CharacterAvatar size="lg" id={r.id} name={r.name} age={r.age??s.age} gender={r.gender} speciesId={species} factionId={n?.factionId??'independent_civilian'} eraId={s.eraId}/>
+                  <div className="min-w-0"><strong className="block text-sm">{r.name}</strong><p className="text-[#9FB0C3]">{r.species} · {r.age!=null?'Age '+r.age:'Age unknown'} · {r.role}</p><p className="text-[#CBD5E1]">{work}</p></div>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {traits.map(t=><span key={t} className="border border-[#39536A] rounded px-2 py-1">{t}</span>)}
+                  {personality.values.map(v=><span key={v} className="border border-[#6B5940] text-[#F4D18C] rounded px-2 py-1">{valueNames[v]}</span>)}
+                </div>
+                <div className="grid grid-cols-2 gap-2" data-testid={'person-dynamics-'+r.id}>
+                  <div><b>Trust · {bond.trust}/100</b><progress className="w-full h-2 block accent-[#79C9CB]" max={100} value={bond.trust}/></div>
+                  <div><b>Grievance · {bond.grievance}/100</b><progress className="w-full h-2 block accent-[#E4A37B]" max={100} value={bond.grievance}/></div>
+                </div>
+                <p><b>Values connection through:</b> {styleNames[personality.style]}</p>
+                <p><b>Personal ambition:</b> {goalNames[personality.goal]} · {goalProgress(s,r)}%</p>
+                <progress className="w-full h-2 block accent-[#D9B978]" max={100} value={goalProgress(s,r)}/>
+                {known&&<details className="border border-[#344359] rounded p-2"><summary className="min-h-[44px] flex items-center cursor-pointer">Shared with you in confidence</summary><p className="text-[#D9E2ED]">{known}</p></details>}
+                {related.length>0&&<div className="space-y-1" data-testid={'person-connections-'+r.id}><b>Their connections</b>
+                  {related.map(({edge,other})=>other&&<button key={edge.id} type="button" onClick={()=>jumpTo(other.id)} className="min-h-[44px] w-full flex justify-between items-center gap-2 text-left rounded border border-[#344359] px-2 py-1">
+                    <span className="min-w-0"><b className="block break-words">{other.name}</b><small>{connectionNames[edge.kind]}{edge.closed?' · remembered':edge.commitment?' · '+edge.commitment:''}{edge.children?' · '+edge.children+' children':''}</small></span><span>{edge.affinity} bond ›</span>
+                  </button>)}
+                </div>}
+                {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
+                  <summary className="min-h-[44px] flex items-center gap-2 cursor-pointer"><MessageCircle size={15}/> Spend time together</summary>
+                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const n=talkToPerson(s,r.id,s.currentYear,o.id);if(n!==s){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
+                </details>}
+                {bond.memory.length>0&&<details className="rounded border border-[#344359] p-2"><summary className="min-h-[44px] flex items-center cursor-pointer">Your shared memories · {bond.memory.length}</summary><ul className="space-y-1 list-disc pl-4">{bond.memory.slice(0,6).map((m,i)=><li key={m.year+'-'+i}>{formatGalacticYear(m.year)} · {m.text}</li>)}</ul></details>}
+              </div>
               {n&&<div className="text-xs space-y-2 pt-2">
-                <p><b>Ambition:</b> {contactAmbition(r)} · <b>Allegiance:</b> {faction} ({n.loyalty}/100)</p>
+                <p><b>Career direction:</b> {contactAmbition(r)} · <b>Allegiance:</b> {faction} ({n.loyalty}/100)</p>
                 <p><b>Annual income:</b> {money(n.lastIncome)} · <b>Savings:</b> {money(n.savings)}</p>
-                {n.partner&&<p><b>Family:</b> {n.partner} · {n.children} {n.children===1?'child':'children'}</p>}
+                {n.partner&&<p><b>Family:</b> {n.partner}{n.externalPartner?' · age '+n.externalPartner.age:''} · {n.children} {n.children===1?'child':'children'}</p>}
                 {r.alive!==false&&r.currentPlanetId&&<p><b>At their home:</b> {pct(planetEconomy(s,c,r.currentPlanetId).pay)} wages · {pct(planetEconomy(s,c,r.currentPlanetId).cost)} costs</p>}
                 {n.history.length>0&&<ul className="space-y-1 list-disc pl-4">{n.history.slice(0,5).map((m,i)=><li key={m.year+'-'+i}>{m.year<0?Math.abs(m.year)+' BBY':m.year+' ABY'} · {m.text}</li>)}</ul>}
               </div>}

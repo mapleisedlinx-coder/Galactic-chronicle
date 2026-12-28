@@ -136,7 +136,18 @@ export function useTabRouting() {
       }
     ) => {
       cancelSeek.current?.();
-      const tab = routedTab(migrateLegacyTabId(tabInput), options?.targetSubTab);
+      let requestedTab = migrateLegacyTabId(tabInput);
+      const target = options?.targetSubTab;
+      if (requestedTab === 'chronicle') {
+        if (target === 'play' || target === 'adventures') {
+          requestedTab = 'self'; options = { ...options, targetSubTab: 'adventures' };
+        } else if (target === 'dispatch' || target === 'news' || target === 'lore_codex' || target === 'codex') {
+          requestedTab = 'galaxy'; options = { ...options, targetSubTab: target === 'dispatch' || target === 'news' ? 'news' : 'codex' };
+        }
+      }
+      if (requestedTab === 'galaxy' && ['news', 'codex'].includes(options?.targetSubTab ?? '') &&
+          state && !navPrefs.showAllUnlocked && (state.age < 13 || state.prison)) requestedTab = 'self';
+      const tab = routedTab(requestedTab, options?.targetSubTab);
       playDatapadTone('nav');
       if (
         document.activeElement instanceof HTMLElement &&
@@ -218,7 +229,7 @@ export function useTabRouting() {
         restoreScrollForPosition(targetY);
       }
     },
-    [activeTab, navPrefs.lastSubTabs, restoreScrollForPosition, seek]
+    [activeTab, navPrefs.lastSubTabs, navPrefs.showAllUnlocked, state, restoreScrollForPosition, seek]
   );
 
   const handleSubTabChange = useCallback(
@@ -264,7 +275,7 @@ export function useTabRouting() {
       playDatapadTone('tap');
       setFocusedLoreId(loreId);
       setFocusCodexSignal((n) => n + 1);
-      handleSwitchTab('chronicle', { targetSubTab: 'lore_codex' });
+      handleSwitchTab('galaxy', { targetSubTab: 'codex' });
     },
     [handleSwitchTab]
   );

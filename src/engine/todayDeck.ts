@@ -345,7 +345,7 @@ export function buildTodayPriorityDeck(
       detail: activePrologue.tailoredBriefing,
       meta: `${activePrologue.careerLensLabel.replace(/ Lens$/, '')} · 1 AP`,
       ctaLabel: 'Decide Below',
-      target: { tab: 'chronicle', subTab: 'feed', scrollToId: 'era-prologue-card' },
+      target: { tab: 'self', subTab: 'year', scrollToId: 'era-prologue-card' },
     });
   }
 
@@ -488,7 +488,7 @@ export function buildTodayPriorityDeck(
       detail: 'Earn a mentor reference that grants +10 merit in your first matching Tier 1–2 career.',
       meta: `${apprenticeships.length} tracks open`,
       ctaLabel: 'Pick Track',
-      target: { tab: 'chronicle', subTab: 'feed', scrollToId: 'field-notes' },
+      target: { tab: 'self', subTab: 'year', scrollToId: 'field-notes' },
     });
   }
 

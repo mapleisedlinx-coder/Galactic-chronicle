@@ -1,3 +1,4 @@
+import { bondFor } from '../people/personality';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import type { RngFn } from '../enginePrimitives';
@@ -157,7 +158,9 @@ export function interactWithRelationship(
     const baseChance = isParentRel
       ? Math.min(0.94, Math.max(0.35, rel.affinity / 95))
       : Math.min(0.88, Math.max(0.15, rel.affinity / 110));
-    if (rng() < baseChance) {
+    const accounted=rel.autonomousLife;
+    const adjustedChance=accounted?Math.max(.05,Math.min(.94,baseChance+(bondFor(state,rel).trust-55)/180)):baseChance;
+    if ((!accounted||accounted.savings>=100)&&rng() < adjustedChance) {
       if (isParentRel) {
         const tierMin =
           rel.careerTier === 'elite' ? 900 : rel.careerTier === 'established' ? 500 : 250;
@@ -187,7 +190,7 @@ export function interactWithRelationship(
   const ledger = paid.annualApLedger!;
   const relMult = apSpend.multiplier;
   const effAffinityDelta = scaleRewardByMultiplier(affinityDelta, relMult);
-  const effCreditsGain = scaleRewardByMultiplier(creditsGain, relMult);
+  const effCreditsGain = Math.min(scaleRewardByMultiplier(creditsGain, relMult),action==='ask_loan'&&rel.autonomousLife?rel.autonomousLife.savings:Infinity);
   const relRepeatNote =
     (apSpend.priorUses > 0 || apSpend.overtimePenaltyApplied) && relMult < 1
       ? ` (${apSpend.priorUses > 0 ? `Repeat ${apSpend.nextUseNumber}/yr` : 'Overtime #2'} · ${Math.round(relMult * 100)}% gain)`
@@ -217,7 +220,7 @@ export function interactWithRelationship(
   });
   return {
     success: true,
-    message: msg.replace(/\([+-]\d+ Affinity\)/, () => {
+    message: (action==='ask_loan'&&effCreditsGain?rel.name+' sent you '+effCreditsGain.toLocaleString()+' credits.':msg).replace(/\([+-]\d+ Affinity\)/, () => {
       const gain = clamp(rel.affinity + effAffinityDelta, 0, 100) - rel.affinity;
       return '(' + (gain >= 0 ? '+' : '') + gain + ' Affinity)';
     }) + relRepeatNote,
@@ -235,6 +238,7 @@ export function interactWithRelationship(
         if (r.id !== relId) return r;
         const nextAffinity = clamp(r.affinity + effAffinityDelta, 0, 100);
         const contact = afterInteraction(state, r, action, moment);
+        if(action==='ask_loan'&&contact.autonomousLife&&effCreditsGain>0)return {...contact,affinity:nextAffinity,autonomousLife:{...contact.autonomousLife,savings:Math.max(0,contact.autonomousLife.savings-effCreditsGain)}};
         if (action === 'mentor_child') {
           const prevBonuses = r.mentorStatBonuses ?? {};
           return {
