@@ -17,6 +17,7 @@ import { restoreDispatches } from '../commandAndKin';
 import { readLine } from '../infiniteLives';
 import { readCards } from '../immersion';
 import { readHorizons } from '../horizonAtlas';
+import { readSettlementBook } from '../settlements/model';
 import { readFront } from '../frontlines';
 import { readHouse } from '../bloodlines';
 import { restoreOdyssey } from '../odyssey';
@@ -181,6 +182,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     ...(parsed as CharacterState),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
+    settlements: readSettlementBook(parsed.settlements),
     dock: readDock(parsed.dock),
     unifiedHorizon: readUnifiedHorizon(parsed.unifiedHorizon),
     closeTieArchive: sanitizeCloseTieArchive(parsed.closeTieArchive),

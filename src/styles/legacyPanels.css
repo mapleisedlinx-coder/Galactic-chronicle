@@ -371,7 +371,9 @@ body:has(.hz-panel[open]) {overflow:hidden}
 .hz-panel button:disabled {cursor:default;color:#aac2c9;background:#14242b}
 .hz-panel nav {margin:12px 0 14px;gap:5px}
 .hz-panel nav button {flex:1;min-width:0;padding:6px 3px}
-.hz-panel .hz-filters button {font-size:12px;flex:auto}
+.hz-panel .hz-filters {flex-wrap:wrap}
+.hz-panel .hz-filters button {font-size:12px;flex:1 1 28%;min-height:44px}
+.hz-panel nav button {white-space:normal;overflow-wrap:anywhere}
 .hz-panel h3 {font-size:22px;line-height:1.18;margin:4px 0 8px;font-weight:740}
 .hz-panel p {margin:6px 0 9px;color:#d8e8e8}
 .hz-panel summary {display:list-item;cursor:pointer;color:var(--hz-soft);padding:11px 0;font-size:13px;min-height:44px}

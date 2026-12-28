@@ -1,6 +1,7 @@
 import { clampRange as clamp } from '../limits';
 import { getPlayableChildren } from '../enginePrimitives';
 import { inheritHorizons } from '../horizonAtlas';
+import { inheritSettlements } from '../settlements';
 import { inheritLine } from '../infiniteLives';
 import { ensureGalacticExpansionState } from '../travelLog';
 import { inheritedWinds } from '../regions';
@@ -373,5 +374,5 @@ export function createHeirFromDynastyVault(
   };
 
   const next = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, heirState, catalog));
-  return inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined }));
+  return inheritSettlements(parentState,inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined })),catalog);
 }

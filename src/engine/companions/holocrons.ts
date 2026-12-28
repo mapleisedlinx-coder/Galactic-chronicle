@@ -355,6 +355,7 @@ export function buildInheritedHolocronAndDroidsForChild(
     .map((v) => ({
       ...v,
       lastEventYear: undefined,
+      lastEventNetProfit: undefined,
     }));
 
   const parentLegacy = ensureHolocronLegacyState(parentState);

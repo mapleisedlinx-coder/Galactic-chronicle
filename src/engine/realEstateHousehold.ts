@@ -1,3 +1,4 @@
+import { registeredResidenceId } from './settlements/model';
 import { beginThread } from './turningPoints/record';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
@@ -587,7 +588,7 @@ export function annualPropertyQuote(state:CharacterState) {
   if(!state.alive||state.age<16||state.prison||state.sandboxRules?.challenge!=null||!state.realEstate?.properties.length)return undefined;
   const info=getPropertyAnnualYieldAndBonuses(state);
   const steward=!!state.realEstate.stewardAutoCollect&&state.credits+info.netAnnualRent>=220;
-  const localHome=info.primaryHome?.mode==='residence'&&info.primaryHome.planetId===state.currentPlanetId;
+  const localHome=info.primaryHome?.mode==='residence'&&info.primaryHome.planetId===(registeredResidenceId(state)??state.currentPlanetId);
   return {net:info.netAnnualRent-(steward?220:0),rent:Math.max(0,info.netAnnualRent),steward,localHome};
 }
 

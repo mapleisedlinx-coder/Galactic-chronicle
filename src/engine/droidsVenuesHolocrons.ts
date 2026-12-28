@@ -16,6 +16,8 @@ export {
   isBusinessOwnerJob,
   isUnderworldFrontOperator,
   getEffectiveVenuePurchaseCost,
+  getVenuePurchaseOffer,
+  getVenueTransferOffer,
   computeVenueAnnualNetProfit,
   getBusinessOwnerPortfolioSummary,
   acquireVenueBusiness,

@@ -128,6 +128,7 @@ export interface CharacterState {
   odyssey?: import('../odyssey').Odyssey;
   homecoming?: import('../homecoming').Homecoming;
   horizons?: import('../horizonAtlas').Horizons;
+  settlements?: import('../settlements/model').SettlementBook;
   frontlines?: import('../frontlines').Frontlines;
   mail?: import('../letters').Mail;
   serviceRecord?: import('../serviceRecord').ServiceRecord;

@@ -60,6 +60,9 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 9.5 — Worlds Without Limits
+[Living world and business guide](docs/worlds-without-limits.md). **My Life → Your local world** (also directly searchable) exposes local institutions, annual community projects, residence and migration. **Horizons → Local world / Atlas** offers the same live information, upcoming needs and actual travel quotes. The business and venues market links deeds to Company HQ and the existing tier ladder rather than permitting repeat purchases.
+
 ### 9.4.1 — Life in Focus
 [Age locks, foldable layout and cost guide](docs/life-in-focus.md). Childhood galactic transitions use guardian protection rather than voluntary allegiance changes; choose and act only within your actual age eligibility. The responsive cover, unfolded portrait, and unfolded landscape navigation preserve your current context. Holo-Spin and the annual Med-Bay check cost zero AP; a free label means zero credits as well.
 

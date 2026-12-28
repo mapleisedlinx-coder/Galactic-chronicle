@@ -392,13 +392,19 @@ export type VenueTypeId =
 
 export type VenueOperatingPolicy = 'legitimate' | 'high_roller' | 'shadow_front';
 
-export type VenueActionId = 'upgrade_security' | 'cycle_policy' | 'host_special_event';
+export type VenueActionId = 'upgrade_security' | 'cycle_policy' | 'host_special_event' | 'transfer_to_company';
 
 export interface OwnedVenueRecord {
   id: string;
   name: string;
   typeId: VenueTypeId;
   planet: string;
+  /** Charted deed identity; display name remains presentation only. */
+  planetId?: string;
+  /** Corporate holdings deliver profits through Company HQ, never direct personal passive income. */
+  companyOwned?: boolean;
+  /** Current-year corporate event net receipts, accounted once at annual settlement. */
+  lastEventNetProfit?: number;
   securityTier: 1 | 2 | 3;
   operatingPolicy: VenueOperatingPolicy;
   baseAnnualProfit: number;

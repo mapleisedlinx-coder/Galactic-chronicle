@@ -486,6 +486,8 @@ export {
   getAnnualVenueAndDroidEconomy,
   getBusinessOwnerPortfolioSummary,
   getEffectiveVenuePurchaseCost,
+  getVenuePurchaseOffer,
+  getVenueTransferOffer,
   isBusinessOwnerJob,
   isUnderworldFrontOperator,
   manageVenueBusiness,

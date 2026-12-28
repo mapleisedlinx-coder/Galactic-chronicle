@@ -1,3 +1,6 @@
+import { VenueDeedMarket } from '../VenueDeedMarket';
+import { getUniqueVenues } from '../../engine/venuePortfolio';
+import { getVenueTransferOffer } from '../../engine/companions/venues';
 import { worldMenu } from '../../engine/worldActions';
 import { urgent, industries } from '../../engine/companies';
 import type { CharacterState, GameCatalog } from '../../engine/types';
@@ -541,7 +544,8 @@ export function BusinessView({
                 </div>
                 <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
                   Net {snapshot.annualNetProfit.toLocaleString()} cr ({snapshot.profitMarginPct}% margin)
-                  <br />Branch markets: {snapshot.marketAdjustmentPct > 0 ? "+" : ""}{snapshot.marketAdjustmentPct}% revenue
+                  <br />Company venue receipts: {snapshot.annualVenueNetProfit.toLocaleString()} cr{snapshot.annualVenueEventReceipts>0?" + "+snapshot.annualVenueEventReceipts.toLocaleString()+" event cr this year":""}
+                  <br />Branch markets: {snapshot.marketAdjustmentPct > 0 ? "+" : ""}{snapshot.marketAdjustmentPct}% core revenue
                 </div>
               </div>
 
@@ -890,23 +894,15 @@ export function BusinessView({
           </div>
 
           {/* Owned Venues Portfolio & Local Market Synergy */}
-          {businessPortfolio.isBusinessOwner && (
+          {hasCompany && (
             <CollapsibleSection
               id="career-business-portfolio"
               sectionKey="path_career_business_portfolio"
               defaultOpen={(state.ownedVenues ?? []).length > 0}
               testId="business-owner-portfolio-hub"
-              title={
-                businessPortfolio.isUnderworldFront
-                  ? 'Owned Venues · Underworld Front Operations'
-                  : 'Owned Venues · Cantina & Property Synergy'
-              }
-              subtitle={
-                businessPortfolio.isUnderworldFront
-                  ? 'Your establishments double as syndicate fronts and boost Company HQ valuation (+5% each).'
-                  : 'Every Cantina, Casino, Drydock, or Refinery adds +5% to your Company HQ revenue (15% off new deeds).'
-              }
-              meta={`${businessPortfolio.ownedCount} Venue${businessPortfolio.ownedCount === 1 ? '' : 's'}`}
+              title="Company venues & local deeds"
+              subtitle="Corporate net receipts enter Company HQ once; +3% core revenue per registered venue (up to six)."
+              meta={`${snapshot.venueCount}/${snapshot.maxVenues} company deeds`}
               metaAccentClass="text-[#D98A2B]"
               icon={<Store className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />}
               borderClass="border-[#253142]"
@@ -922,7 +918,7 @@ export function BusinessView({
                       className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                     >
                       <span>
-                        {businessPortfolio.ownedCount > 0 ? 'Acquire New Venues' : 'Open First Cantina (15% Off)'}
+                        {businessPortfolio.ownedCount > 0 ? 'View Life venues' : 'View Life deed market'}
                       </span>
                       <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     </button>
@@ -949,11 +945,11 @@ export function BusinessView({
                     </strong>
                   </div>
                   <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
-                    Venue Profit:{' '}
+                    Company net receipts:{' '}
                     <strong className="text-[#4EBA87]">
-                      +{businessPortfolio.totalAnnualVenueProfit.toLocaleString()} cr/yr
+                      +{snapshot.annualVenueNetProfit.toLocaleString()} cr/yr
                     </strong>{' '}
-                    · Deed Discount: {businessPortfolio.deedDiscountPct}%
+                    · {snapshot.venueSynergyPct}% core revenue synergy · Deed Discount: {businessPortfolio.deedDiscountPct}%
                   </div>
                 </div>
 
@@ -962,7 +958,7 @@ export function BusinessView({
                     <div className="space-y-1">
                       <div className="text-sm font-semibold text-white">No Venues Acquired Yet</div>
                       <p className="text-xs text-[#94A3B8]">
-                        Open Cantinas, Sabacc Casinos, Drydocks, or Refineries in the Life tab for passive profit plus +3% Company HQ revenue synergy per venue (up to 6).
+                        Start with a Tier 1 cantina and expand to casinos, drydocks and refineries as your career advances. Deeds contribute to company profit, not a second personal income stream.
                       </p>
                     </div>
                     {onOpenVenues && (
@@ -977,7 +973,8 @@ export function BusinessView({
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {(state.ownedVenues ?? []).map((venue) => {
+                    {getUniqueVenues(state.ownedVenues??[],catalog).map((venue) => {
+                      const transfer=getVenueTransferOffer(state,venue,catalog);
                       const netProfit = computeVenueAnnualNetProfit(venue, state, catalog);
                       const venueDemandMult = getVenueMarketDemandMultiplier(venue, state, catalog);
                       const eventUsed = venue.lastEventYear === state.currentYear;
@@ -996,7 +993,8 @@ export function BusinessView({
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="text-sm font-semibold text-white truncate">{venue.name}</div>
+                              <div className="text-sm font-semibold text-white break-words">{venue.name}</div>
+                              <div className="text-xs text-[#D8C697]">{venue.companyOwned?'Company deed · HQ receipts and dividends':'Personal deed · separate passive income'}</div>
                               <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
                                 Security Tier {venue.securityTier}/3 · {policyLabel}
                               </div>
@@ -1023,6 +1021,7 @@ export function BusinessView({
                               <button
                                 type="button"
                                 disabled={
+                                  state.age<18 ||
                                   venue.securityTier >= 3 ||
                                   state.credits < secCost ||
                                   Boolean(state.prison) ||
@@ -1045,7 +1044,7 @@ export function BusinessView({
 
                               <button
                                 type="button"
-                                disabled={Boolean(state.prison) || !state.alive}
+                                disabled={state.age<18||Boolean(state.prison) || !state.alive}
                                 onClick={() => {
                                   const res = manageVenueBusiness(state, venue.id, 'cycle_policy', catalog);
                                   onCommitExpansionState(res.state, res.summary, 'nav');
@@ -1058,6 +1057,7 @@ export function BusinessView({
                               <button
                                 type="button"
                                 disabled={
+                                  state.age<18 ||
                                   eventUsed ||
                                   isOutOfActions(state) ||
                                   Boolean(state.prison) ||
@@ -1073,15 +1073,24 @@ export function BusinessView({
                                 }}
                                 className="min-h-[44px] rounded-lg border border-[#284D42] bg-[#122620] px-2 text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap"
                               >
-                                {eventUsed ? 'Gala Hosted' : 'Host Gala'}
+                                {eventUsed?'Gala Hosted':venue.companyOwned?'Gala · 1 AP / HQ receipts':'Gala · 1 AP / +Cr'}
                               </button>
                             </div>
                           )}
+                          {!venue.companyOwned&&onCommitExpansionState&&<div className="space-y-1">
+                            <button type="button" data-testid={'career-venue-transfer-'+venue.id} disabled={!transfer.allowed} onClick={()=>{
+                              const r=manageVenueBusiness(state,venue.id,'transfer_to_company',catalog);
+                              onCommitExpansionState(r.state,r.summary,r.state!==state?'promote':'alert');
+                            }} className="w-full min-h-[44px] rounded-lg border border-[#68502F] text-xs text-[#F4D18C] disabled:opacity-45">Register with Company HQ · No new deed fee</button>
+                            {!transfer.allowed&&<p className="text-[11px] text-[#9FB0C3]">{transfer.reason}</p>}
+                          </div>}
                         </div>
                       );
                     })}
                   </div>
                 )}
+                {onCommitExpansionState&&<VenueDeedMarket state={state} catalog={catalog}
+                  commit={(next,message,success)=>onCommitExpansionState(next,message,success?'promote':'alert')}/>}
               </div>
             </CollapsibleSection>
           )}

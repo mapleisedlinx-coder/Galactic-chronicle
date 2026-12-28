@@ -44,7 +44,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
       </div>)}
     </div>
     <div className="flex flex-wrap gap-2">
-      {([['crises','See conflicts'],['board','Company HQ'],['residence','Household']] as const).flatMap(([key,title])=>{const dest=link(key);return dest?[<button type="button" key={key} className="min-h-[44px] rounded border border-[#344359] px-3 text-xs" onClick={dest.action}>{title} <ArrowUpRight className="inline" size={13}/></button>]:[];})}
+      {([['local-world','Local institutions'],['crises','See conflicts'],['board','Company HQ'],['residence','Household']] as const).flatMap(([key,title])=>{const dest=link(key);return dest?[<button type="button" key={key} className="min-h-[44px] rounded border border-[#344359] px-3 text-xs" onClick={dest.action}>{title} <ArrowUpRight className="inline" size={13}/></button>]:[];})}
     </div>
     {affected.length>0&&<p className="text-xs text-[#F4D18C]">{affected.slice(0,4).map(r=>r.name).join(', ')}{affected.length>4?' and '+(affected.length-4)+' others':''} affected by local disruption.</p>}
     {invitations.length>0&&<div className="space-y-2 border-t border-[#344359] pt-2" data-testid="circle-inbox">

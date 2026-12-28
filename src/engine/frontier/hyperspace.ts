@@ -4,6 +4,7 @@ import { clampInteger as clamp } from '../limits';
 import { logArrival } from '../travelLog';
 import { canTakeFreeRoutine, markFreeRoutineUsed, spendActionPoint } from '../actionPoints';
 import { recordWorldArrivalOnTravel } from '../worldStoryEngine';
+import { noteSettlementArrival } from '../settlements';
 import type {
   CharacterState,
   FrontierChoiceEffects,
@@ -223,7 +224,7 @@ export function initiateHyperspaceVoyage(
       : `Smooth jump to ${dest.name} via ${route?.name ?? 'hyperlanes'} (-${fare.toLocaleString()} cr · ${travelTag}).`;
 
   return {
-    state: nextState,
+    state: noteSettlementArrival(state,nextState,catalog),
     success: true,
     triggeredEncounter: false,
     message: msg,
@@ -478,7 +479,7 @@ export function resolveHyperspaceEncounter(
       : encounterSummary;
 
   return {
-    state: workingState,
+    state: noteSettlementArrival(state,workingState,catalog),
     success: true,
     passed,
     message: fullMessage,

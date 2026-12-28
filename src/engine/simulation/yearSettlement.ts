@@ -1,4 +1,5 @@
 import { tickSocialGalaxy } from '../people/network';
+import { tickSettlements,recordSettlementMigration } from '../settlements';
 import { tickStoryDirector } from '../storyDirector';
 import { syncServicePeople } from '../lifeSaga/service';
 import { tickLifePath } from '../lifePath';
@@ -56,8 +57,10 @@ export function finishYear(
   end = advanceBusinessEmpireOnAgeUp(state, end, catalog);
   end = personalYear(state, end);
   end = syncServicePeople(end);
+  end = tickSettlements(state,end,catalog);
   end = tickContactLives(state,end,catalog);
   end = tickSocialGalaxy(state,end,catalog);
+  end = recordSettlementMigration(state,end,catalog);
   end = tickLifePath(state,end);
   end = tickStoryDirector(end,catalog);
 

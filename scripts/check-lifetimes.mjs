@@ -1,3 +1,6 @@
+import { acquireVenueBusiness,getVenuePurchaseOffer,getAnnualVenueAndDroidEconomy } from '../src/engine/companions/venues.ts';
+import { settlementBook, settlementView, actSettlement } from '../src/engine/settlements/index.ts';
+import { MAX_WORLDS,institutionKinds,settlementEconomy } from '../src/engine/settlements/model.ts';
 import { peopleStories, talkToPerson } from '../src/engine/people/stories.ts';
 import { socialBook, resolveCircleNotice } from '../src/engine/people/network.ts';
 import { identityFor,bondFor } from '../src/engine/people/personality.ts';
@@ -23,7 +26,7 @@ import { lifePathStories } from '../src/engine/lifePath.ts';
 import { applyForJob, getJobsForEra, continueAsChild } from '../src/engine/engine.ts';
 import { canVisit, socialLock } from '../src/engine/closeTies.ts';
 import { classifyCareerAuthorityTrack } from '../src/engine/governance/authority.ts';
-import { getBusinessTierFromJobId, renameBusinessEmpire } from '../src/engine/businessEmpire.ts';
+import { getBusinessTierFromJobId, renameBusinessEmpire, computeBusinessEmpireSnapshot } from '../src/engine/businessEmpire.ts';
 import { getRequiredPlanetsForJob, checkJobEligibility } from '../src/engine/simulation/employment.ts';
 import { getJobMinimumAge } from '../src/engine/ageAndRoleGates.ts';
 import { MIN_DEFECTION_AGE } from '../src/engine/enginePrimitives.ts';
@@ -52,7 +55,7 @@ const definitive=process.argv.includes('--definitive');
 const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0 };
+const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0,settlementActions:0,settlementCredits:0,settlementCompleted:0,settlementWorldYears:0,settlementYearChecks:0,settlementMigrationMoves:0,venuePurchases:0,venueDuplicateChecks:0,venueRevenueChecks:0 };
 for (let i = start; i < start + count; i++) {
   const era = BASE_CATALOG.eras[(definitive?Math.floor(i/profiles.length):i) % BASE_CATALOG.eras.length];
   const path=profiles[i%profiles.length], startCatalog=catalogs.get(era.id);
@@ -244,6 +247,17 @@ for (let i = start; i < start + count; i++) {
           const crime=c.crimes.find(cr=>checkCrimeEligibility(s,cr).eligible);
           if(crime){const attempt=commitCrimeSidegig(s,crime.id,c,0,rng);if(attempt.state!==s){s=attempt.state;results.crimeAttempts++;entered=true;if(attempt.success)results.crimeSuccesses++;}}
         }
+        if(path==='business'&&s.age>=18&&getBusinessTierFromJobId(s.currentJobId)>0&&!s.ownedVenues?.some(v=>v.companyOwned)){
+          const offer=getVenuePurchaseOffer(s,'spaceport_cantina',c);
+          if(offer.allowed){const before=s,oldPersonal=getAnnualVenueAndDroidEconomy(s,c).venueIncome;
+            const bought=acquireVenueBusiness(s,'spaceport_cantina',c);assert.notEqual(bought.state,s,label+' company deed');s=bought.state;
+            assert.equal(s.credits,before.credits-offer.cost,label+' disclosed deed price');assert.equal(s.actionsRemaining,before.actionsRemaining,label+' deed no AP');assert.equal(s.currentJobId,before.currentJobId,label+' no fake promotion');
+            assert.equal(acquireVenueBusiness(s,'spaceport_cantina',c).state,s,label+' duplicate deed prevented');
+            const company=computeBusinessEmpireSnapshot(s,c);assert.ok(company.venueCount>=1&&company.annualVenueNetProfit>0,label+' actual company proceeds');
+            assert.equal(getAnnualVenueAndDroidEconomy(s,c).venueIncome,oldPersonal,label+' company receipt not a personal asset payout');
+            results.venuePurchases++;results.venueDuplicateChecks++;results.venueRevenueChecks++;
+          }
+        }
         const actual=track(getJobById(c,s.currentJobId));
         if(actual){results.trackYears[actual]=(results.trackYears[actual]??0)+1;}
         if(actual===path||path==='political'&&s.electionState?.heldOffice){
@@ -312,6 +326,28 @@ for (let i = start; i < start + count; i++) {
         results.peopleReplies++;results.peopleChoices[selected.id]=(results.peopleChoices[selected.id]??0)+1;
         if(s.age<18){results.peopleMinorReplies++;assert.equal(s.promotionMerit,before.promotionMerit,label+' no professional advancement for minor');assert.deepEqual(s.factionRep,before.factionRep,label+' no political rewards for minor');}
       }
+      // The local institutions are independent of story RNG and keep developing across years.
+      if(s.age>=16&&s.age%4===0){
+        const view=settlementView(s,c);
+        const available=view?.choices.filter(o=>!o.lock&&['start','volunteer','fund'].includes(o.ticket.action))??[];
+        const option=available[(i+Math.floor(s.age/4))%Math.max(1,available.length)];
+        if(option){const prior=s;const n=actSettlement(s,c,option.ticket);assert.notEqual(n,prior,label+' settlement choice');
+          assert.equal(n.credits,prior.credits-option.credits,label+' exact settlement credits');
+          assert.equal(n.actionsRemaining,prior.actionsRemaining-(prior.sandboxRules?.unlimitedActions?0:option.ap),label+' exact settlement AP');
+          assert.equal(actSettlement(n,c,option.ticket),n,label+' duplicate settlement action');
+          s=n;results.settlementActions++;results.settlementCredits+=option.credits;
+        }
+      }
+      const sb=settlementBook(s,c);assert.equal(sb.owner,s.id,label+' world owner');assert.ok(Object.keys(sb.worlds).length<=MAX_WORLDS,label+' bounded world records');
+      for(const w of Object.values(sb.worlds)){
+        assert.ok(w.history.length<=6&&w.lastYear<=s.currentYear,label+' bounded settlement history');
+        for(const k of institutionKinds)assert.ok(w.metrics[k]>=0&&w.metrics[k]<=100&&w.improvements[k]>=0&&w.improvements[k]<=3,label+' bounded institution');
+        if(w.project)assert.ok(w.project.progress>=0&&w.project.progress<100,label+' project completes only at annual settlement');
+        const bonus=settlementEconomy(s,w.planet);assert.ok(bonus.pay<=8&&bonus.cost>=-8&&bonus.business<=8&&bonus.cargo>=-6,label+' bounded economy benefits');
+        results.settlementWorldYears++;
+        if(w.migration?.year===s.currentYear)results.settlementMigrationMoves+=w.migration.arrivals;
+      }
+      results.settlementYearChecks++;
       const peopleBook=socialBook(s);
       assert.equal(peopleBook.owner,s.id,label+' social graph owner');
       assert.ok(peopleBook.edges.length<=48&&peopleBook.notices.length<=3,label+' bounded social graph');
@@ -344,6 +380,7 @@ for (let i = start; i < start + count; i++) {
     s = next;
     results.years++;cell.years++;
   }
+  results.settlementCompleted+=Object.values(settlementBook(s,catalogs.get(s.eraId)??startCatalog).worlds).reduce((n,w)=>n+Object.values(w.improvements).reduce((a,b)=>a+b,0),0);
   results.autoForks+=ensureReactiveDivergenceState(s).autoResolvedCount??0;
   for(const e of socialBook(s).edges){results.peopleEdges[e.kind]=(results.peopleEdges[e.kind]??0)+1;results.peopleMemories+=e.history.length;if(e.kind==='romance')results.peopleRomances++;}
   for(const p of s.relationships){const b=bondFor(s,p);assert.ok(b.trust>=0&&b.trust<=100&&b.grievance>=0&&b.grievance<=100,'case '+i+' valid social trust');}

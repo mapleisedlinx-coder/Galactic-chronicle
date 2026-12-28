@@ -22,6 +22,7 @@ export const routes: Route[] = [
   ['ascendancy', 'Work', 'Ascendancy', 'path', 'duty', 'Planetary council elections, politics, government, policy and treaties', 'ascendancy'],
   ['lives', 'Life', 'Infinite Lives', 'self', 'overview', 'Life goals, family history, awards, heir grants and recovery', 'lives'],
   ['lookout', 'Life', 'Lookout', 'self', 'overview', 'Immersion · weather, lighting, ambience, home and ship postcards', 'lookout'],
+  ['local-world', 'Life', 'Your local world', 'self', 'overview', 'Planetary settlement, institutions, local projects, residence and migration', 'local-world'],
   ['people-of-the-galaxy', 'Life', 'People of the Galaxy', 'self', 'overview', 'Your circle · friends, rivals, NPC careers and relationships', 'galaxy-alive-people'],
   ['year-plans', 'Life', 'Year plans', 'self', 'year', 'Current choices, opportunities, annual routines and forecasts'],
   ['living-testament', 'Life', 'Living Testament', 'self', 'family', 'Heirs, dynasty and succession'],

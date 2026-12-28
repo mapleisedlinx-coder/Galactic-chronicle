@@ -7,6 +7,7 @@ import {
   acceptSmugglingContract,
   acquireVenueBusiness,
   ageUpYear,
+  applyForJob,
   commitPlayableSabaccResult,
   commitPlayableSwoopResult,
   commitShadowAuctionOutcome,
@@ -164,11 +165,14 @@ test('Hyperlane Routes, Hyperspace Encounters, and Live Smuggling Contract Settl
   state = acc2.state;
 
   // Buy a Business Venue on the destination planet to verify cross-system venue synergy!
+  const originId=state.currentPlanetId;
   const destState = { ...state, currentPlanetId: chosen.destinationPlanetId };
-  const venueBuy = acquireVenueBusiness(destState, 'spaceport_cantina', catalog);
-  if ((venueBuy.state.ownedVenues ?? []).length > 0) {
-    state = { ...state, ownedVenues: venueBuy.state.ownedVenues };
-  }
+  const job=catalog.jobs.find(j=>j.id.endsWith('_civ_business_owner'))!;
+  const hired=applyForJob(destState,job.id,catalog);
+  assert.ok(hired.success,hired.message);
+  const venueBuy=acquireVenueBusiness(hired.state,'spaceport_cantina',catalog);
+  assert.equal(venueBuy.state.ownedVenues?.length,1,venueBuy.summary);
+  state={...venueBuy.state,currentPlanetId:originId};
 
   const creditsBeforeJump = state.credits;
 

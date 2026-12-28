@@ -67,7 +67,7 @@ export function useDirectory(
     const military = s.serviceRecord || classifyMilitaryCareer(getJobById(c, s.currentJobId));
     const items: QuickJumpDestination[] = routes.flatMap(
       ([key, category, label, tab, view, hint, anchor]) => {
-        if (['free-activities','year','circle','conditions','people-of-the-galaxy'].includes(key) && s.sandboxRules?.challenge != null) return [];
+        if (['free-activities','year','circle','conditions','people-of-the-galaxy','local-world'].includes(key) && s.sandboxRules?.challenge != null) return [];
         if ((key === 'cell' && !s.prison) || (key === 'youth' && s.age >= 18)) return [];
         if (key === 'last-seat' && !s.world) return [];
         if (key === 'winds' && !profile.visibleSelfSubTabs.includes('trade_market') && !s.prison) {
@@ -80,6 +80,7 @@ export function useDirectory(
         }
         const lock = () => {
           if (key === 'free-activities') return socialLock(s);
+          if (key === 'local-world' && s.prison) return 'Available outside detention';
           if (['year','circle','conditions','galaxy-of-stories','people-of-the-galaxy'].includes(key) && !s.alive) return 'This life has ended';
           if ((key === 'shadows' || key === 'ascendancy') && s.age < 18) return 'Age 18+';
           if (key === 'odyssey' || key === 'bloodlines') {

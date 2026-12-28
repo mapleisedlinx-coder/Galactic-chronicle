@@ -79,7 +79,7 @@ test('Business Owner grants 15% venue deed discount, +25% venue yield bonus, and
   );
 
   // Acquire cantina at 15% discount
-  const bought = acquireVenueBusiness(syndicateOwner, 'spaceport_cantina');
+  const bought = acquireVenueBusiness(syndicateOwner, 'spaceport_cantina', cwCatalog);
   assert.equal(bought.state.credits, 15000 - expectedDiscountedCost);
   assert.equal((bought.state.ownedVenues ?? []).length, 1);
 
@@ -89,8 +89,8 @@ test('Business Owner grants 15% venue deed discount, +25% venue yield bonus, and
   assert.equal(boostedProfit, Math.round(baseProfit * 1.25));
 
   // Cycle policy twice: legitimate -> high_roller -> shadow_front
-  const highRoller = manageVenueBusiness(bought.state, venue.id, 'cycle_policy').state;
-  const shadowFront = manageVenueBusiness(highRoller, venue.id, 'cycle_policy').state;
+  const highRoller = manageVenueBusiness(bought.state, venue.id, 'cycle_policy', cwCatalog).state;
+  const shadowFront = manageVenueBusiness(highRoller, venue.id, 'cycle_policy', cwCatalog).state;
   const frontVenue = shadowFront.ownedVenues![0];
   assert.equal(frontVenue.operatingPolicy, 'shadow_front');
 
@@ -141,7 +141,7 @@ test('Business Owner duty operations scale with owned venues and Underworld Fron
   assert.ok(frontOp, 'Underworld Business Owner should unlock Wash Syndicate Credits Through Front Ledgers op');
 
   // Buy a venue and verify operation payouts scale upward
-  const withVenue = acquireVenueBusiness(owner, 'spaceport_cantina').state;
+  const withVenue = acquireVenueBusiness(owner, 'spaceport_cantina', cwCatalog).state;
   const opsAfter = getAvailableJobOperations(withVenue, cwCatalog);
   assert.ok(opsAfter[0].creditReward > opsBefore[0].creditReward);
 
