@@ -1876,11 +1876,119 @@
   ],
   "scenes": [
     {
+      "id": "scene_infant_window",
+      "category": "family_childhood",
+      "title": "Stars Through the Window",
+      "prompt": "A caregiver carries you near a window overlooking the night sky.",
+      "minAge": 0,
+      "maxAge": 2,
+      "choices": [
+        {
+          "id": "infant_window_0",
+          "label": "Watch the flickering lights",
+          "successText": "The drifting lights are soothing.",
+          "failText": "The drifting lights are soothing.",
+          "successEffects": {
+            "morale": 3,
+            "health": 1
+          },
+          "failEffects": {
+            "morale": 1
+          }
+        },
+        {
+          "id": "infant_window_1",
+          "label": "Rest against your caregiver",
+          "successText": "You drift off in familiar arms.",
+          "failText": "You drift off in familiar arms.",
+          "successEffects": {
+            "morale": 3,
+            "health": 1
+          },
+          "failEffects": {
+            "morale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene_infant_droid",
+      "category": "family_childhood",
+      "title": "A Friendly Family Droid",
+      "prompt": "A family droid plays soft lights while a caregiver holds you close.",
+      "minAge": 0,
+      "maxAge": 2,
+      "choices": [
+        {
+          "id": "infant_droid_0",
+          "label": "Watch the gentle glow",
+          "successText": "The soft colours hold your attention.",
+          "failText": "The soft colours hold your attention.",
+          "successEffects": {
+            "morale": 3,
+            "health": 1
+          },
+          "failEffects": {
+            "morale": 1
+          }
+        },
+        {
+          "id": "infant_droid_1",
+          "label": "Snuggle close to your caregiver",
+          "successText": "Familiar warmth helps you feel safe.",
+          "failText": "Familiar warmth helps you feel safe.",
+          "successEffects": {
+            "morale": 3,
+            "health": 1
+          },
+          "failEffects": {
+            "morale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene_infant_nursery",
+      "category": "family_childhood",
+      "title": "A Quiet Nursery Morning",
+      "prompt": "Your caregivers dim the lights and play a soft melody while you rest.",
+      "minAge": 0,
+      "maxAge": 2,
+      "choices": [
+        {
+          "id": "infant_nursery_0",
+          "label": "Listen to the gentle sounds",
+          "successText": "The familiar melody brings a sense of comfort.",
+          "failText": "The familiar melody brings a sense of comfort.",
+          "successEffects": {
+            "morale": 3,
+            "health": 1
+          },
+          "failEffects": {
+            "morale": 1
+          }
+        },
+        {
+          "id": "infant_nursery_1",
+          "label": "Rest in the warm blanket",
+          "successText": "You settle into a peaceful nap.",
+          "failText": "You settle into a peaceful nap.",
+          "successEffects": {
+            "morale": 3,
+            "health": 1
+          },
+          "failEffects": {
+            "morale": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "scene_child_bedtime_holofable",
       "category": "family_childhood",
       "title": "Bedtime Holo-Fables at Home",
       "prompt": "While {weather} settles softly outside your home on {planet}, your family projects a glowing bedtime holo-book of tiny starships and singing moons across the ceiling.",
-      "minAge": 0,
+      "minAge": 3,
       "maxAge": 8,
       "choices": [
         {
@@ -1918,7 +2026,7 @@
       "category": "family_childhood",
       "title": "Courtyard Hide-and-Seek With the Family Droid",
       "prompt": "A cheerful household astromech rolls across your courtyard on {planet}, whistling playful melodies and flashing its holo-lamp to invite a game.",
-      "minAge": 0,
+      "minAge": 3,
       "maxAge": 11,
       "choices": [
         {
@@ -1956,7 +2064,7 @@
       "category": "family_childhood",
       "title": "Family Outing to the {planet} Promenade",
       "prompt": "Holding hands with your family on a bright day under {weather}, you stroll past colorful market awnings, fruit stalls, and a viewing window overlooking landing freighters.",
-      "minAge": 0,
+      "minAge": 5,
       "maxAge": 13,
       "choices": [
         {
@@ -1974,7 +2082,7 @@
         },
         {
           "id": "share_sweet_treat",
-          "label": "Buy a warm family pastry & sweet caf from the market stall (20 cr)",
+          "label": "Buy a warm family pastry & fruit juice from the market stall (20 cr)",
           "creditCost": 20,
           "successText": "A baker slips you an extra sweet pastry and praises your polite manners (-20 cr).",
           "failText": "You enjoy a sweet afternoon outing (-20 cr).",
@@ -2044,7 +2152,7 @@
       "category": "family_childhood",
       "title": "Family Daytime Parade: {festival}",
       "prompt": "Bright paper banners and gentle street musicians fill the plaza of {planet} for {festival}, and your family takes you out for the daytime lantern walk.",
-      "minAge": 0,
+      "minAge": 5,
       "maxAge": 15,
       "requiresFestival": true,
       "choices": [
@@ -2130,7 +2238,7 @@
       "category": "checkpoint_law",
       "title": "Transit Gate Chain-Code Checkpoint",
       "prompt": "Armored troopers have sealed the morning skybridge on {planet}, scanning commuter chain-codes and rifling through work satchels under {curfew}.",
-      "minAge": 16,
+      "minAge": 18,
       "requiresCurfew": [
         "curfew",
         "martial"
@@ -2211,7 +2319,7 @@
       "choices": [
         {
           "id": "barter_parts",
-          "label": "Trade spare power cells for extra fresh produce",
+          "label": "Help your family exchange spare supplies for fresh produce",
           "statCheck": {
             "stat": "intellect",
             "threshold": 36
@@ -2230,7 +2338,7 @@
         },
         {
           "id": "share_with_elder",
-          "label": "Split your warm caf and rations with an elderly neighbor",
+          "label": "Share your household’s rations with an elderly neighbor",
           "successText": "The two of you trade stories while waiting out the line; their family later drops off a home-cooked supper.",
           "failText": "You share your rations warmly.",
           "successEffects": {
@@ -2356,7 +2464,7 @@
       "category": "street_encounter",
       "title": "Back-Alley Jawa & Salvage Peddler",
       "prompt": "While walking home through {weather} on {planet}, a hooded scrap peddler slides open a dented crate full of gleaming vintage motivators and unmarked power converters.",
-      "minAge": 14,
+      "minAge": 18,
       "choices": [
         {
           "id": "inspect_and_haggle",
@@ -2413,7 +2521,7 @@
       "category": "street_encounter",
       "title": "Rush-Hour Speeder Breakdown",
       "prompt": "A cargo repulsor-sled has sputtered out in the middle of the evening commute on {planet}, backing up airspeeders and irritable commuters for blocks.",
-      "minAge": 16,
+      "minAge": 18,
       "choices": [
         {
           "id": "jump_in_and_fix",
@@ -2506,7 +2614,7 @@
       "category": "festival_moment",
       "title": "Street Festivities: {festival}",
       "prompt": "Lanterns and banners drape the avenues of {planet} for {festival}. Music echoes from every courtyard and street cooks hand out fresh {dish}.",
-      "minAge": 16,
+      "minAge": 18,
       "requiresFestival": true,
       "choices": [
         {
@@ -2553,7 +2661,7 @@
       "category": "hobby_moment",
       "title": "Twilight Swoop Run on the Outskirts",
       "prompt": "Local riders are revving tuned swoop bikes outside {planet}'s outer gate under {weather}. A cocky spacer grins and gestures to the canyon markers.",
-      "minAge": 16,
+      "minAge": 18,
       "choices": [
         {
           "id": "race_clean",
@@ -2615,13 +2723,13 @@
         },
         {
           "id": "patch_junction_box",
-          "label": "Help trace the tripped relay in the building junction box",
+          "label": "Tell a trusted adult about the dark hallway",
           "statCheck": {
             "stat": "intellect",
             "threshold": 38
           },
-          "successText": "You spot the fused coupling and help restore power an hour ahead of municipal crews—earning grateful praise!",
-          "failText": "The civic breaker is locked behind an encrypted seal, so you end up relaxing by glow-rod light anyway.",
+          "successText": "Your guardian passes the information to the building caretaker; the lights return.",
+          "failText": "Your guardian keeps the household safe until the lights return.",
           "successEffects": {
             "intellect": 3,
             "reputation": 5,

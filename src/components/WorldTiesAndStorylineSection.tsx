@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import React, { useMemo } from 'react';
 import { BookOpen, Compass, Globe, Home, MapPin, ShieldAlert } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -95,7 +96,7 @@ export const WorldTiesAndStorylineSection: React.FC<WorldTiesAndStorylineSection
                 <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Homeworld Root · {homeRoot.homeworldName}</span>
               </div>
-              {!homeRoot.isCurrentlyHome && onTravelPlanet && !isLocked && (
+              {!homeRoot.isCurrentlyHome && onTravelPlanet && !isLocked && state.age >= AGE_GATES.SOLO_TRAVEL && (
                 <button
                   type="button"
                   data-testid="return-homeworld-btn"
@@ -161,7 +162,7 @@ export const WorldTiesAndStorylineSection: React.FC<WorldTiesAndStorylineSection
       </CollapsibleSection>
 
       {/* 2. Active 3-Chapter World Storyline */}
-      {!compact && (
+      {!compact && state.age >= AGE_GATES.PLANETARY_STORYLINE && (
         <CollapsibleSection
           sectionKey="world_ties_storyline"
           defaultOpen
@@ -246,8 +247,7 @@ export const WorldTiesAndStorylineSection: React.FC<WorldTiesAndStorylineSection
                       data-testid="world-story-stepped-notice"
                       className="text-xs text-[#94A3B8] font-mono-tabular"
                     >
-                      You already advanced a planetary storyline this year · Age up to play Chapter{' '}
-                      {storyStatus.chapterNumber}.
+                      {storyStatus.lockReason ?? `You already advanced a planetary storyline this year · Age up to play Chapter ${storyStatus.chapterNumber}.`}
                     </div>
                   )
                 ) : null}
@@ -293,7 +293,7 @@ export const WorldTiesAndStorylineSection: React.FC<WorldTiesAndStorylineSection
                       {fp.controllerName} · {fp.frictionLabel}
                     </div>
                   </div>
-                  {!fp.isCurrent && onTravelPlanet && !isLocked && (
+                  {!fp.isCurrent && onTravelPlanet && !isLocked && state.age >= AGE_GATES.SOLO_TRAVEL && (
                     <button
                       type="button"
                       data-testid={`footprint-travel-${fp.planetId}`}

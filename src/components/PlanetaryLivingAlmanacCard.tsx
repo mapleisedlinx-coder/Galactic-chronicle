@@ -72,7 +72,7 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
   };
 
   const isLocked = Boolean(state.prison) || !state.alive;
-  const isChildFamilyAge = state.age < AGE_GATES.ADULT_ROUTINES;
+  const isChildFamilyAge = state.age < AGE_GATES.ADULT_LOCAL_LEISURE;
   const mealCost = almanac.localDish.price;
   const festivalCost = almanac.activeFestival ? almanac.activeFestival.cost : 0;
   const mealDoneThisYear = daily.lastMealYear === state.currentYear;
@@ -147,7 +147,7 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
 
       {/* Street Context Metadata (Zero-Pill) */}
       <div className="font-mono-tabular text-[11px] text-[#8FA0B5] flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span>Local Haunt: {almanac.cantinaName}</span>
+        {!isChildFamilyAge && <span>Local Haunt: {almanac.cantinaName}</span>}
         <span aria-hidden="true">·</span>
         <span>On Patrol: {almanac.patrolPresence}</span>
         <span aria-hidden="true">·</span>
@@ -168,7 +168,7 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
               <Utensils className="w-3.5 h-3.5 text-[#4EA8DE] shrink-0" aria-hidden="true" />
               <span>
                 {mealDoneThisYear
-                  ? `Ate at ${almanac.cantinaName} (-${mealCost} cr)`
+                  ? `Meal complete (-${mealCost} cr)`
                   : state.credits < mealCost
                     ? `${almanac.localDish.name} (Need ${mealCost} cr)`
                     : isChildFamilyAge

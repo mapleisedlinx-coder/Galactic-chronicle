@@ -189,7 +189,9 @@ test('Annual Slice-of-Life scenes resolve cleanly, log to Chronicle, and refresh
   // Advance one year -> new scene unlocks
   const nextYear = ageUpYear(resolved.state, catalog, fixedRng(0.5));
   assert.notEqual(nextYear.currentYear, resolved.state.currentYear);
-  const nextScene = getAnnualSliceOfLifeScene(nextYear, catalog);
+  // A queued mandatory decision takes precedence over optional daily scenes.
+  const ready = {...nextYear,pendingEventId:null,pendingProceduralEvent:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null};
+  const nextScene = getAnnualSliceOfLifeScene(ready, catalog);
   assert.ok(nextScene, 'A fresh slice-of-life scene should unlock in the next year');
 });
 

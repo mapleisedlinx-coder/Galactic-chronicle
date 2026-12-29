@@ -162,8 +162,20 @@
     "min_age": 12,
     "force_sensitive_only": false,
     "weight": 14,
-    "prompt": "Twin suns blaze over Mos Espa's Grand Arena as Jabba the Hutt presides over the galaxy's most dangerous podrace. An underdog mechanic offers you a stake in their custom twin-turbine racer.",
+    "prompt": "Twin suns blaze over Mos Espa's Grand Arena as Jabba the Hutt presides over the galaxy's most dangerous podrace. Spectators fill the public stands while mechanics and sponsors prepare for the race.",
     "choices": [
+      {
+        "id": "lr_boonta_spectate",
+        "label": "Watch from the Public Stands",
+        "risk_hint": "No betting · Morale +5",
+        "success_outcome": {
+          "text": "You enjoy the spectacle from the public stands, with no wager or risky commitments.",
+          "stat_changes": {"morale": 5},
+          "credits_delta": 0,
+          "reputation_delta": {},
+          "death_chance": 0
+        }
+      },
       {
         "id": "lr_boonta_tune",
         "label": "Tune the Energy Binders & Back the Underdog",

@@ -77,7 +77,8 @@ test('Infants cannot independently borrow, give paid gifts, mentor a child, or s
   }
   assert.equal(romanceReady(s,peer),false);
   assert.strictEqual(divorceSpouse(s,spouse.id).state,s);
-  assert.equal(interactWithRelationship(s,parent.id,'compliment',rng).success,true);
+  assert.equal(interactWithRelationship(s,parent.id,'compliment',rng).success,false);
+  assert.equal(interactWithRelationship(s,parent.id,'deep_talk',rng).success,false);
   const school={...s,age:6};
   assert.equal(interactWithRelationship(school,parent.id,'ask_loan',rng).success,true);
   assert.equal(interactWithRelationship(school,peer.id,'ask_loan',rng).success,false);

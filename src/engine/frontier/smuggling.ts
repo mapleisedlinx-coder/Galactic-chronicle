@@ -1,3 +1,6 @@
+import { getBestHyperdriveShip } from '../catalogIndex';
+import { getEffectiveShipStats } from '../sandbox/starships';
+import { UNKNOWN_REGIONS_MAX_HYPERDRIVE } from '../enginePrimitives';
 import { venuePlanetId } from '../venuePortfolio';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
@@ -27,16 +30,22 @@ export function getAvailableSmugglingContracts(
   const origin = resolveCurrentPlanet(state, catalog);
   if (!data || !origin || catalog.planets.length < 2) return [];
 
-  const candidates = catalog.planets.filter((p) => p.id !== origin.id);
+  const ship = getBestHyperdriveShip(state,catalog);
+  const hyperdrive = ship ? getEffectiveShipStats(state,ship).hyperdriveRating : null;
+  const fastEnough = hyperdrive !== null && hyperdrive <= UNKNOWN_REGIONS_MAX_HYPERDRIVE;
+  const candidates = catalog.planets.filter(p => p.id !== origin.id && (fastEnough || !p.region.toLowerCase().includes('unknown')));
+  const templates = data.smugglingTemplates.filter(tpl => checkSmugglingContractAccess(state,tpl.isContraband).allowed &&
+    (!tpl.isContraband || !!state.ownedStarshipIds?.length));
+  if (!templates.length || !candidates.length) return [];
   const seed = hashSeed(`${state.id}:${origin.id}:${state.currentYear}:contracts`);
   const contracts: ActiveSmugglingContract[] = [];
   const usedDestIds = new Set<string>();
 
-  for (let i = 0; i < Math.min(4, data.smugglingTemplates.length); i += 1) {
-    const tpl = data.smugglingTemplates[(seed + i * 3) % data.smugglingTemplates.length];
+  for (let i = 0; i < Math.min(4, templates.length, candidates.length); i += 1) {
+    const tpl = templates[(seed + i * 3) % templates.length];
     let dest = candidates[(seed + i * 11 + 5) % candidates.length];
     if (usedDestIds.has(dest.id)) {
-      dest = candidates[(seed + i * 17 + 9) % candidates.length];
+      dest = candidates.find(p=>!usedDestIds.has(p.id))!;
     }
     usedDestIds.add(dest.id);
 
@@ -85,6 +94,17 @@ export function acceptSmugglingContract(
       success: false,
       message: 'Contraband smuggling runs require owning a personal starship.',
     };
+  }
+  if (catalog) {
+    const dest = catalog.planets.find(p=>p.id===contract.destinationPlanetId);
+    if (!dest || contract.originPlanetId !== state.currentPlanetId || dest.id === state.currentPlanetId)
+      return { state, success:false, message:'This manifest is no longer offered from your current port.' };
+    if (dest.region.toLowerCase().includes('unknown')) {
+      const ship=getBestHyperdriveShip(state,catalog);
+      const hyperdrive=ship?getEffectiveShipStats(state,ship).hyperdriveRating:null;
+      if (hyperdrive===null || hyperdrive > UNKNOWN_REGIONS_MAX_HYPERDRIVE)
+        return { state, success:false, message:'This destination requires a faster hyperdrive.' };
+    }
   }
   const frontier = ensureFrontierState(state);
   const maxSlots = getMaxActiveContracts(state, catalog);

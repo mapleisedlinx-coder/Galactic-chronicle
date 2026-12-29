@@ -445,7 +445,7 @@ export function performFamilyCheckIn(
     rel.alive === false
       ? rel
       : afterInteraction(state, { ...rel, affinity: clamp(rel.affinity + 4, 0, 100) },
-          rel === sender ? 'checkIn' : 'gather', 'You caught up on a family call.')
+          rel === sender ? 'checkIn' : 'gather', state.age < 3 ? 'Your caregivers arranged family time.' : 'You caught up on a family call.')
   );
 
   const nextMorale = clamp(state.stats.morale + 3, 0, 100);
@@ -455,8 +455,8 @@ export function performFamilyCheckIn(
     year: state.currentYear,
     age: state.age,
     type: 'life',
-    title: 'Family Holo-Check-In',
-    body: `Spent quality time checking in across the HoloNet and local quarters with ${count} loved ${
+    title: state.age < 3 ? 'Caregiver & Family Time' : 'Family Holo-Check-In',
+    body: `${state.age < 3 ? "Your caregivers arranged family time with" : "Spent quality time checking in across the HoloNet and local quarters with"} ${count} loved ${
       count === 1 ? 'one' : 'ones'
     }, raising all living bonds by +4 affinity and lifting Morale (Free Annual Routine · 0 AP).`,
   };

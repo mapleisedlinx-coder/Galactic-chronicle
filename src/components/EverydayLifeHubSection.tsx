@@ -87,7 +87,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
   const activeRoutine =
     allRoutines.find((r) => r.id === daily.routineId) ?? routines[0] ?? allRoutines[0];
   const locked = !state.alive || Boolean(state.prison);
-  const isChildFamilyAge = state.age < AGE_GATES.ADULT_ROUTINES;
+  const isChildFamilyAge = state.age < AGE_GATES.ADULT_LOCAL_LEISURE;
   const mealDone = daily.lastMealYear === state.currentYear;
   const festivalDone = daily.lastFestivalYear === state.currentYear;
   const actionsLocked = locked || isOutOfActions(state);
@@ -111,14 +111,14 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
         {(() => {
           const routineVisual = resolveActivitySceneVisual({
             id: activeRoutine?.id ?? almanac.planetName,
-            name: `${activeRoutine?.name ?? ''} ${almanac.cantinaName} ${almanac.activeFestival?.name ?? ''} ${almanac.planetName === 'Coruscant' ? 'opera gala' : ''}`,
+            name: `${activeRoutine?.name ?? ''} ${isChildFamilyAge ? 'family home' : almanac.cantinaName} ${almanac.activeFestival?.name ?? ''} ${almanac.planetName === 'Coruscant' ? 'opera gala' : ''}`,
             description: activeRoutine?.tagline ?? almanac.localCustoms,
           });
           return (
             <SceneBackdropBanner
               src={routineVisual.imageUrl}
               alt={`${almanac.planetName} daily lifestyle atmosphere`}
-              title={almanac.activeFestival ? `${almanac.activeFestival.name} · ${almanac.planetName}` : `${almanac.cantinaName}`}
+              title={almanac.activeFestival ? `${almanac.activeFestival.name} · ${almanac.planetName}` : isChildFamilyAge ? 'Family life on '+almanac.planetName : almanac.cantinaName}
               subtitle={`${lifeStage.label} · ${almanac.weather}`}
               accentHex={routineVisual.accentHex}
               heightClass="h-24 sm:h-28"
@@ -130,7 +130,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
         <div data-testid="daily-routine-selector" className="space-y-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-              {isChildFamilyAge
+              {state.age < AGE_GATES.ADULT_ROUTINES
                 ? `Daily Childhood Rhythm (${lifeStage.shortLabel})`
                 : 'Daily Routine (Applied Each Year)'}
             </span>
@@ -213,7 +213,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
               </span>
             </div>
             <p className="text-[11px] text-[#94A3B8] mt-1 leading-snug">
-              {almanac.cantinaName} · +{almanac.localDish.healthDelta} Health · +{almanac.localDish.moraleDelta} Morale
+              {isChildFamilyAge ? 'Family provisions' : almanac.cantinaName} · +{almanac.localDish.healthDelta} Health · +{almanac.localDish.moraleDelta} Morale
             </p>
           </button>
 

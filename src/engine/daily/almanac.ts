@@ -351,6 +351,12 @@ export function getEffectiveAnnualHousingCost(
   };
 }
 
+/** Preserve local food identity without presenting adult drinks as a child's meal. */
+function familyDishName(name: string): string {
+  const food = name.split(/ & |, /).filter(part => !/\b(ale|wine|spotchka|reserve|spirit|port|brew|caf|champagne|vintage|brandy|cider)\b/i.test(part));
+  return food.length ? food.join(' & ') + ' with fruit juice' : 'Local family provisions & fruit juice';
+}
+
 export function getPlanetaryLivingAlmanac(
   state: CharacterState,
   catalog?: GameCatalog
@@ -362,7 +368,13 @@ export function getPlanetaryLivingAlmanac(
   const housing = getHousingTierById(state.housingTierId);
   const rentInfo = getEffectiveAnnualHousingCost(state, catalog);
   const roommate = getActiveRoommate(state);
-  const activeFestival = getActivePlanetFestival(planet, state, catalog);
+  const rawFestival = getActivePlanetFestival(planet, state, catalog);
+  const young = state.age < AGE_GATES.ADULT_LOCAL_LEISURE;
+  const activeFestival = young && rawFestival ? {
+    ...rawFestival,
+    name: rawFestival.id === 'smugglers_moon_gala' ? 'Promenade Daytime Fair' : rawFestival.id === 'coruscant_night_market' ? 'Monument Plaza Daytime Market' : rawFestival.name,
+    subtitle: 'Family-friendly public festivities, food stalls and cultural displays.',
+  } : rawFestival;
 
   const seed = hashSeed(`${planet?.id ?? state.currentPlanetId}:${state.currentYear}:${state.age}`);
   const weather = profile.weatherOptions[seed % profile.weatherOptions.length] ?? profile.weatherOptions[0];
@@ -411,7 +423,10 @@ export function getPlanetaryLivingAlmanac(
     streetMood: eraCivic.streetMood,
     cantinaName: profile.cantinaName,
     localCustoms: profile.localCustoms,
-    localDish: discountedLocalDish,
+    localDish: young ? {
+      ...discountedLocalDish,
+      name: state.age < 3 ? 'Infant care and family provisions' : familyDishName(discountedLocalDish.name),
+    } : discountedLocalDish,
     dateSpot: profile.dateSpot,
     weddingTradition: profile.weddingTradition,
     activeFestival,

@@ -86,7 +86,7 @@ export function enjoyLocalPlanetaryMeal(
   catalog?: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot visit local cantinas while detained.' };
+    return { state, success: false, message: 'Cannot use the local meal routine right now.' };
   }
   const daily = ensureDailyLifeState(state);
   const mealCheck = canTakeFreeRoutine(state, 'meal');
@@ -99,7 +99,7 @@ export function enjoyLocalPlanetaryMeal(
   }
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const dish = almanac.localDish;
-  const isChildFamilyMeal = state.age < AGE_GATES.ADULT_ROUTINES;
+  const isChildFamilyMeal = state.age < AGE_GATES.ADULT_LOCAL_LEISURE;
   const worldDiscounts = getCombinedWorldCostDiscounts(state, state.currentPlanetId, catalog);
   const mealDiscountPct = worldDiscounts.mealDiscountPct ?? 0;
   const cost = dish.price;
@@ -119,7 +119,7 @@ export function enjoyLocalPlanetaryMeal(
   };
   const regularNote = mealDiscountPct > 0 ? ` (${mealDiscountPct}% local-standing discount)` : '';
   const body = isChildFamilyMeal
-    ? `Shared a warm family meal of ${dish.name} from ${almanac.cantinaName} on ${almanac.planetName} (-${cost} cr${regularNote}, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`
+    ? `Your household provided ${dish.name} on ${almanac.planetName} (-${cost} cr${regularNote}, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`
     : `Stopped by ${almanac.cantinaName} on ${almanac.planetName} for ${dish.name} (-${cost} cr${regularNote}, +${dish.healthDelta} Health, +${dish.moraleDelta} Morale).`;
   const title = isChildFamilyMeal
     ? `Family Table: ${dish.name}`
@@ -164,7 +164,7 @@ export function celebrateActiveFestival(
   if (!festival) {
     return { state, success: false, message: 'No major planetary festival is active this cycle.' };
   }
-  const isChildFamilyOuting = state.age < AGE_GATES.ADULT_ROUTINES;
+  const isChildFamilyOuting = state.age < AGE_GATES.ADULT_LOCAL_LEISURE;
   const cost = festival.cost;
 
   if (state.credits < cost) {

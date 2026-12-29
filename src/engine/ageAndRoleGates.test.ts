@@ -233,7 +233,8 @@ test('0-year-old infant is protected from adult routines, speeder bikes, solo tr
   assert.equal((afterInfantPetAttempt.state.ownedPets || []).length, 0);
 
   // Cannot accept smuggling contracts, bid in Shadow Relic Auctions, trade stocks, build droids, or buy venues
-  const sampleContracts = getAvailableSmugglingContracts(infant, catalog);
+  assert.deepEqual(getAvailableSmugglingContracts(infant, catalog), []);
+  const sampleContracts = getAvailableSmugglingContracts({...infant,age:18}, catalog);
   assert.ok(sampleContracts.length > 0);
   const afterSmugglingAttempt = acceptSmugglingContract(infant, sampleContracts[0], catalog);
   assert.equal(afterSmugglingAttempt.success, false);

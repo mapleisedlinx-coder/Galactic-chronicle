@@ -26,7 +26,7 @@ export function relationshipOffer(s: Life, person: Person, action: Interaction) 
   // commitments, financial borrowing from peers and parental mentoring do not.
   const minAge = action === 'ask_loan' ? (isParent(person) ? 6 : ADULT_AGE)
     : action === 'mentor_child' || action === 'breakup' ? MIN_MARRIAGE_AGE
-      : action === 'gift' ? 5 : action === 'seek_advice' ? 6 : 0;
+      : action === 'gift' ? 5 : action === 'seek_advice' ? 6 : basic ? 3 : 0;
   const roleLock = action === 'mentor_child' && !isChildRelationship(person) ? 'Only your children can be mentored here' :
     action === 'breakup' && (isParent(person) || isChildRelationship(person)) ? 'Family bonds cannot be dissolved here' : '';
   const lock = !canVisit(person) ? 'Contact unavailable' :
@@ -78,7 +78,7 @@ export function takeSmallAction(s: Life, action: SmallAction, contactId?: string
   if (action === 'rest') {
     const health = Math.min(s.stats.health + 8,100);
     next = { ...next, stats: { ...s.stats, health } };
-    message = 'You turned the comm off and slept until the afternoon. Health rose to ' + health +
+    message = (s.age < 3 ? 'Your caregivers helped you rest. Health rose to ' : 'You turned the comm off and slept until the afternoon. Health rose to ') + health +
       (s.activeInjury ? '. Your injury still needs treatment.' : '.');
   } else if (action === 'keepsake' && person) {
     const affinity = Math.min(100,person.affinity + 6);

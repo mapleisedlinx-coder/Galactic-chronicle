@@ -147,7 +147,7 @@ function personalStories(s:Life,tell:Tell) {
       {id:'listen',label:'Hear the plan next year',detail:'Free',run:()=>liveLegend(s,{kind:'start',id:p.id,dream,opening:'listen'})},
     ]);
   }
-  if (s.age<16 || !ap) return;
+  if (s.age<18 || !ap) return;
   const h=s.bloodlines;
   const relative=houseContacts(s)[0];
   const wing=h?.secret??h?.grants.find(g=>g.phase==='promised')?.wing??wings.findIndex((_,i)=>!h?.grants.some(g=>g.wing===i));
@@ -193,13 +193,13 @@ function workStories(s:Life,c:GameCatalog,tell:Tell) {
   const era=c.eras.find(e=>e.id===s.eraId);
   const factions=c.factions.filter(f=>era?.activeFactions.includes(f.id) && f.eras.includes(s.eraId));
   const faction=factions[s.age%factions.length];
-  if (faction) {
+  if (faction && s.age>=18) {
     const offer=dispatchOffer(s,faction);
     tell('dispatch',faction.shortName+' · '+offer.title,offer.body,offer.choices.map(o=>({
       id:o.id,label:o.label,detail:'1 AP · '+signed(o.credits)+' cr · '+signed(o.change)+' standing',lock:o.lock,
       run:()=>answerDispatch(s,c,faction.id,o.id)})));
   }
-  if (s.age<17) return;
+  if (s.age<18) return;
   const firms=s.world?.firms??[];
   const f=firms.find(urgent)??firms[s.age%firms.length];
   const menu=worldMenu(s,c,'Work',undefined,f?{kind:f.kind,name:'',port:'',term:1,price:1500}:undefined);
@@ -251,7 +251,8 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
   if (busy(s) || s.sandboxRules?.challenge != null || (!includeManual && !inStory(s))) return [];
   const list:Story[]=[];
   const tell:Tell=(id,title,text,choices,priority=4,locationId)=>{
-    if (choices.some(o=>!o.lock)) list.push({id,title,text,choices,priority,...(locationId?{locationId}:{})});
+    const visible = s.age < 18 ? choices.filter(o=>!/^Age \d+\+|^Requires age \d+/i.test(o.lock??'')) : choices;
+    if (visible.some(o=>!o.lock)) list.push({id,title,text,choices:visible,priority,...(locationId?{locationId}:{})});
   };
   if (s.livingGalaxy5?.activeBeat) {
     const beat=getLivingGalaxy5DashboardBrief(s,c).activeBeat;

@@ -97,10 +97,11 @@ export function worldMenu(
     } = {},
   ) {
     const { cost = 0, ap = 1, age = 0, once, trait, reason, native } = opts;
-    const locked = blocked
-      ? 'Resolve your current situation first'
-      : s.age < age
-        ? `Age ${age}+`
+    const minAge = Math.max(age, desk === 'Council' || desk === 'Work' ? 18 : desk === 'League' ? 16 : 0);
+    const locked = s.age < minAge
+      ? `Age ${minAge}+`
+      : blocked
+        ? 'Resolve your current situation first'
         : reason ||
           (once && w.actions[once] === year
             ? 'Done this year'
@@ -137,7 +138,7 @@ export function worldMenu(
     if (young) {
       const stage = s.age < 4 ? 0 : s.age < 7 ? 1 : s.age < 13 ? 2 : 3;
       const tales = [
-        ['Your first companion', 'Share your toy droid', 'Open its secret compartment'],
+        ['A caregiver and a friendly droid', 'Smile at the familiar face', 'Watch the droid’s soft lights'],
         ['The rooftop observatory', 'Invite the quiet kid', 'Name an undiscovered star'],
         ['The science fair', 'Split the prize with a rival', 'Present your own invention'],
         ['An academy scholarship', 'Recommend a friend', 'Compete for the stipend'],
@@ -155,7 +156,7 @@ export function worldMenu(
             r.id === w.people[0].id ? { ...r, affinity: w.people[0].bond } : r,
           );
           Object.assign(s, applyAttributeModPatch(s, { charisma: 5, morale: 6 }));
-          return `${w.people[0].name} remembers that you chose to share.`;
+          return stage === 0 ? 'Your caregivers share a gentle moment of family warmth.' : `${w.people[0].name} remembers that you chose to share.`;
         },
         { once: 'youth', trait: 0 },
       );
@@ -165,18 +166,18 @@ export function worldMenu(
         bold,
         'Gain intellect and a personal keepsake',
         () => {
-          const token = ['Copper key', 'Handwritten chart', 'Fair ribbon', 'Scholar badge'][stage];
+          const token = ['Family holo-memory', 'Handwritten chart', 'Fair ribbon', 'Scholar badge'][stage];
           if (!w.finds.includes(token)) w.finds.push(token);
           Object.assign(s, applyAttributeModPatch(s, { intellect: 5 }));
           s.credits += stage * 100;
           w.people[0].grudge = bound(w.people[0].grudge + 8);
-          return `${token} added to the family collection. Your classmate feels left out.`;
+          return stage === 0 ? 'Your caregivers record a little family memory.' : `${token} added to the family collection. Your classmate feels left out.`;
         },
         { once: 'youth', trait: 2 },
       );
     }
     w.people.forEach((p, i) => {
-      if (!p.alive) return;
+      if (!p.alive || s.age < 4) return;
       const group = p.name;
       const update = (affinity: number, grudge: number) => {
         p.bond = bound(p.bond + affinity);
@@ -226,15 +227,15 @@ export function worldMenu(
       add(
         group,
         'visit' + i,
-        young ? 'Make a pact' : 'Back their ambition',
+        young ? 'Spend time together' : 'Back their ambition',
         '+16 bond · reduce resentment',
         () => {
           update(16, -14);
-          p.rank = Math.min(5, p.rank + 1);
+          if (!young) p.rank = Math.min(5, p.rank + 1);
           w.people
             .filter((q) => q !== p && q.alive && q.bond > 65)
             .forEach((q) => (q.grudge = bound(q.grudge + 6)));
-          return `${p.name} moves closer to a lifelong ambition. Other friends notice who you favor.`;
+          return young ? p.name+' enjoys spending time with you.' : `${p.name} moves closer to a lifelong ambition. Other friends notice who you favor.`;
         },
         { once, trait: 0 },
       );
@@ -242,9 +243,10 @@ export function worldMenu(
         group,
         'vie' + i,
         young ? 'Challenge them' : 'Compete for a promotion',
-        'Gain merit · risk a feud',
+        young ? 'Practise skills · risk a disagreement' : 'Gain merit · risk a feud',
         () => {
           update(-12, 24);
+          if (young) { Object.assign(s, applyAttributeModPatch(s, { intellect: 2 })); return p.name+' challenges you to practise again.'; }
           s.promotionMerit = bound((s.promotionMerit ?? 0) + 12);
           return `${p.name} vows to catch up. +12 merit.`;
         },
@@ -291,7 +293,7 @@ export function worldMenu(
           );
           return `${child.name} is first in line to inherit the estate.`;
         },
-        { once: 'will', reason: w.succession === child.id ? 'Chosen heir' : '' },
+        { age: 18, once: 'will', reason: w.succession === child.id ? 'Chosen heir' : '' },
       );
     if (w.split)
       add(
@@ -304,7 +306,7 @@ export function worldMenu(
           w.succession = undefined;
           return 'The family agreed to share the estate.';
         },
-        { cost: 1800 },
+        { age: 18, cost: 1800 },
       );
   }
   if (desk === 'Work') {
@@ -639,7 +641,7 @@ export function worldMenu(
             w.finds.push('Beacon of the lost colony');
             return 'The missing crew escaped inside the moon. Their families award you 7,500 cr.';
           },
-          { once: 'theory' },
+          { age: 13, once: 'theory' },
         ),
       );
   }
@@ -725,7 +727,7 @@ export function worldMenu(
   }
   let committed = false;
   return {
-    options: list.map(({ run, ...view }) => view),
+    options: list.filter(a => !/^Age \d+\+$/.test(a.locked)).map(({ run, ...view }) => view),
     perform(id: string) {
       const action = list.find((a) => a.id === id);
       if (!action || action.locked)

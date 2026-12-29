@@ -1372,7 +1372,7 @@
     "id": "or_hist_coruscant_treaty",
     "title": "Aftermath of the Treaty of Coruscant",
     "category": "galactic",
-    "min_age": 16,
+    "min_age": 18,
     "force_sensitive_only": false,
     "unique": true,
     "weight": 17,

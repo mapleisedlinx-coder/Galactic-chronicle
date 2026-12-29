@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import { arrivalContacts } from '../commandAndKin';
@@ -148,7 +149,7 @@ export function buildPendingWorldArrival(
         },
       ];
 
-  return {
+  return ageAppropriateWorldArrival(state, {
     planetId: targetPlanetId,
     planetName: planet?.name ?? targetPlanetId,
     region: planet?.region ?? 'Outer Rim',
@@ -162,8 +163,29 @@ export function buildPendingWorldArrival(
     introProse,
     checkpointNote,
     choices,
-  };
+  });
 }
+
+/** Both the modal and resolver use the same age-appropriate arrival choices. */
+export function ageAppropriateWorldArrival(state: CharacterState, arrival: PendingWorldArrival): PendingWorldArrival {
+  if (state.age >= AGE_GATES.ADULT_LOCAL_LEISURE) return arrival;
+  const guardian = state.age < AGE_GATES.SOLO_TRAVEL;
+  const choices: PendingWorldArrivalChoice[] = guardian ? [{
+    id: 'arrival_guardian', label: 'Let your guardians handle the arrival', hint: 'Family settles in · no cost',
+    standingDelta: 0, creditsDelta: 0, moraleDelta: 2, repDelta: 0, heatDelta: 0,
+    outcomeText: 'Your guardians handle the travel papers and settle you safely into your new surroundings.',
+  }] : [{
+    id: 'arrival_youth_papers', label: 'Show your travel papers at the public checkpoint', hint: 'Lawful entry · no cost',
+    standingDelta: 3, creditsDelta: 0, moraleDelta: 2, repDelta: 0, heatDelta: 0,
+    outcomeText: 'You follow the public arrival instructions and become familiar with the spaceport.',
+  }, {
+    id: 'arrival_youth_guide', label: 'Ask a trusted travel guide for directions', hint: 'Safe local orientation · no cost',
+    standingDelta: 2, creditsDelta: 0, moraleDelta: 4, repDelta: 0, heatDelta: 0,
+    outcomeText: 'A public travel guide helps you find your bearings and a safe place to rest.',
+  }];
+  return { ...arrival, introProse: guardian ? `Your family arrives on ${arrival.planetName}. Your guardians take care of formalities.` : `You arrive on ${arrival.planetName}. The public terminal offers a safe way to get oriented.`, checkpointNote: guardian ? 'Your guardians handle entry requirements.' : 'Follow public travel and entry guidance.', choices };
+}
+
 
 export function recordWorldArrivalOnTravel(
   state: CharacterState,
@@ -214,7 +236,7 @@ export function recordWorldArrivalOnTravel(
       );
 
   const pendingArrival =
-    isFirstVisit || isRegimeChange
+    state.age >= AGE_GATES.SOLO_TRAVEL && (isFirstVisit || isRegimeChange)
       ? buildPendingWorldArrival(
           { ...state, worldStory: ws },
           targetPlanetId,
@@ -253,12 +275,13 @@ export function resolveWorldArrivalChoice(
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   const ws = ensureWorldStoryState(state, catalog);
-  const pending = ws.pendingArrival;
+  const pending = ws.pendingArrival && ageAppropriateWorldArrival(state, ws.pendingArrival);
   if (!pending) {
     return { state, success: false, message: 'No planetary arrival is currently awaiting your decision.' };
   }
 
-  const choice = pending.choices.find((c) => c.id === choiceId) ?? pending.choices[0];
+  if (!state.alive || state.prison) return { state, success: false, message: 'Cannot make arrival decisions right now.' };
+  const choice = pending.choices.find((c) => c.id === choiceId);
   if (!choice) {
     return { state, success: false, message: 'Invalid arrival option.' };
   }

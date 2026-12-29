@@ -1487,7 +1487,7 @@
     "id": "aor_hist_hoth_evac",
     "title": "Hoth System Blockade & Rendezvous",
     "category": "galactic",
-    "min_age": 16,
+    "min_age": 18,
     "force_sensitive_only": false,
     "unique": true,
     "weight": 16,

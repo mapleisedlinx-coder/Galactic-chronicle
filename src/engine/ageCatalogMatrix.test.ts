@@ -39,7 +39,7 @@ test('Every era: authored event and choice age bounds reject direct resolution w
             || (choice.requirements?.minAge??0)>age
             || (EVENT_CHOICE_AGE_FLOORS[choice.id]??0)>age
             || (String(event.category)==='politics'&&age<AGE_GATES.SENATE_FLOOR_POLITICS)
-            || (event.category==='underworld'&&age<AGE_GATES.ADULT_ROUTINES)
+            || (event.category==='underworld'&&age<AGE_GATES.CONTRABAND_SMUGGLING)
             || (age<AGE_GATES.SOLO_TRAVEL&&!guardianJedi&&outcomes.some(o=>o?.move_to_planet_id&&o.move_to_planet_id!==state.currentPlanetId))
             || (age<AGE_GATES.SENATE_FLOOR_POLITICS&&outcomes.some(o=>(o?.corruption_delta??0)>0||o?.impeach_or_demote||o?.rival_seize_planets||o?.repeal_newest_decree))
             || targetJobs.some(j=>getJobMinimumAge(j)>age)

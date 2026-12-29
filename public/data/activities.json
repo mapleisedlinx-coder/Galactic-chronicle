@@ -112,7 +112,7 @@
     "cost": 200,
     "required_service": "cantina",
     "max_per_year": 2,
-    "min_age": 16,
+    "min_age": 18,
     "stat_effects": {
       "morale": 12,
       "charisma": 4,
@@ -679,7 +679,7 @@
     "cost": 160,
     "required_service": "cantina",
     "max_per_year": 2,
-    "min_age": 14,
+    "min_age": 18,
     "stat_effects": {
       "morale": 13,
       "charisma": 5

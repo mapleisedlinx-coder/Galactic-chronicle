@@ -1,3 +1,4 @@
+import { lifeDecisionBusy } from '../lifeAvailability';
 import type { RngFn } from '../enginePrimitives';
 import { clampInteger as clamp } from '../limits';
 import { enforceAttributeHardCaps } from '../statGrowth';
@@ -53,7 +54,7 @@ export function getAnnualSliceOfLifeScene(
   state: CharacterState,
   catalog?: GameCatalog
 ): ResolvedDailySceneView | null {
-  if (!state.alive || state.prison) return null;
+  if (lifeDecisionBusy(state)) return null;
   const daily = ensureDailyLifeState(state);
   if (daily.resolvedSceneYear === state.currentYear) return null;
 
@@ -62,6 +63,8 @@ export function getAnnualSliceOfLifeScene(
 
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const eligible = data.scenes.filter((scene) => {
+    if (state.age < 18 && scene.minAge === undefined) return false;
+    if (state.age < 3 && scene.category !== 'family_childhood') return false;
     if (scene.minAge !== undefined && state.age < scene.minAge) return false;
     if (scene.maxAge !== undefined && state.age > scene.maxAge) return false;
     if (scene.requiresFestival && !almanac.activeFestival) return false;

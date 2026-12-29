@@ -1416,7 +1416,7 @@
     "id": "njo_hist_peace_brigade",
     "title": "Peace Brigade Collaborator Broadcast",
     "category": "galactic",
-    "min_age": 16,
+    "min_age": 18,
     "force_sensitive_only": false,
     "unique": true,
     "weight": 18,

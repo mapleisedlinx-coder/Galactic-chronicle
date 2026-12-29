@@ -1396,7 +1396,7 @@
     "id": "re_ev_20_lothal_jedi_temple",
     "title": "Secret Door of the Lothal Temple",
     "category": "force",
-    "min_age": 16,
+    "min_age": 18,
     "force_sensitive_only": true,
     "weight": 13,
     "prompt": "A subterranean stone dome rises from the grassy plains of Lothal, humming with a quiet invitation before Inquisitor TIEs sweep the horizon.",

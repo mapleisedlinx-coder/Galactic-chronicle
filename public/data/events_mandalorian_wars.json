@@ -1410,7 +1410,7 @@
     "id": "mw_hist_cathar_refugees",
     "title": "Refugee Ships from Fallen Cathar",
     "category": "galactic",
-    "min_age": 16,
+    "min_age": 18,
     "force_sensitive_only": false,
     "unique": true,
     "weight": 18,

@@ -21,6 +21,7 @@ export type { ActiveWorldStandingInfo } from './worldStory/standing';
 export {
   computeWorldChoiceChance,
   buildPendingWorldArrival,
+  ageAppropriateWorldArrival,
   recordWorldArrivalOnTravel,
   resolveWorldArrivalChoice,
 } from './worldStory/arrivals';
