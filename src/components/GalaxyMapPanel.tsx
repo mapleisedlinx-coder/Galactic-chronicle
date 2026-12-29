@@ -81,7 +81,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
     );
   }, [entryById, selectedPlanetId, summary.entries]);
 
-  const activeSieges = state.activeSieges ?? [];
+  const activeSieges = useMemo(()=>state.activeSieges??[],[state.activeSieges]);
   const siegeByPlanetId = useMemo(() => {
     const map = new Map<string, (typeof activeSieges)[number]>();
     for (const s of activeSieges) {
@@ -141,17 +141,17 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
       <div className="bg-[#060A11] p-3 border-b border-[#1A2534]">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div className="sl-controls" role="group" aria-label="Map style">
-            <button data-testid="map-3d" aria-pressed={orbital} onClick={() => setOrbital(true)}>3D atlas</button>
+            <button data-testid="map-3d" aria-pressed={orbital} onClick={() => setOrbital(true)}>Star atlas</button>
             <button data-testid="map-2d" aria-pressed={!orbital} onClick={() => setOrbital(false)}>Territory &amp; trade</button>
           </div>
           <button
             type="button"
             data-testid="open-3d-holomap-btn"
             onClick={() => setShowFull3DModal(true)}
-            className="min-h-[34px] px-3 rounded-lg border border-[#E0A43E]/60 bg-[#211A0E] text-[#FDE68A] hover:bg-[#2F2413] text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3 rounded-lg border border-[#E0A43E]/60 bg-[#211A0E] text-[#FDE68A] hover:bg-[#2F2413] text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Box className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Full 3D Holomap</span>
+            <span>Detailed 3D Holomap</span>
           </button>
         </div>
         {orbital ? <StarAtlas entries={summary.entries} selected={activeEntry?.planet.id ?? ''}
@@ -370,6 +370,13 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
             siegePlanetIds={siegePlanetIds}
             initialSelectedPlanetId={activeEntry?.planet.id ?? state.currentPlanetId ?? 'coruscant'}
             onClose={() => setShowFull3DModal(false)}
+            onReturnTo2D={()=>{setOrbital(false);setShowFull3DModal(false);}}
+            onSelectPlanet={id=>{setSelectedPlanetId(id);setShowLore(false);}}
+            filter={mapFilter}
+            onFilterChange={setMapFilter}
+            onLaunchHyperlaneConvoy={onLaunchHyperlaneConvoy}
+            onLaunchFrontLineOp={onLaunchFrontLineOp}
+            onLaunchPlanetaryConquest={onLaunchPlanetaryConquest}
             onTravelPlanet={onTravelPlanet}
           />
         </Suspense>

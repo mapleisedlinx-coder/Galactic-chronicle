@@ -1,7 +1,5 @@
 import * as THREE from 'three';
-import { GALACTIC_CARTOGRAPHY } from '../../engine/galaxyTerritories';
 import type { GraphicsHolomap3dQuality } from '../../engine/graphicsPreferences';
-import type { ProjectedPlanet3D } from '../../engine/holomap3dUtils';
 
 function createCanvasTexture(
   size: number,
@@ -420,42 +418,6 @@ export function buildPlayerStarshipGroup(
   }
 
   return ship;
-}
-
-/**
- * Curved 3D arcs connecting real named hyperlanes from galactic_territories.json.
- */
-export function buildHyperlanesGroup(projectedById: Map<string, ProjectedPlanet3D>): THREE.Group {
-  const group = new THREE.Group();
-  group.name = 'hyperlanes';
-
-  for (const lane of GALACTIC_CARTOGRAPHY.namedHyperlanes) {
-    const mat = new THREE.LineBasicMaterial({
-      color: lane.color || '#5EC2F2',
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false,
-    });
-
-    for (let i = 0; i < lane.planets.length - 1; i += 1) {
-      const a = projectedById.get(lane.planets[i]);
-      const b = projectedById.get(lane.planets[i + 1]);
-      if (!a || !b) continue;
-      const start = new THREE.Vector3(a.x, a.y, a.z);
-      const end = new THREE.Vector3(b.x, b.y, b.z);
-      const dist = start.distanceTo(end);
-      const mid = start.clone().lerp(end, 0.5);
-      mid.y += Math.min(1.15, dist * 0.14);
-
-      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-      const pts = curve.getPoints(12);
-      const geo = new THREE.BufferGeometry().setFromPoints(pts);
-      const line = new THREE.Line(geo, mat);
-      group.add(line);
-    }
-  }
-
-  return group;
 }
 
 export const STARFIELD_HIGH_COUNT = 1400;

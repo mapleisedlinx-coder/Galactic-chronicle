@@ -341,3 +341,7 @@ Implemented a continuous story archive: eleven profession families with juvenile
 ## 9.5.6 — A Life in Balance
 - [World balance, novelisation and music](docs/a-life-in-balance.md): more varied, contextual local conditions; natural novel pacing; shuffle and importable local soundtrack files; first-arrival age messaging.
 - Next: 9.6, Unwritten Paths.
+
+## 9.5.7 — Galactic Atlas
+
+The full 3D holotable now shares the 2D political, economic and travel model. It supports all 178 charted planets, independent cartography layers, live conflicts, accessible planet search, precise travel quotes, age-gated operations and adaptive cover/unfolded layouts. See [Galactic Atlas](docs/galactic-atlas.md).
