@@ -90,7 +90,7 @@ try {
  await first.getByTestId('path-subtab-jobs').click();
  const registry=first.getByTestId('career-registry-section');
  if(await registry.getAttribute('data-collapsed')==='true')await registry.locator('button').first().click();
- await first.getByRole('button',{name:'Eligible Only',exact:true}).click();
+ assert.equal(await first.getByTestId('job-scope-available').getAttribute('aria-pressed'),'true');
  const card=first.locator('[data-testid^="job-card-"]:not([data-testid*="civ_business_owner"]):has(button[aria-label^="Apply for "]:enabled)').first();
  await card.waitFor();if(!await card.evaluate(el=>el.open))await card.locator('summary').click();
  const target=card.locator('button[aria-label^="Apply for "]:enabled');

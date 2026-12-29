@@ -143,6 +143,10 @@ export const EventModal: React.FC<EventModalProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.altKey || e.metaKey ||
+        target?.closest('input, textarea, select, [contenteditable="true"]') ||
+        document.querySelector('[data-testid="holocron-concept-sheet"], [role="dialog"][aria-modal="true"]:not([data-testid="event-modal"])')) return;
       const idx = ['1', '2', '3', '4'].indexOf(e.key);
       if (idx === -1 || idx >= event.choices.length) return;
       const choice = event.choices[idx];
@@ -370,6 +374,12 @@ export const EventModal: React.FC<EventModalProps> = ({
           {state.age < 18 && !event.choices.some(c => checkEventChoiceAvailable(state,c,catalog,event).eligible) && (
             <button type="button" data-testid="event-age-safe-observe" onClick={()=>onChoose('age_safe_observe')} className="w-full min-h-[54px] rounded-xl border border-sky-300/25 bg-[#102235] p-4 text-left text-sm text-sky-100">Stay safe and let your guardians handle it</button>
           )}
+          {event.choices.some(choice => choice.stat_check) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 px-3 py-1 text-xs text-slate-300">
+              <span>Stat checks show your actual odds.</span>
+              <ConceptToken termId="fail_forward" label="How Fail-Forward works" className="min-h-[44px] py-2" />
+            </div>
+          )}
           {event.choices.map((choice, idx) => {
             const check = checkEventChoiceAvailable(state, choice, catalog, event);
             const preview = getEventChoiceOutcomePreview(state, choice, catalog, event);
@@ -429,6 +439,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                 key={choice.id}
                 type="button"
                 disabled={!check.eligible}
+                data-testid={`event-choice-${choice.id}`}
                 onClick={() => onChoose(choice.id)}
                 className={`w-full min-h-[54px] text-left rounded-xl border p-4 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A43E] ${
                   check.eligible
@@ -454,13 +465,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                         'Pass 100%'
                       ) : (
                         <>
-                          Odds {preview.statCheck.oddsPct}% ·{' '}
-                          <ConceptToken
-                            termId="fail_forward"
-                            label="Fail-Forward"
-                            asSpan
-                            className="text-amber-300 border-amber-400/60"
-                          />
+                          Odds {preview.statCheck.oddsPct}% · <span className="text-amber-300">Fail-Forward</span>
                         </>
                       )}
                     </span>

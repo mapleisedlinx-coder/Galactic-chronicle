@@ -1,3 +1,4 @@
+import { applyAgeUpPromotionCheck, deferPromotionReminder, isPromotionReminderDeferred } from './simulation/promotionOffer';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -292,11 +293,25 @@ test('Age Up automatically checks promotion eligibility, populates pendingPromot
     'Offer should list at least one eligible next rank job ID'
   );
 
+  // An identical offer stays snoozed, but the original promotion remains legal.
+  const deferred = deferPromotionReminder(aged);
+  assert.equal(deferred.pendingPromotionOffer, null);
+  assert.equal(deferred.deferredPromotionOffer?.untilAge, aged.age + 3);
+  for (const years of [0, 1, 2]) {
+    const later = {...deferred, age: deferred.age + years, yearsInCurrentJob: deferred.yearsInCurrentJob + years};
+    assert.equal(applyAgeUpPromotionCheck(later, catalog).pendingPromotionOffer, null);
+    assert.equal(evaluateAgeUpPromotionCheck(later, catalog).qualified, true);
+  }
+  const afterThree = {...deferred, age: deferred.age + 3, yearsInCurrentJob: deferred.yearsInCurrentJob + 3};
+  assert.ok(applyAgeUpPromotionCheck(afterThree, catalog).pendingPromotionOffer);
+  assert.equal(isPromotionReminderDeferred(deferred, {...aged.pendingPromotionOffer!, eligibleJobIds:['new-eligible-branch']}), false);
+  assert.equal(isPromotionReminderDeferred({...deferred, id:'different-heir'}, aged.pendingPromotionOffer!), false);
+  assert.equal(isPromotionReminderDeferred({...deferred, yearsInCurrentJob:0}, aged.pendingPromotionOffer!), false);
   const targetJobId = aged.pendingPromotionOffer!.eligibleJobIds[0];
   const eligibility = checkPromotionEligibility(aged, catalog, targetJobId);
   assert.equal(eligibility.eligible, true, 'Selected offer job must pass checkPromotionEligibility');
 
-  const promoted = promoteCharacter(aged, catalog, targetJobId);
+  const promoted = promoteCharacter(deferred, catalog, targetJobId);
   assert.equal(promoted.success, true, promoted.message);
   assert.equal(promoted.state.currentJobId, targetJobId, 'Should advance to the next rank tier');
   assert.equal(

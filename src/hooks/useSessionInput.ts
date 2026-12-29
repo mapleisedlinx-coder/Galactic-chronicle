@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { playDatapadTone } from '../engine/sound';
-import { PRIMARY_TAB_ORDER } from '../engine/navigation';
+import { PRIMARY_TAB_ORDER, getVisiblePrimaryTabs } from '../engine/navigation';
 import type { useTabRouting } from './useTabRouting';
 import type { useGameModals } from './useGameModals';
 import type { useMinigameActions } from './useMinigameActions';
@@ -13,7 +13,7 @@ export function useSessionInput(
   handleAgeUp: () => void,
 ) {
   const { state, phase, activeCinematicTransition, setPhase } = useGameState();
-  const { activeTab, handleSwitchTab } = navigation;
+  const { activeTab, handleSwitchTab, navPrefs } = navigation;
   const { navigationOpen, quickJumpOpen, setQuickJumpOpen, closeAllNavigationModals } = modals;
   const { activeMinigame, setActiveMinigame } = games;
 
@@ -28,7 +28,7 @@ export function useSessionInput(
 
       if (e.key >= '1' && e.key <= '5') {
         const target = PRIMARY_TAB_ORDER[Number(e.key) - 1];
-        if (target && target !== activeTab) {
+        if (target && target !== activeTab && getVisiblePrimaryTabs(state, Boolean(navPrefs.showAllUnlocked)).includes(target)) {
           e.preventDefault();
           handleSwitchTab(target);
         }
@@ -66,6 +66,9 @@ export function useSessionInput(
     navigationOpen,
     activeCinematicTransition,
     state?.alive,
+    state?.age,
+    state?.prison,
+    navPrefs.showAllUnlocked,
     state?.pendingEventId,
     state?.pendingTransitionId,
     state?.pendingCareerMilestoneId,
@@ -79,7 +82,7 @@ export function useSessionInput(
       const tag = target?.tagName?.toLowerCase() ?? '';
       const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
       if (e.defaultPrevented || e.repeat || document.querySelector('dialog[open]')) return;
-      if (phase === 'playing' && (!navigationOpen || quickJumpOpen) && (e.key === '/' && !e.metaKey && !e.ctrlKey || e.key.toLowerCase()==='k' && (e.metaKey||e.ctrlKey)) && !isTyping && !e.altKey) {
+      if (phase === 'playing' && !document.querySelector('[role="dialog"][aria-modal="true"]:not([data-testid="tactical-command-sheet"])') && (!navigationOpen || quickJumpOpen) && (e.key === '/' && !e.metaKey && !e.ctrlKey || e.key.toLowerCase()==='k' && (e.metaKey||e.ctrlKey)) && !isTyping && !e.altKey) {
         e.preventDefault();
         setQuickJumpOpen((prev) => !prev);
         return;

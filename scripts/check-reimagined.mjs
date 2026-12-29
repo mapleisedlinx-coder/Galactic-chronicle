@@ -1530,6 +1530,11 @@ try {
   assert.equal(await page.locator('dialog[open]').count(),0);
   await tap('mobile-tab-path');
   await tap('mobile-ageup-btn');
+  // 9.5.3: a quiet year keeps Career in place. The same annual memory
+  // remains accessible in My Life, without a second Age Up or lost activity.
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.age===27);
+  await byId('current-section').getByRole('heading',{name:'Career',exact:true}).waitFor();
+  await tap('mobile-tab-self');
   await byId('story-memory').waitFor();
   assert.match(await byId('story-memory').innerText(),/Health rose to 34/);
   assert.equal(await byId('year-preview').count(),0);
@@ -1541,7 +1546,7 @@ try {
   await tap('title-continue-btn');
   await byId('story-memory').waitFor();
   assert.match(await byId('story-memory').innerText(),/Health rose to 34/);
-  console.log('6.3 verified inline response, spare-time rest, return from Career, single advance and reload');
+  console.log('6.3 verified inline response, spare-time rest, preserved Career, My Life memory, single advance and reload');
   // Resume a lease with orders due, an unfulfilled appointment and an unused rest.
   await page.close();
   page = await newTouchPage({ width: 320 });

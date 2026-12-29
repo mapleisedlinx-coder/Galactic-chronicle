@@ -323,3 +323,8 @@ Implemented a continuous story archive: eleven profession families with juvenile
 ## 9.4 — People of the Galaxy
 - [People and Chronicle guide](docs/people-of-the-galaxy.md): persistent personality, independent social connections, grounded player conversations, portrait redesign, and a dedicated historical archive.
 - Next: 9.5, Worlds Without Limits, deepen local cultures, locations, institutions and settlement lifecycle.
+
+
+## 9.5.3 — Friction-free Play
+- [Playthrough polish guide](docs/friction-free-play.md): closes the usability recommendations from 9.5.2; preserves real urgent events, career filtering and robust touch/keyboard choices, with fewer repetitive promotion prompts.
+- Next: 9.6, Unwritten Paths, extend long-term consequences across institutions, careers and family decisions.

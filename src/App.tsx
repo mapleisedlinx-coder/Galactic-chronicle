@@ -1,3 +1,4 @@
+import { evaluateAgeUpPromotionCheck, isPromotionReminderDeferred } from './engine/simulation/promotionOffer';
 import { BusinessExitDialog } from './components/BusinessExitDialog';
 import { MenuDirectory } from './components/MenuDirectory';
 import { BookOpen, ChevronDown } from 'lucide-react';
@@ -10,7 +11,6 @@ import { inStory } from './engine/lifeFlow';
 import { deadlines } from './engine/dockside';
 import type { Reminder } from './engine/dockside';
 import {
-  checkPromotionEligibility,
   clearGameState,
   createCharacter,
   formatGalacticYear,
@@ -62,6 +62,8 @@ import {
   computePrioritySuggestions,
   computeTabBadges,
   getLifeStageProfile,
+  getVisiblePrimaryTabs,
+  saveNavigationPrefs,
   popNavFrame,
   pushNavFrame,
   saveLastSubTab,
@@ -317,6 +319,25 @@ function AppInner({ resume }: { resume: boolean }) {
     }
   }, [resume, savedState, handleContinue]);
 
+  const handleYearAdvanced = useCallback((next: CharacterState, surprise = false) => {
+    if (!next.alive) return;
+    const mandatory = Boolean(next.pendingEventId || next.pendingTransitionId ||
+      next.pendingCareerMilestoneId || next.electionState?.pendingResolution || surprise);
+    const unavailable = !getVisiblePrimaryTabs(next, Boolean(navPrefs.showAllUnlocked)).includes(activeTab);
+    if (mandatory || unavailable || navPrefs.returnToLifeAfterAgeUp) {
+      if (activeTab !== 'self' || currentView() !== 'overview') {
+        handleSwitchTab('self', {targetSubTab: 'overview', scrollY: 0});
+      }
+    }
+  }, [activeTab, currentView, handleSwitchTab, navPrefs.showAllUnlocked, navPrefs.returnToLifeAfterAgeUp]);
+  const handleToggleReturnToLife = useCallback(() => {
+    setNavPrefs(prev => {
+      const next = {...prev, returnToLifeAfterAgeUp: !prev.returnToLifeAfterAgeUp};
+      saveNavigationPrefs(next);
+      return next;
+    });
+  }, [setNavPrefs]);
+
   const {
     handleAgeUp: advanceOneYear,
     handleRunAnnualRoutineAndAdvance,
@@ -328,6 +349,7 @@ function AppInner({ resume }: { resume: boolean }) {
     catalog,
     activeTab,
     commitState,
+    onYearAdvanced: handleYearAdvanced,
     setActiveEventSignal,
     setUnreadEventNotice,
     setPendingSurpriseBattle,
@@ -343,14 +365,14 @@ function AppInner({ resume }: { resume: boolean }) {
     if (!state || review || state.electionState?.pendingResolution) return;
     if (inStory(state) && !state.prison) {
       if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
-      handleSwitchTab('self',{targetSubTab:'overview',scrollY:0});
       advanceOneYear();
       return;
     }
-    const list=deadlines(state,!!state.currentJobId && checkPromotionEligibility(state,catalog).eligible);
+    const promotion = evaluateAgeUpPromotionCheck(state, catalog);
+    const list=deadlines(state,promotion.qualified && !isPromotionReminderDeferred(state,promotion.offer));
     if(list.length) setReview(list);
     else advanceOneYear();
-  }, [state,catalog,review,advanceOneYear,handleSwitchTab]);
+  }, [state,catalog,review,advanceOneYear]);
 
   const {
     transitionResolving,
@@ -1470,6 +1492,8 @@ function AppInner({ resume }: { resume: boolean }) {
         visit={visit}
         quickJumpDestinations={quickJumpDestinations}
         showAllUnlocked={Boolean(navPrefs.showAllUnlocked)}
+        returnToLifeAfterAgeUp={Boolean(navPrefs.returnToLifeAfterAgeUp)}
+        handleToggleReturnToLife={handleToggleReturnToLife}
         disableTabSwipe={Boolean(navPrefs.disableTabSwipe)}
         handleToggleShowAllUnlocked={handleToggleShowAllUnlocked}
         handleToggleDisableTabSwipe={handleToggleDisableTabSwipe}

@@ -229,6 +229,8 @@ export interface AppModalHostProps {
   quickJumpDestinations: QuickJumpDestination[];
   showAllUnlocked: boolean;
   disableTabSwipe: boolean;
+  returnToLifeAfterAgeUp: boolean;
+  handleToggleReturnToLife: () => void;
   handleToggleShowAllUnlocked: () => void;
   handleToggleDisableTabSwipe: () => void;
   handleSwitchTab: (
@@ -324,6 +326,8 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
   quickJumpDestinations,
   showAllUnlocked,
   disableTabSwipe,
+  returnToLifeAfterAgeUp,
+  handleToggleReturnToLife,
   handleToggleShowAllUnlocked,
   handleToggleDisableTabSwipe,
   handleSwitchTab,
@@ -981,6 +985,8 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             updater={appUpdater}
             showAllUnlocked={showAllUnlocked}
             onToggleShowAllUnlocked={handleToggleShowAllUnlocked}
+            returnToLifeAfterAgeUp={returnToLifeAfterAgeUp}
+            onToggleReturnToLife={handleToggleReturnToLife}
             disableTabSwipe={disableTabSwipe}
             onToggleDisableTabSwipe={handleToggleDisableTabSwipe}
             onOpenCommandSheet={() => dispatchModal({ type: 'open', modal: 'quickJump' })}

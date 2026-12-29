@@ -1,4 +1,4 @@
-import type { CharacterState, GameCatalog } from '../types';
+import type { CharacterState, GameCatalog, PendingPromotionOffer } from '../types';
 import { isEventPromotionFastTrackActive } from './eraCycle.js';
 import { getJobById } from '../catalogIndex';
 import { getPromotionOptions } from './promotions';
@@ -40,6 +40,25 @@ export function evaluateAgeUpPromotionCheck(state: CharacterState, catalog: Game
   };
 }
 
+/** A reminder is about an assignment, not a permanent career lock. */
+export function isPromotionReminderDeferred(state: CharacterState, offer: PendingPromotionOffer | null): boolean {
+  const deferred = state.deferredPromotionOffer;
+  return Boolean(offer && deferred && deferred.characterId === state.id &&
+    deferred.fromJobId === offer.fromJobId &&
+    deferred.assignmentStartAge === state.age - state.yearsInCurrentJob &&
+    state.age < deferred.untilAge &&
+    offer.eligibleJobIds.every(id => deferred.eligibleJobIds.includes(id)));
+}
+
+export function deferPromotionReminder(state: CharacterState): CharacterState {
+  const offer = state.pendingPromotionOffer;
+  if (!offer) return state;
+  return {...state, pendingPromotionOffer: null, deferredPromotionOffer: {
+    characterId: state.id, fromJobId: offer.fromJobId, eligibleJobIds: [...offer.eligibleJobIds],
+    untilAge: state.age + 3, assignmentStartAge: state.age - state.yearsInCurrentJob,
+  }};
+}
+
 /**
  * Runs the Age-Up Promotion Check against a CharacterState and attaches
  * `pendingPromotionOffer` when the player qualifies for the next rank tier.
@@ -48,6 +67,6 @@ export function applyAgeUpPromotionCheck(state: CharacterState, catalog: GameCat
   const check = evaluateAgeUpPromotionCheck(state, catalog);
   return {
     ...state,
-    pendingPromotionOffer: check.offer,
+    pendingPromotionOffer: isPromotionReminderDeferred(state, check.offer) ? null : check.offer,
   };
 }
