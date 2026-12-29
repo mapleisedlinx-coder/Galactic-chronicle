@@ -1,3 +1,4 @@
+import { getSpecialistService } from '../careerCategories';
 import type { RngFn } from '../enginePrimitives';
 import militaryCombatJson from '../../data/military_combat.json';
 import type {
@@ -253,9 +254,16 @@ export function classifyMilitaryCareer(
   job: JobData | null | undefined
 ): MilitaryBranchClassification | null {
   if (!job) return null;
+  const specialist = getSpecialistService(job);
+  if (specialist !== undefined) return specialist;
 
   const titleAndLabel = `${job.title ?? ''} ${job.rankLabel ?? ''} ${job.id ?? ''}`;
   const fullText = `${titleAndLabel} ${job.description ?? ''}`;
+
+  // Description mentions of armed factions, e.g. wreck salvagers or syndicate
+  // contractors, are not service commissions.
+  if (job.faction === 'independent_civilian' || ['black_sun','pyke_syndicate','hutt_cartel','bounty_hunters_guild','crimson_dawn'].includes(job.faction)) return null;
+  if (/\b(walker|at-at|at-st|at-te)\b/i.test(job.title) && !/\b(medic|doctor|engineer|mechanic|technician)\b/i.test(job.title)) return 'army';
 
   // Strong rankLabel / canonical army-navy ID branch overrides
   const labelSuffix = (job.rankLabel ?? '').split('·')[1]?.trim() ?? '';

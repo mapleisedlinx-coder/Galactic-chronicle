@@ -25,6 +25,8 @@ import type {
   UnderworldRouteDef,
 } from './types';
 
+import { additionalJobCount } from './serviceJobCatalog';
+
 export const ERA_JOB_COUNTS: Record<string, number> = {
   dawn_of_jedi: 508,
   great_hyperspace_war: 585,
@@ -42,6 +44,8 @@ export const ERA_JOB_COUNTS: Record<string, number> = {
   rise_of_first_order: 709,
   legacy_era: 665,
 };
+
+for (const era of Object.keys(ERA_JOB_COUNTS)) ERA_JOB_COUNTS[era] += additionalJobCount(era);
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
   (sum, count) => sum + count,

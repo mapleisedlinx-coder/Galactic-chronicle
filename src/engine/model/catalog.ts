@@ -127,6 +127,7 @@ export type ForceAlignmentTag = 'light' | 'neutral' | 'dark';
 export type RiskTier = 'low' | 'moderate' | 'high' | 'extreme';
 
 export interface JobRequirements {
+  originId?: string;
   minAge: number;
   min_age?: number;
   species?: string[] | null;
@@ -168,6 +169,7 @@ export interface JobAnnualGrowth {
 }
 
 export interface JobData {
+  serviceGroup?: string;
   id: string;
   title: string;
   era: string[];

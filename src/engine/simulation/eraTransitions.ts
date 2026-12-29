@@ -1,3 +1,5 @@
+import { servicePostingId } from '../serviceJobCatalog';
+import { syncServicePosting } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
 import { getJobMinimumAge } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
@@ -213,6 +215,12 @@ export function resolveTransitionContinuationJob(
   }
 
   const seedCheck = evaluateTransitionJobEligibility(state, choiceJobId, catalog, destJobs);
+  if(state.speciesId==='clone'&&state.serviceObligation?.group==='clone'&&state.serviceObligation.status==='active'&&targetEraId&&targetFactionId!=='independent_civilian'&&state.age>=10){
+    const root=servicePostingId(targetEraId,'clone',targetFactionId);
+    const available=destJobs.filter(j=>j.id===root||j.id.startsWith(root+'_t')).filter(j=>evaluateTransitionJobEligibility(state,j.id,catalog,destJobs).eligible).sort((a,b)=>b.rankTier-a.rankTier);
+    const candidate=available.find(j=>j.rankTier<=(previousRankTier??1));
+    if(candidate)return {eligible:true,job:candidate,minAge:getJobMinimumAge(candidate),reason:null,matchedFromCareer:true,previousJobTitle,previousRankTier,previousTrack,preservedTenureYears,preservedPromotionMerit};
+  }
 
   // If the character had no active job (or is a youth below the seed job's minimum age),
   // use standard transition job eligibility on the seed choiceJobId.
@@ -582,7 +590,7 @@ export function resolveEraTransition(
       success: true,
       message: `${choice.outcome_text} Welcome to ${altEra.name}!`,
       nextEraId: state.eraId,
-      state: settleBusinessCareerExit(state,divergedState,catalog,'forced exit'),
+      state: syncServicePosting(settleBusinessCareerExit(state,divergedState,catalog,'forced exit'),catalog),
     };
   }
 
@@ -693,8 +701,10 @@ export function resolveEraTransition(
         }
       : state.divergenceEngine;
 
+  const continuedClonePosting=nextJobId&&continuation.job?.serviceGroup==='clone'&&state.serviceObligation?.group==='clone'&&state.serviceObligation.status==='active';
   const transitionedState: CharacterState = {
     ...state,
+    ...(continuedClonePosting?{serviceObligation:{...state.serviceObligation!,entryJobId:servicePostingId(transition.to_era,'clone',choice.new_faction_id),factionId:choice.new_faction_id}}:{}),
     eraId: transition.to_era,
     factionId: choice.new_faction_id,
     factionRep,
@@ -751,7 +761,7 @@ export function resolveEraTransition(
     success: true,
     message: survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
     nextEraId: transition.to_era,
-    state: beginThread(settleBusinessCareerExit(state,guardedTransitionState,catalog,'forced exit'), 'era', transition.title + ' · ' + choice.label,
+    state: beginThread(syncServicePosting(settleBusinessCareerExit(state,guardedTransitionState,catalog,'forced exit'),catalog), 'era', transition.title + ' · ' + choice.label,
       { subject: nextEra?.name ?? transition.to_era, variant: state.factionId !== choice.new_faction_id }),
   };
 }

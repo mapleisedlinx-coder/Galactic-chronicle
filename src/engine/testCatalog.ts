@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
+import { withServiceJobs } from './serviceJobCatalog';
 import type { ActivityData, CareerMilestoneData, EraTransition, EventData, ForcePowerData, GameCatalog,
   JobData, PlanetData, StarshipData } from './types';
 
@@ -25,7 +26,8 @@ function eraLoader<T>(kind: 'jobs' | 'events') {
     const cached = rows.get(eraId);
     if (cached) return cached;
     if (!BASE_CATALOG.eras.some(era => era.id === eraId)) throw new Error('Unknown test era ' + eraId);
-    const data = readJson<T[]>(kind + '_' + eraId + '.json');
+    const raw = readJson<T[]>(kind + '_' + eraId + '.json');
+    const data = kind === 'jobs' ? withServiceJobs(eraId, raw as JobData[]) as T[] : raw;
     rows.set(eraId, data);
     return data;
   };

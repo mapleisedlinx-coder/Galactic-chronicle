@@ -105,6 +105,7 @@ import type { RealEstateState, UnderworldCantinaState, YouthFocusTrackId } from 
 import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldStoryState } from './world';
 
 export interface CharacterState {
+  serviceObligation?: { group: string; factionId: string; entryJobId: string; status: 'pending' | 'active' | 'released'; assignedYear?: number; } ;
   storySaga?: import("../lifeSaga/model").StorySaga;
   storyDirector?: import("../storyDirector/model").DirectorBook;
   socialGalaxy?: import("../people/model").SocialGalaxy;

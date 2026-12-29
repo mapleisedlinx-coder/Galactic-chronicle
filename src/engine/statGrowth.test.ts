@@ -330,7 +330,7 @@ test('Crew passive bonuses still allow promotion checks when base personal stat 
     {
       name: 'Commandant Rex',
       eraId: 'clone_wars',
-      speciesId: 'human',
+      speciesId: 'clone',
       factionId: 'galactic_republic',
       forceSensitive: false,
     },

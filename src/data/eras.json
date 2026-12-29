@@ -1916,6 +1916,28 @@
           "Nevarro",
           "Naboo"
         ]
+      },
+      {
+        "id": "chiss",
+        "name": "Chiss",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "intellect": 9,
+          "combat": 4,
+          "charisma": -4
+        },
+        "homeworlds": [
+          "Csilla",
+          "Nirauan",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Lothal",
+          "Eriadu",
+          "Ord Mantell"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -2228,6 +2250,28 @@
           "Bracca",
           "Ord Mantell",
           "Tatooine"
+        ]
+      },
+      {
+        "id": "chiss",
+        "name": "Chiss",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "intellect": 9,
+          "combat": 4,
+          "charisma": -4
+        },
+        "homeworlds": [
+          "Csilla",
+          "Nirauan",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Lothal",
+          "Eriadu",
+          "Ord Mantell"
         ]
       }
     ],
@@ -2774,6 +2818,28 @@
           "Ord Mantell",
           "Tatooine"
         ]
+      },
+      {
+        "id": "chiss",
+        "name": "Chiss",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "intellect": 9,
+          "combat": 4,
+          "charisma": -4
+        },
+        "homeworlds": [
+          "Csilla",
+          "Nirauan",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Lothal",
+          "Eriadu",
+          "Ord Mantell"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -3006,6 +3072,28 @@
           "Bracca",
           "Nevarro",
           "Naboo"
+        ]
+      },
+      {
+        "id": "chiss",
+        "name": "Chiss",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "intellect": 9,
+          "combat": 4,
+          "charisma": -4
+        },
+        "homeworlds": [
+          "Csilla",
+          "Nirauan",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Lothal",
+          "Eriadu",
+          "Ord Mantell"
         ]
       }
     ],
@@ -3250,6 +3338,28 @@
           "Nevarro",
           "Naboo"
         ]
+      },
+      {
+        "id": "chiss",
+        "name": "Chiss",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "intellect": 9,
+          "combat": 4,
+          "charisma": -4
+        },
+        "homeworlds": [
+          "Csilla",
+          "Nirauan",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Lothal",
+          "Eriadu",
+          "Ord Mantell"
+        ]
       }
     ],
     "galacticMilestones": [
@@ -3489,6 +3599,28 @@
           "Bracca",
           "Nevarro",
           "Naboo"
+        ]
+      },
+      {
+        "id": "chiss",
+        "name": "Chiss",
+        "lifespanMin": 76,
+        "lifespanMax": 94,
+        "forceAffinityBonus": 0.08,
+        "statModifiers": {
+          "intellect": 9,
+          "combat": 4,
+          "charisma": -4
+        },
+        "homeworlds": [
+          "Csilla",
+          "Nirauan",
+          "Coruscant",
+          "Corellia",
+          "Nar Shaddaa",
+          "Lothal",
+          "Eriadu",
+          "Ord Mantell"
         ]
       }
     ],

@@ -60,6 +60,12 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 9.5.8 — Origins and Obligations
+
+- Clone soldiers and era-appropriate institutional recruits receive their actual age-eligible starting assignments. Clone and battle-droid career ladders are species-restricted.
+- Releasing a compulsory posting requires adulthood and a disclosed financial, reputation, Heat and morale penalty; ordinary career progression and honorable retirement are exempt.
+- Reconciled job categories, military filters, authority tracks and job duties across all fifteen eras, including Heavy Walker Gunner.
+
 ### 9.5.7 — Galactic Atlas
 [Detailed 3D atlas guide](docs/galactic-atlas.md). Open **Galaxy → Holomap → Detailed 3D Holomap** for every world, live territories, named and regional routes, market and travel intelligence. Switch to 2D without losing the selected world.
 

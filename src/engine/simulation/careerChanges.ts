@@ -1,3 +1,4 @@
+import { quoteServiceExit, settleServiceExit } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { generateRandomCitizenName } from '../characterRandomizer';
@@ -139,6 +140,7 @@ export function canDefectToFaction(
   if (state.prison) reasons.push('Cannot defect while incarcerated');
   if (state.factionId === targetFactionId) reasons.push('Already aligned with this faction');
 
+  if (state.age<18&&quoteServiceExit(state,catalog)) reasons.push('Assigned service can only be left at age 18+');
   if (state.age < MIN_DEFECTION_AGE) {
     reasons.push(`Requires Age ${MIN_DEFECTION_AGE}+ to pledge or defect independently`);
   }
@@ -315,6 +317,6 @@ export function defectToFaction(
   return {
     success: true,
     message: `Defected to ${newFaction.shortName}.${incidentNote}${ripples.rippleNote}`,
-    state: settleBusinessCareerExit(state,defectedState,catalog),
+    state: settleServiceExit(state,settleBusinessCareerExit(state,defectedState,catalog),catalog),
   };
 }

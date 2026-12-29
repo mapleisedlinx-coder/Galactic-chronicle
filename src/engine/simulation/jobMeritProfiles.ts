@@ -46,6 +46,7 @@ export function getMeritSpecialty(job: JobData, arch: string): MeritSpecialty {
   const key = `${job.id} ${job.title}`.toLowerCase().replaceAll('_',' ');
   // Actual specialty wins over faction or a generated rank such as "general".
   if (/_civ_business_owner(?:_t\d+)?$/i.test(job.id)) return 'trade';
+  if (arch === 'medical_science' && /v314.*(?:spec arch|force shadow)/.test(key)) return 'research';
   if (/racer|racing|podracer|swoop/.test(key)) return 'racing';
   if (/medic|doctor|surgeon|physician|bacta|kolto|med.bay|med orderly|clinic|hospital|healer/.test(key)) return 'medicine';
   if (/research|scientist|science|xenobiol|genetic|chemist|cloner|archaeolog/.test(key)) return 'research';

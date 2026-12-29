@@ -11,6 +11,7 @@ import type {
   StarshipData,
 } from '../types';
 import { getEraById } from '../catalogIndex';
+import { withServiceJobs } from '../serviceJobCatalog';
 
 export const DEFAULT_DATA_BASE_PATH = './data';
 
@@ -129,7 +130,8 @@ async function loadEraRows<T>(
   if (cached && !options.forceReload) return cached;
 
   const url = urlFor(eraId, options.basePath);
-  const rows = await fetchJsonArray<T>(url, `${kind} for era "${eraId}"`, options.fetcher);
+  const raw = await fetchJsonArray<T>(url, `${kind} for era "${eraId}"`, options.fetcher);
+  const rows = kind === 'jobs' ? withServiceJobs(eraId, raw as JobData[]) as T[] : raw;
   cache.set(eraId, rows);
   return rows;
 }

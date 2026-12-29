@@ -1,6 +1,7 @@
 import { scaleRewardByMultiplier } from '../../engine/actionPoints';
 import { computeBusinessEmpireSnapshot, getBusinessTierFromJobId } from '../../engine/businessEmpire';
 import { getJobMinigameRewardPreview } from '../../engine/simulation/minigameRewards';
+import { quoteServiceExit, serviceExitText } from '../../engine/serviceObligations';
 import { quoteBusinessExit } from '../../engine/businessExit';
 import { checkJobMinigameEligibility } from '../../engine/catalogIndex';
 import { useMemo, useState } from 'react';
@@ -143,6 +144,8 @@ export function AssignmentView({ panel }: { panel: Props }) {
     [state, catalog]
   );
 
+  const serviceExit=quoteServiceExit(state,catalog);
+  const pendingService=state.serviceObligation?.status==='pending'?catalog.jobs.find(j=>j.id===state.serviceObligation?.entryJobId):null;
   return (
     <>
       <CollapsibleSection
@@ -153,7 +156,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
             ? `${currentJob.title} · ${currentJob.rankLabel} (${tierAuthority.impactPct}% Galactic Impact)`
             : state.retirement
               ? `Retired ${state.retirement.formerJobTitle}`
-              : 'Unassigned Citizen'
+              : pendingService ? 'Training for '+pendingService.title : 'Unassigned Citizen'
         }
         meta={
           currentJob
@@ -1255,6 +1258,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
               </p>
             )}
 
+            {serviceExit && <p data-testid="service-obligation-summary" className="rounded-lg border border-[#B68C51]/45 bg-[#191710] p-3 text-xs text-[#F4D18C]">{state.age<18?'Assigned service: independent release unlocks at age 18.':serviceExitText(serviceExit)}</p>}
             {quoteBusinessExit(state,catalog) && <p className="rounded-lg border border-[#B68C51]/45 bg-[#191710] p-3 text-xs text-[#F4D18C]">
               Leaving your business career sells your company and corporate venues. Review the settlement before accepting another career or resigning.
             </p>}
@@ -1262,9 +1266,10 @@ export function AssignmentView({ panel }: { panel: Props }) {
               <button
                 type="button"
                 onClick={onResign}
+                disabled={Boolean(serviceExit&&state.age<18)}
                 className="min-h-[44px] rounded-lg border border-[#2C3A4F] bg-[#161F2B] px-4 text-sm font-medium text-[#CBD5E1] hover:border-[#D65A5A] hover:text-[#F4A6A6] whitespace-nowrap"
               >
-                {quoteBusinessExit(state,catalog) ? 'Sell Company & Resign' : 'Resign Position'}
+                {quoteBusinessExit(state,catalog) ? 'Sell Company & Resign' : serviceExit ? (state.age<18?'Release at age 18':'Review Service Release') : 'Resign Position'}
               </button>
               <button
                 type="button"
@@ -1325,6 +1330,8 @@ export function AssignmentView({ panel }: { panel: Props }) {
               </button>
             </div>
           </div>
+        ) : pendingService ? (
+          <p className="text-sm text-[#94A3B8]" data-testid="pending-service-posting">Your upbringing prepares you for <strong>{pendingService.title}</strong>. Assigned service starts at age {pendingService.requirements.minAge}. Until then, focus on training and growing up.</p>
         ) : state.age < ADULT_AGE ? (
           <p className="text-sm text-[#94A3B8] leading-relaxed">
             Youth Years (Age {state.age}): Focus on growing up and playing holo-minigames in the Life tab. Force-sensitive children can enter the Jedi Order as a{' '}
