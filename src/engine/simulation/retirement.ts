@@ -1,3 +1,4 @@
+import { dischargeService } from '../serviceObligations';
 import { businessExitMessage, quoteBusinessExit, settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { allowance } from '../frontlines';
@@ -161,7 +162,7 @@ export function retireFromCareer(
     annualPension,
     retirementBonus,
     message: `Retired as ${formerJobTitle}! +${retirementBonus.toLocaleString()} cr bonus & ${annualPension.toLocaleString()} cr/yr pension.${sale ? " " + businessExitMessage(sale) : ""}`,
-    state: retiredState,
+    state: dischargeService(retiredState),
   };
 }
 

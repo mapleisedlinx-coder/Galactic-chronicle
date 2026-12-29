@@ -158,12 +158,16 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
         eraId: era.id,
         homeworld: PLANETS[0].name,
         forceSensitive: needsForce,
+        originId: req.originId as import('./types').CharacterOriginId|undefined,
       });
 
       const reqPlanets = getRequiredPlanetsForJob(job, catalog);
       const ch: CharacterState = {
         ...baseState,
         age: 55,
+        // An already trained character may voluntarily enter any eligible job.
+        serviceObligation: undefined,
+        currentJobId: null,
         factionId: job.faction,
         factionRep: { ...baseState.factionRep, [job.faction]: 100 },
         credits: 500000,

@@ -10,7 +10,7 @@ import { arcade } from './arcade';
 import { createCharacter, applyMinigameOutcome } from './engine';
 import { createTradeArbitrageState,executeTradeOrder,stepTradeMarket } from './minigameLogic';
 
-test('all 9,791 jobs use playable duty mechanics with canonical matching objectives and authentic role scenario variants',()=>{
+test('all 9,832 jobs use playable duty mechanics with canonical matching objectives and authentic role scenario variants',()=>{
  const seen=new Set<string>(), kinds=new Set<string>();let jobs=0,games=0;
  const c=buildCatalogForEra('clone_wars');
  const char=createCharacter(c,{name:'Scenario QA',startingAge:35,eraId:'clone_wars',factionId:'galactic_republic'},()=>.5);
@@ -42,7 +42,7 @@ test('all 9,791 jobs use playable duty mechanics with canonical matching objecti
    games+=gms.length;jobs++;
   }
  }
- assert.equal(jobs,9791);assert.equal(games,52345);assert.deepEqual([...kinds].sort(),Object.keys(SCENARIO_TYPES).sort());
+ assert.equal(jobs,9832);assert.equal(games,52518);assert.deepEqual([...kinds].sort(),Object.keys(SCENARIO_TYPES).sort());
  console.log(`Validated ${jobs} jobs and ${games} title/objective bindings across ${kinds.size} actual playable variants.`);
 });
 

@@ -11,6 +11,8 @@ import { EVENT_CHOICE_AGE_FLOORS } from '../eventAgeRules';
 import { JEDI_YOUNGLING_CONFIG, getJediYounglingEraConfig } from '../jediYounglingRecruitment';
 import { evaluateStatCheck, getJobById } from '../catalogIndex';
 import { checkJobEligibility } from './employment';
+import { quoteServiceExit } from '../serviceObligations';
+import { isGarCloneJob } from '../serviceJobCatalog';
 import { isBusinessOwnerJob } from '../venuePortfolio';
 import { isOrganicPromotionTarget } from './pulse/career';
 
@@ -146,11 +148,13 @@ export function checkEventChoiceAvailable(
   for (const outcome of [choice.success_outcome, choice.fail_outcome]) {
     if (!outcome) continue;
     if (outcome.grant_faction && outcome.grant_faction !== state.factionId && !guardianJediInduction)
-      ageFloor = Math.max(ageFloor, MIN_DEFECTION_AGE);
+      ageFloor = Math.max(ageFloor, catalog&&quoteServiceExit(state,catalog)?18:MIN_DEFECTION_AGE);
     if (outcome.move_to_planet_id && outcome.move_to_planet_id !== state.currentPlanetId && !guardianJediInduction)
       ageFloor = Math.max(ageFloor, AGE_GATES.SOLO_TRAVEL);
     if (outcome.assign_job_id) {
       const job = catalog && getJobById(catalog, outcome.assign_job_id);
+      if(job&&((isGarCloneJob(job)&&state.speciesId!=='clone')||(job.requirements.species?.length&&!job.requirements.species.includes(state.speciesId))||(job.requirements.originId&&job.requirements.originId!==state.originId))) reasons.push('This posting requires a different species or service upbringing.');
+      if(job&&catalog&&quoteServiceExit(state,catalog,job)&&!guardianJediInduction) ageFloor=Math.max(ageFloor,18);
       ageFloor = Math.max(ageFloor, job ? getJobMinimumAge(job) : ADULT_AGE);
       if (job && job.faction !== state.factionId && job.faction !== 'independent_civilian' && !guardianJediInduction)
         ageFloor = Math.max(ageFloor, MIN_DEFECTION_AGE);
@@ -161,7 +165,7 @@ export function checkEventChoiceAvailable(
     // are not proof a story choice is an adult crime. Lock authored crime choices.
   }
   if (choice.effects?.defectToFaction && choice.effects.defectToFaction !== state.factionId)
-    ageFloor = Math.max(ageFloor, MIN_DEFECTION_AGE);
+    ageFloor = Math.max(ageFloor, catalog&&quoteServiceExit(state,catalog)?18:MIN_DEFECTION_AGE);
   if (state.age < ageFloor) reasons.push(`Requires Age ${ageFloor}+`);
   if (pending && !checkEventAgeAccess(state.age, pending).allowed)
     reasons.push(checkEventAgeAccess(state.age, pending).reason ?? 'Outside event age range.');

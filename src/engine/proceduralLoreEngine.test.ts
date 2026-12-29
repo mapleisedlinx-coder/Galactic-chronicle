@@ -50,6 +50,7 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (5
   // Unassigned citizen -> Tier 0 (0% impact)
   const unassigned = createCharacter(catalog, {
     name: 'Jace Sol',
+    speciesId:'human',
     eraId: 'clone_wars',
     factionId: 'galactic_republic',
     startingAge: 22,
@@ -611,6 +612,11 @@ test('All Supreme and Track-Apex jobs across all 15 eras reach Tier 20 and have 
     assert.ok(terminalJobs.length > 0, `Expected terminal supreme jobs in era ${eraId}`);
 
     for (const supJob of terminalJobs) {
+      if(supJob.serviceGroup && supJob.rankTier<15) {
+        // Specialized service postings deliberately end before galactic supremacy.
+        assert.equal(supJob.rankTier,4);
+        continue;
+      }
       assert.equal(
         supJob.rankTier,
         20,
@@ -679,6 +685,7 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   const catalog = await loadFullEraCatalog('clone_wars');
   const baseChar = createCharacter(catalog, {
     name: 'Kaelen Ordo',
+    speciesId:'human',
     eraId: 'clone_wars',
     factionId: 'galactic_republic',
     startingAge: 28,

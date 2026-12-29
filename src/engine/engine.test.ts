@@ -238,7 +238,7 @@ test('each era has valid careers, minigames, events, milestone triggers and tran
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 9791);
+  assert.equal(totalJobs, 9832);
 
   // Shared milestone and transition registries reference jobs in other eras.
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
@@ -704,7 +704,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
     {
       name: 'CC-2224 Cody',
       eraId: 'clone_wars',
-      speciesId: 'human',
+      speciesId: 'clone',
       factionId: 'galactic_republic',
       startingAge: 12,
     },
@@ -714,7 +714,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   clone.stats.intellect = 88;
   clone.stats.charisma = 85;
   clone.factionRep.galactic_republic = 95;
-  clone = applyForJob(clone, 'cw_rep_clone_trooper', cwCatalog).state;
+  assert.equal(clone.currentJobId,'cw_rep_clone_trooper');
 
   const garLadder = [
     'cw_rep_clone_corporal',

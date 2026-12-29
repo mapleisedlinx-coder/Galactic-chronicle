@@ -1,3 +1,4 @@
+import { syncServicePosting } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
 import { tickSocialGalaxy } from '../people/network';
 import { tickSettlements,recordSettlementMigration } from '../settlements';
@@ -60,6 +61,7 @@ export function finishYear(
   totals.events += end.credits-beforeExitCredits;
   end = advanceBusinessEmpireOnAgeUp(state, end, catalog);
   end = personalYear(state, end);
+  if(!totals.transition) end=syncServicePosting(end,catalog);
   end = syncServicePeople(end);
   end = tickSettlements(state,end,catalog);
   end = tickContactLives(state,end,catalog);

@@ -1,3 +1,5 @@
+import { getJobArchetype as classifyCareerCategory } from './careerCategories';
+export function getJobArchetype(job: JobData): string { return classifyCareerCategory(job); }
 import { getDutyMinigameScenario, getScenarioBriefing } from './minigameScenarios';
 import { arcade } from './arcade';
 import { getMeritMinigameAssignments, getMeritSpecialty, meritRoleContext } from './simulation/jobMeritProfiles';
@@ -561,73 +563,6 @@ export function getMilestoneAnnualStipendTotal(state: CharacterState): number {
   return (state.ownedUniqueGear ?? []).reduce((sum, g) => sum + (g.annualStipend ?? 0), 0);
 }
 
-export function getJobArchetype(job: JobData): string {
-  if (/_civ_business_owner(?:_t\d+)?$/i.test(job.id)) {
-    return 'artisan_merchant';
-  }
-  const titleLower = job.title.toLowerCase();
-  const labelLower = job.rankLabel.toLowerCase();
-  const combined = `${titleLower} ${labelLower}`;
-
-  if (
-    job.faction === 'hutt_cartel' ||
-    job.faction === 'crimson_dawn' ||
-    job.faction === 'pyke_syndicate' ||
-    job.faction === 'bounty_hunters_guild' ||
-    job.faction === 'black_sun' ||
-    /\b(smuggler|bounty|syndicate|cartel|fixer|spice|pirate|enforcer|crime lord|crime sovereign|daimyo|capo|vigo|underlord)\b/.test(
-      titleLower
-    )
-  ) {
-    return 'underworld_bounty';
-  }
-  if (
-    job.requirements.force.requiredSensitive ||
-    job.faction === 'jedi_order' ||
-    /\b(inquisitor|jedi|sith lord|sith apprentice|sith acolyte|sith marauder|sith sorcerer|sith inquisitor|darth|padawan|kyber|je'daii|force adept|force mystic|knight of ren|ren acolyte|hidden path)\b/.test(
-      titleLower
-    )
-  ) {
-    return 'force_order';
-  }
-  if (
-    /\b(navy|naval|fleet|starfighter|pilot|wing commander|flight captain|tie|x-wing|admiral|commodore|ensign|midshipman|sub-lieutenant|lieutenant junior|star destroyer|cruiser|dreadnought|venator|helmsman|navigator|bomber|vector|swoop|podracer|racing|freighter captain|freight captain)\b/.test(
-      combined
-    )
-  ) {
-    return 'pilot_navy';
-  }
-  if (
-    /senat|aide|diplomat|chancellor|moff|intel|isb|spy|agent|courier|attach[eé]|governor|minister|ministry|ambassador|archivist|watcher|keeper|fulcrum|representative|magistrate|justice|mayor|vizier|prefect|commissar|councilor|council advisor|chief of state|head of state|speaker|chair|delegate|lobbyist|policy|parliament|propagand|legislat|envoy|dignitary|civic|compnor|pacification|administrator|administration clerk|political|judiciary|bureau|loyalty officer|loyalist|broadcast director|superweapon project director|war-crimes/.test(
-      combined
-    )
-  ) {
-    return 'politics_intel';
-  }
-  if (
-    /medic|doctor|surgeon|healer|biolog|scient|research|bacta|kolto|xenobiol|chemist|genetic|cloner|cyberneticist|physician|med-bay|orderly/.test(
-      combined
-    )
-  ) {
-    return 'medical_science';
-  }
-  if (
-    /business owner|proprietor|merchant|trader|broker|guild|banker|magnate|baron|artisan|smith|forgemaster|armorer|cantina|chef|auction|mogul|executive|ceo|director|financier|entrepreneur|shipyard|drydock|shipbreaking|scrapper/.test(
-      combined
-    )
-  ) {
-    return 'artisan_merchant';
-  }
-  if (
-    job.faction === 'mandalorians' ||
-    /\b(army|trooper|corporal|sergeant|lieutenant|captain|major|colonel|brigadier|general|commander|marshal|commando|soldier|ranger|guard|warrior|sniper|scout|specforce|spec-ops|special forces|militia|saboteur|executioner|vanguard|shock trooper|spear-initiate)\b/.test(
-      combined
-    )
-  ) {
-    return 'military_combat';
-  }
-  return 'civilian_tech';
-}
 
 export function findTriggeredCareerMilestone(
   state: CharacterState,

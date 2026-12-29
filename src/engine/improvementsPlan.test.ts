@@ -98,8 +98,9 @@ test('getPromotionGapAnalysis reports exact missing gates and prep shortcuts', a
   );
   const entryJob = cwCatalog.jobs.find(
     (j) =>
-      j.faction === 'galactic_republic' &&
+      j.id === 'cw_rep_navy_cadet' &&
       j.rankTier === 1 &&
+      (!j.requirements.species?.length || j.requirements.species.includes('human')) &&
       (j.promotionPath.branchJobIds?.length || j.promotionPath.nextJobId)
   )!;
   char = applyForJob(

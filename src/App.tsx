@@ -1,4 +1,5 @@
 import { evaluateAgeUpPromotionCheck, isPromotionReminderDeferred } from './engine/simulation/promotionOffer';
+import { ServiceExitDialog } from './components/ServiceExitDialog';
 import { BusinessExitDialog } from './components/BusinessExitDialog';
 import { MenuDirectory } from './components/MenuDirectory';
 import { BookOpen, ChevronDown } from 'lucide-react';
@@ -383,6 +384,7 @@ function AppInner({ resume }: { resume: boolean }) {
   } = useStoryDecisions(navigation);
 
   const {
+    pendingServiceExit,confirmServiceExit,dismissServiceExit,
     pendingBusinessExit,confirmBusinessExit,dismissBusinessExit,
     handleApplyJob,
     handlePromote,
@@ -1455,6 +1457,7 @@ function AppInner({ resume }: { resume: boolean }) {
         {liveAnnouncement}
       </div>
 
+      {pendingServiceExit && <ServiceExitDialog quote={pendingServiceExit.quote} destination={pendingServiceExit.destination} onConfirm={confirmServiceExit} onCancel={dismissServiceExit}/>}
       {pendingBusinessExit && <BusinessExitDialog quote={pendingBusinessExit.quote} destination={pendingBusinessExit.destination}
         onConfirm={confirmBusinessExit} onCancel={dismissBusinessExit}/>}
       {/* Modal & Overlay Coordinator */}

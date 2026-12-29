@@ -351,6 +351,7 @@ export function IdentityStepView({ panel }: { panel: Props }) {
                     })}
                   </div>
 
+                  {speciesId==='clone' && <p className="rounded-lg border border-[#B68C51]/40 p-3 text-xs text-[#F4D18C]">Clone characters start in age-eligible assigned service. During the Clone Wars, your original posting is to the Galactic Republic. You can leave that service independently at age 18, with lasting consequences.</p>}
                   {selectedSpecies && (
                     <div className="rounded-md border border-white/[0.08] bg-[#0B0F14] px-3 py-2 text-[11px] text-[#A3B2C5]">
                       <span className="font-semibold text-[#F4D18C]">

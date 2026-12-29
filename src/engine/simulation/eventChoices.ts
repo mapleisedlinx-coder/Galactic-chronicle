@@ -1,3 +1,5 @@
+import { syncServicePosting, quoteServiceExit, settleServiceExit, serviceExitText } from '../serviceObligations';
+import { isGarCloneJob } from '../serviceJobCatalog';
 import { settleBusinessCareerExit } from '../businessExit';
 import { syncBusinessEmpireOnJobChange } from '../businessEmpire';
 import { checkEventAgeAccess, isJobAgeEligible } from '../ageAndRoleGates';
@@ -178,7 +180,7 @@ export function resolveEventChoice(
     let nextPendingPromotionOffer = state.pendingPromotionOffer;
     if (outcome.assign_job_id) {
       const assignedJob = findJobInStateOrCatalog(state, catalog, outcome.assign_job_id);
-      if (assignedJob && isJobAgeEligible(state.age,assignedJob)) {
+      if (assignedJob && isJobAgeEligible(state.age,assignedJob) && (!isGarCloneJob(assignedJob)||state.speciesId==='clone') && (!assignedJob.requirements.species?.length||assignedJob.requirements.species.includes(state.speciesId)) && (!assignedJob.requirements.originId||assignedJob.requirements.originId===state.originId)) {
         if (currentJobId && currentJobId !== assignedJob.id) {
           careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
         }
@@ -599,7 +601,9 @@ export function resolveEventChoice(
       recordCharacterToHallOfLegends(nextState, catalog, getLegacyScore(nextState, catalog));
     }
 
-    nextState = settleBusinessCareerExit(state,nextState,catalog,'forced exit');
+    const voluntaryExit=state.age>=18&&nextState.alive&&((outcome.grant_faction&&nextState.factionId!==state.factionId)||(outcome.assign_job_id&&nextState.currentJobId!==state.currentJobId));
+    if(voluntaryExit)nextState=settleServiceExit(state,nextState,catalog,nextState.factionId!==state.factionId?null:getJobById(catalog,nextState.currentJobId));
+    nextState = syncServicePosting(settleBusinessCareerExit(state,nextState,catalog,'forced exit'),catalog);
     if(nextState.alive && nextState.currentJobId!==state.currentJobId) nextState=syncBusinessEmpireOnJobChange(nextState,catalog);
     return {
       success: true,
@@ -768,7 +772,9 @@ export function resolveEventChoice(
     );
   }
 
-  legacyNextState = settleBusinessCareerExit(state,legacyNextState,catalog,'forced exit');
+  if(state.age>=18&&legacyNextState.alive&&choice.effects?.defectToFaction&&legacyNextState.factionId!==state.factionId)
+    legacyNextState=settleServiceExit(state,legacyNextState,catalog);
+  legacyNextState = syncServicePosting(settleBusinessCareerExit(state,legacyNextState,catalog,'forced exit'),catalog);
   if(legacyNextState.alive && legacyNextState.currentJobId!==state.currentJobId) legacyNextState=syncBusinessEmpireOnJobChange(legacyNextState,catalog);
   return {
     success: true,
@@ -883,6 +889,12 @@ export function getEventChoiceOutcomePreview(
     if (eff.addRelationship) specialFlags.push(`Meets ${eff.addRelationship.name}`);
   }
 
+  if(catalog&&state.age>=18){
+    const possible=[choice.success_outcome,choice.fail_outcome];
+    const departure=possible.some(o=>o&&((o.grant_faction&&o.grant_faction!==state.factionId)||(o.assign_job_id&&quoteServiceExit(state,catalog,getJobById(catalog,o.assign_job_id)))))||Boolean(choice.effects?.defectToFaction&&choice.effects.defectToFaction!==state.factionId);
+    const q=departure?quoteServiceExit(state,catalog):null;
+    if(q)specialFlags.push('If you leave assigned service: '+serviceExitText(q));
+  }
   const rankTier = getCharacterRankTier(state, catalog);
   const scopeInfo = getDecisionImpactScope(rankTier);
   if (choice.personal_ripple) {

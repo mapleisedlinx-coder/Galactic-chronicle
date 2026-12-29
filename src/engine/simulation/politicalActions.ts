@@ -59,6 +59,7 @@ export function isPoliticalJob(job: JobData | undefined): boolean {
   if (!job) return false;
   if (job.requirements.force.requiredSensitive) return false;
   if (NON_POLITICAL_FACTIONS.has(job.faction)) return false;
+  if (getJobArchetype(job)!=='politics_intel') return false;
 
   const combined = `${job.title} ${job.rankLabel}`.toLowerCase();
   if (

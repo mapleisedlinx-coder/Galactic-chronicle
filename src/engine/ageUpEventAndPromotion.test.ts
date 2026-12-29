@@ -162,10 +162,10 @@ test('event promotion fast-track reduces tenure and merit friction for promotion
   const catalog = await loadCatalogForEra('clone_wars');
   const starterJob = catalog.jobs.find(
     (j) =>
-      j.faction === 'galactic_republic' &&
+      j.id === 'cw_rep_navy_cadet' &&
       j.rankTier === 1 &&
       Boolean(j.promotionPath?.nextJobId || j.promotion_path || (j.promotion_paths && j.promotion_paths.length > 0)) &&
-      !j.requirements?.force_sensitivity
+      !j.requirements?.force_sensitivity && (!j.requirements.species?.length || j.requirements.species.includes('human'))
   );
   assert.ok(starterJob, 'Expected a tier-1 Republic job with a promotion path');
 
@@ -236,10 +236,10 @@ test('Age Up automatically checks promotion eligibility, populates pendingPromot
   const catalog = await loadCatalogForEra('clone_wars');
   const starterJob = catalog.jobs.find(
     (j) =>
-      j.faction === 'galactic_republic' &&
+      j.id === 'cw_rep_navy_cadet' &&
       j.rankTier === 1 &&
       Boolean(j.promotionPath?.nextJobId || j.promotion_path || (j.promotion_paths && j.promotion_paths.length > 0)) &&
-      !j.requirements?.force_sensitivity
+      !j.requirements?.force_sensitivity && (!j.requirements.species?.length || j.requirements.species.includes('human'))
   );
   assert.ok(starterJob, 'Expected a tier-1 Republic job with a next rank tier');
 

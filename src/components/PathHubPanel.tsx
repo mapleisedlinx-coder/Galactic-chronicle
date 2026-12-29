@@ -142,7 +142,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     [state, catalog, showAllUnlocked, isJediYouth]
   );
 
-  const defaultTile: PathSubTab = isJediYouth
+  const defaultTile: PathSubTab = (isJediYouth || (state.currentJobId && state.serviceObligation?.status==='active'))
     ? 'duty'
     : isYouthView
       ? 'missions'
@@ -362,7 +362,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                 EARLY CHILDHOOD · AGE {state.age}
               </div>
               <div className="text-xs text-[#96A3B3]">
-                Careers unlock at Age 16. Build early stats with keepsakes, drills, and capers.
+                {state.serviceObligation?.status==='pending'?'Your assigned training will begin at the appropriate age.':'Most careers unlock at Age 16. Build early stats with keepsakes, drills, and capers.'}
               </div>
             </div>
             <Sparkles className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />

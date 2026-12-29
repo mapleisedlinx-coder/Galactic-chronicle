@@ -1,3 +1,4 @@
+import { getJobArchetype } from '../careerCategories';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { clampInteger as clamp } from '../limits';
 import type {
@@ -210,64 +211,19 @@ export function classifyCareerAuthorityTrack(job: JobData | undefined): {
       trackTitle: 'Unassigned Galactic Citizenry',
     };
   }
-  const combined = `${job.title} ${job.rankLabel}`.toLowerCase();
-
-  if (
-    job.faction === 'hutt_cartel' ||
-    job.faction === 'crimson_dawn' ||
-    job.faction === 'pyke_syndicate' ||
-    job.faction === 'bounty_hunters_guild' ||
-    job.faction === 'black_sun' ||
-    /\b(smuggler|bounty|syndicate|cartel|fixer|spice|pirate|enforcer|crime|kajidic|daimyo|capo|vigo|underlord)\b/.test(
-      combined
-    )
-  ) {
-    return {
-      trackCategory: 'underworld',
-      trackTitle: 'Grand Syndicate Kajidic & Guild Directorate',
-    };
+  switch (getJobArchetype(job)) {
+    case 'underworld_bounty':
+      return { trackCategory: 'underworld', trackTitle: 'Grand Syndicate Kajidic & Guild Directorate' };
+    case 'force_order':
+      return { trackCategory: 'force', trackTitle: 'High Force Council & Sanctum Conclave' };
+    case 'politics_intel':
+      return { trackCategory: 'political', trackTitle: 'Galactic Senate & Executive Chancellery' };
+    case 'military_combat':
+    case 'pilot_navy':
+      return { trackCategory: 'military', trackTitle: 'Supreme High Command & Fleet Admiralty' };
+    default:
+      return { trackCategory: 'corporate_science', trackTitle: 'Galactic Commerce, Science & Foundry Directorate' };
   }
-
-  if (
-    job.requirements.force.requiredSensitive ||
-    job.faction === 'jedi_order' ||
-    /\b(jedi|sith|inquisitor|darth|padawan|kyber|je'daii|force|dark council|grand master|hand)\b/.test(
-      combined
-    )
-  ) {
-    return {
-      trackCategory: 'force',
-      trackTitle: 'High Force Council & Sanctum Conclave',
-    };
-  }
-
-  if (
-    /\b(senate|senator|senatorial|aide|diplomat|diplomatic|attach[eé]|chancellor|arch-chancellor|moff|governor|minister|ministry|ambassador|representative|magistrate|justice|mayor|vizier|prefect|commissar|councilor|chief of state|head of state|parliament|legislat|legislation|legislative|lobbyist|envoy|delegate|compnor|isb|intelligence|spy|agent|watcher|fulcrum|speaker|chair|treaty|sovereign|protector|emperor|empress|suzerain|dynastic|luminary)\b/.test(
-      combined
-    )
-  ) {
-    return {
-      trackCategory: 'political',
-      trackTitle: 'Galactic Senate & Executive Chancellery',
-    };
-  }
-
-  if (
-    job.faction === 'mandalorians' ||
-    /\b(navy|naval|fleet|starfighter|pilot|admiral|commodore|general|commander|marshal|trooper|corporal|sergeant|lieutenant|captain|major|colonel|brigadier|commando|soldier|ranger|guard|warrior|sniper|scout|specforce|militia|saboteur|vanguard|mand'alor|rally master)\b/.test(
-      combined
-    )
-  ) {
-    return {
-      trackCategory: 'military',
-      trackTitle: 'Supreme High Command & Fleet Admiralty',
-    };
-  }
-
-  return {
-    trackCategory: 'corporate_science',
-    trackTitle: 'Galactic Commerce, Science & Foundry Directorate',
-  };
 }
 
 export function getTierAuthorityProfile(

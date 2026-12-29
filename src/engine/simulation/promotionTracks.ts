@@ -12,7 +12,6 @@ import {
   buildBandThresholdDilemmaForTrack,
   detectCrossedBandThreshold,
 } from '../bandThresholdDilemmas';
-import { isPoliticalJob } from './politicalActions';
 
 export interface PromotionTrackProfile {
   id: PromotionTrackId;
@@ -106,7 +105,7 @@ export function resolvePromotionTrack(job: JobData): PromotionTrackId {
   if (job.requirements.force.requiredSensitive || arch === 'force_order') {
     return 'force';
   }
-  if (isPoliticalJob(job) || arch === 'politics_intel') {
+  if (arch === 'politics_intel') {
     return 'senate';
   }
   if (arch === 'pilot_navy' || arch === 'military_combat' || arch === 'military_trooper' || arch === 'droid_combat') {

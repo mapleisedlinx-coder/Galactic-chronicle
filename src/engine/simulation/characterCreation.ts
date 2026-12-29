@@ -52,6 +52,7 @@ import {
 import type { RngFn } from '../enginePrimitives';
 import { getActiveFactionsForEra, getEraById, resolveHomeworldPlanet } from '../catalogIndex';
 import { getRequiredPlanetsForJob } from './employment';
+import { startingServiceFaction, syncServicePosting } from '../serviceObligations';
 import { applyActiveLegacyPerksToNewLife } from './legacyScorecard';
 
 // Primitives, catalog indices, and validation live in ./enginePrimitives and ./catalogIndex.
@@ -75,7 +76,7 @@ export function createCharacter(
 
   const validFactions = getActiveFactionsForEra(catalog, era.id);
   const startingFaction =
-    validFactions.find((f) => f.id === options.factionId) ??
+    validFactions.find((f) => f.id === startingServiceFaction(era.id,species.id,options.factionId??era.defaultFactionId)) ??
     validFactions.find((f) => f.id === era.defaultFactionId) ??
     validFactions[0];
 
@@ -528,7 +529,7 @@ export function createCharacter(
   };
 
   const fresh = syncYearlyApCapacity(
-    syncDeepLifeMilestones(enforceAttributeHardCaps(createdCharacter)), catalog, { refillOnIncrease: true }
+    syncDeepLifeMilestones(enforceAttributeHardCaps(syncServicePosting(createdCharacter,catalog,true))), catalog, { refillOnIncrease: true }
   );
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const withWinds = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;

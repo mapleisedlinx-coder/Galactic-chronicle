@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE_CATALOG } from './catalog';
+import { BASE_CATALOG, TOTAL_PLAYABLE_JOBS } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
 import { createCharacter, executeJobOperation, getAvailableJobOperations, applyMinigameOutcome } from './engine';
 import { getJobArchetype, getMinigamesForJob, checkJobMinigameEligibility } from './catalogIndex';
@@ -43,7 +43,7 @@ test('every registry job across 15 eras receives distinct exact-job activities, 
       minigames+=mg.length; count++;
     }
   }
-  assert.equal(count,9791); assert.ok(specialties.size>=20);
+  assert.equal(count,TOTAL_PLAYABLE_JOBS); assert.ok(specialties.size>=20);
   console.log(`Audited ${count} jobs, ${tierOne} Tier 1 jobs, ${specialties.size} specialties, ${minigames} duty games and ${count*3} field operations.`);
 });
 

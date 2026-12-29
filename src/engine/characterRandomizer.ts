@@ -1,6 +1,7 @@
 import type { RngFn } from './enginePrimitives';
 import type { CharacterGender, CharacterOriginId, GameCatalog } from './types';
 import { getActiveFactionsForEra } from './catalogIndex';
+import { startingServiceFaction } from './serviceObligations';
 import { ALL_ORIGIN_IDS } from './origins';
 
 export type ForceSensitivityMode = 'random' | 'yes' | 'no';
@@ -587,8 +588,9 @@ export function generateRandomCharacterSetup(
   const activeFactions = getActiveFactionsForEra(catalog, chosenEra.id);
   const chosenSpecies =
     chosenEra.speciesPool[pickIndex(chosenEra.speciesPool.length, rng)]?.id ?? 'human';
-  const chosenFaction =
+  const randomFaction =
     activeFactions[pickIndex(activeFactions.length, rng)]?.id ?? chosenEra.defaultFactionId;
+  const chosenFaction = startingServiceFaction(chosenEra.id,chosenSpecies,randomFaction);
   const chosenForceMode = FORCE_MODES[pickIndex(FORCE_MODES.length, rng)];
   const chosenOrigin = ORIGIN_IDS[pickIndex(ORIGIN_IDS.length, rng)];
   const chosenGender = GENDER_POOL[pickIndex(GENDER_POOL.length, rng)];

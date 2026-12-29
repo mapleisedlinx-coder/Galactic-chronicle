@@ -1,3 +1,4 @@
+import { quoteServiceExit } from '../engine/serviceObligations';
 import { deferPromotionReminder } from '../engine/simulation/promotionOffer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { businessExitMessage, quoteBusinessExit, type BusinessExitQuote, type BusinessExitReason } from '../engine/businessExit';
@@ -56,6 +57,17 @@ export function useCareerActions() {
   const [pendingBusinessExit,setPendingBusinessExit]=useState<{
     quote: BusinessExitQuote; destination: string; confirm:()=>void;
   }|null>(null);
+  const [pendingServiceExit,setPendingServiceExit]=useState<{quote:NonNullable<ReturnType<typeof quoteServiceExit>>; destination:string; confirm:()=>void}|null>(null);
+  const dismissServiceExit=useCallback(()=>setPendingServiceExit(null),[]);
+  const confirmServiceExit=useCallback(()=>{const action=pendingServiceExit;setPendingServiceExit(null);action?.confirm();},[pendingServiceExit]);
+  const reviewServiceExit=useCallback((before:CharacterState,destination:string,perform:()=>void)=>{
+    const quote=quoteServiceExit(before,catalog);
+    if(!quote){perform();return;}
+    setPendingServiceExit({quote,destination,confirm:()=>{
+      if(latestStateRef.current!==before){showFeedback('Your situation changed. Review the updated service release.');return;}
+      perform();
+    }});
+  },[catalog,latestStateRef,showFeedback]);
   const dismissBusinessExit=useCallback(()=>setPendingBusinessExit(null),[]);
   const confirmBusinessExit=useCallback(()=>{
     const action=pendingBusinessExit;
@@ -66,12 +78,16 @@ export function useCareerActions() {
   // exactly the reviewed transition. Any intervening action invalidates it.
   const withBusinessExitReview=useCallback((before:CharacterState,after:CharacterState,reason:BusinessExitReason,destination:string,perform:()=>void)=>{
     const quote=before.businessEmpire&&!after.businessEmpire?quoteBusinessExit(before,catalog,reason):null;
-    if (!quote) {perform();return;}
+    if (!quote) {
+      const release=before.serviceObligation?.status!=='released'&&after.serviceObligation?.status==='released'&&reason!=='retirement'?quoteServiceExit(before,catalog):null;
+      if(release){reviewServiceExit(before,destination,perform);return;}
+      perform();return;
+    }
     setPendingBusinessExit({quote,destination,confirm:()=>{
       if(latestStateRef.current!==before){showFeedback('Your situation changed. Review the updated company sale before continuing.');return;}
       perform();
     }});
-  },[catalog,latestStateRef,showFeedback]);
+  },[catalog,latestStateRef,showFeedback,reviewServiceExit]);
 
   const handleApplyJob = useCallback(
     (jobId: string, dilemmaChoiceId?: string) => {
@@ -366,6 +382,7 @@ export function useCareerActions() {
       if (!state) return;
       const res = defectToFaction(state, targetFactionId, catalog);
       if (res.success) {
+        reviewServiceExit(state,'Change allegiance',()=>{
         setActiveCinematicTransition(
           buildFactionDefectionTransition({
             prevState: state,
@@ -376,15 +393,18 @@ export function useCareerActions() {
           })
         );
         commitState(res.state);
+        showFeedback(res.message);
+        });
       } else {
         playDatapadTone('alert');
+        showFeedback(res.message);
       }
-      showFeedback(res.message);
     },
-    [state, catalog, commitState, showFeedback]
+    [state, catalog, commitState, showFeedback,reviewServiceExit]
   );
 
   return {
+    pendingServiceExit,confirmServiceExit,dismissServiceExit,
     pendingBusinessExit,confirmBusinessExit,dismissBusinessExit,
     handleApplyJob,
     handlePromote,

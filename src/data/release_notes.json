@@ -1,8 +1,8 @@
 {
-  "version": "9.5.7",
-  "codename": "Galactic Atlas",
-  "releasedLabel": "Version 9.5.7",
-  "summary": "Explore the detailed, live galaxy in 3D with every world, political and economic layers, route intelligence, travel and world history. Retires the standalone Afterlight campaign and simplifies optional activity navigation.",
+  "version": "9.5.8",
+  "codename": "Origins and Obligations",
+  "releasedLabel": "Version 9.5.8",
+  "summary": "Your character begins in a role that reflects their upbringing and service. Career categories, military assignments and job duties agree.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,22 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v958_service",
+      "title": "Origins become real careers",
+      "metric": "Clone and droid service · institutional postings",
+      "category": "upgrades",
+      "jumpTarget": "career",
+      "summary": "Age-eligible clone soldiers, Separatist battle droids and institution-raised recruits start in assigned service. Adult career changes require a disclosed release penalty; promotions and honorable retirement do not."
+    },
+    {
+      "id": "v958_categories",
+      "title": "Find careers where they belong",
+      "metric": "All fifteen eras audited",
+      "category": "upgrades",
+      "jumpTarget": "career",
+      "summary": "Army walker crews, naval crews, civilian technicians, Force users and commerce careers use consistent categories, duties and authority."
+    },
     {
       "id": "v957_atlas",
       "title": "A galaxy you can explore in three dimensions",

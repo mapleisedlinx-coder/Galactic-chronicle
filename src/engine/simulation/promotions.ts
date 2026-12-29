@@ -123,6 +123,7 @@ function evaluateSinglePromotionTarget(
     });
   }
 
+  if(targetJob.requirements.originId && targetJob.requirements.originId!==state.originId) reasons.push('Requires the designated service upbringing');
   const isJediYounglingToPadawanEarly =
     currentJob.faction === 'jedi_order' &&
     currentJob.rankTier === 1 &&
