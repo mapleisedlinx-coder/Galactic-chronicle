@@ -131,7 +131,8 @@ export function formatChronicleBeatAsProse(
       return `${withLead(woven)} ${capFirst(p.subject)} ${p.isPlural ? 'were' : 'was'} promoted to ${promotion[1]}.`;
     }
   }
-  if (entry.type === 'event' || entry.type === 'faction' || entry.type === 'milestone') {
+  if (!/^(?:Era Shift|Faction Dispatch|Era Event):/i.test(entry.title) &&
+      (entry.type === 'event' || entry.type === 'faction' || entry.type === 'milestone')) {
     const namedIncident = /^(?:the )?(?:Battle|Siege|Defense|Liberation|Invasion|Fall|Treaty|Campaign|Raid|Assault|Blockade|Election|Revolt|Attack) (?:of|at|over|for|on|against|in) /i.test(titleClause);
     if (namedIncident && !body.toLowerCase().includes(titleClause.toLowerCase())) {
       const named = /^the /i.test(titleClause) ? titleClause : `the ${titleClause}`;

@@ -154,13 +154,15 @@ export function buildChronicleAppendix(
   for (const entry of chronologicalEntries) {
     const rawTitle = stripMarkdownAndNoise(entry.title);
     const stamp = `${formatGalacticYear(entry.year)} · Age ${entry.age}`;
-    if (/^(?:Era Shift|Faction Dispatch|Era Event):/i.test(rawTitle)) {
+    const ambientMatch = /^(Era Shift|Faction Dispatch|Era Event):\s*(.+)$/i.exec(rawTitle);
+    if (ambientMatch) {
+      const [, category, name] = ambientMatch;
       const key = rawTitle.toLowerCase();
       const prev = ambient.get(key);
       if (prev) {
         if (!prev.stamps.includes(stamp)) prev.stamps.push(stamp);
       } else {
-        ambient.set(key, { title: rawTitle, stamps: [stamp], index: milestoneLines.length });
+        ambient.set(key, { title: `${name} (${category.toLowerCase()})`, stamps: [stamp], index: milestoneLines.length });
         milestoneLines.push('');
       }
     } else {

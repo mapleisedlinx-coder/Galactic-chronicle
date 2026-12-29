@@ -409,6 +409,9 @@ test('composeLifeStory strips mechanical bracket tags, deduplicates Era Shift bl
   // Repeated Era Shift dispatch should appear at most once
   const matches = story.text.match(/Perlemian Hyperlane Trade Windfall/g) ?? [];
   assert.equal(matches.length, 1);
+  assert.doesNotMatch(story.text, /Era Shift:/i);
+  const notice = story.appendixSections.find(s => s.id === 'appendix_milestones')?.lines.find(l => l.includes('Perlemian Hyperlane Trade Windfall'));
+  assert.match(notice ?? '', /25 BBY · Age 15.*20 BBY · Age 20.*Perlemian Hyperlane Trade Windfall \(era shift\)/);
 });
 
 test('composeLifeStory weaves Chronicle memories, scars, ripples, fleet armada, and structured appendix without second-person leaks', () => {
